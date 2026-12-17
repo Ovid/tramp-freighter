@@ -234,7 +234,7 @@ export default {
   'danger.inspection.bribeSuccess':
     'Avoid inspection, pay {cost}, {rep} authority reputation',
   'danger.inspection.bribeFailure':
-    "Pay {cost}, then a full inspection, with Cooperate's fines and confiscation, {rep} authority reputation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
+    "Pay {cost}, then a full inspection, with Cooperate's fines, confiscation and reputation losses, {rep} authority reputation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
   'danger.inspection.fleeName': 'Flee',
   'danger.inspection.fleeType': 'Evasion',
   'danger.inspection.fleeDescription':
@@ -246,7 +246,7 @@ export default {
   'danger.inspection.fleeCost': '-{fuel} fuel, -{hull}% hull',
   'danger.inspection.fleeSuccess': 'Avoid inspection',
   'danger.inspection.fleeFailure':
-    "Pay {fine}, then a full inspection, with Cooperate's fines and confiscation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
+    "Pay {fine}, then a full inspection, with Cooperate's fines, confiscation and reputation losses{hasDebt, select, yes { ({debt} added to debt)} other {}}",
   'danger.failure.title': 'Mechanical Failure',
   'danger.failure.systemHeading': 'System Failure',
   'danger.failure.typeLabel': 'Failure Type:',

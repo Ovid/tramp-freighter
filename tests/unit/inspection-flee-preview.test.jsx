@@ -86,7 +86,7 @@ describe('InspectionPanel flee option', () => {
     expect(flee.getByText('Avoid inspection')).toBeInTheDocument();
     expect(
       flee.getByText(
-        "Pay ₡15,000, then a full inspection, with Cooperate's fines and confiscation (₡5,000 added to debt)"
+        "Pay ₡15,000, then a full inspection, with Cooperate's fines, confiscation and reputation losses (₡5,000 added to debt)"
       )
     ).toBeInTheDocument();
   });

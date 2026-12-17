@@ -247,7 +247,7 @@ const FR = {
   'danger.inspection.bribeSuccess':
     'Contrôle évité, {cost} versés, {rep} de réputation auprès des autorités',
   'danger.inspection.bribeFailure':
-    '{cost} versés, puis un contrôle complet, avec les amendes et confiscations de « Coopérer », {rep} de réputation auprès des autorités{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
+    '{cost} versés, puis un contrôle complet, avec les amendes, confiscations et pertes de réputation de « Coopérer », {rep} de réputation auprès des autorités{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
   'danger.inspection.fleeName': 'Fuir',
   'danger.inspection.fleeType': 'Esquive',
   'danger.inspection.fleeDescription':
@@ -259,7 +259,7 @@ const FR = {
   'danger.inspection.fleeCost': '-{fuel} carburant, -{hull} % de coque',
   'danger.inspection.fleeSuccess': 'Contrôle évité',
   'danger.inspection.fleeFailure':
-    '{fine} versés, puis un contrôle complet, avec les amendes et confiscations de « Coopérer »{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
+    '{fine} versés, puis un contrôle complet, avec les amendes, confiscations et pertes de réputation de « Coopérer »{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
   'danger.failure.title': 'Panne mécanique',
   'danger.failure.systemHeading': 'Défaillance système',
   'danger.failure.typeLabel': 'Type de panne :',

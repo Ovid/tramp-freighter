@@ -177,8 +177,8 @@ describe('InspectionPanel cooperate option', () => {
     expect(screen.getByText(/hidden cargo may be found/i)).toBeInTheDocument();
   });
 
-  // A failed bribe runs the full inspection, so its fines and confiscation
-  // come on top of the bribe's own cost
+  // A failed bribe runs the full inspection, so its penalties come on top of
+  // the bribe's own cost
   it('warns that a failed bribe also brings the inspection fines', () => {
     const game = createRealGame({ navigation: true });
     game.state.player.currentSystem = 0;
@@ -193,7 +193,7 @@ describe('InspectionPanel cooperate option', () => {
 
     expect(
       within(screen.getByRole('button', { name: /Attempt Bribery/ })).getByText(
-        /full inspection, with Cooperate's fines and confiscation/i
+        /full inspection, with Cooperate's fines, confiscation and reputation losses/i
       )
     ).toBeInTheDocument();
   });
