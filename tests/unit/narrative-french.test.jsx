@@ -79,7 +79,7 @@ describe('Narrative and economic events in French', () => {
       screen.getByRole('button', { name: /Accepter le boulot/ })
     ).toBeInTheDocument();
     expect(
-      screen.getByText('+5 d’attention · réputation Cole −2')
+      screen.getByText('+5 d’attention · réputation auprès de Cole −2')
     ).toBeInTheDocument();
   });
 

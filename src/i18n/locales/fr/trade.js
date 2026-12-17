@@ -1,6 +1,6 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
-  'trade.panel.close': 'Fermer le commerce',
+  'trade.panel.close': 'Fermer le panneau de commerce',
   'trade.panel.title': 'Commerce – {system}',
   'trade.panel.eventName': '{name} :',
   'trade.panel.eventDetail': '{description} ({timeLeft})',

@@ -1,7 +1,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'game.mission.maxActiveWithTanaka':
-    'Vous avez atteint le nombre maximal de missions actives (les recherches de Yuki Tanaka en comptent une).',
+    'Vous avez atteint le nombre maximal de missions actives (les recherches de Yuki Tanaka comptent pour une).',
   'game.mission.maxActive':
     'Vous avez atteint le nombre maximal de missions actives.',
   'game.mission.alreadyActive': 'Cette mission est déjà en cours.',
@@ -29,7 +29,7 @@ const FR = {
   'game.mission.cole.accept': 'Accepter le boulot.',
   'game.mission.cole.decline': 'Pas cette fois.',
   'game.mission.cole.declineCost':
-    '+{heat} d’attention · réputation Cole −{rep}',
+    '+{heat} d’attention · réputation auprès de Cole −{rep}',
   'game.mission.cole.destination':
     'Destination : {system}. {days, plural, one {# jour} other {# jours}}.',
   'game.mission.cole.mandatory': '« Ce n’est pas une demande. »',

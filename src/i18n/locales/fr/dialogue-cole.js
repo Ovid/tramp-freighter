@@ -230,7 +230,7 @@ const FR = {
   'dialogue.vasquez_epsilon.greeting.tanakaTrust':
     '« Un conseil pour gagner la confiance de Tanaka ? »',
   'dialogue.vasquez_epsilon.greeting.tanakaReady':
-    '« Tanaka dit qu’elle est prête quand je le serai. »',
+    '« Tanaka dit qu’elle n’attend plus que moi. »',
   'dialogue.vasquez_epsilon.greeting.leave':
     '{captainRegister, select, tu {Je ne faisais que passer. Prends soin de toi, Capitaine.} other {Je ne faisais que passer. Prenez soin de vous, Capitaine.}}',
   'dialogue.vasquez_epsilon.greeting.goodKarmaTalk':
@@ -284,7 +284,7 @@ const FR = {
   'dialogue.vasquez_epsilon.pavonis_hints.dangerous':
     'Ça a l’air d’un voyage dangereux.',
   'dialogue.vasquez_epsilon.range_extender_hint':
-    'C’est la question à un million de crédits, pas vrai ? Les Extenseurs de portée, c’est de la technologie militaire, strictement réglementée. Mais j’ai entendu des rumeurs… certains contacts dans les systèmes extérieurs connaîtraient quelqu’un qui connaît quelqu’un. Bâtis ta réputation, fais-toi les bons amis, et peut-être qu’un jour tu trouveras ce que tu cherches.',
+    'C’est la question à un million de crédits, pas vrai ? Les Extenseurs de portée, c’est de la technologie militaire, strictement réglementée. Mais j’ai entendu des rumeurs… certains contacts dans les systèmes extérieurs connaîtraient quelqu’un qui connaît quelqu’un. Bâtis ta réputation, fréquente les bonnes personnes, et peut-être qu’un jour tu trouveras ce que tu cherches.',
   'dialogue.vasquez_epsilon.range_extender_hint.appreciate':
     'Merci de m’avoir confié tout ça.',
   'dialogue.vasquez_epsilon.range_extender_hint.keepInMind':
@@ -375,7 +375,7 @@ const FR = {
     '{captainRegister, select, tu {« La patience n’est pas mon fort, mais je t’entends. »} other {« La patience n’est pas mon fort, mais je vous entends. »}}',
   'dialogue.vasquez_epsilon.tanaka_patience.keepAt': '« Je persévère. »',
   'dialogue.vasquez_epsilon.pavonis_prep':
-    '« Elle est prête quand tu l’es. Mais un voyage pareil — il te faut un vaisseau en parfait état. Coque solide, moteur quasi parfait, assez de crédits pour le carburant et les provisions, et aucune dette sur le dos. Mets d’abord de l’ordre dans tes affaires. »',
+    '« Elle n’attend plus que toi. Mais un voyage pareil — il te faut un vaisseau en parfait état. Coque solide, moteur quasi parfait, assez de crédits pour le carburant et les provisions, et aucune dette sur le dos. Mets d’abord de l’ordre dans tes affaires. »',
   'dialogue.vasquez_epsilon.pavonis_prep.squaredAway':
     '« Je vais m’assurer que tout est en ordre. »',
   'dialogue.vasquez_epsilon.pavonis_prep.howMany':

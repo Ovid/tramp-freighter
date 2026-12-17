@@ -95,7 +95,7 @@ const FR = {
   'narrative.time_debt_warning.choice.delete': 'Supprimer le message.',
 
   'narrative.cole_first_payment_hint.1':
-    '« Bien. Vous apprenez. » Un silence. « Mais me rembourser n’est que le premier pas — les capitaines qui sortent vraiment de cette vie ? Ils se sont fait les bons amis en chemin. »',
+    '« Bien. Vous apprenez. » Un silence. « Mais me rembourser n’est que le premier pas — les capitaines qui sortent vraiment de cette vie ? Ils ont rencontré les bonnes personnes en chemin. »',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '« Je m’en souviendrai. »',
 

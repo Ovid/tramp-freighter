@@ -137,7 +137,7 @@ const FR = {
   'dialogue.tanaka_barnards.mission_4_accepted':
     'Elle vous tend une puce de données scellée. Sa main tremble légèrement. « Ce n’est… qu’une lettre. Dix ans de choses que j’aurais dû dire. » Elle se redresse. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »',
   'dialogue.tanaka_barnards.mission_4_accepted.makeSure':
-    '« Je veillerai à ce qu’il arrive. »',
+    '« Je veillerai à ce qu’elle arrive à destination. »',
   'dialogue.tanaka_barnards.mission_4_complete':
     '{register, select, tu {« Tu l’as remis. » Sa voix est douce. « Ce message… il compte plus que tout. » Elle se reprend. « Quand tu voudras passer aux derniers préparatifs, nous devrions en parler. »} other {« Vous l’avez remis. » Sa voix est douce. « Ce message… il compte plus que tout. » Elle se reprend. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »}}',
   'dialogue.tanaka_barnards.mission_4_complete.wantToHear':

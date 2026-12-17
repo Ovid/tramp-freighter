@@ -22,7 +22,7 @@ const FR = {
   'npc.cole_sol.role': 'Usurier',
   'npc.cole_sol.station': 'Sol Central',
   'npc.cole_sol.tip.0':
-    '{register, select, tu {Les intérêts se composent. Rembourse tôt quand tu le peux.} other {Les intérêts se composent. Remboursez tôt quand vous le pouvez.}}',
+    '{register, select, tu {Les intérêts s’accumulent. Rembourse tôt quand tu le peux.} other {Les intérêts s’accumulent. Remboursez tôt quand vous le pouvez.}}',
   'npc.cole_sol.tip.1':
     '{register, select, tu {Le crédit est un outil. Sers-t’en avec sagesse, pas par désespoir.} other {Le crédit est un outil. Servez-vous-en avec sagesse, pas par désespoir.}}',
   'npc.cole_sol.tip.2':

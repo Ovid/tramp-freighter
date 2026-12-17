@@ -67,7 +67,7 @@ const FR = {
   'game.config.okonkwo.gave.1':
     '{register, select, tu {Prends ceci. Les malades ne demandent pas dans quelle zone ils sont nés.} other {Prenez ceci. Les malades ne demandent pas dans quelle zone ils sont nés.}}',
   'game.config.okonkwo.gave.2':
-    '{register, select, tu {Un peu de médicaments pour la route. Va avec Dieu, et avec prudence.} other {Un peu de médicaments pour la route. Allez avec Dieu, et avec prudence.}}',
+    '{register, select, tu {Quelques médicaments pour la route. Va avec Dieu, et avec prudence.} other {Quelques médicaments pour la route. Allez avec Dieu, et avec prudence.}}',
   'game.config.okonkwo.gaveExtra.0':
     'Plus que d’habitude aujourd’hui. Le Seigneur pourvoit, et les donateurs aussi, semble-t-il.',
   'game.config.okonkwo.gaveExtra.1':

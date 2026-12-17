@@ -13,7 +13,7 @@ const FR = {
   'cargo.manifest.close': 'Fermer le manifeste de cargaison',
   'cargo.manifest.title': 'MANIFESTE DE CARGAISON — {ship}',
   'cargo.manifest.capacitySplit':
-    '({cargo} cargaison + {passengers} passagers)',
+    '(cargaison : {cargo} + passagers : {passengers})',
   'cargo.manifest.passengers': 'Passagers',
   'cargo.manifest.type': 'Type :',
   'cargo.manifest.passengerType':
