@@ -2,7 +2,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
-    '« On peut lancer la course de Pavonis. »',
+    '« On peut tenter le saut vers Pavonis. »',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
     '« Parle-moi des derniers préparatifs. »',
   'dialogue.tanaka_barnards.greeting.vasquezUnderstood':

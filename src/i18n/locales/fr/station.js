@@ -20,11 +20,11 @@ const FR = {
   'station.jobFailed.fee':
     'Vous avez payé une pénalité de rupture de contrat de {fee}.',
   'station.jobFailed.ban':
-    '{station} ne vous proposera plus de travail pendant {days, plural, one {# jour} other {# jours}}.',
+    'La station {station} ne vous proposera plus de travail pendant {days, plural, one {# jour} other {# jours}}.',
   'station.people.title': 'PERSONNES',
   'station.arrival.fee': 'Frais d’amarrage : {fee}.',
   'station.arrival.feeDiscount':
-    'Frais d’amarrage : {fee} ({discount, number} % de remise grâce à {npc}).',
+    'Frais d’amarrage : {fee} (remise de {discount, number} % — {npc}).',
   'station.arrival.debt': '{amount} ajoutés à votre dette.',
   'station.arrival.gift':
     'Le père Okonkwo vous donne {qty, plural, one {# unité} other {# unités}} de médicaments : « {line} »',

@@ -20,6 +20,9 @@ const REJECTED = [
   [/(?<!\p{L})disputée?s?(?!\p{L})/iu, 'contesté (contested space)'],
   [/menu des paramètres/iu, 'réglages (settings)'],
   [/systèmes du noyau/iu, 'systèmes centraux (core systems)'],
+  [/taxes? d’amarrage/iu, 'frais d’amarrage (docking fee)'],
+  // A course is a race, or a delivery
+  [/courses? (?:de|vers) Pavonis/iu, 'saut vers Pavonis (the Pavonis Run)'],
 ];
 
 // "Étoile de Barnard" takes an article, so a bare star name cannot follow a
@@ -28,6 +31,18 @@ const BARE_STAR_NAME =
   /(?<!\p{L})(?:à|de|que|pour|vers|depuis|dans) \{(?:system|systemName|destination)\}/iu;
 // Always Delta du Paon, which takes no article
 const FIXED_STAR = ['endgame.postCredits.colony'];
+
+// "Chef de station Kowalski" takes an article too: "à Chef de station Kowalski"
+const BARE_NPC_NAME =
+  /(?<!\p{L})(?:à|de|par|pour|avec|chez|sans) \{(?:npc|name)\}/iu;
+// Only Cole's jobs stake an NPC's opinion, and his name takes no article
+const FIXED_NPC = ['hud.activeMissions.abandon.npc'];
+
+// "Étoile de Barnard ne vous proposera plus": a star offers no work
+const BARE_STATION = /(?<!station )\{(?:station|giver)\}/iu;
+
+// The player's ship has one engine; these two describe another ship
+const OTHER_SHIPS = ['danger.distress.description', 'game.distress.respond'];
 
 const keysMatching = (pattern) =>
   Object.keys(FR).filter((key) => pattern.test(FR[key]));
@@ -39,5 +54,17 @@ describe('French wording', () => {
 
   it('puts no bare star name after a preposition', () => {
     expect(keysMatching(BARE_STAR_NAME)).toEqual(FIXED_STAR);
+  });
+
+  it('puts no bare NPC name after a preposition', () => {
+    expect(keysMatching(BARE_NPC_NAME)).toEqual(FIXED_NPC);
+  });
+
+  it('calls a station that acts "la station"', () => {
+    expect(keysMatching(BARE_STATION)).toEqual([]);
+  });
+
+  it("gives the player's ship one engine", () => {
+    expect(keysMatching(/moteurs/iu)).toEqual(OTHER_SHIPS);
   });
 });

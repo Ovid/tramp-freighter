@@ -35,8 +35,8 @@ const FR = {
     '{state, select, ready { (C’est le moment !)} tier { ({tier})} other { (Prochaine étape : {stage} à {threshold, number})}}',
   'app.dialogue.questProgress': 'Progression de la quête',
   'app.dialogue.yourResponse': 'Votre réponse :',
-  'app.dialogue.storeCargo': 'Confier de la cargaison à {npc}',
-  'app.dialogue.retrieveCargo': 'Récupérer de la cargaison auprès de {npc}',
+  'app.dialogue.storeCargo': 'Mise en dépôt de cargaison — {npc}',
+  'app.dialogue.retrieveCargo': 'Retrait de cargaison — {npc}',
   'app.encounterOrchestration.failed':
     'Un problème est survenu pendant cette rencontre, elle a donc été abandonnée.',
   'app.encounterOutcome.noChangeInOdds': 'combat, sans changement des chances',

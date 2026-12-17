@@ -14,7 +14,7 @@ const FR = {
   'npc.chen_barnards.tip.0':
     'Cargaison lourde, ça bouge en transit. Arrime-la bien.',
   'npc.chen_barnards.tip.1':
-    'Taxes d’amarrage changent selon station. Sol et Alpha du Centaure facturent prix fort.',
+    'Frais d’amarrage changent selon station. Sol et Alpha du Centaure facturent prix fort.',
   'npc.chen_barnards.tip.2':
     'Certains capitaines surchargent soute. Mauvaise idée quand espace est agité.',
 

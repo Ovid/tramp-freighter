@@ -6,7 +6,7 @@ const FR = {
   'view.orbit': 'Carte stellaire',
   'view.station': 'Station',
   'view.encounter': 'Rencontre',
-  'view.pavonisRun': 'Course de Pavonis',
+  'view.pavonisRun': 'Saut vers Pavonis',
   'view.epilogue': 'Épilogue',
   'title.continueGame': 'Continuer la partie',
   'title.newGame': 'Nouvelle partie',

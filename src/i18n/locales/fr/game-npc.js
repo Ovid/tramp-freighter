@@ -42,7 +42,7 @@ const FR = {
   'game.quest.objectivesIncomplete': 'Objectifs non remplis',
   'game.quest.notEligible': 'Conditions non remplies',
   'game.quest.tanaka.title': 'Tanaka : {stage}',
-  'game.quest.tanaka.pavonisRun': 'Course de Pavonis',
+  'game.quest.tanaka.pavonisRun': 'Saut vers Pavonis',
   'game.quest.tanaka.stageUnknown': 'Inconnue',
   'game.quest.tanaka.talkTo': 'Parler à Tanaka ({system})',
   'game.quest.tanaka.returnTo': 'Retourner voir Tanaka ({system})',
@@ -112,10 +112,10 @@ const FR = {
   'game.npc.storageLeft':
     'Il ne reste que {count, plural, one {# unité} other {# unités}} de stockage',
   'game.npc.stored':
-    '{count, plural, one {# unité confiée} other {# unités confiées}} à {name}',
+    '{count, plural, one {# unité mise en dépôt} other {# unités mises en dépôt}} ({name})',
   'game.npc.noCargoSpace': 'Pas assez de place en soute',
   'game.npc.retrieved':
-    '{count, plural, one {# unité récupérée} other {# unités récupérées}} auprès de {name}',
+    '{count, plural, one {# unité récupérée} other {# unités récupérées}} ({name})',
   'game.negotiation.counterCargo':
     'Vous avez obtenu des pirates un paiement réduit.',
   'game.negotiation.counterCredits':

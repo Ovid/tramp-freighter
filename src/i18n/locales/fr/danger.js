@@ -17,7 +17,7 @@ const FR = {
   'danger.combat.hullLabel': 'Intégrité de la coque :',
   'danger.combat.hullReduced': 'Manœuvrabilité réduite',
   'danger.combat.hullNormal': 'Fonctionnement normal',
-  'danger.combat.engineLabel': 'État des moteurs :',
+  'danger.combat.engineLabel': 'État du moteur :',
   'danger.combat.engineReduced': 'Capacité d’évitement réduite',
   'danger.combat.engineNormal': 'Pleine puissance disponible',
   'danger.combat.fuelLabel': 'Réserves de carburant :',
@@ -31,11 +31,11 @@ const FR = {
   'danger.combat.evasiveName': 'Manœuvres d’évitement',
   'danger.combat.evasiveType': 'Défensive',
   'danger.combat.evasiveDescription':
-    'Miser sur l’agilité et la puissance des moteurs pour esquiver les tirs ennemis et fuir.',
+    'Miser sur l’agilité et la puissance du moteur pour esquiver les tirs ennemis et fuir.',
   'danger.combat.successLabel': 'Succès :',
   'danger.combat.failureLabel': 'Échec :',
   'danger.combat.evasiveSuccess':
-    'Fuite réussie, -{fuel} carburant, -{engine} % d’état des moteurs',
+    'Fuite réussie, -{fuel} carburant, -{engine} % d’état du moteur',
   'danger.combat.hullDamageOutcome': 'Dégâts à la coque (-{damage} %)',
   'danger.combat.returnFireName': 'Riposter',
   'danger.combat.returnFireType': 'Offensive',
@@ -93,7 +93,7 @@ const FR = {
   'danger.warning.cargoFactor':
     'La valeur de la cargaison influe sur le risque de rencontre pirate',
   'danger.warning.engineFactor':
-    'Des moteurs en mauvais état augmentent le risque pirate',
+    'Un moteur en mauvais état augmente le risque pirate',
   'danger.warning.shipFactor':
     'Votre vaisseau réduit le risque de rencontre pirate',
   'danger.warning.authorityGoodFactor':
@@ -275,8 +275,8 @@ const FR = {
   'danger.failure.shipStatusHeading': 'État du vaisseau',
   'danger.failure.hullWeak': 'Faiblesse structurelle détectée',
   'danger.failure.hullStable': 'Coque stable',
-  'danger.failure.engineCritical': 'État des moteurs critique',
-  'danger.failure.engineOperational': 'Moteurs opérationnels',
+  'danger.failure.engineCritical': 'État du moteur critique',
+  'danger.failure.engineOperational': 'Moteur opérationnel',
   'danger.failure.lifeSupportFailing': 'Support vital défaillant',
   'danger.failure.lifeSupportStable': 'Environnement stable',
   'danger.failure.creditsLabel': 'Crédits disponibles :',
@@ -287,9 +287,9 @@ const FR = {
     'Tenter de redémarrer le moteur avec les protocoles d’urgence. Risqué mais rapide.',
   'danger.failure.engineWearLabel': 'Usure du moteur :',
   'danger.failure.restartSuccess':
-    'Moteur redémarré, -{engine} % d’état des moteurs',
+    'Moteur redémarré, -{engine} % d’état du moteur',
   'danger.failure.restartFailure':
-    'Moteur toujours en panne, -{engine} % d’état des moteurs',
+    'Moteur toujours en panne, -{engine} % d’état du moteur',
   'danger.failure.helpName': 'Appeler à l’aide',
   'danger.failure.helpType': 'Réparation professionnelle',
   'danger.failure.helpDescription':
@@ -302,9 +302,9 @@ const FR = {
   'danger.failure.juryRigDescription':
     'Tenter une réparation de fortune avec les pièces et outils disponibles.',
   'danger.failure.juryRigSuccess':
-    'Moteur opérationnel, -{engine} % d’état des moteurs',
+    'Moteur opérationnel, -{engine} % d’état du moteur',
   'danger.failure.juryRigFailure':
-    'Réparation ratée, -{engine} % d’état des moteurs',
+    'Réparation ratée, -{engine} % d’état du moteur',
   'danger.failure.breachName': 'Dégâts de la brèche',
   'danger.failure.breachType': 'Automatique',
   'danger.failure.breachDescription':
@@ -411,7 +411,7 @@ const FR = {
   'danger.outcome.consequencesHeading': 'Conséquences',
   'danger.outcome.resourcesHeading': 'Vaisseau et ressources',
   'danger.outcome.resource':
-    '{resource, select, hull {Intégrité de la coque} engine {État des moteurs} fuel {Carburant} lifeSupport {Support vital} credits {Crédits} debt {Ajouté à la dette} cargo {Cargaison} days {Retard} other {{resource}}}',
+    '{resource, select, hull {Intégrité de la coque} engine {État du moteur} fuel {Carburant} lifeSupport {Support vital} credits {Crédits} debt {Ajouté à la dette} cargo {Cargaison} days {Retard} other {{resource}}}',
   'danger.outcome.daysChange':
     '{sign, select, plus {+} other {}}{days, plural, one {# jour} other {# jours}}',
   'danger.outcome.holdEmptied': 'Soute vidée',
@@ -446,10 +446,10 @@ const FR = {
   'danger.pirate.fightFailure':
     'Échec : lourds dégâts à la coque (-{hull} %), perte de toute la cargaison et de {credits}',
   'danger.pirate.fleeDescription':
-    'Tenter de fuir grâce aux manœuvres d’évitement et à la puissance des moteurs.',
+    'Tenter de fuir grâce aux manœuvres d’évitement et à la puissance du moteur.',
   'danger.pirate.evasiveChanceLabel': 'Réussite de l’évitement :',
   'danger.pirate.fleeSuccess':
-    'Succès : fuite sans encombre, -{fuel} carburant, -{engine} % d’état des moteurs',
+    'Succès : fuite sans encombre, -{fuel} carburant, -{engine} % d’état du moteur',
   'danger.pirate.fleeFailure':
     'Échec : dégâts à la coque (-{hull} %), et le combat continue',
   'danger.pirate.negotiateName': 'Négocier',

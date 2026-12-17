@@ -19,7 +19,7 @@ const FR = {
   'hud.activeMissions.abandon.fee':
     'vous paierez {fee} de pénalité de rupture de contrat',
   'hud.activeMissions.abandon.ban':
-    '{giver} ne vous proposera plus de travail pendant {days, plural, one {# jour} other {# jours}}',
+    'la station {giver} ne vous proposera plus de travail pendant {days, plural, one {# jour} other {# jours}}',
   'hud.activeMissions.abandon.faction':
     'votre réputation auprès {faction, select, authorities {des autorités} traders {des marchands} outlaws {des hors-la-loi} civilians {des civils} other {de {faction}}} {direction, select, drops {baisse} other {monte}} de {amount}',
   'hud.activeMissions.abandon.npc':

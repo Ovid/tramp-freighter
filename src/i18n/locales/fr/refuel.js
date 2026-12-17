@@ -13,7 +13,7 @@ const FR = {
   'refuel.panel.amountFuel': '{amount, plural, one {# unité} other {# unités}}',
   'refuel.panel.max': 'Max ({max, plural, one {# unité} other {# unités}})',
   'refuel.panel.totalCost': 'Coût total :',
-  'refuel.panel.discount': 'Remise de {npc} ({percent} %) :',
+  'refuel.panel.discount': 'Remise — {npc} ({percent} %) :',
   'refuel.panel.confirm': 'Confirmer le ravitaillement',
 };
 
