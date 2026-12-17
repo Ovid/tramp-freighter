@@ -46,7 +46,7 @@
    - **Expected**: Transfer occurs and player allowed safe passage
 8. Test Flee option:
    - **Expected**: Escape probability based on engine condition
-   - **Expected**: efficient_drive upgrade adds +10% to flee success
+   - **Expected**: efficient_drive upgrade takes 10% off flee success
 
 ### 3. Combat Resolution (CombatPanel)
 **Objective**: Verify combat choices and outcomes
@@ -76,7 +76,7 @@
    - `hot_thruster` quirk: +10% to evasive maneuvers (70% → 80%)
    - `lucky_ship` quirk: 5% base chance to negate bad outcomes (scales with karma)
    - `reinforced_hull` upgrade: -25% hull damage taken
-   - `efficient_drive` upgrade: +10% to flee attempts
+   - `efficient_drive` upgrade: -10% to flee attempts
    - `sensitive_sensors` quirk: +5% to distress calls (30% → 35%)
    - `leaky_seals` quirk: +10% hull damage taken
 2. Engage in multiple combats to observe modifier effects
@@ -135,8 +135,9 @@
      - Failure: ₡5,000 + original fine + ₡15,000 additional penalty
      - -10 authority rep for attempt
    - **Flee**: 
-     - Triggers patrol combat encounter
-     - -15 authority rep
+     - 5 fuel, 5% hull and -15 authority rep, whatever the result
+     - 60% base chance to escape without the inspection
+     - Failure: ₡15,000 fine, then the full inspection
 
 ### 7. Hidden Cargo System
 **Objective**: Test hidden cargo compartments
@@ -391,7 +392,8 @@
 | Cooperate (hidden found) | ₡20,000 fine | -20 authority, +5 outlaw |
 | Bribe (success) | ₡5,000 | -10 authority |
 | Bribe (failure) | ₡5,000 + ₡10,000 + ₡15,000 | -10 authority |
-| Flee | Patrol combat | -15 authority |
+| Flee (success) | 5 fuel, 5% hull | -15 authority |
+| Flee (failure) | 5 fuel, 5% hull, ₡15,000 fine, then the full inspection | -15 authority, plus the inspection's losses |
 
 ### Hidden Cargo Discovery Rates:
 | Zone | Discovery Chance |
@@ -482,7 +484,7 @@ This section maps each requirement to the test section that covers it.
 | 3.12 | hot_thruster: +10% evasive | §4 |
 | 3.13 | lucky_ship: 5% negate scaled by karma | §4 |
 | 3.14 | reinforced_hull: -25% damage | §4 |
-| 3.15 | efficient_drive: +10% flee | §4 |
+| 3.15 | efficient_drive: -10% flee | §4 |
 | 3.16 | sensitive_sensors: +5% distress | §4 |
 | 3.17 | leaky_seals: +10% damage taken | §4 |
 | 3.18 | All modifiers in game constants | §4 (verified via constants.js) |
@@ -513,7 +515,7 @@ This section maps each requirement to the test section that covers it.
 | 5.6 | Bribery: 60% success, ₡5,000 cost | §6 |
 | 5.7 | Bribery success: pass without confiscation | §6 |
 | 5.8 | Bribery failure: ₡5,000 + fine + ₡15,000 | §6 |
-| 5.9 | Flee: trigger patrol combat | §6 |
+| 5.9 | Flee: burn, -15 authority, 60% base chance; failure: ₡15,000 + full inspection | §6 |
 | 5.10 | 10% base hidden cargo discovery | §7 |
 | 5.11 | Smuggling: -10 authority (restricted), -20 (hidden) | §6, §7 |
 | 5.12 | Core systems: 2x inspection rate | §6 |

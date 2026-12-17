@@ -321,7 +321,7 @@ export const COMBAT_CONFIG = {
     hot_thruster: { evasiveBonus: 0.10 },
     lucky_ship: { negateChanceBase: 0.05 },
     reinforced_hull: { damageReduction: 0.25 },
-    efficient_drive: { fleeBonus: 0.10 },
+    efficient_drive: { fleeBonus: -0.10 },
     sensitive_sensors: { distressBonus: 0.05 },
     leaky_seals: { damageIncrease: 0.10 }
   }
@@ -521,7 +521,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 5: Combat Modifier Application
 
-*For any* combat resolution with applicable quirks/upgrades, the modifiers SHALL be applied correctly: hot_thruster adds +10% to evasive; lucky_ship provides 5% base negate chance scaled by karma; reinforced_hull reduces damage by 25%; efficient_drive adds +10% to flee; sensitive_sensors adds +5% to distress; leaky_seals increases damage by 10%.
+*For any* combat resolution with applicable quirks/upgrades, the modifiers SHALL be applied correctly: hot_thruster adds +10% to evasive; lucky_ship provides 5% base negate chance scaled by karma; reinforced_hull reduces damage by 25%; efficient_drive applies -10% to flee; sensitive_sensors adds +5% to distress; leaky_seals increases damage by 10%.
 
 **Validates: Requirements 3.12, 3.13, 3.14, 3.15, 3.16, 3.17**
 

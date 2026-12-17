@@ -104,20 +104,13 @@ damp the daily drift, or make rumours describe events that last the trip.
 
 Found during UAT on 2026-11-30.
 
-## No restricted-cargo warning for jumps to safe systems
+## Hidden-compartment cargo is missing from the jump warnings
 
-The Jump Warning now lists hold cargo customs would seize at the destination,
-the Cargo Manifest flags illegal and locally restricted goods, and contraband
-job cards say the cargo is illegal. But `SystemPanel.jsx` (~lines 143-150)
-opens the Jump Warning only for contested and dangerous destinations, so a
-jump into a safe or core system with restricted cargo (electronics or parts
-into Sol, any illegal job cargo) still gets no warning. Hidden-compartment
-cargo is not listed either.
+The system panel and the Jump Warning list the hold cargo customs would seize
+at the destination. Neither lists cargo in the hidden compartment, which an
+inspection can also find and confiscate.
 
-Possible fix: open the warning, or a lighter notice, for any jump whose hold
-holds cargo restricted at the destination. This changes the jump flow.
-
-Found during UAT on 2026-11-30; narrowed on 2026-12-14.
+Found during UAT on 2026-11-30; narrowed on 2026-12-14 and 2026-12-17.
 
 ## Two low-fuel narratives on one dock
 

@@ -80,7 +80,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 12. WHEN resolving combat with hot_thruster quirk, THE System SHALL add +10% to evasive maneuver success chance
 13. WHEN resolving combat with lucky_ship quirk, THE System SHALL use karma as a modifier to negate bad combat outcomes (5% base chance scaled by karma)
 14. WHEN resolving combat with reinforced_hull upgrade, THE System SHALL reduce hull damage taken by 25%
-15. WHEN resolving combat with efficient_drive upgrade, THE System SHALL add +10% to flee attempt success chance
+15. WHEN resolving combat with efficient_drive upgrade, THE System SHALL apply -10% to flee attempt success chance
 16. WHEN resolving combat with sensitive_sensors quirk, THE System SHALL add +5% to distress call success chance
 17. WHEN resolving combat with leaky_seals quirk, THE System SHALL increase hull damage taken by 10%
 18. WHEN implementing combat resolution, THE System SHALL define all combat modifier values in game constants for consistency and tuning
