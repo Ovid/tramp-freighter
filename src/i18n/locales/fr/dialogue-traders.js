@@ -264,7 +264,7 @@ export default {
   'dialogue.whisper_sirius.intel_business.maybeBack':
     'Intéressant. Je reviendrai peut-être.',
   'dialogue.whisper_sirius.intel_details.trusted':
-    'À mes clients de confiance, je fournis des avertissements anticipés. Ratissages douaniers, calendriers d’inspection, habitudes des forces de l’ordre. Des informations qui gardent les manifestes… souples.',
+    'À mes clients de confiance, je fournis des avertissements anticipés. Ratissages douaniers, calendriers de contrôle, habitudes des forces de l’ordre. Des informations qui gardent les manifestes… souples.',
   'dialogue.whisper_sirius.intel_details.friendly':
     'Renseignements de marché, manifestes d’expédition, tendances des prix. J’entends aussi des rumeurs, certaines plus fiables que d’autres. Aux clients de longue date, je confie les meilleures sources.',
   'dialogue.whisper_sirius.intel_details.basic':
@@ -311,7 +311,7 @@ export default {
   'dialogue.whisper_sirius.outlaw_intel.ignorance':
     'L’ignorance est peut-être plus sûre.',
   'dialogue.whisper_sirius.threats_out_there':
-    '{register, select, tu {Alors écoute bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont disputées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.} other {Alors écoutez bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont disputées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.}}',
+    '{register, select, tu {Alors écoute bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont contestées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.} other {Alors écoutez bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont contestées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.}}',
   'dialogue.whisper_sirius.threats_out_there.whatElse':
     'Qu’est-ce qui les attire encore ?',
   'dialogue.whisper_sirius.what_draws_them':

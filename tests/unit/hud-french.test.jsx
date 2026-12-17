@@ -69,9 +69,7 @@ describe('HUD in French', () => {
   it('ShipStatus', () => {
     renderFrench(<ShipStatus />);
     expect(screen.getByText('Coque :')).toBeTruthy();
-    expect(
-      screen.getByRole('meter', { name: 'Système de survie' })
-    ).toBeTruthy();
+    expect(screen.getByRole('meter', { name: 'Support vital' })).toBeTruthy();
   });
 
   it('QuickAccessButtons', () => {

@@ -142,6 +142,6 @@ const FR = {
   'game.negotiation.passengerSeized':
     'Faute de paiement, les pirates ont enlevé {name}, qui voyageait à votre bord.',
   'game.negotiation.shipDamaged':
-    'Faute de paiement, les pirates ont endommagé {system, select, hull {votre coque} engine {votre moteur} lifeSupport {votre système de survie} other {{system}}} avant de partir.',
+    'Faute de paiement, les pirates ont endommagé {system, select, hull {votre coque} engine {votre moteur} lifeSupport {votre support vital} other {{system}}} avant de partir.',
 };
 export default FR;

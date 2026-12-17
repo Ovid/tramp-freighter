@@ -19,13 +19,13 @@ export default {
   'finance.panel.heatHigh': 'Élevée',
   'finance.panel.heatCritical': 'Critique',
   'finance.panel.heat': '{tier} ({heat, number}/{max, number})',
-  'finance.panel.nextCheckIn': 'Prochain point :',
+  'finance.panel.nextCheckIn': 'Prochaine échéance :',
   'finance.panel.checkInPaid':
     '{days, plural, one {# jour} other {# jours}} · paiement effectué',
   'finance.panel.checkInUnpaid':
     '{days, plural, one {# jour} other {# jours}} · aucun paiement',
   'finance.panel.checkInAdvice':
-    'Versez quelque chose avant chaque point. Manquer un point attire l’attention de Cole, ce qui augmente le prélèvement et les intérêts. Des versements plus élevés le calment plus vite.',
+    'Versez quelque chose avant chaque échéance. Manquer une échéance attire l’attention de Cole, ce qui augmente le prélèvement et les intérêts. Des versements plus élevés le calment plus vite.',
   'finance.panel.makePayment': 'Rembourser',
   'finance.panel.earlyRepaymentFee':
     'Remboursement anticipé : frais de dossier de {percent, number} %.',

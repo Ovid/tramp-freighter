@@ -43,7 +43,7 @@ const FR = {
     '« J’ai assez de soucis sur les routes connues. »',
 
   'narrative.dock_barnards_engineer_rumor.1':
-    '« Dis, tu voles avec un moteur Tanaka, non ? Il paraît que la fille du concepteur bosse du côté de l’étoile de Barnard. Un truc avec des moteurs expérimentaux — emmener les vaisseaux plus loin que le réseau de trous de ver n’a jamais été censé aller. »',
+    '« Dis, tu voles avec un propulseur Tanaka, non ? Il paraît que la fille du concepteur bosse du côté de l’étoile de Barnard. Un truc avec des propulseurs expérimentaux — emmener les vaisseaux plus loin que le réseau de trous de ver n’a jamais été censé aller. »',
   'narrative.dock_barnards_engineer_rumor.2':
     'Il baisse la voix. « Mais elle est difficile sur les gens avec qui elle bosse. »',
   'narrative.dock_barnards_engineer_rumor.choice.visit':
@@ -153,7 +153,7 @@ const FR = {
   'narrative.passenger_family_children.choice.ignore': 'Ne rien faire.',
 
   'narrative.dock_barnards_pre_tanaka.0':
-    'Vous vous renseignez sur une ingénieure qui modifie les moteurs.',
+    'Vous vous renseignez sur une ingénieure qui modifie les propulseurs.',
   'narrative.dock_barnards_pre_tanaka.1':
     'Une technicienne du dock vous jauge. « Tanaka ? Ouais, elle est là. Mais elle cause pas aux pilotes débutants. »',
   'narrative.dock_barnards_pre_tanaka.2':
@@ -172,12 +172,13 @@ const FR = {
   'narrative.tanaka_intro.0':
     'Une femme en combinaison d’ingénieur regarde votre vaisseau s’amarrer. Elle s’approche quand vous sortez du sas.',
   'narrative.tanaka_intro.1':
-    '« Un moteur Tanaka. Mark III, si je ne m’abuse. »',
+    '« Un propulseur Tanaka. Mark III, si je ne m’abuse. »',
   'narrative.tanaka_intro.2':
     'Elle fait le tour de votre vaisseau en passant la main sur la coque.',
   'narrative.tanaka_intro.3':
-    '« Je suis Yuki Tanaka. C’est moi qui ai conçu ce moteur. Enfin, mon père. Moi, je l’ai amélioré. »',
-  'narrative.tanaka_intro.choice.goodDrive': '« C’est un bon moteur. Fiable. »',
+    '« Je suis Yuki Tanaka. C’est moi qui ai conçu ce propulseur. Enfin, mon père. Moi, je l’ai amélioré. »',
+  'narrative.tanaka_intro.choice.goodDrive':
+    '« C’est un bon propulseur. Fiable. »',
   'narrative.tanaka_intro.choice.theTanaka':
     '« Vous êtes LA Tanaka ? J’ai entendu parler de vous. »',
   'narrative.tanaka_intro.choice.whatWant': '« Que voulez-vous ? »',

@@ -5,7 +5,7 @@ export default {
     '{level, select, weak {Faible} moderate {Modéré} strong {Fort} dangerous {Dangereux} other {{level}}}',
   'danger.combat.fleeLabel': 'Fuir le combat',
   'danger.combat.title': 'Résolution du combat',
-  'danger.combat.fleeFailedTitle': 'ÉVASION RATÉE — IMPOSSIBLE DE FUIR',
+  'danger.combat.fleeFailedTitle': 'ÉVITEMENT RATÉ — IMPOSSIBLE DE FUIR',
   'danger.combat.fleeFailedDamage':
     'La coque a subi {damage} de dégâts pendant la tentative de fuite. Le combat continue — choisissez comment riposter.',
   'danger.combat.statusHeading': 'État du combat',
@@ -80,7 +80,7 @@ export default {
   'danger.warning.zoneName':
     '{zone, select, safe {Sûr} contested {Contesté} dangerous {Dangereux} other {Inconnu}}',
   'danger.warning.zoneDescription':
-    '{zone, select, safe {Systèmes du noyau, fortement surveillés par les forces de l’ordre, où les pirates se font rares.} contested {Systèmes au contrôle partagé, activité pirate modérée et patrouilles régulières.} dangerous {Systèmes frontaliers à forte activité pirate, où les forces de l’ordre sont rares.} other {Classification du système inconnue.}}',
+    '{zone, select, safe {Systèmes centraux, fortement surveillés par les forces de l’ordre, où les pirates se font rares.} contested {Systèmes au contrôle partagé, activité pirate modérée et patrouilles régulières.} dangerous {Systèmes frontaliers à forte activité pirate, où les forces de l’ordre sont rares.} other {Classification du système inconnue.}}',
   'danger.warning.riskHeading': 'Évaluation des risques',
   'danger.warning.pirateLabel': 'Rencontres pirates',
   'danger.warning.pirateDescription':
@@ -103,7 +103,7 @@ export default {
     'Votre réputation auprès des hors-la-loi peut dissuader certains pirates',
   'danger.warning.outlawPoorFactor':
     'Une mauvaise réputation auprès des hors-la-loi rend les pirates plus agressifs',
-  'danger.warning.restrictedHeading': 'Restreint à destination',
+  'danger.warning.restrictedHeading': 'Réglementé à destination',
   'danger.warning.restrictedGood':
     '{good} : saisie possible par la douane en cas de contrôle',
   'danger.warning.recommendationsHeading': 'Conseils de sécurité',
@@ -201,17 +201,17 @@ export default {
   'danger.inspection.description':
     'Les douaniers procèdent à un contrôle standard de la cargaison. Votre coopération est attendue.',
   'danger.inspection.dialogue':
-    '« Veuillez préparer votre manifeste de cargaison pour le contrôle. Toute marchandise restreinte doit être déclarée. »',
+    '« Veuillez préparer votre manifeste de cargaison pour le contrôle. Toute marchandise réglementée doit être déclarée. »',
   'danger.inspection.manifestHeading': 'Manifeste de cargaison',
   'danger.inspection.declaredHeading': 'Cargaison déclarée',
-  'danger.inspection.restricted': 'RESTREINT',
+  'danger.inspection.restricted': 'RÉGLEMENTÉ',
   'danger.inspection.legal': 'Légal',
   'danger.inspection.noCargo': 'Aucune cargaison déclarée',
   'danger.inspection.hiddenLabel': 'Compartiments cachés :',
   'danger.inspection.concealedItems':
     '{count, plural, one {# article dissimulé} other {# articles dissimulés}}',
   'danger.inspection.discoveryRiskLabel': 'Risque de découverte :',
-  'danger.inspection.restrictedItemsLabel': 'Articles restreints :',
+  'danger.inspection.restrictedItemsLabel': 'Articles réglementés :',
   'danger.inspection.securityLevel':
     '{level, select, maximum {Maximal} high {Élevé} standard {Standard} minimal {Minimal} other {Faible}}',
   'danger.inspection.authorityStandingLabel':
@@ -223,15 +223,15 @@ export default {
     'Se soumettre pleinement au contrôle et déclarer honnêtement toute la cargaison.',
   'danger.inspection.outcomeLabel': 'Résultat :',
   'danger.inspection.cooperateOutcome':
-    '{outcome, select, restricted {Conformité — amendes pour les marchandises restreintes} hidden {Conformité — la cargaison cachée risque d’être découverte} other {Réussite garantie}}',
-  'danger.inspection.detectedLabel': 'Marchandises restreintes détectées :',
+    '{outcome, select, restricted {Conformité — amendes pour les marchandises réglementées} hidden {Conformité — la cargaison cachée risque d’être découverte} other {Réussite garantie}}',
+  'danger.inspection.detectedLabel': 'Marchandises réglementées détectées :',
   'danger.inspection.hiddenDiscoveryLabel':
     'Découverte de la cargaison cachée :',
   'danger.inspection.chance': '{value} % de risque',
   'danger.inspection.baseResultLabel': 'Résultat de base :',
   'danger.inspection.cooperateRep':
     '{rep} de réputation auprès des autorités pour votre coopération',
-  'danger.inspection.restrictedGoodsLabel': 'Marchandises restreintes :',
+  'danger.inspection.restrictedGoodsLabel': 'Marchandises réglementées :',
   'danger.inspection.restrictedPenalty':
     'Amende de {fine}, {rep} de réputation auprès des autorités, marchandises confisquées{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
   'danger.inspection.hiddenFoundLabel':
@@ -249,7 +249,7 @@ export default {
   'danger.inspection.bribeFailure':
     '{cost} versés, puis un contrôle complet, avec les amendes et confiscations de « Coopérer », {rep} de réputation auprès des autorités{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
   'danger.inspection.fleeName': 'Fuir',
-  'danger.inspection.fleeType': 'Évasion',
+  'danger.inspection.fleeType': 'Esquive',
   'danger.inspection.fleeDescription':
     'Tenter d’échapper au contrôle en quittant la zone.',
   'danger.inspection.immediateLabel': 'Résultat immédiat :',

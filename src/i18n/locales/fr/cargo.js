@@ -53,7 +53,7 @@ const FR = {
   'cargo.storage.selectedRetrieve':
     'Sélection : {selected} / {limit} (place en soute)',
   'cargo.storage.favorWarning':
-    'Ce dépôt utilise la faveur de {npc} : plus de dépôt ni de prêt de sa part pendant {days, plural, one {# jour} other {# jours}}.',
+    'Ce dépôt compte comme un service rendu par {npc} : plus de dépôt ni de prêt de sa part pendant {days, plural, one {# jour} other {# jours}}.',
   'cargo.storage.confirm':
     '{mode, select, store {Stocker} other {Récupérer}} {count, plural, one {# unité} other {# unités}}',
 };

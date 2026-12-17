@@ -39,12 +39,12 @@ const FR = {
     '{register, select, tu {S’il te faut transporter des marchandises réglementées, sache que les autorités surveillent moins au-delà des systèmes centraux.} other {S’il vous faut transporter des marchandises réglementées, sachez que les autorités surveillent moins au-delà des systèmes centraux.}}',
 
   'npc.whisper_sirius.name': 'Whisper',
-  'npc.whisper_sirius.role': 'Courtière en renseignements',
+  'npc.whisper_sirius.role': 'Courtière en informations',
   'npc.whisper_sirius.station': 'Bourse de Sirius',
   'npc.whisper_sirius.tip.0':
     'Procyon achète le minerai au prix fort cette semaine.',
   'npc.whisper_sirius.tip.1':
-    '{register, select, tu {Évite Tau de la Baleine. Les inspections ont augmenté de 300 %.} other {Évitez Tau de la Baleine. Les inspections ont augmenté de 300 %.}}',
+    '{register, select, tu {Évite Tau de la Baleine. Les contrôles ont augmenté de 300 %.} other {Évitez Tau de la Baleine. Les contrôles ont augmenté de 300 %.}}',
   'npc.whisper_sirius.tip.2':
     'Quelqu’un à Ross 154 cherche de l’électronique. Gros acheteur.',
 

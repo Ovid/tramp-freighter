@@ -138,7 +138,7 @@ export default {
   'game.ship.failedJob.coleRep':
     '{change, number, ::sign-except-zero} de réputation auprès de Cole',
   'game.ship.failedJob.heat':
-    '{change, number, ::sign-except-zero} de pression',
+    '{change, number, ::sign-except-zero} d’attention de Cole',
   'game.ship.eventTimeLeft':
     '{days, plural, =0 {Dernier jour} one {# jour restant} other {# jours restants}}',
   'game.ship.date': '{day}/{month}/{year}',

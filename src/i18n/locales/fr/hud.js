@@ -44,7 +44,7 @@ const FR = {
   'hud.shipStatus.engine': 'Moteur :',
   'hud.shipStatus.engineMeter': 'Moteur',
   'hud.shipStatus.lifeSupport': 'Survie :',
-  'hud.shipStatus.lifeSupportMeter': 'Système de survie',
+  'hud.shipStatus.lifeSupportMeter': 'Support vital',
   'hud.shipStatus.cargo': 'Soute :',
   'hud.shipStatus.cargoAmount': '{used}/{capacity}',
   'hud.mobile.fuel': 'Carburant {value}',

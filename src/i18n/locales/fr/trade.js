@@ -21,9 +21,9 @@ const FR = {
   'trade.panel.jobCargo': 'Cargaison de mission',
   'trade.panel.sell': 'Vendre {count}',
   'trade.panel.sellAll': 'Tout vendre ({count})',
-  'trade.panel.fence': 'Receler {count}',
-  'trade.panel.fenceAll': 'Tout receler ({count})',
-  'trade.panel.moveToHidden': 'Vers la cache',
+  'trade.panel.fence': 'Fourguer {count}',
+  'trade.panel.fenceAll': 'Tout fourguer ({count})',
+  'trade.panel.moveToHidden': 'Vers la soute cachée',
   'trade.panel.moveToRegular': 'Vers la soute',
   'trade.panel.hiddenCargo': 'Cargaison cachée',
   'trade.panel.show': 'Afficher',
@@ -43,7 +43,7 @@ const FR = {
   'trade.feedback.saleWithheld':
     'Recette : {revenue} · Part de Cole : -{withheld} · Vous recevez : {receives} (ne réduit pas votre dette)',
   'trade.feedback.fenced':
-    'Recelé pour {revenue}{authority, plural, =0 {} other { · −# Autorités}}{cut, plural, =0 {} other { · Part de Cole : -{withheld} · Vous recevez : {receives} (ne réduit pas votre dette)}}',
+    'Fourgué pour {revenue}{authority, plural, =0 {} other { · −# Autorités}}{cut, plural, =0 {} other { · Part de Cole : -{withheld} · Vous recevez : {receives} (ne réduit pas votre dette)}}',
   'trade.fence.button':
     '{label} · {credits}{authority, plural, =0 {} other { · −# Autorités}}',
   'trade.fence.buttonLabel':

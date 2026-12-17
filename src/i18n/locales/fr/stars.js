@@ -92,7 +92,7 @@ const FR = {
   'star.73': '70 d’Ophiuchus',
   'star.73.own': '70 d’Ophiuchus A',
   'star.74': '70 d’Ophiuchus B',
-  'star.75': 'Altair',
+  'star.75': 'Altaïr',
   'star.76': 'G9-38',
   'star.76.own': 'G9-38 A',
   'star.77': 'G9-38 B',

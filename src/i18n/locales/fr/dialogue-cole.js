@@ -278,13 +278,13 @@ const FR = {
     '{captainRegister, select, tu {Pourquoi avoir pris ta retraite ?} other {Pourquoi avoir pris votre retraite ?}}',
   'dialogue.vasquez_epsilon.backstory.career': 'Quelle carrière !',
   'dialogue.vasquez_epsilon.pavonis_hints':
-    'Pavonis… voilà un nom que je n’avais pas prononcé depuis des années. C’est là-bas, au-delà des routes connues. On dit que c’est riche en minerais rares, mais le voyage… il te faudrait une Extension de portée rien que pour essayer. La plupart des marchands y voient un mythe, mais j’ai vu les vieilles cartes. Un jour, quelqu’un avec le bon équipement et assez de courage fera ce voyage.',
+    'Pavonis… voilà un nom que je n’avais pas prononcé depuis des années. C’est là-bas, au-delà des routes connues. On dit que c’est riche en minerais rares, mais le voyage… il te faudrait un Extenseur de portée rien que pour essayer. La plupart des marchands y voient un mythe, mais j’ai vu les vieilles cartes. Un jour, quelqu’un avec le bon équipement et assez de courage fera ce voyage.',
   'dialogue.vasquez_epsilon.pavonis_hints.whereExtender':
-    'Où trouver une Extension de portée ?',
+    'Où trouver un Extenseur de portée ?',
   'dialogue.vasquez_epsilon.pavonis_hints.dangerous':
     'Ça a l’air d’un voyage dangereux.',
   'dialogue.vasquez_epsilon.range_extender_hint':
-    'C’est la question à un million de crédits, pas vrai ? Les Extensions de portée, c’est de la technologie militaire, strictement réglementée. Mais j’ai entendu des rumeurs… certains contacts dans les systèmes extérieurs connaîtraient quelqu’un qui connaît quelqu’un. Bâtis ta réputation, fais-toi les bons amis, et peut-être qu’un jour tu trouveras ce que tu cherches.',
+    'C’est la question à un million de crédits, pas vrai ? Les Extenseurs de portée, c’est de la technologie militaire, strictement réglementée. Mais j’ai entendu des rumeurs… certains contacts dans les systèmes extérieurs connaîtraient quelqu’un qui connaît quelqu’un. Bâtis ta réputation, fais-toi les bons amis, et peut-être qu’un jour tu trouveras ce que tu cherches.',
   'dialogue.vasquez_epsilon.range_extender_hint.appreciate':
     'Merci de m’avoir confié tout ça.',
   'dialogue.vasquez_epsilon.range_extender_hint.keepInMind':
@@ -296,7 +296,7 @@ const FR = {
   'dialogue.vasquez_epsilon.retirement_story.generous':
     '{captainRegister, select, tu {C’est très généreux de ta part.} other {C’est très généreux de votre part.}}',
   'dialogue.vasquez_epsilon.routes_to_avoid':
-    'Éviter ? Ça dépend de ton courage ! {safeSystems}, c’est à peu près ce qu’il y a de plus sûr — les pirates les laissent tranquilles la plupart du temps. Partout ailleurs à moins de {distance, number} années-lumière de Sol, c’est disputé, et les pirates y sont assez courants pour qu’on en tienne compte. Au-delà de {distance, number} années-lumière, c’est le pays des pirates. Il y a de l’argent à se faire là-bas, mais pars avec le plein et une soute que tu peux te permettre de perdre.',
+    'Éviter ? Ça dépend de ton courage ! {safeSystems}, c’est à peu près ce qu’il y a de plus sûr — les pirates les laissent tranquilles la plupart du temps. Partout ailleurs à moins de {distance, number} années-lumière de Sol, c’est une zone contestée, et les pirates y sont assez courants pour qu’on en tienne compte. Au-delà de {distance, number} années-lumière, c’est le pays des pirates. Il y a de l’argent à se faire là-bas, mais pars avec le plein et une soute que tu peux te permettre de perdre.',
   'dialogue.vasquez_epsilon.routes_to_avoid.closeToHome':
     'Je vais rester près de chez moi pour l’instant.',
   'dialogue.vasquez_epsilon.profitable_routes':

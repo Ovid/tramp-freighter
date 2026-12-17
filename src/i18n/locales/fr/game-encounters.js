@@ -4,7 +4,7 @@ export default {
   'game.combat.modifier.goodKarma': 'Bon karma',
   'game.combat.modifier.badKarma': 'Mauvais karma',
   'game.combat.modifier.crew':
-    '{tier, select, weak {Équipage faible} moderate {Équipage moyen} strong {Équipage aguerri} other {Équipage dangereux}}',
+    '{tier, select, weak {Équipage de niveau faible} moderate {Équipage de niveau modéré} strong {Équipage de niveau fort} other {Équipage dangereux}}',
   'game.combat.modifier.source':
     '{name} ({kind, select, quirk {particularité} other {amélioration}})',
   'game.combat.evasive.success':
@@ -35,7 +35,7 @@ export default {
   'game.inspection.bribeUnaffordable':
     'Pas assez de crédits pour le pot-de-vin',
   'game.inspection.cooperate':
-    '{finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspecteur se durcit. Marchandises réglementées. Il y aura une amende.} other {Inspection terminée. Tout est en ordre. L’inspecteur hoche la tête d’un air approbateur.}}',
+    '{finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspecteur se durcit. Marchandises réglementées. Il y aura une amende.} other {Contrôle terminé. Tout est en ordre. L’inspecteur hoche la tête d’un air approbateur.}}',
   'game.inspection.bribeAccepted':
     'L’inspecteur empoche vos crédits et vous fait signe de passer. Vous doutez que cela reste hors des registres.',
   'game.inspection.bribeRefused':
