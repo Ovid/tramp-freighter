@@ -154,6 +154,11 @@ const LOCKS = [
         "import { t } from '@i18n/index.js';\nt('a');\n",
       ],
       ['src/components/X.jsx', "import { t } from '@i18n';\nt('a');\n"],
+      [
+        'src/components/X.jsx',
+        "import { t } from '@/i18n/index.js';\nt('a');\n",
+      ],
+      ['src/App.jsx', "import { t } from './i18n/index.js';\nt('a');\n"],
     ],
     pass: [
       [

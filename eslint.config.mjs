@@ -83,7 +83,7 @@ const TO_FIXED_IN_UI = {
     "toFixed always writes '.'. Show decimals through an ICU message: {n, number, ::.0}.",
 };
 const BARE_T_IN_JSX = {
-  regex: '^@i18n(/index(\\.js)?)?$',
+  regex: '^(@/?|\\./)i18n(/index(\\.js)?)?$',
   importNames: ['t'],
   message:
     'Components call useT() from @hooks/useLocale.js; a bare t() does not re-render on a language switch.',
