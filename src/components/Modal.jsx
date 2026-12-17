@@ -91,7 +91,9 @@ export function Modal({
       data-modal-overlay
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        // The second click of a double-click was aimed at whatever opened the
+        // modal, such as Dock
+        if (e.target === e.currentTarget && e.detail < 2) onClose();
       }}
     >
       <div

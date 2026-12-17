@@ -64,6 +64,22 @@ describe('Modal Component', () => {
     expect(closeCalled).toBe(true);
   });
 
+  // Double-clicking Dock opens the modal under the pointer between the clicks
+  it('ignores the second click of a double-click on the overlay', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={onClose} title="T">
+        x
+      </Modal>
+    );
+
+    fireEvent.click(document.querySelector('[data-modal-overlay]'), {
+      detail: 2,
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('should not call onClose when modal content is clicked', () => {
     let closeCalled = false;
 
