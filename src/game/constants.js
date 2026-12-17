@@ -227,10 +227,11 @@ export const SHIP_CONFIG = {
       },
     },
   },
-  // A tradeoff is 'None', describes an effect in the generated effect list,
-  // or describes a real rule outside the ship effect catalogue: Smuggler's
-  // Panels' discovery penalty lives in inspection.js, and the Range
-  // Extender's single use is the Pavonis run.
+  // A tradeoff (upgrade.<id>.tradeoff in the catalog, absent when there is
+  // none) describes an effect in the generated effect list, or a real rule
+  // outside the ship effect catalogue: Smuggler's Panels' discovery penalty
+  // lives in inspection.js, and the Range Extender's single use is the
+  // Pavonis run.
   UPGRADES: {
     extended_tank: {
       cost: 30000,
