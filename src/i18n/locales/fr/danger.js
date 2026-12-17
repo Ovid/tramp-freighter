@@ -383,7 +383,7 @@ const FR = {
     'Si cela se découvre : {rep} de réputation auprès des autorités',
   'danger.negotiation.acceptName': 'Accepter l’exigence',
   'danger.negotiation.acceptCargoQuote':
-    '« D’accord, vous m’avez eu. Je paierai votre tribut. Laissez-moi juste continuer ma route. »',
+    '« D’accord, vous avez gagné. Je paierai votre tribut. Laissez-moi juste continuer ma route. »',
   'danger.negotiation.acceptCreditsQuote':
     '« Rien à bord qui vaille le coup, mais je peux payer en crédits… »',
   'danger.negotiation.varies': 'Variable',
@@ -394,7 +394,7 @@ const FR = {
   'danger.negotiation.cantPayOutcome':
     'Les pirates peuvent enlever un passager ou endommager le vaisseau',
   'danger.negotiation.say':
-    'Dire : « {option, select, counter_proposal {Et quelque chose de plus raisonnable ?} medicine_claim {Je transporte des fournitures médicales…} intel_offer {J’ai des informations qui pourraient vous intéresser…} accept_demand {D’accord, vous m’avez eu.} other {Poursuivre la négociation}} »',
+    'Dire : « {option, select, counter_proposal {Et quelque chose de plus raisonnable ?} medicine_claim {Je transporte des fournitures médicales…} intel_offer {J’ai des informations qui pourraient vous intéresser…} accept_demand {D’accord, vous avez gagné.} other {Poursuivre la négociation}} »',
   'danger.negotiation.selectPrompt':
     'Choisissez bien vos mots — votre vie pourrait en dépendre',
   'danger.outcome.closeLabel': 'Fermer le résultat de la rencontre',

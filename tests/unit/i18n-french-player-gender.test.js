@@ -78,6 +78,19 @@ const BY_PLAYER = after([
   'je reste',
 ]);
 
+// "I saw you": the participle agrees with the player as direct object. Only
+// verbs whose object is direct: "je t’ai dit" never agrees
+const SEEN = String.raw`${ADVERBS}\s+(?:vue?|eue?|prise?|surprise?|connue?|entendue?|attendue?|rencontrée?|reconnue?)(?![\p{L}])`;
+const ABOUT_PLAYER = new RegExp(
+  String.raw`(?<![\p{L}])(?:t’|vous )(?:ai|a|ont|avait|avais)${SEEN}`,
+  'giu'
+);
+// "You got me", checked only in the player's own lines
+const ABOUT_ME = new RegExp(
+  String.raw`(?<![\p{L}])m’(?:as|avez|a|ont|avait|avais|aviez)${SEEN}`,
+  'giu'
+);
+
 // Forms of address that name a gender, when used to address someone
 const ADDRESS =
   /(?<![\p{L}])(?:mon|ma) (?:pote|gars|grand|grande|beau|belle|cher|chère|vieux|vieille|petit|petite|ami|amie)(?=\s*[,!?.;…»]|$)/giu;
@@ -100,14 +113,20 @@ export function playerGenderProblems(message, isPlayerLine) {
   return [
     ...agreeing(TO_PLAYER, message),
     ...(isPlayerLine ? agreeing(BY_PLAYER, message) : []),
+    ...(message.match(ABOUT_PLAYER) ?? []),
+    ...(isPlayerLine ? (message.match(ABOUT_ME) ?? []) : []),
     ...(message.match(ADDRESS) ?? []),
     ...(message.match(TRADE) ?? []),
   ];
 }
 
-/** Message keys of what the player says: every dialogue choice */
+/** Message keys of what the player says: dialogue choices, and danger replies */
 function playerLineKeys() {
-  const keys = new Set();
+  const keys = new Set(
+    Object.keys(FR).filter((key) =>
+      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)/.test(key)
+    )
+  );
   for (const tree of Object.values(ALL_DIALOGUE_TREES)) {
     for (const node of Object.values(tree)) {
       for (const choice of node.choices ?? []) {
@@ -139,6 +158,14 @@ describe('French never gives the player a gender', () => {
     ]);
     // An NPC may describe themselves; only the player's own lines are checked
     expect(playerGenderProblems('Je suis désolée.', false)).toEqual([]);
+    expect(playerGenderProblems('Je t’ai vu piloter.', false)).toEqual([
+      't’ai vu',
+    ]);
+    expect(playerGenderProblems('Vous m’avez eu.', true)).toEqual([
+      'm’avez eu',
+    ]);
+    expect(playerGenderProblems('Tu m’as surpris.', false)).toEqual([]);
+    expect(playerGenderProblems('Je t’ai dit non.', false)).toEqual([]);
     // Words that do not agree pass
     expect(
       playerGenderProblems('Tu es fiable, et vous êtes là.', false)

@@ -358,7 +358,7 @@ const FR = {
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.think':
     '« Merci, Capitaine. J’y réfléchirai. »',
   'dialogue.vasquez_epsilon.tanaka_recommendation':
-    'Parce que je t’ai vu piloter. Tu te présentes, tu livres, tu traites les gens correctement. Ça compte plus que les diplômes, par ici. Tanaka ne fait pas facilement confiance, mais si tu lui apportes ce dont elle a besoin — de l’électronique, des médicaments — elle finira par s’ouvrir. Il faut juste de la patience.',
+    'Parce que j’ai vu comment tu pilotes. Tu réponds présent, tu livres, tu traites les gens correctement. Ça compte plus que les diplômes, par ici. Tanaka ne fait pas facilement confiance, mais si tu lui apportes ce dont elle a besoin — de l’électronique, des médicaments — elle finira par s’ouvrir. Il faut juste de la patience.',
   'dialogue.vasquez_epsilon.tanaka_recommendation.confidence':
     '« Merci pour cette marque de confiance. »',
   'dialogue.vasquez_epsilon.tanaka_recommendation.headThere':
