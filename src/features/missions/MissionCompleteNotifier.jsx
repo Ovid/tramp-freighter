@@ -73,33 +73,18 @@ export function MissionCompleteNotifier() {
   const current = completable[currentIndex];
   if (!current) return null;
 
-  const handleComplete = () => {
+  const handleCollect = () => {
+    // Before the claim, which can be refused or throw on a corrupt job: this
+    // modal has no other way out, so staying would trap them at the station
+    setCurrentIndex(currentIndex + 1);
     const result = completeMission(current.id);
-    if (!result.success) {
-      notificationCtx?.showError(result.reason);
-      return;
-    }
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < completable.length) {
-      setCurrentIndex(nextIndex);
-    } else {
-      setCompletable([]);
-    }
-  };
-
-  const handleDismiss = () => {
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < completable.length) {
-      setCurrentIndex(nextIndex);
-    } else {
-      setCompletable([]);
-    }
+    if (!result.success) notificationCtx?.showError(result.reason);
   };
 
   return (
     <Modal
       isOpen={true}
-      onClose={handleDismiss}
+      onClose={handleCollect}
       title={t('jobs.complete.title')}
       showCloseButton={false}
     >
@@ -170,10 +155,7 @@ export function MissionCompleteNotifier() {
           })()}
       </div>
       <div className={modalStyles.modalActions}>
-        <button className={modalStyles.modalCancel} onClick={handleDismiss}>
-          {t('jobs.complete.later')}
-        </button>
-        <button className={modalStyles.modalConfirm} onClick={handleComplete}>
+        <button className={modalStyles.modalConfirm} onClick={handleCollect}>
           {t('jobs.complete.collect')}
         </button>
       </div>
