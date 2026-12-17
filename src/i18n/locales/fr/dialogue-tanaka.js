@@ -208,7 +208,7 @@ export default {
   'dialogue.tanaka_barnards.research_supply.line.mid1':
     '{register, select, tu {« Rien ne t’y obligeait. Mais je ne prétendrai pas que cela n’aide pas. »} other {« Rien ne vous y obligeait. Mais je ne prétendrai pas que cela n’aide pas. »}}',
   'dialogue.tanaka_barnards.research_supply.line.mid2':
-    '« Cela m’épargne des semaines de paperasse de réquisition. Appréciable. »',
+    '« Cela m’épargne des semaines de paperasse de réquisition. Merci. »',
   'dialogue.tanaka_barnards.research_supply.line.low1':
     '« Bonne qualité. Cela servira pour le réseau de couplage. »',
   'dialogue.tanaka_barnards.research_supply.line.low2':

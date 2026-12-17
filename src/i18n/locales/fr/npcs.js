@@ -54,7 +54,7 @@ const FR = {
   'npc.vasquez_epsilon.tip.0':
     'L’Étoile de Barnard a toujours besoin de minerai. Station minière, tu comprends.',
   'npc.vasquez_epsilon.tip.1':
-    'Sirius paie rubis sur l’ongle pour le luxe. Du beau monde, là-bas.',
+    'Sirius paie le prix fort pour le luxe. Du beau monde, là-bas.',
   'npc.vasquez_epsilon.tip.2':
     'La ligne de Procyon rapporte bien, si tu peux te payer le carburant.',
 

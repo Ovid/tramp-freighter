@@ -51,7 +51,7 @@ const FR = {
   'game.quest.tanaka.deliverTo': 'Livrer au système {system}',
   'game.quest.tanaka.repairEngine': 'Réparer le moteur à {value, number} %',
   'game.quest.tanaka.repairHull': 'Réparer la coque à {value, number} %',
-  'game.quest.tanaka.payDebt': 'Rembourser la dette de Cole',
+  'game.quest.tanaka.payDebt': 'Rembourser votre dette envers Cole',
   'game.quest.tanaka.earn': 'Gagner {amount}',
   'game.quest.tanaka.raiseTrust': 'Porter la confiance de Tanaka à {value}',
   'game.debt.aboveMaxDraw': 'Montant supérieur au retrait maximal',

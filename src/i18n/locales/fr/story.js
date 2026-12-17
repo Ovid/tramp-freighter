@@ -88,7 +88,7 @@ export default {
   'epilogue.reputation.default':
     'Le réseau continue sans vous. Certains se souviendront de votre nom, d’autres non. Mais vous avez traversé le vide. Vous avez réussi le saut impossible. Et ça, personne ne pourra vous l’enlever.',
   'epilogue.reflection.good':
-    'Vous avez choisi la voie la plus difficile plus souvent qu’à votre tour. Aidé quand vous auriez pu passer votre chemin. Donné quand vous auriez pu prendre. Delta du Paon a le goût d’une récompense, pas d’une simple destination.',
+    'Le plus souvent, vous avez choisi la voie la plus difficile. Aidé quand vous auriez pu passer votre chemin. Donné quand vous auriez pu prendre. Delta du Paon a le goût d’une récompense, pas d’une simple destination.',
   'epilogue.reflection.bad':
     'Vous avez survécu. Dans le vide entre les étoiles, la survie est une morale en soi. Chacun de vos choix vous a permis de continuer à voler. Et vous avez volé plus loin que quiconque ne l’aurait cru possible.',
   'epilogue.reflection.neutral':

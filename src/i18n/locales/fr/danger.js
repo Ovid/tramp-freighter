@@ -418,7 +418,7 @@ export default {
   'danger.outcome.fuelChange': '{change, number, ::+!} carburant',
   'danger.outcome.percentChange': '{change, number, ::+!} %',
   'danger.outcome.moralHeading': 'Moralité',
-  'danger.outcome.factionHeading': 'Réputation des factions',
+  'danger.outcome.factionHeading': 'Réputation auprès des factions',
   'danger.outcome.faction':
     '{faction, select, authorities {Autorités} traders {Marchands} outlaws {Hors-la-loi} civilians {Civils} other {{faction}}}',
   'danger.outcome.currentStandingLabel': 'Réputation actuelle :',

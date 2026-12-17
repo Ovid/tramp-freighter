@@ -344,7 +344,7 @@ const FR = {
     '« Des systèmes à me recommander ? »',
   'dialogue.vasquez_epsilon.explore_more.getOut': '« J’y vais. »',
   'dialogue.vasquez_epsilon.barnards_engineer':
-    '« Ton vaisseau a un propulseur Tanaka Mark III, non ? Il paraît que la fille du concepteur travaille à Barnard. Une ingénieure, Tanaka — elle fait des modifications de propulseurs. » Vasquez se penche vers toi. « Des ingénieurs comme ça, ça ne court pas les rues. Ça vaut le coup d’aller te présenter. »',
+    '« Ton vaisseau a un propulseur Tanaka Mark III, non ? Il paraît que la fille du concepteur travaille à Barnard. Une ingénieure, Tanaka — elle fait des modifications de propulseurs. » Vasquez se penche vers vous. « Des ingénieurs comme ça, ça ne court pas les rues. Ça vaut le coup d’aller te présenter. »',
   'dialogue.vasquez_epsilon.barnards_engineer.lookUp':
     '« J’irai la voir la prochaine fois que je passerai à Barnard. »',
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':

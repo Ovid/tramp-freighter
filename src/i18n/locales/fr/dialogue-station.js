@@ -328,7 +328,7 @@ export default {
   'dialogue.liu_wolf359.request_storage.decline':
     'Merci de veiller sur un autre joueur.',
   'dialogue.liu_wolf359.retrieve_cargo':
-    'Récupérer ta planque ? *file vers l’arrière-salle* Pas de souci, partenaire. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
+    'Récupérer ton magot ? *file vers l’arrière-salle* Pas de souci, partenaire. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
   'dialogue.liu_wolf359.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
 };

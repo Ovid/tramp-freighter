@@ -29,7 +29,7 @@ export default {
   'repair.panel.repairAll': 'Tout réparer ({cost})',
   'repair.panel.emergencyPatch': 'Rafistolage d’urgence',
   'repair.panel.emergencyWarning':
-    'Réparations de fortune jusqu’à l’état de vol minimal. Compte {days, plural, one {# jour} other {# jours}} par système.{passengers, select, yes { Le retard va mécontenter vos passagers (tarif réduit).} other {}}',
+    'Réparations de fortune jusqu’à l’état de vol minimal. Comptez {days, plural, one {# jour} other {# jours}} par système.{passengers, select, yes { Le retard va mécontenter vos passagers (tarif réduit).} other {}}',
   'repair.panel.patchButton':
     'Rafistoler : {system} (+{days, plural, one {# jour} other {# jours}})',
   'repair.panel.cannibalizeHeading': 'Cannibaliser des systèmes',
