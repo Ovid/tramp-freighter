@@ -66,7 +66,7 @@ const FR = {
   'endgame.credits.disclaimer3': 'serait purement fortuite.',
   'endgame.credits.thankYou': 'MERCI D’AVOIR JOUÉ',
   'endgame.credits.quote':
-    '« Les étoiles ne se souviennent pas de vous. Les gens entre elles, peut-être. »',
+    '« Les étoiles ne se souviendront pas de vous. Les gens qui vivent entre elles, peut-être. »',
   'endgame.endCredits.yourShip': 'Votre vaisseau',
   'endgame.endCredits.andIntroducing': 'Et pour la première fois à l’écran',
   'endgame.endCredits.asItself': 'dans son propre rôle',
@@ -85,7 +85,8 @@ const FR = {
   'endgame.epilogue.jobsCompleted': 'Missions accomplies :',
   'endgame.epilogue.trustedNpcs': 'PNJ « De confiance » ou mieux :',
   'endgame.epilogue.cargoHauled': 'Cargaison transportée :',
-  'endgame.epilogue.units': '{count, plural, one {# unité} other {# unités}}',
+  'endgame.epilogue.units':
+    '{count, plural, one {{count} unité} other {{count} unités}}',
   'endgame.epilogue.jumpsMade': 'Sauts effectués :',
   'endgame.epilogue.credits': 'Générique',
   'endgame.pavonisRun.title': 'POINT DE NON-RETOUR',

@@ -81,7 +81,7 @@ export default {
   'endgame.epilogue.jobsCompleted': 'Jobs completed:',
   'endgame.epilogue.trustedNpcs': 'NPCs at Trusted or higher:',
   'endgame.epilogue.cargoHauled': 'Cargo hauled:',
-  'endgame.epilogue.units': '{count, number} units',
+  'endgame.epilogue.units': '{count} units',
   'endgame.epilogue.jumpsMade': 'Jumps made:',
   'endgame.epilogue.credits': 'Credits',
   'endgame.pavonisRun.title': 'POINT OF NO RETURN',
