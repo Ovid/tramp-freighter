@@ -55,7 +55,7 @@ export default {
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Bonjour ! Votre approche professionnelle des opérations de la station est rafraîchissante. Comment vont vos affaires ?',
   'dialogue.kim_tau_ceti.greeting.warm':
-    'Bon retour à la station Tau de la Baleine. J’ai remarqué votre souci des procédures en bonne et due forme. Qu’est-ce qui vous amène aujourd’hui ?',
+    'Vous revoilà à la station Tau de la Baleine. J’ai remarqué votre souci des procédures en bonne et due forme. Qu’est-ce qui vous amène aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.neutral':
     'Bienvenue à la station Tau de la Baleine. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
@@ -84,7 +84,7 @@ export default {
   'dialogue.osman_luyten.greeting.repayLoan': 'Je veux rembourser mon prêt.',
   'dialogue.osman_luyten.greeting.leave': 'Rien pour l’instant. À plus tard.',
   'dialogue.osman_luyten.trading_business':
-    'Le commerce, c’est savoir lire le courant, tu vois ? Les marchés respirent : ils gonflent, se contractent, changent avec les courants. L’argent malin suit les tendances, mais l’argent plus malin les devance. C’est pas juste acheter bas et vendre haut : c’est savoir quand la marée va tourner.',
+    'Le commerce, c’est savoir lire le courant, tu vois ? Les marchés respirent : ils gonflent, se contractent, changent avec les courants. Les malins suivent les tendances, mais les plus malins les devancent. C’est pas juste acheter bas et vendre haut : c’est savoir quand la marée va tourner.',
   'dialogue.osman_luyten.trading_business.readPatterns':
     'Comment tu lis les tendances du marché ?',
   'dialogue.osman_luyten.trading_business.competition':
@@ -111,7 +111,7 @@ export default {
   'dialogue.osman_luyten.price_crashes.waitOrMove':
     'Attendre ou vendre ailleurs. Malin.',
   'dialogue.osman_luyten.market_unpredictable':
-    'Tu l’as dit ! Les marchés peuvent se retourner plus vite qu’un vaisseau dans un puits gravitationnel. C’est pour ça qu’il faut plusieurs angles : une cargaison diversifiée, des routes souples, des contacts solides. Ne mets jamais tous tes crédits dans un seul coup, même s’il a l’air juteux. Le vide est plein de négociants qui l’ont appris à leurs dépens.',
+    'Tu l’as dit ! Les marchés peuvent se retourner plus vite qu’un vaisseau dans un puits gravitationnel. C’est pour ça qu’il faut plusieurs cordes à son arc : une cargaison diversifiée, des routes souples, des contacts solides. Ne mets jamais tous tes crédits dans un seul coup, même s’il a l’air juteux. Le vide est plein de négociants qui l’ont appris à leurs dépens.',
   'dialogue.osman_luyten.market_unpredictable.diversify':
     'Diversifier, c’est malin.',
   'dialogue.osman_luyten.market_unpredictable.thanks': 'Bon conseil. Merci.',
@@ -134,7 +134,7 @@ export default {
   'dialogue.osman_luyten.greeting.friendly':
     'Hé, ravie de te revoir ! Tu commences à vraiment sentir les marchés. J’aime ça, chez quelqu’un du métier. Qu’est-ce qui t’amène ?',
   'dialogue.osman_luyten.greeting.warm':
-    'De retour pour un peu d’action, hein ? Je respecte ça. Les marchés ont été intéressants, ces temps-ci. C’est quoi, ton angle ?',
+    'De retour pour un peu d’action, hein ? Je respecte ça. Les marchés ont été intéressants, ces temps-ci. C’est quoi, ton plan ?',
   'dialogue.osman_luyten.greeting.neutral':
     'Encore quelqu’un qui vient faire fortune dans le commerce. Le secteur a de la place pour tout le monde… si on sait ce qu’on fait. Qu’est-ce qu’il te faut ?',
   'dialogue.osman_luyten.greeting.loanDueToday':
@@ -302,7 +302,7 @@ export default {
   'dialogue.liu_wolf359.repay_loan.later':
     'Il me faut plus de temps pour réunir la somme.',
   'dialogue.liu_wolf359.greeting.family':
-    'Hé, l’as des tables ! Bon retour à ma table. T’as maintenant le cran de jouer dans la cour des grands. Qu’est-ce qu’on joue aujourd’hui, partenaire ?',
+    'Hé, l’as des tables ! Te revoilà à ma table. T’as maintenant le cran de jouer dans la cour des grands. Qu’est-ce qu’on joue aujourd’hui, partenaire ?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Tiens, tiens ! Regarde qui a appris à jouer les probabilités. Tu y prends vraiment goût, au jeu, pas vrai ? Qu’est-ce qui t’amène dans le coin de Lucky ?',
   'dialogue.liu_wolf359.greeting.friendly':
@@ -322,7 +322,7 @@ export default {
   'dialogue.liu_wolf359.repay_loan':
     'Un remboursement ? *sourit et vérifie son registre* {amount, number} crédits, pile à l’heure. J’aime les joueurs qui savent quand encaisser et régler leurs dettes. Ça montre que tu comprends le jeu : c’est pas que les gros gains, c’est rester dans la partie.',
   'dialogue.liu_wolf359.request_storage':
-    'Entreposer ta cargaison ? Pas de problème, l’artiste. J’ai de la place sécurisée dans l’arrière-salle : jusqu’à {limit, number} unités, à l’abri des doigts collants et des regards indiscrets. Vois ça comme un service entre joueurs. Faut parfois planquer ses gains avant la prochaine grosse partie, pas vrai ?',
+    'Entreposer ta cargaison ? Pas de problème, l’artiste. J’ai de la place sécurisée dans l’arrière-salle : jusqu’à {limit, number} unités, à l’abri des chapardeurs et des regards indiscrets. Vois ça comme un service entre joueurs. Faut parfois planquer ses gains avant la prochaine grosse partie, pas vrai ?',
   'dialogue.liu_wolf359.request_storage.confirm':
     'Ça m’aiderait vraiment dans mon jeu.',
   'dialogue.liu_wolf359.request_storage.decline':

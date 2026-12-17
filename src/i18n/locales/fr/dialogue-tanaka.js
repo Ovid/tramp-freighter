@@ -254,7 +254,7 @@ export default {
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
     '« T’es encore là ? Le générique est passé. L’histoire est finie. Tu t’attends à quoi, au juste ? »',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
-    '« Oh, te revoilà. La plupart des gens comprennent le message quand le générique défile. Toi, apparemment, t’es pas la plupart des gens. »',
+    '« Oh, te revoilà. La plupart des gens comprennent le message quand le générique défile. Toi, apparemment, t’es pas comme la plupart des gens. »',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':
     '« Sérieusement ? Qu’est-ce que tu fais encore là ? Tu vis dans les menus, c’est ça ? C’est ton truc ? »',
   'dialogue.yumi_delta_pavonis.greeting.line.later':

@@ -66,7 +66,7 @@ const FR = {
   'dialogue.cole_sol.defiant_response.heated':
     '{register, select, tu {De la défiance. Comme c’est rafraîchissant. Et comme c’est stupide. Tu sembles oublier qui tient le registre. Un seul appel de ma part, et chaque station du secteur gèle tes comptes. Choisis tes prochains mots avec le plus grand soin.} other {De la défiance. Comme c’est rafraîchissant. Et comme c’est stupide. Vous semblez oublier qui tient le registre. Un seul appel de ma part, et chaque station du secteur gèle vos comptes. Choisissez vos prochains mots avec le plus grand soin.}}',
   'dialogue.cole_sol.defiant_response.neutral':
-    '{register, select, tu {Des menaces ? Je traite en faits. Fait : tu me dois de l’argent. Fait : j’ai des ressources qui te manquent. Fait : la coopération nous sert mieux tous les deux que l’affrontement. Réfléchis bien à ta position.} other {Des menaces ? Je traite en faits. Fait : vous me devez de l’argent. Fait : j’ai des ressources qui vous manquent. Fait : la coopération nous sert mieux tous les deux que l’affrontement. Réfléchissez bien à votre position.}}',
+    '{register, select, tu {Des menaces ? Je m’en tiens aux faits. Fait : tu me dois de l’argent. Fait : j’ai des ressources qui te manquent. Fait : la coopération nous sert mieux tous les deux que l’affrontement. Réfléchis bien à ta position.} other {Des menaces ? Je m’en tiens aux faits. Fait : vous me devez de l’argent. Fait : j’ai des ressources qui vous manquent. Fait : la coopération nous sert mieux tous les deux que l’affrontement. Réfléchissez bien à votre position.}}',
   'dialogue.cole_sol.defiant_response.cold':
     '{register, select, tu {Des menaces ? De ta part ? J’ai ruiné des hommes qui avaient plus de crédits et plus de relations que tu n’en auras jamais. La coopération est ta seule option viable. Médite cela.} other {Des menaces ? De votre part ? J’ai ruiné des hommes qui avaient plus de crédits et plus de relations que vous n’en aurez jamais. La coopération est votre seule option viable. Méditez cela.}}',
   'dialogue.cole_sol.defiant_response.apologize':
@@ -116,7 +116,7 @@ const FR = {
   'dialogue.cole_sol.comply_demand.done':
     '{captainRegister, select, tu {Considère que c’est fait.} other {Considérez que c’est fait.}}',
   'dialogue.cole_sol.debt_cleared':
-    '{register, select, tu {Maintenant que ton ardoise est effacée, je vais te confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait valoir ton temps, maintenant que tu es libre.} other {Maintenant que votre ardoise est effacée, je vais vous confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait valoir votre temps, maintenant que vous êtes libre.}}',
+    '{register, select, tu {Maintenant que ton ardoise est effacée, je vais te confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait mériter ton attention, maintenant que tu es libre.} other {Maintenant que votre ardoise est effacée, je vais vous confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait mériter votre attention, maintenant que vous êtes libre.}}',
   'dialogue.cole_sol.debt_cleared.aboutEngineer':
     '{captainRegister, select, tu {Dis-m’en plus sur cette ingénieure.} other {Dites-m’en plus sur cette ingénieure.}}',
   'dialogue.cole_sol.debt_cleared.futureBusiness':
