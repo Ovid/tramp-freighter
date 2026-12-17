@@ -13,7 +13,7 @@ const FR = {
   'finance.panel.interestRateWithGoodwill':
     '{percent, number} % tous les {period, plural, one {jours} other {# jours}} (−{discount, number} %, faveur de Cole)',
   'finance.panel.nextInterest': 'Prochains intérêts :',
-  'finance.panel.notApplicable': 'N/D',
+  'finance.panel.notApplicable': 'Sans objet',
   'finance.panel.coleAttention': 'Attention de Cole :',
   'finance.panel.heatLow': 'Faible',
   'finance.panel.heatMedium': 'Moyenne',

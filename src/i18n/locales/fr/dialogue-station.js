@@ -216,7 +216,7 @@ const FR = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Il me faut plus de temps pour réunir la somme.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Tiens, regarde qui revoilà ! Tu as fait tes preuves en vrai pro, capitaine. Cette station tourne mieux avec des gens comme toi. Qu’est-ce qu’il te faut ?',
+    'Tiens, regarde qui revoilà ! Tu as prouvé ton professionnalisme, capitaine. Cette station tourne mieux avec des gens comme toi. Qu’est-ce qu’il te faut ?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Content de vous revoir, capitaine. Votre approche professionnelle des opérations de la station est notée. Que puis-je faire pour vous aujourd’hui ?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -327,7 +327,7 @@ const FR = {
   'dialogue.liu_wolf359.request_storage.confirm':
     'Ça m’aiderait vraiment dans mon jeu.',
   'dialogue.liu_wolf359.request_storage.decline':
-    'Merci de veiller sur un autre joueur.',
+    'Merci. Entre joueurs, on se serre les coudes.',
   'dialogue.liu_wolf359.retrieve_cargo':
     'Récupérer ton magot ? *file vers l’arrière-salle* Pas de souci, partenaire. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
   'dialogue.liu_wolf359.retrieve_cargo.decline':

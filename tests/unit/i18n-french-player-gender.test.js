@@ -95,9 +95,10 @@ const ABOUT_ME = new RegExp(
 const ADDRESS =
   /(?<![\p{L}])(?:mon|ma) (?:pote|gars|grand|grande|beau|belle|cher|chère|vieux|vieille|petit|petite|ami|amie)(?=\s*[,!?.;…»]|$)/giu;
 
-// "A captain", "a pilot", "a stranger": the article genders the player
+// "A captain", "a fellow player", "a real pro": the article or adjective
+// genders the player
 const TRADE =
-  /(?<![\p{L}])(?:un|une) (?:capitaine|pilote|inconnue?)(?![\p{L}])/giu;
+  /(?<![\p{L}])(?:(?:un|une) (?:autre )?(?:capitaine|pilote|inconnue?|joueur|joueuse)|vraie? pro)(?![\p{L}])/giu;
 
 /** Every word in text that agrees with whoever a verb in pattern describes */
 const agreeing = (pattern, text) =>
@@ -153,6 +154,12 @@ describe('French never gives the player a gender', () => {
     expect(
       playerGenderProblems('Un conseil pour un capitaine ?', false)
     ).toEqual(['un capitaine']);
+    expect(
+      playerGenderProblems('Merci d’aider un autre joueur.', true)
+    ).toEqual(['un autre joueur']);
+    expect(playerGenderProblems('Du travail de vrai pro.', false)).toEqual([
+      'vrai pro',
+    ]);
     expect(playerGenderProblems('Je suis désolé.', true)).toEqual([
       'Je suis désolé',
     ]);

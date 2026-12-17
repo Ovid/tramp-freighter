@@ -20,7 +20,7 @@ const FR = {
   'dialogue.rodriguez_procyon.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.rodriguez_procyon.greeting.family':
-    'Tiens, tiens ! Regarde qui revoilà. Ta belle te traite bien, j’espère ? C’est une bonne, je le vois à la façon dont tu prends soin d’elle. Qu’est-ce que le vieux Rusty peut faire pour toi aujourd’hui ?',
+    'Tiens, tiens ! Regarde qui revoilà. Ta belle te traite bien, j’espère ? C’est un sacré bon vaisseau, je le vois à la façon dont tu en prends soin. Qu’est-ce que le vieux Rusty peut faire pour toi aujourd’hui ?',
   'dialogue.rodriguez_procyon.greeting.trusted':
     'Content de te revoir, capitaine. Ta belle a meilleure mine à chaque passage. Tu apprends à la traiter comme il faut. Qu’est-ce qui t’amène à l’atelier ?',
   'dialogue.rodriguez_procyon.greeting.friendly':
@@ -183,7 +183,7 @@ const FR = {
   'dialogue.chen_barnards.authority_advice.goodAdvice':
     'Bon conseil. Merci de l’avertissement.',
   'dialogue.chen_barnards.authority_advice.hardToStayClean':
-    'Parfois, ils ne facilitent pas la tâche pour rester dans les clous.',
+    'Parfois, elles ne facilitent pas la tâche à qui veut rester dans les clous.',
   'dialogue.chen_barnards.good_karma_response':
     'Ça fait plaisir à entendre. Secteur a besoin de plus de gens comme ça. Trop de capitaines pensent qu’à eux. Quand t’aides les autres, ça se sait. Ça change la façon dont les gens te voient.',
   'dialogue.chen_barnards.good_karma_response.lookOut':
