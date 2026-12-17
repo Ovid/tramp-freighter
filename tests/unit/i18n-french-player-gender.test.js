@@ -82,8 +82,9 @@ const BY_PLAYER = after([
 const ADDRESS =
   /(?<![\p{L}])(?:mon|ma) (?:pote|gars|grand|grande|beau|belle|cher|chère|vieux|vieille|petit|petite|ami|amie)(?=\s*[,!?.;…»]|$)/giu;
 
-// "A captain", "a pilot": the masculine article on the player's own trade
-const TRADE = /(?<![\p{L}])(?:un|une) (?:capitaine|pilote)(?![\p{L}])/giu;
+// "A captain", "a pilot", "a stranger": the article genders the player
+const TRADE =
+  /(?<![\p{L}])(?:un|une) (?:capitaine|pilote|inconnue?)(?![\p{L}])/giu;
 
 /** Every word in text that agrees with whoever a verb in pattern describes */
 const agreeing = (pattern, text) =>

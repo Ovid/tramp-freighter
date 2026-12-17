@@ -7,7 +7,7 @@ export default {
   'instructions.goal.debt':
     'Seul problème : vous devez cent mille crédits à Marcus Cole, et la patience n’est pas son fort. Les intérêts courent. Consultez le menu {finance} dans n’importe quelle station avant que les conditions ne vous prennent de court.',
   'instructions.goal.reputation':
-    'Commercez avec habileté, remboursez la dette et bâtissez-vous une réputation. Les marchands qui tiennent le plus longtemps ici ne sont pas seulement riches : ils connaissent les bonnes personnes. On parle de routes au-delà des couloirs connus, mais personne ne les confiera à un inconnu. Gagnez votre place.',
+    'Commercez avec habileté, remboursez la dette et bâtissez-vous une réputation. Les marchands qui tiennent le plus longtemps ici ne sont pas seulement riches : ils connaissent les bonnes personnes. On parle de routes au-delà des couloirs connus, mais personne ne les confiera à n’importe qui. Gagnez votre place.',
   'instructions.goal.clearDebt':
     'Réglez votre dette, et le secteur pourrait bien {more}.',
   'instructions.goal.clearDebtMore':
