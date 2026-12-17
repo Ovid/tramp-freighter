@@ -46,3 +46,11 @@ the symbol is the catalog key.
 
 **Report:** list each one under "Agents dispatched" as `Language (<code>)`, with a
 status like the other lenses.
+
+## Discard log
+
+Append to `paad/logs/agentic-review.md` every finding an agent raised that the
+verifier rejected. Begin each run with a heading naming the branch, the commit
+and the date. For each rejected finding give the lens, the file and line (or
+catalog key), the claim, and why the verifier rejected it. Commit the log with
+the review report.
