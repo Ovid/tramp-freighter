@@ -233,11 +233,22 @@ describe('migrateFromV6ToV7', () => {
 });
 
 describe('a 7.x save', () => {
-  it('is refused when a mission has no text the game can build', () => {
+  // Cargo or a passenger is enough to build a title, but a job of a type the
+  // game doesn't know could be accepted and never completed
+  it.each([
+    ['cargo', { missionCargo: { good: 'grain', quantity: 5 } }],
+    ['a passenger', { passenger: { name: 'Ada', type: 'family', line: 0 } }],
+    ['nothing', {}],
+  ])('is refused for a mission of unknown type carrying %s', (_, load) => {
     const game = createRealGame();
     const save = structuredClone(game.state);
     save.missions.board = [
-      { id: 'odd_1', type: 'unknown', requirements: { destination: 0 } },
+      {
+        id: 'odd_1',
+        type: 'unknown',
+        requirements: { destination: 0 },
+        ...load,
+      },
     ];
     expect(findStructureProblem(save)).toBe(
       'missions.board[0] has no text: No text for mission type unknown'

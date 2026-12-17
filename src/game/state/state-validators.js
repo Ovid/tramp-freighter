@@ -836,6 +836,11 @@ function hasMissionText(job) {
 function missionTextProblem(job) {
   try {
     const fields = /** @type {MissionTextFields} */ (job);
+    // missionText goes by what the job carries, but only these types can be
+    // completed
+    if (!['delivery', 'passenger'].includes(fields.type)) {
+      return `No text for mission type ${fields.type}`;
+    }
     missionText(fields);
     if (fields.type === 'passenger') passengerLine(fields);
     return null;
