@@ -1,7 +1,7 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
-import { ALL_NPCS } from '@game/data/npc-data.js';
+import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 import FR from '@i18n/locales/fr/index.js';
 
 /**
@@ -48,7 +48,9 @@ describe('French at the family tier', () => {
       .filter(
         ([key]) =>
           (key.startsWith(`dialogue.${id}.`) ||
-            key.startsWith(`npc.${id}.tip.`)) &&
+            key.startsWith(`npc.${id}.tip.`) ||
+            (id === FATHER_OKONKWO.id &&
+              key.startsWith('game.config.okonkwo.'))) &&
           shownAtFamily(id, key)
       )
       .filter(([, message]) => {

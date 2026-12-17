@@ -62,17 +62,17 @@ export default {
     'Échec de la sauvegarde — votre progression risque d’être perdue',
 
   'game.config.okonkwo.gave.0':
-    'Ils appellent ça de l’accaparement. Moi, j’appelle ça de la miséricorde. Portez-le à qui en a besoin, et tenez-le à l’abri du regard des inspecteurs.',
+    '{register, select, tu {Ils appellent ça de l’accaparement. Moi, j’appelle ça de la miséricorde. Porte-le à qui en a besoin, et tiens-le à l’abri du regard des inspecteurs.} other {Ils appellent ça de l’accaparement. Moi, j’appelle ça de la miséricorde. Portez-le à qui en a besoin, et tenez-le à l’abri du regard des inspecteurs.}}',
   'game.config.okonkwo.gave.1':
-    'Prenez ceci. Les malades ne demandent pas dans quelle zone ils sont nés.',
+    '{register, select, tu {Prends ceci. Les malades ne demandent pas dans quelle zone ils sont nés.} other {Prenez ceci. Les malades ne demandent pas dans quelle zone ils sont nés.}}',
   'game.config.okonkwo.gave.2':
-    'Un peu de médicaments pour la route. Allez avec Dieu, et avec prudence.',
+    '{register, select, tu {Un peu de médicaments pour la route. Va avec Dieu, et avec prudence.} other {Un peu de médicaments pour la route. Allez avec Dieu, et avec prudence.}}',
   'game.config.okonkwo.gaveExtra.0':
     'Plus que d’habitude aujourd’hui. Le Seigneur pourvoit, et les donateurs aussi, semble-t-il.',
   'game.config.okonkwo.gaveExtra.1':
-    'Prenez ce dont nous pouvons nous passer. Quelqu’un, là-bas, en a plus besoin que nos étagères.',
+    '{register, select, tu {Prends ce dont nous pouvons nous passer. Quelqu’un, là-bas, en a plus besoin que nos étagères.} other {Prenez ce dont nous pouvons nous passer. Quelqu’un, là-bas, en a plus besoin que nos étagères.}}',
   'game.config.okonkwo.noRoom.0':
-    'J’avais des médicaments pour vous, mais votre soute est pleine. La prochaine fois, gardez un peu de place pour la miséricorde.',
+    '{register, select, tu {J’avais des médicaments pour toi, mais ta soute est pleine. La prochaine fois, garde un peu de place pour la miséricorde.} other {J’avais des médicaments pour vous, mais votre soute est pleine. La prochaine fois, gardez un peu de place pour la miséricorde.}}',
   'game.config.okonkwo.noRoom.1':
     'Pas de place ? Alors ces provisions restent ici, où elles feront tout autant de bien.',
 };

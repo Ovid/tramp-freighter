@@ -5,7 +5,12 @@ import {
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
 } from '@game/constants.js';
-import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
+import {
+  ALL_NPCS,
+  FATHER_OKONKWO,
+  formsOfAddress,
+  getNPCData,
+} from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
@@ -571,7 +576,8 @@ export class NPCManager extends BaseManager {
   giveOkonkwoGift(systemId) {
     if (systemId !== FATHER_OKONKWO.system) return null;
 
-    const tier = this.getRepTier(this.getNPCRep(FATHER_OKONKWO.id));
+    const rep = this.getNPCRep(FATHER_OKONKWO.id);
+    const tier = this.getRepTier(rep);
     const extraOdds = OKONKWO_EXTRA_ODDS[tier.id];
     if (!extraOdds) return null;
 
@@ -604,7 +610,12 @@ export class NPCManager extends BaseManager {
     let lines = GAVE;
     if (qty === 0) lines = NO_ROOM;
     else if (qty > 1) lines = GAVE_EXTRA;
-    const line = t(pickRandomFrom(lines, () => rng.next()));
+    // Outside a conversation, so nothing else supplies the form of address
+    const { register } = formsOfAddress(FATHER_OKONKWO, rep);
+    const line = t(
+      pickRandomFrom(lines, () => rng.next()),
+      { register }
+    );
 
     if (qty > 0) {
       const cargo = this.capabilities.getShipCargo().map((s) => ({ ...s }));

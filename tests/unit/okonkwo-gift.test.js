@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OKONKWO_GIFT_CONFIG } from '@game/constants.js';
-import { t } from '@i18n/index.js';
+import { setLocale, t } from '@i18n/index.js';
 import { createRealGame } from '../test-utils.js';
 
 const ROSS_154 = 11;
@@ -72,6 +72,16 @@ describe("Father Okonkwo's gift", () => {
       seen.add(arrive(day).qty);
     }
     expect([...seen].sort()).toEqual(allowed);
+  });
+
+  it.each([
+    [30, /(?<!\p{L})(?:vous|votre|portez|prenez|allez|gardez)(?!\p{L})/iu],
+    [90, /(?<!\p{L})(?:toi|ta|porte-le|prends|va|garde)(?!\p{L})/iu],
+  ])('in French, at rep %i, speaks as he does in conversation', (rep, form) => {
+    setLocale('fr');
+    game.npcManager.ensureNPCState(OKONKWO).rep = rep;
+    const lines = Array.from({ length: 50 }, (_, day) => arrive(day + 1).line);
+    expect(lines.some((line) => form.test(line))).toBe(true);
   });
 
   it('cannot be rerolled by reloading the same day', () => {
