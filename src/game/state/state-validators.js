@@ -911,8 +911,8 @@ function isValidPreferences(preferences) {
 
 // The dock offer reads these fields, and a throw there is swallowed by the
 // event handler, so a bad save would silently suppress every dock narrative.
-// Its reward names are checked as an active job's are, since taking the
-// favor makes it one.
+// Its reward names, text and cargo are checked as an active job's are, since
+// taking the favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
@@ -923,7 +923,24 @@ function isValidFavorMission(mission) {
     isNumber(mission.destination.systemId) &&
     isPlainObject(mission.requirements) &&
     isNumber(mission.requirements.destination) &&
-    isNumber(mission.requirements.deadline)
+    isNumber(mission.requirements.deadline) &&
+    hasMissionText(mission) &&
+    isAbsentOr(mission.missionCargo, isStowable)
+  );
+}
+
+/**
+ * Whether a job's cargo can go in the hold: taking the job makes it a stack,
+ * and a bad stack gets the save refused at the next load
+ * @param {unknown} cargo
+ */
+function isStowable(cargo) {
+  return (
+    isPlainObject(cargo) &&
+    findStackProblem(
+      { good: cargo.good, qty: cargo.quantity, buyPrice: 0 },
+      'missionCargo'
+    ) === null
   );
 }
 
