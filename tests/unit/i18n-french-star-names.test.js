@@ -13,9 +13,17 @@ describe('French messages', () => {
     .map((key) => EN[key]);
   const prose = Object.entries(FR).filter(([key]) => !key.startsWith('star.'));
 
+  // French text has only the curly apostrophe, English star names the straight
+  const names = (text, english) => text.replaceAll('’', "'").includes(english);
+
+  it('finds an English name written with a French apostrophe', () => {
+    expect(renamed).toContain("Barnard's Star");
+    expect(names('Cap sur Barnard’s Star.', "Barnard's Star")).toBe(true);
+  });
+
   it.each(renamed)('never name %s in English', (english) => {
     const offending = prose
-      .filter(([, text]) => text.includes(english))
+      .filter(([, text]) => names(text, english))
       .map(([key]) => key);
     expect(offending).toEqual([]);
   });
