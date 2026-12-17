@@ -390,6 +390,17 @@ describe('DangerWarningDialog', () => {
       expect(mockOnCancel).toHaveBeenCalledTimes(1);
     });
 
+    it('keeps the Escape it closes on from later listeners', () => {
+      const later = vi.fn();
+      renderDangerWarningDialog();
+      document.addEventListener('keydown', later);
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      document.removeEventListener('keydown', later);
+
+      expect(later).not.toHaveBeenCalled();
+    });
+
     it('leaves Escape to a modal stacked over it', () => {
       const mockOnCancel = vi.fn();
       const onModalClose = vi.fn();

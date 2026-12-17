@@ -54,6 +54,9 @@ export function Modal({
     const handleEscape = (event) => {
       // A modal stacked over this one takes the key
       if (event.key === 'Escape' && isTopFocusTrap(dialogRef)) {
+        // React can remove the overlay before the next document listener
+        // runs, and the station menu undocks when it sees no overlay
+        event.stopImmediatePropagation();
         onClose();
       }
     };

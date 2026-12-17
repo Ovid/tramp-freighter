@@ -136,6 +136,24 @@ describe('Modal Component', () => {
     expect(closeBottom).not.toHaveBeenCalled();
   });
 
+  // Closing removes the overlay that tells a panel underneath to stand down,
+  // so a listener that ran next would close the panel (or undock) as well
+  it('keeps the Escape it closes on from later listeners', () => {
+    const later = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={() => {}} title="T">
+        x
+      </Modal>
+    );
+    document.addEventListener('keydown', later);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'a' });
+    document.removeEventListener('keydown', later);
+
+    expect(later.mock.calls.map(([event]) => event.key)).toEqual(['a']);
+  });
+
   it('should prevent body scroll when modal is open', () => {
     const { unmount } = render(
       <Modal isOpen={true} onClose={() => {}} title="Test">
