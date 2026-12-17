@@ -1,4 +1,4 @@
-import { useT } from '@hooks/useLocale.js';
+import { useLocale, useT } from '@hooks/useLocale.js';
 
 import styles from './BootFailure.module.css';
 
@@ -9,8 +9,10 @@ import styles from './BootFailure.module.css';
  */
 export function BootFailure({ error }) {
   const t = useT();
+  // App sets the page's lang, and it never mounts on this path
+  const locale = useLocale();
   return (
-    <div className={styles.bootFailure}>
+    <div lang={locale} className={styles.bootFailure}>
       <h1>{t('app.boot.title')}</h1>
       <p>{t('app.boot.message')}</p>
       {/* The player is asked to report it, so it stays as thrown */}

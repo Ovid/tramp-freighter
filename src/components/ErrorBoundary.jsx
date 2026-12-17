@@ -37,13 +37,13 @@ function ErrorFallback({ error, errorInfo, onReload }) {
       {error && (
         <div className={styles.errorBox}>
           <strong>{t('components.errorBoundary.errorLabel')}</strong>{' '}
-          {error.toString()}
+          <span lang="en">{error.toString()}</span>
           {errorInfo && (
             <details className={styles.stack}>
               <summary className={styles.stackSummary}>
                 {t('components.errorBoundary.componentStack')}
               </summary>
-              <pre className={styles.stackTrace}>
+              <pre lang="en" className={styles.stackTrace}>
                 {errorInfo.componentStack}
               </pre>
             </details>

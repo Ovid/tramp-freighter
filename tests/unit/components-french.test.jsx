@@ -42,6 +42,8 @@ describe('shared components in French', () => {
     expect(
       screen.getByRole('button', { name: 'Recharger l’application' })
     ).toBeTruthy();
+    // The raw error stays English, so a screen reader must not read it as French
+    expect(screen.getByText('Error: boom').lang).toBe('en');
   });
 
   it('Modal and ConfirmModal', () => {

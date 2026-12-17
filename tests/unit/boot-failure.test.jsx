@@ -16,4 +16,15 @@ describe('BootFailure', () => {
     expect(screen.getByText('Erreur :')).toBeInTheDocument();
     expect(screen.getByText('reactor breach')).toBeInTheDocument();
   });
+
+  // App sets the page's lang, and it never mounts when boot fails
+  it('marks its text as the active language, and the raw error as English', () => {
+    setLocale('fr');
+    render(<BootFailure error={new Error('reactor breach')} />);
+
+    expect(screen.getByText('Erreur :').closest('[lang]').lang).toBe('fr');
+    expect(screen.getByText('reactor breach').closest('[lang]').lang).toBe(
+      'en'
+    );
+  });
 });
