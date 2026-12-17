@@ -70,3 +70,35 @@ Report: `paad/code-reviews/ovid-i18n-2026-12-17-07-55-04-ad41972.md`
 - **Spec Compliance**, `src/game/game-dialogue.js:72`, part of S8
   - **Claim:** a choice with neither `text` nor `textKey` renders as an empty button.
   - **Why rejected:** `validateAllDialogueTrees()` runs when a game starts and throws on such a choice.
+
+## ovid/i18n at 49d9dd8a, 2026-12-17
+
+Report: `paad/code-reviews/ovid-i18n-2026-12-17-08-34-00-49d9dd8a.md`
+
+### Rejected in full
+
+None.
+
+### Rejected in part (the rest of the finding is in the report)
+
+- **Contract & Integration**, `vite.config.js:25-27`, part of S7
+  - **Claim:** the branch takes the app chunk past the size limit, so every build now warns.
+  - **Why rejected:** `main` already builds at 708 kB and prints the same warning. The branch makes the chunk much larger, but didn't cross the line.
+- **Security**, `package.json:47`, part of S1
+  - **Claim:** the bug class is Security.
+  - **Why rejected:** a missing licence notice doesn't help an attacker. Classed as Contract.
+- **Security**, `src/game/state/state-validators.js:116` and `:836-851`, part of S3 and S2
+  - **Claim:** the bug class is Security.
+  - **Why rejected:** the only way in is the player's own save in their own browser. Classed as Error Handling, as S7 was in the previous review.
+- **Spec Compliance**, `src/game/utils/display-names.js:34`, part of S5
+  - **Claim:** this is the only visible English change that no document promises.
+  - **Why rejected:** S4 and S6 are two more.
+- **Spec Compliance**, `docs/plans/2026-12-15-i18n-design.md:97`, part of S10
+  - **Claim:** all four rows should simply say `requirements.destination`.
+  - **Why rejected:** Cole's offer and the job board's route check do read `destination.systemId`, so row 97 must name both.
+- **Language (fr)**, `dialogue.liu_wolf359.request_storage.decline` (`dialogue-station.js:330`), part of S11
+  - **Claim:** the fix is "Merci. Entre gens de la table, on se serre les coudes."
+  - **Why rejected:** "gens de la table" isn't idiomatic, and Liu has just said "entre joueurs".
+- **Language (fr)**, `dialogue.rodriguez_procyon.greeting.family` (`dialogue-traders.js:23`), part of S13
+  - **Claim:** keep "tu prends soin d’elle" after "un sacré bon vaisseau".
+  - **Why rejected:** "elle" would follow a masculine noun. "Tu en prends soin" avoids it.
