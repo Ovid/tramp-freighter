@@ -44,9 +44,9 @@ const FR = {
   'danger.combat.returnFireSuccess':
     'Ennemi repoussé, -{hull} % de coque, {rep} de réputation auprès des hors-la-loi',
   'danger.combat.returnFireFailure':
-    'Lourds dégâts (-{hull} % de coque), perte de toute la cargaison et de {credits}',
+    'Lourds dégâts (-{hull} % de coque), perte de la cargaison de la soute et de {credits}',
   'danger.combat.returnFireFailureJobs':
-    'Lourds dégâts (-{hull} % de coque), perte de toute la cargaison et de {credits}, missions échouées : {jobs}',
+    'Lourds dégâts (-{hull} % de coque), perte de la cargaison de la soute et de {credits}, missions échouées : {jobs}',
   'danger.combat.dumpCargoName': 'Larguer la cargaison',
   'danger.combat.dumpCargoType': 'Sacrifice',
   'danger.combat.dumpCargoDescription':
@@ -444,7 +444,7 @@ const FR = {
   'danger.pirate.fightSuccess':
     'Succès : dégâts légers à la coque (-{hull} %), pirates repoussés, {rep} de réputation auprès des hors-la-loi',
   'danger.pirate.fightFailure':
-    'Échec : lourds dégâts à la coque (-{hull} %), perte de toute la cargaison et de {credits}',
+    'Échec : lourds dégâts à la coque (-{hull} %), perte de la cargaison de la soute et de {credits}',
   'danger.pirate.fleeDescription':
     'Tenter de fuir grâce aux manœuvres d’évitement et à la puissance du moteur.',
   'danger.pirate.evasiveChanceLabel': 'Réussite de l’évitement :',
