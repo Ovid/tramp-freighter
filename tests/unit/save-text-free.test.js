@@ -68,10 +68,10 @@ const saved = (game) => {
 };
 
 /**
- * A session with every mission kind on the board, in an active slot, as a
- * pending Cole favor and as a failure notice; salvaged cargo; and an open
- * encounter after a failed flee. Earlier saves hold the full board and an
- * open distress call.
+ * A session with every mission kind on the board, in an active slot and as a
+ * failure notice; salvaged cargo; and an open encounter after a failed flee.
+ * Earlier saves hold the full board, a Cole favor pending and then accepted,
+ * and an open distress call.
  */
 function sessionSaves(seed, seenTemplates) {
   const game = createRealGame({ seed });
@@ -86,6 +86,9 @@ function sessionSaves(seed, seenTemplates) {
   const favor = game.debtManager.generateFavorMission();
   seenTemplates.add(favor.templateId);
   game.state.player.finance.pendingFavor = { mission: favor, mandatory: false };
+  const pendingSave = saved(game);
+  game.debtManager.acceptFavor();
+  const activeSave = saved(game);
 
   // Past the first job's deadline, so its failure notice is pending
   const [first] = game.getActiveMissions();
@@ -103,26 +106,41 @@ function sessionSaves(seed, seenTemplates) {
   game.startEncounter(PIRATE);
   const fled = game.chooseEncounterOption('flee');
   return {
-    saves: [boardSave, distressSave, saved(game)],
+    saves: [boardSave, pendingSave, activeSave, distressSave, saved(game)],
     fleeFailed: fled.kind === 'continued',
   };
 }
+
+/** Which kind of job a saved active mission is */
+const kindOf = (mission) =>
+  mission.source === 'cole'
+    ? 'cole'
+    : mission.passenger
+      ? 'passenger'
+      : 'cargo';
 
 describe('a save', () => {
   it('holds no display text', () => {
     const seen = new Set();
     const offenders = new Set();
+    const activeKinds = new Set();
+    let pendingFavors = 0;
     let fleeFailed = false;
     for (const seed of SEEDS) {
       const result = sessionSaves(seed, seen);
       fleeFailed ||= result.fleeFailed;
       for (const save of result.saves) {
+        for (const m of save.missions.active) activeKinds.add(kindOf(m));
+        if (save.player.finance.pendingFavor) pendingFavors++;
         for (const path of strings(save)) {
           if (!ALLOWED.some((re) => re.test(path))) offenders.add(path);
         }
       }
     }
     expect(seen).toEqual(new Set(COLE_FAVOR_MISSIONS.map((m) => m.id)));
+    // Not per seed: some boards offer no passenger job
+    expect(activeKinds).toEqual(new Set(['cargo', 'passenger', 'cole']));
+    expect(pendingFavors).toBe(SEEDS.length);
     expect(fleeFailed).toBe(true);
     expect([...offenders].sort()).toEqual([]);
   });
