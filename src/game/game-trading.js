@@ -84,8 +84,8 @@ export class TradingSystem {
       activeEvents
     );
     if (eventMod !== 1.0) {
-      // Only a surplus counts: if buying raised the price, goods bought at the
-      // event could be sold back to it for a profit on a later visit.
+      // Capped at 1 so buying can't push the price above the event price. Goods
+      // sold here can still be bought back cheaper, as at any market.
       const surplusMod = Math.min(
         1.0,
         TradingSystem.getLocalModifier(system.id, goodType, marketConditions)

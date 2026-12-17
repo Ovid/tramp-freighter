@@ -150,7 +150,7 @@ export class InspectionManager extends BaseManager {
    *
    * @param {number} rng - Random number (0-1) for hidden cargo discovery
    * @param {{cooperated?: boolean}} [options] - cooperated is false when the
-   *   inspection follows a failed bribe, which earns no goodwill
+   *   inspection follows a failed bribe or escape, which earns no goodwill
    * @returns Inspection outcome
    */
   resolveInspectionCooperate(rng, { cooperated = true } = {}) {
