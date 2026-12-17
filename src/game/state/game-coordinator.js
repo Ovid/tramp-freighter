@@ -594,6 +594,7 @@ export class GameCoordinator {
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
       buildDistressCall: () => this.distressManager.buildDistressCall(),
+      retargetColeFavor: () => this.debtManager.retargetPendingFavor(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
       startEncounter: (data) => this.startEncounter(data),
       emit: (...args) => this.emit(...args),
@@ -654,7 +655,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
-      starData: this.starData,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.requireState().achievements,

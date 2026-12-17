@@ -539,7 +539,6 @@
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {function(string): void} setNarrativeFlag
  */
 
@@ -647,6 +646,8 @@
  *   Delegates to DistressManager (seeded roll)
  * @property {() => import('@game/state/game-state').DistressCall} buildDistressCall
  *   Delegates to DistressManager (no roll)
+ * @property {function(): void} retargetColeFavor
+ *   Delegates to DebtManager
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
