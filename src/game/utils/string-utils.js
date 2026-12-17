@@ -138,5 +138,6 @@ export function formatCredits(amount) {
  * @returns {number}
  */
 export function toPercent(fraction) {
-  return Math.round(fraction * 100);
+  // + 0 turns -0 into 0: a message would print its sign, "-0%"
+  return Math.round(fraction * 100) + 0;
 }
