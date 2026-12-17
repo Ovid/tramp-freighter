@@ -22,18 +22,6 @@ event frequency before changing it, because more events will fire.
 
 Found during pushback on `docs/plans/2026-11-25-navigation-sphere-plan.md`.
 
-## Missions in old saves still name "L 726-8 A" and similar
-
-Missions store their destination name when created. A save made before
-multi-star primaries were renamed keeps text such as "Cargo Run:
-Registered Freight to L 726-8 A" until the mission ends. Cosmetic only; no
-new mission uses the old name.
-
-Possible fix: none needed, or resolve the name from the destination id at
-display time.
-
-Found during UAT of `docs/plans/2026-11-25-navigation-sphere-plan.md`.
-
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
