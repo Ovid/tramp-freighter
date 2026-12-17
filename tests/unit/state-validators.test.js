@@ -689,7 +689,8 @@ describe('State Validators Module', () => {
     });
 
     it('should filter out unknown quirk IDs', () => {
-      partialState.ship.quirks = ['unknown_quirk'];
+      // Every object inherits 'constructor', so it must not pass as a known id
+      partialState.ship.quirks = ['unknown_quirk', 'constructor'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -699,7 +700,7 @@ describe('State Validators Module', () => {
     });
 
     it('should filter out unknown upgrade IDs', () => {
-      partialState.ship.upgrades = ['unknown_upgrade'];
+      partialState.ship.upgrades = ['unknown_upgrade', 'constructor'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 

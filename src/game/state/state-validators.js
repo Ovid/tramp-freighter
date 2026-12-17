@@ -117,7 +117,7 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
   /** @type {string[]} */
   const validatedIds = [];
   for (const configId of configIds) {
-    if (validConfigs[configId]) {
+    if (Object.hasOwn(validConfigs, configId)) {
       validatedIds.push(configId);
     } else {
       console.warn(
