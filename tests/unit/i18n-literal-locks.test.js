@@ -34,6 +34,11 @@ describe('the selectors', () => {
     ['a percent in a template', 'const a = (v) => `+${v}%`;'],
     ['a browser-locale number', 'const a = (n) => n.toLocaleString();'],
     ['a fixed-language list', "const a = new Intl.ListFormat('en');"],
+    ['an undefined locale', 'const a = (n) => n.toLocaleString(undefined);'],
+    [
+      'an undefined locale with options',
+      'const a = new Intl.NumberFormat(undefined, {});',
+    ],
     [
       'text inside a key case',
       "switch (e.key) {\n  case 'Enter':\n    say('Docking now');\n}",
@@ -43,6 +48,10 @@ describe('the selectors', () => {
     ['an exported function', "export function f() {\n  return 'Sold out';\n}"],
     ['a slash between values', 'const a = (f, c) => <p>{f} / {c}</p>;'],
     ['a slash in a template', 'const a = (f, c) => `${f}/${c}`;'],
+    ['a slash in a join', "const a = (x) => x.join(' / ');"],
+    ['a slash added between values', "const a = (f, c) => f + ' / ' + c;"],
+    ['glue added between values', "const a = (l, v) => l + ': ' + v;"],
+    ['a percent added to a value', "const a = (v) => v + '%';"],
   ])('catches %s', async (_name, code) => {
     expect(await lint(code)).toBeGreaterThan(0);
   });

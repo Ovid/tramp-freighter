@@ -24,6 +24,10 @@ const LOCALE_BOUND = [
   "CallExpression[callee.property.name='toLocaleString'][arguments.0.type='Literal']",
   "NewExpression[callee.object.name='Intl'][arguments.length=0]",
   "NewExpression[callee.object.name='Intl'][arguments.0.type='Literal']",
+  // The type check matters: a call such as getLocale() has no name, which
+  // esquery reads as 'undefined' too
+  "CallExpression[callee.property.name='toLocaleString'][arguments.0.type='Identifier'][arguments.0.name='undefined']",
+  "NewExpression[callee.object.name='Intl'][arguments.0.type='Identifier'][arguments.0.name='undefined']",
 ];
 // Attributes a player never sees or hears
 const SILENT_ATTR =
@@ -70,6 +74,7 @@ const SELECTORS = [
   `JSXAttribute[name.name!=${SILENT_ATTR}] > Literal[value=/[A-Za-z]/]`,
   `TemplateLiteral[expressions.length>0] > TemplateElement[value.raw=${GLUE}]${NOT_SHOWN}`,
   `CallExpression[callee.property.name='join'] > Literal[value=${GLUE}]${NOT_SHOWN}`,
+  `BinaryExpression[operator='+'] > Literal[value=${GLUE}]${NOT_SHOWN}`,
   `JSXText[value=${GLUE}]`,
   ...LOCALE_BOUND,
 ];
@@ -92,11 +97,14 @@ const slashGlue = {
       if (context.sourceCode.getAncestors(node).some(isDevText)) return;
       context.report({ node, message: 'English shown to the player' });
     };
+    const checkLiteral = (node) => check(node, String(node.value));
     return {
       JSXText: (node) => check(node, node.value),
       TemplateElement(node) {
         if (node.parent.expressions.length > 0) check(node, node.value.raw);
       },
+      "CallExpression[callee.property.name='join'] > Literal": checkLiteral,
+      "BinaryExpression[operator='+'] > Literal": checkLiteral,
     };
   },
 };
