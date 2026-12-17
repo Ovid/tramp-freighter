@@ -183,7 +183,6 @@ export default {
   'danger.distress.reconsider': 'Reconsider',
   'danger.distress.prompt':
     'The distress signal continues to broadcast. What will you do?',
-  'danger.inspection.fleeLabel': 'Flee inspection',
   'danger.inspection.title': 'Customs Inspection',
   'danger.inspection.statusHeading': 'Inspection Status',
   'danger.inspection.typeLabel': 'Inspection Type:',

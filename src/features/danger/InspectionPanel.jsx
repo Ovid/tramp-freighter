@@ -160,13 +160,6 @@ export function InspectionPanel({ inspection, onChoice }) {
       aria-modal="true"
       aria-labelledby="inspection-panel-title"
     >
-      <button
-        className={styles.closeBtn}
-        onClick={() => onChoice('flee')}
-        aria-label={t('danger.inspection.fleeLabel')}
-      >
-        ×
-      </button>
       <h2 id="inspection-panel-title">{t('danger.inspection.title')}</h2>
 
       <div className={styles.inspectionContent}>

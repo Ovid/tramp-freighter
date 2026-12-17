@@ -193,7 +193,6 @@ const FR = {
   'danger.distress.reconsider': 'Réfléchir encore',
   'danger.distress.prompt':
     'Le signal de détresse continue d’émettre. Que faites-vous ?',
-  'danger.inspection.fleeLabel': 'Fuir le contrôle',
   'danger.inspection.title': 'Contrôle douanier',
   'danger.inspection.statusHeading': 'État du contrôle',
   'danger.inspection.typeLabel': 'Type de contrôle :',

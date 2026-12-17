@@ -28,7 +28,7 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       upgrades: [],
       quirks: [],
     });
-    game.state.player.credits = 1000;
+    game.state.player.credits = 10000;
   });
 
   it('PirateEncounterPanel close button triggers flee', () => {
@@ -43,16 +43,18 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     expect(onChoice).toHaveBeenCalledWith('flee');
   });
 
-  it('InspectionPanel close button triggers flee', () => {
-    const { container } = render(
+  // A failed escape from customs costs a fine and the cargo, so it must be
+  // chosen by name
+  it('InspectionPanel has no close button, only its three choices', () => {
+    const { container, getAllByRole } = render(
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={onChoice}
       />
     );
-    const closeBtn = container.querySelector('.close-btn');
-    fireEvent.click(closeBtn);
-    expect(onChoice).toHaveBeenCalledWith('flee');
+    expect(container.querySelector('.close-btn')).toBeNull();
+    getAllByRole('button').forEach((button) => fireEvent.click(button));
+    expect(onChoice.mock.calls).toEqual([['cooperate'], ['bribe'], ['flee']]);
   });
 
   it('DistressCallPanel close button triggers ignore', () => {
