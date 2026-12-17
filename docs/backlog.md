@@ -74,13 +74,12 @@ Found during UAT on 2026-11-30.
 ## Tanaka hints don't say what they need
 
 `dock_barnards_pre_tanaka` says "visit more systems" without the number (10),
-and nothing on screen counts visited systems. Tanaka's "Bring supplies"
-doesn't name the goods (5 electronics or medicine), and nothing says the
-donated goods are unpaid.
+and nothing on screen counts visited systems. Nothing says the goods donated
+to Tanaka are unpaid.
 
 Found during UAT on 2026-11-30.
 
-More: during the 7-day supply cooldown she still says "Bring supplies" and the option is silently missing. At trust 100
+More: during the 7-day supply cooldown the option is silently missing; her low-trust line only hints at the wait. At trust 100
 the donation still takes 5 goods and gives nothing, with no warning. The Stage 2 and Stage 3 offers never name the reward
 (₡3,000 and Advanced Sensors; ₡2,000), which appears only after accepting. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 

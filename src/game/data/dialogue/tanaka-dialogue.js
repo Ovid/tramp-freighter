@@ -1,4 +1,8 @@
-import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import {
+  ENDGAME_CONFIG,
+  REPUTATION_BOUNDS,
+  TANAKA_SUPPLY_CONFIG,
+} from '@game/constants.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { t } from '@i18n/index.js';
 
@@ -22,7 +26,11 @@ const REQUIREMENT_HINTS = {
 function getRequirementHint(context, nextStage) {
   const [first] = context.getUnmetRequirements('tanaka', nextStage);
   return first
-    ? t(REQUIREMENT_HINTS[first], { credits: ENDGAME_CONFIG.VICTORY_CREDITS })
+    ? t(REQUIREMENT_HINTS[first], {
+        credits: ENDGAME_CONFIG.VICTORY_CREDITS,
+        quantity: TANAKA_SUPPLY_CONFIG.QUANTITY,
+        days: TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS,
+      })
     : null;
 }
 

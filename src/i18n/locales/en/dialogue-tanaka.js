@@ -193,7 +193,7 @@ export default {
   'dialogue.tanaka_barnards.hint.credits':
     '"What I have in mind isn\'t cheap. You\'ll need at least {credits, number} credits before we proceed." She glances at your ship. "Keep trading."',
   'dialogue.tanaka_barnards.hint.rep':
-    '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."',
+    '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. We\'ll get there." She glances at a thinning shelf. "I go through electronics faster than I can requisition them. Medicine too. {quantity, number} units of either lasts me {days, number} days."',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '"Every delivery gets me closer. I won\'t forget that."',
   'dialogue.tanaka_barnards.research_supply.line.high2':
