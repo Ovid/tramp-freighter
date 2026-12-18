@@ -317,7 +317,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `openModalCount` is gone: Modal's overlay carries `data-scroll-lock`, and a closing modal unlocks the page only when no such overlay remains, so the lock reads the DOM instead of a mirror count (the other `data-modal-overlay` panels never lock scroll, hence a separate marker). `withParams` throws when its callback returns a promise, the case where the params would be lost mid-callback. `locale` stays a module global on purpose: it is the external store `useSyncExternalStore` subscribes to, one language per page
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** a9a5bfb6
 
 ### [F-14] Construction order relies on late-bound lambdas
 - **Category:** 27 Temporal coupling

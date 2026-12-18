@@ -2,10 +2,33 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { aliases, css, define } from './shared-config.js';
 
+/**
+ * Adds a Content-Security-Policy meta tag to the built page: everything loads
+ * from the page's own origin. A meta tag, not a header, because `make deploy`
+ * copies files to a static host whose headers we don't control. Build only:
+ * the dev server injects inline scripts and styles.
+ * @type {import('vite').Plugin}
+ */
+const contentSecurityPolicy = {
+  name: 'content-security-policy',
+  apply: 'build',
+  transformIndexHtml: () => [
+    {
+      tag: 'meta',
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content:
+          "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      },
+      injectTo: 'head-prepend',
+    },
+  ],
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
-  plugins: [react()],
+  plugins: [react(), contentSecurityPolicy],
   define,
   css,
   resolve: {
