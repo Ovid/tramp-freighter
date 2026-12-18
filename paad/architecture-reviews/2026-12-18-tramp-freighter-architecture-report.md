@@ -384,6 +384,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** The report counted three places; there were four, since `findStructureProblem` also held a hand-written type check per optional field. `OPTIONAL_SAVE_FIELDS` (`state-validators.js`) now declares the 15 plain optional fields (path, type check, load default) once. `findStructureProblem` checks them per section, and `addStateDefaults` fills them first through `fillOptionalFields`, replacing about 13 hand-written checks and 15 fills. `tests/unit/optional-save-fields.test.js` requires a new game to set every row and pins each check's message. DEVELOPMENT.md says what a new field needs: one row, its type and its new-game value. What loads is unchanged; the 23-case safety net passes as written. Not covered: section merges (`createDefault*`), repairs (price knowledge, capacities, mission cargo, finance fields, `pendingArrival`) and the `game-state.d.ts` type stay hand-written. When a save has several problems, the first one reported within a section can differ from before
 - **Status date:** 2026-12-19 UTC
+- **Status commit:** 881360fb
 
 ### [F-19] Emitter and subscriber payload contracts are declared separately
 - **Category:** 24 Inconsistent API contracts
