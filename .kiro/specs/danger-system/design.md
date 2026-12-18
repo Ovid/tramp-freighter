@@ -234,7 +234,9 @@ New React components for encounter resolution:
 ## Data Models
 
 The tuning values live in `src/game/constants.js`, the one source of truth.
-This spec does not copy them, so balance changes need no edit here.
+This spec does not copy the config objects. The Correctness Properties below
+do state the current values, so a balance change must also update the
+property that states the value it changes.
 
 | Area | Object in `src/game/constants.js` |
 |---|---|
