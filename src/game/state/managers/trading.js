@@ -138,8 +138,9 @@ export class TradingManager extends BaseManager {
       currentSystemId,
       currentDay
     );
-    this.capabilities.updateCredits(credits - totalCost);
+    // The cargo write can refuse the hold, so it goes before the charge
     this.capabilities.updateCargo(newCargo);
+    this.capabilities.updateCredits(credits - totalCost);
 
     // Update market conditions: negative quantity creates deficit (raises prices)
     // Feature: deterministic-economy, Requirements 4.1, 4.2
@@ -353,6 +354,11 @@ export class TradingManager extends BaseManager {
     const totalRevenue = quantity * unitPrice;
     const profitMargin = unitPrice - stack.buyPrice;
 
+    // The cargo write can refuse the hold, so it goes before any payment
+    this.capabilities.updateCargo(
+      TradingSystem.removeFromCargoStack(cargo, stackIndex, quantity)
+    );
+
     // Apply Cole's lien withholding before crediting player
     const { withheld } = this.capabilities.applyTradeWithholding(totalRevenue);
     const playerReceives = totalRevenue - withheld;
@@ -363,10 +369,6 @@ export class TradingManager extends BaseManager {
     this.capabilities.updateStats('cargoHauled', quantity);
     this.capabilities.updateStats('creditsEarned', totalRevenue);
     this.capabilities.checkAchievements();
-
-    this.capabilities.updateCargo(
-      TradingSystem.removeFromCargoStack(cargo, stackIndex, quantity)
-    );
 
     // Update market conditions: positive quantity creates surplus (lowers prices)
     // Feature: deterministic-economy, Requirements 4.1, 4.2

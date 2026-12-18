@@ -607,6 +607,9 @@ export class ShipManager extends BaseManager {
       cargoIndex,
       qty
     );
+    // Check the second hold now: if it were refused after the first write,
+    // the moved units would be in neither hold
+    refuseUnloadableStacks(to, 'hiddenCargo');
     this.updateCargo(from);
     this.updateHiddenCargo(to);
 
@@ -669,6 +672,9 @@ export class ShipManager extends BaseManager {
       hiddenIndex,
       qty
     );
+    // Check the second hold now: if it were refused after the first write,
+    // the moved units would be in neither hold
+    refuseUnloadableStacks(to, 'cargo');
     this.updateHiddenCargo(from);
     this.updateCargo(to);
 
