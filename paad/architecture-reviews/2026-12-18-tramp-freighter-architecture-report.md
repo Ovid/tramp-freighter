@@ -248,6 +248,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. DEVELOPMENT.md's table says every state mutation goes through `useGameAction()` or a feature hook. Several components call mutating coordinator methods directly. Compared line by line, the bypass skips nothing, because the hooks are pure pass-throughs. The docs and the code disagree, and the hook layer adds no behaviour. `useGameAction` also exposes a raw `updateCredits` setter that no UI code uses.
 - **Evidence:** `src/features/narrative/NarrativeEventPanel.jsx:49` (`game.resolveNarrativeChoice`); `src/features/navigation/CameraControls.jsx:66,114` (`game.setPreference`); `src/App.jsx:282,303,316,336,443,448,471` (`initNewGame`, `updateShipName`, `dock`, `undock`, `markVictory`, `enterPostCredits`); `DEVELOPMENT.md:122,132`; `src/hooks/useGameAction.js:79`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The docs now match the code: the UI writes by calling the coordinator's methods on `useGame()`, and the coordinator gates them. Deleted `useGameAction` and the seven `use*Actions` hooks (all pass-throughs, `dock`/`undock`/`updateCredits` unused) and moved their 14 consumers to `game.x()`; `repair` became `repairShipSystem` and `dismissRestrictedHint` an inline `setPreference('restrictedExplained', true)`. Deleted the tests that pinned only the hook layer; the refuel-emits-events property moved to `actions-trigger-events.property.test.js` and calls the game. CLAUDE.md, DEVELOPMENT.md and AGENTS.md updated. Not done: a type that keeps dev-only setters (`setCredits`, `devTeleport`) out of ordinary screens, which neither the old hooks nor this change enforce
+- **Status date:** 2026-12-18 10:08 UTC
+- **Status commit:** (this commit)
 
 ### [F-8] Star and wormhole data are partly injected and partly imported
 - **Category:** 23 Dependency injection misuse

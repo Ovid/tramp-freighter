@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
@@ -37,19 +37,13 @@ export function RefuelPanel({ onClose }) {
   useGameEvents(REFUEL_DISPLAY_EVENTS);
 
   // Get action methods
-  const {
-    refuel,
-    validateRefuel,
-    getMaxRefuel,
-    getFuelPrice,
-    getBestServiceDiscount,
-  } = useGameAction();
-  const fuelPrice = getFuelPrice(currentSystem);
+  const game = useGame();
+  const fuelPrice = game.getFuelPrice(currentSystem);
 
   // Shown only; the game applies the discount when it prices and charges
-  const bestDiscount = getBestServiceDiscount('refuel');
+  const bestDiscount = game.getBestServiceDiscount('refuel');
 
-  const maxRefuel = getMaxRefuel();
+  const maxRefuel = game.getMaxRefuel();
 
   // Slider amount (UI-only state), starting at the quick-buy amount or the
   // most the player can take, whichever is less
@@ -58,7 +52,7 @@ export function RefuelPanel({ onClose }) {
   );
 
   // The game prices the refuel, so the panel shows exactly what it charges
-  const finalValidation = validateRefuel(amount);
+  const finalValidation = game.validateRefuel(amount);
   const finalTotalCost = finalValidation.cost;
   const totalCost = finalValidation.fullCost;
 
@@ -82,7 +76,7 @@ export function RefuelPanel({ onClose }) {
    */
   const handleConfirm = () => {
     if (finalValidation.valid && amount > 0) {
-      refuel(amount);
+      game.refuel(amount);
       // Reset amount after successful refuel
       setAmount(0);
     }

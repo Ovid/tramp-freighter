@@ -13,8 +13,8 @@ import { StarmapProvider } from '../src/context/StarmapContext.jsx';
  * hooks and components.
  *
  * This wrapper provides the GameCoordinator context and mobile detection context
- * to components under test, enabling them to use useGame, useGameEvent,
- * useGameAction, and useMobile hooks.
+ * to components under test, enabling them to use useGame, useGameEvent
+ * and useMobile hooks.
  *
  * Used with React Testing Library's renderHook and render functions.
  *

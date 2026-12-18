@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { SHIP_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { starName, upgradeText } from '@game/utils/display-names.js';
@@ -8,7 +9,6 @@ import {
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
@@ -50,8 +50,7 @@ export function UpgradesPanel({ onClose }) {
   const starData = useStarData();
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
-
+  const game = useGame();
   const [pendingUpgradeId, setPendingUpgradeId] = useState(
     /** @type {string|null} */ (null)
   );
@@ -81,7 +80,7 @@ export function UpgradesPanel({ onClose }) {
   const handleConfirmPurchase = () => {
     if (!pendingUpgradeId) return;
 
-    const purchaseOutcome = purchaseUpgrade(pendingUpgradeId);
+    const purchaseOutcome = game.purchaseUpgrade(pendingUpgradeId);
 
     if (purchaseOutcome.success) {
       setShowConfirmation(false);
@@ -108,7 +107,7 @@ export function UpgradesPanel({ onClose }) {
     const effectsText = formatShipEffects(upgrade.effects);
     const text = upgradeText(upgradeId);
     const hasTradeoff = text.tradeoff !== null;
-    const validation = validateUpgradePurchase(upgradeId);
+    const validation = game.validateUpgradePurchase(upgradeId);
 
     return (
       <div key={upgradeId} className={styles.upgradeCard}>

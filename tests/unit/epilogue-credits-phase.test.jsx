@@ -12,8 +12,8 @@ import { Epilogue } from '../../src/features/endgame/Epilogue.jsx';
 import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: () => ({
+vi.mock('../../src/context/GameContext', () => ({
+  useGame: () => ({
     getEpilogueData: () => [
       { id: 'arrival', text: 'Test arrival text' },
       {
@@ -36,11 +36,6 @@ vi.mock('../../src/hooks/useGameAction', () => ({
       cargoHauled: 200,
       jumpsCompleted: 50,
     }),
-  }),
-}));
-
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
     getShip: () => ({ name: 'Test Ship' }),
     getAllNPCs: () => ALL_NPCS,
   }),

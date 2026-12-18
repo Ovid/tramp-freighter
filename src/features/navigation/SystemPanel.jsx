@@ -18,7 +18,6 @@ import {
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
-import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useT } from '@hooks/useLocale.js';
@@ -86,7 +85,6 @@ export function SystemPanel({
   const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(PREVIEW_JUMP_EVENTS);
-  const { executeJump } = useGameAction();
   const notifications = useNotificationContext();
   const { selectStarById } = useStarmap();
   const dangerZone = useDangerZone(viewingSystemId);
@@ -177,7 +175,7 @@ export function SystemPanel({
 
     // The panel is already closed, so a toast is the only place to say why.
     try {
-      const result = await executeJump(viewingSystemId);
+      const result = await game.executeJump(viewingSystemId);
       if (result && !result.success) {
         notifications?.showError(
           t('navigation.systemPanel.jumpFailed', { reason: result.reason })

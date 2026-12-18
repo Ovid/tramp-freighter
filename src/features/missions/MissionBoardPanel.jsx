@@ -9,7 +9,6 @@ import { calculateAbandonFee } from '@game/utils/credits.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import { goodName } from '@game/utils/display-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
@@ -57,16 +56,14 @@ function requirePassengerJob(mission) {
 export function MissionBoardPanel({ onClose }) {
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   useGameEvents(MISSION_BOARD_EVENTS);
-  const { acceptMission, refreshMissionBoard, validateAcceptMission } =
-    useGameAction();
   const game = useGame();
   const t = useT();
   const banDays = game.getBoardBanDaysRemaining();
   const [feedback, setFeedback] = useState(/** @type {string|null} */ (null));
 
   useEffect(() => {
-    refreshMissionBoard();
-  }, [refreshMissionBoard]);
+    game.refreshMissionBoard();
+  }, [game]);
 
   // Pre-compute route indicators for all board missions
   const routeIndicators = useMemo(() => {
@@ -84,7 +81,7 @@ export function MissionBoardPanel({ onClose }) {
 
   /** @param {import('@game/state/game-state').Mission} mission */
   const handleAccept = (mission) => {
-    const result = acceptMission(mission);
+    const result = game.acceptMission(mission);
     if (!result.success) {
       setFeedback(result.reason);
     } else {
@@ -113,7 +110,7 @@ export function MissionBoardPanel({ onClose }) {
       )}
       <div className={styles.missionList}>
         {missions.board.map((mission) => {
-          const check = validateAcceptMission(mission);
+          const check = game.validateAcceptMission(mission);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
           const route = routeIndicators[mission.id];

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
@@ -8,7 +9,6 @@ import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
@@ -45,7 +45,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
   const dangerZone = useDangerZone(currentSystemId);
-  const { getNPCsHere, dismissMissionFailureNotice } = useGameAction();
+  const game = useGame();
   const starData = useStarData();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const pendingNotices = missions.pendingFailureNotices;
@@ -66,7 +66,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const distance = calculateDistanceFromSol(system);
 
   // Get NPCs at current system (pass narrative flags to resolve quest-revealed NPCs)
-  const npcsAtSystem = getNPCsHere();
+  const npcsAtSystem = game.getNPCsHere();
 
   return (
     <div
@@ -163,7 +163,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
       <Modal
         isOpen={currentNotice !== null}
         onClose={() =>
-          currentNotice && dismissMissionFailureNotice(currentNotice.id)
+          currentNotice && game.dismissMissionFailureNotice(currentNotice.id)
         }
         title={t('station.jobFailed.title')}
         showCloseButton={true}

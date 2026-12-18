@@ -1,6 +1,6 @@
+import { useGame } from '@context/GameContext.jsx';
 import { ENDGAME_CONFIG } from '@game/constants';
 import { starName } from '@game/utils/display-names.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -21,7 +21,7 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const t = useT();
   const systemName = starName(systemId);
 
-  const npcsAtSystem = useGameAction().getPostCreditsNPCs();
+  const npcsAtSystem = useGame().getPostCreditsNPCs();
 
   return (
     <div id="station-interface" className={styles.stationInterface} data-panel>

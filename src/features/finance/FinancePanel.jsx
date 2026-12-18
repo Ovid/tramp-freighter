@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { COLE_DEBT_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
@@ -7,7 +8,6 @@ import {
   pluralizeDays,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { withElements } from '@i18n/with-elements.jsx';
@@ -44,27 +44,19 @@ export function FinancePanel({ onClose }) {
   const finance = useInGameEvent(EVENT_NAMES.FINANCE_CHANGED);
   const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
 
-  const {
-    getDebtInfo,
-    borrowFromCole,
-    makeDebtPayment,
-    quoteDebtPayment,
-    getDebtPaymentFee,
-    validateDebtPayment,
-  } = useGameAction();
-
+  const game = useGame();
   const [message, setMessage] = useState(
     /** @type {{type: string, text: string}|null} */ (null)
   );
 
   // Finance is optional in the save shape; debt and credits never are
-  const debtInfo = finance ? getDebtInfo() : null;
+  const debtInfo = finance ? game.getDebtInfo() : null;
 
   if (!debtInfo) return null;
 
   /** @param {number} amount */
   const handleBorrow = (amount) => {
-    const result = borrowFromCole(amount);
+    const result = game.borrowFromCole(amount);
     if (result.success) {
       setMessage({
         type: 'info',
@@ -77,7 +69,7 @@ export function FinancePanel({ onClose }) {
 
   /** @param {number} amount */
   const handlePayment = (amount) => {
-    const result = makeDebtPayment(amount);
+    const result = game.makeDebtPayment(amount);
     if (result.success) {
       const paid = formatCredits(result.amount);
       let text;
@@ -94,7 +86,7 @@ export function FinancePanel({ onClose }) {
     }
   };
 
-  const payAllQuote = quoteDebtPayment(Math.min(credits, debtInfo.debt));
+  const payAllQuote = game.quoteDebtPayment(Math.min(credits, debtInfo.debt));
   const payAllAmount = payAllQuote.success ? payAllQuote.amount : 0;
   const payAllFee = payAllQuote.success ? payAllQuote.fee : 0;
   const payAll = () => handlePayment(payAllAmount);
@@ -216,12 +208,12 @@ export function FinancePanel({ onClose }) {
                 // Pay All cover, would repeat Pay All
                 (amount) => amount < debtInfo.debt && amount !== payAllAmount
               ).map((amount) => {
-                const fee = getDebtPaymentFee(amount);
+                const fee = game.getDebtPaymentFee(amount);
                 return (
                   <button
                     key={amount}
                     className={styles.financeBtn}
-                    disabled={!validateDebtPayment(amount).valid}
+                    disabled={!game.validateDebtPayment(amount).valid}
                     onClick={() => handlePayment(amount)}
                   >
                     {fee > 0
