@@ -1244,6 +1244,11 @@ export function addStateDefaults(state, systemData) {
     ...createDefaultNarrativeEvents(),
     ...state.world.narrativeEvents,
   };
+  // Unknown ids in these lists are harmless, but a list that isn't one breaks
+  // the load (pending) or the next narrative choice (fired)
+  const narrative = state.world.narrativeEvents;
+  if (!Array.isArray(narrative.pending)) narrative.pending = [];
+  if (!Array.isArray(narrative.fired)) narrative.fired = [];
 
   // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };

@@ -41,4 +41,29 @@ describe('narrative queue', () => {
     expect(reloaded.getCurrentNarrative()?.id).toBe('jump_salvage_result');
     expect(reloaded.state.ship.fuel).toBe(fuel - 2);
   });
+
+  it.each([null, 'dock_sol_first', {}, [7]])(
+    'loads a save whose queue is %j as an empty queue',
+    (pending) => {
+      const game = createRealGame();
+      const save = saved(game);
+      save.world.narrativeEvents.pending = pending;
+
+      const reloaded = createRealGame();
+      reloaded.restoreState(save);
+
+      expect(reloaded.state.world.narrativeEvents.pending).toEqual([]);
+    }
+  );
+
+  it('loads a save whose fired list is not a list as an empty list', () => {
+    const game = createRealGame();
+    const save = saved(game);
+    save.world.narrativeEvents.fired = null;
+
+    const reloaded = createRealGame();
+    reloaded.restoreState(save);
+
+    expect(reloaded.state.world.narrativeEvents.fired).toEqual([]);
+  });
 });
