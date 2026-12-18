@@ -71,9 +71,6 @@ export const EVENT_STATE_MAP = {
     },
   [EVENT_NAMES.QUEST_CHANGED]: (state) => state.quests || {},
 
-  // Intelligence
-  [EVENT_NAMES.INTELLIGENCE_CHANGED]: (state) => state.world.intelligence || {},
-
   // Achievements
   [EVENT_NAMES.ACHIEVEMENTS_CHANGED]: (state) => state.achievements || {},
 

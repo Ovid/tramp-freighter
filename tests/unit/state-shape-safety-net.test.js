@@ -25,12 +25,9 @@ const EMPTY_MISSIONS = {
   pendingFailureNotices: [],
 };
 
-// Every synced event except the one nothing emits yet, so an event added to
-// EVENT_STATE_MAP gets its payload checked without editing this list.
-const NEVER_EMITTED = [EVENT_NAMES.INTELLIGENCE_CHANGED];
-const REEMITTED_EVENTS = Object.keys(EVENT_STATE_MAP).filter(
-  (name) => !NEVER_EMITTED.includes(name)
-);
+// Every synced event, so an event added to EVENT_STATE_MAP gets its payload
+// checked without editing this list.
+const REEMITTED_EVENTS = Object.keys(EVENT_STATE_MAP);
 
 function recordEmits(game) {
   const received = {};

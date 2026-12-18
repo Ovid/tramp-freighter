@@ -9,6 +9,7 @@ import {
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
+import { DANGER_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -427,14 +428,11 @@ describe('SystemPanel Danger Warning Integration', () => {
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
-      // Add some cargo to trigger risk factor display
-      const state = game.state;
-      state.ship.cargo.push({
-        type: 'electronics',
-        quantity: 10,
-        purchasePrice: 100,
-        purchaseSystem: 4,
-        purchaseDate: 0,
+      // A hold worth enough to change the pirate odds
+      game.state.ship.cargo.push({
+        good: 'electronics',
+        qty: 1,
+        buyPrice: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
       });
 
       renderSystemPanel(73); // 70 Ophiuchi A

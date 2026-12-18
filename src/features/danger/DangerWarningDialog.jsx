@@ -6,7 +6,6 @@ import { DANGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { restrictedGoods } from '@game/utils/danger-utils.js';
 import { goodName } from '@game/utils/display-names.js';
-import { getShipEffect } from '@game/utils/ship-effects.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
@@ -20,8 +19,56 @@ import portraitStyles from '@components/styles/portrait.module.css';
 
 import styles from './DangerWarningDialog.module.css';
 
-const POOR_ENGINE_THRESHOLD =
-  DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD;
+/**
+ * The line for each factor the pirate odds can apply, in the order shown.
+ * tone is the line's extra class, named here so the unused-class check sees it.
+ * @type {{id: import('@game/state/game-state').PirateOddsFactor, icon: string, tone?: string, key: import('@i18n/index.js').MessageKey}[]}
+ */
+const FACTOR_LINES = [
+  { id: 'cargo', icon: '📦', key: 'danger.warning.cargoFactor' },
+  {
+    id: 'illegalCargo',
+    icon: '⚠️',
+    tone: styles.warning,
+    key: 'danger.warning.illegalCargoFactor',
+  },
+  {
+    id: 'engine',
+    icon: '⚠️',
+    tone: styles.warning,
+    key: 'danger.warning.engineFactor',
+  },
+  {
+    id: 'ship',
+    icon: '📡',
+    tone: styles.positive,
+    key: 'danger.warning.shipFactor',
+  },
+  {
+    id: 'authoritiesGood',
+    icon: '🛡️',
+    tone: styles.positive,
+    key: 'danger.warning.authorityGoodFactor',
+  },
+  {
+    id: 'authoritiesPoor',
+    icon: '🛡️',
+    tone: styles.warning,
+    key: 'danger.warning.authorityPoorFactor',
+  },
+  {
+    id: 'outlawsGood',
+    icon: '🏴‍☠️',
+    tone: styles.positive,
+    key: 'danger.warning.outlawGoodFactor',
+  },
+  {
+    id: 'outlawsPoor',
+    icon: '🏴‍☠️',
+    tone: styles.warning,
+    key: 'danger.warning.outlawPoorFactor',
+  },
+];
 
 /**
  * DangerWarningDialog - React component for danger zone warnings
@@ -68,20 +115,18 @@ export function DangerWarningDialog({
   const game = useGame();
   // Subscriptions re-render the dialog when the odds' inputs change
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone classification using Bridge Pattern
   const dangerZone = useDangerZone(destinationSystemId);
 
-  const { pirateChance, inspectionChance } =
+  const { pirateChance, pirateFactors, inspectionChance } =
     game.previewEncounterChances(destinationSystemId);
   const restricted = restrictedGoods(cargo, dangerZone, destinationSystemId);
-  const shipLowersPirateChance =
-    getShipEffect('pirateEncounterChance', quirks, upgrades) < 1;
 
   const handleProceedClick = () => {
     onProceed();
@@ -182,84 +227,25 @@ export function DangerWarningDialog({
             </div>
 
             {/* Risk Factors */}
-            {(cargo.length > 0 ||
-              shipCondition.engine < POOR_ENGINE_THRESHOLD ||
-              shipLowersPirateChance ||
-              factions.authorities !== 0 ||
-              factions.outlaws !== 0) && (
+            {pirateFactors.length > 0 && (
               <div className={styles.riskFactors}>
                 <h4>{t('danger.warning.modifiersHeading')}</h4>
                 <div className={styles.factorsList}>
-                  {cargo.length > 0 && (
-                    <div className={styles.factor}>
+                  {FACTOR_LINES.filter(({ id }) =>
+                    pirateFactors.includes(id)
+                  ).map(({ id, icon, tone, key }) => (
+                    <div
+                      key={id}
+                      className={
+                        tone ? `${styles.factor} ${tone}` : styles.factor
+                      }
+                    >
                       <span className={styles.factorIcon} aria-hidden="true">
-                        📦
+                        {icon}
                       </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.cargoFactor')}
-                      </span>
+                      <span className={styles.factorText}>{t(key)}</span>
                     </div>
-                  )}
-                  {shipCondition.engine < POOR_ENGINE_THRESHOLD && (
-                    <div className={`${styles.factor} ${styles.warning}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        ⚠️
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.engineFactor')}
-                      </span>
-                    </div>
-                  )}
-                  {shipLowersPirateChance && (
-                    <div className={`${styles.factor} ${styles.positive}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        📡
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.shipFactor')}
-                      </span>
-                    </div>
-                  )}
-                  {factions.authorities > 0 && (
-                    <div className={`${styles.factor} ${styles.positive}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        🛡️
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.authorityGoodFactor')}
-                      </span>
-                    </div>
-                  )}
-                  {factions.authorities < 0 && (
-                    <div className={`${styles.factor} ${styles.warning}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        🛡️
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.authorityPoorFactor')}
-                      </span>
-                    </div>
-                  )}
-                  {factions.outlaws > 0 && (
-                    <div className={`${styles.factor} ${styles.positive}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        🏴‍☠️
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.outlawGoodFactor')}
-                      </span>
-                    </div>
-                  )}
-                  {factions.outlaws < 0 && (
-                    <div className={`${styles.factor} ${styles.warning}`}>
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        🏴‍☠️
-                      </span>
-                      <span className={styles.factorText}>
-                        {t('danger.warning.outlawPoorFactor')}
-                      </span>
-                    </div>
-                  )}
+                  ))}
                 </div>
               </div>
             )}

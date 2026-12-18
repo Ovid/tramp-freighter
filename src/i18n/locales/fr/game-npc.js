@@ -130,11 +130,6 @@ const FR = {
     'Les pirates ont bien vu vos médicaments, mais ont tout de même exigé un paiement. {demand}',
   'game.negotiation.medicineDemand':
     'Les pirates ont bien vu vos médicaments, mais ont tout de même exigé un paiement.',
-  'game.negotiation.noIntel': 'Vous n’avez rien qui intéresse les pirates.',
-  'game.negotiation.intelAccepted':
-    'Les pirates ont accepté vos renseignements et vous laissent passer. Votre coopération a été remarquée.',
-  'game.negotiation.intelRejected':
-    'Les pirates ont rejeté vos renseignements et se méfient désormais.',
   'game.negotiation.tributePaid':
     'Vous avez payé aux pirates le tribut exigé et poursuivi votre route sans encombre.',
   'game.negotiation.creditDemand':

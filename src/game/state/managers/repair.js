@@ -499,7 +499,8 @@ export class RepairManager extends BaseManager {
    * Returns availability status and tier-based repair limits.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {{ available: boolean, maxHullPercent: number, reason: string | null }}
+   * @returns {{ available: boolean, maxHullPercent: number, tier: 'family' | 'trusted' | null, reason: string | null }}
+   *   tier names the tier that grants the repair, null when none is available
    */
   canGetFreeRepair(npcId) {
     // Validate NPC ID
@@ -507,7 +508,12 @@ export class RepairManager extends BaseManager {
 
     const notHere = this.capabilities.notHereReason(npcId);
     if (notHere) {
-      return { available: false, maxHullPercent: 0, reason: notHere };
+      return {
+        available: false,
+        maxHullPercent: 0,
+        tier: null,
+        reason: notHere,
+      };
     }
 
     // RepairPanel calls this during render, so read rep without creating a record
@@ -524,6 +530,7 @@ export class RepairManager extends BaseManager {
       return {
         available: false,
         maxHullPercent: 0,
+        tier: null,
         reason: t('game.ship.repair.requiresTrusted', {
           tier: tierName(repTier),
         }),
@@ -538,6 +545,7 @@ export class RepairManager extends BaseManager {
       return {
         available: false,
         maxHullPercent: 0,
+        tier: null,
         reason: t('game.ship.repair.freeUsed'),
       };
     }
@@ -551,6 +559,7 @@ export class RepairManager extends BaseManager {
     return {
       available: true,
       maxHullPercent: maxHullPercent,
+      tier: isFamily ? 'family' : 'trusted',
       reason: null,
     };
   }

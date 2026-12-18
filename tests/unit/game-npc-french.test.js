@@ -53,19 +53,6 @@ describe('mission, quest, NPC, debt and negotiation messages in French', () => {
     );
   });
 
-  it('describes a failed intel offer in French', () => {
-    const game = createRealGame();
-    setLocale('fr');
-    const outcome = game.negotiationManager.resolveIntelOffer(
-      {},
-      { world: { flags: {} }, player: { karma: 0 } },
-      0
-    );
-    expect(outcome.description).toBe(
-      'Vous n’avez rien qui intéresse les pirates.'
-    );
-  });
-
   it("writes Cole's favor offer in French", () => {
     const game = createRealGame();
     const mission = game.debtManager.generateFavorMission();

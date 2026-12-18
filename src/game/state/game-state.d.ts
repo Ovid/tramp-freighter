@@ -107,10 +107,6 @@ export interface WorldState {
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
   openEncounter: OpenEncounter | null;
-  /** Read for the pirate Intel Offer, but nothing writes it yet (see docs/backlog.md) */
-  intelligence?: Record<string, unknown>;
-  /** Read for the same Intel Offer; nothing writes it yet either */
-  flags?: { hasPriorIntel?: boolean };
 }
 
 export interface NPCState {
@@ -581,6 +577,17 @@ export interface EncounterOddsState {
   /** Job cargo counts at its pay, so the odds need the active jobs */
   missions: { active: Mission[] };
 }
+
+/** A multiplier the pirate odds applied, so a preview can name it */
+export type PirateOddsFactor =
+  | 'cargo'
+  | 'engine'
+  | 'ship'
+  | 'authoritiesGood'
+  | 'authoritiesPoor'
+  | 'outlawsGood'
+  | 'outlawsPoor'
+  | 'illegalCargo';
 
 /** A ship system that has a condition and can be repaired */
 export type ShipSystem = keyof ShipCondition;

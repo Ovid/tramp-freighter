@@ -97,15 +97,11 @@
    - **Medicine claim** (only if medicine in cargo): 40% sympathy chance
      - Success: Free passage (pirates show sympathy)
      - Failure (lying without medicine): Enemy strength +20%, forced into combat
-   - **Intel offer** (only if intel purchased from info broker): 80% success
-     - Success: Pirates leave, +3 outlaw rep, -10 rep if discovered later
-     - Failure: Enemy strength +15%, forced into combat
    - **Accept demand**: 100% success
      - Cost: 20% cargo, peaceful departure
 4. **Expected**: Success probabilities shown for each option
 5. **Expected**: Conditional options only appear when requirements met:
    - Medicine claim: Only visible if medicine is in cargo
-   - Intel offer: Only visible if player has purchased intel from info broker
 6. **Expected**: Karma provides hidden modifier (±5% at extreme karma)
 7. **Expected**: Clear consequences displayed for each option
 
@@ -238,7 +234,6 @@
      - Loot distress calls: -15
    - **Outlaws**: 
      - Fight pirates (return fire success): +5
-     - Intel offer to pirates: +3
      - Smuggling discovered: +5
      - Loot distress calls: +5
    - **Traders**: (future - currently no direct actions)
@@ -381,7 +376,6 @@
 |--------|-----------|-----------|
 | Counter-proposal | 60% | Always available |
 | Medicine claim | 40% | Requires medicine in cargo |
-| Intel offer | 80% | Requires purchased intel |
 | Accept demand | 100% | Always available |
 
 ### Inspection Outcomes:
@@ -499,8 +493,6 @@ This section maps each requirement to the test section that covers it.
 | 4.5 | Medicine claim shown if medicine in cargo | §5 |
 | 4.6 | Medicine claim: 40% sympathy | §5 |
 | 4.7 | Sympathy: free passage | §5 |
-| 4.8 | Intel offer if prior intel acquired | §5 |
-| 4.9 | Intel success: pirates leave, rep penalty if discovered | §5 |
 | 4.10 | Accept demand: 20% cargo | §5 |
 | 4.11 | Display consequences and probabilities | §5, §14 |
 

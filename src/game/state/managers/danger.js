@@ -138,6 +138,20 @@ export class DangerManager extends BaseManager {
    * @returns {number} Probability of pirate encounter (0.0 to 1.0)
    */
   calculatePirateEncounterChance(systemId, gameState) {
+    return this.pirateEncounterOdds(systemId, gameState).chance;
+  }
+
+  /**
+   * The pirate encounter probability and the multipliers that produced it,
+   * from one pass, so a preview naming the factors can't disagree with the odds.
+   *
+   * @param {number} systemId - The destination system ID
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
+   * @returns {{chance: number, factors: import('@game/state/game-state').PirateOddsFactor[]}}
+   */
+  pirateEncounterOdds(systemId, gameState) {
+    /** @type {import('@game/state/game-state').PirateOddsFactor[]} */
+    const factors = [];
     const zone = this.getDangerZone(systemId);
 
     const {
@@ -168,19 +182,25 @@ export class DangerManager extends BaseManager {
 
     if (holdValue >= HIGH_VALUE_THRESHOLD) {
       probability *= HIGH_VALUE_MULTIPLIER;
+      factors.push('cargo');
     } else if (holdValue >= LOW_VALUE_THRESHOLD) {
       probability *= LOW_VALUE_MULTIPLIER;
+      factors.push('cargo');
     }
 
     if (gameState.ship.engine < POOR_CONDITION_THRESHOLD) {
       probability *= POOR_CONDITION_MULTIPLIER;
+      factors.push('engine');
     }
 
-    probability *= getShipEffect(
+    const shipEffect = getShipEffect(
       'pirateEncounterChance',
       gameState.ship.quirks,
       gameState.ship.upgrades
     );
+    probability *= shipEffect;
+    // No ship effect raises these odds today, so 'ship' names only one that lowers them
+    if (shipEffect < 1) factors.push('ship');
 
     const outlawRep = gameState.player.factions.outlaws;
     const authorityRep = gameState.player.factions.authorities;
@@ -188,16 +208,21 @@ export class DangerManager extends BaseManager {
     const outlawModifier =
       1 + (outlawRep / 100) * OUTLAW_PIRATE_REDUCTION_SCALE;
     probability *= outlawModifier;
+    if (outlawRep > 0) factors.push('outlawsGood');
+    if (outlawRep < 0) factors.push('outlawsPoor');
 
     const authorityModifier =
       1 + (authorityRep / 100) * AUTHORITY_PIRATE_REDUCTION_SCALE;
     probability *= authorityModifier;
+    if (authorityRep > 0) factors.push('authoritiesGood');
+    if (authorityRep < 0) factors.push('authoritiesPoor');
 
     if (this.hasIllegalMissionCargo(gameState.ship.cargo)) {
       probability *= ILLEGAL_CARGO_PIRATE_MULTIPLIER;
+      factors.push('illegalCargo');
     }
 
-    return Math.max(0, Math.min(1, probability));
+    return { chance: Math.max(0, Math.min(1, probability)), factors };
   }
 
   // ========================================================================

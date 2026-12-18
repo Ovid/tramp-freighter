@@ -1,6 +1,5 @@
 import { useGame } from '@context/GameContext.jsx';
 import {
-  FACTION_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
@@ -24,7 +23,6 @@ import {
   getKarmaClass,
   getReputationClass,
   getReputationTier,
-  previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import { useOptionChoice } from './useOptionChoice.js';
@@ -34,12 +32,12 @@ import styles from './NegotiationPanel.module.css';
 /**
  * NegotiationPanel - React component for pirate negotiation resolution
  *
- * Displays contextual dialogue options with conditional options (medicine claim, intel offer).
+ * Displays contextual dialogue options with a conditional medicine claim.
  * Shows success probabilities and consequences for each negotiation choice.
  * Provides clear feedback on potential outcomes and karma/reputation effects.
  *
  * Architecture: danger-system
- * Validates: Requirements 4.1, 4.5, 4.8, 4.11, 12.1, 12.5
+ * Validates: Requirements 4.1, 4.5, 4.11, 12.1, 12.5
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
@@ -51,7 +49,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const intelligence = useInGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   const {
@@ -68,7 +65,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
 
   // Check for conditional options availability
   const hasMedicine = cargo.some((item) => item.good === 'medicine');
-  const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
@@ -166,16 +162,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 className={`${styles.statusValue} ${styles[getReputationClass(factions.outlaws)]}`}
               >
                 {getReputationTier(factions.outlaws)}
-              </span>
-            </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>
-                {t('danger.negotiation.intelLabel')}
-              </span>
-              <span className={styles.statusValue}>
-                {hasIntelligence
-                  ? t('danger.negotiation.intelYes')
-                  : t('danger.negotiation.intelNone')}
               </span>
             </div>
           </div>
@@ -293,79 +279,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
                     label={t('danger.combat.failureLabel')}
                   >
                     {t('danger.negotiation.medicineFailure')}
-                  </OutcomeLine>
-                </div>
-              </button>
-            )}
-
-            {/* Intel Offer Option - Only if player has intelligence */}
-            {hasIntelligence && (
-              <button
-                className={`${styles.negotiationOption} ${styles.conditional}${selectedOption === 'intel_offer' ? ` ${styles.selected}` : ''}`}
-                onClick={() => handleOptionSelect('intel_offer')}
-              >
-                <OptionHeader
-                  styles={styles}
-                  name={t('danger.negotiation.intelName')}
-                  type={t('danger.negotiation.intelType')}
-                />
-                <div className={styles.optionDialogue}>
-                  {t('danger.negotiation.intelQuote')}
-                </div>
-                <div className={styles.optionAnalysis}>
-                  <ProbabilityRow
-                    styles={styles}
-                    label={t('danger.negotiation.acceptanceChanceLabel')}
-                  >
-                    {t('common.percent', {
-                      value: toPercent(
-                        negotiationAnalysis.intelOffer.finalChance
-                      ),
-                    })}
-                  </ProbabilityRow>
-                  <div className={styles.conditionalNote}>
-                    <span className={styles.conditionLabel}>
-                      {t('danger.negotiation.requiresLabel')}
-                    </span>
-                    <span className={styles.requirementText}>
-                      {t('danger.negotiation.intelRequirement')}
-                    </span>
-                  </div>
-                </div>
-                <div className={styles.optionOutcomes}>
-                  <OutcomeLine
-                    styles={styles}
-                    kind={styles.success}
-                    label={t('danger.combat.successLabel')}
-                  >
-                    {t('danger.negotiation.intelSuccess', {
-                      rep: previewStandingChange(
-                        factions.outlaws,
-                        NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
-                        FACTION_CONFIG
-                      ),
-                    })}
-                  </OutcomeLine>
-                  <OutcomeLine
-                    styles={styles}
-                    kind={styles.failure}
-                    label={t('danger.combat.failureLabel')}
-                  >
-                    {t('danger.negotiation.intelFailure', {
-                      threat: toPercent(
-                        NEGOTIATION_CONFIG.INTEL_OFFER
-                          .SUSPICIOUS_STRENGTH_INCREASE
-                      ),
-                    })}
-                  </OutcomeLine>
-                  <OutcomeLine
-                    styles={styles}
-                    kind={styles.warning}
-                    label={t('danger.failure.riskLabel')}
-                  >
-                    {t('danger.negotiation.intelRisk', {
-                      rep: NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY,
-                    })}
                   </OutcomeLine>
                 </div>
               </button>

@@ -447,8 +447,6 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getCredits: () => this.requireState().player.credits,
       getActiveMissions: () => this.requireState().missions?.active,
-      getHasPriorIntel: () =>
-        this.requireState().world?.flags?.hasPriorIntel || false,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
@@ -1940,11 +1938,16 @@ export class GameCoordinator {
    * the preview can't miss a field the calculations read.
    *
    * @param {number} systemId
-   * @returns {{pirateChance: number, inspectionChance: number}}
+   * @returns {{pirateChance: number, pirateFactors: import('@game/state/game-state').PirateOddsFactor[], inspectionChance: number}}
    */
   previewEncounterChances(systemId) {
+    const pirate = this.dangerManager.pirateEncounterOdds(
+      systemId,
+      this.requireState()
+    );
     return {
-      pirateChance: this.calculatePirateEncounterChance(systemId),
+      pirateChance: pirate.chance,
+      pirateFactors: pirate.factors,
       inspectionChance: this.calculateInspectionChance(systemId),
     };
   }

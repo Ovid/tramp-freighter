@@ -83,11 +83,11 @@ describe('NegotiationManager', () => {
       expect(spy).toHaveBeenCalledOnce();
     });
 
-    it('routes to intel_offer resolver', () => {
-      const spy = vi.spyOn(gsm.negotiationManager, 'resolveIntelOffer');
-      gsm.negotiationManager.resolveNegotiation(mockEncounter, 'intel_offer');
-
-      expect(spy).toHaveBeenCalledOnce();
+    // Nothing ever gave the player intel to offer, so the option was removed
+    it('has no intel offer', () => {
+      expect(() =>
+        gsm.negotiationManager.resolveNegotiation(mockEncounter, 'intel_offer')
+      ).toThrow('Unknown negotiation choice: intel_offer');
     });
 
     it('routes to accept_demand resolver', () => {
@@ -288,74 +288,6 @@ describe('NegotiationManager', () => {
 
       expect(result.success).toBe(false);
       expect(result.costs.cargoPercent).toBe(20);
-    });
-  });
-
-  describe('intel_offer', () => {
-    it('returns failure with empty costs when no hasPriorIntel flag', () => {
-      const state = gsm.state;
-      // Ensure no intel flag
-      state.world.flags = {};
-
-      const result = gsm.negotiationManager.resolveIntelOffer(
-        mockEncounter,
-        state,
-        0
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.costs).toEqual({});
-    });
-
-    it('returns failure with empty costs when flags is undefined', () => {
-      const state = gsm.state;
-      state.world.flags = undefined;
-
-      const result = gsm.negotiationManager.resolveIntelOffer(
-        mockEncounter,
-        state,
-        0
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.costs).toEqual({});
-    });
-
-    it('returns success with factionRep outlaws gain when has intel and RNG succeeds', () => {
-      const state = gsm.state;
-      state.world.flags = { hasPriorIntel: true };
-
-      // Force success: rng=0 is below BASE_SUCCESS_RATE of 0.8
-      const result = gsm.negotiationManager.resolveIntelOffer(
-        mockEncounter,
-        state,
-        0
-      );
-
-      expect(result.success).toBe(true);
-      expect(result.costs).toEqual({});
-      expect(result.rewards.factionRep.outlaws).toBe(
-        NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN
-      );
-      expect(result.rewards.factionRep.outlaws).toBe(3);
-    });
-
-    it('returns failure with factionRep authority penalty when has intel but RNG fails', () => {
-      const state = gsm.state;
-      state.world.flags = { hasPriorIntel: true };
-
-      // Force failure: rng=0.99 is above BASE_SUCCESS_RATE of 0.8
-      const result = gsm.negotiationManager.resolveIntelOffer(
-        mockEncounter,
-        state,
-        0.99
-      );
-
-      expect(result.success).toBe(false);
-      expect(result.costs).toEqual({});
-      expect(result.rewards.factionRep.authorities).toBe(
-        NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY
-      );
     });
   });
 

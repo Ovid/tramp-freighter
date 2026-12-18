@@ -416,7 +416,6 @@
     "EXOTIC_MATTER_COLLECTED": "exoticMatterCollected",
     "EXOTIC_MATTER_ALREADY_SAMPLED": "exoticMatterAlreadySampled",
     "EXOTIC_MATTER_NOT_FOUND": "exoticMatterNotFound",
-    "INTELLIGENCE_CHANGED": "intelligenceChanged",
     "ENCOUNTER_TRIGGERED": "encounterTriggered",
     "ENCOUNTER_CHANGED": "encounterChanged",
     "NARRATIVE_EVENT_TRIGGERED": "narrativeEventTriggered",
@@ -683,12 +682,6 @@
     "MEDICINE_CLAIM": {
       "SYMPATHY_CHANCE": 0.4,
       "LIE_STRENGTH_INCREASE": 0.2
-    },
-    "INTEL_OFFER": {
-      "BASE_SUCCESS_RATE": 0.8,
-      "SUSPICIOUS_STRENGTH_INCREASE": 0.15,
-      "SUCCESS_REP_PENALTY": -10,
-      "OUTLAW_REP_GAIN": 3
     }
   },
   "NEW_GAME_DEFAULTS": {
@@ -950,7 +943,6 @@
     "negotiation": [
       "counter_proposal",
       "medicine_claim",
-      "intel_offer",
       "accept_demand",
       "flee"
     ]

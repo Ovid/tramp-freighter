@@ -34,7 +34,6 @@ export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
  * @typedef {{
  *   player: {karma: number},
  *   ship: {cargo: import('@game/state/game-state').CargoStack[]},
- *   world: {flags: {hasPriorIntel: boolean}},
  * }} NegotiationStateView
  */
 
@@ -42,10 +41,10 @@ export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
  * NegotiationManager - Handles pirate negotiation resolution
  *
  * Extracted from DangerManager. Resolves dialogue-based pirate encounter options:
- * counter-proposal, medicine claim, intel offer, accept demand.
+ * counter-proposal, medicine claim, accept demand.
  *
  * Feature: danger-system, Property 6: Negotiation Outcomes
- * Validates: Requirements 4.1-4.11, 8.7, 9.4, 9.10
+ * Validates: Requirements 4.1-4.7, 4.10, 4.11, 8.7, 9.4, 9.10
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').NegotiationCapabilities>}
  */
@@ -53,7 +52,7 @@ export class NegotiationManager extends BaseManager {
   /**
    * Success chances the negotiation resolvers roll against, with the
    * modifiers to list beside them.
-   * @returns {{counterProposal: Odds, medicineClaim: Odds, intelOffer: Odds}}
+   * @returns {{counterProposal: Odds, medicineClaim: Odds}}
    */
   getNegotiationOdds() {
     const karma = this.capabilities.getKarma();
@@ -67,10 +66,6 @@ export class NegotiationManager extends BaseManager {
         finalChance: medicineClaimChance(karma),
         modifiers: [...modifiers],
       },
-      intelOffer: {
-        finalChance: intelOfferChance(karma),
-        modifiers: [...modifiers],
-      },
     };
   }
 
@@ -78,7 +73,7 @@ export class NegotiationManager extends BaseManager {
    * Resolve a negotiation choice and return the outcome
    *
    * @param {PirateEncounter} encounter
-   * @param {string} choice - Negotiation choice ('counter_proposal', 'medicine_claim', 'intel_offer', 'accept_demand')
+   * @param {string} choice - Negotiation choice ('counter_proposal', 'medicine_claim', 'accept_demand')
    * @returns {ResolvedOutcome}
    */
   resolveNegotiation(encounter, choice) {
@@ -91,12 +86,11 @@ export class NegotiationManager extends BaseManager {
     const seededRng = new SeededRandom(seed);
     const rngValue = seededRng.next();
 
-    // Build stateView for internal methods that check karma, cargo, world flags
+    // Build stateView for internal methods that check karma and cargo
     /** @type {NegotiationStateView} */
     const stateView = {
       player: { karma: this.capabilities.getKarma() },
       ship: { cargo: this.capabilities.getShipCargo() },
-      world: { flags: { hasPriorIntel: this.capabilities.getHasPriorIntel() } },
     };
 
     /** @type {ResolvedOutcome} */
@@ -107,9 +101,6 @@ export class NegotiationManager extends BaseManager {
         break;
       case 'medicine_claim':
         result = this.resolveMedicineClaim(encounter, stateView, rngValue);
-        break;
-      case 'intel_offer':
-        result = this.resolveIntelOffer(encounter, stateView, rngValue);
         break;
       case 'accept_demand':
         result = this.resolveAcceptDemand(encounter);
@@ -229,58 +220,6 @@ export class NegotiationManager extends BaseManager {
         costs: { cargoPercent: demandPercent },
         rewards: {},
         description: t('game.negotiation.medicineDemand'),
-      };
-    }
-  }
-
-  /**
-   * Resolve intel offer negotiation choice
-   *
-   * Success: Free passage, +3 outlaw reputation for cooperating with pirates
-   * Failure: Reputation penalty if discovered, forces combat
-   *
-   * @param {PirateEncounter} encounter
-   * @param {NegotiationStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
-   * @returns {ResolvedOutcome}
-   */
-  resolveIntelOffer(encounter, gameState, rng) {
-    const { INTEL_OFFER } = NEGOTIATION_CONFIG;
-
-    const hasPriorIntel = gameState.world.flags?.hasPriorIntel || false;
-
-    if (!hasPriorIntel) {
-      return {
-        success: false,
-        costs: {},
-        rewards: {},
-        description: t('game.negotiation.noIntel'),
-      };
-    }
-
-    const success = rng < intelOfferChance(gameState.player.karma);
-
-    if (success) {
-      return {
-        success: true,
-        costs: {},
-        rewards: {
-          factionRep: {
-            outlaws: INTEL_OFFER.OUTLAW_REP_GAIN,
-          },
-        },
-        description: t('game.negotiation.intelAccepted'),
-      };
-    } else {
-      return {
-        success: false,
-        costs: {},
-        rewards: {
-          factionRep: {
-            authorities: INTEL_OFFER.SUCCESS_REP_PENALTY,
-          },
-        },
-        description: t('game.negotiation.intelRejected'),
       };
     }
   }
@@ -445,14 +384,6 @@ function karmaModifiers(karma) {
 function counterProposalChance(karma) {
   return clampChance(
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.BASE_CHANCE +
-      calculateKarmaModifier(karma)
-  );
-}
-
-/** @param {number} karma */
-function intelOfferChance(karma) {
-  return clampChance(
-    NEGOTIATION_CONFIG.INTEL_OFFER.BASE_SUCCESS_RATE +
       calculateKarmaModifier(karma)
   );
 }

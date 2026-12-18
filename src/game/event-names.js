@@ -58,9 +58,6 @@ export const EVENT_NAMES = Object.freeze({
   EXOTIC_MATTER_ALREADY_SAMPLED: 'exoticMatterAlreadySampled',
   EXOTIC_MATTER_NOT_FOUND: 'exoticMatterNotFound',
 
-  // Intelligence
-  INTELLIGENCE_CHANGED: 'intelligenceChanged',
-
   // Encounters & narrative
   ENCOUNTER_TRIGGERED: 'encounterTriggered',
   ENCOUNTER_CHANGED: 'encounterChanged',

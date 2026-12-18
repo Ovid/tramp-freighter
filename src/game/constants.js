@@ -913,7 +913,6 @@ export const PIRATE_PHASE_CHOICES = Object.freeze({
   negotiation: Object.freeze([
     'counter_proposal',
     'medicine_claim',
-    'intel_offer',
     'accept_demand',
     'flee',
   ]),
@@ -1084,14 +1083,6 @@ export const NEGOTIATION_CONFIG = {
   MEDICINE_CLAIM: {
     SYMPATHY_CHANCE: 0.4, // 40% chance pirates show sympathy
     LIE_STRENGTH_INCREASE: 0.2, // Enemy strength increase when caught lying about medicine (+20%)
-  },
-
-  // Intel offer - offer information about other ships
-  INTEL_OFFER: {
-    BASE_SUCCESS_RATE: 0.8, // High success rate for intel trading (80%)
-    SUSPICIOUS_STRENGTH_INCREASE: 0.15, // Enemy strength increase when suspicious of intel (+15%)
-    SUCCESS_REP_PENALTY: -10, // Authority rep penalty if the intel deal is discovered
-    OUTLAW_REP_GAIN: 3, // Outlaw rep for cooperating with pirates
   },
 };
 

@@ -92,14 +92,16 @@ const FR = {
   'danger.warning.modifiersHeading': 'Facteurs de risque',
   'danger.warning.cargoFactor':
     'La valeur de la cargaison influe sur le risque de rencontre pirate',
+  'danger.warning.illegalCargoFactor':
+    'Une cargaison de mission illégale attire davantage les pirates',
   'danger.warning.engineFactor':
     'Un moteur en mauvais état augmente le risque pirate',
   'danger.warning.shipFactor':
     'Votre vaisseau réduit le risque de rencontre pirate',
   'danger.warning.authorityGoodFactor':
-    'Une bonne réputation auprès des autorités réduit le risque de contrôle',
+    'Une bonne réputation auprès des autorités réduit le risque pirate et le risque de contrôle',
   'danger.warning.authorityPoorFactor':
-    'Une mauvaise réputation auprès des autorités augmente le risque de contrôle',
+    'Une mauvaise réputation auprès des autorités augmente le risque pirate et le risque de contrôle',
   'danger.warning.outlawGoodFactor':
     'Votre réputation auprès des hors-la-loi peut dissuader certains pirates',
   'danger.warning.outlawPoorFactor':
@@ -352,9 +354,6 @@ const FR = {
   'danger.negotiation.cargoValueLabel': 'Valeur de la cargaison :',
   'danger.negotiation.outlawStandingLabel':
     'Réputation auprès des hors-la-loi :',
-  'danger.negotiation.intelLabel': 'Renseignements disponibles :',
-  'danger.negotiation.intelYes': 'Oui',
-  'danger.negotiation.intelNone': 'Aucun',
   'danger.negotiation.optionsHeading': 'Options de dialogue',
   'danger.negotiation.counterName': 'Contre-proposition',
   'danger.negotiation.counterType': 'Marchandage',
@@ -371,18 +370,6 @@ const FR = {
     'Les pirates compatissent et vous laissent passer',
   'danger.negotiation.medicineFailure':
     'Les pirates ne vous croient pas et exigent le tribut initial',
-  'danger.negotiation.intelName': 'Offrir des renseignements',
-  'danger.negotiation.intelType': 'Information',
-  'danger.negotiation.intelQuote':
-    '« J’ai peut-être des informations sur d’autres vaisseaux du coin… des routes de cargaisons juteuses, si un échange vous intéresse. »',
-  'danger.negotiation.acceptanceChanceLabel': 'Chances d’acceptation :',
-  'danger.negotiation.intelRequirement': 'Renseignements sur les marchés',
-  'danger.negotiation.intelSuccess':
-    'Les pirates acceptent les renseignements et vous laissent passer, {rep} de réputation auprès des hors-la-loi',
-  'danger.negotiation.intelFailure':
-    'Les pirates doutent des renseignements, +{threat} % de menace',
-  'danger.negotiation.intelRisk':
-    'Si cela se découvre : {rep} de réputation auprès des autorités',
   'danger.negotiation.acceptName': 'Accepter l’exigence',
   'danger.negotiation.acceptCargoQuote':
     '« D’accord, vous avez gagné. Je paierai votre tribut. Laissez-moi juste continuer ma route. »',
@@ -396,7 +383,7 @@ const FR = {
   'danger.negotiation.cantPayOutcome':
     'Les pirates peuvent enlever un passager ou endommager le vaisseau',
   'danger.negotiation.say':
-    'Dire : « {option, select, counter_proposal {Et quelque chose de plus raisonnable ?} medicine_claim {Je transporte des fournitures médicales…} intel_offer {J’ai des informations qui pourraient vous intéresser…} accept_demand {D’accord, vous avez gagné.} other {Poursuivre la négociation}} »',
+    'Dire : « {option, select, counter_proposal {Et quelque chose de plus raisonnable ?} medicine_claim {Je transporte des fournitures médicales…} accept_demand {D’accord, vous avez gagné.} other {Poursuivre la négociation}} »',
   'danger.negotiation.selectPrompt':
     'Choisissez bien vos mots — votre vie pourrait en dépendre',
   'danger.outcome.closeLabel': 'Fermer le résultat de la rencontre',
@@ -408,7 +395,7 @@ const FR = {
   'danger.outcome.failure': 'Échec',
   'danger.outcome.choiceLabel': 'Votre choix :',
   'danger.outcome.choice':
-    '{choice, select, accept_demand {Accepter l’exigence} acknowledge {Compris} bribe {Corruption} call_for_help {Appel à l’aide} cooperate {Coopérer} counter_proposal {Contre-proposition} distress_call {Appel de détresse} dump_cargo {Larguer la cargaison} emergency_restart {Redémarrage d’urgence} evasive {Évitement} fight {Combattre} flee {Fuir} ignore {Ignorer} intel_offer {Offre de renseignements} jury_rig {Réparation de fortune} loot {Pillage} medicine_claim {Invoquer les médicaments} negotiate {Négocier} respond {Répondre} return_fire {Riposter} surrender {Se rendre} other {Inconnu}}',
+    '{choice, select, accept_demand {Accepter l’exigence} acknowledge {Compris} bribe {Corruption} call_for_help {Appel à l’aide} cooperate {Coopérer} counter_proposal {Contre-proposition} distress_call {Appel de détresse} dump_cargo {Larguer la cargaison} emergency_restart {Redémarrage d’urgence} evasive {Évitement} fight {Combattre} flee {Fuir} ignore {Ignorer} jury_rig {Réparation de fortune} loot {Pillage} medicine_claim {Invoquer les médicaments} negotiate {Négocier} respond {Répondre} return_fire {Riposter} surrender {Se rendre} other {Inconnu}}',
   'danger.outcome.resolved': 'Rencontre terminée.',
   'danger.outcome.consequencesHeading': 'Conséquences',
   'danger.outcome.resourcesHeading': 'Vaisseau et ressources',
