@@ -247,7 +247,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
         (daysElapsed) => {
           const gameState = game.state;
           gameState.player.daysElapsed = daysElapsed;
-          createTestGameState(gameState);
+          createTestGameState(gameState, {}, game);
 
           const outcome = game.inspectionManager.resolveInspection('bribe');
 
@@ -291,30 +291,68 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
   it('should handle flee choice correctly', () => {
     const game = plainShipGame();
+    const fleeChance = game.inspectionManager.getInspectionFleeChance();
+    const unitRoll = fc.double({
+      min: 0,
+      max: 1,
+      maxExcluded: true,
+      noNaN: true,
+    });
 
     fc.assert(
       fc.property(
-        fc.constant(0), // placeholder for property-based test structure
-        () => {
-          const gameState = game.state;
-          createTestGameState(gameState);
+        unitRoll,
+        unitRoll,
+        fc.boolean(),
+        (escapeRoll, inspectionRoll, carriesRestricted) => {
+          const [restrictedGood] =
+            RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.safe;
+          createTestGameState(
+            game.state,
+            {
+              ship: {
+                cargo: carriesRestricted
+                  ? [{ good: restrictedGood, qty: 1, buyPrice: 10 }]
+                  : [],
+              },
+            },
+            game
+          );
 
-          const outcome = game.inspectionManager.resolveInspection('flee');
+          const outcome = game.inspectionManager.resolveInspectionFlee(
+            escapeRoll,
+            inspectionRoll
+          );
 
+          expect(outcome.success).toBe(escapeRoll < fleeChance);
           // Should apply fuel and hull costs (Requirement 5.9)
           expect(outcome.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
           expect(outcome.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
           expect(outcome).not.toHaveProperty('triggerPatrolCombat');
 
-          // A failed escape is fined for resisting; an escape costs no credits
-          expect(outcome.costs.credits ?? 0).toBe(
-            outcome.success ? 0 : INSPECTION_CONFIG.FLEE.FAILURE_FINE
-          );
+          if (outcome.success) {
+            expect(outcome.costs.credits ?? 0).toBe(0);
+            expect(outcome.rewards.factionRep).toEqual({
+              authorities: INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY,
+            });
+            return true;
+          }
 
-          // Should apply authority reputation penalty for fleeing (Requirement 5.9)
-          expect(outcome.rewards.factionRep).toHaveProperty(
-            'authorities',
-            INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY
+          // Caught: fined for resisting, then inspected, with no goodwill
+          const inspectionFine = carriesRestricted
+            ? INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
+            : 0;
+          expect(outcome.costs.credits).toBe(
+            INSPECTION_CONFIG.FLEE.FAILURE_FINE + inspectionFine
+          );
+          expect(Boolean(outcome.costs.restrictedGoodsConfiscated)).toBe(
+            carriesRestricted
+          );
+          expect(outcome.rewards.factionRep.authorities).toBe(
+            INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY +
+              (carriesRestricted
+                ? INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
+                : 0)
           );
 
           return true;
