@@ -144,10 +144,12 @@ validator accepts the new `mandatory` boolean.
 - The package is lost (jettison, customs, pirates) or Mr. Lisle is
   kidnapped: `failMission` applies, with −5 Cole rep and the mandatory
   heat, and Mr. Lisle leaves the ship.
-- `generateFavorMission` avoids the system the player is in at the
-  checkpoint and needs `r === 1`. That system is the one being left, so the
-  destination can be where the jump lands; the offer waits until the player
-  docks somewhere else (step 2).
+- `generateFavorMission` picks a destination other than the system the
+  player is in at the checkpoint, from those reachable within the deadline
+  less `DEADLINE_BUFFER_DAYS`. The checkpoint can fall due mid-jump, so that
+  destination can be where the jump lands, or out of reach after more jumps.
+  At the next dock, `retargetPendingFavor` picks a new destination when the
+  old one is the current system or out of reach (step 2).
 
 **Tests** (TDD, one failing test at a time):
 - `DebtManager`: the checkpoint stores a favor at high and critical only,
