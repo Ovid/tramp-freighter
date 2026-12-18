@@ -393,6 +393,14 @@ describe('DangerManager coverage', () => {
       ];
       expect(gsm.dangerManager.countRestrictedGoods(cargo, 'safe', 0)).toBe(1);
     });
+
+    it('counts a good once however many stacks it fills', () => {
+      const cargo = [
+        { good: 'electronics', qty: 5, buyPrice: 100 },
+        { good: 'electronics', qty: 5, buyPrice: 120 },
+      ];
+      expect(gsm.dangerManager.countRestrictedGoods(cargo, 'safe', 0)).toBe(1);
+    });
   });
 
   describe('removeRestrictedCargo', () => {

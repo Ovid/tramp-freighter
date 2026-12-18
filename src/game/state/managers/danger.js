@@ -12,6 +12,7 @@ import {
   isIllegalMissionCargo,
   isRestrictedStack,
   pirateCargoValue,
+  restrictedGoods,
   standingChange,
 } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
@@ -256,16 +257,16 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Count the number of restricted goods in cargo for a given zone and system
+   * Returns how many goods in `cargo` customs would seize in `zone` at
+   * `systemId`, counting a good once however many stacks it fills.
    *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {import('@game/state/game-state').DangerZone} zone
-   * @param {number} [systemId] - Optional system ID for core system checks
-   * @returns {number} Number of restricted goods in cargo
+   * @param {number} [systemId] - Omitted, no core-system restriction applies
+   * @returns {number}
    */
   countRestrictedGoods(cargo, zone, systemId) {
-    return cargo.filter((item) => isRestrictedStack(item, zone, systemId))
-      .length;
+    return restrictedGoods(cargo, zone, systemId).length;
   }
 
   /**

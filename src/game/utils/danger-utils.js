@@ -85,6 +85,25 @@ export function isRestrictedStack(stack, zone, systemId) {
 }
 
 /**
+ * Returns the goods in `cargo` that customs would seize in `zone` at
+ * `systemId`, each once however many stacks it fills.
+ *
+ * @param {{good: string, missionId?: string}[]} cargo
+ * @param {DangerZone} zone
+ * @param {number} [systemId] - Omitted, no core-system restriction applies
+ * @returns {string[]} Good ids, in cargo order
+ */
+export function restrictedGoods(cargo, zone, systemId) {
+  return [
+    ...new Set(
+      cargo
+        .filter((stack) => isRestrictedStack(stack, zone, systemId))
+        .map((stack) => stack.good)
+    ),
+  ];
+}
+
+/**
  * Returns the security multiplier for inspections at `systemId`: the core
  * value in a core system, otherwise the zone's.
  *
