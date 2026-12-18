@@ -437,7 +437,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `src/i18n/locales/**` (7,795 statements, always 100%, no logic) is excluded from coverage; `src/game/data/**` stays in because its generators hold logic. `src/game/state/**` has its own floor, 99/96.5/99/99 against measured 99.7/98.3/99.2/99.7. Vitest leaves glob-matched files out of the global figures, so the global floor now covers everything else: 97.3/93/88.7/97.3 against measured 97.8/93.4/89.2/97.8. The global function floor is numerically lower than before, but it now measures a set that game state no longer props up. Setting the state function floor to 100 fails the run, so the glob is enforced. A per-file floor was not added: dev-only panels and UI callbacks sit far below any useful per-file threshold
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** ee794534
 
 ### [F-26] A test-only seam in the production constructor
 - **Category:** 23 Dependency injection misuse
