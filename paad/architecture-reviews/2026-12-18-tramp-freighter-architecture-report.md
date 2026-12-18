@@ -314,6 +314,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The active locale and the dynamically scoped `sharedParams` are module globals. `withParams` restores the params in `finally`, but an async callback inside it would leak them. Modal also keeps a module-level open count. All are small and intentional, and the coordinator itself is not a module global.
 - **Evidence:** `src/i18n/index.js:48` (`let locale`), `:59` (`let sharedParams`); `src/components/Modal.jsx:2` (`let openModalCount`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `openModalCount` is gone: Modal's overlay carries `data-scroll-lock`, and a closing modal unlocks the page only when no such overlay remains, so the lock reads the DOM instead of a mirror count (the other `data-modal-overlay` panels never lock scroll, hence a separate marker). `withParams` throws when its callback returns a promise, the case where the params would be lost mid-callback. `locale` stays a module global on purpose: it is the external store `useSyncExternalStore` subscribes to, one language per page
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-14] Construction order relies on late-bound lambdas
 - **Category:** 27 Temporal coupling
@@ -414,7 +418,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** Deleted the three uncalled helpers. knip now scans `tests/**` too, with the console-net fixtures (run by a child vitest through a path string) declared as entries; it still reports an unused `src` export or file. jscpd stays on `src` only: `tests/` measures 20% duplication (1948 clones), mostly deliberate arrange/act/assert repetition, so the 1% threshold cannot apply there
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** ccb34923
+- **Status commit:** 5e0fb37e
 
 ### [F-25] Coverage floors sit further below measured coverage than their comment says
 - **Category:** 32 Missing or inadequate test coverage for critical paths

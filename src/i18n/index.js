@@ -116,6 +116,7 @@ function format(lang, key, params) {
 /**
  * Runs fn with params added to every message it formats; a message's own
  * params win. A message that doesn't use one ignores it.
+ * Throws if fn returns a promise: the params are gone after its first await.
  * @template T
  * @param {Record<string, unknown>} params
  * @param {() => T} fn
@@ -125,7 +126,11 @@ export function withParams(params, fn) {
   const outer = sharedParams;
   sharedParams = { ...outer, ...params };
   try {
-    return fn();
+    const result = fn();
+    if (result instanceof Promise) {
+      throw new Error('withParams needs a synchronous callback');
+    }
+    return result;
   } finally {
     sharedParams = outer;
   }

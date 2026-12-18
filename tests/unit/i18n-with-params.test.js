@@ -43,6 +43,14 @@ describe('withParams', () => {
     expect(() => t(KEY)).toThrow();
   });
 
+  // After its first await the params are gone, so its later lines would
+  // silently lose the form of address
+  it('refuses an async callback', () => {
+    expect(() => withParams({ register: 'tu' }, async () => 1)).toThrow(
+      /synchronous/
+    );
+  });
+
   it('removes its params when the callback throws', () => {
     setLocale('fr');
     expect(() =>

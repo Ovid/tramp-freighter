@@ -1,6 +1,3 @@
-// Open modals, so nested ones restore body scroll only when the last closes
-let openModalCount = 0;
-
 /**
  * Modal dialog component using React Portals.
  *
@@ -70,17 +67,13 @@ export function Modal({
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  // Prevent body scroll when modal is open (reference-counted for nested modals)
   useEffect(() => {
     if (!isOpen) return;
-
-    openModalCount++;
     document.body.style.overflow = 'hidden';
-
     return () => {
-      openModalCount--;
-      if (openModalCount <= 0) {
-        openModalCount = 0;
+      // React has removed this overlay by now, so any left are other open
+      // modals still needing the page locked
+      if (!document.querySelector('[data-scroll-lock]')) {
         document.body.style.overflow = '';
       }
     };
@@ -94,6 +87,7 @@ export function Modal({
     <div
       className={modalStyles.modalOverlay}
       data-modal-overlay
+      data-scroll-lock
       role="presentation"
       onClick={(e) => {
         // The second click of a double-click was aimed at whatever opened the
