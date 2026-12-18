@@ -3,7 +3,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
 import { Modal } from '../../src/components/Modal.jsx';
-import { DANGER_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
+import {
+  DANGER_CONFIG,
+  MISSION_CARGO_TYPES,
+  SHIP_CONFIG,
+} from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -191,14 +195,11 @@ describe('DangerWarningDialog', () => {
     });
 
     it('should show risk factors when cargo is present', () => {
-      // Add cargo to trigger risk factors
-      const state = game.state;
-      state.ship.cargo.push({
-        type: 'electronics',
-        quantity: 10,
-        purchasePrice: 100,
-        purchaseSystem: 4,
-        purchaseDate: 0,
+      // A hold worth enough to change the pirate odds
+      game.state.ship.cargo.push({
+        good: 'electronics',
+        qty: 1,
+        buyPrice: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
       });
 
       renderDangerWarningDialog();
@@ -290,6 +291,31 @@ describe('DangerWarningDialog', () => {
       renderDangerWarningDialog();
       expect(
         screen.getByText('Cargo value affects pirate encounter chance')
+      ).toBeInTheDocument();
+    });
+
+    it('leaves cargo out when the hold is worth too little to change the odds', () => {
+      setQuietShip();
+      game.updateCargo([{ good: 'grain', qty: 10, buyPrice: 10 }]);
+      renderDangerWarningDialog();
+      expect(
+        screen.queryByText('Cargo value affects pirate encounter chance')
+      ).not.toBeInTheDocument();
+    });
+
+    it('names illegal job cargo', () => {
+      setQuietShip();
+      game.updateCargo([
+        {
+          good: MISSION_CARGO_TYPES.illegal[0],
+          qty: 1,
+          buyPrice: 0,
+          missionId: 'job-1',
+        },
+      ]);
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Illegal job cargo draws more pirates')
       ).toBeInTheDocument();
     });
 

@@ -87,6 +87,7 @@ export default {
     'Probability of customs inspection upon arrival',
   'danger.warning.modifiersHeading': 'Risk Modifiers',
   'danger.warning.cargoFactor': 'Cargo value affects pirate encounter chance',
+  'danger.warning.illegalCargoFactor': 'Illegal job cargo draws more pirates',
   'danger.warning.engineFactor': 'Poor engine condition increases pirate risk',
   'danger.warning.shipFactor': 'Your ship reduces pirate encounter chance',
   'danger.warning.authorityGoodFactor':

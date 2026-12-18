@@ -582,6 +582,17 @@ export interface EncounterOddsState {
   missions: { active: Mission[] };
 }
 
+/** A multiplier the pirate odds applied, so a preview can name it */
+export type PirateOddsFactor =
+  | 'cargo'
+  | 'engine'
+  | 'ship'
+  | 'authoritiesGood'
+  | 'authoritiesPoor'
+  | 'outlawsGood'
+  | 'outlawsPoor'
+  | 'illegalCargo';
+
 /** A ship system that has a condition and can be repaired */
 export type ShipSystem = keyof ShipCondition;
 

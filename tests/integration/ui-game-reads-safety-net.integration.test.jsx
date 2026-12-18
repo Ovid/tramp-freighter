@@ -129,14 +129,17 @@ describe('UI game reads safety net', () => {
 
     expect(chancesAt(SOL)).toEqual({
       pirateChance: 0.05,
+      pirateFactors: [],
       inspectionChance: 0.2,
     });
     expect(chancesAt(CONTESTED)).toEqual({
       pirateChance: 0.2,
+      pirateFactors: [],
       inspectionChance: 0.15,
     });
     expect(chancesAt(DANGEROUS)).toEqual({
       pirateChance: 0.35,
+      pirateFactors: [],
       inspectionChance: 0.05,
     });
   });

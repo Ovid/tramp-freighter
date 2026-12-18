@@ -4,6 +4,7 @@ import * as fc from 'fast-check';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
+import { DANGER_CONFIG } from '../../src/game/constants.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createRealGame } from '../test-utils.js';
 
@@ -292,7 +293,10 @@ describe('Danger Warning System Properties', () => {
       fc.assert(
         fc.property(
           arbSystemId(),
-          fc.integer({ min: 10000, max: 50000 }), // High cargo value
+          fc.integer({
+            min: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
+            max: 50000,
+          }), // Cargo valuable enough to change the pirate odds
           (currentSystemId, cargoValue) => {
             // Set up game state with high-value cargo
             game.updateLocation(currentSystemId);
@@ -300,13 +304,7 @@ describe('Danger Warning System Properties', () => {
 
             const state = game.state;
             state.ship.cargo = [
-              {
-                type: 'electronics',
-                quantity: Math.floor(cargoValue / 1000),
-                purchasePrice: 1000,
-                purchaseSystem: currentSystemId,
-                purchaseDate: 0,
-              },
+              { good: 'electronics', qty: 1, buyPrice: cargoValue },
             ];
 
             // Test with a known dangerous system
