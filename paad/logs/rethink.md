@@ -1212,3 +1212,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When deleting a wrapper layer, grep tests for behaviour reached only through it (events emitted, state changed), not just tests named after it.
 - Grep every agent-instruction file (`CLAUDE.md`, `AGENTS.md`, `DEVELOPMENT.md`) before scoping a doc change.
 - Count with a command whose output you keep, and quote it. Don't round counts from memory.
+
+## 2026-12-18: fix-architecture F-12 (A move `formatFailedJob` into `mission-text.js`, B A plus a cycle-lock test, C B plus a `standing.js` for the standing and faction helpers)
+
+**Verdict:** Wrong reason, with Lucky alongside. B holds, and it costs less than stated. "A cycle-lock test needs a hand-written alias resolver, and the aliases are in `vite.config.js`" is false. The aliases live in `shared-config.js`, which `vite.config.js` and `vitest.config.js` import, and `tests/unit/no-internal-mocks.test.js` already exports `resolveTarget`, built on them. The cycle test can reuse that. Three premises held but were asserted before they were checked: "only one cycle" (from a regex scan that skipped side-effect and dynamic imports; an AST scan with `@babel/parser` agrees), "the move leaves no cycle" (reasoning only; a simulated graph confirms it), and "nothing runs at load" (a grep for top-level `const` only; reading the files confirms it). "Only the import line changes" undercounted the work: three multi-name imports have to be split or merged. The aliases are also defined in `jsconfig.json` and `knip.json`, with no sync test (backlogged).
+
+**Guidance for future sessions:**
+
+- When a grep for a config value prints nothing, the value lives somewhere else. Find where before building an argument on its absence.
+- Before costing a new source-lock test, read the existing ones (`no-internal-mocks.test.js`, `source-rule-locks.test.js`) for helpers to reuse.
+- Scan imports with the repo's own parser (`@babel/parser`, `espree`), not a regex. Simulate a proposed move on the graph before claiming it removes a cycle.
+- "Only the import line changes": check whether the import names more than one binding.
