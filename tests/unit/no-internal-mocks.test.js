@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { aliases } from '../../shared-config.js';
+import { resolveTarget } from '../module-paths.js';
 import vitestConfig from '../../vitest.config.js';
 
 // ponytail: counts parens without skipping strings; a ( or ) inside a
@@ -23,34 +23,6 @@ export const spreadsOriginal = (call) =>
   /^vi\.(?:mock|doMock)\(\s*(['"])[^'"]+\1\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>\s*(?:\(\s*\{|\{[\s\S]*\breturn\s*\{)\s*\.\.\.\(\s*await\s+\2\s*\(\s*\)\s*\)/.test(
     call
   );
-
-const EXTENSIONS = ['', '.js', '.jsx'];
-
-// Vite matches a string alias only when the import equals it or continues
-// with a slash, so '@' does not swallow '@game/...' or '@testing-library/...'.
-// Vite reads a leading / as the project root first, and as a filesystem path
-// only when the root holds no such file
-function basePaths(target, fromFile) {
-  if (target.startsWith('/')) return [join(process.cwd(), target), target];
-  if (target.startsWith('.')) return [resolve(dirname(fromFile), target)];
-  const alias = aliases.find(
-    ({ find }) => target === find || target.startsWith(`${find}/`)
-  );
-  return alias ? [alias.replacement + target.slice(alias.find.length)] : null;
-}
-
-export function resolveTarget(target, fromFile) {
-  const bases = basePaths(target, fromFile);
-  if (bases === null) return { kind: 'package' };
-  const file = bases
-    .flatMap((base) => EXTENSIONS.map((ext) => base + ext))
-    .find((f) => existsSync(f) && statSync(f).isFile());
-  if (!file) return { kind: 'missing' };
-  const path = relative(process.cwd(), file);
-  return path.startsWith('src/')
-    ? { kind: 'internal', path }
-    : { kind: 'other' };
-}
 
 // Strings are matched first and kept, so a // or /* inside one is not a
 // comment. ponytail: a quote inside a regex literal can still open a false
@@ -501,10 +473,7 @@ const LEGACY = {
     'src/hooks/encounter-outcome-display.js',
   ],
   'tests/unit/end-credits.test.jsx': ['src/context/GameContext.jsx'],
-  'tests/unit/epilogue-credits-phase.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameAction.js',
-  ],
+  'tests/unit/epilogue-credits-phase.test.jsx': ['src/context/GameContext.jsx'],
   'tests/unit/error-screens-styling.test.jsx': [
     'src/game/state/game-coordinator.js',
     'src/game/utils/dev-mode.js',
@@ -531,10 +500,6 @@ const LEGACY = {
     'src/features/hud/QuickAccessButtons.jsx',
     'src/features/hud/ResourceBar.jsx',
     'src/features/hud/ShipStatus.jsx',
-  ],
-  'tests/unit/narrative-event-panel.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/NotificationContext.jsx',
   ],
   'tests/unit/notification-container.test.jsx': [
     'src/context/NotificationContext.jsx',
@@ -584,7 +549,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 96;
+const LEGACY_TARGET_COUNT = 93;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

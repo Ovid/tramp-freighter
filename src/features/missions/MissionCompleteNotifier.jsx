@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText, passengerName } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
@@ -38,11 +38,10 @@ function getSatisfactionLabelKey(satisfaction) {
 }
 
 export function MissionCompleteNotifier() {
-  const { completeMission, getCompletableMissions, calculateTradeWithholding } =
-    useGameAction();
+  const game = useGame();
   const t = useT();
   const notificationCtx = useNotificationContext();
-  // Re-render trigger only — getCompletableMissions() returns the derived view
+  // Re-render trigger only — game.getCompletableMissions() returns the derived view
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState(
     /** @type {ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getCompletableMissions']>} */ ([])
@@ -58,7 +57,7 @@ export function MissionCompleteNotifier() {
   );
   const [seenIds, setSeenIds] = useState(/** @type {string|null} */ (null));
   if (missions !== seenMissions) {
-    const found = getCompletableMissions();
+    const found = game.getCompletableMissions();
     const ids = found.map((m) => m.id).join(',');
     setSeenMissions(missions);
     setCompletable(found);
@@ -84,7 +83,7 @@ export function MissionCompleteNotifier() {
     // Before the claim, which can be refused or throw on a corrupt job: this
     // modal has no other way out, so staying would trap them at the station
     setCurrentIndex(currentIndex + 1);
-    const result = completeMission(current.id);
+    const result = game.completeMission(current.id);
     if (!result.success) notificationCtx?.showError(result.reason);
   };
 
@@ -139,7 +138,7 @@ export function MissionCompleteNotifier() {
           (() => {
             const gross = current.grossCredits;
             const { withheld, playerReceives } =
-              calculateTradeWithholding(gross);
+              game.calculateTradeWithholding(gross);
             return (
               <div>
                 <h4>{t('jobs.complete.payment')}</h4>

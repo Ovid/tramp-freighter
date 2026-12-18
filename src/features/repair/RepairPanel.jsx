@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import {
   NPC_BENEFITS_CONFIG,
   REPAIR_CONFIG,
@@ -10,7 +11,6 @@ import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { starName } from '@game/utils/display-names.js';
 import { npcName, npcRole } from '@game/utils/npc-text.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
@@ -47,24 +47,7 @@ export function RepairPanel({ onClose }) {
   useGameEvents(REPAIR_DISPLAY_EVENTS);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const {
-    repair,
-    repairAll,
-    getRepairCost,
-    getRepairAllCost,
-    validateRepair,
-    validateRepairAll,
-    validateEmergencyPatch,
-    canGetFreeRepair,
-    applyFreeRepair,
-    applyEmergencyPatch,
-    getCannibalizePlan,
-    validateCannibalize,
-    cannibalizeSystem,
-    getNPCsHere,
-    getBestServiceDiscount,
-  } = useGameAction();
-
+  const game = useGame();
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
@@ -81,12 +64,12 @@ export function RepairPanel({ onClose }) {
   const condition = shipCondition;
 
   // Get NPCs at current location for free repair checks
-  const npcsAtSystem = getNPCsHere();
+  const npcsAtSystem = game.getNPCsHere();
 
   // Check for available free repairs from any NPC at this location
   const freeRepairOptions = npcsAtSystem
     .map((npc) => {
-      const freeRepairAvailability = canGetFreeRepair(npc.id);
+      const freeRepairAvailability = game.canGetFreeRepair(npc.id);
       return {
         npc,
         availability: freeRepairAvailability,
@@ -94,7 +77,7 @@ export function RepairPanel({ onClose }) {
     })
     .filter((option) => option.availability.available);
 
-  const bestDiscount = getBestServiceDiscount('repair');
+  const bestDiscount = game.getBestServiceDiscount('repair');
 
   /**
    * @param {ShipSystem} systemType
@@ -111,7 +94,7 @@ export function RepairPanel({ onClose }) {
     }
 
     // Execute repair
-    const repairOutcome = repair(systemType, amount);
+    const repairOutcome = game.repairShipSystem(systemType, amount);
 
     if (!repairOutcome.success) {
       setValidationMessage(
@@ -132,7 +115,7 @@ export function RepairPanel({ onClose }) {
     const hullDamagePercent = maxHull - currentHull;
 
     // Apply free repair
-    const repairOutcome = applyFreeRepair(npcId, hullDamagePercent);
+    const repairOutcome = game.applyFreeRepair(npcId, hullDamagePercent);
 
     if (repairOutcome.success) {
       setValidationMessage(
@@ -151,7 +134,7 @@ export function RepairPanel({ onClose }) {
 
   /** @param {ShipSystem} systemType */
   const handleEmergencyPatch = (systemType) => {
-    const result = applyEmergencyPatch(systemType);
+    const result = game.applyEmergencyPatch(systemType);
     if (result.success) {
       setValidationMessage(
         t('repair.panel.patchApplied', {
@@ -173,7 +156,7 @@ export function RepairPanel({ onClose }) {
    * @param {Array<{system: ShipSystem, amount: number}>} donations
    */
   const handleCannibalize = (targetType, donations) => {
-    const result = cannibalizeSystem(targetType, donations);
+    const result = game.cannibalizeSystem(targetType, donations);
     if (result.success) {
       setValidationMessage(
         t('repair.panel.cannibalized', { system: getSystemName(targetType) })
@@ -189,7 +172,7 @@ export function RepairPanel({ onClose }) {
   };
 
   const handleRepairAll = () => {
-    const repairOutcome = repairAll();
+    const repairOutcome = game.repairAll();
     if (repairOutcome.success) {
       setValidationMessage('');
       setValidationClass('');
@@ -254,7 +237,7 @@ export function RepairPanel({ onClose }) {
             const amount = isFull
               ? SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition
               : Number(amountStr);
-            const finalCost = getRepairCost(
+            const finalCost = game.getRepairCost(
               systemType,
               amount,
               currentCondition
@@ -266,7 +249,7 @@ export function RepairPanel({ onClose }) {
                   cost: formatCredits(finalCost),
                 });
 
-            const disabled = !validateRepair(systemType, amount).valid;
+            const disabled = !game.validateRepair(systemType, amount).valid;
 
             return (
               <button
@@ -284,14 +267,14 @@ export function RepairPanel({ onClose }) {
     );
   };
 
-  const finalTotalCost = getRepairAllCost();
+  const finalTotalCost = game.getRepairAllCost();
 
-  const repairAllDisabled = !validateRepairAll().valid;
+  const repairAllDisabled = !game.validateRepairAll().valid;
   const patchableSystems = REPAIR_CONFIG.SYSTEMS.filter(
-    (sys) => validateEmergencyPatch(sys).valid
+    (sys) => game.validateEmergencyPatch(sys).valid
   );
   const cannibalizePlans = REPAIR_CONFIG.SYSTEMS.flatMap((target) => {
-    const plan = getCannibalizePlan(target);
+    const plan = game.getCannibalizePlan(target);
     return plan ? [{ target, ...plan }] : [];
   });
 
@@ -493,7 +476,9 @@ export function RepairPanel({ onClose }) {
                   <button
                     className={`${styles.repairBtn} ${styles.cannibalizeBtn}`}
                     onClick={() => handleCannibalize(target, donations)}
-                    disabled={!validateCannibalize(target, donations).valid}
+                    disabled={
+                      !game.validateCannibalize(target, donations).valid
+                    }
                   >
                     {t('repair.panel.cannibalizeButton', {
                       allocated: totalAllocated,
@@ -606,7 +591,7 @@ export function RepairPanel({ onClose }) {
                   <h4>{t('repair.panel.requirementsHeading')}</h4>
                   <div className={styles.npcStatusList}>
                     {npcsAtSystem.map((npc) => {
-                      const availability = canGetFreeRepair(npc.id);
+                      const availability = game.canGetFreeRepair(npc.id);
                       return (
                         <div key={npc.id} className={styles.npcStatusItem}>
                           <div className={styles.npcInfo}>

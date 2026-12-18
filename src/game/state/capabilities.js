@@ -9,10 +9,12 @@
  * STATE OWNERSHIP MODEL:
  * The coordinator owns the single `this.state` object. A manager's getOwnState
  * returns live references into the slice it owns, and the manager mutates
- * through them. Every other getter capability returns a read-only view
+ * through them. Every other capability, whatever its name and including the
+ * functions of an API object such as dialogueApi, returns a read-only view
  * (BaseManager, read-only-view.js), so a write to another manager's slice goes
  * through that manager's setter capability (updateCredits, updateFuel,
- * updateStats, ...).
+ * updateStats, ...). A record built from a view and kept in state must be a
+ * plain copy, or later writes to it throw (DangerManager._writeOpenEncounter).
  *
  * Exception: cargo holds are announced to subscribers, who keep the array they
  * were given. So ship.cargo and ship.hiddenCargo, and their stacks, are never
@@ -613,7 +615,8 @@
  * @typedef {Object} EventEngineCapabilities
  *
  * @property {() => import('@game/state/game-state').NarrativeEventsState} getOwnState
- *   Returns: state.world.narrativeEvents (flags, fired, cooldowns)
+ *   Returns: state.world.narrativeEvents (flags, fired, cooldowns, the
+ *   pending queue)
  *
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
@@ -621,6 +624,12 @@
  * @property {function(): number} getDaysElapsed
  *
  * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ *   For narrative content built from the map
+ *
+ * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ *   Delegates to OutcomeManager; applies a narrative choice's effects
  */
 
 /**
@@ -633,6 +642,8 @@
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
  * @property {(id: string) => import('@game/state/game-state').EventDefinition|null} getEventById
+ *   Delegates to EventEngineManager
+ * @property {(event: import('@game/state/game-state').NarrativeEventDefinition) => void} queueNarrative
  *   Delegates to EventEngineManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculatePirateEncounterChance
  *   Delegates to DangerManager
@@ -653,9 +664,7 @@
  * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
  *   Opens the encounter in DangerManager and announces it
  *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
- * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**

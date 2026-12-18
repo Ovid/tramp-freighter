@@ -374,8 +374,7 @@ src/
 │   ├── Modal.jsx
 │   └── ErrorBoundary.jsx
 ├── hooks/                 # Custom React hooks
-│   ├── useGameEvent.js
-│   └── useGameAction.js
+│   └── useGameEvent.js
 ├── context/               # React Context
 │   └── GameContext.jsx
 └── game/                  # Game logic

@@ -1189,3 +1189,49 @@ Two premises held without being checked first. The coordinator's pirate branches
 - For i18n, review a fix against every planned language, not only the first one: punctuation, quotes and list separators differ per language.
 - Call a lock "noisy" only after counting its hits with the scope it would actually have.
 - Check which task in the plan owns a file before assigning a fix to a task.
+
+## 2026-12-18: fix-architecture F-11 (move `resolveNarrativeChoice` into EventEngineManager vs a new NarrativeManager vs won't fix)
+
+**Verdict:** Wrong reason, with Lucky alongside. The choice (EventEngineManager) holds. The stated cost was wrong: "converting `narrative-event-panel.test.jsx` to a real game only changes how the game is built; its assertions stay" is false. About 15 of its cases assert spies or stubbed returns on coordinator methods (`markEventFired`, `setNarrativeFlag`, `applyEncounterOutcome`, `getEventById`), which a manager calling its own methods never touches, and `markDirty` is passed as a bound copy (`game-coordinator.js:546`), so a spy on `game.markDirty` misses it too. "Only one new capability" (P4), "late binding is safe" (P5) and "no test routes through coordinator spies" (P9) held but were asserted before they were checked. "This gives F-10 an owner for the pending check" was overstated: EncounterTriggerManager selects and emits narrative events (`encounter-trigger.js:350-370`), so a pending record in EventEngineManager needs a new capability from it.
+
+**Guidance for future sessions:**
+
+- Before saying a test "only needs its construction changed", read its assertions: spies on facade methods stop seeing calls once the logic moves into a manager.
+- A capability passed as `fn.bind(this)` is a copy; a spy installed on the coordinator later misses it. Spy on the manager underneath (`game.saveLoadManager.markDirty`) or assert state.
+- When moving a use case, list every member it reads first (P4-style); "only X is new" is a checkable claim.
+- When claiming a refactor "gives the next fix a home", check where that next fix's data is created and emitted, not only where the slice lives.
+
+## 2026-12-18: fix-architecture F-7 (A delete the action hooks and write through `useGame()`, B route every write through hooks, C docs only)
+
+**Verdict:** Wrong reason, with Lucky alongside. A still holds. The case against B was false: "lint can't tell `setFuel` from `getFuel` without a hand-kept list of every mutator" fails on two counts. First, a prefix rule needs only a short exception list (`check*` is mixed; `cannibalizeSystem` matches `/^can/`; about five reads have no prefix). Second, tsc can enforce it through a narrowed `Pick` type, and the repo already does this (`DIALOGUE_API` in `managers/dialogue.js:27-71`, `wormholes.js:145`). P2 (`game` is stable, so switching dependency arrays changes nothing), P3 (no UI caller for `dock`/`undock`/`updateCredits`) and P4 (the `getState()` lint ban) all held, but were asserted before they were checked. Several counts were wrong. There are 4 domain-hook calls in 2 files, not 11, and 24 `useGame()` component files, not 26. A's cost was understated by several items: an `AGENTS.md` that also documents the hooks, the only test that `refuel` emits its events (it goes through the hook), a LEGACY entry in `no-internal-mocks`, and two members that are not 1:1 (`repair` → `repairShipSystem`, and `dismissRestrictedHint` binds a preference key).
+
+**Guidance for future sessions:**
+
+- Before arguing that an option "can't be enforced", look for an existing enforcement pattern in the repo. A `Pick<GameCoordinator, ...>` type checked by tsc is precedent here.
+- A grep for a pass-through shape proves nothing about the lines it doesn't match. Read every multi-line hit before calling a layer "pure pass-through".
+- When deleting a wrapper layer, grep tests for behaviour reached only through it (events emitted, state changed), not just tests named after it.
+- Grep every agent-instruction file (`CLAUDE.md`, `AGENTS.md`, `DEVELOPMENT.md`) before scoping a doc change.
+- Count with a command whose output you keep, and quote it. Don't round counts from memory.
+
+## 2026-12-18: fix-architecture F-12 (A move `formatFailedJob` into `mission-text.js`, B A plus a cycle-lock test, C B plus a `standing.js` for the standing and faction helpers)
+
+**Verdict:** Wrong reason, with Lucky alongside. B holds, and it costs less than stated. "A cycle-lock test needs a hand-written alias resolver, and the aliases are in `vite.config.js`" is false. The aliases live in `shared-config.js`, which `vite.config.js` and `vitest.config.js` import, and `tests/unit/no-internal-mocks.test.js` already exports `resolveTarget`, built on them. The cycle test can reuse that. Three premises held but were asserted before they were checked: "only one cycle" (from a regex scan that skipped side-effect and dynamic imports; an AST scan with `@babel/parser` agrees), "the move leaves no cycle" (reasoning only; a simulated graph confirms it), and "nothing runs at load" (a grep for top-level `const` only; reading the files confirms it). "Only the import line changes" undercounted the work: three multi-name imports have to be split or merged. The aliases are also defined in `jsconfig.json` and `knip.json`, with no sync test (backlogged).
+
+**Guidance for future sessions:**
+
+- When a grep for a config value prints nothing, the value lives somewhere else. Find where before building an argument on its absence.
+- Before costing a new source-lock test, read the existing ones (`no-internal-mocks.test.js`, `source-rule-locks.test.js`) for helpers to reuse.
+- Scan imports with the repo's own parser (`@babel/parser`, `espree`), not a regex. Simulate a proposed move on the graph before claiming it removes a cycle.
+- "Only the import line changes": check whether the import names more than one binding.
+
+## 2026-12-18: fix-architecture F-16 (A wrap every capability result, B A plus `dialogueApi` plus copy the reputation tier, C probe every capability in the guard test)
+
+**Verdict:** Premise false, with Wrong reason and Lucky alongside. B rested on "the full suite passed, so wrapping every result is safe". That is false. Under A or B the distress call built by `checkDistressCall`/`buildDistressCall` is stored by reference (`encounter-trigger.js:319`), so a read-only proxy lands in `state.world.openEncounter` on the real jump path, and no test opens a distress call and then clones state. The same kind of bug already exists without any change: `setEncounterPhase` (`danger.js:429`) and the failed-flee path spread a view from `getOpenEncounter`, so every pirate fight stores a proxy in state. "Nothing leaks today" was false too: `restoreState` returns the live root and `processDebtTick` returns the live pending-favor mission. Both callers ignore the value or only test it for truthiness. C's dismissal was the wrong reason: a fresh game per call (the `mutators-mark-dirty.test.js` pattern) removes the "writers change what's checked" objection, though C still can't catch a fresh result that is later stored. P2 (`dialogueApi` is the only nested object of functions), P3 (the tier is the only dialogue result stored), P4 (no hot-path cost) and P7 (`readOnlyView` is idempotent) held. P2-P4 were not checked before I recommended B.
+
+**Guidance for future sessions:**
+
+- A green suite after a cross-cutting wrapper change proves only the paths tests exercise. Before claiming it's safe, grep every call site for a result that is stored into state or written to.
+- Read-only views are proxies. Spreading one (`{ ...view }`) copies nested proxies, so storing the spread puts proxies in state. Look for this pattern whenever views are introduced.
+- To see whether a proxy is in state, `structuredClone(game.state)` throws `DataCloneError`. That's a cheap probe.
+- Before ruling out a probe-everything test, check for a precedent that calls every method on a fresh game (`mutators-mark-dirty.test.js`).
+- "Nothing leaks" needs the writers checked too, not only the readers. Read their return statements.

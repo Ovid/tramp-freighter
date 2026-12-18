@@ -4,9 +4,9 @@ import {
   cooperateRepChange,
   isRestrictedStack,
   securityMultiplier,
-  standingChange,
   unpaidCredits,
 } from '@game/utils/danger-utils.js';
+import { standingChange } from '@game/utils/standing.js';
 
 import {
   formatStandingChange,

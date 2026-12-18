@@ -6,8 +6,7 @@
  */
 
 import { SHIP_CONFIG } from '@game/constants.js';
-import { missionText } from '@game/mission-text.js';
-import { t, unitList } from '@i18n/index.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Sanitize ship name input
@@ -64,42 +63,6 @@ export function pluralizeUnit(count) {
  */
 export function pluralizeDays(count) {
   return t('common.days', { count });
-}
-
-/**
- * A failed job's title with what failing it costs, as the encounter previews
- * and outcomes show it: "Crates to Sol (-2 Traders reputation)", or for one
- * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
- * are left out.
- *
- * @param {import('@game/state/game-state').MissionTextFields} job
- * @param {Record<string, number>} factionChanges - Faction to applied change
- * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
- * @returns {string}
- */
-export function formatFailedJob(job, factionChanges, cole) {
-  const { title } = missionText(job);
-  const costs = [
-    ...Object.entries(factionChanges).map(([faction, change]) => ({
-      change,
-      what: () => t('game.ship.failedJob.factionRep', { change, faction }),
-    })),
-    {
-      change: cole?.rep ?? 0,
-      what: () => t('game.ship.failedJob.coleRep', { change: cole?.rep }),
-    },
-    {
-      change: cole?.heat ?? 0,
-      what: () => t('game.ship.failedJob.heat', { change: cole?.heat }),
-    },
-  ]
-    .filter(({ change }) => change !== 0)
-    .map(({ what }) => what());
-  if (costs.length === 0) return title;
-  return t('game.ship.failedJob.withCosts', {
-    title,
-    costs: unitList().format(costs),
-  });
 }
 
 /**

@@ -3,12 +3,9 @@ import {
   THREAT_ESCALATION_DEFAULT,
   THREAT_STRENGTH,
 } from '@game/constants.js';
+import { formatFailedJob } from '@game/mission-text.js';
 import { escalateEncounter } from '@game/utils/danger-utils.js';
-import {
-  capitalizeFirst,
-  formatFailedJob,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
 /**

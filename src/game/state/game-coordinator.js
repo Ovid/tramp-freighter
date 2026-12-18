@@ -544,6 +544,10 @@ export class GameCoordinator {
       getState: requireView,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      starData: this.starData,
+      // OutcomeManager is built later; the arrow reads it only once called
+      applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
     });
     this.questManager = new QuestManager({
       getOwnState: () => this.requireState().quests,
@@ -584,6 +588,7 @@ export class GameCoordinator {
       checkEvents: (eventType, context, rng) =>
         this.eventEngineManager.checkEvents(eventType, context, rng),
       getEventById: (id) => this.eventEngineManager.getEventById(id),
+      queueNarrative: (event) => this.eventEngineManager.queueNarrative(event),
       calculatePirateEncounterChance: (systemId, gameState) =>
         this.dangerManager.calculatePirateEncounterChance(systemId, gameState),
       calculateInspectionChance: (systemId, gameState) =>
@@ -596,9 +601,7 @@ export class GameCoordinator {
       retargetColeFavor: () => this.debtManager.retargetPendingFavor(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
       startEncounter: (data) => this.startEncounter(data),
-      emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
-      starData: this.starData,
     });
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
@@ -772,6 +775,8 @@ export class GameCoordinator {
     devLog('New game initialized:', completeState);
 
     this._emitAllStateEvents(completeState);
+    // Clears a narrative left on screen by the game this one replaces
+    this.eventEngineManager.announce();
 
     return completeState;
   }
@@ -834,6 +839,8 @@ export class GameCoordinator {
 
       emitted = true;
       this._emitAllStateEvents(restoredState);
+      // Shows the narrative that was waiting when the game was saved
+      this.eventEngineManager.announce();
     } catch (error) {
       this.state = previousState;
       if (emitted && previousState) this._emitAllStateEvents(previousState);
@@ -1486,22 +1493,9 @@ export class GameCoordinator {
     return this.achievementsManager.getProgress();
   }
 
+  /** @type {StateManager['getStatsSnapshot']} */
   getStatsSnapshot() {
-    const state = this.stateManager.getState();
-    const stats = state?.stats;
-    return {
-      jumpsCompleted: stats?.jumpsCompleted ?? 0,
-      creditsEarned: stats?.creditsEarned ?? 0,
-      creditsWithheld: stats?.creditsWithheld ?? 0,
-      cargoHauled: stats?.cargoHauled ?? 0,
-      charitableActs: stats?.charitableActs ?? 0,
-      daysElapsed: Math.round(state?.player?.daysElapsed ?? 0),
-      visitedCount: (state?.world?.visitedSystems ?? []).length,
-      dangerFlags:
-        /** @type {Partial<import('@game/state/game-state').DangerFlags>} */ (
-          state?.world?.dangerFlags ?? {}
-        ),
-    };
+    return this.stateManager.getStatsSnapshot();
   }
 
   // ========================================================================
@@ -2251,53 +2245,14 @@ export class GameCoordinator {
     return this.eventEngineManager.setFlag(flagName);
   }
 
-  /**
-   * Applies a narrative choice: its effects and flags, then marks `event`
-   * fired and starts its cooldown. Returns the notices to show and the step
-   * to chain to, or null to close.
-   * Throws, before changing anything, if the choice chains by id to an event
-   * that is not narrative.
-   *
-   * @param {import('@game/state/game-state').NarrativeStep} event
-   * @param {import('@game/state/game-state').NarrativeChoice} choice
-   * @returns {{ salvageMessages: string[], favorRefusal: string|null, nextEvent: import('@game/state/game-state').NarrativeStep|null }}
-   */
+  /** @type {EventEngineManager['resolveChoice']} */
   resolveNarrativeChoice(event, choice) {
-    // Generated chains carry the next step inline; authored chains name it.
-    const authored =
-      !choice.nextEvent && choice.next ? this.getEventById(choice.next) : null;
-    if (authored && authored.category !== 'narrative') {
-      throw new Error(
-        `Narrative chain to ${choice.next}, which is not a narrative event`
-      );
-    }
+    return this.eventEngineManager.resolveChoice(event, choice);
+  }
 
-    let salvageMessages = /** @type {string[]} */ ([]);
-    let favorRefusal = null;
-    const { costs, rewards } = choice.effects ?? {};
-    if (
-      (costs && Object.keys(costs).length > 0) ||
-      (rewards && Object.keys(rewards).length > 0)
-    ) {
-      const outcome = this.applyEncounterOutcome(
-        /** @type {import('@game/state/game-state').EncounterOutcome} */ (
-          choice.effects
-        )
-      );
-      salvageMessages = outcome.salvageMessages;
-      favorRefusal = outcome.favorRefusal ?? null;
-    }
-
-    for (const flag of choice.flags ?? []) this.setNarrativeFlag(flag);
-    this.markEventFired(event.id);
-    if (event.cooldown) this.setEventCooldown(event.id, event.cooldown);
-    this.markDirty();
-
-    return {
-      salvageMessages,
-      favorRefusal,
-      nextEvent: choice.nextEvent ?? authored,
-    };
+  /** @type {EventEngineManager['getCurrentNarrative']} */
+  getCurrentNarrative() {
+    return this.eventEngineManager.getCurrentNarrative();
   }
 
   getNarrativeFlags() {

@@ -14,7 +14,6 @@ fileMatchPattern: "**/*.jsx"
 function TradePanel({ onClose }) {
   const game = useGame();
   const cargo = useGameEvent('cargoChanged');
-  const { buyGood, sellGood } = useGameAction();
 
   const handleBuy = () => {
     // Handler logic
@@ -33,11 +32,10 @@ function TradePanel({ onClose }) {
 3. State declarations (useState, useReducer)
 4. Context access (useContext, useGame)
 5. Event subscriptions (useGameEvent)
-6. Actions (useGameAction)
-7. Effects (useEffect)
-8. Event handlers
-9. Derived values (useMemo, calculations)
-10. Return statement with JSX
+6. Effects (useEffect)
+7. Event handlers (they call `game.x()` for actions)
+8. Derived values (useMemo, calculations)
+9. Return statement with JSX
 
 ## Bridge Pattern Usage
 
@@ -57,10 +55,10 @@ function ResourceBar() {
   );
 }
 
-// GOOD - Use useGameAction for triggering actions
+// GOOD - Call the coordinator's method for actions
 function RefuelButton() {
-  const { refuel } = useGameAction();
-  return <button onClick={() => refuel(50)}>Refuel</button>;
+  const game = useGame();
+  return <button onClick={() => game.refuel(50)}>Refuel</button>;
 }
 ```
 
@@ -81,10 +79,10 @@ function RefuelButton() {
 function RefuelPanel() {
   const [sliderValue, setSliderValue] = useState(0); // UI state
   const fuel = useGameEvent('fuelChanged'); // Game state
-  const { refuel } = useGameAction();
+  const game = useGame();
 
   const handleRefuel = () => {
-    refuel(sliderValue);
+    game.refuel(sliderValue);
     setSliderValue(0); // Reset UI state
   };
 

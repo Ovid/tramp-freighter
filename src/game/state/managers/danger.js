@@ -6,17 +6,16 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
-  assertFaction,
   escalateEncounter,
   isCoreSystem,
   isIllegalMissionCargo,
   isRestrictedStack,
   pirateCargoValue,
   restrictedGoods,
-  standingChange,
 } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
+import { assertFaction, standingChange } from '@game/utils/standing.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -596,8 +595,12 @@ export class DangerManager extends BaseManager {
    * @param {import('@game/state/game-state').OpenEncounter|null} value
    */
   _writeOpenEncounter(value) {
-    this.capabilities.setOpenEncounter(value);
-    this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, value);
+    // Callers build the record from read-only views (the open encounter, a
+    // capability's result); stored as is, they would make later writes throw.
+    // Encounters are saved as JSON, so a JSON copy loses nothing.
+    const plain = value && JSON.parse(JSON.stringify(value));
+    this.capabilities.setOpenEncounter(plain);
+    this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, plain);
     this.capabilities.markDirty();
   }
 }

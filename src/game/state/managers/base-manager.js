@@ -2,22 +2,39 @@ import { readOnlyView } from '@game/state/read-only-view.js';
 import { devLog, devWarn } from '@game/utils/dev-logger.js';
 
 /**
- * Returns a copy of `capabilities` in which every getter except getOwnState
- * hands back a read-only view, so a manager can write only its own slice.
+ * An object made only of functions, such as dialogueApi, as opposed to data
+ * such as starData.
+ *
+ * @param {unknown} cap
+ * @returns {cap is Record<string, Function>}
+ */
+const isApi = (cap) =>
+  typeof cap === 'object' &&
+  cap !== null &&
+  !Array.isArray(cap) &&
+  Object.values(cap).every((member) => typeof member === 'function');
+
+/**
+ * Returns a copy of `capabilities` in which every function except getOwnState
+ * hands back a read-only view of what it returns, so a manager can write only
+ * its own slice, including the functions of an API object. Going by kind
+ * rather than name, a reader called find* or check* is covered too.
  *
  * @template {object} C
  * @param {C} capabilities - As passed to a manager
  * @returns {C}
  */
-function readOnlyGetters(capabilities) {
-  // Same keys, and each getter returns a read-only view of the same type
+function readOnlyResults(capabilities) {
+  // Same keys, and each function returns a read-only view of the same type
   return /** @type {C} */ (
     Object.fromEntries(
       Object.entries(capabilities).map(([name, cap]) => [
         name,
-        typeof cap === 'function' && /^get/.test(name) && name !== 'getOwnState'
+        typeof cap === 'function' && name !== 'getOwnState'
           ? (/** @type {unknown[]} */ ...args) => readOnlyView(cap(...args))
-          : cap,
+          : isApi(cap)
+            ? readOnlyResults(cap)
+            : cap,
       ])
     )
   );
@@ -40,7 +57,7 @@ export class BaseManager {
    * Initialize base manager with capability object
    *
    * @param {C} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
-   *   Its getters other than getOwnState return read-only views.
+   *   Its functions other than getOwnState return read-only views.
    */
   constructor(capabilities) {
     if (!capabilities) {
@@ -48,7 +65,7 @@ export class BaseManager {
     }
 
     /** @type {C} */
-    this.capabilities = /** @type {C} */ (readOnlyGetters(capabilities));
+    this.capabilities = /** @type {C} */ (readOnlyResults(capabilities));
   }
 
   /**

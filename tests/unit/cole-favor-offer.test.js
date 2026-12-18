@@ -107,6 +107,9 @@ describe('Cole favor offer', () => {
     const game = createRealGame();
     game.state.player.currentSystem = BARNARDS_STAR;
     expect(dock(game).map((e) => e.id)).toEqual(['dock_barnards_first']);
+    // Done with, so the next dock's narrative shows rather than queues
+    const first = game.getCurrentNarrative();
+    game.resolveNarrativeChoice(first, first.content.choices[0]);
 
     const mission = game.debtManager.generateFavorMission();
     game.debtManager.getFinance().pendingFavor = { mission, mandatory: false };

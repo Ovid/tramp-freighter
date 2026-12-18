@@ -30,14 +30,14 @@ The app uses a **Bridge Pattern** to connect the imperative `GameCoordinator` si
 - **GameContext** (`src/context/GameContext.jsx`): Provides GameCoordinator via React Context
 - **useGameEvent(eventName)** (`src/hooks/useGameEvent.js`): Subscribe to state changes, auto-cleanup on unmount. Returns null for a mapped event before a game exists, so use it only on the title screen and ship naming, or for direct-data events
 - **useInGameEvent(eventName)** (same file): `useGameEvent` for components that render only once a game exists; never null. Every panel, HUD and encounter component uses it
-- **useGameAction()** (`src/hooks/useGameAction.js`): Trigger game actions (jump, buyGood, sellGood, refuel, etc.)
+- **Actions**: call the coordinator's methods on `useGame()`, e.g. `game.buyGood(goodType, qty)`. The coordinator or its manager gates every action, so there is no action hook
 
 **CRITICAL RULE**: Components must **NEVER** call `GameCoordinator.getState()` directly or duplicate game state in React state. All state flows through Bridge Pattern hooks.
 
 ### Event-Driven State Management
 
 - **GameCoordinator**: Single source of truth for all game state
-- **Event System**: Components subscribe via `useGameEvent`, trigger changes via `useGameAction`
+- **Event System**: Components subscribe via `useGameEvent`, trigger changes via `game.x()` on `useGame()`
 - **Manager Delegation**: GameCoordinator delegates to specialized managers in `src/game/state/managers/`
 - **Event Emission Convention**: Low-level mutation helpers (e.g., `updateHeat`, `clampHeat`) intentionally do NOT emit events. Orchestrating methods (e.g., `borrow`, `makePayment`) perform all mutations first, then emit a single event at the end. This prevents double-emissions and broadcasting stale intermediate state. Do not flag missing event emissions in helper methods as bugs.
 
@@ -78,7 +78,6 @@ src/
 │   └── StarmapContext.jsx
 ├── hooks/                # Custom React hooks
 │   ├── useGameEvent.js
-│   ├── useGameAction.js
 │   ├── useAnimationLock.js
 │   ├── useNotification.js
 │   ├── useStarData.js
@@ -153,7 +152,7 @@ All components should follow this pattern:
 
 ```javascript
 import { useInGameEvent } from '@hooks/useGameEvent';
-import { useTradeActions } from '@hooks/useTradeActions';
+import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
@@ -169,8 +168,8 @@ function TradePanel({ onClose }) {
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
-  // Get action methods
-  const { buyGood, sellGood } = useTradeActions();
+  // Actions are the coordinator's own methods: game.buyGood(...), game.sellGood(...)
+  const game = useGame();
   
   // Component logic - NO manual DOM manipulation
   // All rendering is declarative with JSX
@@ -471,7 +470,7 @@ REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD = 20
 ### When Suggesting Code
 
 1. **Follow Bridge Pattern**: Don't bypass GameCoordinator
-2. **Use custom hooks**: Leverage `useGameEvent`/`useGameAction`
+2. **Use custom hooks**: Read with `useGameEvent`/`useInGameEvent`; act with `game.x()` on `useGame()`
 3. **Avoid manual DOM**: React declarative rendering only
 4. **Consider floating-point**: Use epsilon for comparisons
 5. **Co-locate features**: Keep related code together

@@ -1,6 +1,7 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
-import { assertFaction, unpaidCredits } from '@game/utils/danger-utils.js';
+import { unpaidCredits } from '@game/utils/danger-utils.js';
+import { assertFaction } from '@game/utils/standing.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';

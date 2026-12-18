@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerName } from '@game/mission-text.js';
@@ -18,7 +19,6 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
-import { useShipActions } from '@hooks/useShipActions';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -54,7 +54,7 @@ function JettisonControl({
   onClose,
 }) {
   const t = useT();
-  const { jettisonCargo } = useShipActions();
+  const game = useGame();
   const [qty, setQty] = useState(1);
   const [error, setError] = useState(/** @type {string|null} */ (null));
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
@@ -103,7 +103,7 @@ function JettisonControl({
   /** @param {import('react').FormEvent<HTMLFormElement>} e */
   const confirm = (e) => {
     e.preventDefault();
-    const result = jettisonCargo({ stackIndex, qty, hidden });
+    const result = game.jettisonCargo({ stackIndex, qty, hidden });
     if (result.success && qty >= maxQty) {
       onClose({ removedStack: true });
     } else if (result.success) {

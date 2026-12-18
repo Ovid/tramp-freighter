@@ -35,7 +35,7 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 - Functional components with hooks only (no class components)
 - Use Bridge Pattern for all game state access:
   - `useGameEvent()` for subscribing to state changes
-  - `useGameAction()` for triggering game actions
+  - `game.<action>()` on `useGame()` for triggering game actions; the coordinator gates them
   - Never call `GameCoordinator.getState()` directly in components
 - Custom hooks for reusable logic
 - React Context for dependency injection
@@ -117,7 +117,7 @@ For new functionality, follow RED/GREEN/REFACTOR:
 - **Encounter RNG:** Combat/encounter paths use `SeededRandom` with deterministic seeds (`gameDay_systemId_encounterType`). Do not use `Math.random()` in gameplay paths.
 - **Bridge Pattern:** React components never duplicate game state
 - **Event System:** Components subscribe to state changes via `useGameEvent()`
-- **Actions:** Components trigger changes via `useGameAction()`
+- **Actions:** Components trigger changes by calling the coordinator's methods on `useGame()`
 
 ### Key Systems
 - **Trading:** Buy/sell commodities with dynamic pricing
@@ -244,7 +244,7 @@ it('should maintain invariant across all inputs', () => {
 // Component using Bridge Pattern
 function MyComponent() {
   const credits = useGameEvent('creditsChanged');
-  const { buyGood } = useGameAction();
+  const game = useGame(); // writes: game.buyGood(goodType, qty)
   
   return <div>{credits}</div>;
 }

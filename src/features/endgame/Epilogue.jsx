@@ -7,9 +7,9 @@ import {
   useState,
 } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameAction } from '@hooks/useGameAction.js';
 import { useT } from '@hooks/useLocale.js';
 
 import { Button } from '@components/Button.jsx';
@@ -37,13 +37,13 @@ const isHero = (section) => section.art?.startsWith('keyart/') === true;
  */
 export function Epilogue({ onCreditsComplete }) {
   const t = useT();
-  const { getEpilogueData, getEpilogueStats } = useGameAction();
+  const game = useGame();
   const [phase, setPhase] = useState('epilogue');
 
   // Built each render, not memoized: the text is translated when generated,
   // so a language switch needs a fresh call
-  const sections = getEpilogueData();
-  const stats = useMemo(() => getEpilogueStats(), [getEpilogueStats]);
+  const sections = game.getEpilogueData();
+  const stats = useMemo(() => game.getEpilogueStats(), [game]);
   const hero = sections.find(isHero);
 
   const fadeTimerRef = useRef(

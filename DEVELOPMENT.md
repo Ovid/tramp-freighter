@@ -19,7 +19,7 @@ When orienting yourself in the codebase, follow this trail:
 
 1. **`src/App.jsx`** — view mode state machine and top-level orchestration
 2. **`src/context/GameContext.jsx`** — how React reaches into game logic
-3. **`src/hooks/useGameEvent.js`** + **`src/hooks/useGameAction.js`** — Bridge Pattern read/write hooks. `useGameAction()` is composed from 7 domain-specific action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.), which you can import directly when you want a narrower API.
+3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
 5. **`src/game/state/capabilities.js`** — capability interfaces defining what each manager can read/write
 6. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice
@@ -117,11 +117,11 @@ Key transitions (all live in `src/App.jsx`):
 The single most important pattern in this codebase. It connects the imperative `GameCoordinator` singleton to React's declarative model. Three pieces:
 
 - **`GameContext`** (`src/context/GameContext.jsx`) — exposes `GameCoordinator` via React Context.
-- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (such as `SAVES_SUSPENDED`), the raw payload the manager emitted. It keeps only the latest payload, so `App.jsx` subscribes to `NARRATIVE_EVENT_TRIGGERED` directly and queues each event; through `useGameEvent`, an event arriving while another waited would overwrite it. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
+- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (such as `SAVES_SUSPENDED`), the raw payload the manager emitted. It keeps only the latest payload, so a queue of events can't live behind it: the game keeps narrative events waiting to be seen, and `App.jsx` reads the one on screen with `game.getCurrentNarrative()`. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
 - **`useInGameEvent(eventName)`** (same file) — `useGameEvent` for a mapped event in a component that renders only once a game exists. It throws if no game is loaded and returns the slice without null. Every panel, HUD and encounter component uses it.
-- **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
+- **Writes** call the coordinator's methods on `useGame()`: `game.buyGood(goodType, qty)`. There is no hook layer for writes: the coordinator method or its manager gates each action (see "Action checks" below), so a wrapper would only pass the call through. `game` is created once in `main.jsx`, so it is stable in dependency arrays.
 
-**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` (or `useInGameEvent`) in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
+**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` (or `useInGameEvent`) in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through a coordinator method. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
 
 #### The three-tier read/write pattern
 
@@ -129,7 +129,7 @@ The single most important pattern in this codebase. It connects the imperative `
 |---|---|---|
 | **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useInGameEvent(EVENT_NAMES.CARGO_CHANGED)` (`useGameEvent` before a game exists or for a direct-data event) |
 | **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getCurrentSystemPrices()`, `game.getShip()`, `game.getAchievementProgress()` |
-| **Write / action** | Any state mutation | `useGameAction()` for convenience, or feature-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, etc.) for a narrower surface. |
+| **Write / action** | Any state mutation | The coordinator's method on `useGame()`: `game.buyGood(goodType, qty)` |
 
 **Never** call `game.getState()` in UI code — use a specific getter instead.
 
@@ -141,7 +141,6 @@ A one-shot getter read during render is only as fresh as the events that re-rend
 import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useInGameEvent } from '@hooks/useGameEvent';
-import { useTradeActions } from '@hooks/useTradeActions';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 function TradePanel({ onClose }) {
@@ -154,13 +153,13 @@ function TradePanel({ onClose }) {
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
-  // Actions
-  const { buyGood, sellGood } = useTradeActions();
-
   // One-shot non-reactive lookup via specific getter — re-runs whenever
   // currentSystemId changes (because that subscription already triggered a re-render)
   const game = useGame();
   const prices = game.getCurrentSystemPrices();
+
+  // Actions call the coordinator, which gates them
+  const buy = () => game.buyGood(selectedGood, quantity);
 
   return /* ... */;
 }
@@ -247,13 +246,13 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | EventSystemManager | Event pub/sub (powers Bridge Pattern) | `event-system.js` |
 | EventsManager | Active economic events | `events.js` |
 | TimeManager | The day counter and each new day's work | `time.js` |
-| EventEngineManager | Narrative event flags, cooldowns, triggers | `event-engine.js` |
+| EventEngineManager | Narrative event flags, cooldowns, triggers, and the saved queue of narrative events waiting to be seen | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
 
-Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — see `src/game/state/capabilities.js` for the per-manager getter/mutator interfaces. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other getter capability return a read-only view, so a direct write to another slice throws.
+Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — see `src/game/state/capabilities.js` for the per-manager getter/mutator interfaces. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
 
 #### Save pattern
 
@@ -384,17 +383,14 @@ project-root/
 │   │   ├── MobileContext.jsx     # Viewport / mobile layout
 │   │   └── NotificationContext.jsx
 │   │
-│   ├── hooks/                    # ~20 hooks; key ones:
+│   ├── hooks/                    # Key ones:
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
-│   │   ├── useGameAction.js      # Bridge Pattern: act
 │   │   ├── useEncounterOrchestration.js   # Shows the open encounter
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
-│   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
-│   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
 │   │   ├── useAnimationLock.js / useNotification.js
-│   │   └── useMobileLayout.js / useClickOutside.js / useDebtActions.js
+│   │   └── useMobileLayout.js / useClickOutside.js
 │   │
 │   ├── features/                 # Feature modules (component + utils co-located)
 │   │   ├── achievements/         # Achievement tracking and display
@@ -457,7 +453,7 @@ project-root/
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
-│           ├── danger-utils.js / date-utils.js / mission-deadlines.js
+│           ├── danger-utils.js / standing.js / date-utils.js / mission-deadlines.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │

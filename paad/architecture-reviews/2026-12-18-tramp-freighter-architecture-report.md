@@ -248,6 +248,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. DEVELOPMENT.md's table says every state mutation goes through `useGameAction()` or a feature hook. Several components call mutating coordinator methods directly. Compared line by line, the bypass skips nothing, because the hooks are pure pass-throughs. The docs and the code disagree, and the hook layer adds no behaviour. `useGameAction` also exposes a raw `updateCredits` setter that no UI code uses.
 - **Evidence:** `src/features/narrative/NarrativeEventPanel.jsx:49` (`game.resolveNarrativeChoice`); `src/features/navigation/CameraControls.jsx:66,114` (`game.setPreference`); `src/App.jsx:282,303,316,336,443,448,471` (`initNewGame`, `updateShipName`, `dock`, `undock`, `markVictory`, `enterPostCredits`); `DEVELOPMENT.md:122,132`; `src/hooks/useGameAction.js:79`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The docs now match the code: the UI writes by calling the coordinator's methods on `useGame()`, and the coordinator gates them. Deleted `useGameAction` and the seven `use*Actions` hooks (all pass-throughs, `dock`/`undock`/`updateCredits` unused) and moved their 14 consumers to `game.x()`; `repair` became `repairShipSystem` and `dismissRestrictedHint` an inline `setPreference('restrictedExplained', true)`. Deleted the tests that pinned only the hook layer; the refuel-emits-events property moved to `actions-trigger-events.property.test.js` and calls the game. CLAUDE.md, DEVELOPMENT.md and AGENTS.md updated. Not done: a type that keeps dev-only setters (`setCredits`, `devTeleport`) out of ordinary screens, which neither the old hooks nor this change enforce
+- **Status date:** 2026-12-18 11:37 UTC
+- **Status commit:** 3296be8a
 
 ### [F-8] Star and wormhole data are partly injected and partly imported
 - **Category:** 23 Dependency injection misuse
@@ -273,6 +277,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Encounters live in saved state, but the narrative queue is React `useState`, and the coordinator applies whatever event and choice the caller passes without checking that the event is pending. That conflicts with CLAUDE.md's rule to gate an action in its coordinator or manager. A reload while a narrative panel is open drops the event. No double-apply path was found.
 - **Evidence:** `src/App.jsx:411-421` (`narrativeQueue`); `src/game/state/game-coordinator.js:2262-2297` (`resolveNarrativeChoice(event, choice)`); `src/game/state/managers/encounter-trigger.js:186-188`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `EventEngineManager` owns the queue: `world.narrativeEvents.pending` saves ids only, and the steps are rebuilt from their definitions on load, so no `t()` text enters the save (ADR 0019). `queueNarrative` replaces `EncounterTriggerManager.emitNarrative`; `announce` emits `NARRATIVE_EVENT_TRIGGERED` with the head (or null) and drops ids that no longer name a narrative event, so old saves load without a migration. `resolveChoice` throws unless the event is the step on screen and the choice is one of its own. App reads `game.getCurrentNarrative()` instead of keeping a `useState` queue. Tests queue their fixtures through `showNarrative` in `tests/test-utils.js`; no safety-net assertion changed. A reload partway through a chain restarts it at the first step, which is accepted and not covered by a test
+- **Status date:** 2026-12-18 09:32 UTC
+- **Status commit:** bcef30b3
 
 ### [F-11] The coordinator holds use-case logic beyond delegation
 - **Category:** 2 God object
@@ -280,6 +288,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The large delegation surface is the intended facade. The issue is a few cross-manager use cases that live in the facade instead of in a manager. `resolveNarrativeChoice` checks the chain, applies the outcome, sets flags, marks the event fired, sets the cooldown and marks the save dirty, all in the coordinator. It was moved out of the UI on purpose (7061cc94).
 - **Evidence:** `src/game/state/game-coordinator.js:2262-2297` (`resolveNarrativeChoice`); `:1491` (`getStatsSnapshot`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `EventEngineManager.resolveChoice` applies a narrative choice, since every write it makes lands in that manager's `world.narrativeEvents` slice; it takes outcomes through a new late-bound `applyEncounterOutcome` capability, as DangerManager does. `StateManager.getStatsSnapshot` builds the stats snapshot. Both coordinator methods are one-line delegates. `narrative-event-panel.test.jsx` now renders with a real game and checks what the panel shows (off the LEGACY list, target 96 → 94); one spy in `multi-step-commit-safety-net` moved to `saveLoadManager.markDirty`, because the engine holds a bound `markDirty`
+- **Status date:** 2026-12-18 08:59 UTC
+- **Status commit:** bcb180f1
 
 ### [F-12] A generic utility module depends on domain text, which closes the only import cycle
 - **Category:** 29 "Utility" dumping ground (also 5)
@@ -287,6 +299,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `string-utils.js` mixes generic helpers with mission-text builders, so a generic utility depends on a domain module. That closes the cycle `danger-utils → string-utils → mission-text → danger-utils`, which is harmless only because every use sits inside a function body. `danger-utils.js` has 23 exports, including the general `standingChange` that debt and missions use.
 - **Evidence:** `src/game/utils/string-utils.js:9` (imports `missionText`), `:80` (`formatFailedJob`), `:112` (`eventTimeLeft`); `src/game/utils/danger-utils.js:17`; `src/game/mission-text.js:1`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `formatFailedJob` moved into `mission-text.js` beside `missionText`, so `string-utils` imports only constants and i18n and the cycle is gone. `tests/unit/no-import-cycles.test.js` fails on any import cycle in `src`, reading imports with TypeScript's `preProcessFile` and resolving them with the Vite-alias resolver now shared from `tests/module-paths.js`. `standingChange`, `isFaction` and `assertFaction`, used by the trading, debt, mission, outcome and danger managers and by the state validators, moved to `utils/standing.js`; `danger-utils` drops from 24 exports to 21. `eventTimeLeft` stays in `string-utils`: it imports nothing from the domain. `danger-utils` still mixes inspection, threat and karma rules
+- **Status date:** 2026-12-18 12:09 UTC
+- **Status commit:** 3d561de0
 
 ### [F-13] A few module-level mutable globals
 - **Category:** 1 Global mutable state
@@ -315,6 +331,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Only capabilities whose names match `/^get/` are wrapped, and the guard test filters on the same pattern. A `find*` capability returning a live slice would pass both, and so would anything reached through the nested `dialogueApi` object. Today the coordinator getters behind `dialogueApi` return views themselves, so nothing leaks.
 - **Evidence:** `src/game/state/managers/base-manager.js:17-18`; `tests/unit/state-root-read-only.test.js:98-101`; `src/game/state/game-coordinator.js:302-325` (`dialogueApi`)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `BaseManager` wraps every capability's result except `getOwnState`, whatever its name, and the functions of an API object such as `dialogueApi` too (`readOnlyResults`, `isApi`). That closed two non-`get` capabilities that handed out live state (`restoreState`'s root, `processDebtTick`'s pending-favor mission), though their callers ignored it. Wrapping more meant more views could be stored back into state, which this fix had to guard: `DangerManager._writeOpenEncounter` stores a JSON copy (it had already been storing the spread view on every pirate fight, fixed in be59c231), and the dialogue display stores a copy of the reputation tier, which was also the shared `REPUTATION_TIERS` entry. `tests/unit/capability-views.test.js` pins the rule by kind; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state after a pirate fight, a distress call or each NPC's greeting. The safety-net test's `/^get/` filters are unchanged and now narrower than the code
+- **Status date:** 2026-12-18 12:50 UTC
+- **Status commit:** 55b0cdbe
 
 ### [F-17] Event payloads hand live nested state to the UI
 - **Category:** 17 No clear ownership of data

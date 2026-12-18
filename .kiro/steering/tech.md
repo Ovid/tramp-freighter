@@ -27,7 +27,7 @@ The application uses React components with a Bridge Pattern to connect to game l
 
 - **GameContext**: Provides GameCoordinator instance to all components via React Context
 - **useGameEvent**: Custom hook for subscribing to GameCoordinator events and triggering re-renders
-- **useGameAction**: Custom hook for triggering game actions through GameCoordinator methods
+- **Actions**: components call GameCoordinator methods on `useGame()` (e.g. `game.buyGood(...)`); the coordinator or its manager gates each one
 - Ensures GameCoordinator remains single source of truth
 - Automatic cleanup of subscriptions on component unmount
 
@@ -46,7 +46,6 @@ function TradePanel({ onClose }) {
   const game = useGame();
   const cargo = useGameEvent('cargoChanged');
   const credits = useGameEvent('creditsChanged');
-  const { buyGood, sellGood } = useGameAction();
 
   // Component logic using hooks
   // Declarative rendering
@@ -84,7 +83,7 @@ Code is organized by feature and responsibility in the `src/` directory:
 **Hooks** (`src/hooks/`):
 
 - Custom React hooks for common patterns
-- useGameEvent, useGameAction, useAnimationLock, useNotification
+- useGameEvent, useAnimationLock, useNotification
 
 **Game** (`src/game/`):
 
@@ -218,7 +217,6 @@ Wormhole connections stored as array of ID pairs.
 
 - Custom React hooks for common patterns
 - `useGameEvent.js` - Subscribe to GameCoordinator events
-- `useGameAction.js` - Trigger game actions
 - `useAnimationLock.js` - Reads the jump animation's input lock
 - `useNotification.js` - Notification system
 
@@ -316,7 +314,6 @@ import { Button } from '@components/Button';
 
 // Hooks
 import { useGameEvent } from '@hooks/useGameEvent';
-import { useGameAction } from '@hooks/useGameAction';
 
 // Context
 import { useGame } from '@context/GameContext';

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
 
 /**
  * Pins the state a narrative choice and a sale leave behind, observed with a
@@ -34,7 +34,10 @@ function renderPanel(game, event, onClose) {
   render(
     <GameProvider game={game}>
       <NotificationProvider>
-        <NarrativeEventPanel event={event} onClose={onClose} />
+        <NarrativeEventPanel
+          event={showNarrative(game, event)}
+          onClose={onClose}
+        />
       </NotificationProvider>
     </GameProvider>
   );
@@ -64,7 +67,6 @@ describe('multi-step commits safety net', () => {
 
   describe('a narrative choice', () => {
     it('sets its flags, fires the event, starts its cooldown and schedules a save', () => {
-      const markDirty = vi.spyOn(game, 'markDirty');
       const onClose = vi.fn();
       const event = narrativeEvent({
         cooldown: 5,
@@ -82,6 +84,7 @@ describe('multi-step commits safety net', () => {
       });
 
       renderPanel(game, event, onClose);
+      const markDirty = vi.spyOn(game.saveLoadManager, 'markDirty');
       fireEvent.click(screen.getByText('Listen'));
 
       const narrative = game.getState().world.narrativeEvents;

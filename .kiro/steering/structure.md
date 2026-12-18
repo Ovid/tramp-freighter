@@ -26,7 +26,6 @@
 │   │   └── StarmapContext.jsx
 │   ├── hooks/         # Custom React hooks
 │   │   ├── useGameEvent.js
-│   │   ├── useGameAction.js
 │   │   ├── useAnimationLock.js
 │   │   └── useNotification.js
 │   ├── features/      # Feature modules
@@ -108,7 +107,7 @@
   - **features/**: Feature-based organization with components, hooks, and utilities co-located
   - **components/**: Shared UI components used across features
   - **context/**: React Context providers (GameContext)
-  - **hooks/**: Custom React hooks (useGameEvent, useGameAction, etc.)
+  - **hooks/**: Custom React hooks (useGameEvent, useAnimationLock, etc.)
   - **game/**: Game logic organized by category
     - **state/**: State management (GameCoordinator, save/load)
     - **engine/**: Scene and animation logic
@@ -131,7 +130,6 @@
 - `src/App.jsx`: Root component, manages view mode state
 - `src/context/GameContext.jsx`: Provides GameCoordinator to all components
 - `src/hooks/useGameEvent.js`: Custom hook for subscribing to GameCoordinator events
-- `src/hooks/useGameAction.js`: Custom hook for triggering game actions
 - `src/game/state/game-coordinator.js`: GameCoordinator, the singleton facade over the domain managers
 - `src/game/state/managers/`: Domain managers, each given a capabilities object (`src/game/state/capabilities.js`)
 - `src/game/constants.js`: Configuration objects for all game constants

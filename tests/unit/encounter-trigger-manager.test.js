@@ -124,8 +124,7 @@ describe('EncounterTriggerManager', () => {
 
   it('generated lines without keys replace the authored keyed lines', () => {
     const game = newGame();
-    const emitSpy = vi.spyOn(game, 'emit');
-    game.encounterTriggerManager.emitNarrative(
+    const step = game.eventEngineManager.buildStep(
       event('keyed', 'dock', {
         content: {
           text: ['Authored.'],
@@ -135,12 +134,8 @@ describe('EncounterTriggerManager', () => {
         generateContent: () => ({ text: ['Generated.'] }),
       })
     );
-    const [emitted] = emissionsOf(
-      emitSpy,
-      EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED
-    );
-    expect(emitted.content.text).toEqual(['Generated.']);
-    expect(emitted.content.textKeys).toBeUndefined();
+    expect(step.content.text).toEqual(['Generated.']);
+    expect(step.content.textKeys).toBeUndefined();
   });
 
   it('a jump triggers an encounter with no UI mounted', async () => {
@@ -175,7 +170,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['time_at_destination']);
   });
@@ -190,7 +185,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_jump']);
   });
@@ -203,7 +198,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_condition']);
   });
@@ -244,7 +239,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_time']);
   });

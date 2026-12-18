@@ -169,3 +169,26 @@ Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-49-53-6424e374
 ## ovid/architecture @ a9c247df — 2026-12-18
 
 No findings rejected: the verifier confirmed all 4 findings.
+
+## ovid/architecture @ ab8bb3a8 — 2026-12-18
+
+- **Lens:** Logic & Correctness A, Spec Compliance B, Error Handling A, Concurrency & State A, Spec Compliance A (second half of its #1)
+  - **Where:** `src/game/state/game-coordinator.js:844-848`; `src/game/state/managers/event-engine.js:52-56, 265-273`
+  - **Claim:** when `restoreState` fails after `_registerEventEngine`, the rollback never calls `announce()`, so the previous game's narrative queue is stuck (`shown` null, `pending` not empty) and later narratives never show.
+  - **Why rejected:** the mechanism is real, but a player can't reach it. `loadGame` runs only at boot (`main.jsx:33`, previous state null) and from TitleScreen Continue. After a failure the player stays on the title screen, whose only options, Continue and New Game, both re-register and announce. Nothing resumes the rolled-back game. The related TIME_CHANGED re-emit is already in docs/backlog.md.
+- **Lens:** Error Handling B
+  - **Where:** `src/features/narrative/NarrativeEventPanel.jsx:46-63`; `event-engine.js:217-219`
+  - **Claim:** `resolveChoice` now throws on a stale step, and the panel has no try/catch, so a panel still holding an old step after `announce` rebuilds would throw on every click and could not be dismissed.
+  - **Why rejected:** no player path rebuilds steps while the panel is mounted. Only `restoreState` and `initNewGame` do, and they run from the title screen or dev admin. The missing try/catch is already in docs/backlog.md ("Narrative choices have no error handling").
+- **Lens:** Concurrency & State B
+  - **Where:** `src/App.jsx:411-412`; the NarrativeEventPanel focus effect
+  - **Claim:** if App re-renders in the same batch as a chained choice (for example from a notification), `event === currentEvent`, so focus does not move to the new step's text.
+  - **Why rejected:** latent, with no current trigger. Only `jump_salvage` (fuel cost only) and `dock_barnards_pre_tanaka` (no effects) chain, and neither raises a notification or an event that App subscribes to. It would become live once a chained choice grants cargo or shows a toast.
+- **Lens:** Spec Compliance A
+  - **Where:** `tests/unit/state-root-read-only.test.js:98-101` and the dialogueApi test
+  - **Claim:** the F-16 guard tests still pick capabilities by `/^get/`.
+  - **Why rejected:** the F-16 status reason (architecture report :335) documents and accepts this. The name-independent rule is pinned through `BaseManager` by `tests/unit/capability-views.test.js`, and every manager goes through it.
+- **Lens:** Spec Compliance B
+  - **Where:** architecture report :281
+  - **Claim:** the F-10 status reason leaves out that the first step's effects apply twice.
+  - **Why rejected:** merged into the in-scope finding I1 as context, not a separate finding.

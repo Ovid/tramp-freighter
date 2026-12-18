@@ -7,9 +7,8 @@ import {
   act,
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { EVENT_NAMES } from '../../src/game/event-names.js';
 import App from '../../src/App';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
@@ -136,6 +135,7 @@ describe('Narrative Events and System Panel Integration', () => {
   describe('Narrative Event Overlay', () => {
     const mockNarrativeEvent = {
       id: 'test_narrative_event',
+      category: 'narrative',
       cooldown: 10,
       content: {
         speaker: 'kowalski_alpha_centauri',
@@ -161,7 +161,7 @@ describe('Narrative Events and System Panel Integration', () => {
 
       // Emit narrative event through the game coordinator
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+        showNarrative(game, mockNarrativeEvent);
       });
 
       // NarrativeEventPanel should appear with the event content
@@ -195,7 +195,7 @@ describe('Narrative Events and System Panel Integration', () => {
       await navigateToOrbit();
 
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+        showNarrative(game, mockNarrativeEvent);
       });
 
       await waitFor(() => {
@@ -223,6 +223,7 @@ describe('Narrative Events and System Panel Integration', () => {
       game.markDirty = vi.fn();
       const laterEvent = {
         id: 'later_narrative_event',
+        category: 'narrative',
         content: {
           speaker: 'chen_barnards',
           text: ['Your berth fee is due.'],
@@ -239,7 +240,7 @@ describe('Narrative Events and System Panel Integration', () => {
       await navigateToOrbit();
 
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+        showNarrative(game, mockNarrativeEvent);
       });
       await waitFor(() => {
         expect(
@@ -248,7 +249,7 @@ describe('Narrative Events and System Panel Integration', () => {
       });
 
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, laterEvent);
+        showNarrative(game, laterEvent);
       });
       expect(
         screen.getByText('Welcome to the frontier, captain.')
@@ -274,6 +275,7 @@ describe('Narrative Events and System Panel Integration', () => {
       game.markDirty = vi.fn();
       const second = {
         id: 'second_narrative_event',
+        category: 'narrative',
         content: {
           speaker: 'chen_barnards',
           text: ['Your berth fee is due.'],
@@ -282,6 +284,7 @@ describe('Narrative Events and System Panel Integration', () => {
       };
       const third = {
         id: 'third_narrative_event',
+        category: 'narrative',
         content: {
           speaker: 'rodriguez_procyon',
           text: ['Your hull is scratched.'],
@@ -298,13 +301,13 @@ describe('Narrative Events and System Panel Integration', () => {
       await navigateToOrbit();
 
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+        showNarrative(game, mockNarrativeEvent);
       });
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, second);
+        showNarrative(game, second);
       });
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, third);
+        showNarrative(game, third);
       });
 
       fireEvent.click(await screen.findByText('Understood, Commander.'));
@@ -327,7 +330,7 @@ describe('Narrative Events and System Panel Integration', () => {
       expect(document.querySelector('#game-hud')).toBeTruthy();
 
       act(() => {
-        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+        showNarrative(game, mockNarrativeEvent);
       });
 
       await waitFor(() => {

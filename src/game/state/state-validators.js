@@ -16,10 +16,10 @@ import {
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
 } from '@game/save-format.js';
-import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { goodName } from '@game/utils/display-names.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
+import { isFaction } from '@game/utils/standing.js';
 import { keyOf, translatorFor } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
@@ -336,6 +336,7 @@ export function createDefaultNarrativeEvents() {
     cooldowns: {},
     flags: {},
     dockedSystems: [],
+    pending: [],
   };
 }
 
@@ -1243,6 +1244,11 @@ export function addStateDefaults(state, systemData) {
     ...createDefaultNarrativeEvents(),
     ...state.world.narrativeEvents,
   };
+  // Unknown ids in these lists are harmless, but a list that isn't one breaks
+  // the load (pending) or the next narrative choice (fired)
+  const narrative = state.world.narrativeEvents;
+  if (!Array.isArray(narrative.pending)) narrative.pending = [];
+  if (!Array.isArray(narrative.fired)) narrative.fired = [];
 
   // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
