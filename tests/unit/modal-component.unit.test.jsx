@@ -170,6 +170,20 @@ describe('Modal Component', () => {
     expect(later.mock.calls.map(([event]) => event.key)).toEqual(['a']);
   });
 
+  // A held Escape would otherwise close each modal that opens under it
+  it('ignores a held Escape repeating', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={onClose} title="T">
+        x
+      </Modal>
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape', repeat: true });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('should prevent body scroll when modal is open', () => {
     const { unmount } = render(
       <Modal isOpen={true} onClose={() => {}} title="Test">

@@ -22,6 +22,15 @@ describe('PanelContainer Escape key', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores a held Escape repeating', () => {
+    const onClose = vi.fn();
+    render(<PanelContainer activePanel={EMPTY_PANEL} onClose={onClose} />);
+
+    fireEvent.keyDown(document.body, { key: 'Escape', repeat: true });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('leaves Escape to an open modal', () => {
     const onClose = vi.fn();
     render(

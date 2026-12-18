@@ -53,7 +53,8 @@ export function DangerWarningDialog({
   useEffect(() => {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isTopFocusTrap(dialogRef)) {
+      // A held key repeats into whatever opens after this closes
+      if (e.key === 'Escape' && !e.repeat && isTopFocusTrap(dialogRef)) {
         // Closing can remove the overlay before the next document listener
         // checks for it
         e.stopImmediatePropagation();

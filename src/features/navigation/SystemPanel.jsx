@@ -239,8 +239,9 @@ export function SystemPanel({
         aria-labelledby={headingId}
         onKeyDown={(e) => {
           // Other panels and dialogs close on Escape; match them. Dialogs
-          // render beside this section, so their Escape never reaches here.
-          if (e.key === 'Escape') onClose();
+          // render beside this section, so their Escape never reaches here,
+          // but a held key repeats here once a dialog returns focus.
+          if (e.key === 'Escape' && !e.repeat) onClose();
         }}
       >
         <div className={styles.systemPanelHeader}>

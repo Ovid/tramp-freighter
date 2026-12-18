@@ -407,6 +407,15 @@ describe('DangerWarningDialog', () => {
       expect(mockOnCancel).toHaveBeenCalledTimes(1);
     });
 
+    it('ignores a held Escape repeating', () => {
+      const mockOnCancel = vi.fn();
+      renderDangerWarningDialog({ onCancel: mockOnCancel });
+
+      fireEvent.keyDown(document, { key: 'Escape', repeat: true });
+
+      expect(mockOnCancel).not.toHaveBeenCalled();
+    });
+
     it('keeps the Escape it closes on from later listeners', () => {
       const later = vi.fn();
       renderDangerWarningDialog();
