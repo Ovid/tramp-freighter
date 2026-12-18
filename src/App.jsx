@@ -665,7 +665,7 @@ export default function App({ devMode = false }) {
 
                   {/* Mounted only while open, so its boundary starts clean each time */}
                   {showInstructions && (
-                    <ErrorBoundary>
+                    <ErrorBoundary onClose={() => setShowInstructions(false)}>
                       <InstructionsModal
                         isOpen
                         onClose={() => setShowInstructions(false)}

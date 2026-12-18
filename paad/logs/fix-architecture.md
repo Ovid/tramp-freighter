@@ -34,3 +34,7 @@ Not started: stopped after F-14 for context. Their safety nets are already commi
 - Enumerate the scope of a fix from the code being changed (every public method, every constructor, every overlay), not from the finding's examples; three of four fixes this session found the report's or my own list incomplete.
 - Before offering options for a security flaw, note that tracked logs (`paad/logs/`) must stay neutral; the specifics go only in `paad/security/`.
 - For an option that relies on "X resets/unmounts when Y", trace every setter of Y for a non-null to non-null change.
+
+### F-23 follow-up
+
+- The user approved Close for the instructions boundary after the wrap-up. One-line change, with no new test: the modal makes no game calls a test could make throw, and the ErrorBoundary unit test covers Close.
