@@ -377,7 +377,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `updateCargo` and `updateHiddenCargo` throw, writing nothing, on any stack the loader's `findStackProblem` (now exported) would reject, so a caller's bug fails at the write instead of making the next load refuse the save, and write and load share one rule. The hidden hold had no check before. A probe found no game path that writes such a stack; every hit was a test fixture. Developer-approved test changes: fake goods (`food`, `water`, `fuel_cells`, `minerals`, `sealed_containers`) swapped for real ones; `check-matches-action`'s `unpriced` good became `registered_freight`, a real good no market prices; the two `updateCargo validation` warn tests now assert the refusal; four tests of a price-less stack shown as "bought at 0" were deleted, because the loader renames `purchasePrice` and no loaded or written stack can lack a price. `trade-panel-missing-buy-price.test.jsx` keeps only its job-cargo case, as `trade-panel-job-cargo-line.test.jsx`. The UI's missing-price fallbacks were left in place
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** PENDING
+- **Status commit:** 91d15bc9
 
 ### [F-22] `getFinance` writes state without marking the save dirty
 - **Category:** 12 Hidden side effects
