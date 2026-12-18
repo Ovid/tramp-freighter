@@ -1,7 +1,6 @@
 'use strict';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
@@ -64,24 +63,15 @@ export function placeAtNPC(game, npcId) {
 /**
  * Returns a new game on the real starmap (STAR_DATA, WORMHOLE_DATA).
  *
- * Without `navigation` the game has no navigation system, so jumps, route
- * indicators and anything else that reads one will throw.
- *
  * @param {Object} [options]
- * @param {boolean} [options.navigation=false] - Attach a NavigationSystem,
- *   reachable afterwards as game.navigationSystem
  * @param {string} [options.seed] - Game seed; defaults to the wall clock, so
  *   pass one when the test needs the same quirks, events or IDs every run.
  *   Without one the encounter rolls are unsalted, as in a save from before
  *   games had a seed, so they are the same every run.
  * @returns {GameCoordinator}
  */
-export function createRealGame({ navigation = false, seed } = {}) {
-  const game = new GameCoordinator(
-    STAR_DATA,
-    WORMHOLE_DATA,
-    navigation ? new NavigationSystem(STAR_DATA, WORMHOLE_DATA) : null
-  );
+export function createRealGame({ seed } = {}) {
+  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   game.initNewGame(seed);
   if (seed === undefined) game.state.meta.seed = '';
   return game;

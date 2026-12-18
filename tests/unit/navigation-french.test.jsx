@@ -11,7 +11,7 @@ import { createRealGame } from '../test-utils.js';
 /** @param {import('react').ReactElement} ui */
 function renderFrench(ui) {
   setLocale('fr');
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   render(ui, { wrapper: createWrapper(game, { starmap: noopStarmap }) });
 }
 

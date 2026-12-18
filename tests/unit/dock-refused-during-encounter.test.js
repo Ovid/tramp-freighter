@@ -10,7 +10,7 @@ import { createRealGame } from '../test-utils.js';
  */
 describe('dock while an encounter is open', () => {
   it('is refused and charges nothing', () => {
-    const game = createRealGame({ navigation: true, seed: 'dock-refusal' });
+    const game = createRealGame({ seed: 'dock-refusal' });
     game.startEncounter({
       type: 'inspection',
       encounter: {

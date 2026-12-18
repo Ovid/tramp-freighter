@@ -13,7 +13,7 @@ describe('InspectionPanel cooperate option', () => {
   });
 
   it('warns that restricted goods are confiscated and names the jobs lost', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [
       { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'job-1' },
@@ -43,7 +43,7 @@ describe('InspectionPanel cooperate option', () => {
 
   // Failing a job costs the reputation its failure penalty names
   it('shows the reputation each failed job costs', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [
       { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'job-1' },
@@ -74,7 +74,7 @@ describe('InspectionPanel cooperate option', () => {
   // Finding hidden cargo fails both holds' jobs in one pass, in job order, so
   // the hidden line starts from the standing the restricted jobs leave
   it('previews hidden-cargo jobs after the restricted ones have cost standing', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.player.factions.traders = -95;
     game.state.ship.cargo = [
@@ -123,7 +123,7 @@ describe('InspectionPanel cooperate option', () => {
 
   // A job fails once, so one with stacks in both holds is listed once
   it('lists a job split across both holds only with the restricted goods', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [
       { good: 'unmarked_crates', qty: 3, buyPrice: 0, missionId: 'job-1' },
@@ -160,7 +160,7 @@ describe('InspectionPanel cooperate option', () => {
   // Finding hidden cargo makes the outcome a failure, so a clean hold
   // with a hidden compartment in use is not a guaranteed success
   it('does not promise success with hidden cargo aboard', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [];
     game.state.ship.hiddenCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
@@ -180,7 +180,7 @@ describe('InspectionPanel cooperate option', () => {
   // A failed bribe runs the full inspection, so its penalties come on top of
   // the bribe's own cost
   it('warns that a failed bribe also brings the inspection fines', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
 
     render(
@@ -201,7 +201,7 @@ describe('InspectionPanel cooperate option', () => {
   // The game announces a move with LOCATION_CHANGED, so a panel left open
   // across a jump judges the cargo by the new system's rules
   it('follows the current system when the location changes', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [{ good: 'parts', qty: 5, buyPrice: 10 }];
 

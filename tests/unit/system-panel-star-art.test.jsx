@@ -13,7 +13,7 @@ describe('System Info star banner', () => {
   });
 
   it('shows the viewport scene for the system’s spectral class', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
 
     const { container } = render(
       <GameProvider game={game}>

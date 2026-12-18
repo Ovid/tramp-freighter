@@ -27,7 +27,7 @@ describe('SystemPanel Danger Warning Integration', () => {
 
   beforeEach(() => {
     // Create NavigationSystem and GameCoordinator properly
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     // Mock starmap context
     mockStarmapContext = {

@@ -3,7 +3,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { InformationBroker } from '../../src/game/game-information-broker.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { INTELLIGENCE_CONFIG } from '../../src/game/constants.js';
 
 const INTELLIGENCE_MAX_AGE = INTELLIGENCE_CONFIG.MAX_AGE;
@@ -134,11 +133,9 @@ describe('Intelligence Cleanup', () => {
 
   describe('Integration with GameCoordinator', () => {
     let game;
-    let navigationSystem;
 
     beforeEach(() => {
-      navigationSystem = new NavigationSystem(starData, wormholeData);
-      game = new GameCoordinator(starData, wormholeData, navigationSystem);
+      game = new GameCoordinator(starData, wormholeData);
       game.initNewGame();
     });
 

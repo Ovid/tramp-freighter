@@ -19,7 +19,7 @@ describe('Property: System Panel', () => {
   let navigationSystem;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     navigationSystem = game.navigationSystem;
   });
 

@@ -22,7 +22,7 @@ describe('quest subscriber faults', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.state.ship.fuel = 100;
   });
 

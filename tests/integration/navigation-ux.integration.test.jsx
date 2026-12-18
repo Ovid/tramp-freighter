@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 
@@ -26,8 +25,7 @@ describe('Navigation UX Integration (React)', () => {
 
     // Initialize game systems
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    navSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game.navigationSystem = navSystem;
+    navSystem = game.navigationSystem;
 
     // Mock console methods to suppress expected errors during tests
     // WebGL is not supported in jsdom test environment

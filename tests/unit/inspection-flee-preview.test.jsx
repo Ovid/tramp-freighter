@@ -16,7 +16,7 @@ describe('InspectionPanel flee option', () => {
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
       />,
-      { wrapper: createWrapper(createRealGame({ navigation: true })) }
+      { wrapper: createWrapper(createRealGame()) }
     );
 
     expect(screen.queryByText(/patrol/i)).toBeNull();
@@ -24,7 +24,7 @@ describe('InspectionPanel flee option', () => {
   });
 
   it('previews no authority loss when standing is already at the floor', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.factions.authorities = FACTION_CONFIG.MIN;
     render(
       <InspectionPanel
@@ -51,7 +51,7 @@ describe('InspectionPanel flee option', () => {
   };
 
   function plainGame() {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     Object.assign(game.state.ship, {
       quirks: [],
       upgrades: [],

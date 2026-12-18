@@ -16,7 +16,7 @@ describe('Integration: SystemPanel accessibility', () => {
   let game;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
   });
 
   function panel(viewingSystemId, props = {}) {

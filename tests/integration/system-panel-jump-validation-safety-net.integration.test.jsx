@@ -19,7 +19,7 @@ describe('SystemPanel jump validation safety net', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.setPreference('jumpWarningsEnabled', false);
     currentId = game.getPlayer().currentSystem;
     const connected = game.getConnectedSystems(currentId);

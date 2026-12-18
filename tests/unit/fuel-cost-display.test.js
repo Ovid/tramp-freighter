@@ -8,7 +8,7 @@ describe('Fuel Cost Display (#33/61/88)', () => {
   let navigationSystem;
 
   beforeEach(() => {
-    gsm = createRealGame({ navigation: true });
+    gsm = createRealGame();
     navigationSystem = gsm.navigationSystem;
   });
 

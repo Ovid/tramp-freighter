@@ -563,7 +563,7 @@ Conventions to follow:
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.
 - **Return a boolean predicate** from `fc.property` for clear pass/fail. Use `expect()` for one-shot setup assertions outside `fc.assert`.
 
-Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup). For a started game, use `createRealGame()` (the real starmap; pass `{ navigation: true }` for anything that jumps or shows routes, `{ seed }` for repeatable runs) or `createTestGame()` (a small test starmap). Build a `GameCoordinator` by hand only when the test needs a game that has not started yet, for example to load a save into it.
+Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup). For a started game, use `createRealGame()` (the real starmap; pass `{ seed }` for repeatable runs) or `createTestGame()` (a small test starmap). Build a `GameCoordinator` by hand only when the test needs a game that has not started yet, for example to load a save into it.
 
 ### Mocks
 

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../../src/App';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { TradingSystem } from '../../src/game/game-trading';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
@@ -19,7 +18,6 @@ import { GameProvider } from '../../src/context/GameContext';
 
 describe('Complete Game Flow Integration Tests (React)', () => {
   let game;
-  let navigationSystem;
 
   beforeEach(() => {
     // Clear localStorage before each test
@@ -27,8 +25,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     // Initialize game systems
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game.navigationSystem = navigationSystem;
 
     // Mock console methods to suppress expected errors during tests
     // WebGL is not supported in jsdom test environment, so we suppress these expected errors

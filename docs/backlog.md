@@ -547,17 +547,3 @@ which modules may call `console.warn` directly would close it.
 
 Found during the 2026-12-18 fix-architecture session (F-20).
 
-## The coordinator and NavigationSystem can hold different lane maps
-
-`GameCoordinator` takes `starData`/`wormholeData` and, separately, a
-`NavigationSystem` its caller built from its own arrays (`main.jsx`,
-`createRealGame`). Jumps, the connected-systems list and the Info Broker's
-connected-system intel read the navigation graph. Favors, rumors and economic
-events read the coordinator's map. Nothing checks that the two are the same
-arrays. Production passes the same ones, so players see no difference.
-
-Possible fix: build the default `NavigationSystem` from the coordinator's own
-arrays, or assert that an injected one shares them.
-
-Found by `/agentic-review` on `ovid/architecture` at 989be5d5 (paad backlog id
-`d95fbb21`).

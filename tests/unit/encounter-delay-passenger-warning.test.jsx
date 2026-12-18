@@ -14,7 +14,7 @@ describe('DistressCallPanel delay previews', () => {
   });
 
   const renderWith = (activeJobs) => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.missions.active = activeJobs;
     render(
       <DistressCallPanel
@@ -42,7 +42,7 @@ describe('MechanicalFailurePanel call for help preview', () => {
   });
 
   it('warns that the delay upsets passengers aboard', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.credits = 100000;
     game.state.missions.active = [
       { id: 'p-1', title: 'Ride to Sirius', type: 'passenger' },

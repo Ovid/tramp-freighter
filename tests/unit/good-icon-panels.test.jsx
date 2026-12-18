@@ -66,7 +66,7 @@ describe('good icons in panels', () => {
   }
 
   it("Job Board shows a job cargo's icon", () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     renderBoard(game, [
       boardJob(game, {
         missionCargo: { good: 'registered_freight', quantity: 2 },
@@ -78,7 +78,7 @@ describe('good icons in panels', () => {
   });
 
   it("Job Board shows a trade delivery's good icon", () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const job = boardJob(game, { rewards: { credits: 100 } });
     job.requirements = { ...job.requirements, cargo: 'grain', quantity: 5 };
     renderBoard(game, [job]);
@@ -88,7 +88,7 @@ describe('good icons in panels', () => {
   });
 
   it('Cargo Manifest shows an icon for each stack', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.ship.cargo = [
       { good: 'sealed_package', qty: 1, buyPrice: 0, missionId: 'cole_1' },
     ];
@@ -101,7 +101,7 @@ describe('good icons in panels', () => {
   });
 
   it("Info Broker's market data shows each commodity's icon", () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     render(<InfoBrokerPanel onClose={() => {}} />, {
       wrapper: createWrapper(game),
     });
@@ -112,7 +112,7 @@ describe('good icons in panels', () => {
   });
 
   it('Inspection shows an icon for each declared stack', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.ship.cargo = [{ good: 'parts', qty: 3, buyPrice: 20 }];
     render(
       <InspectionPanel
@@ -127,7 +127,7 @@ describe('good icons in panels', () => {
   });
 
   it('the cargo storage picker shows an icon for each stack', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.ship.cargo = [{ good: 'electronics', qty: 2, buyPrice: 30 }];
     render(
       <CargoStoragePicker
@@ -145,7 +145,7 @@ describe('good icons in panels', () => {
   });
 
   it("the HUD shows a delivery's good icon by its progress", () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.missions.active = [
       {
         id: 'm1',
@@ -161,7 +161,7 @@ describe('good icons in panels', () => {
   });
 
   it("the HUD's delivery progress leaves out another job's cargo", () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.missions.active = [
       {
         id: 'm1',
@@ -178,7 +178,7 @@ describe('good icons in panels', () => {
   });
 
   it('System Info shows the event scene on a connection row', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.ship.upgrades.push('advanced_sensors');
     vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
       type: 'festival',
@@ -213,7 +213,7 @@ describe('good icons in panels', () => {
       effects: { eventVisibility: true },
     };
     try {
-      const game = createRealGame({ navigation: true });
+      const game = createRealGame();
       game.state.ship.quirks = ['test_long_ears'];
       vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
         type: 'festival',

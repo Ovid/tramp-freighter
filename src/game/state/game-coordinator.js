@@ -10,6 +10,7 @@ import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { NavigationSystem } from '@game/game-navigation.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { t } from '@i18n/index.js';
@@ -85,18 +86,12 @@ export class GameCoordinator {
   /**
    * @param {import('@game/state/game-state').StarSystem[]} starData
    * @param {import('@game/state/game-state').Wormhole[]} wormholeData
-   * @param {import('@game/game-navigation.js').NavigationSystem|null} [navigationSystem]
    */
-  constructor(
-    starData,
-    wormholeData,
-    navigationSystem = /** @type {import('@game/game-navigation.js').NavigationSystem|null} */ (
-      null
-    )
-  ) {
+  constructor(starData, wormholeData) {
     this.starData = starData;
     this.wormholeData = wormholeData;
-    this.navigationSystem = navigationSystem;
+    // Built here, not passed in, so jumps use the same lanes as everything else
+    this.navigationSystem = new NavigationSystem(starData, wormholeData);
 
     // Animation system reference (set by StarMapCanvas after scene initialization)
     // Used by useAnimationLock hook to check animation state
@@ -239,10 +234,9 @@ export class GameCoordinator {
       getShip: () => requireView().ship,
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
-      // Read at call time: some callers attach navigationSystem after construction
       validateJump: (
         /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
-      ) => this.requireNavigationSystem().validateJump(...args),
+      ) => this.navigationSystem.validateJump(...args),
       updateFuel: (value) => this.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
@@ -388,8 +382,7 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
-      // Read at call time: some callers attach navigationSystem after construction
-      getNavigationSystem: () => this.requireNavigationSystem(),
+      getNavigationSystem: () => this.navigationSystem,
     });
     /** @type {DangerManager} */
     this.dangerManager = new DangerManager({
@@ -1076,29 +1069,17 @@ export class GameCoordinator {
     return this.state;
   }
 
-  // Many tests build a coordinator without one, and the game attaches it at
-  // startup, so a missing one is a wiring bug worth naming
-  requireNavigationSystem() {
-    if (!this.navigationSystem) {
-      throw new Error('GameCoordinator has no NavigationSystem attached');
-    }
-    return this.navigationSystem;
-  }
-
   /**
    * @param {number} fromSystemId
    * @param {number} toSystemId
    */
   getRouteIndicator(fromSystemId, toSystemId) {
-    return this.requireNavigationSystem().getRouteIndicator(
-      fromSystemId,
-      toSystemId
-    );
+    return this.navigationSystem.getRouteIndicator(fromSystemId, toSystemId);
   }
 
   /** @param {number} systemId */
   getConnectedSystems(systemId) {
-    return this.requireNavigationSystem().getConnectedSystems(systemId);
+    return this.navigationSystem.getConnectedSystems(systemId);
   }
 
   /** @type {NavigationManager['previewJump']} */

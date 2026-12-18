@@ -20,7 +20,7 @@ const PIRATE = {
 };
 
 function lootedGame() {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   game.startEncounter({
     type: 'distress_call',
     encounter: game.distressManager.buildDistressCall(),
@@ -63,7 +63,7 @@ describe('open encounters', () => {
   afterEach(cleanup);
 
   it('a distress call holds no text, and its panel describes it in French', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const call = game.distressManager.buildDistressCall();
     expect(call).not.toHaveProperty('description');
     setLocale('fr');
@@ -74,7 +74,7 @@ describe('open encounters', () => {
   });
 
   it('a failed flee keeps only its damage, and the panel explains it in French', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.startEncounter(PIRATE);
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: false,

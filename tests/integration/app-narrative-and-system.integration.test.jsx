@@ -104,7 +104,7 @@ describe('Narrative Events and System Panel Integration', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
   });
 
   afterEach(() => {

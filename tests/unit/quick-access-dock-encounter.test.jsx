@@ -17,7 +17,7 @@ describe('Dock button while an encounter opens', () => {
   });
 
   it('is disabled', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.setAnimationSystem({
       inputLockManager: { isInputLocked: () => false },
     });
@@ -44,7 +44,7 @@ describe('Dock button while an encounter opens', () => {
   // The jump is refused mid-encounter, so the map panel would only sit
   // beside the encounter panel
   it('disables System Info too', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.setAnimationSystem({
       inputLockManager: { isInputLocked: () => false },
     });

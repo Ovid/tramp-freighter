@@ -42,7 +42,7 @@ function shown() {
 
 function setup(events, read, prepare = () => {}) {
   vi.spyOn(console, 'log').mockImplementation(() => {});
-  const game = createRealGame({ navigation: true, seed: 'getter-lists' });
+  const game = createRealGame({ seed: 'getter-lists' });
   prepare(game);
   render(
     <GameProvider game={game}>

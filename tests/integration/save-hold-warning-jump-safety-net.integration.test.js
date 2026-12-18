@@ -138,7 +138,7 @@ describe('save and play safety net', () => {
 
   describe('the time check after a jump', () => {
     it('runs again on the next passage of time', async () => {
-      const game = createRealGame({ navigation: true });
+      const game = createRealGame();
       game.state.ship.fuel = 100;
       game.eventEngineManager.clearEvents();
       expect((await game.executeJump(NEIGHBOUR)).success).toBe(true);

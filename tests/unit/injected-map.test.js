@@ -61,6 +61,11 @@ describe('a game built on a test map', () => {
     expect(content.text.join(' ')).not.toContain('Markets are shifting');
   });
 
+  it("jumps along that map's lanes", () => {
+    const game = gameWithExtraLane();
+    expect(game.getConnectedSystems(0)).toContain(LANE_ONLY_HERE);
+  });
+
   it('starts economic events only where that map has lanes', () => {
     // Star 99 has a lane on the built-in map; this map gives it none
     const stars = STAR_DATA.filter((s) => s.id === LANE_ONLY_HERE);

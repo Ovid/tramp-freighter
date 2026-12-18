@@ -24,7 +24,7 @@ const inspection = (id) => ({
  */
 describe('a new encounter revealed while an old outcome is on screen', () => {
   it('shows the new encounter, not the old outcome', () => {
-    const game = createRealGame({ navigation: true, seed: 'stale-outcome' });
+    const game = createRealGame({ seed: 'stale-outcome' });
     const { result } = renderHook(() => useEncounterOrchestration(game, null), {
       wrapper: createWrapper(game),
     });

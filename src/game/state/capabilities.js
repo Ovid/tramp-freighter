@@ -380,8 +380,7 @@
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem
- *   Looked up at call time because navigationSystem may be attached after
- *   construction; throws when none is attached
+ *   The game's own, built from the same starData and wormholeData
  * @property {function(number): void} updateCredits
  * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
  *   Delegates to TradingManager
@@ -591,8 +590,7 @@
  * @property {() => ReturnType<typeof import('@game/utils/ship-capabilities.js').computeShipCapabilities>} calculateShipCapabilities
  * @property {function(number, string, string[]): number} applyQuirkModifiers
  * @property {import('@game/game-navigation.js').NavigationSystem['validateJump']} validateJump
- *   Delegates to NavigationSystem.validateJump; looked up at call time
- *   because navigationSystem may be attached after construction
+ *   Delegates to the game's NavigationSystem.validateJump
  * @property {function(number): void} updateFuel
  * @property {function(number): void} updateTime
  * @property {function(number, number, number): void} updateShipCondition

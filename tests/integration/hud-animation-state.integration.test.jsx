@@ -21,7 +21,7 @@ describe('HUD Animation State Integration', () => {
 
   beforeEach(() => {
     // Initialize game state
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     // Mock animation system to resolve immediately
     const mockAnimationSystem = {

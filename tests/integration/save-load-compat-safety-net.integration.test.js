@@ -31,11 +31,7 @@ const ROUND_TRIP_SECTIONS = [
 ];
 
 function newGame() {
-  return new GameCoordinator(
-    STAR_DATA,
-    WORMHOLE_DATA,
-    new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-  );
+  return new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 }
 
 function freshSave() {

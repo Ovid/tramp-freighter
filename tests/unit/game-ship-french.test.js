@@ -18,7 +18,7 @@ describe('ship, trade and navigation messages in French', () => {
   let game;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     setLocale('fr');
   });
 

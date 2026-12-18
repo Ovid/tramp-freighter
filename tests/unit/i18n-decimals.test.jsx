@@ -27,7 +27,7 @@ describe('decimals in French', () => {
   let game;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     act(() => game.updateLocation(barnards.id));
     setLocale('fr');
   });

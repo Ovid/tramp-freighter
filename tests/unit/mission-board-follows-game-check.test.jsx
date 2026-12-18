@@ -19,7 +19,7 @@ describe('MissionBoardPanel follows the game check', () => {
   });
 
   it('turns Accept off, with the reason, when the game check refuses it', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     vi.spyOn(game, 'validateAcceptMission').mockReturnValue({
       valid: false,
@@ -39,7 +39,7 @@ describe('MissionBoardPanel follows the game check', () => {
   });
 
   it('labels what a job pays as "Pays:"', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
 
     render(<MissionBoardPanel onClose={() => {}} />, {
@@ -57,7 +57,7 @@ describe('MissionBoardPanel at a banned station', () => {
   });
 
   it('says why there is no work, and for how long', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.missions.boardBans[0] = game.state.player.daysElapsed + 23;
 
@@ -76,7 +76,7 @@ describe('MissionBoardPanel at a banned station', () => {
   // The HUD's Abandon works while the board is open, so the acceptance
   // notice must not outlive the job it announced
   it('drops the "Accepted" notice when the job is abandoned with the board open', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
 
     render(<MissionBoardPanel onClose={() => {}} />, {

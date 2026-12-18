@@ -531,7 +531,7 @@ const METHODS = Object.getOwnPropertyNames(GameCoordinator.prototype).filter(
 const isRead = (name) => READ_PREFIX.test(name) || READS.includes(name);
 
 function newGame() {
-  return createRealGame({ navigation: true, seed: 'mark-dirty-rule' });
+  return createRealGame({ seed: 'mark-dirty-rule' });
 }
 
 describe('GameCoordinator methods that change saved state mark the save dirty', () => {

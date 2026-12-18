@@ -23,7 +23,7 @@ describe('Encounter trigger integration', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.state.ship.fuel = 100;
 
     // Spy on emit to track what events are dispatched

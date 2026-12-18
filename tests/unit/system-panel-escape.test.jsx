@@ -8,7 +8,7 @@ import { noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 function renderPanel(onClose) {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   render(
     <GameProvider game={game}>
       <StarmapProvider value={noopStarmap}>

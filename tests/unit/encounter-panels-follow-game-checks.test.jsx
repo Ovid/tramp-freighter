@@ -22,7 +22,7 @@ describe('encounter panels follow the game checks', () => {
   });
 
   it('InspectionPanel turns the bribe off, with the reason', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.credits = 100000;
     vi.spyOn(game, 'validateInspectionChoice').mockImplementation((choice) =>
       choice === 'bribe' ? refusal : allowed
@@ -41,7 +41,7 @@ describe('encounter panels follow the game checks', () => {
   });
 
   it('MechanicalFailurePanel turns call for help off, with the reason', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.credits = 100000;
     vi.spyOn(game, 'validateMechanicalFailureChoice').mockImplementation(
       (_type, choice) => (choice === 'call_for_help' ? refusal : allowed)
@@ -60,7 +60,7 @@ describe('encounter panels follow the game checks', () => {
   });
 
   it('DistressCallPanel turns respond off, with the reason', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     vi.spyOn(game, 'validateDistressChoice').mockImplementation((choice) =>
       choice === 'respond' ? refusal : allowed
     );
@@ -78,7 +78,7 @@ describe('encounter panels follow the game checks', () => {
   });
 
   it('CombatPanel turns dump cargo off, with the reason', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     vi.spyOn(game, 'validateCombatChoice').mockImplementation((choice) =>
       choice === 'dump_cargo' ? refusal : allowed
     );

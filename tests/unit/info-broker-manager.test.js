@@ -8,7 +8,6 @@ import {
   TEST_WORMHOLE_DATA,
 } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { INTELLIGENCE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 
@@ -311,16 +310,7 @@ describe('InfoBrokerManager', () => {
 
   describe('listAvailableIntelligence', () => {
     beforeEach(() => {
-      // listAvailableIntelligence requires a NavigationSystem for wormhole lookups
-      const navigationSystem = new NavigationSystem(
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA
-      );
-      gsm = new GameCoordinator(
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        navigationSystem
-      );
+      gsm = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
       gsm.initNewGame();
     });
 

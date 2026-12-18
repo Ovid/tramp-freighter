@@ -9,11 +9,9 @@ import { createRealGame } from '../test-utils.js';
 
 describe('Integration: App StarmapProvider Integration', () => {
   let game;
-  let navigationSystem;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
-    navigationSystem = game.navigationSystem;
+    game = createRealGame();
 
     // Mock Three.js to avoid WebGL context issues in tests
     vi.mock('three', async (importOriginal) => ({
@@ -86,11 +84,7 @@ describe('Integration: App StarmapProvider Integration', () => {
 
   it('should not provide StarmapProvider context during title screen', () => {
     // Create a fresh game state manager that hasn't been initialized
-    const freshGameCoordinator = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      navigationSystem
-    );
+    const freshGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
     render(
       <GameProvider game={freshGameCoordinator}>

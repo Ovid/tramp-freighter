@@ -20,7 +20,7 @@ describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
         fc.constantFrom(...fuelQuirks, null),
         fc.boolean(),
         (quirkId, hasUpgrade) => {
-          const gsm = createRealGame({ navigation: true });
+          const gsm = createRealGame();
           const navigationSystem = gsm.navigationSystem;
           const state = gsm.state;
 

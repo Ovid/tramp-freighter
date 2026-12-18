@@ -24,7 +24,7 @@ describe('Visited price recording', () => {
   let navigationSystem;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     navigationSystem = game.navigationSystem;
   });
 
@@ -346,11 +346,7 @@ describe('Visited price recording', () => {
     game.flushSave();
 
     // Create new game state manager and load
-    const newGameCoordinator = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      navigationSystem
-    );
+    const newGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     const loadedState = newGameCoordinator.loadGame();
 
     expect(loadedState).not.toBeNull();

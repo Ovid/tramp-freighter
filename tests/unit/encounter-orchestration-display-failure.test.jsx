@@ -37,7 +37,7 @@ describe('an outcome that fails to display', () => {
   // An escalated pirate stays open; left open off screen it blocks every jump
   it('closes an encounter the choice left open', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const game = createRealGame({ navigation: true, seed: 'display-fail' });
+    const game = createRealGame({ seed: 'display-fail' });
     const { result } = renderHook(
       () =>
         useEncounterOrchestration(game, {
@@ -60,7 +60,7 @@ describe('an outcome that fails to display', () => {
 
   it('leaves the encounter view with an error', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const game = createRealGame({ navigation: true, seed: 'display-fail' });
+    const game = createRealGame({ seed: 'display-fail' });
     const showError = vi.fn();
     const setViewMode = vi.fn();
     const { result } = renderHook(

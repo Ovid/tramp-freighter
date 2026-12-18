@@ -37,7 +37,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         // Give player credits
         game.state.player.credits = 10000;
@@ -84,7 +84,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
         const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
@@ -111,7 +111,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
@@ -148,7 +148,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         async (newSystemId) => {
           cleanup();
 
-          const game = createRealGame({ navigation: true });
+          const game = createRealGame();
 
           game.state.player.credits = 10000;
           game.state.player.currentSystem = 0; // Sol
@@ -185,7 +185,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
@@ -242,7 +242,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         game.state.player.credits = 1; // Very low credits
         game.state.player.currentSystem = 0; // Sol
@@ -275,7 +275,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         game.state.player.credits = 10; // Low credits (less than rumor cost of 25)
         game.state.player.currentSystem = 0; // Sol
@@ -304,7 +304,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = createRealGame({ navigation: true });
+        const game = createRealGame();
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol

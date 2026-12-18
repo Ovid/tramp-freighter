@@ -9,7 +9,7 @@ describe('Integration: SystemPanel shows the stars of a system', () => {
   let game;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
   });
 
   function renderPanel(viewingSystemId) {
