@@ -36,4 +36,8 @@ describe('built page origin policy', () => {
     );
     expect(tag.attrs.content).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
   });
+
+  it('never inlines an asset as a data: URL, which the policy would block', () => {
+    expect(viteConfig.build.assetsInlineLimit).toBe(0);
+  });
 });

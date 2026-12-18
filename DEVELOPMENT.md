@@ -646,6 +646,7 @@ npm run dev
 - React, Three.js, `intl-messageformat` and the message catalogs are split into separate chunks (`vite.config.js`). Every player downloads every language, because `t()` is synchronous.
 - `public/THIRD-PARTY-LICENSES.txt` ships the licence of every bundled package. A test fails when a runtime dependency is added, or its licence changes, without updating it.
 - Tree shaking removes unused exports — run `npm run knip` periodically to surface dead code.
+- The built page carries a Content-Security-Policy meta tag (`default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`), added by a build-only plugin in `vite.config.js`. A meta tag, because `make deploy` copies files to a static host whose headers we don't control. Build only, because the dev server injects inline scripts. So a script, stylesheet, font or image from another origin, or a `data:`/`blob:` URL, works under `npm run dev` and is blocked in production: check new assets with `npm run build && npm run preview`. Vite's asset inlining is off (`assetsInlineLimit: 0`) for the same reason.
 
 ## Resources
 

@@ -45,6 +45,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    // Vite would inline a small asset as a data: URL, which the
+    // content-security-policy plugin blocks in the build but not in dev
+    assetsInlineLimit: 0,
     // The app chunk loads once per session and is over the 500 kB default,
     // which warned on every build; this still flags real growth
     chunkSizeWarningLimit: 700,
