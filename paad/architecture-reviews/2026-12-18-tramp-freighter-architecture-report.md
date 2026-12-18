@@ -208,7 +208,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** Removed the unreachable Intel Offer: the panel option and status line, `intel_offer` from the negotiation choices, `resolveIntelOffer`, `NEGOTIATION_CONFIG.INTEL_OFFER`, the `getHasPriorIntel` capability, `INTELLIGENCE_CHANGED` and its map entry, `world.intelligence`/`world.flags` from the d.ts, and their catalog keys. A future intel feature starts from a design with one owned key and a writer
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** 57a13896
 
 ### [F-3] The save validator's encounter-type list is maintained by hand
 - **Category:** 9 Shotgun surgery
@@ -265,7 +265,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Partially fixed
 - **Status reason:** The F-2 fix removed `INTELLIGENCE_CHANGED`, so every map entry is now re-emitted and the two tests' `NEVER_EMITTED` exemptions are gone. The two lists are still kept by hand, and fuel capacity is still read from `state.ship.fuelCapacity` in the map (`event-state-map.js:34`) but from `shipManager.getFuelCapacity()` on resync (`game-coordinator.js:897`)
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** 57a13896
 
 ### [F-10] The pending narrative event lives only in React, and `resolveNarrativeChoice` trusts whatever it is given
 - **Category:** 17 No clear ownership of data
