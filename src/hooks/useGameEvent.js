@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').GameState} GameState */
@@ -35,7 +36,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  * component model to the imperative GameCoordinator event system.
  *
  * The hook:
- * 1. Starts from a top-level copy of the event's state value
+ * 1. Starts from a read-only top-level copy of the event's state value
  * 2. Subscribes on mount, then re-reads in case the value changed in between
  * 3. Replaces its value with each event's payload, which re-renders
  * 4. Automatically unsubscribes on unmount
@@ -170,8 +171,9 @@ function createEventStore(game, eventName) {
 }
 
 /**
- * Read an event's current value as a top-level copy, so the first value
- * behaves like every emitted payload and never changes under a render.
+ * Read an event's current value as a read-only top-level copy. The copy
+ * never changes under a render, and the read-only view makes a write throw,
+ * as it does on every emitted payload.
  *
  * @param {GameCoordinator} game
  * @param {string} eventName - Event name
@@ -179,8 +181,10 @@ function createEventStore(game, eventName) {
  */
 function readCurrent(game, eventName) {
   const value = extractStateForEvent(eventName, game.getState());
-  if (Array.isArray(value)) return [...value];
-  if (value !== null && typeof value === 'object') return { ...value };
+  if (Array.isArray(value)) return readOnlyView([...value]);
+  if (value !== null && typeof value === 'object') {
+    return readOnlyView({ ...value });
+  }
   return value;
 }
 
