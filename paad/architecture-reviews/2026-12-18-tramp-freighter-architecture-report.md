@@ -363,7 +363,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Evidence:** `src/game/state/managers/mission.js` (emits `{ ...missions }`); `src/game/state/game-coordinator.js:903-919`; `src/hooks/useGameEvent.js:68-79`; `src/game/state/managers/debt.js:792-796` ("payloads skip readOnlyView")
 - **Found by:** Integration & Data
 - **Status:** Fixed
-- **Status reason:** `EventSystemManager.emit` hands every subscriber `readOnlyView(payload)`, so a write to any payload at any depth throws instead of reaching state (`tests/unit/event-payload-read-only.test.js`); emitted payloads now behave like the read-only initial values `useGameEvent` already served. Views are cached per object, so re-render behaviour is unchanged (`tests/unit/use-game-event-nested-payload.test.jsx`, `use-game-event-fresh-payload.test.jsx`). The F-9 fix had already made the load/new-game resync emit deep copies. Two tests that proved isolation by writing to a payload now expect the write to throw
+- **Status reason:** `EventSystemManager.emit` hands every subscriber `readOnlyView(payload)`, so a write to any payload at any depth throws instead of reaching state (`tests/unit/event-payload-read-only.test.js`); `useGameEvent`'s first value, a top-level copy read before any event, is wrapped the same way (4bb9e7ca), so it matches every emitted payload. Views are cached per object, so re-render behaviour is unchanged (`tests/unit/use-game-event-nested-payload.test.jsx`, `use-game-event-fresh-payload.test.jsx`). The F-9 fix had already made the load/new-game resync emit deep copies. Two tests that proved isolation by writing to a payload now expect the write to throw
 - **Status date:** 2026-12-18 UTC
 - **Status commit:** 68922a08
 
@@ -414,7 +414,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Evidence:** `src/game/state/managers/debt.js:31-54` (`getFinance`); `src/game/state/game-coordinator.js:636-638` (`initFinance`); `src/game/state/state-validators.js:738` (`isAbsentOr`)
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `if (player.finance)` (resync) and `|| null` (event map) guards
+- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `|| null` guard in the event map
 - **Status date:** 2026-12-18 UTC
 - **Status commit:** 8881ab79
 
@@ -522,7 +522,7 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Hotspots
 
-1. `src/game/state/game-coordinator.js` — the composition root and facade. It holds the late-bound capability wiring (F-14), the hand-kept resync list (F-9), use-case logic (F-11, F-10), the test-only seam (F-26), and the strong points: the ownership wiring (S-1) and restore rollback (S-5, S-8).
+1. `src/game/state/game-coordinator.js` — the composition root and facade. It holds the late-bound capability wiring (F-14), use-case logic (F-11, F-10), the test-only seam (F-26), and the strong points: the ownership wiring (S-1) and restore rollback (S-5, S-8).
 2. `src/game/state/state-validators.js` — the save boundary. It holds the strongest resilience code (S-5, S-6) and is also where shotgun surgery lands (F-3, F-18); most recent `fix(save…)` commits touch it.
 3. `src/features/danger/` with `src/game/state/managers/danger.js`/`inspection.js`/`negotiation.js` — where UI previews and manager rules diverge (F-1, F-5) and where the orphaned Intel Offer contract lives (F-2).
 
