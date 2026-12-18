@@ -212,3 +212,9 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-18-21-11-03-989be5d5.md`
   - **Where:** `paad/architecture-reviews/2026-12-18-tramp-freighter-architecture-report.md:420-430` (F-24)
   - **Claim:** F-24 is marked Fixed although jscpd still covers only `src`.
   - **Why rejected:** F-24 is titled "Test helpers that knip can't see". Those helpers are deleted and knip now scans `tests/**`. The Status reason gives figures for why jscpd stays on `src`. The record is accurate.
+
+## ovid/architecture @ 14d1a016 — 2026-12-18
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-18-21-51-05-14d1a016.md`
+
+No findings rejected: the Verifier confirmed all three raw findings, two of which were duplicates and were merged into S2.
