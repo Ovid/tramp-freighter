@@ -250,8 +250,8 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
 - **Status:** Fixed
 - **Status reason:** The docs now match the code: the UI writes by calling the coordinator's methods on `useGame()`, and the coordinator gates them. Deleted `useGameAction` and the seven `use*Actions` hooks (all pass-throughs, `dock`/`undock`/`updateCredits` unused) and moved their 14 consumers to `game.x()`; `repair` became `repairShipSystem` and `dismissRestrictedHint` an inline `setPreference('restrictedExplained', true)`. Deleted the tests that pinned only the hook layer; the refuel-emits-events property moved to `actions-trigger-events.property.test.js` and calls the game. CLAUDE.md, DEVELOPMENT.md and AGENTS.md updated. Not done: a type that keeps dev-only setters (`setCredits`, `devTeleport`) out of ordinary screens, which neither the old hooks nor this change enforce
-- **Status date:** 2026-12-18 10:08 UTC
-- **Status commit:** (this commit)
+- **Status date:** 2026-12-18 11:37 UTC
+- **Status commit:** 3296be8a
 
 ### [F-8] Star and wormhole data are partly injected and partly imported
 - **Category:** 23 Dependency injection misuse
