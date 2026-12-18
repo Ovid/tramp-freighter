@@ -276,7 +276,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `EventEngineManager` owns the queue: `world.narrativeEvents.pending` saves ids only, and the steps are rebuilt from their definitions on load, so no `t()` text enters the save (ADR 0019). `queueNarrative` replaces `EncounterTriggerManager.emitNarrative`; `announce` emits `NARRATIVE_EVENT_TRIGGERED` with the head (or null) and drops ids that no longer name a narrative event, so old saves load without a migration. `resolveChoice` throws unless the event is the step on screen and the choice is one of its own. App reads `game.getCurrentNarrative()` instead of keeping a `useState` queue. Tests queue their fixtures through `showNarrative` in `tests/test-utils.js`; no safety-net assertion changed. A reload partway through a chain restarts it at the first step, which is accepted and not covered by a test
 - **Status date:** 2026-12-18 09:32 UTC
-- **Status commit:** (this commit)
+- **Status commit:** bcef30b3
 
 ### [F-11] The coordinator holds use-case logic beyond delegation
 - **Category:** 2 God object
