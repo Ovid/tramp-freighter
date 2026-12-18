@@ -324,7 +324,9 @@ describe('DangerWarningDialog', () => {
       game.state.player.factions.authorities = 10;
       renderDangerWarningDialog();
       expect(
-        screen.getByText('Good authority standing reduces pirate and inspection risk')
+        screen.getByText(
+          'Good authority standing reduces pirate and inspection risk'
+        )
       ).toBeInTheDocument();
     });
 
@@ -333,7 +335,9 @@ describe('DangerWarningDialog', () => {
       game.state.player.factions.authorities = -10;
       renderDangerWarningDialog();
       expect(
-        screen.getByText('Poor authority standing increases pirate and inspection risk')
+        screen.getByText(
+          'Poor authority standing increases pirate and inspection risk'
+        )
       ).toBeInTheDocument();
     });
 
