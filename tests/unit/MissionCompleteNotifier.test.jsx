@@ -134,6 +134,34 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       ).not.toBeInTheDocument();
     });
 
+    // An Enter repeating from Dock, or held on Collect, would pay a job unread
+    it('opens each job with focus on its title, not Collect', () => {
+      render(<MissionCompleteNotifier />);
+      expect(document.activeElement).toBe(
+        screen.getByText('Cargo Run: Registered Freight to Sol')
+      );
+
+      collect();
+
+      expect(document.activeElement).toBe(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      );
+    });
+
+    // The second click of a double-click lands on the next job's button
+    it('pays one job for a double-click', () => {
+      render(<MissionCompleteNotifier />);
+      const button = () =>
+        screen.getByRole('button', { name: /collect payment/i });
+      fireEvent.click(button(), { detail: 1 });
+      fireEvent.click(button(), { detail: 2 });
+
+      expect(completeMission).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      ).toBeInTheDocument();
+    });
+
     it('stays dismissed on a re-render with no missions change', () => {
       const { rerender } = render(<MissionCompleteNotifier />);
       collect();

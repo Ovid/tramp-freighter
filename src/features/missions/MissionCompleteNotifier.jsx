@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
@@ -71,6 +71,13 @@ export function MissionCompleteNotifier() {
   }
 
   const current = completable[currentIndex];
+  const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
+  // Runs after the Modal's focus trap has focused Collect. An Enter
+  // repeating from Dock, or held on Collect, would pay a job unread.
+  const currentId = current?.id;
+  useEffect(() => {
+    if (currentId !== undefined) titleRef.current?.focus();
+  }, [currentId]);
   if (!current) return null;
 
   const handleCollect = () => {
@@ -89,7 +96,9 @@ export function MissionCompleteNotifier() {
       showCloseButton={false}
     >
       <div>
-        <p>{missionText(current).title}</p>
+        <p ref={titleRef} tabIndex={-1}>
+          {missionText(current).title}
+        </p>
         {current.type === 'passenger' && current.passenger && (
           <div
             className={`${styles.passengerDeliveryInfo} ${portraitStyles.portraitRow}`}
@@ -155,7 +164,13 @@ export function MissionCompleteNotifier() {
           })()}
       </div>
       <div className={modalStyles.modalActions}>
-        <button className={modalStyles.modalConfirm} onClick={handleCollect}>
+        <button
+          className={modalStyles.modalConfirm}
+          onClick={(e) => {
+            // The second click of a double-click lands on the next job
+            if (e.detail < 2) handleCollect();
+          }}
+        >
           {t('jobs.complete.collect')}
         </button>
       </div>
