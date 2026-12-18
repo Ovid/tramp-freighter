@@ -1,6 +1,7 @@
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import {
   bribeFailureCredits,
+  cooperateRepChange,
   isRestrictedStack,
   securityMultiplier,
   standingChange,
@@ -37,10 +38,9 @@ export function calculateInspectionAnalysis(
 }
 
 /**
- * The reputation lines of the Cooperate option. The game adds cooperation,
- * the restricted-goods penalty and the hidden-cargo penalty together before
- * stopping at the bounds, so each line shows what it adds to the lines above
- * it, and the lines sum to what actually happens.
+ * The reputation lines of the Cooperate option. Each line shows what its
+ * finding adds to the lines above it once the bounds stop the total, so the
+ * lines sum to what actually happens.
  *
  * @param {number} authorities - Authority standing now
  * @param {number} outlaws - Outlaw standing now
@@ -48,24 +48,38 @@ export function calculateInspectionAnalysis(
  * @returns {{cooperation: string, restricted: string, hiddenAuthority: string, hiddenOutlaw: string}}
  */
 export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
-  const { COOPERATE, REPUTATION_PENALTIES } = INSPECTION_CONFIG;
-  const gain = COOPERATE.AUTHORITY_REP_GAIN;
-  const fined =
-    gain + (hasRestricted ? REPUTATION_PENALTIES.RESTRICTED_GOODS : 0);
-  const afterGain = standingChange(authorities, gain, FACTION_CONFIG);
-  const afterFine = standingChange(authorities, fined, FACTION_CONFIG);
-  const afterHidden = standingChange(
-    authorities,
-    fined + REPUTATION_PENALTIES.HIDDEN_CARGO,
-    FACTION_CONFIG
-  );
+  const cooperation = cooperateRepChange({
+    cooperated: true,
+    restrictedFound: false,
+    hiddenFound: false,
+  });
+  const fined = cooperateRepChange({
+    cooperated: true,
+    restrictedFound: hasRestricted,
+    hiddenFound: false,
+  });
+  const hidden = cooperateRepChange({
+    cooperated: true,
+    restrictedFound: hasRestricted,
+    hiddenFound: true,
+  });
+  const moved = (/** @type {number} */ amount) =>
+    standingChange(authorities, amount, FACTION_CONFIG);
   return {
-    cooperation: previewStandingChange(authorities, gain, FACTION_CONFIG),
-    restricted: formatStandingChange(afterFine - afterGain),
-    hiddenAuthority: formatStandingChange(afterHidden - afterFine),
+    cooperation: previewStandingChange(
+      authorities,
+      cooperation.authorities,
+      FACTION_CONFIG
+    ),
+    restricted: formatStandingChange(
+      moved(fined.authorities) - moved(cooperation.authorities)
+    ),
+    hiddenAuthority: formatStandingChange(
+      moved(hidden.authorities) - moved(fined.authorities)
+    ),
     hiddenOutlaw: previewStandingChange(
       outlaws,
-      REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS,
+      hidden.outlaws,
       FACTION_CONFIG
     ),
   };

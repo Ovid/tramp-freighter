@@ -257,6 +257,29 @@ export function enginePenalty(engine) {
 }
 
 /**
+ * The standing a Cooperate inspection changes, before the bounds: goodwill
+ * for cooperating, plus each penalty for what customs found, added together.
+ * The resolver applies it and the Inspection panel previews it.
+ *
+ * @param {{cooperated: boolean, restrictedFound: boolean, hiddenFound: boolean}} found
+ * @returns {{authorities: number, outlaws: number}}
+ */
+export function cooperateRepChange({
+  cooperated,
+  restrictedFound,
+  hiddenFound,
+}) {
+  const { COOPERATE, REPUTATION_PENALTIES } = INSPECTION_CONFIG;
+  return {
+    authorities:
+      (cooperated ? COOPERATE.AUTHORITY_REP_GAIN : 0) +
+      (restrictedFound ? REPUTATION_PENALTIES.RESTRICTED_GOODS : 0) +
+      (hiddenFound ? REPUTATION_PENALTIES.HIDDEN_CARGO : 0),
+    outlaws: hiddenFound ? REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS : 0,
+  };
+}
+
+/**
  * Credits a failed bribe costs: the bribe itself plus the inspector's fine.
  *
  * @returns {number}

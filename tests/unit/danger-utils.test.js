@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateKarmaModifier,
   bribeFailureCredits,
+  cooperateRepChange,
   counterProposalCredits,
   standingChange,
   failureFactionChanges,
@@ -82,6 +83,36 @@ describe('danger-utils', () => {
           civilians: 0,
         })
       ).toEqual([{ civilians: -3 }]);
+    });
+  });
+
+  describe('cooperateRepChange', () => {
+    const { COOPERATE, REPUTATION_PENALTIES } = INSPECTION_CONFIG;
+
+    it('adds the goodwill, the restricted and the hidden penalties together', () => {
+      expect(
+        cooperateRepChange({
+          cooperated: true,
+          restrictedFound: true,
+          hiddenFound: true,
+        })
+      ).toEqual({
+        authorities:
+          COOPERATE.AUTHORITY_REP_GAIN +
+          REPUTATION_PENALTIES.RESTRICTED_GOODS +
+          REPUTATION_PENALTIES.HIDDEN_CARGO,
+        outlaws: REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS,
+      });
+    });
+
+    it('earns no goodwill and no outlaw standing when nothing is found after a failed bribe', () => {
+      expect(
+        cooperateRepChange({
+          cooperated: false,
+          restrictedFound: false,
+          hiddenFound: false,
+        })
+      ).toEqual({ authorities: 0, outlaws: 0 });
     });
   });
 });

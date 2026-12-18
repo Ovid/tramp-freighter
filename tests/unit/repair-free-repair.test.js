@@ -38,6 +38,17 @@ describe('RepairManager free repair', () => {
   }
 
   describe('canGetFreeRepair', () => {
+    it('names the tier that grants the repair', () => {
+      setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MAX);
+      expect(gsm.repairManager.canGetFreeRepair(TEST_NPC_ID).tier).toBe(
+        'trusted'
+      );
+      setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.FAMILY_MIN);
+      expect(gsm.repairManager.canGetFreeRepair(TEST_NPC_ID).tier).toBe(
+        'family'
+      );
+    });
+
     it('returns available=true with trusted maxHullPercent when rep is in Trusted range', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
 

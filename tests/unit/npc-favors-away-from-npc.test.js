@@ -34,6 +34,7 @@ describe('NPC services away from the NPC', () => {
     expect(game.canGetFreeRepair(NPC_ID)).toEqual({
       available: false,
       maxHullPercent: 0,
+      tier: null,
       reason: NOT_HERE,
     });
     expect(game.applyFreeRepair(NPC_ID, 50)).toMatchObject({

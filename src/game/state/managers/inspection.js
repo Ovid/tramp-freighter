@@ -2,6 +2,7 @@ import { INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
   bribeFailureCredits,
+  cooperateRepChange,
   enginePenalty,
   hiddenCargoDiscoveryChance,
 } from '@game/utils/danger-utils.js';
@@ -157,10 +158,6 @@ export class InspectionManager extends BaseManager {
     let totalFine = 0;
     let restrictedGoodsConfiscated = false;
     let hiddenCargoConfiscated = false;
-    let authorityRepChange = cooperated
-      ? INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN
-      : 0;
-    let outlawRepChange = 0;
 
     const currentSystem = this.capabilities.getCurrentSystem() || 0;
     const zone = this.capabilities.getDangerZone(currentSystem);
@@ -174,8 +171,6 @@ export class InspectionManager extends BaseManager {
     if (hasRestrictedGoods) {
       totalFine += INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE;
       restrictedGoodsConfiscated = true;
-      authorityRepChange +=
-        INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS;
     }
 
     const hiddenCargo = this.capabilities.getShipHiddenCargo();
@@ -186,13 +181,14 @@ export class InspectionManager extends BaseManager {
       if (rng < discoveryChance) {
         totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;
         hiddenCargoConfiscated = true;
-        // Adds like the fines do; the Cooperate preview lists each change
-        authorityRepChange +=
-          INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO;
-        outlawRepChange =
-          INSPECTION_CONFIG.REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS;
       }
     }
+
+    const repChange = cooperateRepChange({
+      cooperated,
+      restrictedFound: restrictedGoodsConfiscated,
+      hiddenFound: hiddenCargoConfiscated,
+    });
 
     const description = t('game.inspection.cooperate', {
       finding: inspectionFinding(
@@ -211,7 +207,7 @@ export class InspectionManager extends BaseManager {
       },
       rewards: {
         factionRep: {
-          authorities: authorityRepChange,
+          authorities: repChange.authorities,
         },
       },
       description,
@@ -223,8 +219,8 @@ export class InspectionManager extends BaseManager {
     if (hiddenCargoConfiscated) {
       outcome.costs.hiddenCargoConfiscated = true;
     }
-    if (outlawRepChange > 0) {
-      outcome.rewards.factionRep.outlaws = outlawRepChange;
+    if (repChange.outlaws > 0) {
+      outcome.rewards.factionRep.outlaws = repChange.outlaws;
     }
 
     return outcome;

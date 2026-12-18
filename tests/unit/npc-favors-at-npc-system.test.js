@@ -33,6 +33,7 @@ describe('NPC favors at the NPC system', () => {
     expect(game.canGetFreeRepair(NPC_ID)).toEqual({
       available: true,
       maxHullPercent: NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted,
+      tier: 'trusted',
       reason: null,
     });
 

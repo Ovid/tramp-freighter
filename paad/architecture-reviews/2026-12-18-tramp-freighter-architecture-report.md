@@ -226,6 +226,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The inspection reputation preview re-sums the same constants as `resolveInspectionCooperate`, and unlike the fine preview it is tested only against literal values. A change to how the resolver combines penalties would therefore leave the preview wrong with its tests still passing. RepairPanel picks its tier label by comparing to `FREE_REPAIR_LIMITS.family`. Both copies agree today.
 - **Evidence:** `src/features/danger/inspectionUtils.js:50-72` (`cooperateRepPreview`); `src/game/state/managers/inspection.js:156-193` (`resolveInspectionCooperate`); `tests/unit/inspection-panel-utils.test.js:150-170`; `src/features/repair/RepairPanel.jsx:549-553`
 - **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `cooperateRepChange` in `danger-utils.js` holds how the Cooperate reputation changes add up; `resolveInspectionCooperate` applies it and `cooperateRepPreview` builds its lines from it. `canGetFreeRepair` returns the granting `tier`, which RepairPanel reads instead of comparing limits. `inspection-rep-preview-matches-game.test.js` checks the preview against applied outcomes
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-6] Managers return translated text as the failure result
 - **Category:** 13 Inconsistent boundaries (also 34)

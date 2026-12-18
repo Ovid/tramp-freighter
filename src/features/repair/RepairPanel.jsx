@@ -545,10 +545,8 @@ export function RepairPanel({ onClose }) {
                   Math.min(hullDamagePercent, availability.maxHullPercent)
                 );
 
-                // Get tier name for display
                 const tierLabel =
-                  availability.maxHullPercent ===
-                  NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family
+                  availability.tier === 'family'
                     ? t('repair.panel.tier.family')
                     : t('repair.panel.tier.trusted');
 
