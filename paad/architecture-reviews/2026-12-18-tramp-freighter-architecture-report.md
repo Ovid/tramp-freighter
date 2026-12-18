@@ -228,9 +228,9 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Evidence:** `src/game/state/game-coordinator.js:803-806`, excerpt: "`console.warn('Save had corrupted credits (NaN), resetting to 0')`", and `:812-819`; `src/game/state/state-validators.js:115-127` (`validateShipConfigIds`)
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** `restoreState` returns `repairs`, the `LoadRepair` ids (`credits`, `stats`, `quirks`, `upgrades`) of each repair that dropped or reset player data; `addStateDefaults` takes an optional set for the quirk and upgrade drops. `SaveLoadManager` keeps them beside `_loadError` with the same lifetime (reset on load, cleared once a save is written), exposed as `getLoadRepairs()`, and the title screen lists them in a `role="status"` notice above Continue (checked in the built app). The console warnings stay
+- **Status reason:** `restoreState` returns `repairs`, the `LoadRepair` ids (`credits`, `stats`, `quirks`, `upgrades`) of each repair that dropped or reset player data; `addStateDefaults` takes an optional set for the quirk and upgrade drops. `SaveLoadManager` keeps them beside `_loadError`, exposed as `getLoadRepairs()`, and the title screen lists them in a `role="status"` notice above Continue (checked in the built app). The console warnings stay. Lifetime (corrected after review, 1e1cdac1): repairs are reset on load and cleared when the player continues or starts a new game (`clearLoadRepairs()` in `resumeGame`/`initNewGame`); a save written meanwhile clears only `_loadError` and keeps them. When Continue's reload finds a repair the first load did not, the title screen stays up to show it (d6306eb4)
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** 7c223f9d
+- **Status commit:** 7c223f9d, 1e1cdac1, d6306eb4
 
 ### [F-5] The UI re-derives game rules for previews
 - **Category:** 25 Business logic in the UI
