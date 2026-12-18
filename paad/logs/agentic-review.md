@@ -218,3 +218,12 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-18-21-11-03-989be5d5.md`
 Report: `paad/code-reviews/ovid-architecture-2026-12-18-21-51-05-14d1a016.md`
 
 No findings rejected: the Verifier confirmed all three raw findings, two of which were duplicates and were merged into S2.
+
+## ovid/architecture @ 3eeeabb0 — 2026-12-18
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-18-22-51-11-3eeeabb0.md`
+
+- **Lens:** Contract & Integration (C3)
+  - **Where:** `src/game/state/managers/event-system.js:22-30` (`EventPayload`/`EventCallback`); `src/hooks/useGameEvent.js:28` (`EventValue`)
+  - **Claim:** subscribers are typed as receiving the mutable `EventPayloads[K]`, but at runtime the payload is a deep read-only Proxy, so tsc accepts writes that throw.
+  - **Why rejected:** this is the existing codebase convention, not a defect the branch introduced. `readOnlyView` returns `T`, and every view-returning getter (`getState`, `getPlayer`, capabilities) is typed the same way. Fixing it would mean a codebase-wide DeepReadonly change, and the finding's confidence was at the 60 floor.
