@@ -340,10 +340,9 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate guaranteed-profit event price for a commodity.
-   *
-   * Returns galaxyMaxNormalPrice × EVENT_PREMIUM, ensuring the event price
-   * exceeds the highest price this commodity could naturally reach anywhere.
+   * Returns the event price of `goodType` before the player's own sales
+   * lower it: galaxyMaxNormalPrice times EVENT_PREMIUM, above the highest
+   * price the good reaches anywhere without an event.
    *
    * @param {string} goodType - Commodity type
    * @returns {number} Event price (rounded integer)
