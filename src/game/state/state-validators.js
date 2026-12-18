@@ -426,36 +426,32 @@ export function findStackProblem(value, at) {
 
   // Accept both old and new field names for price
   const hasPrice =
-    typeof stack.buyPrice === 'number' ||
-    typeof stack.purchasePrice === 'number';
+    Number.isFinite(stack.buyPrice) || Number.isFinite(stack.purchasePrice);
   if (!hasPrice) return `${at} has no numeric buyPrice`;
   // The rename keeps a present buyPrice, so a numeric purchasePrice beside a
   // junk one would not replace it
-  if (stack.buyPrice !== undefined && typeof stack.buyPrice !== 'number') {
+  if (stack.buyPrice !== undefined && !Number.isFinite(stack.buyPrice)) {
     return `${at}.buyPrice is not a number`;
   }
 
   // Purchase metadata is optional - will be initialized if missing
   // Accept both old and new field names
-  if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
+  if (stack.buySystem !== undefined && !Number.isFinite(stack.buySystem)) {
     return `${at}.buySystem is not a number`;
   }
   if (
     stack.purchaseSystem !== undefined &&
-    typeof stack.purchaseSystem !== 'number'
+    !Number.isFinite(stack.purchaseSystem)
   ) {
     return `${at}.purchaseSystem is not a number`;
   }
   if (stack.salvaged !== undefined && stack.salvaged !== true) {
     return `${at}.salvaged is not true`;
   }
-  if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
+  if (stack.buyDate !== undefined && !Number.isFinite(stack.buyDate)) {
     return `${at}.buyDate is not a number`;
   }
-  if (
-    stack.purchaseDay !== undefined &&
-    typeof stack.purchaseDay !== 'number'
-  ) {
+  if (stack.purchaseDay !== undefined && !Number.isFinite(stack.purchaseDay)) {
     return `${at}.purchaseDay is not a number`;
   }
   if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
