@@ -233,259 +233,22 @@ New React components for encounter resolution:
 
 ## Data Models
 
-### Danger Zone Configuration
+The tuning values live in `src/game/constants.js`, the one source of truth.
+This spec does not copy the config objects. The Correctness Properties below
+do state the current values, so a balance change must also update the
+property that states the value it changes.
 
-```javascript
-// In game/constants.js
-export const DANGER_CONFIG = {
-  ZONES: {
-    safe: {
-      pirateChance: 0.05,
-      inspectionChance: 0.10,
-      systems: [0, 1, 4]  // Sol, Alpha Centauri, Barnard's Star
-    },
-    contested: {
-      pirateChance: 0.20,
-      inspectionChance: 0.15,
-      systems: [7, 13]  // Sirius, Epsilon Eridani
-    },
-    dangerous: {
-      pirateChance: 0.35,
-      inspectionChance: 0.05,
-      distanceThreshold: 15  // Light years from Sol
-    }
-  },
-  
-  CARGO_VALUE_MODIFIERS: {
-    THRESHOLD_LOW: 5000,
-    MULTIPLIER_LOW: 1.2,
-    THRESHOLD_HIGH: 10000,
-    MULTIPLIER_HIGH: 1.5
-  },
-  
-  ENGINE_CONDITION_MODIFIER: {
-    THRESHOLD: 50,
-    MULTIPLIER: 1.1
-  },
-  
-  ADVANCED_SENSORS_MODIFIER: 0.8,
-  
-  CORE_SYSTEMS_INSPECTION_MULTIPLIER: 2.0,
-  RESTRICTED_GOODS_INSPECTION_MODIFIER: 0.1,
-  
-  // Faction reputation modifiers for encounter probabilities
-  // Modifier = 1 + (reputation / 100) * SCALE
-  // At +100 rep: modifier = 1 + SCALE, At -100 rep: modifier = 1 - SCALE
-  FACTION_MODIFIERS: {
-    // High outlaw rep reduces pirate encounters (they recognize you as one of them)
-    OUTLAW_PIRATE_SCALE: -0.3,  // +100 outlaw = 0.7x pirate chance, -100 = 1.3x
-    // High authority rep reduces inspection chance (they trust you)
-    AUTHORITY_INSPECTION_SCALE: -0.4,  // +100 authority = 0.6x inspection, -100 = 1.4x
-    // High authority rep reduces pirate encounters (patrols look out for you)
-    AUTHORITY_PIRATE_SCALE: -0.2  // +100 authority = 0.8x pirate chance, -100 = 1.2x
-  }
-};
-```
-
-### Combat Configuration
-
-```javascript
-export const COMBAT_CONFIG = {
-  EVASIVE: {
-    BASE_CHANCE: 0.70,
-    SUCCESS_FUEL_COST: 15,
-    SUCCESS_ENGINE_COST: 5,
-    FAILURE_HULL_DAMAGE: 20
-  },
-  
-  RETURN_FIRE: {
-    BASE_CHANCE: 0.45,
-    SUCCESS_HULL_DAMAGE: 10,
-    FAILURE_HULL_DAMAGE: 30,
-    FAILURE_CREDITS_LOSS: 500
-  },
-  
-  DUMP_CARGO: {
-    CARGO_LOSS_PERCENT: 50,
-    FUEL_COST: 10
-  },
-  
-  DISTRESS_CALL: {
-    BASE_CHANCE: 0.30,
-    SUCCESS_REP_GAIN: 5,
-    FAILURE_HULL_DAMAGE: 25
-  },
-  
-  // Quirk and upgrade modifiers
-  MODIFIERS: {
-    hot_thruster: { evasiveBonus: 0.10 },
-    lucky_ship: { negateChanceBase: 0.05 },
-    reinforced_hull: { damageReduction: 0.25 },
-    efficient_drive: { fleeBonus: 0.10 },
-    sensitive_sensors: { distressBonus: 0.05 },
-    leaky_seals: { damageIncrease: 0.10 }
-  }
-};
-```
-
-### Negotiation Configuration
-
-```javascript
-export const NEGOTIATION_CONFIG = {
-  COUNTER_PROPOSAL: {
-    BASE_CHANCE: 0.60,
-    SUCCESS_CARGO_PERCENT: 10,
-    FAILURE_STRENGTH_INCREASE: 0.10
-  },
-  
-  MEDICINE_CLAIM: {
-    SYMPATHY_CHANCE: 0.40
-  },
-  
-  INTEL_OFFER: {
-    SUCCESS_REP_PENALTY: -10  // If discovered
-  },
-  
-  ACCEPT_DEMAND: {
-    CARGO_PERCENT: 20
-  }
-};
-```
-
-### Inspection Configuration
-
-```javascript
-export const INSPECTION_CONFIG = {
-  COOPERATE: {
-    RESTRICTED_FINE: 1000,
-    HIDDEN_FINE: 2000
-  },
-  
-  BRIBE: {
-    COST: 500,
-    BASE_CHANCE: 0.60,
-    FAILURE_ADDITIONAL_FINE: 1500
-  },
-  
-  HIDDEN_CARGO_DISCOVERY_CHANCE: 0.10,
-  
-  // Security level multipliers for hidden cargo discovery
-  // Higher security = higher chance to find hidden compartments
-  SECURITY_LEVEL_MULTIPLIERS: {
-    core: 2.0,      // Sol, Alpha Centauri (systems 0, 1)
-    safe: 1.5,      // Other safe zone systems
-    contested: 1.0, // Contested zones (base rate)
-    dangerous: 0.5  // Dangerous zones (less thorough inspections)
-  },
-  
-  REPUTATION_PENALTIES: {
-    RESTRICTED_GOODS: -10,
-    HIDDEN_CARGO: -20
-  }
-};
-```
-
-### Mechanical Failure Configuration
-
-```javascript
-export const FAILURE_CONFIG = {
-  HULL_BREACH: {
-    CONDITION_THRESHOLD: 50,
-    CHANCE: 0.10,
-    HULL_DAMAGE: 5
-  },
-  
-  ENGINE_FAILURE: {
-    CONDITION_THRESHOLD: 30,
-    CHANCE: 0.15,
-    EMERGENCY_RESTART: {
-      CHANCE: 0.50,
-      ENGINE_COST: 10
-    },
-    CALL_FOR_HELP: {
-      CREDITS_COST: 1000,
-      DAYS_DELAY: 2
-    },
-    JURY_RIG: {
-      CHANCE: 0.75,
-      ENGINE_COST: 5
-    }
-  },
-  
-  LIFE_SUPPORT: {
-    CONDITION_THRESHOLD: 30,
-    CHANCE: 0.05
-  }
-};
-```
-
-### Distress Call Configuration
-
-```javascript
-export const DISTRESS_CONFIG = {
-  CHANCE: 0.10,
-  
-  RESPOND: {
-    DAYS_COST: 2,
-    FUEL_COST: 15,
-    LIFE_SUPPORT_COST: 5,
-    CREDITS_REWARD: 500,
-    REP_REWARD: 10,
-    KARMA_REWARD: 1
-  },
-  
-  IGNORE: {
-    KARMA_PENALTY: -1
-  },
-  
-  LOOT: {
-    DAYS_COST: 1,
-    KARMA_PENALTY: -3,
-    REP_PENALTY: -15
-  }
-};
-```
-
-### Karma and Faction Configuration
-
-```javascript
-export const KARMA_CONFIG = {
-  MIN: -100,
-  MAX: 100,
-  INITIAL: 0,
-  
-  // Karma affects lucky_ship quirk effectiveness
-  LUCKY_SHIP_KARMA_SCALE: 0.001,  // 5% base + (karma * 0.001) = 5-15% at max karma
-  
-  // Karma as hidden modifier on success rates
-  // Applied to combat, negotiation, and other chance-based outcomes
-  SUCCESS_RATE_SCALE: 0.0005  // ±5% at extreme karma (karma * 0.0005)
-};
-
-export const FACTION_CONFIG = {
-  MIN: -100,
-  MAX: 100,
-  INITIAL: 0,
-  
-  FACTIONS: ['authorities', 'traders', 'outlaws', 'civilians']
-};
-```
-
-### Restricted Goods Configuration
-
-```javascript
-export const RESTRICTED_GOODS_CONFIG = {
-  // Zone-based restrictions using existing commodities
-  ZONE_RESTRICTIONS: {
-    safe: ['electronics'],      // High-tech goods restricted in core systems (military tech concerns)
-    contested: ['medicine'],    // Medical supplies restricted in contested zones (hoarding prevention)
-    dangerous: ['tritium']      // Fuel restricted in dangerous zones (pirate supply concerns)
-  },
-  
-  // Core systems (Sol, Alpha Centauri) have additional restrictions
-  CORE_SYSTEM_RESTRICTED: ['parts'],  // Manufactured parts restricted to protect local industry
-};
-```
+| Area | Object in `src/game/constants.js` |
+|---|---|
+| Danger zones, encounter odds, faction scales | `DANGER_CONFIG` |
+| Combat | `COMBAT_CONFIG` |
+| Negotiation | `NEGOTIATION_CONFIG` |
+| Customs inspections (Cooperate, Bribe, Flee) | `INSPECTION_CONFIG` |
+| Mechanical failures | `FAILURE_CONFIG` |
+| Distress calls | `DISTRESS_CONFIG` |
+| Karma | `KARMA_CONFIG` |
+| Faction reputation | `FACTION_CONFIG` |
+| Restricted goods by zone and core system | `RESTRICTED_GOODS_CONFIG` |
 
 Restricted goods sell at the normal market price everywhere. Fence sales and
 their markup are configured in `BLACK_MARKET_CONFIG`; see
@@ -509,7 +272,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 3: Encounter Probability Modifiers
 
-*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
+*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; outlaw and authority reputation SHALL modify the probability according to `DANGER_CONFIG.FACTION_REPUTATION_SCALES` (`OUTLAW_PIRATE_REDUCTION_SCALE` and `AUTHORITY_PIRATE_REDUCTION_SCALE`: high standing with either faction reduces pirate chance); the final probability SHALL be clamped between 0 and 1.
 
 **Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8**
 
@@ -521,7 +284,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 5: Combat Modifier Application
 
-*For any* combat resolution with applicable quirks/upgrades, the modifiers SHALL be applied correctly: hot_thruster adds +10% to evasive; lucky_ship provides 5% base negate chance scaled by karma; reinforced_hull reduces damage by 25%; efficient_drive adds +10% to flee; sensitive_sensors adds +5% to distress; leaky_seals increases damage by 10%.
+*For any* combat resolution with applicable quirks/upgrades, the modifiers SHALL be applied correctly: hot_thruster adds +10% to evasive; lucky_ship provides 5% base negate chance scaled by karma; reinforced_hull reduces damage by 25%; efficient_drive applies -10% to flee; sensitive_sensors adds +5% to distress; leaky_seals increases damage by 10%.
 
 **Validates: Requirements 3.12, 3.13, 3.14, 3.15, 3.16, 3.17**
 
@@ -533,13 +296,13 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 7: Inspection Outcomes
 
-*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡10,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡20,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡5,000 with 60% success chance; bribery failure adds ₡15,000 penalty.
+*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡10,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡20,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡5,000 with 60% success chance; bribery failure adds ₡15,000 penalty; fleeing has 60% base success chance, and failure adds a ₡15,000 fine and the full inspection.
 
 **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.11, 11.8**
 
 ### Property 8: Inspection Probability Scaling
 
-*For any* inspection check with restricted goods, the probability SHALL be multiplied by (1 + restrictedCount * 0.1), and in core systems (0, 1) SHALL be doubled; faction reputation SHALL modify probability according to AUTHORITY_INSPECTION_SCALE (high authority rep reduces inspection chance).
+*For any* inspection check with restricted goods, the probability SHALL be multiplied by (1 + restrictedCount * 0.1), where restrictedCount counts each restricted good once however many cargo stacks it fills, and in core systems (0, 1) SHALL be doubled; faction reputation SHALL modify probability according to `DANGER_CONFIG.FACTION_REPUTATION_SCALES.AUTHORITY_INSPECTION_REDUCTION_SCALE` (high authority rep reduces inspection chance).
 
 **Validates: Requirements 5.2, 5.12, 8.8**
 

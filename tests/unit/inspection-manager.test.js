@@ -447,12 +447,6 @@ describe('InspectionManager', () => {
   });
 
   describe('flee', () => {
-    it('returns success: true, since fleeing always gets away', () => {
-      const outcome = gsm.inspectionManager.resolveInspection('flee');
-
-      expect(outcome.success).toBe(true);
-    });
-
     it('applies fuel and hull costs for emergency burn', () => {
       const outcome = gsm.inspectionManager.resolveInspection('flee');
 
@@ -462,6 +456,8 @@ describe('InspectionManager', () => {
     });
 
     it('applies authority rep penalty of -15', () => {
+      gsm.state.ship.cargo = [];
+      gsm.state.ship.hiddenCargo = [];
       const outcome = gsm.inspectionManager.resolveInspection('flee');
 
       expect(outcome.rewards.factionRep.authorities).toBe(

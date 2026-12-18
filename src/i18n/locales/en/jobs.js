@@ -45,6 +45,5 @@ export default {
   'jobs.complete.onTimeBonus': 'Includes on-time bonus',
   'jobs.complete.coleCut': "Cole's cut: -{amount} (does not reduce your debt)",
   'jobs.complete.youReceive': 'You receive: {amount}',
-  'jobs.complete.later': 'Later',
   'jobs.complete.collect': 'Collect Payment',
 };

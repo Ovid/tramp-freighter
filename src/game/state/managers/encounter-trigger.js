@@ -87,6 +87,9 @@ export class EncounterTriggerManager extends BaseManager {
    * @param {number} systemId - Station docked at
    */
   completeDock(systemId) {
+    this.guarded('Cole favor retarget failed:', () =>
+      this.capabilities.retargetColeFavor()
+    );
     this.guarded('Dock event check failed:', () =>
       this.trigger('dock', {
         system: systemId,

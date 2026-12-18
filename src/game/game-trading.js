@@ -84,8 +84,13 @@ export class TradingSystem {
       activeEvents
     );
     if (eventMod !== 1.0) {
-      // Event active for this commodity — use guaranteed-profit price
-      return TradingSystem.getEventPrice(goodType);
+      // Capped at 1 so buying can't push the price above the event price. Goods
+      // sold here can still be bought back cheaper, as at any market.
+      const surplusMod = Math.min(
+        1.0,
+        TradingSystem.getLocalModifier(system.id, goodType, marketConditions)
+      );
+      return Math.round(TradingSystem.getEventPrice(goodType) * surplusMod);
     }
 
     // Calculate all modifiers (normal formula)
@@ -335,10 +340,9 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate guaranteed-profit event price for a commodity.
-   *
-   * Returns galaxyMaxNormalPrice × EVENT_PREMIUM, ensuring the event price
-   * exceeds the highest price this commodity could naturally reach anywhere.
+   * Returns the event price of `goodType` before the player's own sales
+   * lower it: galaxyMaxNormalPrice times EVENT_PREMIUM, above the highest
+   * price the good reaches anywhere without an event.
    *
    * @param {string} goodType - Commodity type
    * @returns {number} Event price (rounded integer)

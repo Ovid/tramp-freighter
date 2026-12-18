@@ -9,6 +9,7 @@ import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
 import { standingChange } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -516,8 +517,7 @@ export class DebtManager extends BaseManager {
   favorRefusal() {
     const pending = this.getPendingFavor();
     if (!pending) return t('game.debt.noFavorPending');
-    // Its destination was picked at the checkpoint, before the jump that
-    // brought us here, so a job taken at its destination is done on the spot
+    // A job taken at its destination would be done on the spot
     if (
       this.capabilities.getCurrentSystem() ===
       pending.mission.requirements.destination
@@ -525,6 +525,44 @@ export class DebtManager extends BaseManager {
       return t('game.debt.favorAtDestination');
     }
     return null;
+  }
+
+  /**
+   * Gives the pending favor a new destination when the current one is this
+   * system, or can't be reached from here before its deadline. Cole picks at
+   * the checkpoint, which can fall due mid-jump, and the player may jump any
+   * number of times before docking to hear the offer.
+   */
+  retargetPendingFavor() {
+    const pending = this.getPendingFavor();
+    if (!pending) return;
+    const { mission } = pending;
+    const { deadline, destination } = mission.requirements;
+    if (deadline === undefined) {
+      throw new Error(`Cole favor ${mission.id} has no deadline`);
+    }
+    const currentSystem = this.capabilities.getCurrentSystem();
+    if (
+      destination !== undefined &&
+      this.favorDestinations(deadline).includes(destination)
+    ) {
+      return;
+    }
+
+    const rng = new SeededRandom(
+      buildEncounterSeed(
+        this.capabilities.getDaysElapsed(),
+        currentSystem,
+        'favor_retarget',
+        this.capabilities.getGameSeed()
+      )
+    );
+    const systemId = this.pickFavorDestination(deadline, rng);
+    mission.giverSystem = currentSystem;
+    mission.requirements.destination = systemId;
+    mission.destination = { systemId };
+    this.emitFinanceChanged();
+    this.capabilities.markDirty();
   }
 
   acceptFavor() {
@@ -632,10 +670,43 @@ export class DebtManager extends BaseManager {
     };
   }
 
+  /**
+   * Returns the systems a favor due in `deadline` days can be sent to from
+   * here, leaving the spare days every board job gets.
+   *
+   * @param {number} deadline - Days from acceptance
+   * @returns {number[]} System ids, never the current one
+   */
+  favorDestinations(deadline) {
+    return getReachableSystems(this.capabilities.getCurrentSystem(), Infinity)
+      .filter(
+        ({ travelDays }) =>
+          travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS <= deadline
+      )
+      .map(({ systemId }) => systemId);
+  }
+
+  /**
+   * Returns a random system from favorDestinations.
+   * Throws if there is none.
+   *
+   * @param {number} deadline - Days from acceptance
+   * @param {SeededRandom} rng
+   * @returns {number}
+   */
+  pickFavorDestination(deadline, rng) {
+    const destinations = this.favorDestinations(deadline);
+    if (destinations.length === 0) {
+      throw new Error(
+        `No system within ${deadline} days for a favor from system ${this.capabilities.getCurrentSystem()}`
+      );
+    }
+    return rng.pickRandom(destinations);
+  }
+
   generateFavorMission() {
     const daysElapsed = this.capabilities.getDaysElapsed();
     const currentSystem = this.capabilities.getCurrentSystem();
-    const starData = this.capabilities.starData;
 
     const seed = buildEncounterSeed(
       daysElapsed,
@@ -647,17 +718,8 @@ export class DebtManager extends BaseManager {
 
     // Pick a random template
     const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
-    const reachable = starData.filter(
-      (s) => s.id !== currentSystem && s.r === 1
-    );
-    if (reachable.length === 0) {
-      throw new Error(
-        `No reachable systems found for favor mission from system ${currentSystem}`
-      );
-    }
-    const destStar = rng.pickRandom(reachable);
-
-    const deadline = template.requirements.deadline;
+    const { deadline } = template.requirements;
+    const destination = this.pickFavorDestination(deadline, rng);
 
     return {
       id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
@@ -666,11 +728,11 @@ export class DebtManager extends BaseManager {
       source: template.source,
       giverSystem: currentSystem,
       requirements: {
-        destination: destStar.id,
+        destination,
         deadline,
         cargoSpace: template.requirements.cargoSpace,
       },
-      destination: { systemId: destStar.id },
+      destination: { systemId: destination },
       missionCargo: template.missionCargo || null,
       // Copied so satisfaction changes on one job never touch the template
       ...(template.passenger && {

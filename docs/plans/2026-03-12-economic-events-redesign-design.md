@@ -38,17 +38,23 @@ Event-affected commodity prices are no longer calculated with the normal formula
 Instead:
 
 ```
-P_event = galaxyMaxNormalPrice(commodity) × EVENT_PREMIUM
+P_event = galaxyMaxNormalPrice(commodity) × EVENT_PREMIUM × min(1, surplusMod)
 ```
 
 Where:
 
 - `galaxyMaxNormalPrice(commodity)` = `BASE_PRICE × worstCaseTechMod × 1.15`
   (precomputed once at startup; 1.15 accounts for temporal oscillation peak)
-- `EVENT_PREMIUM` = 1.5 (new constant in `constants.js`)
+- `EVENT_PREMIUM` = 1.1 (new constant in `constants.js`; first set at 1.5,
+  which made one festival run worth 25,000 credits, repeatable until the event
+  ended)
+- `surplusMod` is the station's usual local modifier. The player's own sales
+  lower it, so selling into an event lowers its price as at any market. It is
+  capped at 1, so buying there can't push the price above the event price.
 
-This guarantees that event prices exceed the highest price a commodity could
-naturally reach at any system. Profit from anywhere, every time.
+Before the player sells into it, an event price exceeds the highest price the
+commodity could naturally reach at any system, so a hold bought anywhere sells
+at a profit. Each sale lowers the price from there.
 
 Non-affected commodities at the same system continue to use the normal price
 formula.
@@ -92,7 +98,7 @@ Events are removed from the current system panel display.
 
 | File | Changes |
 |------|---------|
-| `src/game/constants.js` | Add `EVENT_PREMIUM: 1.5`, update event duration ranges |
+| `src/game/constants.js` | Add `EVENT_PREMIUM: 1.1`, update event duration ranges |
 | `src/game/game-events.js` | Remove Supply Glut, update descriptions and durations |
 | `src/game/game-trading.js` | Add `getGalaxyMaxNormalPrice()`, change event price calc |
 | `src/features/navigation/SystemPanel.jsx` | Move events to destination cards, add system name + time remaining + commodity names |

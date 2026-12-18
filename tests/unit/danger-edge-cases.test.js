@@ -240,7 +240,6 @@ describe('Danger Edge Cases', () => {
       state1.ship.cargo = [];
       state1.ship.hiddenCargo = [];
       const outcome1 = gsm.inspectionManager.resolveInspection('flee');
-      expect(outcome1.success).toBe(true);
       expect(outcome1.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome1.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome1).not.toHaveProperty('triggerPatrolCombat');
@@ -253,7 +252,6 @@ describe('Danger Edge Cases', () => {
       ];
       state2.ship.hiddenCargo = [{ good: 'tritium', qty: 3, buyPrice: 200 }];
       const outcome2 = gsm.inspectionManager.resolveInspection('flee');
-      expect(outcome2.success).toBe(true);
       expect(outcome2.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome2.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome2).not.toHaveProperty('triggerPatrolCombat');

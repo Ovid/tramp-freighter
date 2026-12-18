@@ -6,11 +6,16 @@ import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
-import { ownStarName, starName } from '@game/utils/display-names.js';
+import { restrictedGoods } from '@game/utils/danger-utils.js';
+import { goodName, ownStarName, starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
-import { eventTimeLeft, pluralizeDays } from '@game/utils/string-utils.js';
+import {
+  eventTimeLeft,
+  pluralizeDays,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
@@ -234,8 +239,9 @@ export function SystemPanel({
         aria-labelledby={headingId}
         onKeyDown={(e) => {
           // Other panels and dialogs close on Escape; match them. Dialogs
-          // render beside this section, so their Escape never reaches here.
-          if (e.key === 'Escape') onClose();
+          // render beside this section, so their Escape never reaches here,
+          // but a held key repeats here once a dialog returns focus.
+          if (e.key === 'Escape' && !e.repeat) onClose();
         }}
       >
         <div className={styles.systemPanelHeader}>
@@ -269,7 +275,12 @@ export function SystemPanel({
               selectStarById={selectStarById}
             />
           ) : (
-            <JumpSection validation={validation} onJump={handleJump} />
+            <JumpSection
+              validation={validation}
+              onJump={handleJump}
+              destinationId={viewingSystemId}
+              dangerZone={dangerZone}
+            />
           )}
         </div>
       </section>
@@ -358,10 +369,18 @@ function SystemDetails({ system, starData, dangerZone }) {
  * @param {object} props
  * @param {ReturnType<typeof useJumpValidation>} props.validation
  * @param {() => void} props.onJump
+ * @param {number} props.destinationId
+ * @param {import('@game/state/game-state').DangerZone} props.dangerZone
  */
-function JumpSection({ validation, onJump }) {
+function JumpSection({ validation, onJump, destinationId, dangerZone }) {
   const errorId = useId();
   const t = useT();
+  const game = useGame();
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  // Re-render trigger only: standing moves the inspection chance
+  useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const { inspectionChance } = game.previewEncounterChances(destinationId);
+  const restricted = restrictedGoods(cargo, dangerZone, destinationId);
   return (
     <>
       <div className={styles.systemDivider}></div>
@@ -392,6 +411,19 @@ function JumpSection({ validation, onJump }) {
               {pluralizeDays(validation.jumpTime)}
             </span>
           </div>
+          <div className={styles.jumpInfoRow}>
+            <span className={styles.label}>
+              {t('navigation.systemPanel.customsChance')}
+            </span>
+            <span className={styles.value}>
+              {t('common.percent', { value: toPercent(inspectionChance) })}
+            </span>
+          </div>
+          {restricted.map((good) => (
+            <div key={good} className={styles.restrictedGood}>
+              {t('danger.warning.restrictedGood', { good: goodName(good) })}
+            </div>
+          ))}
         </div>
       )}
 

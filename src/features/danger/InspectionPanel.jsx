@@ -160,13 +160,6 @@ export function InspectionPanel({ inspection, onChoice }) {
       aria-modal="true"
       aria-labelledby="inspection-panel-title"
     >
-      <button
-        className={styles.closeBtn}
-        onClick={() => onChoice('flee')}
-        aria-label={t('danger.inspection.fleeLabel')}
-      >
-        ×
-      </button>
       <h2 id="inspection-panel-title">{t('danger.inspection.title')}</h2>
 
       <div className={styles.inspectionContent}>
@@ -500,6 +493,16 @@ export function InspectionPanel({ inspection, onChoice }) {
               <div className={styles.optionDescription}>
                 {t('danger.inspection.fleeDescription')}
               </div>
+              <div className={styles.optionAnalysis}>
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.inspection.successChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(game.getInspectionFleeChance()),
+                  })}
+                </ProbabilityRow>
+              </div>
               <div className={styles.optionOutcomes}>
                 <OutcomeLine
                   styles={styles}
@@ -516,6 +519,23 @@ export function InspectionPanel({ inspection, onChoice }) {
                   {t('danger.inspection.fleeCost', {
                     fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
                     hull: INSPECTION_CONFIG.FLEE.HULL_COST,
+                  })}
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label={t('danger.combat.successLabel')}
+                >
+                  {t('danger.inspection.fleeSuccess')}
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label={t('danger.combat.failureLabel')}
+                >
+                  {t('danger.inspection.fleeFailure', {
+                    fine: formatCredits(INSPECTION_CONFIG.FLEE.FAILURE_FINE),
+                    ...debtParams(fineDebt.fleeFailure),
                   })}
                 </OutcomeLine>
               </div>

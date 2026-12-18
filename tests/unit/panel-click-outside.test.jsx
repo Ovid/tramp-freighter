@@ -160,6 +160,19 @@ describe('useClickOutside hook', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  // A held Escape that closed a dialog must not go on to undock
+  it('ignores a held Escape repeating', () => {
+    const onClose = vi.fn();
+    render(
+      <div>
+        <TestPanel onClose={onClose} />
+      </div>
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape', repeat: true });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('does not call onClose on Escape when a modal overlay is present', () => {
     const onClose = vi.fn();
     render(

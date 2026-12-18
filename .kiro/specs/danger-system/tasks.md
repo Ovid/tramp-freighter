@@ -143,7 +143,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
   - [x] 10.1 RED: Write property test for inspection outcomes
     - **Property 7: Inspection Outcomes**
     - Test cooperate, hidden cargo discovery, bribery, and flee outcomes
-    - Test that flee triggers patrol combat encounter
+    - Test that a failed flee is fined and then inspected
     - Test security level scaling for hidden cargo discovery (2x core, 1.5x safe, 1x contested, 0.5x dangerous)
     - **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.11, 11.8**
   - [x] 10.2 GREEN: Add resolveInspection(choice, gameState, rng) (now in InspectionManager - src/game/state/managers/inspection.js)
@@ -151,7 +151,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Implement hidden cargo discovery (10% base chance, scaled by security level: 2x core, 1.5x safe, 1x contested, 0.5x dangerous)
     - Hidden cargo discovery costs ₡20,000 fine, -20 authority rep
     - Implement bribery (60% success, ₡5,000 cost, -10 authority rep on attempt for resisting)
-    - Implement flee (trigger patrol combat, -15 authority rep for resisting/fleeing)
+    - Implement flee (60% base chance, emergency burn, -15 authority rep; failure adds a ₡15,000 fine and the full inspection)
     - Apply reputation penalties for restricted goods (-10 authority rep)
     - Update outlaw rep when smuggling is discovered (+5 outlaw rep for smuggling activity)
     - _Requirements: 5.3-5.11, 8.4, 8.5, 8.7, 11.8_

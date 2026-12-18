@@ -64,6 +64,22 @@ describe('Modal Component', () => {
     expect(closeCalled).toBe(true);
   });
 
+  // Double-clicking Dock opens the modal under the pointer between the clicks
+  it('ignores the second click of a double-click on the overlay', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={onClose} title="T">
+        x
+      </Modal>
+    );
+
+    fireEvent.click(document.querySelector('[data-modal-overlay]'), {
+      detail: 2,
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('should not call onClose when modal content is clicked', () => {
     let closeCalled = false;
 
@@ -134,6 +150,38 @@ describe('Modal Component', () => {
 
     expect(closeTop).toHaveBeenCalledTimes(1);
     expect(closeBottom).not.toHaveBeenCalled();
+  });
+
+  // Closing removes the overlay that tells a panel underneath to stand down,
+  // so a listener that ran next would close the panel (or undock) as well
+  it('keeps the Escape it closes on from later listeners', () => {
+    const later = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={() => {}} title="T">
+        x
+      </Modal>
+    );
+    document.addEventListener('keydown', later);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'a' });
+    document.removeEventListener('keydown', later);
+
+    expect(later.mock.calls.map(([event]) => event.key)).toEqual(['a']);
+  });
+
+  // A held Escape would otherwise close each modal that opens under it
+  it('ignores a held Escape repeating', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={onClose} title="T">
+        x
+      </Modal>
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape', repeat: true });
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('should prevent body scroll when modal is open', () => {

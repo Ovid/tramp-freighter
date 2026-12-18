@@ -108,8 +108,10 @@ every narrative popup and dialogue node that matters.
 ### Phase B: Earning Tanaka's trust (rep 0 → 10)
 
 6. **Requirement hint.** Talk to Tanaka. Because rep is below 10, the greeting
-   is the rep hint ("I don't know you well enough yet… Bring supplies"). Check
-   that the hint makes it clear what to do.
+   is the rep hint ("I don't know you well enough yet… I go through
+   electronics faster than I can requisition them. Medicine too."). Check that
+   the hint makes it clear what to do, and that it names the goods, the amount
+   and the wait.
 7. **Gain rep the intended way:**
    - Conversation: "Tell me about your work" → "How much further?" (+1) →
      "Why Delta Pavonis?" (+2) → "I hope you find her." (+3).

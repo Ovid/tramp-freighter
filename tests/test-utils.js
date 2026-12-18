@@ -198,7 +198,6 @@ export function buildDebtCapabilities(gsm) {
     markDirty: () => {},
     emit: (...args) => gsm.emit(...args),
     setNarrativeFlag: (flag) => gsm.setNarrativeFlag(flag),
-    starData: STAR_DATA,
   };
 }
 

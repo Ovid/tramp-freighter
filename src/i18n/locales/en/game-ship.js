@@ -107,7 +107,7 @@ export default {
   'game.ship.effect.eventVisibility':
     'See economic events in connected systems',
   'game.ship.effect.evasiveChance':
-    'Evasive maneuvers chance: {value, number, ::sign-except-zero}%',
+    'Chance to outrun pirates or customs: {value, number, ::sign-except-zero}%',
   'game.ship.effect.distressChance':
     'Distress call chance: {value, number, ::sign-except-zero}%',
   'game.ship.effect.combatHullDamage':

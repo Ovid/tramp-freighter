@@ -28,9 +28,12 @@ describe('encounter and save messages in French', () => {
   });
 
   it('inspection outcomes', () => {
-    expect(game.inspectionManager.resolveInspectionFlee().description).toMatch(
-      /^Vous poussez les gaz à fond/
-    );
+    expect(
+      game.inspectionManager.resolveInspectionFlee(0, 0).description
+    ).toMatch(/^Vous poussez les gaz à fond et décrochez/);
+    expect(
+      game.inspectionManager.resolveInspectionFlee(1, 1).description
+    ).toMatch(/^Vous poussez les gaz à fond, mais/);
   });
 
   it('distress outcomes and their badge', () => {

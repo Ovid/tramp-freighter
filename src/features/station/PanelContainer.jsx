@@ -31,7 +31,8 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
   useEffect(() => {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
-      if (e.key !== 'Escape') return;
+      // A held key repeats after the dialog it closed is gone
+      if (e.key !== 'Escape' || e.repeat) return;
       // A modal over the panel (cargo storage picker, upgrade confirmation,
       // narrative event) owns Escape
       if (document.querySelector('[data-modal-overlay]')) return;

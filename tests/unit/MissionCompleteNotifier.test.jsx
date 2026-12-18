@@ -4,16 +4,13 @@ import {
   screen,
   act,
   fireEvent,
+  within,
 } from '@testing-library/react';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
-
-const showError = vi.fn();
-vi.mock('../../src/context/NotificationContext.jsx', () => ({
-  useNotificationContext: () => ({ showError }),
-}));
-
+import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
+import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
 
 // A job to Sol carrying the given good: its title is "Cargo Run: <Good> to Sol"
@@ -26,7 +23,17 @@ const cargoJob = (id, good, grossCredits = 0) => ({
 });
 
 let game;
-const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
+const render = (ui) => {
+  const GameWrapper = createWrapper(game);
+  return rtlRender(ui, {
+    wrapper: ({ children }) => (
+      <NotificationProvider>
+        <NotificationContainer />
+        <GameWrapper>{children}</GameWrapper>
+      </NotificationProvider>
+    ),
+  });
+};
 
 // What the mission manager emits after any change to the mission set
 const emitMissionsChanged = () =>
@@ -49,21 +56,17 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     vi.restoreAllMocks();
   });
 
-  it('uses unambiguous button labels for Collect Payment vs Later', () => {
+  it('offers only to collect the payment', () => {
     getCompletableMissions.mockReturnValue([
       cargoJob('m1', 'registered_freight', 500),
     ]);
 
     render(<MissionCompleteNotifier />);
 
+    const dialog = within(screen.getByRole('dialog'));
     expect(
-      screen.getByRole('button', { name: /collect payment/i })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /later/i })).toBeInTheDocument();
-    // Old ambiguous labels should not exist
-    expect(
-      screen.queryByRole('button', { name: /^dismiss$/i })
-    ).not.toBeInTheDocument();
+      dialog.getAllByRole('button').map((button) => button.textContent)
+    ).toEqual(['Collect Payment']);
   });
 
   // A Cole favor pays nothing, so without this line the modal names no reward
@@ -113,28 +116,56 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       getCompletableMissions.mockReturnValue([m1, m2]);
     });
 
-    const later = () =>
-      fireEvent.click(screen.getByRole('button', { name: /later/i }));
+    const collect = () =>
+      fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
 
     it('shows each completable mission in turn, then nothing', () => {
       render(<MissionCompleteNotifier />);
       expect(
         screen.getByText('Cargo Run: Registered Freight to Sol')
       ).toBeInTheDocument();
-      later();
+      collect();
       expect(
         screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
       ).toBeInTheDocument();
-      later();
+      collect();
       expect(
         screen.queryByText('Cargo Run: Diplomatic Pouches to Sol')
       ).not.toBeInTheDocument();
     });
 
+    // An Enter repeating from Dock, or held on Collect, would pay a job unread
+    it('opens each job with focus on its title, not Collect', () => {
+      render(<MissionCompleteNotifier />);
+      expect(document.activeElement).toBe(
+        screen.getByText('Cargo Run: Registered Freight to Sol')
+      );
+
+      collect();
+
+      expect(document.activeElement).toBe(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      );
+    });
+
+    // The second click of a double-click lands on the next job's button
+    it('pays one job for a double-click', () => {
+      render(<MissionCompleteNotifier />);
+      const button = () =>
+        screen.getByRole('button', { name: /collect payment/i });
+      fireEvent.click(button(), { detail: 1 });
+      fireEvent.click(button(), { detail: 2 });
+
+      expect(completeMission).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      ).toBeInTheDocument();
+    });
+
     it('stays dismissed on a re-render with no missions change', () => {
       const { rerender } = render(<MissionCompleteNotifier />);
-      later();
-      later();
+      collect();
+      collect();
       rerender(<MissionCompleteNotifier />);
       expect(
         screen.queryByText('Cargo Run: Registered Freight to Sol')
@@ -156,20 +187,35 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       ).toBeInTheDocument();
     });
 
-    // State can change between listing and clicking; the player must see why
-    it('shows the reason and stays on the job when the claim fails', () => {
+    it.each([
+      ['Escape', () => fireEvent.keyDown(document, { key: 'Escape' })],
+      [
+        'a click outside',
+        () => fireEvent.click(document.querySelector('[data-modal-overlay]')),
+      ],
+    ])('%s collects the payment too', (_, close) => {
+      render(<MissionCompleteNotifier />);
+      close();
+      expect(completeMission).toHaveBeenCalledWith('m1');
+    });
+
+    // State can change between listing and clicking; the player must see why,
+    // and a job that can't be claimed must not trap them at the station
+    it('shows the reason and moves on when the claim fails', () => {
       completeMission.mockReturnValue({
         success: false,
         reason: 'Job cargo is no longer in your hold.',
       });
       render(<MissionCompleteNotifier />);
-      fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
-      expect(showError).toHaveBeenCalledWith(
-        'Job cargo is no longer in your hold.'
-      );
+      collect();
       expect(
-        screen.getByText('Cargo Run: Registered Freight to Sol')
+        screen.getByText(/Job cargo is no longer in your hold\./)
       ).toBeInTheDocument();
+      expect(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      ).toBeInTheDocument();
+      collect();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });

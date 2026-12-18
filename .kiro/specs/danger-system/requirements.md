@@ -80,7 +80,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 12. WHEN resolving combat with hot_thruster quirk, THE System SHALL add +10% to evasive maneuver success chance
 13. WHEN resolving combat with lucky_ship quirk, THE System SHALL use karma as a modifier to negate bad combat outcomes (5% base chance scaled by karma)
 14. WHEN resolving combat with reinforced_hull upgrade, THE System SHALL reduce hull damage taken by 25%
-15. WHEN resolving combat with efficient_drive upgrade, THE System SHALL add +10% to flee attempt success chance
+15. WHEN resolving combat with efficient_drive upgrade, THE System SHALL apply -10% to flee attempt success chance
 16. WHEN resolving combat with sensitive_sensors quirk, THE System SHALL add +5% to distress call success chance
 17. WHEN resolving combat with leaky_seals quirk, THE System SHALL increase hull damage taken by 10%
 18. WHEN implementing combat resolution, THE System SHALL define all combat modifier values in game constants for consistency and tuning
@@ -117,7 +117,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 6. WHEN the player attempts bribery, THE System SHALL calculate success probability (60% base chance) and cost ₡5,000
 7. WHEN bribery succeeds, THE System SHALL allow passage without confiscation
 8. WHEN bribery fails, THE System SHALL charge bribe cost (₡5,000), confiscate goods, and impose original fine plus ₡15,000 additional penalty
-9. WHEN the player flees, THE System SHALL trigger a patrol combat encounter
+9. WHEN the player flees, THE System SHALL charge the emergency burn and authority reputation (-15), calculate success probability (60% base chance, with the engine, quirk and upgrade modifiers of evading pirates), and on failure impose a ₡15,000 fine and the full inspection
 10. WHEN inspecting cargo, THE System SHALL have a 10% base chance to discover hidden cargo compartments
 11. WHEN smuggling violations occur, THE System SHALL apply faction reputation penalties (-10 authorities for restricted goods, -20 for hidden cargo)
 12. WHEN inspecting in core systems (systems 0, 1: Sol, Alpha Centauri), THE System SHALL double inspection rates

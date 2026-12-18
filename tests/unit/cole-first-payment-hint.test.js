@@ -28,7 +28,6 @@ describe('Cole first payment hint', () => {
       markDirty: vi.fn(),
       emit: vi.fn(),
       setNarrativeFlag: vi.fn(),
-      starData: [],
       initFinance: vi.fn(),
     };
     manager = new DebtManager(capabilities);

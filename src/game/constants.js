@@ -191,7 +191,7 @@ export const SHIP_CONFIG = {
     hot_thruster: {
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
-        evasiveChance: 0.1, // +10% evasive maneuvers chance
+        evasiveChance: 0.1, // +10% chance to outrun pirates or customs
       },
     },
     sensitive_sensors: {
@@ -328,7 +328,7 @@ export const ECONOMY_CONFIG = {
 
   MARKET_CONDITION_PRUNE_THRESHOLD: 1.0, // Remove insignificant market impacts
 
-  EVENT_PREMIUM: 1.5, // Multiplier above galaxy max normal price for event pricing
+  EVENT_PREMIUM: 1.1, // Multiplier above galaxy max normal price for event pricing
 
   // Technology biases: negative = cheaper at low-tech, positive = cheaper at high-tech
   // Creates intuitive trade routes (buy grain/ore at frontier, electronics/medicine at core)
@@ -1126,6 +1126,8 @@ export const INSPECTION_CONFIG = {
 
   // Flee - attempt to escape inspection
   FLEE: {
+    BASE_CHANCE: 0.6,
+    FAILURE_FINE: 15000, // On top of the fines of the inspection that follows
     AUTHORITY_REP_PENALTY: -15,
     FUEL_COST: 5, // Emergency burn fuel cost
     HULL_COST: 5, // Hull stress from hard maneuver

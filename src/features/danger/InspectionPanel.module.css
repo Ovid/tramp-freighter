@@ -33,15 +33,6 @@
   font-size: var(--font-size-large);
 }
 
-.close-btn {
-  composes: close-btn from '../../components/styles/panel.module.css';
-  color: var(--color-secondary);
-}
-
-.close-btn:hover {
-  color: var(--color-white);
-}
-
 .inspection-content {
   display: flex;
   flex-direction: column;

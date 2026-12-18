@@ -460,6 +460,7 @@ export class GameCoordinator {
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipHiddenCargo: () => this.requireState().ship.hiddenCargo,
+      getShipEngine: () => this.requireState().ship.engine,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getCredits: () => this.requireState().player.credits,
@@ -594,6 +595,7 @@ export class GameCoordinator {
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
       buildDistressCall: () => this.distressManager.buildDistressCall(),
+      retargetColeFavor: () => this.debtManager.retargetPendingFavor(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
       startEncounter: (data) => this.startEncounter(data),
       emit: (...args) => this.emit(...args),
@@ -654,7 +656,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
-      starData: this.starData,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.requireState().achievements,
@@ -2050,6 +2051,11 @@ export class GameCoordinator {
   /** @type {DebtManager['previewFavorFailure']} */
   previewColeFavorFailure(mandatory, addedDebt) {
     return this.debtManager.previewFavorFailure(mandatory, addedDebt);
+  }
+
+  /** @type {InspectionManager['getInspectionFleeChance']} */
+  getInspectionFleeChance() {
+    return this.inspectionManager.getInspectionFleeChance();
   }
 
   /** @type {InspectionManager['getHiddenCargoDiscoveryChance']} */

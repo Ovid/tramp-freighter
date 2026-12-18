@@ -4,7 +4,11 @@ import {
   ENDGAME_CONFIG,
 } from '../../src/game/constants.js';
 import { createTestGame } from '../test-utils.js';
-import { buildDialogueContext } from '../../src/game/game-dialogue.js';
+import {
+  buildDialogueContext,
+  showDialogue,
+} from '../../src/game/game-dialogue.js';
+import { setLocale, t } from '../../src/i18n/index.js';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 
 describe('Tanaka Supply Run constants', () => {
@@ -14,6 +18,27 @@ describe('Tanaka Supply Run constants', () => {
     expect(TANAKA_SUPPLY_CONFIG.REP_GAIN).toBe(3);
     expect(TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS).toBe(7);
     expect(TANAKA_SUPPLY_CONFIG.GOODS).toEqual(['electronics', 'medicine']);
+  });
+});
+
+// The supply option is hidden until the player holds enough, so this line is
+// the only place Tanaka herself says what she can use
+describe("Tanaka's low-trust line", () => {
+  it.each(['en', 'fr'])('names the goods, amount and wait in %s', (lang) => {
+    setLocale(lang);
+    const game = createTestGame();
+    setTanakaMet(game);
+    game.state.player.currentSystem = ENDGAME_CONFIG.TANAKA_SYSTEM;
+
+    const { text } = showDialogue('tanaka_barnards', 'greeting', game);
+
+    for (const good of TANAKA_SUPPLY_CONFIG.GOODS) {
+      expect(text.toLowerCase()).toContain(t(`good.${good}`).toLowerCase());
+    }
+    expect(text).toMatch(new RegExp(`${TANAKA_SUPPLY_CONFIG.QUANTITY}\\sunit`));
+    expect(text).toMatch(
+      new RegExp(`${TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS}\\s(days|jours)`)
+    );
   });
 });
 

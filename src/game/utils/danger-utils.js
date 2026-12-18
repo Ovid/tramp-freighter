@@ -1,5 +1,6 @@
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
+  COMBAT_CONFIG,
   FACTION_CONFIG,
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
@@ -81,6 +82,25 @@ export function isRestrictedStack(stack, zone, systemId) {
   return (
     isIllegalMissionCargo(stack) || isRestrictedGood(stack.good, zone, systemId)
   );
+}
+
+/**
+ * Returns the goods in `cargo` that customs would seize in `zone` at
+ * `systemId`, each once however many stacks it fills.
+ *
+ * @param {{good: string, missionId?: string}[]} cargo
+ * @param {DangerZone} zone
+ * @param {number} [systemId] - Omitted, no core-system restriction applies
+ * @returns {string[]} Good ids, in cargo order
+ */
+export function restrictedGoods(cargo, zone, systemId) {
+  return [
+    ...new Set(
+      cargo
+        .filter((stack) => isRestrictedStack(stack, zone, systemId))
+        .map((stack) => stack.good)
+    ),
+  ];
 }
 
 /**
@@ -221,6 +241,19 @@ export function counterProposalCredits() {
  */
 export function unpaidCredits(cost, credits) {
   return Math.max(0, cost - credits);
+}
+
+/**
+ * The change a worn engine makes to the chance of outrunning pirates or
+ * customs; 0 when the engine is sound.
+ *
+ * @param {number} engine - Engine condition, 0 to 100
+ * @returns {number}
+ */
+export function enginePenalty(engine) {
+  return engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
+    ? COMBAT_CONFIG.ENGINE_PENALTY_VALUE
+    : 0;
 }
 
 /**

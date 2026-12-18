@@ -47,7 +47,6 @@ const FR = {
   'jobs.complete.coleCut':
     'Part de Cole : -{amount} (ne réduit pas votre dette)',
   'jobs.complete.youReceive': 'Vous recevez : {amount}',
-  'jobs.complete.later': 'Plus tard',
   'jobs.complete.collect': 'Encaisser',
 };
 

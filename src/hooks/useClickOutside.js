@@ -42,7 +42,8 @@ export function useClickOutside(ref, onClose, enabled = true) {
 
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      // A held key repeats after the dialog it closed is gone
+      if (e.key === 'Escape' && !e.repeat) {
         if (document.querySelector('[data-modal-overlay]')) return;
         // Dialogs without an overlay (encounter panels) also own Escape
         if (document.querySelector('[aria-modal="true"]')) return;

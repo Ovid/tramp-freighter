@@ -6,7 +6,10 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
-import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import {
+  calculateKarmaModifier,
+  enginePenalty,
+} from '@game/utils/danger-utils.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import {
@@ -212,13 +215,9 @@ export class CombatManager extends BaseManager {
     /** @type {OddsModifier[]} */
     const modifiers = [];
     const engine = gameState.ship.engine ?? SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-    if (engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD) {
-      modifiers.push(
-        penalty(
-          t('game.combat.modifier.poorEngine'),
-          COMBAT_CONFIG.ENGINE_PENALTY_VALUE
-        )
-      );
+    const worn = enginePenalty(engine);
+    if (worn) {
+      modifiers.push(penalty(t('game.combat.modifier.poorEngine'), worn));
     }
     const { quirks, upgrades } = gameState.ship;
     modifiers.push(

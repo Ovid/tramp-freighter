@@ -219,7 +219,7 @@ function getOutcomeKey({ success, costs = {} }, encounterType, choice) {
   if (encounterType === 'distress_call') return DISTRESS_KEYS[choice] ?? null;
 
   if (encounterType === 'inspection') {
-    if (choice === 'flee') return 'inspection_flee';
+    if (choice === 'flee' && success) return 'inspection_flee';
     if (choice === 'bribe' && success) return 'inspection_bribe';
     return costs.isFine ? 'inspection_fined' : null;
   }

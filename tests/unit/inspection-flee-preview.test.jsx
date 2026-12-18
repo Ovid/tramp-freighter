@@ -1,12 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
-import { FACTION_CONFIG } from '@game/constants.js';
+import { act, render, screen, cleanup, within } from '@testing-library/react';
+import { COMBAT_CONFIG, FACTION_CONFIG } from '@game/constants.js';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Fleeing customs became an emergency burn (fuel and hull) with no patrol
-// fight, but the option still promised one.
 describe('InspectionPanel flee option', () => {
   afterEach(() => {
     cleanup();
@@ -38,6 +36,58 @@ describe('InspectionPanel flee option', () => {
 
     expect(
       screen.getByText('0 authority reputation for resisting inspection')
+    ).toBeInTheDocument();
+  });
+
+  const renderFlee = (game) => {
+    render(
+      <InspectionPanel
+        inspection={{ securityLevel: 'standard' }}
+        onChoice={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+    return within(screen.getByRole('button', { name: /^Flee.*Evasion/ }));
+  };
+
+  function plainGame() {
+    const game = createRealGame({ navigation: true });
+    Object.assign(game.state.ship, {
+      quirks: [],
+      upgrades: [],
+      engine: 100,
+      cargo: [],
+      hiddenCargo: [],
+    });
+    return game;
+  }
+
+  it('shows the chance of escape, and follows the engine', () => {
+    const game = plainGame();
+    const flee = renderFlee(game);
+    expect(flee.getByText('Success Chance:')).toBeInTheDocument();
+    expect(flee.getByText('60%')).toBeInTheDocument();
+
+    act(() =>
+      game.updateShipCondition(
+        100,
+        COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1,
+        100
+      )
+    );
+    expect(flee.getByText('50%')).toBeInTheDocument();
+  });
+
+  it('says what escaping and being caught each bring', () => {
+    const game = plainGame();
+    game.state.player.credits = 10000;
+    const flee = renderFlee(game);
+
+    expect(flee.getByText('Avoid inspection')).toBeInTheDocument();
+    expect(
+      flee.getByText(
+        "Pay ₡15,000, then a full inspection, with Cooperate's fines, confiscation and reputation losses (₡5,000 added to debt)"
+      )
     ).toBeInTheDocument();
   });
 });

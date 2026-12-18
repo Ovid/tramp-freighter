@@ -493,9 +493,9 @@ The **When** column below uses the resolved choice, after that mapping.
 | `pirate_patrol` | cyan | `distress_call` success, or the lucky save for it | "Patrol responded to distress call and drove off the pirates." |
 | `pirate_tribute` | red | `accept_demand` success (cargo or credits), or a successful `counter_proposal` | "Paid the pirates their demanded tribute and continued safely." |
 | `pirate_passenger_taken` | red | `accept_demand` when the player can't pay and `costs.kidnappedPassengerId` is set | "You couldn't pay. The pirates seized your passenger, {name}." |
-| `inspection_fined` | cyan | `cooperate` with `costs.isFine`; `bribe` failure | "Restricted goods. There will be a fine." |
+| `inspection_fined` | cyan | `cooperate` with `costs.isFine`; `bribe` or `flee` failure | "Restricted goods. There will be a fine." |
 | `inspection_bribe` | cyan | `bribe` success | "The inspector pockets your credits and waves you through." |
-| `inspection_flee` | cyan | `flee` | "You punch the throttle and break away." |
+| `inspection_flee` | cyan | `flee` success | "You punch the throttle and break away." |
 | `distress_rescued` | amber | `respond` | "You helped the distressed vessel repair their engines." |
 | `distress_ignored` | amber | `ignore` | "The decision weighs on your conscience." |
 | `distress_looted` | red | `loot` | "You salvaged valuable parts from the distressed vessel. The crew will remember your betrayal." |

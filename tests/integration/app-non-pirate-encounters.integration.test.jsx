@@ -167,7 +167,7 @@ describe('Non-Pirate Encounter Integration', () => {
         // getByRole computes styles across the whole App on every poll,
         // which outlasts waitFor's timeout under full-suite load
         expect(document.activeElement).toBe(
-          screen.getByLabelText('Flee inspection')
+          screen.getByText('Cooperate').closest('button')
         );
       });
     });

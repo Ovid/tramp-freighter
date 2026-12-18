@@ -479,9 +479,6 @@ const LEGACY = {
     'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
   ],
-  'tests/unit/MissionCompleteNotifier.test.jsx': [
-    'src/context/NotificationContext.jsx',
-  ],
   'tests/unit/achievements-list.test.jsx': [
     'src/game/data/achievements-data.js',
   ],
@@ -587,7 +584,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 97;
+const LEGACY_TARGET_COUNT = 96;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

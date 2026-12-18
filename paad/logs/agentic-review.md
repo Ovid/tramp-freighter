@@ -102,3 +102,66 @@ None.
 - **Language (fr)**, `dialogue.rodriguez_procyon.greeting.family` (`dialogue-traders.js:23`), part of S13
   - **Claim:** keep "tu prends soin d’elle" after "un sacré bon vaisseau".
   - **Why rejected:** "elle" would follow a masculine noun. "Tu en prends soin" avoids it.
+
+## ovid/event-price-balance at cba4f337, 2026-12-17
+
+Report: `paad/code-reviews/ovid-event-price-balance-2026-12-17-17-52-25-cba4f337.md`
+
+### Rejected in full
+
+- **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
+  - **Claim:** « J’use l’électronique » means "I wear the electronics out", so it should be « Je consomme l’électronique plus vite que je ne peux en réquisitionner ».
+  - **Why rejected:** the current French is also correct. Larousse gives transitive « user » the sense "consommer, dépenser une matière, un produit". What is left is a preference.
+
+### Rejected in part (the rest of the finding is in the report)
+
+- **Logic & Correctness**, `src/components/Modal.jsx:54-61`, part of I2
+  - **Claim:** the fix should also move the Escape listener to the capture phase.
+  - **Why rejected:** the fix works in either listener order without it, and a capture listener would run before key handlers inside a modal, such as `CustomSelect`'s.
+- **Concurrency & State**, `src/hooks/useClickOutside.js:44-62`, part of I2
+  - **Claim:** another fix is to have `useClickOutside` decide in the capture phase.
+  - **Why rejected:** the camera controls and Dev Admin use this hook and contain a `CustomSelect`. Escape in its list would then close the whole panel too.
+- **Concurrency & State**, `src/features/missions/MissionCompleteNotifier.jsx:76-88`, part of S1
+  - **Claim:** double-clicking Collect Payment claims the next job unseen.
+  - **Why rejected:** nobody ran it, and on `main` the Collect button also moved on to the next job in the same place.
+- **Logic & Correctness, Error Handling & Edge Cases, Contract & Integration, Spec Compliance**, `src/game/state/managers/inspection.js:134-137`, part of S3
+  - **Claim:** count `inspectionsFled` only when the escape succeeds.
+  - **Why rejected:** these counters record attempts, as `docs/plans/2026-02-18-danger-gaps-design.md` says of bribes, and two tests expect it. The label is what is wrong.
+- **Concurrency & State**, `src/game/game-trading.js:87-93`, part of S2
+  - **Claim:** the fix is to stop purchases reducing the surplus during an event.
+  - **Why rejected:** it doesn't close the loop. The price still recovers by itself to more than the player paid.
+- **Concurrency & State**, the same lines, part of S2
+  - **Claim:** the loop can't fit in one festival at three days a jump.
+  - **Why rejected:** it just fits a festival of the maximum 12 days reached on its first day.
+- **Error Handling & Edge Cases**, `src/game/game-trading.js:86-94`, part of S2
+  - **Claim:** four cycles, three days apart, make 16,800 credits.
+  - **Why rejected:** not reachable. The shortest lane takes two days, so a round trip takes at least four.
+- **Error Handling & Edge Cases**, the same lines, part of S2
+  - **Claim:** the fix is to charge the full event price for purchases.
+  - **Why rejected:** it would work, but needs separate buy and sell prices to close a loop that ordinary markets already allow.
+- **Spec Compliance**, `docs/backlog.md:107`, part of S8
+  - **Claim:** severity Important.
+  - **Why rejected:** it is an out-of-date doc, so a Suggestion. The other Spec Compliance reviewer rated it that way too.
+
+## ovid/event-price-balance at 1e2cb6f2, 2026-12-18
+
+Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-25-40-1e2cb6f2.md`
+
+### Rejected in full
+
+- **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
+  - **Claim:** « J’use l’électronique » means "I damage electronics", and « me durent N jours » is stilted. Proposed « Je consomme … me tiennent N jours ».
+  - **Why rejected:** the current French is also correct. Transitive « user » can mean "to consume", and « X unités me durent N jours » is idiomatic. What is left is a preference. The run at cba4f337 rejected the same claim.
+
+## ovid/event-price-balance at 6424e374, 2026-12-18
+
+Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-49-53-6424e374.md`
+
+### Rejected in full
+
+- **Logic & Correctness**, `src/features/missions/MissionCompleteNotifier.jsx:235-240, 264-268` (with `src/components/Modal.jsx:57-66, 99-101`)
+  - **Claim:** one Escape press or one backdrop click goes through `onClose={handleCollect}` and pays a job the player hasn't read, unlike the guarded Collect button.
+  - **Why rejected:** intended. 3d87edde says "Escape or a click outside the window collects too", and the window has no other way out, so a no-op `onClose` would trap the player. 72112f6b covers a repeating or held Enter, not a single deliberate Escape. The accidental cases (held Escape, double-click on the backdrop) are already ignored.
+- **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
+  - **Claim:** « J’use l’électronique » means wearing the electronics out, and « Je consomme » should replace it.
+  - **Why rejected:** transitive « user » also means to consume a supply (Larousse: « Consommer, dépenser une matière, un produit » ; Académie 9e: « Il use beaucoup d’essence »). Both readings fit the English, so it's a preference between two good translations.

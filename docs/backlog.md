@@ -74,13 +74,12 @@ Found during UAT on 2026-11-30.
 ## Tanaka hints don't say what they need
 
 `dock_barnards_pre_tanaka` says "visit more systems" without the number (10),
-and nothing on screen counts visited systems. Tanaka's "Bring supplies"
-doesn't name the goods (5 electronics or medicine), and nothing says the
-donated goods are unpaid.
+and nothing on screen counts visited systems. Nothing says the goods donated
+to Tanaka are unpaid.
 
 Found during UAT on 2026-11-30.
 
-More: during the 7-day supply cooldown she still says "Bring supplies" and the option is silently missing. At trust 100
+More: during the 7-day supply cooldown the option is silently missing; her low-trust line only hints at the wait. At trust 100
 the donation still takes 5 goods and gives nothing, with no warning. The Stage 2 and Stage 3 offers never name the reward
 (₡3,000 and Advanced Sensors; ₡2,000), which appears only after accepting. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -105,20 +104,13 @@ damp the daily drift, or make rumours describe events that last the trip.
 
 Found during UAT on 2026-11-30.
 
-## No restricted-cargo warning for jumps to safe systems
+## Hidden-compartment cargo is missing from the jump warnings
 
-The Jump Warning now lists hold cargo customs would seize at the destination,
-the Cargo Manifest flags illegal and locally restricted goods, and contraband
-job cards say the cargo is illegal. But `SystemPanel.jsx` (~lines 143-150)
-opens the Jump Warning only for contested and dangerous destinations, so a
-jump into a safe or core system with restricted cargo (electronics or parts
-into Sol, any illegal job cargo) still gets no warning. Hidden-compartment
-cargo is not listed either.
+The system panel and the Jump Warning list the hold cargo customs would seize
+at the destination. Neither lists cargo in the hidden compartment, which an
+inspection can also find and confiscate.
 
-Possible fix: open the warning, or a lighter notice, for any jump whose hold
-holds cargo restricted at the destination. This changes the jump flow.
-
-Found during UAT on 2026-11-30; narrowed on 2026-12-14.
+Found during UAT on 2026-11-30; narrowed on 2026-12-14 and 2026-12-17.
 
 ## Two low-fuel narratives on one dock
 

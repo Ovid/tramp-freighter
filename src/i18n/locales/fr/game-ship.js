@@ -118,7 +118,7 @@ const FR = {
   'game.ship.effect.eventVisibility':
     'Voir les événements économiques des systèmes connectés',
   'game.ship.effect.evasiveChance':
-    'Chance d’évitement : {value, number, ::sign-except-zero} %',
+    'Chance de semer les pirates ou la douane : {value, number, ::sign-except-zero} %',
   'game.ship.effect.distressChance':
     'Chance d’appel de détresse : {value, number, ::sign-except-zero} %',
   'game.ship.effect.combatHullDamage':

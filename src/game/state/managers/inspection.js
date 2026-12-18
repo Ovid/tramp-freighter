@@ -2,6 +2,7 @@ import { INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
   bribeFailureCredits,
+  enginePenalty,
   hiddenCargoDiscoveryChance,
 } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -11,14 +12,16 @@ import { t } from '@i18n/index.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * Events that change what validateInspectionChoice and
- * getHiddenCargoDiscoveryChance read: credits, quirks and upgrades. A new
- * read there needs its event here, or the shown choice goes stale.
+ * Events that change what validateInspectionChoice,
+ * getHiddenCargoDiscoveryChance and getInspectionFleeChance read: credits,
+ * quirks, upgrades and the engine. A new read there needs its event here, or
+ * the shown choice goes stale.
  */
 export const INSPECTION_CHOICE_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
   EVENT_NAMES.QUIRKS_CHANGED,
   EVENT_NAMES.UPGRADES_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
 ]);
 
 const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
@@ -76,6 +79,24 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
+   * Returns the chance this ship outruns customs. The same engine, quirks and
+   * upgrades count as against pirates.
+   *
+   * @returns {number}
+   */
+  getInspectionFleeChance() {
+    return (
+      INSPECTION_CONFIG.FLEE.BASE_CHANCE +
+      enginePenalty(this.capabilities.getShipEngine()) +
+      getShipEffect(
+        'evasiveChance',
+        this.capabilities.getShipQuirks(),
+        this.capabilities.getShipUpgrades()
+      )
+    );
+  }
+
+  /**
    * Resolve an inspection choice and return the outcome
    *
    * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
@@ -111,7 +132,7 @@ export class InspectionManager extends BaseManager {
         this.capabilities.incrementDangerFlag('inspectionsBribed');
         break;
       case 'flee':
-        result = this.resolveInspectionFlee();
+        result = this.resolveInspectionFlee(seededRng, rolls.next());
         this.capabilities.incrementDangerFlag('inspectionsFled');
         break;
       default:
@@ -129,7 +150,7 @@ export class InspectionManager extends BaseManager {
    *
    * @param {number} rng - Random number (0-1) for hidden cargo discovery
    * @param {{cooperated?: boolean}} [options] - cooperated is false when the
-   *   inspection follows a failed bribe, which earns no goodwill
+   *   inspection follows a failed bribe or escape, which earns no goodwill
    * @returns Inspection outcome
    */
   resolveInspectionCooperate(rng, { cooperated = true } = {}) {
@@ -236,54 +257,87 @@ export class InspectionManager extends BaseManager {
       };
     }
 
-    const inspection = this.resolveInspectionCooperate(inspectionRoll, {
-      cooperated: false,
+    const inspection = this.resolveForcedInspection(inspectionRoll, {
+      fine: bribeFailureCredits(),
+      authorityRep: bribeRep,
     });
     return {
       success,
-      costs: {
-        ...inspection.costs,
-        credits: bribeFailureCredits() + inspection.costs.credits,
-        isFine: true,
-      },
-      rewards: {
-        factionRep: {
-          ...inspection.rewards.factionRep,
-          authorities: bribeRep + inspection.rewards.factionRep.authorities,
-        },
-      },
+      costs: inspection.costs,
+      rewards: inspection.rewards,
       // The clean-cargo text approves of a player who just tried a bribe
       description: t('game.inspection.bribeRefused', {
-        finding: inspectionFinding(
-          inspection.costs.hiddenCargoConfiscated,
-          inspection.costs.restrictedGoodsConfiscated
-        ),
+        finding: inspection.finding,
       }),
+    };
+  }
+
+  /**
+   * The inspection that follows a failed bribe or escape: Cooperate's fines
+   * and confiscation without its goodwill, plus what the attempt cost.
+   *
+   * @param {number} rng - Random number (0-1) for hidden cargo discovery
+   * @param {{fine: number, authorityRep: number}} attempt - Credits and
+   *   authority standing the failed attempt costs
+   */
+  resolveForcedInspection(rng, { fine, authorityRep }) {
+    const { costs, rewards } = this.resolveInspectionCooperate(rng, {
+      cooperated: false,
+    });
+    return {
+      costs: { ...costs, credits: fine + costs.credits, isFine: true },
+      rewards: {
+        factionRep: {
+          ...rewards.factionRep,
+          authorities: authorityRep + rewards.factionRep.authorities,
+        },
+      },
+      finding: inspectionFinding(
+        costs.hiddenCargoConfiscated,
+        costs.restrictedGoodsConfiscated
+      ),
     };
   }
 
   /**
    * Resolve flee inspection choice
    *
-   * Applies fuel and hull costs from an emergency burn, plus authority
-   * reputation penalties.
+   * Success: the emergency burn's fuel and hull, plus authority standing
+   * Failure: all of that and a fine, then the full inspection proceeds, with
+   *   its own fines and confiscation
    *
+   * @param {number} rng - Random number (0-1) for the escape
+   * @param {number} inspectionRoll - Random number (0-1) for hidden cargo
+   *   discovery when the escape fails; a separate draw, since `rng` is
+   *   already known to be high
    * @returns Inspection outcome
    */
-  resolveInspectionFlee() {
+  resolveInspectionFlee(rng, inspectionRoll) {
+    const { FUEL_COST, HULL_COST, FAILURE_FINE, AUTHORITY_REP_PENALTY } =
+      INSPECTION_CONFIG.FLEE;
+    const success = rng < this.getInspectionFleeChance();
+    const burn = { fuel: FUEL_COST, hull: HULL_COST };
+
+    if (success) {
+      return {
+        success,
+        costs: burn,
+        rewards: { factionRep: { authorities: AUTHORITY_REP_PENALTY } },
+        description: t('game.inspection.flee'),
+      };
+    }
+
+    const inspection = this.resolveForcedInspection(inspectionRoll, {
+      fine: FAILURE_FINE,
+      authorityRep: AUTHORITY_REP_PENALTY,
+    });
     return {
-      // The escape always works; its costs are what the preview promised
-      success: true,
-      costs: {
-        fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
-        hull: INSPECTION_CONFIG.FLEE.HULL_COST,
-      },
-      rewards: {
-        factionRep: {
-          authorities: INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY,
-        },
-      },
-      description: t('game.inspection.flee'),
+      success,
+      costs: { ...burn, ...inspection.costs },
+      rewards: inspection.rewards,
+      description: t('game.inspection.fleeCaught', {
+        finding: inspection.finding,
+      }),
     };
   }
 }

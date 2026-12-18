@@ -33,7 +33,7 @@ const FR = {
   'achievements.stats.civiliansLooted': 'Civils pillés',
   'achievements.stats.inspectionsPassed': 'Contrôles réussis',
   'achievements.stats.inspectionsBribed': 'Inspecteurs soudoyés',
-  'achievements.stats.inspectionsFled': 'Contrôles esquivés',
+  'achievements.stats.inspectionsFled': 'Fuites devant la douane',
   'achievements.karma.saint': 'Irréprochable',
   'achievements.karma.virtuous': 'Honorable',
   'achievements.karma.decent': 'Fiable',

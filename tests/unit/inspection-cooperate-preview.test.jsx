@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { render, screen, cleanup, act, within } from '@testing-library/react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -177,8 +177,8 @@ describe('InspectionPanel cooperate option', () => {
     expect(screen.getByText(/hidden cargo may be found/i)).toBeInTheDocument();
   });
 
-  // A failed bribe runs the full inspection, so its fines and confiscation
-  // come on top of the bribe's own cost
+  // A failed bribe runs the full inspection, so its penalties come on top of
+  // the bribe's own cost
   it('warns that a failed bribe also brings the inspection fines', () => {
     const game = createRealGame({ navigation: true });
     game.state.player.currentSystem = 0;
@@ -192,8 +192,8 @@ describe('InspectionPanel cooperate option', () => {
     );
 
     expect(
-      screen.getByText(
-        /full inspection, with Cooperate's fines and confiscation/i
+      within(screen.getByRole('button', { name: /Attempt Bribery/ })).getByText(
+        /full inspection, with Cooperate's fines, confiscation and reputation losses/i
       )
     ).toBeInTheDocument();
   });

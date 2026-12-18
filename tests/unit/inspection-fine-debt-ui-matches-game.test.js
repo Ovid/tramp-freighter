@@ -81,6 +81,15 @@ describe('inspection fine debt: panel agrees with the game', () => {
         );
         expect(debtAdded(game, outcome)).toBe(preview.bribeFailure);
       });
+
+      it(`failed escape, hidden cargo missed (${label})`, () => {
+        const game = setUp(credits, hasRestricted);
+        const outcome = game.inspectionManager.resolveInspectionFlee(
+          MISSED,
+          MISSED
+        );
+        expect(debtAdded(game, outcome)).toBe(preview.fleeFailure);
+      });
     }
   }
 });

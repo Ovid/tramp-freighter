@@ -183,7 +183,6 @@ export default {
   'danger.distress.reconsider': 'Reconsider',
   'danger.distress.prompt':
     'The distress signal continues to broadcast. What will you do?',
-  'danger.inspection.fleeLabel': 'Flee inspection',
   'danger.inspection.title': 'Customs Inspection',
   'danger.inspection.statusHeading': 'Inspection Status',
   'danger.inspection.typeLabel': 'Inspection Type:',
@@ -235,7 +234,7 @@ export default {
   'danger.inspection.bribeSuccess':
     'Avoid inspection, pay {cost}, {rep} authority reputation',
   'danger.inspection.bribeFailure':
-    "Pay {cost}, then a full inspection, with Cooperate's fines and confiscation, {rep} authority reputation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
+    "Pay {cost}, then a full inspection, with Cooperate's fines, confiscation and reputation losses, {rep} authority reputation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
   'danger.inspection.fleeName': 'Flee',
   'danger.inspection.fleeType': 'Evasion',
   'danger.inspection.fleeDescription':
@@ -245,6 +244,9 @@ export default {
     '{rep} authority reputation for resisting inspection',
   'danger.inspection.burnLabel': 'Emergency Burn:',
   'danger.inspection.fleeCost': '-{fuel} fuel, -{hull}% hull',
+  'danger.inspection.fleeSuccess': 'Avoid inspection',
+  'danger.inspection.fleeFailure':
+    "Pay {fine}, then a full inspection, with Cooperate's fines, confiscation and reputation losses{hasDebt, select, yes { ({debt} added to debt)} other {}}",
   'danger.failure.title': 'Mechanical Failure',
   'danger.failure.systemHeading': 'System Failure',
   'danger.failure.typeLabel': 'Failure Type:',

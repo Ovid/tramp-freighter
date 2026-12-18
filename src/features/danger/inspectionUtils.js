@@ -75,13 +75,13 @@ export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
  * Credits each fine line would add to the debt, since the game takes what the
  * player has and puts the unpaid rest of a fine onto the debt. The Cooperate
  * fines add together like the reputation lines, so the hidden-cargo line
- * shows only what it adds to the restricted-goods line. A failed bribe is
- * followed by the inspection, so its line counts the restricted-goods fine
- * that inspection is sure to bring.
+ * shows only what it adds to the restricted-goods line. A failed bribe or
+ * escape is followed by the inspection, so its line counts the
+ * restricted-goods fine that inspection is sure to bring.
  *
  * @param {number} credits - Credits the player has now
  * @param {boolean} hasRestricted - Whether restricted goods will be found
- * @returns {{restricted: number, hidden: number, bribeFailure: number}}
+ * @returns {{restricted: number, hidden: number, bribeFailure: number, fleeFailure: number}}
  */
 export function fineDebtPreview(credits, hasRestricted) {
   const { RESTRICTED_FINE, HIDDEN_FINE } = INSPECTION_CONFIG.COOPERATE;
@@ -91,5 +91,6 @@ export function fineDebtPreview(credits, hasRestricted) {
     restricted: unpaid(restrictedFine),
     hidden: unpaid(restrictedFine + HIDDEN_FINE) - unpaid(restrictedFine),
     bribeFailure: unpaid(bribeFailureCredits() + restrictedFine),
+    fleeFailure: unpaid(INSPECTION_CONFIG.FLEE.FAILURE_FINE + restrictedFine),
   };
 }

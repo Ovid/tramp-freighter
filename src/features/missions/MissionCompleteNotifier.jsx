@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
@@ -71,40 +71,34 @@ export function MissionCompleteNotifier() {
   }
 
   const current = completable[currentIndex];
+  const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
+  // Runs after the Modal's focus trap has focused Collect. An Enter
+  // repeating from Dock, or held on Collect, would pay a job unread.
+  const currentId = current?.id;
+  useEffect(() => {
+    if (currentId !== undefined) titleRef.current?.focus();
+  }, [currentId]);
   if (!current) return null;
 
-  const handleComplete = () => {
+  const handleCollect = () => {
+    // Before the claim, which can be refused or throw on a corrupt job: this
+    // modal has no other way out, so staying would trap them at the station
+    setCurrentIndex(currentIndex + 1);
     const result = completeMission(current.id);
-    if (!result.success) {
-      notificationCtx?.showError(result.reason);
-      return;
-    }
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < completable.length) {
-      setCurrentIndex(nextIndex);
-    } else {
-      setCompletable([]);
-    }
-  };
-
-  const handleDismiss = () => {
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < completable.length) {
-      setCurrentIndex(nextIndex);
-    } else {
-      setCompletable([]);
-    }
+    if (!result.success) notificationCtx?.showError(result.reason);
   };
 
   return (
     <Modal
       isOpen={true}
-      onClose={handleDismiss}
+      onClose={handleCollect}
       title={t('jobs.complete.title')}
       showCloseButton={false}
     >
       <div>
-        <p>{missionText(current).title}</p>
+        <p ref={titleRef} tabIndex={-1}>
+          {missionText(current).title}
+        </p>
         {current.type === 'passenger' && current.passenger && (
           <div
             className={`${styles.passengerDeliveryInfo} ${portraitStyles.portraitRow}`}
@@ -170,10 +164,13 @@ export function MissionCompleteNotifier() {
           })()}
       </div>
       <div className={modalStyles.modalActions}>
-        <button className={modalStyles.modalCancel} onClick={handleDismiss}>
-          {t('jobs.complete.later')}
-        </button>
-        <button className={modalStyles.modalConfirm} onClick={handleComplete}>
+        <button
+          className={modalStyles.modalConfirm}
+          onClick={(e) => {
+            // The second click of a double-click lands on the next job
+            if (e.detail < 2) handleCollect();
+          }}
+        >
           {t('jobs.complete.collect')}
         </button>
       </div>

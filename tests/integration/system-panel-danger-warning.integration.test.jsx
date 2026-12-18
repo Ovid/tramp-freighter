@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
@@ -142,6 +148,66 @@ describe('SystemPanel Danger Warning Integration', () => {
       });
 
       expect(screen.queryByText('Jump Warning')).not.toBeInTheDocument();
+    });
+  });
+
+  // The jump warning never opens for a safe system, so the panel is the only
+  // place that shows what customs there may do
+  describe('Customs at a safe destination', () => {
+    const SOL = 0;
+    const BARNARDS = 4;
+    const stack = (good, buyPrice) => ({ good, qty: 5, buyPrice });
+
+    const setUp = ({ authorities = 0, cargo = [] } = {}) => {
+      game.updateLocation(BARNARDS);
+      game.state.ship.cargo = cargo;
+      game.state.player.factions.authorities = authorities;
+    };
+    const customsRow = () =>
+      screen.getByText('Customs Inspection:').parentElement;
+
+    it('shows the chance of an inspection', () => {
+      setUp();
+      renderSystemPanel(SOL);
+      expect(customsRow()).toHaveTextContent('20%');
+    });
+
+    it('updates the chance when authority standing changes', () => {
+      setUp();
+      renderSystemPanel(SOL);
+      act(() => game.setFactionRep('authorities', -100));
+      expect(customsRow()).toHaveTextContent('28%');
+    });
+
+    it('names each restricted good aboard once', () => {
+      setUp({
+        cargo: [
+          stack('electronics', 30),
+          stack('electronics', 35),
+          stack('medicine', 40),
+        ],
+      });
+      renderSystemPanel(SOL);
+      expect(screen.getAllByText(/customs may seize it/)).toHaveLength(1);
+      expect(
+        screen.getByText(
+          'Electronics: customs may seize it if you are inspected'
+        )
+      ).toBeInTheDocument();
+    });
+
+    it('drops the warning when the restricted cargo leaves the hold', () => {
+      setUp({ cargo: [stack('electronics', 30)] });
+      renderSystemPanel(SOL);
+      expect(screen.getByText(/customs may seize it/)).toBeInTheDocument();
+      act(() => game.updateCargo([]));
+      expect(screen.queryByText(/customs may seize it/)).toBeNull();
+    });
+
+    it('shows nothing about customs for the system you are in', () => {
+      setUp();
+      renderSystemPanel(BARNARDS);
+      expect(screen.queryByText('Customs Inspection:')).toBeNull();
     });
   });
 

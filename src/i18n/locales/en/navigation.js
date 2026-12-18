@@ -47,6 +47,7 @@ export default {
   'navigation.systemPanel.jumpDistance': 'Jump Distance:',
   'navigation.systemPanel.fuelCost': 'Fuel Cost:',
   'navigation.systemPanel.jumpTime': 'Jump Time:',
+  'navigation.systemPanel.customsChance': 'Customs Inspection:',
   'navigation.systemPanel.jump': 'Jump to System',
   'navigation.systemPanel.connections': 'Wormhole Connections',
   'navigation.systemPanel.noConnections': 'No wormhole connections',

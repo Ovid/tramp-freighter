@@ -41,6 +41,8 @@ export default {
     "The inspector refuses your credits, fines you for the attempt, and orders a full inspection. {finding, select, hidden {They found the hidden compartment. This is going to be expensive.} restricted {The inspector's expression hardens. Restricted goods. There will be a fine.} other {It turns up nothing else.}}",
   'game.inspection.flee':
     'You punch the throttle and break away. The emergency burn costs fuel and rattles the hull.',
+  'game.inspection.fleeCaught':
+    "You punch the throttle, but the patrol cutter matches your burn. You are fined for resisting, and the inspector orders a full inspection. {finding, select, hidden {They found the hidden compartment. This is going to be expensive.} restricted {The inspector's expression hardens. Restricted goods. There will be a fine.} other {It turns up nothing else.}}",
 
   'game.distress.noFuel': 'Not enough fuel to respond',
   'game.distress.noLifeSupport': 'Not enough life support to respond',
