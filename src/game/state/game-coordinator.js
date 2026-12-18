@@ -544,6 +544,8 @@ export class GameCoordinator {
       getState: requireView,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      starData: this.starData,
       // OutcomeManager is built later; the arrow reads it only once called
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
     });
@@ -586,6 +588,7 @@ export class GameCoordinator {
       checkEvents: (eventType, context, rng) =>
         this.eventEngineManager.checkEvents(eventType, context, rng),
       getEventById: (id) => this.eventEngineManager.getEventById(id),
+      queueNarrative: (event) => this.eventEngineManager.queueNarrative(event),
       calculatePirateEncounterChance: (systemId, gameState) =>
         this.dangerManager.calculatePirateEncounterChance(systemId, gameState),
       calculateInspectionChance: (systemId, gameState) =>
@@ -598,9 +601,7 @@ export class GameCoordinator {
       retargetColeFavor: () => this.debtManager.retargetPendingFavor(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
       startEncounter: (data) => this.startEncounter(data),
-      emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
-      starData: this.starData,
     });
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
@@ -774,6 +775,8 @@ export class GameCoordinator {
     devLog('New game initialized:', completeState);
 
     this._emitAllStateEvents(completeState);
+    // Clears a narrative left on screen by the game this one replaces
+    this.eventEngineManager.announce();
 
     return completeState;
   }
@@ -836,6 +839,8 @@ export class GameCoordinator {
 
       emitted = true;
       this._emitAllStateEvents(restoredState);
+      // Shows the narrative that was waiting when the game was saved
+      this.eventEngineManager.announce();
     } catch (error) {
       this.state = previousState;
       if (emitted && previousState) this._emitAllStateEvents(previousState);
@@ -2243,6 +2248,11 @@ export class GameCoordinator {
   /** @type {EventEngineManager['resolveChoice']} */
   resolveNarrativeChoice(event, choice) {
     return this.eventEngineManager.resolveChoice(event, choice);
+  }
+
+  /** @type {EventEngineManager['getCurrentNarrative']} */
+  getCurrentNarrative() {
+    return this.eventEngineManager.getCurrentNarrative();
   }
 
   getNarrativeFlags() {

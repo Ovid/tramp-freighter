@@ -720,6 +720,7 @@ describe('State Validators Module', () => {
         cooldowns: {},
         flags: {},
         dockedSystems: [],
+        pending: [],
       });
     });
 

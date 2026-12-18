@@ -12,7 +12,7 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
  *
  * @typedef {{
  *   encounterTriggered: import('@game/state/game-state').EncounterData,
- *   narrativeEventTriggered: import('@game/state/game-state').NarrativeEventDefinition,
+ *   narrativeEventTriggered: import('@game/state/game-state').NarrativeStep,
  *   saveFailed: {message: string},
  *   savesSuspended: {message: string},
  *   unexpectedError: {message: string},

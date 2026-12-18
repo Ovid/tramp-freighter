@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, showNarrative } from '../test-utils.js';
 import { t } from '@i18n/index.js';
 
 // The game resolves a narrative choice in one call, so the panel only shows
@@ -41,7 +41,10 @@ describe('resolveNarrativeChoice', () => {
     };
     const event = narrativeEvent(choice);
 
-    const result = game.resolveNarrativeChoice(event, choice);
+    const result = game.resolveNarrativeChoice(
+      showNarrative(game, event),
+      choice
+    );
 
     expect(result).toEqual({
       salvageMessages: [],
@@ -57,7 +60,7 @@ describe('resolveNarrativeChoice', () => {
     const event = narrativeEvent(choice, { cooldown: 5 });
     const today = game.getState().player.daysElapsed;
 
-    game.resolveNarrativeChoice(event, choice);
+    game.resolveNarrativeChoice(showNarrative(game, event), choice);
 
     const narrative = game.getState().world.narrativeEvents;
     expect(narrative.fired).toContain('test_narrative');
@@ -68,7 +71,7 @@ describe('resolveNarrativeChoice', () => {
     const choice = { text: 'Go', next: null };
     const event = narrativeEvent(choice, { cooldown: 0 });
 
-    game.resolveNarrativeChoice(event, choice);
+    game.resolveNarrativeChoice(showNarrative(game, event), choice);
 
     const narrative = game.getState().world.narrativeEvents;
     expect(narrative.fired).toContain('test_narrative');
@@ -79,7 +82,10 @@ describe('resolveNarrativeChoice', () => {
     const credits = game.getState().player.credits;
     const choice = { text: 'Go', effects: { costs: {}, rewards: {} } };
 
-    game.resolveNarrativeChoice(narrativeEvent(choice), choice);
+    game.resolveNarrativeChoice(
+      showNarrative(game, narrativeEvent(choice)),
+      choice
+    );
 
     expect(game.getState().player.credits).toBe(credits);
   });
@@ -91,7 +97,10 @@ describe('resolveNarrativeChoice', () => {
       effects: { costs: { credits: 30 }, rewards: {} },
     };
 
-    game.resolveNarrativeChoice(narrativeEvent(choice), choice);
+    game.resolveNarrativeChoice(
+      showNarrative(game, narrativeEvent(choice)),
+      choice
+    );
 
     expect(game.getState().player.credits).toBe(credits - 30);
   });
@@ -107,7 +116,7 @@ describe('resolveNarrativeChoice', () => {
     };
 
     const { salvageMessages } = game.resolveNarrativeChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 
@@ -123,7 +132,7 @@ describe('resolveNarrativeChoice', () => {
     };
 
     const { favorRefusal } = game.resolveNarrativeChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 
@@ -134,7 +143,7 @@ describe('resolveNarrativeChoice', () => {
     const choice = { text: 'Go on', next: 'dock_sol_first' };
 
     const { nextEvent } = game.resolveNarrativeChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 
@@ -146,7 +155,7 @@ describe('resolveNarrativeChoice', () => {
     const choice = { text: 'Go on', next: 'dock_sol_first', nextEvent: step };
 
     const { nextEvent } = game.resolveNarrativeChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 
@@ -157,11 +166,32 @@ describe('resolveNarrativeChoice', () => {
     const choice = { text: 'Go on', next: 'no_such_event' };
 
     const { nextEvent } = game.resolveNarrativeChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 
     expect(nextEvent).toBeNull();
+  });
+
+  it('refuses a choice the player was not shown, and changes nothing', () => {
+    const credits = game.getState().player.credits;
+    const choice = {
+      text: 'Take it',
+      effects: { costs: {}, rewards: { credits: 50 } },
+    };
+    const offstage = narrativeEvent(choice);
+    const shown = showNarrative(game, narrativeEvent({ text: 'Leave' }));
+
+    expect(() => game.resolveNarrativeChoice(offstage, choice)).toThrow(
+      'Narrative choice for test_narrative, which is not showing'
+    );
+    expect(() => game.resolveNarrativeChoice(shown, choice)).toThrow(
+      'Narrative choice for test_narrative, which is not showing'
+    );
+    expect(game.getState().player.credits).toBe(credits);
+    expect(game.getState().world.narrativeEvents.fired).not.toContain(
+      'test_narrative'
+    );
   });
 
   it('changes nothing when the choice chains to a non-narrative event', () => {
@@ -174,7 +204,10 @@ describe('resolveNarrativeChoice', () => {
     };
 
     expect(() =>
-      game.resolveNarrativeChoice(narrativeEvent(choice), choice)
+      game.resolveNarrativeChoice(
+        showNarrative(game, narrativeEvent(choice)),
+        choice
+      )
     ).toThrow(
       'Narrative chain to danger_pirate, which is not a narrative event'
     );
@@ -198,7 +231,7 @@ describe('EventEngineManager.resolveChoice', () => {
     };
 
     const result = game.eventEngineManager.resolveChoice(
-      narrativeEvent(choice),
+      showNarrative(game, narrativeEvent(choice)),
       choice
     );
 

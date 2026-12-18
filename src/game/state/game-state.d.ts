@@ -96,6 +96,8 @@ export interface NarrativeEventsState {
   cooldowns: Record<string, number>;
   flags: Record<string, boolean>;
   dockedSystems: number[];
+  /** Narrative event ids waiting to be seen, the one on screen first */
+  pending: string[];
 }
 
 export interface WorldState {

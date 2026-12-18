@@ -11,7 +11,7 @@ import { NotificationProvider } from '@context/NotificationContext.jsx';
 import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx';
 import { t } from '@i18n/index.js';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
 
 // What a choice does to the game is pinned in resolve-narrative-choice.test.js;
 // this file checks what the panel shows.
@@ -32,6 +32,7 @@ const render = (ui) => {
 function makeEvent(overrides = {}) {
   return {
     id: 'test-event-1',
+    category: 'narrative',
     cooldown: null,
     content: {
       speaker: 'whisper_sirius',
@@ -57,7 +58,12 @@ describe('NarrativeEventPanel', () => {
   it('shows a choice cost inside its button', () => {
     const event = makeEvent();
     event.content.choices[0].effects = { costs: { credits: 10 }, rewards: {} };
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     const button = screen.getByRole('button', { name: /Accept the deal/ });
     expect(within(button).getByText('₡10')).toBeInTheDocument();
   });
@@ -66,7 +72,12 @@ describe('NarrativeEventPanel', () => {
     const event = makeEvent();
     event.content.choices[1].costLabelKey = 'game.mission.cole.declineCost';
     event.content.choices[1].params = { heat: 5, rep: 2 };
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     const button = screen.getByRole('button', { name: /Walk away/ });
     expect(
       within(button).getByText('+5 heat · Cole rep −2')
@@ -75,19 +86,32 @@ describe('NarrativeEventPanel', () => {
 
   it('shows no cost tag for a choice without effects', () => {
     const { baseElement: container } = render(
-      <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
     );
     expect(container.querySelector('.event-choice-cost')).toBeNull();
   });
 
   it('renders event text paragraphs', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
     expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
   });
 
   it('renders speaker name when present', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
     expect(screen.getByText('Whisper')).toBeInTheDocument();
   });
 
@@ -95,7 +119,10 @@ describe('NarrativeEventPanel', () => {
     const event = makeEvent();
     event.content.speaker = 'cole_sol';
     const { baseElement: container } = render(
-      <NarrativeEventPanel event={event} onClose={onClose} />
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
     );
     expect(container.querySelector('img.portrait')).toHaveAttribute(
       'src',
@@ -108,7 +135,10 @@ describe('NarrativeEventPanel', () => {
     event.content.speaker = null;
     event.content.art = 'narrative/news_anchor';
     const { baseElement: container } = render(
-      <NarrativeEventPanel event={event} onClose={onClose} />
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
     );
     expect(container.querySelector('img.portrait')).toHaveAttribute(
       'src',
@@ -125,19 +155,32 @@ describe('NarrativeEventPanel', () => {
       },
     });
     const { baseElement: container } = render(
-      <NarrativeEventPanel event={event} onClose={onClose} />
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
     );
     expect(container.querySelector('.event-speaker')).toBeNull();
   });
 
   it('renders choice buttons', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
     expect(screen.getByText('Accept the deal')).toBeInTheDocument();
     expect(screen.getByText('Walk away')).toBeInTheDocument();
   });
 
   it('calls onClose when choice has no next event', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Walk away'));
     expect(onClose).toHaveBeenCalled();
   });
@@ -161,7 +204,12 @@ describe('NarrativeEventPanel', () => {
         ],
       },
     });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Loot'));
     expect(
       await screen.findByText(
@@ -184,7 +232,12 @@ describe('NarrativeEventPanel', () => {
         ],
       },
     });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Take the job.'));
     expect(
       await screen.findByText(t('game.debt.noFavorPending'), {
@@ -202,7 +255,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Next'));
 
     expect(onClose).not.toHaveBeenCalled();
@@ -231,7 +289,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Keep listening.'));
 
     expect(onClose).not.toHaveBeenCalled();
@@ -259,7 +322,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Keep listening.'));
     fireEvent.click(screen.getByText('Switch it off.'));
 
@@ -283,7 +351,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     // A click handler's throw is reported as a window error, not rethrown
     const onError = vi.fn((e) => e.preventDefault());
     window.addEventListener('error', onError);
@@ -318,7 +391,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Try next'));
     expect(onClose).toHaveBeenCalled();
   });
@@ -326,7 +404,12 @@ describe('NarrativeEventPanel', () => {
   // Without a backdrop, clicks fell through to the starmap: a dock event
   // could be left on screen after undocking, or while starting a jump.
   it('blocks the world behind it with a backdrop that does not dismiss', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
 
     const backdrop = screen.getByRole('dialog').closest('.modal-overlay');
     expect(backdrop).not.toBeNull();
@@ -338,7 +421,12 @@ describe('NarrativeEventPanel', () => {
   // The backdrop only blocks the pointer: without moving focus in, Tab from
   // the station menu could still undock with this event on screen.
   it('moves keyboard focus to the first choice when shown', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, makeEvent())}
+        onClose={onClose}
+      />
+    );
     expect(
       screen.getByRole('button', { name: 'Accept the deal' })
     ).toHaveFocus();
@@ -367,7 +455,12 @@ describe('NarrativeEventPanel', () => {
       },
     });
 
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    render(
+      <NarrativeEventPanel
+        event={showNarrative(game, event)}
+        onClose={onClose}
+      />
+    );
     fireEvent.click(screen.getByText('Keep listening.'));
 
     expect(
@@ -380,7 +473,10 @@ describe('NarrativeEventPanel', () => {
     render(
       <>
         <button>Undock</button>
-        <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
+        <NarrativeEventPanel
+          event={showNarrative(game, makeEvent())}
+          onClose={onClose}
+        />
       </>
     );
     const first = screen.getByRole('button', { name: 'Accept the deal' });
@@ -404,7 +500,10 @@ describe('NarrativeEventPanel', () => {
         <Modal isOpen onClose={vi.fn()} title="Job complete">
           <button>OK</button>
         </Modal>
-        <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
+        <NarrativeEventPanel
+          event={showNarrative(game, makeEvent())}
+          onClose={onClose}
+        />
       </>
     );
     const modal = screen.getByRole('dialog', { name: 'Job complete' });

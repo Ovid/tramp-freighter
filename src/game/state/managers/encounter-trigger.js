@@ -29,8 +29,8 @@ import { BaseManager } from './base-manager.js';
 /**
  * Decides when danger encounters and narrative events fire. A danger
  * encounter is opened through startEncounter, which saves it and announces
- * it as ENCOUNTER_TRIGGERED; a narrative event is emitted as
- * NARRATIVE_EVENT_TRIGGERED.
+ * it as ENCOUNTER_TRIGGERED; a narrative event is queued with
+ * EventEngineManager, which shows each in turn.
  *
  * Passing time and clearing debt are picked up from the event bus. Jumps and
  * docks are not: NavigationManager calls beginJump/endJump around a jump's
@@ -120,8 +120,8 @@ export class EncounterTriggerManager extends BaseManager {
       return this.check('jump', jumpContext);
     });
 
-    // A condition warning is a fallback: emitted after a time narrative it
-    // would hide it, and beside an encounter it would cover it. A skipped
+    // A condition warning is a fallback: it waits out a time narrative, and
+    // beside an encounter it would cover it. A skipped
     // warning keeps its cooldown, so the next dock or tick shows it.
     if (!timeEvent && !jumpEvent) {
       this.guarded('Condition event check failed:', () =>
@@ -162,7 +162,7 @@ export class EncounterTriggerManager extends BaseManager {
 
   /**
    * Checks `eventType` events, falling back to condition events when none
-   * fires, and emits the winner.
+   * fires, and dispatches the winner.
    *
    * @param {string} eventType - 'dock' | 'time' | 'condition'
    * @param {TriggerContext} context
@@ -251,7 +251,7 @@ export class EncounterTriggerManager extends BaseManager {
       const data = this.generateEncounter(event, context);
       if (data) this.capabilities.startEncounter(data);
     } else {
-      this.emitNarrative(event);
+      this.capabilities.queueNarrative(event);
     }
   }
 
@@ -347,28 +347,6 @@ export class EncounterTriggerManager extends BaseManager {
     );
   }
 
-  /** @param {import('@game/state/game-state').NarrativeEventDefinition} event */
-  emitNarrative(event) {
-    let emitted = { ...event };
-    if (typeof event.generateContent === 'function') {
-      const dynamicContent = event.generateContent(
-        this.requireState(),
-        this.capabilities.starData
-      );
-      // Generated lines replace the authored ones, keys and all
-      const authored =
-        'text' in dynamicContent
-          ? { ...emitted.content, textKeys: undefined, params: undefined }
-          : emitted.content;
-      emitted = {
-        ...emitted,
-        content: { ...authored, ...dynamicContent },
-      };
-    }
-    // A fresh object on every emit, so a repeatable event re-fires in React.
-    this.capabilities.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, emitted);
-  }
-
   showDebtFree() {
     const event = this.capabilities.getEventById('cond_debt_free');
     if (!event) return;
@@ -377,6 +355,6 @@ export class EncounterTriggerManager extends BaseManager {
     }
     const { fired } = this.requireState().world.narrativeEvents;
     if (event.once && fired.includes(event.id)) return;
-    this.emitNarrative(event);
+    this.capabilities.queueNarrative(event);
   }
 }

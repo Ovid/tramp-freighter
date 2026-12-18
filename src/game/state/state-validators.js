@@ -336,6 +336,7 @@ export function createDefaultNarrativeEvents() {
     cooldowns: {},
     flags: {},
     dockedSystems: [],
+    pending: [],
   };
 }
 

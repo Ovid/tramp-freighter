@@ -11,7 +11,7 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { useEncounterOrchestration } from '../../src/hooks/useEncounterOrchestration.js';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
 
 /**
  * Pins what the player's game state looks like after an encounter or
@@ -209,6 +209,7 @@ describe('Encounter outcome application safety net', () => {
     const onClose = vi.fn();
     const event = {
       id: 'test_narrative_effects',
+      category: 'narrative',
       cooldown: null,
       content: {
         text: ['A trader offers a deal.'],
@@ -226,7 +227,10 @@ describe('Encounter outcome application safety net', () => {
     render(
       <GameProvider game={game}>
         <NotificationProvider>
-          <NarrativeEventPanel event={event} onClose={onClose} />
+          <NarrativeEventPanel
+            event={showNarrative(game, event)}
+            onClose={onClose}
+          />
         </NotificationProvider>
       </GameProvider>
     );

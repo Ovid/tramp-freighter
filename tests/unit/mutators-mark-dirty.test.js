@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { createRealGame, placeAtNPC } from '../test-utils.js';
+import { createRealGame, placeAtNPC, showNarrative } from '../test-utils.js';
 
 const READ_PREFIX =
   /^(get|is|has|can|validate|calculate|find|count|preview|quote|list|require)/;
@@ -493,11 +493,22 @@ const CALLS = {
   setEventCooldown: { call: (g) => g.setEventCooldown('test_event', 5) },
   setNarrativeFlag: { call: (g) => g.setNarrativeFlag('test_flag') },
   resolveNarrativeChoice: {
-    call: (g) =>
-      g.resolveNarrativeChoice(
-        { id: 'test_event', content: { text: [], choices: [] } },
-        { text: 'OK', effects: { costs: {}, rewards: { credits: 100 } } }
-      ),
+    // Queued in setup: queueing marks the save dirty too
+    setup: (g) =>
+      showNarrative(g, {
+        id: 'test_event',
+        category: 'narrative',
+        content: {
+          text: [],
+          choices: [
+            { text: 'OK', effects: { costs: {}, rewards: { credits: 100 } } },
+          ],
+        },
+      }),
+    call: (g) => {
+      const step = g.getCurrentNarrative();
+      return g.resolveNarrativeChoice(step, step.content.choices[0]);
+    },
   },
   enterPostCredits: { call: (g) => g.enterPostCredits() },
   resumeGame: {

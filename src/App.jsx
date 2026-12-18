@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
+import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 
 import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
@@ -37,7 +38,7 @@ import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
-import { useGameEvent } from './hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
 import { useLocale, useT } from './hooks/useLocale.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
@@ -109,9 +110,6 @@ export default function App({ devMode = false }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
-  );
-  const [narrativeQueue, setNarrativeQueue] = useState(
-    /** @type {import('@game/state/game-state').NarrativeEventDefinition[]} */ ([])
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
 
@@ -408,26 +406,12 @@ export default function App({ devMode = false }) {
     encounterJumpComplete();
   };
 
-  // Narrative events are an overlay, not a view mode. One that arrives while
-  // another is open waits its turn. Subscribed directly: useGameEvent keeps
-  // only the latest, so a third event would overwrite one still waiting.
-  useEffect(() => {
-    /** @param {unknown} data */
-    const enqueue = (data) => {
-      const event =
-        /** @type {import('@game/state/game-state').NarrativeEventDefinition} */ (
-          data
-        );
-      setNarrativeQueue((queue) => [...queue, event]);
-    };
-    game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, enqueue);
-    return () =>
-      game.unsubscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, enqueue);
-  }, [game]);
-  const activeNarrativeEvent = narrativeQueue[0] ?? null;
+  // Narrative events are an overlay, not a view mode. The game queues them
+  // and names the step on screen, so one waiting survives a reload.
+  useGameEvents(CURRENT_NARRATIVE_EVENTS);
+  const activeNarrativeEvent = game.getCurrentNarrative();
 
   const handleNarrativeClose = () => {
-    setNarrativeQueue((queue) => queue.slice(1));
     setNarrativeCount((count) => count + 1);
   };
 

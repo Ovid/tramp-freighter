@@ -33,6 +33,22 @@ export function createTestGame() {
 }
 
 /**
+ * Queues a narrative event the way the game does when one fires, so it is on
+ * screen. A fixture the game doesn't know is registered first, because the
+ * queue drops ids it can't look up.
+ *
+ * @param {GameCoordinator} game
+ * @param {object} event - A narrative event definition
+ * @returns {object} The step on screen, to pass to resolveNarrativeChoice
+ */
+export function showNarrative(game, event) {
+  const engine = game.eventEngineManager;
+  if (!engine.getEventById(event.id)) engine.registerEvent(event);
+  engine.queueNarrative(event);
+  return game.getCurrentNarrative();
+}
+
+/**
  * Puts the player at `npcId`'s station and reveals the NPC if hidden, so the
  * game will let them serve the player.
  *
