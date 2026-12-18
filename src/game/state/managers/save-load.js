@@ -72,10 +72,17 @@ export class SaveLoadManager extends BaseManager {
 
   /**
    * @returns {import('@game/state/game-state').LoadRepair[]} What the last
-   *   load dropped or reset in the save, empty once a save has been written
+   *   load dropped or reset in the save, empty once the player has left the
+   *   title screen. A save written meanwhile does not clear it: the player
+   *   has not seen the notice yet.
    */
   getLoadRepairs() {
     return this._loadRepairs;
+  }
+
+  /** The player has left the title screen, so the notice is no longer due */
+  clearLoadRepairs() {
+    this._loadRepairs = [];
   }
 
   /**
@@ -134,7 +141,6 @@ export class SaveLoadManager extends BaseManager {
     const result = saveGameToStorage(fullState);
     if (result.success) {
       this._loadError = null;
-      this._loadRepairs = [];
       return true;
     }
 

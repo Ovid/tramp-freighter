@@ -61,10 +61,24 @@ describe('Load repairs reach the player', () => {
     ]);
   });
 
-  it('clears the repairs once the repaired game is saved', () => {
+  it('keeps the repairs on the title screen after a save is written', () => {
     writeSave((s) => (s.player.credits = null));
     const game = bootedGame();
     game.saveGame();
+    expect(game.getLoadRepairs()).toEqual(['credits']);
+  });
+
+  it('clears the repairs when the player continues the game', () => {
+    writeSave((s) => (s.player.credits = null));
+    const game = bootedGame();
+    game.resumeGame();
+    expect(game.getLoadRepairs()).toEqual([]);
+  });
+
+  it('clears the repairs when the player starts a new game', () => {
+    writeSave((s) => (s.player.credits = null));
+    const game = bootedGame();
+    game.initNewGame();
     expect(game.getLoadRepairs()).toEqual([]);
   });
 

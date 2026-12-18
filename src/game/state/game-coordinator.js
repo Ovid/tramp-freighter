@@ -767,6 +767,7 @@ export class GameCoordinator {
    * @returns {GameState} Complete initial game state
    */
   initNewGame(gameSeed = now().toString()) {
+    this.saveLoadManager.clearLoadRepairs();
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 
@@ -2307,6 +2308,7 @@ export class GameCoordinator {
    * do it: nothing can show a toast yet, so an unlock would be saved unseen.
    */
   resumeGame() {
+    this.saveLoadManager.clearLoadRepairs();
     // A save made during the epilogue or credits has won too; it resumes past
     // them, as finishing the credits would leave it
     if (
