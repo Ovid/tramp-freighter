@@ -6,7 +6,7 @@ import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
-import { isRestrictedStack } from '@game/utils/danger-utils.js';
+import { restrictedGoods } from '@game/utils/danger-utils.js';
 import { goodName, ownStarName, starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
@@ -379,12 +379,7 @@ function JumpSection({ validation, onJump, destinationId, dangerZone }) {
   // Re-render trigger only: standing moves the inspection chance
   useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const { inspectionChance } = game.previewEncounterChances(destinationId);
-  // One good can fill several stacks, bought at different prices
-  const restrictedGoods = new Set(
-    cargo
-      .filter((stack) => isRestrictedStack(stack, dangerZone, destinationId))
-      .map((stack) => stack.good)
-  );
+  const restricted = restrictedGoods(cargo, dangerZone, destinationId);
   return (
     <>
       <div className={styles.systemDivider}></div>
@@ -423,7 +418,7 @@ function JumpSection({ validation, onJump, destinationId, dangerZone }) {
               {t('common.percent', { value: toPercent(inspectionChance) })}
             </span>
           </div>
-          {[...restrictedGoods].map((good) => (
+          {restricted.map((good) => (
             <div key={good} className={styles.restrictedGood}>
               {t('danger.warning.restrictedGood', { good: goodName(good) })}
             </div>

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useGame } from '@context/GameContext';
 import { DANGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { isRestrictedStack } from '@game/utils/danger-utils.js';
+import { restrictedGoods } from '@game/utils/danger-utils.js';
 import { goodName } from '@game/utils/display-names.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { toPercent } from '@game/utils/string-utils.js';
@@ -78,9 +78,7 @@ export function DangerWarningDialog({
 
   const { pirateChance, inspectionChance } =
     game.previewEncounterChances(destinationSystemId);
-  const restrictedCargo = cargo.filter((stack) =>
-    isRestrictedStack(stack, dangerZone, destinationSystemId)
-  );
+  const restricted = restrictedGoods(cargo, dangerZone, destinationSystemId);
   const shipLowersPirateChance =
     getShipEffect('pirateEncounterChance', quirks, upgrades) < 1;
 
@@ -266,7 +264,7 @@ export function DangerWarningDialog({
             )}
           </div>
 
-          {restrictedCargo.length > 0 && (
+          {restricted.length > 0 && (
             <section
               className={styles.warningSection}
               aria-labelledby="danger-warning-restricted"
@@ -275,9 +273,9 @@ export function DangerWarningDialog({
                 {t('danger.warning.restrictedHeading')}
               </h3>
               <div className={styles.factorsList}>
-                {restrictedCargo.map((stack, index) => (
+                {restricted.map((good) => (
                   <div
-                    key={`${stack.good}-${index}`}
+                    key={good}
                     className={`${styles.factor} ${styles.warning}`}
                   >
                     <span className={styles.factorIcon} aria-hidden="true">
@@ -285,7 +283,7 @@ export function DangerWarningDialog({
                     </span>
                     <span className={styles.factorText}>
                       {t('danger.warning.restrictedGood', {
-                        good: goodName(stack.good),
+                        good: goodName(good),
                       })}
                     </span>
                   </div>

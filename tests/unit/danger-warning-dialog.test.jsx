@@ -282,6 +282,23 @@ describe('DangerWarningDialog', () => {
     expect(section.textContent).not.toContain('Grain');
   });
 
+  it('names a restricted good once however many stacks it fills', () => {
+    game.state.ship.cargo = [
+      { good: 'medicine', qty: 5, buyPrice: 10 },
+      { good: 'medicine', qty: 5, buyPrice: 12 },
+    ];
+
+    renderDangerWarningDialog({
+      destinationSystemId: 7, // Sirius, contested: medicine is restricted
+      destinationSystemName: 'Sirius',
+    });
+
+    const section = screen.getByRole('region', {
+      name: 'Restricted at destination',
+    });
+    expect(section.textContent.match(/Medicine/g)).toHaveLength(1);
+  });
+
   // The odds come from the ship effect, so the modifier line must too
   it('shows the pirate-chance benefit from a quirk with that effect', () => {
     SHIP_CONFIG.QUIRKS.test_quiet_hull = {
