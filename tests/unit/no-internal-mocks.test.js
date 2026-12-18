@@ -535,21 +535,13 @@ const LEGACY = {
     'src/game/engine/starmap-math.js',
     'src/game/engine/wormholes.js',
   ],
-  'tests/unit/wormhole-graph-coverage.test.js': [
-    'src/game/data/star-data.js',
-    'src/game/data/wormhole-data.js',
-  ],
-  'tests/unit/wormhole-graph.test.js': [
-    'src/game/data/star-data.js',
-    'src/game/data/wormhole-data.js',
-  ],
 };
 
 /**
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 93;
+const LEGACY_TARGET_COUNT = 89;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

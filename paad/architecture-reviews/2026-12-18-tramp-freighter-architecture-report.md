@@ -230,7 +230,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `restoreState` returns `repairs`, the `LoadRepair` ids (`credits`, `stats`, `quirks`, `upgrades`) of each repair that dropped or reset player data; `addStateDefaults` takes an optional set for the quirk and upgrade drops. `SaveLoadManager` keeps them beside `_loadError` with the same lifetime (reset on load, cleared once a save is written), exposed as `getLoadRepairs()`, and the title screen lists them in a `role="status"` notice above Continue (checked in the built app). The console warnings stay
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** 7c223f9d
 
 ### [F-5] The UI re-derives game rules for previews
 - **Category:** 25 Business logic in the UI
@@ -267,6 +267,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The coordinator takes `starData` and `wormholeData` as constructor parameters. But Cole's favor destinations come from a module-global graph built from the static data. So a coordinator built on test data still picks favors from the real 99-system map, and the parameter suggests an isolation that isn't there. Production passes the same data, so players see no difference.
 - **Evidence:** `src/game/state/game-coordinator.js:88-99` (constructor); `src/game/state/managers/debt.js:12,680-681` (`favorDestinations` → `getReachableSystems`); `src/game/utils/wormhole-graph.js:2-3,259-292` (`getDefaultGraph`)
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The module-global graph had four readers, not one: Cole's favors (`debt.js`), the dock rumor (`narrative-events.js`), and, through `isWormholeConnected`, economic events (`game-events.js`) and Info Broker rumors (`game-information-broker.js`). The Debt, EventEngine, Events and InfoBroker managers now get `wormholeData` through their capabilities, as MissionManager already did, and each path calls `getWormholeGraph(starData, wormholeData)`; `isWormholeConnected`, `updateEvents`, `generateRumor` and `generateContent` take the map. `getDefaultGraph`, its three wrappers, `_resetCacheForTesting` and the static data imports are gone from `wormhole-graph.js`, so nothing can read the built-in map by default. The dock rumor's `reachableIds.delete(currentSystem)` was dead (the graph never lists the origin) and is removed. Two tests stopped mocking the data modules and left the internal-mocks LEGACY list (93 → 89 targets). A golden test pins the seeded favor picks on the real map, unchanged
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-9] Two hand-kept lists map state to events
 - **Category:** 9 Shotgun surgery

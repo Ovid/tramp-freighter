@@ -337,6 +337,7 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
+      wormholeData: this.wormholeData,
     });
     this.timeManager = new TimeManager({
       getOwnState: () => ({
@@ -386,6 +387,7 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
+      wormholeData: this.wormholeData,
       // Read at call time: some callers attach navigationSystem after construction
       getNavigationSystem: () => this.requireNavigationSystem(),
     });
@@ -546,6 +548,7 @@ export class GameCoordinator {
       markDirty: this.markDirty.bind(this),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
+      wormholeData: this.wormholeData,
       // OutcomeManager is built later; the arrow reads it only once called
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
     });
@@ -654,6 +657,8 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
+      starData: this.starData,
+      wormholeData: this.wormholeData,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.requireState().achievements,

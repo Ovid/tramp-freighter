@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import {
   SOL_SYSTEM_ID,
@@ -319,12 +320,16 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - basic behavior', () => {
     it('returns empty array for null gameState', () => {
-      expect(EconomicEventsSystem.updateEvents(null, [])).toEqual([]);
+      expect(
+        EconomicEventsSystem.updateEvents(null, [], WORMHOLE_DATA)
+      ).toEqual([]);
     });
 
     it('returns empty array for null starData', () => {
       const state = makeGameState(10);
-      expect(EconomicEventsSystem.updateEvents(state, null)).toEqual([]);
+      expect(
+        EconomicEventsSystem.updateEvents(state, null, WORMHOLE_DATA)
+      ).toEqual([]);
     });
 
     it('removes expired events', () => {
@@ -341,7 +346,11 @@ describe('EconomicEventsSystem', () => {
         { id: 0, type: 'G2V' },
         { id: 1, type: 'M3V' },
       ];
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       const hasE1 = result.some((e) => e.id === 'e1');
       expect(hasE1).toBe(false);
     });
@@ -361,7 +370,11 @@ describe('EconomicEventsSystem', () => {
         },
       };
       const starData = [{ id: 0, type: 'G2V' }];
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       const system0Events = result.filter((e) => e.systemId === 0);
       expect(system0Events).toHaveLength(1);
       expect(system0Events[0].id).toBe('existing');
@@ -370,7 +383,11 @@ describe('EconomicEventsSystem', () => {
     it('returns an array', () => {
       const state = makeGameState(10);
       const starData = [{ id: 0, type: 'G2V' }];
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       expect(Array.isArray(result)).toBe(true);
     });
 
@@ -384,7 +401,11 @@ describe('EconomicEventsSystem', () => {
           ],
         },
       };
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       const system0Events = result.filter((e) => e.systemId === 0);
       expect(system0Events).toHaveLength(1);
       expect(system0Events[0].id).toBe('existing');
@@ -396,7 +417,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 50, type: 'G2V' }];
       const state = makeGameState(10);
       // Run once - even if events trigger, they should only be for 'any' type events
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       for (const event of result) {
         // System 50 G-class can only get 'any' target events
         const eventDef = EconomicEventsSystem.EVENT_TYPES[event.type];
@@ -415,7 +440,11 @@ describe('EconomicEventsSystem', () => {
           ],
         },
       };
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
       expect(result.some((e) => e.id === 'active1')).toBe(true);
       expect(result.some((e) => e.id === 'expired1')).toBe(false);
     });
@@ -428,7 +457,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 15, type: 'M3V' }];
       const state = makeGameState(1);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const triggered = result.find((e) => e.type === 'mining_strike');
       expect(triggered).toBeDefined();
@@ -442,7 +475,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 15, type: 'G2V' }];
       const state = makeGameState(1);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const miningEvents = result.filter((e) => e.type === 'mining_strike');
       expect(miningEvents).toHaveLength(0);
@@ -455,7 +492,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 56, type: 'G2V' }];
       const state = makeGameState(5);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const triggered = result.find((e) => e.type === 'medical_emergency');
       expect(triggered).toBeDefined();
@@ -472,7 +513,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: SOL_SYSTEM_ID, type: 'G2V' }];
       const state = makeGameState(4);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const triggered = result.find((e) => e.type === 'festival');
       expect(triggered).toBeDefined();
@@ -486,7 +531,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 15, type: 'M3V' }];
       const state = makeGameState(1);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const triggered = result.find((e) => e.type === 'mining_strike');
       expect(triggered).toBeDefined();
@@ -501,7 +550,11 @@ describe('EconomicEventsSystem', () => {
       const starData = [{ id: 13, type: 'G2V' }];
       const state = makeGameState(2);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const festivals = result.filter((e) => e.type === 'festival');
       expect(festivals).toHaveLength(0);
@@ -519,7 +572,11 @@ describe('EconomicEventsSystem', () => {
       ];
       const state = makeGameState(2);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const miningStrikes = result.filter((e) => e.type === 'mining_strike');
       // The break ensures at most one mining_strike per updateEvents call
@@ -536,7 +593,11 @@ describe('EconomicEventsSystem', () => {
       ];
       const state = makeGameState(1);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       // mining_strike should trigger on system 15 (M-class, eligible)
       const miningStrike = result.find((e) => e.type === 'mining_strike');
@@ -558,7 +619,11 @@ describe('EconomicEventsSystem', () => {
       };
       const state = makeGameState(1, [existingEvent]);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       // Should only have the existing event, no new mining_strike
       expect(result).toHaveLength(1);
@@ -581,7 +646,11 @@ describe('EconomicEventsSystem', () => {
       };
       const state = makeGameState(2, [existingEvent]);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       const miningStrikes = result.filter((e) => e.type === 'mining_strike');
       expect(miningStrikes).toHaveLength(1);
@@ -601,8 +670,16 @@ describe('EconomicEventsSystem', () => {
       const state1 = makeGameState(1);
       const state2 = makeGameState(1);
 
-      const result1 = EconomicEventsSystem.updateEvents(state1, starData);
-      const result2 = EconomicEventsSystem.updateEvents(state2, starData);
+      const result1 = EconomicEventsSystem.updateEvents(
+        state1,
+        starData,
+        WORMHOLE_DATA
+      );
+      const result2 = EconomicEventsSystem.updateEvents(
+        state2,
+        starData,
+        WORMHOLE_DATA
+      );
 
       expect(result1).toEqual(result2);
     });
@@ -615,11 +692,13 @@ describe('EconomicEventsSystem', () => {
 
       const result1 = EconomicEventsSystem.updateEvents(
         makeGameState(1),
-        starData
+        starData,
+        WORMHOLE_DATA
       );
       const result2 = EconomicEventsSystem.updateEvents(
         makeGameState(50),
-        starData
+        starData,
+        WORMHOLE_DATA
       );
 
       // Different days will likely produce different event sets
@@ -642,7 +721,11 @@ describe('EconomicEventsSystem', () => {
       // Day 1, system 15 triggers mining_strike
       const state = makeGameState(1, [expiredEvent]);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       // Expired event should be gone
       expect(result.find((e) => e.id === 'old_event')).toBeUndefined();
@@ -662,7 +745,11 @@ describe('EconomicEventsSystem', () => {
       };
       const state = makeGameState(1, [expiredEvent]);
 
-      const result = EconomicEventsSystem.updateEvents(state, starData);
+      const result = EconomicEventsSystem.updateEvents(
+        state,
+        starData,
+        WORMHOLE_DATA
+      );
 
       // Old event gone
       expect(result.find((e) => e.id === 'old_event')).toBeUndefined();

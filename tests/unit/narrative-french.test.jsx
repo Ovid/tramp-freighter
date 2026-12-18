@@ -7,6 +7,7 @@ import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx
 import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { starName } from '@game/utils/display-names.js';
 
 import { createRealGame } from '../test-utils.js';
@@ -51,7 +52,8 @@ describe('Narrative and economic events in French', () => {
           ],
         },
       },
-      STAR_DATA
+      STAR_DATA,
+      WORMHOLE_DATA
     );
     setLocale('fr');
     expect(content.text?.[1]).toMatch(/les prix du minerai crèvent le plafond/);

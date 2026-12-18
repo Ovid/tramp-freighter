@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
-import * as wormholeGraph from '@game/utils/wormhole-graph.js';
 
 describe('dock_generic_rumor', () => {
   const rumor = NARRATIVE_EVENTS.find((e) => e.id === 'dock_generic_rumor');
@@ -20,9 +19,7 @@ describe('dock_generic_rumor', () => {
 
   it('should generate text referencing an active economic event at a reachable system', () => {
     // System 3 is reachable from system 0 within 3 hops
-    vi.spyOn(wormholeGraph, 'getReachableSystems').mockReturnValue([
-      { systemId: 3, hopCount: 1 },
-    ]);
+    const wormholes = [[0, 3]];
 
     const state = {
       player: { currentSystem: 0 },
@@ -40,7 +37,7 @@ describe('dock_generic_rumor', () => {
     // The tip names the system by its id, as the starmap does
     const starData = [{ id: 3, name: 'Proxima Centauri' }];
 
-    const content = rumor.generateContent(state, starData);
+    const content = rumor.generateContent(state, starData, wormholes);
 
     expect(content.text.length).toBeGreaterThan(0);
     const fullText = content.text.join(' ');
@@ -50,7 +47,7 @@ describe('dock_generic_rumor', () => {
 
   it('should generate vague text when active events are only at unreachable systems', () => {
     // No systems reachable
-    vi.spyOn(wormholeGraph, 'getReachableSystems').mockReturnValue([]);
+    const wormholes = [];
 
     const state = {
       player: { currentSystem: 0 },
@@ -67,7 +64,7 @@ describe('dock_generic_rumor', () => {
     };
     const starData = [{ id: 99, name: 'Far Away System' }];
 
-    const content = rumor.generateContent(state, starData);
+    const content = rumor.generateContent(state, starData, wormholes);
 
     const fullText = content.text.join(' ');
     expect(fullText).not.toContain('Far Away System');
@@ -75,10 +72,8 @@ describe('dock_generic_rumor', () => {
   });
 
   it('does not tip the player off about the station they are docked at', () => {
-    // The graph's own result may or may not list the origin
-    vi.spyOn(wormholeGraph, 'getReachableSystems').mockReturnValue([
-      { systemId: 5, hopCount: 0 },
-    ]);
+    // The station has a lane, but the map never lists where you are
+    const wormholes = [[5, 6]];
 
     const state = {
       player: { currentSystem: 5 },
@@ -95,7 +90,7 @@ describe('dock_generic_rumor', () => {
     };
     const starData = [{ id: 5, name: 'Luyten 726-8' }];
 
-    const content = rumor.generateContent(state, starData);
+    const content = rumor.generateContent(state, starData, wormholes);
 
     const fullText = content.text.join(' ');
     expect(fullText).not.toContain('Luyten 726-8');
@@ -112,7 +107,7 @@ describe('dock_generic_rumor', () => {
     };
     const starData = [];
 
-    const content = rumor.generateContent(state, starData);
+    const content = rumor.generateContent(state, starData, []);
 
     expect(content.text.length).toBeGreaterThan(0);
     const fullText = content.text.join(' ');

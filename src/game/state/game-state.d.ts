@@ -482,7 +482,8 @@ export interface NarrativeEventDefinition extends EventDefinitionBase {
   /** Builds content at emit time, merged over the static content */
   generateContent?: (
     state: GameState,
-    starData: StarSystem[]
+    starData: StarSystem[],
+    wormholeData: Wormhole[]
   ) => Partial<NarrativeContent>;
 }
 

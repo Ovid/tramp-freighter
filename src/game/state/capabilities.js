@@ -378,6 +378,7 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem
  *   Looked up at call time because navigationSystem may be attached after
  *   construction; throws when none is attached
@@ -482,6 +483,7 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  */
 
 /**
@@ -540,6 +542,8 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(string): void} setNarrativeFlag
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  */
 
 // ========================================================================
@@ -623,6 +627,8 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ *   For narrative content built from the map
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  *   For narrative content built from the map
  *
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome

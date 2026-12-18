@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { starName } from '@game/utils/display-names.js';
 import { isWormholeConnected } from '../../src/game/utils/wormhole-graph.js';
 import {
@@ -10,15 +11,17 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 describe('isWormholeConnected', () => {
   it('is true only for systems with at least one lane', () => {
-    expect(isWormholeConnected(0)).toBe(true); // Sol
-    expect(isWormholeConnected(8)).toBe(false); // Sirius B (companion)
-    expect(isWormholeConnected(104)).toBe(false); // Ross 882 (no lanes)
-    expect(isWormholeConnected(115)).toBe(false); // Delta Pavonis
+    expect(isWormholeConnected(0, STAR_DATA, WORMHOLE_DATA)).toBe(true); // Sol
+    expect(isWormholeConnected(8, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Sirius B (companion)
+    expect(isWormholeConnected(104, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Ross 882 (no lanes)
+    expect(isWormholeConnected(115, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Delta Pavonis
   });
 });
 
 describe('rumors only name wormhole-connected systems', () => {
-  const unconnected = STAR_DATA.filter((s) => !isWormholeConnected(s.id));
+  const unconnected = STAR_DATA.filter(
+    (s) => !isWormholeConnected(s.id, STAR_DATA, WORMHOLE_DATA)
+  );
 
   function rumorState(day, activeEvents = []) {
     return {
@@ -35,7 +38,11 @@ describe('rumors only name wormhole-connected systems', () => {
   it('the best-price rumor never names an unconnected system', () => {
     for (let day = 0; day < 200; day++) {
       const rumor = rumorText(
-        InformationBroker.generateRumor(rumorState(day), STAR_DATA)
+        InformationBroker.generateRumor(
+          rumorState(day),
+          STAR_DATA,
+          WORMHOLE_DATA
+        )
       );
       for (const s of unconnected) {
         expect(rumor).not.toContain(` ${starName(s.id)} `);
@@ -49,7 +56,11 @@ describe('rumors only name wormhole-connected systems', () => {
     ];
     for (let day = 0; day < 200; day++) {
       const rumor = rumorText(
-        InformationBroker.generateRumor(rumorState(day, onCompanion), STAR_DATA)
+        InformationBroker.generateRumor(
+          rumorState(day, onCompanion),
+          STAR_DATA,
+          WORMHOLE_DATA
+        )
       );
       expect(rumor).not.toContain('Sirius B');
     }
@@ -70,10 +81,14 @@ describe('economic events only start on wormhole-connected systems', () => {
       state.player.daysElapsed = day;
       state.world.activeEvents = EconomicEventsSystem.updateEvents(
         state,
-        STAR_DATA
+        STAR_DATA,
+        WORMHOLE_DATA
       );
       for (const e of state.world.activeEvents) {
-        expect(isWormholeConnected(e.systemId), e.id).toBe(true);
+        expect(
+          isWormholeConnected(e.systemId, STAR_DATA, WORMHOLE_DATA),
+          e.id
+        ).toBe(true);
       }
     }
   });
@@ -89,7 +104,8 @@ describe('economic events only start on wormhole-connected systems', () => {
     };
     const after = EconomicEventsSystem.updateEvents(
       eventState(6, [old]),
-      STAR_DATA
+      STAR_DATA,
+      WORMHOLE_DATA
     );
     expect(after.find((e) => e.id === old.id)).toBeUndefined();
   });
@@ -112,7 +128,11 @@ describe('paid rumors never name the system the player is in', () => {
     const atSol = [{ id: 'festival_0_0', type: 'festival', systemId: 0 }];
     for (let day = 0; day < 200; day++) {
       const rumor = rumorText(
-        InformationBroker.generateRumor(stateAt(0, day, atSol), STAR_DATA)
+        InformationBroker.generateRumor(
+          stateAt(0, day, atSol),
+          STAR_DATA,
+          WORMHOLE_DATA
+        )
       );
       expect(rumor).not.toContain('Sol is experiencing');
     }
@@ -123,12 +143,20 @@ describe('paid rumors never name the system the player is in', () => {
     let checked = 0;
     for (let day = 0; day < 200; day++) {
       const elsewhere = rumorText(
-        InformationBroker.generateRumor(stateAt(0, day), STAR_DATA)
+        InformationBroker.generateRumor(
+          stateAt(0, day),
+          STAR_DATA,
+          WORMHOLE_DATA
+        )
       ).match(named);
       if (!elsewhere) continue;
       const best = STAR_DATA.find((s) => starName(s.id) === elsewhere[1]);
       const rumor = rumorText(
-        InformationBroker.generateRumor(stateAt(best.id, day), STAR_DATA)
+        InformationBroker.generateRumor(
+          stateAt(best.id, day),
+          STAR_DATA,
+          WORMHOLE_DATA
+        )
       );
       expect(rumor).not.toContain(` ${starName(best.id)} right now`);
       checked++;

@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-// We'll test the module by mocking the static data imports,
-// so we can use a small, predictable graph.
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
+
+// A small, predictable graph, passed in as the game passes its map.
 //
 // Test graph topology:
 //   0 -- 1 -- 3
@@ -26,29 +27,10 @@ const TEST_STARS = [
   { id: 4, name: 'Procyon', x: 0, y: 2, z: 0 },
 ];
 
-// Mock the static data imports before importing the module under test
-vi.mock('../../src/game/data/wormhole-data.js', () => ({
-  WORMHOLE_DATA: TEST_WORMHOLES,
-}));
-
-vi.mock('../../src/game/data/star-data.js', () => ({
-  STAR_DATA: TEST_STARS,
-}));
-
-// Import the module under test after mocks are set up
-const {
-  getConnectedSystems,
-  getShortestPath,
-  getReachableSystems,
-  _resetCacheForTesting,
-} = await import('../../src/game/utils/wormhole-graph.js');
+const { getConnectedSystems, getShortestPath, getReachableSystems } =
+  getWormholeGraph(TEST_STARS, TEST_WORMHOLES);
 
 describe('Wormhole Graph Cache', () => {
-  beforeEach(() => {
-    // Reset the lazy-init cache between test groups if needed
-    _resetCacheForTesting();
-  });
-
   describe('getConnectedSystems', () => {
     it('should return direct neighbors for a system', () => {
       const connected = getConnectedSystems(0);
