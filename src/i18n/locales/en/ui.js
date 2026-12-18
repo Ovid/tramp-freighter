@@ -13,6 +13,16 @@ export default {
   'title.version': 'v{version}',
   'title.loadError':
     'Your saved game could not be loaded. Starting a new game will replace it.',
+  'title.loadRepair.heading':
+    'Your saved game had damaged data, which was repaired when it loaded.',
+  'title.loadRepair.credits':
+    'Your credits could not be read and were reset to zero.',
+  'title.loadRepair.stats':
+    'Some lifetime statistics could not be read and were reset to zero.',
+  'title.loadRepair.quirks':
+    'A ship quirk this version of the game does not know was removed.',
+  'title.loadRepair.upgrades':
+    'An upgrade this version of the game does not know was removed.',
   'title.confirmNewGame.title': 'Start New Game',
   'title.confirmNewGame.message':
     'Starting a new game will overwrite your existing save. Continue?',

@@ -786,7 +786,7 @@ export class GameCoordinator {
    * UI events.
    *
    * @param {import("@game/state/game-state").RawSave} rawState - Raw state data (e.g., from localStorage parse)
-   * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
+   * @returns {{success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}}
    */
   restoreState(rawState) {
     const unreadable = findUnreadableSave(rawState);
@@ -799,9 +799,12 @@ export class GameCoordinator {
 
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
+    /** @type {Set<import('@game/state/game-state').LoadRepair>} */
+    const repairs = new Set();
     if (migratedState.player && migratedState.player.credits === null) {
       console.warn('Save had corrupted credits (NaN), resetting to 0');
       migratedState.player.credits = 0;
+      repairs.add('credits');
     }
 
     // The same NaN sale added NaN to the lifetime counters, persisted as null
@@ -814,6 +817,7 @@ export class GameCoordinator {
         if (stats[key] === null) {
           console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
           stats[key] = 0;
+          repairs.add('stats');
         }
       }
     }
@@ -821,7 +825,11 @@ export class GameCoordinator {
     const checked = checkSave(migratedState, this.starData);
     if (!checked.valid) return { success: false, reason: checked.reason };
 
-    const restoredState = addStateDefaults(checked.state, this.starData);
+    const restoredState = addStateDefaults(
+      checked.state,
+      this.starData,
+      repairs
+    );
 
     // The steps below need this.state installed, so a throw must put the
     // previous state back rather than leave a half-restored coordinator.
@@ -846,7 +854,7 @@ export class GameCoordinator {
 
     devLog('State restored successfully');
 
-    return { success: true, state: restoredState };
+    return { success: true, state: restoredState, repairs: [...repairs] };
   }
 
   /**
@@ -1890,6 +1898,11 @@ export class GameCoordinator {
 
   getLoadError() {
     return this.saveLoadManager.getLoadError();
+  }
+
+  /** @type {SaveLoadManager['getLoadRepairs']} */
+  getLoadRepairs() {
+    return this.saveLoadManager.getLoadRepairs();
   }
 
   hasSavedGame() {

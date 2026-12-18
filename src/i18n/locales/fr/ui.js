@@ -13,6 +13,16 @@ const FR = {
   'title.version': 'v{version}',
   'title.loadError':
     'Votre partie sauvegardée n’a pas pu être chargée. Une nouvelle partie la remplacera.',
+  'title.loadRepair.heading':
+    'Votre partie sauvegardée contenait des données endommagées, réparées au chargement.',
+  'title.loadRepair.credits':
+    'Vos crédits étaient illisibles et ont été remis à zéro.',
+  'title.loadRepair.stats':
+    'Certaines statistiques de carrière étaient illisibles et ont été remises à zéro.',
+  'title.loadRepair.quirks':
+    'Une particularité du vaisseau inconnue de cette version du jeu a été retirée.',
+  'title.loadRepair.upgrades':
+    'Une amélioration inconnue de cette version du jeu a été retirée.',
   'title.confirmNewGame.title': 'Nouvelle partie',
   'title.confirmNewGame.message':
     'Une nouvelle partie écrasera votre sauvegarde existante. Continuer ?',

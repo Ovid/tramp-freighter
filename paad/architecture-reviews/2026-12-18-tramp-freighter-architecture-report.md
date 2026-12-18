@@ -227,6 +227,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** A save with null (NaN) credits loads with credits reset to 0, and unknown upgrade or quirk ids are dropped. Each repair only writes to the console; the player is told nothing. Other load problems do reach the screen. Rated Low because the NaN source (issue #57) is fixed.
 - **Evidence:** `src/game/state/game-coordinator.js:803-806`, excerpt: "`console.warn('Save had corrupted credits (NaN), resetting to 0')`", and `:812-819`; `src/game/state/state-validators.js:115-127` (`validateShipConfigIds`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `restoreState` returns `repairs`, the `LoadRepair` ids (`credits`, `stats`, `quirks`, `upgrades`) of each repair that dropped or reset player data; `addStateDefaults` takes an optional set for the quirk and upgrade drops. `SaveLoadManager` keeps them beside `_loadError` with the same lifetime (reset on load, cleared once a save is written), exposed as `getLoadRepairs()`, and the title screen lists them in a `role="status"` notice above Continue (checked in the built app). The console warnings stay
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-5] The UI re-derives game rules for previews
 - **Category:** 25 Business logic in the UI

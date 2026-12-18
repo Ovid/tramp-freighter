@@ -719,7 +719,7 @@
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
+ * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit

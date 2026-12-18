@@ -22,6 +22,14 @@ import buttonStyles from '@components/styles/button.module.css';
 
 import styles from './TitleScreen.module.css';
 
+/** @type {Record<import('@game/state/game-state').LoadRepair, import('@i18n/index.js').MessageKey>} */
+const LOAD_REPAIR_KEYS = {
+  credits: 'title.loadRepair.credits',
+  stats: 'title.loadRepair.stats',
+  quirks: 'title.loadRepair.quirks',
+  upgrades: 'title.loadRepair.upgrades',
+};
+
 /**
  * TitleScreen component that displays the game title and menu options.
  *
@@ -37,6 +45,7 @@ export function TitleScreen({ onStartGame }) {
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
+  const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   // Reload here rather than trusting the boot-time load: the player may be
@@ -77,6 +86,17 @@ export function TitleScreen({ onStartGame }) {
         {loadError && (
           <div className={styles.menuLoadError} role="alert">
             {t('title.loadError')}
+          </div>
+        )}
+
+        {loadRepairs.length > 0 && (
+          <div className={styles.menuLoadRepair} role="status">
+            <p>{t('title.loadRepair.heading')}</p>
+            <ul>
+              {loadRepairs.map((repair) => (
+                <li key={repair}>{t(LOAD_REPAIR_KEYS[repair])}</li>
+              ))}
+            </ul>
           </div>
         )}
 

@@ -1017,9 +1017,11 @@ function isValidFinance(finance) {
  * Add defaults for missing fields in loaded state
  * @param {ValidatedSave} state - State to normalize
  * @param {StarSystem[]} systemData - Star system data for lookups
+ * @param {Set<import('@game/state/game-state').LoadRepair>} [repairs] - Gets
+ *   the kind of each repair that drops player data
  * @returns {GameState} Normalized state
  */
-export function addStateDefaults(state, systemData) {
+export function addStateDefaults(state, systemData, repairs) {
   // Empty keeps the encounter seeds of saves from before games had a seed,
   // so a loaded save rolls what it always rolled
   state.meta.seed ??= '';
@@ -1070,20 +1072,24 @@ export function addStateDefaults(state, systemData) {
 
   // Validate quirk IDs and remove unknown ones
   if (Array.isArray(state.ship.quirks)) {
-    state.ship.quirks = validateShipConfigIds(
+    const known = validateShipConfigIds(
       state.ship.quirks,
       SHIP_CONFIG.QUIRKS,
       'quirk'
     );
+    if (known.length < state.ship.quirks.length) repairs?.add('quirks');
+    state.ship.quirks = known;
   }
 
   // Validate upgrade IDs and remove unknown ones
   if (Array.isArray(state.ship.upgrades)) {
-    state.ship.upgrades = validateShipConfigIds(
+    const known = validateShipConfigIds(
       state.ship.upgrades,
       ALL_UPGRADES,
       'upgrade'
     );
+    if (known.length < state.ship.upgrades.length) repairs?.add('upgrades');
+    state.ship.upgrades = known;
   }
 
   // Recompute capacities from validated upgrades so stale cached values
