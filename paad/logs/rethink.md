@@ -1189,3 +1189,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - For i18n, review a fix against every planned language, not only the first one: punctuation, quotes and list separators differ per language.
 - Call a lock "noisy" only after counting its hits with the scope it would actually have.
 - Check which task in the plan owns a file before assigning a fix to a task.
+
+## 2026-12-18: fix-architecture F-11 (move `resolveNarrativeChoice` into EventEngineManager vs a new NarrativeManager vs won't fix)
+
+**Verdict:** Wrong reason, with Lucky alongside. The choice (EventEngineManager) holds. The stated cost was wrong: "converting `narrative-event-panel.test.jsx` to a real game only changes how the game is built; its assertions stay" is false. About 15 of its cases assert spies or stubbed returns on coordinator methods (`markEventFired`, `setNarrativeFlag`, `applyEncounterOutcome`, `getEventById`), which a manager calling its own methods never touches, and `markDirty` is passed as a bound copy (`game-coordinator.js:546`), so a spy on `game.markDirty` misses it too. "Only one new capability" (P4), "late binding is safe" (P5) and "no test routes through coordinator spies" (P9) held but were asserted before they were checked. "This gives F-10 an owner for the pending check" was overstated: EncounterTriggerManager selects and emits narrative events (`encounter-trigger.js:350-370`), so a pending record in EventEngineManager needs a new capability from it.
+
+**Guidance for future sessions:**
+
+- Before saying a test "only needs its construction changed", read its assertions: spies on facade methods stop seeing calls once the logic moves into a manager.
+- A capability passed as `fn.bind(this)` is a copy; a spy installed on the coordinator later misses it. Spy on the manager underneath (`game.saveLoadManager.markDirty`) or assert state.
+- When moving a use case, list every member it reads first (P4-style); "only X is new" is a checkable claim.
+- When claiming a refactor "gives the next fix a home", check where that next fix's data is created and emitted, not only where the slice lives.

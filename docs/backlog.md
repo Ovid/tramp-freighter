@@ -494,3 +494,13 @@ there is no game state, so a dirty flag set before a game exists is dropped
 silently (probably harmless).
 
 Found during the 2026-12-18 architecture review.
+
+## Stale comment: EventEngineCapabilities "omits markDirty"
+
+`tests/unit/capability-interfaces.test.js:127-128` says DialogueCapabilities
+and EventEngineCapabilities "intentionally omit markDirty — they are
+read-only or emit-only managers". EventEngineManager gets `markDirty`
+(`game-coordinator.js:546`, typedef `capabilities.js:613-625`) and writes
+`world.narrativeEvents`. Fix the comment.
+
+Found during the 2026-12-18 fix-architecture session (rethink of F-11).
