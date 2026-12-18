@@ -517,7 +517,7 @@
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {() => {debt: number, finance: import('@game/state/game-state').Finance | undefined}} getOwnState
+ * @property {() => {debt: number, finance: import('@game/state/game-state').Finance}} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
@@ -530,8 +530,6 @@
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
- * @property {(finance: import('@game/state/game-state').Finance) => void} initFinance
- *   Initializes state.player.finance when not yet set
  * @property {function(number): void} setDebt
  *   Stores state.player.debt; updateDebt announces it
  * @property {function(number): void} updateCredits

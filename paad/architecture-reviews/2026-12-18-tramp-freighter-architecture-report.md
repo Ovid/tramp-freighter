@@ -377,6 +377,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. When `player.finance` is absent, which the validator allows for old saves, the getter creates it with a checkpoint based on the current day and does not call `markDirty`. A reload before some unrelated change triggers a save recomputes the checkpoint from a later day. The literal it creates also duplicates the one in `initialization.js`.
 - **Evidence:** `src/game/state/managers/debt.js:31-54` (`getFinance`); `src/game/state/game-coordinator.js:636-638` (`initFinance`); `src/game/state/state-validators.js:738` (`isAbsentOr`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `if (player.finance)` (resync) and `|| null` (event map) guards
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 7d008208
 
 ### [F-23] A crash in an overlay panel takes down the whole game UI
 - **Category:** 20 Weak error handling strategy

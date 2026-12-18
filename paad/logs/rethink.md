@@ -1235,3 +1235,20 @@ Two premises held without being checked first. The coordinator's pirate branches
 - To see whether a proxy is in state, `structuredClone(game.state)` throws `DataCloneError`. That's a cheap probe.
 - Before ruling out a probe-everything test, check for a precedent that calls every method on a fresh game (`mutators-mark-dirty.test.js`).
 - "Nothing leaks" needs the writers checked too, not only the readers. Read their return statements.
+
+## 2026-12-18: fix-architecture F-22 (1 create `finance` at load in `addStateDefaults`, 2 keep lazy creation in `getFinance` plus `markDirty`)
+
+**Verdict:** Wrong reason, with Lucky alongside. Option 1 still holds, but I recommended it on the unstated assumption that it leaves the frozen safety-net tests passing. That is false: `debt-manager.test.js:834-845` deletes `finance` from a live game and calls `getDebtInfo()`. Under option 1 that throws at `debt.js:655`, and I had credited that test as F-22's safety net. It can only pass again if its setup goes through `restoreState`, which is a frozen-test change and needs the developer's yes. The other premises held but were only partly checked before I recommended, and the analyst settled them:
+- No migration creates `finance`. Saves from before commit 61d8dbe5 (1.0.0 to early 5.0.0) lack it and still load.
+- `restoreState` is the only load path, and `daysElapsed` is validated before `addStateDefaults` runs.
+- `TimeManager` sets the new day before the debt tick.
+- Nothing reads `finance` at load. So the checkpoint change is real: it is counted from the first read today, and from the load day under option 1.
+- `finance` can be required in the d.ts: tsc stays clean.
+- Option 2's `markDirty` never runs during render or restore.
+
+**Guidance for future sessions:**
+
+- Before recommending a fix, grep the tests you just credited as the safety net for the state the fix makes unreachable (`delete ...`, `= undefined`). A frozen test that builds that state on a live game will break.
+- When a getter lazily fills state, read when it is first called before describing the behaviour change. "Counted from the load day" was wrong: nothing reads it at load.
+- Use `git log -S` on a field to find the save versions that lack it, rather than assuming from the migration list.
+- Try a throw-on-absent probe in a scratch copy with the full suite. It finds every test that reaches the lazy path in one run.

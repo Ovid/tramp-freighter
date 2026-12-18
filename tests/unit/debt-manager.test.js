@@ -832,12 +832,13 @@ describe('Cole Debt System', () => {
 
   describe('Save/Load Compatibility', () => {
     it('initializes finance state when loading old save without it', () => {
-      // Simulate loading an old save that lacks player.finance
+      // Load an old save that lacks player.finance
       gsm.initNewGame();
-      delete gsm.state.player.finance;
+      const oldSave = JSON.parse(JSON.stringify(gsm.state));
+      delete oldSave.player.finance;
+      expect(gsm.restoreState(oldSave).success).toBe(true);
 
-      // The system should gracefully handle missing finance state
-      // by providing defaults when DebtManager methods are called
+      // The load fills in the starting finance record
       const info = gsm.getDebtInfo();
       expect(info).toEqual(
         expect.objectContaining({ debt: gsm.state.player.debt })

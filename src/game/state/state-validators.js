@@ -1,4 +1,5 @@
 import {
+  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
   FACTION_CONFIG,
@@ -274,6 +275,30 @@ export function createDefaultMissionState() {
     completionHistory: [],
     pendingFailureNotices: [],
     boardBans: {},
+  };
+}
+
+/**
+ * Cole's finance record as a game starts it. A save from before finance
+ * existed gets one at load, dated from the day it was loaded.
+ *
+ * @param {number} day - Day the record starts on; its first checkpoint
+ *   falls STARTING_CHECKPOINT_DAY days later
+ * @returns {import('@game/state/game-state').Finance}
+ */
+export function createDefaultFinance(day) {
+  return {
+    heat: COLE_DEBT_CONFIG.STARTING_HEAT,
+    lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
+    interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
+    lastInterestDay: 0,
+    nextCheckpoint: day + COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
+    totalBorrowed: 0,
+    totalRepaid: 0,
+    lastCheckpointRepaid: 0,
+    borrowedThisPeriod: false,
+    lastBorrowDay: null,
+    debtClearedBonusGiven: false,
   };
 }
 
@@ -1252,6 +1277,8 @@ export function addStateDefaults(state, systemData) {
 
   // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
+
+  state.player.finance ??= createDefaultFinance(state.player.daysElapsed);
 
   // Add lastBorrowDay to finance if missing (pre-early-repayment-fee saves)
   if (

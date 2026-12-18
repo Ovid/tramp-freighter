@@ -394,7 +394,7 @@ export const NEW_GAME_DEFAULTS = {
  */
 export const COLE_DEBT_CONFIG = {
   // Interest rates by heat tier
-  INTEREST_RATE: 0.03, // Keep for backward compat with getFinance init
+  INTEREST_RATE: 0.03, // The rate a new finance record starts with
   INTEREST_RATE_LOW: 0.03, // 0-20 heat: 3% (grace period)
   INTEREST_RATE_MEDIUM: 0.04, // 21-45 heat: 4%
   INTEREST_RATE_HIGH: 0.05, // 46-70 heat: 5%

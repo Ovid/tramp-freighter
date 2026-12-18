@@ -46,8 +46,8 @@ export interface PlayerState {
   pendingArrival: boolean;
   karma: number;
   factions: Factions;
-  /** The validator accepts saves without it; DebtManager.getFinance creates it on first use */
-  finance?: Finance;
+  /** The validator accepts saves without it; addStateDefaults fills it in at load */
+  finance: Finance;
 }
 
 export interface ShipState {

@@ -29,28 +29,7 @@ export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
 export class DebtManager extends BaseManager {
   /** @returns {import('@game/state/game-state').Finance} */
   getFinance() {
-    const ownState = this.capabilities.getOwnState();
-    if (!ownState.finance) {
-      /** @type {import('@game/state/game-state').Finance} */
-      const financeObj = {
-        heat: COLE_DEBT_CONFIG.STARTING_HEAT,
-        lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
-        interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
-        lastInterestDay: 0,
-        nextCheckpoint:
-          this.capabilities.getDaysElapsed() +
-          COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
-        totalBorrowed: 0,
-        totalRepaid: 0,
-        borrowedThisPeriod: false,
-        lastCheckpointRepaid: 0,
-        lastBorrowDay: null,
-        debtClearedBonusGiven: false,
-      };
-      this.capabilities.initFinance(financeObj);
-      return financeObj;
-    }
-    return ownState.finance;
+    return this.capabilities.getOwnState().finance;
   }
 
   getDebt() {

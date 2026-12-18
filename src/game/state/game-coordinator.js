@@ -634,9 +634,6 @@ export class GameCoordinator {
         debt: this.requireState().player.debt,
         finance: this.requireState().player.finance,
       }),
-      initFinance: (financeObj) => {
-        this.requireState().player.finance = financeObj;
-      },
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,

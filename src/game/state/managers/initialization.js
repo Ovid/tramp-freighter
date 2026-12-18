@@ -1,5 +1,4 @@
 import {
-  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
@@ -15,6 +14,7 @@ import {
   createDefaultDangerFlags,
   createDefaultDialogueState,
   createDefaultFactions,
+  createDefaultFinance,
   createDefaultMissionState,
   createDefaultNarrativeEvents,
   createDefaultStats,
@@ -93,19 +93,7 @@ export class InitializationManager {
       pendingArrival: false,
       karma: KARMA_CONFIG.INITIAL,
       factions: createDefaultFactions(),
-      finance: {
-        heat: COLE_DEBT_CONFIG.STARTING_HEAT,
-        lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
-        interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
-        lastInterestDay: 0,
-        nextCheckpoint: COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
-        totalBorrowed: 0,
-        totalRepaid: 0,
-        lastCheckpointRepaid: 0,
-        borrowedThisPeriod: false,
-        lastBorrowDay: null,
-        debtClearedBonusGiven: false,
-      },
+      finance: createDefaultFinance(0),
     };
   }
 
