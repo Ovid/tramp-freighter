@@ -1,5 +1,7 @@
 # React Migration Developer Guide
 
+> **Historical.** This guide records the migration as it was done. Since then `GameStateManager` became `GameCoordinator`, and the action hooks (`useGameAction`, `use*Actions`) were removed: components call the coordinator's methods on `useGame()`, e.g. `game.buyGood(goodType, qty)`. For current practice read `DEVELOPMENT.md`.
+
 ## Overview
 
 This guide helps new developers understand the React migration project for Tramp Freighter Blues. The migration transforms the UI layer from Vanilla JavaScript to React 18+ while preserving all game logic and Three.js rendering.
