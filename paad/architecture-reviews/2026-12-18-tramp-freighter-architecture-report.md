@@ -336,6 +336,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** The premise "no manager constructor calls a capability" was false: EncounterTriggerManager and QuestManager subscribed to events in their constructors, which was safe only because the event system is built first. Those subscriptions moved to a `start()` on each manager, which the coordinator calls once every manager exists (QuestManager first, keeping the old subscription order). `tests/unit/manager-constructors-call-no-capability.test.js` fails on a capability call in any manager constructor, and DEVELOPMENT.md states the rule. Construction order no longer matters. Not covered: the check is syntactic, so a constructor calling its own method that then calls a capability would pass. Today no constructor calls any method but `super`
 - **Status date:** 2026-12-18 UTC
+- **Status commit:** 27ff0544
 
 ### [F-15] The jump guard is a non-reentrant boolean
 - **Category:** 27 Temporal coupling
