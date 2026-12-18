@@ -769,7 +769,7 @@ export class DebtManager extends BaseManager {
     return { paid, addedToDebt };
   }
 
-  // Deep, because pendingFavor is nested and payloads skip readOnlyView
+  // A new copy each time, so subscribers see a changed favor as a new value
   emitFinanceChanged() {
     this.capabilities.emit(
       EVENT_NAMES.FINANCE_CHANGED,

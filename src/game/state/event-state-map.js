@@ -5,7 +5,9 @@ import { EVENT_NAMES } from '@game/event-names.js';
  *
  * Each entry maps an EVENT_NAME to a function (state) => value that extracts
  * the relevant slice of game state for that event. Used by useGameEvent to
- * initialize component state from the current game state.
+ * initialize component state from the current game state, and by the
+ * coordinator to re-emit every entry when a new or loaded state is
+ * installed, so an entry here is all a new state event needs.
  *
  * Events NOT listed here are "direct-data" events: they pass data through
  * the event payload rather than extracting from state (e.g., ENCOUNTER_TRIGGERED,

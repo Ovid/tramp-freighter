@@ -2,23 +2,12 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
-/**
- * Payloads of the events that carry their data directly instead of having
- * an EVENT_STATE_MAP entry. The hook returns null until the first emit.
- *
- * @typedef {{
- *   encounterTriggered: import('@game/state/game-state').EncounterData,
- *   narrativeEventTriggered: import('@game/state/game-state').NarrativeStep|null,
- *   saveFailed: {message: string},
- *   savesSuspended: {message: string},
- *   unexpectedError: {message: string},
- *   loadFailed: {message: string|null},
- * }} DirectEventPayloads
- */
+/** @typedef {import('@game/state/managers/event-system.js').EventPayloads} EventPayloads */
 
 // Event names arrive as plain strings, and direct-data events have no entry
 /** @type {Record<string, ((state: GameState) => unknown) | undefined>} */
@@ -28,7 +17,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  * A mapped event's state slice, which exists once a game is loaded.
  *
  * @template {keyof typeof EVENT_STATE_MAP} K
- * @typedef {ReturnType<(typeof EVENT_STATE_MAP)[K]>} MappedEventValue
+ * @typedef {EventPayloads[K]} MappedEventValue
  */
 
 /**
@@ -37,7 +26,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  * first emit, for a direct one.
  *
  * @template {string} K
- * @typedef {K extends keyof typeof EVENT_STATE_MAP ? MappedEventValue<K> | null : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
+ * @typedef {K extends keyof EventPayloads ? EventPayloads[K] | null : unknown} EventValue
  */
 
 /**
@@ -47,7 +36,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  * component model to the imperative GameCoordinator event system.
  *
  * The hook:
- * 1. Starts from a top-level copy of the event's state value
+ * 1. Starts from a read-only top-level copy of the event's state value
  * 2. Subscribes on mount, then re-reads in case the value changed in between
  * 3. Replaces its value with each event's payload, which re-renders
  * 4. Automatically unsubscribes on unmount
@@ -182,8 +171,9 @@ function createEventStore(game, eventName) {
 }
 
 /**
- * Read an event's current value as a top-level copy, so the first value
- * behaves like every emitted payload and never changes under a render.
+ * Read an event's current value as a read-only top-level copy. The copy
+ * never changes under a render, and the read-only view makes a write throw,
+ * as it does on every emitted payload.
  *
  * @param {GameCoordinator} game
  * @param {string} eventName - Event name
@@ -191,8 +181,10 @@ function createEventStore(game, eventName) {
  */
 function readCurrent(game, eventName) {
   const value = extractStateForEvent(eventName, game.getState());
-  if (Array.isArray(value)) return [...value];
-  if (value !== null && typeof value === 'object') return { ...value };
+  if (Array.isArray(value)) return readOnlyView([...value]);
+  if (value !== null && typeof value === 'object') {
+    return readOnlyView({ ...value });
+  }
   return value;
 }
 

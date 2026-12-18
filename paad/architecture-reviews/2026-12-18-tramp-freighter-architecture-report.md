@@ -278,10 +278,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The resync emitter `_emitAllStateEvents` and `EVENT_STATE_MAP` are separate lists, and they already differ: `INTELLIGENCE_CHANGED` appears only in the map, and the two read fuel capacity from different sources. Three tests catch any drift, so the cost is double maintenance for each new state event, not silent drift.
 - **Evidence:** `src/game/state/game-coordinator.js:878-927` (`_emitAllStateEvents`); `src/game/state/event-state-map.js:34,75`; `tests/unit/default-state-sources.test.js`, `tests/unit/state-shape-safety-net.test.js`, `tests/unit/event-state-map.test.js`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The F-2 fix removed `INTELLIGENCE_CHANGED`, so every map entry is now re-emitted and the two tests' `NEVER_EMITTED` exemptions are gone. The two lists are still kept by hand, and fuel capacity is still read from `state.ship.fuelCapacity` in the map (`event-state-map.js:34`) but from `shipManager.getFuelCapacity()` on resync (`game-coordinator.js:897`)
+- **Status:** Fixed
+- **Status reason:** `_emitAllStateEvents` now loops over `EVENT_STATE_MAP` and emits a JSON deep copy of each object payload, so the map is the only list, a new state event is one map entry, and fuel capacity is read from one source (`state.ship.fuelCapacity`, which load recomputes from the upgrades). The hand-written 23-emit list, its per-event copy rules and its unreachable slice guards are gone. Earlier partial fix: the F-2 fix removed `INTELLIGENCE_CHANGED` (57a13896)
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** 57a13896
+- **Status commit:** f1b72f36
 
 ### [F-10] The pending narrative event lives only in React, and `resolveNarrativeChoice` trusts whatever it is given
 - **Category:** 17 No clear ownership of data
@@ -362,6 +362,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Managers cannot write each other's slices, but React subscribers receive shallow copies whose nested arrays and records are the live ones. Only the useState lint and review keep a component from mutating game state through them. No component does so today.
 - **Evidence:** `src/game/state/managers/mission.js` (emits `{ ...missions }`); `src/game/state/game-coordinator.js:903-919`; `src/hooks/useGameEvent.js:68-79`; `src/game/state/managers/debt.js:792-796` ("payloads skip readOnlyView")
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `EventSystemManager.emit` hands every subscriber `readOnlyView(payload)`, so a write to any payload at any depth throws instead of reaching state (`tests/unit/event-payload-read-only.test.js`); `useGameEvent`'s first value, a top-level copy read before any event, is wrapped the same way (4bb9e7ca), so it matches every emitted payload. Views are cached per object, so re-render behaviour is unchanged (`tests/unit/use-game-event-nested-payload.test.jsx`, `use-game-event-fresh-payload.test.jsx`). The F-9 fix had already made the load/new-game resync emit deep copies. Two tests that proved isolation by writing to a payload now expect the write to throw
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 68922a08
 
 ### [F-18] Adding a save field touches several hand-kept places
 - **Category:** 9 Shotgun surgery
@@ -376,6 +380,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The emit side types only a few events, and the subscribe side asserts its types through `EventValue`. tsc therefore cannot check an emitter against what `useGameEvent` promises. The emitters sampled match today.
 - **Evidence:** `src/game/state/managers/event-system.js:9-13` (`EventPayloads`); `src/hooks/useGameEvent.js` (`EventValue`, `DirectEventPayloads`); `src/App.jsx:417` (hand cast)
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `EventPayloads` (`event-system.js`) is now the one payload declaration: every `EVENT_STATE_MAP` event typed as its extractor's return type, plus the direct-data and other typed events keyed by `EVENT_NAMES`. `EmitFn` and `useGameEvent`'s `EventValue`/`MappedEventValue` all read it, and `DirectEventPayloads` is gone, so tsc rejects an emitter that drifts from what subscribers are told (`tests/unit/event-payload-types.test.js`). No emitter needed changing. The `App.jsx` hand cast the evidence cites had already gone with the F-10 fix
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** c11f5ec2
 
 ### [F-20] Two warning conventions
 - **Category:** 34 Inconsistent error/logging conventions
@@ -406,7 +414,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Evidence:** `src/game/state/managers/debt.js:31-54` (`getFinance`); `src/game/state/game-coordinator.js:636-638` (`initFinance`); `src/game/state/state-validators.js:738` (`isAbsentOr`)
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `if (player.finance)` (resync) and `|| null` (event map) guards
+- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `|| null` guard in the event map
 - **Status date:** 2026-12-18 UTC
 - **Status commit:** 8881ab79
 
@@ -514,7 +522,7 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Hotspots
 
-1. `src/game/state/game-coordinator.js` — the composition root and facade. It holds the late-bound capability wiring (F-14), the hand-kept resync list (F-9), use-case logic (F-11, F-10), the test-only seam (F-26), and the strong points: the ownership wiring (S-1) and restore rollback (S-5, S-8).
+1. `src/game/state/game-coordinator.js` — the composition root and facade. It holds the late-bound capability wiring (F-14), use-case logic (F-11, F-10), the test-only seam (F-26), and the strong points: the ownership wiring (S-1) and restore rollback (S-5, S-8).
 2. `src/game/state/state-validators.js` — the save boundary. It holds the strongest resilience code (S-5, S-6) and is also where shotgun surgery lands (F-3, F-18); most recent `fix(save…)` commits touch it.
 3. `src/features/danger/` with `src/game/state/managers/danger.js`/`inspection.js`/`negotiation.js` — where UI previews and manager rules diverge (F-1, F-5) and where the orphaned Intel Offer contract lives (F-2).
 

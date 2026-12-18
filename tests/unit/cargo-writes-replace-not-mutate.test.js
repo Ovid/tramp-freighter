@@ -16,7 +16,7 @@ describe('Cargo writes replace the hold instead of editing it', () => {
     announced = [];
     hiddenAnnounced = 0;
     const keep = (hold) =>
-      announced.push({ hold, copy: structuredClone(hold) });
+      announced.push({ hold, copy: JSON.parse(JSON.stringify(hold)) });
     game.subscribe(EVENT_NAMES.CARGO_CHANGED, keep);
     game.subscribe(EVENT_NAMES.HIDDEN_CARGO_CHANGED, (hold) => {
       hiddenAnnounced++;

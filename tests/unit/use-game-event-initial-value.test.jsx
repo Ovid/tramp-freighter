@@ -45,6 +45,16 @@ describe('useGameEvent initial value', () => {
     expect(first.isActive).toBe(false);
   });
 
+  it('is read-only at the top level, like every emitted payload', () => {
+    const seen = vi.fn();
+    mount(<Probe eventName={EVENT_NAMES.DIALOGUE_CHANGED} onRender={seen} />);
+    const first = seen.mock.calls[0][0];
+
+    expect(() => {
+      first.isActive = true;
+    }).toThrow(TypeError);
+  });
+
   it('keeps arrays as arrays and numbers as numbers', () => {
     const cargo = vi.fn();
     const credits = vi.fn();
