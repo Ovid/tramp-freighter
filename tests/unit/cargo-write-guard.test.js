@@ -31,9 +31,9 @@ describe('Cargo write guard', () => {
     (field) => {
       const stack = { good: 'grain', qty: 2, buyPrice: 5, [field]: NaN };
       expect(() => game.updateCargo([stack])).toThrow(field);
-      expect(() =>
-        game.updateCargo([{ ...stack, [field]: Infinity }])
-      ).toThrow(field);
+      expect(() => game.updateCargo([{ ...stack, [field]: Infinity }])).toThrow(
+        field
+      );
     }
   );
 });
