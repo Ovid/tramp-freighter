@@ -152,3 +152,16 @@ Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-25-40-1e2cb6f2
 - **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
   - **Claim:** « J’use l’électronique » means "I damage electronics", and « me durent N jours » is stilted. Proposed « Je consomme … me tiennent N jours ».
   - **Why rejected:** the current French is also correct. Transitive « user » can mean "to consume", and « X unités me durent N jours » is idiomatic. What is left is a preference. The run at cba4f337 rejected the same claim.
+
+## ovid/event-price-balance at 6424e374, 2026-12-18
+
+Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-49-53-6424e374.md`
+
+### Rejected in full
+
+- **Logic & Correctness**, `src/features/missions/MissionCompleteNotifier.jsx:235-240, 264-268` (with `src/components/Modal.jsx:57-66, 99-101`)
+  - **Claim:** one Escape press or one backdrop click goes through `onClose={handleCollect}` and pays a job the player hasn't read, unlike the guarded Collect button.
+  - **Why rejected:** intended. 3d87edde says "Escape or a click outside the window collects too", and the window has no other way out, so a no-op `onClose` would trap the player. 72112f6b covers a repeating or held Enter, not a single deliberate Escape. The accidental cases (held Escape, double-click on the backdrop) are already ignored.
+- **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
+  - **Claim:** « J’use l’électronique » means wearing the electronics out, and « Je consomme » should replace it.
+  - **Why rejected:** transitive « user » also means to consume a supply (Larousse: « Consommer, dépenser une matière, un produit » ; Académie 9e: « Il use beaucoup d’essence »). Both readings fit the English, so it's a preference between two good translations.
