@@ -445,3 +445,52 @@ Possible fix: add an i18n section to `DEVELOPMENT.md` covering where keys
 live, how to add one in both languages, and which tests enforce it.
 
 Found during a pushback review of `README.md` on 2026-12-16.
+
+## The event bus skips a subscriber when one unsubscribes mid-dispatch
+
+`EventSystemManager.emit` (`src/game/state/managers/event-system.js`) runs
+`forEach` over the live subscriber array, and `unsubscribe` removes with
+`splice`. A subscriber that unsubscribes itself, or an earlier one, during
+dispatch makes the next subscriber be skipped for that emit. Every current
+unsubscribe is in an effect cleanup, so nothing triggers it today.
+
+The same file's comment and warning text (~line 60 and ~line 132) still say
+new events go in `constants.js`; they live in `event-names.js` now.
+
+Found during the 2026-12-18 architecture review.
+
+## A failed load re-runs the time trigger on the previous state
+
+When an emit throws during `restoreState` (`game-coordinator.js` ~839-841),
+the previous state is put back and re-emitted, `TIME_CHANGED` included. That
+runs the time trigger again on the previous state, after the incoming
+state's trigger may already have started an event and marked the save dirty.
+
+Found during the 2026-12-18 architecture review.
+
+## `completeMission` emits `CREDITS_CHANGED` twice
+
+`mission.js` (~283-286) emits `CREDITS_CHANGED` right after `updateCredits`,
+which already emitted it (`state.js` ~50). Subscribers run twice per job paid.
+
+Found during the 2026-12-18 architecture review.
+
+## The ownership table leaves out `player.pendingArrival`
+
+The state-slice ownership table in `src/game/state/capabilities.js` (~22-50)
+does not list `player.pendingArrival`, which NavigationManager writes
+(`game-coordinator.js` ~212).
+
+Found during the 2026-12-18 architecture review.
+
+## A throw partway through a jump leaves it half applied
+
+`SystemPanel.jsx` (~188-191) catches a jump failure with a generic toast;
+its comment admits "Location may already have changed: state updates before
+the animation". Fuel, time and location may be applied with no arrival.
+
+`SaveLoadManager._forceSave` (~121-124) also returns false without a log when
+there is no game state, so a dirty flag set before a game exists is dropped
+silently (probably harmless).
+
+Found during the 2026-12-18 architecture review.
