@@ -270,7 +270,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** The module-global graph had four readers, not one: Cole's favors (`debt.js`), the dock rumor (`narrative-events.js`), and, through `isWormholeConnected`, economic events (`game-events.js`) and Info Broker rumors (`game-information-broker.js`). The Debt, EventEngine, Events and InfoBroker managers now get `wormholeData` through their capabilities, as MissionManager already did, and each path calls `getWormholeGraph(starData, wormholeData)`; `isWormholeConnected`, `updateEvents`, `generateRumor` and `generateContent` take the map. `getDefaultGraph`, its three wrappers, `_resetCacheForTesting` and the static data imports are gone from `wormhole-graph.js`, so nothing can read the built-in map by default. The dock rumor's `reachableIds.delete(currentSystem)` was dead (the graph never lists the origin) and is removed. Two tests stopped mocking the data modules and left the internal-mocks LEGACY list (93 → 89 targets). A golden test pins the seeded favor picks on the real map, unchanged
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** e53d46e9
 
 ### [F-9] Two hand-kept lists map state to events
 - **Category:** 9 Shotgun surgery
@@ -434,6 +434,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The comment says the floors are "just under the measured coverage", but they trail it by 1.4 to 2.6 points and have not been raised since 9cbcb2ec. Data and locale modules, always at 100%, inflate the overall figure, so a logic file can lose coverage while the total barely moves.
 - **Evidence:** `vitest.config.js:45-51`, excerpt: "Floors just under the measured coverage" (97/93/92/97 against measured 98.4/95.1/94.6/98.4)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** `src/i18n/locales/**` (7,795 statements, always 100%, no logic) is excluded from coverage; `src/game/data/**` stays in because its generators hold logic. `src/game/state/**` has its own floor, 99/96.5/99/99 against measured 99.7/98.3/99.2/99.7. Vitest leaves glob-matched files out of the global figures, so the global floor now covers everything else: 97.3/93/88.7/97.3 against measured 97.8/93.4/89.2/97.8. The global function floor is numerically lower than before, but it now measures a set that game state no longer props up. Setting the state function floor to 100 fails the run, so the glob is enforced. A per-file floor was not added: dev-only panels and UI callbacks sit far below any useful per-file threshold
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-26] A test-only seam in the production constructor
 - **Category:** 23 Dependency injection misuse
