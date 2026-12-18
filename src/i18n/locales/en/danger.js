@@ -337,9 +337,6 @@ export default {
   'danger.negotiation.positionHeading': 'Your Position',
   'danger.negotiation.cargoValueLabel': 'Cargo value:',
   'danger.negotiation.outlawStandingLabel': 'Outlaw Standing:',
-  'danger.negotiation.intelLabel': 'Available Intel:',
-  'danger.negotiation.intelYes': 'Yes',
-  'danger.negotiation.intelNone': 'None',
   'danger.negotiation.optionsHeading': 'Dialogue Options',
   'danger.negotiation.counterName': 'Counter-Proposal',
   'danger.negotiation.counterType': 'Bargaining',
@@ -356,18 +353,6 @@ export default {
     'Pirates show sympathy, allow free passage',
   'danger.negotiation.medicineFailure':
     "Pirates don't believe you, demand original tribute",
-  'danger.negotiation.intelName': 'Intelligence Offer',
-  'danger.negotiation.intelType': 'Information',
-  'danger.negotiation.intelQuote':
-    '"I might have information about other ships in the area... valuable cargo routes, if you\'re interested in a trade."',
-  'danger.negotiation.acceptanceChanceLabel': 'Acceptance Chance:',
-  'danger.negotiation.intelRequirement': 'Market intelligence data',
-  'danger.negotiation.intelSuccess':
-    'Pirates accept intel, allow passage, {rep} outlaw reputation',
-  'danger.negotiation.intelFailure':
-    'Pirates suspicious of intel quality, +{threat}% threat',
-  'danger.negotiation.intelRisk':
-    'If discovered later: {rep} reputation with authorities',
   'danger.negotiation.acceptName': 'Accept Demand',
   'danger.negotiation.acceptCargoQuote':
     '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."',
@@ -380,7 +365,7 @@ export default {
   'danger.negotiation.cantPayOutcome':
     'Pirates may kidnap a passenger or damage the ship',
   'danger.negotiation.say':
-    'Say: "{option, select, counter_proposal {How about something more reasonable?} medicine_claim {I\'m carrying medical supplies...} intel_offer {I have information you might want...} accept_demand {Alright, you\'ve got me.} other {Continue negotiation}}"',
+    'Say: "{option, select, counter_proposal {How about something more reasonable?} medicine_claim {I\'m carrying medical supplies...} accept_demand {Alright, you\'ve got me.} other {Continue negotiation}}"',
   'danger.negotiation.selectPrompt':
     'Choose your words carefully - your life may depend on it',
   'danger.outcome.closeLabel': 'Close encounter outcome',
@@ -392,7 +377,7 @@ export default {
   'danger.outcome.failure': 'Failure',
   'danger.outcome.choiceLabel': 'Your Choice:',
   'danger.outcome.choice':
-    '{choice, select, accept_demand {Accept Demand} acknowledge {Acknowledge} bribe {Bribe} call_for_help {Call For Help} cooperate {Cooperate} counter_proposal {Counter Proposal} distress_call {Distress Call} dump_cargo {Dump Cargo} emergency_restart {Emergency Restart} evasive {Evasive} fight {Fight} flee {Flee} ignore {Ignore} intel_offer {Intel Offer} jury_rig {Jury Rig} loot {Loot} medicine_claim {Medicine Claim} negotiate {Negotiate} respond {Respond} return_fire {Return Fire} surrender {Surrender} other {Unknown}}',
+    '{choice, select, accept_demand {Accept Demand} acknowledge {Acknowledge} bribe {Bribe} call_for_help {Call For Help} cooperate {Cooperate} counter_proposal {Counter Proposal} distress_call {Distress Call} dump_cargo {Dump Cargo} emergency_restart {Emergency Restart} evasive {Evasive} fight {Fight} flee {Flee} ignore {Ignore} jury_rig {Jury Rig} loot {Loot} medicine_claim {Medicine Claim} negotiate {Negotiate} respond {Respond} return_fire {Return Fire} surrender {Surrender} other {Unknown}}',
   'danger.outcome.resolved': 'Encounter resolved.',
   'danger.outcome.consequencesHeading': 'Consequences',
   'danger.outcome.resourcesHeading': 'Ship & Resources',

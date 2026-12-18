@@ -205,6 +205,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** The panel shows the option only when `INTELLIGENCE_CHANGED` yields a non-empty `world.intelligence`, while the resolver gates on `world.flags.hasPriorIntel`. No code writes either key or emits the event, and neither slice is in the ownership table. The player never sees the Intel Offer, and writing just one of the keys would not enable it. This is already on the backlog (commit 880044ee); what this report adds is the structural cause, one concept stored under two unrelated keys.
 - **Evidence:** `src/features/danger/NegotiationPanel.jsx:54,71` (`useInGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED)`, `hasIntelligence`); `src/game/state/event-state-map.js:75`, excerpt: "`state.world.intelligence || {}`"; `src/game/state/managers/negotiation.js:250-252`; `src/game/state/game-state.d.ts:110-113` ("nothing writes it yet")
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Removed the unreachable Intel Offer: the panel option and status line, `intel_offer` from the negotiation choices, `resolveIntelOffer`, `NEGOTIATION_CONFIG.INTEL_OFFER`, the `getHasPriorIntel` capability, `INTELLIGENCE_CHANGED` and its map entry, `world.intelligence`/`world.flags` from the d.ts, and their catalog keys. A future intel feature starts from a design with one owned key and a writer
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-3] The save validator's encounter-type list is maintained by hand
 - **Category:** 9 Shotgun surgery
@@ -258,6 +262,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The resync emitter `_emitAllStateEvents` and `EVENT_STATE_MAP` are separate lists, and they already differ: `INTELLIGENCE_CHANGED` appears only in the map, and the two read fuel capacity from different sources. Three tests catch any drift, so the cost is double maintenance for each new state event, not silent drift.
 - **Evidence:** `src/game/state/game-coordinator.js:878-927` (`_emitAllStateEvents`); `src/game/state/event-state-map.js:34,75`; `tests/unit/default-state-sources.test.js`, `tests/unit/state-shape-safety-net.test.js`, `tests/unit/event-state-map.test.js`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Partially fixed
+- **Status reason:** The F-2 fix removed `INTELLIGENCE_CHANGED`, so every map entry is now re-emitted and the two tests' `NEVER_EMITTED` exemptions are gone. The two lists are still kept by hand, and fuel capacity is still read from `state.ship.fuelCapacity` in the map (`event-state-map.js:34`) but from `shipManager.getFuelCapacity()` on resync (`game-coordinator.js:897`)
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** pending
 
 ### [F-10] The pending narrative event lives only in React, and `resolveNarrativeChoice` trusts whatever it is given
 - **Category:** 17 No clear ownership of data

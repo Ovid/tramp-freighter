@@ -123,11 +123,6 @@ export default {
     'Pirates acknowledged your medicine but still demanded payment. {demand}',
   'game.negotiation.medicineDemand':
     'Pirates acknowledged your medicine but still demanded payment.',
-  'game.negotiation.noIntel': 'You have nothing the pirates want.',
-  'game.negotiation.intelAccepted':
-    'Pirates accepted your intelligence and let you pass. Your cooperation was noted.',
-  'game.negotiation.intelRejected':
-    'Pirates rejected your intelligence offer and became suspicious.',
   'game.negotiation.tributePaid':
     'Paid the pirates their demanded tribute and continued safely.',
   'game.negotiation.creditDemand':

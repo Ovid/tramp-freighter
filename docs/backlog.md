@@ -217,22 +217,6 @@ about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
 
-## The pirate Intel Offer option can never appear
-
-`NegotiationPanel.jsx` shows the Intel Offer choice only when
-`useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED)` returns a non-empty object.
-Nothing writes `state.world.intelligence` and nothing emits
-`INTELLIGENCE_CHANGED`, so the panel always gets `{}` from the
-`event-state-map.js` extractor. The resolver, `resolveIntelOffer` in
-`negotiation.js`, separately requires `world.flags.hasPriorIntel`, which
-nothing sets either. The option is unreachable end to end.
-
-Possible fix: decide what "having intel" means (for example, a purchase from
-the information broker), set one flag for it, and have both the panel and
-the resolver read that flag. Or remove the option.
-
-Found while typing `event-state-map.js`.
-
 ## The pre-Tanaka hint loses to Barnard's first-visit event
 
 On the first Barnard's Star dock, `dock_barnards_first` and
@@ -270,27 +254,6 @@ a Cole favor's Cole reputation and heat. `failMission`
 matters only once one does.
 
 Found during UAT of `ovid/backlog` on 2026-12-03; narrowed on 2026-12-14.
-
-## Intel Offer copy promises effects the resolver never applies
-
-Adds to "The pirate Intel Offer option can never appear". If the option is
-ever reached, `NegotiationPanel.jsx` (~lines 308-326) promises "+15% threat"
-on failure and "-10 authorities if discovered later". `resolveIntelOffer`
-(`negotiation.js` ~258-274) applies -10 authorities at once on failure,
-never applies `SUSPICIOUS_STRENGTH_INCREASE`, and returns no `escalate` flag,
-so a failed offer ends the encounter with no other cost. There is no
-later-discovery mechanism, and `SUCCESS_REP_PENALTY` is used on the failure
-branch, against its name and comment. Fix together with the reachability
-entry.
-
-A flat "+15%" no longer fits the threat model: only a failed
-counter-proposal escalates, raising the crew one tier, and the tier's
-`THREAT_STRENGTH` sets the odds (10 points per step, nothing against a
-Dangerous crew). Decide the rule (escalate per choice, or fix the text)
-before changing either.
-
-First found while fixing dedup finding I9 on 2026-11-30; found again during
-rethink of the customs/pirate reputation balance, 2026-12-03.
 
 ## Achievements stats colours come from the epilogue's stat rows
 

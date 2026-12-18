@@ -28,8 +28,7 @@ describe('Negotiation Outcomes Property Tests', () => {
    *
    * For any negotiation encounter and choice, the outcome should match the configured
    * values: counter-proposal (60% base, 10% cargo on success), medicine claim (40% sympathy
-   * if medicine in cargo), intel offer (requires prior intel, +3 outlaw rep for cooperating
-   * with pirates), accept demand (20% cargo).
+   * if medicine in cargo), accept demand (20% cargo).
    */
   it('should produce valid negotiation outcomes for all choices', () => {
     fc.assert(
@@ -46,7 +45,7 @@ describe('Negotiation Outcomes Property Tests', () => {
           name: fc.string({ minLength: 1, maxLength: 30 }),
           demandPercent: fc.integer({ min: 10, max: 50 }),
         }),
-        // Generate random negotiation choices (excluding intel_offer for now due to complexity)
+        // Generate random negotiation choices
         fc.constantFrom('counter_proposal', 'medicine_claim', 'accept_demand'),
         // Generate random cargo (including medicine for medicine claim tests)
         fc.array(

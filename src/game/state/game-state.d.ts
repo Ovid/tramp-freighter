@@ -107,10 +107,6 @@ export interface WorldState {
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
   openEncounter: OpenEncounter | null;
-  /** Read for the pirate Intel Offer, but nothing writes it yet (see docs/backlog.md) */
-  intelligence?: Record<string, unknown>;
-  /** Read for the same Intel Offer; nothing writes it yet either */
-  flags?: { hasPriorIntel?: boolean };
 }
 
 export interface NPCState {

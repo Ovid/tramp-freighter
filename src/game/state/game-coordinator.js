@@ -447,8 +447,6 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getCredits: () => this.requireState().player.credits,
       getActiveMissions: () => this.requireState().missions?.active,
-      getHasPriorIntel: () =>
-        this.requireState().world?.flags?.hasPriorIntel || false,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),

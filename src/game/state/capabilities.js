@@ -83,7 +83,6 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
- * @property {function(): boolean} getHasPriorIntel
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
