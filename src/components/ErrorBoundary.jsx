@@ -25,15 +25,22 @@ import styles from './ErrorBoundary.module.css';
  * @param {Error|null} props.error
  * @param {React.ErrorInfo|null} props.errorInfo
  * @param {() => void} props.onReload
+ * @param {(() => void)|undefined} props.onClose
  */
-function ErrorFallback({ error, errorInfo, onReload }) {
+function ErrorFallback({ error, errorInfo, onReload, onClose }) {
   const t = useT();
   return (
     <div className={styles.fallback}>
       <h2 className={styles.heading}>
         {t('components.errorBoundary.heading')}
       </h2>
-      <p className={styles.message}>{t('components.errorBoundary.message')}</p>
+      <p className={styles.message}>
+        {t(
+          onClose
+            ? 'components.errorBoundary.closeMessage'
+            : 'components.errorBoundary.message'
+        )}
+      </p>
       {error && (
         <div className={styles.errorBox}>
           <strong>{t('components.errorBoundary.errorLabel')}</strong>{' '}
@@ -50,9 +57,16 @@ function ErrorFallback({ error, errorInfo, onReload }) {
           )}
         </div>
       )}
-      <button onClick={onReload} className={styles.reload}>
-        {t('components.errorBoundary.reload')}
-      </button>
+      {/* No arguments: a close handler can read the click event as its own */}
+      {onClose ? (
+        <button onClick={() => onClose()} className={styles.reload}>
+          {t('components.errorBoundary.close')}
+        </button>
+      ) : (
+        <button onClick={onReload} className={styles.reload}>
+          {t('components.errorBoundary.reload')}
+        </button>
+      )}
     </div>
   );
 }
@@ -66,7 +80,11 @@ function ErrorFallback({ error, errorInfo, onReload }) {
  * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
  */
 export class ErrorBoundary extends React.Component {
-  /** @param {{children?: React.ReactNode}} props */
+  /**
+   * @param {{children?: React.ReactNode, onClose?: () => void}} props
+   *   onClose: offered in place of Reload, for an overlay the player can
+   *   close and keep playing without
+   */
   constructor(props) {
     super(props);
     /** @type {{hasError: boolean, error: Error|null, errorInfo: React.ErrorInfo|null}} */
@@ -119,6 +137,7 @@ export class ErrorBoundary extends React.Component {
           error={this.state.error}
           errorInfo={this.state.errorInfo}
           onReload={this.handleReload}
+          onClose={this.props.onClose}
         />
       );
     }

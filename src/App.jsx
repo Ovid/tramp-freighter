@@ -536,12 +536,18 @@ export default function App({ devMode = false }) {
                         />
                       )}
                       {/* Panel container displayed alongside station menu */}
+                      {/* Keyed so a crash doesn't follow the player to the next panel */}
                       {activePanel && (
-                        <PanelContainer
-                          activePanel={activePanel}
-                          npcId={activePanelNpcId}
+                        <ErrorBoundary
+                          key={`${activePanel}:${activePanelNpcId}`}
                           onClose={handleClosePanel}
-                        />
+                        >
+                          <PanelContainer
+                            activePanel={activePanel}
+                            npcId={activePanelNpcId}
+                            onClose={handleClosePanel}
+                          />
+                        </ErrorBoundary>
                       )}
                     </>
                   )}
@@ -565,17 +571,24 @@ export default function App({ devMode = false }) {
 
                   {/* Dev admin panel (only rendered in dev mode when open) */}
                   {import.meta.env.DEV && devMode && showDevAdmin && (
-                    <DevAdminPanel onClose={handleCloseDevAdmin} />
+                    <ErrorBoundary onClose={handleCloseDevAdmin}>
+                      <DevAdminPanel onClose={handleCloseDevAdmin} />
+                    </ErrorBoundary>
                   )}
 
                   {/* System panel (rendered when viewing a system) */}
                   {showSystemPanel && (
-                    <SystemPanel
-                      viewingSystemId={viewingSystemId}
+                    <ErrorBoundary
+                      key={viewingSystemId}
                       onClose={handleCloseSystemPanel}
-                      onJumpStart={handleJumpStart}
-                      onJumpComplete={handleJumpComplete}
-                    />
+                    >
+                      <SystemPanel
+                        viewingSystemId={viewingSystemId}
+                        onClose={handleCloseSystemPanel}
+                        onJumpStart={handleJumpStart}
+                        onJumpComplete={handleJumpComplete}
+                      />
+                    </ErrorBoundary>
                   )}
 
                   {/* Encounter and outcome panels */}
@@ -638,20 +651,28 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* Narrative event overlay (renders on top of any view mode) */}
+                  {/* No Close: the event stays pending in the game and in the
+                      save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
-                    <NarrativeEventPanel
-                      // Remount per event: the panel copies its event into state
-                      key={narrativeCount}
-                      event={activeNarrativeEvent}
-                      onClose={handleNarrativeClose}
-                    />
+                    // Remount per event: the panel copies its event into state
+                    <ErrorBoundary key={narrativeCount}>
+                      <NarrativeEventPanel
+                        event={activeNarrativeEvent}
+                        onClose={handleNarrativeClose}
+                      />
+                    </ErrorBoundary>
                   )}
 
-                  <InstructionsModal
-                    isOpen={showInstructions}
-                    onClose={() => setShowInstructions(false)}
-                    shipName={shipName}
-                  />
+                  {/* Mounted only while open, so its boundary starts clean each time */}
+                  {showInstructions && (
+                    <ErrorBoundary>
+                      <InstructionsModal
+                        isOpen
+                        onClose={() => setShowInstructions(false)}
+                        shipName={shipName}
+                      />
+                    </ErrorBoundary>
+                  )}
                 </main>
               </StarmapProvider>
 

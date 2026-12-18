@@ -6,6 +6,18 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
+## A narrative event that crashes its panel crashes it again after Reload
+
+Found while fixing architecture flaw F-23 (2026-12-18). The current narrative
+lives in the game (`EventEngineManager`, `pending` in the save), and the only
+way to leave it is `resolveNarrativeChoice`. If `NarrativeEventPanel` throws
+while rendering, its error boundary (`src/App.jsx`) can offer only Reload,
+and the reload loads the same pending event, so the player is stuck.
+
+Possible fix: a coordinator method that drops the current narrative without
+a choice (marking it fired so it doesn't come back), then give the narrative
+boundary a Close that calls it.
+
 ## Economic events: at most one new event per type per day
 
 In `EconomicEventsSystem.updateEvents` (`src/game/game-events.js`), the

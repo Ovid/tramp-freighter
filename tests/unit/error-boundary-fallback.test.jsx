@@ -57,4 +57,21 @@ describe('ErrorBoundary fallback', () => {
 
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it('with onClose, Close replaces Reload and calls it with no arguments', () => {
+    const onClose = vi.fn();
+    render(
+      <ErrorBoundary onClose={onClose}>
+        <Boom />
+      </ErrorBoundary>
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Reload Application' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledWith();
+    expect(reload).not.toHaveBeenCalled();
+  });
 });
