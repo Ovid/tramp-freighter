@@ -22,7 +22,9 @@ need a wormhole connection (`game-navigation.js`).
 
 Rumors (the best-price rumor and the event hint) and economic events consider
 only systems with at least one wormhole connection, using
-`getConnectedSystems(id).length > 0` from `src/game/utils/wormhole-graph.js`.
+`isWormholeConnected(id, starData, wormholeData)` from
+`src/game/utils/wormhole-graph.js`, with the star and wormhole data taken from
+the game, not imported.
 `isCompanion` is used for display only (map, Find Star, SystemPanel).
 
 ## Alternatives rejected
