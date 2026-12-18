@@ -199,3 +199,16 @@ No findings rejected: the verifier confirmed all 4 findings.
   - **Where:** `src/game/state/managers/trading.js:126-129` (`buyGood`)
   - **Claim:** `buyGood` deducts credits before `updateCargo`, which contradicts its own comment "Throw before any credits move".
   - **Why rejected:** the comment covers only the unknown-current-system throw just below it, and that throw does come before any credits move. The ordering problem itself is kept in S1.
+
+## ovid/architecture @ 989be5d5 — 2026-12-18
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-18-21-11-03-989be5d5.md`
+
+- **Lens:** Spec Compliance B
+  - **Where:** `src/game/engine/scene.js:4-5, 79-80`
+  - **Claim:** the starmap scene still draws lanes from the built-in `STAR_DATA`/`WORMHOLE_DATA`, contradicting F-8's "nothing can read the built-in map by default".
+  - **Why rejected:** that Status sentence is scoped to `wormhole-graph.js`, and F-8 concerns gameplay lookups (favors, rumors, events), not rendering. Production uses no other map.
+- **Lens:** Spec Compliance A
+  - **Where:** `paad/architecture-reviews/2026-12-18-tramp-freighter-architecture-report.md:420-430` (F-24)
+  - **Claim:** F-24 is marked Fixed although jscpd still covers only `src`.
+  - **Why rejected:** F-24 is titled "Test helpers that knip can't see". Those helpers are deleted and knip now scans `tests/**`. The Status reason gives figures for why jscpd stays on `src`. The record is accurate.
