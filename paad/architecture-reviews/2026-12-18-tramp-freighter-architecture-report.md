@@ -281,7 +281,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `_emitAllStateEvents` now loops over `EVENT_STATE_MAP` and emits a JSON deep copy of each object payload, so the map is the only list, a new state event is one map entry, and fuel capacity is read from one source (`state.ship.fuelCapacity`, which load recomputes from the upgrades). The hand-written 23-emit list, its per-event copy rules and its unreachable slice guards are gone. Earlier partial fix: the F-2 fix removed `INTELLIGENCE_CHANGED` (57a13896)
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** e780539b
+- **Status commit:** f1b72f36
 
 ### [F-10] The pending narrative event lives only in React, and `resolveNarrativeChoice` trusts whatever it is given
 - **Category:** 17 No clear ownership of data
