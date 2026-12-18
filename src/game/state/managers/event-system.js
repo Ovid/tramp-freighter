@@ -89,7 +89,6 @@ export class EventSystemManager {
    *   - factionRepChanged: (Object) - Faction reputation object with authorities, outlaws, etc.
    *   - encounterTriggered: (Object) - Danger system encounter event with type and encounter data
    *   - karmaChanged: (number) - Player karma value for reputation and encounter outcomes
-   *   - intelligenceChanged: (Object) - Information broker intelligence database
    * @param {EventCallback<K>} callback - Function to call when event occurs, receives event data as parameter
    */
   subscribe(eventType, callback) {
