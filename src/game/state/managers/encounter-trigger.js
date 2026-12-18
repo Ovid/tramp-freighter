@@ -33,7 +33,7 @@ import { BaseManager } from './base-manager.js';
  * EventEngineManager, which shows each in turn.
  *
  * Passing time and clearing debt are picked up from the event bus. Jumps and
- * docks are not: NavigationManager calls beginJump/endJump around a jump's
+ * docks are not: NavigationManager holds time checks around a jump's
  * state updates and completeJump once location and wear are applied, and
  * calls completeDock once DOCKED listeners (quest docking work) have run, so
  * each check runs at a point the caller states rather than in subscription
@@ -45,10 +45,10 @@ export class EncounterTriggerManager extends BaseManager {
   /** @param {import('@game/state/capabilities.js').EncounterTriggerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
-    this.jumpInProgress = false;
+    this.timeChecksHeld = false;
 
     capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
-      if (this.jumpInProgress) return;
+      if (this.timeChecksHeld) return;
       const state = capabilities.getState();
       if (!state) return;
       this.trigger('time', { system: state.player.currentSystem });
@@ -69,15 +69,22 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
-   * Suppresses time-triggered checks until endJump, so the time a jump takes
-   * is checked once, at the destination, by completeJump.
+   * Returns what `work` returns. Time-triggered checks are skipped while it
+   * runs and the hold before it is restored after, even if it throws, so a
+   * hold inside a hold releases only when the outer one ends.
+   *
+   * @template T
+   * @param {() => T} work
+   * @returns {T}
    */
-  beginJump() {
-    this.jumpInProgress = true;
-  }
-
-  endJump() {
-    this.jumpInProgress = false;
+  withTimeChecksHeld(work) {
+    const wasHeld = this.timeChecksHeld;
+    this.timeChecksHeld = true;
+    try {
+      return work();
+    } finally {
+      this.timeChecksHeld = wasHeld;
+    }
   }
 
   /**

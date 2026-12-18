@@ -189,9 +189,6 @@ export function buildDebtCapabilities(gsm) {
       debt: gsm.state.player.debt,
       finance: gsm.state.player.finance,
     }),
-    initFinance: (financeObj) => {
-      gsm.state.player.finance = financeObj;
-    },
     getDaysElapsed: () => gsm.state.player.daysElapsed,
     getGameSeed: () => gsm.state.meta?.seed ?? '',
     getCredits: () => gsm.state.player.credits,

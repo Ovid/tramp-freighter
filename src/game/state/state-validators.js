@@ -1,4 +1,5 @@
 import {
+  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
   FACTION_CONFIG,
@@ -60,12 +61,16 @@ const isOrphanedMissionGood = (stack) =>
 // Quest rewards live outside the shop list but are still real installed upgrades.
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
 
-const ENCOUNTER_TYPES = [
-  'pirate',
-  'inspection',
-  'mechanical_failure',
-  'distress_call',
-];
+// Keyed by the EncounterData union, so tsc fails until a new encounter kind
+// is listed here too; otherwise a save taken during it would be rejected
+/** @type {Record<import('@game/state/game-state').EncounterData['type'], true>} */
+const ENCOUNTER_TYPE_SET = {
+  pirate: true,
+  inspection: true,
+  mechanical_failure: true,
+  distress_call: true,
+};
+const ENCOUNTER_TYPES = Object.keys(ENCOUNTER_TYPE_SET);
 // Only a pirate leaves 'initial', so its phases are every phase there is
 const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
 
@@ -278,6 +283,30 @@ export function createDefaultMissionState() {
 }
 
 /**
+ * Cole's finance record as a game starts it. A save from before finance
+ * existed gets one at load, dated from the day it was loaded.
+ *
+ * @param {number} day - Day the record starts on; its first checkpoint
+ *   falls STARTING_CHECKPOINT_DAY days later
+ * @returns {import('@game/state/game-state').Finance}
+ */
+export function createDefaultFinance(day) {
+  return {
+    heat: COLE_DEBT_CONFIG.STARTING_HEAT,
+    lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
+    interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
+    lastInterestDay: 0,
+    nextCheckpoint: day + COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
+    totalBorrowed: 0,
+    totalRepaid: 0,
+    lastCheckpointRepaid: 0,
+    borrowedThisPeriod: false,
+    lastBorrowDay: null,
+    debtClearedBonusGiven: false,
+  };
+}
+
+/**
  * Default shapes for the save subtrees below. New games and loaded saves both
  * build from these, so a key added here reaches old saves too.
  */
@@ -397,42 +426,58 @@ function findStackProblem(value, at) {
 
   // Accept both old and new field names for price
   const hasPrice =
-    typeof stack.buyPrice === 'number' ||
-    typeof stack.purchasePrice === 'number';
+    Number.isFinite(stack.buyPrice) || Number.isFinite(stack.purchasePrice);
   if (!hasPrice) return `${at} has no numeric buyPrice`;
   // The rename keeps a present buyPrice, so a numeric purchasePrice beside a
   // junk one would not replace it
-  if (stack.buyPrice !== undefined && typeof stack.buyPrice !== 'number') {
+  if (stack.buyPrice !== undefined && !Number.isFinite(stack.buyPrice)) {
     return `${at}.buyPrice is not a number`;
   }
 
   // Purchase metadata is optional - will be initialized if missing
   // Accept both old and new field names
-  if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
+  if (stack.buySystem !== undefined && !Number.isFinite(stack.buySystem)) {
     return `${at}.buySystem is not a number`;
   }
   if (
     stack.purchaseSystem !== undefined &&
-    typeof stack.purchaseSystem !== 'number'
+    !Number.isFinite(stack.purchaseSystem)
   ) {
     return `${at}.purchaseSystem is not a number`;
   }
   if (stack.salvaged !== undefined && stack.salvaged !== true) {
     return `${at}.salvaged is not true`;
   }
-  if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
+  if (stack.buyDate !== undefined && !Number.isFinite(stack.buyDate)) {
     return `${at}.buyDate is not a number`;
   }
-  if (
-    stack.purchaseDay !== undefined &&
-    typeof stack.purchaseDay !== 'number'
-  ) {
+  if (stack.purchaseDay !== undefined && !Number.isFinite(stack.purchaseDay)) {
     return `${at}.purchaseDay is not a number`;
   }
   if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
     return `${at}.missionId is not a string`;
   }
   return null;
+}
+
+/**
+ * Throws on a stack the loader would reject, so a caller's bug fails at the
+ * write that caused it instead of making the next load refuse the save.
+ *
+ * @param {Array<{good: string, qty: number, buyPrice: number}>} hold
+ * @param {string} holdName - Where the stacks are going, for the message
+ */
+export function refuseUnloadableStacks(hold, holdName) {
+  hold.forEach((stack, i) => {
+    const at = `${holdName}[${i}]`;
+    // The loader also accepts the old purchasePrice name because it renames
+    // it; a write skips that rename, and screens read buyPrice
+    const problem = findStackProblem(stack, at);
+    if (problem) throw new Error(`Refused cargo write: ${problem}`);
+    if (!Number.isFinite(stack.buyPrice)) {
+      throw new Error(`Refused cargo write: ${at} has no numeric buyPrice`);
+    }
+  });
 }
 
 // Load failure reasons for the log and bug reports. The title screen shows
@@ -1252,6 +1297,8 @@ export function addStateDefaults(state, systemData) {
 
   // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
+
+  state.player.finance ??= createDefaultFinance(state.player.daysElapsed);
 
   // Add lastBorrowDay to finance if missing (pre-early-repayment-fee saves)
   if (

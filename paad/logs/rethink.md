@@ -1235,3 +1235,47 @@ Two premises held without being checked first. The coordinator's pirate branches
 - To see whether a proxy is in state, `structuredClone(game.state)` throws `DataCloneError`. That's a cheap probe.
 - Before ruling out a probe-everything test, check for a precedent that calls every method on a fresh game (`mutators-mark-dirty.test.js`).
 - "Nothing leaks" needs the writers checked too, not only the readers. Read their return statements.
+
+## 2026-12-18: fix-architecture F-22 (1 create `finance` at load in `addStateDefaults`, 2 keep lazy creation in `getFinance` plus `markDirty`)
+
+**Verdict:** Wrong reason, with Lucky alongside. Option 1 still holds, but I recommended it on the unstated assumption that it leaves the frozen safety-net tests passing. That is false: `debt-manager.test.js:834-845` deletes `finance` from a live game and calls `getDebtInfo()`. Under option 1 that throws at `debt.js:655`, and I had credited that test as F-22's safety net. It can only pass again if its setup goes through `restoreState`, which is a frozen-test change and needs the developer's yes. The other premises held but were only partly checked before I recommended, and the analyst settled them:
+- No migration creates `finance`. Saves from before commit 61d8dbe5 (1.0.0 to early 5.0.0) lack it and still load.
+- `restoreState` is the only load path, and `daysElapsed` is validated before `addStateDefaults` runs.
+- `TimeManager` sets the new day before the debt tick.
+- Nothing reads `finance` at load. So the checkpoint change is real: it is counted from the first read today, and from the load day under option 1.
+- `finance` can be required in the d.ts: tsc stays clean.
+- Option 2's `markDirty` never runs during render or restore.
+
+**Guidance for future sessions:**
+
+- Before recommending a fix, grep the tests you just credited as the safety net for the state the fix makes unreachable (`delete ...`, `= undefined`). A frozen test that builds that state on a live game will break.
+- When a getter lazily fills state, read when it is first called before describing the behaviour change. "Counted from the load day" was wrong: nothing reads it at load.
+- Use `git log -S` on a field to find the save versions that lack it, rather than assuming from the migration list.
+- Try a throw-on-absent probe in a scratch copy with the full suite. It finds every test that reaches the lazy path in one run.
+
+## 2026-12-18: fix-architecture F-3 (1 a `Record<EncounterData['type'], true>` the validator's list is derived from, 2 a data-driven test over the danger-event generators)
+
+**Verdict:** Lucky. All premises hold, but five were asserted before they were checked:
+- `Object.keys` gives the same strings and typechecks.
+- `make all` runs `tsc -p jsconfig.json` (`Makefile:41-42`, `package.json:20`).
+- A generator that returns a type outside the union already fails tsc (TS2322 at the returned literal). The `case` label itself is an unchecked string.
+- tsc does not check `tests/` (`jsconfig.json` `"include": ["src"]`), so option 2's stated limit is real.
+- Every write path to an open encounter is typed `EncounterData`. Only a loaded save gets past tsc, and that is what F-3 guards.
+
+The tsc-on-the-record probe and the single-user grep were checked before recommending.
+
+**Guidance for future sessions:**
+
+- Before claiming "tsc would catch X", probe it in a scratch copy with the same command `make all` runs (`npm run typecheck`). Reading a return annotation is not proof.
+- Check `jsconfig.json` `include` before saying a test can or cannot hold a type-level check: tests are outside tsc here.
+- When an option rests on "this type is the source of truth", grep for every write path and every cast to it.
+
+## 2026-12-18: fix-architecture F-15 (1 depth counter for beginJump/endJump, 2 a scoped `withTimeChecksHeld(fn)` replacing both pairs)
+
+**Verdict:** Lucky. Every premise holds, but the load-bearing one was only half checked when I recommended. "Nesting is unreachable today" rested on a grep of who subscribes to `TIME_CHANGED`; I had not checked whether the time tick or events fired inside a jump can reach another hold. The analyst traced every path that advances time (only player actions reach outcomes, repair or jumps) and every game-layer subscriber (only `EncounterTriggerManager` and `QuestManager`). An instrumented full-suite run saw 563 holds, all at depth 1, with no unbalanced end and no `TIME_CHANGED` while held. "Option 2 only edits two names in `mutators-mark-dirty`" also needed a caveat: the test fails on stale entries, and any new public coordinator method needs an entry. `EncounterTriggerManager` lives as long as the coordinator, so a stuck counter would outlast a new game; `try/finally` placement rules that out.
+
+**Guidance for future sessions:**
+
+- "X can't nest" needs every path that reaches X traced from inside the hold (ticks, emits, subscribers), not just the obvious subscribers. An instrumented full-suite run that records the maximum depth is cheap evidence.
+- Before costing an edit to a classification test (`mutators-mark-dirty`, lint locks), read how it treats stale and new entries.
+- When recommending the smaller of two options, say whether the larger one buys protection against future callers. With this project's config, that is part of the trade, not a side note.

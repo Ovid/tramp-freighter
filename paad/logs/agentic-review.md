@@ -192,3 +192,10 @@ No findings rejected: the verifier confirmed all 4 findings.
   - **Where:** architecture report :281
   - **Claim:** the F-10 status reason leaves out that the first step's effects apply twice.
   - **Why rejected:** merged into the in-scope finding I1 as context, not a separate finding.
+
+## ovid/architecture @ 56882ec3 — 2026-12-18
+
+- **Lens:** Concurrency & State B (sub-claim of its finding #2; the rest merged into S1)
+  - **Where:** `src/game/state/managers/trading.js:126-129` (`buyGood`)
+  - **Claim:** `buyGood` deducts credits before `updateCargo`, which contradicts its own comment "Throw before any credits move".
+  - **Why rejected:** the comment covers only the unknown-current-system throw just below it, and that throw does come before any credits move. The ordering problem itself is kept in S1.

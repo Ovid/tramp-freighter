@@ -517,7 +517,7 @@
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {() => {debt: number, finance: import('@game/state/game-state').Finance | undefined}} getOwnState
+ * @property {() => {debt: number, finance: import('@game/state/game-state').Finance}} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
@@ -530,8 +530,6 @@
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
- * @property {(finance: import('@game/state/game-state').Finance) => void} initFinance
- *   Initializes state.player.finance when not yet set
  * @property {function(number): void} setDebt
  *   Stores state.player.debt; updateDebt announces it
  * @property {function(number): void} updateCredits
@@ -594,10 +592,9 @@
  * @property {function(number): void} updateFuel
  * @property {function(number): void} updateTime
  * @property {function(number, number, number): void} updateShipCondition
- * @property {function(): void} beginJump
- *   Suppresses time-triggered encounter checks until endJump, so a jump's
+ * @property {<T>(work: () => T) => T} withTimeChecksHeld
+ *   Runs `work` with time-triggered encounter checks skipped, so a jump's
  *   time is checked once, at the destination
- * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
  * @property {function(number): void} completeDock

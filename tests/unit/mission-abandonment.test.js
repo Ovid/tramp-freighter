@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
 describe('Mission Abandonment', () => {
@@ -52,6 +52,8 @@ describe('Mission Abandonment', () => {
   // The abandon dialog quotes this; trust scales a rise, so the preview must
   // come from the game, not from the raw penalty
   it('previews exactly what abandoning changes', () => {
+    // The unknown NPC's penalty is skipped with a warning
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     manager.state.player.factions.civilians = 0;
     manager.acceptMission({
       ...testMission,

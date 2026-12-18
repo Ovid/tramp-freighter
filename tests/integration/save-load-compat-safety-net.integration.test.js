@@ -245,6 +245,21 @@ describe('save loading compatibility', () => {
     expect(loaded.player.finance).toEqual(save.player.finance);
   });
 
+  it('a save from before finance gets the starting record when it loads', () => {
+    const save = freshSave();
+    const startingFinance = save.player.finance;
+    save.player.daysElapsed = PLAYED_DAY;
+    delete save.player.finance;
+
+    const { game, loaded } = loadFromDisk(save);
+
+    expect(game.getLoadError()).toBeNull();
+    expect(loaded.player.finance).toEqual({
+      ...startingFinance,
+      nextCheckpoint: PLAYED_DAY + startingFinance.nextCheckpoint,
+    });
+  });
+
   it('player finance without lastBorrowDay gets a null lastBorrowDay', () => {
     const save = freshSave();
     delete save.player.finance.lastBorrowDay;

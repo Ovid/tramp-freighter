@@ -44,8 +44,8 @@ describe('applyEncounterOutcome', () => {
   describe('cargo percent loss', () => {
     it('reduces each stack by floor of percentage', () => {
       gsm.updateCargo([
-        { good: 'food', qty: 10, buyPrice: 50 },
-        { good: 'fuel_cells', qty: 7, buyPrice: 100 },
+        { good: 'ore', qty: 10, buyPrice: 50 },
+        { good: 'tritium', qty: 7, buyPrice: 100 },
       ]);
 
       gsm.applyEncounterOutcome({
@@ -54,13 +54,13 @@ describe('applyEncounterOutcome', () => {
 
       const cargo = gsm.state.ship.cargo;
       // 10 - floor(10 * 0.5) = 5
-      expect(cargo.find((c) => c.good === 'food').qty).toBe(5);
+      expect(cargo.find((c) => c.good === 'ore').qty).toBe(5);
       // 7 - floor(7 * 0.5) = 4
-      expect(cargo.find((c) => c.good === 'fuel_cells').qty).toBe(4);
+      expect(cargo.find((c) => c.good === 'tritium').qty).toBe(4);
     });
 
     it('preserves canonical cargo schema fields', () => {
-      gsm.updateCargo([{ good: 'food', qty: 10, buyPrice: 50 }]);
+      gsm.updateCargo([{ good: 'ore', qty: 10, buyPrice: 50 }]);
 
       gsm.applyEncounterOutcome({
         costs: { cargoPercent: 30 },
@@ -70,14 +70,14 @@ describe('applyEncounterOutcome', () => {
       expect(stack).toHaveProperty('good');
       expect(stack).toHaveProperty('qty');
       expect(stack).toHaveProperty('buyPrice');
-      expect(stack.good).toBe('food');
+      expect(stack.good).toBe('ore');
       expect(stack.buyPrice).toBe(50);
     });
 
     it('removes stacks reduced to zero', () => {
       gsm.updateCargo([
-        { good: 'food', qty: 1, buyPrice: 50 },
-        { good: 'fuel_cells', qty: 10, buyPrice: 100 },
+        { good: 'ore', qty: 1, buyPrice: 50 },
+        { good: 'tritium', qty: 10, buyPrice: 100 },
       ]);
 
       gsm.applyEncounterOutcome({
@@ -99,14 +99,14 @@ describe('applyEncounterOutcome', () => {
 
     it('spares job stacks and takes its share of trade stacks', () => {
       gsm.updateCargo([
-        { good: 'food', qty: 10, buyPrice: 50 },
+        { good: 'ore', qty: 10, buyPrice: 50 },
         { ...jobStack },
       ]);
 
       gsm.applyEncounterOutcome({ costs: { cargoPercent: 20 } });
 
       const cargo = gsm.state.ship.cargo;
-      expect(cargo.find((c) => c.good === 'food').qty).toBe(8);
+      expect(cargo.find((c) => c.good === 'ore').qty).toBe(8);
       expect(cargo.find((c) => c.missionId === 'job_1').qty).toBe(7);
     });
 
@@ -124,8 +124,8 @@ describe('applyEncounterOutcome', () => {
   describe('full cargo loss', () => {
     it('clears all cargo when cargoLoss is true', () => {
       gsm.updateCargo([
-        { good: 'food', qty: 10, buyPrice: 50 },
-        { good: 'fuel_cells', qty: 5, buyPrice: 100 },
+        { good: 'ore', qty: 10, buyPrice: 50 },
+        { good: 'tritium', qty: 5, buyPrice: 100 },
       ]);
 
       gsm.applyEncounterOutcome({
@@ -140,7 +140,7 @@ describe('applyEncounterOutcome', () => {
     it('stacks reward with existing cargo of same good and buyPrice', () => {
       gsm.updateCargo([
         {
-          good: 'food',
+          good: 'ore',
           qty: 5,
           buyPrice: 50,
           buySystem: gsm.state.player.currentSystem,
@@ -149,7 +149,7 @@ describe('applyEncounterOutcome', () => {
 
       gsm.applyEncounterOutcome({
         rewards: {
-          cargo: [{ good: 'food', qty: 3, buyPrice: 50 }],
+          cargo: [{ good: 'ore', qty: 3, buyPrice: 50 }],
         },
       });
 
@@ -159,17 +159,17 @@ describe('applyEncounterOutcome', () => {
     });
 
     it('creates new stack when good or buyPrice differs', () => {
-      gsm.updateCargo([{ good: 'food', qty: 5, buyPrice: 50 }]);
+      gsm.updateCargo([{ good: 'ore', qty: 5, buyPrice: 50 }]);
 
       gsm.applyEncounterOutcome({
         rewards: {
-          cargo: [{ good: 'minerals', qty: 2, buyPrice: 80 }],
+          cargo: [{ good: 'medicine', qty: 2, buyPrice: 80 }],
         },
       });
 
       const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(2);
-      expect(cargo[1].good).toBe('minerals');
+      expect(cargo[1].good).toBe('medicine');
       expect(cargo[1].qty).toBe(2);
       expect(cargo[1].buyPrice).toBe(80);
     });
@@ -409,7 +409,7 @@ describe('applyEncounterOutcome', () => {
   describe('hidden cargo confiscation', () => {
     it('clears hidden cargo when hiddenCargoConfiscated is true', () => {
       const state = gsm.state;
-      state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
+      state.ship.hiddenCargo = [{ good: 'grain', qty: 3, buyPrice: 10 }];
 
       gsm.applyEncounterOutcome({
         costs: { hiddenCargoConfiscated: true },
@@ -420,7 +420,7 @@ describe('applyEncounterOutcome', () => {
 
     it('emits hiddenCargoChanged event when hidden cargo is confiscated', () => {
       const state = gsm.state;
-      state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
+      state.ship.hiddenCargo = [{ good: 'grain', qty: 3, buyPrice: 10 }];
 
       const listener = vi.fn();
       gsm.subscribe('hiddenCargoChanged', listener);
@@ -434,14 +434,14 @@ describe('applyEncounterOutcome', () => {
 
     it('does not clear hidden cargo when flag is absent', () => {
       const state = gsm.state;
-      state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
+      state.ship.hiddenCargo = [{ good: 'grain', qty: 3, buyPrice: 10 }];
 
       gsm.applyEncounterOutcome({
         costs: { credits: 100 },
       });
 
       expect(gsm.state.ship.hiddenCargo).toEqual([
-        { good: 'water', qty: 3, buyPrice: 10 },
+        { good: 'grain', qty: 3, buyPrice: 10 },
       ]);
     });
   });
@@ -485,23 +485,26 @@ describe('updateCargo validation', () => {
     vi.restoreAllMocks();
   });
 
-  it('warns on cargo items missing required fields', () => {
-    gsm.updateCargo([{ type: 'food', quantity: 5, purchasePrice: 50 }]);
+  it('refuses a stack the save could not load, naming what is wrong', () => {
+    const before = gsm.state.ship.cargo;
 
-    expect(console.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Cargo item 0 missing required fields'),
-      expect.stringContaining('good'),
-      expect.objectContaining({ type: 'food' })
-    );
+    expect(() =>
+      gsm.updateCargo([{ type: 'grain', quantity: 5, purchasePrice: 50 }])
+    ).toThrow('cargo[0].good is missing');
+    expect(gsm.state.ship.cargo).toBe(before);
   });
 
-  it('does not warn on well-formed cargo items', () => {
-    gsm.updateCargo([{ good: 'food', qty: 5, buyPrice: 50 }]);
+  it('refuses a hidden stack the save could not load', () => {
+    expect(() =>
+      gsm.updateHiddenCargo([{ good: 'not_a_good', qty: 1, buyPrice: 5 }])
+    ).toThrow('hiddenCargo[0].good not_a_good is not a known good');
+  });
 
-    expect(console.warn).not.toHaveBeenCalledWith(
-      expect.stringContaining('Cargo item'),
-      expect.any(String),
-      expect.any(Object)
-    );
+  it('stores well-formed cargo items', () => {
+    gsm.updateCargo([{ good: 'grain', qty: 5, buyPrice: 50 }]);
+
+    expect(gsm.state.ship.cargo).toEqual([
+      { good: 'grain', qty: 5, buyPrice: 50 },
+    ]);
   });
 });

@@ -515,3 +515,34 @@ builds, then breaks type checking or knip, or the reverse. A small test that
 compares the three lists would catch it.
 
 Found during the 2026-12-18 fix-architecture session (rethink of F-12).
+
+## Guards for a missing finance record no longer guard anything
+
+Every loaded save has `player.finance` since `addStateDefaults` fills it in
+(F-22), and `PlayerState.finance` is required. Several reads still treat it
+as optional: `if (player.finance)` in the coordinator's resync,
+`state.player.finance || null` in `event-state-map.js`, the null check in
+`FinancePanel.jsx`, and `finance?.pendingFavor` in `outcome.js` and
+`narrative-events.js`. They are harmless, but they suggest the record can be
+missing. Remove them, along with any test that deletes `finance` from a live
+game to reach them (e.g. `cole-favor-offer.test.js:28`).
+
+Found during the 2026-12-18 fix-architecture session (F-22).
+
+## Screens still fall back to 0 for a cargo stack with no price
+
+The loader renames `purchasePrice` to `buyPrice`, and since F-21 the cargo
+writers refuse a stack without a numeric price, so no stack can lack one.
+TradePanel, CargoStoragePicker and the dev panel still show a missing price
+as 0. Remove the fallbacks; their tests were deleted in F-21.
+
+Found during the 2026-12-18 fix-architecture session (F-21).
+
+## Nothing steers code outside managers to the right warning call
+
+F-20 made `BaseManager.warn` always print and `log` dev-only, but outside
+managers a `console.warn` can still sit where `devWarn` would do, or the
+reverse (ADR 0004's consequence). A lint rule or a short list in ADR 0004 of
+which modules may call `console.warn` directly would close it.
+
+Found during the 2026-12-18 fix-architecture session (F-20).

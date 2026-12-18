@@ -103,7 +103,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {
     game.updateCargo([
       {
-        good: 'food',
+        good: 'tritium',
         qty: 5,
         buyPrice: 50,
         buySystem: 0,
@@ -113,7 +113,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     const stackBefore = game.state.ship.cargo[0];
 
     game.applyEncounterOutcome({
-      rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
+      rewards: { cargo: [{ good: 'tritium', qty: 3, buyPrice: 50 }] },
     });
 
     expect(stackBefore.qty).toBe(5);
@@ -125,7 +125,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     game.state.player.currentSystem = 1;
     game.updateCargo([
       {
-        good: 'food',
+        good: 'tritium',
         qty: 5,
         buyPrice: 50,
         buySystem: 0,
@@ -134,7 +134,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     ]);
 
     game.applyEncounterOutcome({
-      rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
+      rewards: { cargo: [{ good: 'tritium', qty: 3, buyPrice: 50 }] },
     });
 
     expect(game.state.ship.cargo).toEqual([
@@ -155,7 +155,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     ]);
 
     game.applyEncounterOutcome({
-      rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
+      rewards: { cargo: [{ good: 'tritium', qty: 3, buyPrice: 50 }] },
     });
 
     expect(() => {
@@ -174,7 +174,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     });
 
     const result = game.applyEncounterOutcome({
-      rewards: { cargo: [{ good: 'food', qty: capacity, buyPrice: 50 }] },
+      rewards: { cargo: [{ good: 'tritium', qty: capacity, buyPrice: 50 }] },
     });
 
     expect(game.getCargoRemaining()).toBe(0);

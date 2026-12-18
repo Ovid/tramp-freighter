@@ -489,10 +489,10 @@ describe('Property: check matches action', () => {
 
   // Weighted toward real stacks and small quantities so most cases reach
   // the later checks; the rest cover bad indices, bad quantities, mission
-  // cargo and a good with no market price
+  // cargo and a good with no market price (job goods are never traded)
   const arbGood = fc.oneof(
     { weight: 9, arbitrary: fc.constantFrom(...COMMODITY_TYPES) },
-    { weight: 1, arbitrary: fc.constant('unpriced') }
+    { weight: 1, arbitrary: fc.constant('registered_freight') }
   );
   const arbHold = fc.record({
     credits: fc.integer({ min: 0, max: 30000 }),

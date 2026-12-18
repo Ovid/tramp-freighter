@@ -1,4 +1,5 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { refuseUnloadableStacks } from '@game/state/state-validators.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { unpaidCredits } from '@game/utils/danger-utils.js';
 import { assertFaction } from '@game/utils/standing.js';
@@ -125,6 +126,9 @@ export class OutcomeManager extends BaseManager {
    */
   assertAppliable(outcome) {
     Object.keys(outcome.rewards?.factionRep ?? {}).forEach(assertFaction);
+    // Salvage lands in the hold as these stacks, after the credits and the
+    // standing changes are already paid
+    refuseUnloadableStacks(outcome.rewards?.cargo ?? [], 'rewards.cargo');
     const fuelMinimum = outcome.rewards?.fuelMinimum;
     if (fuelMinimum) {
       const capacity = this.capabilities.getFuelCapacity();

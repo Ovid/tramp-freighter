@@ -339,7 +339,7 @@ export class NPCManager extends BaseManager {
       oldRep + amount < REPUTATION_BOUNDS.MIN ||
       oldRep + amount > REPUTATION_BOUNDS.MAX
     ) {
-      this.warn(
+      this.log(
         `Reputation clamped for ${npcId}: ${oldRep + amount} -> ${newRep}`
       );
     }
@@ -999,8 +999,9 @@ export class NPCManager extends BaseManager {
       shipCargo,
       storedCargo
     );
-    npcState.storedCargo = newTarget;
+    // The cargo write can refuse the hold, so it goes before storage changes
     this.capabilities.updateCargo(newSource);
+    npcState.storedCargo = newTarget;
 
     const daysElapsed = this.capabilities.getDaysElapsed();
     npcState.lastFavorDay = daysElapsed;
@@ -1060,8 +1061,9 @@ export class NPCManager extends BaseManager {
       storedCargo,
       this.capabilities.getShipCargo()
     );
-    npcState.storedCargo = newSource;
+    // The cargo write can refuse the hold, so it goes before storage changes
     this.capabilities.updateCargo(newTarget);
+    npcState.storedCargo = newSource;
 
     npcState.lastInteraction = this.capabilities.getDaysElapsed();
     npcState.interactions += 1;

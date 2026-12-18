@@ -92,11 +92,11 @@ describe('BaseManager', () => {
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'debug info');
     });
 
-    it('warn does not output when DEV_MODE is false', () => {
+    it('warn outputs when DEV_MODE is false, since it reports faults', () => {
       devMode.DEV_MODE = false;
       const manager = new BaseManager({});
       manager.warn('caution');
-      expect(spyWarn).not.toHaveBeenCalled();
+      expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'caution');
     });
 
     it('warn outputs when DEV_MODE is true', () => {

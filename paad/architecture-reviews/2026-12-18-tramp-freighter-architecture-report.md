@@ -216,6 +216,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** `ENCOUNTER_TYPES` is a plain string array, not derived from the `EncounterData` union. If a new encounter type is added everywhere except this list, a save taken during that encounter fails `isValidOpenEncounter` and the whole save is rejected. The list and the union agree today, and tests round-trip three of the four types.
 - **Evidence:** `src/game/state/state-validators.js:63-68`, excerpt: "`const ENCOUNTER_TYPES = ['pirate','inspection','mechanical_failure','distress_call']`"; `src/game/state/game-state.d.ts:715-719`; `state-validators.js:649` (`isValidOpenEncounter`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The validator's list is now derived from `ENCOUNTER_TYPE_SET`, a `Record<EncounterData['type'], true>`, so `npm run typecheck` (part of `make all`) fails when a type is added to the `EncounterData` union but not to the list (TS2741), or listed but not in the union (TS2353). Every write path to an open encounter is typed with the union, so only a loaded save reaches this check. No behaviour change; `save-hold-warning-jump-safety-net` round-trips all four types through a reload
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 4874042a
 
 ### [F-4] Load-time repairs change player data without telling the player
 - **Category:** 20 Weak error handling strategy
@@ -324,6 +328,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `beginJump`/`endJump` set and clear one flag. If `updateTimeWithChecksHeld` ever ran inside a jump, its `finally { endJump() }` would turn time checks back on partway through. No call nests today.
 - **Evidence:** `src/game/state/managers/encounter-trigger.js:75-81` (`beginJump`/`endJump`); `src/game/state/game-coordinator.js:2217-2223` (`updateTimeWithChecksHeld`)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `EncounterTriggerManager.withTimeChecksHeld(work)` replaces the `beginJump`/`endJump` pair. It holds time checks while `work` runs and restores the previous hold in `finally`, so a hold inside a hold releases only when the outer one ends, and no caller can forget the end or get the order wrong. The jump body (`navigation.js`) and `updateTimeWithChecksHeld` run inside it; the coordinator's `beginJump`/`endJump` and their `mutators-mark-dirty` exemptions are gone. Structural only: an instrumented full-suite run saw 563 holds, all at depth 1. New tests cover a nested hold and a hold whose work throws
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 4e56ce46
 
 ### [F-16] Read-only protection depends on method names
 - **Category:** 6 Leaky abstractions
@@ -363,6 +371,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `BaseManager.warn` prints only in dev mode, yet real data problems go through it. A sibling site in ShipManager calls `console.warn` directly because it must always print. ADR 0004 itself notes that nothing stops the wrong one being picked.
 - **Evidence:** `src/game/state/managers/base-manager.js:66-68` (`warn` → `devWarn`); `src/game/state/managers/mission.js:541,549`; `src/game/state/managers/ship.js:853` ("Always printed")
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `BaseManager.warn` always prints, like `error`; a manager's dev-only note goes through `log`. The routine reputation clamp (`npc.js`) moved to `log`; the fault sites (unknown queued narrative, a failure penalty naming an unknown NPC or faction, an unknown installed upgrade) now print in production. The `ship.js` direct `console.warn` went with F-21. `EventSystemManager` is not a `BaseManager`, so its direct `console.warn` stays; it already always printed. `dev-logger.js` header and an ADR 0004 amendment state the rule. Developer-approved: the two base-manager tests that pinned a silent `warn` outside dev mode now assert it prints; two tests that hit a real stale-data path mock `console.warn`, with their assertions unchanged. Outside managers, nothing yet stops a `console.warn` where `devWarn` would do
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 2445a856
 
 ### [F-21] `updateCargo` warns but still writes a malformed stack, which the loader later rejects
 - **Category:** 20 Weak error handling strategy
@@ -370,6 +382,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. A stack missing `good`, `qty` or `buyPrice` is logged and then saved anyway. On the next load, the whole save is rejected for that stack. A caller bug would therefore surface as an unreadable save, not at the call that caused it. No current caller produces such a stack.
 - **Evidence:** `src/game/state/managers/ship.js:847-862` (`updateCargo`); `src/game/state/state-validators.js:397-401` (`validateCargoStack`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `updateCargo` and `updateHiddenCargo` throw, writing nothing, on any stack the loader's `findStackProblem` (now exported) would reject, so a caller's bug fails at the write instead of making the next load refuse the save, and write and load share one rule. The hidden hold had no check before. A probe found no game path that writes such a stack; every hit was a test fixture. Developer-approved test changes: fake goods (`food`, `water`, `fuel_cells`, `minerals`, `sealed_containers`) swapped for real ones; `check-matches-action`'s `unpriced` good became `registered_freight`, a real good no market prices; the two `updateCargo validation` warn tests now assert the refusal; four tests of a price-less stack shown as "bought at 0" were deleted, because the loader renames `purchasePrice` and no loaded or written stack can lack a price. `trade-panel-missing-buy-price.test.jsx` keeps only its job-cargo case, as `trade-panel-job-cargo-line.test.jsx`. The UI's missing-price fallbacks were left in place
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 91d15bc9
 
 ### [F-22] `getFinance` writes state without marking the save dirty
 - **Category:** 12 Hidden side effects
@@ -377,6 +393,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. When `player.finance` is absent, which the validator allows for old saves, the getter creates it with a checkpoint based on the current day and does not call `markDirty`. A reload before some unrelated change triggers a save recomputes the checkpoint from a later day. The literal it creates also duplicates the one in `initialization.js`.
 - **Evidence:** `src/game/state/managers/debt.js:31-54` (`getFinance`); `src/game/state/game-coordinator.js:636-638` (`initFinance`); `src/game/state/state-validators.js:738` (`isAbsentOr`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A save from before finance existed gets the starting record at load: `addStateDefaults` fills `player.finance` from `createDefaultFinance(daysElapsed)`, which `initialization.js` also uses (day 0), so the literal exists once. `getFinance` is a plain read; the `initFinance` capability is gone; `PlayerState.finance` is required in the d.ts. Behaviour change, accepted: for such a save the first checkpoint is dated from the load day, not from whenever finance was first read. The frozen test `initializes finance state when loading old save without it` now builds its old save through `restoreState` instead of deleting finance from a live game (developer-approved; assertion unchanged). Left as is: the now-redundant `if (player.finance)` (resync) and `|| null` (event map) guards
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 8881ab79
 
 ### [F-23] A crash in an overlay panel takes down the whole game UI
 - **Category:** 20 Weak error handling strategy

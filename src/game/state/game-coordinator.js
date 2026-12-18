@@ -246,8 +246,8 @@ export class GameCoordinator {
       updateFuel: (value) => this.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
-      beginJump: () => this.beginJump(),
-      endJump: () => this.endJump(),
+      withTimeChecksHeld: (work) =>
+        this.encounterTriggerManager.withTimeChecksHeld(work),
       completeJump: (systemId) => this.completeJump(systemId),
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
@@ -634,9 +634,6 @@ export class GameCoordinator {
         debt: this.requireState().player.debt,
         finance: this.requireState().player.finance,
       }),
-      initFinance: (financeObj) => {
-        this.requireState().player.finance = financeObj;
-      },
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,
@@ -2196,14 +2193,6 @@ export class GameCoordinator {
     return this.outcomeManager.apply(outcome);
   }
 
-  beginJump() {
-    this.encounterTriggerManager.beginJump();
-  }
-
-  endJump() {
-    this.encounterTriggerManager.endJump();
-  }
-
   /**
    * Advances time while a panel is still open (an outcome's day cost, an
    * emergency patch), so the time check is held back like a jump's; the next
@@ -2212,12 +2201,9 @@ export class GameCoordinator {
    * @param {number} newDays
    */
   updateTimeWithChecksHeld(newDays) {
-    this.beginJump();
-    try {
-      this.updateTime(newDays);
-    } finally {
-      this.endJump();
-    }
+    this.encounterTriggerManager.withTimeChecksHeld(() =>
+      this.updateTime(newDays)
+    );
   }
 
   /** @type {EncounterTriggerManager['completeJump']} */

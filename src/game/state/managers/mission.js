@@ -161,10 +161,8 @@ export class MissionManager extends BaseManager {
       deadlineDay: this.capabilities.getDaysElapsed() + deadline,
     };
 
-    missions.active.push(activeMission);
-    missions.board = missions.board.filter((m) => m.id !== mission.id);
-
-    // Place mission cargo in hold for cargo run missions
+    // Place mission cargo in hold for cargo run missions. The cargo write can
+    // refuse the hold, so it goes before the job is taken off the board
     if (mission.missionCargo) {
       this.capabilities.updateCargo([
         ...this.capabilities.getShipCargo(),
@@ -176,6 +174,9 @@ export class MissionManager extends BaseManager {
         },
       ]);
     }
+
+    missions.active.push(activeMission);
+    missions.board = missions.board.filter((m) => m.id !== mission.id);
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();

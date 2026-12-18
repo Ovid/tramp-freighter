@@ -362,6 +362,43 @@ describe('EncounterTriggerManager', () => {
   });
 });
 
+describe('holding time checks', () => {
+  function gameFiringTimeNarrative() {
+    const game = newGame();
+    onlyEvents(game, [event('held_time', 'time')]);
+    const fired = [];
+    game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, (e) =>
+      fired.push(e?.id)
+    );
+    return { game, fired };
+  }
+
+  it('a hold inside a hold keeps checks held until the outer one ends', () => {
+    const { game, fired } = gameFiringTimeNarrative();
+    const triggers = game.encounterTriggerManager;
+
+    triggers.withTimeChecksHeld(() => {
+      triggers.withTimeChecksHeld(() => {});
+      game.updateTime(game.getDaysElapsed() + 1);
+    });
+
+    expect(fired).toEqual([]);
+  });
+
+  it('a hold whose work throws still releases the checks', () => {
+    const { game, fired } = gameFiringTimeNarrative();
+
+    expect(() =>
+      game.encounterTriggerManager.withTimeChecksHeld(() => {
+        throw new Error('boom');
+      })
+    ).toThrow('boom');
+    game.updateTime(game.getDaysElapsed() + 1);
+
+    expect(fired).toEqual(['held_time']);
+  });
+});
+
 describe('encounter rolls per game', () => {
   // Same day and system, so only the game can make the rolls differ
   function jumpRollFires(game) {

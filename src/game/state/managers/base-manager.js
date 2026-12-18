@@ -1,5 +1,5 @@
 import { readOnlyView } from '@game/state/read-only-view.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 /**
  * An object made only of functions, such as dialogueApi, as opposed to data
@@ -77,11 +77,12 @@ export class BaseManager {
   }
 
   /**
-   * Log warning information (suppressed unless DEV_MODE is active)
+   * Report a fault the game recovered from, such as a save naming something
+   * that no longer exists. Always printed; a dev-only note goes to log.
    * @param {...unknown} args - Arguments to log
    */
   warn(...args) {
-    devWarn(`[${this.constructor.name}]`, ...args);
+    console.warn(`[${this.constructor.name}]`, ...args);
   }
 
   /**
