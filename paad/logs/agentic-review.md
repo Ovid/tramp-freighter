@@ -165,3 +165,7 @@ Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-49-53-6424e374
 - **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
   - **Claim:** « J’use l’électronique » means wearing the electronics out, and « Je consomme » should replace it.
   - **Why rejected:** transitive « user » also means to consume a supply (Larousse: « Consommer, dépenser une matière, un produit » ; Académie 9e: « Il use beaucoup d’essence »). Both readings fit the English, so it's a preference between two good translations.
+
+## ovid/architecture @ a9c247df — 2026-12-18
+
+No findings rejected: the verifier confirmed all 4 findings.
