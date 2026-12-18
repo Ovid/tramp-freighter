@@ -93,9 +93,7 @@ describe('narrative queue', () => {
   it('shows the next queued narrative once the head is done', () => {
     const game = createRealGame();
     game.eventEngineManager.queueNarrative(game.getEventById('jump_salvage'));
-    game.eventEngineManager.queueNarrative(
-      game.getEventById('dock_sol_first')
-    );
+    game.eventEngineManager.queueNarrative(game.getEventById('dock_sol_first'));
     const head = game.getCurrentNarrative();
     const keepMoving = head?.content.choices?.[1];
 
