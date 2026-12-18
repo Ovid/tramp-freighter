@@ -370,7 +370,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `BaseManager.warn` always prints, like `error`; a manager's dev-only note goes through `log`. The routine reputation clamp (`npc.js`) moved to `log`; the fault sites (unknown queued narrative, a failure penalty naming an unknown NPC or faction, an unknown installed upgrade) now print in production. The `ship.js` direct `console.warn` went with F-21. `EventSystemManager` is not a `BaseManager`, so its direct `console.warn` stays; it already always printed. `dev-logger.js` header and an ADR 0004 amendment state the rule. Developer-approved: the two base-manager tests that pinned a silent `warn` outside dev mode now assert it prints; two tests that hit a real stale-data path mock `console.warn`, with their assertions unchanged. Outside managers, nothing yet stops a `console.warn` where `devWarn` would do
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** PENDING
+- **Status commit:** 2445a856
 
 ### [F-21] `updateCargo` warns but still writes a malformed stack, which the loader later rejects
 - **Category:** 20 Weak error handling strategy
