@@ -445,6 +445,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `navigationSystem` defaults to `null` so that tests can attach it after construction (23 test sites do). Production always passes it, so the production code carries a nullable dependency, `require*` guards and late-binding comments only for the tests' convenience.
 - **Evidence:** `src/game/state/game-coordinator.js:90-99` (`navigationSystem = null`), `:1065` (`requireNavigationSystem`); `src/main.jsx:28-30`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The constructor takes only `starData` and `wormholeData` and builds its `NavigationSystem` from them, so jumps use the same lanes as favors, rumors and events. The nullable third parameter, `requireNavigationSystem`, the late-binding comments, `main.jsx`'s separate `NavigationSystem`, `createRealGame`'s `navigation` option and the two tests for a game with no navigation are gone
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** aa61f5cf
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-18-tramp-freighter.md
 
