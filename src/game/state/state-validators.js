@@ -61,12 +61,16 @@ const isOrphanedMissionGood = (stack) =>
 // Quest rewards live outside the shop list but are still real installed upgrades.
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
 
-const ENCOUNTER_TYPES = [
-  'pirate',
-  'inspection',
-  'mechanical_failure',
-  'distress_call',
-];
+// Keyed by the EncounterData union, so tsc fails until a new encounter kind
+// is listed here too; otherwise a save taken during it would be rejected
+/** @type {Record<import('@game/state/game-state').EncounterData['type'], true>} */
+const ENCOUNTER_TYPE_SET = {
+  pirate: true,
+  inspection: true,
+  mechanical_failure: true,
+  distress_call: true,
+};
+const ENCOUNTER_TYPES = Object.keys(ENCOUNTER_TYPE_SET);
 // Only a pirate leaves 'initial', so its phases are every phase there is
 const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
 

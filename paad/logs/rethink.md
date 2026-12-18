@@ -1252,3 +1252,20 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When a getter lazily fills state, read when it is first called before describing the behaviour change. "Counted from the load day" was wrong: nothing reads it at load.
 - Use `git log -S` on a field to find the save versions that lack it, rather than assuming from the migration list.
 - Try a throw-on-absent probe in a scratch copy with the full suite. It finds every test that reaches the lazy path in one run.
+
+## 2026-12-18: fix-architecture F-3 (1 a `Record<EncounterData['type'], true>` the validator's list is derived from, 2 a data-driven test over the danger-event generators)
+
+**Verdict:** Lucky. All premises hold, but five were asserted before they were checked:
+- `Object.keys` gives the same strings and typechecks.
+- `make all` runs `tsc -p jsconfig.json` (`Makefile:41-42`, `package.json:20`).
+- A generator that returns a type outside the union already fails tsc (TS2322 at the returned literal). The `case` label itself is an unchecked string.
+- tsc does not check `tests/` (`jsconfig.json` `"include": ["src"]`), so option 2's stated limit is real.
+- Every write path to an open encounter is typed `EncounterData`. Only a loaded save gets past tsc, and that is what F-3 guards.
+
+The tsc-on-the-record probe and the single-user grep were checked before recommending.
+
+**Guidance for future sessions:**
+
+- Before claiming "tsc would catch X", probe it in a scratch copy with the same command `make all` runs (`npm run typecheck`). Reading a return annotation is not proof.
+- Check `jsconfig.json` `include` before saying a test can or cannot hold a type-level check: tests are outside tsc here.
+- When an option rests on "this type is the source of truth", grep for every write path and every cast to it.

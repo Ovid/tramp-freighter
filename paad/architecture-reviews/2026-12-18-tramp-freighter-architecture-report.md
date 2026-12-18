@@ -216,6 +216,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** `ENCOUNTER_TYPES` is a plain string array, not derived from the `EncounterData` union. If a new encounter type is added everywhere except this list, a save taken during that encounter fails `isValidOpenEncounter` and the whole save is rejected. The list and the union agree today, and tests round-trip three of the four types.
 - **Evidence:** `src/game/state/state-validators.js:63-68`, excerpt: "`const ENCOUNTER_TYPES = ['pirate','inspection','mechanical_failure','distress_call']`"; `src/game/state/game-state.d.ts:715-719`; `state-validators.js:649` (`isValidOpenEncounter`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The validator's list is now derived from `ENCOUNTER_TYPE_SET`, a `Record<EncounterData['type'], true>`, so `npm run typecheck` (part of `make all`) fails when a type is added to the `EncounterData` union but not to the list (TS2741), or listed but not in the union (TS2353). Every write path to an open encounter is typed with the union, so only a loaded save reaches this check. No behaviour change; `save-hold-warning-jump-safety-net` round-trips all four types through a reload
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** PENDING
 
 ### [F-4] Load-time repairs change player data without telling the player
 - **Category:** 20 Weak error handling strategy
