@@ -18,6 +18,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -115,17 +116,17 @@ export function TradePanel({ onClose }) {
   // no auto-dismiss timer. A refusal here means a button was on for a click
   // the game refused, so it has to show rather than pass silently.
   const [tradeFeedback, setTradeFeedback] = useState(
-    /** @type {string|null|undefined} */ (null)
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
 
   /**
-   * @param {{success: boolean, reason?: string|null}} outcome
+   * @param {{success: boolean} & import('@components/message-text.js').RefusalLike} outcome
    * @param {string|null} [successMessage]
    */
   const reportTrade = (
     outcome,
     successMessage = /** @type {string|null} */ (null)
-  ) => setTradeFeedback(outcome.success ? successMessage : outcome.reason);
+  ) => setTradeFeedback(outcome.success ? successMessage : outcome);
 
   // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = game.getCurrentSystemPrices();
@@ -348,7 +349,7 @@ export function TradePanel({ onClose }) {
               className={`${validationStyles.validationMessage} ${validationStyles.warning}`}
               role="status"
             >
-              {tradeFeedback}
+              {messageText(t, tradeFeedback)}
             </div>
           )}
           {tradeBonus.discount > 0 && (

@@ -2,7 +2,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { calculateMaxRefuel } from '@game/utils/refuel-limits.js';
-import { t } from '@i18n/index.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 
 import { BaseManager } from './base-manager.js';
 import { NPC_DISPLAY_EVENTS } from './npc.js';
@@ -103,7 +103,7 @@ export class RefuelManager extends BaseManager {
     if (amount <= 0) {
       return {
         valid: false,
-        reason: t('game.ship.refuel.notPositive'),
+        ...refusal('game.ship.refuel.notPositive'),
         cost: totalCost,
         fullCost,
       };
@@ -112,7 +112,7 @@ export class RefuelManager extends BaseManager {
     if (currentFuel + amount > maxFuel) {
       return {
         valid: false,
-        reason: t('game.ship.refuel.beyondCapacity', { max: maxFuel }),
+        ...refusal('game.ship.refuel.beyondCapacity', { max: maxFuel }),
         cost: totalCost,
         fullCost,
       };
@@ -121,7 +121,7 @@ export class RefuelManager extends BaseManager {
     if (totalCost > credits) {
       return {
         valid: false,
-        reason: t('game.ship.refuel.insufficientCredits'),
+        ...refusal('game.ship.refuel.insufficientCredits'),
         cost: totalCost,
         fullCost,
       };
@@ -154,7 +154,7 @@ export class RefuelManager extends BaseManager {
     const validation = this.validateRefuel(amount);
 
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     // Guard only: validation already rejects any overage

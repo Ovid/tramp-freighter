@@ -1,3 +1,4 @@
+import { refusal } from '@game/utils/refusal.js';
 import { t, unitList } from '@i18n/index.js';
 
 import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
@@ -284,7 +285,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'no_connection',
-        reason: t('game.nav.noConnection'),
+        ...refusal('game.nav.noConnection'),
         fuelCost: 0,
         distance: 0,
         jumpTime: 0,
@@ -299,7 +300,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'invalid_system',
-        reason: t('game.nav.invalidSystem'),
+        ...refusal('game.nav.invalidSystem'),
         fuelCost: 0,
         distance: 0,
         jumpTime: 0,
@@ -325,7 +326,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'insufficient_fuel',
-        reason: t('game.nav.insufficientFuel'),
+        ...refusal('game.nav.insufficientFuel'),
         fuelCost,
         distance,
         jumpTime,
@@ -356,7 +357,7 @@ export class NavigationSystem {
         return {
           valid: false,
           code: 'critical_damage',
-          reason: t('game.nav.criticalDamage', {
+          ...refusal('game.nav.criticalDamage', {
             systems: unitList().format(criticalSystems),
           }),
           fuelCost,

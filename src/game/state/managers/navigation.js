@@ -7,7 +7,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';
-import { t } from '@i18n/index.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -76,7 +76,7 @@ export class NavigationManager extends BaseManager {
       return {
         ...preview,
         valid: false,
-        reason: t('game.nav.encounterBeforeJump'),
+        ...refusal('game.nav.encounterBeforeJump'),
         code: 'encounter_open',
       };
     }
@@ -102,7 +102,7 @@ export class NavigationManager extends BaseManager {
     const validation = this.previewJump(targetSystemId);
 
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     const degraded = this.capabilities.withTimeChecksHeld(() => {
@@ -220,7 +220,7 @@ export class NavigationManager extends BaseManager {
     if (this.capabilities.hasOpenEncounter()) {
       return {
         success: false,
-        reason: t('game.nav.encounterBeforeDock'),
+        ...refusal('game.nav.encounterBeforeDock'),
         arrival: null,
       };
     }

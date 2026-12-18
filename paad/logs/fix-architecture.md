@@ -38,3 +38,12 @@ Not started: stopped after F-14 for context. Their safety nets are already commi
 ### F-23 follow-up
 
 - The user approved Close for the instructions boundary after the wrap-up. One-line change, with no new test: the modal makes no game calls a test could make throw, and the ErrorBoundary unit test covers Close.
+
+## 2026-12-19 — continued in the same session at the user's request
+
+### F-6 Managers return translated text as the failure result
+
+- **Options:** 1. the key travels with the text (`...refusal(key, params)` gives `reason`, `reasonKey` and `reasonParams`; panels keep the refusal and translate when they draw); 2. a lazy `reason` getter, as `keyedContent` does; 3. results carry only `{key, params}` and the UI translates everything. The user chose 1. When 57 safety-net `toEqual` assertions broke on the added fields, the user ran /paad:rethink, then chose to add the fields to the expected objects (over `toMatchObject` or a revert).
+- **Claims that failed:** "127 sites" was 128. "18 pass-through sites" was 27, plus three helpers that returned bare text (`favorRefusal`, `notHereReason`, `completionBlocker`) and a fourth bare `t()` return inside `completionBlocker`. "57 assertions" was 63: six more sat behind a first failing assertion in the same test. "Every assertion gets `reasonParams: {}`" was false for 8 (an NPC name, an encounter choice). Option 1 said `alreadyJumping` would become a key comparison. The caller now compares the key, but the flag stays because `execute-jump-gate.test.js:23,41` pins it.
+- **Surprises during the fix:** the codemod rewrote the helper itself and dropped a `t` import that was still used. A grouped vitest failure hid an `it.each` whose rows needed different keys (`jettison-cargo.test.js`), and an expected object held in a variable (`info-broker-manager.test.js`). The same English text exists under two keys (`game.trade.invalidStack` and `game.npc.invalidStack`), which is the case for keys. RepairPanel wraps a refusal inside another message, so `messageText` also resolves a refusal nested in params. jscpd ended at 0.95% against a 1.0% threshold.
+- **Outcome:** fixed, see the next `fix(architecture): [F-6]` commit. Open question for the user: drop the `alreadyJumping` flag and its two pinned assertions.

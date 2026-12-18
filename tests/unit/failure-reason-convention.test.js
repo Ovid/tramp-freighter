@@ -88,7 +88,12 @@ describe('Failure results carry their message in reason', () => {
       const result = await game.selectDialogueChoice(NPC_ID, STORE, {
         selections: [],
       });
-      expect(result).toEqual({ success: false, reason: 'Nothing selected' });
+      expect(result).toEqual({
+        success: false,
+        reason: 'Nothing selected',
+        reasonKey: 'game.npc.nothingSelected',
+        reasonParams: {},
+      });
     });
 
     it('storeCargo and retrieveCargo report reason', () => {

@@ -12,8 +12,8 @@ import {
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
 import { isRestrictedGood } from '@game/utils/danger-utils.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { standingChange } from '@game/utils/standing.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -57,22 +57,22 @@ export class TradingManager extends BaseManager {
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return {
         valid: false,
-        reason: t('game.trade.invalidQuantity'),
+        ...refusal('game.trade.invalidQuantity'),
       };
     }
 
     const price = this.getCurrentSystemPrices()[goodType];
     // A missing price would write NaN into credits permanently
     if (price === undefined || !Number.isFinite(price)) {
-      return { valid: false, reason: t('game.trade.noMarketPrice') };
+      return { valid: false, ...refusal('game.trade.noMarketPrice') };
     }
 
     if (quantity * price > this.capabilities.getCredits()) {
-      return { valid: false, reason: t('game.trade.insufficientCredits') };
+      return { valid: false, ...refusal('game.trade.insufficientCredits') };
     }
 
     if (quantity > this.capabilities.getCargoRemaining()) {
-      return { valid: false, reason: t('game.trade.noCargoSpace') };
+      return { valid: false, ...refusal('game.trade.noCargoSpace') };
     }
 
     return { valid: true, reason: null };
@@ -110,7 +110,7 @@ export class TradingManager extends BaseManager {
   buyGood(goodType, quantity) {
     const validation = this.validateBuy(goodType, quantity);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     const price = this.getCurrentSystemPrices()[goodType];
@@ -164,29 +164,29 @@ export class TradingManager extends BaseManager {
 
     const stack = cargo[stackIndex];
     if (!Number.isInteger(stackIndex) || !stack) {
-      return { valid: false, reason: t('game.trade.invalidStack') };
+      return { valid: false, ...refusal('game.trade.invalidStack') };
     }
 
     // Prevent players from selling cargo assigned to active missions
     if (stack.missionId) {
-      return { valid: false, reason: t('game.trade.jobCargo') };
+      return { valid: false, ...refusal('game.trade.jobCargo') };
     }
 
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return {
         valid: false,
-        reason: t('game.trade.invalidQuantity'),
+        ...refusal('game.trade.invalidQuantity'),
       };
     }
 
     const salePrice = this.getCurrentSystemPrices()[stack.good];
     // A missing price would write NaN into credits permanently
     if (!Number.isFinite(salePrice)) {
-      return { valid: false, reason: t('game.trade.noMarketPrice') };
+      return { valid: false, ...refusal('game.trade.noMarketPrice') };
     }
 
     if (quantity > stack.qty) {
-      return { valid: false, reason: t('game.trade.notEnoughInStack') };
+      return { valid: false, ...refusal('game.trade.notEnoughInStack') };
     }
 
     return { valid: true, reason: null };
@@ -270,7 +270,7 @@ export class TradingManager extends BaseManager {
   sellGood(stackIndex, quantity) {
     const validation = this.validateSell(stackIndex, quantity);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
     return this._completeSale(
       stackIndex,
@@ -322,11 +322,11 @@ export class TradingManager extends BaseManager {
   fenceGood(stackIndex, quantity) {
     const validation = this.validateSell(stackIndex, quantity);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
     const quote = this.getFenceQuote(stackIndex, quantity);
     if (!quote) {
-      return { success: false, reason: t('game.trade.noFence') };
+      return { success: false, ...refusal('game.trade.noFence') };
     }
     const sale = this._completeSale(stackIndex, quantity, quote.pricePerUnit);
     this.capabilities.modifyFactionRep(

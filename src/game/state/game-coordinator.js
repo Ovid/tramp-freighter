@@ -14,6 +14,7 @@ import { NavigationSystem } from '@game/game-navigation.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
+import { refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
@@ -1075,8 +1076,9 @@ export class GameCoordinator {
    * a jump animation is playing.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string|null, alreadyJumping?: true}>}
-   *   alreadyJumping marks the refusal, so the caller doesn't finish the jump
+   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
+   *   The game.nav.alreadyJumping key marks the refusal, so the caller doesn't
+   *   finish the jump; alreadyJumping says the same
    *   that is still animating
    */
   async executeJump(targetSystemId) {
@@ -1085,7 +1087,7 @@ export class GameCoordinator {
     if (this.isAnimating()) {
       return {
         success: false,
-        reason: t('game.nav.alreadyJumping'),
+        ...refusal('game.nav.alreadyJumping'),
         alreadyJumping: true,
       };
     }

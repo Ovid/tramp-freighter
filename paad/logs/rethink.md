@@ -1300,3 +1300,12 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 - When an option's case against the alternative is "it would need private access", list the public methods that could do the same job before saying so.
 - Report test-file counts for the exact call shape the change affects (`game.X(`), not for any `.X(`.
 - Keep a security flaw's specifics out of tracked logs; they belong in `paad/security/`.
+
+## 2026-12-19: fix-architecture F-6, 57 safety-net assertions broken by the added reasonKey/reasonParams (1 add the fields to each expected object, 2 toMatchObject, 3 revert)
+
+**Verdict:** Lucky. Every premise held, but I had classified the 57 failures from vitest's one-line summaries (`…(3)` vs `…(1)`) without reading a diff. The analyst read every diff block: the only additions are `reasonKey`, plus `reasonParams` that is `{}` in 40 and non-empty in 8 (an NPC name, an encounter choice), and no expected field is missing or different. Option 1's edits are therefore not all `reasonParams: {}`. "No design avoids the breakage" was only true for the spread-based design: a non-enumerable property passes `toEqual`, but spreading drops it, so it can't travel through `...refusal()`. A Symbol key fails `toEqual` in vitest 1.6. Side finding: a refusal that comes through a capability carries `reasonParams` as a read-only view. That's harmless while nothing stores refusals in state.
+
+**Guidance for future sessions:**
+
+- Before calling a batch of test failures "only extra fields", read the diffs (strip ANSI from the saved output and count `+`/`-` lines); vitest's `…(n)` summary hides values.
+- When results gain fields, check how `toEqual` treats undefined-valued keys (ignored) and non-enumerable ones (ignored, but lost on spread) before saying a test must change.

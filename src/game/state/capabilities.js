@@ -345,7 +345,7 @@
  *   Returns NPC static data (from ALL_NPCS)
  * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
  *   Returns reputation tier object for given rep value
- * @property {(npcId: string) => string|null} notHereReason
+ * @property {(npcId: string) => import('@game/utils/refusal.js').RefusalReason|null} notHereReason
  *   Why the NPC can't help because they are elsewhere, or null when present
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
  *   Best discount from an NPC at the current system

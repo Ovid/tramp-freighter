@@ -63,6 +63,8 @@ describe('InspectionManager', () => {
       expect(gsm.inspectionManager.resolveInspection('beg')).toEqual({
         refused: true,
         reason: '"beg" is not a choice here',
+        reasonKey: 'game.danger.notAChoice',
+        reasonParams: { choice: 'beg' },
       });
     });
 

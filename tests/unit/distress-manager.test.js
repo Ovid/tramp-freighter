@@ -114,7 +114,12 @@ describe('DistressManager', () => {
           distressCall,
           'negotiate'
         )
-      ).toEqual({ refused: true, reason: '"negotiate" is not a choice here' });
+      ).toEqual({
+        refused: true,
+        reason: '"negotiate" is not a choice here',
+        reasonKey: 'game.danger.notAChoice',
+        reasonParams: { choice: 'negotiate' },
+      });
     });
 
     it('refuses an empty string choice', () => {

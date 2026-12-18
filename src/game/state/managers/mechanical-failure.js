@@ -1,4 +1,5 @@
 import { FAILURE_CONFIG } from '@game/constants.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
 import { t } from '@i18n/index.js';
@@ -123,13 +124,13 @@ export class MechanicalFailureManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: t('game.ship.failure.notAChoice', { choice: String(choice) }),
+        ...refusal('game.ship.failure.notAChoice', { choice: String(choice) }),
       };
     }
     if (choice === 'lucky') {
       const rolled = this.checkMechanicalFailure();
       if (!rolled?.luckyNegated || rolled.type !== failureType) {
-        return { valid: false, reason: t('game.ship.failure.luckDidNotUndo') };
+        return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
       }
     }
     if (
@@ -140,7 +141,7 @@ export class MechanicalFailureManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: t('game.ship.failure.callForHelpCredits'),
+        ...refusal('game.ship.failure.callForHelpCredits'),
       };
     }
     return { valid: true, reason: null };
@@ -165,7 +166,7 @@ export class MechanicalFailureManager extends BaseManager {
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
         refused: true,
-        reason: validation.reason,
+        ...reasonOf(validation),
       });
     }
     if (choice === 'lucky') {

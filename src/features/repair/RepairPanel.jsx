@@ -16,6 +16,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { messageText } from '@components/message-text.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
@@ -49,7 +50,7 @@ export function RepairPanel({ onClose }) {
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const game = useGame();
   const [validationMessage, setValidationMessage] = useState(
-    /** @type {string|null} */ ('')
+    /** @type {import('@components/message-text.js').StoredMessage} */ ('')
   );
   // Holds CSS Module classes, which the module types as possibly missing
   const [validationClass, setValidationClass] = useState(
@@ -97,9 +98,10 @@ export function RepairPanel({ onClose }) {
     const repairOutcome = game.repairShipSystem(systemType, amount);
 
     if (!repairOutcome.success) {
-      setValidationMessage(
-        t('repair.panel.repairFailed', { reason: repairOutcome.reason })
-      );
+      setValidationMessage({
+        key: 'repair.panel.repairFailed',
+        params: { reason: repairOutcome },
+      });
       setValidationClass(validationStyles.error);
     } else {
       setValidationMessage('');
@@ -125,9 +127,10 @@ export function RepairPanel({ onClose }) {
       );
       setValidationClass(validationStyles.success);
     } else {
-      setValidationMessage(
-        t('repair.panel.freeRepairFailed', { reason: repairOutcome.reason })
-      );
+      setValidationMessage({
+        key: 'repair.panel.freeRepairFailed',
+        params: { reason: repairOutcome },
+      });
       setValidationClass(validationStyles.error);
     }
   };
@@ -144,9 +147,10 @@ export function RepairPanel({ onClose }) {
       );
       setValidationClass(validationStyles.warning);
     } else {
-      setValidationMessage(
-        t('repair.panel.patchFailed', { reason: result.reason })
-      );
+      setValidationMessage({
+        key: 'repair.panel.patchFailed',
+        params: { reason: result },
+      });
       setValidationClass(validationStyles.error);
     }
   };
@@ -164,9 +168,10 @@ export function RepairPanel({ onClose }) {
       setValidationClass(validationStyles.warning);
       setCannibalizeAllocation({});
     } else {
-      setValidationMessage(
-        t('repair.panel.cannibalizeFailed', { reason: result.reason })
-      );
+      setValidationMessage({
+        key: 'repair.panel.cannibalizeFailed',
+        params: { reason: result },
+      });
       setValidationClass(validationStyles.error);
     }
   };
@@ -177,7 +182,7 @@ export function RepairPanel({ onClose }) {
       setValidationMessage('');
       setValidationClass('');
     } else {
-      setValidationMessage(repairOutcome.reason);
+      setValidationMessage(repairOutcome);
       setValidationClass(validationStyles.error);
     }
   };
@@ -647,7 +652,7 @@ export function RepairPanel({ onClose }) {
             className={`${validationStyles.validationMessage} ${validationClass}`}
             role="alert"
           >
-            {validationMessage}
+            {messageText(t, validationMessage)}
           </div>
         )}
       </div>

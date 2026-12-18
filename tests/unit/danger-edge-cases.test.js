@@ -73,6 +73,8 @@ describe('Danger Edge Cases', () => {
       expect(result).toEqual({
         refused: true,
         reason: 'Nothing in the hold to jettison',
+        reasonKey: 'game.combat.nothingToJettison',
+        reasonParams: {},
       });
     });
 
@@ -261,6 +263,8 @@ describe('Danger Edge Cases', () => {
       expect(gsm.inspectionManager.resolveInspection('bluff')).toEqual({
         refused: true,
         reason: '"bluff" is not a choice here',
+        reasonKey: 'game.danger.notAChoice',
+        reasonParams: { choice: 'bluff' },
       });
     });
   });
@@ -341,7 +345,12 @@ describe('Danger Edge Cases', () => {
           mockDistressCall,
           'bargain'
         )
-      ).toEqual({ refused: true, reason: '"bargain" is not a choice here' });
+      ).toEqual({
+        refused: true,
+        reason: '"bargain" is not a choice here',
+        reasonKey: 'game.danger.notAChoice',
+        reasonParams: { choice: 'bargain' },
+      });
     });
   });
 

@@ -12,6 +12,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -59,7 +60,9 @@ export function MissionBoardPanel({ onClose }) {
   const game = useGame();
   const t = useT();
   const banDays = game.getBoardBanDaysRemaining();
-  const [feedback, setFeedback] = useState(/** @type {string|null} */ (null));
+  const [feedback, setFeedback] = useState(
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
+  );
 
   useEffect(() => {
     game.refreshMissionBoard();
@@ -83,7 +86,7 @@ export function MissionBoardPanel({ onClose }) {
   const handleAccept = (mission) => {
     const result = game.acceptMission(mission);
     if (!result.success) {
-      setFeedback(result.reason);
+      setFeedback(result);
     } else {
       setFeedback(
         t('jobs.board.accepted', { title: missionText(mission).title })
@@ -106,7 +109,7 @@ export function MissionBoardPanel({ onClose }) {
         className={portraitStyles.sceneBanner}
       />
       {feedback && banDays === 0 && (
-        <div className={styles.missionFeedback}>{feedback}</div>
+        <div className={styles.missionFeedback}>{messageText(t, feedback)}</div>
       )}
       <div className={styles.missionList}>
         {missions.board.map((mission) => {

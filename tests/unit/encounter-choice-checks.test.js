@@ -28,6 +28,8 @@ describe('encounter choices the player cannot pay for', () => {
     expect(game.inspectionManager.resolveInspection('bribe')).toEqual({
       refused: true,
       reason: 'Not enough credits for the bribe',
+      reasonKey: 'game.inspection.bribeUnaffordable',
+      reasonParams: {},
     });
     expect(JSON.stringify(game.state)).toBe(before);
   });
@@ -45,6 +47,8 @@ describe('encounter choices the player cannot pay for', () => {
     ).toEqual({
       refused: true,
       reason: 'Not enough credits to call for help',
+      reasonKey: 'game.ship.failure.callForHelpCredits',
+      reasonParams: {},
     });
     expect(JSON.stringify(game.state)).toBe(before);
   });
@@ -58,6 +62,8 @@ describe('encounter choices the player cannot pay for', () => {
     ).toEqual({
       refused: true,
       reason: 'Not enough fuel to respond',
+      reasonKey: 'game.distress.noFuel',
+      reasonParams: {},
     });
     expect(JSON.stringify(game.state)).toBe(before);
   });
@@ -70,6 +76,8 @@ describe('encounter choices the player cannot pay for', () => {
     ).toEqual({
       refused: true,
       reason: 'Not enough life support to respond',
+      reasonKey: 'game.distress.noLifeSupport',
+      reasonParams: {},
     });
   });
 });

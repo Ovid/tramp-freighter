@@ -7,10 +7,10 @@ import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { standingChange } from '@game/utils/standing.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -182,11 +182,11 @@ export class DebtManager extends BaseManager {
     const maxDraw = this.getMaxDraw();
 
     if (amount > maxDraw) {
-      return { success: false, reason: t('game.debt.aboveMaxDraw') };
+      return { success: false, ...refusal('game.debt.aboveMaxDraw') };
     }
 
     if (amount < COLE_DEBT_CONFIG.MIN_DRAW) {
-      return { success: false, reason: t('game.debt.belowMinDraw') };
+      return { success: false, ...refusal('game.debt.belowMinDraw') };
     }
 
     const credits = this.capabilities.getCredits();
@@ -253,13 +253,13 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
 
     if (debt === 0) {
-      return { success: false, reason: t('game.debt.noDebt') };
+      return { success: false, ...refusal('game.debt.noDebt') };
     }
 
     let actualPayment = Math.min(amount, debt);
 
     if (actualPayment <= 0) {
-      return { success: false, reason: t('game.debt.invalidPayment') };
+      return { success: false, ...refusal('game.debt.invalidPayment') };
     }
 
     const credits = this.capabilities.getCredits();
@@ -276,11 +276,14 @@ export class DebtManager extends BaseManager {
           debt
         );
         if (actualPayment <= 0) {
-          return { success: false, reason: t('game.debt.insufficientCredits') };
+          return {
+            success: false,
+            ...refusal('game.debt.insufficientCredits'),
+          };
         }
         fee = this.getPaymentFee(actualPayment);
       } else {
-        return { success: false, reason: t('game.debt.insufficientCredits') };
+        return { success: false, ...refusal('game.debt.insufficientCredits') };
       }
     }
 
@@ -299,12 +302,12 @@ export class DebtManager extends BaseManager {
   validatePayment(amount) {
     const quote = this.quotePayment(amount);
     if (quote.success === false) {
-      return { valid: false, reason: quote.reason };
+      return { valid: false, ...reasonOf(quote) };
     }
     if (quote.amount < Math.min(amount, this.getDebt())) {
       return {
         valid: false,
-        reason: t('game.debt.cannotAffordFee'),
+        ...refusal('game.debt.cannotAffordFee'),
       };
     }
     return { valid: true, reason: null };
@@ -491,17 +494,17 @@ export class DebtManager extends BaseManager {
    * Why taking the pending favor would fail before the mission board is
    * asked, or null. canOfferColeFavor and acceptFavor both start here.
    *
-   * @returns {string|null}
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
    */
   favorRefusal() {
     const pending = this.getPendingFavor();
-    if (!pending) return t('game.debt.noFavorPending');
+    if (!pending) return refusal('game.debt.noFavorPending');
     // A job taken at its destination would be done on the spot
     if (
       this.capabilities.getCurrentSystem() ===
       pending.mission.requirements.destination
     ) {
-      return t('game.debt.favorAtDestination');
+      return refusal('game.debt.favorAtDestination');
     }
     return null;
   }
@@ -545,8 +548,8 @@ export class DebtManager extends BaseManager {
   }
 
   acceptFavor() {
-    const refusal = this.favorRefusal();
-    if (refusal) return { success: false, reason: refusal };
+    const refused = this.favorRefusal();
+    if (refused) return { success: false, ...refused };
     const finance = this.getFinance();
     const pending = /** @type {NonNullable<typeof finance.pendingFavor>} */ (
       finance.pendingFavor

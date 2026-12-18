@@ -4,6 +4,7 @@ import { TradingSystem } from '@game/game-trading.js';
 import { refuseUnloadableStacks } from '@game/state/state-validators.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 import {
@@ -128,12 +129,12 @@ export class ShipManager extends BaseManager {
   addQuirk(quirkId) {
     const quirk = QUIRKS[quirkId];
     if (!quirk) {
-      return { success: false, reason: t('game.ship.quirk.unknown') };
+      return { success: false, ...refusal('game.ship.quirk.unknown') };
     }
 
     const ship = this.capabilities.getOwnState();
     if (ship.quirks.includes(quirkId)) {
-      return { success: false, reason: t('game.ship.quirk.alreadyInstalled') };
+      return { success: false, ...refusal('game.ship.quirk.alreadyInstalled') };
     }
 
     ship.quirks.push(quirkId);
@@ -155,7 +156,7 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
     const index = ship.quirks.indexOf(quirkId);
     if (index === -1) {
-      return { success: false, reason: t('game.ship.quirk.notInstalled') };
+      return { success: false, ...refusal('game.ship.quirk.notInstalled') };
     }
 
     ship.quirks.splice(index, 1);
@@ -189,14 +190,14 @@ export class ShipManager extends BaseManager {
    */
   addUpgrade(upgradeId) {
     if (!this.getUpgradeDefinition(upgradeId)) {
-      return { success: false, reason: t('game.ship.upgrade.unknown') };
+      return { success: false, ...refusal('game.ship.upgrade.unknown') };
     }
 
     const ship = this.capabilities.getOwnState();
     if (ship.upgrades.includes(upgradeId)) {
       return {
         success: false,
-        reason: t('game.ship.upgrade.alreadyInstalled'),
+        ...refusal('game.ship.upgrade.alreadyInstalled'),
       };
     }
 
@@ -218,7 +219,7 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
     const index = ship.upgrades.indexOf(upgradeId);
     if (index === -1) {
-      return { success: false, reason: t('game.ship.upgrade.notInstalled') };
+      return { success: false, ...refusal('game.ship.upgrade.notInstalled') };
     }
 
     ship.upgrades.splice(index, 1);
@@ -368,17 +369,17 @@ export class ShipManager extends BaseManager {
     const upgrade = UPGRADES[upgradeId];
 
     if (!upgrade) {
-      return { valid: false, reason: t('game.ship.upgrade.unknown') };
+      return { valid: false, ...refusal('game.ship.upgrade.unknown') };
     }
 
     // Check if already installed
     if (ship.upgrades.includes(upgradeId)) {
-      return { valid: false, reason: t('game.ship.upgrade.installed') };
+      return { valid: false, ...refusal('game.ship.upgrade.installed') };
     }
 
     // Check credits
     if (this.capabilities.getCredits() < upgrade.cost) {
-      return { valid: false, reason: t('game.trade.insufficientCredits') };
+      return { valid: false, ...refusal('game.trade.insufficientCredits') };
     }
 
     return { valid: true, reason: '' };
@@ -394,7 +395,7 @@ export class ShipManager extends BaseManager {
     // Validate purchase
     const validation = this.validateUpgradePurchase(upgradeId);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     const ship = this.capabilities.getOwnState();
@@ -567,20 +568,20 @@ export class ShipManager extends BaseManager {
 
     // By index, not good name: stacks can share a good (e.g. two missions)
     if (!ship.cargo[cargoIndex]) {
-      return { valid: false, reason: t('game.trade.invalidStack') };
+      return { valid: false, ...refusal('game.trade.invalidStack') };
     }
 
     if (!isPositiveWholeNumber(qty)) {
-      return { valid: false, reason: t('game.trade.invalidQuantity') };
+      return { valid: false, ...refusal('game.trade.invalidQuantity') };
     }
 
     const cargoStack = ship.cargo[cargoIndex];
     if (qty > cargoStack.qty) {
-      return { valid: false, reason: t('game.ship.cargo.notEnoughInCargo') };
+      return { valid: false, ...refusal('game.ship.cargo.notEnoughInCargo') };
     }
 
     if (qty > this.getHiddenCargoRemaining()) {
-      return { valid: false, reason: t('game.ship.cargo.noHiddenSpace') };
+      return { valid: false, ...refusal('game.ship.cargo.noHiddenSpace') };
     }
 
     return { valid: true, reason: null };
@@ -596,7 +597,7 @@ export class ShipManager extends BaseManager {
   moveToHiddenCargo(cargoIndex, qty) {
     const validation = this.validateMoveToHidden(cargoIndex, qty);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     const ship = this.capabilities.getOwnState();
@@ -631,21 +632,21 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
 
     if (!ship.hiddenCargo[hiddenIndex]) {
-      return { valid: false, reason: t('game.trade.invalidStack') };
+      return { valid: false, ...refusal('game.trade.invalidStack') };
     }
 
     if (!isPositiveWholeNumber(qty)) {
-      return { valid: false, reason: t('game.trade.invalidQuantity') };
+      return { valid: false, ...refusal('game.trade.invalidQuantity') };
     }
 
     const hiddenStack = ship.hiddenCargo[hiddenIndex];
     if (qty > hiddenStack.qty) {
-      return { valid: false, reason: t('game.ship.cargo.notEnoughInHidden') };
+      return { valid: false, ...refusal('game.ship.cargo.notEnoughInHidden') };
     }
 
     // Passengers take hold space too
     if (qty > this.getCargoRemaining()) {
-      return { valid: false, reason: t('game.ship.cargo.noRegularSpace') };
+      return { valid: false, ...refusal('game.ship.cargo.noRegularSpace') };
     }
 
     return { valid: true, reason: null };
@@ -661,7 +662,7 @@ export class ShipManager extends BaseManager {
   moveToRegularCargo(hiddenIndex, qty) {
     const validation = this.validateMoveToRegular(hiddenIndex, qty);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
 
     const ship = this.capabilities.getOwnState();
@@ -697,16 +698,16 @@ export class ShipManager extends BaseManager {
     const stack = Number.isInteger(stackIndex) ? hold[stackIndex] : undefined;
 
     if (!stack) {
-      return { success: false, reason: t('game.trade.invalidStack') };
+      return { success: false, ...refusal('game.trade.invalidStack') };
     }
     if (stack.missionId) {
-      return { success: false, reason: t('game.ship.cargo.abandonMission') };
+      return { success: false, ...refusal('game.ship.cargo.abandonMission') };
     }
     if (!isPositiveWholeNumber(qty)) {
-      return { success: false, reason: t('game.trade.invalidQuantity') };
+      return { success: false, ...refusal('game.trade.invalidQuantity') };
     }
     if (qty > stack.qty) {
-      return { success: false, reason: t('game.trade.notEnoughInStack') };
+      return { success: false, ...refusal('game.trade.notEnoughInStack') };
     }
 
     const remaining = TradingSystem.removeFromCargoStack(hold, stackIndex, qty);
@@ -770,7 +771,7 @@ export class ShipManager extends BaseManager {
       const good = goodName(goodType).toLocaleLowerCase(getLocale());
       return {
         success: false,
-        reason: t('game.ship.cargo.notEnoughGood', { good }),
+        ...refusal('game.ship.cargo.notEnoughGood', { good }),
       };
     }
 

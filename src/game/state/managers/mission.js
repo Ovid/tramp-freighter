@@ -10,6 +10,7 @@ import { missionTextFields } from '@game/mission-text.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { failureFactionChanges } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import {
   assertFaction,
@@ -103,7 +104,7 @@ export class MissionManager extends BaseManager {
     if (missions.active.some((m) => m.id === mission.id)) {
       return {
         valid: false,
-        reason: t('game.mission.alreadyActive'),
+        ...refusal('game.mission.alreadyActive'),
       };
     }
 
@@ -114,7 +115,7 @@ export class MissionManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: t('game.mission.noRoomForPassenger', {
+        ...refusal('game.mission.noRoomForPassenger', {
           need: mission.requirements.cargoSpace,
           available: cargoRemaining,
         }),
@@ -127,7 +128,7 @@ export class MissionManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: t('game.mission.noRoomForCargo', {
+        ...refusal('game.mission.noRoomForCargo', {
           need: mission.missionCargo.quantity,
           available: cargoRemaining,
         }),
@@ -144,7 +145,7 @@ export class MissionManager extends BaseManager {
   acceptMission(mission) {
     const validation = this.validateAcceptMission(mission);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
     const missions = this.capabilities.getOwnState();
     const { deadline } = mission.requirements;
@@ -190,7 +191,7 @@ export class MissionManager extends BaseManager {
    * mission is offered exactly when completing it would succeed.
    *
    * @param {Mission} mission - Active mission
-   * @returns {string|null}
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
    */
   completionBlocker(mission) {
     const currentSystem = this.capabilities.getCurrentSystem();
@@ -198,19 +199,19 @@ export class MissionManager extends BaseManager {
     if (mission.type === 'passenger') {
       return mission.requirements.destination === currentSystem
         ? null
-        : t('game.mission.notAtPassengerDestination');
+        : refusal('game.mission.notAtPassengerDestination');
     }
     if (mission.type !== 'delivery') {
-      return t('game.mission.unknownType');
+      return refusal('game.mission.unknownType');
     }
     if (mission.requirements.destination !== currentSystem) {
-      return t('game.mission.notAtDestination');
+      return refusal('game.mission.notAtDestination');
     }
     // New-style cargo runs: check missionId-tagged cargo
     if (mission.missionCargo) {
       return this.hasMissionCargo(mission)
         ? null
-        : t('game.mission.cargoMissing');
+        : refusal('game.mission.cargoMissing');
     }
     // Legacy: old-style cargo runs (backwards compat for existing saves).
     // Another job's tagged cargo can't fill this one.
@@ -220,7 +221,7 @@ export class MissionManager extends BaseManager {
         .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
         .reduce((sum, c) => sum + c.qty, 0);
       if (totalCargo < (mission.requirements.quantity ?? 0)) {
-        return t('game.mission.notEnoughCargo', {
+        return refusal('game.mission.notEnoughCargo', {
           // An id: the message names the good in the sentence's own case
           good: mission.requirements.cargo,
         });
@@ -241,12 +242,12 @@ export class MissionManager extends BaseManager {
     if (mission === undefined) {
       return {
         success: false,
-        reason: t('game.mission.notFound'),
+        ...refusal('game.mission.notFound'),
       };
     }
 
-    const reason = this.completionBlocker(mission);
-    if (reason) return { success: false, reason };
+    const blocker = this.completionBlocker(mission);
+    if (blocker) return { success: false, ...blocker };
 
     // Before the splice: the pay calculation and the reward names throw on a
     // corrupt job (a save does not check the names), and the job must still
@@ -443,12 +444,12 @@ export class MissionManager extends BaseManager {
     if (!mission) {
       return {
         success: false,
-        reason: t('game.mission.notFound'),
+        ...refusal('game.mission.notFound'),
       };
     }
 
     if (mission.abandonable === false) {
-      return { success: false, reason: t('game.mission.notAbandonable') };
+      return { success: false, ...refusal('game.mission.notAbandonable') };
     }
 
     this.failMission(mission, 'mission_abandon');

@@ -44,6 +44,8 @@ describe('NPC cargo storage with selections', () => {
       expect(game.canRequestFavor(NPC_ID, 'storage')).toEqual({
         available: false,
         reason: 'Storage full',
+        reasonKey: 'game.npc.storageFull',
+        reasonParams: {},
       });
     });
 

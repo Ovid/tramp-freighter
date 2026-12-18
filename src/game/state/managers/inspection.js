@@ -6,6 +6,7 @@ import {
   enginePenalty,
   hiddenCargoDiscoveryChance,
 } from '@game/utils/danger-utils.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { t } from '@i18n/index.js';
@@ -48,13 +49,13 @@ export class InspectionManager extends BaseManager {
    */
   validateInspectionChoice(choice) {
     if (!INSPECTION_CHOICES.includes(choice)) {
-      return { valid: false, reason: t('game.danger.notAChoice', { choice }) };
+      return { valid: false, ...refusal('game.danger.notAChoice', { choice }) };
     }
     if (
       choice === 'bribe' &&
       this.capabilities.getCredits() < INSPECTION_CONFIG.BRIBE.COST
     ) {
-      return { valid: false, reason: t('game.inspection.bribeUnaffordable') };
+      return { valid: false, ...refusal('game.inspection.bribeUnaffordable') };
     }
     return { valid: true, reason: null };
   }
@@ -110,7 +111,7 @@ export class InspectionManager extends BaseManager {
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
         refused: true,
-        reason: validation.reason,
+        ...reasonOf(validation),
       });
     }
     const seed = buildEncounterSeed(

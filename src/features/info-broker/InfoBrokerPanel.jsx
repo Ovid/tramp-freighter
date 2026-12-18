@@ -12,6 +12,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -57,7 +58,7 @@ export function InfoBrokerPanel({ onClose }) {
     /** @type {import('@game/state/game-state').Rumor | null} */ (null)
   );
   const [validationMessage, setValidationMessage] = useState(
-    /** @type {string|null} */ ('')
+    /** @type {import('@components/message-text.js').StoredMessage} */ ('')
   );
   // Holds CSS Module classes, which the module types as possibly missing
   const [validationClass, setValidationClass] = useState(
@@ -82,7 +83,7 @@ export function InfoBrokerPanel({ onClose }) {
 
     const rumorOutcome = game.purchaseRumor();
     if (!rumorOutcome.success) {
-      setValidationMessage(rumorOutcome.reason);
+      setValidationMessage(rumorOutcome);
       setValidationClass(validationStyles.error);
       return;
     }
@@ -97,7 +98,7 @@ export function InfoBrokerPanel({ onClose }) {
     const intelligenceOutcome = game.purchaseIntelligence(systemId);
 
     if (!intelligenceOutcome.success) {
-      setValidationMessage(intelligenceOutcome.reason);
+      setValidationMessage(intelligenceOutcome);
       setValidationClass(validationStyles.error);
       return;
     }
@@ -377,7 +378,7 @@ export function InfoBrokerPanel({ onClose }) {
               id="info-broker-validation-message"
               className={`${validationStyles.validationMessage} ${validationClass}`}
             >
-              {validationMessage}
+              {messageText(t, validationMessage)}
             </div>
           )}
         </div>

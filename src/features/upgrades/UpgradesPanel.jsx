@@ -13,6 +13,7 @@ import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
+import { messageText } from '@components/message-text.js';
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -56,7 +57,7 @@ export function UpgradesPanel({ onClose }) {
   );
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [purchaseError, setPurchaseError] = useState(
-    /** @type {string|null} */ (null)
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
 
   // Subscribe to upgrades changes to get current upgrade state
@@ -86,7 +87,7 @@ export function UpgradesPanel({ onClose }) {
       setShowConfirmation(false);
       setPendingUpgradeId(null);
     } else {
-      setPurchaseError(purchaseOutcome.reason);
+      setPurchaseError(purchaseOutcome);
     }
   };
 
@@ -251,7 +252,7 @@ export function UpgradesPanel({ onClose }) {
             className={`${validationStyles.validationMessage} ${validationStyles.error}`}
             role="alert"
           >
-            {purchaseError}
+            {messageText(t, purchaseError)}
           </div>
         )}
 
