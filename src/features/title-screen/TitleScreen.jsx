@@ -7,7 +7,7 @@
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -47,12 +47,20 @@ export function TitleScreen({ onStartGame }) {
   const loadError = game.getLoadError();
   const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
+  // The repairs live in the game, which emits nothing when a load succeeds
+  const [, refresh] = useReducer((n) => n + 1, 0);
 
   // Reload here rather than trusting the boot-time load: the player may be
   // back from the epilogue, or the save may have changed since boot. A
-  // rejected load keeps the player here, where the reason is shown.
+  // rejected load keeps the player here, where the reason is shown. So does
+  // a repair not yet on screen, which the next Continue goes past.
   const handleContinue = () => {
-    if (game.loadGame()) onStartGame(false);
+    if (!game.loadGame()) return;
+    if (game.getLoadRepairs().some((repair) => !loadRepairs.includes(repair))) {
+      refresh();
+      return;
+    }
+    onStartGame(false);
   };
 
   const handleNewGame = () => {

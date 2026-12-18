@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { TitleScreen } from '@features/title-screen/TitleScreen';
 import { STAR_DATA } from '@game/data/star-data.js';
@@ -105,5 +105,25 @@ describe('Load repairs reach the player', () => {
       wrapper: createWrapper(bootedGame()),
     });
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows a repair the Continue reload found before starting the game', () => {
+    writeSave(() => {});
+    const onStartGame = vi.fn();
+    render(<TitleScreen onStartGame={onStartGame} />, {
+      wrapper: createWrapper(bootedGame()),
+    });
+    // Another tab, on another version, rewrote the save after boot
+    writeSave((s) => (s.player.credits = null));
+
+    const continueButton = screen.getByRole('button', {
+      name: 'Continue Game',
+    });
+    fireEvent.click(continueButton);
+    expect(onStartGame).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('reset to zero');
+
+    fireEvent.click(continueButton);
+    expect(onStartGame).toHaveBeenCalledWith(false);
   });
 });
