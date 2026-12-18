@@ -331,6 +331,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Only capabilities whose names match `/^get/` are wrapped, and the guard test filters on the same pattern. A `find*` capability returning a live slice would pass both, and so would anything reached through the nested `dialogueApi` object. Today the coordinator getters behind `dialogueApi` return views themselves, so nothing leaks.
 - **Evidence:** `src/game/state/managers/base-manager.js:17-18`; `tests/unit/state-root-read-only.test.js:98-101`; `src/game/state/game-coordinator.js:302-325` (`dialogueApi`)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `BaseManager` wraps every capability's result except `getOwnState`, whatever its name, and the functions of an API object such as `dialogueApi` too (`readOnlyResults`, `isApi`). That closed two non-`get` capabilities that handed out live state (`restoreState`'s root, `processDebtTick`'s pending-favor mission), though their callers ignored it. Wrapping more meant more views could be stored back into state, which this fix had to guard: `DangerManager._writeOpenEncounter` stores a JSON copy (it had already been storing the spread view on every pirate fight, fixed in be59c231), and the dialogue display stores a copy of the reputation tier, which was also the shared `REPUTATION_TIERS` entry. `tests/unit/capability-views.test.js` pins the rule by kind; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state after a pirate fight, a distress call or each NPC's greeting. The safety-net test's `/^get/` filters are unchanged and now narrower than the code
+- **Status date:** 2026-12-18 12:50 UTC
+- **Status commit:** (this commit)
 
 ### [F-17] Event payloads hand live nested state to the UI
 - **Category:** 17 No clear ownership of data

@@ -9,10 +9,12 @@
  * STATE OWNERSHIP MODEL:
  * The coordinator owns the single `this.state` object. A manager's getOwnState
  * returns live references into the slice it owns, and the manager mutates
- * through them. Every other getter capability returns a read-only view
+ * through them. Every other capability, whatever its name and including the
+ * functions of an API object such as dialogueApi, returns a read-only view
  * (BaseManager, read-only-view.js), so a write to another manager's slice goes
  * through that manager's setter capability (updateCredits, updateFuel,
- * updateStats, ...).
+ * updateStats, ...). A record built from a view and kept in state must be a
+ * plain copy, or later writes to it throw (DangerManager._writeOpenEncounter).
  *
  * Exception: cargo holds are announced to subscribers, who keep the array they
  * were given. So ship.cargo and ship.hiddenCargo, and their stacks, are never

@@ -309,7 +309,8 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
     npcName: npcName(npcId),
     npcRole: npcRole(npcId),
     npcStation: npcStation(npcId),
-    reputationTier: game.getRepTier(currentRep),
+    // A copy: the tier comes back read-only, and this display is kept in state
+    reputationTier: { ...game.getRepTier(currentRep) },
     text: dialogueText,
     choices: availableChoices,
     questProgress,
