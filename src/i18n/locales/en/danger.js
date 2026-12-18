@@ -91,9 +91,9 @@ export default {
   'danger.warning.engineFactor': 'Poor engine condition increases pirate risk',
   'danger.warning.shipFactor': 'Your ship reduces pirate encounter chance',
   'danger.warning.authorityGoodFactor':
-    'Good authority standing reduces inspection risk',
+    'Good authority standing reduces pirate and inspection risk',
   'danger.warning.authorityPoorFactor':
-    'Poor authority standing increases inspection risk',
+    'Poor authority standing increases pirate and inspection risk',
   'danger.warning.outlawGoodFactor': 'Outlaw reputation may deter some pirates',
   'danger.warning.outlawPoorFactor':
     'Poor outlaw standing increases pirate aggression',

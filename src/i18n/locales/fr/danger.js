@@ -99,9 +99,9 @@ const FR = {
   'danger.warning.shipFactor':
     'Votre vaisseau réduit le risque de rencontre pirate',
   'danger.warning.authorityGoodFactor':
-    'Une bonne réputation auprès des autorités réduit le risque de contrôle',
+    'Une bonne réputation auprès des autorités réduit le risque pirate et le risque de contrôle',
   'danger.warning.authorityPoorFactor':
-    'Une mauvaise réputation auprès des autorités augmente le risque de contrôle',
+    'Une mauvaise réputation auprès des autorités augmente le risque pirate et le risque de contrôle',
   'danger.warning.outlawGoodFactor':
     'Votre réputation auprès des hors-la-loi peut dissuader certains pirates',
   'danger.warning.outlawPoorFactor':
