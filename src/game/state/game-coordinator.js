@@ -15,6 +15,7 @@ import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { t } from '@i18n/index.js';
 
+import { EVENT_STATE_MAP } from './event-state-map.js';
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
 import { DangerManager } from './managers/danger.js';
@@ -879,59 +880,24 @@ export class GameCoordinator {
   }
 
   /**
-   * Emit all state events for UI synchronization.
-   * Shared by initNewGame() and restoreState().
+   * Emit every EVENT_STATE_MAP event with its current value, so the UI
+   * matches a newly installed state. Shared by initNewGame() and
+   * restoreState().
+   *
+   * Payloads are deep copies, so no subscriber holds live state. JSON, not
+   * structuredClone, which can't copy a read-only view's Proxy.
    * @param {GameState} state - Complete game state
    * @private
    */
   _emitAllStateEvents(state) {
-    const { player, ship, world } = state;
-
-    this.emit(EVENT_NAMES.CREDITS_CHANGED, player.credits);
-    this.emit(EVENT_NAMES.DEBT_CHANGED, player.debt);
-    this.emit(EVENT_NAMES.FUEL_CHANGED, ship.fuel);
-    this.emit(EVENT_NAMES.CARGO_CHANGED, ship.cargo);
-    this.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, ship.hiddenCargo);
-    this.emit(EVENT_NAMES.LOCATION_CHANGED, player.currentSystem);
-    this.emit(EVENT_NAMES.TIME_CHANGED, player.daysElapsed);
-    this.emit(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, world.priceKnowledge);
-    this.emit(EVENT_NAMES.ACTIVE_EVENTS_CHANGED, world.activeEvents);
-    this.emit(EVENT_NAMES.SHIP_CONDITION_CHANGED, {
-      hull: ship.hull,
-      engine: ship.engine,
-      lifeSupport: ship.lifeSupport,
-    });
-    this.emit(EVENT_NAMES.UPGRADES_CHANGED, ship.upgrades);
-    this.emit(EVENT_NAMES.CARGO_CAPACITY_CHANGED, ship.cargoCapacity);
-    this.emit(
-      EVENT_NAMES.FUEL_CAPACITY_CHANGED,
-      this.shipManager.getFuelCapacity()
-    );
-    this.emit(EVENT_NAMES.QUIRKS_CHANGED, ship.quirks);
-    this.emit(EVENT_NAMES.SHIP_NAME_CHANGED, ship.name);
-    this.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...state.dialogue });
-    this.emit(EVENT_NAMES.NPCS_CHANGED, { ...(state.npcs || {}) });
-    this.emit(EVENT_NAMES.KARMA_CHANGED, player.karma || 0);
-    this.emit(EVENT_NAMES.FACTION_REP_CHANGED, player.factions || {});
-    this.emit(EVENT_NAMES.ENCOUNTER_CHANGED, world.openEncounter);
-    if (player.finance) {
-      // JSON, not structuredClone, which can't copy the read-only view's Proxy
+    for (const [name, extract] of Object.entries(EVENT_STATE_MAP)) {
+      const value = extract(state);
       this.emit(
-        EVENT_NAMES.FINANCE_CHANGED,
-        JSON.parse(JSON.stringify(player.finance))
+        name,
+        value !== null && typeof value === 'object'
+          ? JSON.parse(JSON.stringify(value))
+          : value
       );
-    }
-    if (state.missions) {
-      this.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...state.missions });
-    }
-    if (state.quests) {
-      this.emit(EVENT_NAMES.QUEST_CHANGED, { ...state.quests });
-    }
-    if (state.achievements) {
-      this.emit(EVENT_NAMES.ACHIEVEMENTS_CHANGED, { ...state.achievements });
-    }
-    if (state.preferences) {
-      this.emit(EVENT_NAMES.PREFERENCES_CHANGED, { ...state.preferences });
     }
   }
 

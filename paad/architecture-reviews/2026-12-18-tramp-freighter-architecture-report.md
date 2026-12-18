@@ -278,10 +278,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The resync emitter `_emitAllStateEvents` and `EVENT_STATE_MAP` are separate lists, and they already differ: `INTELLIGENCE_CHANGED` appears only in the map, and the two read fuel capacity from different sources. Three tests catch any drift, so the cost is double maintenance for each new state event, not silent drift.
 - **Evidence:** `src/game/state/game-coordinator.js:878-927` (`_emitAllStateEvents`); `src/game/state/event-state-map.js:34,75`; `tests/unit/default-state-sources.test.js`, `tests/unit/state-shape-safety-net.test.js`, `tests/unit/event-state-map.test.js`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The F-2 fix removed `INTELLIGENCE_CHANGED`, so every map entry is now re-emitted and the two tests' `NEVER_EMITTED` exemptions are gone. The two lists are still kept by hand, and fuel capacity is still read from `state.ship.fuelCapacity` in the map (`event-state-map.js:34`) but from `shipManager.getFuelCapacity()` on resync (`game-coordinator.js:897`)
+- **Status:** Fixed
+- **Status reason:** `_emitAllStateEvents` now loops over `EVENT_STATE_MAP` and emits a JSON deep copy of each object payload, so the map is the only list, a new state event is one map entry, and fuel capacity is read from one source (`state.ship.fuelCapacity`, which load recomputes from the upgrades). The hand-written 23-emit list, its per-event copy rules and its unreachable slice guards are gone. Earlier partial fix: the F-2 fix removed `INTELLIGENCE_CHANGED` (57a13896)
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** 57a13896
+- **Status commit:** e780539b
 
 ### [F-10] The pending narrative event lives only in React, and `resolveNarrativeChoice` trusts whatever it is given
 - **Category:** 17 No clear ownership of data

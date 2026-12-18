@@ -88,6 +88,30 @@ describe('default state sources agree', () => {
     expect(received.npcs).not.toBe(game.getState().npcs);
   });
 
+  it('every re-emitted object payload is a deep copy of its slice', () => {
+    const game = createRealGame();
+    game.state.ship.cargo = [{ good: 'grain', qty: 1, buyPrice: 5 }];
+    const received = {};
+    for (const name of Object.keys(EVENT_STATE_MAP)) {
+      game.subscribe(name, (data) => {
+        received[name] = data;
+      });
+    }
+
+    game._emitAllStateEvents(game.state);
+
+    for (const [name, extract] of Object.entries(EVENT_STATE_MAP)) {
+      const live = extract(game.state);
+      expect(received[name], name).toEqual(live);
+      if (live !== null && typeof live === 'object') {
+        expect(received[name], name).not.toBe(live);
+      }
+    }
+    expect(received[EVENT_NAMES.CARGO_CHANGED][0]).not.toBe(
+      game.state.ship.cargo[0]
+    );
+  });
+
   it('addStateDefaults fills mission fields an older save lacks and keeps the rest', () => {
     const game = createRealGame();
     const saved = JSON.parse(JSON.stringify(game.getState()));

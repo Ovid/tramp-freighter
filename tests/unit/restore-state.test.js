@@ -42,14 +42,15 @@ describe('GameCoordinator.restoreState', () => {
     const previous = manager.getState();
     const incoming = JSON.parse(JSON.stringify(previous));
     incoming.player.credits = previous.player.credits + 1234;
-    const realCapacity = manager.shipManager.getFuelCapacity.bind(
-      manager.shipManager
-    );
-    let calls = 0;
-    vi.spyOn(manager.shipManager, 'getFuelCapacity').mockImplementation(() => {
-      calls += 1;
-      if (calls === 1) throw new Error('boom');
-      return realCapacity();
+    const realEmit = manager.emit.bind(manager);
+    let thrown = false;
+    // Fails partway through the re-emit, after credits has gone out
+    vi.spyOn(manager, 'emit').mockImplementation((name, ...rest) => {
+      if (name === 'fuelChanged' && !thrown) {
+        thrown = true;
+        throw new Error('boom');
+      }
+      return realEmit(name, ...rest);
     });
     const credits = [];
     manager.subscribe('creditsChanged', (c) => credits.push(c));
