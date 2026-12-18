@@ -407,7 +407,7 @@ function findHoldProblem(hold, path) {
  * @param {string} at - Its path in the save, for the reason
  * @returns {string|null} What is wrong, or null if the stack is valid
  */
-export function findStackProblem(value, at) {
+function findStackProblem(value, at) {
   if (typeof value !== 'object' || value === null) {
     return `${at} is not an object`;
   }
