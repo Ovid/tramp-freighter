@@ -667,6 +667,11 @@ export class GameCoordinator {
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
     });
+
+    // Every manager exists now, so capabilities may run. Quest docking work
+    // subscribes first, as it did when it subscribed during construction.
+    this.questManager.start();
+    this.encounterTriggerManager.start();
   }
 
   /**

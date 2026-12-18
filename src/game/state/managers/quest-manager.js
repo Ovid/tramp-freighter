@@ -75,6 +75,13 @@ export class QuestManager extends BaseManager {
     super(capabilities);
     /** @type {Record<string, QuestDefinition>} */
     this.questDefinitions = {};
+  }
+
+  /**
+   * Subscribe to the events this manager reacts to. Called by the coordinator
+   * once every manager exists, so no capability runs during construction.
+   */
+  start() {
     this.capabilities.subscribe(EVENT_NAMES.JUMP_COMPLETED, () =>
       this.onJump()
     );

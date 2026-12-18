@@ -17,3 +17,10 @@ Batch: F-23, S:F-1, F-14, F-6, F-18 (the user asked for all open flaws). Safety 
 - **Claims that failed:** the method list was incomplete, and option 2's stated cost was overstated (specifics in `paad/security/`). The minifier question I had marked as unverified turned out false: the bodies stay in the bundle.
 - **Surprises during the fix:** the full suite runs with the dev flag on, so it can't catch a production caller of a guarded method; that was checked by grep. The tracked rethink log had picked up specifics, which were moved to `paad/security/` before committing.
 - **Outcome:** fixed, see the next `fix(architecture)` commit after a3c84a0b.
+
+### F-14 Construction order relies on late-bound lambdas
+
+- **Options:** 1. move the constructor-time subscriptions into a `start()` the coordinator calls last, plus a source-lock test that no manager constructor calls a capability; 2. two-phase wiring (`wire(caps)` on all 27 managers); 3. a runtime wrapper that throws if a capability runs before construction ends. The user chose 1.
+- **Claims that failed:** the report said order was safe "only because no manager constructor calls a capability". False: `encounter-trigger.js:50,56` and `quest-manager.js:78,81` subscribed in their constructors, which was safe only because the event system is built first (`game-coordinator.js:114`). Also overstated: the risk was a rule nobody wrote down, not a silent failure, because a late-bound call during construction throws a TypeError in every test.
+- **Surprises during the fix:** EncounterTrigger's constructor used the raw `capabilities` argument. `start()` goes through `this.capabilities`, so its `getState` now returns a read-only view, which is enough for the read it does. Subscription order had to be kept by hand (QuestManager first). A commit command with `$(...)` after the commit was blocked by the repo hook.
+- **Outcome:** fixed, see the next `fix(architecture): [F-14]` commit.

@@ -256,6 +256,8 @@ Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `
 
 #### Save pattern
 
+A manager constructor stores its capabilities but never calls one, because a capability may name a manager the coordinator builds later. Work that needs capabilities at startup, such as subscribing to events, goes in a `start()` method the coordinator calls once every manager exists. `tests/unit/manager-constructors-call-no-capability.test.js` enforces this.
+
 Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write.
 
 A pending write is flushed when the page is hidden (`pagehide`, or `visibilitychange` to hidden), since mobile browsers often skip `beforeunload`; `src/persistence-lifecycle.js` wires this up from `main.jsx`. If another tab writes or removes the save (a `storage` event), this tab calls `game.suspendSaves()`: it stops writing for the rest of the page's life and App shows a dialog asking the player to reload. A page restored from the back/forward cache missed any storage events sent while it was away, so `pagehide` records the stored save after flushing and a persisted `pageshow` suspends saves if it has changed since.

@@ -46,14 +46,22 @@ export class EncounterTriggerManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
     this.timeChecksHeld = false;
+  }
 
-    capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
+  /**
+   * Subscribe to the events this manager reacts to. Called by the coordinator
+   * once every manager exists, so no capability runs during construction.
+   */
+  start() {
+    this.capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
       if (this.timeChecksHeld) return;
-      const state = capabilities.getState();
+      const state = this.capabilities.getState();
       if (!state) return;
       this.trigger('time', { system: state.player.currentSystem });
     });
-    capabilities.subscribe(EVENT_NAMES.DEBT_CLEARED, () => this.showDebtFree());
+    this.capabilities.subscribe(EVENT_NAMES.DEBT_CLEARED, () =>
+      this.showDebtFree()
+    );
   }
 
   /**
