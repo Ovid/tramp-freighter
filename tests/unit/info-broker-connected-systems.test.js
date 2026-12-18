@@ -2,7 +2,6 @@
 
 import { describe, it, expect } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 
 /**
  * Unit tests for Information Broker filtering to connected systems only
@@ -22,9 +21,7 @@ describe('Information Broker - Connected Systems Filter', () => {
       [0, 1], // Sol <-> Alpha Centauri
       [0, 2], // Sol <-> Barnard
     ];
-
-    const navigationSystem = new NavigationSystem(starData, wormholeData);
-    const game = new GameCoordinator(starData, wormholeData, navigationSystem);
+    const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();
 
     // Get available intelligence
@@ -57,9 +54,7 @@ describe('Information Broker - Connected Systems Filter', () => {
       [0, 2], // Sol <-> Barnard
       [1, 3], // Alpha Centauri <-> Wolf 359
     ];
-
-    const navigationSystem = new NavigationSystem(starData, wormholeData);
-    const game = new GameCoordinator(starData, wormholeData, navigationSystem);
+    const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();
 
     // At Sol: should see Alpha Centauri and Barnard
@@ -89,9 +84,7 @@ describe('Information Broker - Connected Systems Filter', () => {
 
     // No wormhole connections
     const wormholeData = [];
-
-    const navigationSystem = new NavigationSystem(starData, wormholeData);
-    const game = new GameCoordinator(starData, wormholeData, navigationSystem);
+    const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();
 
     const available = game.listAvailableIntelligence();

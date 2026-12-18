@@ -19,7 +19,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /** @param {import('react').ReactElement} ui */
-function renderFrench(ui, game = createRealGame({ navigation: true })) {
+function renderFrench(ui, game = createRealGame()) {
   setLocale('fr');
   game.setAnimationSystem({
     inputLockManager: { isInputLocked: () => false },
@@ -32,7 +32,7 @@ describe('HUD in French', () => {
   afterEach(cleanup);
 
   it('ActiveMissions', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const today = game.state.player.daysElapsed;
     game.state.missions.active = [
       {
@@ -80,7 +80,7 @@ describe('HUD in French', () => {
   });
 
   it('RumorAlert', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     game.state.ship.cargo = [
       { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'm1' },

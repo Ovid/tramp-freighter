@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
+
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 
 // Test graph with an isolated node (5) and a disconnected component (6-7)
 //   0 -- 1 -- 3
@@ -25,26 +27,10 @@ const TEST_STARS = [
   // Note: id 5 has no star data entry, id 6/7 have no name entries
 ];
 
-vi.mock('../../src/game/data/wormhole-data.js', () => ({
-  WORMHOLE_DATA: TEST_WORMHOLES,
-}));
-
-vi.mock('../../src/game/data/star-data.js', () => ({
-  STAR_DATA: TEST_STARS,
-}));
-
-const {
-  getConnectedSystems,
-  getShortestPath,
-  getReachableSystems,
-  _resetCacheForTesting,
-} = await import('../../src/game/utils/wormhole-graph.js');
+const { getConnectedSystems, getShortestPath, getReachableSystems } =
+  getWormholeGraph(TEST_STARS, TEST_WORMHOLES);
 
 describe('Wormhole Graph coverage', () => {
-  beforeEach(() => {
-    _resetCacheForTesting();
-  });
-
   describe('disconnected components', () => {
     it('returns null for path between disconnected components', () => {
       const result = getShortestPath(0, 6);

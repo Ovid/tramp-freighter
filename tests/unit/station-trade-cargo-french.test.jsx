@@ -15,7 +15,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /** @param {import('react').ReactElement} ui */
-function renderFrench(ui, game = createRealGame({ navigation: true })) {
+function renderFrench(ui, game = createRealGame()) {
   setLocale('fr');
   render(ui, { wrapper: createWrapper(game) });
   return game;
@@ -35,7 +35,7 @@ describe('Station, trade and cargo in French', () => {
   });
 
   it('CargoManifestPanel', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.updateCargo([grain]);
     renderFrench(<CargoManifestPanel onClose={() => {}} />, game);
     expect(screen.getByText('Céréales')).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('Station, trade and cargo in French', () => {
   });
 
   it('CargoStoragePicker', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.updateCargo([grain]);
     renderFrench(
       <CargoStoragePicker

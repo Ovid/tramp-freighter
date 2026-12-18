@@ -227,6 +227,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** A save with null (NaN) credits loads with credits reset to 0, and unknown upgrade or quirk ids are dropped. Each repair only writes to the console; the player is told nothing. Other load problems do reach the screen. Rated Low because the NaN source (issue #57) is fixed.
 - **Evidence:** `src/game/state/game-coordinator.js:803-806`, excerpt: "`console.warn('Save had corrupted credits (NaN), resetting to 0')`", and `:812-819`; `src/game/state/state-validators.js:115-127` (`validateShipConfigIds`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `restoreState` returns `repairs`, the `LoadRepair` ids (`credits`, `stats`, `quirks`, `upgrades`) of each repair that dropped or reset player data; `addStateDefaults` takes an optional set for the quirk and upgrade drops. `SaveLoadManager` keeps them beside `_loadError`, exposed as `getLoadRepairs()`, and the title screen lists them in a `role="status"` notice above Continue (checked in the built app). The console warnings stay. Lifetime (corrected after review, 1e1cdac1): repairs are reset on load and cleared when the player continues or starts a new game (`clearLoadRepairs()` in `resumeGame`/`initNewGame`); a save written meanwhile clears only `_loadError` and keeps them. When Continue's reload finds a repair the first load did not, the title screen stays up to show it (d6306eb4)
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 7c223f9d, 1e1cdac1, d6306eb4
 
 ### [F-5] The UI re-derives game rules for previews
 - **Category:** 25 Business logic in the UI
@@ -263,6 +267,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The coordinator takes `starData` and `wormholeData` as constructor parameters. But Cole's favor destinations come from a module-global graph built from the static data. So a coordinator built on test data still picks favors from the real 99-system map, and the parameter suggests an isolation that isn't there. Production passes the same data, so players see no difference.
 - **Evidence:** `src/game/state/game-coordinator.js:88-99` (constructor); `src/game/state/managers/debt.js:12,680-681` (`favorDestinations` → `getReachableSystems`); `src/game/utils/wormhole-graph.js:2-3,259-292` (`getDefaultGraph`)
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The module-global graph had four readers, not one: Cole's favors (`debt.js`), the dock rumor (`narrative-events.js`), and, through `isWormholeConnected`, economic events (`game-events.js`) and Info Broker rumors (`game-information-broker.js`). The Debt, EventEngine, Events and InfoBroker managers now get `wormholeData` through their capabilities, as MissionManager already did, and each path calls `getWormholeGraph(starData, wormholeData)`; `isWormholeConnected`, `updateEvents`, `generateRumor` and `generateContent` take the map. `getDefaultGraph`, its three wrappers, `_resetCacheForTesting` and the static data imports are gone from `wormhole-graph.js`, so nothing can read the built-in map by default. The dock rumor's `reachableIds.delete(currentSystem)` was dead (the graph never lists the origin) and is removed. Two tests stopped mocking the data modules and left the internal-mocks LEGACY list (93 → 89 targets). A golden test pins the seeded favor picks on the real map, unchanged
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** e53d46e9
 
 ### [F-9] Two hand-kept lists map state to events
 - **Category:** 9 Shotgun surgery
@@ -314,6 +322,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The active locale and the dynamically scoped `sharedParams` are module globals. `withParams` restores the params in `finally`, but an async callback inside it would leak them. Modal also keeps a module-level open count. All are small and intentional, and the coordinator itself is not a module global.
 - **Evidence:** `src/i18n/index.js:48` (`let locale`), `:59` (`let sharedParams`); `src/components/Modal.jsx:2` (`let openModalCount`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `openModalCount` is gone: Modal's overlay carries `data-scroll-lock`, and a closing modal unlocks the page only when no such overlay remains, so the lock reads the DOM instead of a mirror count (the other `data-modal-overlay` panels never lock scroll, hence a separate marker). `withParams` throws when its callback returns a promise, the case where the params would be lost mid-callback. `locale` stays a module global on purpose: it is the external store `useSyncExternalStore` subscribes to, one language per page
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** a9a5bfb6
 
 ### [F-14] Construction order relies on late-bound lambdas
 - **Category:** 27 Temporal coupling
@@ -411,6 +423,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Three helpers in `tests/test-utils.js` have no callers. One of them builds a hand-written repair-panel DOM from before the React UI. knip and jscpd check only `src/**`, so the ~800-file test tree has no dead-code or duplication check.
 - **Evidence:** `tests/test-utils.js:85` (`setupRepairPanelDOM`), `:123` (`createMinimalStarData`), `:148` (`createMinimalWormholeData`); `knip.json` (`"project": ["src/**/*.{js,jsx}"]`)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Deleted the three uncalled helpers. knip now scans `tests/**` too, with the console-net fixtures (run by a child vitest through a path string) declared as entries; it still reports an unused `src` export or file. jscpd stays on `src` only: `tests/` measures 20% duplication (1948 clones), mostly deliberate arrange/act/assert repetition, so the 1% threshold cannot apply there
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 5e0fb37e
 
 ### [F-25] Coverage floors sit further below measured coverage than their comment says
 - **Category:** 32 Missing or inadequate test coverage for critical paths
@@ -418,6 +434,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The comment says the floors are "just under the measured coverage", but they trail it by 1.4 to 2.6 points and have not been raised since 9cbcb2ec. Data and locale modules, always at 100%, inflate the overall figure, so a logic file can lose coverage while the total barely moves.
 - **Evidence:** `vitest.config.js:45-51`, excerpt: "Floors just under the measured coverage" (97/93/92/97 against measured 98.4/95.1/94.6/98.4)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** `src/i18n/locales/**` (7,795 statements, always 100%, no logic) is excluded from coverage; `src/game/data/**` stays in because its generators hold logic. `src/game/state/**` has its own floor, 99/96.5/99/99 against measured 99.6/97.1/99.5/99.6 (corrected after review: an earlier version of this line gave 99.7/98.3/99.2/99.7, which no run reproduces). Vitest leaves glob-matched files out of the global figures, so the global floor now covers everything else: 97.3/93/88.7/97.3 against measured 97.8/93.4/89.2/97.8. The global function floor is numerically lower than before, but it now measures a set that game state no longer props up. Setting the state function floor to 100 fails the run, so the glob is enforced. A per-file floor was not added: dev-only panels and UI callbacks sit far below any useful per-file threshold
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** ee794534
 
 ### [F-26] A test-only seam in the production constructor
 - **Category:** 23 Dependency injection misuse
@@ -425,6 +445,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `navigationSystem` defaults to `null` so that tests can attach it after construction (23 test sites do). Production always passes it, so the production code carries a nullable dependency, `require*` guards and late-binding comments only for the tests' convenience.
 - **Evidence:** `src/game/state/game-coordinator.js:90-99` (`navigationSystem = null`), `:1065` (`requireNavigationSystem`); `src/main.jsx:28-30`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The constructor takes only `starData` and `wormholeData` and builds its `NavigationSystem` from them, so jumps use the same lanes as favors, rumors and events. The nullable third parameter, `requireNavigationSystem`, the late-binding comments, `main.jsx`'s separate `NavigationSystem`, `createRealGame`'s `navigation` option and the two tests for a game with no navigation are gone
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** aa61f5cf
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-18-tramp-freighter.md
 

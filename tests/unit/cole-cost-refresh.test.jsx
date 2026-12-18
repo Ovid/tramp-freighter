@@ -10,7 +10,7 @@ import { createRealGame } from '../test-utils.js';
 // A Cole job in the hold fails if the hold is lost; at the bottom of his
 // standing the failure costs no more of it, so the cost line must drop it
 function gameWithColeJobInHold() {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   game.state.player.currentSystem = 0;
   game.state.ship.cargo = [
     { good: 'grain', qty: 5, buyPrice: 0, missionId: 'cole_courier_0' },

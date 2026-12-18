@@ -9,7 +9,10 @@ import { t } from '../../src/i18n/index.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { npcName } from '../../src/game/utils/npc-text.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { getShortestPath } from '../../src/game/utils/wormhole-graph.js';
+import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { getWormholeGraph } from '../../src/game/utils/wormhole-graph.js';
+
+const { getShortestPath } = getWormholeGraph(STAR_DATA, WORMHOLE_DATA);
 
 // The rules are about the words, so check them in English
 const NEWS_SNIPPETS = NEWS_SNIPPET_KEYS.map((key) => t(key));

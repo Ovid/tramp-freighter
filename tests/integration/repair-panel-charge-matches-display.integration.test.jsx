@@ -29,7 +29,7 @@ describe('RepairPanel charges the price it displays', () => {
       removeItem: vi.fn(),
       clear: vi.fn(),
     });
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.updateCredits(PLENTY_OF_CREDITS);
   });
 

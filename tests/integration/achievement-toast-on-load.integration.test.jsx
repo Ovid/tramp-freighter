@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import App from '../../src/App';
 import { GameProvider } from '../../src/context/GameContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 
@@ -33,11 +32,7 @@ describe('Achievement toast on load', () => {
   });
 
   it('shows the toast for an achievement unlocked by Continue Game', async () => {
-    const game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     game.initNewGame();
     game.state.stats.creditsEarned = 60000;
     game.state.achievements = {};
@@ -57,22 +52,14 @@ describe('Achievement toast on load', () => {
   // main.jsx loads the save before React renders; if that load unlocked the
   // achievement and the autosave wrote it, Continue Game had nothing to show.
   it('shows the toast when the save was already loaded at boot', async () => {
-    const writer = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
+    const writer = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     writer.initNewGame();
     writer.state.stats.creditsEarned = 60000;
     writer.state.achievements = {};
     writer.saveGame();
     writer.flushSave();
 
-    const game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     game.loadGame();
     game.flushSave();
 

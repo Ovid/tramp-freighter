@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { determineInspectionSeverity } from '../../src/game/utils/danger-utils.js';
@@ -110,7 +111,11 @@ describe('EconomicEventsSystem.updateEvents', () => {
       world: { activeEvents: [], marketConditions: {} },
     };
     const mockStarData = [{ id: 1, x: 0, y: 0, z: 0 }];
-    const result = EconomicEventsSystem.updateEvents(mockState, mockStarData);
+    const result = EconomicEventsSystem.updateEvents(
+      mockState,
+      mockStarData,
+      WORMHOLE_DATA
+    );
     expect(Array.isArray(result)).toBe(true);
   });
 });

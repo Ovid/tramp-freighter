@@ -25,7 +25,7 @@ describe('Jump execution safety net', () => {
       clear: vi.fn(() => (storage = {})),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     navigationSystem = game.navigationSystem;
   });
 

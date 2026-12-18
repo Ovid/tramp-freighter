@@ -13,7 +13,7 @@ describe('Job cards state what failing costs', () => {
   });
 
   it('every card names its fee and the board ban', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     render(<MissionBoardPanel onClose={() => {}} />, {
       wrapper: createWrapper(game),
     });

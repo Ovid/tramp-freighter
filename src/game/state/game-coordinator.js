@@ -10,6 +10,7 @@ import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { NavigationSystem } from '@game/game-navigation.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { t } from '@i18n/index.js';
@@ -85,18 +86,12 @@ export class GameCoordinator {
   /**
    * @param {import('@game/state/game-state').StarSystem[]} starData
    * @param {import('@game/state/game-state').Wormhole[]} wormholeData
-   * @param {import('@game/game-navigation.js').NavigationSystem|null} [navigationSystem]
    */
-  constructor(
-    starData,
-    wormholeData,
-    navigationSystem = /** @type {import('@game/game-navigation.js').NavigationSystem|null} */ (
-      null
-    )
-  ) {
+  constructor(starData, wormholeData) {
     this.starData = starData;
     this.wormholeData = wormholeData;
-    this.navigationSystem = navigationSystem;
+    // Built here, not passed in, so jumps use the same lanes as everything else
+    this.navigationSystem = new NavigationSystem(starData, wormholeData);
 
     // Animation system reference (set by StarMapCanvas after scene initialization)
     // Used by useAnimationLock hook to check animation state
@@ -239,10 +234,9 @@ export class GameCoordinator {
       getShip: () => requireView().ship,
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
-      // Read at call time: some callers attach navigationSystem after construction
       validateJump: (
         /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
-      ) => this.requireNavigationSystem().validateJump(...args),
+      ) => this.navigationSystem.validateJump(...args),
       updateFuel: (value) => this.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
@@ -337,6 +331,7 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
+      wormholeData: this.wormholeData,
     });
     this.timeManager = new TimeManager({
       getOwnState: () => ({
@@ -386,8 +381,8 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      // Read at call time: some callers attach navigationSystem after construction
-      getNavigationSystem: () => this.requireNavigationSystem(),
+      wormholeData: this.wormholeData,
+      getNavigationSystem: () => this.navigationSystem,
     });
     /** @type {DangerManager} */
     this.dangerManager = new DangerManager({
@@ -546,6 +541,7 @@ export class GameCoordinator {
       markDirty: this.markDirty.bind(this),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
+      wormholeData: this.wormholeData,
       // OutcomeManager is built later; the arrow reads it only once called
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
     });
@@ -654,6 +650,8 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
+      starData: this.starData,
+      wormholeData: this.wormholeData,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.requireState().achievements,
@@ -762,6 +760,7 @@ export class GameCoordinator {
    * @returns {GameState} Complete initial game state
    */
   initNewGame(gameSeed = now().toString()) {
+    this.saveLoadManager.clearLoadRepairs();
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 
@@ -786,7 +785,7 @@ export class GameCoordinator {
    * UI events.
    *
    * @param {import("@game/state/game-state").RawSave} rawState - Raw state data (e.g., from localStorage parse)
-   * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
+   * @returns {{success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}}
    */
   restoreState(rawState) {
     const unreadable = findUnreadableSave(rawState);
@@ -799,9 +798,12 @@ export class GameCoordinator {
 
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
+    /** @type {Set<import('@game/state/game-state').LoadRepair>} */
+    const repairs = new Set();
     if (migratedState.player && migratedState.player.credits === null) {
       console.warn('Save had corrupted credits (NaN), resetting to 0');
       migratedState.player.credits = 0;
+      repairs.add('credits');
     }
 
     // The same NaN sale added NaN to the lifetime counters, persisted as null
@@ -814,6 +816,7 @@ export class GameCoordinator {
         if (stats[key] === null) {
           console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
           stats[key] = 0;
+          repairs.add('stats');
         }
       }
     }
@@ -821,7 +824,11 @@ export class GameCoordinator {
     const checked = checkSave(migratedState, this.starData);
     if (!checked.valid) return { success: false, reason: checked.reason };
 
-    const restoredState = addStateDefaults(checked.state, this.starData);
+    const restoredState = addStateDefaults(
+      checked.state,
+      this.starData,
+      repairs
+    );
 
     // The steps below need this.state installed, so a throw must put the
     // previous state back rather than leave a half-restored coordinator.
@@ -846,7 +853,7 @@ export class GameCoordinator {
 
     devLog('State restored successfully');
 
-    return { success: true, state: restoredState };
+    return { success: true, state: restoredState, repairs: [...repairs] };
   }
 
   /**
@@ -1062,29 +1069,17 @@ export class GameCoordinator {
     return this.state;
   }
 
-  // Many tests build a coordinator without one, and the game attaches it at
-  // startup, so a missing one is a wiring bug worth naming
-  requireNavigationSystem() {
-    if (!this.navigationSystem) {
-      throw new Error('GameCoordinator has no NavigationSystem attached');
-    }
-    return this.navigationSystem;
-  }
-
   /**
    * @param {number} fromSystemId
    * @param {number} toSystemId
    */
   getRouteIndicator(fromSystemId, toSystemId) {
-    return this.requireNavigationSystem().getRouteIndicator(
-      fromSystemId,
-      toSystemId
-    );
+    return this.navigationSystem.getRouteIndicator(fromSystemId, toSystemId);
   }
 
   /** @param {number} systemId */
   getConnectedSystems(systemId) {
-    return this.requireNavigationSystem().getConnectedSystems(systemId);
+    return this.navigationSystem.getConnectedSystems(systemId);
   }
 
   /** @type {NavigationManager['previewJump']} */
@@ -1892,6 +1887,11 @@ export class GameCoordinator {
     return this.saveLoadManager.getLoadError();
   }
 
+  /** @type {SaveLoadManager['getLoadRepairs']} */
+  getLoadRepairs() {
+    return this.saveLoadManager.getLoadRepairs();
+  }
+
   hasSavedGame() {
     return this.saveLoadManager.hasSavedGame();
   }
@@ -2289,6 +2289,7 @@ export class GameCoordinator {
    * do it: nothing can show a toast yet, so an unlock would be saved unseen.
    */
   resumeGame() {
+    this.saveLoadManager.clearLoadRepairs();
     // A save made during the epilogue or credits has won too; it resumes past
     // them, as finishing the credits would leave it
     if (

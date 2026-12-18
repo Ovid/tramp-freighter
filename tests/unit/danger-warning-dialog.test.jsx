@@ -24,7 +24,7 @@ describe('DangerWarningDialog', () => {
 
   beforeEach(() => {
     // Create NavigationSystem and GameCoordinator properly
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     // Mock console.error to avoid noise in test output
     vi.spyOn(console, 'error').mockImplementation(() => {});

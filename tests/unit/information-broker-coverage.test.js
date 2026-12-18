@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import {
   InformationBroker,
   rumorText,
@@ -121,7 +122,7 @@ describe('InformationBroker coverage', () => {
         },
       };
       const rumor = rumorText(
-        InformationBroker.generateRumor(gameState, starData)
+        InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
       );
       expect(typeof rumor).toBe('string');
       expect(rumor.length).toBeGreaterThan(0);
@@ -143,7 +144,7 @@ describe('InformationBroker coverage', () => {
           },
         };
         const rumor = rumorText(
-          InformationBroker.generateRumor(gameState, starData)
+          InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
         );
         if (
           rumor.includes('Alpha Centauri') &&
@@ -167,7 +168,7 @@ describe('InformationBroker coverage', () => {
         },
       };
       const rumor = rumorText(
-        InformationBroker.generateRumor(gameState, starData)
+        InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
       );
       expect(rumor).toMatch(
         /prices are pretty good|markets are always changing/
@@ -193,7 +194,12 @@ describe('InformationBroker coverage', () => {
           },
         };
         const rumor = rumorText(
-          InformationBroker.generateRumor(gameState, starData, count)
+          InformationBroker.generateRumor(
+            gameState,
+            starData,
+            WORMHOLE_DATA,
+            count
+          )
         );
         if (rumor.includes('Tanaka')) {
           foundTanakaRumor = true;
@@ -221,7 +227,12 @@ describe('InformationBroker coverage', () => {
           },
         };
         const rumor = rumorText(
-          InformationBroker.generateRumor(gameState, starData, count)
+          InformationBroker.generateRumor(
+            gameState,
+            starData,
+            WORMHOLE_DATA,
+            count
+          )
         );
         expect(rumor).not.toContain('Tanaka');
       }
@@ -239,7 +250,12 @@ describe('InformationBroker coverage', () => {
           },
         };
         const rumor = rumorText(
-          InformationBroker.generateRumor(gameState, starData, count)
+          InformationBroker.generateRumor(
+            gameState,
+            starData,
+            WORMHOLE_DATA,
+            count
+          )
         );
         expect(rumor).not.toContain('Tanaka');
       }
@@ -268,7 +284,7 @@ describe('InformationBroker coverage', () => {
             },
           };
           const rumor = rumorText(
-            InformationBroker.generateRumor(gameState, starData)
+            InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
           );
           if (rumor.includes(expectedDescriptions[i])) {
             found = true;
@@ -294,7 +310,7 @@ describe('InformationBroker coverage', () => {
           },
         };
         const rumor = rumorText(
-          InformationBroker.generateRumor(gameState, starData)
+          InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
         );
         if (rumor.includes('unusual market conditions')) {
           found = true;

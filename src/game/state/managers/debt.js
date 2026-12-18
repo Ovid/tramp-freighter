@@ -9,7 +9,7 @@ import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { standingChange } from '@game/utils/standing.js';
-import { getReachableSystems } from '@game/utils/wormhole-graph.js';
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -657,7 +657,9 @@ export class DebtManager extends BaseManager {
    * @returns {number[]} System ids, never the current one
    */
   favorDestinations(deadline) {
-    return getReachableSystems(this.capabilities.getCurrentSystem(), Infinity)
+    const { starData, wormholeData } = this.capabilities;
+    return getWormholeGraph(starData, wormholeData)
+      .getReachableSystems(this.capabilities.getCurrentSystem(), Infinity)
       .filter(
         ({ travelDays }) =>
           travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS <= deadline

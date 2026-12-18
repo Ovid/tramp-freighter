@@ -32,7 +32,7 @@ describe('Service Panel Discounts Integration', () => {
       clear: vi.fn(),
     });
 
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     // Navigate to Alpha Centauri (system 1)
     game.updateLocation(1);

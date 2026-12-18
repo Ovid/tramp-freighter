@@ -19,7 +19,7 @@ describe('SystemPanel while an encounter opens', () => {
   });
 
   it('disables Jump and says why', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const target = game.getConnectedSystems(SOL_SYSTEM_ID)[0];
 
     render(

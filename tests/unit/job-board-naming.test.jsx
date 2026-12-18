@@ -104,7 +104,7 @@ describe('Jobs, not missions, in player-facing text', () => {
   });
 
   it('the board panel is headed Job Board', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     render(<MissionBoardPanel onClose={() => {}} />, {
       wrapper: createWrapper(game),
     });

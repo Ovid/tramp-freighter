@@ -83,6 +83,7 @@ export class EventsManager extends BaseManager {
       EconomicEventsSystem.updateEvents(
         stateForCalc,
         this.capabilities.starData,
+        this.capabilities.wormholeData,
         this.capabilities.getGameSeed()
       )
     );

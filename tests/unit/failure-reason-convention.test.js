@@ -47,7 +47,7 @@ describe('Failure results carry their message in reason', () => {
     });
 
     it('executeJump reports a refused jump as reason', async () => {
-      const navGame = createRealGame({ navigation: true });
+      const navGame = createRealGame();
       const result = await navGame.executeJump(unconnected);
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/No wormhole connection/);

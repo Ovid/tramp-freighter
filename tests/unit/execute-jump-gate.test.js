@@ -5,7 +5,7 @@ import { createRealGame } from '../test-utils.js';
 // before the animation starts, so it must refuse on its own.
 describe('executeJump while a jump animation plays', () => {
   it('refuses and commits nothing', async () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const playJumpAnimation = vi.fn();
     game.setAnimationSystem({ isAnimating: true, playJumpAnimation });
     const state = game.getState();
@@ -29,7 +29,7 @@ describe('executeJump while a jump animation plays', () => {
   // The gate answers through the coordinator's own method, so nothing outside
   // the animation layer reads the animation system's fields.
   it('asks isAnimating() rather than reading the animation system', async () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const playJumpAnimation = vi.fn();
     game.setAnimationSystem({ isAnimating: false, playJumpAnimation });
     vi.spyOn(game, 'isAnimating').mockReturnValue(true);

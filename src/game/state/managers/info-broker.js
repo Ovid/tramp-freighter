@@ -170,6 +170,7 @@ export class InfoBrokerManager extends BaseManager {
     const rumor = InformationBroker.generateRumor(
       state,
       this.starData,
+      this.capabilities.wormholeData,
       purchaseCount,
       state.meta.seed
     );

@@ -17,7 +17,7 @@ describe('useJumpValidation refreshes when what the preview reads changes', () =
 
   function setup() {
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    const game = createRealGame({ navigation: true, seed: 'jump-preview' });
+    const game = createRealGame({ seed: 'jump-preview' });
     const target = game.navigationSystem.getConnectedSystems(SOL_SYSTEM_ID)[0];
     const wrapper = ({ children }) => (
       <GameProvider game={game}>{children}</GameProvider>

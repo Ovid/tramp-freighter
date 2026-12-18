@@ -33,7 +33,7 @@ describe('UI game reads safety net', () => {
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
   });
 
   afterEach(() => {

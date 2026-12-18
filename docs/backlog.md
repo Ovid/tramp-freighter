@@ -546,3 +546,4 @@ reverse (ADR 0004's consequence). A lint rule or a short list in ADR 0004 of
 which modules may call `console.warn` directly would close it.
 
 Found during the 2026-12-18 fix-architecture session (F-20).
+

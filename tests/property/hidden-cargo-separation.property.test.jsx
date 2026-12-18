@@ -24,7 +24,7 @@ const arbHold = fc.array(arbStack, { minLength: 1, maxLength: 4 });
 const arbQty = fc.integer({ min: 1, max: 10 });
 
 function gameWithCargo(cargo) {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   game.state.ship.upgrades.push('smuggler_panels');
   game.updateCargo(cargo);
   return game;

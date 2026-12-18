@@ -19,7 +19,7 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
   beforeEach(() => {
     // Create real game state manager for testing
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     // Set up test state
     game.state.player.credits = 1000;

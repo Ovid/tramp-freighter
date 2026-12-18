@@ -10,7 +10,6 @@ import { GameProvider } from '../../src/context/GameContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { SAVE_KEY } from '../../src/game/save-format.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
@@ -134,11 +133,7 @@ describe('Continue restores an open encounter', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
+    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   });
 
   afterEach(() => {

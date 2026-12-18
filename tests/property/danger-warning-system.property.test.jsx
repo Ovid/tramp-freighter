@@ -22,7 +22,7 @@ describe('Danger Warning System Properties', () => {
   let mockStarmapContext;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
 
     mockStarmapContext = {
       selectStarById: vi.fn(),

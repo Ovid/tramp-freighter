@@ -10,7 +10,7 @@ describe('Coordinator messages in French', () => {
   afterEach(() => setLocale('en'));
 
   it('refuses a second jump in French', async () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.setAnimationSystem({ isAnimating: true, playJumpAnimation: vi.fn() });
     setLocale('fr');
 

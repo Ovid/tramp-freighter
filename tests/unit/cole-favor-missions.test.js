@@ -9,14 +9,16 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { passengerLine } from '@game/mission-text.js';
-import { getReachableSystems } from '@game/utils/wormhole-graph.js';
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 import { coleFavorMission, createRealGame } from '../test-utils.js';
 
 const DAYS_SAMPLED = 30;
 // Some wormhole networks don't join Sol's, so the player never visits them
 const VISITABLE = [
   SOL_SYSTEM_ID,
-  ...getReachableSystems(SOL_SYSTEM_ID, Infinity).map((r) => r.systemId),
+  ...getWormholeGraph(STAR_DATA, WORMHOLE_DATA)
+    .getReachableSystems(SOL_SYSTEM_ID, Infinity)
+    .map((r) => r.systemId),
 ];
 const navigation = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
 

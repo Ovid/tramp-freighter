@@ -33,6 +33,9 @@ export interface Finance {
   pendingFavor?: { mission: Mission; mandatory: boolean } | null;
 }
 
+/** What a load had to drop or reset in the player's save, so the player can be told. */
+export type LoadRepair = 'credits' | 'stats' | 'quirks' | 'upgrades';
+
 export type Faction = 'authorities' | 'traders' | 'outlaws' | 'civilians';
 
 /** Every faction's standing; the loader fills in any a save lacks */
@@ -479,7 +482,8 @@ export interface NarrativeEventDefinition extends EventDefinitionBase {
   /** Builds content at emit time, merged over the static content */
   generateContent?: (
     state: GameState,
-    starData: StarSystem[]
+    starData: StarSystem[],
+    wormholeData: Wormhole[]
   ) => Partial<NarrativeContent>;
 }
 

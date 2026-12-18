@@ -13,7 +13,7 @@ describe('executeJump passes shipCondition to validateJump', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     target = game.navigationSystem.getConnectedSystems(0)[0];
   });
 

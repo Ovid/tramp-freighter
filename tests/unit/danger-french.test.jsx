@@ -19,7 +19,7 @@ const noop = () => {};
 
 describe('Danger panels in French', () => {
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     setLocale('fr');
   });
   afterEach(cleanup);

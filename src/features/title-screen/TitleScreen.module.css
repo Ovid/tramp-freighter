@@ -59,6 +59,25 @@
   font-family: 'Courier New', monospace;
 }
 
+.menu-load-repair {
+  max-width: 480px;
+  margin: 0 auto 24px;
+  padding: 12px 16px;
+  border: 1px solid #ffb347;
+  color: #ffb347;
+  font-family: 'Courier New', monospace;
+  text-align: left;
+}
+
+.menu-load-repair p {
+  margin: 0;
+}
+
+.menu-load-repair ul {
+  margin: 8px 0 0;
+  padding-left: 1.5em;
+}
+
 .menu-load-error {
   max-width: 480px;
   margin: 0 auto 24px;

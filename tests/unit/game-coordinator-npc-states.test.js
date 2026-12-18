@@ -5,7 +5,7 @@ describe('GameCoordinator.getNPCStates', () => {
   let game;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true, seed: 'npc-states-seed' });
+    game = createRealGame({ seed: 'npc-states-seed' });
   });
 
   it('returns existing NPC records without creating new ones', () => {

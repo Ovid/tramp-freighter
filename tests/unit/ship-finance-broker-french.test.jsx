@@ -37,7 +37,7 @@ describe('Ship status, finance, info broker, achievements and briefing in French
   });
 
   it('InfoBrokerPanel, with the system name inside the title', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     game.state.player.currentSystem = 0;
     const { container } = renderFr(
       <InfoBrokerPanel onClose={() => {}} />,

@@ -1,10 +1,14 @@
 'use strict';
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  getShortestPath,
-  getReachableSystems,
-} from '../../src/game/utils/wormhole-graph.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { getWormholeGraph } from '../../src/game/utils/wormhole-graph.js';
+
+const { getShortestPath, getReachableSystems } = getWormholeGraph(
+  STAR_DATA,
+  WORMHOLE_DATA
+);
 
 /**
  * Edge-case tests for wormhole-graph.js using REAL star and wormhole data.

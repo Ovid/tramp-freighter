@@ -9,7 +9,7 @@ const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('TradePanel accessibility', () => {
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     // Smuggler panels are what give the panel a hidden cargo section
     game.state.ship.upgrades = ['smuggler_panels'];
   });

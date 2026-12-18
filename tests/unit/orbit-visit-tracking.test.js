@@ -37,7 +37,7 @@ describe('NavigationManager orbit tracking', () => {
   let nav;
 
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     nav = game.navigationSystem;
   });
 

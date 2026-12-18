@@ -1,7 +1,6 @@
 'use strict';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
@@ -64,105 +63,18 @@ export function placeAtNPC(game, npcId) {
 /**
  * Returns a new game on the real starmap (STAR_DATA, WORMHOLE_DATA).
  *
- * Without `navigation` the game has no navigation system, so jumps, route
- * indicators and anything else that reads one will throw.
- *
  * @param {Object} [options]
- * @param {boolean} [options.navigation=false] - Attach a NavigationSystem,
- *   reachable afterwards as game.navigationSystem
  * @param {string} [options.seed] - Game seed; defaults to the wall clock, so
  *   pass one when the test needs the same quirks, events or IDs every run.
  *   Without one the encounter rolls are unsalted, as in a save from before
  *   games had a seed, so they are the same every run.
  * @returns {GameCoordinator}
  */
-export function createRealGame({ navigation = false, seed } = {}) {
-  const game = new GameCoordinator(
-    STAR_DATA,
-    WORMHOLE_DATA,
-    navigation ? new NavigationSystem(STAR_DATA, WORMHOLE_DATA) : null
-  );
+export function createRealGame({ seed } = {}) {
+  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   game.initNewGame(seed);
   if (seed === undefined) game.state.meta.seed = '';
   return game;
-}
-
-/**
- * Setup complete repair panel DOM structure for testing
- *
- * Creates all required DOM elements for repair panel tests including:
- * - Repair panel container and header elements
- * - Condition display elements (percent text and progress bars)
- * - Repair buttons for each system (hull, engine, life support)
- * - Repair all button and validation message
- *
- * Used by repair panel property tests to ensure consistent DOM structure.
- */
-export function setupRepairPanelDOM() {
-  document.body.innerHTML = `
-    <div id="game-hud"></div>
-    <div id="repair-panel">
-      <span id="repair-system-name"></span>
-      <span id="repair-hull-percent"></span>
-      <div id="repair-hull-bar"></div>
-      <span id="repair-engine-percent"></span>
-      <div id="repair-engine-bar"></div>
-      <span id="repair-life-support-percent"></span>
-      <div id="repair-life-support-bar"></div>
-      <button class="repair-btn" data-system="hull" data-amount="10"></button>
-      <button class="repair-btn" data-system="hull" data-amount="25"></button>
-      <button class="repair-btn" data-system="hull" data-amount="50"></button>
-      <button class="repair-btn" data-system="hull" data-amount="full"></button>
-      <button class="repair-btn" data-system="engine" data-amount="10"></button>
-      <button class="repair-btn" data-system="engine" data-amount="25"></button>
-      <button class="repair-btn" data-system="engine" data-amount="50"></button>
-      <button class="repair-btn" data-system="engine" data-amount="full"></button>
-      <button class="repair-btn" data-system="lifeSupport" data-amount="10"></button>
-      <button class="repair-btn" data-system="lifeSupport" data-amount="25"></button>
-      <button class="repair-btn" data-system="lifeSupport" data-amount="50"></button>
-      <button class="repair-btn" data-system="lifeSupport" data-amount="full"></button>
-      <button id="repair-all-btn"></button>
-      <div id="repair-validation-message"></div>
-    </div>
-    <div id="notification-area"></div>
-  `;
-}
-
-/**
- * Create minimal star data for testing
- *
- * Returns a minimal set of star systems sufficient for most tests.
- * Includes Sol and Alpha Centauri with basic properties.
- *
- * @returns {Array} Array of star system objects
- */
-export function createMinimalStarData() {
-  return [
-    { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2', wh: 3, st: 1, r: 1 },
-    {
-      id: 1,
-      name: 'Alpha Centauri',
-      x: 43,
-      y: 0,
-      z: 0,
-      type: 'G2',
-      wh: 1,
-      st: 1,
-      r: 1,
-    },
-  ];
-}
-
-/**
- * Create minimal wormhole data for testing
- *
- * Returns a minimal set of wormhole connections sufficient for most tests.
- * Connects Sol to Alpha Centauri.
- *
- * @returns {Array} Array of wormhole connection pairs
- */
-export function createMinimalWormholeData() {
-  return [[0, 1]];
 }
 
 /**
@@ -211,6 +123,8 @@ export function buildDebtCapabilities(gsm) {
     markDirty: () => {},
     emit: (...args) => gsm.emit(...args),
     setNarrativeFlag: (flag) => gsm.setNarrativeFlag(flag),
+    starData: gsm.starData,
+    wormholeData: gsm.wormholeData,
   };
 }
 

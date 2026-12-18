@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 
 describe('EconomicEventsSystem Lifecycle', () => {
@@ -150,13 +151,21 @@ describe('EconomicEventsSystem Lifecycle', () => {
 
   describe('updateEvents', () => {
     it('returns empty array when gameState is null', () => {
-      const result = EconomicEventsSystem.updateEvents(null, testStarData);
+      const result = EconomicEventsSystem.updateEvents(
+        null,
+        testStarData,
+        WORMHOLE_DATA
+      );
       expect(result).toEqual([]);
     });
 
     it('returns empty array when starData is null', () => {
       const gameState = makeGameState();
-      const result = EconomicEventsSystem.updateEvents(gameState, null);
+      const result = EconomicEventsSystem.updateEvents(
+        gameState,
+        null,
+        WORMHOLE_DATA
+      );
       expect(result).toEqual([]);
     });
 
@@ -175,7 +184,11 @@ describe('EconomicEventsSystem Lifecycle', () => {
         activeEvents: [expiredEvent],
       });
 
-      const result = EconomicEventsSystem.updateEvents(gameState, testStarData);
+      const result = EconomicEventsSystem.updateEvents(
+        gameState,
+        testStarData,
+        WORMHOLE_DATA
+      );
       const preserved = result.find((e) => e.id === expiredEvent.id);
       expect(preserved).toBeUndefined();
     });
@@ -195,7 +208,11 @@ describe('EconomicEventsSystem Lifecycle', () => {
         activeEvents: [activeEvent],
       });
 
-      const result = EconomicEventsSystem.updateEvents(gameState, testStarData);
+      const result = EconomicEventsSystem.updateEvents(
+        gameState,
+        testStarData,
+        WORMHOLE_DATA
+      );
       const preserved = result.find((e) => e.id === activeEvent.id);
       expect(preserved).toBeDefined();
       expect(preserved).toEqual(activeEvent);
@@ -216,7 +233,11 @@ describe('EconomicEventsSystem Lifecycle', () => {
         activeEvents: [existingEvent],
       });
 
-      const result = EconomicEventsSystem.updateEvents(gameState, testStarData);
+      const result = EconomicEventsSystem.updateEvents(
+        gameState,
+        testStarData,
+        WORMHOLE_DATA
+      );
 
       // The existing event for system 4 should still be there
       const system4Events = result.filter((e) => e.systemId === 4);
@@ -230,7 +251,11 @@ describe('EconomicEventsSystem Lifecycle', () => {
       // Run many days to give RNG a chance — mining_strike should never appear on Sol
       for (let day = 1; day <= 100; day++) {
         const gs = makeGameState({ daysElapsed: day, activeEvents: [] });
-        const result = EconomicEventsSystem.updateEvents(gs, [sol]);
+        const result = EconomicEventsSystem.updateEvents(
+          gs,
+          [sol],
+          WORMHOLE_DATA
+        );
         const miningOnSol = result.find(
           (e) => e.type === 'mining_strike' && e.systemId === sol.id
         );
@@ -240,10 +265,15 @@ describe('EconomicEventsSystem Lifecycle', () => {
 
     it('uses seeded random for event trigger rolls (deterministic)', () => {
       const gameState = makeGameState({ daysElapsed: 50, activeEvents: [] });
-      const first = EconomicEventsSystem.updateEvents(gameState, testStarData);
+      const first = EconomicEventsSystem.updateEvents(
+        gameState,
+        testStarData,
+        WORMHOLE_DATA
+      );
       const second = EconomicEventsSystem.updateEvents(
         makeGameState({ daysElapsed: 50, activeEvents: [] }),
-        testStarData
+        testStarData,
+        WORMHOLE_DATA
       );
       expect(first).toEqual(second);
     });
@@ -255,7 +285,8 @@ describe('EconomicEventsSystem Lifecycle', () => {
         const gameState = makeGameState({ daysElapsed: day, activeEvents: [] });
         const result = EconomicEventsSystem.updateEvents(
           gameState,
-          testStarData
+          testStarData,
+          WORMHOLE_DATA
         );
         if (result.length > 0) {
           foundNewEvent = true;
@@ -277,7 +308,11 @@ describe('EconomicEventsSystem Lifecycle', () => {
         daysElapsed: currentDay,
         activeEvents: [],
       });
-      const result = EconomicEventsSystem.updateEvents(gameState, testStarData);
+      const result = EconomicEventsSystem.updateEvents(
+        gameState,
+        testStarData,
+        WORMHOLE_DATA
+      );
       expect(Array.isArray(result)).toBe(true);
     });
   });

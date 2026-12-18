@@ -331,7 +331,8 @@ export class EventEngineManager extends BaseManager {
     if (typeof event.generateContent !== 'function') return { ...event };
     const dynamicContent = event.generateContent(
       this.capabilities.getState(),
-      this.capabilities.starData
+      this.capabilities.starData,
+      this.capabilities.wormholeData
     );
     // Generated lines replace the authored ones, keys and all
     const authored =

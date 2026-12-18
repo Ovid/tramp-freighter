@@ -34,6 +34,8 @@ export class SaveLoadManager extends BaseManager {
     // Why the last load was rejected, kept so the title screen can tell the
     // player before anything is written over the unreadable save.
     this._loadError = null;
+    /** @type {import('@game/state/game-state').LoadRepair[]} */
+    this._loadRepairs = [];
     // Set once another tab writes the save; this tab must not write over it
     this._suspended = false;
   }
@@ -66,6 +68,21 @@ export class SaveLoadManager extends BaseManager {
    */
   getLoadError() {
     return this._loadError;
+  }
+
+  /**
+   * @returns {import('@game/state/game-state').LoadRepair[]} What the last
+   *   load dropped or reset in the save, empty once the player has left the
+   *   title screen. A save written meanwhile does not clear it: the player
+   *   has not seen the notice yet.
+   */
+  getLoadRepairs() {
+    return this._loadRepairs;
+  }
+
+  /** The player has left the title screen, so the notice is no longer due */
+  clearLoadRepairs() {
+    this._loadRepairs = [];
   }
 
   /**
@@ -163,6 +180,7 @@ export class SaveLoadManager extends BaseManager {
   loadGame() {
     try {
       this._loadError = null;
+      this._loadRepairs = [];
       const loadedState = loadGameFromStorage();
 
       if (!loadedState) {
@@ -173,6 +191,7 @@ export class SaveLoadManager extends BaseManager {
       const result = this.capabilities.restoreState(loadedState);
 
       if (result.success) {
+        this._loadRepairs = result.repairs;
         return result.state;
       }
 

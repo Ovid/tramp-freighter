@@ -378,9 +378,9 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem
- *   Looked up at call time because navigationSystem may be attached after
- *   construction; throws when none is attached
+ *   The game's own, built from the same starData and wormholeData
  * @property {function(number): void} updateCredits
  * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
  *   Delegates to TradingManager
@@ -482,6 +482,7 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  */
 
 /**
@@ -540,6 +541,8 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(string): void} setNarrativeFlag
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  */
 
 // ========================================================================
@@ -587,8 +590,7 @@
  * @property {() => ReturnType<typeof import('@game/utils/ship-capabilities.js').computeShipCapabilities>} calculateShipCapabilities
  * @property {function(number, string, string[]): number} applyQuirkModifiers
  * @property {import('@game/game-navigation.js').NavigationSystem['validateJump']} validateJump
- *   Delegates to NavigationSystem.validateJump; looked up at call time
- *   because navigationSystem may be attached after construction
+ *   Delegates to the game's NavigationSystem.validateJump
  * @property {function(number): void} updateFuel
  * @property {function(number): void} updateTime
  * @property {function(number, number, number): void} updateShipCondition
@@ -623,6 +625,8 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
+ *   For narrative content built from the map
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  *   For narrative content built from the map
  *
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
@@ -719,7 +723,7 @@
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
+ * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit

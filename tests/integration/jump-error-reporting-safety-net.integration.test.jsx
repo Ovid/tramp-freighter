@@ -16,7 +16,7 @@ describe('Jump error reporting safety net', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.setPreference('jumpWarningsEnabled', false);
     connectedId = game.getConnectedSystems(game.getPlayer().currentSystem)[0];
   });

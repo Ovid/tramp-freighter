@@ -23,7 +23,7 @@ describe('IDs do not depend on the wall clock', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    game = createRealGame({ navigation: true, seed: 'id-seed' });
+    game = createRealGame({ seed: 'id-seed' });
   });
 
   afterEach(() => vi.useRealTimers());

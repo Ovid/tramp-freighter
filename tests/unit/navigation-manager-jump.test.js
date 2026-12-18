@@ -32,7 +32,7 @@ describe('Jump execution through the coordinator', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
   });
 
   afterEach(() => {

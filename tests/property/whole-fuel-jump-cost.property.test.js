@@ -15,7 +15,7 @@ describe('Whole-number jump fuel cost (fuel units)', () => {
     SHIP_CONFIG.UPGRADES.efficient_drive.effects.fuelConsumption;
 
   it('is whole, at least the raw cost, and less than raw + 1', () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const nav = game.navigationSystem;
     const applyQuirks = game.applyQuirkModifiers.bind(game);
 

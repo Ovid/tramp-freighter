@@ -7,7 +7,7 @@ import { createRealGame } from '../test-utils.js';
  */
 describe('jump while an encounter is open', () => {
   it('is refused and changes nothing', async () => {
-    const game = createRealGame({ navigation: true, seed: 'jump-refusal' });
+    const game = createRealGame({ seed: 'jump-refusal' });
     const target = game.navigationSystem.getConnectedSystems(SOL_SYSTEM_ID)[0];
     game.startEncounter({
       type: 'inspection',

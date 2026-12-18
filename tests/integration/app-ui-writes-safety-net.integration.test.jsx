@@ -37,7 +37,7 @@ describe('UI writes reach the game', () => {
   });
 
   it('new game, naming, dock and undock change the game', async () => {
-    const game = createRealGame({ navigation: true });
+    const game = createRealGame();
     const undocked = vi.fn();
     game.subscribe(EVENT_NAMES.UNDOCKED, undocked);
 

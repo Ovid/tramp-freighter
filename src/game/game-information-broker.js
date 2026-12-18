@@ -155,11 +155,18 @@ export class InformationBroker {
    *
    * @param {import('@game/state/game-state').GameState} gameState - Current game state
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
+   * @param {import('@game/state/game-state').Wormhole[]} wormholeData
    * @param {number} purchaseCount - Number of rumors already purchased (for seed variation)
    * @param {string} gameSeed - state.meta.seed
    * @returns {import('@game/state/game-state').Rumor}
    */
-  static generateRumor(gameState, starData, purchaseCount, gameSeed) {
+  static generateRumor(
+    gameState,
+    starData,
+    wormholeData,
+    purchaseCount,
+    gameSeed
+  ) {
     const currentDay = gameState.player.daysElapsed;
     const activeEvents = gameState.world.activeEvents || [];
 
@@ -186,7 +193,9 @@ export class InformationBroker {
     // player can already see the market they are docked at, so it is no tip.
     const here = gameState.player.currentSystem;
     const hintEvents = activeEvents.filter(
-      (e) => e.systemId !== here && isWormholeConnected(e.systemId)
+      (e) =>
+        e.systemId !== here &&
+        isWormholeConnected(e.systemId, starData, wormholeData)
     );
     if (
       hintEvents.length > 0 &&
@@ -215,7 +224,12 @@ export class InformationBroker {
     let bestPrice = Infinity;
 
     for (const system of starData) {
-      if (system.id === here || !isWormholeConnected(system.id)) continue;
+      if (
+        system.id === here ||
+        !isWormholeConnected(system.id, starData, wormholeData)
+      ) {
+        continue;
+      }
       const price = TradingSystem.calculatePrice(
         rumorCommodity,
         system,

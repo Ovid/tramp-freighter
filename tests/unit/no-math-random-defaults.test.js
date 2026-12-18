@@ -30,14 +30,14 @@ describe('rng defaults never use Math.random', () => {
   });
 
   it('ShipManager.assignShipQuirks', () => {
-    const game = createRealGame({ navigation: true, seed: 'quirk-seed' });
+    const game = createRealGame({ seed: 'quirk-seed' });
     const mathRandom = vi.spyOn(Math, 'random');
     expect(game.assignShipQuirks()).toEqual(game.assignShipQuirks());
     expect(mathRandom).not.toHaveBeenCalled();
   });
 
   it('EventEngineManager.checkEvents', () => {
-    const game = createRealGame({ navigation: true, seed: 'event-seed' });
+    const game = createRealGame({ seed: 'event-seed' });
     const mathRandom = vi.spyOn(Math, 'random');
     game.eventEngineManager.checkEvents('dock', { system: SOL });
     expect(mathRandom).not.toHaveBeenCalled();

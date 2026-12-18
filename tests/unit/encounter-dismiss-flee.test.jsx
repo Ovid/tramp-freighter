@@ -17,7 +17,7 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
   beforeEach(() => {
     onChoice = vi.fn();
     vi.clearAllMocks();
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     Object.assign(game.state.ship, {
       hull: 100,
       engine: 100,

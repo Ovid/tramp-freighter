@@ -7,7 +7,7 @@
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -21,6 +21,14 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 
 import styles from './TitleScreen.module.css';
+
+/** @type {Record<import('@game/state/game-state').LoadRepair, import('@i18n/index.js').MessageKey>} */
+const LOAD_REPAIR_KEYS = {
+  credits: 'title.loadRepair.credits',
+  stats: 'title.loadRepair.stats',
+  quirks: 'title.loadRepair.quirks',
+  upgrades: 'title.loadRepair.upgrades',
+};
 
 /**
  * TitleScreen component that displays the game title and menu options.
@@ -37,13 +45,22 @@ export function TitleScreen({ onStartGame }) {
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
+  const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
+  // The repairs live in the game, which emits nothing when a load succeeds
+  const [, refresh] = useReducer((n) => n + 1, 0);
 
   // Reload here rather than trusting the boot-time load: the player may be
   // back from the epilogue, or the save may have changed since boot. A
-  // rejected load keeps the player here, where the reason is shown.
+  // rejected load keeps the player here, where the reason is shown. So does
+  // a repair not yet on screen, which the next Continue goes past.
   const handleContinue = () => {
-    if (game.loadGame()) onStartGame(false);
+    if (!game.loadGame()) return;
+    if (game.getLoadRepairs().some((repair) => !loadRepairs.includes(repair))) {
+      refresh();
+      return;
+    }
+    onStartGame(false);
   };
 
   const handleNewGame = () => {
@@ -77,6 +94,17 @@ export function TitleScreen({ onStartGame }) {
         {loadError && (
           <div className={styles.menuLoadError} role="alert">
             {t('title.loadError')}
+          </div>
+        )}
+
+        {loadRepairs.length > 0 && (
+          <div className={styles.menuLoadRepair} role="status">
+            <p>{t('title.loadRepair.heading')}</p>
+            <ul>
+              {loadRepairs.map((repair) => (
+                <li key={repair}>{t(LOAD_REPAIR_KEYS[repair])}</li>
+              ))}
+            </ul>
           </div>
         )}
 

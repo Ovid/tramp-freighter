@@ -18,7 +18,7 @@ describe('counter-proposal failure line', () => {
 
   it('PirateEncounterPanel says a Dangerous crew costs no odds', () => {
     render(<PirateEncounterPanel encounter={encounter} onChoice={() => {}} />, {
-      wrapper: createWrapper(createRealGame({ navigation: true })),
+      wrapper: createWrapper(createRealGame()),
     });
     expect(
       screen.getByText('Failure: combat, no change in odds')
@@ -27,7 +27,7 @@ describe('counter-proposal failure line', () => {
 
   it('NegotiationPanel says a Dangerous crew costs no odds', () => {
     render(<NegotiationPanel encounter={encounter} onChoice={() => {}} />, {
-      wrapper: createWrapper(createRealGame({ navigation: true })),
+      wrapper: createWrapper(createRealGame()),
     });
     expect(screen.getByText('combat, no change in odds')).toBeInTheDocument();
   });

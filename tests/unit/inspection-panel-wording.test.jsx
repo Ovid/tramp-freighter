@@ -5,7 +5,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 function renderAtSol(cargo, hiddenCargo = [], credits = 100000) {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   game.state.player.currentSystem = 0;
   game.state.player.credits = credits;
   game.state.ship.cargo = cargo;

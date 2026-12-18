@@ -8,7 +8,6 @@ import { NotificationProvider } from './context/NotificationContext';
 import { registerErrorReporting } from './error-reporting';
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
-import { NavigationSystem } from './game/game-navigation';
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 import { initDevMode } from './game/utils/dev-mode.js';
@@ -25,9 +24,7 @@ import '@css/base.css';
  * @throws {Error} If initialization fails
  */
 function initializeGame() {
-  const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
+  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
   // Try to load saved game through the manager's canonical restore path
   const loaded = game.loadGame();

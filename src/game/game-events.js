@@ -37,10 +37,11 @@ export class EconomicEventsSystem {
    *
    * @param {{player: {daysElapsed: number}, world: {activeEvents: EconomicEvent[]}}|null|undefined} gameState
    * @param {StarSystem[]|null|undefined} starData - Star system data
+   * @param {import('@game/state/game-state').Wormhole[]} wormholeData
    * @param {string} gameSeed - state.meta.seed
    * @returns {EconomicEvent[]} Updated active events array
    */
-  static updateEvents(gameState, starData, gameSeed) {
+  static updateEvents(gameState, starData, wormholeData, gameSeed) {
     if (!gameState || !starData) {
       return [];
     }
@@ -61,7 +62,7 @@ export class EconomicEventsSystem {
       // Check each system for potential event trigger
       for (const system of starData) {
         // Events only matter where the player can trade (ADR 0002)
-        if (!isWormholeConnected(system.id)) continue;
+        if (!isWormholeConnected(system.id, starData, wormholeData)) continue;
 
         // Skip if system already has an active event
         if (activeEvents.some((event) => event.systemId === system.id)) {

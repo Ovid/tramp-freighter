@@ -10,7 +10,7 @@ import { buildNewsBroadcast } from '@game/data/news-snippets.js';
 import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
-import { getReachableSystems } from '@game/utils/wormhole-graph.js';
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 
 const {
   NARRATIVE_PRIORITY_COLE_FAVOR,
@@ -145,14 +145,16 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 10,
     priority: NARRATIVE_PRIORITY_LOW,
-    generateContent(state, starData) {
+    generateContent(state, starData, wormholeData) {
       const activeEvents = state.world.activeEvents || [];
       const currentSystem = state.player.currentSystem;
-      const reachable = getReachableSystems(currentSystem, RUMOR_MAX_HOPS);
+      // Never lists the current system: a tip about the station the player is
+      // docked at tells them nothing the market screen doesn't
+      const reachable = getWormholeGraph(
+        starData,
+        wormholeData
+      ).getReachableSystems(currentSystem, RUMOR_MAX_HOPS);
       const reachableIds = new Set(reachable.map((r) => r.systemId));
-      // A tip about the station the player is already docked at tells them
-      // nothing they can't see on the market screen
-      reachableIds.delete(currentSystem);
 
       const nearbyEvents = activeEvents.filter((e) =>
         reachableIds.has(e.systemId)

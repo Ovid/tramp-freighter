@@ -59,9 +59,8 @@ describe('executeJump near-end event', () => {
   // A real coordinator on a new game at Sol (id 0), with validation stubbed
   // as before so the jump to id 1 always passes.
   function buildMockGameCoordinator(onEmit = () => {}) {
-    const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    stubNavValidation(nav, NavigationSystem);
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, nav);
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    stubNavValidation(game.navigationSystem, NavigationSystem);
     game.initNewGame();
     const emit = game.emit.bind(game);
     vi.spyOn(game, 'emit').mockImplementation((event, ...rest) => {

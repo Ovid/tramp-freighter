@@ -20,7 +20,7 @@ const NEIGHBOUR = WORMHOLE_DATA.find(([a, b]) => a === SOL || b === SOL).find(
 );
 
 function newGame() {
-  const game = createRealGame({ navigation: true });
+  const game = createRealGame();
   game.state.ship.fuel = 100;
   return game;
 }

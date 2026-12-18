@@ -15,7 +15,7 @@ const damageHull = () => {
 
 describe('Integration: Critical Damage Jump Feedback', () => {
   beforeEach(() => {
-    game = createRealGame({ navigation: true });
+    game = createRealGame();
     game.state.player.currentSystem = 0;
   });
 
