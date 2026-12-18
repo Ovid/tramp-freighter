@@ -32,12 +32,12 @@ import styles from './NegotiationPanel.module.css';
 /**
  * NegotiationPanel - React component for pirate negotiation resolution
  *
- * Displays contextual dialogue options with conditional options (medicine claim, intel offer).
+ * Displays contextual dialogue options with a conditional medicine claim.
  * Shows success probabilities and consequences for each negotiation choice.
  * Provides clear feedback on potential outcomes and karma/reputation effects.
  *
  * Architecture: danger-system
- * Validates: Requirements 4.1, 4.5, 4.8, 4.11, 12.1, 12.5
+ * Validates: Requirements 4.1, 4.5, 4.11, 12.1, 12.5
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object

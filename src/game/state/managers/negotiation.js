@@ -44,7 +44,7 @@ export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
  * counter-proposal, medicine claim, accept demand.
  *
  * Feature: danger-system, Property 6: Negotiation Outcomes
- * Validates: Requirements 4.1-4.11, 8.7, 9.4, 9.10
+ * Validates: Requirements 4.1-4.7, 4.10, 4.11, 8.7, 9.4, 9.10
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').NegotiationCapabilities>}
  */
