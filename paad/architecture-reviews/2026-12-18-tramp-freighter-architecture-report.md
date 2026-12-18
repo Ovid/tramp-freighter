@@ -229,7 +229,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `cooperateRepChange` in `danger-utils.js` holds how the Cooperate reputation changes add up; `resolveInspectionCooperate` applies it and `cooperateRepPreview` builds its lines from it. `canGetFreeRepair` returns the granting `tier`, which RepairPanel reads instead of comparing limits. `inspection-rep-preview-matches-game.test.js` checks the preview against applied outcomes
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** pending
+- **Status commit:** 6516983b
 
 ### [F-6] Managers return translated text as the failure result
 - **Category:** 13 Inconsistent boundaries (also 34)
