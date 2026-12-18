@@ -4,6 +4,7 @@ import {
   DEFAULT_PREFERENCES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
+  KARMA_CONFIG,
   MISSION_CARGO_TYPES,
   PIRATE_PHASE_CHOICES,
   SHIP_CONFIG,
@@ -582,13 +583,8 @@ export function findStructureProblem(state) {
     return 'player.daysElapsed is not a number';
   }
 
-  // Check danger system fields (optional - will be initialized if missing)
-  if (
-    state.player.karma !== undefined &&
-    typeof state.player.karma !== 'number'
-  ) {
-    return 'player.karma is not a number';
-  }
+  const playerFieldProblem = optionalFieldProblem(state, 'player');
+  if (playerFieldProblem) return playerFieldProblem;
   if (state.player.factions !== undefined) {
     if (
       typeof state.player.factions !== 'object' ||
@@ -617,45 +613,8 @@ export function findStructureProblem(state) {
   }
   if (!Array.isArray(state.ship.cargo)) return 'ship.cargo is not an array';
 
-  // Check ship personality fields (optional - will be initialized if missing)
-  if (state.ship.quirks !== undefined && !Array.isArray(state.ship.quirks)) {
-    return 'ship.quirks is not an array';
-  }
-  if (
-    state.ship.upgrades !== undefined &&
-    !Array.isArray(state.ship.upgrades)
-  ) {
-    return 'ship.upgrades is not an array';
-  }
-  if (
-    state.ship.hiddenCargo !== undefined &&
-    !Array.isArray(state.ship.hiddenCargo)
-  ) {
-    return 'ship.hiddenCargo is not an array';
-  }
-  if (
-    state.ship.hiddenCargoCapacity !== undefined &&
-    typeof state.ship.hiddenCargoCapacity !== 'number'
-  ) {
-    return 'ship.hiddenCargoCapacity is not a number';
-  }
-
-  // Check ship condition fields (optional - will be initialized if missing)
-  if (state.ship.hull !== undefined && typeof state.ship.hull !== 'number') {
-    return 'ship.hull is not a number';
-  }
-  if (
-    state.ship.engine !== undefined &&
-    typeof state.ship.engine !== 'number'
-  ) {
-    return 'ship.engine is not a number';
-  }
-  if (
-    state.ship.lifeSupport !== undefined &&
-    typeof state.ship.lifeSupport !== 'number'
-  ) {
-    return 'ship.lifeSupport is not a number';
-  }
+  const shipFieldProblem = optionalFieldProblem(state, 'ship');
+  if (shipFieldProblem) return shipFieldProblem;
 
   // Check cargo stacks; an absent hidden hold is filled by addStateDefaults
   const holds = {
@@ -689,13 +648,8 @@ export function findStructureProblem(state) {
     }
   }
 
-  // Optional: saves from before open encounters were saved lack it
-  if (
-    state.world.openEncounter !== undefined &&
-    !isValidOpenEncounter(state.world.openEncounter)
-  ) {
-    return 'world.openEncounter is malformed';
-  }
+  const worldFieldProblem = optionalFieldProblem(state, 'world');
+  if (worldFieldProblem) return worldFieldProblem;
 
   // priceKnowledge and activeEvents are optional - will be initialized if missing
   if (state.world.priceKnowledge !== undefined) {
@@ -719,12 +673,6 @@ export function findStructureProblem(state) {
     }
   }
 
-  if (state.world.activeEvents !== undefined) {
-    if (!Array.isArray(state.world.activeEvents)) {
-      return 'world.activeEvents is not an array';
-    }
-  }
-
   // Check meta structure
   if (!state.meta) return 'meta is missing';
   if (typeof state.meta.version !== 'string') {
@@ -733,9 +681,8 @@ export function findStructureProblem(state) {
   if (typeof state.meta.timestamp !== 'number') {
     return 'meta.timestamp is not a number';
   }
-  if (!isAbsentOr(state.meta.seed, (seed) => typeof seed === 'string')) {
-    return 'meta.seed is not a string';
-  }
+  const metaFieldProblem = optionalFieldProblem(state, 'meta');
+  if (metaFieldProblem) return metaFieldProblem;
 
   // Check NPC state structure (optional - will be initialized if missing)
   if (state.npcs !== undefined) {
@@ -775,9 +722,8 @@ export function findStructureProblem(state) {
   }
   if (!isAbsentOr(state.stats, isValidStats)) return 'stats is malformed';
   if (!isAbsentOr(state.quests, isValidQuests)) return 'quests is malformed';
-  if (!isAbsentOr(state.achievements, isPlainObject)) {
-    return 'achievements is not a plain object';
-  }
+  const achievementsProblem = optionalFieldProblem(state, 'achievements');
+  if (achievementsProblem) return achievementsProblem;
   if (!isAbsentOr(state.preferences, isValidPreferences)) {
     return 'preferences is malformed';
   }
@@ -811,6 +757,170 @@ const isAbsentOr = (value, check) =>
 
 /** @param {unknown} value */
 const isNumber = (value) => typeof value === 'number';
+
+/** @param {unknown} value */
+const isString = (value) => typeof value === 'string';
+
+const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
+
+/**
+ * Save fields a save may lack. findStructureProblem checks one that is
+ * present, if it has a check; addStateDefaults fills one that is absent or
+ * null (or, with no check, any falsy value). A field like these is one line
+ * here, its type in game-state.d.ts and its new-game value, which
+ * tests/unit/optional-save-fields.test.js requires.
+ *
+ * nullable: the check lets null through, and the loader fills it.
+ *
+ * @type {ReadonlyArray<{ path: string, check: ((value: unknown) => boolean) | null, problem: string, nullable?: true, fill: () => unknown }>}
+ */
+export const OPTIONAL_SAVE_FIELDS = [
+  // Empty keeps the encounter seeds of saves from before games had a seed,
+  // so a loaded save rolls what it always rolled
+  {
+    path: 'meta.seed',
+    check: isString,
+    problem: 'is not a string',
+    nullable: true,
+    fill: () => '',
+  },
+  {
+    path: 'player.karma',
+    check: isNumber,
+    problem: 'is not a number',
+    fill: () => KARMA_CONFIG.INITIAL,
+  },
+  {
+    path: 'ship.quirks',
+    check: Array.isArray,
+    problem: 'is not an array',
+    fill: () => [],
+  },
+  {
+    path: 'ship.upgrades',
+    check: Array.isArray,
+    problem: 'is not an array',
+    fill: () => [],
+  },
+  {
+    path: 'ship.hiddenCargo',
+    check: Array.isArray,
+    problem: 'is not an array',
+    fill: () => [],
+  },
+  {
+    path: 'ship.hiddenCargoCapacity',
+    check: isNumber,
+    problem: 'is not a number',
+    fill: () => 0,
+  },
+  {
+    path: 'ship.hull',
+    check: isNumber,
+    problem: 'is not a number',
+    fill: () => FULL,
+  },
+  {
+    path: 'ship.engine',
+    check: isNumber,
+    problem: 'is not a number',
+    fill: () => FULL,
+  },
+  {
+    path: 'ship.lifeSupport',
+    check: isNumber,
+    problem: 'is not a number',
+    fill: () => FULL,
+  },
+  // Recomputed from the upgrades on every load
+  {
+    path: 'ship.fuelCapacity',
+    check: null,
+    problem: '',
+    fill: () => SHIP_CONFIG.FUEL_CAPACITY,
+  },
+  // Saves from before open encounters were saved had none open
+  {
+    path: 'world.openEncounter',
+    check: isValidOpenEncounter,
+    problem: 'is malformed',
+    fill: () => null,
+  },
+  {
+    path: 'world.activeEvents',
+    check: Array.isArray,
+    problem: 'is not an array',
+    fill: () => [],
+  },
+  {
+    path: 'world.marketConditions',
+    check: null,
+    problem: '',
+    fill: () => ({}),
+  },
+  // Each NPC record is checked in findStructureProblem itself
+  { path: 'npcs', check: null, problem: '', fill: () => ({}) },
+  {
+    path: 'achievements',
+    check: isPlainObject,
+    problem: 'is not a plain object',
+    nullable: true,
+    fill: () => ({}),
+  },
+];
+
+/**
+ * @param {unknown} state
+ * @param {string} path
+ */
+const readPath = (state, path) =>
+  path
+    .split('.')
+    .reduce(
+      (/** @type {unknown} */ at, key) =>
+        isPlainObject(at) ? at[key] : undefined,
+      state
+    );
+
+/**
+ * The first optional field under root whose present value fails its check
+ *
+ * @param {unknown} state
+ * @param {string} root - Top-level section, such as 'ship'
+ * @returns {string|null}
+ */
+function optionalFieldProblem(state, root) {
+  for (const { path, check, problem, nullable } of OPTIONAL_SAVE_FIELDS) {
+    if (!check || path.split('.')[0] !== root) continue;
+    const value = readPath(state, path);
+    if (value === undefined || (nullable && value === null)) continue;
+    if (!check(value)) return `${path} ${problem}`;
+  }
+  return null;
+}
+
+/**
+ * Fill every optional field a save lacks
+ *
+ * @param {ValidatedSave} state
+ */
+function fillOptionalFields(state) {
+  for (const { path, check, fill } of OPTIONAL_SAVE_FIELDS) {
+    const keys = path.split('.');
+    const last = /** @type {string} */ (keys.pop());
+    const parent = /** @type {Record<string, unknown>} */ (
+      keys.reduce(
+        (/** @type {Record<string, unknown>} */ at, key) =>
+          /** @type {Record<string, unknown>} */ (at[key]),
+        /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (state))
+      )
+    );
+    const value = parent[last];
+    if (value === undefined || value === null || (!check && !value)) {
+      parent[last] = fill();
+    }
+  }
+}
 
 const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
   (key) => key !== 'boardLastRefresh' && key !== 'boardBans'
@@ -1022,20 +1132,7 @@ function isValidFinance(finance) {
  * @returns {GameState} Normalized state
  */
 export function addStateDefaults(state, systemData, repairs) {
-  // Empty keeps the encounter seeds of saves from before games had a seed,
-  // so a loaded save rolls what it always rolled
-  state.meta.seed ??= '';
-
-  // Add defaults for missing Phase 2 fields
-  if (state.ship.hull === undefined) {
-    state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
-  if (state.ship.engine === undefined) {
-    state.ship.engine = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
-  if (state.ship.lifeSupport === undefined) {
-    state.ship.lifeSupport = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
+  fillOptionalFields(state);
 
   // Validation accepts the old field names and absent metadata in every
   // hold, so every hold is normalized
@@ -1046,28 +1143,12 @@ export function addStateDefaults(state, systemData, repairs) {
     if (Array.isArray(hold)) hold.forEach(normalize);
   }
 
-  // Add ship personality fields if missing
-  if (!state.ship.quirks) {
-    state.ship.quirks = [];
-  }
-  if (!state.ship.upgrades) {
-    state.ship.upgrades = [];
-  }
-  if (!state.ship.hiddenCargo) {
-    state.ship.hiddenCargo = [];
-  }
-  if (state.ship.hiddenCargoCapacity === undefined) {
-    state.ship.hiddenCargoCapacity = 0;
-  }
   for (const hold of /** @type {const} */ (['cargo', 'hiddenCargo'])) {
     if (Array.isArray(state.ship[hold])) {
       state.ship[hold] = state.ship[hold].filter(
         (stack) => !isOrphanedMissionGood(stack)
       );
     }
-  }
-  if (state.ship.fuelCapacity === undefined) {
-    state.ship.fuelCapacity = SHIP_CONFIG.FUEL_CAPACITY;
   }
 
   // Validate quirk IDs and remove unknown ones
@@ -1096,7 +1177,10 @@ export function addStateDefaults(state, systemData, repairs) {
   // (from older saves or corrected upgrade deltas) are replaced with the
   // authoritative base + upgrade-delta sum.
   {
-    const caps = computeShipCapabilities(state.ship.upgrades);
+    // fillOptionalFields gave a save without upgrades an empty list
+    const caps = computeShipCapabilities(
+      /** @type {string[]} */ (state.ship.upgrades)
+    );
     state.ship.fuelCapacity = caps.fuelCapacity;
     state.ship.cargoCapacity = caps.cargoCapacity;
     state.ship.hiddenCargoCapacity = caps.hiddenCargoCapacity;
@@ -1158,16 +1242,6 @@ export function addStateDefaults(state, systemData, repairs) {
     }
   }
 
-  // Initialize active events if missing
-  if (!state.world.activeEvents) {
-    state.world.activeEvents = [];
-  }
-
-  // Initialize market conditions if missing
-  if (!state.world.marketConditions) {
-    state.world.marketConditions = {};
-  }
-
   // Price any commodity the snapshot lacks: the trade panel and the buy and
   // sell paths read a price for every one.
   const savedPrices = state.world.currentSystemPrices ?? {};
@@ -1211,14 +1285,12 @@ export function addStateDefaults(state, systemData, repairs) {
     state.world.currentSystemPrices = currentPrices;
   }
 
-  // Initialize NPC state if missing
-  if (!state.npcs) {
-    state.npcs = {};
-  }
-
   // NPC storage never holds mission cargo. Older saves could store it, so
   // drop it whether or not its mission is still active, tagged or not.
-  for (const npcState of Object.values(state.npcs)) {
+  // fillOptionalFields gave a save without NPCs an empty record
+  for (const npcState of Object.values(
+    /** @type {NonNullable<ValidatedSave['npcs']>} */ (state.npcs)
+  )) {
     if (Array.isArray(npcState?.storedCargo)) {
       npcState.storedCargo = npcState.storedCargo.filter(
         (stack) => !stack.missionId && !isOrphanedMissionGood(stack)
@@ -1230,10 +1302,6 @@ export function addStateDefaults(state, systemData, repairs) {
   // No panel is open after a load, so a conversation saved mid-way is over
   state.dialogue = createDefaultDialogueState();
 
-  // Initialize danger system fields if missing
-  if (state.player.karma === undefined) {
-    state.player.karma = 0;
-  }
   state.player.factions = {
     ...createDefaultFactions(),
     ...state.player.factions,
@@ -1243,10 +1311,6 @@ export function addStateDefaults(state, systemData, repairs) {
     ...createDefaultDangerFlags(),
     ...state.world.dangerFlags,
   };
-  // Saves from before open encounters were saved had none open
-  if (state.world.openEncounter === undefined) {
-    state.world.openEncounter = null;
-  }
 
   // Merging fills any mission field added after the save was written, so
   // readers never need their own missing-field guards.
@@ -1284,11 +1348,6 @@ export function addStateDefaults(state, systemData, repairs) {
       { ...createDefaultQuestState(), ...quest },
     ])
   );
-
-  // Initialize achievements tracking if missing (pre-achievements saves)
-  if (!state.achievements) {
-    state.achievements = {};
-  }
 
   // Initialize narrative events tracking if missing (pre-narrative-events saves)
   state.world.narrativeEvents = {

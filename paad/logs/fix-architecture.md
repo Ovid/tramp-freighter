@@ -47,3 +47,16 @@ Not started: stopped after F-14 for context. Their safety nets are already commi
 - **Claims that failed:** "127 sites" was 128. "18 pass-through sites" was 27, plus three helpers that returned bare text (`favorRefusal`, `notHereReason`, `completionBlocker`) and a fourth bare `t()` return inside `completionBlocker`. "57 assertions" was 63: six more sat behind a first failing assertion in the same test. "Every assertion gets `reasonParams: {}`" was false for 8 (an NPC name, an encounter choice). Option 1 said `alreadyJumping` would become a key comparison. The caller now compares the key, but the flag stays because `execute-jump-gate.test.js:23,41` pins it.
 - **Surprises during the fix:** the codemod rewrote the helper itself and dropped a `t` import that was still used. A grouped vitest failure hid an `it.each` whose rows needed different keys (`jettison-cargo.test.js`), and an expected object held in a variable (`info-broker-manager.test.js`). The same English text exists under two keys (`game.trade.invalidStack` and `game.npc.invalidStack`), which is the case for keys. RepairPanel wraps a refusal inside another message, so `messageText` also resolves a refusal nested in params. jscpd ended at 0.95% against a 1.0% threshold.
 - **Outcome:** fixed, see the next `fix(architecture): [F-6]` commit. Open question for the user: drop the `alreadyJumping` flag and its two pinned assertions.
+
+### F-18 Adding a save field touches several hand-kept places
+
+- **Options:** 1. one table of optional save fields (path, check, default) driving both the validator and the loader, plus a test that a new game sets every row; 2. per-slice default factories shared by new game and load; 3. a completeness lock only. The user chose 1.
+- **Claims that failed:** the report named three places; there were four, because `findStructureProblem` (`state-validators.js:587-640` before the fix) had a hand-written check per optional field. I verified before offering options that null can't reach the fills for checked fields (the validator refuses it), so `!x` and `=== undefined` could become one rule. Two fields are the exception: `meta.seed` and `achievements` accept null, which the table marks `nullable`.
+- **Surprises during the fix:** the old fills narrowed the types for tsc, so two later reads (`upgrades`, `npcs`) needed a cast with a comment; CLAUDE.md rules out a silent `??` fallback. Unchecked fields kept their old "any falsy value" fill rule. Moving the checks into per-section calls changes which problem is reported first when a save has several.
+- **Outcome:** fixed, see the next `fix(architecture): [F-18]` commit.
+
+### Guidance for this config (continued session)
+
+- Before calling test failures "only extra fields", read the diffs; vitest's grouped summaries hide values, and a test can hide a second failing assertion behind its first.
+- A codemod over `src/game` must exclude the helper it introduces, and must not drop an import by its own guess of usage; let lint decide.
+- When a safety-net test pins a field a chosen option removes (here `alreadyJumping`), ask before the edit, not after it.
