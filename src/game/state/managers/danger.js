@@ -6,17 +6,16 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
-  assertFaction,
   escalateEncounter,
   isCoreSystem,
   isIllegalMissionCargo,
   isRestrictedStack,
   pirateCargoValue,
   restrictedGoods,
-  standingChange,
 } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
+import { assertFaction, standingChange } from '@game/utils/standing.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';

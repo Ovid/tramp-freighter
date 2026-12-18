@@ -1,10 +1,8 @@
 import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants';
-import {
-  failureFactionChanges,
-  standingChange,
-} from '@game/utils/danger-utils.js';
+import { formatFailedJob } from '@game/mission-text.js';
+import { failureFactionChanges } from '@game/utils/danger-utils.js';
 import { tierName } from '@game/utils/npc-text.js';
-import { formatFailedJob } from '@game/utils/string-utils.js';
+import { standingChange } from '@game/utils/standing.js';
 import { keyOf, t } from '@i18n/index.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';

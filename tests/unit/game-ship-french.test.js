@@ -5,11 +5,8 @@ import { TradingSystem } from '@game/game-trading.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { starKind } from '@game/utils/star-systems.js';
-import {
-  eventTimeLeft,
-  formatFailedJob,
-  pluralizeUnit,
-} from '@game/utils/string-utils.js';
+import { formatFailedJob } from '@game/mission-text.js';
+import { eventTimeLeft, pluralizeUnit } from '@game/utils/string-utils.js';
 import { setLocale } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';

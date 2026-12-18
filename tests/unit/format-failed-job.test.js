@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatFailedJob } from '@game/utils/string-utils.js';
-import { missionText } from '@game/mission-text.js';
+import { formatFailedJob, missionText } from '@game/mission-text.js';
 
 const job = {
   type: 'delivery',

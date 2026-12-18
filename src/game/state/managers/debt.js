@@ -7,8 +7,8 @@ import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
-import { standingChange } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { standingChange } from '@game/utils/standing.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 import { t } from '@i18n/index.js';
 

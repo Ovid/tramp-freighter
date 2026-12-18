@@ -8,14 +8,14 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { missionTextFields } from '@game/mission-text.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import {
-  assertFaction,
-  failureFactionChanges,
-  isFaction,
-  standingChange,
-} from '@game/utils/danger-utils.js';
+import { failureFactionChanges } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
+import {
+  assertFaction,
+  isFaction,
+  standingChange,
+} from '@game/utils/standing.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';

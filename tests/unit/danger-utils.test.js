@@ -4,9 +4,9 @@ import {
   bribeFailureCredits,
   cooperateRepChange,
   counterProposalCredits,
-  standingChange,
   failureFactionChanges,
 } from '../../src/game/utils/danger-utils.js';
+import { standingChange } from '../../src/game/utils/standing.js';
 import {
   FACTION_CONFIG,
   INSPECTION_CONFIG,
