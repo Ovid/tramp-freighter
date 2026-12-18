@@ -298,7 +298,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 **Wiping a save during development:**
 1. DevTools → Application → Local Storage → `http://localhost:5173` → delete the `trampFreighterSave` key. Or:
 2. From the browser console: `localStorage.removeItem('trampFreighterSave')`.
-3. The Dev Admin panel (gear icon) has a clear-save button. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it.
+3. The Dev Admin panel (gear icon) has a clear-save button. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it. The coordinator methods only the panel needs (the raw `set*`/`update*` setters for credits, debt, fuel and location, quirk and upgrade edits, `devTeleport`) call `requireDevBuild()` (`src/game/utils/dev-mode.js`) and throw in a production build. Game code reaches those slices through the managers, not through these methods.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
 

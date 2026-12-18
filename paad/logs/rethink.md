@@ -1289,3 +1289,14 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 - Before claiming "the boundary resets when the overlay closes", find every setter of the overlay's controlling state and check whether it can change from one non-null value to another. Also check whether the overlay is conditional at all or always mounted with an `isOpen` prop.
 - When passing an existing handler as a React callback, read its parameters: a default parameter turns the DOM event into an argument.
 - Look for an in-repo precedent before designing (DevPanelPreview already resets its boundary on `panelName`).
+
+## 2026-12-18: fix-architecture S:F-1 (details in the git-ignored `paad/security/` file)
+
+**Verdict:** Premise false, plus Lucky. The fix's scope came from the finding's examples, not from the class being changed, and missed methods with the same effect.
+
+**Guidance for future sessions:**
+
+- When a fix covers "the X methods", enumerate X from the thing being changed (every public method on the class), not from the finding's examples or one caller's usage. Then check for other public methods with the same effect.
+- When an option's case against the alternative is "it would need private access", list the public methods that could do the same job before saying so.
+- Report test-file counts for the exact call shape the change affects (`game.X(`), not for any `.X(`.
+- Keep a security flaw's specifics out of tracked logs; they belong in `paad/security/`.
