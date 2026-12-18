@@ -1,7 +1,7 @@
 import { SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { findStackProblem } from '@game/state/state-validators.js';
+import { refuseUnloadableStacks } from '@game/state/state-validators.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
@@ -22,25 +22,6 @@ const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 
-/**
- * Throws on a stack the loader would reject, so a caller's bug fails at the
- * write that caused it instead of making the next load refuse the save.
- *
- * @param {CargoStack[]} hold
- * @param {string} holdName - The hold's key in `ship`, for the message
- */
-function refuseUnloadableStacks(hold, holdName) {
-  hold.forEach((stack, i) => {
-    const at = `${holdName}[${i}]`;
-    // The loader also accepts the old purchasePrice name because it renames
-    // it; a write skips that rename, and screens read buyPrice
-    const problem = findStackProblem(stack, at);
-    if (problem) throw new Error(`Refused cargo write: ${problem}`);
-    if (!Number.isFinite(stack.buyPrice)) {
-      throw new Error(`Refused cargo write: ${at} has no numeric buyPrice`);
-    }
-  });
-}
 /** @typedef {(typeof SHIP_CONFIG.QUIRKS)[keyof typeof SHIP_CONFIG.QUIRKS]} QuirkDefinition */
 /** @typedef {(typeof SHIP_CONFIG.UPGRADES)[keyof typeof SHIP_CONFIG.UPGRADES]} UpgradeDefinition */
 /** @typedef {{system: string, message: string, severity: string}} ConditionWarning */

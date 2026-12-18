@@ -460,6 +460,26 @@ export function findStackProblem(value, at) {
   return null;
 }
 
+/**
+ * Throws on a stack the loader would reject, so a caller's bug fails at the
+ * write that caused it instead of making the next load refuse the save.
+ *
+ * @param {Array<{good: string, qty: number, buyPrice: number}>} hold
+ * @param {string} holdName - Where the stacks are going, for the message
+ */
+export function refuseUnloadableStacks(hold, holdName) {
+  hold.forEach((stack, i) => {
+    const at = `${holdName}[${i}]`;
+    // The loader also accepts the old purchasePrice name because it renames
+    // it; a write skips that rename, and screens read buyPrice
+    const problem = findStackProblem(stack, at);
+    if (problem) throw new Error(`Refused cargo write: ${problem}`);
+    if (!Number.isFinite(stack.buyPrice)) {
+      throw new Error(`Refused cargo write: ${at} has no numeric buyPrice`);
+    }
+  });
+}
+
 // Load failure reasons for the log and bug reports. The title screen shows
 // its own translated line instead.
 export const SAVE_CORRUPTED = 'Save data is corrupted and could not be read';

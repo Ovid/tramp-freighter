@@ -37,3 +37,31 @@ describe('Cargo write guard', () => {
     }
   );
 });
+
+describe('Encounter outcome with bad reward cargo', () => {
+  let game;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    [{ good: 'not_a_good', qty: 1, buyPrice: 5 }, 'not a known good'],
+    [{ good: 'grain', qty: 1.5, buyPrice: 5 }, 'qty'],
+    [{ good: 'grain', qty: 1, purchasePrice: 5 }, 'buyPrice'],
+  ])('refuses %o before paying anything else', (reward, message) => {
+    const credits = game.getState().player.credits;
+
+    expect(() =>
+      game.applyEncounterOutcome({
+        rewards: { credits: 100, cargo: [reward] },
+      })
+    ).toThrow(message);
+    expect(game.getState().player.credits).toBe(credits);
+  });
+});
