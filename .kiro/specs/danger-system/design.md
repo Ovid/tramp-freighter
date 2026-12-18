@@ -270,7 +270,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 3: Encounter Probability Modifiers
 
-*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
+*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; outlaw and authority reputation SHALL modify the probability according to `DANGER_CONFIG.FACTION_REPUTATION_SCALES` (`OUTLAW_PIRATE_REDUCTION_SCALE` and `AUTHORITY_PIRATE_REDUCTION_SCALE`: high standing with either faction reduces pirate chance); the final probability SHALL be clamped between 0 and 1.
 
 **Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8**
 
@@ -300,7 +300,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 8: Inspection Probability Scaling
 
-*For any* inspection check with restricted goods, the probability SHALL be multiplied by (1 + restrictedCount * 0.1), and in core systems (0, 1) SHALL be doubled; faction reputation SHALL modify probability according to AUTHORITY_INSPECTION_SCALE (high authority rep reduces inspection chance).
+*For any* inspection check with restricted goods, the probability SHALL be multiplied by (1 + restrictedCount * 0.1), where restrictedCount counts each restricted good once however many cargo stacks it fills, and in core systems (0, 1) SHALL be doubled; faction reputation SHALL modify probability according to `DANGER_CONFIG.FACTION_REPUTATION_SCALES.AUTHORITY_INSPECTION_REDUCTION_SCALE` (high authority rep reduces inspection chance).
 
 **Validates: Requirements 5.2, 5.12, 8.8**
 
