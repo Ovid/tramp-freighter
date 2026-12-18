@@ -31,8 +31,14 @@ const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
  */
 function refuseUnloadableStacks(hold, holdName) {
   hold.forEach((stack, i) => {
-    const problem = findStackProblem(stack, `${holdName}[${i}]`);
+    const at = `${holdName}[${i}]`;
+    // The loader also accepts the old purchasePrice name because it renames
+    // it; a write skips that rename, and screens read buyPrice
+    const problem = findStackProblem(stack, at);
     if (problem) throw new Error(`Refused cargo write: ${problem}`);
+    if (!Number.isFinite(stack.buyPrice)) {
+      throw new Error(`Refused cargo write: ${at} has no numeric buyPrice`);
+    }
   });
 }
 /** @typedef {(typeof SHIP_CONFIG.QUIRKS)[keyof typeof SHIP_CONFIG.QUIRKS]} QuirkDefinition */

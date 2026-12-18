@@ -15,6 +15,16 @@ describe('Cargo write guard', () => {
     vi.restoreAllMocks();
   });
 
+  // Only the loader renames the old purchasePrice, and screens read buyPrice
+  it('refuses a stack priced only by the old purchasePrice name', () => {
+    expect(() =>
+      game.updateCargo([{ good: 'grain', qty: 2, purchasePrice: 5 }])
+    ).toThrow('cargo[0] has no numeric buyPrice');
+    expect(() =>
+      game.updateHiddenCargo([{ good: 'grain', qty: 2, purchasePrice: 5 }])
+    ).toThrow('hiddenCargo[0] has no numeric buyPrice');
+  });
+
   // JSON writes NaN and Infinity as null, which the loader refuses
   it.each(['buyPrice', 'buySystem', 'buyDate'])(
     'refuses a non-finite %s',
