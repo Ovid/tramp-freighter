@@ -302,7 +302,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `formatFailedJob` moved into `mission-text.js` beside `missionText`, so `string-utils` imports only constants and i18n and the cycle is gone. `tests/unit/no-import-cycles.test.js` fails on any import cycle in `src`, reading imports with TypeScript's `preProcessFile` and resolving them with the Vite-alias resolver now shared from `tests/module-paths.js`. `standingChange`, `isFaction` and `assertFaction`, used by the trading, debt, mission, outcome and danger managers and by the state validators, moved to `utils/standing.js`; `danger-utils` drops from 24 exports to 21. `eventTimeLeft` stays in `string-utils`: it imports nothing from the domain. `danger-utils` still mixes inspection, threat and karma rules
 - **Status date:** 2026-12-18 12:09 UTC
-- **Status commit:** (this commit)
+- **Status commit:** 3d561de0
 
 ### [F-13] A few module-level mutable globals
 - **Category:** 1 Global mutable state
