@@ -28,6 +28,11 @@ const REJECTED = [
   [/perte de toute la cargaison/iu, 'cargaison de la soute (the hold)'],
   // A course is a race, or a delivery
   [/courses? (?:de|vers) Pavonis/iu, 'saut vers Pavonis (the Pavonis Run)'],
+  // The manifest labels job cargo "Cargaison de mission"
+  [
+    /cargaisons? (?:\p{L}+ )?de contrats?/iu,
+    'cargaison de mission (job cargo)',
+  ],
 ];
 
 // "Étoile de Barnard" takes an article, so a bare star name cannot follow a

@@ -93,7 +93,7 @@ const FR = {
   'danger.warning.cargoFactor':
     'La valeur de la cargaison influe sur le risque de rencontre pirate',
   'danger.warning.illegalCargoFactor':
-    'Une cargaison illégale de contrat attire davantage les pirates',
+    'Une cargaison de mission illégale attire davantage les pirates',
   'danger.warning.engineFactor':
     'Un moteur en mauvais état augmente le risque pirate',
   'danger.warning.shipFactor':
