@@ -595,8 +595,12 @@ export class DangerManager extends BaseManager {
    * @param {import('@game/state/game-state').OpenEncounter|null} value
    */
   _writeOpenEncounter(value) {
-    this.capabilities.setOpenEncounter(value);
-    this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, value);
+    // Callers build the record from read-only views (the open encounter, a
+    // capability's result); stored as is, they would make later writes throw.
+    // Encounters are saved as JSON, so a JSON copy loses nothing.
+    const plain = value && JSON.parse(JSON.stringify(value));
+    this.capabilities.setOpenEncounter(plain);
+    this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, plain);
     this.capabilities.markDirty();
   }
 }
