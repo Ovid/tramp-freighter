@@ -362,6 +362,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Managers cannot write each other's slices, but React subscribers receive shallow copies whose nested arrays and records are the live ones. Only the useState lint and review keep a component from mutating game state through them. No component does so today.
 - **Evidence:** `src/game/state/managers/mission.js` (emits `{ ...missions }`); `src/game/state/game-coordinator.js:903-919`; `src/hooks/useGameEvent.js:68-79`; `src/game/state/managers/debt.js:792-796` ("payloads skip readOnlyView")
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `EventSystemManager.emit` hands every subscriber `readOnlyView(payload)`, so a write to any payload at any depth throws instead of reaching state (`tests/unit/event-payload-read-only.test.js`); emitted payloads now behave like the read-only initial values `useGameEvent` already served. Views are cached per object, so re-render behaviour is unchanged (`tests/unit/use-game-event-nested-payload.test.jsx`, `use-game-event-fresh-payload.test.jsx`). The F-9 fix had already made the load/new-game resync emit deep copies. Two tests that proved isolation by writing to a payload now expect the write to throw
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** PENDING
 
 ### [F-18] Adding a save field touches several hand-kept places
 - **Category:** 9 Shotgun surgery

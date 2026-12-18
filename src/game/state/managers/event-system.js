@@ -1,4 +1,5 @@
 import { EVENT_NAMES } from '@game/event-names.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 
 /**
  * The one declaration of every typed event payload: the emit and subscribe
@@ -126,7 +127,10 @@ export class EventSystemManager {
   }
 
   /**
-   * Emit event to all registered subscribers
+   * Emit event to all registered subscribers. They get a read-only view of
+   * the payload, since many payloads hold live state below the top level:
+   * only the owning manager writes a slice. The same object gives the same
+   * view, so a re-sent unchanged payload still compares equal.
    *
    * @type {EmitFn}
    */
@@ -138,9 +142,10 @@ export class EventSystemManager {
       return;
     }
 
+    const payload = readOnlyView(data);
     this.subscribers[eventType].forEach((callback) => {
       try {
-        callback(data);
+        callback(payload);
       } catch (error) {
         console.error(`Error in ${eventType} subscriber:`, error);
         this.onSubscriberError?.();
