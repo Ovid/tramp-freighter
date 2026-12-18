@@ -141,5 +141,23 @@ describe('state shape safety net', () => {
       expect(received[EVENT_NAMES.TIME_CHANGED]).toBe(42);
       expect(received[EVENT_NAMES.FUEL_CHANGED]).toBe(37);
     });
+
+    // The saved tank size is a cache; the upgrades decide it
+    it('a load emits the tank size its upgrades give, not the saved one', () => {
+      const source = createRealGame();
+      const baseCapacity = source.getState().ship.fuelCapacity;
+      const saved = JSON.parse(JSON.stringify(source.getState()));
+      saved.ship.upgrades = ['extended_tank'];
+      saved.ship.fuelCapacity = baseCapacity;
+
+      const game = createRealGame();
+      const received = recordEmits(game);
+
+      expect(game.restoreState(saved).success).toBe(true);
+      const expected = game.getFuelCapacity();
+      expect(expected).toBeGreaterThan(baseCapacity);
+      expect(received[EVENT_NAMES.FUEL_CAPACITY_CHANGED]).toBe(expected);
+      expect(game.getState().ship.fuelCapacity).toBe(expected);
+    });
   });
 });
