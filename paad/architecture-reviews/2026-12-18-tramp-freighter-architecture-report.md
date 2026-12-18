@@ -365,7 +365,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `EventSystemManager.emit` hands every subscriber `readOnlyView(payload)`, so a write to any payload at any depth throws instead of reaching state (`tests/unit/event-payload-read-only.test.js`); emitted payloads now behave like the read-only initial values `useGameEvent` already served. Views are cached per object, so re-render behaviour is unchanged (`tests/unit/use-game-event-nested-payload.test.jsx`, `use-game-event-fresh-payload.test.jsx`). The F-9 fix had already made the load/new-game resync emit deep copies. Two tests that proved isolation by writing to a payload now expect the write to throw
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** PENDING
+- **Status commit:** 68922a08
 
 ### [F-18] Adding a save field touches several hand-kept places
 - **Category:** 9 Shotgun surgery
