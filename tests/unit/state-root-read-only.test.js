@@ -120,6 +120,39 @@ describe('The whole-state root is read-only to its readers', () => {
     expect([...new Set(leaks)]).toEqual([]);
   });
 
+  it("no getter on the dialogue manager's game API hands out a writable state object", () => {
+    const game = createTestGame();
+    const raw = new Map();
+    (function collect(obj, path) {
+      if (!obj || typeof obj !== 'object' || raw.has(obj)) return;
+      raw.set(obj, path);
+      Object.entries(obj).forEach(([key, value]) =>
+        collect(value, `${path}.${key}`)
+      );
+    })(game.state, 'state');
+    game.npcManager.ensureNPCState('whisper_sirius');
+    game.questManager.ensureQuestState('tanaka');
+    const sampleArgs = [[], ['whisper_sirius'], [0], ['tanaka'], ['food']];
+    const leaks = [];
+
+    Object.entries(game.dialogueManager.capabilities.dialogueApi)
+      .filter(([name]) => /^get/.test(name))
+      .forEach(([name, fn]) => {
+        sampleArgs.forEach((args) => {
+          let value;
+          try {
+            value = fn(...args);
+          } catch {
+            return;
+          }
+          if (raw.has(value))
+            leaks.push(`dialogueApi.${name} -> ${raw.get(value)}`);
+        });
+      });
+
+    expect([...new Set(leaks)]).toEqual([]);
+  });
+
   it('every manager that reads the whole state is given the read-only view', () => {
     const game = createTestGame();
     const readers = Object.values(game).filter(
