@@ -1,6 +1,7 @@
 import { SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { findStackProblem } from '@game/state/state-validators.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
@@ -20,6 +21,20 @@ import { BaseManager } from './base-manager.js';
 const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+
+/**
+ * Throws on a stack the loader would reject, so a caller's bug fails at the
+ * write that caused it instead of making the next load refuse the save.
+ *
+ * @param {CargoStack[]} hold
+ * @param {string} holdName - The hold's key in `ship`, for the message
+ */
+function refuseUnloadableStacks(hold, holdName) {
+  hold.forEach((stack, i) => {
+    const problem = findStackProblem(stack, `${holdName}[${i}]`);
+    if (problem) throw new Error(`Refused cargo write: ${problem}`);
+  });
+}
 /** @typedef {(typeof SHIP_CONFIG.QUIRKS)[keyof typeof SHIP_CONFIG.QUIRKS]} QuirkDefinition */
 /** @typedef {(typeof SHIP_CONFIG.UPGRADES)[keyof typeof SHIP_CONFIG.UPGRADES]} UpgradeDefinition */
 /** @typedef {{system: string, message: string, severity: string}} ConditionWarning */
@@ -495,12 +510,13 @@ export class ShipManager extends BaseManager {
   /**
    * The one writer of the hidden hold. It stores a copy of each stack, and
    * the hold in state is never edited, so an announced hold stays as it was
-   * announced.
+   * announced. Throws, writing nothing, on a stack the loader would reject.
    *
    * @param {CargoStack[]} newHiddenCargo - Replacement hidden hold; its stacks may
    *   be read-only views
    */
   updateHiddenCargo(newHiddenCargo) {
+    refuseUnloadableStacks(newHiddenCargo, 'hiddenCargo');
     const hold = newHiddenCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().hiddenCargo = hold;
     this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
@@ -842,22 +858,11 @@ export class ShipManager extends BaseManager {
 
   /**
    * Stores a copy of each stack in `newCargo` as the hold and announces it.
+   * Throws, writing nothing, on a stack the loader would reject.
    * @param {import('@game/state/game-state').CargoStack[]} newCargo - New cargo array; its stacks may be read-only views
    */
   updateCargo(newCargo) {
-    /** @type {Array<keyof import('@game/state/game-state').CargoStack>} */
-    const requiredFields = ['good', 'qty', 'buyPrice'];
-    newCargo.forEach((item, i) => {
-      const missing = requiredFields.filter((f) => item[f] === undefined);
-      if (missing.length > 0) {
-        // Always printed: an incomplete stack is a bug in its caller
-        console.warn(
-          `Cargo item ${i} missing required fields:`,
-          missing.join(', '),
-          item
-        );
-      }
-    });
+    refuseUnloadableStacks(newCargo, 'cargo');
     const hold = newCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().cargo = hold;
     this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);

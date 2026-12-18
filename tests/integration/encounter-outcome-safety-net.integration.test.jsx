@@ -158,7 +158,7 @@ describe('Encounter outcome application safety net', () => {
     const capacity = game.getState().ship.cargoCapacity;
     game.updateCargo([
       {
-        good: 'food',
+        good: 'grain',
         qty: capacity - 5,
         buyPrice: 50,
         buySystem: 0,
@@ -172,7 +172,7 @@ describe('Encounter outcome application safety net', () => {
         success: true,
         rewards: {
           cargo: [
-            { good: 'food', qty: 2, buyPrice: 50 },
+            { good: 'grain', qty: 2, buyPrice: 50 },
             { good: 'ore', qty: 5, buyPrice: 10 },
           ],
         },
@@ -182,7 +182,7 @@ describe('Encounter outcome application safety net', () => {
 
     const cargo = game.getState().ship.cargo;
     expect(cargo.map((c) => [c.good, c.qty, c.buyPrice])).toEqual([
-      ['food', capacity - 3, 50],
+      ['grain', capacity - 3, 50],
       ['ore', 3, 10],
     ]);
     expect(cargo[1].salvaged).toBe(true);

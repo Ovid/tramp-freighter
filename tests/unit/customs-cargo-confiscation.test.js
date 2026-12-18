@@ -18,46 +18,46 @@ describe('removeRestrictedCargo', () => {
   it('removes restricted goods from cargo at current system', () => {
     gsm.updateCargo([
       { good: 'electronics', qty: 5, buyPrice: 100 },
-      { good: 'food', qty: 10, buyPrice: 20 },
+      { good: 'grain', qty: 10, buyPrice: 20 },
     ]);
 
     gsm.removeRestrictedCargo();
 
     const cargo = gsm.getState().ship.cargo;
     expect(cargo.find((c) => c.good === 'electronics')).toBeUndefined();
-    expect(cargo.find((c) => c.good === 'food').qty).toBe(10);
+    expect(cargo.find((c) => c.good === 'grain').qty).toBe(10);
   });
 
   it('removes core-system-restricted goods (parts) at Sol', () => {
     gsm.updateCargo([
       { good: 'parts', qty: 3, buyPrice: 150 },
-      { good: 'food', qty: 10, buyPrice: 20 },
+      { good: 'grain', qty: 10, buyPrice: 20 },
     ]);
 
     gsm.removeRestrictedCargo();
 
     const cargo = gsm.getState().ship.cargo;
     expect(cargo.find((c) => c.good === 'parts')).toBeUndefined();
-    expect(cargo.find((c) => c.good === 'food').qty).toBe(10);
+    expect(cargo.find((c) => c.good === 'grain').qty).toBe(10);
   });
 
   it('removes illegal mission cargo', () => {
     gsm.updateCargo([
       { good: 'unmarked_crates', qty: 2, buyPrice: 0, missionId: 'mission_1' },
-      { good: 'food', qty: 5, buyPrice: 20 },
+      { good: 'grain', qty: 5, buyPrice: 20 },
     ]);
 
     gsm.removeRestrictedCargo();
 
     const cargo = gsm.getState().ship.cargo;
     expect(cargo.find((c) => c.missionId === 'mission_1')).toBeUndefined();
-    expect(cargo.find((c) => c.good === 'food').qty).toBe(5);
+    expect(cargo.find((c) => c.good === 'grain').qty).toBe(5);
   });
 
   it('keeps cargo when nothing is restricted', () => {
     gsm.updateCargo([
-      { good: 'food', qty: 10, buyPrice: 20 },
-      { good: 'water', qty: 8, buyPrice: 15 },
+      { good: 'grain', qty: 10, buyPrice: 20 },
+      { good: 'ore', qty: 8, buyPrice: 15 },
     ]);
 
     gsm.removeRestrictedCargo();
@@ -78,7 +78,7 @@ describe('applyEncounterOutcome: restrictedGoodsConfiscated', () => {
   it('removes restricted goods when restrictedGoodsConfiscated is true', () => {
     gsm.updateCargo([
       { good: 'electronics', qty: 5, buyPrice: 100 },
-      { good: 'food', qty: 10, buyPrice: 20 },
+      { good: 'grain', qty: 10, buyPrice: 20 },
     ]);
 
     gsm.applyEncounterOutcome({
@@ -87,7 +87,7 @@ describe('applyEncounterOutcome: restrictedGoodsConfiscated', () => {
 
     const cargo = gsm.getState().ship.cargo;
     expect(cargo.find((c) => c.good === 'electronics')).toBeUndefined();
-    expect(cargo.find((c) => c.good === 'food').qty).toBe(10);
+    expect(cargo.find((c) => c.good === 'grain').qty).toBe(10);
   });
 
   it('fails missions with illegal mission cargo when confiscated', () => {

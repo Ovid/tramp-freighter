@@ -188,7 +188,7 @@ describe('NPC cargo storage with selections', () => {
 
     it('refuses mission cargo', () => {
       game.updateCargo([
-        { good: 'sealed_containers', qty: 3, buyPrice: 0, missionId: 'm1' },
+        { good: 'registered_freight', qty: 3, buyPrice: 0, missionId: 'm1' },
       ]);
       const result = game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 1 }]);
       expect(result).toMatchObject({

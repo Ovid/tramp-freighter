@@ -407,8 +407,13 @@ describe('DangerManager coverage', () => {
     it('removes restricted goods from cargo', () => {
       gsm.state.player.currentSystem = SOL_SYSTEM_ID;
       gsm.state.ship.cargo = [
-        { good: 'ore', qty: 5 },
-        { good: 'unmarked_crates', qty: 3, missionId: 'mission_1' },
+        { good: 'ore', qty: 5, buyPrice: 10 },
+        {
+          good: 'unmarked_crates',
+          qty: 3,
+          buyPrice: 0,
+          missionId: 'mission_1',
+        },
       ];
       gsm.dangerManager.removeRestrictedCargo();
       // Contraband should be removed
