@@ -219,7 +219,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** The validator's list is now derived from `ENCOUNTER_TYPE_SET`, a `Record<EncounterData['type'], true>`, so `npm run typecheck` (part of `make all`) fails when a type is added to the `EncounterData` union but not to the list (TS2741), or listed but not in the union (TS2353). Every write path to an open encounter is typed with the union, so only a loaded save reaches this check. No behaviour change; `save-hold-warning-jump-safety-net` round-trips all four types through a reload
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** PENDING
+- **Status commit:** 4874042a
 
 ### [F-4] Load-time repairs change player data without telling the player
 - **Category:** 20 Weak error handling strategy
