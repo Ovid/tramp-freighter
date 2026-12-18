@@ -248,7 +248,15 @@ export class EventEngineManager extends BaseManager {
     this.capabilities.markDirty();
 
     const nextEvent = choice.nextEvent ?? authored;
-    if (nextEvent) {
+    if (authored) {
+      // Saved in the head's place, so a reload resumes here instead of
+      // offering the choice just paid for again
+      const { pending } = this.capabilities.getOwnState();
+      this.steps.delete(event.id);
+      pending[0] = authored.id;
+      this.steps.set(authored.id, authored);
+      this.shown = authored;
+    } else if (nextEvent) {
       this.shown = nextEvent;
     } else {
       this.finishHead();

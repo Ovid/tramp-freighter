@@ -26,4 +26,19 @@ describe('narrative queue', () => {
 
     expect(reloaded.getCurrentNarrative()?.id).toBe('dock_sol_first');
   });
+
+  it('resumes a chain at its next step after a reload, charging once', () => {
+    const game = createRealGame();
+    game.eventEngineManager.queueNarrative(game.getEventById('jump_salvage'));
+    const head = game.getCurrentNarrative();
+    const investigate = head?.content.choices?.[0];
+    const fuel = game.state.ship.fuel;
+    game.resolveNarrativeChoice(head, investigate);
+
+    const reloaded = createRealGame();
+    reloaded.restoreState(saved(game));
+
+    expect(reloaded.getCurrentNarrative()?.id).toBe('jump_salvage_result');
+    expect(reloaded.state.ship.fuel).toBe(fuel - 2);
+  });
 });
