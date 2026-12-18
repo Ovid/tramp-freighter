@@ -197,7 +197,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `DangerManager.pirateEncounterOdds` returns the chance and the ids of the multipliers it applied from one pass; `previewEncounterChances` passes them on as `pirateFactors`, and the Jump Warning draws only those, adding a line for illegal job cargo
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** 22401708
+- **Status commit:** 659c6770
 
 ### [F-2] Pirate Intel Offer is an orphaned contract: the UI and the game gate on different keys, and nothing writes either
 - **Category:** 17 No clear ownership of data (also 31)
