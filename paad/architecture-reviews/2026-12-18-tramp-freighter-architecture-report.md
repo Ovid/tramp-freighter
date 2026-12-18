@@ -427,6 +427,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `ErrorBoundary` takes an optional `onClose`: its fallback then shows the error with a Close button in place of Reload, called with no arguments so `handleCloseSystemPanel` cannot read the click event as `keepSelection`. PanelContainer, SystemPanel and DevAdminPanel each sit in one, keyed on what they show (`activePanel`:`npcId`, `viewingSystemId`), so an error does not follow the player to the next panel. NarrativeEventPanel and InstructionsModal get Reload-only boundaries; InstructionsModal is now mounted only while open. Not covered: a narrative that throws stays pending in the save, so Reload shows it again (logged in `docs/backlog.md`); HUD, RumorAlert, StationMenu, PavonisRun and Epilogue still fall through to the root
 - **Status date:** 2026-12-18 UTC
+- **Status commit:** 9b87582a
 
 ### [F-24] Test helpers that knip can't see
 - **Category:** 31 Dead code / unused dependencies
