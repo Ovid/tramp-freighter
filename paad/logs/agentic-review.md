@@ -142,3 +142,13 @@ Report: `paad/code-reviews/ovid-event-price-balance-2026-12-17-17-52-25-cba4f337
 - **Spec Compliance**, `docs/backlog.md:107`, part of S8
   - **Claim:** severity Important.
   - **Why rejected:** it is an out-of-date doc, so a Suggestion. The other Spec Compliance reviewer rated it that way too.
+
+## ovid/event-price-balance at 1e2cb6f2, 2026-12-18
+
+Report: `paad/code-reviews/ovid-event-price-balance-2026-12-18-07-25-40-1e2cb6f2.md`
+
+### Rejected in full
+
+- **Language (fr)**, `dialogue.tanaka_barnards.hint.rep` (`dialogue-tanaka.js:204`)
+  - **Claim:** « J’use l’électronique » means "I damage electronics", and « me durent N jours » is stilted. Proposed « Je consomme … me tiennent N jours ».
+  - **Why rejected:** the current French is also correct. Transitive « user » can mean "to consume", and « X unités me durent N jours » is idiomatic. What is left is a preference. The run at cba4f337 rejected the same claim.
