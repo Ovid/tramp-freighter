@@ -105,9 +105,7 @@ export class NavigationManager extends BaseManager {
       return { success: false, reason: validation.reason };
     }
 
-    let degraded;
-    this.capabilities.beginJump();
-    try {
+    const degraded = this.capabilities.withTimeChecksHeld(() => {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
       this.capabilities.updateTime(
         this.capabilities.getDaysElapsed() + validation.jumpTime
@@ -115,7 +113,7 @@ export class NavigationManager extends BaseManager {
       this.updateLocation(targetSystemId);
       this.capabilities.setPendingArrival(true);
 
-      degraded = NavigationSystem.applyJumpDegradation(
+      const worn = NavigationSystem.applyJumpDegradation(
         ship,
         validation.jumpTime,
         applyQuirkModifiers,
@@ -124,13 +122,12 @@ export class NavigationManager extends BaseManager {
         shipCapabilities.lifeSupportDrain
       );
       this.capabilities.updateShipCondition(
-        degraded.hull,
-        degraded.engine,
-        degraded.lifeSupport
+        worn.hull,
+        worn.engine,
+        worn.lifeSupport
       );
-    } finally {
-      this.capabilities.endJump();
-    }
+      return worn;
+    });
     if (
       degraded.lifeSupport <
       PASSENGER_CONFIG.SATISFACTION_IMPACTS.LIFE_SUPPORT_THRESHOLD

@@ -38,8 +38,6 @@ const EXEMPT = {
     'creates a stage-0 record as a game starts or loads; it holds no progress',
   registerEvent: 'event definitions live in memory, not the save',
   registerEvents: 'event definitions live in memory, not the save',
-  beginJump: 'the in-flight jump flag lives in memory, not the save',
-  endJump: 'the in-flight jump flag lives in memory, not the save',
   completeJump:
     'only dispatches triggered events; what they change goes through methods tested here',
   startPavonisRun: 'emits a UI trigger; changes no saved state',

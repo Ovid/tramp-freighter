@@ -328,6 +328,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. `beginJump`/`endJump` set and clear one flag. If `updateTimeWithChecksHeld` ever ran inside a jump, its `finally { endJump() }` would turn time checks back on partway through. No call nests today.
 - **Evidence:** `src/game/state/managers/encounter-trigger.js:75-81` (`beginJump`/`endJump`); `src/game/state/game-coordinator.js:2217-2223` (`updateTimeWithChecksHeld`)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `EncounterTriggerManager.withTimeChecksHeld(work)` replaces the `beginJump`/`endJump` pair. It holds time checks while `work` runs and restores the previous hold in `finally`, so a hold inside a hold releases only when the outer one ends, and no caller can forget the end or get the order wrong. The jump body (`navigation.js`) and `updateTimeWithChecksHeld` run inside it; the coordinator's `beginJump`/`endJump` and their `mutators-mark-dirty` exemptions are gone. Structural only: an instrumented full-suite run saw 563 holds, all at depth 1. New tests cover a nested hold and a hold whose work throws
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** PENDING
 
 ### [F-16] Read-only protection depends on method names
 - **Category:** 6 Leaky abstractions

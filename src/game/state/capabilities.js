@@ -592,10 +592,9 @@
  * @property {function(number): void} updateFuel
  * @property {function(number): void} updateTime
  * @property {function(number, number, number): void} updateShipCondition
- * @property {function(): void} beginJump
- *   Suppresses time-triggered encounter checks until endJump, so a jump's
+ * @property {<T>(work: () => T) => T} withTimeChecksHeld
+ *   Runs `work` with time-triggered encounter checks skipped, so a jump's
  *   time is checked once, at the destination
- * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
  * @property {function(number): void} completeDock
