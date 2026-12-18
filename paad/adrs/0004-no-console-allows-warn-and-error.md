@@ -33,3 +33,11 @@ guard fails a test on an unmocked `console.warn` or `console.error`.
   do. Review has to catch that.
 - If errors are ever sent to a remote reporter, revisit the always-on logger
   alternative.
+
+## Amendment (2026-12-18)
+
+`BaseManager.warn` always prints, like `BaseManager.error`; a manager's
+dev-only note goes through `BaseManager.log`. Before this, `warn` was
+dev-only despite its name, and faults a stale save causes (an unknown
+queued narrative, a penalty naming an unknown NPC or faction) were never
+printed in production.

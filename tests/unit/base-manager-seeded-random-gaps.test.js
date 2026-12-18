@@ -81,11 +81,11 @@ describe('BaseManager log/warn gap coverage', () => {
       expect(spyWarn).toHaveBeenCalledWith('[TradingManager]', 'price spike');
     });
 
-    it('does NOT call console.warn when DEV_MODE is false', () => {
+    it('calls console.warn when DEV_MODE is false too', () => {
       devMode.DEV_MODE = false;
       const manager = new BaseManager({});
-      manager.warn('should be silent');
-      expect(spyWarn).not.toHaveBeenCalled();
+      manager.warn('a fault');
+      expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'a fault');
     });
   });
 

@@ -4,11 +4,9 @@ import { DEV_MODE } from '@game/utils/dev-mode.js';
  * Log to console only when DEV_MODE is enabled (a dev build with a .dev file).
  * Drop-in replacement for console.log in production-facing code.
  *
- * Not all code uses this wrapper — BaseManager provides its own log/warn/error
- * methods with class-name prefixing, and some low-level code (Three.js engine,
- * event-system) uses console.warn directly for errors that should always surface.
- * This mixed approach is intentional: devLog for optional debug output,
- * console.warn/error for conditions that indicate real problems.
+ * Managers use BaseManager instead: its log is dev-only, and its warn and
+ * error always print, for faults. Outside managers, devLog is for optional
+ * debug output and console.warn/error for real problems.
  *
  * @param {...unknown} args - Arguments forwarded to console.log
  */

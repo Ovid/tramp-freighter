@@ -45,6 +45,8 @@ describe('narrative queue', () => {
   it.each([null, 'dock_sol_first', {}, [7]])(
     'loads a save whose queue is %j as an empty queue',
     (pending) => {
+      // An id that names no narrative is dropped with a warning
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
       const game = createRealGame();
       const save = saved(game);
       save.world.narrativeEvents.pending = pending;

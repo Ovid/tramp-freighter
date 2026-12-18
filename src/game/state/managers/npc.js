@@ -339,7 +339,7 @@ export class NPCManager extends BaseManager {
       oldRep + amount < REPUTATION_BOUNDS.MIN ||
       oldRep + amount > REPUTATION_BOUNDS.MAX
     ) {
-      this.warn(
+      this.log(
         `Reputation clamped for ${npcId}: ${oldRep + amount} -> ${newRep}`
       );
     }
