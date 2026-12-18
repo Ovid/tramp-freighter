@@ -170,7 +170,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['time_at_destination']);
   });
@@ -185,7 +185,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_jump']);
   });
@@ -198,7 +198,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_condition']);
   });
@@ -239,7 +239,7 @@ describe('EncounterTriggerManager', () => {
     await jump(game, NEIGHBOUR);
 
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
-      (n) => n.id
+      (n) => n?.id
     );
     expect(ids).toEqual(['a_time']);
   });

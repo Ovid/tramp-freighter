@@ -15,7 +15,7 @@ describe('encounter outcome time cost', () => {
     game.updateFuel(3);
     narratives = [];
     game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, (e) =>
-      narratives.push(e.id)
+      narratives.push(e?.id)
     );
   });
 

@@ -25,7 +25,7 @@ describe('Dock narrative check', () => {
     });
     const fired = [];
     game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, (event) =>
-      fired.push(event.id)
+      fired.push(event?.id)
     );
     return { game, fired };
   }
