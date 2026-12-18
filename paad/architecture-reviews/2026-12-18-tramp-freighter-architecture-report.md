@@ -379,7 +379,7 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Status:** Fixed
 - **Status reason:** `EventPayloads` (`event-system.js`) is now the one payload declaration: every `EVENT_STATE_MAP` event typed as its extractor's return type, plus the direct-data and other typed events keyed by `EVENT_NAMES`. `EmitFn` and `useGameEvent`'s `EventValue`/`MappedEventValue` all read it, and `DirectEventPayloads` is gone, so tsc rejects an emitter that drifts from what subscribers are told (`tests/unit/event-payload-types.test.js`). No emitter needed changing. The `App.jsx` hand cast the evidence cites had already gone with the F-10 fix
 - **Status date:** 2026-12-18 UTC
-- **Status commit:** PENDING
+- **Status commit:** c11f5ec2
 
 ### [F-20] Two warning conventions
 - **Category:** 34 Inconsistent error/logging conventions
