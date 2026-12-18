@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
 import { Modal } from '../../src/components/Modal.jsx';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { DANGER_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -257,6 +257,75 @@ describe('DangerWarningDialog', () => {
       expect(screen.getByText('Risk Modifiers')).toBeInTheDocument();
       expect(
         screen.getByText('Your ship reduces pirate encounter chance')
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Risk Modifiers the pirate odds apply', () => {
+    // Nothing that changes the odds: the section has nothing to list
+    const setQuietShip = () => {
+      game.updateCargo([]);
+      game.updateShipCondition(100, 100, 100);
+      game.state.ship.quirks = [];
+      game.state.ship.upgrades = [];
+      game.state.player.factions.authorities = 0;
+      game.state.player.factions.outlaws = 0;
+    };
+
+    it('hides the section when nothing changes the odds', () => {
+      setQuietShip();
+      renderDangerWarningDialog();
+      expect(screen.queryByText('Risk Modifiers')).not.toBeInTheDocument();
+    });
+
+    it('names cargo when the hold is worth enough to change the odds', () => {
+      setQuietShip();
+      game.updateCargo([
+        {
+          good: 'electronics',
+          qty: 1,
+          buyPrice: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
+        },
+      ]);
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Cargo value affects pirate encounter chance')
+      ).toBeInTheDocument();
+    });
+
+    it('names good authority standing', () => {
+      setQuietShip();
+      game.state.player.factions.authorities = 10;
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Good authority standing reduces inspection risk')
+      ).toBeInTheDocument();
+    });
+
+    it('names poor authority standing', () => {
+      setQuietShip();
+      game.state.player.factions.authorities = -10;
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Poor authority standing increases inspection risk')
+      ).toBeInTheDocument();
+    });
+
+    it('names good outlaw standing', () => {
+      setQuietShip();
+      game.state.player.factions.outlaws = 10;
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Outlaw reputation may deter some pirates')
+      ).toBeInTheDocument();
+    });
+
+    it('names poor outlaw standing', () => {
+      setQuietShip();
+      game.state.player.factions.outlaws = -10;
+      renderDangerWarningDialog();
+      expect(
+        screen.getByText('Poor outlaw standing increases pirate aggression')
       ).toBeInTheDocument();
     });
   });
