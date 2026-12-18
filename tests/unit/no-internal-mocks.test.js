@@ -532,10 +532,6 @@ const LEGACY = {
     'src/features/hud/ResourceBar.jsx',
     'src/features/hud/ShipStatus.jsx',
   ],
-  'tests/unit/narrative-event-panel.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/NotificationContext.jsx',
-  ],
   'tests/unit/notification-container.test.jsx': [
     'src/context/NotificationContext.jsx',
   ],
@@ -584,7 +580,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 96;
+const LEGACY_TARGET_COUNT = 94;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

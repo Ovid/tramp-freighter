@@ -52,6 +52,28 @@ export class StateManager extends BaseManager {
   }
 
   /**
+   * Lifetime stats with the counts the stats screen shows beside them.
+   * Absent fields read as zero, so older saves show a full table.
+   */
+  getStatsSnapshot() {
+    const state = this.getState();
+    const stats = state?.stats;
+    return {
+      jumpsCompleted: stats?.jumpsCompleted ?? 0,
+      creditsEarned: stats?.creditsEarned ?? 0,
+      creditsWithheld: stats?.creditsWithheld ?? 0,
+      cargoHauled: stats?.cargoHauled ?? 0,
+      charitableActs: stats?.charitableActs ?? 0,
+      daysElapsed: Math.round(state?.player?.daysElapsed ?? 0),
+      visitedCount: (state?.world?.visitedSystems ?? []).length,
+      dangerFlags:
+        /** @type {Partial<import('@game/state/game-state').DangerFlags>} */ (
+          state?.world?.dangerFlags ?? {}
+        ),
+    };
+  }
+
+  /**
    * Add to a lifetime stat counter. Older saves without stats are left alone.
    * @param {keyof import('@game/state/game-state').Stats} key - Stat name
    * @param {number} delta - Amount to add

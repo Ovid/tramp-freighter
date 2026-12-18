@@ -1,39 +1,33 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
-import { Modal } from '../../src/components/Modal.jsx';
-import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
-import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
-import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  within,
+} from '@testing-library/react';
+import { Modal } from '@components/Modal.jsx';
+import { NotificationContainer } from '@components/NotificationContainer.jsx';
+import { NotificationProvider } from '@context/NotificationContext.jsx';
+import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx';
+import { t } from '@i18n/index.js';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-const mockGSM = {
-  setNarrativeFlag: vi.fn(),
-  markEventFired: vi.fn(),
-  setEventCooldown: vi.fn(),
-  markDirty: vi.fn(),
-  getEventById: vi.fn(),
-  getAllNPCs: () => ALL_NPCS,
-  applyEncounterOutcome: vi.fn(() => ({ salvageMessages: [] })),
-  resolveNarrativeChoice(event, choice) {
-    return GameCoordinator.prototype.resolveNarrativeChoice.call(
-      this,
-      event,
-      choice
-    );
-  },
+// What a choice does to the game is pinned in resolve-narrative-choice.test.js;
+// this file checks what the panel shows.
+
+let game;
+const render = (ui) => {
+  const GameWrapper = createWrapper(game);
+  return rtlRender(ui, {
+    wrapper: ({ children }) => (
+      <NotificationProvider>
+        <NotificationContainer />
+        <GameWrapper>{children}</GameWrapper>
+      </NotificationProvider>
+    ),
+  });
 };
-
-const mockNotificationCtx = {
-  showInfo: vi.fn(),
-  showError: vi.fn(),
-};
-
-vi.mock('../../src/context/GameContext.jsx', () => ({
-  useGame: vi.fn(() => mockGSM),
-}));
-
-vi.mock('../../src/context/NotificationContext.jsx', () => ({
-  useNotificationContext: vi.fn(() => mockNotificationCtx),
-}));
 
 function makeEvent(overrides = {}) {
   return {
@@ -55,8 +49,9 @@ describe('NarrativeEventPanel', () => {
   let onClose;
 
   beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame();
     onClose = vi.fn();
-    mockGSM.applyEncounterOutcome.mockReturnValue({ salvageMessages: [] });
   });
 
   it('shows a choice cost inside its button', () => {
@@ -141,89 +136,14 @@ describe('NarrativeEventPanel', () => {
     expect(screen.getByText('Walk away')).toBeInTheDocument();
   });
 
-  it('calls markEventFired and markDirty when a choice is clicked', () => {
-    render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Accept the deal'));
-    expect(mockGSM.markEventFired).toHaveBeenCalledWith('test-event-1');
-    expect(mockGSM.markDirty).toHaveBeenCalled();
-  });
-
   it('calls onClose when choice has no next event', () => {
     render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
     fireEvent.click(screen.getByText('Walk away'));
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('calls applyEncounterOutcome when choice has effects with costs', () => {
-    const event = makeEvent({
-      content: {
-        speaker: null,
-        text: ['Pay up.'],
-        choices: [
-          {
-            text: 'Pay',
-            effects: { costs: { credits: 100 }, rewards: {} },
-            flags: null,
-            next: null,
-          },
-        ],
-      },
-    });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Pay'));
-    expect(mockGSM.applyEncounterOutcome).toHaveBeenCalledWith({
-      costs: { credits: 100 },
-      rewards: {},
-    });
-  });
-
-  it('calls applyEncounterOutcome when choice has effects with rewards', () => {
-    const event = makeEvent({
-      content: {
-        speaker: null,
-        text: ['Reward time.'],
-        choices: [
-          {
-            text: 'Collect',
-            effects: { costs: {}, rewards: { credits: 50 } },
-            flags: null,
-            next: null,
-          },
-        ],
-      },
-    });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Collect'));
-    expect(mockGSM.applyEncounterOutcome).toHaveBeenCalledWith({
-      costs: {},
-      rewards: { credits: 50 },
-    });
-  });
-
-  it('does not call applyEncounterOutcome when effects have empty costs and rewards', () => {
-    const event = makeEvent({
-      content: {
-        speaker: null,
-        text: ['Nothing happens.'],
-        choices: [
-          {
-            text: 'Shrug',
-            effects: { costs: {}, rewards: {} },
-            flags: null,
-            next: null,
-          },
-        ],
-      },
-    });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Shrug'));
-    expect(mockGSM.applyEncounterOutcome).not.toHaveBeenCalled();
-  });
-
-  it('shows notifications for salvage messages', () => {
-    mockGSM.applyEncounterOutcome.mockReturnValue({
-      salvageMessages: ['Found 10 fuel cells', 'Recovered medical supplies'],
-    });
+  it('shows a toast for each salvage note', async () => {
+    const room = game.getCargoRemaining();
     const event = makeEvent({
       content: {
         speaker: null,
@@ -231,29 +151,27 @@ describe('NarrativeEventPanel', () => {
         choices: [
           {
             text: 'Loot',
-            effects: { costs: {}, rewards: { fuel: 10 } },
-            flags: null,
-            next: null,
+            effects: {
+              costs: {},
+              rewards: {
+                cargo: [{ good: 'grain', qty: room + 5, buyPrice: 0 }],
+              },
+            },
           },
         ],
       },
     });
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     fireEvent.click(screen.getByText('Loot'));
-    expect(mockNotificationCtx.showInfo).toHaveBeenCalledWith(
-      'Found 10 fuel cells'
-    );
-    expect(mockNotificationCtx.showInfo).toHaveBeenCalledWith(
-      'Recovered medical supplies'
-    );
-    expect(mockNotificationCtx.showInfo).toHaveBeenCalledTimes(2);
+    expect(
+      await screen.findByText(
+        t('game.outcome.partialFit', { fitted: room, total: room + 5 }),
+        { exact: false }
+      )
+    ).toBeInTheDocument();
   });
 
-  it('shows why taking a favor was refused', () => {
-    mockGSM.applyEncounterOutcome.mockReturnValue({
-      salvageMessages: [],
-      favorRefusal: 'You have the maximum number of active jobs.',
-    });
+  it('shows why taking a favor was refused', async () => {
     const event = makeEvent({
       content: {
         speaker: null,
@@ -262,91 +180,38 @@ describe('NarrativeEventPanel', () => {
           {
             text: 'Take the job.',
             effects: { costs: {}, rewards: { coleFavor: 'accept' } },
-            flags: null,
-            next: null,
           },
         ],
       },
     });
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     fireEvent.click(screen.getByText('Take the job.'));
-    expect(mockNotificationCtx.showError).toHaveBeenCalledWith(
-      'You have the maximum number of active jobs.'
-    );
+    expect(
+      await screen.findByText(t('game.debt.noFavorPending'), {
+        exact: false,
+      })
+    ).toBeInTheDocument();
   });
 
-  it('calls setNarrativeFlag for each flag in the choice', () => {
-    const event = makeEvent({
-      content: {
-        speaker: null,
-        text: ['Flagged.'],
-        choices: [
-          {
-            text: 'Do it',
-            effects: null,
-            flags: ['met_renn', 'accepted_deal'],
-            next: null,
-          },
-        ],
-      },
-    });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Do it'));
-    expect(mockGSM.setNarrativeFlag).toHaveBeenCalledWith('met_renn');
-    expect(mockGSM.setNarrativeFlag).toHaveBeenCalledWith('accepted_deal');
-    expect(mockGSM.setNarrativeFlag).toHaveBeenCalledTimes(2);
-  });
-
-  it('sets event cooldown when the event has a cooldown value', () => {
-    const event = makeEvent({ cooldown: 5 });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Accept the deal'));
-    expect(mockGSM.setEventCooldown).toHaveBeenCalledWith('test-event-1', 5);
-  });
-
-  it('does not set event cooldown when cooldown is null', () => {
-    const event = makeEvent({ cooldown: null });
-    render(<NarrativeEventPanel event={event} onClose={onClose} />);
-    fireEvent.click(screen.getByText('Accept the deal'));
-    expect(mockGSM.setEventCooldown).not.toHaveBeenCalled();
-  });
-
-  it('chains to the next event when choice has next and event exists', () => {
-    const nextEvent = {
-      id: 'test-event-2',
-      category: 'narrative',
-      cooldown: null,
-      content: {
-        speaker: 'whisper_sirius',
-        text: ['The follow-up event.'],
-        choices: [{ text: 'Continue', effects: null, flags: null, next: null }],
-      },
-    };
-    mockGSM.getEventById.mockReturnValue(nextEvent);
-
+  it('chains to the authored event a choice names', () => {
     const event = makeEvent({
       content: {
         speaker: 'whisper_sirius',
         text: ['First event.'],
-        choices: [
-          { text: 'Next', effects: null, flags: null, next: 'test-event-2' },
-        ],
+        choices: [{ text: 'Next', next: 'dock_sol_first' }],
       },
     });
 
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     fireEvent.click(screen.getByText('Next'));
 
-    // Should NOT close the panel
     expect(onClose).not.toHaveBeenCalled();
-    // Should show the chained event content
-    expect(screen.getByText('The follow-up event.')).toBeInTheDocument();
-    expect(screen.getByText('Continue')).toBeInTheDocument();
-    expect(mockGSM.getEventById).toHaveBeenCalledWith('test-event-2');
+    expect(
+      screen.getByText(t('narrative.dock_sol_first.0'))
+    ).toBeInTheDocument();
   });
 
   it('chains to an inline nextEvent without looking it up', () => {
-    mockGSM.getEventById.mockClear();
     const event = makeEvent({
       content: {
         speaker: null,
@@ -371,12 +236,9 @@ describe('NarrativeEventPanel', () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText('Second snippet.')).toBeInTheDocument();
-    expect(mockGSM.getEventById).not.toHaveBeenCalled();
   });
 
-  // Inline steps carry no cooldown, so only the emitted event sets it.
-  it('sets the cooldown once and closes from an inline step', () => {
-    mockGSM.setEventCooldown.mockClear();
+  it('closes from the last inline step', () => {
     const event = makeEvent({
       cooldown: 5,
       content: {
@@ -402,16 +264,10 @@ describe('NarrativeEventPanel', () => {
     fireEvent.click(screen.getByText('Switch it off.'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(mockGSM.setEventCooldown).toHaveBeenCalledTimes(1);
-    expect(mockGSM.setEventCooldown).toHaveBeenCalledWith('test-event-1', 5);
   });
 
   it('refuses to chain into an event that is not narrative', () => {
-    mockGSM.getEventById.mockReturnValue({
-      id: 'danger_pirate',
-      category: 'danger',
-      encounter: { generator: 'pirate' },
-    });
+    const credits = game.getState().player.credits;
     const event = makeEvent({
       content: {
         speaker: null,
@@ -441,15 +297,12 @@ describe('NarrativeEventPanel', () => {
     );
     // The panel stays open after the throw, so a mutation here would
     // re-apply on every further click
-    expect(mockGSM.applyEncounterOutcome).not.toHaveBeenCalled();
-    expect(mockGSM.setNarrativeFlag).not.toHaveBeenCalled();
-    expect(mockGSM.markEventFired).not.toHaveBeenCalled();
-    expect(mockGSM.markDirty).not.toHaveBeenCalled();
+    expect(game.getState().player.credits).toBe(credits);
+    expect(game.getNarrativeFlags()).not.toHaveProperty('looked');
+    expect(screen.getByText('Look')).toBeInTheDocument();
   });
 
   it('calls onClose when choice has next but the event is not found', () => {
-    mockGSM.getEventById.mockReturnValue(null);
-
     const event = makeEvent({
       content: {
         speaker: null,

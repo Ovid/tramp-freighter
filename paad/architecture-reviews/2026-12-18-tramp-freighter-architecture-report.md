@@ -280,6 +280,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The large delegation surface is the intended facade. The issue is a few cross-manager use cases that live in the facade instead of in a manager. `resolveNarrativeChoice` checks the chain, applies the outcome, sets flags, marks the event fired, sets the cooldown and marks the save dirty, all in the coordinator. It was moved out of the UI on purpose (7061cc94).
 - **Evidence:** `src/game/state/game-coordinator.js:2262-2297` (`resolveNarrativeChoice`); `:1491` (`getStatsSnapshot`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `EventEngineManager.resolveChoice` applies a narrative choice, since every write it makes lands in that manager's `world.narrativeEvents` slice; it takes outcomes through a new late-bound `applyEncounterOutcome` capability, as DangerManager does. `StateManager.getStatsSnapshot` builds the stats snapshot. Both coordinator methods are one-line delegates. `narrative-event-panel.test.jsx` now renders with a real game and checks what the panel shows (off the LEGACY list, target 96 → 94); one spy in `multi-step-commit-safety-net` moved to `saveLoadManager.markDirty`, because the engine holds a bound `markDirty`
+- **Status date:** 2026-12-18 08:59 UTC
+- **Status commit:** f93f2470
 
 ### [F-12] A generic utility module depends on domain text, which closes the only import cycle
 - **Category:** 29 "Utility" dumping ground (also 5)

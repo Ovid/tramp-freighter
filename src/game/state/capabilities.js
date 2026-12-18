@@ -621,6 +621,9 @@
  * @property {function(): number} getDaysElapsed
  *
  * @property {function(): void} markDirty
+ *
+ * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ *   Delegates to OutcomeManager; applies a narrative choice's effects
  */
 
 /**

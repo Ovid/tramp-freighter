@@ -64,7 +64,7 @@ describe('multi-step commits safety net', () => {
 
   describe('a narrative choice', () => {
     it('sets its flags, fires the event, starts its cooldown and schedules a save', () => {
-      const markDirty = vi.spyOn(game, 'markDirty');
+      const markDirty = vi.spyOn(game.saveLoadManager, 'markDirty');
       const onClose = vi.fn();
       const event = narrativeEvent({
         cooldown: 5,

@@ -185,3 +185,33 @@ describe('resolveNarrativeChoice', () => {
     expect(narrative.fired).not.toContain('test_narrative');
   });
 });
+
+describe('EventEngineManager.resolveChoice', () => {
+  it('resolves a narrative choice on its own, so the coordinator only delegates', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createTestGame();
+    const credits = game.getState().player.credits;
+    const choice = {
+      text: 'Take it',
+      effects: { costs: {}, rewards: { credits: 50 } },
+      flags: ['took_it'],
+    };
+
+    const result = game.eventEngineManager.resolveChoice(
+      narrativeEvent(choice),
+      choice
+    );
+
+    expect(result).toEqual({
+      salvageMessages: [],
+      favorRefusal: null,
+      nextEvent: null,
+    });
+    expect(game.getState().player.credits).toBe(credits + 50);
+    expect(game.getNarrativeFlags().took_it).toBe(true);
+    expect(game.getState().world.narrativeEvents.fired).toContain(
+      'test_narrative'
+    );
+    vi.restoreAllMocks();
+  });
+});

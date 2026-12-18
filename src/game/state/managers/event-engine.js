@@ -12,8 +12,9 @@ import { BaseManager } from './base-manager.js';
  * EventEngineManager — generic event trigger/eligibility/priority engine.
  *
  * Handles registration, eligibility checking, and priority sorting for
- * all event types (narrative, danger, future types). Does NOT handle
- * resolution logic or UI rendering — those are dispatched by category.
+ * all event types (narrative, danger, future types), and resolves a
+ * narrative choice, since every write it makes lands in this manager's
+ * slice. Danger encounters are resolved by their own managers.
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').EventEngineCapabilities>}
  */
@@ -176,5 +177,54 @@ export class EventEngineManager extends BaseManager {
    */
   getFlags() {
     return this.capabilities.getOwnState()?.flags ?? {};
+  }
+
+  /**
+   * Applies a narrative choice: its effects and flags, then marks `event`
+   * fired and starts its cooldown. Returns the notices to show and the step
+   * to chain to, or null to close.
+   * Throws, before changing anything, if the choice chains by id to an event
+   * that is not narrative.
+   *
+   * @param {import('@game/state/game-state').NarrativeStep} event
+   * @param {import('@game/state/game-state').NarrativeChoice} choice
+   * @returns {{ salvageMessages: string[], favorRefusal: string|null, nextEvent: import('@game/state/game-state').NarrativeStep|null }}
+   */
+  resolveChoice(event, choice) {
+    // Generated chains carry the next step inline; authored chains name it.
+    const authored =
+      !choice.nextEvent && choice.next ? this.getEventById(choice.next) : null;
+    if (authored && authored.category !== 'narrative') {
+      throw new Error(
+        `Narrative chain to ${choice.next}, which is not a narrative event`
+      );
+    }
+
+    let salvageMessages = /** @type {string[]} */ ([]);
+    let favorRefusal = null;
+    const { costs, rewards } = choice.effects ?? {};
+    if (
+      (costs && Object.keys(costs).length > 0) ||
+      (rewards && Object.keys(rewards).length > 0)
+    ) {
+      const outcome = this.capabilities.applyEncounterOutcome(
+        /** @type {import('@game/state/game-state').EncounterOutcome} */ (
+          choice.effects
+        )
+      );
+      salvageMessages = outcome.salvageMessages;
+      favorRefusal = outcome.favorRefusal ?? null;
+    }
+
+    for (const flag of choice.flags ?? []) this.setFlag(flag);
+    this.markFired(event.id);
+    if (event.cooldown) this.setCooldown(event.id, event.cooldown);
+    this.capabilities.markDirty();
+
+    return {
+      salvageMessages,
+      favorRefusal,
+      nextEvent: choice.nextEvent ?? authored,
+    };
   }
 }
