@@ -1200,3 +1200,15 @@ Two premises held without being checked first. The coordinator's pirate branches
 - A capability passed as `fn.bind(this)` is a copy; a spy installed on the coordinator later misses it. Spy on the manager underneath (`game.saveLoadManager.markDirty`) or assert state.
 - When moving a use case, list every member it reads first (P4-style); "only X is new" is a checkable claim.
 - When claiming a refactor "gives the next fix a home", check where that next fix's data is created and emitted, not only where the slice lives.
+
+## 2026-12-18: fix-architecture F-7 (A delete the action hooks and write through `useGame()`, B route every write through hooks, C docs only)
+
+**Verdict:** Wrong reason, with Lucky alongside. A still holds. The case against B was false: "lint can't tell `setFuel` from `getFuel` without a hand-kept list of every mutator" fails on two counts. First, a prefix rule needs only a short exception list (`check*` is mixed; `cannibalizeSystem` matches `/^can/`; about five reads have no prefix). Second, tsc can enforce it through a narrowed `Pick` type, and the repo already does this (`DIALOGUE_API` in `managers/dialogue.js:27-71`, `wormholes.js:145`). P2 (`game` is stable, so switching dependency arrays changes nothing), P3 (no UI caller for `dock`/`undock`/`updateCredits`) and P4 (the `getState()` lint ban) all held, but were asserted before they were checked. Several counts were wrong. There are 4 domain-hook calls in 2 files, not 11, and 24 `useGame()` component files, not 26. A's cost was understated by several items: an `AGENTS.md` that also documents the hooks, the only test that `refuel` emits its events (it goes through the hook), a LEGACY entry in `no-internal-mocks`, and two members that are not 1:1 (`repair` → `repairShipSystem`, and `dismissRestrictedHint` binds a preference key).
+
+**Guidance for future sessions:**
+
+- Before arguing that an option "can't be enforced", look for an existing enforcement pattern in the repo. A `Pick<GameCoordinator, ...>` type checked by tsc is precedent here.
+- A grep for a pass-through shape proves nothing about the lines it doesn't match. Read every multi-line hit before calling a layer "pure pass-through".
+- When deleting a wrapper layer, grep tests for behaviour reached only through it (events emitted, state changed), not just tests named after it.
+- Grep every agent-instruction file (`CLAUDE.md`, `AGENTS.md`, `DEVELOPMENT.md`) before scoping a doc change.
+- Count with a command whose output you keep, and quote it. Don't round counts from memory.

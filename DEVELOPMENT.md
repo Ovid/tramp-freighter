@@ -117,7 +117,7 @@ Key transitions (all live in `src/App.jsx`):
 The single most important pattern in this codebase. It connects the imperative `GameCoordinator` singleton to React's declarative model. Three pieces:
 
 - **`GameContext`** (`src/context/GameContext.jsx`) — exposes `GameCoordinator` via React Context.
-- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (such as `SAVES_SUSPENDED`), the raw payload the manager emitted. It keeps only the latest payload, so `App.jsx` subscribes to `NARRATIVE_EVENT_TRIGGERED` directly and queues each event; through `useGameEvent`, an event arriving while another waited would overwrite it. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
+- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (such as `SAVES_SUSPENDED`), the raw payload the manager emitted. It keeps only the latest payload, so a queue of events can't live behind it: the game keeps narrative events waiting to be seen, and `App.jsx` reads the one on screen with `game.getCurrentNarrative()`. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
 - **`useInGameEvent(eventName)`** (same file) — `useGameEvent` for a mapped event in a component that renders only once a game exists. It throws if no game is loaded and returns the slice without null. Every panel, HUD and encounter component uses it.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
@@ -247,7 +247,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | EventSystemManager | Event pub/sub (powers Bridge Pattern) | `event-system.js` |
 | EventsManager | Active economic events | `events.js` |
 | TimeManager | The day counter and each new day's work | `time.js` |
-| EventEngineManager | Narrative event flags, cooldowns, triggers | `event-engine.js` |
+| EventEngineManager | Narrative event flags, cooldowns, triggers, and the saved queue of narrative events waiting to be seen | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
