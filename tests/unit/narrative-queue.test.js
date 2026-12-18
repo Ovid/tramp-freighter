@@ -66,4 +66,44 @@ describe('narrative queue', () => {
 
     expect(reloaded.state.world.narrativeEvents.fired).toEqual([]);
   });
+
+  it('drops queued ids that name no narrative event, so old saves load', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const save = saved(createRealGame());
+    save.world.narrativeEvents.pending = ['no_such_event', 'dock_sol_first'];
+
+    const reloaded = createRealGame();
+    reloaded.restoreState(save);
+
+    expect(reloaded.getCurrentNarrative()?.id).toBe('dock_sol_first');
+    expect(reloaded.state.world.narrativeEvents.pending).toEqual([
+      'dock_sol_first',
+    ]);
+  });
+
+  it('does not queue a narrative that is already waiting', () => {
+    const game = createRealGame();
+    const salvage = game.getEventById('jump_salvage');
+    game.eventEngineManager.queueNarrative(salvage);
+    game.eventEngineManager.queueNarrative(salvage);
+
+    expect(game.state.world.narrativeEvents.pending).toEqual(['jump_salvage']);
+  });
+
+  it('shows the next queued narrative once the head is done', () => {
+    const game = createRealGame();
+    game.eventEngineManager.queueNarrative(game.getEventById('jump_salvage'));
+    game.eventEngineManager.queueNarrative(
+      game.getEventById('dock_sol_first')
+    );
+    const head = game.getCurrentNarrative();
+    const keepMoving = head?.content.choices?.[1];
+
+    game.resolveNarrativeChoice(head, keepMoving);
+
+    expect(game.getCurrentNarrative()?.id).toBe('dock_sol_first');
+    expect(game.state.world.narrativeEvents.pending).toEqual([
+      'dock_sol_first',
+    ]);
+  });
 });
