@@ -1223,3 +1223,15 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before costing a new source-lock test, read the existing ones (`no-internal-mocks.test.js`, `source-rule-locks.test.js`) for helpers to reuse.
 - Scan imports with the repo's own parser (`@babel/parser`, `espree`), not a regex. Simulate a proposed move on the graph before claiming it removes a cycle.
 - "Only the import line changes": check whether the import names more than one binding.
+
+## 2026-12-18: fix-architecture F-16 (A wrap every capability result, B A plus `dialogueApi` plus copy the reputation tier, C probe every capability in the guard test)
+
+**Verdict:** Premise false, with Wrong reason and Lucky alongside. B rested on "the full suite passed, so wrapping every result is safe". That is false. Under A or B the distress call built by `checkDistressCall`/`buildDistressCall` is stored by reference (`encounter-trigger.js:319`), so a read-only proxy lands in `state.world.openEncounter` on the real jump path, and no test opens a distress call and then clones state. The same kind of bug already exists without any change: `setEncounterPhase` (`danger.js:429`) and the failed-flee path spread a view from `getOpenEncounter`, so every pirate fight stores a proxy in state. "Nothing leaks today" was false too: `restoreState` returns the live root and `processDebtTick` returns the live pending-favor mission. Both callers ignore the value or only test it for truthiness. C's dismissal was the wrong reason: a fresh game per call (the `mutators-mark-dirty.test.js` pattern) removes the "writers change what's checked" objection, though C still can't catch a fresh result that is later stored. P2 (`dialogueApi` is the only nested object of functions), P3 (the tier is the only dialogue result stored), P4 (no hot-path cost) and P7 (`readOnlyView` is idempotent) held. P2-P4 were not checked before I recommended B.
+
+**Guidance for future sessions:**
+
+- A green suite after a cross-cutting wrapper change proves only the paths tests exercise. Before claiming it's safe, grep every call site for a result that is stored into state or written to.
+- Read-only views are proxies. Spreading one (`{ ...view }`) copies nested proxies, so storing the spread puts proxies in state. Look for this pattern whenever views are introduced.
+- To see whether a proxy is in state, `structuredClone(game.state)` throws `DataCloneError`. That's a cheap probe.
+- Before ruling out a probe-everything test, check for a precedent that calls every method on a fresh game (`mutators-mark-dirty.test.js`).
+- "Nothing leaks" needs the writers checked too, not only the readers. Read their return statements.
