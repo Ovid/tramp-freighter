@@ -411,6 +411,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Three helpers in `tests/test-utils.js` have no callers. One of them builds a hand-written repair-panel DOM from before the React UI. knip and jscpd check only `src/**`, so the ~800-file test tree has no dead-code or duplication check.
 - **Evidence:** `tests/test-utils.js:85` (`setupRepairPanelDOM`), `:123` (`createMinimalStarData`), `:148` (`createMinimalWormholeData`); `knip.json` (`"project": ["src/**/*.{js,jsx}"]`)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Deleted the three uncalled helpers. knip now scans `tests/**` too, with the console-net fixtures (run by a child vitest through a path string) declared as entries; it still reports an unused `src` export or file. jscpd stays on `src` only: `tests/` measures 20% duplication (1948 clones), mostly deliberate arrange/act/assert repetition, so the 1% threshold cannot apply there
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** ccb34923
 
 ### [F-25] Coverage floors sit further below measured coverage than their comment says
 - **Category:** 32 Missing or inadequate test coverage for critical paths
