@@ -376,6 +376,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. The emit side types only a few events, and the subscribe side asserts its types through `EventValue`. tsc therefore cannot check an emitter against what `useGameEvent` promises. The emitters sampled match today.
 - **Evidence:** `src/game/state/managers/event-system.js:9-13` (`EventPayloads`); `src/hooks/useGameEvent.js` (`EventValue`, `DirectEventPayloads`); `src/App.jsx:417` (hand cast)
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `EventPayloads` (`event-system.js`) is now the one payload declaration: every `EVENT_STATE_MAP` event typed as its extractor's return type, plus the direct-data and other typed events keyed by `EVENT_NAMES`. `EmitFn` and `useGameEvent`'s `EventValue`/`MappedEventValue` all read it, and `DirectEventPayloads` is gone, so tsc rejects an emitter that drifts from what subscribers are told (`tests/unit/event-payload-types.test.js`). No emitter needed changing. The `App.jsx` hand cast the evidence cites had already gone with the F-10 fix
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** PENDING
 
 ### [F-20] Two warning conventions
 - **Category:** 34 Inconsistent error/logging conventions

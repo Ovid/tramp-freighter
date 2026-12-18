@@ -1,16 +1,21 @@
 import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
- * Payloads of the events whose subscribers read a typed shape. Keying both
- * emit and subscribe on this map makes tsc reject an emitter whose payload
- * no longer matches what the subscribers read. Events missing from the map
- * carry unknown. The keys come from EVENT_NAMES, so renaming an event's
- * string cannot silently drop it from the map.
+ * The one declaration of every typed event payload: the emit and subscribe
+ * types here and useGameEvent's return type all read it, so tsc rejects an
+ * emitter whose payload differs from what subscribers are told. A state
+ * event's payload is its EVENT_STATE_MAP extractor's return type. Events
+ * missing from the map carry unknown. The keys come from EVENT_NAMES, so
+ * renaming an event's string cannot silently drop it from the map.
  *
- * @typedef {Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
+ * @typedef {typeof import('@game/state/event-state-map.js').EVENT_STATE_MAP} StateMap
+ * @typedef {{[K in keyof StateMap]: ReturnType<StateMap[K]>}
+ *   & Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
  *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>
  *   & Record<typeof EVENT_NAMES.ENCOUNTER_TRIGGERED, import('@game/state/game-state').EncounterData>
- *   & Record<typeof EVENT_NAMES.ENCOUNTER_CHANGED, import('@game/state/game-state').OpenEncounter | null>} EventPayloads
+ *   & Record<typeof EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, import('@game/state/game-state').NarrativeStep | null>
+ *   & Record<typeof EVENT_NAMES.SAVE_FAILED | typeof EVENT_NAMES.SAVES_SUSPENDED | typeof EVENT_NAMES.UNEXPECTED_ERROR, {message: string}>
+ *   & Record<typeof EVENT_NAMES.LOAD_FAILED, {message: string | null}>} EventPayloads
  */
 
 /**
