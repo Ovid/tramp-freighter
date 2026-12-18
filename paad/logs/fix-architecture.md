@@ -24,3 +24,13 @@ Batch: F-23, S:F-1, F-14, F-6, F-18 (the user asked for all open flaws). Safety 
 - **Claims that failed:** the report said order was safe "only because no manager constructor calls a capability". False: `encounter-trigger.js:50,56` and `quest-manager.js:78,81` subscribed in their constructors, which was safe only because the event system is built first (`game-coordinator.js:114`). Also overstated: the risk was a rule nobody wrote down, not a silent failure, because a late-bound call during construction throws a TypeError in every test.
 - **Surprises during the fix:** EncounterTrigger's constructor used the raw `capabilities` argument. `start()` goes through `this.capabilities`, so its `getState` now returns a read-only view, which is enough for the read it does. Subscription order had to be kept by hand (QuestManager first). A commit command with `$(...)` after the commit was blocked by the repo hook.
 - **Outcome:** fixed, see the next `fix(architecture): [F-14]` commit.
+
+### F-6, F-18
+
+Not started: stopped after F-14 for context. Their safety nets are already committed (7cbf579d, plus existing tests).
+
+### Guidance for this config
+
+- Enumerate the scope of a fix from the code being changed (every public method, every constructor, every overlay), not from the finding's examples; three of four fixes this session found the report's or my own list incomplete.
+- Before offering options for a security flaw, note that tracked logs (`paad/logs/`) must stay neutral; the specifics go only in `paad/security/`.
+- For an option that relies on "X resets/unmounts when Y", trace every setter of Y for a non-null to non-null change.
