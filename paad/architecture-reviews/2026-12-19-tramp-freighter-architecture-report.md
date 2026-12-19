@@ -130,6 +130,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The refusal when the job board is full is a ternary of two `t()` calls with no `reasonKey`. The lock regex `/\breason:\s*t\(/` does not match it. `MissionBoardPanel` stores the result, and `messageText` falls back to the stored text, so that line stays in the old language after a language switch. The previous report's F-6 fix (marked Fixed) missed this site.
 - **Evidence:** `src/game/state/managers/mission.js:94-101` (`reason: missions.active.length < MISSION_CONFIG.MAX_ACTIVE ? t('game.mission.maxActiveWithTanaka') : t('game.mission.maxActive')`); `tests/unit/refusal-keys.test.js:30-35`; `src/features/missions/MissionBoardPanel.jsx:88-89`; `src/components/message-text.js:46-48`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** The board-full refusal is now `refusal(key)`, choosing between the two keys, so it carries `reasonKey`, and `messageText` draws it in the active language after a switch. The lock in `refusal-keys.test.js` now matches a `t(` anywhere in the `reason:` value up to the next `,`, `;` or `}`, so it catches a ternary too; widened, it flagged this site and no other.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-3] Encounter outcome text is translated in the managers and held in React state
 - **Category:** 13 Inconsistent boundaries
@@ -303,7 +307,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** Wider than reported: knip in production mode found 54 exports that only tests use, not one. `knip.json` marks `src` as production code, and `npm run knip` now runs a second, production pass (`knip --production`), which ignores tests. `pluralizeUnit` was the only dead one and is deleted; its tests now check the `cargo.units` catalog key directly. The other 53 are used in their own file and exported for tests, and are tagged `@internal`, which the production pass skips. A new export that only tests use now fails `make all` until it is tagged or used. DEVELOPMENT.md says so.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** 9ee4e62b
 
 ### [F-23] Many test files still mock internal modules
 - **Category:** 32 Missing or inadequate test coverage for critical paths
