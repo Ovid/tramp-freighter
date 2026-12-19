@@ -331,6 +331,18 @@ export default [
     },
   },
   {
+    // The hook is the one UI file that may call getState(); every other UI
+    // lock still applies to it
+    files: ['src/hooks/useGameEvent.js'],
+    rules: {
+      'no-restricted-syntax': srcSyntax(
+        COORDINATOR_INTERNALS_IN_UI,
+        STATE_COPY_IN_UI,
+        TO_FIXED_IN_UI
+      ),
+    },
+  },
+  {
     // Developer tools stay in English, with English decimals
     files: ['src/features/dev-admin/**'],
     rules: {

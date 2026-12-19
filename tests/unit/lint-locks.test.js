@@ -49,6 +49,8 @@ const LOCKS = [
       'src/features/dev-admin/X.jsx',
       'src/components/X.jsx',
       'src/hooks/useX.js',
+      // Exempt from the getState() lock only, so the hook gets its own block
+      'src/hooks/useGameEvent.js',
       'src/context/X.jsx',
       'src/App.jsx',
       'src/main.jsx',
@@ -127,6 +129,10 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
       ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
       ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      [
+        'src/hooks/useGameEvent.js',
+        'useState(useGameEvent(EVENT_NAMES.X));\n',
+      ],
       ['src/features/x/X.jsx', 'useState(useInGameEvent(EVENT_NAMES.X));\n'],
       ['src/App.jsx', 'useState(game.getShip().name);\n'],
     ],
@@ -174,6 +180,7 @@ const LOCKS = [
     fail: [
       ['src/features/x/X.jsx', 'n.toFixed(1);\n'],
       ['src/components/X.jsx', 'n.toFixed(1);\n'],
+      ['src/hooks/useGameEvent.js', 'n.toFixed(1);\n'],
     ],
     pass: [['src/features/dev-admin/X.jsx', 'n.toFixed(1);\n']],
   },
