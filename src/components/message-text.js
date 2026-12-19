@@ -10,7 +10,9 @@
 
 /**
  * What a panel keeps on screen: text, a refusal, or a catalog key whose params
- * may hold a refusal (`{ key: 'repair.panel.repairFailed', params: { reason: result } }`).
+ * may hold a refusal (`{ key: 'repair.panel.repairFailed', params: { reason: result } }`)
+ * or keyed text (a credit amount, a star's name), each drawn in the active
+ * language.
  *
  * @typedef {string | RefusalLike | { key: MessageKey, params?: Record<string, unknown> } | null | undefined} StoredMessage
  */
@@ -20,6 +22,10 @@ const isRefusal = (value) =>
   typeof value === 'object' &&
   value !== null &&
   ('reasonKey' in value || 'reason' in value);
+
+/** @param {unknown} value @returns {value is { key: MessageKey }} */
+const isKeyed = (value) =>
+  typeof value === 'object' && value !== null && 'key' in value;
 
 /**
  * The text of a stored message in the active language. A refusal is drawn
@@ -37,7 +43,9 @@ export function messageText(t, message) {
     const params = Object.fromEntries(
       Object.entries(message.params ?? {}).map(([name, value]) => [
         name,
-        isRefusal(value) ? messageText(t, value) : value,
+        isRefusal(value) || isKeyed(value)
+          ? messageText(t, /** @type {StoredMessage} */ (value))
+          : value,
       ])
     );
     return t(message.key, params);

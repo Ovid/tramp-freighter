@@ -143,7 +143,9 @@ export function DialoguePanel({ npcId, onClose }) {
     });
     if (!result.success) {
       // selectChoice returns no reason when the call throws
-      setPickerError(result.reason ? result : t('app.dialogue.pickerFailed'));
+      setPickerError(
+        result.reason ? result : { key: 'app.dialogue.pickerFailed' }
+      );
       return;
     }
     // Picker operations always report a message; the result type is shared

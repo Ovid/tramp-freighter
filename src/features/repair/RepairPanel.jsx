@@ -23,7 +23,11 @@ import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 
-import { getSystemCondition, getSystemName } from './repairUtils';
+import {
+  getSystemCondition,
+  getSystemName,
+  systemNameText,
+} from './repairUtils';
 
 import styles from './RepairPanel.module.css';
 
@@ -120,11 +124,15 @@ export function RepairPanel({ onClose }) {
     const repairOutcome = game.applyFreeRepair(npcId, hullDamagePercent);
 
     if (repairOutcome.success) {
-      setValidationMessage(
-        t('repair.panel.freeRepairCompleted', {
-          message: repairOutcome.message,
-        })
-      );
+      setValidationMessage({
+        key: 'repair.panel.freeRepairCompleted',
+        params: {
+          message: {
+            key: 'game.ship.repair.freeRepaired',
+            params: { percent: repairOutcome.repairedPercent },
+          },
+        },
+      });
       setValidationClass(validationStyles.success);
     } else {
       setValidationMessage({
@@ -139,12 +147,13 @@ export function RepairPanel({ onClose }) {
   const handleEmergencyPatch = (systemType) => {
     const result = game.applyEmergencyPatch(systemType);
     if (result.success) {
-      setValidationMessage(
-        t('repair.panel.patchApplied', {
-          system: getSystemName(systemType),
+      setValidationMessage({
+        key: 'repair.panel.patchApplied',
+        params: {
+          system: systemNameText(systemType),
           days: REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY,
-        })
-      );
+        },
+      });
       setValidationClass(validationStyles.warning);
     } else {
       setValidationMessage({
@@ -162,9 +171,10 @@ export function RepairPanel({ onClose }) {
   const handleCannibalize = (targetType, donations) => {
     const result = game.cannibalizeSystem(targetType, donations);
     if (result.success) {
-      setValidationMessage(
-        t('repair.panel.cannibalized', { system: getSystemName(targetType) })
-      );
+      setValidationMessage({
+        key: 'repair.panel.cannibalized',
+        params: { system: systemNameText(targetType) },
+      });
       setValidationClass(validationStyles.warning);
       setCannibalizeAllocation({});
     } else {

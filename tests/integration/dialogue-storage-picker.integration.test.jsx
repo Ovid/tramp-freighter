@@ -17,6 +17,7 @@ import { NotificationContainer } from '../../src/components/NotificationContaine
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { setLocale, translatorFor } from '../../src/i18n/index.js';
 
 const NPC_ID = 'rodriguez_procyon';
 // The dialogue panel is a dialog too, so the picker is found by its title
@@ -162,6 +163,29 @@ describe('DialoguePanel cargo storage picker', () => {
       'Something went wrong. Please try again.'
     );
     expect(screen.getByRole('dialog', PICKER)).toBeInTheDocument();
+  });
+  it('that error follows a language switch', async () => {
+    await openStorePicker();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(game, 'selectDialogueChoice').mockImplementation(() => {
+      throw new Error('boom');
+    });
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Store one more Grain bought at 10 credits',
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Store 1 unit' }));
+    await screen.findByRole('alert');
+    act(() => setLocale('fr'));
+
+    try {
+      expect(screen.getByRole('alert').textContent).toBe(
+        translatorFor('fr')('app.dialogue.pickerFailed')
+      );
+    } finally {
+      act(() => setLocale('en'));
+    }
   });
   it('closes the picker when the dialogue switches to another NPC', async () => {
     const { rerender } = renderPanel();

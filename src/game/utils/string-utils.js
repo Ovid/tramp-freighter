@@ -83,6 +83,17 @@ export function formatCredits(amount) {
 }
 
 /**
+ * A credit amount as keyed text, for a message translated when it is drawn
+ * so the amount follows a language switch with the rest of the line.
+ *
+ * @param {number} amount
+ * @returns {{ key: 'common.credits', params: { amount: number } }}
+ */
+export function keyedCredits(amount) {
+  return { key: 'common.credits', params: { amount } };
+}
+
+/**
  * A fraction as the whole-number percentage the player sees. Rounded here,
  * at the calculation layer, so `1 - 0.95` shows as 5 rather than
  * 5.000000000000004.

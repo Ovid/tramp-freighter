@@ -555,23 +555,3 @@ narrative choice on what it costs.
 Possible fix: pass the costs through `game.previewTakenCosts` before
 formatting, as the encounter panels now do, and subscribe the panel to
 `TAKEN_COSTS_EVENTS`.
-
-## Panel success messages stay in the old language after a switch
-
-A refusal now follows a language switch (F-6), but a success message does
-not. Sell with debt at a station, so Trade shows Cole's receipt ("Revenue:
-₡128 · Cole's cut: -₡7 · ..."), then open ⚙ settings and switch to French:
-the whole panel turns French except the receipt. The same holds for the
-borrow and payment messages in Finance, "Accepted" on the Job Board, the
-free-repair message in Repairs, and the rumour and intelligence messages in
-the Info Broker. Each panel calls `t(...)` in its handler and stores the
-string (`TradePanel.jsx` ~141 and ~158, `FinancePanel.jsx` ~64 and ~86,
-`MissionBoardPanel.jsx` ~91, `RepairPanel.jsx` ~123, `InfoBrokerPanel.jsx`
-~92 and ~110).
-
-Possible fix: store `{ key, params }`, which `messageText` already draws.
-Params hold formatted credits, mission titles and star names, which are
-locale text too, so store the raw numbers and ids and format them when the
-message is drawn.
-
-Found during UAT of `ovid/architecture` on 2026-12-19.
