@@ -88,3 +88,12 @@ Config guidance to add:
 ## Session: 2026-12-19-tramp-freighter-architecture-report.md (second sitting) — branch ovid/architecture — commit 0617c126 — 2026-12-19
 
 Batch: F-17, F-22, F-2, F-13, F-12, F-25, S:F-1 (solo, auto-commit; the user picked "lowest complexity first"). Baseline: `npm test` 823 files / 8078 tests passed, none failing.
+
+Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-wiring-agrees.test.js`, `fractional-fuel-and-debt-amounts.test.js`). F-13, F-22 and F-25 rely on existing checks (the smooth-talker property test, knip, and the suite plus the build). After the first fix the user said to keep going and to stop only for questions that need an answer, so from F-22 on I picked each option myself. Each entry says which option I picked and why.
+
+### F-17 — Comments in the event system say event names live in `constants.js`
+
+- **Options:** (1) point both texts at `event-names.js`. This was the only option, and the user chose it.
+- **Claims that failed:** none. Only `event-system.js:66` and `:140` were stale in `src/`. `docs/plans/` also mentions `constants.js`, but those are historical records.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, PENDING.

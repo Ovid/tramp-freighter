@@ -63,7 +63,7 @@ export class EventSystemManager {
   constructor({ onSubscriberError } = {}) {
     this.onSubscriberError = onSubscriberError;
     // Supports multiple UI components subscribing to same state changes
-    // Built dynamically from EVENT_NAMES so new events only need to be added in constants.js
+    // Built dynamically from EVENT_NAMES so new events only need to be added in event-names.js
     /** @type {Record<string, StoredCallback[]>} */
     this.subscribers = {};
     for (const eventName of Object.values(EVENT_NAMES)) {
@@ -137,7 +137,7 @@ export class EventSystemManager {
   emit(eventType, ...[data]) {
     if (!this.subscribers[eventType]) {
       console.warn(
-        `Unknown event type in emit(): ${eventType}. Check EVENT_NAMES in constants.js.`
+        `Unknown event type in emit(): ${eventType}. Check EVENT_NAMES in event-names.js.`
       );
       return;
     }

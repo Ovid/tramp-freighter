@@ -261,6 +261,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The comments contradict the code and CLAUDE.md: event names live in `src/game/event-names.js`. Structural only.
 - **Evidence:** `src/game/state/managers/event-system.js:66` ("new events only need to be added in constants.js"), `:140` ("Check EVENT_NAMES in constants.js")
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Both texts now name `src/game/event-names.js`. These were the only two such references in `src/`; the `docs/plans/` mentions are historical records and were left alone.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-18] `state-validators.js` mixes five jobs that both runtime and load depend on
 - **Category:** 11 Low cohesion
