@@ -276,7 +276,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
 
     // Migrate the state
     const migratedState = addStateDefaults(
-      applyMigrations(v2_1_0StateWithNPCs),
+      applyMigrations(v2_1_0StateWithNPCs, STAR_DATA),
       STAR_DATA
     );
 

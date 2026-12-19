@@ -11,7 +11,6 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
-import { STAR_DATA } from '@game/data/star-data.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
 import {
@@ -214,7 +213,7 @@ function migratePreV4(state) {
 // a later step keyed on that version never run. A new save version needs a
 // new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
 // from this table, and applyMigrations throws if the chain falls short.
-/** @type {Array<[string, function(VersionedSave): VersionedSave]>} */
+/** @type {Array<[string, function(VersionedSave, readonly {id: number}[]): VersionedSave]>} */
 const MIGRATIONS = [
   ['1.0.0', migratePreV4],
   ['2.0.0', migratePreV4],
@@ -247,13 +246,15 @@ export function isVersionCompatible(saveVersion) {
  * Run every migration step from the save's version up to the current one.
  *
  * @param {VersionedSave} state - Raw saved state
+ * @param {readonly {id: number}[]} starData - The game's map, which old
+ *   saves' star names resolve against
  * @returns {VersionedSave} Migrated state
  */
-export function applyMigrations(state) {
+export function applyMigrations(state, starData) {
   let migrated = state;
   for (const [version, migrateFn] of MIGRATIONS) {
     if (migrated.meta.version === version) {
-      migrated = migrateFn(migrated);
+      migrated = migrateFn(migrated, starData);
     }
   }
   // A version bump without its migration step would otherwise load an old
@@ -1566,10 +1567,11 @@ export function migrateFromV5ToV6(state) {
  * active language, since 6.x saves were only ever written in English.
  *
  * @param {VersionedSave} state - v6.0.0 state
+ * @param {readonly {id: number}[]} starData - The game's map
  * @returns {VersionedSave} Migrated v7.0.0 state
  * @internal
  */
-export function migrateFromV6ToV7(state) {
+export function migrateFromV6ToV7(state, starData) {
   devLog('Migrating save from v6.0.0 to v7.0.0');
   const { player, ship, npcs, world, missions } = state;
 
@@ -1596,7 +1598,7 @@ export function migrateFromV6ToV7(state) {
   ];
   for (const stack of stacks) {
     if (!stack) continue;
-    originAsId(/** @type {Record<string, unknown>} */ (stack));
+    originAsId(/** @type {Record<string, unknown>} */ (stack), starData);
     renameFreight(/** @type {RawCargoStack} */ (stack));
   }
 
@@ -1667,15 +1669,19 @@ function englishLineIndex(type, dialogue) {
   }
 }
 
-/** @param {Record<string, unknown>} stack - A 6.x cargo stack */
-function originAsId(stack) {
+/**
+ * @param {Record<string, unknown>} stack - A 6.x cargo stack
+ * @param {readonly {id: number}[]} starData - The game's map; a name not on it
+ *   gets no origin, as checkSave would refuse one
+ */
+function originAsId(stack, starData) {
   const name = stack.buySystemName;
   delete stack.buySystemName;
   if (name === 'Salvaged') {
     stack.salvaged = true;
   } else if (stack.buySystem === undefined) {
     const english = translatorFor('en');
-    const star = STAR_DATA.find((s) => english(keyOf('star', s.id)) === name);
+    const star = starData.find((s) => english(keyOf('star', s.id)) === name);
     if (star) stack.buySystem = star.id;
   }
 }

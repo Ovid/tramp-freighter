@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { STAR_DATA } from '@game/data/star-data.js';
 import {
   isVersionCompatible,
   validateStateStructure,
@@ -29,7 +30,7 @@ const TEST_STAR_DATA = [
 
 // What loading does to an older save: migrate, validate, then fill defaults
 const loadOldSave = (state) => {
-  const migrated = applyMigrations(state);
+  const migrated = applyMigrations(state, STAR_DATA);
   expect(validateStateStructure(migrated)).toBe(true);
   return addStateDefaults(migrated, TEST_STAR_DATA);
 };

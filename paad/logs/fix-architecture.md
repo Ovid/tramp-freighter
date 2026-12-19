@@ -152,3 +152,14 @@ Config guidance to add:
 - Before removing something a lock might require (a capability, an export, a typedef property), grep `tests/` for source-reading lock tests that list it, as well as for callers.
 - An option that turns `.bind(this)` into arrows changes coverage's function count. Check whether each new arrow is ever called.
 - When a fix tags or deletes exports, measure the real scope with the tool's strict mode (here `knip --production`) before quoting the report's count.
+
+## Session: 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, 25ddd242, 2026-12-19 (second session)
+
+Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `make all`: exit 0, 829 files / 8105 tests passed. Safety net e53677a0: `scene-draws-star-data.test.js` (new) and four new list entries and two refresh cases in `facade-getter-event-lists.test.jsx`. The scene test first assumed one star per data row; the scene draws companions at their primary (99 points from 135 stars) and only lines with both ends reachable (52 of 70).
+
+### F-20 — Some code reads the static star data instead of the injected copy
+
+- **Options:** (1) pass the injected map to `initScene` and through `applyMigrations` to the 6.x step — chosen by the user after asking why injected beats static; (2) fix the scene only and keep the migration's static lookup as a documented exception. I also named a third direction when asked: drop injection everywhere, which is consistent but far larger.
+- **Claims that failed:** none. The claimed behaviour change held: on `TEST_STAR_DATA`, a 6.x stack naming Proxima Centauri got `buySystem: 3` before (which `checkSave` would refuse) and none after.
+- **Surprises during the fix:** test files are not type-checked, so the new required parameter broke 21 migration tests at run time (`undefined.find`), all call sites, fixed by passing `STAR_DATA`. The safety-net test first assumed one star per data row (see above).
+- **Outcome:** fixed, fed61418.

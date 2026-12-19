@@ -147,7 +147,7 @@ describe('default state sources agree', () => {
   });
 
   it('applyMigrations brings a v4.1 save to the current version', () => {
-    const result = applyMigrations({ meta: { version: '4.1.0' } });
+    const result = applyMigrations({ meta: { version: '4.1.0' } }, STAR_DATA);
 
     expect(result.meta.version).toBe(SAVE_FORMAT_VERSION);
   });
