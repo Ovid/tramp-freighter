@@ -20,6 +20,7 @@ import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -56,7 +57,9 @@ function JettisonControl({
   const t = useT();
   const game = useGame();
   const [qty, setQty] = useState(1);
-  const [error, setError] = useState(/** @type {string|null} */ (null));
+  const [error, setError] = useState(
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
+  );
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
@@ -109,7 +112,7 @@ function JettisonControl({
     } else if (result.success) {
       close();
     } else {
-      setError(result.reason);
+      setError(result);
     }
   };
 
@@ -140,7 +143,7 @@ function JettisonControl({
       >
         {t('common.cancel')}
       </button>
-      {error && <div role="alert">{error}</div>}
+      {error && <div role="alert">{messageText(t, error)}</div>}
     </form>
   );
 }

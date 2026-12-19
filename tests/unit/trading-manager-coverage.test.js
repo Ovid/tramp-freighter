@@ -235,6 +235,8 @@ describe('TradingManager coverage', () => {
       expect(result).toEqual({
         success: false,
         reason: 'Insufficient credits',
+        reasonKey: 'game.trade.insufficientCredits',
+        reasonParams: {},
       });
     });
 
@@ -247,6 +249,8 @@ describe('TradingManager coverage', () => {
       expect(result).toEqual({
         success: false,
         reason: 'Not enough cargo space',
+        reasonKey: 'game.trade.noCargoSpace',
+        reasonParams: {},
       });
     });
 
@@ -303,10 +307,14 @@ describe('TradingManager coverage', () => {
       expect(gsm.tradingManager.sellGood(-1, 5)).toEqual({
         success: false,
         reason: 'Invalid cargo stack',
+        reasonKey: 'game.trade.invalidStack',
+        reasonParams: {},
       });
       expect(gsm.tradingManager.sellGood(99, 5)).toEqual({
         success: false,
         reason: 'Invalid cargo stack',
+        reasonKey: 'game.trade.invalidStack',
+        reasonParams: {},
       });
     });
 
@@ -315,6 +323,8 @@ describe('TradingManager coverage', () => {
       expect(gsm.tradingManager.sellGood(0, 5)).toEqual({
         success: false,
         reason: 'Job cargo cannot be sold',
+        reasonKey: 'game.trade.jobCargo',
+        reasonParams: {},
       });
     });
 
@@ -322,10 +332,14 @@ describe('TradingManager coverage', () => {
       expect(gsm.tradingManager.sellGood(0, 0)).toEqual({
         success: false,
         reason: 'Quantity must be a positive whole number',
+        reasonKey: 'game.trade.invalidQuantity',
+        reasonParams: {},
       });
       expect(gsm.tradingManager.sellGood(0, -1)).toEqual({
         success: false,
         reason: 'Quantity must be a positive whole number',
+        reasonKey: 'game.trade.invalidQuantity',
+        reasonParams: {},
       });
     });
 
@@ -333,6 +347,8 @@ describe('TradingManager coverage', () => {
       expect(gsm.tradingManager.sellGood(0, 20)).toEqual({
         success: false,
         reason: 'Not enough quantity in stack',
+        reasonKey: 'game.trade.notEnoughInStack',
+        reasonParams: {},
       });
     });
 

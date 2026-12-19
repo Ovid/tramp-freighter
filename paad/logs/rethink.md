@@ -1279,3 +1279,33 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 - "X can't nest" needs every path that reaches X traced from inside the hold (ticks, emits, subscribers), not just the obvious subscribers. An instrumented full-suite run that records the maximum depth is cheap evidence.
 - Before costing an edit to a classification test (`mutators-mark-dirty`, lint locks), read how it treats stale and new entries.
 - When recommending the smaller of two options, say whether the larger one buys protection against future callers. With this project's config, that is part of the trade, not a side note.
+
+## 2026-12-18: fix-architecture F-23 (1 ErrorBoundary with an optional Close for overlays, 2 plain Reload boundaries)
+
+**Verdict:** Wrong reason, plus Lucky. The premise that "each overlay sits in its own conditional, so a boundary inside it unmounts on close and reopening starts clean" is false for three of the five overlays. InstructionsModal is always rendered and takes an `isOpen` prop. `activePanel` goes straight from one panel to another, because StationMenu stays up beside the panel. `viewingSystemId` changes when the player clicks another star while SystemPanel is open. Under either option an errored boundary would show the old error over the next panel. The choice of option 1 survives once the boundary is keyed on what it shows. Also unchecked: a fallback button wired as `onClick={onClose}` passes the click event as `handleCloseSystemPanel`'s `keepSelection`, and the narrative crash loops through Reload too, because the pending narrative is saved.
+
+**Guidance for future sessions:**
+
+- Before claiming "the boundary resets when the overlay closes", find every setter of the overlay's controlling state and check whether it can change from one non-null value to another. Also check whether the overlay is conditional at all or always mounted with an `isOpen` prop.
+- When passing an existing handler as a React callback, read its parameters: a default parameter turns the DOM event into an argument.
+- Look for an in-repo precedent before designing (DevPanelPreview already resets its boundary on `panelName`).
+
+## 2026-12-18: fix-architecture S:F-1 (details in the git-ignored `paad/security/` file)
+
+**Verdict:** Premise false, plus Lucky. The fix's scope came from the finding's examples, not from the class being changed, and missed methods with the same effect.
+
+**Guidance for future sessions:**
+
+- When a fix covers "the X methods", enumerate X from the thing being changed (every public method on the class), not from the finding's examples or one caller's usage. Then check for other public methods with the same effect.
+- When an option's case against the alternative is "it would need private access", list the public methods that could do the same job before saying so.
+- Report test-file counts for the exact call shape the change affects (`game.X(`), not for any `.X(`.
+- Keep a security flaw's specifics out of tracked logs; they belong in `paad/security/`.
+
+## 2026-12-19: fix-architecture F-6, 57 safety-net assertions broken by the added reasonKey/reasonParams (1 add the fields to each expected object, 2 toMatchObject, 3 revert)
+
+**Verdict:** Lucky. Every premise held, but I had classified the 57 failures from vitest's one-line summaries (`…(3)` vs `…(1)`) without reading a diff. The analyst read every diff block: the only additions are `reasonKey`, plus `reasonParams` that is `{}` in 40 and non-empty in 8 (an NPC name, an encounter choice), and no expected field is missing or different. Option 1's edits are therefore not all `reasonParams: {}`. "No design avoids the breakage" was only true for the spread-based design: a non-enumerable property passes `toEqual`, but spreading drops it, so it can't travel through `...refusal()`. A Symbol key fails `toEqual` in vitest 1.6. Side finding: a refusal that comes through a capability carries `reasonParams` as a read-only view. That's harmless while nothing stores refusals in state.
+
+**Guidance for future sessions:**
+
+- Before calling a batch of test failures "only extra fields", read the diffs (strip ANSI from the saved output and count `+`/`-` lines); vitest's `…(n)` summary hides values.
+- When results gain fields, check how `toEqual` treats undefined-valued keys (ignored) and non-enumerable ones (ignored, but lost on spread) before saying a test must change.

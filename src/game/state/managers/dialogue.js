@@ -15,6 +15,7 @@
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { selectChoice, showDialogue } from '@game/game-dialogue.js';
+import { reasonOf } from '@game/utils/refusal.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -192,7 +193,7 @@ export class DialogueManager extends BaseManager {
     );
 
     if (!result.success) {
-      return { success: false, reason: result.reason };
+      return { success: false, ...reasonOf(result) };
     }
 
     const dialogue = this.capabilities.getOwnState();

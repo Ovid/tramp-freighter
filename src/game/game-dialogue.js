@@ -27,6 +27,7 @@
  * @module DialogueEngine
  */
 
+import { reasonOf } from '@game/utils/refusal.js';
 import { t, translatorFor, withParams } from '@i18n/index.js';
 
 import { FACTION_CONFIG } from './constants.js';
@@ -413,7 +414,7 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
       options.selections ?? []
     );
     if (!outcome.success) {
-      return { success: false, reason: outcome.reason, display: null };
+      return { success: false, ...reasonOf(outcome), display: null };
     }
     message = outcome.message;
   }

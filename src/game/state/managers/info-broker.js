@@ -2,8 +2,8 @@ import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { ceilCredits } from '@game/utils/credits.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -75,12 +75,12 @@ export class InfoBrokerManager extends BaseManager {
    */
   validateIntelligencePurchase(systemId) {
     if (!this.starData.some((system) => system.id === systemId)) {
-      return { valid: false, reason: t('game.broker.systemNotFound') };
+      return { valid: false, ...refusal('game.broker.systemNotFound') };
     }
     if (this.capabilities.getPriceKnowledge()[systemId]?.lastVisit === 0) {
       return {
         valid: false,
-        reason: t('game.broker.pricesCurrent'),
+        ...refusal('game.broker.pricesCurrent'),
       };
     }
     return InformationBroker.validatePurchase(
@@ -98,7 +98,7 @@ export class InfoBrokerManager extends BaseManager {
   purchaseIntelligence(systemId) {
     const validation = this.validateIntelligencePurchase(systemId);
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
     const priceEntry = InformationBroker.buildIntelligencePriceEntry(
       this.capabilities.getState(),
@@ -138,7 +138,7 @@ export class InfoBrokerManager extends BaseManager {
    */
   validateRumorPurchase() {
     if (this.capabilities.getCredits() < this.getRumorCost()) {
-      return { valid: false, reason: t('game.broker.cannotAffordRumor') };
+      return { valid: false, ...refusal('game.broker.cannotAffordRumor') };
     }
     return { valid: true, reason: null };
   }
@@ -151,7 +151,7 @@ export class InfoBrokerManager extends BaseManager {
   purchaseRumor() {
     const validation = this.validateRumorPurchase();
     if (!validation.valid) {
-      return { success: false, reason: validation.reason };
+      return { success: false, ...reasonOf(validation) };
     }
     this.capabilities.updateCredits(
       this.capabilities.getCredits() - this.getRumorCost()

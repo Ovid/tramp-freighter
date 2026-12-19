@@ -1,4 +1,5 @@
 import { DISTRESS_CONFIG } from '@game/constants.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { t } from '@i18n/index.js';
 
@@ -59,19 +60,19 @@ export class DistressManager extends BaseManager {
    */
   validateDistressChoice(choice) {
     if (!DISTRESS_CHOICES.includes(choice)) {
-      return { valid: false, reason: t('game.danger.notAChoice', { choice }) };
+      return { valid: false, ...refusal('game.danger.notAChoice', { choice }) };
     }
     if (choice !== 'respond') {
       return { valid: true, reason: null };
     }
     if (this.capabilities.getFuel() < DISTRESS_CONFIG.RESPOND.FUEL_COST) {
-      return { valid: false, reason: t('game.distress.noFuel') };
+      return { valid: false, ...refusal('game.distress.noFuel') };
     }
     if (
       this.capabilities.getLifeSupport() <
       DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
     ) {
-      return { valid: false, reason: t('game.distress.noLifeSupport') };
+      return { valid: false, ...refusal('game.distress.noLifeSupport') };
     }
     return { valid: true, reason: null };
   }
@@ -90,7 +91,7 @@ export class DistressManager extends BaseManager {
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
         refused: true,
-        reason: validation.reason,
+        ...reasonOf(validation),
       });
     }
     let result;

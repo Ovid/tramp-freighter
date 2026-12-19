@@ -118,6 +118,8 @@ describe('Passenger Cargo Space', () => {
       expect(manager.validateBuy('ore', 2)).toEqual({
         valid: false,
         reason: 'Not enough cargo space',
+        reasonKey: 'game.trade.noCargoSpace',
+        reasonParams: {},
       });
     });
 

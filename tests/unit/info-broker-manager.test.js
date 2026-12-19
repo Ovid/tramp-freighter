@@ -227,6 +227,8 @@ describe('InfoBrokerManager', () => {
       expect(gsm.validateIntelligencePurchase(1)).toEqual({
         valid: false,
         reason: 'Insufficient credits for intelligence',
+        reasonKey: 'game.broker.cannotAffordIntelligence',
+        reasonParams: {},
       });
       gsm.state.player.credits += 1;
       expect(gsm.validateIntelligencePurchase(1).valid).toBe(true);
@@ -238,6 +240,8 @@ describe('InfoBrokerManager', () => {
       expect(gsm.validateIntelligencePurchase(99999)).toEqual({
         valid: false,
         reason: 'System not found',
+        reasonKey: 'game.broker.systemNotFound',
+        reasonParams: {},
       });
     });
 
@@ -251,12 +255,16 @@ describe('InfoBrokerManager', () => {
       const refusal = {
         valid: false,
         reason: 'Prices for this system are already current',
+        reasonKey: 'game.broker.pricesCurrent',
+        reasonParams: {},
       };
 
       expect(gsm.validateIntelligencePurchase(1)).toEqual(refusal);
       expect(gsm.purchaseIntelligence(1)).toEqual({
         success: false,
         reason: refusal.reason,
+        reasonKey: 'game.broker.pricesCurrent',
+        reasonParams: {},
       });
       expect(gsm.state.player.credits).toBe(10000);
     });
@@ -287,6 +295,8 @@ describe('InfoBrokerManager', () => {
       expect(result).toEqual({
         success: false,
         reason: 'Insufficient credits for rumor',
+        reasonKey: 'game.broker.cannotAffordRumor',
+        reasonParams: {},
       });
       expect(gsm.state.player.credits).toBe(
         INTELLIGENCE_CONFIG.PRICES.RUMOR - 1
@@ -304,6 +314,8 @@ describe('InfoBrokerManager', () => {
       expect(gsm.validateRumorPurchase()).toEqual({
         valid: false,
         reason: 'Insufficient credits for rumor',
+        reasonKey: 'game.broker.cannotAffordRumor',
+        reasonParams: {},
       });
     });
   });

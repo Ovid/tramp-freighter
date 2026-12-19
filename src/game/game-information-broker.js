@@ -1,3 +1,4 @@
+import { refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
 import {
@@ -267,7 +268,7 @@ export class InformationBroker {
     if (credits < cost) {
       return {
         valid: false,
-        reason: t('game.broker.cannotAffordIntelligence'),
+        ...refusal('game.broker.cannotAffordIntelligence'),
       };
     }
 

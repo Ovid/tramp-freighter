@@ -249,6 +249,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. 18 managers import `t`, and 127 sites return `reason: t(...)`. The kind of failure therefore exists only as localized text plus ad-hoc flags such as `alreadyJumping`, and a caller that needs to branch on the reason has nothing stable to compare. No caller compares reason text today, so ADR 0019 is not violated. The save module adds a second convention: `saveGame` returns `{success:false, error}`, while `loadGame` logs and returns `null`.
 - **Evidence:** `src/game/state/managers/trading.js`, excerpt: "`reason: t('game.trade.noCargoSpace')`"; `src/game/state/game-coordinator.js:1109-1110` (`alreadyJumping`), read at `src/features/navigation/SystemPanel.jsx:187`; `src/game/state/save-load.js:36-38,64,79`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A refusal now carries its catalog key. `refusal(key, params)` (`src/game/utils/refusal.js`) returns `{reason, reasonKey, reasonParams}`. All 128 `reason: t(...)` sites in game code spread it, and 27 pass-through sites use `reasonOf()`. Three helpers that returned bare text (`favorRefusal`, `notHereReason`, `completionBlocker`) now return the same shape. Panels that kept refusal text in React state (Trade, Finance, Upgrades, Mission Board, Cargo Manifest, Info Broker, Repair, Dialogue picker) keep the refusal and draw it through `messageText()` (`src/components/message-text.js`), so it follows a language switch. SystemPanel branches on `reasonKey === 'game.nav.alreadyJumping'`. `tests/unit/refusal-keys.test.js` locks both rules. The 63 safety-net assertions that compare a whole refusal with `toEqual` gained `reasonKey`/`reasonParams`, with every expected text unchanged, at the user's decision. Not covered: the `alreadyJumping` flag stays, because a safety-net test pins it. Params that already hold translated text (e.g. a tier name) stay in the old language after a switch. Success messages that panels store as text are unchanged. `saveGame`/`loadGame` keep their own convention on purpose: they carry an error for the log, not text for the player
+- **Status date:** 2026-12-19 UTC
+- **Status commit:** 9f78aab9
 
 ### [F-7] Components write through `useGame()` while the docs say writes go through action hooks
 - **Category:** 13 Inconsistent boundaries (steering-file contradiction)
@@ -333,6 +337,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Capability lambdas refer to managers that are built later in the constructor. That is safe only because no manager constructor calls a capability, and nothing enforces it; tsc cannot see that a field is still undefined.
 - **Evidence:** `src/game/state/game-coordinator.js:134-136`, excerpt: "`assignShipQuirks: (rng) => this.shipManager.assignShipQuirks(rng)`"; `:214-215` ("DangerManager is built later; the arrow reads it only once called")
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The premise "no manager constructor calls a capability" was false: EncounterTriggerManager and QuestManager subscribed to events in their constructors, which was safe only because the event system is built first. Those subscriptions moved to a `start()` on each manager, which the coordinator calls once every manager exists (QuestManager first, keeping the old subscription order). `tests/unit/manager-constructors-call-no-capability.test.js` fails on a capability call in any manager constructor, and DEVELOPMENT.md states the rule. Construction order no longer matters. Not covered: the check is syntactic, so a constructor calling its own method that then calls a capability would pass. Today no constructor calls any method but `super`
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 27ff0544
 
 ### [F-15] The jump guard is a non-reentrant boolean
 - **Category:** 27 Temporal coupling
@@ -373,6 +381,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. A new field in a manager's slice needs changes in the manager, `game-state.d.ts`, `addStateDefaults`, the structure checks and, for ship/player/world, `initialization.js`. Shared `createDefault*` factories cover only some slices. About 40 `fix(save…)` commits since November show where this effort goes.
 - **Evidence:** `src/game/state/state-validators.js:267-333` (`createDefault*`), `:976` (`addStateDefaults`); `src/game/state/managers/initialization.js`; `src/game/state/game-state.d.ts`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** The report counted three places; there were four, since `findStructureProblem` also held a hand-written type check per optional field. `OPTIONAL_SAVE_FIELDS` (`state-validators.js`) now declares the 15 plain optional fields (path, type check, load default) once. `findStructureProblem` checks them per section, and `addStateDefaults` fills them first through `fillOptionalFields`, replacing about 13 hand-written checks and 15 fills. `tests/unit/optional-save-fields.test.js` requires a new game to set every row and pins each check's message. DEVELOPMENT.md says what a new field needs: one row, its type and its new-game value. What loads is unchanged; the 23-case safety net passes as written. Not covered: section merges (`createDefault*`), repairs (price knowledge, capacities, mission cargo, finance fields, `pendingArrival`) and the `game-state.d.ts` type stay hand-written. When a save has several problems, the first one reported within a section can differ from before
+- **Status date:** 2026-12-19 UTC
+- **Status commit:** 881360fb
 
 ### [F-19] Emitter and subscriber payload contracts are declared separately
 - **Category:** 24 Inconsistent API contracts
@@ -424,6 +436,10 @@ The core is the `GameCoordinator` (`src/game/state/game-coordinator.js`). It is 
 - **Explanation:** Structural only. Only the root, the starmap and the encounter view have error boundaries, so a render throw in TradePanel or any other overlay reaches the root fallback, which reloads the page. No data is lost, because the pending save is flushed on `pagehide`.
 - **Evidence:** `src/App.jsx:483,513,599` (the three boundaries); `src/components/ErrorBoundary.jsx:111-113`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `ErrorBoundary` takes an optional `onClose`: its fallback then shows the error with a Close button in place of Reload, called with no arguments so `handleCloseSystemPanel` cannot read the click event as `keepSelection`. PanelContainer, SystemPanel and DevAdminPanel each sit in one, keyed on what they show (`activePanel`:`npcId`, `viewingSystemId`), so an error does not follow the player to the next panel. NarrativeEventPanel gets a Reload-only boundary. InstructionsModal is now mounted only while open, and its boundary offers Close (added in a follow-up commit at the user's request). Not covered: a narrative that throws stays pending in the save, so Reload shows it again (logged in `docs/backlog.md`); HUD, RumorAlert, StationMenu, PavonisRun and Epilogue still fall through to the root
+- **Status date:** 2026-12-18 UTC
+- **Status commit:** 9b87582a
 
 ### [F-24] Test helpers that knip can't see
 - **Category:** 31 Dead code / unused dependencies

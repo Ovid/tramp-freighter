@@ -30,15 +30,34 @@ describe('jettisonCargo', () => {
     expect(game.jettisonCargo({ stackIndex: 1, qty: 1 })).toEqual({
       success: false,
       reason: 'Abandon the mission instead',
+      reasonKey: 'game.ship.cargo.abandonMission',
+      reasonParams: {},
     });
   });
 
   it.each([
-    [{ stackIndex: 9, qty: 1 }, 'Invalid cargo stack'],
-    [{ stackIndex: 0, qty: 0 }, 'Quantity must be a positive whole number'],
-    [{ stackIndex: 0, qty: 6 }, 'Not enough quantity in stack'],
-  ])('refuses %o', (args, reason) => {
-    expect(game.jettisonCargo(args)).toEqual({ success: false, reason });
+    [
+      { stackIndex: 9, qty: 1 },
+      'Invalid cargo stack',
+      'game.trade.invalidStack',
+    ],
+    [
+      { stackIndex: 0, qty: 0 },
+      'Quantity must be a positive whole number',
+      'game.trade.invalidQuantity',
+    ],
+    [
+      { stackIndex: 0, qty: 6 },
+      'Not enough quantity in stack',
+      'game.trade.notEnoughInStack',
+    ],
+  ])('refuses %o', (args, reason, reasonKey) => {
+    expect(game.jettisonCargo(args)).toEqual({
+      success: false,
+      reason,
+      reasonKey,
+      reasonParams: {},
+    });
     expect(game.getShip().cargo[0].qty).toBe(5);
   });
 

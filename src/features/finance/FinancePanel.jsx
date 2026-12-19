@@ -12,6 +12,7 @@ import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { messageText } from '@components/message-text.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
@@ -46,7 +47,9 @@ export function FinancePanel({ onClose }) {
 
   const game = useGame();
   const [message, setMessage] = useState(
-    /** @type {{type: string, text: string}|null} */ (null)
+    /** @type {{type: string, text: import('@components/message-text.js').StoredMessage}|null} */ (
+      null
+    )
   );
 
   // Finance is optional in the save shape; debt and credits never are
@@ -63,7 +66,7 @@ export function FinancePanel({ onClose }) {
         text: t('finance.panel.borrowed', { amount: formatCredits(amount) }),
       });
     } else {
-      setMessage({ type: 'error', text: result.reason });
+      setMessage({ type: 'error', text: result });
     }
   };
 
@@ -82,7 +85,7 @@ export function FinancePanel({ onClose }) {
       else text = t('finance.panel.paid', { amount: paid });
       setMessage({ type: 'info', text });
     } else {
-      setMessage({ type: 'error', text: result.reason });
+      setMessage({ type: 'error', text: result });
     }
   };
 
@@ -293,7 +296,7 @@ export function FinancePanel({ onClose }) {
           <div
             className={`${validationStyles.validationMessage} ${validationStyles[message.type]}`}
           >
-            {message.text}
+            {messageText(t, message.text)}
           </div>
         )}
       </div>

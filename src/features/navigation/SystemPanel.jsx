@@ -182,7 +182,7 @@ export function SystemPanel({
         );
       }
       // The running jump completes itself when its animation ends
-      if (result?.alreadyJumping) return;
+      if (result?.reasonKey === 'game.nav.alreadyJumping') return;
     } catch (error) {
       console.error('Jump failed:', error);
       // Location may already have changed: state updates before the animation

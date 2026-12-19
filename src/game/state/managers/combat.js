@@ -11,6 +11,7 @@ import {
   enginePenalty,
 } from '@game/utils/danger-utils.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
+import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import {
   getLuckyNegateChance,
@@ -67,7 +68,7 @@ export class CombatManager extends BaseManager {
       .getShipCargo()
       .some((stack) => percentLossUnits(stack.qty, CARGO_LOSS_PERCENT) > 0);
     if (choice === 'dump_cargo' && !wouldJettison) {
-      return { valid: false, reason: t('game.combat.nothingToJettison') };
+      return { valid: false, ...refusal('game.combat.nothingToJettison') };
     }
     return { valid: true, reason: null };
   }
@@ -88,7 +89,7 @@ export class CombatManager extends BaseManager {
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
         refused: true,
-        reason: validation.reason,
+        ...reasonOf(validation),
       });
     }
     const stateView = this._buildStateView();

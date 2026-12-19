@@ -731,6 +731,8 @@ describe('ShipManager', () => {
         expect(result).toEqual({
           success: false,
           reason: 'Quantity must be a positive whole number',
+          reasonKey: 'game.trade.invalidQuantity',
+          reasonParams: {},
         });
         expect(state.ship.cargo).toEqual([
           { good: 'ore', qty: 5, buyPrice: 15 },
@@ -752,6 +754,8 @@ describe('ShipManager', () => {
         expect(result).toEqual({
           success: false,
           reason: 'Quantity must be a positive whole number',
+          reasonKey: 'game.trade.invalidQuantity',
+          reasonParams: {},
         });
         expect(state.ship.cargo).toEqual([
           { good: 'grain', qty: 2, buyPrice: 10 },

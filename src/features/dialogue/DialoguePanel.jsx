@@ -6,6 +6,7 @@ import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
+import { messageText } from '@components/message-text.js';
 import { Modal } from '@components/Modal.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -40,7 +41,7 @@ export function DialoguePanel({ npcId, onClose }) {
     /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
   );
   const [pickerError, setPickerError] = useState(
-    /** @type {string|null} */ (null)
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
   // A restarted dialogue invalidates the open picker's choiceIndex
   const [pickerNpcId, setPickerNpcId] = useState(npcId);
@@ -142,7 +143,7 @@ export function DialoguePanel({ npcId, onClose }) {
     });
     if (!result.success) {
       // selectChoice returns no reason when the call throws
-      setPickerError(result.reason || t('app.dialogue.pickerFailed'));
+      setPickerError(result.reason ? result : t('app.dialogue.pickerFailed'));
       return;
     }
     // Picker operations always report a message; the result type is shared
@@ -307,7 +308,7 @@ export function DialoguePanel({ npcId, onClose }) {
             className={`${validationStyles.validationMessage} ${validationStyles.error}`}
             role="alert"
           >
-            {pickerError}
+            {messageText(t, pickerError)}
           </div>
         )}
         {picker && (

@@ -10,6 +10,7 @@ import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
@@ -75,6 +76,13 @@ export class QuestManager extends BaseManager {
     super(capabilities);
     /** @type {Record<string, QuestDefinition>} */
     this.questDefinitions = {};
+  }
+
+  /**
+   * Subscribe to the events this manager reacts to. Called by the coordinator
+   * once every manager exists, so no capability runs during construction.
+   */
+  start() {
     this.capabilities.subscribe(EVENT_NAMES.JUMP_COMPLETED, () =>
       this.onJump()
     );
@@ -140,11 +148,11 @@ export class QuestManager extends BaseManager {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
-      return { success: false, reason: t('game.quest.notFound') };
+      return { success: false, ...refusal('game.quest.notFound') };
     }
 
     if (questState.completedDay != null) {
-      return { success: false, reason: t('game.quest.alreadyComplete') };
+      return { success: false, ...refusal('game.quest.alreadyComplete') };
     }
 
     // The victory stage has no definition, so this also refuses past the
@@ -152,7 +160,7 @@ export class QuestManager extends BaseManager {
     if (!this.canAdvanceQuest(questId)) {
       return {
         success: false,
-        reason: t('game.quest.cannotAdvance', {
+        ...refusal('game.quest.cannotAdvance', {
           quest: questId,
           stage: questState.stage,
         }),
@@ -179,21 +187,21 @@ export class QuestManager extends BaseManager {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
-      return { success: false, reason: t('game.quest.notFound') };
+      return { success: false, ...refusal('game.quest.notFound') };
     }
 
     const currentStage = questState.stage;
     const stageDef = questDef.stages.find((s) => s.stage === currentStage);
     if (!stageDef) {
-      return { success: false, reason: t('game.quest.invalidStage') };
+      return { success: false, ...refusal('game.quest.invalidStage') };
     }
 
     if ((questState.data._rewardsClaimedStage || 0) >= currentStage) {
-      return { success: false, reason: t('game.quest.rewardsClaimed') };
+      return { success: false, ...refusal('game.quest.rewardsClaimed') };
     }
 
     if (!this.checkObjectivesComplete(questId)) {
-      return { success: false, reason: t('game.quest.objectivesIncomplete') };
+      return { success: false, ...refusal('game.quest.objectivesIncomplete') };
     }
 
     if (stageDef.rewards) {
@@ -387,7 +395,7 @@ export class QuestManager extends BaseManager {
   contributeSupply() {
     const goodToDonate = this.findSupplyGood();
     if (!goodToDonate || !this.canContributeSupply()) {
-      return { success: false, reason: t('game.quest.notEligible') };
+      return { success: false, ...refusal('game.quest.notEligible') };
     }
 
     this.capabilities.removeCargoForMission(

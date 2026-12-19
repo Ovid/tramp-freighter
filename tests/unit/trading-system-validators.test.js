@@ -18,7 +18,12 @@ describe('TradingSystem static validators', () => {
 
     it('returns invalid with reason when totalCost exceeds credits', () => {
       const result = TradingSystem.validatePurchase(400, 10, 5, 100);
-      expect(result).toEqual({ valid: false, reason: 'Insufficient credits' });
+      expect(result).toEqual({
+        valid: false,
+        reason: 'Insufficient credits',
+        reasonKey: 'game.trade.insufficientCredits',
+        reasonParams: {},
+      });
     });
 
     it('returns invalid with reason when quantity exceeds cargo space', () => {
@@ -26,6 +31,8 @@ describe('TradingSystem static validators', () => {
       expect(result).toEqual({
         valid: false,
         reason: 'Not enough cargo space',
+        reasonKey: 'game.trade.noCargoSpace',
+        reasonParams: {},
       });
     });
 
@@ -50,18 +57,33 @@ describe('TradingSystem static validators', () => {
     it('returns invalid for negative stackIndex', () => {
       const cargo = [{ qty: 10, good: 'metals' }];
       const result = TradingSystem.validateSale(cargo, -1, 5);
-      expect(result).toEqual({ valid: false, reason: 'Invalid cargo stack' });
+      expect(result).toEqual({
+        valid: false,
+        reason: 'Invalid cargo stack',
+        reasonKey: 'game.trade.invalidStack',
+        reasonParams: {},
+      });
     });
 
     it('returns invalid for stackIndex >= cargo.length', () => {
       const cargo = [{ qty: 10, good: 'metals' }];
       const result = TradingSystem.validateSale(cargo, 1, 5);
-      expect(result).toEqual({ valid: false, reason: 'Invalid cargo stack' });
+      expect(result).toEqual({
+        valid: false,
+        reason: 'Invalid cargo stack',
+        reasonKey: 'game.trade.invalidStack',
+        reasonParams: {},
+      });
     });
 
     it('returns invalid for non-array cargo', () => {
       const result = TradingSystem.validateSale(null, 0, 5);
-      expect(result).toEqual({ valid: false, reason: 'Invalid cargo stack' });
+      expect(result).toEqual({
+        valid: false,
+        reason: 'Invalid cargo stack',
+        reasonKey: 'game.trade.invalidStack',
+        reasonParams: {},
+      });
     });
 
     it('returns invalid when quantity exceeds stack quantity', () => {
@@ -70,6 +92,8 @@ describe('TradingSystem static validators', () => {
       expect(result).toEqual({
         valid: false,
         reason: 'Not enough quantity in stack',
+        reasonKey: 'game.trade.notEnoughInStack',
+        reasonParams: {},
       });
     });
 

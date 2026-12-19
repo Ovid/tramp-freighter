@@ -1,0 +1,62 @@
+# fix-architecture session log
+
+## 2026-12-18 — 2026-12-18-tramp-freighter-architecture-report.md, branch ovid/architecture, from 234249fd
+
+Batch: F-23, S:F-1, F-14, F-6, F-18 (the user asked for all open flaws). Safety net committed in 7cbf579d before any fix. The coverage run found 126 of 127 `reason: t(...)` sites executed; npc.js:403 (`noTips`) can't be reached with the shipped data.
+
+### F-23 A crash in an overlay panel takes down the whole game UI
+
+- **Options:** 1. `ErrorBoundary` gets an optional `onClose`, so the fallback shows the error with a Close button; closable boundaries go around PanelContainer, SystemPanel and DevAdminPanel, and Reload-only ones around NarrativeEventPanel and InstructionsModal. 2. Plain Reload-only boundaries around the same five. The user ran /paad:rethink, then chose 1 with three corrections the rethink found: key each boundary, mount the instructions boundary only while open, and call `onClose()` with no arguments.
+- **Claims that failed:** "each overlay sits in its own conditional, so its boundary resets on close" was false for three of the five. InstructionsModal is always mounted with `isOpen` (`src/App.jsx:650`). `activePanel` switches straight from one panel to another while StationMenu stays up (`src/App.jsx:344-347`, `StationMenu.jsx:110-146`). `viewingSystemId` changes when the player clicks another star (`src/App.jsx:373-375`). The narrative claim was understated: Reload doesn't get out either, because the pending event is saved. A `onClick={onClose}` would have passed the click event as `handleCloseSystemPanel`'s `keepSelection` (`src/App.jsx:384`).
+- **Surprises during the fix:** I gave InstructionsModal a Close, which the approved plan didn't include, and reverted it to Reload-only. With Reload only, mounting it only while open buys nothing, because the player can't close a crashed modal. The safety-net test I wrote (the error text must be visible) ruled out reusing `EncounterErrorBoundary`'s generic toast. That constraint came from the test I wrote, not from the flaw. Amending the fix commit to record its SHA changed the SHA, so the status commit is separate, as in earlier sessions.
+- **Outcome:** fixed in 9b87582a, status recorded in 166142b5. Narrative crash loop logged in `docs/backlog.md`. HUD, RumorAlert, StationMenu, PavonisRun and Epilogue still fall through to the root.
+
+### S:F-1 (details in the git-ignored `paad/security/` file)
+
+- **Options:** 1. guard the named methods; 2. move them into the dev-admin feature. The user ran /paad:rethink, which found a gap in both, then chose a third option it produced: guard every public method only the dev panel uses, and rewire three internal uses.
+- **Claims that failed:** the method list was incomplete, and option 2's stated cost was overstated (specifics in `paad/security/`). The minifier question I had marked as unverified turned out false: the bodies stay in the bundle.
+- **Surprises during the fix:** the full suite runs with the dev flag on, so it can't catch a production caller of a guarded method; that was checked by grep. The tracked rethink log had picked up specifics, which were moved to `paad/security/` before committing.
+- **Outcome:** fixed, see the next `fix(architecture)` commit after a3c84a0b.
+
+### F-14 Construction order relies on late-bound lambdas
+
+- **Options:** 1. move the constructor-time subscriptions into a `start()` the coordinator calls last, plus a source-lock test that no manager constructor calls a capability; 2. two-phase wiring (`wire(caps)` on all 27 managers); 3. a runtime wrapper that throws if a capability runs before construction ends. The user chose 1.
+- **Claims that failed:** the report said order was safe "only because no manager constructor calls a capability". False: `encounter-trigger.js:50,56` and `quest-manager.js:78,81` subscribed in their constructors, which was safe only because the event system is built first (`game-coordinator.js:114`). Also overstated: the risk was a rule nobody wrote down, not a silent failure, because a late-bound call during construction throws a TypeError in every test.
+- **Surprises during the fix:** EncounterTrigger's constructor used the raw `capabilities` argument. `start()` goes through `this.capabilities`, so its `getState` now returns a read-only view, which is enough for the read it does. Subscription order had to be kept by hand (QuestManager first). A commit command with `$(...)` after the commit was blocked by the repo hook.
+- **Outcome:** fixed, see the next `fix(architecture): [F-14]` commit.
+
+### F-6, F-18
+
+Not started: stopped after F-14 for context. Their safety nets are already committed (7cbf579d, plus existing tests).
+
+### Guidance for this config
+
+- Enumerate the scope of a fix from the code being changed (every public method, every constructor, every overlay), not from the finding's examples; three of four fixes this session found the report's or my own list incomplete.
+- Before offering options for a security flaw, note that tracked logs (`paad/logs/`) must stay neutral; the specifics go only in `paad/security/`.
+- For an option that relies on "X resets/unmounts when Y", trace every setter of Y for a non-null to non-null change.
+
+### F-23 follow-up
+
+- The user approved Close for the instructions boundary after the wrap-up. One-line change, with no new test: the modal makes no game calls a test could make throw, and the ErrorBoundary unit test covers Close.
+
+## 2026-12-19 — continued in the same session at the user's request
+
+### F-6 Managers return translated text as the failure result
+
+- **Options:** 1. the key travels with the text (`...refusal(key, params)` gives `reason`, `reasonKey` and `reasonParams`; panels keep the refusal and translate when they draw); 2. a lazy `reason` getter, as `keyedContent` does; 3. results carry only `{key, params}` and the UI translates everything. The user chose 1. When 57 safety-net `toEqual` assertions broke on the added fields, the user ran /paad:rethink, then chose to add the fields to the expected objects (over `toMatchObject` or a revert).
+- **Claims that failed:** "127 sites" was 128. "18 pass-through sites" was 27, plus three helpers that returned bare text (`favorRefusal`, `notHereReason`, `completionBlocker`) and a fourth bare `t()` return inside `completionBlocker`. "57 assertions" was 63: six more sat behind a first failing assertion in the same test. "Every assertion gets `reasonParams: {}`" was false for 8 (an NPC name, an encounter choice). Option 1 said `alreadyJumping` would become a key comparison. The caller now compares the key, but the flag stays because `execute-jump-gate.test.js:23,41` pins it.
+- **Surprises during the fix:** the codemod rewrote the helper itself and dropped a `t` import that was still used. A grouped vitest failure hid an `it.each` whose rows needed different keys (`jettison-cargo.test.js`), and an expected object held in a variable (`info-broker-manager.test.js`). The same English text exists under two keys (`game.trade.invalidStack` and `game.npc.invalidStack`), which is the case for keys. RepairPanel wraps a refusal inside another message, so `messageText` also resolves a refusal nested in params. jscpd ended at 0.95% against a 1.0% threshold.
+- **Outcome:** fixed, see the next `fix(architecture): [F-6]` commit. Open question for the user: drop the `alreadyJumping` flag and its two pinned assertions.
+
+### F-18 Adding a save field touches several hand-kept places
+
+- **Options:** 1. one table of optional save fields (path, check, default) driving both the validator and the loader, plus a test that a new game sets every row; 2. per-slice default factories shared by new game and load; 3. a completeness lock only. The user chose 1.
+- **Claims that failed:** the report named three places; there were four, because `findStructureProblem` (`state-validators.js:587-640` before the fix) had a hand-written check per optional field. I verified before offering options that null can't reach the fills for checked fields (the validator refuses it), so `!x` and `=== undefined` could become one rule. Two fields are the exception: `meta.seed` and `achievements` accept null, which the table marks `nullable`.
+- **Surprises during the fix:** the old fills narrowed the types for tsc, so two later reads (`upgrades`, `npcs`) needed a cast with a comment; CLAUDE.md rules out a silent `??` fallback. Unchecked fields kept their old "any falsy value" fill rule. Moving the checks into per-section calls changes which problem is reported first when a save has several.
+- **Outcome:** fixed, see the next `fix(architecture): [F-18]` commit.
+
+### Guidance for this config (continued session)
+
+- Before calling test failures "only extra fields", read the diffs; vitest's grouped summaries hide values, and a test can hide a second failing assertion behind its first.
+- A codemod over `src/game` must exclude the helper it introduces, and must not drop an import by its own guess of usage; let lint decide.
+- When a safety-net test pins a field a chosen option removes (here `alreadyJumping`), ask before the edit, not after it.

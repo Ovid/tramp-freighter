@@ -45,3 +45,16 @@ export async function initDevMode() {
     return false;
   }
 }
+
+/**
+ * Refuse in a production build. For coordinator methods only the dev admin
+ * panel needs: the panel is stripped from production, and this keeps the
+ * method itself closed too, whoever calls it.
+ *
+ * @param {string} method - Name of the refusing method, for the error
+ */
+export function requireDevBuild(method) {
+  if (!import.meta.env.DEV) {
+    throw new Error(`${method} is available only in development builds`);
+  }
+}

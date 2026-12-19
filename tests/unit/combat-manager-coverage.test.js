@@ -56,10 +56,17 @@ describe('CombatManager coverage', () => {
       expect(manager.validateCombatChoice('dump_cargo')).toEqual({
         valid: false,
         reason: 'Nothing in the hold to jettison',
+        reasonKey: 'game.combat.nothingToJettison',
+        reasonParams: {},
       });
       expect(
         manager.resolveCombatChoice({ threatLevel: 'moderate' }, 'dump_cargo')
-      ).toEqual({ refused: true, reason: 'Nothing in the hold to jettison' });
+      ).toEqual({
+        refused: true,
+        reason: 'Nothing in the hold to jettison',
+        reasonKey: 'game.combat.nothingToJettison',
+        reasonParams: {},
+      });
       expect(capabilities.incrementDangerFlag).not.toHaveBeenCalled();
     });
 

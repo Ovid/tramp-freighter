@@ -48,7 +48,7 @@ describe('mission, quest, NPC, debt and negotiation messages in French', () => {
   it('says an NPC is not here in French', () => {
     const game = createRealGame();
     setLocale('fr');
-    expect(game.npcManager.notHereReason('tanaka_barnards')).toMatch(
+    expect(game.npcManager.notHereReason('tanaka_barnards')?.reason).toMatch(
       /n’est pas là$/
     );
   });

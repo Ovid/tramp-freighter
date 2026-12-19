@@ -24,6 +24,8 @@ describe('encounter and save messages in French', () => {
     expect(game.chooseEncounterOption('fight')).toEqual({
       refused: true,
       reason: 'Aucune rencontre en cours',
+      reasonKey: 'game.danger.noEncounter',
+      reasonParams: {},
     });
   });
 

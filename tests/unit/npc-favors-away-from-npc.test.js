@@ -36,6 +36,8 @@ describe('NPC services away from the NPC', () => {
       maxHullPercent: 0,
       tier: null,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.applyFreeRepair(NPC_ID, 50)).toMatchObject({
       success: false,
@@ -50,14 +52,20 @@ describe('NPC services away from the NPC', () => {
     expect(game.canRequestFavor(NPC_ID, 'loan')).toEqual({
       available: false,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.canRequestFavor(NPC_ID, 'storage')).toEqual({
       available: false,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.requestLoan(NPC_ID)).toEqual({
       success: false,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.state.player.credits).toBe(credits);
   });
@@ -70,6 +78,8 @@ describe('NPC services away from the NPC', () => {
     expect(game.repayLoan(NPC_ID)).toEqual({
       success: false,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(npcState.loanAmount).toBe(500);
     expect(game.state.player.credits).toBe(credits);
@@ -83,11 +93,15 @@ describe('NPC services away from the NPC', () => {
       success: false,
       stored: 0,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.retrieveCargo(NPC_ID, [{ stackIndex: 0, qty: 3 }])).toEqual({
       success: false,
       retrieved: 0,
       reason: NOT_HERE,
+      reasonKey: 'game.npc.notHere',
+      reasonParams: { name: 'Wei Chen' },
     });
     expect(game.state.ship.cargo).toEqual([
       { good: 'grain', qty: 5, buyPrice: 10 },

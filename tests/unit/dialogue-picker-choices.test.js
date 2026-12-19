@@ -66,6 +66,8 @@ describe('Dialogue engine picker choices', () => {
     expect(result).toEqual({
       success: false,
       reason: 'Nothing selected',
+      reasonKey: 'game.npc.nothingSelected',
+      reasonParams: {},
       display: null,
     });
     expect(npcState.rep).toBe(repBefore);
@@ -137,7 +139,12 @@ describe('Dialogue engine picker choices', () => {
       selections: [],
     });
 
-    expect(result).toEqual({ success: false, reason: 'Nothing selected' });
+    expect(result).toEqual({
+      success: false,
+      reason: 'Nothing selected',
+      reasonKey: 'game.npc.nothingSelected',
+      reasonParams: {},
+    });
     expect(game.getDialogueState()).toEqual(before);
     expect(emitted).not.toHaveBeenCalled();
   });

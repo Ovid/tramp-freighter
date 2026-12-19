@@ -54,7 +54,12 @@ function gameWith(data = PIRATE) {
 describe('chooseEncounterOption', () => {
   it('is refused when no encounter is open', () => {
     const result = createTestGame().chooseEncounterOption('fight');
-    expect(result).toEqual({ refused: true, reason: expect.any(String) });
+    expect(result).toEqual({
+      refused: true,
+      reason: expect.any(String),
+      reasonKey: 'game.danger.noEncounter',
+      reasonParams: {},
+    });
     expect(result.reason).toMatch(/no encounter/i);
   });
 

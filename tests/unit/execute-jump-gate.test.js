@@ -18,6 +18,8 @@ describe('executeJump while a jump animation plays', () => {
     expect(result).toEqual({
       success: false,
       reason: 'Already jumping',
+      reasonKey: 'game.nav.alreadyJumping',
+      reasonParams: {},
       alreadyJumping: true,
     });
     expect(state.player.currentSystem).toBe(location);

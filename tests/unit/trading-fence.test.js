@@ -122,6 +122,8 @@ describe('Fence quotes and sales', () => {
     expect(game.fenceGood(0, 13)).toEqual({
       success: false,
       reason: 'Not enough quantity in stack',
+      reasonKey: 'game.trade.notEnoughInStack',
+      reasonParams: {},
     });
     expect(game.getPlayer().credits).toBe(credits);
     expect(game.state.player.factions.authorities).toBe(0);

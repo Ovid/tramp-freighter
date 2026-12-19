@@ -79,7 +79,12 @@ describe('Lucky Ship and mechanical failures', () => {
         type,
         'lucky'
       );
-      expect(result).toEqual({ refused: true, reason: expect.any(String) });
+      expect(result).toEqual({
+        refused: true,
+        reason: expect.any(String),
+        reasonKey: 'game.ship.failure.luckDidNotUndo',
+        reasonParams: {},
+      });
     }
   );
 
@@ -107,6 +112,8 @@ describe('Lucky Ship and mechanical failures', () => {
     expect(result).toEqual({
       refused: true,
       reason: expect.any(String),
+      reasonKey: 'game.ship.failure.luckDidNotUndo',
+      reasonParams: {},
     });
   });
 });

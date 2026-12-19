@@ -13,6 +13,8 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { requireDevBuild } from '@game/utils/dev-mode.js';
+import { refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
@@ -238,7 +240,7 @@ export class GameCoordinator {
       validateJump: (
         /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
       ) => this.navigationSystem.validateJump(...args),
-      updateFuel: (value) => this.updateFuel(value),
+      updateFuel: (value) => this.shipManager.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
       withTimeChecksHeld: (work) =>
@@ -601,14 +603,15 @@ export class GameCoordinator {
       subscribe: this.subscribe.bind(this),
     });
     // Routed through the facade, not the managers, so an outcome goes through
-    // the same entry points as every other caller.
+    // the same entry points as every other caller. The raw fuel, credit and
+    // debt setters are the exception: the facade's copies are dev-build only.
     this.outcomeManager = new OutcomeManager({
       getState: requireView,
-      updateFuel: (...args) => this.updateFuel(...args),
+      updateFuel: (...args) => this.shipManager.updateFuel(...args),
       getFuelCapacity: () => this.getFuelCapacity(),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
-      updateCredits: (...args) => this.updateCredits(...args),
-      updateDebt: (...args) => this.updateDebt(...args),
+      updateCredits: (...args) => this.stateManager.updateCredits(...args),
+      updateDebt: (...args) => this.debtManager.updateDebt(...args),
       updateCargo: (...args) => this.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
       clearHiddenCargo: () => this.clearHiddenCargo(),
@@ -665,6 +668,11 @@ export class GameCoordinator {
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
     });
+
+    // Every manager exists now, so capabilities may run. Quest docking work
+    // subscribes first, as it did when it subscribed during construction.
+    this.questManager.start();
+    this.encounterTriggerManager.start();
   }
 
   /**
@@ -726,26 +734,31 @@ export class GameCoordinator {
 
   /** @type {ShipManager['addQuirk']} */
   addQuirk(quirkId) {
+    requireDevBuild('addQuirk');
     return this.shipManager.addQuirk(quirkId);
   }
 
   /** @type {ShipManager['removeQuirk']} */
   removeQuirk(quirkId) {
+    requireDevBuild('removeQuirk');
     return this.shipManager.removeQuirk(quirkId);
   }
 
   /** @type {ShipManager['addUpgrade']} */
   addUpgrade(upgradeId) {
+    requireDevBuild('addUpgrade');
     return this.shipManager.addUpgrade(upgradeId);
   }
 
   /** @type {ShipManager['removeUpgrade']} */
   removeUpgrade(upgradeId) {
+    requireDevBuild('removeUpgrade');
     return this.shipManager.removeUpgrade(upgradeId);
   }
 
   /** @type {ShipManager['addToCargoArray']} */
   addToCargoArray(cargoArray, sourceStack, qty) {
+    requireDevBuild('addToCargoArray');
     return this.shipManager.addToCargoArray(cargoArray, sourceStack, qty);
   }
 
@@ -1000,16 +1013,19 @@ export class GameCoordinator {
 
   /** @type {StateManager['updateCredits']} */
   updateCredits(newCredits) {
+    requireDevBuild('updateCredits');
     return this.stateManager.updateCredits(newCredits);
   }
 
   /** @type {DebtManager['updateDebt']} */
   updateDebt(newDebt) {
+    requireDevBuild('updateDebt');
     return this.debtManager.updateDebt(newDebt);
   }
 
   /** @type {ShipManager['updateFuel']} */
   updateFuel(newFuel) {
+    requireDevBuild('updateFuel');
     return this.shipManager.updateFuel(newFuel);
   }
 
@@ -1020,6 +1036,7 @@ export class GameCoordinator {
 
   /** @type {NavigationManager['updateLocation']} */
   updateLocation(newSystemId) {
+    requireDevBuild('updateLocation');
     return this.navigationManager.updateLocation(newSystemId);
   }
 
@@ -1059,8 +1076,9 @@ export class GameCoordinator {
    * a jump animation is playing.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string|null, alreadyJumping?: true}>}
-   *   alreadyJumping marks the refusal, so the caller doesn't finish the jump
+   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
+   *   The game.nav.alreadyJumping key marks the refusal, so the caller doesn't
+   *   finish the jump; alreadyJumping says the same
    *   that is still animating
    */
   async executeJump(targetSystemId) {
@@ -1069,7 +1087,7 @@ export class GameCoordinator {
     if (this.isAnimating()) {
       return {
         success: false,
-        reason: t('game.nav.alreadyJumping'),
+        ...refusal('game.nav.alreadyJumping'),
         alreadyJumping: true,
       };
     }
@@ -1089,16 +1107,19 @@ export class GameCoordinator {
 
   /** @type {StateManager['setCredits']} */
   setCredits(amount) {
+    requireDevBuild('setCredits');
     return this.stateManager.setCredits(amount);
   }
 
   /** @type {DebtManager['setDebt']} */
   setDebt(amount) {
+    requireDevBuild('setDebt');
     return this.debtManager.setDebt(amount);
   }
 
   /** @type {ShipManager['setFuel']} */
   setFuel(amount) {
+    requireDevBuild('setFuel');
     return this.shipManager.setFuel(amount);
   }
 
@@ -1283,6 +1304,7 @@ export class GameCoordinator {
 
   /** @type {NPCManager['setNpcRep']} */
   setNpcRep(npcId, value) {
+    requireDevBuild('setNpcRep');
     this.npcManager.setNpcRep(npcId, value);
   }
 
@@ -1806,6 +1828,7 @@ export class GameCoordinator {
 
   /** @type {ShipManager['updateHiddenCargo']} */
   updateHiddenCargo(newHiddenCargo) {
+    requireDevBuild('updateHiddenCargo');
     return this.shipManager.updateHiddenCargo(newHiddenCargo);
   }
 
@@ -1920,6 +1943,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['setKarma']} */
   setKarma(value) {
+    requireDevBuild('setKarma');
     this.dangerManager.setKarma(value);
   }
 
@@ -1935,6 +1959,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['setFactionRep']} */
   setFactionRep(faction, value) {
+    requireDevBuild('setFactionRep');
     this.dangerManager.setFactionRep(faction, value);
   }
 
@@ -2280,6 +2305,7 @@ export class GameCoordinator {
   // narratives; the dev panel triggers each encounter type directly.
   /** @type {NavigationManager['updateLocation']} */
   devTeleport(systemId) {
+    requireDevBuild('devTeleport');
     this.navigationManager.updateLocation(systemId);
   }
 }

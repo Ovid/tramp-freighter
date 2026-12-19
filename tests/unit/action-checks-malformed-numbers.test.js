@@ -24,6 +24,8 @@ describe('action checks refuse malformed numbers', () => {
     expect(game.validateSell(0.5, 1)).toEqual({
       valid: false,
       reason: 'Invalid cargo stack',
+      reasonKey: 'game.trade.invalidStack',
+      reasonParams: {},
     });
   });
 

@@ -44,6 +44,8 @@ describe('buyGood charges the market price and checks its quantity', () => {
     expect(result).toEqual({
       success: false,
       reason: 'This good has no market price',
+      reasonKey: 'game.trade.noMarketPrice',
+      reasonParams: {},
     });
     expect(game.state).toEqual(before);
   });

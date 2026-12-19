@@ -14,9 +14,9 @@ import {
   restrictedGoods,
 } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { refusal } from '@game/utils/refusal.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { assertFaction, standingChange } from '@game/utils/standing.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -459,7 +459,7 @@ export class DangerManager extends BaseManager {
    */
   chooseEncounterOption(choice) {
     const open = this.getOpenEncounter();
-    if (!open) return { refused: true, reason: t('game.danger.noEncounter') };
+    if (!open) return { refused: true, ...refusal('game.danger.noEncounter') };
     try {
       return this._routeChoice(open, choice);
     } catch (error) {
@@ -508,7 +508,10 @@ export class DangerManager extends BaseManager {
   _routePirate(open, data, choice) {
     const { phase } = open;
     if (!PIRATE_PHASE_CHOICES[phase].includes(choice)) {
-      return { refused: true, reason: t('game.danger.notAChoice', { choice }) };
+      return {
+        refused: true,
+        ...refusal('game.danger.notAChoice', { choice }),
+      };
     }
     const pirate = data.encounter;
     const caps = this.capabilities;
@@ -517,7 +520,7 @@ export class DangerManager extends BaseManager {
       if (choice === 'fight') return this._enterPhase('combat');
       if (choice === 'negotiate') {
         if (open.escalated) {
-          return { refused: true, reason: t('game.danger.doneTalking') };
+          return { refused: true, ...refusal('game.danger.doneTalking') };
         }
         return this._enterPhase('negotiation');
       }
