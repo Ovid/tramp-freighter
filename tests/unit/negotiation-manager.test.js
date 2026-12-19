@@ -148,7 +148,7 @@ describe('NegotiationManager', () => {
       expect(result.costs.credits).toBe(750);
     });
 
-    it('asks for and states only the credits held when short of the reduced demand', () => {
+    it("treats a purse short of the reduced demand as can't pay", () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 300;
@@ -159,8 +159,8 @@ describe('NegotiationManager', () => {
         0
       );
 
-      expect(result.costs.credits).toBe(300);
-      expect(result.descriptionParams.amount.params.amount).toBe(300);
+      expect(result.costs.credits).toBeUndefined();
+      expect(result).toEqual(gsm.negotiationManager.resolveCannotPayPirates());
     });
 
     it('returns failure with empty costs on RNG failure', () => {

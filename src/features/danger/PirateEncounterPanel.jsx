@@ -364,13 +364,14 @@ export function PirateEncounterPanel({
                         demand: demandPercent,
                       })
                     : t('danger.pirate.counterCredits', {
-                        credits: formatCredits(
-                          game.previewTakenCosts({
-                            credits: counterProposalCredits(),
-                          }).credits
-                        ),
+                        credits: formatCredits(counterProposalCredits()),
                       })}
                 </div>
+                {!counterTakesCargo && (
+                  <div className={`${styles.consequence} ${styles.failure}`}>
+                    {t('danger.pirate.cantPay')}
+                  </div>
+                )}
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {t('danger.pirate.failureLine', {
                     text: counterProposalFailureText(threatLevel),

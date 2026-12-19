@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { act, render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
 import { NegotiationPanel } from '@features/danger/NegotiationPanel.jsx';
 import { PirateEncounterPanel } from '@features/danger/PirateEncounterPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -12,8 +12,8 @@ const encounter = {
   threatLevel: 'moderate',
 };
 
-// With no trade cargo a won counter-proposal takes credits, and a purse
-// short of the reduced demand gives up only what it holds
+// With no trade cargo a won counter-proposal asks for the full reduced
+// demand, and a purse short of it gets the kidnap/damage resolution
 function shortPurseGame() {
   const game = createRealGame();
   game.state.ship.cargo = [];
@@ -21,35 +21,37 @@ function shortPurseGame() {
   return game;
 }
 
+/** The can't-pay line inside the option that shows the counter demand */
+function counterOptionShows(cantPayText, counterText) {
+  return screen
+    .getAllByText(cantPayText)
+    .some((el) => el.closest('button')?.textContent.includes(counterText));
+}
+
 describe('counter-proposal credits line', () => {
   afterEach(cleanup);
 
-  it('PirateEncounterPanel shows the credits a short purse can give', () => {
+  it("PirateEncounterPanel shows the reduced demand and what can't paying costs", () => {
     render(<PirateEncounterPanel encounter={encounter} onChoice={() => {}} />, {
       wrapper: createWrapper(shortPurseGame()),
     });
     expect(
-      screen.getByText('Success: Reduced credit demand (₡300)')
-    ).toBeInTheDocument();
+      counterOptionShows(
+        "If you can't pay: pirates may kidnap a passenger or damage the ship",
+        'Success: Reduced credit demand (₡750)'
+      )
+    ).toBe(true);
   });
 
-  it('NegotiationPanel shows the credits a short purse can give', () => {
+  it("NegotiationPanel shows the reduced demand and what can't paying costs", () => {
     render(<NegotiationPanel encounter={encounter} onChoice={() => {}} />, {
       wrapper: createWrapper(shortPurseGame()),
     });
     expect(
-      screen.getByText('Reduced credit demand (₡300)')
-    ).toBeInTheDocument();
-  });
-
-  it('NegotiationPanel redraws the line when the purse changes', () => {
-    const game = shortPurseGame();
-    render(<NegotiationPanel encounter={encounter} onChoice={() => {}} />, {
-      wrapper: createWrapper(game),
-    });
-    act(() => game.updateCredits(200));
-    expect(
-      screen.getByText('Reduced credit demand (₡200)')
-    ).toBeInTheDocument();
+      counterOptionShows(
+        'Pirates may kidnap a passenger or damage the ship',
+        'Reduced credit demand (₡750)'
+      )
+    ).toBe(true);
   });
 });

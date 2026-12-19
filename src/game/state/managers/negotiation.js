@@ -117,7 +117,9 @@ export class NegotiationManager extends BaseManager {
    * Resolve counter-proposal negotiation choice
    *
    * Success rate: 60% base chance + karma modifier
-   * Success: 10% cargo payment instead of full demand
+   * Success: 10% cargo payment instead of full demand, or reduced credits
+   *   when there is no trade cargo; a player who can't pay those gets the
+   *   kidnap/damage resolution
    * Failure: +10% enemy strength increase, forces combat
    *
    * @param {PirateEncounter} encounter
@@ -144,12 +146,12 @@ export class NegotiationManager extends BaseManager {
         };
       }
 
-      // Unlike the full demand, the reduced one is taken even from a short
-      // purse: it asks for what is there, so the sentence states what is paid
-      const reducedCredits = Math.min(
-        counterProposalCredits(),
-        this.capabilities.getCredits()
-      );
+      const reducedCredits = counterProposalCredits();
+      // As with the full demand, a purse that can't cover it gets the
+      // kidnap/damage resolution
+      if (this.capabilities.getCredits() < reducedCredits) {
+        return this.resolveCannotPayPirates();
+      }
       return {
         success: true,
         costs: {

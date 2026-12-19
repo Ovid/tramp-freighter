@@ -115,7 +115,7 @@ describe('Danger Edge Cases', () => {
   // ---------- Negotiation edge cases ----------
 
   describe('Negotiation edge cases', () => {
-    it('counter-proposal with no cargo AND low credits falls through to credit payment path', () => {
+    it("counter-proposal with no cargo AND low credits gets the can't-pay resolution", () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 5;
@@ -127,9 +127,9 @@ describe('Danger Edge Cases', () => {
         0
       );
 
-      // No cargo => reduced credit payment, capped at the 5 held
-      expect(result.success).toBe(true);
-      expect(result.costs.credits).toBe(5);
+      // No cargo and 5 credits can't cover the reduced demand
+      expect(result.success).toBe(false);
+      expect(result.costs.credits).toBeUndefined();
       expect(result.costs.cargoPercent).toBeUndefined();
     });
 
