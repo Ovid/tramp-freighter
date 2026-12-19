@@ -8,6 +8,7 @@ import { STATS_SNAPSHOT_EVENTS } from '@game/state/game-coordinator.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
+import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
@@ -19,6 +20,7 @@ import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
+import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 
@@ -75,6 +77,8 @@ describe('each facade getter event list re-renders on each of its events', () =>
     REPAIR_DISPLAY_EVENTS,
     TRADE_DISPLAY_EVENTS,
     TAKEN_COSTS_EVENTS,
+    REFUEL_DISPLAY_EVENTS,
+    CURRENT_NARRATIVE_EVENTS,
   };
   const cases = Object.entries(lists).flatMap(([name, list]) =>
     list.map((event) => [name, event, list])
@@ -92,6 +96,31 @@ describe('each facade getter event list re-renders on each of its events', () =>
 });
 
 describe('a getter result refreshes when one thing it reads changes', () => {
+  it('the stats snapshot counts the day as it passes', () => {
+    const game = setup(
+      STATS_SNAPSHOT_EVENTS,
+      (g) => g.getStatsSnapshot().daysElapsed
+    );
+    const before = shown();
+
+    act(() => game.updateTime(before + 1));
+
+    expect(shown()).toBe(before + 1);
+  });
+
+  it('the refuel limit follows the fuel in the tank', () => {
+    const game = setup(
+      REFUEL_DISPLAY_EVENTS,
+      (g) => g.getMaxRefuel(),
+      (g) => g.updateFuel(50)
+    );
+    const before = shown();
+
+    act(() => game.updateFuel(60));
+
+    expect(shown()).toBeLessThan(before);
+  });
+
   it("the Cole favor preview follows Cole's standing", () => {
     const game = setup(COLE_FAVOR_PREVIEW_EVENTS, (g) =>
       g.previewColeFavorFailure(true)
