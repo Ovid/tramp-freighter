@@ -195,7 +195,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** `useInGameEvent` checks for a game with the new `assertGameLoaded()`, which returns nothing. Wider than reported: `requireState()` was not the UI's only route to writable state. The coordinator's managers are public fields, and each manager's `capabilities.getOwnState()` returns a live slice. A new lint rule, `COORDINATOR_INTERNALS_IN_UI`, bans `requireState()`, `game.state`, a `*Manager` field read through `game`, `useGame()` or `props.game`, and any `.capabilities` in UI files. It is in both the UI block and the dev-admin block, which replaces the rule's list. `lint-locks.test.js` checks 42 cases that must fail and 3 that must pass. No UI code broke the rule. The ownership table now gives NavigationManager `player.pendingArrival`. `requireState` itself stays public, since the coordinator and 270-odd test files use the root.
 - **Status date:** 2026-12-19 22:15 UTC
-- **Status commit:** PENDING
+- **Status commit:** 6cb2300b
 
 ### [F-10] `getOwnState` is a fresh wrapper for some managers and the live slice for others
 - **Category:** 6 Leaky abstractions
