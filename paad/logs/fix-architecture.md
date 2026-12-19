@@ -190,4 +190,4 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Options:** delegated ("fix all of them"). Save notice: a cooldown like the unexpected-error one, with the check shared through a new `inCooldown` in `clock.js`. Dialogue: I planned to route a throwing action through `reportUnexpectedError`, then rejected it, because the action already shows an inline warning (a frozen safety-net case) and the player would be told twice. I documented the difference at the catch instead. Prefix: held for the user (below).
 - **Claims that failed:** the report treats the dialogue difference as inconsistent. The two paths have different places to tell the player, so it was only undocumented.
 - **Surprises during the fix:** `game-constants-values.test.js` pins every exported constant against a frozen fixture, so the new constant needed a fixture entry. The prefix part would change two asserted log strings in the safety net (`event-system-manager.test.js`), which the skill reserves for the user.
-- **Outcome:** partly fixed, PENDING.
+- **Outcome:** partly fixed, 44a488b6.
