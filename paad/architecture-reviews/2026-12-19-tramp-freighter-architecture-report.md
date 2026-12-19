@@ -348,7 +348,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** `tests/unit/path-aliases-agree.test.js` checks that `jsconfig.json` and `knip.json` declare the same aliases as `shared-config.js`, which Vite and Vitest read. The three copies stay, because each tool reads only its own file: with `paths` removed from `knip.json`, knip reported 19 used files as unused.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** a5f36262
 
 ## Coverage Checklist
 

@@ -131,4 +131,11 @@ Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-w
 - **Options:** (1) a sync test over all three declarations — chosen; (2) turn `knip.json` into `knip.config.js` and import the aliases from `shared-config.js`, which still needs the test for `jsconfig.json` and adds a config format — rejected; (3) drop `paths` from `knip.json` on the theory that knip reads `jsconfig.json` — disproved: knip then reported 19 used files as unused. I chose; the user had delegated the choice.
 - **Claims that failed:** none. ESLint mentions the aliases only in a message (`eslint.config.mjs:47, 57`), so it is not a fourth copy.
 - **Surprises during the fix:** none. Changing the `@css` target in `knip.json` made the test fail, as intended.
+- **Outcome:** fixed, a5f36262.
+
+### S:F-1 — details in `paad/security/` (not committed)
+
+- **Options:** (1) whole-credit checks on the debt actions, and range checks on fuel that refuse values outside the range, NaN included, while fractions still pass — chosen; (2) the `isPositiveWholeNumber` check everywhere — rejected, because fuel is fractional, as a top-off refuel and a jump's update show (safety net 182cf1bc). I chose; the user had delegated the choice.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. A new catalog key, `game.debt.invalidDraw`, was added in en and fr.
 - **Outcome:** fixed, PENDING.
