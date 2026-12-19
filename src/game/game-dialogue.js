@@ -81,6 +81,7 @@ const PICKER_OPERATIONS = {
  * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {string} npcId - NPC identifier for NPC-specific data
  * @returns Context object with data properties and action callbacks
+ * @internal
  */
 export function buildDialogueContext(game, npcId) {
   const player = game.getPlayer();

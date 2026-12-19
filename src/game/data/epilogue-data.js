@@ -7,7 +7,10 @@ import { t } from '@i18n/index.js';
  */
 /** @typedef {{condition: EpilogueCondition|null, textKey: import('@i18n/index.js').MessageKey, art?: string}} EpilogueVariant */
 
-/** @type {{sections: Array<{id: string, variants: EpilogueVariant[]}>}} */
+/**
+ * @type {{sections: Array<{id: string, variants: EpilogueVariant[]}>}}
+ * @internal
+ */
 export const EPILOGUE_CONFIG = {
   sections: [
     {

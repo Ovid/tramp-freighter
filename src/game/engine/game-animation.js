@@ -18,6 +18,7 @@ import { createStarTexture } from './stars.js';
  *
  * Calculates appropriate animation durations based on distance and configuration.
  * Ensures animations feel appropriate for the game's pacing.
+ * @internal
  */
 export class AnimationTimingCalculator {
   /**

@@ -27,6 +27,7 @@
  */
 
 // Re-export validation functions from dedicated validation module
+/** @internal */
 export {
   validateDialogueChoice,
   validateDialogueNode,
@@ -54,6 +55,7 @@ import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from './dialogue/yumi-tanaka.js';
 import { ZARA_OSMAN_DIALOGUE } from './dialogue/zara-osman.js';
 
 // Re-export individual dialogue trees
+/** @internal */
 export {
   CAPTAIN_VASQUEZ_DIALOGUE,
   DR_SARAH_KIM_DIALOGUE,

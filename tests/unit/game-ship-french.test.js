@@ -6,8 +6,8 @@ import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { starKind } from '@game/utils/star-systems.js';
 import { formatFailedJob } from '@game/mission-text.js';
-import { eventTimeLeft, pluralizeUnit } from '@game/utils/string-utils.js';
-import { setLocale } from '@i18n/index.js';
+import { eventTimeLeft } from '@game/utils/string-utils.js';
+import { setLocale, t } from '@i18n/index.js';
 
 import { createRealGame, outcomeText } from '../test-utils.js';
 
@@ -84,7 +84,7 @@ describe('ship, trade and navigation messages in French', () => {
 
   it('star kinds, units, event time and dates', () => {
     expect(starKind('M5')).toBe('naine rouge');
-    expect(nbsp(pluralizeUnit(2))).toBe('2 unités');
+    expect(nbsp(t('cargo.units', { count: 2 }))).toBe('2 unités');
     expect(nbsp(eventTimeLeft({ endDay: 12 }, 10))).toBe('2 jours restants');
     expect(gameDayToDate(0)).toBe('20/06/2167');
   });

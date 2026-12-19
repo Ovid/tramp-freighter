@@ -1,6 +1,6 @@
 {
   "entry": ["tests/fixtures/console-net/*.js"],
-  "project": ["src/**/*.{js,jsx}", "tests/**/*.{js,jsx}"],
+  "project": ["src/**/*.{js,jsx}!", "tests/**/*.{js,jsx}"],
   "paths": {
     "@/*": ["./src/*"],
     "@components/*": ["./src/components/*"],

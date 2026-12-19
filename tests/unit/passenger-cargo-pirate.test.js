@@ -7,7 +7,7 @@ import { SeededRandom } from '../../src/game/utils/seeded-random.js';
 import { generatePassengerMission } from '../../src/game/mission-generator.js';
 import { missionText } from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';
-import { pluralizeUnit } from '../../src/game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 import {
   createTestGame,
   TEST_STAR_DATA,
@@ -395,13 +395,13 @@ describe('Passenger Display Bugs', () => {
 
   describe('Bug 4: singular/plural units grammar', () => {
     it('should return "unit" for singular values', () => {
-      expect(pluralizeUnit(1)).toBe('1 unit');
+      expect(t('cargo.units', { count: 1 })).toBe('1 unit');
     });
 
     it('should return "units" for plural values', () => {
-      expect(pluralizeUnit(2)).toBe('2 units');
-      expect(pluralizeUnit(0)).toBe('0 units');
-      expect(pluralizeUnit(50)).toBe('50 units');
+      expect(t('cargo.units', { count: 2 })).toBe('2 units');
+      expect(t('cargo.units', { count: 0 })).toBe('0 units');
+      expect(t('cargo.units', { count: 50 })).toBe('50 units');
     });
   });
 });

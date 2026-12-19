@@ -50,6 +50,7 @@ function pickWeightedDestination(reachable, rng) {
  * @param {number} maxHops - Maximum number of jumps
  * @param {import('@game/state/game-state').StarSystem[]} starData - Star data, for travel times
  * @returns {ReachableSystem[]} Sorted by hop count, then system ID
+ * @internal
  */
 export function getReachableSystems(systemId, wormholeData, maxHops, starData) {
   return getWormholeGraph(starData, wormholeData).getReachableSystems(
@@ -119,6 +120,7 @@ function routeSaturation(completionHistory, fromSystem, toSystem, currentDay) {
  * @param {CompletionHistory} [completionHistory]
  * @param {number} [currentDay]
  * @returns {(import('@game/state/game-state').Mission & PaidReward)|null}
+ * @internal
  */
 export function generateCargoRun(
   fromSystem,
@@ -228,6 +230,7 @@ function generatePersonName(rng) {
  * @param {CompletionHistory} [completionHistory]
  * @param {number} [currentDay]
  * @returns {(import('@game/state/game-state').PassengerMission & PaidReward)|null}
+ * @internal
  */
 export function generatePassengerMission(
   fromSystem,

@@ -46,16 +46,6 @@ export function capitalizeFirst(str) {
 }
 
 /**
- * A quantity of cargo in the active language: "1 unit", "3 units"
- *
- * @param {number} count - The quantity
- * @returns {string}
- */
-export function pluralizeUnit(count) {
-  return t('cargo.units', { count });
-}
-
-/**
  * A number of days in the active language: "1 day", "3 days", "0 jour"
  *
  * @param {number} count

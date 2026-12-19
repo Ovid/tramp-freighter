@@ -96,4 +96,11 @@ Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-w
 - **Options:** (1) point both texts at `event-names.js`. This was the only option, and the user chose it.
 - **Claims that failed:** none. Only `event-system.js:66` and `:140` were stale in `src/`. `docs/plans/` also mentions `constants.js`, but those are historical records.
 - **Surprises during the fix:** none.
+- **Outcome:** fixed, 7949ca51.
+
+### F-22 — knip counts tests as project files, so exports used only by tests pass
+
+- **Options:** (1) a second, production knip pass, with `@internal` on each export kept for tests — chosen; (2) the production pass plus `ignoreExportsUsedInFile`, a one-line config change, rejected because it also hides exports that are needlessly exported; (3) delete `pluralizeUnit` only, rejected because it leaves the gap open. I chose; the user had delegated the choice.
+- **Claims that failed:** the report's scope was too narrow. `knip --production` with `src` marked production reports 54 test-only exports, not just `pluralizeUnit`. `pluralizeUnit` is the only one with no use in `src`. The other 53 are used in their own file, and 15 of them are re-exports in the `dialogue-trees.js` barrel. Plain `knip --production` with the old config reports nothing at all, because project files need the `!` suffix for production mode.
+- **Surprises during the fix:** `@internal` works on a whole `export { … } from` block, so the barrel needed no rewrite. The `cargo.units` key is still used by three panels, so I kept the tests of its plural rule and pointed them at the key.
 - **Outcome:** fixed, PENDING.

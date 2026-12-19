@@ -264,7 +264,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** Both texts now name `src/game/event-names.js`. These were the only two such references in `src/`; the `docs/plans/` mentions are historical records and were left alone.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** 7949ca51
 
 ### [F-18] `state-validators.js` mixes five jobs that both runtime and load depend on
 - **Category:** 11 Low cohesion
@@ -300,6 +300,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `pluralizeUnit` has no caller in `src` and survives only because two tests import it. Structural only.
 - **Evidence:** `knip.json:3` (`"project": ["src/**/*.{js,jsx}", "tests/**/*.{js,jsx}"]`); `src/game/utils/string-utils.js:54` (`export function pluralizeUnit`)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Wider than reported: knip in production mode found 54 exports that only tests use, not one. `knip.json` marks `src` as production code, and `npm run knip` now runs a second, production pass (`knip --production`), which ignores tests. `pluralizeUnit` was the only dead one and is deleted; its tests now check the `cargo.units` catalog key directly. The other 53 are used in their own file and exported for tests, and are tagged `@internal`, which the production pass skips. A new export that only tests use now fails `make all` until it is tagged or used. DEVELOPMENT.md says so.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-23] Many test files still mock internal modules
 - **Category:** 32 Missing or inadequate test coverage for critical paths

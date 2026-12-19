@@ -22,7 +22,10 @@ const NEWS_SIGN_OFF = 'news.snippet.signOff';
  * - Never mention Tanaka, Delta Pavonis, wormholes, or named NPCs.
  * A test checks both rules.
  */
-/** @type {MessageKey[]} */
+/**
+ * @type {MessageKey[]}
+ * @internal
+ */
 export const NEWS_SNIPPET_KEYS = [
   'news.snippet.tradeDisputes',
   'news.snippet.solAssembly',
