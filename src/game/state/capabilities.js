@@ -256,7 +256,8 @@
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => string[]} getShipQuirks
- *   Needed for smooth_talker quirk check in modifyRep
+ * @property {() => string[]} getShipUpgrades
+ *   With getShipQuirks, scales reputation gains (npcRepGain)
  * @property {function(): number} getCargoRemaining
  * @property {function(): number} getCurrentSystem
  * @property {() => Record<string, boolean>} getNarrativeFlags

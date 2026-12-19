@@ -110,4 +110,11 @@ Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-w
 - **Options:** (1) use `refusal()` with a ternary over the two keys and widen the lock regex to `reason:\s*[^,;}]*?\bt\(` — chosen, and it was the only option that fixes both halves of the flaw.
 - **Claims that failed:** none. With the regex widened, it flags only `mission.js`.
 - **Surprises during the fix:** the `t` import in `mission.js` became unused, and lint caught it.
+- **Outcome:** fixed, 399a4ff6.
+
+### F-13 — `npcRepGain` bypasses the effect catalogue's rule and reads quirks only
+
+- **Options:** (1) give NPCManager `getShipUpgrades` and pass the upgrades to `getShipEffect` — chosen, the smallest change that follows the existing pattern; (2) replace every quirks-plus-upgrades pair with one `getShipEffect(key)` capability, so no manager can forget upgrades — not chosen, because it changes six managers for a rule they already follow. I chose; the user had delegated the choice.
+- **Claims that failed:** "Every other effect reads both quirks and upgrades" is overstated in form, but it holds in effect. `fuelConsumption`, `hullDegradation` and `lifeSupportDrain` read upgrades in `ship-capabilities.js:26-33` and quirks separately in `ShipManager.applyQuirkModifiers` (`ship.js:105`), and navigation applies both. So no other effect drops upgrades.
+- **Surprises during the fix:** no real upgrade carries `npcRepGain`, and the test may not `vi.mock` constants. So the test sets the effect on `extended_tank`'s effects object and deletes it in `afterEach`.
 - **Outcome:** fixed, PENDING.

@@ -185,6 +185,7 @@ export class GameCoordinator {
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipQuirks: () => this.requireState().ship.quirks,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
       getCargoRemaining: () => this.shipManager.getCargoRemaining(),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getNarrativeFlags: () => this.getNarrativeFlags(),

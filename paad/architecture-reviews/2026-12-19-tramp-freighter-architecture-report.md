@@ -133,7 +133,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** The board-full refusal is now `refusal(key)`, choosing between the two keys, so it carries `reasonKey`, and `messageText` draws it in the active language after a switch. The lock in `refusal-keys.test.js` now matches a `t(` anywhere in the `reason:` value up to the next `,`, `;` or `}`, so it catches a ternary too; widened, it flagged this site and no other.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** 399a4ff6
 
 ### [F-3] Encounter outcome text is translated in the managers and held in React state
 - **Category:** 13 Inconsistent boundaries
@@ -232,6 +232,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Every other effect reads both quirks and upgrades; `npcRepGain` reads quirks only. An upgrade given `npcRepGain` would be listed by `formatShipEffects` but never applied. Today only one quirk carries it. Structural only.
 - **Evidence:** `src/game/state/managers/npc.js:316` (`getShipEffect('npcRepGain', this.capabilities.getShipQuirks())`); `src/game/constants.js:226`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `NPCManager.scaledRepAmount` now reads `npcRepGain` from quirks and upgrades, and NPCManager receives `getShipUpgrades` for it, as the other effect readers do. `npc-rep-gain-upgrades.test.js` gives a real upgrade the effect for the test and checks that it scales a gain.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-14] Display-event lists are kept by hand, and one sits in the wrong file
 - **Category:** 9 Shotgun surgery (also 6)
