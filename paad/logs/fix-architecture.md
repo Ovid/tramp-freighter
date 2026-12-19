@@ -170,3 +170,10 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** option 1 assumed, without saying so, that `requireState()` and `game.state` were the UI's only routes to writable state. They were not: managers are public fields (27), `capabilities` is public (base-manager.js:68), and `getOwnState` is left unwrapped (base-manager.js:18-36). "A `game.state` selector has the same weakness as the getState selector" was false, since the getState selector matches any receiver (eslint.config.mjs:11-16). The options left out that the dev-admin block redefines the rule's list (eslint.config.mjs:322-326).
 - **Surprises during the fix:** one lock case, `props.game.stateManager.getState()`, was already failing through the existing getState ban, so it could not show the new rule working; it was changed to `getStatsSnapshot()`. `mutators-mark-dirty.test.js` classifies every coordinator method, so `assertGameLoaded` went into its READS list.
 - **Outcome:** fixed, 6cb2300b.
+
+### F-11 (rest) — Capability objects do not describe what each manager actually uses
+
+- **Options:** not offered one by one; the user said "fix all of them" and delegated the choice. I removed the three unused capabilities, narrowed Outcome to player and ship, and documented the other five whole-state readers instead of narrowing them, because three of them hand the state to shared calculators or authored content.
+- **Claims that failed:** none. The report's "six whole-state readers" counted SaveLoad and StateManager, which need the whole state by design. Outcome was the only one whose own code read just two slices (8 `state.player` and 8 `state.ship` reads).
+- **Surprises during the fix:** `state-root-read-only.test.js` lists the whole-state readers by name, so dropping Outcome changed its expected list (not a safety-net test). Two tests built Outcome's capabilities by hand with `getState`, and their call sites moved to `getPlayer`/`getShip`.
+- **Outcome:** fixed, PENDING.

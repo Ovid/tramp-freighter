@@ -9,7 +9,7 @@ import { t } from '@i18n/index.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * @typedef {import('@game/state/game-state').GameState} GameState
+ * @typedef {Pick<import('@game/state/game-state').GameState, 'player' | 'ship'>} PlayerAndShip
  * @typedef {import('@game/state/game-state').CargoStack} CargoStack
  * @typedef {Omit<ReturnType<typeof takenCosts>, 'credits'>} ResourcesTaken
  */
@@ -57,7 +57,7 @@ export class OutcomeManager extends BaseManager {
   apply(outcome) {
     this.assertAppliable(outcome);
     const caps = this.capabilities;
-    const state = caps.getState();
+    const state = this.playerAndShip();
     /** @type {string[]} */
     const salvageMessages = [];
     let favorRefusal = null;
@@ -164,7 +164,7 @@ export class OutcomeManager extends BaseManager {
     if (outcome.rewards?.coleFavor && outcome.costs?.days) {
       throw new Error('A Cole favor answer cannot also cost days');
     }
-    const favor = this.capabilities.getState().player.finance?.pendingFavor;
+    const favor = this.capabilities.getPlayer().finance?.pendingFavor;
     if (
       outcome.rewards?.coleFavor === 'accept' &&
       favor &&
@@ -176,7 +176,7 @@ export class OutcomeManager extends BaseManager {
 
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
-   * @param {GameState} state - Live game state
+   * @param {PlayerAndShip} state - The player and ship
    * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken}}
    */
   applyCosts(costs, state) {
@@ -292,13 +292,25 @@ export class OutcomeManager extends BaseManager {
    * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
    */
   previewTaken(costs) {
-    return takenCosts(costs, this.resourcesHeld(this.capabilities.getState()));
+    return takenCosts(costs, this.resourcesHeld(this.playerAndShip()));
+  }
+
+  /**
+   * The two slices outcomes read, as read-only views
+   *
+   * @returns {PlayerAndShip}
+   */
+  playerAndShip() {
+    return {
+      player: this.capabilities.getPlayer(),
+      ship: this.capabilities.getShip(),
+    };
   }
 
   /**
    * What costs can take from right now
    *
-   * @param {GameState} state - Live game state
+   * @param {PlayerAndShip} state - The player and ship
    * @returns {Record<import('@game/utils/taken-costs.js').TakenResource, number>}
    */
   resourcesHeld(state) {
@@ -311,7 +323,7 @@ export class OutcomeManager extends BaseManager {
    * capacity. Stacks it does not change are the hold's own. Pushes a message
    * for each reward that did not fully fit.
    *
-   * @param {GameState} state - Live game state
+   * @param {PlayerAndShip} state - The player and ship
    * @param {import('@game/state/game-state').SalvageReward[]} rewardCargo
    * @param {string[]} salvageMessages - Receives player-facing notes
    * @returns {CargoStack[]}

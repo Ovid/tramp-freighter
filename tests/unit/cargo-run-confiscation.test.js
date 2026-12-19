@@ -43,7 +43,8 @@ describe('Cargo confiscation – mission failure', () => {
 
     mockGSM = {
       state,
-      getState: () => state,
+      getPlayer: () => state.player,
+      getShip: () => state.ship,
       updateFuel: vi.fn(),
       updateShipCondition: vi.fn(),
       updateCredits: vi.fn(),

@@ -118,7 +118,6 @@ export class GameCoordinator {
     });
     /** @type {StateManager} */
     this.stateManager = new StateManager({
-      getPlayerCredits: () => this.requireState().player.credits,
       setPlayerCredits: (value) => {
         this.requireState().player.credits = value;
       },
@@ -414,7 +413,6 @@ export class GameCoordinator {
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
-      getShipUpgrades: () => this.requireState().ship.upgrades,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updateCargo: (newCargo) => this.shipManager.updateCargo(newCargo),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
@@ -546,7 +544,6 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getShipHull: () => this.requireState().ship.hull,
       getShipEngine: () => this.requireState().ship.engine,
-      getShipUpgrades: () => this.requireState().ship.upgrades,
       getNpcs: () => this.requireState().npcs,
       getDebt: () => this.requireState().player.debt,
       getNarrativeFlags: () => this.eventEngineManager.getFlags(),
@@ -594,7 +591,8 @@ export class GameCoordinator {
     // the same entry points as every other caller. The raw fuel, credit and
     // debt setters are the exception: the facade's copies are dev-build only.
     this.outcomeManager = new OutcomeManager({
-      getState: requireView,
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
       updateFuel: (...args) => this.shipManager.updateFuel(...args),
       getFuelCapacity: () => this.getFuelCapacity(),
       updateShipCondition: (...args) => this.updateShipCondition(...args),

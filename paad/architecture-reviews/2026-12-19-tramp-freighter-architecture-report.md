@@ -217,10 +217,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - Whole-state readers: `:128, 137, 366, 542, 585, 609`
   - `managers/info-broker.js:104, 168`
 - **Found by:** Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The first bullet is done: Combat, Negotiation, Inspection, Distress and MechanicalFailure no longer receive `emit` or `markDirty`, and Refuel and InfoBroker no longer receive `emit`, in the wiring or the typedefs. `capability-interfaces.test.js` stopped requiring them of those typedefs (the user approved). This came up when F-12 turned the binds into arrows: coverage counts an arrow as a function but not a bind, so the dead capabilities dropped `src/game/state/**` function coverage below its 99% floor. Still open: unused `getShipUpgrades` (Danger, Quest) and `getPlayerCredits` (StateManager), and the six whole-state readers.
-- **Status date:** 2026-12-19
-- **Status commit:** f5aab692
+- **Status:** Fixed
+- **Status reason:** First pass (f5aab692): Combat, Negotiation, Inspection, Distress and MechanicalFailure lost their unused `emit` and `markDirty`, and Refuel and InfoBroker their unused `emit`. Second pass: Danger and Quest lost their unused `getShipUpgrades`, and StateManager its unused `getPlayerCredits`, in the wiring and the typedefs. OutcomeManager, which read only `player` and `ship`, now gets `getPlayer` and `getShip` in place of the whole state, and `state-root-read-only.test.js` no longer lists it among the whole-state readers. The other five keep `getState`, and each typedef now says why. SaveLoad saves the whole state, and StateManager backs the facade's `getState`. EventEngine's authored conditions and content may read any slice. EncounterTrigger hands the state to the threat and hull calculators. InfoBroker's rumor and price builders read player, world, meta and stats. Narrowing those three would mean changing shared calculators and authored content, not the wiring.
+- **Status date:** 2026-12-19 22:45 UTC
+- **Status commit:** PENDING
 
 ### [F-12] The same capability name is wired differently for different managers
 - **Category:** 13 Inconsistent boundaries
