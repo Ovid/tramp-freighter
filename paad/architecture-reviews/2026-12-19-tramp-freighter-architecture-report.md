@@ -119,6 +119,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - `src/game/state/managers/combat.js:65-74`
   - `src/game/constants.js:1033, 1044`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** One rule, `takenCosts` (`src/game/utils/taken-costs.js`), now decides what a cost takes; `OutcomeManager.applyCosts` applies it and `apply()` reports `resourcesTaken`, which the outcome screen shows as it already showed `creditsPaid`. A failed flee stores the hull it took. Combat, pirate, mechanical-failure and inspection previews read `game.previewTakenCosts`, which applies the same rule to what the ship holds now. Wider than reported: mechanical failures, inspection flee and the failed-flee hull had the same gap. Narrative choice previews went to docs/backlog.md.
+- **Status date:** 2026-12-19
+- **Status commit:** c12437a1
 
 ### [F-2] One refusal is still bare text, and the lock test's regex misses it
 - **Category:** 24 Inconsistent API contracts

@@ -2029,6 +2029,11 @@ export class GameCoordinator {
     return this.combatManager.getCombatHullDamage();
   }
 
+  /** @param {Parameters<OutcomeManager['previewTaken']>[0]} costs */
+  previewTakenCosts(costs) {
+    return this.outcomeManager.previewTaken(costs);
+  }
+
   getNegotiationOdds() {
     return this.negotiationManager.getNegotiationOdds();
   }

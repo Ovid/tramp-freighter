@@ -86,6 +86,21 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.credits).toBe(-40);
   });
 
+  it('shows the fuel and condition actually taken, not the full cost', () => {
+    const raw = {
+      success: true,
+      costs: { fuel: 15, hull: 10, engine: 5, lifeSupport: 7 },
+      rewards: {},
+      description: 'Escaped.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'evasive', {
+      resourcesTaken: { fuel: 8, hull: 4, engine: 5, lifeSupport: 0 },
+    });
+
+    expect(result.resourceChanges).toEqual({ fuel: -8, hull: -4, engine: -5 });
+  });
+
   // Losing a job's cargo fails the job on the spot; without a line here it
   // just vanished from the HUD with no word to the player.
   it('lists jobs that failed because their cargo was taken', () => {

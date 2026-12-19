@@ -82,6 +82,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       fineAddedToDebt: 0,
       failedJobs: [],
       cargoUnitsLost: 0,
+      resourcesTaken: { fuel: 0, hull: 0, engine: 0, lifeSupport: 0 },
       favorRefusal: null,
       karmaApplied: 0,
       factionRepApplied: {},

@@ -60,3 +60,16 @@ Not started: stopped after F-14 for context. Their safety nets are already commi
 - Before calling test failures "only extra fields", read the diffs; vitest's grouped summaries hide values, and a test can hide a second failing assertion behind its first.
 - A codemod over `src/game` must exclude the helper it introduces, and must not drop an import by its own guess of usage; let lint decide.
 - When a safety-net test pins a field a chosen option removes (here `alreadyJumping`), ask before the edit, not after it.
+
+## Session: 2026-12-19-tramp-freighter-architecture-report.md — branch ovid/architecture — commit 070a6774 — 2026-12-19
+
+Batch: F-1, F-3 (solo, auto-commit). Baseline: `npm test` 816 files / 8047 tests passed.
+
+Safety net: commit d3fc514e (`encounter-outcome-screen.test.jsx`, `combat-panel-preview-costs.test.jsx`), tests through the real hook plus a rendered `OutcomePanel`, so they hold whatever display shape F-3 brings.
+
+### F-1 — Combat previews and the outcome screen show the full cost, not the amount actually taken
+
+- **Options:** (1) one capping rule shared by apply and preview, outcome screen and every preview show what is taken — chosen; (2) outcome screen only, previews stay nominal; (3) option 2 plus previews showing both numbers.
+- **Claims that failed:** The report's scope was too narrow. It named only the combat and pirate panels and the outcome screen, but the same gap was in the mechanical-failure outcomes and panel (`MechanicalFailurePanel.jsx:224-428`; an engine failure fires only below 30, `mechanical-failure.js:84`, and costs 10), the inspection flee (`inspection.js:316`, `InspectionPanel.jsx:520`), the failed-flee hull stored from raw costs (`danger.js:544`), and Dump Cargo's fuel (`CombatPanel.jsx:423`). Distress Respond, Call for Help and Bribe are gated by the player's resources, so they cannot be capped, and that held.
+- **Surprises during the fix:** `outcome-manager.test.js` pins `apply()`'s whole return, so it needed the new key (approved). `no-shadow` rejected a `hull` parameter in CombatPanel. `apply-encounter-outcome.test.js` is on the LEGACY mock list, so the new tests went into new files. The narrative choice previews have the same gap and went to the backlog.
+- **Outcome:** fixed, c12437a1.

@@ -64,9 +64,10 @@ export function counterProposalFailureText(threatLevel) {
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
+ * @param {{creditsPaid?: number, resourcesTaken?: import('@game/state/game-state').AppliedOutcome['resourcesTaken'], fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
  *   What applying the outcome actually did. creditsPaid is less than the
- *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
+ *   cost when the player couldn't cover it, and resourcesTaken the fuel and
+ *   condition taken, less than the cost when there was less; fineAddedToDebt is the part of a
  *   fine that went onto the debt; failedJobs lost their cargo;
  *   cargoUnitsLost is 0 when the hold had nothing to lose; karmaApplied
  *   and factionRepApplied fall short of the rewards at a standing's bound.
@@ -80,6 +81,7 @@ export function transformOutcomeForDisplay(
   choice,
   {
     creditsPaid,
+    resourcesTaken,
     fineAddedToDebt = 0,
     failedJobs = [],
     cargoUnitsLost,
@@ -91,12 +93,15 @@ export function transformOutcomeForDisplay(
   /** @type {Record<string, number>} */
   const resourceChanges = {};
 
-  // Convert costs to negative resource changes (days kept positive as a delay)
+  // Convert costs to negative resource changes (days kept positive as a
+  // delay). Without an applied result (the outcome was only previewed),
+  // assume the full cost was taken.
   const costs = rawOutcome.costs || {};
-  if (costs.hull) resourceChanges.hull = -costs.hull;
-  if (costs.engine) resourceChanges.engine = -costs.engine;
-  if (costs.fuel) resourceChanges.fuel = -costs.fuel;
-  if (costs.lifeSupport) resourceChanges.lifeSupport = -costs.lifeSupport;
+  const taken = resourcesTaken ?? costs;
+  if (taken.hull) resourceChanges.hull = -taken.hull;
+  if (taken.engine) resourceChanges.engine = -taken.engine;
+  if (taken.fuel) resourceChanges.fuel = -taken.fuel;
+  if (taken.lifeSupport) resourceChanges.lifeSupport = -taken.lifeSupport;
   if (costs.days) resourceChanges.days = costs.days;
 
   // A hold with nothing to lose shows no cargo line

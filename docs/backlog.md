@@ -559,3 +559,16 @@ which modules may call `console.warn` directly would close it.
 
 Found during the 2026-12-18 fix-architecture session (F-20).
 
+
+## Narrative choices preview their full cost, not what they would take
+
+Found while fixing architecture flaw F-1 (2026-12-19). A narrative choice's
+effects go through `OutcomeManager.apply`, which takes no more fuel,
+condition or credits than the player has, but `NarrativeEventPanel` labels
+the choice with `formatChoiceCosts(choice.effects?.costs)`
+(`src/features/narrative/narrativeUtils.js`), the full cost. Nothing gates a
+narrative choice on what it costs.
+
+Possible fix: pass the costs through `game.previewTakenCosts` before
+formatting, as the encounter panels now do, and subscribe the panel to
+`TAKEN_COSTS_EVENTS`.
