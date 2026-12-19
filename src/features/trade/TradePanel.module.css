@@ -395,6 +395,12 @@
     flex-wrap: wrap;
   }
 
+  /* Beside the Buy buttons the restriction explanation runs a word or two
+     per line; give it the row and let the buttons wrap below */
+  .good-info:has(.restricted-hint) {
+    flex-basis: 100%;
+  }
+
   .cargo-stack {
     flex-direction: column;
     align-items: flex-start;
