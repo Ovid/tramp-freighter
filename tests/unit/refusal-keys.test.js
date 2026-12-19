@@ -41,7 +41,62 @@ describe('refusal keys', () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  it('panels keep a message as its key, not its text, so it can follow a language switch', () => {
+    const offenders = ['src/features', 'src/components']
+      .flatMap(sources)
+      .flatMap((f) =>
+        translatedSetterArgs(readFileSync(f, 'utf8')).map(
+          (arg) => `${f}: ${arg}`
+        )
+      );
+    expect(offenders).toEqual([]);
+  });
+
+  it('the message lock finds t() anywhere in a setter or report argument', () => {
+    expect(
+      translatedSetterArgs(`
+        setA(t('a'));
+        setB({ type: 'info', text: t('b', { x: f(1) }) });
+        setC(ok ? result : t('c'));
+        setD({ key: 'd' });
+        setE(format(1));
+        reportTrade(outcome, t('f'));
+      `)
+    ).toEqual([
+      "t('a')",
+      "{ type: 'info', text: t('b', { x: f(1) }) }",
+      "ok ? result : t('c')",
+      "outcome, t('f')",
+    ]);
+  });
 });
+
+/**
+ * The argument of each `setX(...)` or `reportX(...)` call that calls t(): a
+ * state setter, or a panel helper that feeds one, holding translated text,
+ * which stays in the language it was made in. Text built into a variable
+ * first and stored later is beyond a source scan; review catches that.
+ *
+ * @param {string} source
+ * @returns {string[]}
+ */
+function translatedSetterArgs(source) {
+  const found = [];
+  for (const match of source.matchAll(/\b(?:set|report)[A-Z]\w*\(/g)) {
+    const start = match.index + match[0].length;
+    let depth = 1;
+    let end = start;
+    while (end < source.length && depth > 0) {
+      if (source[end] === '(') depth++;
+      else if (source[end] === ')') depth--;
+      end++;
+    }
+    const arg = source.slice(start, end - 1).trim();
+    if (/(^|[^\w.])t\(/.test(arg)) found.push(arg);
+  }
+  return found;
+}
 
 /** @param {string} dir @returns {string[]} */
 function sources(dir) {
