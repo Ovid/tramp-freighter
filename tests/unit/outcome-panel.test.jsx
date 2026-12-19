@@ -297,6 +297,8 @@ describe('OutcomePanel', () => {
       {
         success: true,
         description: 'You helped.',
+        descriptionKey: 'game.distress.respond',
+        descriptionParams: {},
         costs: {},
         rewards: { karma: -1, factionRep: { authorities: 5 } },
       },

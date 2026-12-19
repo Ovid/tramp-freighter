@@ -7,6 +7,7 @@ import { formatFailedJob } from '@game/mission-text.js';
 import { escalateEncounter } from '@game/utils/danger-utils.js';
 import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
+import { translateKeyed } from '@i18n/keyed-text.js';
 
 /**
  * What a failed counter-proposal costs, worked out from the tier the crew
@@ -29,12 +30,7 @@ export function counterProposalFailureText(threatLevel) {
 
 /**
  * A resolver's result, once a refused choice has been filtered out
- * @typedef {import('@game/state/game-state').EncounterOutcome & {
- *   success: boolean,
- *   description: string,
- *   escalate?: boolean,
- *   badge?: string,
- * }} RawOutcome
+ * @typedef {import('@game/state/game-state').ResolvedOutcome} RawOutcome
  */
 /**
  * What OutcomePanel shows
@@ -185,10 +181,14 @@ export function transformOutcomeForDisplay(
 
   return {
     success: rawOutcome.success,
-    badge: rawOutcome.badge,
+    // Drawn from the keys, so text built in one language follows a switch
+    badge: rawOutcome.badgeKey && t(rawOutcome.badgeKey),
     encounterType,
     choiceMade: choice,
-    explanation: rawOutcome.description,
+    explanation: translateKeyed(
+      rawOutcome.descriptionKey,
+      rawOutcome.descriptionParams
+    ),
     consequences,
     karmaChanges,
     reputationChanges,

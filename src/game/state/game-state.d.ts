@@ -680,11 +680,17 @@ export interface RefusedOutcome {
 /** A combat or negotiation choice's result */
 export interface ResolvedOutcome extends EncounterOutcome {
   success: boolean;
+  /** In the language active when it resolved; the screen draws descriptionKey */
   description: string;
+  descriptionKey: import('@i18n/index.js').MessageKey;
+  /** A param may itself be keyed text; see translateKeyed */
+  descriptionParams: Record<string, unknown>;
   /** A failed counter-proposal forces combat */
   escalate?: boolean;
   /** Shown in place of Success or Failure when neither fits the choice */
   badge?: string;
+  /** The catalog key the badge came from, which the screen draws */
+  badgeKey?: import('@i18n/index.js').MessageKey;
 }
 
 /** A pirate crew's tier: the keys THREAT_STRENGTH prices in combat */

@@ -69,6 +69,8 @@ describe('Lucky Ship and mechanical failures', () => {
       rewards: {},
       description:
         'Lucky ship. The fault clears itself before it does any damage.',
+      descriptionKey: 'danger.failure.luckyDescription',
+      descriptionParams: {},
     });
   });
 

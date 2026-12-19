@@ -23,9 +23,11 @@ import { createRealGame, showNarrative } from '../test-utils.js';
  */
 
 function resolveInspectionWith(game, outcome, notificationCtx) {
-  vi.spyOn(game.inspectionManager, 'resolveInspection').mockReturnValue(
-    outcome
-  );
+  vi.spyOn(game.inspectionManager, 'resolveInspection').mockReturnValue({
+    descriptionKey: 'game.inspection.flee',
+    descriptionParams: {},
+    ...outcome,
+  });
   game.startEncounter({
     type: 'inspection',
     encounter: {

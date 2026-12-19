@@ -137,6 +137,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Managers build the outcome `description` with `t()`, and the orchestration hook keeps it in `useState`. OutcomePanel is a plain dialog with no focus trap, and LanguageSelect stays mounted in ENCOUNTER mode. On desktop, the explanation probably stays in the old language while the labels switch; this was not checked in a browser. The F-6 fix left success text out of scope.
 - **Evidence:** `src/game/state/managers/combat.js:300-439` (`description` built with `t()`); `src/hooks/useEncounterOrchestration.js` (`useState(outcomeScreen)`); `src/hooks/encounter-outcome-display.js` (`explanation: rawOutcome.description`); `src/features/danger/OutcomePanel.jsx:74-81`; `src/App.jsx:498`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Resolvers return `descriptionKey`/`descriptionParams` alongside `description` (and the badge a `badgeKey`), as refusals return `reasonKey`/`reasonParams`; locale-dependent params (credit amounts, a Cole passenger's name, a quoted demand) are keyed text, translated by `translateKeyed` (`src/i18n/keyed-text.js`). The orchestration hook stores the result as the game reported it and draws it each render, subscribed to the locale, so the explanation, badge and additional effects follow a language switch. It still draws once in the handler, so a display that fails is caught and closes the encounter. The cited `App.jsx:498` was wrong: the language picker is in `CameraControls.jsx:289`, mounted with the starmap in every view. Salvage and Cole-favor toasts stay translated once (same pattern as F-15).
+- **Status date:** 2026-12-19
+- **Status commit:** see the docs commit that follows
 
 ### [F-4] The UI re-derives rules that the managers own, keyed on untyped good ids
 - **Category:** 25 Business logic in the UI (secondary: 28 Magic numbers/strings)

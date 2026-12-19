@@ -9,7 +9,7 @@ import {
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
-import { t } from '@i18n/index.js';
+import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -191,14 +191,14 @@ export class InspectionManager extends BaseManager {
       hiddenFound: hiddenCargoConfiscated,
     });
 
-    const description = t('game.inspection.cooperate', {
+    const description = outcomeDescription('game.inspection.cooperate', {
       finding: inspectionFinding(
         hiddenCargoConfiscated,
         restrictedGoodsConfiscated
       ),
     });
 
-    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: {authorities: number, outlaws?: number}}, description: string}} */
+    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: {authorities: number, outlaws?: number}}} & ReturnType<typeof outcomeDescription>} */
     const outcome = {
       // A fine and confiscation are a bad result, whatever the choice
       success: !(restrictedGoodsConfiscated || hiddenCargoConfiscated),
@@ -211,7 +211,7 @@ export class InspectionManager extends BaseManager {
           authorities: repChange.authorities,
         },
       },
-      description,
+      ...description,
     };
 
     if (restrictedGoodsConfiscated) {
@@ -250,7 +250,7 @@ export class InspectionManager extends BaseManager {
         success,
         costs: { credits: INSPECTION_CONFIG.BRIBE.COST },
         rewards: { factionRep: { authorities: bribeRep } },
-        description: t('game.inspection.bribeAccepted'),
+        ...outcomeDescription('game.inspection.bribeAccepted'),
       };
     }
 
@@ -263,7 +263,7 @@ export class InspectionManager extends BaseManager {
       costs: inspection.costs,
       rewards: inspection.rewards,
       // The clean-cargo text approves of a player who just tried a bribe
-      description: t('game.inspection.bribeRefused', {
+      ...outcomeDescription('game.inspection.bribeRefused', {
         finding: inspection.finding,
       }),
     };
@@ -320,7 +320,7 @@ export class InspectionManager extends BaseManager {
         success,
         costs: burn,
         rewards: { factionRep: { authorities: AUTHORITY_REP_PENALTY } },
-        description: t('game.inspection.flee'),
+        ...outcomeDescription('game.inspection.flee'),
       };
     }
 
@@ -332,7 +332,7 @@ export class InspectionManager extends BaseManager {
       success,
       costs: { ...burn, ...inspection.costs },
       rewards: inspection.rewards,
-      description: t('game.inspection.fleeCaught', {
+      ...outcomeDescription('game.inspection.fleeCaught', {
         finding: inspection.finding,
       }),
     };

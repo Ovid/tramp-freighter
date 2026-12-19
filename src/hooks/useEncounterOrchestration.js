@@ -4,10 +4,45 @@ import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display';
 import { useGameEvent } from '@hooks/useGameEvent.js';
+import { useLocale } from '@hooks/useLocale.js';
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
+/**
+ * The outcome on screen, as the game reported it
+ * @typedef {object} OutcomeScreen
+ * @property {import('@game/state/game-state').ResolvedOutcome} outcome
+ * @property {string} encounterType
+ * @property {string} choice
+ * @property {Parameters<typeof transformOutcomeForDisplay>[3]} applied
+ * @property {number} fleeHullDamage - What a failed flee before the choice
+ *   took from the hull
+ * @property {EncounterData} encounter
+ */
+
+/**
+ * @param {OutcomeScreen} screen
+ */
+function drawOutcome({
+  outcome,
+  encounterType,
+  choice,
+  applied,
+  fleeHullDamage,
+}) {
+  const display = transformOutcomeForDisplay(
+    outcome,
+    encounterType,
+    choice,
+    applied
+  );
+  if (fleeHullDamage) {
+    display.resourceChanges.hull =
+      (display.resourceChanges.hull ?? 0) - fleeHullDamage;
+  }
+  return display;
+}
 /**
  * Why combat started other than by choice: a failed flee, saved with the
  * open encounter.
@@ -25,10 +60,11 @@ import { t } from '@i18n/index.js';
  */
 export function useEncounterOrchestration(game, notificationCtx) {
   const openEncounter = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED);
+  // The outcome is kept as the game reported it and drawn each render, so
+  // its text follows a language switch
+  useLocale();
   const [outcomeScreen, setOutcomeScreen] = useState(
-    /** @type {{display: ReturnType<typeof transformOutcomeForDisplay>, encounter: EncounterData}|null} */ (
-      null
-    )
+    /** @type {OutcomeScreen|null} */ (null)
   );
   /** @type {CombatContext|null} */
   const combatContext = openEncounter?.fleeFailed
@@ -86,6 +122,14 @@ export function useEncounterOrchestration(game, notificationCtx) {
     }
   };
 
+  /** @param {OutcomeScreen} screen */
+  const showOutcome = (screen) => {
+    // Drawn once here so a display that fails, fails where
+    // handleEncounterChoice catches it and leaves the encounter
+    drawOutcome(screen);
+    setOutcomeScreen(screen);
+  };
+
   /**
    * @param {string} choice
    * @param {import('@game/state/game-state').EncounterChoiceResult} result
@@ -105,35 +149,31 @@ export function useEncounterOrchestration(game, notificationCtx) {
         return;
       case 'escalated':
         // Shows the pirate the player negotiated with, before escalation
-        setOutcomeScreen({
-          display: transformOutcomeForDisplay(
-            result.outcome,
-            'pirate',
-            choice,
+        showOutcome({
+          outcome: result.outcome,
+          encounterType: 'pirate',
+          choice,
+          applied:
             result.encounter.type === 'pirate'
               ? { threatLevel: result.encounter.encounter.threatLevel }
-              : {}
-          ),
+              : {},
+          fleeHullDamage: 0,
           encounter: result.encounter,
         });
         return;
-      case 'resolved': {
+      case 'resolved':
         showSalvage(result.applied);
-        const display = transformOutcomeForDisplay(
-          result.outcome,
-          result.encounter.type,
+        showOutcome({
+          outcome: result.outcome,
+          encounterType: result.encounter.type,
           choice,
-          result.applied
-        );
-        // The failed flee before this choice hit the hull too; the outcome
-        // covers the whole encounter, not only its last step
-        if (combatContext?.hullDamage) {
-          display.resourceChanges.hull =
-            (display.resourceChanges.hull ?? 0) - combatContext.hullDamage;
-        }
-        setOutcomeScreen({ display, encounter: result.encounter });
+          applied: result.applied,
+          // The failed flee before this choice hit the hull too; the
+          // outcome covers the whole encounter, not only its last step
+          fleeHullDamage: combatContext?.hullDamage ?? 0,
+          encounter: result.encounter,
+        });
         return;
-      }
     }
   };
 
@@ -186,7 +226,7 @@ export function useEncounterOrchestration(game, notificationCtx) {
     currentEncounter: openEncounter?.encounter ?? null,
     encounterPhase: openEncounter?.phase ?? 'initial',
     escalated: openEncounter?.escalated ?? false,
-    encounterOutcome: outcomeScreen?.display ?? null,
+    encounterOutcome: outcomeScreen && drawOutcome(outcomeScreen),
     outcomeEncounter: outcomeScreen?.encounter ?? null,
     combatContext,
     handleEncounterChoice,

@@ -19,6 +19,7 @@ import {
   getShipEffectSources,
 } from '@game/utils/ship-effects.js';
 import { t } from '@i18n/index.js';
+import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -296,9 +297,9 @@ export class CombatManager extends BaseManager {
           engine: EVASIVE.SUCCESS_ENGINE_COST,
         },
         rewards: {},
-        description: success
-          ? t('game.combat.evasive.success')
-          : t('game.combat.evasive.lucky'),
+        ...outcomeDescription(
+          success ? 'game.combat.evasive.success' : 'game.combat.evasive.lucky'
+        ),
       };
     } else {
       let hullDamage = EVASIVE.FAILURE_HULL_DAMAGE;
@@ -310,7 +311,7 @@ export class CombatManager extends BaseManager {
           hull: hullDamage,
         },
         rewards: {},
-        description: t('game.combat.evasive.failure'),
+        ...outcomeDescription('game.combat.evasive.failure'),
       };
     }
   }
@@ -349,9 +350,11 @@ export class CombatManager extends BaseManager {
             outlaws: RETURN_FIRE.SUCCESS_OUTLAW_REP,
           },
         },
-        description: success
-          ? t('game.combat.returnFire.success')
-          : t('game.combat.returnFire.lucky'),
+        ...outcomeDescription(
+          success
+            ? 'game.combat.returnFire.success'
+            : 'game.combat.returnFire.lucky'
+        ),
       };
     } else {
       let hullDamage = RETURN_FIRE.FAILURE_HULL_DAMAGE;
@@ -365,7 +368,7 @@ export class CombatManager extends BaseManager {
           cargoLoss: true,
         },
         rewards: {},
-        description: t('game.combat.returnFire.failure'),
+        ...outcomeDescription('game.combat.returnFire.failure'),
       };
     }
   }
@@ -389,7 +392,7 @@ export class CombatManager extends BaseManager {
         fuel: this.getDumpCargoFuelCost(),
       },
       rewards: {},
-      description: t('game.combat.dumpCargo'),
+      ...outcomeDescription('game.combat.dumpCargo'),
     };
   }
 
@@ -422,9 +425,11 @@ export class CombatManager extends BaseManager {
             authorities: DISTRESS_CALL.SUCCESS_REP_GAIN,
           },
         },
-        description: success
-          ? t('game.combat.distressCall.success')
-          : t('game.combat.distressCall.lucky'),
+        ...outcomeDescription(
+          success
+            ? 'game.combat.distressCall.success'
+            : 'game.combat.distressCall.lucky'
+        ),
       };
     } else {
       let hullDamage = DISTRESS_CALL.FAILURE_HULL_DAMAGE;
@@ -436,7 +441,7 @@ export class CombatManager extends BaseManager {
           hull: hullDamage,
         },
         rewards: {},
-        description: t('game.combat.distressCall.failure'),
+        ...outcomeDescription('game.combat.distressCall.failure'),
       };
     }
   }

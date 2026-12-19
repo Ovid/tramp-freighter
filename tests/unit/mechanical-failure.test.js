@@ -146,6 +146,8 @@ describe('MechanicalFailureManager', () => {
         },
         rewards: {},
         description: expect.stringContaining('Hull breach'),
+        descriptionKey: 'game.ship.failure.hullBreach',
+        descriptionParams: {},
       });
     });
 
@@ -188,6 +190,8 @@ describe('MechanicalFailureManager', () => {
         },
         rewards: {},
         description: expect.stringContaining('Rescue tug'),
+        descriptionKey: 'game.ship.failure.callForHelp',
+        descriptionParams: {},
       });
     });
 
@@ -226,6 +230,8 @@ describe('MechanicalFailureManager', () => {
         },
         rewards: {},
         description: expect.stringContaining('Life support emergency'),
+        descriptionKey: 'game.ship.failure.lifeSupport',
+        descriptionParams: {},
       });
     });
   });
