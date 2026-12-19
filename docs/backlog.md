@@ -427,23 +427,6 @@ runs inside RTL) and speed them up, or give the slow files an explicit timeout.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 
-## An open encounter outcome keeps its sentence in the old language
-
-Switch language while the Encounter Outcome panel is open and every heading
-and label changes, but the sentence that tells what happened ("Vous avez
-aidé le vaisseau en détresse…") stays in the language the encounter was
-resolved in until the panel closes. The combat, negotiation, inspection,
-distress and mechanical-failure managers build `description` with `t()`
-when the choice resolves (about 30 sites), and `OutcomePanel` shows that
-string. Toasts and refusal reasons behave the same way, which is fine for
-one-shot messages.
-
-Possible fix: have the managers return `descriptionKey` and `params`, and
-translate in `encounter-outcome-display.js`, as the narrative panel does
-with `textKeys`.
-
-Found during UAT of `ovid/i18n-impl` on 2026-12-15.
-
 ## DEVELOPMENT.md says nothing about translation
 
 Every string the player sees now comes from the catalogs in

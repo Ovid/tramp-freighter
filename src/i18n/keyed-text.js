@@ -40,16 +40,15 @@ export function translateKeyed(key, params = {}) {
 }
 
 /**
- * An outcome's explanation: the text in the active language, plus the key
- * and params it came from, which the outcome screen translates when it
- * draws. Spread into a resolved outcome.
+ * An outcome's explanation as the key and params the outcome screen
+ * translates when it draws, never as text, so it follows a language switch.
+ * Spread into a resolved outcome.
  *
  * @param {MessageKey} key
  * @param {Record<string, unknown>} [params]
  */
 export function outcomeDescription(key, params = {}) {
   return {
-    description: translateKeyed(key, params),
     descriptionKey: key,
     descriptionParams: params,
   };

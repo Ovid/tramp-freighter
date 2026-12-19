@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CombatManager } from '@game/state/managers/combat.js';
 import { InspectionManager } from '@game/state/managers/inspection.js';
+import { outcomeText } from '../test-utils.js';
 
 describe('Outcome text honesty', () => {
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe('Outcome text honesty', () => {
       const result = manager.resolveReturnFire(encounter, gameState, 0.01);
 
       expect(result.success).toBe(true);
-      expect(result.description.toLowerCase()).toMatch(
+      expect(outcomeText(result).toLowerCase()).toMatch(
         /hull|hits|damage|scoring/
       );
     });
@@ -43,8 +44,8 @@ describe('Outcome text honesty', () => {
       const result = manager.resolveReturnFire({}, gameState, 0.99, 0.99);
 
       expect(result.success).toBe(false);
-      expect(result.description).toMatch(/hold/);
-      expect(result.description).not.toMatch(/everything/);
+      expect(outcomeText(result)).toMatch(/hold/);
+      expect(outcomeText(result)).not.toMatch(/everything/);
     });
   });
 
@@ -59,7 +60,7 @@ describe('Outcome text honesty', () => {
       const result = manager.resolveInspectionBribe(0.01, 0.99);
 
       expect(result.success).toBe(true);
-      expect(result.description.toLowerCase()).toMatch(
+      expect(outcomeText(result).toLowerCase()).toMatch(
         /books|noted|reputation|record/
       );
     });
@@ -79,7 +80,7 @@ describe('Outcome text honesty', () => {
 
       const result = manager.resolveInspectionCooperate(0.99);
 
-      expect(result.description.toLowerCase()).toMatch(
+      expect(outcomeText(result).toLowerCase()).toMatch(
         /checks out|clean|clear|approv/
       );
     });

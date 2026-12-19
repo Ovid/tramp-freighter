@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getKarmaLabel } from '@features/achievements/standing-labels.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { setLocale } from '@i18n/index.js';
+import { setLocale, t } from '@i18n/index.js';
 
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 describe('encounter and save messages in French', () => {
   let game;
@@ -15,7 +15,7 @@ describe('encounter and save messages in French', () => {
   });
 
   it('combat outcomes', () => {
-    expect(game.combatManager.resolveDumpCargo().description).toBe(
+    expect(outcomeText(game.combatManager.resolveDumpCargo())).toBe(
       'La cargaison larguée a distrait les pirates, le temps de filer sans encombre.'
     );
   });
@@ -31,17 +31,17 @@ describe('encounter and save messages in French', () => {
 
   it('inspection outcomes', () => {
     expect(
-      game.inspectionManager.resolveInspectionFlee(0, 0).description
+      outcomeText(game.inspectionManager.resolveInspectionFlee(0, 0))
     ).toMatch(/^Vous poussez les gaz à fond et décrochez/);
     expect(
-      game.inspectionManager.resolveInspectionFlee(1, 1).description
+      outcomeText(game.inspectionManager.resolveInspectionFlee(1, 1))
     ).toMatch(/^Vous poussez les gaz à fond, mais/);
   });
 
   it('distress outcomes and their badge', () => {
     const outcome = game.distressManager.resolveDistressIgnore();
-    expect(outcome.badge).toBe('Pragmatique');
-    expect(outcome.description).toMatch(/^Vous avez ignoré/);
+    expect(t(outcome.badgeKey)).toBe('Pragmatique');
+    expect(outcomeText(outcome)).toMatch(/^Vous avez ignoré/);
   });
 
   it('salvage that does not fit', () => {

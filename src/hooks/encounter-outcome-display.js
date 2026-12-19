@@ -52,7 +52,8 @@ export function counterProposalFailureText(threatLevel) {
 /**
  * Transform a raw DangerManager outcome into the shape OutcomePanel expects.
  *
- * DangerManager returns: { success, costs, rewards, description }
+ * DangerManager returns: { success, costs, rewards, descriptionKey,
+ *   descriptionParams }
  * OutcomePanel expects: { success, encounterType, choiceMade, explanation,
  *   consequences, karmaChanges, reputationChanges, resourceChanges,
  *   outcomeKey }

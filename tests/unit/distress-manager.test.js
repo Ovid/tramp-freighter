@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, outcomeText } from '../test-utils.js';
 import { DISTRESS_CONFIG } from '@game/constants.js';
 
 describe('DistressManager', () => {
@@ -64,7 +64,7 @@ describe('DistressManager', () => {
       expect(result.id).toBeDefined();
       expect(result.id).toBeTypeOf('string');
       expect(result.id).toMatch(/^distress_/);
-      expect(result).not.toHaveProperty('description');
+      expect(result).not.toHaveProperty('descriptionKey');
     });
 
     it('produces deterministic results for the same game state', () => {
@@ -260,8 +260,8 @@ describe('DistressManager', () => {
         'respond'
       );
 
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(outcomeText(result)).toBeTypeOf('string');
+      expect(outcomeText(result).length).toBeGreaterThan(0);
     });
   });
 
@@ -326,8 +326,8 @@ describe('DistressManager', () => {
         'ignore'
       );
 
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(outcomeText(result)).toBeTypeOf('string');
+      expect(outcomeText(result).length).toBeGreaterThan(0);
     });
   });
 
@@ -447,7 +447,7 @@ describe('DistressManager', () => {
         'loot'
       );
 
-      expect(result.description).not.toMatch(/salvaged/i);
+      expect(outcomeText(result)).not.toMatch(/salvaged/i);
     });
 
     it('includes a description string', () => {
@@ -456,8 +456,8 @@ describe('DistressManager', () => {
         'loot'
       );
 
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(outcomeText(result)).toBeTypeOf('string');
+      expect(outcomeText(result).length).toBeGreaterThan(0);
     });
   });
 });

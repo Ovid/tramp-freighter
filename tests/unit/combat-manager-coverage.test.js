@@ -5,6 +5,7 @@ import {
   KARMA_CONFIG,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
+import { outcomeText } from '../test-utils.js';
 
 describe('CombatManager coverage', () => {
   let manager;
@@ -436,7 +437,7 @@ describe('CombatManager coverage', () => {
           { threatLevel: 'moderate' },
           'return_fire'
         );
-        if (result.description.startsWith('Lucky')) rescues++;
+        if (outcomeText(result).startsWith('Lucky')) rescues++;
       }
       expect(rescues).toBeGreaterThan(0);
     });

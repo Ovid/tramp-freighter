@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MechanicalFailureManager } from '../../src/game/state/managers/mechanical-failure.js';
 import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import { outcomeText } from '../test-utils.js';
 
 describe('MechanicalFailureManager', () => {
   let manager;
@@ -145,7 +146,6 @@ describe('MechanicalFailureManager', () => {
           cargoLoss: true,
         },
         rewards: {},
-        description: expect.stringContaining('Hull breach'),
         descriptionKey: 'game.ship.failure.hullBreach',
         descriptionParams: {},
       });
@@ -155,7 +155,7 @@ describe('MechanicalFailureManager', () => {
     // loss; but the hold may be empty and a hidden compartment survives, so
     // it must not claim "all cargo" either
     it('says the hold was lost, not all cargo', () => {
-      const { description } = manager.resolveHullBreach();
+      const description = outcomeText(manager.resolveHullBreach());
       expect(description).toMatch(/hold vented to space/);
       expect(description).not.toMatch(/all cargo/);
     });
@@ -189,7 +189,6 @@ describe('MechanicalFailureManager', () => {
           days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
         },
         rewards: {},
-        description: expect.stringContaining('Rescue tug'),
         descriptionKey: 'game.ship.failure.callForHelp',
         descriptionParams: {},
       });
@@ -229,7 +228,6 @@ describe('MechanicalFailureManager', () => {
           lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
         },
         rewards: {},
-        description: expect.stringContaining('Life support emergency'),
         descriptionKey: 'game.ship.failure.lifeSupport',
         descriptionParams: {},
       });

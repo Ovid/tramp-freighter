@@ -4,6 +4,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
+import { translateKeyed } from '@i18n/keyed-text.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from './test-data.js';
 
 export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
@@ -141,4 +142,15 @@ export function coleFavorMission(game, templateId) {
     if (mission.id.startsWith(templateId)) return mission;
   }
   throw new Error(`No ${templateId} favor in ${MAX_FAVOR_DAYS} days`);
+}
+
+/**
+ * A resolved outcome's explanation as the outcome screen draws it, in the
+ * active language
+ *
+ * @param {{ descriptionKey: string, descriptionParams?: Record<string, unknown> }} outcome
+ * @returns {string}
+ */
+export function outcomeText(outcome) {
+  return translateKeyed(outcome.descriptionKey, outcome.descriptionParams);
 }

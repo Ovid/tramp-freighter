@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { coleFavorMission, createTestGame } from '../test-utils.js';
+import {
+  coleFavorMission,
+  createTestGame,
+  outcomeText,
+} from '../test-utils.js';
 import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
@@ -440,7 +444,7 @@ describe('NegotiationManager', () => {
         next: () => 0,
         pickRandom: (s) => s[0],
       });
-      expect(result.description).toContain('Mr. Lisle');
+      expect(outcomeText(result)).toContain('Mr. Lisle');
     });
 
     it('may kidnap a high-weight passenger when passenger missions exist', () => {
@@ -468,7 +472,7 @@ describe('NegotiationManager', () => {
 
       if (result.costs.kidnappedPassengerId) {
         expect(result.costs.kidnappedPassengerId).toBe('p1');
-        expect(result.description).toContain('Rich Traveler');
+        expect(outcomeText(result)).toContain('Rich Traveler');
       } else {
         // Damage path - one of hull, engine, lifeSupport should have a value
         const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(

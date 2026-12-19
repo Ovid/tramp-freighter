@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import { KARMA_CONFIG } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Combat Modifier Application
@@ -100,7 +100,7 @@ describe('Combat Modifier Application Property Tests', () => {
             expect(typeof outcome.success).toBe('boolean');
             expect(outcome).toHaveProperty('costs');
             expect(outcome).toHaveProperty('rewards');
-            expect(outcome).toHaveProperty('description');
+            expect(outcome).toHaveProperty('descriptionKey');
 
             // Test specific modifier effects based on choice and modifiers
             switch (choice) {
@@ -109,7 +109,7 @@ describe('Combat Modifier Application Property Tests', () => {
                 if (shipModifiers.quirks.includes('hot_thruster')) {
                   // We can't test exact success rate due to randomness,
                   // but we can verify the modifier is being considered
-                  expect(outcome.description).toBeDefined();
+                  expect(outcomeText(outcome)).toBeDefined();
                 }
                 break;
 
@@ -132,7 +132,7 @@ describe('Combat Modifier Application Property Tests', () => {
               case 'distress_call':
                 // sensitive_sensors should affect distress call success
                 if (shipModifiers.quirks.includes('sensitive_sensors')) {
-                  expect(outcome.description).toBeDefined();
+                  expect(outcomeText(outcome)).toBeDefined();
                 }
                 break;
 
@@ -146,7 +146,7 @@ describe('Combat Modifier Application Property Tests', () => {
             if (shipModifiers.quirks.includes('lucky_ship')) {
               // lucky_ship should provide some benefit, but exact testing is difficult due to randomness
               // We can at least verify the outcome structure is valid
-              expect(outcome.description).toBeDefined();
+              expect(outcomeText(outcome)).toBeDefined();
             }
 
             // Verify karma is within valid bounds
@@ -220,8 +220,8 @@ describe('Combat Modifier Application Property Tests', () => {
             expect(outcome).toBeDefined();
             expect(outcome).toHaveProperty('success');
             expect(typeof outcome.success).toBe('boolean');
-            expect(outcome).toHaveProperty('description');
-            expect(typeof outcome.description).toBe('string');
+            expect(outcome).toHaveProperty('descriptionKey');
+            expect(typeof outcomeText(outcome)).toBe('string');
           });
 
           // Verify karma is within valid bounds

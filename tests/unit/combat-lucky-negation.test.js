@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CombatManager } from '../../src/game/state/managers/combat.js';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { outcomeText } from '../test-utils.js';
 
 describe('CombatManager lucky_ship negation paths', () => {
   let manager;
@@ -55,7 +56,7 @@ describe('CombatManager lucky_ship negation paths', () => {
       );
 
       expect(result.success).toBe(true);
-      expect(result.description).toMatch(/lucky/i);
+      expect(outcomeText(result)).toMatch(/lucky/i);
       expect(result.costs.fuel).toBe(COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST);
       expect(result.costs.engine).toBe(
         COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST
@@ -76,7 +77,7 @@ describe('CombatManager lucky_ship negation paths', () => {
       );
 
       expect(result.success).toBe(true);
-      expect(result.description).toMatch(/lucky/i);
+      expect(outcomeText(result)).toMatch(/lucky/i);
       expect(result.costs.hull).toBeDefined();
       expect(result.rewards.factionRep.outlaws).toBe(
         COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP
@@ -97,7 +98,7 @@ describe('CombatManager lucky_ship negation paths', () => {
       );
 
       expect(result.success).toBe(true);
-      expect(result.description).toMatch(/lucky/i);
+      expect(outcomeText(result)).toMatch(/lucky/i);
       expect(result.rewards.factionRep.authorities).toBe(
         COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN
       );

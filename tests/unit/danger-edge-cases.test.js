@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, outcomeText } from '../test-utils.js';
 import {
   PIRATE_CREDIT_DEMAND_CONFIG,
   INSPECTION_CONFIG,
@@ -107,7 +107,7 @@ describe('Danger Edge Cases', () => {
         expect(result.success).toBeTypeOf('boolean');
         expect(result.costs).toBeDefined();
         expect(result.rewards).toBeDefined();
-        expect(result.description).toBeTypeOf('string');
+        expect(outcomeText(result)).toBeTypeOf('string');
       }
     });
   });
@@ -195,8 +195,8 @@ describe('Danger Edge Cases', () => {
 
       expect(result.success).toBe(false);
       expect(result.costs).toEqual({});
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(outcomeText(result)).toBeTypeOf('string');
+      expect(outcomeText(result).length).toBeGreaterThan(0);
     });
   });
 
@@ -283,8 +283,8 @@ describe('Danger Edge Cases', () => {
         expect(result.success).toBeTypeOf('boolean');
         expect(result.costs).toBeDefined();
         expect(result.rewards).toBeDefined();
-        expect(result.description).toBeTypeOf('string');
-        expect(result.description.length).toBeGreaterThan(0);
+        expect(outcomeText(result)).toBeTypeOf('string');
+        expect(outcomeText(result).length).toBeGreaterThan(0);
       }
     });
 

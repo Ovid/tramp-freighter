@@ -5,7 +5,7 @@ import {
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Negotiation Outcomes
@@ -83,8 +83,8 @@ describe('Negotiation Outcomes Property Tests', () => {
           expect(typeof outcome.success).toBe('boolean');
           expect(outcome).toHaveProperty('costs');
           expect(outcome).toHaveProperty('rewards');
-          expect(outcome).toHaveProperty('description');
-          expect(typeof outcome.description).toBe('string');
+          expect(outcome).toHaveProperty('descriptionKey');
+          expect(typeof outcomeText(outcome)).toBe('string');
 
           // Verify choice-specific outcome properties
           switch (choice) {
@@ -244,8 +244,8 @@ describe('Negotiation Outcomes Property Tests', () => {
             expect(outcome).toBeDefined();
             expect(outcome).toHaveProperty('success');
             expect(typeof outcome.success).toBe('boolean');
-            expect(outcome).toHaveProperty('description');
-            expect(typeof outcome.description).toBe('string');
+            expect(outcome).toHaveProperty('descriptionKey');
+            expect(typeof outcomeText(outcome)).toBe('string');
           });
 
           // Verify karma is within valid bounds

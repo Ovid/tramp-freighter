@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import { DISTRESS_CONFIG } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Distress Call Outcomes
@@ -51,8 +51,8 @@ describe('Distress Call Outcomes Property Tests', () => {
           expect(typeof outcome.success).toBe('boolean');
           expect(outcome).toHaveProperty('costs');
           expect(outcome).toHaveProperty('rewards');
-          expect(outcome).toHaveProperty('description');
-          expect(typeof outcome.description).toBe('string');
+          expect(outcome).toHaveProperty('descriptionKey');
+          expect(typeof outcomeText(outcome)).toBe('string');
 
           // Verify choice-specific outcome properties
           switch (choice) {

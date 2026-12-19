@@ -21,6 +21,5 @@ describe('keyed text', () => {
         }),
       })
     );
-    expect(line.description).toMatch(/^Pirates acknowledged/);
   });
 });

@@ -1,7 +1,6 @@
 import { DISTRESS_CONFIG } from '@game/constants.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
-import { t } from '@i18n/index.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
@@ -153,7 +152,6 @@ export class DistressManager extends BaseManager {
     return {
       success: false,
       // A valid choice, not a failed attempt; matches its label on the panel
-      badge: t('danger.distress.ignoreType'),
       badgeKey: /** @type {const} */ ('danger.distress.ignoreType'),
       costs: {},
       rewards: {
