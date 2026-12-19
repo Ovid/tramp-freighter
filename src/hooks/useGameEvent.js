@@ -80,7 +80,7 @@ export function useGameEvent(eventName) {
  */
 export function useInGameEvent(eventName) {
   const game = useGame();
-  game.requireState();
+  game.assertGameLoaded();
   return /** @type {MappedEventValue<K>} */ (useGameEvent(eventName));
 }
 

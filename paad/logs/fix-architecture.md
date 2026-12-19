@@ -152,3 +152,49 @@ Config guidance to add:
 - Before removing something a lock might require (a capability, an export, a typedef property), grep `tests/` for source-reading lock tests that list it, as well as for callers.
 - An option that turns `.bind(this)` into arrows changes coverage's function count. Check whether each new arrow is ever called.
 - When a fix tags or deletes exports, measure the real scope with the tool's strict mode (here `knip --production`) before quoting the report's count.
+
+## Session: 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, 25ddd242, 2026-12-19 (second session)
+
+Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `make all`: exit 0, 829 files / 8105 tests passed. Safety net e53677a0: `scene-draws-star-data.test.js` (new) and four new list entries and two refresh cases in `facade-getter-event-lists.test.jsx`. The scene test first assumed one star per data row; the scene draws companions at their primary (99 points from 135 stars) and only lines with both ends reachable (52 of 70).
+
+### F-20 — Some code reads the static star data instead of the injected copy
+
+- **Options:** (1) pass the injected map to `initScene` and through `applyMigrations` to the 6.x step — chosen by the user after asking why injected beats static; (2) fix the scene only and keep the migration's static lookup as a documented exception. I also named a third direction when asked: drop injection everywhere, which is consistent but far larger.
+- **Claims that failed:** none. The claimed behaviour change held: on `TEST_STAR_DATA`, a 6.x stack naming Proxima Centauri got `buySystem: 3` before (which `checkSave` would refuse) and none after.
+- **Surprises during the fix:** test files are not type-checked, so the new required parameter broke 21 migration tests at run time (`undefined.find`), all call sites, fixed by passing `STAR_DATA`. The safety-net test first assumed one star per data row (see above).
+- **Outcome:** fixed, 0846ff51.
+
+### F-9 — `requireState()` returns the live, writable state root, and the ownership table leaves out a slice
+
+- **Options:** (1) `assertGameLoaded()` for the hook, plus a UI lint ban on `requireState()` and `game.state`; (2) the lint ban only; (3) a private `#state` field. The user ran `/paad:rethink`, which found that option 1 did not close the route (see below), and chose the rethink's alternative, 1+: option 1 plus bans on the managers and `capabilities` in UI.
+- **Claims that failed:** option 1 assumed, without saying so, that `requireState()` and `game.state` were the UI's only routes to writable state. They were not: managers are public fields (27), `capabilities` is public (base-manager.js:68), and `getOwnState` is left unwrapped (base-manager.js:18-36). "A `game.state` selector has the same weakness as the getState selector" was false, since the getState selector matches any receiver (eslint.config.mjs:11-16). The options left out that the dev-admin block redefines the rule's list (eslint.config.mjs:322-326).
+- **Surprises during the fix:** one lock case, `props.game.stateManager.getState()`, was already failing through the existing getState ban, so it could not show the new rule working; it was changed to `getStatsSnapshot()`. `mutators-mark-dirty.test.js` classifies every coordinator method, so `assertGameLoaded` went into its READS list.
+- **Outcome:** fixed, 6cb2300b.
+
+### F-11 (rest) — Capability objects do not describe what each manager actually uses
+
+- **Options:** not offered one by one; the user said "fix all of them" and delegated the choice. I removed the three unused capabilities, narrowed Outcome to player and ship, and documented the other five whole-state readers instead of narrowing them, because three of them hand the state to shared calculators or authored content.
+- **Claims that failed:** none. The report's "six whole-state readers" counted SaveLoad and StateManager, which need the whole state by design. Outcome was the only one whose own code read just two slices (8 `state.player` and 8 `state.ship` reads).
+- **Surprises during the fix:** `state-root-read-only.test.js` lists the whole-state readers by name, so dropping Outcome changed its expected list (not a safety-net test). Two tests built Outcome's capabilities by hand with `getState`, and their call sites moved to `getPlayer`/`getShip`.
+- **Outcome:** fixed, 5f7f3f1b.
+
+### F-14 — Display-event lists are kept by hand, and one sits in the wrong file
+
+- **Options:** delegated ("fix all of them"). I chose a read-tracing test over a hand table: a proxy over the live state records each getter's reads and each listed event's extractor reads. A probe on five lists confirmed it worked before I built the full test. I also moved `STATS_SNAPSHOT_EVENTS`.
+- **Claims that failed:** the report's "no list is missing an event today" was false. `TRADE_DISPLAY_EVENTS` lacked `PRICE_KNOWLEDGE_CHANGED` and `TIME_CHANGED` (daily market recovery, `time.js:34`), and `REFUEL_DISPLAY_EVENTS` lacked `UPGRADES_CHANGED` (tank size comes from upgrades, `ship.js:475-477`).
+- **Surprises during the fix:** the first version passed a mutation that removed `CREDITS_CHANGED` from the refuel list, because extractor paths kept intermediate nodes (`player`), which then covered every `player.*` read. Keeping only leaf paths fixed it, and that exposed the refuel and jump gaps. Navigation's eager `getOwnState` wrapper (F-10) makes `previewJump` read two fields it never uses, so the test allows those two paths with the reason stated. The test can't tell which of a path's events covers which change: the daily-recovery gap was found by reading `time.js`, not by the test.
+- **Outcome:** fixed, 6ba2c126.
+
+### F-16 — Error reporting is inconsistent between paths
+
+- **Options:** delegated ("fix all of them"). Save notice: a cooldown like the unexpected-error one, with the check shared through a new `inCooldown` in `clock.js`. Dialogue: I planned to route a throwing action through `reportUnexpectedError`, then rejected it, because the action already shows an inline warning (a frozen safety-net case) and the player would be told twice. I documented the difference at the catch instead. Prefix: held for the user (below).
+- **Claims that failed:** the report treats the dialogue difference as inconsistent. The two paths have different places to tell the player, so it was only undocumented.
+- **Surprises during the fix:** `game-constants-values.test.js` pins every exported constant against a frozen fixture, so the new constant needed a fixture entry. The prefix part would change two asserted log strings in the safety net (`event-system-manager.test.js`), which the skill reserves for the user.
+- **Outcome:** partly fixed, 44a488b6.
+- **F-16 follow-up:** the user authorized the three prefixed safety-net assertions. A fourth unprefixed assertion surfaced in `event-names.test.js`, which was not credited as a safety-net test, and I updated it the same way. Outcome: fixed, 333bdd4d.
+
+Config guidance to add:
+- Record a fix's status SHA in a separate docs commit after the fix commit. Amending to fill it in changes the SHA you just recorded.
+- When an option closes a route to a resource (a lint ban, a guard), list every other route to the same resource before presenting it. F-9's option missed public manager fields and `capabilities`.
+- Mutation-check any new structural test (drop one entry, confirm it fails) before trusting it. F-14's first version passed a removed event.
+- Grep `tests/` for assertions on a log or message string before changing its format, and count them in the option. F-16's prefix touched four, not three.

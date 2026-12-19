@@ -163,7 +163,6 @@ describe('The whole-state root is read-only to its readers', () => {
       'EncounterTriggerManager',
       'EventEngineManager',
       'InfoBrokerManager',
-      'OutcomeManager',
       'SaveLoadManager',
       'StateManager',
     ]);

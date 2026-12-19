@@ -3,6 +3,17 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events that change what getStatsSnapshot reads: jumps (jump count and
+ * visited systems) and the day. Trade, charity and danger counters have no
+ * event; the achievements modal cannot stay open across them, so it reads
+ * them afresh when it next mounts.
+ */
+export const STATS_SNAPSHOT_EVENTS = Object.freeze([
+  EVENT_NAMES.JUMP_COMPLETED,
+  EVENT_NAMES.TIME_CHANGED,
+]);
+
+/**
  * StateManager - the player's credits and lifetime stats, plus read-only
  * views of the whole state, the player and the ship.
  *

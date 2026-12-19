@@ -16,7 +16,12 @@ const READ_PREFIX =
   /^(get|is|has|can|validate|calculate|find|count|preview|quote|list|require)/;
 
 /** Reads not named like one */
-const READS = ['buildEncounter', 'checkDistressCall', 'checkQuestObjectives'];
+const READS = [
+  'assertGameLoaded',
+  'buildEncounter',
+  'checkDistressCall',
+  'checkQuestObjectives',
+];
 
 /** Method name → why it needn't mark the save dirty */
 const EXEMPT = {

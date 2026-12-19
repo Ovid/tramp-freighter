@@ -181,7 +181,7 @@ export const StarMapCanvas = forwardRef(
       const selection = createStarSelection();
 
       // Initialize Three.js scene once; a throw here reaches the ErrorBoundary
-      const sceneComponents = initScene();
+      const sceneComponents = initScene(game.starData, game.wormholeData);
       const { scene, camera, renderer, controls, lights, stars } =
         sceneComponents;
 

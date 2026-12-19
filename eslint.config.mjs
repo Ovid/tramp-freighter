@@ -14,6 +14,17 @@ const GET_STATE_IN_UI = {
   message:
     'UI reads game state through useGameEvent or a one-shot getter, never getState().',
 };
+// requireState(), the state field, the managers and their capabilities all
+// reach writable state; the receivers are the names UI gives the coordinator
+const COORDINATOR_INTERNALS_IN_UI = {
+  selector: [
+    "CallExpression[callee.property.name='requireState']",
+    "MemberExpression:matches([object.name='game'], [object.callee.name='useGame'], [object.property.name='game'])[property.name=/^(state|[A-Za-z]+Manager)$/]",
+    "MemberExpression[property.name='capabilities']",
+  ].join(', '),
+  message:
+    'UI reaches game state through getters, events and actions, never the state root, a manager or its capabilities. Check for a game with assertGameLoaded().',
+};
 const STATE_COPY_IN_UI = {
   selector:
     "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name=/^use(In)?GameEvent$/])",
@@ -313,6 +324,19 @@ export default [
     rules: {
       'no-restricted-syntax': srcSyntax(
         GET_STATE_IN_UI,
+        COORDINATOR_INTERNALS_IN_UI,
+        STATE_COPY_IN_UI,
+        TO_FIXED_IN_UI
+      ),
+    },
+  },
+  {
+    // The hook is the one UI file that may call getState(); every other UI
+    // lock still applies to it
+    files: ['src/hooks/useGameEvent.js'],
+    rules: {
+      'no-restricted-syntax': srcSyntax(
+        COORDINATOR_INTERNALS_IN_UI,
         STATE_COPY_IN_UI,
         TO_FIXED_IN_UI
       ),
@@ -322,7 +346,11 @@ export default [
     // Developer tools stay in English, with English decimals
     files: ['src/features/dev-admin/**'],
     rules: {
-      'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI, STATE_COPY_IN_UI),
+      'no-restricted-syntax': srcSyntax(
+        GET_STATE_IN_UI,
+        COORDINATOR_INTERNALS_IN_UI,
+        STATE_COPY_IN_UI
+      ),
     },
   },
   {

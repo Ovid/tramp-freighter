@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import {
   SPECTRAL_COLORS,
   VECTOR3_COMPONENTS,
@@ -15,9 +13,11 @@ import { createWormholeLines } from './wormholes.js';
 
 /**
  * Initialize Three.js scene, camera, renderer, and controls
+ * @param {import('@game/state/game-state').StarSystem[]} starData - The game's map, never the built-in one
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData - The game's lanes
  * @returns Scene components: { scene, camera, renderer, controls, lights, starfield, sectorBoundary, stars, wormholes }
  */
-export function initScene() {
+export function initScene(starData, wormholeData) {
   // Check for WebGL support
   const canvas = document.createElement('canvas');
   const gl =
@@ -76,8 +76,8 @@ export function initScene() {
     // Add visual content to scene
     const starfield = createStarfield(scene);
     const sectorBoundary = setupSectorBoundary(scene);
-    const stars = createStarSystems(scene, STAR_DATA);
-    const wormholes = createWormholeLines(scene, WORMHOLE_DATA, stars);
+    const stars = createStarSystems(scene, starData);
+    const wormholes = createWormholeLines(scene, wormholeData, stars);
 
     return {
       scene,

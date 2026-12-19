@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { STAR_DATA } from '@game/data/star-data.js';
 
 import {
+  applyMigrations,
   findStructureProblem,
   migrateFromV6ToV7,
 } from '@game/state/state-validators.js';
 
-import { createRealGame } from '../test-utils.js';
+import { TEST_STAR_DATA, createRealGame } from '../test-utils.js';
 
 const BARNARDS = 4;
 
@@ -115,11 +117,13 @@ const PIRATE = {
 
 describe('migrateFromV6ToV7', () => {
   it('stamps 7.0.0', () => {
-    expect(migrateFromV6ToV7(v6Save(null)).meta.version).toBe('7.0.0');
+    expect(migrateFromV6ToV7(v6Save(null), STAR_DATA).meta.version).toBe(
+      '7.0.0'
+    );
   });
 
   it('drops the text saved with each mission', () => {
-    const s = migrateFromV6ToV7(v6Save(null));
+    const s = migrateFromV6ToV7(v6Save(null), STAR_DATA);
     const missions = [
       ...s.missions.active,
       ...s.missions.board,
@@ -138,14 +142,14 @@ describe('migrateFromV6ToV7', () => {
   });
 
   it("finds a passenger's line by its English text, or takes the first", () => {
-    const s = migrateFromV6ToV7(v6Save(null));
+    const s = migrateFromV6ToV7(v6Save(null), STAR_DATA);
     expect(s.missions.active[1].passenger.line).toBe(1);
     expect(s.missions.board[0].passenger.line).toBe(0);
   });
 
   it("keeps no name or line on a Cole favor's passenger", () => {
-    const { passenger } = migrateFromV6ToV7(v6Save(null)).player.finance
-      .pendingFavor.mission;
+    const { passenger } = migrateFromV6ToV7(v6Save(null), STAR_DATA).player
+      .finance.pendingFavor.mission;
     expect(passenger).not.toHaveProperty('name');
     expect(passenger).not.toHaveProperty('line');
   });
@@ -155,19 +159,35 @@ describe('migrateFromV6ToV7', () => {
     const { templateId, ...favor } = coleFavor();
     save.missions.active.push(favor);
     save.player.finance.pendingFavor.mission = { ...favor };
-    const s = migrateFromV6ToV7(save);
+    const s = migrateFromV6ToV7(save, STAR_DATA);
     expect(s.missions.active[2].templateId).toBe(templateId);
     expect(s.player.finance.pendingFavor.mission.templateId).toBe(templateId);
   });
 
   it('drops pending failure notices, whose text cannot be rebuilt', () => {
     expect(
-      migrateFromV6ToV7(v6Save(null)).missions.pendingFailureNotices
+      migrateFromV6ToV7(v6Save(null), STAR_DATA).missions.pendingFailureNotices
     ).toEqual([]);
   });
 
+  it('resolves an origin name against the map it is given', () => {
+    const stack = (name) => ({
+      good: 'ore',
+      qty: 1,
+      buyPrice: 9,
+      buySystemName: name,
+    });
+    const save = {
+      meta: { version: '6.0.0' },
+      ship: { cargo: [stack('Proxima Centauri'), stack("Barnard's Star")] },
+    };
+    const [offMap, onMap] = applyMigrations(save, TEST_STAR_DATA).ship.cargo;
+    expect(offMap).not.toHaveProperty('buySystem');
+    expect(onMap).toMatchObject({ buySystem: BARNARDS });
+  });
+
   it('keeps where cargo came from as an id, never a name', () => {
-    const s = migrateFromV6ToV7(v6Save(null));
+    const s = migrateFromV6ToV7(v6Save(null), STAR_DATA);
     const [bought, salvaged, sol] = s.ship.cargo;
     expect(bought).toMatchObject({ buySystem: BARNARDS });
     expect(salvaged).toMatchObject({ buySystem: 0, salvaged: true });
@@ -197,7 +217,7 @@ describe('migrateFromV6ToV7', () => {
     save.missions.active = [job()];
     save.missions.board = [job()];
 
-    const { ship, npcs, missions } = migrateFromV6ToV7(save);
+    const { ship, npcs, missions } = migrateFromV6ToV7(save, STAR_DATA);
 
     const goods = [
       ship.cargo[0],
@@ -210,7 +230,10 @@ describe('migrateFromV6ToV7', () => {
   });
 
   it('drops the text saved with an open distress call', () => {
-    const s = migrateFromV6ToV7(v6Save(structuredClone(DISTRESS_OPEN)));
+    const s = migrateFromV6ToV7(
+      v6Save(structuredClone(DISTRESS_OPEN)),
+      STAR_DATA
+    );
     expect(s.world.openEncounter.encounter.encounter).not.toHaveProperty(
       'description'
     );
@@ -226,7 +249,8 @@ describe('migrateFromV6ToV7', () => {
           hullDamage: 20,
           description: 'Evasive maneuvers failed.',
         },
-      })
+      }),
+      STAR_DATA
     );
     expect(s.world.openEncounter.fleeFailed).toEqual({ hullDamage: 20 });
   });

@@ -32,7 +32,7 @@
  * |                    | world.currentSystemPrices                                            |
  * | DangerManager      | player.karma, player.factions, world.dangerFlags,                    |
  * |                    | world.openEncounter                                                  |
- * | NavigationManager  | player.currentSystem, world.visitedSystems                           |
+ * | NavigationManager  | player.currentSystem, player.pendingArrival, world.visitedSystems    |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
  * | DebtManager        | player.debt, player.finance                                          |
@@ -45,8 +45,8 @@
  *
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
- *   (DangerManager), currentSystem (NavigationManager), daysElapsed
- *   (TimeManager), debt and finance (DebtManager)
+ *   (DangerManager), currentSystem and pendingArrival (NavigationManager),
+ *   daysElapsed (TimeManager), debt and finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
  *   (EventEngineManager), visitedSystems (NavigationManager), dangerFlags
@@ -169,7 +169,6 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getShipHull
  * @property {function(): number} getShipEngine
- * @property {() => string[]} getShipUpgrades
  * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
  *   Returns: state.npcs (read-only, for quest stage requirement checks)
  * @property {function(): number|undefined} getDebt
@@ -285,7 +284,6 @@
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
- * @property {() => string[]} getShipUpgrades
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
@@ -348,7 +346,8 @@
  * @typedef {Object} InfoBrokerCapabilities
  *
  * @property {() => import('@game/state/game-state').GameState} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the
+ *   broker's rumor and price builders read player, world, meta and stats
  * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
  * @property {function(): number} getCredits
@@ -602,7 +601,8 @@
  *   pending queue)
  *
  * @property {() => import('@game/state/game-state').GameState} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ *   Returns: readOnlyView of the whole state (read-only-view.js); authored
+ *   event conditions and content generators may read any slice
  *
  * @property {function(): number} getDaysElapsed
  *
@@ -621,7 +621,8 @@
  * @typedef {Object} EncounterTriggerCapabilities
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the threat
+ *   and hull calculators it passes the state to read across slices
  * @property {function(): void} reportUnexpectedError
  *   Tells the player a contained fault happened (GameCoordinator)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
@@ -658,8 +659,10 @@
  * Every mutator routes through the GameCoordinator facade, so an outcome
  * uses the same entry points as every other caller.
  *
- * @property {() => import('@game/state/game-state').GameState} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ * @property {() => import('@game/state/game-state').PlayerState} getPlayer
+ *   Returns: readOnlyView of state.player
+ * @property {() => import('@game/state/game-state').ShipState} getShip
+ *   Returns: readOnlyView of state.ship
  * @property {function(number): void} updateFuel
  * @property {function(): number} getFuelCapacity
  * @property {function(number, number, number): void} updateShipCondition
@@ -687,7 +690,6 @@
 /**
  * @typedef {Object} StateManagerCapabilities
  *
- * @property {function(): number} getPlayerCredits
  * @property {function(number): void} setPlayerCredits
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  *   Returns: readOnlyView of state.player
@@ -696,7 +698,8 @@
  * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
  *   Returns: { stats: state.stats }, which updateStats writes through
  * @property {() => import('@game/state/game-state').GameState | null} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ *   Returns: readOnlyView of the whole state (read-only-view.js); it backs
+ *   the facade's getState
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
@@ -706,7 +709,8 @@
  * @typedef {Object} SaveLoadManagerCapabilities
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js)
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the save
+ *   is the whole state
  * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *

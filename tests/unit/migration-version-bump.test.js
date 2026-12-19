@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { STAR_DATA } from '@game/data/star-data.js';
 import {
   applyMigrations,
   migrateFromV4_1ToV5,
@@ -28,14 +29,14 @@ describe('migration chain after a save-format bump', () => {
   });
 
   it('the v6 step stamps 7.0.0, not the current version', () => {
-    const result = migrateFromV6ToV7({ meta: { version: '6.0.0' } });
+    const result = migrateFromV6ToV7({ meta: { version: '6.0.0' } }, STAR_DATA);
 
     expect(result.meta.version).toBe('7.0.0');
   });
 
   it('refuses a save the chain cannot bring to the current version', () => {
-    expect(() => applyMigrations({ meta: { version: '4.1.0' } })).toThrow(
-      '8.0.0'
-    );
+    expect(() =>
+      applyMigrations({ meta: { version: '4.1.0' } }, STAR_DATA)
+    ).toThrow('8.0.0');
   });
 });

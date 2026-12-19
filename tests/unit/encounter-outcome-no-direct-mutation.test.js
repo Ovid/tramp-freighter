@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// OutcomeManager reads the player and ship slices
+const slices = (state) => ({
+  getPlayer: () => state.player,
+  getShip: () => state.ship,
+});
+
 describe('OutcomeManager delegates instead of mutating state directly', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', {
@@ -16,7 +22,7 @@ describe('OutcomeManager delegates instead of mutating state directly', () => {
 
     const clearHiddenCargo = vi.fn();
     const mockGSM = {
-      getState: () => ({
+      ...slices({
         ship: { cargo: [], hiddenCargo: [{ good: 'electronics', qty: 2 }] },
         player: { credits: 100, daysElapsed: 5 },
         missions: { active: [] },
@@ -40,7 +46,7 @@ describe('OutcomeManager delegates instead of mutating state directly', () => {
 
     const modifyAllPassengerSatisfaction = vi.fn();
     const mockGSM = {
-      getState: () => ({
+      ...slices({
         ship: { cargo: [] },
         player: { credits: 100, daysElapsed: 5 },
         missions: {
@@ -65,7 +71,7 @@ describe('OutcomeManager delegates instead of mutating state directly', () => {
 
     const modifyAllPassengerSatisfaction = vi.fn();
     const mockGSM = {
-      getState: () => ({
+      ...slices({
         ship: { cargo: [] },
         player: { credits: 100, daysElapsed: 5 },
         missions: {

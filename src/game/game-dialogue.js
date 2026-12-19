@@ -463,7 +463,9 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
         `Error executing dialogue action for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
         error
       );
-      // The conversation carries on, so the panel shows this to the player
+      // The conversation carries on, so the panel shows this to the player.
+      // Not reportUnexpectedError, as a throwing condition uses: that would
+      // tell the player twice. A hidden choice has nowhere inline to say so.
       warning = t('dialogue.actionFailed');
     }
   }

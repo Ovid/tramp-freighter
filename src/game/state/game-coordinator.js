@@ -11,7 +11,7 @@ import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { now } from '@game/utils/clock.js';
+import { inCooldown, now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
@@ -52,17 +52,6 @@ import {
   checkSave,
   findUnreadableSave,
 } from './state-validators.js';
-
-/**
- * Events that change what getStatsSnapshot reads: jumps (jump count and
- * visited systems) and the day. Trade, charity and danger counters have no
- * event; the achievements modal cannot stay open across them, so it reads
- * them afresh when it next mounts.
- */
-export const STATS_SNAPSHOT_EVENTS = Object.freeze([
-  EVENT_NAMES.JUMP_COMPLETED,
-  EVENT_NAMES.TIME_CHANGED,
-]);
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
@@ -118,7 +107,6 @@ export class GameCoordinator {
     });
     /** @type {StateManager} */
     this.stateManager = new StateManager({
-      getPlayerCredits: () => this.requireState().player.credits,
       setPlayerCredits: (value) => {
         this.requireState().player.credits = value;
       },
@@ -414,7 +402,6 @@ export class GameCoordinator {
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
-      getShipUpgrades: () => this.requireState().ship.upgrades,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updateCargo: (newCargo) => this.shipManager.updateCargo(newCargo),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
@@ -546,7 +533,6 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getShipHull: () => this.requireState().ship.hull,
       getShipEngine: () => this.requireState().ship.engine,
-      getShipUpgrades: () => this.requireState().ship.upgrades,
       getNpcs: () => this.requireState().npcs,
       getDebt: () => this.requireState().player.debt,
       getNarrativeFlags: () => this.eventEngineManager.getFlags(),
@@ -594,7 +580,8 @@ export class GameCoordinator {
     // the same entry points as every other caller. The raw fuel, credit and
     // debt setters are the exception: the facade's copies are dev-build only.
     this.outcomeManager = new OutcomeManager({
-      getState: requireView,
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
       updateFuel: (...args) => this.shipManager.updateFuel(...args),
       getFuelCapacity: () => this.getFuelCapacity(),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
@@ -865,7 +852,7 @@ export class GameCoordinator {
    * @private
    */
   _applyMigrations(state) {
-    return applyMigrations(state);
+    return applyMigrations(state, this.starData);
   }
 
   /**
@@ -932,10 +919,13 @@ export class GameCoordinator {
    */
   reportUnexpectedError() {
     const at = now();
-    const elapsed = at - this.lastUnexpectedErrorAt;
-    // A negative gap means the wall clock stepped back; ending the cooldown
-    // there beats silencing the notice until the clock catches up
-    if (elapsed >= 0 && elapsed < UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS) {
+    if (
+      inCooldown(
+        this.lastUnexpectedErrorAt,
+        at,
+        UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
+      )
+    ) {
       return;
     }
     // Set before emitting: a notice subscriber that throws reports again,
@@ -1038,6 +1028,11 @@ export class GameCoordinator {
       );
     }
     return this.state;
+  }
+
+  // For UI, which must not hold the writable root requireState returns
+  assertGameLoaded() {
+    this.requireState();
   }
 
   /**

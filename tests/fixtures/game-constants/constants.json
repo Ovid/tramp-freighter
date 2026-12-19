@@ -1038,6 +1038,7 @@
     "crosshairLength": 15,
     "crosshairGap": 5
   },
+  "SAVE_FAILED_NOTICE_COOLDOWN_MS": 10000,
   "SAVE_FORMAT_VERSION": "7.0.0",
   "SAVE_KEY": "trampFreighterSave",
   "SAVE_V6_CREDIT_MULTIPLIER": 10,

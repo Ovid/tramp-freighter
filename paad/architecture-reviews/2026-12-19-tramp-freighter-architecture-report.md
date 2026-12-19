@@ -192,6 +192,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Ownership rests on `getState()` returning a read-only view and on lint banning it in UI. `requireState()` is public, returns `this.state` itself, and is not banned. The UI calls it only as an existence check, and no UI code writes through it. Separately, the ownership table does not list `player.pendingArrival`, which NavigationManager owns. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:1046-1053` (`return this.state;`); `src/hooks/useGameEvent.js:83`; `eslint.config.mjs:13`; `src/game/state/capabilities.js:24-45` (NavigationManager row: "player.currentSystem, world.visitedSystems"); `game-coordinator.js:201-211`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `useInGameEvent` checks for a game with the new `assertGameLoaded()`, which returns nothing. Wider than reported: `requireState()` was not the UI's only route to writable state. The coordinator's managers are public fields, and each manager's `capabilities.getOwnState()` returns a live slice. A new lint rule, `COORDINATOR_INTERNALS_IN_UI`, bans `requireState()`, `game.state`, a `*Manager` field read through `game`, `useGame()` or `props.game`, and any `.capabilities` in UI files. It is in the UI block, the dev-admin block and a block of its own for `useGameEvent.js`, which the UI block skips so the hook can call `getState()`; each block replaces the rule's list. `lint-locks.test.js` checks 48 cases that must fail and 3 that must pass. No UI code broke the rule. The ownership table now gives NavigationManager `player.pendingArrival`. `requireState` itself stays public, since the coordinator and 270-odd test files use the root.
+- **Status date:** 2026-12-19 22:15 UTC
+- **Status commit:** 6cb2300b
 
 ### [F-10] `getOwnState` is a fresh wrapper for some managers and the live slice for others
 - **Category:** 6 Leaky abstractions
@@ -213,10 +217,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - Whole-state readers: `:128, 137, 366, 542, 585, 609`
   - `managers/info-broker.js:104, 168`
 - **Found by:** Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The first bullet is done: Combat, Negotiation, Inspection, Distress and MechanicalFailure no longer receive `emit` or `markDirty`, and Refuel and InfoBroker no longer receive `emit`, in the wiring or the typedefs. `capability-interfaces.test.js` stopped requiring them of those typedefs (the user approved). This came up when F-12 turned the binds into arrows: coverage counts an arrow as a function but not a bind, so the dead capabilities dropped `src/game/state/**` function coverage below its 99% floor. Still open: unused `getShipUpgrades` (Danger, Quest) and `getPlayerCredits` (StateManager), and the six whole-state readers.
-- **Status date:** 2026-12-19
-- **Status commit:** f5aab692
+- **Status:** Fixed
+- **Status reason:** First pass (f5aab692): Combat, Negotiation, Inspection, Distress and MechanicalFailure lost their unused `emit` and `markDirty`, and Refuel and InfoBroker their unused `emit`. Second pass: Danger and Quest lost their unused `getShipUpgrades`, and StateManager its unused `getPlayerCredits`, in the wiring and the typedefs. OutcomeManager, which read only `player` and `ship`, now gets `getPlayer` and `getShip` in place of the whole state, and `state-root-read-only.test.js` no longer lists it among the whole-state readers. The other five keep `getState`, and each typedef now says why. SaveLoad saves the whole state, and StateManager backs the facade's `getState`. EventEngine's authored conditions and content may read any slice. EncounterTrigger hands the state to the threat and hull calculators. InfoBroker's rumor and price builders read player, world, meta and stats. Narrowing those three would mean changing shared calculators and authored content, not the wiring.
+- **Status date:** 2026-12-19 22:45 UTC
+- **Status commit:** 5f7f3f1b
 
 ### [F-12] The same capability name is wired differently for different managers
 - **Category:** 13 Inconsistent boundaries
@@ -251,6 +255,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** About 16 `*_EVENTS` lists must track what their getters read. The test can confirm that a listed event re-renders, but it cannot catch a missing one. No test mentions `REFUEL_DISPLAY_EVENTS` or `CURRENT_NARRATIVE_EVENTS`. `STATS_SNAPSHOT_EVENTS` stayed in the coordinator after `getStatsSnapshot` moved to `state.js` (bcb180f1). That contradicts DEVELOPMENT.md:136, and it makes `StatsSection` import the coordinator module at runtime. No list is missing an event today. Structural only.
 - **Evidence:** `src/game/state/managers/refuel.js:15`; `managers/combat.js:25-37` ("A new read there needs its event here"); `src/game/state/game-coordinator.js:62` (`export const STATS_SNAPSHOT_EVENTS`); `src/features/achievements/StatsSection.jsx:4`
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The new `event-lists-cover-reads.test.js` records which state paths each list's getters read, using a proxy over the live state. It also records the paths each listed event's `EVENT_STATE_MAP` extractor reads, and fails on a getter read that no listed event covers. A short table names what else an event announces, such as `JUMP_COMPLETED`, the prices set on arrival, and market moves. A second table names state with no event, and why. Another case requires every exported `*_EVENTS` list in the managers to be registered, so a new list can't be skipped the way `REFUEL_DISPLAY_EVENTS` and `CURRENT_NARRATIVE_EVENTS` were. Wider than reported: "no list is missing an event today" was false. `TRADE_DISPLAY_EVENTS` lacked `PRICE_KNOWLEDGE_CHANGED`, and `TIME_CHANGED`, after which the market recovers. `REFUEL_DISPLAY_EVENTS` lacked `UPGRADES_CHANGED`, the upgrades the tank size comes from. All three are added. `STATS_SNAPSHOT_EVENTS` moved beside `getStatsSnapshot` in `managers/state.js`, so `StatsSection` no longer imports the coordinator module. The test allows `previewJump` two reads it doesn't use, which come from Navigation's eager `getOwnState` wrapper (F-10).
+- **Status date:** 2026-12-19 23:30 UTC
+- **Status commit:** 6ba2c126
 
 ### [F-15] Save and error event payloads carry translated text instead of a catalog key
 - **Category:** 24 Inconsistent API contracts
@@ -270,6 +278,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   Structural only.
 - **Evidence:** `src/game/game-dialogue.js:255-263` vs `:458-466`; `src/game/state/managers/save-load.js:150-153`; `src/App.jsx:138-147`; `managers/event-system.js:139, 150`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** First pass (44a488b6): `SAVE_FAILED` now has a cooldown, `SAVE_FAILED_NOTICE_COOLDOWN_MS`, so a full storage shows one notice per window. It shares the new `inCooldown` check in `clock.js` with `reportUnexpectedError`. The dialogue difference is now documented as deliberate rather than changed. A throwing action already shows an inline warning in the panel, and adding `reportUnexpectedError` would tell the player twice. A throwing condition hides its choice and has nowhere inline to say so. Second pass: `EventSystemManager` logs with the `[EventSystemManager]` prefix that `BaseManager` gives every other manager. The user authorized changing the three safety-net assertions in `event-system-manager.test.js` that pinned the unprefixed text. A fourth assertion, in `event-names.test.js`, got the same change.
+- **Status date:** 2026-12-20 00:20 UTC
+- **Status commit:** 333bdd4d
 
 ### [F-17] Comments in the event system say event names live in `constants.js`
 - **Category:** 22 Configuration sprawl (comments contradict the code)
@@ -302,6 +314,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The scene draws from the imported `STAR_DATA` and `WORMHOLE_DATA`. One step in the 6.x migration resolves names against static data, while the checks in the same module take the injected data. Production injects the same data, so the copies agree. Structural only.
 - **Evidence:** `src/game/engine/scene.js:4-5, 79-80`; `src/game/state/state-validators.js:14, 1670` (`STAR_DATA.find(...)`); `src/main.jsx:27`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `initScene(starData, wormholeData)` draws the map `StarMapCanvas` passes from `game.starData` and `game.wormholeData`. `applyMigrations(state, starData)` hands the coordinator's map to each step, so the 6.x origin lookup resolves names against the same map `checkSave` checks them against; a name not on that map gets no origin, as an unknown name already did. Neither module imports the built-in data now; only `main.jsx` and the data files do. Production behaviour is unchanged, since `main.jsx` injects the built-in map.
+- **Status date:** 2026-12-19 19:40 UTC
+- **Status commit:** 0846ff51
 
 ### [F-21] The dialogue API is a by-name lookup typed as a `Pick` of the whole coordinator
 - **Category:** 23 Dependency injection misuse (also 5 Circular dependencies, type-only)

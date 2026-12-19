@@ -40,6 +40,40 @@ const LOCKS = [
     pass: [['src/hooks/useGameEvent.js', 'game.getState();\n']],
   },
   {
+    // The live state root and the managers' capabilities are writable, so
+    // UI reaches neither; a game check returns nothing
+    name: 'coordinator internals in UI',
+    rule: SYNTAX,
+    fail: [
+      'src/features/x/X.jsx',
+      'src/features/dev-admin/X.jsx',
+      'src/components/X.jsx',
+      'src/hooks/useX.js',
+      // Exempt from the getState() lock only, so the hook gets its own block
+      'src/hooks/useGameEvent.js',
+      'src/context/X.jsx',
+      'src/App.jsx',
+      'src/main.jsx',
+    ].flatMap((p) =>
+      [
+        'game.requireState();\n',
+        'game.state.player.credits = 1;\n',
+        'game.shipManager.getOwnState();\n',
+        'useGame().npcManager.getNPCState(1);\n',
+        'props.game.stateManager.getStatsSnapshot();\n',
+        'x.capabilities.getOwnState();\n',
+      ].map((code) => [p, code])
+    ),
+    pass: [
+      ['src/features/x/X.jsx', 'game.assertGameLoaded();\n'],
+      ['src/components/X.jsx', 'this.state.hasError;\n'],
+      [
+        'src/features/x/X.jsx',
+        'animationSystem.inputLockManager.isInputLocked();\n',
+      ],
+    ],
+  },
+  {
     name: 'saveGame() in managers',
     rule: SYNTAX,
     fail: [['src/game/state/managers/x.js', 'this.capabilities.saveGame();\n']],
@@ -95,6 +129,7 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
       ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
       ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      ['src/hooks/useGameEvent.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
       ['src/features/x/X.jsx', 'useState(useInGameEvent(EVENT_NAMES.X));\n'],
       ['src/App.jsx', 'useState(game.getShip().name);\n'],
     ],
@@ -142,6 +177,7 @@ const LOCKS = [
     fail: [
       ['src/features/x/X.jsx', 'n.toFixed(1);\n'],
       ['src/components/X.jsx', 'n.toFixed(1);\n'],
+      ['src/hooks/useGameEvent.js', 'n.toFixed(1);\n'],
     ],
     pass: [['src/features/dev-admin/X.jsx', 'n.toFixed(1);\n']],
   },

@@ -69,6 +69,7 @@ describe('EventSystemManager', () => {
     esm.subscribe('totallyBogusEvent', callback);
 
     expect(console.warn).toHaveBeenCalledWith(
+      '[EventSystemManager]',
       'Unknown event type: totallyBogusEvent'
     );
   });
@@ -77,6 +78,7 @@ describe('EventSystemManager', () => {
     esm.emit('nonExistentEvent', { foo: 'bar' });
 
     expect(console.warn).toHaveBeenCalledWith(
+      '[EventSystemManager]',
       expect.stringContaining('nonExistentEvent')
     );
   });
@@ -105,6 +107,7 @@ describe('EventSystemManager', () => {
     esm.emit('cargoChanged', []);
 
     expect(console.error).toHaveBeenCalledWith(
+      '[EventSystemManager]',
       'Error in cargoChanged subscriber:',
       error
     );

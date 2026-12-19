@@ -79,6 +79,7 @@ describe('EventSystemManager integration with EVENT_NAMES', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     esm.emit('totallyFakeEvent', {});
     expect(warnSpy).toHaveBeenCalledWith(
+      '[EventSystemManager]',
       expect.stringContaining('totallyFakeEvent')
     );
     warnSpy.mockRestore();
