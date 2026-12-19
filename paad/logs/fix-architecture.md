@@ -176,4 +176,4 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Options:** not offered one by one; the user said "fix all of them" and delegated the choice. I removed the three unused capabilities, narrowed Outcome to player and ship, and documented the other five whole-state readers instead of narrowing them, because three of them hand the state to shared calculators or authored content.
 - **Claims that failed:** none. The report's "six whole-state readers" counted SaveLoad and StateManager, which need the whole state by design. Outcome was the only one whose own code read just two slices (8 `state.player` and 8 `state.ship` reads).
 - **Surprises during the fix:** `state-root-read-only.test.js` lists the whole-state readers by name, so dropping Outcome changed its expected list (not a safety-net test). Two tests built Outcome's capabilities by hand with `getState`, and their call sites moved to `getPlayer`/`getShip`.
-- **Outcome:** fixed, PENDING.
+- **Outcome:** fixed, 5f7f3f1b.
