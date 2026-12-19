@@ -191,3 +191,4 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** the report treats the dialogue difference as inconsistent. The two paths have different places to tell the player, so it was only undocumented.
 - **Surprises during the fix:** `game-constants-values.test.js` pins every exported constant against a frozen fixture, so the new constant needed a fixture entry. The prefix part would change two asserted log strings in the safety net (`event-system-manager.test.js`), which the skill reserves for the user.
 - **Outcome:** partly fixed, 44a488b6.
+- **F-16 follow-up:** the user authorized the three prefixed safety-net assertions. A fourth unprefixed assertion surfaced in `event-names.test.js`, which was not credited as a safety-net test, and I updated it the same way. Outcome: fixed, PENDING.

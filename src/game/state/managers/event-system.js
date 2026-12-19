@@ -99,7 +99,10 @@ export class EventSystemManager {
    */
   subscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
-      console.warn(`Unknown event type: ${eventType}`);
+      console.warn(
+        `[${this.constructor.name}]`,
+        `Unknown event type: ${eventType}`
+      );
       return;
     }
 
@@ -137,6 +140,7 @@ export class EventSystemManager {
   emit(eventType, ...[data]) {
     if (!this.subscribers[eventType]) {
       console.warn(
+        `[${this.constructor.name}]`,
         `Unknown event type in emit(): ${eventType}. Check EVENT_NAMES in event-names.js.`
       );
       return;
@@ -147,7 +151,11 @@ export class EventSystemManager {
       try {
         callback(payload);
       } catch (error) {
-        console.error(`Error in ${eventType} subscriber:`, error);
+        console.error(
+          `[${this.constructor.name}]`,
+          `Error in ${eventType} subscriber:`,
+          error
+        );
         this.onSubscriberError?.();
       }
     });
