@@ -305,7 +305,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** `initScene(starData, wormholeData)` draws the map `StarMapCanvas` passes from `game.starData` and `game.wormholeData`. `applyMigrations(state, starData)` hands the coordinator's map to each step, so the 6.x origin lookup resolves names against the same map `checkSave` checks them against; a name not on that map gets no origin, as an unknown name already did. Neither module imports the built-in data now; only `main.jsx` and the data files do. Production behaviour is unchanged, since `main.jsx` injects the built-in map.
 - **Status date:** 2026-12-19 19:40 UTC
-- **Status commit:** fed61418
+- **Status commit:** 0846ff51
 
 ### [F-21] The dialogue API is a by-name lookup typed as a `Pick` of the whole coordinator
 - **Category:** 23 Dependency injection misuse (also 5 Circular dependencies, type-only)

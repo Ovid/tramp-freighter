@@ -162,4 +162,4 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Options:** (1) pass the injected map to `initScene` and through `applyMigrations` to the 6.x step — chosen by the user after asking why injected beats static; (2) fix the scene only and keep the migration's static lookup as a documented exception. I also named a third direction when asked: drop injection everywhere, which is consistent but far larger.
 - **Claims that failed:** none. The claimed behaviour change held: on `TEST_STAR_DATA`, a 6.x stack naming Proxima Centauri got `buySystem: 3` before (which `checkSave` would refuse) and none after.
 - **Surprises during the fix:** test files are not type-checked, so the new required parameter broke 21 migration tests at run time (`undefined.find`), all call sites, fixed by passing `STAR_DATA`. The safety-net test first assumed one star per data row (see above).
-- **Outcome:** fixed, fed61418.
+- **Outcome:** fixed, 0846ff51.
