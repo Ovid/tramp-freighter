@@ -4,6 +4,7 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
@@ -12,7 +13,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useInGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -50,6 +51,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  useGameEvents(TAKEN_COSTS_EVENTS);
 
   const {
     selected: selectedOption,
@@ -86,7 +88,9 @@ export function NegotiationPanel({ encounter, onChoice }) {
         demand: demandPercent,
       })
     : t('danger.negotiation.counterCredits', {
-        credits: formatCredits(counterProposalCredits()),
+        credits: formatCredits(
+          game.previewTakenCosts({ credits: counterProposalCredits() }).credits
+        ),
       });
 
   return (

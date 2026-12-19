@@ -144,7 +144,12 @@ export class NegotiationManager extends BaseManager {
         };
       }
 
-      const reducedCredits = counterProposalCredits();
+      // Unlike the full demand, the reduced one is taken even from a short
+      // purse: it asks for what is there, so the sentence states what is paid
+      const reducedCredits = Math.min(
+        counterProposalCredits(),
+        this.capabilities.getCredits()
+      );
       return {
         success: true,
         costs: {

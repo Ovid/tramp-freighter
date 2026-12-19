@@ -127,12 +127,9 @@ describe('Danger Edge Cases', () => {
         0
       );
 
-      // No cargo => falls to reduced credit payment path
-      const expectedCredits = Math.round(
-        PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND * 0.5
-      );
+      // No cargo => reduced credit payment, capped at the 5 held
       expect(result.success).toBe(true);
-      expect(result.costs.credits).toBe(expectedCredits);
+      expect(result.costs.credits).toBe(5);
       expect(result.costs.cargoPercent).toBeUndefined();
     });
 

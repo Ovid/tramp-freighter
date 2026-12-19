@@ -144,6 +144,21 @@ describe('NegotiationManager', () => {
       expect(result.costs.credits).toBe(750);
     });
 
+    it('asks for and states only the credits held when short of the reduced demand', () => {
+      const state = gsm.state;
+      state.ship.cargo = [];
+      state.player.credits = 300;
+
+      const result = gsm.negotiationManager.resolveCounterProposal(
+        mockEncounter,
+        state,
+        0
+      );
+
+      expect(result.costs.credits).toBe(300);
+      expect(result.descriptionParams.amount.params.amount).toBe(300);
+    });
+
     it('returns failure with empty costs on RNG failure', () => {
       const state = gsm.state;
       state.ship.cargo = [

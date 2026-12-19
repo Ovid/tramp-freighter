@@ -364,7 +364,11 @@ export function PirateEncounterPanel({
                         demand: demandPercent,
                       })
                     : t('danger.pirate.counterCredits', {
-                        credits: formatCredits(counterProposalCredits()),
+                        credits: formatCredits(
+                          game.previewTakenCosts({
+                            credits: counterProposalCredits(),
+                          }).credits
+                        ),
                       })}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
