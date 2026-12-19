@@ -238,3 +238,9 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-18-22-51-11-3eeeabb0.md`
   - **Where:** `src/features/danger/CombatPanel.jsx:129-143`, `src/features/danger/PirateEncounterPanel.jsx:105-112`
   - **Claim:** the panels hand-build preview cost objects that duplicate the resolvers' shapes in `combat.js` and may drift.
   - **Why rejected:** every shape uses the same `COMBAT_CONFIG` constants and `getCombatHullDamage` values as `combat.js:293-299` and `364-369`, so nothing differs today. The panels read those constants before this branch, so the duplication is pre-existing. What remains is speculative refactoring advice.
+
+## ovid/architecture @ 64764b52 — 2026-12-19
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-19-14-18-11-64764b52.md`
+
+No findings rejected: the one raw finding (Spec Compliance B, S1) survived verification.
