@@ -181,6 +181,10 @@ export class DebtManager extends BaseManager {
     const finance = this.getFinance();
     const maxDraw = this.getMaxDraw();
 
+    if (!Number.isInteger(amount)) {
+      return { success: false, ...refusal('game.debt.invalidDraw') };
+    }
+
     if (amount > maxDraw) {
       return { success: false, ...refusal('game.debt.aboveMaxDraw') };
     }
@@ -258,7 +262,7 @@ export class DebtManager extends BaseManager {
 
     let actualPayment = Math.min(amount, debt);
 
-    if (actualPayment <= 0) {
+    if (!Number.isInteger(amount) || actualPayment <= 0) {
       return { success: false, ...refusal('game.debt.invalidPayment') };
     }
 

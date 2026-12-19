@@ -1309,3 +1309,10 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 
 - Before calling a batch of test failures "only extra fields", read the diffs (strip ANSI from the saved output and count `+`/`-` lines); vitest's `…(n)` summary hides values.
 - When results gain fields, check how `toEqual` treats undefined-valued keys (ignored) and non-enumerable ones (ignored, but lost on spread) before saying a test must change.
+
+## 2026-12-19 — fix-architecture F-12 coverage-floor fallout (fix forward vs revert binds)
+
+- Before recommending that something be removed, grep the tests for any lock that requires it, as well as for callers. Here `capability-interfaces.test.js` requires `emit`/`markDirty` in every capability typedef, and the recommendation missed it.
+- When a coverage floor drops after a change, measure the floor at the previous commit before calling the change the cause. A scratch worktree and one coverage run settle it.
+- "Unused" needs an indirect-use check as well as a property grep: destructuring, passing `this.capabilities` whole, and a base class.
+- Run `make all`, not just `npm test`, after each fix in a fix session; coverage floors and knip fail only there.

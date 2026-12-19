@@ -17,7 +17,6 @@ import {
   isFaction,
   standingChange,
 } from '@game/utils/standing.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -94,10 +93,11 @@ export class MissionManager extends BaseManager {
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
       return {
         valid: false,
-        reason:
+        ...refusal(
           missions.active.length < MISSION_CONFIG.MAX_ACTIVE
-            ? t('game.mission.maxActiveWithTanaka')
-            : t('game.mission.maxActive'),
+            ? 'game.mission.maxActiveWithTanaka'
+            : 'game.mission.maxActive'
+        ),
       };
     }
 

@@ -31,7 +31,7 @@ describe('refusal keys', () => {
   it('game code builds every refusal reason with refusal(), never bare t()', () => {
     const offenders = sources('src/game')
       .filter((f) => f !== join('src/game/utils/refusal.js'))
-      .filter((f) => /\breason:\s*t\(/.test(readFileSync(f, 'utf8')));
+      .filter((f) => /\breason:\s*[^,;}]*?\bt\(/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 

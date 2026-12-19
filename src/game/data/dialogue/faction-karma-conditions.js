@@ -44,6 +44,7 @@ export function hasFactionRep(faction, minRep, context) {
  * @param {number} minKarma - Minimum karma required
  * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player meets minimum karma level
+ * @internal
  */
 export function hasKarma(minKarma, context) {
   return context.karma >= minKarma;
@@ -55,6 +56,7 @@ export function hasKarma(minKarma, context) {
  * @param {number} maxKarma - Maximum karma allowed
  * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player is at or below maximum karma level
+ * @internal
  */
 export function hasMaxKarma(maxKarma, context) {
   return context.karma <= maxKarma;

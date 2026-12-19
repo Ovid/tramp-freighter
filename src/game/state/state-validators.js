@@ -225,6 +225,7 @@ const MIGRATIONS = [
   ['6.0.0', migrateFromV6ToV7],
 ];
 
+/** @internal */
 export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
 
 /**
@@ -233,6 +234,7 @@ export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
  *
  * @param {string} saveVersion - Version from save file
  * @returns {boolean} True if compatible
+ * @internal
  */
 export function isVersionCompatible(saveVersion) {
   return (
@@ -379,6 +381,7 @@ export function createDefaultNarrativeEvents() {
  *
  * @param {RawSave} state - State to validate
  * @returns {state is ValidatedSave} True if valid
+ * @internal
  */
 export function validateStateStructure(state) {
   return findStructureProblem(state) === null;
@@ -564,6 +567,7 @@ export function checkSave(state, starData) {
  *
  * @param {RawSave} state - State to validate
  * @returns {string|null} What is wrong, or null if the structure is valid
+ * @internal
  */
 export function findStructureProblem(state) {
   if (!state) return 'no state';
@@ -773,6 +777,7 @@ const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
  * nullable: the check lets null through, and the loader fills it.
  *
  * @type {ReadonlyArray<{ path: string, check: ((value: unknown) => boolean) | null, problem: string, nullable?: true, fill: () => unknown }>}
+ * @internal
  */
 export const OPTIONAL_SAVE_FIELDS = [
   // Empty keeps the encounter seeds of saves from before games had a seed,
@@ -1450,6 +1455,7 @@ function migrateFromV4ToV4_1(state) {
  *
  * @param {VersionedSave} state - v4.1.0 state
  * @returns {VersionedSave} Migrated v5.0.0 state
+ * @internal
  */
 export function migrateFromV4_1ToV5(state) {
   devLog('Migrating save from v4.1.0 to v5.0.0');
@@ -1502,6 +1508,7 @@ const listOrEmpty = (value) => (Array.isArray(value) ? value : []);
  *
  * @param {VersionedSave} state - v5.0.0 state
  * @returns {VersionedSave} Migrated v6.0.0 state
+ * @internal
  */
 export function migrateFromV5ToV6(state) {
   devLog('Migrating save from v5.0.0 to v6.0.0');
@@ -1560,6 +1567,7 @@ export function migrateFromV5ToV6(state) {
  *
  * @param {VersionedSave} state - v6.0.0 state
  * @returns {VersionedSave} Migrated v7.0.0 state
+ * @internal
  */
 export function migrateFromV6ToV7(state) {
   devLog('Migrating save from v6.0.0 to v7.0.0');

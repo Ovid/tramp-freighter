@@ -839,7 +839,8 @@ export class ShipManager extends BaseManager {
   updateFuel(newFuel) {
     const maxFuel = this.getFuelCapacity();
 
-    if (newFuel < SHIP_CONFIG.CONDITION_BOUNDS.MIN || newFuel > maxFuel) {
+    // Negated so NaN, which fails every comparison, is rejected too
+    if (!(newFuel >= SHIP_CONFIG.CONDITION_BOUNDS.MIN && newFuel <= maxFuel)) {
       throw new Error(
         `Invalid fuel value: ${newFuel}. Fuel must be between ${SHIP_CONFIG.CONDITION_BOUNDS.MIN} and ${maxFuel}.`
       );

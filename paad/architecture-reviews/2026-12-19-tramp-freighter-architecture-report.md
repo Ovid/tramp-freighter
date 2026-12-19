@@ -130,6 +130,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The refusal when the job board is full is a ternary of two `t()` calls with no `reasonKey`. The lock regex `/\breason:\s*t\(/` does not match it. `MissionBoardPanel` stores the result, and `messageText` falls back to the stored text, so that line stays in the old language after a language switch. The previous report's F-6 fix (marked Fixed) missed this site.
 - **Evidence:** `src/game/state/managers/mission.js:94-101` (`reason: missions.active.length < MISSION_CONFIG.MAX_ACTIVE ? t('game.mission.maxActiveWithTanaka') : t('game.mission.maxActive')`); `tests/unit/refusal-keys.test.js:30-35`; `src/features/missions/MissionBoardPanel.jsx:88-89`; `src/components/message-text.js:46-48`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** The board-full refusal is now `refusal(key)`, choosing between the two keys, so it carries `reasonKey`, and `messageText` draws it in the active language after a switch. The lock in `refusal-keys.test.js` now matches a `t(` anywhere in the `reason:` value up to the next `,`, `;` or `}`, so it catches a ternary too; widened, it flagged this site and no other.
+- **Status date:** 2026-12-19
+- **Status commit:** 399a4ff6
 
 ### [F-3] Encounter outcome text is translated in the managers and held in React state
 - **Category:** 13 Inconsistent boundaries
@@ -209,6 +213,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - Whole-state readers: `:128, 137, 366, 542, 585, 609`
   - `managers/info-broker.js:104, 168`
 - **Found by:** Coupling & Dependencies
+- **Status:** Partially fixed
+- **Status reason:** The first bullet is done: Combat, Negotiation, Inspection, Distress and MechanicalFailure no longer receive `emit` or `markDirty`, and Refuel and InfoBroker no longer receive `emit`, in the wiring or the typedefs. `capability-interfaces.test.js` stopped requiring them of those typedefs (the user approved). This came up when F-12 turned the binds into arrows: coverage counts an arrow as a function but not a bind, so the dead capabilities dropped `src/game/state/**` function coverage below its 99% floor. Still open: unused `getShipUpgrades` (Danger, Quest) and `getPlayerCredits` (StateManager), and the six whole-state readers.
+- **Status date:** 2026-12-19
+- **Status commit:** f5aab692
 
 ### [F-12] The same capability name is wired differently for different managers
 - **Category:** 13 Inconsistent boundaries
@@ -221,6 +229,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   Validated saves always have these fields, so all of them return the same value today. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:642` vs `:175, 447` (`getActiveMissions`); `:514` vs `:392, 433, 444, 494, 664` (`getKarma`); `:563` vs `managers/event-engine.js:199` (`getNarrativeFlags`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Managers that do not own a slice now read it through its owner: `getKarma` through `DangerManager.getKarma`, `getActiveMissions` through `MissionManager.getActiveMissions`, and `getNarrativeFlags` through `EventEngineManager.getFlags`. Wider than reported: `emit` and `markDirty` were `.bind(this)` in 8 managers and an arrow in the rest, so a spy installed after construction reached only some of them; all are arrows now. A missing `missions` slice cannot occur (new games create it, and `addStateDefaults` sets it on load), so the `|undefined` capability types and the `|| []` in NegotiationManager are gone, along with the test that set `missions` to undefined (the user approved). Other differences are left: OutcomeManager delegates through the coordinator facade to the same targets, `updateTime` and `updateTimeWithChecksHeld` mean different things, and `getState` belongs to F-11.
+- **Status date:** 2026-12-19
+- **Status commit:** da2118d9
 
 ### [F-13] `npcRepGain` bypasses the effect catalogue's rule and reads quirks only
 - **Category:** 10 Feature envy / anemic domain model
@@ -228,6 +240,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Every other effect reads both quirks and upgrades; `npcRepGain` reads quirks only. An upgrade given `npcRepGain` would be listed by `formatShipEffects` but never applied. Today only one quirk carries it. Structural only.
 - **Evidence:** `src/game/state/managers/npc.js:316` (`getShipEffect('npcRepGain', this.capabilities.getShipQuirks())`); `src/game/constants.js:226`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `NPCManager.scaledRepAmount` now reads `npcRepGain` from quirks and upgrades, and NPCManager receives `getShipUpgrades` for it, as the other effect readers do. `npc-rep-gain-upgrades.test.js` gives a real upgrade the effect for the test and checks that it scales a gain.
+- **Status date:** 2026-12-19
+- **Status commit:** ef1ce9be
 
 ### [F-14] Display-event lists are kept by hand, and one sits in the wrong file
 - **Category:** 9 Shotgun surgery (also 6)
@@ -261,6 +277,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The comments contradict the code and CLAUDE.md: event names live in `src/game/event-names.js`. Structural only.
 - **Evidence:** `src/game/state/managers/event-system.js:66` ("new events only need to be added in constants.js"), `:140` ("Check EVENT_NAMES in constants.js")
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Both texts now name `src/game/event-names.js`. These were the only two such references in `src/`; the `docs/plans/` mentions are historical records and were left alone.
+- **Status date:** 2026-12-19
+- **Status commit:** 7949ca51
 
 ### [F-18] `state-validators.js` mixes five jobs that both runtime and load depend on
 - **Category:** 11 Low cohesion
@@ -296,6 +316,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `pluralizeUnit` has no caller in `src` and survives only because two tests import it. Structural only.
 - **Evidence:** `knip.json:3` (`"project": ["src/**/*.{js,jsx}", "tests/**/*.{js,jsx}"]`); `src/game/utils/string-utils.js:54` (`export function pluralizeUnit`)
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Wider than reported: knip in production mode found 54 exports that only tests use, not one. `knip.json` marks `src` as production code, and `npm run knip` now runs a second, production pass (`knip --production`), which ignores tests. `pluralizeUnit` was the only dead one and is deleted; its tests now check the `cargo.units` catalog key directly. Two more, `validateDialogueChoice` and `validateDialogueNode`, were re-exported by the `dialogue-trees.js` barrel for tests alone; the barrel no longer re-exports them, and the tests import them from `dialogue/validation.js`. The other 51 are used in their own file and exported for tests, and are tagged `@internal`, which the production pass skips. A new export that only tests use now fails `make all` until it is tagged or used. DEVELOPMENT.md says so.
+- **Status date:** 2026-12-19
+- **Status commit:** 9ee4e62b
 
 ### [F-23] Many test files still mock internal modules
 - **Category:** 32 Missing or inadequate test coverage for critical paths
@@ -325,6 +349,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `jsconfig.json`, `knip.json` and `shared-config.js` each declare the aliases. They agree today, and drift would fail loudly. Structural only.
 - **Evidence:** `jsconfig.json:19+`; `knip.json:4-14`; `shared-config.js`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `tests/unit/path-aliases-agree.test.js` checks that `jsconfig.json` and `knip.json` declare the same aliases as `shared-config.js`, which Vite and Vitest read. The three copies stay, because each tool reads only its own file: with `paths` removed from `knip.json`, knip reported 19 used files as unused.
+- **Status date:** 2026-12-19
+- **Status commit:** a5f36262
 
 ## Coverage Checklist
 

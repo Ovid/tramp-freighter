@@ -3,7 +3,10 @@ import { t } from '@i18n/index.js';
 /** @typedef {import('@game/state/game-state').StarSystem} StarSystem */
 
 // Kind of star by spectral-class letter; an unknown one is just a star
-/** @type {Readonly<Record<string, string|undefined>>} */
+/**
+ * @type {Readonly<Record<string, string|undefined>>}
+ * @internal
+ */
 export const STAR_KINDS = Object.freeze({
   O: 'mainSequence',
   B: 'mainSequence',

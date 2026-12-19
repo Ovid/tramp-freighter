@@ -56,6 +56,7 @@ const FR = {
   'game.quest.tanaka.raiseTrust': 'Porter la confiance de Tanaka à {value}',
   'game.debt.aboveMaxDraw': 'Montant supérieur au retrait maximal',
   'game.debt.belowMinDraw': 'Montant inférieur au retrait minimal',
+  'game.debt.invalidDraw': 'Montant de retrait invalide',
   'game.debt.noDebt': 'Aucune dette en cours',
   'game.debt.invalidPayment': 'Montant de versement invalide',
   'game.debt.insufficientCredits': 'Crédits insuffisants',

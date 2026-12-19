@@ -84,3 +84,71 @@ Safety net: commit d3fc514e (`encounter-outcome-screen.test.jsx`, `combat-panel-
 Config guidance to add:
 - Before offering options that move work from an event handler into render, check what the handler's try/catch guarantees; a throw at render escapes it.
 - When an option claims little test churn, grep for hand-built fixtures of the changed type as well as for readers of the changed field.
+
+## Session: 2026-12-19-tramp-freighter-architecture-report.md (second sitting) — branch ovid/architecture — commit 0617c126 — 2026-12-19
+
+Batch: F-17, F-22, F-2, F-13, F-12, F-25, S:F-1 (solo, auto-commit; the user picked "lowest complexity first"). Baseline: `npm test` 823 files / 8078 tests passed, none failing.
+
+Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-wiring-agrees.test.js`, `fractional-fuel-and-debt-amounts.test.js`). F-13, F-22 and F-25 rely on existing checks (the smooth-talker property test, knip, and the suite plus the build). After the first fix the user said to keep going and to stop only for questions that need an answer, so from F-22 on I picked each option myself. Each entry says which option I picked and why.
+
+### F-17 — Comments in the event system say event names live in `constants.js`
+
+- **Options:** (1) point both texts at `event-names.js`. This was the only option, and the user chose it.
+- **Claims that failed:** none. Only `event-system.js:66` and `:140` were stale in `src/`. `docs/plans/` also mentions `constants.js`, but those are historical records.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, 7949ca51.
+
+### F-22 — knip counts tests as project files, so exports used only by tests pass
+
+- **Options:** (1) a second, production knip pass, with `@internal` on each export kept for tests — chosen; (2) the production pass plus `ignoreExportsUsedInFile`, a one-line config change, rejected because it also hides exports that are needlessly exported; (3) delete `pluralizeUnit` only, rejected because it leaves the gap open. I chose; the user had delegated the choice.
+- **Claims that failed:** the report's scope was too narrow. `knip --production` with `src` marked production reports 54 test-only exports, not just `pluralizeUnit`. `pluralizeUnit` is the only one with no use in `src`. The other 53 are used in their own file, and 15 of them are re-exports in the `dialogue-trees.js` barrel. Plain `knip --production` with the old config reports nothing at all, because project files need the `!` suffix for production mode.
+- **Surprises during the fix:** `@internal` works on a whole `export { … } from` block, so the barrel needed no rewrite. The `cargo.units` key is still used by three panels, so I kept the tests of its plural rule and pointed them at the key.
+- **Outcome:** fixed, 9ee4e62b. A later review found 2 of the 15 barrel re-exports (`validateDialogueChoice`, `validateDialogueNode`) had no use in the barrel itself, so the `@internal` tag hid them rather than excusing them. The barrel dropped them; the other 51 test-only exports were rechecked and are each used in their own file.
+
+### F-2 — One refusal is still bare text, and the lock test's regex misses it
+
+- **Options:** (1) use `refusal()` with a ternary over the two keys and widen the lock regex to `reason:\s*[^,;}]*?\bt\(` — chosen, and it was the only option that fixes both halves of the flaw.
+- **Claims that failed:** none. With the regex widened, it flags only `mission.js`.
+- **Surprises during the fix:** the `t` import in `mission.js` became unused, and lint caught it.
+- **Outcome:** fixed, 399a4ff6.
+
+### F-13 — `npcRepGain` bypasses the effect catalogue's rule and reads quirks only
+
+- **Options:** (1) give NPCManager `getShipUpgrades` and pass the upgrades to `getShipEffect` — chosen, the smallest change that follows the existing pattern; (2) replace every quirks-plus-upgrades pair with one `getShipEffect(key)` capability, so no manager can forget upgrades — not chosen, because it changes six managers for a rule they already follow. I chose; the user had delegated the choice.
+- **Claims that failed:** "Every other effect reads both quirks and upgrades" is overstated in form, but it holds in effect. `fuelConsumption`, `hullDegradation` and `lifeSupportDrain` read upgrades in `ship-capabilities.js:26-33` and quirks separately in `ShipManager.applyQuirkModifiers` (`ship.js:105`), and navigation applies both. So no other effect drops upgrades.
+- **Surprises during the fix:** no real upgrade carries `npcRepGain`, and the test may not `vi.mock` constants. So the test sets the effect on `extended_tank`'s effects object and deletes it in `afterEach`.
+- **Outcome:** fixed, ef1ce9be.
+
+### F-12 — The same capability name is wired differently for different managers
+
+- **Options:** (1) non-owners read through the owner's getter, as `getCargoRemaining` already does — chosen, and I chose it. A scan of every capability name for more than one wiring also found `emit` and `markDirty` (`.bind(this)` in 8 managers, an arrow in the rest), which differ when a spy is installed after construction, so I unified those too. When routing `getActiveMissions` through its owner broke a test, I offered: (1) treat a missing `missions` as impossible, delete the test and tighten the types; (2) add `?.active` to the owner; (3) leave `getActiveMissions` raw. The user chose 1.
+- **Claims that failed:** the report's scope was too narrow (`emit` and `markDirty`). The report's "validated saves always have these fields" holds, but by default rather than validation: `findStructureProblem` accepts an absent `missions` (`state-validators.js:724`), and `addStateDefaults` fills it (`:1322`).
+- **Surprises during the fix:** `negotiation-manager.test.js` "handles missing missions state gracefully" (from 2519c6c6) set `state.missions = undefined`. The owner's getter has no guard, so it threw. `passengerCargoUsed` keeps its `?? []` because UI callers pass to it as well.
+- **Outcome:** fixed, da2118d9.
+
+### F-25 — Path aliases are declared in several places with no sync test
+
+- **Options:** (1) a sync test over all three declarations — chosen; (2) turn `knip.json` into `knip.config.js` and import the aliases from `shared-config.js`, which still needs the test for `jsconfig.json` and adds a config format — rejected; (3) drop `paths` from `knip.json` on the theory that knip reads `jsconfig.json` — disproved: knip then reported 19 used files as unused. I chose; the user had delegated the choice.
+- **Claims that failed:** none. ESLint mentions the aliases only in a message (`eslint.config.mjs:47, 57`), so it is not a fourth copy.
+- **Surprises during the fix:** none. Changing the `@css` target in `knip.json` made the test fail, as intended.
+- **Outcome:** fixed, a5f36262.
+
+### S:F-1 — details in `paad/security/` (not committed)
+
+- **Options:** (1) whole-credit checks on the debt actions, and range checks on fuel that refuse values outside the range, NaN included, while fractions still pass — chosen; (2) the `isPositiveWholeNumber` check everywhere — rejected, because fuel is fractional, as a top-off refuel and a jump's update show (safety net 182cf1bc). I chose; the user had delegated the choice.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. A new catalog key, `game.debt.invalidDraw`, was added in en and fr.
+- **Outcome:** fixed, 60f812d4.
+
+### F-12 follow-up and F-11 (part) — unused `emit`/`markDirty` capabilities
+
+- **Options:** after S:F-1, `make all` failed the `src/game/state/**` function-coverage floor (98.62% < 99%). The cause was F-12: coverage counts an arrow as a function but not `.bind(this)`, and the five encounter managers never call their `emit` or `markDirty`. I offered (1) remove the unused capabilities, or (2) revert those binds. The user ran `/paad:rethink`, which found that option 1 also had to change `capability-interfaces.test.js` ("all capability typedefs include emit and markDirty"). The user chose option 1 with that test change.
+- **Claims that failed:** my option 1 claimed to be self-contained, and it was not: the test above required both capabilities in all 18 typedefs. The rethink analyst confirmed the rest. The floor passed before F-12 (1070/1075 = 99.535% at ef1ce9be, measured in a scratch worktree). None of the five uses these capabilities indirectly. A bind does not appear in the coverage function map.
+- **Surprises during the fix:** I ran only `npm test` after each fix, so the floor failure showed up only at the end, in `make all`. Refuel and InfoBroker's `emit` were already unused and already uncovered before F-12, and they went too.
+- **Outcome:** F-11 partly fixed, f5aab692. F-12 stays fixed.
+
+Config guidance to add:
+- Run `make all`, not `npm test`, as the verify step after each fix. Coverage floors, knip and the build fail only there, and a floor failure found at the end has to be traced back across several commits.
+- Before removing something a lock might require (a capability, an export, a typedef property), grep `tests/` for source-reading lock tests that list it, as well as for callers.
+- An option that turns `.bind(this)` into arrows changes coverage's function count. Check whether each new arrow is ever called.
+- When a fix tags or deletes exports, measure the real scope with the tool's strict mode (here `knip --production`) before quoting the report's count.

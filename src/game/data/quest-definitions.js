@@ -1,7 +1,10 @@
 import { ENDGAME_CONFIG } from '@game/constants.js';
 import { keyOf, t } from '@i18n/index.js';
 
-/** @type {import('@game/state/game-state').QuestDefinition} */
+/**
+ * @type {import('@game/state/game-state').QuestDefinition}
+ * @internal
+ */
 export const TANAKA_QUEST = {
   id: 'tanaka',
   npcId: 'tanaka_barnards',

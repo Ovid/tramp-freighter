@@ -30,6 +30,7 @@ import {
  *
  * @param {import('@game/state/game-state').NPCDefinition} npc - NPC definition object containing personality, benefits, and metadata
  * @throws {Error} When required fields are missing - fails fast to expose data issues during development
+ * @internal
  */
 export function validateNPCDefinition(npc) {
   for (const field of NPC_VALIDATION.REQUIRED_FIELDS) {
@@ -83,6 +84,7 @@ export function validateNPCDefinition(npc) {
  * NPCs have depth beyond their current circumstances.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const WEI_CHEN = {
   id: 'chen_barnards',
@@ -199,6 +201,7 @@ export const FATHER_OKONKWO = {
  * economically valuable despite ethical concerns.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const WHISPER = {
   id: 'whisper_sirius',
@@ -239,6 +242,7 @@ export const WHISPER = {
  * them immediately accessible to new players learning the relationship system.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const CAPTAIN_VASQUEZ = {
   id: 'vasquez_epsilon',
@@ -278,6 +282,7 @@ export const CAPTAIN_VASQUEZ = {
  * relationships, demonstrating that not all valuable NPCs are colorful characters.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const DR_SARAH_KIM = {
   id: 'kim_tau_ceti',
@@ -317,6 +322,7 @@ export const DR_SARAH_KIM = {
  * relationships. His repair discounts make the relationship economically significant.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const RUSTY_RODRIGUEZ = {
   id: 'rodriguez_procyon',
@@ -356,6 +362,7 @@ export const RUSTY_RODRIGUEZ = {
  * make her valuable for players focused on commercial success.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const ZARA_OSMAN = {
   id: 'osman_luyten',
@@ -395,6 +402,7 @@ export const ZARA_OSMAN = {
  * services become valuable for players who establish themselves as reliable traders.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const STATION_MASTER_KOWALSKI = {
   id: 'kowalski_alpha_centauri',
@@ -435,6 +443,7 @@ export const STATION_MASTER_KOWALSKI = {
  * rather than cost savings.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const LUCKY_LIU = {
   id: 'liu_wolf359',
@@ -470,6 +479,7 @@ export const LUCKY_LIU = {
  * - High morality (0.8): Ethical researcher pursuing knowledge
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const YUKI_TANAKA = {
   id: 'tanaka_barnards',
@@ -501,6 +511,7 @@ export const YUKI_TANAKA = {
  * Fourth-wall-breaking comedy dialogue about the game being over.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
+ * @internal
  */
 export const YUMI_TANAKA_POSTCREDITS = {
   id: 'yumi_delta_pavonis',

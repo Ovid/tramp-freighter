@@ -12,10 +12,12 @@ import {
   LUCKY_LIU_DIALOGUE,
   ALL_DIALOGUE_TREES,
   validateDialogueTree,
-  validateDialogueNode,
-  validateDialogueChoice,
   validateAllDialogueTrees,
 } from '../../src/game/data/dialogue-trees.js';
+import {
+  validateDialogueNode,
+  validateDialogueChoice,
+} from '../../src/game/data/dialogue/validation.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { translatorFor } from '../../src/i18n/index.js';
 

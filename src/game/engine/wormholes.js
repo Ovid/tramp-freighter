@@ -24,6 +24,7 @@ const wormholeConnections = [];
  * @param {number} currentFuel - Current fuel in units
  * @param {number} fuelCost - Fuel cost for the jump
  * @returns {'insufficient'|'warning'|'sufficient'} Color state
+ * @internal
  */
 export function determineConnectionColor(currentFuel, fuelCost) {
   if (currentFuel < fuelCost) {

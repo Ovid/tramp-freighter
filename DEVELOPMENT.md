@@ -41,7 +41,7 @@ npm run lint:fix         # ESLint autofix
 npm run format:check     # Prettier check
 npm run format:write     # Prettier format
 npm run clean            # lint:fix + format:write across the repo
-npm run knip             # Find unused exports
+npm run knip             # Find unused exports; a second pass ignores tests, so an export only tests use needs `@internal`
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)

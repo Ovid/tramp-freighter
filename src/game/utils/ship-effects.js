@@ -33,6 +33,7 @@ const QUIRKS = SHIP_CONFIG.QUIRKS;
  * a key here is all a new effect needs before game code reads it.
  *
  * @type {Record<string, {combine: CombineRule, label: EffectLabel}>}
+ * @internal
  */
 export const SHIP_EFFECTS = {
   fuelConsumption: {

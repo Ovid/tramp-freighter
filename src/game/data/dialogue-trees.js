@@ -1,8 +1,9 @@
 /**
  * @fileoverview Dialogue Tree Data Structures - Aggregator Module
  *
- * This module re-exports all dialogue trees and validation functions
- * from their individual modules. Existing imports continue to work
+ * This module re-exports all dialogue trees and the two validators callers
+ * need from their individual modules. Node and choice validators are only
+ * reached through validation.js. Existing imports continue to work
  * without modification.
  *
  * ## Why Function-Based Text Generation
@@ -27,9 +28,8 @@
  */
 
 // Re-export validation functions from dedicated validation module
+/** @internal */
 export {
-  validateDialogueChoice,
-  validateDialogueNode,
   validateDialogueTree,
   validateRequiredConstants,
 } from './dialogue/validation.js';
@@ -54,6 +54,7 @@ import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from './dialogue/yumi-tanaka.js';
 import { ZARA_OSMAN_DIALOGUE } from './dialogue/zara-osman.js';
 
 // Re-export individual dialogue trees
+/** @internal */
 export {
   CAPTAIN_VASQUEZ_DIALOGUE,
   DR_SARAH_KIM_DIALOGUE,

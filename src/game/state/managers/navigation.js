@@ -29,6 +29,7 @@ export const PREVIEW_JUMP_EVENTS = Object.freeze([
  * @param {import('@game/state/game-state').DangerZone} zone
  * @param {number} discount - 0..1
  * @returns {number} Whole credits, rounded up
+ * @internal
  */
 export function calculateDockingFee(zone, discount) {
   return ceilCredits(DOCKING_CONFIG.FEES[zone] * (1 - discount));

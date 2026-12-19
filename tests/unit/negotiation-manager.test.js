@@ -580,22 +580,6 @@ describe('NegotiationManager', () => {
       expect(damagedSystems).toHaveLength(1);
     });
 
-    it('handles missing missions state gracefully', () => {
-      const state = gsm.state;
-      state.ship.cargo = [];
-      state.player.credits = 0;
-      state.missions = undefined;
-
-      const result = gsm.negotiationManager.resolveCannotPayPirates();
-
-      expect(result.success).toBe(false);
-      // Should fall through to damage path
-      const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
-        (sys) => typeof result.costs[sys] === 'number'
-      );
-      expect(damagedSystems).toHaveLength(1);
-    });
-
     it('damages ship when passenger exists but RNG exceeds kidnap weight', () => {
       const state = gsm.state;
       state.ship.cargo = [];

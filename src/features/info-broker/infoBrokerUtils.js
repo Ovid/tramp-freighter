@@ -9,6 +9,7 @@ import { t } from '@i18n/index.js';
  *
  * @param {import('@game/state/game-state').IntelligenceListing} option
  * @returns {number} Priority value (lower = higher priority)
+ * @internal
  */
 export function getIntelligencePriority(option) {
   const { PRIORITY } = INTELLIGENCE_CONFIG;

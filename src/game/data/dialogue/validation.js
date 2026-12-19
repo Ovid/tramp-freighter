@@ -107,6 +107,7 @@ export function validateDialogueTree(tree) {
  * @param {string} nodeId - Node identifier for error messages
  * @param {unknown} node - Dialogue node to validate
  * @throws {Error} If node structure is invalid
+ * @internal
  */
 export function validateDialogueNode(nodeId, node) {
   if (!node || typeof node !== 'object') {
@@ -138,6 +139,7 @@ export function validateDialogueNode(nodeId, node) {
  * @param {number} choiceIndex - Choice index for error messages
  * @param {unknown} choice - Dialogue choice to validate
  * @throws {Error} If choice structure is invalid
+ * @internal
  */
 export function validateDialogueChoice(nodeId, choiceIndex, choice) {
   if (!choice || typeof choice !== 'object') {

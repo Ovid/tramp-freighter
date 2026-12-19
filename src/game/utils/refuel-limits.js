@@ -9,6 +9,7 @@
  * @param {number} credits - Player's current credits
  * @param {number} pricePerUnit - Fuel price per unit of fuel
  * @returns {number} Maximum affordable units of fuel
+ * @internal
  */
 export function calculateMaxAffordable(credits, pricePerUnit) {
   if (pricePerUnit <= 0) {
@@ -26,6 +27,7 @@ export function calculateMaxAffordable(credits, pricePerUnit) {
  * @param {number} currentFuel - Current fuel in units
  * @param {number} maxFuel - The ship's fuel capacity, from the game
  * @returns {number}
+ * @internal
  */
 export function calculateMaxCapacity(currentFuel, maxFuel) {
   return Math.floor(maxFuel - currentFuel);

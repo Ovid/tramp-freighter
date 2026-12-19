@@ -70,9 +70,6 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
- *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {function(): void} markDirty
  */
 
 /**
@@ -84,12 +81,9 @@
  * @property {function(): number} getKarma
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCredits
- * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
- *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {function(): void} markDirty
  */
 
 /**
@@ -108,9 +102,6 @@
  * @property {(cargo: import('@game/state/game-state').CargoStack[], zone: import('@game/state/game-state').DangerZone, systemId?: number) => number} countRestrictedGoods
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
- *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {function(): void} markDirty
  */
 
 /**
@@ -123,9 +114,6 @@
  * @property {function(): number} getLifeSupport
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
- *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {function(): void} markDirty
  */
 
 /**
@@ -140,9 +128,6 @@
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getKarma
- *
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {function(): void} markDirty
  */
 
 // ========================================================================
@@ -236,7 +221,7 @@
  *
  * @property {() => import('@game/state/game-state').ShipState} getOwnState
  *   Returns: state.ship; ShipManager owns all of it
- * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  *   For the cargo space passengers take
  *
  * @property {function(): number} getCredits
@@ -256,7 +241,8 @@
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => string[]} getShipQuirks
- *   Needed for smooth_talker quirk check in modifyRep
+ * @property {() => string[]} getShipUpgrades
+ *   With getShipQuirks, scales reputation gains (npcRepGain)
  * @property {function(): number} getCargoRemaining
  * @property {function(): number} getCurrentSystem
  * @property {() => Record<string, boolean>} getNarrativeFlags
@@ -323,7 +309,6 @@
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateFuel
  * @property {function(): void} markDirty
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -376,7 +361,6 @@
  *   Best discount from an NPC at the current system
  *
  * @property {function(): void} markDirty
- * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem

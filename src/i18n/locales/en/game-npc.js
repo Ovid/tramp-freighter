@@ -51,6 +51,7 @@ export default {
   'game.quest.tanaka.raiseTrust': "Raise Tanaka's trust to {value}",
   'game.debt.aboveMaxDraw': 'Amount exceeds maximum draw',
   'game.debt.belowMinDraw': 'Amount below minimum draw',
+  'game.debt.invalidDraw': 'Invalid draw amount',
   'game.debt.noDebt': 'No outstanding debt',
   'game.debt.invalidPayment': 'Invalid payment amount',
   'game.debt.insufficientCredits': 'Insufficient credits',

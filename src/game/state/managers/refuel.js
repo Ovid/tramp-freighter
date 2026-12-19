@@ -100,7 +100,8 @@ export class RefuelManager extends BaseManager {
     const totalCost = ceilCredits(amount * pricePerUnit);
     const maxFuel = this.capabilities.getFuelCapacity();
 
-    if (amount <= 0) {
+    // Negated so NaN, which fails every comparison, is refused too
+    if (!(amount > 0)) {
       return {
         valid: false,
         ...refusal('game.ship.refuel.notPositive'),

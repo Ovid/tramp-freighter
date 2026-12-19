@@ -300,8 +300,8 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * A rise is scaled by the NPC's trust and the ship's npcRepGain quirks; a
-   * drop is not.
+   * A rise is scaled by the NPC's trust and the ship's npcRepGain; a drop is
+   * not.
    *
    * @param {string} npcId - NPC identifier
    * @param {number} amount - Base reputation change amount
@@ -313,7 +313,11 @@ export class NPCManager extends BaseManager {
     return (
       amount *
       npcData.personality.trust *
-      getShipEffect('npcRepGain', this.capabilities.getShipQuirks())
+      getShipEffect(
+        'npcRepGain',
+        this.capabilities.getShipQuirks(),
+        this.capabilities.getShipUpgrades()
+      )
     );
   }
 
