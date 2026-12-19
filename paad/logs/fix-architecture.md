@@ -84,3 +84,7 @@ Safety net: commit d3fc514e (`encounter-outcome-screen.test.jsx`, `combat-panel-
 Config guidance to add:
 - Before offering options that move work from an event handler into render, check what the handler's try/catch guarantees; a throw at render escapes it.
 - When an option claims little test churn, grep for hand-built fixtures of the changed type as well as for readers of the changed field.
+
+## Session: 2026-12-19-tramp-freighter-architecture-report.md (second sitting) — branch ovid/architecture — commit 0617c126 — 2026-12-19
+
+Batch: F-17, F-22, F-2, F-13, F-12, F-25, S:F-1 (solo, auto-commit; the user picked "lowest complexity first"). Baseline: `npm test` 823 files / 8078 tests passed, none failing.
