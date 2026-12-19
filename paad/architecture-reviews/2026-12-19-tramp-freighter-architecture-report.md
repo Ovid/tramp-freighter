@@ -213,6 +213,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - Whole-state readers: `:128, 137, 366, 542, 585, 609`
   - `managers/info-broker.js:104, 168`
 - **Found by:** Coupling & Dependencies
+- **Status:** Partially fixed
+- **Status reason:** The first bullet is done: Combat, Negotiation, Inspection, Distress and MechanicalFailure no longer receive `emit` or `markDirty`, and Refuel and InfoBroker no longer receive `emit`, in the wiring or the typedefs. `capability-interfaces.test.js` stopped requiring them of those typedefs (the user approved). This came up when F-12 turned the binds into arrows: coverage counts an arrow as a function but not a bind, so the dead capabilities dropped `src/game/state/**` function coverage below its 99% floor. Still open: unused `getShipUpgrades` (Danger, Quest) and `getPlayerCredits` (StateManager), and the six whole-state readers.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-12] The same capability name is wired differently for different managers
 - **Category:** 13 Inconsistent boundaries

@@ -70,20 +70,15 @@ describe('Capability interface completeness', () => {
     expect(capabilitiesSource).toContain('Coordinator');
   });
 
-  it('all capability typedefs include emit and markDirty', () => {
+  // Combat, Negotiation, Inspection, Distress and MechanicalFailure only
+  // resolve an encounter; OutcomeManager applies the result, so they get neither
+  it('capability typedefs of managers that emit and save include both', () => {
     const typedefNames = [
-      'CombatCapabilities',
-      'NegotiationCapabilities',
-      'InspectionCapabilities',
-      'DistressCapabilities',
-      'MechanicalFailureCapabilities',
       'AchievementsCapabilities',
       'QuestCapabilities',
       'ShipCapabilities',
       'NPCCapabilities',
       'DangerCapabilities',
-      'RefuelCapabilities',
-      'InfoBrokerCapabilities',
       'TradingCapabilities',
       'MissionCapabilities',
       'EventsCapabilities',
@@ -109,12 +104,13 @@ describe('Capability interface completeness', () => {
     }
   });
 
-  // RepairCapabilities has markDirty but not emit — it delegates all
-  // event emission to updateShipCondition (which emits internally)
-  it('RepairCapabilities has markDirty but not necessarily emit', () => {
-    const startIdx = capabilitiesSource.indexOf(
-      '@typedef {Object} RepairCapabilities'
-    );
+  // These change state only through other managers' updaters, which emit
+  it.each([
+    'RepairCapabilities',
+    'RefuelCapabilities',
+    'InfoBrokerCapabilities',
+  ])('%s has markDirty but not necessarily emit', (name) => {
+    const startIdx = capabilitiesSource.indexOf(`@typedef {Object} ${name}`);
     expect(startIdx).toBeGreaterThan(-1);
     const nextTypedef = capabilitiesSource.indexOf('@typedef', startIdx + 1);
     const block =

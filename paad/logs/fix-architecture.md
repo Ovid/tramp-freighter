@@ -138,4 +138,11 @@ Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-w
 - **Options:** (1) whole-credit checks on the debt actions, and range checks on fuel that refuse values outside the range, NaN included, while fractions still pass — chosen; (2) the `isPositiveWholeNumber` check everywhere — rejected, because fuel is fractional, as a top-off refuel and a jump's update show (safety net 182cf1bc). I chose; the user had delegated the choice.
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. A new catalog key, `game.debt.invalidDraw`, was added in en and fr.
-- **Outcome:** fixed, PENDING.
+- **Outcome:** fixed, 60f812d4.
+
+### F-12 follow-up and F-11 (part) — unused `emit`/`markDirty` capabilities
+
+- **Options:** after S:F-1, `make all` failed the `src/game/state/**` function-coverage floor (98.62% < 99%). The cause was F-12: coverage counts an arrow as a function but not `.bind(this)`, and the five encounter managers never call their `emit` or `markDirty`. I offered (1) remove the unused capabilities, or (2) revert those binds. The user ran `/paad:rethink`, which found that option 1 also had to change `capability-interfaces.test.js` ("all capability typedefs include emit and markDirty"). The user chose option 1 with that test change.
+- **Claims that failed:** my option 1 claimed to be self-contained, and it was not: the test above required both capabilities in all 18 typedefs. The rethink analyst confirmed the rest. The floor passed before F-12 (1070/1075 = 99.535% at ef1ce9be, measured in a scratch worktree). None of the five uses these capabilities indirectly. A bind does not appear in the coverage function map.
+- **Surprises during the fix:** I ran only `npm test` after each fix, so the floor failure showed up only at the end, in `make all`. Refuel and InfoBroker's `emit` were already unused and already uncovered before F-12, and they went too.
+- **Outcome:** F-11 partly fixed, PENDING. F-12 stays fixed.

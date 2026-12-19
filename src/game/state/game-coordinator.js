@@ -263,7 +263,6 @@ export class GameCoordinator {
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
       markDirty: () => this.markDirty(),
-      emit: (...args) => this.emit(...args),
       starData: this.starData,
     });
     this.repairManager = new RepairManager({
@@ -383,7 +382,6 @@ export class GameCoordinator {
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
       markDirty: () => this.markDirty(),
-      emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
       getNavigationSystem: () => this.navigationSystem,
@@ -435,8 +433,6 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: (...args) => this.emit(...args),
-      markDirty: () => this.markDirty(),
     });
     this.negotiationManager = new NegotiationManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -448,8 +444,6 @@ export class GameCoordinator {
       getActiveMissions: () => this.missionManager.getActiveMissions(),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: (...args) => this.emit(...args),
-      markDirty: () => this.markDirty(),
     });
     this.inspectionManager = new InspectionManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -466,8 +460,6 @@ export class GameCoordinator {
         this.dangerManager.countRestrictedGoods(cargo, zone, systemId),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: (...args) => this.emit(...args),
-      markDirty: () => this.markDirty(),
     });
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -477,8 +469,6 @@ export class GameCoordinator {
       getLifeSupport: () => this.requireState().ship.lifeSupport,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: (...args) => this.emit(...args),
-      markDirty: () => this.markDirty(),
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -493,8 +483,6 @@ export class GameCoordinator {
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getKarma: () => this.dangerManager.getKarma(),
-      emit: (...args) => this.emit(...args),
-      markDirty: () => this.markDirty(),
     });
     /** @type {MissionManager} */
     this.missionManager = new MissionManager({
