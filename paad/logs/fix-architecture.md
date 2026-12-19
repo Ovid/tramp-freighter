@@ -184,3 +184,10 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** the report's "no list is missing an event today" was false. `TRADE_DISPLAY_EVENTS` lacked `PRICE_KNOWLEDGE_CHANGED` and `TIME_CHANGED` (daily market recovery, `time.js:34`), and `REFUEL_DISPLAY_EVENTS` lacked `UPGRADES_CHANGED` (tank size comes from upgrades, `ship.js:475-477`).
 - **Surprises during the fix:** the first version passed a mutation that removed `CREDITS_CHANGED` from the refuel list, because extractor paths kept intermediate nodes (`player`), which then covered every `player.*` read. Keeping only leaf paths fixed it, and that exposed the refuel and jump gaps. Navigation's eager `getOwnState` wrapper (F-10) makes `previewJump` read two fields it never uses, so the test allows those two paths with the reason stated. The test can't tell which of a path's events covers which change: the daily-recovery gap was found by reading `time.js`, not by the test.
 - **Outcome:** fixed, 6ba2c126.
+
+### F-16 — Error reporting is inconsistent between paths
+
+- **Options:** delegated ("fix all of them"). Save notice: a cooldown like the unexpected-error one, with the check shared through a new `inCooldown` in `clock.js`. Dialogue: I planned to route a throwing action through `reportUnexpectedError`, then rejected it, because the action already shows an inline warning (a frozen safety-net case) and the player would be told twice. I documented the difference at the catch instead. Prefix: held for the user (below).
+- **Claims that failed:** the report treats the dialogue difference as inconsistent. The two paths have different places to tell the player, so it was only undocumented.
+- **Surprises during the fix:** `game-constants-values.test.js` pins every exported constant against a frozen fixture, so the new constant needed a fixture entry. The prefix part would change two asserted log strings in the safety net (`event-system-manager.test.js`), which the skill reserves for the user.
+- **Outcome:** partly fixed, PENDING.

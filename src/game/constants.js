@@ -889,6 +889,9 @@ export const OKONKWO_GIFT_CONFIG = {
 // One uncaught-error notice per window, so a repeating throw can't flood the screen
 export const UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS = 10000;
 
+// A full storage fails every debounced write; one notice per window is enough
+export const SAVE_FAILED_NOTICE_COOLDOWN_MS = 10000;
+
 /**
  * Danger System Configuration
  *

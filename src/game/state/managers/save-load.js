@@ -1,3 +1,4 @@
+import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {
@@ -9,6 +10,7 @@ import {
   SAVE_CORRUPTED,
   SAVE_UNREADABLE,
 } from '@game/state/state-validators.js';
+import { inCooldown, now } from '@game/utils/clock.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -31,6 +33,7 @@ export class SaveLoadManager extends BaseManager {
 
     this._dirtyTimer = null;
     this._isDirty = false;
+    this._saveFailedNoticeAt = -Infinity;
     // Why the last load was rejected, kept so the title screen can tell the
     // player before anything is written over the unreadable save.
     this._loadError = null;
@@ -147,9 +150,15 @@ export class SaveLoadManager extends BaseManager {
     // Still unsaved: flushSave on page close gets one more try
     this._isDirty = true;
     this.error('Save failed — game progress may be lost', result.error);
-    this.capabilities.emit(EVENT_NAMES.SAVE_FAILED, {
-      message: t('game.save.failed'),
-    });
+    const at = now();
+    if (
+      !inCooldown(this._saveFailedNoticeAt, at, SAVE_FAILED_NOTICE_COOLDOWN_MS)
+    ) {
+      this._saveFailedNoticeAt = at;
+      this.capabilities.emit(EVENT_NAMES.SAVE_FAILED, {
+        message: t('game.save.failed'),
+      });
+    }
     return false;
   }
 

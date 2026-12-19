@@ -11,7 +11,7 @@ import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { now } from '@game/utils/clock.js';
+import { inCooldown, now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
@@ -919,10 +919,13 @@ export class GameCoordinator {
    */
   reportUnexpectedError() {
     const at = now();
-    const elapsed = at - this.lastUnexpectedErrorAt;
-    // A negative gap means the wall clock stepped back; ending the cooldown
-    // there beats silencing the notice until the clock catches up
-    if (elapsed >= 0 && elapsed < UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS) {
+    if (
+      inCooldown(
+        this.lastUnexpectedErrorAt,
+        at,
+        UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
+      )
+    ) {
       return;
     }
     // Set before emitting: a notice subscriber that throws reports again,
