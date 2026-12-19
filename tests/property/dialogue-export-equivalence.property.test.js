@@ -14,8 +14,6 @@ describe('Dialogue Export Equivalence Properties', () => {
     // Verify all validation functions are exported and callable
     expect(typeof DialogueTrees.validateRequiredConstants).toBe('function');
     expect(typeof DialogueTrees.validateDialogueTree).toBe('function');
-    expect(typeof DialogueTrees.validateDialogueNode).toBe('function');
-    expect(typeof DialogueTrees.validateDialogueChoice).toBe('function');
     expect(typeof DialogueTrees.validateAllDialogueTrees).toBe('function');
   });
 

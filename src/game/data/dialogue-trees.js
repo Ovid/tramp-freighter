@@ -1,8 +1,9 @@
 /**
  * @fileoverview Dialogue Tree Data Structures - Aggregator Module
  *
- * This module re-exports all dialogue trees and validation functions
- * from their individual modules. Existing imports continue to work
+ * This module re-exports all dialogue trees and the two validators callers
+ * need from their individual modules. Node and choice validators are only
+ * reached through validation.js. Existing imports continue to work
  * without modification.
  *
  * ## Why Function-Based Text Generation
@@ -29,8 +30,6 @@
 // Re-export validation functions from dedicated validation module
 /** @internal */
 export {
-  validateDialogueChoice,
-  validateDialogueNode,
   validateDialogueTree,
   validateRequiredConstants,
 } from './dialogue/validation.js';
