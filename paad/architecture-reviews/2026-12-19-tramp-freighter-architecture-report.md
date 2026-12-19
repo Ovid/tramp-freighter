@@ -192,6 +192,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Ownership rests on `getState()` returning a read-only view and on lint banning it in UI. `requireState()` is public, returns `this.state` itself, and is not banned. The UI calls it only as an existence check, and no UI code writes through it. Separately, the ownership table does not list `player.pendingArrival`, which NavigationManager owns. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:1046-1053` (`return this.state;`); `src/hooks/useGameEvent.js:83`; `eslint.config.mjs:13`; `src/game/state/capabilities.js:24-45` (NavigationManager row: "player.currentSystem, world.visitedSystems"); `game-coordinator.js:201-211`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `useInGameEvent` checks for a game with the new `assertGameLoaded()`, which returns nothing. Wider than reported: `requireState()` was not the UI's only route to writable state. The coordinator's managers are public fields, and each manager's `capabilities.getOwnState()` returns a live slice. A new lint rule, `COORDINATOR_INTERNALS_IN_UI`, bans `requireState()`, `game.state`, a `*Manager` field read through `game`, `useGame()` or `props.game`, and any `.capabilities` in UI files. It is in both the UI block and the dev-admin block, which replaces the rule's list. `lint-locks.test.js` checks 42 cases that must fail and 3 that must pass. No UI code broke the rule. The ownership table now gives NavigationManager `player.pendingArrival`. `requireState` itself stays public, since the coordinator and 270-odd test files use the root.
+- **Status date:** 2026-12-19 22:15 UTC
+- **Status commit:** PENDING
 
 ### [F-10] `getOwnState` is a fresh wrapper for some managers and the live slice for others
 - **Category:** 6 Leaky abstractions

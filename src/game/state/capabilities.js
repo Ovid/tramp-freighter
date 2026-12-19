@@ -32,7 +32,7 @@
  * |                    | world.currentSystemPrices                                            |
  * | DangerManager      | player.karma, player.factions, world.dangerFlags,                    |
  * |                    | world.openEncounter                                                  |
- * | NavigationManager  | player.currentSystem, world.visitedSystems                           |
+ * | NavigationManager  | player.currentSystem, player.pendingArrival, world.visitedSystems    |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
  * | DebtManager        | player.debt, player.finance                                          |
@@ -45,8 +45,8 @@
  *
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
- *   (DangerManager), currentSystem (NavigationManager), daysElapsed
- *   (TimeManager), debt and finance (DebtManager)
+ *   (DangerManager), currentSystem and pendingArrival (NavigationManager),
+ *   daysElapsed (TimeManager), debt and finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
  *   (EventEngineManager), visitedSystems (NavigationManager), dangerFlags

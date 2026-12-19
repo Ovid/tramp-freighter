@@ -40,6 +40,38 @@ const LOCKS = [
     pass: [['src/hooks/useGameEvent.js', 'game.getState();\n']],
   },
   {
+    // The live state root and the managers' capabilities are writable, so
+    // UI reaches neither; a game check returns nothing
+    name: 'coordinator internals in UI',
+    rule: SYNTAX,
+    fail: [
+      'src/features/x/X.jsx',
+      'src/features/dev-admin/X.jsx',
+      'src/components/X.jsx',
+      'src/hooks/useX.js',
+      'src/context/X.jsx',
+      'src/App.jsx',
+      'src/main.jsx',
+    ].flatMap((p) =>
+      [
+        'game.requireState();\n',
+        'game.state.player.credits = 1;\n',
+        'game.shipManager.getOwnState();\n',
+        'useGame().npcManager.getNPCState(1);\n',
+        'props.game.stateManager.getStatsSnapshot();\n',
+        'x.capabilities.getOwnState();\n',
+      ].map((code) => [p, code])
+    ),
+    pass: [
+      ['src/features/x/X.jsx', 'game.assertGameLoaded();\n'],
+      ['src/components/X.jsx', 'this.state.hasError;\n'],
+      [
+        'src/features/x/X.jsx',
+        'animationSystem.inputLockManager.isInputLocked();\n',
+      ],
+    ],
+  },
+  {
     name: 'saveGame() in managers',
     rule: SYNTAX,
     fail: [['src/game/state/managers/x.js', 'this.capabilities.saveGame();\n']],

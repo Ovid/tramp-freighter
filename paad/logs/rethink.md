@@ -1316,3 +1316,13 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 - When a coverage floor drops after a change, measure the floor at the previous commit before calling the change the cause. A scratch worktree and one coverage run settle it.
 - "Unused" needs an indirect-use check as well as a property grep: destructuring, passing `this.capabilities` whole, and a base class.
 - Run `make all`, not just `npm test`, after each fix in a fix session; coverage floors and knip fail only there.
+
+## 2026-12-19 — fix-architecture F-9 (requireState returns the live root): 1 assertGameLoaded + lint ban, 2 lint ban only, 3 private field
+
+**Verdict:** Premise false, with Wrong reason alongside. Option 1 was presented as "ban the root in UI", on the unstated premise that requireState and `game.state` were the UI's routes to writable state. They are not the only ones: the coordinator's 27 managers are public fields, `capabilities` is public on each (base-manager.js:68), and `getOwnState` is the one capability left unwrapped (base-manager.js:18-36), so `game.shipManager.capabilities.getOwnState()` returns a live slice. No UI file does this today, and no lint rule stops it. Separately, I claimed a `game.state` selector had "the same weakness as the getState selector". That was false: the getState selector matches any receiver. The dev-admin block's own `no-restricted-syntax` list (eslint.config.mjs:322-326) would also have needed the new selectors, and the options didn't mention it.
+
+**Guidance for future sessions:**
+
+- Before offering an option that closes a route to a resource (a lint ban, a guard, a wrapper), list every other route to the same resource and say which ones the option leaves open.
+- Read an existing selector before comparing a proposed one to it.
+- In eslint flat config a later block's options replace the earlier list, so when adding a `no-restricted-syntax` selector, grep every block that redefines the rule.

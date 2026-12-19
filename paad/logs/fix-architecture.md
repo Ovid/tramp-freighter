@@ -163,3 +163,10 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** none. The claimed behaviour change held: on `TEST_STAR_DATA`, a 6.x stack naming Proxima Centauri got `buySystem: 3` before (which `checkSave` would refuse) and none after.
 - **Surprises during the fix:** test files are not type-checked, so the new required parameter broke 21 migration tests at run time (`undefined.find`), all call sites, fixed by passing `STAR_DATA`. The safety-net test first assumed one star per data row (see above).
 - **Outcome:** fixed, 0846ff51.
+
+### F-9 — `requireState()` returns the live, writable state root, and the ownership table leaves out a slice
+
+- **Options:** (1) `assertGameLoaded()` for the hook, plus a UI lint ban on `requireState()` and `game.state`; (2) the lint ban only; (3) a private `#state` field. The user ran `/paad:rethink`, which found that option 1 did not close the route (see below), and chose the rethink's alternative, 1+: option 1 plus bans on the managers and `capabilities` in UI.
+- **Claims that failed:** option 1 assumed, without saying so, that `requireState()` and `game.state` were the UI's only routes to writable state. They were not: managers are public fields (27), `capabilities` is public (base-manager.js:68), and `getOwnState` is left unwrapped (base-manager.js:18-36). "A `game.state` selector has the same weakness as the getState selector" was false, since the getState selector matches any receiver (eslint.config.mjs:11-16). The options left out that the dev-admin block redefines the rule's list (eslint.config.mjs:322-326).
+- **Surprises during the fix:** one lock case, `props.game.stateManager.getState()`, was already failing through the existing getState ban, so it could not show the new rule working; it was changed to `getStatsSnapshot()`. `mutators-mark-dirty.test.js` classifies every coordinator method, so `assertGameLoaded` went into its READS list.
+- **Outcome:** fixed, PENDING.

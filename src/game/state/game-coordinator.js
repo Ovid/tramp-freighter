@@ -1040,6 +1040,11 @@ export class GameCoordinator {
     return this.state;
   }
 
+  // For UI, which must not hold the writable root requireState returns
+  assertGameLoaded() {
+    this.requireState();
+  }
+
   /**
    * @param {number} fromSystemId
    * @param {number} toSystemId

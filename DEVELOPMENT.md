@@ -131,7 +131,7 @@ The single most important pattern in this codebase. It connects the imperative `
 | **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getCurrentSystemPrices()`, `game.getShip()`, `game.getAchievementProgress()` |
 | **Write / action** | Any state mutation | The coordinator's method on `useGame()`: `game.buyGood(goodType, qty)` |
 
-**Never** call `game.getState()` in UI code — use a specific getter instead.
+**Never** call `game.getState()` in UI code — use a specific getter instead. Lint also keeps UI away from what is writable: `requireState()`, `game.state`, the coordinator's `*Manager` fields and any `capabilities`. To check that a game is loaded, call `game.assertGameLoaded()`.
 
 A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand, such as `DangerWarningDialog`.
 
