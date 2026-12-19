@@ -309,7 +309,7 @@ export function TradePanel({ onClose }) {
 
                   {!validation.valid && (
                     <div
-                      className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+                      className={`${validationStyles.validationMessage} ${validationStyles.error} ${styles.buyRefusal}`}
                       role="alert"
                     >
                       {validation.reason}

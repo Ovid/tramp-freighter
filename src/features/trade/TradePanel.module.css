@@ -67,6 +67,7 @@
 
 .good-item {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 10px;
@@ -132,6 +133,12 @@
   display: flex;
   gap: var(--grid-gap-small);
   align-items: center;
+}
+
+/* The reason a buy is off gets its own line, so it doesn't squeeze the
+   good's name and the RESTRICTED note into a narrow column */
+.buy-refusal {
+  flex-basis: 100%;
 }
 
 .buy-btn {
@@ -382,10 +389,6 @@
 @media (max-width: 600px) {
   .panel h2 {
     word-break: break-word;
-  }
-
-  .good-item {
-    flex-wrap: wrap;
   }
 
   .good-actions {

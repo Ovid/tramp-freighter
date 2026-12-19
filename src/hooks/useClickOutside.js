@@ -30,6 +30,8 @@ export function useClickOutside(ref, onClose, enabled = true) {
       if (target.closest('#camera-controls')) return;
       if (target.closest('#dev-admin-btn')) return;
       if (target.closest('[data-modal-overlay]')) return;
+      // Dismissing a toast shouldn't close the panel it floats over
+      if (target.closest('[data-notifications]')) return;
       // aria-modal dialogs with no modal overlay or [data-panel] ancestor
       // (encounter panels, dev panel preview) unmount if we close on
       // mousedown, swallowing their button's click (issue #49). The jump
