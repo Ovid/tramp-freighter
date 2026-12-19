@@ -244,3 +244,12 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-18-22-51-11-3eeeabb0.md`
 Report: `paad/code-reviews/ovid-architecture-2026-12-19-14-18-11-64764b52.md`
 
 No findings rejected: the one raw finding (Spec Compliance B, S1) survived verification.
+
+## ovid/architecture @ 932bf02f — 2026-12-19
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-19-22-57-26-932bf02f.md`
+
+- **Lens:** Logic & Correctness A
+  - **Where:** `src/game/state/managers/save-load.js:144-160` (`_forceSave`)
+  - **Claim:** a successful save does not reset `_saveFailedNoticeAt`, so a new failure within `SAVE_FAILED_NOTICE_COOLDOWN_MS` of the last notice shows no notice.
+  - **Why rejected:** this is the cooldown working as designed. It limits notices to one per window measured from the last one shown, the same as `reportUnexpectedError` through the shared `inCooldown`. The player saw "save failed" less than one window ago. The failure is still logged, and `_isDirty` is set again, so the next debounced write or `flushSave` retries. Concurrency & State A traced the same path and judged it intended. The finding was at the 60 floor.
