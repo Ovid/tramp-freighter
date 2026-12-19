@@ -5,6 +5,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatCredits,
+  keyedCredits,
   pluralizeDays,
   toPercent,
 } from '@game/utils/string-utils.js';
@@ -63,7 +64,10 @@ export function FinancePanel({ onClose }) {
     if (result.success) {
       setMessage({
         type: 'info',
-        text: t('finance.panel.borrowed', { amount: formatCredits(amount) }),
+        text: {
+          key: 'finance.panel.borrowed',
+          params: { amount: keyedCredits(amount) },
+        },
       });
     } else {
       setMessage({ type: 'error', text: result });
@@ -74,15 +78,16 @@ export function FinancePanel({ onClose }) {
   const handlePayment = (amount) => {
     const result = game.makeDebtPayment(amount);
     if (result.success) {
-      const paid = formatCredits(result.amount);
+      const paid = keyedCredits(result.amount);
+      /** @type {import('@components/message-text.js').StoredMessage} */
       let text;
-      if (result.amount === debt) text = t('finance.panel.paidInFull');
+      if (result.amount === debt) text = { key: 'finance.panel.paidInFull' };
       else if (result.fee > 0)
-        text = t('finance.panel.paidWithFee', {
-          amount: paid,
-          fee: formatCredits(result.fee),
-        });
-      else text = t('finance.panel.paid', { amount: paid });
+        text = {
+          key: 'finance.panel.paidWithFee',
+          params: { amount: paid, fee: keyedCredits(result.fee) },
+        };
+      else text = { key: 'finance.panel.paid', params: { amount: paid } };
       setMessage({ type: 'info', text });
     } else {
       setMessage({ type: 'error', text: result });

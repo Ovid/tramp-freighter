@@ -1,6 +1,7 @@
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
-import { goodName, starName } from '@game/utils/display-names.js';
+import { starName } from '@game/utils/display-names.js';
 import { keyOf, t, unitList } from '@i18n/index.js';
+import { translateKeyed } from '@i18n/keyed-text.js';
 
 /**
  * A failure notice and a failed job copy these fields, so their text can be
@@ -34,27 +35,27 @@ export function missionTextFields(mission) {
  * @returns {{ title: string, description: string }}
  */
 export function missionText(mission) {
+  const { key, params: titleParams } = missionTitleText(mission);
+  const title = translateKeyed(key, titleParams);
   const destination = starName(mission.requirements.destination);
   if (mission.source === 'cole') {
     const id = /** @type {string} */ (mission.templateId);
     return {
-      title: t(keyOf('mission.cole', `${id}.title`)),
+      title,
       description: t(keyOf('mission.cole', `${id}.description`)),
     };
   }
   if (mission.passenger) {
     const params = { name: passengerName(mission), destination };
     return {
-      title: t('mission.passenger.title', params),
+      title,
       description: t('mission.passenger.description', params),
     };
   }
-  // A trade delivery (requirements.cargo) is no longer generated, but a
-  // save from before missionCargo can still hold one
-  const good = mission.missionCargo?.good ?? mission.requirements.cargo;
+  const good = cargoGood(mission);
   if (good) {
     return {
-      title: t('mission.cargo.title', { good: goodName(good), destination }),
+      title,
       description: t(
         isIllegalMissionGood(good)
           ? 'mission.cargo.illegalDescription'
@@ -63,6 +64,42 @@ export function missionText(mission) {
     };
   }
   throw new Error(`No text for mission type ${mission.type}`);
+}
+
+/**
+ * A mission's title as keyed text, for a message translated when it is drawn
+ * (the Job Board's "Accepted: …"), so it follows a language switch.
+ * @param {MissionTextFields} mission
+ * @returns {import('@i18n/keyed-text.js').KeyedText}
+ */
+export function missionTitleText(mission) {
+  if (mission.source === 'cole') {
+    return { key: keyOf('mission.cole', `${mission.templateId}.title`) };
+  }
+  const destination = { key: keyOf('star', mission.requirements.destination) };
+  if (mission.passenger) {
+    return {
+      key: 'mission.passenger.title',
+      params: { name: passengerNameText(mission), destination },
+    };
+  }
+  const good = cargoGood(mission);
+  if (good) {
+    return {
+      key: 'mission.cargo.title',
+      params: { good: { key: keyOf('good', good) }, destination },
+    };
+  }
+  throw new Error(`No text for mission type ${mission.type}`);
+}
+
+/**
+ * A trade delivery (requirements.cargo) is no longer generated, but a save
+ * from before missionCargo can still hold one
+ * @param {MissionTextFields} mission
+ */
+function cargoGood(mission) {
+  return mission.missionCargo?.good ?? mission.requirements.cargo;
 }
 
 /**

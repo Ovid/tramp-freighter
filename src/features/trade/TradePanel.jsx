@@ -10,6 +10,7 @@ import { goodName, starName } from '@game/utils/display-names.js';
 import {
   eventTimeLeft,
   formatCredits,
+  keyedCredits,
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
@@ -121,11 +122,13 @@ export function TradePanel({ onClose }) {
 
   /**
    * @param {{success: boolean} & import('@components/message-text.js').RefusalLike} outcome
-   * @param {string|null} [successMessage]
+   * @param {import('@components/message-text.js').StoredMessage} [successMessage]
    */
   const reportTrade = (
     outcome,
-    successMessage = /** @type {string|null} */ (null)
+    successMessage = /** @type {import('@components/message-text.js').StoredMessage} */ (
+      null
+    )
   ) => setTradeFeedback(outcome.success ? successMessage : outcome);
 
   // Get locked prices for current system (prevents intra-system arbitrage)
@@ -141,10 +144,13 @@ export function TradePanel({ onClose }) {
     reportTrade(
       saleOutcome,
       saleOutcome.success && saleOutcome.withheld > 0
-        ? t('trade.feedback.saleWithheld', {
-            revenue: formatCredits(saleOutcome.totalRevenue),
-            ...withholdingParams(saleOutcome),
-          })
+        ? {
+            key: 'trade.feedback.saleWithheld',
+            params: {
+              revenue: keyedCredits(saleOutcome.totalRevenue),
+              ...withholdingParams(saleOutcome),
+            },
+          }
         : null
     );
   };
@@ -158,12 +164,15 @@ export function TradePanel({ onClose }) {
     reportTrade(
       outcome,
       outcome.success
-        ? t('trade.feedback.fenced', {
-            revenue: formatCredits(outcome.totalRevenue),
-            authority: authorityLoss(outcome.authorityCost),
-            cut: Math.max(0, outcome.withheld),
-            ...withholdingParams(outcome),
-          })
+        ? {
+            key: 'trade.feedback.fenced',
+            params: {
+              revenue: keyedCredits(outcome.totalRevenue),
+              authority: authorityLoss(outcome.authorityCost),
+              cut: Math.max(0, outcome.withheld),
+              ...withholdingParams(outcome),
+            },
+          }
         : null
     );
   };
@@ -309,7 +318,7 @@ export function TradePanel({ onClose }) {
 
                   {!validation.valid && (
                     <div
-                      className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+                      className={`${validationStyles.validationMessage} ${validationStyles.error} ${styles.buyRefusal}`}
                       role="alert"
                     >
                       {validation.reason}
@@ -611,8 +620,8 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
  */
 function withholdingParams({ withheld, playerReceives }) {
   return {
-    withheld: formatCredits(withheld),
-    receives: formatCredits(playerReceives),
+    withheld: keyedCredits(withheld),
+    receives: keyedCredits(playerReceives),
   };
 }
 

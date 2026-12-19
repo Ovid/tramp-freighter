@@ -3,7 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { missionText, passengerLine } from '@game/mission-text.js';
+import {
+  missionText,
+  missionTitleText,
+  passengerLine,
+} from '@game/mission-text.js';
 import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
@@ -88,9 +92,10 @@ export function MissionBoardPanel({ onClose }) {
     if (!result.success) {
       setFeedback(result);
     } else {
-      setFeedback(
-        t('jobs.board.accepted', { title: missionText(mission).title })
-      );
+      setFeedback({
+        key: 'jobs.board.accepted',
+        params: { title: missionTitleText(mission) },
+      });
     }
   };
 

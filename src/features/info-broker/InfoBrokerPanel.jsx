@@ -10,6 +10,7 @@ import { formatCredits, toPercent } from '@game/utils/string-utils';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
+import { keyOf } from '@i18n/index.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
 import { messageText } from '@components/message-text.js';
@@ -89,7 +90,7 @@ export function InfoBrokerPanel({ onClose }) {
     }
     setRumor(rumorOutcome.rumor);
     // Persists until the next user action
-    setValidationMessage(t('infoBroker.panel.rumorPurchased'));
+    setValidationMessage({ key: 'infoBroker.panel.rumorPurchased' });
     setValidationClass(validationStyles.info);
   };
 
@@ -105,11 +106,12 @@ export function InfoBrokerPanel({ onClose }) {
 
     // Show success message — persists until next user action
     const systemName = starData.some((s) => s.id === systemId)
-      ? starName(systemId)
-      : t('infoBroker.panel.unknownSystem');
-    setValidationMessage(
-      t('infoBroker.panel.intelligencePurchased', { systemName })
-    );
+      ? { key: keyOf('star', systemId) }
+      : { key: 'infoBroker.panel.unknownSystem' };
+    setValidationMessage({
+      key: 'infoBroker.panel.intelligencePurchased',
+      params: { systemName },
+    });
     setValidationClass(validationStyles.info);
   };
 

@@ -67,6 +67,7 @@
 
 .good-item {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 10px;
@@ -132,6 +133,12 @@
   display: flex;
   gap: var(--grid-gap-small);
   align-items: center;
+}
+
+/* The reason a buy is off gets its own line, so it doesn't squeeze the
+   good's name and the RESTRICTED note into a narrow column */
+.buy-refusal {
+  flex-basis: 100%;
 }
 
 .buy-btn {
@@ -384,12 +391,14 @@
     word-break: break-word;
   }
 
-  .good-item {
+  .good-actions {
     flex-wrap: wrap;
   }
 
-  .good-actions {
-    flex-wrap: wrap;
+  /* Beside the Buy buttons the restriction explanation runs a word or two
+     per line; give it the row and let the buttons wrap below */
+  .good-info:has(.restricted-hint) {
+    flex-basis: 100%;
   }
 
   .cargo-stack {

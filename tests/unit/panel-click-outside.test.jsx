@@ -1,7 +1,12 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { render, fireEvent, cleanup, screen } from '@testing-library/react';
 import { useClickOutside } from '../../src/hooks/useClickOutside.js';
 import { useRef } from 'react';
+import {
+  NotificationProvider,
+  useNotificationContext,
+} from '../../src/context/NotificationContext.jsx';
+import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 
 // Test harness component that uses the hook
 function TestPanel({ onClose, enabled = true }) {
@@ -259,6 +264,37 @@ describe('useClickOutside hook', () => {
     );
 
     fireEvent.mouseDown(document.querySelector('[data-testid="proceed-btn"]'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('useClickOutside and notification toasts', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  // Dismissing a "Save failed" toast while docked closed the whole station
+  function ShowError() {
+    const ctx = useNotificationContext();
+    return (
+      <button data-testid="raise" onClick={() => ctx.showError('Save failed')}>
+        raise
+      </button>
+    );
+  }
+
+  it('does not call onClose when the toast is dismissed', () => {
+    const onClose = vi.fn();
+    render(
+      <NotificationProvider>
+        <ShowError />
+        <NotificationContainer />
+        <TestPanel onClose={onClose} />
+      </NotificationProvider>
+    );
+    fireEvent.click(screen.getByTestId('raise'));
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: /dismiss/i }));
     expect(onClose).not.toHaveBeenCalled();
   });
 });

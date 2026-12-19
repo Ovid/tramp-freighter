@@ -1,4 +1,15 @@
-import { t } from '@i18n/index.js';
+import { keyOf, t } from '@i18n/index.js';
+
+/**
+ * A system's name as keyed text, for a message translated when it is drawn
+ * so the name follows a language switch
+ *
+ * @param {import('@game/state/game-state').ShipSystem} systemType
+ * @returns {import('@i18n/keyed-text.js').KeyedText}
+ */
+export function systemNameText(systemType) {
+  return { key: keyOf('repair.system', systemType) };
+}
 
 /**
  * Get display name for a system type

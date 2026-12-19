@@ -18,7 +18,11 @@ export function NotificationContainer() {
   if (!ctx || ctx.notifications.length === 0) return null;
 
   return (
-    <div className={styles.notificationContainer} aria-live="polite">
+    <div
+      className={styles.notificationContainer}
+      aria-live="polite"
+      data-notifications
+    >
       {ctx.notifications.map((notification) => (
         <div
           key={notification.id}

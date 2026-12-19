@@ -11,6 +11,7 @@ import {
   counterProposalCredits,
 } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { keyedCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';
 
@@ -159,7 +160,7 @@ export class NegotiationManager extends BaseManager {
         },
         rewards: {},
         ...outcomeDescription('game.negotiation.counterCredits', {
-          amount: { key: 'common.credits', params: { amount: reducedCredits } },
+          amount: keyedCredits(reducedCredits),
         }),
       };
     } else {
@@ -288,7 +289,7 @@ export class NegotiationManager extends BaseManager {
         },
         rewards: {},
         ...outcomeDescription('game.negotiation.creditDemand', {
-          amount: { key: 'common.credits', params: { amount: creditDemand } },
+          amount: keyedCredits(creditDemand),
         }),
       };
     }
