@@ -258,7 +258,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** The new `event-lists-cover-reads.test.js` records which state paths each list's getters read, using a proxy over the live state. It also records the paths each listed event's `EVENT_STATE_MAP` extractor reads, and fails on a getter read that no listed event covers. A short table names what else an event announces, such as `JUMP_COMPLETED`, the prices set on arrival, and market moves. A second table names state with no event, and why. Another case requires every exported `*_EVENTS` list in the managers to be registered, so a new list can't be skipped the way `REFUEL_DISPLAY_EVENTS` and `CURRENT_NARRATIVE_EVENTS` were. Wider than reported: "no list is missing an event today" was false. `TRADE_DISPLAY_EVENTS` lacked `PRICE_KNOWLEDGE_CHANGED`, and `TIME_CHANGED`, after which the market recovers. `REFUEL_DISPLAY_EVENTS` lacked `UPGRADES_CHANGED`, the upgrades the tank size comes from. All three are added. `STATS_SNAPSHOT_EVENTS` moved beside `getStatsSnapshot` in `managers/state.js`, so `StatsSection` no longer imports the coordinator module. The test allows `previewJump` two reads it doesn't use, which come from Navigation's eager `getOwnState` wrapper (F-10).
 - **Status date:** 2026-12-19 23:30 UTC
-- **Status commit:** PENDING
+- **Status commit:** 6ba2c126
 
 ### [F-15] Save and error event payloads carry translated text instead of a catalog key
 - **Category:** 24 Inconsistent API contracts
