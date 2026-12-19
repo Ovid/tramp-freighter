@@ -281,7 +281,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** First pass (44a488b6): `SAVE_FAILED` now has a cooldown, `SAVE_FAILED_NOTICE_COOLDOWN_MS`, so a full storage shows one notice per window. It shares the new `inCooldown` check in `clock.js` with `reportUnexpectedError`. The dialogue difference is now documented as deliberate rather than changed. A throwing action already shows an inline warning in the panel, and adding `reportUnexpectedError` would tell the player twice. A throwing condition hides its choice and has nowhere inline to say so. Second pass: `EventSystemManager` logs with the `[EventSystemManager]` prefix that `BaseManager` gives every other manager. The user authorized changing the three safety-net assertions in `event-system-manager.test.js` that pinned the unprefixed text. A fourth assertion, in `event-names.test.js`, got the same change.
 - **Status date:** 2026-12-20 00:20 UTC
-- **Status commit:** PENDING
+- **Status commit:** 333bdd4d
 
 ### [F-17] Comments in the event system say event names live in `constants.js`
 - **Category:** 22 Configuration sprawl (comments contradict the code)

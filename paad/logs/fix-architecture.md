@@ -191,4 +191,10 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** the report treats the dialogue difference as inconsistent. The two paths have different places to tell the player, so it was only undocumented.
 - **Surprises during the fix:** `game-constants-values.test.js` pins every exported constant against a frozen fixture, so the new constant needed a fixture entry. The prefix part would change two asserted log strings in the safety net (`event-system-manager.test.js`), which the skill reserves for the user.
 - **Outcome:** partly fixed, 44a488b6.
-- **F-16 follow-up:** the user authorized the three prefixed safety-net assertions. A fourth unprefixed assertion surfaced in `event-names.test.js`, which was not credited as a safety-net test, and I updated it the same way. Outcome: fixed, PENDING.
+- **F-16 follow-up:** the user authorized the three prefixed safety-net assertions. A fourth unprefixed assertion surfaced in `event-names.test.js`, which was not credited as a safety-net test, and I updated it the same way. Outcome: fixed, 333bdd4d.
+
+Config guidance to add:
+- Record a fix's status SHA in a separate docs commit after the fix commit. Amending to fill it in changes the SHA you just recorded.
+- When an option closes a route to a resource (a lint ban, a guard), list every other route to the same resource before presenting it. F-9's option missed public manager fields and `capabilities`.
+- Mutation-check any new structural test (drop one entry, confirm it fails) before trusting it. F-14's first version passed a removed event.
+- Grep `tests/` for assertions on a log or message string before changing its format, and count them in the option. F-16's prefix touched four, not three.
