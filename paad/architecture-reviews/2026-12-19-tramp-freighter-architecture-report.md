@@ -228,7 +228,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** Managers that do not own a slice now read it through its owner: `getKarma` through `DangerManager.getKarma`, `getActiveMissions` through `MissionManager.getActiveMissions`, and `getNarrativeFlags` through `EventEngineManager.getFlags`. Wider than reported: `emit` and `markDirty` were `.bind(this)` in 8 managers and an arrow in the rest, so a spy installed after construction reached only some of them; all are arrows now. A missing `missions` slice cannot occur (new games create it, and `addStateDefaults` sets it on load), so the `|undefined` capability types and the `|| []` in NegotiationManager are gone, along with the test that set `missions` to undefined (the user approved). Other differences are left: OutcomeManager delegates through the coordinator facade to the same targets, `updateTime` and `updateTimeWithChecksHeld` mean different things, and `getState` belongs to F-11.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** da2118d9
 
 ### [F-13] `npcRepGain` bypasses the effect catalogue's rule and reads quirks only
 - **Category:** 10 Feature envy / anemic domain model
@@ -345,6 +345,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `jsconfig.json`, `knip.json` and `shared-config.js` each declare the aliases. They agree today, and drift would fail loudly. Structural only.
 - **Evidence:** `jsconfig.json:19+`; `knip.json:4-14`; `shared-config.js`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `tests/unit/path-aliases-agree.test.js` checks that `jsconfig.json` and `knip.json` declare the same aliases as `shared-config.js`, which Vite and Vitest read. The three copies stay, because each tool reads only its own file: with `paths` removed from `knip.json`, knip reported 19 used files as unused.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ## Coverage Checklist
 

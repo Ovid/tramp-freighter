@@ -124,4 +124,11 @@ Safety net: commit 182cf1bc (`mission-board-full-refusal.test.js`, `capability-w
 - **Options:** (1) non-owners read through the owner's getter, as `getCargoRemaining` already does — chosen, and I chose it. A scan of every capability name for more than one wiring also found `emit` and `markDirty` (`.bind(this)` in 8 managers, an arrow in the rest), which differ when a spy is installed after construction, so I unified those too. When routing `getActiveMissions` through its owner broke a test, I offered: (1) treat a missing `missions` as impossible, delete the test and tighten the types; (2) add `?.active` to the owner; (3) leave `getActiveMissions` raw. The user chose 1.
 - **Claims that failed:** the report's scope was too narrow (`emit` and `markDirty`). The report's "validated saves always have these fields" holds, but by default rather than validation: `findStructureProblem` accepts an absent `missions` (`state-validators.js:724`), and `addStateDefaults` fills it (`:1322`).
 - **Surprises during the fix:** `negotiation-manager.test.js` "handles missing missions state gracefully" (from 2519c6c6) set `state.missions = undefined`. The owner's getter has no guard, so it threw. `passengerCargoUsed` keeps its `?? []` because UI callers pass to it as well.
+- **Outcome:** fixed, da2118d9.
+
+### F-25 — Path aliases are declared in several places with no sync test
+
+- **Options:** (1) a sync test over all three declarations — chosen; (2) turn `knip.json` into `knip.config.js` and import the aliases from `shared-config.js`, which still needs the test for `jsconfig.json` and adds a config format — rejected; (3) drop `paths` from `knip.json` on the theory that knip reads `jsconfig.json` — disproved: knip then reported 19 used files as unused. I chose; the user had delegated the choice.
+- **Claims that failed:** none. ESLint mentions the aliases only in a message (`eslint.config.mjs:47, 57`), so it is not a fourth copy.
+- **Surprises during the fix:** none. Changing the `@css` target in `knip.json` made the test fail, as intended.
 - **Outcome:** fixed, PENDING.
