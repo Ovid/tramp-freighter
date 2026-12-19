@@ -71,8 +71,21 @@ export function missionText(mission) {
  * @param {MissionTextFields} mission
  */
 export function passengerName(mission) {
+  const name = passengerNameText(mission);
+  return typeof name === 'string' ? name : t(name.key);
+}
+
+/**
+ * The passenger's name as passengerName gives it, but a Cole favor's as its
+ * catalog key, for text that is translated when it is drawn.
+ * @param {MissionTextFields} mission
+ * @returns {string | import('@i18n/keyed-text.js').KeyedText}
+ */
+export function passengerNameText(mission) {
   if (mission.source === 'cole') {
-    return t(keyOf('mission.cole', `${mission.templateId}.passengerName`));
+    return {
+      key: keyOf('mission.cole', `${mission.templateId}.passengerName`),
+    };
   }
   const name = mission.passenger?.name;
   if (name === undefined)

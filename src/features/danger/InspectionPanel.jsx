@@ -5,6 +5,7 @@ import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import {
   bribeFailureCredits,
   isRestrictedStack,
@@ -71,6 +72,12 @@ export function InspectionPanel({ inspection, onChoice }) {
   const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   useGameEvents(INSPECTION_CHOICE_EVENTS);
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
+  useGameEvents(TAKEN_COSTS_EVENTS);
+  // What the burn would take from what the ship has left
+  const fleeBurn = game.previewTakenCosts({
+    fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
+    hull: INSPECTION_CONFIG.FLEE.HULL_COST,
+  });
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
@@ -517,8 +524,8 @@ export function InspectionPanel({ inspection, onChoice }) {
                   label={t('danger.inspection.burnLabel')}
                 >
                   {t('danger.inspection.fleeCost', {
-                    fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
-                    hull: INSPECTION_CONFIG.FLEE.HULL_COST,
+                    fuel: fleeBurn.fuel,
+                    hull: fleeBurn.hull,
                   })}
                 </OutcomeLine>
                 <OutcomeLine

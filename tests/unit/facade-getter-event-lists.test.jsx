@@ -18,6 +18,7 @@ import {
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 
@@ -73,6 +74,7 @@ describe('each facade getter event list re-renders on each of its events', () =>
     PREVIEW_JUMP_EVENTS,
     REPAIR_DISPLAY_EVENTS,
     TRADE_DISPLAY_EVENTS,
+    TAKEN_COSTS_EVENTS,
   };
   const cases = Object.entries(lists).flatMap(([name, list]) =>
     list.map((event) => [name, event, list])

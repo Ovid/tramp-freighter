@@ -8,6 +8,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: {},
       description: 'You escaped.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'flee');
@@ -15,7 +17,9 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.success).toBe(true);
     expect(result.encounterType).toBe('pirate');
     expect(result.choiceMade).toBe('flee');
-    expect(result.explanation).toBe('You escaped.');
+    expect(result.explanation).toBe(
+      'Successfully evaded the pirates using evasive maneuvers.'
+    );
   });
 
   it('should convert costs to negative resourceChanges', () => {
@@ -24,6 +28,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { hull: 20, fuel: 15, credits: 500 },
       rewards: {},
       description: 'Took damage.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'fight');
@@ -41,6 +47,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 1000, isFine: true },
       rewards: {},
       description: 'There will be a fine.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
@@ -59,6 +67,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 1000, isFine: true },
       rewards: {},
       description: 'There will be a fine.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
@@ -77,6 +87,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 75 },
       rewards: {},
       description: 'The pirates take what you have.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'counter', {
@@ -84,6 +96,23 @@ describe('transformOutcomeForDisplay', () => {
     });
 
     expect(result.resourceChanges.credits).toBe(-40);
+  });
+
+  it('shows the fuel and condition actually taken, not the full cost', () => {
+    const raw = {
+      success: true,
+      costs: { fuel: 15, hull: 10, engine: 5, lifeSupport: 7 },
+      rewards: {},
+      description: 'Escaped.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'evasive', {
+      resourcesTaken: { fuel: 8, hull: 4, engine: 5, lifeSupport: 0 },
+    });
+
+    expect(result.resourceChanges).toEqual({ fuel: -8, hull: -4, engine: -5 });
   });
 
   // Losing a job's cargo fails the job on the spot; without a line here it
@@ -94,6 +123,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { restrictedGoodsConfiscated: true },
       rewards: {},
       description: 'Restricted goods.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
@@ -118,6 +149,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { cargoLoss: true },
       rewards: {},
       description: 'Boarded.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'return_fire', {
@@ -145,6 +178,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: { credits: 500 },
       description: 'Rewarded.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
@@ -158,6 +193,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 200 },
       rewards: { credits: 500 },
       description: 'Net gain.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
@@ -172,6 +209,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: { karma: 1 },
       description: 'Good deed.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
@@ -185,6 +224,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: { karma: -3 },
       description: 'Bad deed.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'loot');
@@ -203,6 +244,8 @@ describe('transformOutcomeForDisplay', () => {
         },
       },
       description: 'Helped.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
@@ -219,6 +262,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: { karma: 5, factionRep: { authorities: -10, civilians: 3 } },
       description: 'Fled.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'flee', {
@@ -239,6 +284,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: {},
       description: 'Nothing special.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'surrender');
@@ -253,6 +300,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { cargoLoss: true },
       rewards: {},
       description: 'Lost all cargo.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'fight');
@@ -266,6 +315,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { cargoPercent: 50 },
       rewards: {},
       description: 'Lost half cargo.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'flee');
@@ -279,6 +330,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { days: 2 },
       rewards: {},
       description: 'Delayed.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
@@ -295,6 +348,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: {},
       description: "The pirates don't take kindly to your offer.",
+      descriptionKey: 'game.negotiation.counterFailed',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(
@@ -316,6 +371,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: {},
       description: "The pirates don't take kindly to your offer.",
+      descriptionKey: 'game.negotiation.counterFailed',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(
@@ -336,6 +393,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 250, restrictedGoodsConfiscated: true },
       rewards: { factionRep: { authorities: -5 } },
       description: 'The inspector confiscated restricted goods.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(
@@ -356,6 +415,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: { credits: 500, hiddenCargoConfiscated: true },
       rewards: { factionRep: { authorities: -10 } },
       description: 'They found the hidden compartment.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(
@@ -376,6 +437,8 @@ describe('transformOutcomeForDisplay', () => {
       costs: {},
       rewards: {},
       description: 'Resolved peacefully.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
     };
 
     const result = transformOutcomeForDisplay(raw, 'pirate', 'surrender');
@@ -393,6 +456,8 @@ describe('transformOutcomeForDisplay outcomeKey', () => {
     costs,
     rewards: {},
     description: '',
+    descriptionKey: 'game.combat.evasive.success',
+    descriptionParams: {},
   });
 
   it.each([

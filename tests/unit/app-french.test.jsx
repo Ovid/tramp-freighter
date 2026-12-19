@@ -107,6 +107,8 @@ describe('App shell, dialogue and narrative in French', () => {
       {
         success: false,
         description: '',
+        descriptionKey: 'game.inspection.flee',
+        descriptionParams: {},
         costs: { hiddenCargoConfiscated: true },
         rewards: {},
       },

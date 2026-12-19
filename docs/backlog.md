@@ -427,23 +427,6 @@ runs inside RTL) and speed them up, or give the slow files an explicit timeout.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 
-## An open encounter outcome keeps its sentence in the old language
-
-Switch language while the Encounter Outcome panel is open and every heading
-and label changes, but the sentence that tells what happened ("Vous avez
-aidé le vaisseau en détresse…") stays in the language the encounter was
-resolved in until the panel closes. The combat, negotiation, inspection,
-distress and mechanical-failure managers build `description` with `t()`
-when the choice resolves (about 30 sites), and `OutcomePanel` shows that
-string. Toasts and refusal reasons behave the same way, which is fine for
-one-shot messages.
-
-Possible fix: have the managers return `descriptionKey` and `params`, and
-translate in `encounter-outcome-display.js`, as the narrative panel does
-with `textKeys`.
-
-Found during UAT of `ovid/i18n-impl` on 2026-12-15.
-
 ## DEVELOPMENT.md says nothing about translation
 
 Every string the player sees now comes from the catalogs in
@@ -559,3 +542,16 @@ which modules may call `console.warn` directly would close it.
 
 Found during the 2026-12-18 fix-architecture session (F-20).
 
+
+## Narrative choices preview their full cost, not what they would take
+
+Found while fixing architecture flaw F-1 (2026-12-19). A narrative choice's
+effects go through `OutcomeManager.apply`, which takes no more fuel,
+condition or credits than the player has, but `NarrativeEventPanel` labels
+the choice with `formatChoiceCosts(choice.effects?.costs)`
+(`src/features/narrative/narrativeUtils.js`), the full cost. Nothing gates a
+narrative choice on what it costs.
+
+Possible fix: pass the costs through `game.previewTakenCosts` before
+formatting, as the encounter panels now do, and subscribe the panel to
+`TAKEN_COSTS_EVENTS`.

@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, outcomeText } from '../test-utils.js';
 import { INSPECTION_CONFIG } from '@game/constants.js';
 import {
   SeededRandom,
@@ -420,7 +420,7 @@ describe('InspectionManager', () => {
 
       const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
-      expect(outcome.description).not.toMatch(/approvingly/);
+      expect(outcomeText(outcome)).not.toMatch(/approvingly/);
     });
 
     it('always penalizes authority rep by -10', () => {

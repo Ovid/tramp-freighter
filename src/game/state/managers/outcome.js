@@ -1,8 +1,9 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { refuseUnloadableStacks } from '@game/state/state-validators.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
-import { unpaidCredits } from '@game/utils/danger-utils.js';
 import { assertFaction } from '@game/utils/standing.js';
+import { takenCosts } from '@game/utils/taken-costs.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -10,7 +11,19 @@ import { BaseManager } from './base-manager.js';
 /**
  * @typedef {import('@game/state/game-state').GameState} GameState
  * @typedef {import('@game/state/game-state').CargoStack} CargoStack
+ * @typedef {Omit<ReturnType<typeof takenCosts>, 'credits'>} ResourcesTaken
  */
+
+/**
+ * Events that change what previewTaken reads: the fuel, condition and
+ * credits a cost can take. A new read there needs its event here, or a
+ * shown cost goes stale.
+ */
+export const TAKEN_COSTS_EVENTS = Object.freeze([
+  EVENT_NAMES.FUEL_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+]);
 
 /**
  * Applies the costs and rewards of a resolved encounter or narrative choice.
@@ -34,11 +47,12 @@ export class OutcomeManager extends BaseManager {
    * (null when it wasn't). karmaApplied and factionRepApplied are the
    * changes actually made, smaller than asked when a standing hit its bound.
    * cargoUnitsLost counts the units a cargo loss removed, 0 when the hold
-   * had none to lose.
+   * had none to lose. resourcesTaken is the fuel and condition the costs
+   * took, less than asked when there was less left.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
     this.assertAppliable(outcome);
@@ -50,15 +64,21 @@ export class OutcomeManager extends BaseManager {
     let karmaApplied = 0;
     /** @type {Record<string, number>} */
     const factionRepApplied = {};
-    const { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost } =
-      outcome.costs
-        ? this.applyCosts(outcome.costs, state)
-        : {
-            creditsPaid: 0,
-            fineAddedToDebt: 0,
-            failedJobs: [],
-            cargoUnitsLost: 0,
-          };
+    const {
+      creditsPaid,
+      fineAddedToDebt,
+      failedJobs,
+      cargoUnitsLost,
+      resourcesTaken,
+    } = outcome.costs
+      ? this.applyCosts(outcome.costs, state)
+      : {
+          creditsPaid: 0,
+          fineAddedToDebt: 0,
+          failedJobs: [],
+          cargoUnitsLost: 0,
+          resourcesTaken: { fuel: 0, hull: 0, engine: 0, lifeSupport: 0 },
+        };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -112,6 +132,7 @@ export class OutcomeManager extends BaseManager {
       fineAddedToDebt,
       failedJobs,
       cargoUnitsLost,
+      resourcesTaken,
       favorRefusal,
       karmaApplied,
       factionRepApplied,
@@ -156,7 +177,7 @@ export class OutcomeManager extends BaseManager {
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
    * @param {GameState} state - Live game state
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number}}
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
@@ -164,17 +185,25 @@ export class OutcomeManager extends BaseManager {
     let fineAddedToDebt = 0;
     /** @type {import('@game/state/game-state').FailedJob[]} */
     let failedJobs = [];
+    const { credits, ...resourcesTaken } = takenCosts(
+      costs,
+      this.resourcesHeld(state)
+    );
 
-    if (costs.fuel) {
-      caps.updateFuel(Math.max(0, state.ship.fuel - costs.fuel));
+    if (resourcesTaken.fuel) {
+      caps.updateFuel(state.ship.fuel - resourcesTaken.fuel);
     }
 
-    if (costs.hull || costs.engine || costs.lifeSupport) {
+    if (
+      resourcesTaken.hull ||
+      resourcesTaken.engine ||
+      resourcesTaken.lifeSupport
+    ) {
       const { hull, engine, lifeSupport } = state.ship;
       caps.updateShipCondition(
-        Math.max(0, hull - (costs.hull ?? 0)),
-        Math.max(0, engine - (costs.engine ?? 0)),
-        Math.max(0, lifeSupport - (costs.lifeSupport ?? 0))
+        hull - (resourcesTaken.hull ?? 0),
+        engine - (resourcesTaken.engine ?? 0),
+        lifeSupport - (resourcesTaken.lifeSupport ?? 0)
       );
     }
 
@@ -182,8 +211,8 @@ export class OutcomeManager extends BaseManager {
       const currentCredits = state.player.credits;
       // A cost takes what the player has. A fine's unpaid rest goes onto
       // the debt; any other cost's unpaid rest is waived.
-      const unpaid = unpaidCredits(costs.credits, currentCredits);
-      creditsPaid = costs.credits - unpaid;
+      creditsPaid = credits ?? 0;
+      const unpaid = costs.credits - creditsPaid;
       caps.updateCredits(currentCredits - creditsPaid);
       if (costs.isFine && unpaid > 0) {
         caps.updateDebt(state.player.debt + unpaid);
@@ -247,7 +276,34 @@ export class OutcomeManager extends BaseManager {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
 
-    return { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost };
+    return {
+      creditsPaid,
+      fineAddedToDebt,
+      failedJobs,
+      cargoUnitsLost,
+      resourcesTaken,
+    };
+  }
+
+  /**
+   * What `costs` would take if applied now, so a choice can show what it
+   * costs this player rather than its full price
+   *
+   * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
+   */
+  previewTaken(costs) {
+    return takenCosts(costs, this.resourcesHeld(this.capabilities.getState()));
+  }
+
+  /**
+   * What costs can take from right now
+   *
+   * @param {GameState} state - Live game state
+   * @returns {Record<import('@game/utils/taken-costs.js').TakenResource, number>}
+   */
+  resourcesHeld(state) {
+    const { fuel, hull, engine, lifeSupport } = state.ship;
+    return { fuel, hull, engine, lifeSupport, credits: state.player.credits };
   }
 
   /**

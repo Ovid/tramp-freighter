@@ -1,7 +1,7 @@
 import { DISTRESS_CONFIG } from '@game/constants.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
-import { t } from '@i18n/index.js';
+import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -137,7 +137,7 @@ export class DistressManager extends BaseManager {
         },
         karma: DISTRESS_CONFIG.RESPOND.KARMA_REWARD,
       },
-      description: t('game.distress.respond'),
+      ...outcomeDescription('game.distress.respond'),
     };
   }
 
@@ -152,12 +152,12 @@ export class DistressManager extends BaseManager {
     return {
       success: false,
       // A valid choice, not a failed attempt; matches its label on the panel
-      badge: t('danger.distress.ignoreType'),
+      badgeKey: /** @type {const} */ ('danger.distress.ignoreType'),
       costs: {},
       rewards: {
         karma: DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
       },
-      description: t('game.distress.ignore'),
+      ...outcomeDescription('game.distress.ignore'),
     };
   }
 
@@ -192,7 +192,7 @@ export class DistressManager extends BaseManager {
           },
         ],
       },
-      description: t('game.distress.loot'),
+      ...outcomeDescription('game.distress.loot'),
     };
   }
 }

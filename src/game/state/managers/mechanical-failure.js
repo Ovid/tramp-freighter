@@ -2,7 +2,7 @@ import { FAILURE_CONFIG } from '@game/constants.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
-import { t } from '@i18n/index.js';
+import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -174,7 +174,7 @@ export class MechanicalFailureManager extends BaseManager {
         success: true,
         costs: {},
         rewards: {},
-        description: t('danger.failure.luckyDescription'),
+        ...outcomeDescription('danger.failure.luckyDescription'),
       };
     }
     const seed = buildEncounterSeed(
@@ -210,7 +210,7 @@ export class MechanicalFailureManager extends BaseManager {
         cargoLoss: true,
       },
       rewards: {},
-      description: t('game.ship.failure.hullBreach'),
+      ...outcomeDescription('game.ship.failure.hullBreach'),
     };
   }
 
@@ -251,7 +251,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
         },
         rewards: {},
-        description: t('game.ship.failure.restartSuccess'),
+        ...outcomeDescription('game.ship.failure.restartSuccess'),
       };
     } else {
       return {
@@ -260,7 +260,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
         },
         rewards: {},
-        description: t('game.ship.failure.restartFailed'),
+        ...outcomeDescription('game.ship.failure.restartFailed'),
       };
     }
   }
@@ -278,7 +278,7 @@ export class MechanicalFailureManager extends BaseManager {
         days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
       },
       rewards: {},
-      description: t('game.ship.failure.callForHelp'),
+      ...outcomeDescription('game.ship.failure.callForHelp'),
     };
   }
 
@@ -298,7 +298,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
         },
         rewards: {},
-        description: t('game.ship.failure.juryRigSuccess'),
+        ...outcomeDescription('game.ship.failure.juryRigSuccess'),
       };
     } else {
       return {
@@ -307,7 +307,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
         },
         rewards: {},
-        description: t('game.ship.failure.juryRigFailed'),
+        ...outcomeDescription('game.ship.failure.juryRigFailed'),
       };
     }
   }
@@ -324,7 +324,7 @@ export class MechanicalFailureManager extends BaseManager {
         lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
       },
       rewards: {},
-      description: t('game.ship.failure.lifeSupport'),
+      ...outcomeDescription('game.ship.failure.lifeSupport'),
     };
   }
 }

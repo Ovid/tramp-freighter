@@ -2,6 +2,7 @@ import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -49,6 +50,18 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
+  useGameEvents(TAKEN_COSTS_EVENTS);
+  // Each line shows what it would take from what the ship has left
+  const { ENGINE_FAILURE, HULL_BREACH } = FAILURE_CONFIG;
+  const restartWear = game.previewTakenCosts({
+    engine: ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
+  }).engine;
+  const juryRigWear = game.previewTakenCosts({
+    engine: ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+  }).engine;
+  const breachDamage = game.previewTakenCosts({
+    hull: HULL_BREACH.HULL_DAMAGE,
+  }).hull;
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(
@@ -219,9 +232,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                         <span className={styles.costValue}>
                           {t('danger.distress.percentCost', {
-                            value:
-                              FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                                .ENGINE_COST,
+                            value: restartWear,
                           })}
                         </span>
                       </div>
@@ -233,9 +244,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.successLabel')}
                       >
                         {t('danger.failure.restartSuccess', {
-                          engine:
-                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                              .ENGINE_COST,
+                          engine: restartWear,
                         })}
                       </OutcomeLine>
                       <OutcomeLine
@@ -244,9 +253,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.failureLabel')}
                       >
                         {t('danger.failure.restartFailure', {
-                          engine:
-                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                              .ENGINE_COST,
+                          engine: restartWear,
                         })}
                       </OutcomeLine>
                     </div>
@@ -372,9 +379,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                         <span className={styles.costValue}>
                           {t('danger.distress.percentCost', {
-                            value:
-                              FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG
-                                .ENGINE_COST,
+                            value: juryRigWear,
                           })}
                         </span>
                       </div>
@@ -386,8 +391,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.successLabel')}
                       >
                         {t('danger.failure.juryRigSuccess', {
-                          engine:
-                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+                          engine: juryRigWear,
                         })}
                       </OutcomeLine>
                       <OutcomeLine
@@ -396,8 +400,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.failureLabel')}
                       >
                         {t('danger.failure.juryRigFailure', {
-                          engine:
-                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+                          engine: juryRigWear,
                         })}
                       </OutcomeLine>
                     </div>
@@ -425,7 +428,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       label={t('danger.failure.immediateEffectsLabel')}
                     >
                       {t('danger.failure.breachEffects', {
-                        hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE,
+                        hull: breachDamage,
                       })}
                     </OutcomeLine>
                     {jobsLostToBreach.length > 0 && (

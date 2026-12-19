@@ -9,7 +9,7 @@ import { formatFailedJob } from '@game/mission-text.js';
 import { eventTimeLeft, pluralizeUnit } from '@game/utils/string-utils.js';
 import { setLocale } from '@i18n/index.js';
 
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 // French typography puts no-break spaces before % and :
 const nbsp = (s) => s.replace(/\s/g, ' ');
@@ -72,7 +72,7 @@ describe('ship, trade and navigation messages in French', () => {
 
   it('mechanical failure', () => {
     expect(
-      game.mechanicalFailureManager.resolveHullBreach().description
+      outcomeText(game.mechanicalFailureManager.resolveHullBreach())
     ).toMatch(/^Brèche dans la coque/);
   });
 

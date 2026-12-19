@@ -27,6 +27,8 @@ describe('applyEncounterOutcome', () => {
     const outcome = {
       success: false,
       description: 'Hull breach.',
+      descriptionKey: 'game.ship.failure.hullBreach',
+      descriptionParams: {},
       costs: { cargoLoss: true },
     };
 

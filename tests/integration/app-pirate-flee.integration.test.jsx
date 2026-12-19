@@ -162,6 +162,8 @@ describe('Pirate Flee Path Integration', () => {
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You escaped the pirates!',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
       costs: {},
       rewards: {},
     });
@@ -191,6 +193,8 @@ describe('Pirate Flee Path Integration', () => {
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: false,
       description: 'The pirates caught up to you!',
+      descriptionKey: 'game.combat.evasive.failure',
+      descriptionParams: {},
       costs: { hull: 10 },
       rewards: {},
     });

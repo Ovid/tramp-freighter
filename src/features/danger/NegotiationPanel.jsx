@@ -221,6 +221,15 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 >
                   {counterSuccessText}
                 </OutcomeLine>
+                {!counterTakesCargo && (
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.failure}
+                    label={t('danger.negotiation.cantPayLabel')}
+                  >
+                    {t('danger.negotiation.cantPayOutcome')}
+                  </OutcomeLine>
+                )}
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}

@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, outcomeText } from '../test-utils.js';
 import {
   PIRATE_CREDIT_DEMAND_CONFIG,
   INSPECTION_CONFIG,
@@ -107,7 +107,7 @@ describe('Danger Edge Cases', () => {
         expect(result.success).toBeTypeOf('boolean');
         expect(result.costs).toBeDefined();
         expect(result.rewards).toBeDefined();
-        expect(result.description).toBeTypeOf('string');
+        expect(outcomeText(result)).toBeTypeOf('string');
       }
     });
   });
@@ -115,7 +115,7 @@ describe('Danger Edge Cases', () => {
   // ---------- Negotiation edge cases ----------
 
   describe('Negotiation edge cases', () => {
-    it('counter-proposal with no cargo AND low credits falls through to credit payment path', () => {
+    it("counter-proposal with no cargo AND low credits gets the can't-pay resolution", () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 5;
@@ -127,12 +127,9 @@ describe('Danger Edge Cases', () => {
         0
       );
 
-      // No cargo => falls to reduced credit payment path
-      const expectedCredits = Math.round(
-        PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND * 0.5
-      );
-      expect(result.success).toBe(true);
-      expect(result.costs.credits).toBe(expectedCredits);
+      // No cargo and 5 credits can't cover the reduced demand
+      expect(result.success).toBe(false);
+      expect(result.costs.credits).toBeUndefined();
       expect(result.costs.cargoPercent).toBeUndefined();
     });
 
@@ -198,8 +195,8 @@ describe('Danger Edge Cases', () => {
 
       expect(result.success).toBe(false);
       expect(result.costs).toEqual({});
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(outcomeText(result)).toBeTypeOf('string');
+      expect(outcomeText(result).length).toBeGreaterThan(0);
     });
   });
 
@@ -286,8 +283,8 @@ describe('Danger Edge Cases', () => {
         expect(result.success).toBeTypeOf('boolean');
         expect(result.costs).toBeDefined();
         expect(result.rewards).toBeDefined();
-        expect(result.description).toBeTypeOf('string');
-        expect(result.description.length).toBeGreaterThan(0);
+        expect(outcomeText(result)).toBeTypeOf('string');
+        expect(outcomeText(result).length).toBeGreaterThan(0);
       }
     });
 

@@ -227,3 +227,14 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-18-22-51-11-3eeeabb0.md`
   - **Where:** `src/game/state/managers/event-system.js:22-30` (`EventPayload`/`EventCallback`); `src/hooks/useGameEvent.js:28` (`EventValue`)
   - **Claim:** subscribers are typed as receiving the mutable `EventPayloads[K]`, but at runtime the payload is a deep read-only Proxy, so tsc accepts writes that throw.
   - **Why rejected:** this is the existing codebase convention, not a defect the branch introduced. `readOnlyView` returns `T`, and every view-returning getter (`getState`, `getPlayer`, capabilities) is typed the same way. Fixing it would mean a codebase-wide DeepReadonly change, and the finding's confidence was at the 60 floor.
+
+## ovid/architecture — commit 5db054a4 — 2026-12-19
+
+- **Lens:** Contract & Integration (A, CA-1)
+  - **Where:** `src/features/danger/inspectionUtils.js:100-110` (`fineDebtPreview`)
+  - **Claim:** the inspection fine-to-debt preview keeps a second capping rule (`unpaidCredits`) instead of going through `previewTakenCosts`, so it could drift from `takenCosts`.
+  - **Why rejected:** the specialist reported no mismatch today. `fineDebtPreview` computes the unpaid rest that goes onto debt, and `max(0, fine - c)` equals `fine - takenCosts({credits: fine}).credits` for any non-negative fine. What remains is a maintainability preference, not a defect.
+- **Lens:** Contract & Integration (B, CB-2)
+  - **Where:** `src/features/danger/CombatPanel.jsx:129-143`, `src/features/danger/PirateEncounterPanel.jsx:105-112`
+  - **Claim:** the panels hand-build preview cost objects that duplicate the resolvers' shapes in `combat.js` and may drift.
+  - **Why rejected:** every shape uses the same `COMBAT_CONFIG` constants and `getCombatHullDamage` values as `combat.js:293-299` and `364-369`, so nothing differs today. The panels read those constants before this branch, so the duplication is pre-existing. What remains is speculative refactoring advice.

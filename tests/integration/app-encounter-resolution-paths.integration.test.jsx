@@ -161,6 +161,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You drove off the pirates!',
+      descriptionKey: 'game.combat.returnFire.success',
+      descriptionParams: {},
       costs: { hull: 10 },
       rewards: { factionRep: { outlaws: 5 } },
     });
@@ -206,6 +208,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You broke off negotiations and escaped!',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
       costs: { fuel: 15 },
       rewards: {},
     });
@@ -248,6 +252,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
     vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       success: true,
       description: 'The pirates accepted your counter-proposal.',
+      descriptionKey: 'game.negotiation.counterCargo',
+      descriptionParams: {},
       costs: { cargoPercent: 10 },
       rewards: {},
     });
@@ -292,6 +298,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       escalate: true,
       success: false,
       description: 'The pirates are done talking!',
+      descriptionKey: 'game.negotiation.counterFailed',
+      descriptionParams: {},
       costs: {},
       rewards: {},
     });

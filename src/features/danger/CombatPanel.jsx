@@ -9,6 +9,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import {
@@ -76,6 +77,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(COMBAT_DISPLAY_EVENTS);
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
+  useGameEvents(TAKEN_COSTS_EVENTS);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
@@ -123,8 +125,22 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
   const combatAnalysis = game.getCombatOdds(combat);
 
-  // Hull upgrades and quirks change the damage each outcome deals
+  // Hull upgrades and quirks change the damage each outcome deals; each
+  // line shows what it would take from what the ship has left
   const hullDamage = game.getCombatHullDamage();
+  /** @param {number} damage */
+  const hullTaken = (damage) => game.previewTakenCosts({ hull: damage }).hull;
+  const evasiveWin = game.previewTakenCosts({
+    fuel: COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST,
+    engine: COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST,
+  });
+  const returnFireLoss = game.previewTakenCosts({
+    hull: hullDamage.returnFire.failure,
+    credits: COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS,
+  });
+  const dumpFuel = game.previewTakenCosts({
+    fuel: combatAnalysis.dumpCargo.fuelCost,
+  }).fuel;
 
   const threatLevel = combat.threatLevel || THREAT_ESCALATION_DEFAULT;
 
@@ -310,8 +326,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.combat.evasiveSuccess', {
-                    fuel: COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST,
-                    engine: COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST,
+                    fuel: evasiveWin.fuel,
+                    engine: evasiveWin.engine,
                   })}
                 </OutcomeLine>
                 <OutcomeLine
@@ -320,7 +336,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.combat.hullDamageOutcome', {
-                    damage: hullDamage.evasive.failure,
+                    damage: hullTaken(hullDamage.evasive.failure),
                   })}
                 </OutcomeLine>
               </div>
@@ -350,7 +366,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.combat.returnFireSuccess', {
-                    hull: hullDamage.returnFire.success,
+                    hull: hullTaken(hullDamage.returnFire.success),
                     rep: previewStandingChange(
                       factions.outlaws,
                       COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
@@ -365,10 +381,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 >
                   {jobsLostToBoarding.length > 0
                     ? t('danger.combat.returnFireFailureJobs', {
-                        hull: hullDamage.returnFire.failure,
-                        credits: formatCredits(
-                          COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
-                        ),
+                        hull: returnFireLoss.hull,
+                        credits: formatCredits(returnFireLoss.credits),
                         jobs: list.format(
                           failedJobsPreview(
                             jobsLostToBoarding,
@@ -378,10 +392,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                         ),
                       })
                     : t('danger.combat.returnFireFailure', {
-                        hull: hullDamage.returnFire.failure,
-                        credits: formatCredits(
-                          COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
-                        ),
+                        hull: returnFireLoss.hull,
+                        credits: formatCredits(returnFireLoss.credits),
                       })}
                 </OutcomeLine>
               </div>
@@ -420,7 +432,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                     <span className={styles.breakdownValue}>
                       {t('danger.combat.cargoLostValue', {
                         percent: COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT,
-                        fuel: combatAnalysis.dumpCargo.fuelCost,
+                        fuel: dumpFuel,
                       })}
                     </span>
                   </div>
@@ -492,7 +504,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.combat.distressFailure', {
-                    damage: hullDamage.distressCall.failure,
+                    damage: hullTaken(hullDamage.distressCall.failure),
                   })}
                 </OutcomeLine>
               </div>

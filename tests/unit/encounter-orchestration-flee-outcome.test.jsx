@@ -40,12 +40,16 @@ describe('the outcome after a failed flee', () => {
       .mockReturnValueOnce({
         success: false,
         description: 'Hit.',
+        descriptionKey: 'game.combat.evasive.failure',
+        descriptionParams: {},
         costs: { hull: 20 },
         rewards: {},
       })
       .mockReturnValueOnce({
         success: true,
         description: 'They took the cargo.',
+        descriptionKey: 'game.combat.returnFire.failure',
+        descriptionParams: {},
         costs: {},
         rewards: {},
       });

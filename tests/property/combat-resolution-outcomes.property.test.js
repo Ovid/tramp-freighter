@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
 import { getShipEffect } from '../../src/game/utils/ship-effects.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Combat Resolution Outcomes
@@ -64,8 +64,8 @@ describe('Combat Resolution Outcomes Property Tests', () => {
           expect(typeof outcome.success).toBe('boolean');
           expect(outcome).toHaveProperty('costs');
           expect(outcome).toHaveProperty('rewards');
-          expect(outcome).toHaveProperty('description');
-          expect(typeof outcome.description).toBe('string');
+          expect(outcome).toHaveProperty('descriptionKey');
+          expect(typeof outcomeText(outcome)).toBe('string');
 
           // Verify choice-specific outcome properties
           switch (choice) {

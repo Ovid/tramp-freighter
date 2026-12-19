@@ -5,7 +5,7 @@ import {
   SeededRandom,
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
  * Compute the seeded RNG value that resolveMechanicalFailure will produce.
@@ -255,7 +255,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
           // Life support emergency should always cause immediate consequences
           expect(result.success).toBe(false); // Life support emergency is always bad
           expect(result.costs).toBeDefined();
-          expect(result.description).toBeDefined();
+          expect(outcomeText(result)).toBeDefined();
         }
       ),
       { numRuns: 100 }

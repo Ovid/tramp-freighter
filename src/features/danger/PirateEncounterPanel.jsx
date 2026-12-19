@@ -9,6 +9,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
+import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
@@ -70,6 +71,7 @@ export function PirateEncounterPanel({
   const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(COMBAT_DISPLAY_EVENTS);
   useGameEvents(NEGOTIATION_ODDS_EVENTS);
+  useGameEvents(TAKEN_COSTS_EVENTS);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
@@ -97,8 +99,17 @@ export function PirateEncounterPanel({
     medicineClaim: negotiationOdds.medicineClaim.finalChance,
   };
 
-  // Hull upgrades and quirks change the damage each outcome deals
+  // Hull upgrades and quirks change the damage each outcome deals; each
+  // line shows what it would take from what the ship has left
   const hullDamage = game.getCombatHullDamage();
+  const fightLoss = game.previewTakenCosts({
+    hull: hullDamage.returnFire.failure,
+    credits: RETURN_FIRE.FAILURE_CREDITS_LOSS,
+  });
+  const fleeWin = game.previewTakenCosts({
+    fuel: EVASIVE.SUCCESS_FUEL_COST,
+    engine: EVASIVE.SUCCESS_ENGINE_COST,
+  });
 
   // Determine threat level display
   const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
@@ -244,7 +255,9 @@ export function PirateEncounterPanel({
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
                   {t('danger.pirate.fightSuccess', {
-                    hull: hullDamage.returnFire.success,
+                    hull: game.previewTakenCosts({
+                      hull: hullDamage.returnFire.success,
+                    }).hull,
                     rep: previewStandingChange(
                       factions.outlaws,
                       RETURN_FIRE.SUCCESS_OUTLAW_REP,
@@ -254,8 +267,8 @@ export function PirateEncounterPanel({
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {t('danger.pirate.fightFailure', {
-                    hull: hullDamage.returnFire.failure,
-                    credits: formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS),
+                    hull: fightLoss.hull,
+                    credits: formatCredits(fightLoss.credits),
                   })}
                 </div>
               </div>
@@ -287,13 +300,15 @@ export function PirateEncounterPanel({
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
                   {t('danger.pirate.fleeSuccess', {
-                    fuel: EVASIVE.SUCCESS_FUEL_COST,
-                    engine: EVASIVE.SUCCESS_ENGINE_COST,
+                    fuel: fleeWin.fuel,
+                    engine: fleeWin.engine,
                   })}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {t('danger.pirate.fleeFailure', {
-                    hull: hullDamage.evasive.failure,
+                    hull: game.previewTakenCosts({
+                      hull: hullDamage.evasive.failure,
+                    }).hull,
                   })}
                 </div>
               </div>
@@ -352,6 +367,11 @@ export function PirateEncounterPanel({
                         credits: formatCredits(counterProposalCredits()),
                       })}
                 </div>
+                {!counterTakesCargo && (
+                  <div className={`${styles.consequence} ${styles.failure}`}>
+                    {t('danger.pirate.cantPay')}
+                  </div>
+                )}
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {t('danger.pirate.failureLine', {
                     text: counterProposalFailureText(threatLevel),

@@ -144,6 +144,8 @@ describe('Open encounter safety net', () => {
       escalate: true,
       success: false,
       description: 'The pirates are done talking!',
+      descriptionKey: 'game.negotiation.counterFailed',
+      descriptionParams: {},
     });
 
     fireEvent.click(screen.getByText('Negotiate'));
@@ -179,6 +181,8 @@ describe('Open encounter safety net', () => {
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: false,
       description: 'The pirates caught up to you!',
+      descriptionKey: 'game.combat.evasive.failure',
+      descriptionParams: {},
       costs: { hull: 10 },
       rewards: {},
     });
@@ -274,6 +278,8 @@ describe('Open encounter safety net', () => {
       .mockReturnValueOnce({
         success: false,
         description: 'The pirates caught up to you!',
+        descriptionKey: 'game.combat.evasive.failure',
+        descriptionParams: {},
         costs: { hull: 5 },
         rewards: {},
       })

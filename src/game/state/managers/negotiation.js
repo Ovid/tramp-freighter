@@ -4,15 +4,15 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { passengerName } from '@game/mission-text.js';
+import { passengerNameText } from '@game/mission-text.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import {
   calculateKarmaModifier,
   counterProposalCredits,
 } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
-import { formatCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
+import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -117,7 +117,9 @@ export class NegotiationManager extends BaseManager {
    * Resolve counter-proposal negotiation choice
    *
    * Success rate: 60% base chance + karma modifier
-   * Success: 10% cargo payment instead of full demand
+   * Success: 10% cargo payment instead of full demand, or reduced credits
+   *   when there is no trade cargo; a player who can't pay those gets the
+   *   kidnap/damage resolution
    * Failure: +10% enemy strength increase, forces combat
    *
    * @param {PirateEncounter} encounter
@@ -140,19 +142,24 @@ export class NegotiationManager extends BaseManager {
             cargoPercent: COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT,
           },
           rewards: {},
-          description: t('game.negotiation.counterCargo'),
+          ...outcomeDescription('game.negotiation.counterCargo'),
         };
       }
 
       const reducedCredits = counterProposalCredits();
+      // As with the full demand, a purse that can't cover it gets the
+      // kidnap/damage resolution
+      if (this.capabilities.getCredits() < reducedCredits) {
+        return this.resolveCannotPayPirates();
+      }
       return {
         success: true,
         costs: {
           credits: reducedCredits,
         },
         rewards: {},
-        description: t('game.negotiation.counterCredits', {
-          amount: formatCredits(reducedCredits),
+        ...outcomeDescription('game.negotiation.counterCredits', {
+          amount: { key: 'common.credits', params: { amount: reducedCredits } },
         }),
       };
     } else {
@@ -161,7 +168,7 @@ export class NegotiationManager extends BaseManager {
         escalate: true,
         costs: {},
         rewards: {},
-        description: t('game.negotiation.counterFailed'),
+        ...outcomeDescription('game.negotiation.counterFailed'),
       };
     }
   }
@@ -188,7 +195,7 @@ export class NegotiationManager extends BaseManager {
         success: false,
         costs: {},
         rewards: {},
-        description: t('game.negotiation.medicineLie'),
+        ...outcomeDescription('game.negotiation.medicineLie'),
       };
     }
 
@@ -199,7 +206,7 @@ export class NegotiationManager extends BaseManager {
         success: true,
         costs: {},
         rewards: {},
-        description: t('game.negotiation.medicineSympathy'),
+        ...outcomeDescription('game.negotiation.medicineSympathy'),
       };
     } else {
       const demandPercent =
@@ -210,8 +217,11 @@ export class NegotiationManager extends BaseManager {
         return {
           ...demand,
           success: false,
-          description: t('game.negotiation.medicineThenDemand', {
-            demand: demand.description,
+          ...outcomeDescription('game.negotiation.medicineThenDemand', {
+            demand: {
+              key: demand.descriptionKey,
+              params: demand.descriptionParams,
+            },
           }),
         };
       }
@@ -219,7 +229,7 @@ export class NegotiationManager extends BaseManager {
         success: false,
         costs: { cargoPercent: demandPercent },
         rewards: {},
-        description: t('game.negotiation.medicineDemand'),
+        ...outcomeDescription('game.negotiation.medicineDemand'),
       };
     }
   }
@@ -251,7 +261,7 @@ export class NegotiationManager extends BaseManager {
         success: true,
         costs: { cargoPercent: demandPercent },
         rewards: {},
-        description: t('game.negotiation.tributePaid'),
+        ...outcomeDescription('game.negotiation.tributePaid'),
       };
     }
 
@@ -277,8 +287,8 @@ export class NegotiationManager extends BaseManager {
           credits: creditDemand,
         },
         rewards: {},
-        description: t('game.negotiation.creditDemand', {
-          amount: formatCredits(creditDemand),
+        ...outcomeDescription('game.negotiation.creditDemand', {
+          amount: { key: 'common.credits', params: { amount: creditDemand } },
         }),
       };
     }
@@ -329,8 +339,8 @@ export class NegotiationManager extends BaseManager {
             kidnappedPassengerId: target.id,
           },
           rewards: {},
-          description: t('game.negotiation.passengerSeized', {
-            name: passengerName(target),
+          ...outcomeDescription('game.negotiation.passengerSeized', {
+            name: passengerNameText(target),
           }),
         };
       }
@@ -356,7 +366,9 @@ export class NegotiationManager extends BaseManager {
       costs,
       rewards: {},
       combat: targetSystem === 'hull',
-      description: t('game.negotiation.shipDamaged', { system: targetSystem }),
+      ...outcomeDescription('game.negotiation.shipDamaged', {
+        system: targetSystem,
+      }),
     };
   }
 }
