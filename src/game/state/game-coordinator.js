@@ -172,7 +172,7 @@ export class GameCoordinator {
     /** @type {ShipManager} */
     this.shipManager = new ShipManager({
       getOwnState: () => this.requireState().ship,
-      getActiveMissions: () => this.requireState().missions?.active,
+      getActiveMissions: () => this.missionManager.getActiveMissions(),
       getCredits: () => this.requireState().player.credits,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       markDirty: () => this.markDirty(),
@@ -188,7 +188,7 @@ export class GameCoordinator {
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getCargoRemaining: () => this.shipManager.getCargoRemaining(),
       getCurrentSystem: () => this.requireState().player.currentSystem,
-      getNarrativeFlags: () => this.getNarrativeFlags(),
+      getNarrativeFlags: () => this.eventEngineManager.getFlags(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.shipManager.updateCargo(newCargo),
       addToCargoArray: (cargoArray, sourceStack, qty) =>
@@ -293,7 +293,7 @@ export class GameCoordinator {
     });
     this.dialogueManager = new DialogueManager({
       getOwnState: () => this.requireState().dialogue,
-      emit: this.emit.bind(this),
+      emit: (...args) => this.emit(...args),
       // Looked up at call time, so a method replaced later (a test spy) is
       // the one called; a name the game lacks still fails here, at startup
       // Built by name, so tsc can't see that every DIALOGUE_API method is here
@@ -431,25 +431,25 @@ export class GameCoordinator {
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getShipEngine: () => this.requireState().ship.engine,
-      getKarma: () => this.requireState().player.karma,
+      getKarma: () => this.dangerManager.getKarma(),
       getShipCargo: () => this.requireState().ship.cargo,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: this.emit.bind(this),
-      markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     this.negotiationManager = new NegotiationManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
-      getKarma: () => this.requireState().player.karma,
+      getKarma: () => this.dangerManager.getKarma(),
       getShipCargo: () => this.requireState().ship.cargo,
       getCredits: () => this.requireState().player.credits,
-      getActiveMissions: () => this.requireState().missions?.active,
+      getActiveMissions: () => this.missionManager.getActiveMissions(),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: this.emit.bind(this),
-      markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     this.inspectionManager = new InspectionManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -466,8 +466,8 @@ export class GameCoordinator {
         this.dangerManager.countRestrictedGoods(cargo, zone, systemId),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: this.emit.bind(this),
-      markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -477,8 +477,8 @@ export class GameCoordinator {
       getLifeSupport: () => this.requireState().ship.lifeSupport,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
-      emit: this.emit.bind(this),
-      markDirty: this.markDirty.bind(this),
+      emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -492,9 +492,9 @@ export class GameCoordinator {
       getCredits: () => this.requireState().player.credits,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
-      getKarma: () => this.requireState().player.karma,
-      emit: this.emit.bind(this),
-      markDirty: this.markDirty.bind(this),
+      getKarma: () => this.dangerManager.getKarma(),
+      emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     /** @type {MissionManager} */
     this.missionManager = new MissionManager({
@@ -542,7 +542,7 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().world.narrativeEvents,
       getState: requireView,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
-      markDirty: this.markDirty.bind(this),
+      markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
@@ -561,8 +561,7 @@ export class GameCoordinator {
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getNpcs: () => this.requireState().npcs,
       getDebt: () => this.requireState().player.debt,
-      getNarrativeFlags: () =>
-        this.requireState().world?.narrativeEvents?.flags,
+      getNarrativeFlags: () => this.eventEngineManager.getFlags(),
       isVictory: () => Boolean(this.requireState().meta?.victory),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
@@ -577,8 +576,8 @@ export class GameCoordinator {
       },
       addShipUpgrade: (upgrade) => this.shipManager.addUpgrade(upgrade),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
-      markDirty: this.markDirty.bind(this),
-      emit: this.emit.bind(this),
+      markDirty: () => this.markDirty(),
+      emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
     });
@@ -640,7 +639,7 @@ export class GameCoordinator {
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
       getCurrentSystem: () => this.requireState().player.currentSystem,
-      getActiveMissions: () => this.requireState().missions?.active ?? [],
+      getActiveMissions: () => this.missionManager.getActiveMissions(),
       acceptMission: (mission) => this.missionManager.acceptMission(mission),
       setDebt: (amount) => {
         this.requireState().player.debt = amount;
@@ -662,12 +661,12 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().achievements,
       getNpcs: () => this.requireState().npcs,
       getDangerFlags: () => this.requireState().world?.dangerFlags,
-      getKarma: () => this.requireState().player?.karma,
+      getKarma: () => this.dangerManager.getKarma(),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getStats: () => this.requireState().stats,
       getVisitedSystems: () => this.requireState().world?.visitedSystems,
-      markDirty: this.markDirty.bind(this),
-      emit: this.emit.bind(this),
+      markDirty: () => this.markDirty(),
+      emit: (...args) => this.emit(...args),
     });
 
     // Every manager exists now, so capabilities may run. Quest docking work

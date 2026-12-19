@@ -225,6 +225,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   Validated saves always have these fields, so all of them return the same value today. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:642` vs `:175, 447` (`getActiveMissions`); `:514` vs `:392, 433, 444, 494, 664` (`getKarma`); `:563` vs `managers/event-engine.js:199` (`getNarrativeFlags`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Managers that do not own a slice now read it through its owner: `getKarma` through `DangerManager.getKarma`, `getActiveMissions` through `MissionManager.getActiveMissions`, and `getNarrativeFlags` through `EventEngineManager.getFlags`. Wider than reported: `emit` and `markDirty` were `.bind(this)` in 8 managers and an arrow in the rest, so a spy installed after construction reached only some of them; all are arrows now. A missing `missions` slice cannot occur (new games create it, and `addStateDefaults` sets it on load), so the `|undefined` capability types and the `|| []` in NegotiationManager are gone, along with the test that set `missions` to undefined (the user approved). Other differences are left: OutcomeManager delegates through the coordinator facade to the same targets, `updateTime` and `updateTimeWithChecksHeld` mean different things, and `getState` belongs to F-11.
+- **Status date:** 2026-12-19
+- **Status commit:** PENDING
 
 ### [F-13] `npcRepGain` bypasses the effect catalogue's rule and reads quirks only
 - **Category:** 10 Feature envy / anemic domain model
@@ -235,7 +239,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** `NPCManager.scaledRepAmount` now reads `npcRepGain` from quirks and upgrades, and NPCManager receives `getShipUpgrades` for it, as the other effect readers do. `npc-rep-gain-upgrades.test.js` gives a real upgrade the effect for the test and checks that it scales a gain.
 - **Status date:** 2026-12-19
-- **Status commit:** PENDING
+- **Status commit:** ef1ce9be
 
 ### [F-14] Display-event lists are kept by hand, and one sits in the wrong file
 - **Category:** 9 Shotgun surgery (also 6)

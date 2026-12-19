@@ -84,7 +84,7 @@
  * @property {function(): number} getKarma
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCredits
- * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
@@ -236,7 +236,7 @@
  *
  * @property {() => import('@game/state/game-state').ShipState} getOwnState
  *   Returns: state.ship; ShipManager owns all of it
- * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  *   For the cargo space passengers take
  *
  * @property {function(): number} getCredits
