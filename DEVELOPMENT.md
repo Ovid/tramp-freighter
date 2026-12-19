@@ -133,7 +133,7 @@ The single most important pattern in this codebase. It connects the imperative `
 
 **Never** call `game.getState()` in UI code — use a specific getter instead. Lint also keeps UI away from what is writable: `requireState()`, `game.state`, the coordinator's `*Manager` fields and any `capabilities`. To check that a game is loaded, call `game.assertGameLoaded()`.
 
-A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand, such as `DangerWarningDialog`.
+A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file; `tests/unit/event-lists-cover-reads.test.js` records the state each getter reads and fails on a read no listed event covers, and it requires every exported `*_EVENTS` list to be registered there. Some components still list the events by hand, such as `DangerWarningDialog`.
 
 #### Example
 

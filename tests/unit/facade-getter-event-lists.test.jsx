@@ -4,7 +4,7 @@ import { GameProvider, useGame } from '../../src/context/GameContext.jsx';
 import { useGameEvents } from '../../src/hooks/useGameEvent.js';
 import { createRealGame } from '../test-utils.js';
 import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
-import { STATS_SNAPSHOT_EVENTS } from '@game/state/game-coordinator.js';
+import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';

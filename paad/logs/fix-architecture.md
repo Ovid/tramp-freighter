@@ -177,3 +177,10 @@ Batch (lowest complexity first): F-20, F-9, F-11 (rest), F-14, F-16. Baseline `m
 - **Claims that failed:** none. The report's "six whole-state readers" counted SaveLoad and StateManager, which need the whole state by design. Outcome was the only one whose own code read just two slices (8 `state.player` and 8 `state.ship` reads).
 - **Surprises during the fix:** `state-root-read-only.test.js` lists the whole-state readers by name, so dropping Outcome changed its expected list (not a safety-net test). Two tests built Outcome's capabilities by hand with `getState`, and their call sites moved to `getPlayer`/`getShip`.
 - **Outcome:** fixed, 5f7f3f1b.
+
+### F-14 — Display-event lists are kept by hand, and one sits in the wrong file
+
+- **Options:** delegated ("fix all of them"). I chose a read-tracing test over a hand table: a proxy over the live state records each getter's reads and each listed event's extractor reads. A probe on five lists confirmed it worked before I built the full test. I also moved `STATS_SNAPSHOT_EVENTS`.
+- **Claims that failed:** the report's "no list is missing an event today" was false. `TRADE_DISPLAY_EVENTS` lacked `PRICE_KNOWLEDGE_CHANGED` and `TIME_CHANGED` (daily market recovery, `time.js:34`), and `REFUEL_DISPLAY_EVENTS` lacked `UPGRADES_CHANGED` (tank size comes from upgrades, `ship.js:475-477`).
+- **Surprises during the fix:** the first version passed a mutation that removed `CREDITS_CHANGED` from the refuel list, because extractor paths kept intermediate nodes (`player`), which then covered every `player.*` read. Keeping only leaf paths fixed it, and that exposed the refuel and jump gaps. Navigation's eager `getOwnState` wrapper (F-10) makes `previewJump` read two fields it never uses, so the test allows those two paths with the reason stated. The test can't tell which of a path's events covers which change: the daily-recovery gap was found by reading `time.js`, not by the test.
+- **Outcome:** fixed, PENDING.

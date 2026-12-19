@@ -9,12 +9,14 @@ import { NPC_DISPLAY_EVENTS } from './npc.js';
 
 /**
  * Events that change what validateRefuel and getMaxRefuel read: fuel, tank
- * size, credits, location (the price) and NPC records (the discount). A new
- * read there needs its event here, or the refuel panel goes stale.
+ * size and the upgrades it comes from, credits, location (the price) and NPC
+ * records (the discount). A new read there needs its event here, or the
+ * refuel panel goes stale; event-lists-cover-reads.test.js checks.
  */
 export const REFUEL_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.FUEL_CHANGED,
   EVENT_NAMES.FUEL_CAPACITY_CHANGED,
+  EVENT_NAMES.UPGRADES_CHANGED,
   EVENT_NAMES.CREDITS_CHANGED,
   // Location (the price) comes with the NPC events
   ...NPC_DISPLAY_EVENTS,

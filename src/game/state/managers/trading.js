@@ -19,9 +19,11 @@ import { BaseManager } from './base-manager.js';
 
 /**
  * Events that change what the trade checks, quotes and sale prices read:
- * credits, the hold and its capacity, passenger space (jobs), location,
- * faction standing (the fence) and NPC records (the trade discount). A new
- * read there needs its event here, or the trade panel goes stale.
+ * credits, the hold and its capacity, passenger space (jobs), location (and
+ * the prices set on arrival), faction standing (the fence), NPC records (the
+ * trade discount), price knowledge, and the day (the market recovers then).
+ * A new read there needs its event here, or the trade panel goes stale;
+ * event-lists-cover-reads.test.js checks.
  */
 export const TRADE_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
@@ -31,6 +33,8 @@ export const TRADE_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.LOCATION_CHANGED,
   EVENT_NAMES.FACTION_REP_CHANGED,
   EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED,
+  EVENT_NAMES.TIME_CHANGED,
 ]);
 
 /**
