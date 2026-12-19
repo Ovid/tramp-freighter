@@ -120,6 +120,16 @@ const under = (path, prefixes) =>
 const SOL = 0;
 const SIRIUS = 7;
 const WHISPER = 'whisper_sirius';
+// Electronics are restricted at Sol, and a fence deals with outlaw standing
+// this high, so the quote reads everything it can
+const FENCE_STANDING = 50;
+const FENCED_STACK = {
+  good: 'electronics',
+  qty: 1,
+  buyPrice: 1,
+  buySystem: SIRIUS,
+  buyDate: 0,
+};
 
 function gameForCheck() {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -209,15 +219,24 @@ const LISTS = {
   TRADE_DISPLAY_EVENTS: [
     TRADE_DISPLAY_EVENTS,
     (g) => {
+      g.getCurrentSystemPrices();
+      g.getMaxBuyQuantity('grain');
       g.validateBuy('grain', 1);
       g.validateSell(0, 1);
-      g.getStackSalePrice({
-        good: 'grain',
-        qty: 1,
-        buyPrice: 1,
-        buySystem: SIRIUS,
-        buyDate: 0,
-      });
+      g.getStackSalePrice(FENCED_STACK);
+      // A null quote returns before the fence's own reads
+      expect(g.getFenceQuote(0, 1)).not.toBeNull();
+      g.getCargoUsed();
+      g.getCargoRemaining();
+      g.getHiddenCargoCapacity();
+      g.getHiddenCargoRemaining();
+      g.validateMoveToHidden(0, 1);
+      g.validateMoveToRegular(0, 1);
+    },
+    (g) => {
+      g.state.player.factions.outlaws = FENCE_STANDING;
+      g.updateCargo([FENCED_STACK]);
+      g.updateHiddenCargo([{ ...FENCED_STACK }]);
     },
   ],
   TAKEN_COSTS_EVENTS: [
