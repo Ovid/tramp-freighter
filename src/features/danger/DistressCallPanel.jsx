@@ -51,6 +51,9 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  // The hold space the salvage preview reads
+  useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   // Any delay lowers passenger satisfaction, and with it their fare
   const passengerDelayWarning = missions.active.some(
     (job) => job.type === 'passenger'
@@ -63,8 +66,18 @@ export function DistressCallPanel({ distressCall, onChoice }) {
     </div>
   );
 
-  // Fuel and life support above drive the re-render this check needs
-  const respondCheck = useGame().validateDistressChoice('respond');
+  // Fuel and life support above drive the re-render these checks need
+  const game = useGame();
+  const respondCheck = game.validateDistressChoice('respond');
+  const salvageQty = game.previewSalvageFit(
+    DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY
+  );
+  const salvageText =
+    salvageQty === 0
+      ? t('danger.distress.salvageNone')
+      : salvageQty === 1
+        ? t('danger.distress.salvageOnePart')
+        : t('danger.distress.salvageParts', { qty: salvageQty });
 
   const {
     selected: selectedChoice,
@@ -175,7 +188,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                 {fuel}
               </span>
               <span className={styles.resourceImpact}>
-                {fuel >= DISTRESS_CONFIG.RESPOND.FUEL_COST
+                {game.hasRespondFuel()
                   ? t('danger.distress.fuelEnough')
                   : t('danger.distress.fuelShort')}
               </span>
@@ -190,7 +203,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                 {t('common.percent', { value: conditionPercent(lifeSupport) })}
               </span>
               <span className={styles.resourceImpact}>
-                {lifeSupport >= DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+                {game.hasRespondLifeSupport()
                   ? t('danger.distress.lifeSupportEnough')
                   : t('danger.distress.lifeSupportShort')}
               </span>
@@ -491,9 +504,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
-                      {t('danger.distress.salvageParts', {
-                        qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
-                      })}
+                      {salvageText}
                     </span>
                   </div>
                   <div className={styles.rewardItem}>

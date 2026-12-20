@@ -3,8 +3,19 @@
 // reach this shape only after applyMigrations and addStateDefaults, so code
 // that reads raw save data must not assume it.
 
+type GoodLists = typeof import('@game/constants.js');
+
+/**
+ * Every good a hold can carry. The loader accepts exactly the goods the
+ * English catalog names, and a test pins that list to these.
+ */
+export type GoodId =
+  | GoodLists['COMMODITY_TYPES'][number]
+  | GoodLists['MISSION_CARGO_TYPES']['legal' | 'illegal'][number]
+  | GoodLists['STORY_CARGO_TYPES'][number];
+
 export interface CargoStack {
-  good: string;
+  good: GoodId;
   qty: number;
   buyPrice: number;
   // Mission cargo is loaded without a purchase record. A reload fills these
@@ -35,6 +46,14 @@ export interface Finance {
 
 /** What a load had to drop or reset in the player's save, so the player can be told. */
 export type LoadRepair = 'credits' | 'stats' | 'quirks' | 'upgrades';
+
+/** How content a passenger is; each tier has its own fare multiplier. */
+export type SatisfactionTier =
+  | 'VERY_SATISFIED'
+  | 'SATISFIED'
+  | 'NEUTRAL'
+  | 'DISSATISFIED'
+  | 'VERY_DISSATISFIED';
 
 /** Why a stored save could not be loaded, as the title screen words it. */
 export type LoadErrorKind =
@@ -223,7 +242,7 @@ export interface Mission {
     };
   };
   /** Favor missions set null rather than omitting it */
-  missionCargo?: { good: string; quantity: number } | null;
+  missionCargo?: { good: GoodId; quantity: number } | null;
   passenger?: {
     /** A generated passenger's name; a Cole favor's comes from its template */
     name?: string;
@@ -639,7 +658,7 @@ export interface OutcomeCosts {
 
 /** Salvage added to the hold; buySystem is always the current system */
 export interface SalvageReward {
-  good: string;
+  good: GoodId;
   qty: number;
   buyPrice: number;
 }

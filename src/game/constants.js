@@ -24,14 +24,14 @@ export const ALPHA_CENTAURI_SYSTEM_ID = 1;
  * Centralized list ensures consistency across trading, UI, and testing.
  * Order matters for display purposes (basic goods → advanced goods).
  */
-export const COMMODITY_TYPES = [
+export const COMMODITY_TYPES = /** @type {const} */ ([
   'grain',
   'ore',
   'tritium',
   'parts',
   'medicine',
   'electronics',
-];
+]);
 
 /**
  * Base commodity prices in credits (before spectral modifiers)
@@ -558,10 +558,13 @@ export const TANAKA_SUPPLY_CONFIG = {
   GOODS: ['electronics', 'medicine'],
 };
 
-export const MISSION_CARGO_TYPES = {
+export const MISSION_CARGO_TYPES = /** @type {const} */ ({
   legal: ['registered_freight', 'diplomatic_pouches', 'scientific_samples'],
   illegal: ['unmarked_crates', 'prohibited_tech', 'black_market_goods'],
-};
+});
+
+// Goods that only a story job carries: Cole's courier favor
+export const STORY_CARGO_TYPES = /** @type {const} */ (['sealed_package']);
 
 /**
  * Passenger Mission Configuration

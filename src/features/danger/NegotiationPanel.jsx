@@ -64,7 +64,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const negotiationAnalysis = game.getNegotiationOdds();
 
   // Check for conditional options availability
-  const hasMedicine = cargo.some((item) => item.good === 'medicine');
+  const hasMedicine = game.hasMedicineAboard();
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);

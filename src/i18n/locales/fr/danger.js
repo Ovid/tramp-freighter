@@ -189,6 +189,8 @@ const FR = {
   'danger.distress.materialGainsHeading': 'Gains matériels :',
   'danger.distress.salvageLabel': 'Cargaison récupérée :',
   'danger.distress.salvageParts': '{qty} pièces',
+  'danger.distress.salvageOnePart': '1 pièce',
+  'danger.distress.salvageNone': 'Aucune : la soute est pleine',
   'danger.distress.lootWarning': '⚠ Le secteur se souviendra de cet acte',
   'danger.distress.confirm':
     '{choice, select, respond {Lancer le sauvetage} ignore {Garder le cap} loot {Piller l’épave} other {Confirmer le choix}}',

@@ -402,24 +402,26 @@ export class MissionManager extends BaseManager {
         `Passenger job ${mission.id} lacks credits or a passenger`
       );
     }
-    const satisfaction = mission.passenger.satisfaction;
-    const thresholds = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
     const multipliers = PASSENGER_CONFIG.PAYMENT_MULTIPLIERS;
-
-    let multiplier;
-    if (satisfaction >= thresholds.VERY_SATISFIED)
-      multiplier = multipliers.VERY_SATISFIED;
-    else if (satisfaction >= thresholds.SATISFIED)
-      multiplier = multipliers.SATISFIED;
-    else if (satisfaction >= thresholds.NEUTRAL)
-      multiplier = multipliers.NEUTRAL;
-    else if (satisfaction >= thresholds.DISSATISFIED)
-      multiplier = multipliers.DISSATISFIED;
-    else multiplier = multipliers.VERY_DISSATISFIED;
+    let multiplier =
+      multipliers[this.getSatisfactionTier(mission.passenger.satisfaction)];
 
     if (this.isOnTime(mission)) multiplier += multipliers.ON_TIME_BONUS;
 
     return Math.round(base * multiplier);
+  }
+
+  /**
+   * @param {number} satisfaction - A passenger's satisfaction, 0 to 100
+   * @returns {import('@game/state/game-state').SatisfactionTier}
+   */
+  getSatisfactionTier(satisfaction) {
+    const thresholds = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
+    if (satisfaction >= thresholds.VERY_SATISFIED) return 'VERY_SATISFIED';
+    if (satisfaction >= thresholds.SATISFIED) return 'SATISFIED';
+    if (satisfaction >= thresholds.NEUTRAL) return 'NEUTRAL';
+    if (satisfaction >= thresholds.DISSATISFIED) return 'DISSATISFIED';
+    return 'VERY_DISSATISFIED';
   }
 
   /**

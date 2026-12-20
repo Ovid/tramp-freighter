@@ -45,6 +45,7 @@ import EN from '@i18n/locales/en/index.js';
  * @typedef {import('@game/state/game-state').NPCState} NPCState
  */
 
+/** @type {readonly string[]} */
 const MISSION_GOODS = [
   ...MISSION_CARGO_TYPES.legal,
   ...MISSION_CARGO_TYPES.illegal,

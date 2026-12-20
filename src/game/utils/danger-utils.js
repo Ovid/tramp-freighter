@@ -38,7 +38,9 @@ export function isCoreSystem(systemId) {
  * @returns {boolean}
  */
 export function isIllegalMissionGood(good) {
-  return MISSION_CARGO_TYPES.illegal.includes(good);
+  return /** @type {readonly string[]} */ (
+    MISSION_CARGO_TYPES.illegal
+  ).includes(good);
 }
 
 /**

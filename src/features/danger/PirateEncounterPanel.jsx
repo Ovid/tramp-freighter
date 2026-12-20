@@ -343,7 +343,7 @@ export function PirateEncounterPanel({
                     value: toPercent(probabilities.counterProposal),
                   })}
                 </ProbabilityRow>
-                {cargo.some((item) => item.good === 'medicine') && (
+                {game.hasMedicineAboard() && (
                   <ProbabilityRow
                     styles={styles}
                     label={t('danger.pirate.medicineChanceLabel')}

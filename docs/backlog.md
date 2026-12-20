@@ -568,3 +568,9 @@ save. Not reproduced in a browser.
 
 Possible fix: let the storage read report "unreadable" separately from
 "absent", and fail the load with `SAVE_UNREADABLE` in that case.
+
+## UI copies of the ship-condition warning and the intel recency rules
+
+Found while checking options for architecture flaw F-4 (2026-12-20). `CombatPanel.jsx:228` and `MechanicalFailurePanel.jsx:157,168` compare against `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` themselves, which copies the ship manager's warning checks (`managers/ship.js:329,338,349`). `infoBrokerUtils.js:19` sorts by `lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD`, mirroring the price tier at `game-information-broker.js:54`. Both are display-only, so they are weaker cases than F-4's.
+
+Possible fix: expose the ship manager's warning check and the broker's recency tier as game methods, and have the panels call them.

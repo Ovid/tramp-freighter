@@ -296,6 +296,17 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
+   * How many of a salvage reward would fit in the hold now. Time a cost takes
+   * first can free job cargo, so the outcome may fit more, never less.
+   *
+   * @param {number} qty - Units the reward offers
+   * @returns {number}
+   */
+  previewSalvageFit(qty) {
+    return fittedQty(qty, this.capabilities.getCargoRemaining());
+  }
+
+  /**
    * The two slices outcomes read, as read-only views
    *
    * @returns {PlayerAndShip}
@@ -339,7 +350,7 @@ export class OutcomeManager extends BaseManager {
         break;
       }
 
-      const qtyToAdd = Math.min(reward.qty, availableSpace);
+      const qtyToAdd = fittedQty(reward.qty, availableSpace);
       if (qtyToAdd < reward.qty) {
         salvageMessages.push(
           t('game.outcome.partialFit', { fitted: qtyToAdd, total: reward.qty })
@@ -374,6 +385,15 @@ export class OutcomeManager extends BaseManager {
 
     return cargo;
   }
+}
+
+/**
+ * @param {number} qty - Units offered
+ * @param {number} availableSpace - Free hold space, which may be negative
+ * @returns {number} The units that fit
+ */
+function fittedQty(qty, availableSpace) {
+  return Math.max(0, Math.min(qty, availableSpace));
 }
 
 /** @param {CargoStack[]} cargo */

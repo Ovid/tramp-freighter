@@ -1196,6 +1196,7 @@
     }
   },
   "SOL_SYSTEM_ID": 0,
+  "STORY_CARGO_TYPES": ["sealed_package"],
   "SPECTRAL_COLORS": {
     "O": 10203391,
     "B": 11190271,

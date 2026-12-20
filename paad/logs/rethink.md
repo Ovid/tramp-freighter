@@ -1345,3 +1345,13 @@ Verdict: Wrong reason, plus Lucky. False: option 1 said telling "incompatible ve
 - Before claiming a change "requires" widening a shared return shape, check whether the caller already holds the input and an exported helper that can derive the same answer.
 - When an option adds UI next to an element tests find by role, grep for `getByRole` on that role. A second match throws.
 - When an option copies or preserves stored data, check whether the loader returns the raw bytes or a parsed object that later steps mutate.
+
+## 2026-12-20 — F-4 options (fix-architecture, report 2026-12-19)
+
+Verdict: Wrong reason, plus Lucky. False: the option said the distress panel re-derives only the fuel half of the respond check. It also re-derives life support (`DistressCallPanel.jsx:193`), so option 1 needs both halves behind the game. Missed: making the good-id lists `const` breaks `.includes(string)` calls (`danger-utils.js:41`, `portrait-url.js:47`; `state-validators.js:59` by analogy). Missed: the report's list of copies was incomplete. `CombatPanel.jsx:243` re-derives the engine penalty (`danger-utils.js:241`). Held but unchecked: three medicine copies; the satisfaction thresholds have two users; the salvage over-promise is reachable (looting has no gate, and the reward is clamped at `outcome.js:342`); the frozen tests survive, because the panels take no cargo prop and the satisfaction test needs a pure function, not a lookup by mission id. A fit preview can understate the parts given, since the day's tick may free job cargo first, but it can never overstate them.
+
+**Guidance for future sessions:**
+
+- When an option moves a UI check behind the game, list every comparison in that component against the same config block, not only the line the report cites.
+- Before proposing `@type {const}` on a shared array, grep its `.includes(` calls with a `string` argument; each needs a guard.
+- Treat a report's list of copies as a sample. Grep the flaw's pattern (UI comparisons against rule thresholds) across `src/features` before scoping.

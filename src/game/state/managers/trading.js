@@ -111,7 +111,7 @@ export class TradingManager extends BaseManager {
    * The price is read here rather than taken from the caller, so the charge
    * is always the price the trade panel shows and never a caller's number.
    *
-   * @param {string} goodType - Commodity to buy
+   * @param {import('@game/state/game-state').GoodId} goodType - Commodity to buy
    * @param {number} quantity - Units to buy, a positive whole number
    * @returns {{success: boolean, reason?: string|null}}
    */

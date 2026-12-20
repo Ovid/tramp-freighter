@@ -2017,6 +2017,11 @@ export class GameCoordinator {
     return this.combatManager.getCombatHullDamage();
   }
 
+  /** @type {OutcomeManager['previewSalvageFit']} */
+  previewSalvageFit(qty) {
+    return this.outcomeManager.previewSalvageFit(qty);
+  }
+
   /** @param {Parameters<OutcomeManager['previewTaken']>[0]} costs */
   previewTakenCosts(costs) {
     return this.outcomeManager.previewTaken(costs);
@@ -2049,6 +2054,26 @@ export class GameCoordinator {
   /** @type {CombatManager['validateCombatChoice']} */
   validateCombatChoice(choice) {
     return this.combatManager.validateCombatChoice(choice);
+  }
+
+  /** @type {MissionManager['getSatisfactionTier']} */
+  getSatisfactionTier(satisfaction) {
+    return this.missionManager.getSatisfactionTier(satisfaction);
+  }
+
+  /** @type {NegotiationManager['hasMedicineAboard']} */
+  hasMedicineAboard() {
+    return this.negotiationManager.hasMedicineAboard();
+  }
+
+  /** @type {DistressManager['hasRespondFuel']} */
+  hasRespondFuel() {
+    return this.distressManager.hasRespondFuel();
+  }
+
+  /** @type {DistressManager['hasRespondLifeSupport']} */
+  hasRespondLifeSupport() {
+    return this.distressManager.hasRespondLifeSupport();
   }
 
   /** @type {DistressManager['validateDistressChoice']} */

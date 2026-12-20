@@ -65,16 +65,26 @@ export class DistressManager extends BaseManager {
     if (choice !== 'respond') {
       return { valid: true, reason: null };
     }
-    if (this.capabilities.getFuel() < DISTRESS_CONFIG.RESPOND.FUEL_COST) {
+    if (!this.hasRespondFuel()) {
       return { valid: false, ...refusal('game.distress.noFuel') };
     }
-    if (
-      this.capabilities.getLifeSupport() <
-      DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
-    ) {
+    if (!this.hasRespondLifeSupport()) {
       return { valid: false, ...refusal('game.distress.noLifeSupport') };
     }
     return { valid: true, reason: null };
+  }
+
+  /** @returns {boolean} Whether there is fuel enough to respond */
+  hasRespondFuel() {
+    return this.capabilities.getFuel() >= DISTRESS_CONFIG.RESPOND.FUEL_COST;
+  }
+
+  /** @returns {boolean} Whether there is life support enough to respond */
+  hasRespondLifeSupport() {
+    return (
+      this.capabilities.getLifeSupport() >=
+      DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+    );
   }
 
   /**
@@ -167,7 +177,7 @@ export class DistressManager extends BaseManager {
    * Costs: 1 day, -3 karma, -15 civilian reputation
    * Rewards: +5 outlaw reputation, cargo when the hold has room
    *
-   * @returns Distress call outcome
+   * @returns {import('@game/state/game-state').ResolvedOutcome} Distress call outcome
    */
   resolveDistressLoot() {
     // Always offered: the looting's day passes before the parts are stowed
