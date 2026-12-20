@@ -340,3 +340,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. Mutation checks: no `renderer.dispose()` in `initScene`'s catch fails 1; swallowing the error instead of rethrowing fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, scene-init-failure), 60dde1d4. LEGACY now has 25 files and 35 targets.
+
+### F-23 slice E2 — `starmap-unmount-resets-star-caches` (1 of its 2 targets)
+
+- **Options:** first set: 1) a `dispose` listener on a cached selection-ring material; 2) checking that the ring material is the same object before unmount and a new one after; 3) both (recommended); 4) leave it. All of these rewrote the frozen call-count assertions (`:79`, `:83`) on the claim that `vi.spyOn` cannot see calls made through an ESM import. A `/paad:rethink` pass found that false (Vitest 1.6.1 spies on the module namespace fine) and added 5) a call-through `vi.spyOn(stars, 'resetStarCaches')`, with only setup changing. The user chose 5.
+- **Claims that failed:** that the call counts needed the module mock (see the rethink log entry).
+- **Surprises during the fix:** none. The file stays on LEGACY for its `game-animation` mock (slice D). Mutation checks: no reset in the unmount cleanup (`StarMapCanvas.jsx:273`) fails 1; a reset during mount fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-unmount-resets-star-caches), 4e0c36c0. LEGACY now has 25 files and 34 targets.
