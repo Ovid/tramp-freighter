@@ -325,3 +325,11 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Validation:** holds, but it isn't mechanical. E1 (`boot-failure-screen`, `error-screens-styling`: `GameCoordinator` throws) has a setup-only route: spy on `GameCoordinator.prototype.loadGame`, which `main.jsx:30` calls inside the boot `try`. E2 (`scene-init-failure`, `starmap-unmount-resets-star-caches`, `starmap-drag-click`, `starmap-input-lock`, `encounter-orchestration-display-failure`, `migration-version-bump`) forces throws no real input reaches, checks calls on spied module functions, or fakes a future `SAVE_FORMAT_VERSION`. Each needs a `src` seam or a change to a frozen assertion. E3 (`achievements-list`) pins 3 categories; the real data has 6, so the badge expectation would change.
 - **Options:** 1) E1 now, then stop; 2) E1 + E3; 3) E1, then E2 file by file with a decision from the user on each. The user chose 3, to run in a fresh session after a handoff.
 - **Outcome:** deferred to the next session (handoff written); nothing converted yet.
+
+### F-23 slice E1 — boot-failure tests (2 files, 2 targets)
+
+- **Resumed** from the handoff at 5530c400; HEAD matched, tree clean.
+- **Fix:** both tests drop `vi.mock('@game/state/game-coordinator')`. After `vi.resetModules()` they import the module again and spy on `GameCoordinator.prototype.loadGame` to throw `'boot exploded'`. `main.jsx` loads that same copy, so the spy holds. Assertions unchanged.
+- **Claims that failed:** none. The handoff marked the `resetModules` + dynamic-import route as unprototyped; it worked first time.
+- **Surprises during the fix:** none. Mutation checks: no spy (real boot) fails 5 of 6; dropping the error message fails 1; an inline style on Retry fails 1; no `console.error` in `renderErrorUI` fails 1; Retry clearing `localStorage` fails 1; boot text mentioning "save" fails "does not blame the save". Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E1), d741b718. LEGACY now has 26 files and 36 targets. Next: E2, file by file, the user choosing each.
