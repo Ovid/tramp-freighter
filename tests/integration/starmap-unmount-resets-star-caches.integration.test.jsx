@@ -18,18 +18,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
   onWindowResize: vi.fn(),
 }));
 
-vi.mock('../../src/game/engine/game-animation', () => ({
-  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-    isAnimating: false,
-    inputLockManager: {
-      isInputLocked: vi.fn(() => false),
-      lock: vi.fn(),
-      unlock: vi.fn(),
-    },
-    playJumpAnimation: vi.fn(),
-  })),
-}));
-
 function emptyScene() {
   return {
     scene: new THREE.Scene(),

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, act } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { MobileProvider } from '../../src/context/MobileContext';
@@ -20,7 +20,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       render: vi.fn(),
       dispose: vi.fn(),
     },
-    controls: { update: vi.fn() },
+    // The jump animation saves and restores the camera target
+    controls: { update: vi.fn(), target: new THREE.Vector3(), enabled: true },
     lights: {
       ambientLight: {},
       directionalLight: {
@@ -45,18 +46,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-vi.mock('../../src/game/engine/game-animation', () => ({
-  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-    isAnimating: false,
-    inputLockManager: {
-      isInputLocked: vi.fn(() => false),
-      lock: vi.fn(),
-      unlock: vi.fn(),
-    },
-    playJumpAnimation: vi.fn(),
-  })),
-}));
-
 // The real pick misses (the one star sits at the camera), so a click means
 // "deselect"
 
@@ -80,11 +69,13 @@ async function renderCanvas() {
 
   const { initScene } = await import('../../src/game/engine/scene');
   const canvas = initScene.mock.results.at(-1).value.renderer.domElement;
-  const { JumpAnimationSystem } =
-    await import('../../src/game/engine/game-animation');
-  const animation = JumpAnimationSystem.mock.results.at(-1).value;
-  const lockInput = () =>
-    animation.inputLockManager.isInputLocked.mockReturnValue(true);
+  // A real jump locks input before its first animation frame
+  const lockInput = () => {
+    const [to] = game.getConnectedSystems(game.getCurrentSystem().id);
+    act(() => {
+      void game.executeJump(to);
+    });
+  };
   const click = () => {
     canvas.dispatchEvent(
       new MouseEvent('pointerdown', { clientX: 100, clientY: 100 })

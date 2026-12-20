@@ -370,75 +370,13 @@ const FORBIDDEN = 'src/hooks/useGameEvent.js';
  * LEGACY_TARGET_COUNT. Never add an entry: render with a real game instead.
  */
 const LEGACY = {
-  'tests/integration/app-encounter-resolution-paths.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-encounter-restore.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
   'tests/integration/app-endgame-flow.integration.test.jsx': [
     'src/features/endgame/Epilogue.jsx',
     'src/features/endgame/PavonisRun.jsx',
     'src/features/endgame/PostCreditsStation.jsx',
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-load-game.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-narrative-and-system.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-non-pirate-encounters.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-notifications.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-open-encounter-safety-net.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/app-pirate-flee.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
   ],
   'tests/integration/encounter-buffering.integration.test.jsx': [
     'src/features/navigation/SystemPanel.jsx',
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/encounter-resolution.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/mobile-provider-wiring.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/observability-safety-net.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/starmap-frame-error.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/starmap-remount-safety-net.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/starmap-unmount-resets-star-caches.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/integration/two-step-encounter-flow.integration.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/property/app-view-modes.property.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/property/starmap-resource-cleanup.property.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/property/starmap-scene-initialization.property.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/unit/starmap-drag-click.test.jsx': [
-    'src/game/engine/game-animation.js',
-  ],
-  'tests/unit/starmap-input-lock.test.jsx': [
-    'src/game/engine/game-animation.js',
   ],
 };
 
@@ -446,7 +384,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 26;
+const LEGACY_TARGET_COUNT = 4;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
