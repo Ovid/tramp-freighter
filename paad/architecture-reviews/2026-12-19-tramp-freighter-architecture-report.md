@@ -167,6 +167,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** A refused save is copied, byte for byte, to `REJECTED_SAVE_KEY` (`save-format.js`) during the load, so New Game's first write no longer destroys it. If storage is too full, the copy is dropped rather than an older one being offered. The save manager classifies each failure as `corrupted`, `incompatible`, `invalid` or `unreadable`. It calls `findUnreadableSave` before restoring, so `restoreState`'s shape is unchanged. `getLoadErrorKind()` exposes the kind; the `LOAD_FAILED` payload is unchanged. Inside the existing alert, the title screen shows a translated line for the kind and a link to download the copy. That `data:` link was checked by hand to download under the built page's content policy, and the policy guard now exempts download links. The user authorized narrowing a frozen safety-net assertion in `load-failure-safety-net.test.js` from "the load calls no setItem" to "no setItem on the save key". The stored save is still checked untouched.
 - **Status date:** 2026-12-20 UTC
+- **Status commit:** 08a315b5
 
 ### [F-6] Being docked exists only as a React view mode, and the two undock paths differ
 - **Category:** 13 Inconsistent boundaries
