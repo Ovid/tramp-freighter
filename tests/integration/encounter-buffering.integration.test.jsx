@@ -26,6 +26,7 @@ import { createRealGame, holdJump } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -56,7 +57,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      // Real, so the real selection can clone and colour it
+      sprite: { material: new THREE.SpriteMaterial() },
       originalColor: 0xffffff,
     },
   ];
@@ -79,19 +81,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// Mock SystemPanel to expose onJumpStart and onJumpComplete without needing full starmap context
-vi.mock('../../src/features/navigation/SystemPanel', () => ({
-  SystemPanel: ({ onJumpStart, onJumpComplete }) => (
-    <div data-testid="mock-system-panel">
-      <button onClick={onJumpStart} data-testid="mock-jump-start">
-        Mock Jump Start
-      </button>
-      <button onClick={onJumpComplete} data-testid="mock-jump-complete">
-        Mock Jump Complete
-      </button>
-    </div>
-  ),
-}));
+const QUIET_JUMP_SEED = 1797786538025;
 
 describe('Encounter Buffering During Jump Animations', () => {
   let game;
@@ -115,9 +105,13 @@ describe('Encounter Buffering During Jump Animations', () => {
     vi.restoreAllMocks();
   });
 
-  async function navigateToOrbit() {
+  /** @param {number} [seed] - Pins the new game's seed, which it takes from the clock */
+  async function navigateToOrbit(seed) {
     const newGameButton = screen.getByText('New Game');
+    const clock =
+      seed === undefined ? null : vi.spyOn(Date, 'now').mockReturnValue(seed);
     fireEvent.click(newGameButton);
+    clock?.mockRestore();
     const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(shipNameInput, { key: 'Enter' });
@@ -193,7 +187,7 @@ describe('Encounter Buffering During Jump Animations', () => {
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
     });
 
     startHeldJump();
@@ -309,29 +303,48 @@ describe('Encounter Buffering During Jump Animations', () => {
       </GameProvider>
     );
 
-    await navigateToOrbit();
+    // A seed whose jump to Alpha Centauri rolls no encounter
+    await navigateToOrbit(QUIET_JUMP_SEED);
 
     // Open SystemPanel via System Info button
     const systemInfoBtn = screen.getByText('System Info');
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
     });
 
-    // Trigger jump start
-    fireEvent.click(screen.getByTestId('mock-jump-start'));
+    // Pick a connected system and jump to it, holding the animation
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Centauri' }));
+    let finishAnimation = () => {};
+    game.setJumpAnimator(
+      () =>
+        new Promise((resolve) => {
+          finishAnimation = resolve;
+        })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to System' }));
+    await waitFor(() => expect(game.isJumping()).toBe(true));
+    // An encounter would block System Info, and its reveal at the jump's end
+    // would hide the panel whether or not the jump's completion closes it
+    expect(game.getOpenEncounter()).toBeNull();
 
-    // SystemPanel should still be visible during jump (viewingSystemId not yet cleared)
-    // Note: viewMode changes to ORBIT but showSystemPanel depends on viewingSystemId
-    // After jump start, viewingSystemId is still set
-
-    // Complete the jump — should clear viewingSystemId and deselect star
-    fireEvent.click(screen.getByTestId('mock-jump-complete'));
-
-    // SystemPanel should disappear because viewingSystemId is set to null
+    // System Info stays open to the player while the jump animates
+    fireEvent.click(screen.getByText('System Info'));
     await waitFor(() => {
-      expect(screen.queryByTestId('mock-system-panel')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('region', { name: 'Alpha Centauri' })
+      ).toBeInTheDocument();
+    });
+
+    // Completing the jump clears viewingSystemId and deselects the star,
+    // which closes the panel opened mid-jump
+    await act(async () => finishAnimation());
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('region', { name: 'Alpha Centauri' })
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -349,7 +362,7 @@ describe('Encounter Buffering During Jump Animations', () => {
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
     });
 
     const finishJump = startHeldJump();

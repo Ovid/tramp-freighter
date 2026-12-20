@@ -375,16 +375,13 @@ const LEGACY = {
     'src/features/endgame/PavonisRun.jsx',
     'src/features/endgame/PostCreditsStation.jsx',
   ],
-  'tests/integration/encounter-buffering.integration.test.jsx': [
-    'src/features/navigation/SystemPanel.jsx',
-  ],
 };
 
 /**
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 4;
+const LEGACY_TARGET_COUNT = 3;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
