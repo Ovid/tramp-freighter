@@ -31,7 +31,13 @@ const WRONG_TYPE = () => {};
 describe('optional save fields', () => {
   it('lists at least the fields the loader has always filled', () => {
     expect(OPTIONAL_SAVE_FIELDS.map((f) => f.path)).toEqual(
-      expect.arrayContaining(['ship.hull', 'player.karma', 'meta.seed'])
+      expect.arrayContaining([
+        'ship.hull',
+        'player.karma',
+        'player.docked',
+        'player.pendingArrival',
+        'meta.seed',
+      ])
     );
   });
 
