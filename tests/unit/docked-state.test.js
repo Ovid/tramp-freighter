@@ -4,7 +4,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { SAVE_KEY } from '@game/save-format.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 // Being docked is game state, so every way in and out of the station agrees
 // with what the game will let the player do there.
@@ -20,6 +20,33 @@ describe('docked state', () => {
 
     game.undock();
     expect(game.isDocked()).toBe(false);
+  });
+
+  // The Dock button is not the only caller, so the game refuses itself
+  it('refuses to dock where there is no station, and stays in orbit', () => {
+    const game = createRealGame();
+    game.undock();
+    game.updateLocation(STAR_DATA.find((s) => !(s.st > 0)).id);
+
+    expect(game.dock()).toMatchObject({
+      success: false,
+      reasonKey: 'game.nav.noStation',
+    });
+    expect(game.isDocked()).toBe(false);
+  });
+
+  it('refuses to dock while a jump plays out, and stays in orbit', async () => {
+    const game = createRealGame();
+    const finish = holdJump(game);
+
+    expect(game.dock()).toMatchObject({
+      success: false,
+      reasonKey: 'game.nav.alreadyJumping',
+    });
+    expect(game.isDocked()).toBe(false);
+
+    await finish();
+    expect(game.dock().success).toBe(true);
   });
 
   it('a jump undocks the ship, and a refused jump leaves it docked', async () => {

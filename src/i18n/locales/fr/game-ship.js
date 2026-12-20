@@ -72,6 +72,7 @@ const FR = {
   'game.nav.encounterBeforeJump': 'Terminez la rencontre avant de sauter',
   'game.nav.encounterBeforeDock': 'Terminez la rencontre avant d’accoster',
   'game.nav.notDocked': 'Accostez d’abord à une station',
+  'game.nav.noStation': 'Il n’y a pas de station ici',
   'game.nav.noConnection':
     'Aucun trou de ver ne mène à ce système. Sautez d’abord vers un système connecté.',
   'game.nav.invalidSystem': 'Identifiant de système invalide',

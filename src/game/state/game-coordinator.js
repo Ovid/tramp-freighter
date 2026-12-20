@@ -1857,6 +1857,14 @@ export class GameCoordinator {
   }
 
   dock() {
+    // The jump's arrival is not over until its animation ends
+    if (this.jumping) {
+      return {
+        success: false,
+        ...refusal('game.nav.alreadyJumping'),
+        arrival: null,
+      };
+    }
     return this.navigationManager.dock();
   }
 

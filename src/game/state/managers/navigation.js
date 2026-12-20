@@ -244,6 +244,13 @@ export class NavigationManager extends BaseManager {
         `Invalid game state: current system ID ${currentSystemId} not found in star data`
       );
     }
+    if (!(currentSystem.st > 0)) {
+      return {
+        success: false,
+        ...refusal('game.nav.noStation'),
+        arrival: null,
+      };
+    }
 
     const arrival = this.capabilities.getOwnState().pendingArrival
       ? this.processArrival()
