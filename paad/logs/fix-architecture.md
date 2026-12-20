@@ -198,3 +198,19 @@ Config guidance to add:
 - When an option closes a route to a resource (a lint ban, a guard), list every other route to the same resource before presenting it. F-9's option missed public manager fields and `capabilities`.
 - Mutation-check any new structural test (drop one entry, confirm it fails) before trusting it. F-14's first version passed a removed event.
 - Grep `tests/` for assertions on a log or message string before changing its format, and count them in the option. F-16's prefix touched four, not three.
+
+## 2026-12-20 — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit cbcac3f2
+
+Baseline: `npm test`, 834 files, 8210 tests passed, 0 failed, 0 skipped. Batch, chosen by the user ("every medium complexity flaw", plus F-7 ahead of F-8): F-15, F-5, S:F-3, F-4, F-6, F-21, F-7, F-8.
+
+### F-15 — Save and error event payloads carry translated text (in progress)
+
+- **Options:** 1) events carry no text and the App words each notice; 2) events carry a catalog key. The user ran `/paad:rethink` on these (verdict: Lucky, all premises held but three were unchecked when option 1 was recommended), then chose option 1.
+- The full run after option 1 turned up a failure in the S:F-3 safety-net property test that predates F-15 (shown by rerunning the case with the F-15 changes stashed). At the user's choice the F-15 changes were stashed, S:F-3 was fixed first, and F-15 is committed after it.
+
+### S:F-3 — (security flaw; details in paad/security/)
+
+- **Options:** 1) fix it at the save check, which every load passes through; 2) fix it in one migration step; 3) the report's suggested pre-migration check. The user chose 1.
+- **Claims that failed:** the report's framing pointed at the migrations, but a probe showed the same problem in a current-version save with no migration involved, so options 2 and 3 would have left it open. The property test found the case on a random input only after three clean runs.
+- **Surprises during the fix:** `isNumber` had to become a type guard to keep tsc's narrowing. One inline check (`stack.qty`) was left as it was, because the check right after it already gives a more specific reason (`state-structure-rejections.test.js` asserts it). One follow-up went to the ignored security backlog.
+- **Outcome:** fixed; commit below.

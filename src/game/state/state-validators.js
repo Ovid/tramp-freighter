@@ -106,7 +106,7 @@ function isValidFleeFailed(value) {
   if (value === undefined) return true;
   if (typeof value !== 'object' || value === null) return false;
   const flee = /** @type {Record<string, unknown>} */ (value);
-  return typeof flee.hullDamage === 'number';
+  return isNumber(flee.hullDamage);
 }
 
 /**
@@ -575,16 +575,16 @@ export function findStructureProblem(state) {
 
   // Check player structure
   if (!state.player) return 'player is missing';
-  if (typeof state.player.credits !== 'number') {
+  if (!isNumber(state.player.credits)) {
     return 'player.credits is not a number';
   }
-  if (typeof state.player.debt !== 'number') {
+  if (!isNumber(state.player.debt)) {
     return 'player.debt is not a number';
   }
-  if (typeof state.player.currentSystem !== 'number') {
+  if (!isNumber(state.player.currentSystem)) {
     return 'player.currentSystem is not a number';
   }
-  if (typeof state.player.daysElapsed !== 'number') {
+  if (!isNumber(state.player.daysElapsed)) {
     return 'player.daysElapsed is not a number';
   }
 
@@ -599,7 +599,7 @@ export function findStructureProblem(state) {
     }
     // Validate faction reputation values
     for (const [faction, rep] of Object.entries(state.player.factions)) {
-      if (typeof rep !== 'number') {
+      if (!isNumber(rep)) {
         return `player.factions.${faction} is not a number`;
       }
     }
@@ -610,10 +610,10 @@ export function findStructureProblem(state) {
   if (typeof state.ship.name !== 'string') {
     return 'ship.name is not a string';
   }
-  if (typeof state.ship.fuel !== 'number') {
+  if (!isNumber(state.ship.fuel)) {
     return 'ship.fuel is not a number';
   }
-  if (typeof state.ship.cargoCapacity !== 'number') {
+  if (!isNumber(state.ship.cargoCapacity)) {
     return 'ship.cargoCapacity is not a number';
   }
   if (!Array.isArray(state.ship.cargo)) return 'ship.cargo is not an array';
@@ -647,7 +647,7 @@ export function findStructureProblem(state) {
     }
     // Validate danger flag values
     for (const [flag, count] of Object.entries(state.world.dangerFlags)) {
-      if (typeof count !== 'number') {
+      if (!isNumber(count)) {
         return `world.dangerFlags.${flag} is not a number`;
       }
     }
@@ -669,7 +669,7 @@ export function findStructureProblem(state) {
     )) {
       const at = `world.priceKnowledge.${systemId}`;
       if (!knowledge) return `${at} is missing`;
-      if (typeof knowledge.lastVisit !== 'number') {
+      if (!isNumber(knowledge.lastVisit)) {
         return `${at}.lastVisit is not a number`;
       }
       if (knowledge.prices !== null && typeof knowledge.prices !== 'object') {
@@ -683,7 +683,7 @@ export function findStructureProblem(state) {
   if (typeof state.meta.version !== 'string') {
     return 'meta.version is not a string';
   }
-  if (typeof state.meta.timestamp !== 'number') {
+  if (!isNumber(state.meta.timestamp)) {
     return 'meta.timestamp is not a number';
   }
   const metaFieldProblem = optionalFieldProblem(state, 'meta');
@@ -700,12 +700,12 @@ export function findStructureProblem(state) {
       const npcState = state.npcs[npcId];
       const at = `npcs.${npcId}`;
       if (!npcState) return `${at} is missing`;
-      if (typeof npcState.rep !== 'number') return `${at}.rep is not a number`;
-      if (typeof npcState.lastInteraction !== 'number') {
+      if (!isNumber(npcState.rep)) return `${at}.rep is not a number`;
+      if (!isNumber(npcState.lastInteraction)) {
         return `${at}.lastInteraction is not a number`;
       }
       if (!Array.isArray(npcState.flags)) return `${at}.flags is not an array`;
-      if (typeof npcState.interactions !== 'number') {
+      if (!isNumber(npcState.interactions)) {
         return `${at}.interactions is not a number`;
       }
       // Optional: readers treat an absent or null one as empty
@@ -760,8 +760,13 @@ const isOptional = (value, check) => value === undefined || check(value);
 const isAbsentOr = (value, check) =>
   value === undefined || value === null || check(value);
 
-/** @param {unknown} value */
-const isNumber = (value) => typeof value === 'number';
+// Finite only: JSON reads 1e999 as Infinity but writes it back as null, so a
+// save holding one would load, then fail this check after its next write
+/**
+ * @param {unknown} value
+ * @returns {value is number}
+ */
+const isNumber = (value) => Number.isFinite(value);
 
 /** @param {unknown} value */
 const isString = (value) => typeof value === 'string';

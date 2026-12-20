@@ -1326,3 +1326,12 @@ The tsc-on-the-record probe and the single-user grep were checked before recomme
 - Before offering an option that closes a route to a resource (a lint ban, a guard, a wrapper), list every other route to the same resource and say which ones the option leaves open.
 - Read an existing selector before comparing a proposed one to it.
 - In eslint flat config a later block's options replace the earlier list, so when adding a `no-restricted-syntax` selector, grep every block that redefines the rule.
+
+## 2026-12-20 — F-15 options (fix-architecture, report 2026-12-19)
+
+Verdict: Lucky. All premises held, but three were unchecked when option 1 was recommended: that the suspended modal blocks the language picker (taken from the report), that the UI event hook passes a bare `true` payload through, and that an event can be emitted with no payload. Not false, but understated: `event-payload-types.test.js` uses `SAVE_FAILED` as its example of a typed event, so option 1 needs a new example event there, not just an assertion edit.
+
+**Guidance for future sessions:**
+
+- When an option changes an event payload's shape, read the emit typing and the UI hook's handling of non-object payloads before presenting it, and name any test that uses the event as a typing example.
+- A claim that a modal "blocks" something needs both pointer and keyboard checked; a focus trap only covers the keyboard.
