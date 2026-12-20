@@ -347,3 +347,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** that the call counts needed the module mock (see the rethink log entry).
 - **Surprises during the fix:** none. The file stays on LEGACY for its `game-animation` mock (slice D). Mutation checks: no reset in the unmount cleanup (`StarMapCanvas.jsx:273`) fails 1; a reset during mount fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, starmap-unmount-resets-star-caches), 4e0c36c0. LEGACY now has 25 files and 34 targets.
+
+### F-23 slice E2 — `starmap-drag-click` (2 of its 3 targets)
+
+- **Options:** 1) call-through spies on `pickStar` and `updateConnectionColors`, with a real `THREE.PerspectiveCamera` in the allowed `scene.js` stub so the real pick runs (it misses: the one stub star sits at the camera); 2) the same spies, with `pickStar` forced to return null and no camera change; 3) leave it. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. `updateConnectionColors` needed nothing: with a real game it loops over an empty, module-level list. Mutation checks on `StarMapCanvas.jsx`: no colouring at scene build fails 1; picking not relative to the canvas fails 1; ignoring the touch radius fails 1; no drag check fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-drag-click), 9f6d828d. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 32 targets.
