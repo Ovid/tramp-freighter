@@ -368,3 +368,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. Both tests' logged error is the real `No English message: …`. Mutation checks on `useEncounterOrchestration.js`: no abandon (`:118`) fails 1; no leaving the view (`:119`) fails 1; no error toast (`:120`) fails 1; not drawing the outcome inside the `try` (`:128`) fails 2. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, encounter-orchestration-display-failure), 40fe78c2. The file leaves LEGACY. LEGACY now has 24 files and 28 targets.
+
+### F-23 slice E2 — `migration-version-bump` (1 file, 1 target)
+
+- **Options:** 1) a getter spy, `vi.spyOn(saveFormat, 'SAVE_FORMAT_VERSION', 'get')`, returning `'8.0.0'`; 2) a target-version parameter on `applyMigrations` (covers only the last test, and adds a test-only parameter to `src`); 3) leave it. No real input exists: the simulated bump is the scenario itself. With the mock simply deleted, the chain test fails and the v6 test can't see a step stamping the current version. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks on `state-validators.js`: the v4.1, v5 or v6 step stamping `SAVE_FORMAT_VERSION` (`:1485`, `:1573`, `:1633`) each fails 2; no final version check (`:263`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, migration-version-bump), 1e24f5e6. The file leaves LEGACY. LEGACY now has 23 files and 27 targets. E2 is complete; E3 (`achievements-list`) is next.
