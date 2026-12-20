@@ -39,6 +39,9 @@ const LOAD_ERROR_KIND_KEYS = {
 };
 
 const REJECTED_SAVE_FILENAME = 'tramp-freighter-save.json';
+// With the u flag a surrogate pair is one code point, so only a lone half
+// matches. UTF-8 can't hold one, and encodeURIComponent throws on it.
+const LONE_SURROGATE = /[\uD800-\uDFFF]/gu;
 
 /**
  * TitleScreen component that displays the game title and menu options.
@@ -126,7 +129,7 @@ export function TitleScreen({ onStartGame }) {
             <p>
               {t('title.loadError.copyKept')}{' '}
               <a
-                href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave)}`}
+                href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave.replace(LONE_SURROGATE, '\uFFFD'))}`}
                 download={REJECTED_SAVE_FILENAME}
               >
                 {t('title.loadError.download')}

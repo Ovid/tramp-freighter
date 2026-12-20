@@ -162,6 +162,23 @@ describe('Rejected save copy', () => {
     );
   });
 
+  // A lone surrogate can't be written as UTF-8, so encoding it into the link
+  // throws, and the title screen it crashes is where the copy is discarded
+  it('still offers a copy holding a lone surrogate, with the surrogate replaced', () => {
+    store[REJECTED_SAVE_KEY] = '{\uD800 \uD83D\uDE80';
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(newGame()),
+    });
+
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      `data:application/json;charset=utf-8,${encodeURIComponent('{\uFFFD \uD83D\uDE80')}`
+    );
+    expect(
+      screen.getByRole('button', { name: 'Discard the copy' })
+    ).toBeInTheDocument();
+  });
+
   it('lets the player discard the kept copy, after confirming', () => {
     store[REJECTED_SAVE_KEY] = '{not json';
     const game = newGame();
