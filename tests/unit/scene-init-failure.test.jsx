@@ -19,13 +19,6 @@ vi.mock('three/examples/jsm/controls/OrbitControls.js', () => ({
   OrbitControls: vi.fn(() => ({ update: vi.fn(), target: { set: vi.fn() } })),
 }));
 
-vi.mock('../../src/game/engine/stars.js', async (importOriginal) => ({
-  ...(await importOriginal()),
-  createStarSystems: vi.fn(() => {
-    throw new Error('stars failed');
-  }),
-}));
-
 const { initScene } = await import('../../src/game/engine/scene.js');
 
 // The caller never receives a renderer from a throwing initScene, so only
@@ -42,7 +35,11 @@ describe('initScene when building the scene throws', () => {
       }
     );
 
-    expect(() => initScene()).toThrow('stars failed');
+    // A star with no type fails getStarVisuals' guard while the stars are built
+    const typeless = { id: 0, name: 'Typeless', x: 0, y: 0, z: 0 };
+    expect(() => initScene([typeless], [])).toThrow(
+      'Star type must be a non-empty string'
+    );
     expect(dispose).toHaveBeenCalled();
   });
 });
