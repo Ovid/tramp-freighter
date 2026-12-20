@@ -437,9 +437,6 @@ const LEGACY = {
   'tests/unit/achievements-list.test.jsx': [
     'src/game/data/achievements-data.js',
   ],
-  'tests/unit/encounter-orchestration-display-failure.test.jsx': [
-    'src/hooks/encounter-outcome-display.js',
-  ],
   'tests/unit/migration-version-bump.test.js': ['src/game/save-format.js'],
   'tests/unit/starmap-drag-click.test.jsx': [
     'src/game/engine/game-animation.js',
@@ -453,7 +450,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 29;
+const LEGACY_TARGET_COUNT = 28;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
