@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 // Issue #57: claiming two diplomatic-pouch deliveries to the same system
 // left NaN credits and unremoved pouches in the hold.
@@ -29,8 +29,8 @@ describe('Claiming two delivery missions to the same destination', () => {
       (s) => s.id !== state.player.currentSystem
     ).id;
 
-    expect(game.acceptMission(pouchRun('pouch_a', 4, 300)).success).toBe(true);
-    expect(game.acceptMission(pouchRun('pouch_b', 3, 250)).success).toBe(true);
+    expect(acceptJob(game, pouchRun('pouch_a', 4, 300)).success).toBe(true);
+    expect(acceptJob(game, pouchRun('pouch_b', 3, 250)).success).toBe(true);
   });
 
   const claimBothAndCheck = () => {

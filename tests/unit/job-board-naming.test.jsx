@@ -86,7 +86,7 @@ describe('Jobs, not missions, in player-facing text', () => {
       job('fixed', { abandonable: false }),
     ];
     const reasons = [
-      manager.validateAcceptMission(job('lost_cargo')).reason,
+      manager.validateAcceptMission('lost_cargo').reason,
       manager.completeMission('lost_cargo').reason,
       manager.completeMission('missing').reason,
       manager.abandonMission('fixed').reason,
@@ -95,7 +95,7 @@ describe('Jobs, not missions, in player-facing text', () => {
       { length: MISSION_CONFIG.MAX_ACTIVE },
       (_, i) => job(`full_${i}`)
     );
-    reasons.push(manager.validateAcceptMission(job('one_more')).reason);
+    reasons.push(manager.validateAcceptMission('one_more').reason);
 
     for (const reason of reasons) {
       expect(reason).toMatch(/\bjobs?\b/i);

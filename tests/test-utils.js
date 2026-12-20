@@ -1,6 +1,7 @@
 'use strict';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { liveFields } from '@game/state/live-fields.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
@@ -21,6 +22,7 @@ export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
  *
  * Encapsulates the standard test setup pattern of creating a GameCoordinator
  * with TEST_STAR_DATA and TEST_WORMHOLE_DATA, then calling initNewGame().
+ * Docked, unlike a real new game: see createRealGame.
  *
  * @returns {GameCoordinator} An initialized GameCoordinator instance
  */
@@ -29,6 +31,7 @@ export function createTestGame() {
   manager.initNewGame();
   // See createRealGame
   manager.state.meta.seed = '';
+  manager.state.player.docked = true;
   return manager;
 }
 
@@ -69,13 +72,45 @@ export function placeAtNPC(game, npcId) {
  *   pass one when the test needs the same quirks, events or IDs every run.
  *   Without one the encounter rolls are unsalted, as in a save from before
  *   games had a seed, so they are the same every run.
- * @returns {GameCoordinator}
+ * @returns {GameCoordinator} Docked, unlike a real new game, because most
+ *   tests do station business; a test about orbit calls undock(). Set
+ *   directly, as dock() would also update prices and fire the dock events.
  */
 export function createRealGame({ seed } = {}) {
   const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   game.initNewGame(seed);
   if (seed === undefined) game.state.meta.seed = '';
+  game.state.player.docked = true;
   return game;
+}
+
+/**
+ * Leaves the game mid-jump: the jump is committed and its animation has not
+ * finished. From a new game, the jump to system 1 lands at a station and
+ * opens no encounter.
+ *
+ * @param {GameCoordinator} game
+ * @param {number} [targetSystemId]
+ * @returns {() => Promise<unknown>} Ends the animation; resolves with the
+ *   jump's result
+ */
+export function holdJump(game, targetSystemId = 1) {
+  /** @type {() => void} */
+  let finish = () => {};
+  game.setJumpAnimator(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+  );
+  const jump = game.executeJump(targetSystemId);
+  if (!game.isJumping()) {
+    throw new Error(`The jump to ${targetSystemId} was refused`);
+  }
+  return () => {
+    finish();
+    return jump;
+  };
 }
 
 /**
@@ -98,22 +133,20 @@ export function setQuestStage(game, questId, stage) {
  */
 export function buildDebtCapabilities(gsm) {
   return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
+    getOwnState: () =>
+      liveFields(() => gsm.state, {
+        debt: 'player.debt',
+        finance: 'player.finance',
+      }),
     getDaysElapsed: () => gsm.state.player.daysElapsed,
     getGameSeed: () => gsm.state.meta?.seed ?? '',
     getCredits: () => gsm.state.player.credits,
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,
     getActiveMissions: () => gsm.state.missions?.active ?? [],
-    acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
+    startOfferedJob: (mission) => gsm.missionManager.startOfferedJob(mission),
     getServiceDiscount: (npcId, serviceType) =>
       gsm.getServiceDiscount(npcId, serviceType),
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
     updateCredits: (value) => {
       gsm.state.player.credits = value;
     },
@@ -127,6 +160,19 @@ export function buildDebtCapabilities(gsm) {
     starData: gsm.starData,
     wormholeData: gsm.wormholeData,
   };
+}
+
+/**
+ * Lists `mission` on the board, unless a job with its id is there already,
+ * and accepts it by id the way the board's Accept does.
+ *
+ * @param {GameCoordinator} game
+ * @param {import('@game/state/game-state').Mission} mission
+ */
+export function acceptJob(game, mission) {
+  const { board } = game.state.missions;
+  if (!board.some((m) => m.id === mission.id)) board.push(mission);
+  return game.acceptMission(mission.id);
 }
 
 const MAX_FAVOR_DAYS = 200;

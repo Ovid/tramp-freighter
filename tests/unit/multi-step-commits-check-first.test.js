@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { REPUTATION_BOUNDS } from '@game/constants.js';
-import { createTestGame, placeAtNPC } from '../test-utils.js';
+import { createTestGame, placeAtNPC, acceptJob } from '../test-utils.js';
 
 // A step that can throw is checked before the first write, so a bad name in
 // a saved job or quest leaves the game as it was.
@@ -18,7 +18,7 @@ describe('multi-step actions check before writing', () => {
   });
 
   it('leaves a job active and unpaid when its reward names an unknown faction', () => {
-    game.acceptMission({
+    acceptJob(game, {
       id: 'stale_job',
       type: 'delivery',
       title: 'Grain to Sol',
@@ -111,7 +111,7 @@ describe('a refused cargo write changes nothing else', () => {
     game.state.missions.board = [job];
     game.state.ship.cargo = [BAD];
 
-    expect(() => game.acceptMission(job)).toThrow('not a known good');
+    expect(() => acceptJob(game, job)).toThrow('not a known good');
 
     expect(game.getState().missions.active).toEqual([]);
     expect(game.getState().missions.board.map((m) => m.id)).toEqual(['run_1']);

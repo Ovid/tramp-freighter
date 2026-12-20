@@ -71,7 +71,6 @@ export function useEncounterOrchestration(game, notificationCtx) {
     ? { fleeAttemptFailed: true, ...openEncounter.fleeFailed }
     : null;
 
-  const jumpInProgressRef = useRef(false);
   const revealPendingRef = useRef(false);
   // App.jsx registers its setViewMode here, so the hook can request
   // ENCOUNTER/ORBIT transitions without owning viewMode state
@@ -196,27 +195,25 @@ export function useEncounterOrchestration(game, notificationCtx) {
     notificationCtx?.showError(t('app.encounterOrchestration.failed'));
   };
 
-  const handleJumpStart = () => {
-    jumpInProgressRef.current = true;
-  };
-
-  const handleJumpComplete = () => {
-    jumpInProgressRef.current = false;
-    // Fallback for an animation that never reported its near-end point
-    if (revealPendingRef.current) reveal();
-  };
-
   useEffect(() => {
     const onTriggered = () => {
-      if (jumpInProgressRef.current) revealPendingRef.current = true;
+      // Held back while the jump plays out, so it appears near its end
+      if (game.isJumping()) revealPendingRef.current = true;
       else reveal();
     };
     const onNearEnd = () => {
       if (revealPendingRef.current) reveal();
     };
+    /** @param {boolean} jumping */
+    const onJumpingChanged = (jumping) => {
+      // Fallback for an animation that never reported its near-end point
+      if (!jumping && revealPendingRef.current) reveal();
+    };
     game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, onTriggered);
     game.subscribe(EVENT_NAMES.JUMP_ANIMATION_NEAR_END, onNearEnd);
+    game.subscribe(EVENT_NAMES.JUMPING_CHANGED, onJumpingChanged);
     return () => {
+      game.unsubscribe(EVENT_NAMES.JUMPING_CHANGED, onJumpingChanged);
       game.unsubscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, onTriggered);
       game.unsubscribe(EVENT_NAMES.JUMP_ANIMATION_NEAR_END, onNearEnd);
     };
@@ -232,9 +229,6 @@ export function useEncounterOrchestration(game, notificationCtx) {
     handleEncounterChoice,
     handleOutcomeContinue,
     handleEncounterCrash,
-    handleJumpStart,
-    handleJumpComplete,
-    jumpInProgressRef,
     registerSetViewMode,
   };
 }

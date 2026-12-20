@@ -46,6 +46,7 @@ export const MISSION_BOARD_EVENTS = Object.freeze([
   EVENT_NAMES.CARGO_CHANGED,
   EVENT_NAMES.CARGO_CAPACITY_CHANGED,
   EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.DOCKED_CHANGED,
   EVENT_NAMES.TIME_CHANGED,
 ]);
 
@@ -79,91 +80,151 @@ const SATISFACTION_DROPS = {
 /** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   /**
-   * Returns whether acceptMission would take `mission`, and why not.
+   * Why no job with this id can be taken now: the job limit, or the job is
+   * already active. Needs only the id, so it runs before the board lookup.
    *
-   * @param {Mission} mission - A mission from the board
-   * @returns {{valid: boolean, reason: string|null}}
+   * @param {string} missionId
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
    */
-  validateAcceptMission(mission) {
+  #slotRefusal(missionId) {
     const missions = this.capabilities.getOwnState();
-    const cargoRemaining = this.capabilities.getCargoRemaining();
-
     const tanakaSlot = this.capabilities.isTanakaQuestActive?.() ? 1 : 0;
     const effectiveCount = missions.active.length + tanakaSlot;
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
-      return {
-        valid: false,
-        ...refusal(
-          missions.active.length < MISSION_CONFIG.MAX_ACTIVE
-            ? 'game.mission.maxActiveWithTanaka'
-            : 'game.mission.maxActive'
-        ),
-      };
+      return refusal(
+        missions.active.length < MISSION_CONFIG.MAX_ACTIVE
+          ? 'game.mission.maxActiveWithTanaka'
+          : 'game.mission.maxActive'
+      );
     }
-
-    if (missions.active.some((m) => m.id === mission.id)) {
-      return {
-        valid: false,
-        ...refusal('game.mission.alreadyActive'),
-      };
+    if (missions.active.some((m) => m.id === missionId)) {
+      return refusal('game.mission.alreadyActive');
     }
+    return null;
+  }
 
+  /**
+   * Why `mission` does not fit the hold now, or null if it does.
+   *
+   * @param {Mission} mission
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
+   */
+  #spaceRefusal(mission) {
+    const cargoRemaining = this.capabilities.getCargoRemaining();
     if (
       mission.type === 'passenger' &&
       mission.requirements.cargoSpace !== undefined &&
       mission.requirements.cargoSpace > cargoRemaining
     ) {
-      return {
-        valid: false,
-        ...refusal('game.mission.noRoomForPassenger', {
-          need: mission.requirements.cargoSpace,
-          available: cargoRemaining,
-        }),
-      };
+      return refusal('game.mission.noRoomForPassenger', {
+        need: mission.requirements.cargoSpace,
+        available: cargoRemaining,
+      });
     }
-
     if (
       mission.missionCargo &&
       mission.missionCargo.quantity > cargoRemaining
     ) {
-      return {
-        valid: false,
-        ...refusal('game.mission.noRoomForCargo', {
-          need: mission.missionCargo.quantity,
-          available: cargoRemaining,
-        }),
-      };
+      return refusal('game.mission.noRoomForCargo', {
+        need: mission.missionCargo.quantity,
+        available: cargoRemaining,
+      });
     }
+    return null;
+  }
 
+  /**
+   * Why a job the game itself offers (not a board job) cannot be taken now,
+   * or null if it can.
+   *
+   * @param {Mission} mission
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
+   */
+  fitRefusal(mission) {
+    return this.#slotRefusal(mission.id) ?? this.#spaceRefusal(mission);
+  }
+
+  /**
+   * @param {string} missionId
+   * @returns {Mission|undefined}
+   */
+  #boardEntry(missionId) {
+    return this.capabilities
+      .getOwnState()
+      .board.find((m) => m.id === missionId);
+  }
+
+  /**
+   * Returns whether acceptMission would take the board job `missionId`, and
+   * why not.
+   *
+   * @param {string} missionId - The id of a job on the board
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateAcceptMission(missionId) {
+    const slot = this.#slotRefusal(missionId);
+    if (slot) return { valid: false, ...slot };
+    const listed = this.#boardEntry(missionId);
+    if (!listed) {
+      return { valid: false, ...refusal('game.mission.notOnBoard') };
+    }
+    const space = this.#spaceRefusal(listed);
+    if (space) return { valid: false, ...space };
     return { valid: true, reason: null };
   }
 
   /**
-   * @param {Mission} mission - A mission from the board
+   * Takes the board job `missionId` on the terms the board lists.
+   *
+   * @param {string} missionId - The id of a job on the board
    * @returns {{success: false, reason: string|null} | {success: true}}
    */
-  acceptMission(mission) {
-    const validation = this.validateAcceptMission(mission);
+  acceptMission(missionId) {
+    const validation = this.validateAcceptMission(missionId);
     if (!validation.valid) {
       return { success: false, ...reasonOf(validation) };
     }
     const missions = this.capabilities.getOwnState();
+    const listed = /** @type {Mission} */ (this.#boardEntry(missionId));
+    this.#startJob(listed);
+    missions.board = missions.board.filter((m) => m.id !== missionId);
+    this.#announceMissions();
+    return { success: true };
+  }
+
+  /**
+   * Takes a job the game offered outside the board, such as Cole's favor.
+   * Reached only through a capability, never from the UI.
+   *
+   * @param {Mission} mission
+   * @returns {{success: false, reason: string|null} | {success: true}}
+   */
+  startOfferedJob(mission) {
+    const refused = this.fitRefusal(mission);
+    if (refused) return { success: false, ...refused };
+    this.#startJob(mission);
+    this.#announceMissions();
+    return { success: true };
+  }
+
+  /** @param {Mission} mission - A job that has passed its checks */
+  #startJob(mission) {
     const { deadline } = mission.requirements;
     if (deadline === undefined) {
       throw new Error(`Job ${mission.id} has no deadline`);
     }
 
-    // The UI hands in a read-only view of a board entry. Storing its nested
-    // views in the live state would make later passenger writes throw, so
-    // keep a plain copy. Missions are JSON-safe; structuredClone rejects Proxies.
+    // Storing nested read-only views in the live state would make later
+    // passenger writes throw, so keep a plain copy. Missions are JSON-safe;
+    // structuredClone rejects Proxies.
     const activeMission = {
       ...JSON.parse(JSON.stringify(mission)),
       acceptedDay: this.capabilities.getDaysElapsed(),
       deadlineDay: this.capabilities.getDaysElapsed() + deadline,
     };
 
-    // Place mission cargo in hold for cargo run missions. The cargo write can
-    // refuse the hold, so it goes before the job is taken off the board
+    // The cargo write can refuse the hold, so it goes before the job is
+    // recorded and taken off the board
     if (mission.missionCargo) {
       this.capabilities.updateCargo([
         ...this.capabilities.getShipCargo(),
@@ -176,13 +237,14 @@ export class MissionManager extends BaseManager {
       ]);
     }
 
-    missions.active.push(activeMission);
-    missions.board = missions.board.filter((m) => m.id !== mission.id);
+    this.capabilities.getOwnState().active.push(activeMission);
+  }
 
-    this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+  #announceMissions() {
+    this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, {
+      ...this.capabilities.getOwnState(),
+    });
     this.capabilities.markDirty();
-
-    return { success: true };
   }
 
   /**

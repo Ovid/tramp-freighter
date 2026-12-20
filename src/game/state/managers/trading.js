@@ -35,6 +35,7 @@ export const TRADE_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.UPGRADES_CHANGED,
   EVENT_NAMES.MISSIONS_CHANGED,
   EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.DOCKED_CHANGED,
   EVENT_NAMES.FACTION_REP_CHANGED,
   EVENT_NAMES.NPCS_CHANGED,
   EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED,
@@ -413,7 +414,7 @@ export class TradingManager extends BaseManager {
    * @param {Record<string, number>} prices - Price per commodity
    */
   setCurrentSystemPrices(prices) {
-    this.capabilities.setCurrentSystemPrices(prices);
+    this.capabilities.getOwnState().currentSystemPrices = prices;
   }
 
   /**

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Completion', () => {
   let manager;
@@ -26,7 +26,7 @@ describe('Mission Completion', () => {
         rewards: { credits: 500 },
         penalties: { failure: {} },
       };
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       creditsBefore = manager.state.player.credits;
       result = manager.completeMission('test_delivery');
     });
@@ -63,7 +63,7 @@ describe('Mission Completion', () => {
       rewards: { credits: 500 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     const result = manager.completeMission('test_wrong_dest');
     expect(result.success).toBe(false);
@@ -83,7 +83,7 @@ describe('Mission Completion', () => {
       rewards: { credits: 500 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     const result = manager.completeMission('test_no_cargo');
     expect(result.success).toBe(false);
@@ -100,7 +100,7 @@ describe('Mission Completion', () => {
       rewards: { credits: 800 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     const result = manager.completeMission('test_passenger');
     expect(result.success).toBe(true);
@@ -119,7 +119,7 @@ describe('Mission Completion', () => {
       rewards: { credits: 500, faction: { civilians: 5 } },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
     manager.completeMission('test_faction_rep');
     expect(manager.getFactionRep('civilians')).toBe(5);
   });
@@ -138,7 +138,7 @@ describe('Mission Completion', () => {
       penalties: { failure: {} },
     };
     const repBefore = manager.getNPCState('cole_sol').rep;
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
     manager.completeMission('test_npc_rep');
     expect(manager.getNPCState('cole_sol').rep).toBeGreaterThan(repBefore);
   });
@@ -156,7 +156,7 @@ describe('Mission Completion', () => {
       rewards: { credits: 500, karma: 2 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
     manager.completeMission('test_karma');
     expect(manager.getKarma()).toBe(2);
   });
@@ -181,7 +181,7 @@ describe('Mission Completion', () => {
         rewards: { credits: 500 },
         penalties: { failure: {} },
       };
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const debtBefore = manager.state.player.debt;
       const creditsBefore = manager.state.player.credits;
       const result = manager.completeMission('test_withholding');
@@ -208,7 +208,7 @@ describe('Mission Completion', () => {
         rewards: { credits: 500 },
         penalties: { failure: {} },
       };
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const creditsBefore = manager.state.player.credits;
       const result = manager.completeMission('test_no_withholding');
 
@@ -226,7 +226,7 @@ describe('Mission Completion', () => {
         rewards: { credits: 800 },
         penalties: { failure: {} },
       };
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const debtBefore = manager.state.player.debt;
       const result = manager.completeMission('test_passenger_wh');
 

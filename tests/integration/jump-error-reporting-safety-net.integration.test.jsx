@@ -6,7 +6,7 @@ import { StarmapProvider } from '../../src/context/StarmapContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
 import { NotificationContainer } from '../../src/components/NotificationContainer';
 import { noopStarmap } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 // Pins what the player sees when a jump throws, so routing the error to a
 // different log sink can't drop the toast or leave the jump unfinished.
@@ -54,7 +54,9 @@ describe('Jump error reporting safety net', () => {
   // Completing would clear the running jump's in-progress flag and reveal
   // its buffered encounter before its animation ends
   it('a jump refused because another is animating does not complete that jump', async () => {
-    game.setAnimationSystem({ isAnimating: true, playJumpAnimation: vi.fn() });
+    holdJump(game);
+    // The ship is now at that system, so view one it can jump back to
+    connectedId = game.getConnectedSystems(game.getPlayer().currentSystem)[0];
     const onJumpComplete = vi.fn();
     renderPanel(onJumpComplete);
 

@@ -3,17 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import { setLocale } from '@i18n/index.js';
 
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 describe('Coordinator messages in French', () => {
   afterEach(() => setLocale('en'));
 
   it('refuses a second jump in French', async () => {
     const game = createRealGame();
-    game.setAnimationSystem({ isAnimating: true, playJumpAnimation: vi.fn() });
+    holdJump(game);
     setLocale('fr');
 
-    const result = await game.executeJump(1);
+    const result = await game.executeJump(0);
 
     expect(result.reason).toBe('Saut déjà en cours');
   });

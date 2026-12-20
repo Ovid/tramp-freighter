@@ -60,7 +60,7 @@ npm test -- --testNamePattern "Bridge Pattern"
 
 ### View Mode State Machine
 
-The application has no router. `App.jsx` manages a single state machine over seven view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title):
+The application has no router. `App.jsx` manages a single state machine over seven view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title). The game, not the view, owns docking: `player.docked` (saved, announced as `DOCKED_CHANGED`) says whether the ship is at the station. `App.jsx` never sets `STATION`; it shows `STATION` whenever its own mode is `ORBIT` and the ship is docked.
 
 ```
                 ┌─────────┐
@@ -76,12 +76,12 @@ The application has no router. `App.jsx` manages a single state machine over sev
        │      ┌──────────┐         ┌───────────┐
        │      │  ORBIT   │ ──────► │ ENCOUNTER │
        │      └────┬─▲───┘ encounter└─────┬─────┘
-       │      dock │ │ undock   resolves  │
-       │           ▼ │ ◄──────────────────┘
+       │  docked   │ │ undocked resolves  │
+       │ (shown as)▼ │ ◄──────────────────┘
        │      ┌──────────┐
-       │      │ STATION  │
+       │      │ STATION  │  = ORBIT + player.docked
        │      └────┬─▲───┘
-       │ pavonisRunEvent │ cancel
+       │ pavonisRunEvent │ cancel (→ ORBIT, still docked)
        │           ▼ │
        │      ┌─────────────┐
        │      │ PAVONIS_RUN │
@@ -91,7 +91,7 @@ The application has no router. `App.jsx` manages a single state machine over sev
        │      ┌──────────┐
        │      │ EPILOGUE │
        │      └────┬─────┘
-       │           │ post-credits
+       │           │ post-credits (enterPostCredits docks; → ORBIT)
        │           ▼
        │      ┌──────────────────┐
        │      │ STATION          │
@@ -103,11 +103,11 @@ The application has no router. `App.jsx` manages a single state machine over sev
 
 Key transitions (all live in `src/App.jsx`):
 
-- `TITLE → SHIP_NAMING` on new game; `TITLE → ORBIT` on load, or `TITLE → ENCOUNTER` when the save has an open encounter.
-- `ORBIT ↔ STATION` via dock/undock.
+- `TITLE → SHIP_NAMING` on new game; `TITLE → ORBIT` on load, or `TITLE → ENCOUNTER` when the save has an open encounter. `resumeGame` undocks a save made at the station, so it resumes in orbit; a finished game resumes docked at the colony.
+- `ORBIT ↔ STATION` via `game.dock()` / `game.undock()`, which set `player.docked`. Never `setViewMode(STATION)`: a station screen the game has not docked for would offer business every station action refuses. Each station action and its check refuse in orbit with `game.nav.notDocked` (`GameCoordinator`'s docked gate), so a caller other than the station screen can't trade from orbit either. A jump undocks first.
 - `ORBIT → ENCOUNTER` happens when the game opens an encounter (`game.startEncounter`, announced as `ENCOUNTER_TRIGGERED`); `useEncounterOrchestration` receives `setViewMode` from `App.jsx` and shows it, after the jump animation if one is running. DangerManager owns the open encounter and its phase in `world.openEncounter`, which is saved. At most one is open, and a jump is refused while it is. Every choice goes through `game.chooseEncounterOption`. `ENCOUNTER → ORBIT` after resolution. Encounters **never** transition directly to PAVONIS_RUN or EPILOGUE.
-- `STATION → PAVONIS_RUN` is triggered by a `pavonisRunEvent` from the game engine. `PAVONIS_RUN → STATION` on cancel. `PAVONIS_RUN → EPILOGUE` on completion.
-- `EPILOGUE → STATION` after post-credits, with `postCredits=true` state on the station screen. Then `STATION → TITLE` via return-to-title.
+- `STATION → PAVONIS_RUN` is triggered by a `pavonisRunEvent` from the game engine. Cancel sets `ORBIT`; the ship is still docked, so `STATION` shows. `PAVONIS_RUN → EPILOGUE` on completion.
+- After the credits, `game.enterPostCredits()` docks the ship at the colony and the mode goes back to `ORBIT`, which shows `STATION` with `postCredits=true` state. Then `STATION → TITLE` via return-to-title.
 - The dev-admin panel can teleport straight to EPILOGUE for testing.
 
 `PANEL`-style overlays (trade, refuel, repair, upgrades, info broker, cargo, ship status) are rendered on top of `STATION` rather than being separate modes — `activePanel` is a sibling state variable to `viewMode`, not a viewMode value. Narrative event overlays work the same way: they render on top of whatever view mode is active, without changing `viewMode`.
@@ -393,7 +393,7 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
-│   │   ├── useAnimationLock.js / useNotification.js
+│   │   ├── useNotification.js
 │   │   └── useMobileLayout.js / useClickOutside.js
 │   │
 │   ├── features/                 # Feature modules (component + utils co-located)

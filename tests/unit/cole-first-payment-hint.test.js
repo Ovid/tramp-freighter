@@ -7,22 +7,23 @@ describe('Cole first payment hint', () => {
   let capabilities;
 
   beforeEach(() => {
+    // One object, as the game hands out, so the manager's writes persist
+    const ownState = {
+      debt: 10000,
+      finance: {
+        totalRepaid: 0,
+        heat: 50,
+        lienRate: 0.05,
+        interestRate: 0.03,
+        gracePeriod: 30,
+      },
+    };
     capabilities = {
-      getOwnState: () => ({
-        debt: 10000,
-        finance: {
-          totalRepaid: 0,
-          heat: 50,
-          lienRate: 0.05,
-          interestRate: 0.03,
-          gracePeriod: 30,
-        },
-      }),
+      getOwnState: () => ownState,
       getCredits: () => 5000,
       getDaysElapsed: () => 40,
       getShipCargo: () => [],
       getCurrentSystem: () => 0,
-      setDebt: vi.fn(),
       updateCredits: vi.fn(),
       modifyRepRaw: vi.fn(),
       markDirty: vi.fn(),
@@ -41,7 +42,7 @@ describe('Cole first payment hint', () => {
 
   it('does not set flag on subsequent payments', () => {
     // Simulate totalRepaid already > 0
-    capabilities.getOwnState = () => ({
+    const ownState = {
       debt: 9500,
       finance: {
         totalRepaid: 500,
@@ -50,7 +51,8 @@ describe('Cole first payment hint', () => {
         interestRate: 0.03,
         gracePeriod: 30,
       },
-    });
+    };
+    capabilities.getOwnState = () => ownState;
     manager = new DebtManager(capabilities);
     manager.makePayment(500);
     expect(capabilities.setNarrativeFlag).not.toHaveBeenCalled();

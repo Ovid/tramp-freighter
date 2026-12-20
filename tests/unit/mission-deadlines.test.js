@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Deadline Checking', () => {
   let manager;
@@ -21,7 +21,7 @@ describe('Mission Deadline Checking', () => {
       rewards: { credits: 500 },
       penalties: { failure: { rep: { cole_sol: -2 } } },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     manager.updateTime(6);
 
@@ -43,7 +43,7 @@ describe('Mission Deadline Checking', () => {
       rewards: { credits: 500 },
       penalties: { failure: { karma: -1 } },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     manager.updateTime(4);
 
@@ -63,7 +63,7 @@ describe('Mission Deadline Checking', () => {
       rewards: { credits: 500 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     manager.updateTime(5);
 
@@ -84,7 +84,7 @@ describe('Mission Deadline Checking', () => {
       rewards: { credits: 500 },
       penalties: { failure: {} },
     };
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
 
     let emitted = null;
     manager.subscribe('missionsChanged', (data) => {

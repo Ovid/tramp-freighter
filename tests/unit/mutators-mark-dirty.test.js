@@ -10,7 +10,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { createRealGame, placeAtNPC, showNarrative } from '../test-utils.js';
+import {
+  createRealGame,
+  placeAtNPC,
+  showNarrative,
+  acceptJob,
+} from '../test-utils.js';
 
 const READ_PREFIX =
   /^(get|is|has|can|validate|calculate|find|count|preview|quote|list|require)/;
@@ -25,7 +30,7 @@ const READS = [
 
 /** Method name → why it needn't mark the save dirty */
 const EXEMPT = {
-  setAnimationSystem: 'wires the renderer; not saved state',
+  setJumpAnimator: 'wires the renderer; not saved state',
   subscribe: 'event bus, not saved state',
   unsubscribe: 'event bus, not saved state',
   emit: 'event bus, not saved state',
@@ -381,7 +386,7 @@ const CALLS = {
   },
   acceptMission: {
     setup: (g) => g.refreshMissionBoard(),
-    call: (g) => g.acceptMission(g.state.missions.board[0]),
+    call: (g) => acceptJob(g, g.state.missions.board[0]),
   },
   completeMission: {
     setup: (g) => {
@@ -400,14 +405,14 @@ const CALLS = {
   abandonMission: {
     setup: (g) => {
       g.refreshMissionBoard();
-      g.acceptMission(g.state.missions.board[0]);
+      acceptJob(g, g.state.missions.board[0]);
     },
     call: (g) => g.abandonMission(g.state.missions.active[0].id),
   },
   checkMissionDeadlines: {
     setup: (g) => {
       g.refreshMissionBoard();
-      g.acceptMission(g.state.missions.board[0]);
+      acceptJob(g, g.state.missions.board[0]);
       g.state.player.daysElapsed += 1000;
     },
     call: (g) => g.checkMissionDeadlines(),
@@ -436,7 +441,7 @@ const CALLS = {
   failMissionById: {
     setup: (g) => {
       g.refreshMissionBoard();
-      g.acceptMission(g.state.missions.board[0]);
+      acceptJob(g, g.state.missions.board[0]);
     },
     call: (g) => g.failMissionById(g.state.missions.active[0].id, 'test'),
   },

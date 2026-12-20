@@ -62,6 +62,8 @@ export default {
     'Something went wrong. If the game misbehaves, reload the page.',
   'game.nav.encounterBeforeJump': 'Finish the encounter before jumping',
   'game.nav.encounterBeforeDock': 'Finish the encounter before docking',
+  'game.nav.notDocked': 'Dock at a station first',
+  'game.nav.noStation': 'There is no station here',
   'game.nav.noConnection':
     'No wormhole connection to this system. Jump to a connected system first.',
   'game.nav.invalidSystem': 'Invalid system ID',

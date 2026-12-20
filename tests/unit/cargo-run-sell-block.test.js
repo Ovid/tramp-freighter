@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { liveFields } from '@game/state/live-fields.js';
 import { TradingManager } from '@game/state/managers/trading.js';
 
 describe('Trading – mission cargo sell block', () => {
@@ -23,10 +24,12 @@ describe('Trading – mission cargo sell block', () => {
     };
 
     const capabilities = {
-      getOwnState: () => ({
-        marketConditions: state.world.marketConditions,
-        currentSystemPrices: state.world.currentSystemPrices,
-      }),
+      // As the game wires it, so the manager's writes land in state
+      getOwnState: () =>
+        liveFields(() => state, {
+          marketConditions: 'world.marketConditions',
+          currentSystemPrices: 'world.currentSystemPrices',
+        }),
       getCredits: () => state.player.credits,
       getCurrentSystem: () => state.player.currentSystem,
       getShipCargo: () => state.ship.cargo,

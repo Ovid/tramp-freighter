@@ -54,9 +54,6 @@ export const CONDITION_DISPLAY_THRESHOLDS = {
   POOR: 25,
 };
 
-// Milliseconds between animation state checks
-export const ANIMATION_POLL_INTERVAL = 100;
-
 // Must match --breakpoint-mobile in CSS and @media queries
 export const MOBILE_BREAKPOINT_PX = 600;
 

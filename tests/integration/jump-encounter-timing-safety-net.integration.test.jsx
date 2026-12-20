@@ -52,32 +52,21 @@ async function seedWhoseFirstJumpMeetsAnEncounter() {
 /** Steps a jump animation by hand: near end, then finished */
 function steppedAnimation() {
   const steps = { nearEnd: () => {}, finish: () => {} };
-  let animating = false;
-  const system = {
-    get isAnimating() {
-      return animating;
-    },
-    inputLockManager: { isInputLocked: () => animating },
-    playJumpAnimation: (_from, _to, onNearEnd) => {
-      animating = true;
-      steps.nearEnd = onNearEnd;
-      return new Promise((resolve) => {
-        steps.finish = () => {
-          animating = false;
-          resolve();
-        };
-      });
-    },
+  /** @type {import('@game/state/game-state').JumpAnimator} */
+  const animator = (_from, _to, onNearEnd) => {
+    steps.nearEnd = onNearEnd;
+    return new Promise((resolve) => {
+      steps.finish = resolve;
+    });
   };
-  return { system, steps };
+  return { animator, steps };
 }
 
 /** Wires the panel to the encounter hook the way App does */
 function JumpHarness({ target }) {
   const game = useGame();
   const [mode, setMode] = useState(VIEW_MODES.ORBIT);
-  const orchestration = useEncounterOrchestration(game, null);
-  const { registerSetViewMode } = orchestration;
+  const { registerSetViewMode } = useEncounterOrchestration(game, null);
   useEffect(() => registerSetViewMode(setMode), [registerSetViewMode]);
   return (
     <>
@@ -85,8 +74,8 @@ function JumpHarness({ target }) {
       <SystemPanel
         viewingSystemId={target}
         onClose={() => {}}
-        onJumpStart={orchestration.handleJumpStart}
-        onJumpComplete={orchestration.handleJumpComplete}
+        onJumpStart={() => {}}
+        onJumpComplete={() => {}}
       />
     </>
   );
@@ -102,8 +91,8 @@ describe('an encounter met on a jump', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const seed = await seedWhoseFirstJumpMeetsAnEncounter();
     const game = newGame(seed);
-    const { system, steps } = steppedAnimation();
-    game.setAnimationSystem(system);
+    const { animator, steps } = steppedAnimation();
+    game.setJumpAnimator(animator);
     render(
       <GameProvider game={game}>
         <StarmapProvider value={noopStarmap}>

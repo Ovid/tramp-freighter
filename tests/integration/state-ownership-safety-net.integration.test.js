@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Pins what cargo writes, the dialogue engine and encounter outcomes do to a
 // real game, independent of which object owns the cargo array, what the
@@ -144,7 +144,7 @@ describe('State ownership safety net', () => {
         penalties: { failure: {} },
       };
 
-      expect(game.acceptMission(mission).success).toBe(true);
+      expect(acceptJob(game, mission).success).toBe(true);
       expect(hold()).toEqual([
         { good: 'ore', qty: 2, missionId: undefined },
         { good: 'registered_freight', qty: 6, missionId: 'cargo_run_test' },

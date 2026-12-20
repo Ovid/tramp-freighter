@@ -12,6 +12,12 @@ import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events after which GameCoordinator.isJumping() may answer differently. Kept
+ * here rather than beside that getter, so UI need not load the coordinator.
+ */
+export const JUMPING_EVENTS = Object.freeze([EVENT_NAMES.JUMPING_CHANGED]);
+
+/**
  * Events that change what previewJump reads: location, fuel, ship condition,
  * quirks, upgrades (fuel consumption) and the open encounter. A new read
  * there needs its event here, or a shown preview goes stale.
@@ -106,13 +112,16 @@ export class NavigationManager extends BaseManager {
       return { success: false, ...reasonOf(validation) };
     }
 
+    // A docked ship may jump; it leaves the station first
+    if (this.isDocked()) this.undock();
+
     const degraded = this.capabilities.withTimeChecksHeld(() => {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
       this.capabilities.updateTime(
         this.capabilities.getDaysElapsed() + validation.jumpTime
       );
       this.updateLocation(targetSystemId);
-      this.capabilities.setPendingArrival(true);
+      this.capabilities.getOwnState().pendingArrival = true;
 
       const worn = NavigationSystem.applyJumpDegradation(
         ship,
@@ -157,7 +166,7 @@ export class NavigationManager extends BaseManager {
       );
     }
 
-    this.capabilities.setCurrentSystem(newSystemId);
+    this.capabilities.getOwnState().currentSystem = newSystemId;
 
     // Track exploration progress for future features (price discovery, missions)
     const { visitedSystems } = this.capabilities.getOwnState();
@@ -235,6 +244,13 @@ export class NavigationManager extends BaseManager {
         `Invalid game state: current system ID ${currentSystemId} not found in star data`
       );
     }
+    if (!(currentSystem.st > 0)) {
+      return {
+        success: false,
+        ...refusal('game.nav.noStation'),
+        arrival: null,
+      };
+    }
 
     const arrival = this.capabilities.getOwnState().pendingArrival
       ? this.processArrival()
@@ -267,6 +283,7 @@ export class NavigationManager extends BaseManager {
       INTELLIGENCE_CONFIG.SOURCES.VISITED
     );
 
+    this.#writeDocked(true);
     // Persist state transition - prevents loss if player closes browser while docked
     this.capabilities.markDirty();
 
@@ -285,7 +302,7 @@ export class NavigationManager extends BaseManager {
 
   // Fees and gifts happen once per jump, not once per click of Dock
   processArrival() {
-    this.capabilities.setPendingArrival(false);
+    this.capabilities.getOwnState().pendingArrival = false;
     const { currentSystem } = this.capabilities.getOwnState();
     const { discount, npcName } =
       this.capabilities.getBestServiceDiscount('docking');
@@ -301,13 +318,11 @@ export class NavigationManager extends BaseManager {
   /**
    * Undock from current system's station to resume navigation
    *
-   * Currently a state transition marker for auto-save
-   * Future: Will close station UI, enable jumps, track undocked state.
-   *
    * @returns {{ success: boolean }}
    * @throws {Error} If called before game initialization
    */
   undock() {
+    this.#writeDocked(false);
     const { currentSystem } = this.capabilities.getOwnState();
 
     // Persist state transition - prevents loss if player closes browser while undocked
@@ -318,6 +333,28 @@ export class NavigationManager extends BaseManager {
     });
 
     return { success: true };
+  }
+
+  /** @returns {boolean} */
+  isDocked() {
+    return this.capabilities.getOwnState().docked;
+  }
+
+  /**
+   * Places the ship without docking or undocking, for the credits and a
+   * Continue. No DOCKED event: that would run a dock's quest work again.
+   *
+   * @param {boolean} docked
+   */
+  setDocked(docked) {
+    this.#writeDocked(docked);
+    this.capabilities.markDirty();
+  }
+
+  /** @param {boolean} docked */
+  #writeDocked(docked) {
+    this.capabilities.getOwnState().docked = docked;
+    this.capabilities.emit(EVENT_NAMES.DOCKED_CHANGED, docked);
   }
 
   /**

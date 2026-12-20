@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Completable Mission Detection', () => {
   let manager;
@@ -9,7 +9,7 @@ describe('Completable Mission Detection', () => {
   });
 
   it('should return completable delivery mission at destination with cargo', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'completable_delivery',
       type: 'delivery',
       title: 'Grain to Sol',
@@ -29,7 +29,7 @@ describe('Completable Mission Detection', () => {
   });
 
   it('should not return missions for wrong destination', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'wrong_dest',
       type: 'delivery',
       requirements: {
@@ -47,7 +47,7 @@ describe('Completable Mission Detection', () => {
   });
 
   it('should not return missions with insufficient cargo', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'not_enough',
       type: 'delivery',
       requirements: {
@@ -65,7 +65,7 @@ describe('Completable Mission Detection', () => {
   });
 
   it('should return completable passenger mission at destination', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'passenger_complete',
       type: 'passenger',
       requirements: { destination: 0, deadline: 10 },
@@ -80,7 +80,7 @@ describe('Completable Mission Detection', () => {
 
   // The pay includes a bonus the board's fare leaves out; the dialog says so
   it('marks a passenger delivered before the deadline as on time', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'passenger_on_time',
       type: 'passenger',
       requirements: { destination: 0, deadline: 10 },
@@ -97,7 +97,7 @@ describe('Completable Mission Detection', () => {
   // The notifier offers what getCompletableMissions lists and then calls
   // completeMission, so the two must never disagree.
   it('refuses a mission type it has no completion rule for, in both paths', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'unknown_type',
       type: 'special',
       requirements: { deadline: 10 },

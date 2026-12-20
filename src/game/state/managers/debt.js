@@ -41,7 +41,7 @@ export class DebtManager extends BaseManager {
    * @param {number} newDebt - New debt amount
    */
   updateDebt(newDebt) {
-    this.capabilities.setDebt(newDebt);
+    this.capabilities.getOwnState().debt = newDebt;
     this.capabilities.emit(EVENT_NAMES.DEBT_CHANGED, newDebt);
     this.capabilities.markDirty();
   }
@@ -558,7 +558,7 @@ export class DebtManager extends BaseManager {
     const pending = /** @type {NonNullable<typeof finance.pendingFavor>} */ (
       finance.pendingFavor
     );
-    const result = this.capabilities.acceptMission({
+    const result = this.capabilities.startOfferedJob({
       ...pending.mission,
       mandatory: pending.mandatory,
     });

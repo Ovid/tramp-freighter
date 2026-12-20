@@ -400,6 +400,7 @@
     "LOCATION_CHANGED": "locationChanged",
     "DOCKED": "docked",
     "UNDOCKED": "undocked",
+    "DOCKED_CHANGED": "dockedChanged",
     "JUMP_COMPLETED": "jumpCompleted",
     "TIME_CHANGED": "timeChanged",
     "ACTIVE_EVENTS_CHANGED": "activeEventsChanged",
@@ -420,6 +421,7 @@
     "ENCOUNTER_CHANGED": "encounterChanged",
     "NARRATIVE_EVENT_TRIGGERED": "narrativeEventTriggered",
     "JUMP_ANIMATION_NEAR_END": "jumpAnimationNearEnd",
+    "JUMPING_CHANGED": "jumpingChanged",
     "PAVONIS_RUN_TRIGGERED": "pavonisRunTriggered",
     "EPILOGUE_PREVIEW_TRIGGERED": "epiloguePreviewTriggered",
     "ACHIEVEMENT_UNLOCKED": "achievementUnlocked",
@@ -1323,7 +1325,6 @@
   },
   "UI_CONFIG": {
     "REPAIR_AMOUNTS": [10, 25, 50, "full"],
-    "ANIMATION_POLL_INTERVAL": 100,
     "MARK_DIRTY_DEBOUNCE_MS": 500,
     "UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS": 10000,
     "MOBILE_BREAKPOINT_PX": 600

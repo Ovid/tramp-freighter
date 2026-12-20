@@ -33,7 +33,7 @@ export class EventsManager extends BaseManager {
    * @param {import('@game/state/game-state').EconomicEvent[]} newEvents - Updated events array
    */
   updateActiveEvents(newEvents) {
-    this.capabilities.setActiveEvents(newEvents);
+    this.capabilities.getOwnState().activeEvents = newEvents;
     this.capabilities.emit(EVENT_NAMES.ACTIVE_EVENTS_CHANGED, newEvents);
     this.capabilities.markDirty();
   }
@@ -79,14 +79,13 @@ export class EventsManager extends BaseManager {
         marketConditions: this.capabilities.getMarketConditions(),
       },
     };
-    this.capabilities.setActiveEvents(
+    this.capabilities.getOwnState().activeEvents =
       EconomicEventsSystem.updateEvents(
         stateForCalc,
         this.capabilities.starData,
         this.capabilities.wormholeData,
         this.capabilities.getGameSeed()
-      )
-    );
+      );
     this.capabilities.markDirty();
   }
 

@@ -29,6 +29,7 @@ export const EVENT_NAMES = Object.freeze({
   LOCATION_CHANGED: 'locationChanged',
   DOCKED: 'docked',
   UNDOCKED: 'undocked',
+  DOCKED_CHANGED: 'dockedChanged',
   JUMP_COMPLETED: 'jumpCompleted',
 
   // Time & events
@@ -65,6 +66,8 @@ export const EVENT_NAMES = Object.freeze({
 
   // Animation coordination
   JUMP_ANIMATION_NEAR_END: 'jumpAnimationNearEnd',
+  // Whether a jump is in progress; not saved, so not a state event
+  JUMPING_CHANGED: 'jumpingChanged',
 
   // Special
   PAVONIS_RUN_TRIGGERED: 'pavonisRunTriggered',

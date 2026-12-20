@@ -30,6 +30,7 @@ describe('Numbered Choice List Format Properties', () => {
       fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
         // Initialize game state
         game.initNewGame();
+        game.dock();
 
         try {
           // Clean up any previous renders
@@ -94,6 +95,7 @@ describe('Numbered Choice List Format Properties', () => {
         (npc, reputation) => {
           // Initialize game state with specific reputation
           game.initNewGame();
+          game.dock();
 
           try {
             // Clean up any previous renders

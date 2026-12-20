@@ -4,7 +4,7 @@ import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { SAVE_KEY } from '@game/save-format.js';
 import { setLocale } from '@i18n/index.js';
 
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 /**
  * A save holds ids and parameters, never text meant for the player: text is
@@ -78,8 +78,8 @@ function sessionSaves(seed, seenTemplates) {
   const board = game.refreshMissionBoard();
   const cargoRun = board.find((m) => m.missionCargo && !m.passenger);
   const passengerJob = board.find((m) => m.passenger);
-  if (cargoRun) game.acceptMission(cargoRun);
-  if (passengerJob) game.acceptMission(passengerJob);
+  if (cargoRun) acceptJob(game, cargoRun);
+  if (passengerJob) acceptJob(game, passengerJob);
   // Before the failure below bans this system's board
   const boardSave = saved(game);
 

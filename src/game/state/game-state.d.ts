@@ -73,6 +73,8 @@ export interface PlayerState {
   currentSystem: number;
   daysElapsed: number;
   pendingArrival: boolean;
+  /** At a station, where its business can be done; a jump leaves it */
+  docked: boolean;
   karma: number;
   factions: Factions;
   /** The validator accepts saves without it; addStateDefaults fills it in at load */
@@ -845,3 +847,14 @@ export interface AbandonPreview {
   faction: Record<string, number>;
   karma: number;
 }
+
+/**
+ * Plays a jump from one system to another and settles when it ends. Calls
+ * onNearEnd once, when the ship nears its destination, so an encounter can be
+ * revealed before the camera pulls back.
+ */
+export type JumpAnimator = (
+  fromSystemId: number,
+  toSystemId: number,
+  onNearEnd: () => void
+) => Promise<void>;

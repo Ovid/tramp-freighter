@@ -18,9 +18,6 @@ describe('Dock button while an encounter opens', () => {
 
   it('is disabled', () => {
     const game = createRealGame();
-    game.setAnimationSystem({
-      inputLockManager: { isInputLocked: () => false },
-    });
     render(<QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />, {
       wrapper: createWrapper(game),
     });
@@ -45,9 +42,6 @@ describe('Dock button while an encounter opens', () => {
   // beside the encounter panel
   it('disables System Info too', () => {
     const game = createRealGame();
-    game.setAnimationSystem({
-      inputLockManager: { isInputLocked: () => false },
-    });
     render(<QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />, {
       wrapper: createWrapper(game),
     });

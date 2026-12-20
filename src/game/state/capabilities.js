@@ -9,7 +9,9 @@
  * STATE OWNERSHIP MODEL:
  * The coordinator owns the single `this.state` object. A manager's getOwnState
  * returns live references into the slice it owns, and the manager mutates
- * through them. Every other capability, whatever its name and including the
+ * through them, assigning fields as well as editing what they hold. A slice
+ * spread across the state tree comes as an object of live fields
+ * (live-fields.js), so an assignment lands there too. Every other capability, whatever its name and including the
  * functions of an API object such as dialogueApi, returns a read-only view
  * (BaseManager, read-only-view.js), so a write to another manager's slice goes
  * through that manager's setter capability (updateCredits, updateFuel,
@@ -32,7 +34,8 @@
  * |                    | world.currentSystemPrices                                            |
  * | DangerManager      | player.karma, player.factions, world.dangerFlags,                    |
  * |                    | world.openEncounter                                                  |
- * | NavigationManager  | player.currentSystem, player.pendingArrival, world.visitedSystems    |
+ * | NavigationManager  | player.currentSystem, player.pendingArrival, player.docked,          |
+ * |                    | world.visitedSystems                                                 |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
  * | DebtManager        | player.debt, player.finance                                          |
@@ -45,7 +48,7 @@
  *
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
- *   (DangerManager), currentSystem and pendingArrival (NavigationManager),
+ *   (DangerManager), currentSystem, pendingArrival and docked (NavigationManager),
  *   daysElapsed (TimeManager), debt and finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
@@ -381,8 +384,6 @@
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
- * @property {(prices: Record<string, number>) => void} setCurrentSystemPrices
- *   Sets state.world.currentSystemPrices
  *
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
@@ -455,8 +456,6 @@
  *
  * @property {() => {activeEvents: import('@game/state/game-state').EconomicEvent[]}} getOwnState
  *   Returns: { activeEvents: state.world.activeEvents }
- * @property {(events: import('@game/state/game-state').EconomicEvent[]) => void} setActiveEvents
- *   Replaces state.world.activeEvents with a new array
  * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge (read-only for event processing)
  * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
@@ -473,8 +472,6 @@
  *
  * @property {() => {daysElapsed: number}} getOwnState
  *   Returns: { daysElapsed: state.player.daysElapsed }
- * @property {function(number): void} setDaysElapsed
- *   Sets state.player.daysElapsed to a new value
  *
  * @property {function(number): void} incrementPriceKnowledgeStaleness
  *   Delegates to TradingManager
@@ -510,12 +507,11 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
- * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} acceptMission
+ * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} startOfferedJob
+ *   Takes a job offered outside the board (Cole's favor)
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
- * @property {function(number): void} setDebt
- *   Stores state.player.debt; updateDebt announces it
  * @property {function(number): void} updateCredits
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
@@ -535,15 +531,12 @@
 /**
  * @typedef {Object} NavigationCapabilities
  *
- * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean}} getOwnState
+ * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean, docked: boolean}} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
  *              visitedSystems: state.world.visitedSystems,
- *              pendingArrival: state.player.pendingArrival }
+ *              pendingArrival: state.player.pendingArrival,
+ *              docked: state.player.docked }
  *
- * @property {function(number): void} setCurrentSystem
- *   Sets state.player.currentSystem
- * @property {function(boolean): void} setPendingArrival
- *   Sets state.player.pendingArrival
  * @property {() => boolean} hasOpenEncounter
  *   Delegates to DangerManager
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone

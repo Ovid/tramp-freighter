@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Abandonment', () => {
   let manager;
@@ -20,7 +20,7 @@ describe('Mission Abandonment', () => {
   });
 
   it('should remove mission from active and add to failed', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     const result = manager.abandonMission('test_delivery_001');
 
     expect(result.success).toBe(true);
@@ -29,7 +29,7 @@ describe('Mission Abandonment', () => {
   });
 
   it('should apply failure penalties (rep and karma)', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     const repBefore = manager.getNPCState('cole_sol').rep;
     manager.abandonMission(testMission.id);
 
@@ -39,7 +39,7 @@ describe('Mission Abandonment', () => {
 
   // The confirm dialog promises "any penalties", faction ones included
   it('applies faction failure penalties', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       ...testMission,
       penalties: { failure: { faction: { civilians: -3 } } },
     });
@@ -55,7 +55,7 @@ describe('Mission Abandonment', () => {
     // The unknown NPC's penalty is skipped with a warning
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     manager.state.player.factions.civilians = 0;
-    manager.acceptMission({
+    acceptJob(manager, {
       ...testMission,
       penalties: {
         failure: {
@@ -91,7 +91,7 @@ describe('Mission Abandonment', () => {
   });
 
   it('should emit missionsChanged event', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     let emitted = null;
     manager.subscribe('missionsChanged', (data) => {
       emitted = data;
@@ -102,7 +102,7 @@ describe('Mission Abandonment', () => {
   });
 
   it('should emit a new active array reference for React reactivity', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     const activeBefore = manager.getState().missions.active;
     let emittedActive = null;
     manager.subscribe('missionsChanged', (data) => {
@@ -114,24 +114,24 @@ describe('Mission Abandonment', () => {
 
   it('bans the giving board until 30 days from now', () => {
     manager.state.player.daysElapsed = 12;
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.abandonMission(testMission.id);
 
     expect(manager.getState().missions.boardBans[0]).toBe(42);
   });
 
   it('a second failure at the same station restarts the ban', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.abandonMission(testMission.id);
     manager.state.player.daysElapsed = 20;
-    manager.acceptMission({ ...testMission, id: 'test_delivery_002' });
+    acceptJob(manager, { ...testMission, id: 'test_delivery_002' });
     manager.abandonMission('test_delivery_002');
 
     expect(manager.getState().missions.boardBans[0]).toBe(50);
   });
 
   it('a missed deadline bans the board', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.updateTime(8);
 
     expect(manager.getState().missions.boardBans[0]).toBe(38);
@@ -153,14 +153,14 @@ describe('Mission Abandonment', () => {
   });
 
   it('a kidnapped passenger bans the board', () => {
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.failMissionById(testMission.id, 'passenger_kidnapped');
 
     expect(manager.getState().missions.boardBans[0]).toBe(30);
   });
 
   it('a Cole job that misses its deadline bans nothing', () => {
-    manager.acceptMission({ ...testMission, source: 'cole' });
+    acceptJob(manager, { ...testMission, source: 'cole' });
     manager.updateTime(8);
 
     expect(manager.getState().missions.boardBans).toEqual({});
@@ -171,7 +171,7 @@ describe('Mission Abandonment', () => {
     manager.refreshMissionBoard();
     expect(manager.getState().missions.board.length).toBeGreaterThan(0);
 
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.abandonMission(testMission.id);
 
     expect(manager.getState().missions.board).toEqual([]);
@@ -179,7 +179,7 @@ describe('Mission Abandonment', () => {
 
   it('charges 10% of the listed pay, rounded up', () => {
     manager.state.player.credits = 1000;
-    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    acceptJob(manager, { ...testMission, rewards: { credits: 3205 } });
     manager.abandonMission(testMission.id);
 
     expect(manager.getState().player.credits).toBe(679);
@@ -188,7 +188,7 @@ describe('Mission Abandonment', () => {
   it('takes what the player has when the fee is more, and adds no debt', () => {
     manager.state.player.credits = 100;
     const debtBefore = manager.getState().player.debt;
-    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    acceptJob(manager, { ...testMission, rewards: { credits: 3205 } });
     manager.abandonMission(testMission.id);
 
     expect(manager.getState().player.credits).toBe(0);
@@ -197,7 +197,7 @@ describe('Mission Abandonment', () => {
 
   it('charges nothing for a job that pays no credits', () => {
     manager.state.player.credits = 1000;
-    manager.acceptMission({ ...testMission, rewards: {} });
+    acceptJob(manager, { ...testMission, rewards: {} });
     manager.abandonMission(testMission.id);
 
     expect(manager.getState().player.credits).toBe(1000);
@@ -205,7 +205,7 @@ describe('Mission Abandonment', () => {
 
   it("charges a passenger job's fee on its listed pay, not its satisfaction pay", () => {
     manager.state.player.credits = 1000;
-    manager.acceptMission({
+    acceptJob(manager, {
       ...testMission,
       type: 'passenger',
       rewards: { credits: 2000 },
@@ -219,7 +219,7 @@ describe('Mission Abandonment', () => {
   // Waiting out a doomed job must not be cheaper than abandoning it
   it('a missed deadline charges the same fee as abandoning', () => {
     manager.state.player.credits = 1000;
-    manager.acceptMission(testMission);
+    acceptJob(manager, testMission);
     manager.updateTime(8);
 
     expect(manager.getState().player.credits).toBe(950);

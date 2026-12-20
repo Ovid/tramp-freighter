@@ -17,6 +17,7 @@ import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
+import { liveFields } from './live-fields.js';
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
 import { DangerManager } from './managers/danger.js';
@@ -84,9 +85,11 @@ export class GameCoordinator {
     // Built here, not passed in, so jumps use the same lanes as everything else
     this.navigationSystem = new NavigationSystem(starData, wormholeData);
 
-    // Animation system reference (set by StarMapCanvas after scene initialization)
-    // Used by useAnimationLock hook to check animation state
-    this.animationSystem = null;
+    // Supplied by the star map once its scene exists; a jump with none
+    // finishes as soon as its state is committed
+    /** @type {import('@game/state/game-state').JumpAnimator|null} */
+    this.jumpAnimator = null;
+    this.jumping = false;
 
     // Initialize with null state (will be set by initNewGame or loadGame)
     /** @type {import('@game/state/game-state').GameState|null} */
@@ -97,6 +100,8 @@ export class GameCoordinator {
     const readState = () => readOnlyView(this.state);
     // For managers that only run during a game: no state there is a bug
     const requireView = () => readOnlyView(this.requireState());
+    // The writable root, only for building a manager's own fields
+    const root = () => this.requireState();
 
     this.lastUnexpectedErrorAt = -Infinity;
 
@@ -111,7 +116,7 @@ export class GameCoordinator {
       },
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
-      getOwnState: () => ({ stats: this.requireState().stats }),
+      getOwnState: () => liveFields(root, { stats: 'stats' }),
       getState: readState,
       emit: (...args) => this.emit(...args),
       markDirty: () => this.markDirty(),
@@ -126,14 +131,12 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
     });
     this.tradingManager = new TradingManager({
-      getOwnState: () => ({
-        priceKnowledge: this.requireState().world.priceKnowledge,
-        marketConditions: this.requireState().world.marketConditions,
-        currentSystemPrices: this.requireState().world.currentSystemPrices,
-      }),
-      setCurrentSystemPrices: (prices) => {
-        this.requireState().world.currentSystemPrices = prices;
-      },
+      getOwnState: () =>
+        liveFields(root, {
+          priceKnowledge: 'world.priceKnowledge',
+          marketConditions: 'world.marketConditions',
+          currentSystemPrices: 'world.currentSystemPrices',
+        }),
       getCredits: () => this.requireState().player.credits,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
@@ -186,17 +189,13 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.navigationManager = new NavigationManager({
-      getOwnState: () => ({
-        currentSystem: this.requireState().player.currentSystem,
-        visitedSystems: this.requireState().world.visitedSystems,
-        pendingArrival: this.requireState().player.pendingArrival,
-      }),
-      setCurrentSystem: (systemId) => {
-        this.requireState().player.currentSystem = systemId;
-      },
-      setPendingArrival: (value) => {
-        this.requireState().player.pendingArrival = value;
-      },
+      getOwnState: () =>
+        liveFields(root, {
+          currentSystem: 'player.currentSystem',
+          visitedSystems: 'world.visitedSystems',
+          pendingArrival: 'player.pendingArrival',
+          docked: 'player.docked',
+        }),
       // DangerManager is built later; the arrow reads it only once called
       hasOpenEncounter: () => this.dangerManager.getOpenEncounter() !== null,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
@@ -309,12 +308,8 @@ export class GameCoordinator {
       ),
     });
     this.eventsManager = new EventsManager({
-      getOwnState: () => ({
-        activeEvents: this.requireState().world.activeEvents,
-      }),
-      setActiveEvents: (events) => {
-        this.requireState().world.activeEvents = events;
-      },
+      getOwnState: () =>
+        liveFields(root, { activeEvents: 'world.activeEvents' }),
       getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       getMarketConditions: () => this.requireState().world.marketConditions,
       getGameSeed: () => this.requireState().meta.seed,
@@ -324,12 +319,8 @@ export class GameCoordinator {
       wormholeData: this.wormholeData,
     });
     this.timeManager = new TimeManager({
-      getOwnState: () => ({
-        daysElapsed: this.requireState().player.daysElapsed,
-      }),
-      setDaysElapsed: (newDays) => {
-        this.requireState().player.daysElapsed = newDays;
-      },
+      getOwnState: () =>
+        liveFields(root, { daysElapsed: 'player.daysElapsed' }),
       incrementPriceKnowledgeStaleness: (days) =>
         this.tradingManager.incrementPriceKnowledgeStaleness(days),
       cleanupOldIntelligence: () =>
@@ -379,10 +370,11 @@ export class GameCoordinator {
       setKarma: (value) => {
         this.requireState().player.karma = value;
       },
-      getOwnState: () => ({
-        factions: this.requireState().player.factions,
-        dangerFlags: this.requireState().world.dangerFlags,
-      }),
+      getOwnState: () =>
+        liveFields(root, {
+          factions: 'player.factions',
+          dangerFlags: 'world.dangerFlags',
+        }),
       getOpenEncounter: () => this.requireState().world.openEncounter,
       setOpenEncounter: (value) => {
         this.requireState().world.openEncounter = value;
@@ -605,20 +597,16 @@ export class GameCoordinator {
     });
     /** @type {DebtManager} */
     this.debtManager = new DebtManager({
-      getOwnState: () => ({
-        debt: this.requireState().player.debt,
-        finance: this.requireState().player.finance,
-      }),
+      getOwnState: () =>
+        liveFields(root, { debt: 'player.debt', finance: 'player.finance' }),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getActiveMissions: () => this.missionManager.getActiveMissions(),
-      acceptMission: (mission) => this.missionManager.acceptMission(mission),
-      setDebt: (amount) => {
-        this.requireState().player.debt = amount;
-      },
+      startOfferedJob: (mission) =>
+        this.missionManager.startOfferedJob(mission),
       getServiceDiscount: (npcId, serviceType) =>
         this.npcManager.getServiceDiscount(npcId, serviceType),
       updateCredits: (value) => this.stateManager.updateCredits(value),
@@ -651,36 +639,23 @@ export class GameCoordinator {
   }
 
   /**
-   * Set the animation system reference
+   * Set the animation each jump waits for, or null when no star map can play
+   * one.
    *
-   * Called by StarMapCanvas after scene initialization to make the animation
-   * system accessible to React components via useAnimationLock hook.
-   *
-   * React Migration Spec: Requirements 43.2, 43.5
-   *
-   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem|null} animationSystem - The animation system instance, or null on unmount
+   * @param {import('@game/state/game-state').JumpAnimator|null} animator
    */
-  setAnimationSystem(animationSystem) {
-    this.animationSystem = animationSystem;
+  setJumpAnimator(animator) {
+    this.jumpAnimator = animator;
   }
 
   /**
-   * Whether a jump animation holds the player's input. False while no star
-   * map is mounted, since nothing can animate then.
+   * Whether a jump is still playing out. The player's input waits for it, and
+   * a second jump is refused until it ends.
    *
    * @returns {boolean}
    */
-  isInputLocked() {
-    return this.animationSystem?.inputLockManager?.isInputLocked() ?? false;
-  }
-
-  /**
-   * Whether a jump animation is playing. False while no star map is mounted.
-   *
-   * @returns {boolean}
-   */
-  isAnimating() {
-    return this.animationSystem?.isAnimating ?? false;
+  isJumping() {
+    return this.jumping;
   }
 
   // ========================================================================
@@ -1052,20 +1027,19 @@ export class GameCoordinator {
   }
 
   /**
-   * Jump to a connected system, then play the jump animation if one is
-   * attached. State is committed before the animation starts. Refuses while
-   * a jump animation is playing.
+   * Jump to a connected system, then wait for the jump animation if one is
+   * set. State is committed before the animation starts. Refuses while
+   * another jump is in progress.
    *
    * @param {number} targetSystemId - Destination system ID
    * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
    *   The game.nav.alreadyJumping key marks the refusal, so the caller doesn't
    *   finish the jump; alreadyJumping says the same
-   *   that is still animating
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
     // camera state and scratch vectors
-    if (this.isAnimating()) {
+    if (this.jumping) {
       return {
         success: false,
         ...refusal('game.nav.alreadyJumping'),
@@ -1073,17 +1047,26 @@ export class GameCoordinator {
       };
     }
     const fromSystemId = this.requireState().player.currentSystem;
-    const result = this.navigationManager.executeJump(targetSystemId);
-    if (!result.success || !this.animationSystem) {
-      return result;
-    }
+    // Set before the commit: an encounter met on the jump opens during it, and
+    // is held back while the jump plays out
+    const animator = this.jumpAnimator;
+    this.jumping = Boolean(animator);
+    // The finally also covers a commit that throws or is refused, which
+    // starts no animation that would otherwise end the jump
+    try {
+      const result = this.navigationManager.executeJump(targetSystemId);
+      if (!result.success || !animator) return result;
 
-    await this.animationSystem.playJumpAnimation(
-      fromSystemId,
-      targetSystemId,
-      () => this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
-    );
-    return result;
+      this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
+      await animator(fromSystemId, targetSystemId, () =>
+        this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
+      );
+      return result;
+    } finally {
+      this.jumping = false;
+      // An encounter held back during the commit is released on this
+      if (animator) this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
+    }
   }
 
   /** @type {StateManager['setCredits']} */
@@ -1190,12 +1173,18 @@ export class GameCoordinator {
 
   /** @type {InfoBrokerManager['validateIntelligencePurchase']} */
   validateIntelligencePurchase(systemId) {
-    return this.infoBrokerManager.validateIntelligencePurchase(systemId);
+    return (
+      this.#checkUndocked() ??
+      this.infoBrokerManager.validateIntelligencePurchase(systemId)
+    );
   }
 
   /** @type {InfoBrokerManager['purchaseIntelligence']} */
   purchaseIntelligence(systemId) {
-    return this.infoBrokerManager.purchaseIntelligence(systemId);
+    return (
+      this.#actionUndocked() ??
+      this.infoBrokerManager.purchaseIntelligence(systemId)
+    );
   }
 
   getRumorCost() {
@@ -1203,11 +1192,13 @@ export class GameCoordinator {
   }
 
   validateRumorPurchase() {
-    return this.infoBrokerManager.validateRumorPurchase();
+    return (
+      this.#checkUndocked() ?? this.infoBrokerManager.validateRumorPurchase()
+    );
   }
 
   purchaseRumor() {
-    return this.infoBrokerManager.purchaseRumor();
+    return this.#actionUndocked() ?? this.infoBrokerManager.purchaseRumor();
   }
 
   listAvailableIntelligence() {
@@ -1387,17 +1378,17 @@ export class GameCoordinator {
 
   /** @type {DebtManager['borrow']} */
   borrowFromCole(amount) {
-    return this.debtManager.borrow(amount);
+    return this.#actionUndocked() ?? this.debtManager.borrow(amount);
   }
 
   /** @type {DebtManager['makePayment']} */
   makeDebtPayment(amount) {
-    return this.debtManager.makePayment(amount);
+    return this.#actionUndocked() ?? this.debtManager.makePayment(amount);
   }
 
   /** @type {DebtManager['validatePayment']} */
   validateDebtPayment(amount) {
-    return this.debtManager.validatePayment(amount);
+    return this.#checkUndocked() ?? this.debtManager.validatePayment(amount);
   }
 
   /** @type {DebtManager['quotePayment']} */
@@ -1505,6 +1496,10 @@ export class GameCoordinator {
 
   /** @type {DialogueManager['startDialogue']} */
   startDialogue(npcId, nodeId = 'greeting') {
+    // A conversation shows no refusal; the station view is the only way in
+    if (!this.isDocked()) {
+      throw new Error(`Cannot talk to ${npcId}: the ship is not docked`);
+    }
     return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
@@ -1515,10 +1510,9 @@ export class GameCoordinator {
 
   /** @type {DialogueManager['selectDialogueChoice']} */
   selectDialogueChoice(npcId, choiceIndex, options) {
-    return this.dialogueManager.selectDialogueChoice(
-      npcId,
-      choiceIndex,
-      options
+    return (
+      this.#actionUndocked() ??
+      this.dialogueManager.selectDialogueChoice(npcId, choiceIndex, options)
     );
   }
 
@@ -1528,12 +1522,12 @@ export class GameCoordinator {
 
   /** @type {NPCManager['canGetTip']} */
   canGetTip(npcId) {
-    return this.npcManager.canGetTip(npcId);
+    return this.#offerUndocked() ?? this.npcManager.canGetTip(npcId);
   }
 
   /** @type {NPCManager['takeTip']} */
   takeTip(npcId) {
-    return this.npcManager.takeTip(npcId);
+    return this.isDocked() ? this.npcManager.takeTip(npcId) : null;
   }
 
   /** @type {NPCManager['getNPCsHere']} */
@@ -1575,17 +1569,19 @@ export class GameCoordinator {
 
   /** @type {NPCManager['canRequestFavor']} */
   canRequestFavor(npcId, favorType) {
-    return this.npcManager.canRequestFavor(npcId, favorType);
+    return (
+      this.#offerUndocked() ?? this.npcManager.canRequestFavor(npcId, favorType)
+    );
   }
 
   /** @type {NPCManager['requestLoan']} */
   requestLoan(npcId) {
-    return this.npcManager.requestLoan(npcId);
+    return this.#actionUndocked() ?? this.npcManager.requestLoan(npcId);
   }
 
   /** @type {NPCManager['repayLoan']} */
   repayLoan(npcId) {
-    return this.npcManager.repayLoan(npcId);
+    return this.#actionUndocked() ?? this.npcManager.repayLoan(npcId);
   }
 
   checkLoanDefaults() {
@@ -1594,11 +1590,15 @@ export class GameCoordinator {
 
   /** @type {NPCManager['storeCargo']} */
   storeCargo(npcId, selections) {
+    const undocked = this.#actionUndocked();
+    if (undocked) return { ...undocked, stored: 0 };
     return this.npcManager.storeCargo(npcId, selections);
   }
 
   /** @type {NPCManager['retrieveCargo']} */
   retrieveCargo(npcId, selections) {
+    const undocked = this.#actionUndocked();
+    if (undocked) return { ...undocked, retrieved: 0 };
     return this.npcManager.retrieveCargo(npcId, selections);
   }
 
@@ -1608,11 +1608,15 @@ export class GameCoordinator {
 
   /** @type {RepairManager['canGetFreeRepair']} */
   canGetFreeRepair(npcId) {
+    const undocked = this.#offerUndocked();
+    if (undocked) return { ...undocked, maxHullPercent: 0, tier: null };
     return this.repairManager.canGetFreeRepair(npcId);
   }
 
   /** @type {RepairManager['applyFreeRepair']} */
   applyFreeRepair(npcId, hullDamagePercent) {
+    const undocked = this.#actionUndocked();
+    if (undocked) return { ...undocked, repairedPercent: 0 };
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
 
@@ -1622,37 +1626,55 @@ export class GameCoordinator {
 
   /** @type {TradingManager['validateBuy']} */
   validateBuy(goodType, quantity) {
-    return this.tradingManager.validateBuy(goodType, quantity);
+    return (
+      this.#checkUndocked() ??
+      this.tradingManager.validateBuy(goodType, quantity)
+    );
   }
 
   /** @type {TradingManager['getMaxBuyQuantity']} */
   getMaxBuyQuantity(goodType) {
-    return this.tradingManager.getMaxBuyQuantity(goodType);
+    return this.isDocked()
+      ? this.tradingManager.getMaxBuyQuantity(goodType)
+      : 0;
   }
 
   /** @type {TradingManager['buyGood']} */
   buyGood(goodType, quantity) {
-    return this.tradingManager.buyGood(goodType, quantity);
+    return (
+      this.#actionUndocked() ?? this.tradingManager.buyGood(goodType, quantity)
+    );
   }
 
   /** @type {TradingManager['validateSell']} */
   validateSell(stackIndex, quantity) {
-    return this.tradingManager.validateSell(stackIndex, quantity);
+    return (
+      this.#checkUndocked() ??
+      this.tradingManager.validateSell(stackIndex, quantity)
+    );
   }
 
   /** @type {TradingManager['sellGood']} */
   sellGood(stackIndex, quantity) {
-    return this.tradingManager.sellGood(stackIndex, quantity);
+    return (
+      this.#actionUndocked() ??
+      this.tradingManager.sellGood(stackIndex, quantity)
+    );
   }
 
   /** @type {TradingManager['getFenceQuote']} */
   getFenceQuote(stackIndex, quantity) {
-    return this.tradingManager.getFenceQuote(stackIndex, quantity);
+    return this.isDocked()
+      ? this.tradingManager.getFenceQuote(stackIndex, quantity)
+      : null;
   }
 
   /** @type {TradingManager['fenceGood']} */
   fenceGood(stackIndex, quantity) {
-    return this.tradingManager.fenceGood(stackIndex, quantity);
+    return (
+      this.#actionUndocked() ??
+      this.tradingManager.fenceGood(stackIndex, quantity)
+    );
   }
 
   /** @type {TradingManager['getStackSalePrice']} */
@@ -1671,17 +1693,19 @@ export class GameCoordinator {
 
   /** @type {RefuelManager['validateRefuel']} */
   validateRefuel(amount) {
+    const undocked = this.#checkUndocked();
+    if (undocked) return { ...undocked, cost: 0, fullCost: 0 };
     return this.refuelManager.validateRefuel(amount);
   }
 
   /** @type {RefuelManager['getMaxRefuel']} */
   getMaxRefuel() {
-    return this.refuelManager.getMaxRefuel();
+    return this.isDocked() ? this.refuelManager.getMaxRefuel() : 0;
   }
 
   /** @type {RefuelManager['refuel']} */
   refuel(amount) {
-    return this.refuelManager.refuel(amount);
+    return this.#actionUndocked() ?? this.refuelManager.refuel(amount);
   }
 
   // ========================================================================
@@ -1702,21 +1726,27 @@ export class GameCoordinator {
   }
 
   repairAll() {
-    return this.repairManager.repairAll();
+    return this.#actionUndocked() ?? this.repairManager.repairAll();
   }
 
   /** @type {RepairManager['validateRepair']} */
   validateRepair(systemType, amount) {
-    return this.repairManager.validateRepair(systemType, amount);
+    return (
+      this.#checkUndocked() ??
+      this.repairManager.validateRepair(systemType, amount)
+    );
   }
 
   /** @type {RepairManager['repairShipSystem']} */
   repairShipSystem(systemType, amount) {
-    return this.repairManager.repairShipSystem(systemType, amount);
+    return (
+      this.#actionUndocked() ??
+      this.repairManager.repairShipSystem(systemType, amount)
+    );
   }
 
   validateRepairAll() {
-    return this.repairManager.validateRepairAll();
+    return this.#checkUndocked() ?? this.repairManager.validateRepairAll();
   }
 
   /** @type {RepairManager['validateEmergencyPatch']} */
@@ -1750,12 +1780,17 @@ export class GameCoordinator {
 
   /** @type {ShipManager['validateUpgradePurchase']} */
   validateUpgradePurchase(upgradeId) {
-    return this.shipManager.validateUpgradePurchase(upgradeId);
+    return (
+      this.#checkUndocked() ??
+      this.shipManager.validateUpgradePurchase(upgradeId)
+    );
   }
 
   /** @type {ShipManager['purchaseUpgrade']} */
   purchaseUpgrade(upgradeId) {
-    return this.shipManager.purchaseUpgrade(upgradeId);
+    return (
+      this.#actionUndocked() ?? this.shipManager.purchaseUpgrade(upgradeId)
+    );
   }
 
   calculateShipCapabilities() {
@@ -1822,11 +1857,47 @@ export class GameCoordinator {
   }
 
   dock() {
+    // The jump's arrival is not over until its animation ends
+    if (this.jumping) {
+      return {
+        success: false,
+        ...refusal('game.nav.alreadyJumping'),
+        arrival: null,
+      };
+    }
     return this.navigationManager.dock();
   }
 
   undock() {
     return this.navigationManager.undock();
+  }
+
+  isDocked() {
+    return this.navigationManager.isDocked();
+  }
+
+  // Station business is gated here, not only by the station view, so no
+  // caller can trade, refuel or talk from orbit
+
+  #actionUndocked() {
+    return this.isDocked()
+      ? null
+      : {
+          success: /** @type {const} */ (false),
+          ...refusal('game.nav.notDocked'),
+        };
+  }
+
+  #checkUndocked() {
+    return this.isDocked()
+      ? null
+      : { valid: false, ...refusal('game.nav.notDocked') };
+  }
+
+  #offerUndocked() {
+    return this.isDocked()
+      ? null
+      : { available: false, ...refusal('game.nav.notDocked') };
   }
 
   // ========================================================================
@@ -2103,18 +2174,25 @@ export class GameCoordinator {
   // ========================================================================
 
   /** @type {MissionManager['validateAcceptMission']} */
-  validateAcceptMission(mission) {
-    return this.missionManager.validateAcceptMission(mission);
+  validateAcceptMission(missionId) {
+    return (
+      this.#checkUndocked() ??
+      this.missionManager.validateAcceptMission(missionId)
+    );
   }
 
   /** @type {MissionManager['acceptMission']} */
-  acceptMission(mission) {
-    return this.missionManager.acceptMission(mission);
+  acceptMission(missionId) {
+    return (
+      this.#actionUndocked() ?? this.missionManager.acceptMission(missionId)
+    );
   }
 
   /** @type {MissionManager['completeMission']} */
   completeMission(missionId) {
-    return this.missionManager.completeMission(missionId);
+    return (
+      this.#actionUndocked() ?? this.missionManager.completeMission(missionId)
+    );
   }
 
   // A favor is offered only when acceptFavor would take it
@@ -2123,7 +2201,7 @@ export class GameCoordinator {
     return (
       pending !== null &&
       this.debtManager.favorRefusal() === null &&
-      this.missionManager.validateAcceptMission(pending.mission).valid
+      this.missionManager.fitRefusal(pending.mission) === null
     );
   }
 
@@ -2157,7 +2235,9 @@ export class GameCoordinator {
 
   /** @type {MissionManager['getCompletableMissions']} */
   getCompletableMissions() {
-    return readOnlyView(this.missionManager.getCompletableMissions());
+    return readOnlyView(
+      this.isDocked() ? this.missionManager.getCompletableMissions() : []
+    );
   }
 
   getActiveMissions() {
@@ -2296,6 +2376,8 @@ export class GameCoordinator {
   enterPostCredits() {
     this.setNarrativeFlag('post_credits');
     this.resetNPCInteractions('yumi_delta_pavonis');
+    // The post-credits game is played at the colony's station
+    this.navigationManager.setDocked(true);
   }
 
   /**
@@ -2311,6 +2393,9 @@ export class GameCoordinator {
       this.requireState().meta?.victory
     ) {
       this.enterPostCredits();
+    } else {
+      // A save made while docked resumes in orbit, where the view starts
+      this.navigationManager.setDocked(false);
     }
     // Catches up saves from before an achievement existed
     this.checkAchievements();

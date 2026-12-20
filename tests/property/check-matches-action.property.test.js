@@ -388,8 +388,9 @@ describe('Property: check matches action', () => {
         fc.boolean(),
         fc.constantFrom('delivery', 'cargo_run', 'passenger'),
         fc.integer({ min: 1, max: 60 }),
+        fc.boolean(),
       ],
-      (activeCount, tanakaActive, duplicate, type, space) => {
+      (activeCount, tanakaActive, duplicate, type, space, listed) => {
         const game = createTestGame();
         const mission = {
           id: 'board_mission',
@@ -411,9 +412,10 @@ describe('Property: check matches action', () => {
             completedDay: null,
           };
         }
+        if (listed) game.state.missions.board.push(mission);
         return {
-          check: game.validateAcceptMission(mission),
-          result: game.acceptMission(mission),
+          check: game.validateAcceptMission(mission.id),
+          result: game.acceptMission(mission.id),
         };
       }
     );

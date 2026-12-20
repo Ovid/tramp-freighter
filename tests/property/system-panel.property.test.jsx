@@ -356,16 +356,8 @@ describe('Property: System Panel', () => {
       const onJumpStart = vi.fn();
       const onJumpComplete = vi.fn();
 
-      // Mock animation system with all required methods
-      const mockAnimationSystem = {
-        playJumpAnimation: vi.fn().mockResolvedValue(undefined),
-        animateJump: vi.fn().mockResolvedValue(undefined),
-        isLocked: vi.fn().mockReturnValue(false),
-        inputLockManager: {
-          isLocked: vi.fn().mockReturnValue(false),
-        },
-      };
-      game.setAnimationSystem(mockAnimationSystem);
+      // An animation that finishes at once
+      game.setJumpAnimator(vi.fn().mockResolvedValue(undefined));
 
       render(
         <GameProvider game={game}>

@@ -591,3 +591,29 @@ Possible fix: have the outcome carry the units actually stowed per good, and
 list them under Ship & Resources with a new catalog key in `en` and `fr`.
 
 Found during UAT of `ovid/architecture` on 2026-12-20.
+
+## Job board ids are not guaranteed unique
+
+Found while choosing a fix for an architecture flaw (2026-12-20). Board ids are
+`cargo_run_<day>_<n>` and `passenger_<day>_<n>`, with `n` drawn from
+`ID_SUFFIX_RANGE` (10,000) and no dedup step (`mission-generator.js:195, 303`;
+`constants.js:507`). Two same-type jobs on one board collide about once in
+10,000 pairs. On a collision, the panel's `key={mission.id}` repeats and
+accepting either job removes both from the board (`mission.js:180`).
+
+Possible fix: redraw the suffix while it matches an id already on the board.
+
+## Quest and favor actions reached from dialogue have no dock gate of their own
+
+Found while fixing architecture flaw F-6 (2026-12-20). Station business now
+refuses unless the ship is docked (`game.nav.notDocked`, gated in
+`GameCoordinator`). That covers the station panels' actions and their
+checks, NPC tips, loans and cargo storage, and the conversation itself
+(`startDialogue`, `selectDialogueChoice`). The actions that a conversation's
+choices run besides those (`advanceQuest`, `claimStageRewards`,
+`contributeSupply`, `resolveColeFavor`, `modifyColeRep`, `updateQuestData`)
+and their checks (`canAdvanceQuest`, `canContributeSupply`,
+`canOfferColeFavor`) are still public coordinator methods with no gate. They
+are safe today only because the conversation is. Some may also run away from
+a station, such as quest progress on arrival, so each needs checking before
+it is gated.

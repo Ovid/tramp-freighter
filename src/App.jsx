@@ -75,6 +75,7 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
+  const docked = useGameEvent(EVENT_NAMES.DOCKED_CHANGED);
   const locale = useLocale();
   const t = useT();
 
@@ -88,8 +89,6 @@ export default function App({ devMode = false }) {
     handleEncounterChoice,
     handleEncounterCrash,
     handleOutcomeContinue,
-    handleJumpStart: encounterJumpStart,
-    handleJumpComplete: encounterJumpComplete,
     registerSetViewMode,
   } = useEncounterOrchestration(game, notificationCtx);
 
@@ -100,7 +99,13 @@ export default function App({ devMode = false }) {
   );
   const mainRef = useRef(/** @type {HTMLElement|null} */ (null));
 
-  const [viewMode, setViewMode] = useState(VIEW_MODES.TITLE);
+  const [baseViewMode, setViewMode] = useState(VIEW_MODES.TITLE);
+  // The game owns docking, so the station is orbit with the ship docked: no
+  // path can show the station to a ship the game has not docked
+  const viewMode =
+    baseViewMode === VIEW_MODES.ORBIT && docked
+      ? VIEW_MODES.STATION
+      : baseViewMode;
   const [activePanel, setActivePanel] = useState(
     /** @type {string|null} */ (null)
   );
@@ -282,14 +287,11 @@ export default function App({ devMode = false }) {
       // TitleScreen has already reloaded the save
       game.resumeGame();
       // A reload during an encounter returns to it (no toast: the screen says
-      // it). A finished game returns to the colony, as the credits leave it.
-      if (game.getOpenEncounter()) {
-        setViewMode(VIEW_MODES.ENCOUNTER);
-      } else if (game.getNarrativeFlags().post_credits) {
-        setViewMode(VIEW_MODES.STATION);
-      } else {
-        setViewMode(VIEW_MODES.ORBIT);
-      }
+      // it). A finished game resumes docked at the colony, as the credits
+      // leave it.
+      setViewMode(
+        game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT
+      );
     }
   };
 
@@ -304,8 +306,7 @@ export default function App({ devMode = false }) {
 
   const handleDock = () => {
     if (viewMode === VIEW_MODES.STATION) {
-      // If currently in station mode, go back to orbit
-      setViewMode(VIEW_MODES.ORBIT);
+      game.undock();
       setActivePanel(null);
     } else {
       // If in orbit mode, go to station
@@ -316,7 +317,6 @@ export default function App({ devMode = false }) {
       if (showInfo && notices.gift) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
-      setViewMode(VIEW_MODES.STATION);
       // On mobile, dismiss the system panel since fullscreen panels can't
       // coexist. Desktop keeps it open (there's room for both).
       if (isMobile) {
@@ -330,7 +330,6 @@ export default function App({ devMode = false }) {
 
   const handleUndock = () => {
     game.undock();
-    setViewMode(VIEW_MODES.ORBIT);
     setActivePanel(null);
     setViewingSystemId(null);
   };
@@ -387,12 +386,10 @@ export default function App({ devMode = false }) {
     }
   };
 
-  // Close station menu immediately so user can see the animation.
-  // Keep selection ring visible during animation to show destination.
+  // The jump undocks the ship, which closes the station menu before the
+  // animation. Keep selection ring visible during animation to show destination.
   const handleJumpStart = () => {
-    setViewMode(VIEW_MODES.ORBIT);
     setActivePanel(null);
-    encounterJumpStart();
   };
 
   // After jump, deselect star so only current system indicator is visible.
@@ -401,7 +398,6 @@ export default function App({ devMode = false }) {
     if (starmapRef.current) {
       starmapRef.current.deselectStar();
     }
-    encounterJumpComplete();
   };
 
   // Narrative events are an overlay, not a view mode. The game queues them
@@ -427,8 +423,9 @@ export default function App({ devMode = false }) {
   };
 
   const handleCreditsComplete = useCallback(() => {
+    // Leaves the ship docked at the colony
     game.enterPostCredits();
-    setViewMode(VIEW_MODES.STATION);
+    setViewMode(VIEW_MODES.ORBIT);
   }, [game]);
 
   const handleReturnToTitle = () => {
@@ -678,7 +675,7 @@ export default function App({ devMode = false }) {
               {viewMode === VIEW_MODES.PAVONIS_RUN && (
                 <PavonisRun
                   onComplete={handlePavonisComplete}
-                  onCancel={() => setViewMode(VIEW_MODES.STATION)}
+                  onCancel={() => setViewMode(VIEW_MODES.ORBIT)}
                 />
               )}
 

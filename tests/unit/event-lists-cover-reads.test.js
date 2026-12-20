@@ -12,7 +12,10 @@ import {
   ABANDON_PREVIEW_EVENTS,
   MISSION_BOARD_EVENTS,
 } from '@game/state/managers/mission.js';
-import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
+import {
+  JUMPING_EVENTS,
+  PREVIEW_JUMP_EVENTS,
+} from '@game/state/managers/navigation.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
@@ -21,7 +24,7 @@ import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 /**
  * Each *_EVENTS list must name an event for every piece of state its getters
@@ -55,13 +58,6 @@ const NO_EVENT = {
   'world.narrativeEvents.flags':
     'set on arrival or in dialogue, never while a station panel is open',
   'meta.seed': 'fixed for the whole game',
-};
-
-// Reads a list's getters make without using them. NavigationManager's
-// getOwnState builds all three of its fields on each call, so a getter that
-// wants only currentSystem reads the other two as well.
-const READ_UNUSED = {
-  PREVIEW_JUMP_EVENTS: ['world.visitedSystems', 'player.pendingArrival'],
 };
 
 /** Records every state path read through the returned view */
@@ -186,14 +182,14 @@ const LISTS = {
   MISSION_BOARD_EVENTS: [
     MISSION_BOARD_EVENTS,
     (g) => {
-      g.validateAcceptMission(g.state.missions.board[0]);
+      g.validateAcceptMission(g.state.missions.board[0].id);
       g.getBoardBanDaysRemaining();
     },
   ],
   ABANDON_PREVIEW_EVENTS: [
     ABANDON_PREVIEW_EVENTS,
     (g) => g.previewAbandonMission(g.state.missions.active[0].id),
-    (g) => g.acceptMission(g.state.missions.board[0]),
+    (g) => acceptJob(g, g.state.missions.board[0]),
   ],
   COLE_FAVOR_PREVIEW_EVENTS: [
     COLE_FAVOR_PREVIEW_EVENTS,
@@ -203,6 +199,8 @@ const LISTS = {
     ACTIVE_EVENT_DISPLAY_EVENTS,
     (g) => g.getActiveEventForSystem(SOL),
   ],
+  // isJumping reads the coordinator's own flag, not game state
+  JUMPING_EVENTS: [JUMPING_EVENTS, (g) => g.isJumping()],
   PREVIEW_JUMP_EVENTS: [
     PREVIEW_JUMP_EVENTS,
     (g) => g.previewJump(g.getConnectedSystems(SOL)[0]),
@@ -269,10 +267,7 @@ describe('each event list covers the state its getters read', () => {
     const covered = coveredBy(game, list);
 
     const missing = readsOf(game, read).filter(
-      (path) =>
-        !under(path, covered) &&
-        !under(path, Object.keys(NO_EVENT)) &&
-        !(READ_UNUSED[name] ?? []).includes(path)
+      (path) => !under(path, covered) && !under(path, Object.keys(NO_EVENT))
     );
 
     expect(missing).toEqual([]);

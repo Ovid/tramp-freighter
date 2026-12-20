@@ -10,7 +10,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Slices with nested arrays or records. A change to how payloads are built
 // (copied, wrapped, frozen) must still hand subscribers a new value that
@@ -29,7 +29,7 @@ describe('useGameEvent sees changes to nested slices', () => {
       'acceptMission',
       EVENT_NAMES.MISSIONS_CHANGED,
       (g) => g.refreshMissionBoard(),
-      (g) => g.acceptMission(g.state.missions.board[0]),
+      (g) => acceptJob(g, g.state.missions.board[0]),
     ],
     [
       'modifyRep',

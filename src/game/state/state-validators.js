@@ -768,6 +768,8 @@ const isAbsentOr = (value, check) =>
  * @returns {value is number}
  */
 const isNumber = (value) => Number.isFinite(value);
+/** @param {unknown} value */
+const isBoolean = (value) => typeof value === 'boolean';
 
 /** @param {unknown} value */
 const isString = (value) => typeof value === 'string';
@@ -801,6 +803,20 @@ export const OPTIONAL_SAVE_FIELDS = [
     check: isNumber,
     problem: 'is not a number',
     fill: () => KARMA_CONFIG.INITIAL,
+  },
+  // Pre-docking-fee saves: never charge a fee for a jump made before it existed
+  {
+    path: 'player.pendingArrival',
+    check: isBoolean,
+    problem: 'is not a boolean',
+    fill: () => false,
+  },
+  // Saves from before the game tracked docking
+  {
+    path: 'player.docked',
+    check: isBoolean,
+    problem: 'is not a boolean',
+    fill: () => false,
   },
   {
     path: 'ship.quirks',
@@ -1393,11 +1409,6 @@ export function addStateDefaults(state, systemData, repairs) {
   ) {
     state.player.finance.debtClearedBonusGiven =
       state.player.debt === 0 && (state.player.finance.totalRepaid ?? 0) > 0;
-  }
-
-  // Pre-docking-fee saves: never charge a fee for a jump made before it existed
-  if (typeof state.player.pendingArrival !== 'boolean') {
-    state.player.pendingArrival = false;
   }
 
   return /** @type {GameState} */ (state);

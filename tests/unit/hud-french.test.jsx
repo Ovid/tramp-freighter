@@ -21,9 +21,6 @@ import { createRealGame } from '../test-utils.js';
 /** @param {import('react').ReactElement} ui */
 function renderFrench(ui, game = createRealGame()) {
   setLocale('fr');
-  game.setAnimationSystem({
-    inputLockManager: { isInputLocked: () => false },
-  });
   render(ui, { wrapper: createWrapper(game) });
   return game;
 }

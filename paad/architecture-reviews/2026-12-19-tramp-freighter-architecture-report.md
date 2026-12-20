@@ -185,6 +185,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The game state has no current-docked flag. The trade, refuel and repair checks never ask whether the ship is docked; only the view mode keeps those panels away from orbit, contrary to the CLAUDE.md rule that a gate belongs in the manager. `handleDock` leaves STATION without calling `game.undock()`, while `handleUndock` calls it. Skipping it changes nothing today, because nothing subscribes to `UNDOCKED`. Structural only.
 - **Evidence:** `src/App.jsx:307-311` (`handleDock`), `:333-338` (`handleUndock`); `src/game/state/managers/navigation.js:300-320` (`undock`, "Future: …"); `managers/trading.js:56-75` (`validateBuy`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Docking is game state: `player.docked`, owned by NavigationManager. `dock()` sets it and `undock()` clears it, and so does a jump, before its animation. The credits set it, and Continue clears it unless the game is past the credits, so a save made while docked still resumes in orbit. A `DOCKED_CHANGED` state event carries it. The App no longer sets a STATION mode: the station is orbit with the ship docked, so all six ways in and out (the report named two) follow the game, and the HUD toggle undocks like the close button. Station business refuses with `game.nav.notDocked` in the coordinator: trade, fence, refuel, repairs and free repair, upgrades, intel and rumors, Cole's loan and payments, job accept and complete, NPC tips, loans and storage, and the conversation itself. Each action's check refuses too, and the five panel event lists include the new event. The test helpers return a docked game. Actions that a conversation's choices run besides those went to `docs/backlog.md`.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** e2e34678
 
 ### [F-7] The game coordinator holds the Three.js animation system and gates jumps on it
 - **Category:** 3 Tight coupling (also 13)
@@ -192,6 +196,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** A React component injects the animation system into the coordinator. `executeJump` refuses only through `isAnimating()`, reaches two levels into the animation system for the input lock, and awaits the animation. The reference is a JSDoc-only type import, so `RENDER_IN_STATE` lint does not see it. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:101` (`this.animationSystem = null`), `:688-708` (`this.animationSystem?.inputLockManager?.isInputLocked()`), `:1086-1104` (`executeJump`); `src/features/navigation/StarMapCanvas.jsx:200, 355` (`game.setAnimationSystem`)
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The game owns whether a jump is in progress. The star map hands the coordinator a plain function that plays the animation (`setJumpAnimator`), not the animation system, and `executeJump` keeps its own `jumping` flag while it waits for that function, clearing it even when the animation throws. One `isJumping()` replaces `isInputLocked` and `isAnimating`, which reported the same window, so nothing outside the animation layer reads its fields. The animator's shape is the `JumpAnimator` type. One behaviour changed: a star map that unmounts mid-jump no longer drops the lock at once; the lock lasts until the animation settles, which it does on its own frames. No lint rule stops game state importing `@game/engine` (`RENDER_IN_STATE` covers only `@game/render-config`); with the reference gone there is nothing left for one to catch here.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** 97820e92
 
 ### [F-8] Jump and encounter timing depend on a UI-side calling order and on polling
 - **Category:** 27 Temporal coupling
@@ -199,6 +207,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The encounter reveal waits only if the caller ran `onJumpStart` before `executeJump`; the only caller does. No event announces the animation lock, so QuickAccessButtons polls it every 100 ms, and `useAnimationLock` returns a new object on every render to suit that one effect. Structural only.
 - **Evidence:** `src/hooks/useEncounterOrchestration.js:159-183`; `src/features/navigation/SystemPanel.jsx:172-178`; `src/features/hud/QuickAccessButtons.jsx:52-74` (`setInterval(..., ANIMATION_POLL_INTERVAL)`); `src/hooks/useAnimationLock.js:8-11` ("Returns a new object every render on purpose")
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** After F-7 the game owns whether a jump is in progress, and now marks it before the jump's state commit, where an encounter met on the jump opens. The encounter hook holds the encounter back while `game.isJumping()` is true and reveals it at the near-end point, or when the jump ends if that point never came, so no caller has to announce the jump first; the hook's `handleJumpStart`, `handleJumpComplete` and `jumpInProgressRef` are gone. A direct-data `JUMPING_CHANGED` event announces the start and end of a jump. QuickAccessButtons re-renders on it (the `JUMPING_EVENTS` list beside `isJumping`) and reads the getter, so the polling, `useAnimationLock` and `ANIMATION_POLL_INTERVAL` are gone. SystemPanel keeps `onJumpStart`/`onJumpComplete` for the App's panel and selection work.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** 95f7ccf8
 
 ### [F-9] `requireState()` returns the live, writable state root, and the ownership table leaves out a slice
 - **Category:** 17 No clear ownership of data
@@ -217,6 +229,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** For the State, Trading, Navigation, Events, Time, Danger and Debt managers, `getOwnState` builds a new wrapper on each call, so assigning a top-level key is silently lost. For Ship, NPC, Mission, Quest and others it returns the live slice. A grep found no lost write today. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js`: wrappers at `:127, 142-146, 201-205, 325-327, 340-342, 396-399, 633-636`; live slices at `:174, 182, 294, 500, 541, 552, 661`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Every `getOwnState` is now live. The seven managers whose slice is spread across the state tree (State, Trading, Navigation, Events, Time, Danger, Debt) get an object of get/set accessors over their state paths, built by the new `src/game/state/live-fields.js`, so assigning a field lands as it does for a single-object slice. The six setters that existed only to work around the lost writes (`setCurrentSystemPrices` on Trading, `setCurrentSystem`, `setPendingArrival`, `setActiveEvents`, `setDaysElapsed`, `setDebt`) are gone, and their callers assign through `getOwnState`. Navigation's cross-manager `setCurrentSystemPrices` stays. Reads are now lazy, so the `READ_UNUSED` exception in `event-lists-cover-reads.test.js` was deleted. The ownership comment in `capabilities.js` describes live fields. The test-utils debt wiring uses `liveFields` too.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** 716a7598
 
 ### [F-11] Capability objects do not describe what each manager actually uses
 - **Category:** 23 Dependency injection misuse (also 6, 31)

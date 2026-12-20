@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 /**
  * Integration tests for System Info accessibility when panels are open.
@@ -20,17 +20,6 @@ describe('System Info Accessible With Panels Open', () => {
 
   beforeEach(() => {
     game = createRealGame();
-
-    // Mock animation system to avoid errors
-    const mockAnimationSystem = {
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
   });
 
   afterEach(() => {
@@ -38,16 +27,8 @@ describe('System Info Accessible With Panels Open', () => {
   });
 
   it('should allow System Info callback to be triggered when animation is running', () => {
-    // Set animation to running
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
@@ -138,16 +119,8 @@ describe('System Info Accessible With Panels Open', () => {
   });
 
   it('should allow System Info to be clicked when Dock is disabled due to animation', () => {
-    // Set animation to running
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
@@ -200,27 +173,17 @@ describe('System Info Accessible With Panels Open', () => {
     rerender(<QuickAccessButtons onSystemInfo={mockOnSystemInfo} />);
     expect(systemInfoBtn).not.toBeDisabled();
 
-    // Start animation
+    // Start a jump back to Sol
+    /** @type {() => Promise<unknown>} */
+    let finish = async () => {};
     await act(async () => {
-      const mockAnimationSystem = {
-        isAnimating: true,
-        inputLockManager: {
-          isInputLocked: vi.fn(() => true),
-          lock: vi.fn(),
-          unlock: vi.fn(),
-        },
-      };
-      game.setAnimationSystem(mockAnimationSystem);
+      finish = holdJump(game, 0);
     });
     rerender(<QuickAccessButtons onSystemInfo={mockOnSystemInfo} />);
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Stop animation
-    await act(async () => {
-      const mockAnimationSystem = game.animationSystem;
-      mockAnimationSystem.isAnimating = false;
-      mockAnimationSystem.inputLockManager.isInputLocked.mockReturnValue(false);
-    });
+    await act(finish);
     rerender(<QuickAccessButtons onSystemInfo={mockOnSystemInfo} />);
     expect(systemInfoBtn).not.toBeDisabled();
 

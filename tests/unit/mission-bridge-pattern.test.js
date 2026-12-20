@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Bridge Pattern', () => {
   let manager;
@@ -14,7 +14,7 @@ describe('Mission Bridge Pattern', () => {
       emitted = data;
     });
 
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'test_bridge',
       type: 'delivery',
       title: 'Bridge Test',
@@ -33,7 +33,7 @@ describe('Mission Bridge Pattern', () => {
   });
 
   it('should emit missionsChanged when mission is completed', () => {
-    manager.acceptMission({
+    acceptJob(manager, {
       id: 'test_bridge_complete',
       type: 'delivery',
       requirements: {

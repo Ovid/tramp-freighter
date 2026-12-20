@@ -4,6 +4,7 @@ import {
   createTestGame,
   TEST_STAR_DATA,
   TEST_WORMHOLE_DATA,
+  acceptJob,
 } from '../test-utils.js';
 import { generatePassengerMission } from '../../src/game/mission-generator.js';
 
@@ -24,7 +25,7 @@ describe('Passenger Mission Lifecycle', () => {
     );
 
     // Accept the mission
-    const acceptResult = manager.acceptMission(mission);
+    const acceptResult = acceptJob(manager, mission);
     expect(acceptResult.success).toBe(true);
 
     // Verify passenger is on the active mission
@@ -76,7 +77,7 @@ describe('Passenger Mission Lifecycle', () => {
       },
     ];
 
-    const result = manager.acceptMission(mission);
+    const result = acceptJob(manager, mission);
     expect(result.success).toBe(false);
     expect(result.reason).toContain('cargo space');
   });
@@ -91,7 +92,7 @@ describe('Passenger Mission Lifecycle', () => {
       () => 0.7
     );
 
-    manager.acceptMission(mission);
+    acceptJob(manager, mission);
     const state = manager.state;
 
     // Multiple negative events — scientist has speed:0.5, comfort:0.3, safety:0.2

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame, createRealGame } from '../test-utils.js';
+import { createTestGame, createRealGame, acceptJob } from '../test-utils.js';
 
 describe('removeRestrictedCargo', () => {
   let gsm;
@@ -101,7 +101,7 @@ describe('applyEncounterOutcome: restrictedGoodsConfiscated', () => {
       penalties: {},
       missionCargo: { good: 'unmarked_crates', quantity: 2 },
     };
-    gsm.acceptMission(mission);
+    acceptJob(gsm, mission);
 
     gsm.applyEncounterOutcome({
       costs: { restrictedGoodsConfiscated: true },
