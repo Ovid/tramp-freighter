@@ -24,7 +24,7 @@ export class TimeManager extends BaseManager {
    */
   updateTime(newDays) {
     const oldDays = this.capabilities.getOwnState().daysElapsed;
-    this.capabilities.setDaysElapsed(newDays);
+    this.capabilities.getOwnState().daysElapsed = newDays;
 
     if (newDays > oldDays) {
       const daysPassed = newDays - oldDays;

@@ -112,7 +112,7 @@ export class NavigationManager extends BaseManager {
         this.capabilities.getDaysElapsed() + validation.jumpTime
       );
       this.updateLocation(targetSystemId);
-      this.capabilities.setPendingArrival(true);
+      this.capabilities.getOwnState().pendingArrival = true;
 
       const worn = NavigationSystem.applyJumpDegradation(
         ship,
@@ -157,7 +157,7 @@ export class NavigationManager extends BaseManager {
       );
     }
 
-    this.capabilities.setCurrentSystem(newSystemId);
+    this.capabilities.getOwnState().currentSystem = newSystemId;
 
     // Track exploration progress for future features (price discovery, missions)
     const { visitedSystems } = this.capabilities.getOwnState();
@@ -285,7 +285,7 @@ export class NavigationManager extends BaseManager {
 
   // Fees and gifts happen once per jump, not once per click of Dock
   processArrival() {
-    this.capabilities.setPendingArrival(false);
+    this.capabilities.getOwnState().pendingArrival = false;
     const { currentSystem } = this.capabilities.getOwnState();
     const { discount, npcName } =
       this.capabilities.getBestServiceDiscount('docking');

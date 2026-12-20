@@ -1,6 +1,7 @@
 'use strict';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { liveFields } from '@game/state/live-fields.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
@@ -98,10 +99,11 @@ export function setQuestStage(game, questId, stage) {
  */
 export function buildDebtCapabilities(gsm) {
   return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
+    getOwnState: () =>
+      liveFields(() => gsm.state, {
+        debt: 'player.debt',
+        finance: 'player.finance',
+      }),
     getDaysElapsed: () => gsm.state.player.daysElapsed,
     getGameSeed: () => gsm.state.meta?.seed ?? '',
     getCredits: () => gsm.state.player.credits,
@@ -111,9 +113,6 @@ export function buildDebtCapabilities(gsm) {
     startOfferedJob: (mission) => gsm.missionManager.startOfferedJob(mission),
     getServiceDiscount: (npcId, serviceType) =>
       gsm.getServiceDiscount(npcId, serviceType),
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
     updateCredits: (value) => {
       gsm.state.player.credits = value;
     },

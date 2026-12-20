@@ -217,6 +217,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** For the State, Trading, Navigation, Events, Time, Danger and Debt managers, `getOwnState` builds a new wrapper on each call, so assigning a top-level key is silently lost. For Ship, NPC, Mission, Quest and others it returns the live slice. A grep found no lost write today. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js`: wrappers at `:127, 142-146, 201-205, 325-327, 340-342, 396-399, 633-636`; live slices at `:174, 182, 294, 500, 541, 552, 661`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Every `getOwnState` is now live. The seven managers whose slice is spread across the state tree (State, Trading, Navigation, Events, Time, Danger, Debt) get an object of get/set accessors over their state paths, built by the new `src/game/state/live-fields.js`, so assigning a field lands as it does for a single-object slice. The six setters that existed only to work around the lost writes (`setCurrentSystemPrices` on Trading, `setCurrentSystem`, `setPendingArrival`, `setActiveEvents`, `setDaysElapsed`, `setDebt`) are gone, and their callers assign through `getOwnState`. Navigation's cross-manager `setCurrentSystemPrices` stays. Reads are now lazy, so the `READ_UNUSED` exception in `event-lists-cover-reads.test.js` was deleted. The ownership comment in `capabilities.js` describes live fields. The test-utils debt wiring uses `liveFields` too.
+- **Status date:** 2026-12-20 UTC
 
 ### [F-11] Capability objects do not describe what each manager actually uses
 - **Category:** 23 Dependency injection misuse (also 6, 31)

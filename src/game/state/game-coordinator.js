@@ -17,6 +17,7 @@ import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
+import { liveFields } from './live-fields.js';
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
 import { DangerManager } from './managers/danger.js';
@@ -97,6 +98,8 @@ export class GameCoordinator {
     const readState = () => readOnlyView(this.state);
     // For managers that only run during a game: no state there is a bug
     const requireView = () => readOnlyView(this.requireState());
+    // The writable root, only for building a manager's own fields
+    const root = () => this.requireState();
 
     this.lastUnexpectedErrorAt = -Infinity;
 
@@ -111,7 +114,7 @@ export class GameCoordinator {
       },
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
-      getOwnState: () => ({ stats: this.requireState().stats }),
+      getOwnState: () => liveFields(root, { stats: 'stats' }),
       getState: readState,
       emit: (...args) => this.emit(...args),
       markDirty: () => this.markDirty(),
@@ -126,14 +129,12 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
     });
     this.tradingManager = new TradingManager({
-      getOwnState: () => ({
-        priceKnowledge: this.requireState().world.priceKnowledge,
-        marketConditions: this.requireState().world.marketConditions,
-        currentSystemPrices: this.requireState().world.currentSystemPrices,
-      }),
-      setCurrentSystemPrices: (prices) => {
-        this.requireState().world.currentSystemPrices = prices;
-      },
+      getOwnState: () =>
+        liveFields(root, {
+          priceKnowledge: 'world.priceKnowledge',
+          marketConditions: 'world.marketConditions',
+          currentSystemPrices: 'world.currentSystemPrices',
+        }),
       getCredits: () => this.requireState().player.credits,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
@@ -186,17 +187,12 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.navigationManager = new NavigationManager({
-      getOwnState: () => ({
-        currentSystem: this.requireState().player.currentSystem,
-        visitedSystems: this.requireState().world.visitedSystems,
-        pendingArrival: this.requireState().player.pendingArrival,
-      }),
-      setCurrentSystem: (systemId) => {
-        this.requireState().player.currentSystem = systemId;
-      },
-      setPendingArrival: (value) => {
-        this.requireState().player.pendingArrival = value;
-      },
+      getOwnState: () =>
+        liveFields(root, {
+          currentSystem: 'player.currentSystem',
+          visitedSystems: 'world.visitedSystems',
+          pendingArrival: 'player.pendingArrival',
+        }),
       // DangerManager is built later; the arrow reads it only once called
       hasOpenEncounter: () => this.dangerManager.getOpenEncounter() !== null,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
@@ -309,12 +305,8 @@ export class GameCoordinator {
       ),
     });
     this.eventsManager = new EventsManager({
-      getOwnState: () => ({
-        activeEvents: this.requireState().world.activeEvents,
-      }),
-      setActiveEvents: (events) => {
-        this.requireState().world.activeEvents = events;
-      },
+      getOwnState: () =>
+        liveFields(root, { activeEvents: 'world.activeEvents' }),
       getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       getMarketConditions: () => this.requireState().world.marketConditions,
       getGameSeed: () => this.requireState().meta.seed,
@@ -324,12 +316,8 @@ export class GameCoordinator {
       wormholeData: this.wormholeData,
     });
     this.timeManager = new TimeManager({
-      getOwnState: () => ({
-        daysElapsed: this.requireState().player.daysElapsed,
-      }),
-      setDaysElapsed: (newDays) => {
-        this.requireState().player.daysElapsed = newDays;
-      },
+      getOwnState: () =>
+        liveFields(root, { daysElapsed: 'player.daysElapsed' }),
       incrementPriceKnowledgeStaleness: (days) =>
         this.tradingManager.incrementPriceKnowledgeStaleness(days),
       cleanupOldIntelligence: () =>
@@ -379,10 +367,11 @@ export class GameCoordinator {
       setKarma: (value) => {
         this.requireState().player.karma = value;
       },
-      getOwnState: () => ({
-        factions: this.requireState().player.factions,
-        dangerFlags: this.requireState().world.dangerFlags,
-      }),
+      getOwnState: () =>
+        liveFields(root, {
+          factions: 'player.factions',
+          dangerFlags: 'world.dangerFlags',
+        }),
       getOpenEncounter: () => this.requireState().world.openEncounter,
       setOpenEncounter: (value) => {
         this.requireState().world.openEncounter = value;
@@ -605,10 +594,8 @@ export class GameCoordinator {
     });
     /** @type {DebtManager} */
     this.debtManager = new DebtManager({
-      getOwnState: () => ({
-        debt: this.requireState().player.debt,
-        finance: this.requireState().player.finance,
-      }),
+      getOwnState: () =>
+        liveFields(root, { debt: 'player.debt', finance: 'player.finance' }),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,
@@ -617,9 +604,6 @@ export class GameCoordinator {
       getActiveMissions: () => this.missionManager.getActiveMissions(),
       startOfferedJob: (mission) =>
         this.missionManager.startOfferedJob(mission),
-      setDebt: (amount) => {
-        this.requireState().player.debt = amount;
-      },
       getServiceDiscount: (npcId, serviceType) =>
         this.npcManager.getServiceDiscount(npcId, serviceType),
       updateCredits: (value) => this.stateManager.updateCredits(value),

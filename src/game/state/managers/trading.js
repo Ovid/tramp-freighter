@@ -413,7 +413,7 @@ export class TradingManager extends BaseManager {
    * @param {Record<string, number>} prices - Price per commodity
    */
   setCurrentSystemPrices(prices) {
-    this.capabilities.setCurrentSystemPrices(prices);
+    this.capabilities.getOwnState().currentSystemPrices = prices;
   }
 
   /**

@@ -41,7 +41,7 @@ export class DebtManager extends BaseManager {
    * @param {number} newDebt - New debt amount
    */
   updateDebt(newDebt) {
-    this.capabilities.setDebt(newDebt);
+    this.capabilities.getOwnState().debt = newDebt;
     this.capabilities.emit(EVENT_NAMES.DEBT_CHANGED, newDebt);
     this.capabilities.markDirty();
   }

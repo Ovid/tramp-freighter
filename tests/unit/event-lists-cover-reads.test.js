@@ -57,13 +57,6 @@ const NO_EVENT = {
   'meta.seed': 'fixed for the whole game',
 };
 
-// Reads a list's getters make without using them. NavigationManager's
-// getOwnState builds all three of its fields on each call, so a getter that
-// wants only currentSystem reads the other two as well.
-const READ_UNUSED = {
-  PREVIEW_JUMP_EVENTS: ['world.visitedSystems', 'player.pendingArrival'],
-};
-
 /** Records every state path read through the returned view */
 function track(root, reads) {
   const wrap = (obj, path) =>
@@ -269,10 +262,7 @@ describe('each event list covers the state its getters read', () => {
     const covered = coveredBy(game, list);
 
     const missing = readsOf(game, read).filter(
-      (path) =>
-        !under(path, covered) &&
-        !under(path, Object.keys(NO_EVENT)) &&
-        !(READ_UNUSED[name] ?? []).includes(path)
+      (path) => !under(path, covered) && !under(path, Object.keys(NO_EVENT))
     );
 
     expect(missing).toEqual([]);
