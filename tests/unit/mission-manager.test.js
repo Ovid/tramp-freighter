@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { missionText } from '@game/mission-text.js';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 import {
   PASSENGER_CONFIG,
   COLE_DEBT_CONFIG,
@@ -40,7 +40,7 @@ describe('MissionManager', () => {
     };
 
     it('should accept a mission and add it to active missions', () => {
-      const result = gsm.acceptMission(testMission);
+      const result = acceptJob(gsm, testMission);
 
       expect(result.success).toBe(true);
       const state = gsm.state;
@@ -52,10 +52,10 @@ describe('MissionManager', () => {
 
     it('should reject mission when max active missions reached', () => {
       for (let i = 0; i < 3; i++) {
-        gsm.acceptMission({ ...testMission, id: `mission_${i}` });
+        acceptJob(gsm, { ...testMission, id: `mission_${i}` });
       }
 
-      const result = gsm.acceptMission({
+      const result = acceptJob(gsm, {
         ...testMission,
         id: 'mission_overflow',
       });
@@ -65,21 +65,18 @@ describe('MissionManager', () => {
 
     it('validateAcceptMission refuses, without accepting, at the mission limit', () => {
       for (let i = 0; i < MISSION_CONFIG.MAX_ACTIVE; i++) {
-        gsm.acceptMission({ ...testMission, id: `mission_${i}` });
+        acceptJob(gsm, { ...testMission, id: `mission_${i}` });
       }
 
-      const check = gsm.validateAcceptMission({
-        ...testMission,
-        id: 'mission_overflow',
-      });
+      const check = gsm.validateAcceptMission('mission_overflow');
       expect(check.valid).toBe(false);
       expect(check.reason).toContain('maximum');
       expect(gsm.state.missions.active).toHaveLength(MISSION_CONFIG.MAX_ACTIVE);
     });
 
     it('should reject duplicate mission', () => {
-      gsm.acceptMission(testMission);
-      const result = gsm.acceptMission(testMission);
+      acceptJob(gsm, testMission);
+      const result = acceptJob(gsm, testMission);
       expect(result.success).toBe(false);
       expect(result.reason).toContain('already');
     });
@@ -90,7 +87,7 @@ describe('MissionManager', () => {
         emitted = data;
       });
 
-      gsm.acceptMission(testMission);
+      acceptJob(gsm, testMission);
 
       expect(emitted).not.toBeNull();
       expect(emitted.active).toHaveLength(1);
@@ -99,7 +96,7 @@ describe('MissionManager', () => {
     it('should return active missions list', () => {
       expect(gsm.getActiveMissions()).toEqual([]);
 
-      gsm.acceptMission(testMission);
+      acceptJob(gsm, testMission);
       expect(gsm.getActiveMissions()).toHaveLength(1);
     });
 
@@ -114,7 +111,7 @@ describe('MissionManager', () => {
         },
       ];
 
-      gsm.acceptMission(testMission);
+      acceptJob(gsm, testMission);
 
       expect(state.missions.board).toHaveLength(1);
       expect(state.missions.board[0].id).toBe('other_mission');
@@ -125,7 +122,6 @@ describe('MissionManager', () => {
         { good: 'grain', qty: gsm.state.ship.cargoCapacity, buyPrice: 10 },
       ];
       gsm.state.missions.active = [];
-      gsm.state.missions.board = [{ id: 'cargo-run-1' }];
 
       const mission = {
         id: 'cargo-run-1',
@@ -135,7 +131,7 @@ describe('MissionManager', () => {
         rewards: { credits: 500 },
       };
 
-      const result = gsm.missionManager.acceptMission(mission);
+      const result = acceptJob(gsm, mission);
       expect(result.success).toBe(false);
       expect(result.reason).toBe(
         `Not enough cargo space for job cargo: need 5, ${gsm.getCargoRemaining()} available.`
@@ -145,7 +141,6 @@ describe('MissionManager', () => {
     it('accepts cargo run mission when sufficient cargo space and places cargo in hold', () => {
       gsm.state.ship.cargo = [];
       gsm.state.missions.active = [];
-      gsm.state.missions.board = [{ id: 'cargo-run-2' }];
 
       const mission = {
         id: 'cargo-run-2',
@@ -155,7 +150,7 @@ describe('MissionManager', () => {
         rewards: { credits: 500 },
       };
 
-      const result = gsm.missionManager.acceptMission(mission);
+      const result = acceptJob(gsm, mission);
       expect(result.success).toBe(true);
       expect(gsm.state.ship.cargo).toHaveLength(1);
       expect(gsm.state.ship.cargo[0]).toEqual({

@@ -615,7 +615,8 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getActiveMissions: () => this.missionManager.getActiveMissions(),
-      acceptMission: (mission) => this.missionManager.acceptMission(mission),
+      startOfferedJob: (mission) =>
+        this.missionManager.startOfferedJob(mission),
       setDebt: (amount) => {
         this.requireState().player.debt = amount;
       },
@@ -2103,13 +2104,13 @@ export class GameCoordinator {
   // ========================================================================
 
   /** @type {MissionManager['validateAcceptMission']} */
-  validateAcceptMission(mission) {
-    return this.missionManager.validateAcceptMission(mission);
+  validateAcceptMission(missionId) {
+    return this.missionManager.validateAcceptMission(missionId);
   }
 
   /** @type {MissionManager['acceptMission']} */
-  acceptMission(mission) {
-    return this.missionManager.acceptMission(mission);
+  acceptMission(missionId) {
+    return this.missionManager.acceptMission(missionId);
   }
 
   /** @type {MissionManager['completeMission']} */
@@ -2123,7 +2124,7 @@ export class GameCoordinator {
     return (
       pending !== null &&
       this.debtManager.favorRefusal() === null &&
-      this.missionManager.validateAcceptMission(pending.mission).valid
+      this.missionManager.fitRefusal(pending.mission) === null
     );
   }
 

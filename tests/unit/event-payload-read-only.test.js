@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Subscribers get the slice, not the right to change it: a write to any
 // payload, at any depth, throws instead of reaching game state.
@@ -19,7 +19,7 @@ describe('event payloads are read-only', () => {
       }
     });
 
-    game.acceptMission(game.state.missions.board[0]);
+    acceptJob(game, game.state.missions.board[0]);
 
     expect(caught).toBeInstanceOf(TypeError);
     expect(game.state.missions.active).toHaveLength(1);

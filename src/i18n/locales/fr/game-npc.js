@@ -5,6 +5,8 @@ const FR = {
   'game.mission.maxActive':
     'Vous avez atteint le nombre maximal de missions actives.',
   'game.mission.alreadyActive': 'Cette mission est déjà en cours.',
+  'game.mission.notOnBoard':
+    'Cette mission n’est plus au tableau des missions.',
   'game.mission.noRoomForPassenger':
     'Pas assez de place en soute pour ce passager : {need} requis, {available} disponible(s).',
   'game.mission.noRoomForCargo':

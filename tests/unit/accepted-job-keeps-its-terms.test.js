@@ -38,7 +38,7 @@ describe('an accepted job', () => {
     const [listed] = game.getState().missions.board;
     const day = game.getPlayer().daysElapsed;
 
-    expect(game.acceptMission(listed).success).toBe(true);
+    expect(game.acceptMission(listed.id).success).toBe(true);
 
     const active = activeCopyOf(game, listed);
     expect(terms(active)).toEqual(terms(listed));

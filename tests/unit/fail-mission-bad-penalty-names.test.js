@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 // Failing is the only way a job leaves, so an unknown name in a stale save's
 // failure penalty is skipped rather than stopping the failure partway.
@@ -8,7 +8,7 @@ describe('failing a job whose penalty names an unknown NPC or faction', () => {
 
   /** @param {string} id */
   const acceptStaleJob = (id) =>
-    game.acceptMission({
+    acceptJob(game, {
       id,
       type: 'delivery',
       title: `Job ${id}`,

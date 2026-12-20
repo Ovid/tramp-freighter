@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 import { MISSION_CONFIG } from '../../src/game/constants.js';
 
 describe('Tanaka quest mission slot', () => {
@@ -52,7 +52,8 @@ describe('Tanaka quest mission slot', () => {
       type: 'delivery',
       requirements: { deadline: 10, destination: 5 },
     };
-    expect(game.validateAcceptMission(mission).valid).toBe(true);
+    state.missions.board.push(mission);
+    expect(game.validateAcceptMission(mission.id).valid).toBe(true);
 
     state.quests.tanaka = {
       stage: 1,
@@ -60,7 +61,7 @@ describe('Tanaka quest mission slot', () => {
       startedDay: 0,
       completedDay: null,
     };
-    expect(game.validateAcceptMission(mission).valid).toBe(false);
+    expect(game.validateAcceptMission(mission.id).valid).toBe(false);
   });
 
   // The board lists only jobs, so a full count needs the quest named
@@ -76,11 +77,7 @@ describe('Tanaka quest mission slot', () => {
       startedDay: 0,
       completedDay: null,
     };
-    const { reason } = game.validateAcceptMission({
-      id: 'board_mission',
-      type: 'delivery',
-      requirements: { deadline: 10, destination: 5 },
-    });
+    const { reason } = game.validateAcceptMission('board_mission');
     expect(reason).toMatch(/Tanaka/);
   });
 
@@ -113,7 +110,7 @@ describe('Tanaka quest mission slot', () => {
       },
     ];
 
-    const result = game.acceptMission({
+    const result = acceptJob(game, {
       id: 'test3',
       type: 'delivery',
       title: 'Test 3',

@@ -88,7 +88,7 @@ export function MissionBoardPanel({ onClose }) {
 
   /** @param {import('@game/state/game-state').Mission} mission */
   const handleAccept = (mission) => {
-    const result = game.acceptMission(mission);
+    const result = game.acceptMission(mission.id);
     if (!result.success) {
       setFeedback(result);
     } else {
@@ -118,7 +118,7 @@ export function MissionBoardPanel({ onClose }) {
       )}
       <div className={styles.missionList}>
         {missions.board.map((mission) => {
-          const check = game.validateAcceptMission(mission);
+          const check = game.validateAcceptMission(mission.id);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
           const route = routeIndicators[mission.id];

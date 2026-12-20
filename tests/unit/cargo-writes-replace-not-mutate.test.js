@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 // Cargo has one owner. Writers hand it a new hold instead of editing the one
@@ -45,7 +45,7 @@ describe('Cargo writes replace the hold instead of editing it', () => {
     expect(game.moveToHiddenCargo(0, 1).success).toBe(true);
     expect(game.moveToRegularCargo(0, 2).success).toBe(true);
     expect(game.removeCargoForMission('ore', 6).success).toBe(true);
-    const accepted = game.acceptMission({
+    const accepted = acceptJob(game, {
       id: 'run',
       type: 'delivery',
       title: 'Run',

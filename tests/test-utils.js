@@ -108,7 +108,7 @@ export function buildDebtCapabilities(gsm) {
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,
     getActiveMissions: () => gsm.state.missions?.active ?? [],
-    acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
+    startOfferedJob: (mission) => gsm.missionManager.startOfferedJob(mission),
     getServiceDiscount: (npcId, serviceType) =>
       gsm.getServiceDiscount(npcId, serviceType),
     setDebt: (amount) => {
@@ -127,6 +127,19 @@ export function buildDebtCapabilities(gsm) {
     starData: gsm.starData,
     wormholeData: gsm.wormholeData,
   };
+}
+
+/**
+ * Lists `mission` on the board, unless a job with its id is there already,
+ * and accepts it by id the way the board's Accept does.
+ *
+ * @param {GameCoordinator} game
+ * @param {import('@game/state/game-state').Mission} mission
+ */
+export function acceptJob(game, mission) {
+  const { board } = game.state.missions;
+  if (!board.some((m) => m.id === mission.id)) board.push(mission);
+  return game.acceptMission(mission.id);
 }
 
 const MAX_FAVOR_DAYS = 200;

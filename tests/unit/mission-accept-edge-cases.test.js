@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('MissionManager acceptMission edge cases', () => {
   let gsm;
@@ -22,7 +22,7 @@ describe('MissionManager acceptMission edge cases', () => {
       requirements: { cargoSpace: 5, destination: 4, deadline: 10 },
       rewards: { credits: 500 },
     };
-    const result = gsm.missionManager.acceptMission(mission);
+    const result = acceptJob(gsm, mission);
     expect(result.success).toBe(false);
     expect(result.reason).toContain('cargo space');
   });
@@ -36,7 +36,7 @@ describe('MissionManager acceptMission edge cases', () => {
       requirements: { destination: 4, deadline: 10 },
       rewards: { credits: 500 },
     };
-    const result = gsm.missionManager.acceptMission(mission);
+    const result = acceptJob(gsm, mission);
     expect(result.success).toBe(false);
     expect(result.reason).toContain('cargo space');
   });
@@ -52,7 +52,7 @@ describe('MissionManager acceptMission edge cases', () => {
     };
     gsm.state.ship.cargo = [];
     gsm.state.missions.board = [mission];
-    const result = gsm.missionManager.acceptMission(mission);
+    const result = acceptJob(gsm, mission);
     expect(result.success).toBe(true);
     expect(gsm.state.ship.cargo).toHaveLength(1);
     expect(gsm.state.ship.cargo[0].good).toBe('ore');
@@ -73,7 +73,7 @@ describe('MissionManager acceptMission edge cases', () => {
     };
     gsm.state.ship.cargo = [];
     gsm.state.missions.board = [mission];
-    gsm.missionManager.acceptMission(mission);
+    acceptJob(gsm, mission);
     const cargoChangedCalls = emitSpy.mock.calls.filter(
       (call) => call[0] === 'cargoChanged'
     );

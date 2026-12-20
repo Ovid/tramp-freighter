@@ -21,7 +21,7 @@ import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 /**
  * Each *_EVENTS list must name an event for every piece of state its getters
@@ -186,14 +186,14 @@ const LISTS = {
   MISSION_BOARD_EVENTS: [
     MISSION_BOARD_EVENTS,
     (g) => {
-      g.validateAcceptMission(g.state.missions.board[0]);
+      g.validateAcceptMission(g.state.missions.board[0].id);
       g.getBoardBanDaysRemaining();
     },
   ],
   ABANDON_PREVIEW_EVENTS: [
     ABANDON_PREVIEW_EVENTS,
     (g) => g.previewAbandonMission(g.state.missions.active[0].id),
-    (g) => g.acceptMission(g.state.missions.board[0]),
+    (g) => acceptJob(g, g.state.missions.board[0]),
   ],
   COLE_FAVOR_PREVIEW_EVENTS: [
     COLE_FAVOR_PREVIEW_EVENTS,

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Flow Integration', () => {
   let manager;
@@ -15,7 +15,7 @@ describe('Mission Flow Integration', () => {
 
     // 2. Accept first non-passenger mission (passenger missions use satisfaction-based payment)
     const mission = board.find((m) => m.type !== 'passenger') || board[0];
-    const acceptResult = manager.acceptMission(mission);
+    const acceptResult = acceptJob(manager, mission);
     expect(acceptResult.success).toBe(true);
     expect(manager.getActiveMissions()).toHaveLength(1);
 
@@ -52,7 +52,7 @@ describe('Mission Flow Integration', () => {
 
   it('should handle mission abandonment flow', () => {
     const board = manager.refreshMissionBoard();
-    manager.acceptMission(board[0]);
+    acceptJob(manager, board[0]);
     expect(manager.getActiveMissions()).toHaveLength(1);
 
     const result = manager.abandonMission(board[0].id);
@@ -63,7 +63,7 @@ describe('Mission Flow Integration', () => {
 
   it('should handle mission deadline expiry flow', () => {
     const board = manager.refreshMissionBoard();
-    manager.acceptMission(board[0]);
+    acceptJob(manager, board[0]);
 
     const activeMission = manager.getActiveMissions()[0];
     manager.updateTime(activeMission.deadlineDay + 1);

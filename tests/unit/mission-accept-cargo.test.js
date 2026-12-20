@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('MissionManager.acceptMission – cargo run cargo placement', () => {
   let manager;
@@ -21,7 +21,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
       penalties: { failure: {} },
     };
 
-    const result = manager.acceptMission(mission);
+    const result = acceptJob(manager, mission);
 
     expect(result.success).toBe(true);
     const state = manager.state;
@@ -53,7 +53,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
       penalties: { failure: {} },
     };
 
-    const result = manager.acceptMission(mission);
+    const result = acceptJob(manager, mission);
 
     expect(result.success).toBe(false);
     expect(result.reason).toMatch(/cargo space/i);
@@ -71,7 +71,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
       penalties: { failure: {} },
     };
 
-    const result = manager.acceptMission(mission);
+    const result = acceptJob(manager, mission);
 
     expect(result.success).toBe(true);
     expect(state.ship.cargo).toHaveLength(cargoBefore);

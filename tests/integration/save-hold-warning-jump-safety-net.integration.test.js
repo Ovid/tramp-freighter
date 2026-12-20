@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { SOL_SYSTEM_ID } from '@game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Pins behaviour that structural changes to finance defaults, the save
 // check's encounter list, hold writes, manager warnings and the jump's
@@ -105,7 +105,7 @@ describe('save and play safety net', () => {
       expect(game.buyGood('grain', BUY_QTY).success).toBe(true);
       expect(game.sellGood(0, SELL_QTY).success).toBe(true);
       expect(
-        game.acceptMission({
+        acceptJob(game, {
           id: 'safety_net_job',
           type: 'delivery',
           title: 'Safety net job',

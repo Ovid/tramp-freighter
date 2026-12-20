@@ -23,7 +23,7 @@ describe('mission board full refusal', () => {
   it('refuses a job when the player holds the most allowed', () => {
     fillActive(game, MISSION_CONFIG.MAX_ACTIVE);
 
-    const result = game.validateAcceptMission({ id: 'new-job' });
+    const result = game.validateAcceptMission('new-job');
 
     expect(result.valid).toBe(false);
     expect(result.reason).toBe(t('game.mission.maxActive'));
@@ -33,7 +33,7 @@ describe('mission board full refusal', () => {
     setQuestStage(game, 'tanaka', 1);
     fillActive(game, MISSION_CONFIG.MAX_ACTIVE - 1);
 
-    const result = game.validateAcceptMission({ id: 'new-job' });
+    const result = game.validateAcceptMission('new-job');
 
     expect(result.valid).toBe(false);
     expect(result.reason).toBe(t('game.mission.maxActiveWithTanaka'));

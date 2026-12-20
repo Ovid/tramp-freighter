@@ -26,7 +26,7 @@ describe('Cole favor missions', () => {
   it("completes Mr. Lisle's job at the destination", () => {
     const game = createRealGame();
     const mission = coleFavorMission(game, 'cole_passenger');
-    expect(game.acceptMission(mission).success).toBe(true);
+    expect(game.missionManager.startOfferedJob(mission).success).toBe(true);
 
     game.state.player.currentSystem = mission.requirements.destination;
     const result = game.completeMission(mission.id);

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { acceptJob } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { createDefaultMissionState } from '@game/state/state-validators.js';
@@ -68,7 +69,7 @@ describe('save loading compatibility', () => {
     expect(game.buyGood('grain', BUY_QTY).success).toBe(true);
     const board = game.refreshMissionBoard();
     const mission = board.find((m) => m.type !== 'passenger') || board[0];
-    expect(game.acceptMission(mission).success).toBe(true);
+    expect(acceptJob(game, mission).success).toBe(true);
     game.setPreference('jumpWarningsEnabled', false);
     game.setPreference('autoRotationSpeed', ROTATION_SPEED);
     game.borrowFromCole(BORROW_AMOUNT);
@@ -144,7 +145,7 @@ describe('save loading compatibility', () => {
     const game = newGame();
     game.initNewGame();
     const board = game.refreshMissionBoard();
-    expect(game.acceptMission(board[0]).success).toBe(true);
+    expect(acceptJob(game, board[0]).success).toBe(true);
     const save = structuredClone(game.state);
     save.missions.completed = ['mission_done_1'];
     save.missions.failed = ['mission_failed_1'];

@@ -4,6 +4,7 @@ export default {
     "You have the maximum number of active jobs (Yuki Tanaka's research counts as one).",
   'game.mission.maxActive': 'You have the maximum number of active jobs.',
   'game.mission.alreadyActive': 'You already have this job active.',
+  'game.mission.notOnBoard': 'That job is no longer on the board.',
   'game.mission.noRoomForPassenger':
     'Not enough cargo space for this passenger: need {need}, {available} available.',
   'game.mission.noRoomForCargo':

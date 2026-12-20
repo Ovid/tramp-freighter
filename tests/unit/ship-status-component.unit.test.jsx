@@ -3,7 +3,7 @@ import { render, screen, cleanup, act } from '@testing-library/react';
 import { ShipStatus } from '../../src/features/hud/ShipStatus.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, acceptJob } from '../test-utils.js';
 
 /**
  * Unit tests for ShipStatus React component
@@ -315,7 +315,7 @@ describe('ShipStatus Component', () => {
     const before = game.getCargoUsed();
 
     act(() => {
-      game.acceptMission({
+      acceptJob(game, {
         id: 'hud_passenger',
         type: 'passenger',
         passenger: { name: 'P', type: 'scientist', satisfaction: 50 },

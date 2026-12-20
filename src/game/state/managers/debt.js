@@ -558,7 +558,7 @@ export class DebtManager extends BaseManager {
     const pending = /** @type {NonNullable<typeof finance.pendingFavor>} */ (
       finance.pendingFavor
     );
-    const result = this.capabilities.acceptMission({
+    const result = this.capabilities.startOfferedJob({
       ...pending.mission,
       mandatory: pending.mandatory,
     });

@@ -510,7 +510,8 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
- * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} acceptMission
+ * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} startOfferedJob
+ *   Takes a job offered outside the board (Cole's favor)
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *

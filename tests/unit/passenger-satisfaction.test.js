@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 function makePassengerMission(overrides = {}) {
   return {
@@ -42,7 +42,7 @@ describe('Passenger Satisfaction & Payment', () => {
       );
       const fromBoard = manager.getState().missions.board[0];
 
-      expect(manager.acceptMission(fromBoard).success).toBe(true);
+      expect(acceptJob(manager, fromBoard).success).toBe(true);
       expect(() => manager.updatePassengerSatisfaction('delay')).not.toThrow();
       expect(() => manager.modifyAllPassengerSatisfaction(5)).not.toThrow();
     });
@@ -56,7 +56,7 @@ describe('Passenger Satisfaction & Payment', () => {
       const mission = makePassengerMission({
         requirements: { destination: 4, deadline: 10, cargoSpace: 2 },
       });
-      const result = manager.acceptMission(mission);
+      const result = acceptJob(manager, mission);
 
       expect(result.success).toBe(false);
       expect(result.reason).toContain('cargo space');
@@ -64,7 +64,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should accept passenger mission when enough cargo space', () => {
       const mission = makePassengerMission();
-      const result = manager.acceptMission(mission);
+      const result = acceptJob(manager, mission);
       expect(result.success).toBe(true);
     });
   });
@@ -72,7 +72,7 @@ describe('Passenger Satisfaction & Payment', () => {
   describe('completeMission with passenger payment', () => {
     it('should apply very satisfied multiplier when satisfaction >= 80', () => {
       const mission = makePassengerMission();
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 85;
@@ -87,7 +87,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should apply satisfied multiplier when satisfaction >= 60', () => {
       const mission = makePassengerMission();
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 65;
@@ -102,7 +102,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should apply dissatisfied multiplier when satisfaction < 40', () => {
       const mission = makePassengerMission();
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 25;
@@ -117,7 +117,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should not apply on-time bonus when past deadline', () => {
       const mission = makePassengerMission();
-      manager.acceptMission(mission);
+      acceptJob(manager, mission);
       const state = manager.state;
       state.player.currentSystem = 4;
       state.player.daysElapsed = 20;

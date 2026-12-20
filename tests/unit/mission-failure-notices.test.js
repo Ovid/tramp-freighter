@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { missionText } from '@game/mission-text.js';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('dismissMissionFailureNotice', () => {
   let gsm;
@@ -68,7 +68,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
       rewards: { credits: 500 },
       penalties: {},
     };
-    gsm.acceptMission(mission);
+    acceptJob(gsm, mission);
     gsm.updateTime(4);
 
     const notices = gsm.state.missions.pendingFailureNotices;
@@ -82,7 +82,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
 
   it('records the fee the missed deadline charged', () => {
     gsm.state.player.credits = 1000;
-    gsm.acceptMission({
+    acceptJob(gsm, {
       id: 'late_fee',
       type: 'delivery',
       missionCargo: { good: 'grain', quantity: 5 },
@@ -105,7 +105,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
       rewards: { credits: 200 },
       penalties: {},
     };
-    gsm.acceptMission(mission);
+    acceptJob(gsm, mission);
     gsm.updateTime(3);
 
     const notices = gsm.state.missions.pendingFailureNotices;
@@ -119,7 +119,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
 
   // The notice is where the player learns which board is now closed
   it('names the giving station whose board the failure banned', () => {
-    gsm.acceptMission({
+    acceptJob(gsm, {
       id: 'banned_mission',
       type: 'delivery',
       missionCargo: { good: 'grain', quantity: 5 },

@@ -110,7 +110,7 @@ export function evaluateCondition(condition, gameState, context = {}) {
     case CONDITION_TYPES.HAS_UPGRADE:
       return gameState.ship.upgrades.includes(condition.upgrade);
 
-    // Whether the job fits is manager logic (validateAcceptMission), so the
+    // Whether the job fits is manager logic (fitRefusal), so the
     // dock hands in the answer rather than this copying it
     case CONDITION_TYPES.COLE_FAVOR_OFFERABLE:
       return context.coleFavorOfferable === true;
