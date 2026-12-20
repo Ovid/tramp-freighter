@@ -354,3 +354,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. `updateConnectionColors` needed nothing: with a real game it loops over an empty, module-level list. Mutation checks on `StarMapCanvas.jsx`: no colouring at scene build fails 1; picking not relative to the canvas fails 1; ignoring the touch radius fails 1; no drag check fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, starmap-drag-click), 9f6d828d. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 32 targets.
+
+### F-23 slice E2 — `starmap-input-lock` (3 of its 4 targets)
+
+- **Options:** 1) delete the `interaction`, `starmap-math` and `wormholes` mocks (no assertion reads them), with a real `PerspectiveCamera` and a real star `SpriteMaterial` in the allowed `scene.js` stub; 2) leave them. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** with only the real camera, the "select by id while locked" mutation was caught by a `TypeError` (the real `selectStar` cloning a plain-object material), not by its assertion; the real `SpriteMaterial` makes the assertion catch it. Mutation checks on `StarMapCanvas.jsx`: click ignoring the lock (`:310`) fails 1; select-by-id ignoring it (`:377`) fails 1; props ref never updated (`:83`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-input-lock), 541c8285. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 29 targets.
