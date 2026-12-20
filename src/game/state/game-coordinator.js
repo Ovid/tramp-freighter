@@ -55,6 +55,11 @@ import {
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
+/** Events after which isJumping() may answer differently */
+export const JUMPING_EVENTS = /** @type {const} */ ([
+  EVENT_NAMES.JUMPING_CHANGED,
+]);
+
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity
  *
@@ -1047,18 +1052,23 @@ export class GameCoordinator {
       };
     }
     const fromSystemId = this.requireState().player.currentSystem;
+    // Set before the commit: an encounter met on the jump opens during it, and
+    // is held back while the jump plays out
+    this.jumping = Boolean(this.jumpAnimator);
     const result = this.navigationManager.executeJump(targetSystemId);
     if (!result.success || !this.jumpAnimator) {
+      this.jumping = false;
       return result;
     }
 
-    this.jumping = true;
+    this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
     try {
       await this.jumpAnimator(fromSystemId, targetSystemId, () =>
         this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
       );
     } finally {
       this.jumping = false;
+      this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
     }
     return result;
   }

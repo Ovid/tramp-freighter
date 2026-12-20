@@ -89,8 +89,6 @@ export default function App({ devMode = false }) {
     handleEncounterChoice,
     handleEncounterCrash,
     handleOutcomeContinue,
-    handleJumpStart: encounterJumpStart,
-    handleJumpComplete: encounterJumpComplete,
     registerSetViewMode,
   } = useEncounterOrchestration(game, notificationCtx);
 
@@ -392,7 +390,6 @@ export default function App({ devMode = false }) {
   // animation. Keep selection ring visible during animation to show destination.
   const handleJumpStart = () => {
     setActivePanel(null);
-    encounterJumpStart();
   };
 
   // After jump, deselect star so only current system indicator is visible.
@@ -401,7 +398,6 @@ export default function App({ devMode = false }) {
     if (starmapRef.current) {
       starmapRef.current.deselectStar();
     }
-    encounterJumpComplete();
   };
 
   // Narrative events are an overlay, not a view mode. The game queues them

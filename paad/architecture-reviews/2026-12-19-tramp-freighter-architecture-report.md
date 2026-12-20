@@ -207,6 +207,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The encounter reveal waits only if the caller ran `onJumpStart` before `executeJump`; the only caller does. No event announces the animation lock, so QuickAccessButtons polls it every 100 ms, and `useAnimationLock` returns a new object on every render to suit that one effect. Structural only.
 - **Evidence:** `src/hooks/useEncounterOrchestration.js:159-183`; `src/features/navigation/SystemPanel.jsx:172-178`; `src/features/hud/QuickAccessButtons.jsx:52-74` (`setInterval(..., ANIMATION_POLL_INTERVAL)`); `src/hooks/useAnimationLock.js:8-11` ("Returns a new object every render on purpose")
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** After F-7 the game owns whether a jump is in progress, and now marks it before the jump's state commit, where an encounter met on the jump opens. The encounter hook holds the encounter back while `game.isJumping()` is true and reveals it at the near-end point, or when the jump ends if that point never came, so no caller has to announce the jump first; the hook's `handleJumpStart`, `handleJumpComplete` and `jumpInProgressRef` are gone. A direct-data `JUMPING_CHANGED` event announces the start and end of a jump. QuickAccessButtons re-renders on it (the `JUMPING_EVENTS` list beside `isJumping`) and reads the getter, so the polling, `useAnimationLock` and `ANIMATION_POLL_INTERVAL` are gone. SystemPanel keeps `onJumpStart`/`onJumpComplete` for the App's panel and selection work.
+- **Status date:** 2026-12-20 UTC
 
 ### [F-9] `requireState()` returns the live, writable state root, and the ownership table leaves out a slice
 - **Category:** 17 No clear ownership of data

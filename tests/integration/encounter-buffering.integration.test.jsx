@@ -10,7 +10,7 @@ import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import App from '../../src/App';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 /**
  * Integration tests for encounter buffering during jump animations.
@@ -162,6 +162,18 @@ describe('Encounter Buffering During Jump Animations', () => {
     },
   };
 
+  /** Starts a jump whose animation waits; returns what ends it */
+  function startHeldJump() {
+    /** @type {() => Promise<unknown>} */
+    let finish = async () => {};
+    act(() => {
+      finish = holdJump(game);
+      // The jump may roll its own encounter; these cases open their own
+      if (game.getOpenEncounter()) game.abandonEncounter();
+    });
+    return finish;
+  }
+
   it('should show encounter immediately when no jump is in progress', async () => {
     render(
       <GameProvider game={game}>
@@ -199,8 +211,7 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
     });
 
-    // Trigger jump start (sets jumpInProgressRef = true)
-    fireEvent.click(screen.getByTestId('mock-jump-start'));
+    startHeldJump();
 
     // Emit encounter while jump is in progress — should be buffered, not shown
     act(() => {
@@ -323,7 +334,7 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
     });
 
-    // Trigger jump start (sets jumpInProgressRef = true)
+    // Trigger jump start
     fireEvent.click(screen.getByTestId('mock-jump-start'));
 
     // SystemPanel should still be visible during jump (viewingSystemId not yet cleared)
@@ -356,8 +367,7 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.getByTestId('mock-system-panel')).toBeInTheDocument();
     });
 
-    // Trigger jump start (sets jumpInProgressRef = true)
-    fireEvent.click(screen.getByTestId('mock-jump-start'));
+    const finishJump = startHeldJump();
 
     // Emit encounter while jump is in progress — should be buffered
     act(() => {
@@ -367,7 +377,7 @@ describe('Encounter Buffering During Jump Animations', () => {
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
 
     // Complete the jump without near-end event — safety fallback should reveal encounter
-    fireEvent.click(screen.getByTestId('mock-jump-complete'));
+    await act(finishJump);
 
     await waitFor(() => {
       expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();

@@ -15,6 +15,7 @@ import { readOnlyView } from '@game/state/read-only-view.js';
  *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>
  *   & Record<typeof EVENT_NAMES.ENCOUNTER_TRIGGERED, import('@game/state/game-state').EncounterData>
  *   & Record<typeof EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, import('@game/state/game-state').NarrativeStep | null>
+ *   & Record<typeof EVENT_NAMES.JUMPING_CHANGED, boolean>
  *   & Record<typeof EVENT_NAMES.SAVES_SUSPENDED, true>
  *   & Record<typeof EVENT_NAMES.LOAD_FAILED, {message: string | null}>} EventPayloads
  */

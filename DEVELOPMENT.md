@@ -393,7 +393,7 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
-│   │   ├── useAnimationLock.js / useNotification.js
+│   │   ├── useNotification.js
 │   │   └── useMobileLayout.js / useClickOutside.js
 │   │
 │   ├── features/                 # Feature modules (component + utils co-located)

@@ -18,13 +18,15 @@ import { createRealGame } from '../test-utils.js';
  */
 describe('HUD Animation State Integration', () => {
   let game;
+  let playJumpAnimation;
 
   beforeEach(() => {
     // Initialize game state
     game = createRealGame();
 
     // An animation that finishes at once
-    game.setJumpAnimator(vi.fn().mockResolvedValue(undefined));
+    playJumpAnimation = vi.fn().mockResolvedValue(undefined);
+    game.setJumpAnimator(playJumpAnimation);
   });
 
   afterEach(() => {
@@ -44,7 +46,7 @@ describe('HUD Animation State Integration', () => {
     let stateChangedBeforeAnimation = false;
 
     game.subscribe('locationChanged', () => {
-      if (!game.isJumping()) {
+      if (playJumpAnimation.mock.calls.length === 0) {
         stateChangedBeforeAnimation = true;
       }
     });

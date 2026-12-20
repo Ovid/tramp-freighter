@@ -66,8 +66,7 @@ function steppedAnimation() {
 function JumpHarness({ target }) {
   const game = useGame();
   const [mode, setMode] = useState(VIEW_MODES.ORBIT);
-  const orchestration = useEncounterOrchestration(game, null);
-  const { registerSetViewMode } = orchestration;
+  const { registerSetViewMode } = useEncounterOrchestration(game, null);
   useEffect(() => registerSetViewMode(setMode), [registerSetViewMode]);
   return (
     <>
@@ -75,8 +74,8 @@ function JumpHarness({ target }) {
       <SystemPanel
         viewingSystemId={target}
         onClose={() => {}}
-        onJumpStart={orchestration.handleJumpStart}
-        onJumpComplete={orchestration.handleJumpComplete}
+        onJumpStart={() => {}}
+        onJumpComplete={() => {}}
       />
     </>
   );
