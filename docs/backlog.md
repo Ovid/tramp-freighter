@@ -574,3 +574,20 @@ Possible fix: let the storage read report "unreadable" separately from
 Found while checking options for architecture flaw F-4 (2026-12-20). `CombatPanel.jsx:229` and `MechanicalFailurePanel.jsx:157,168,180` compare against `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` themselves, which copies the ship manager's warning checks (`managers/ship.js:329,338,349`). `infoBrokerUtils.js:19` sorts by `lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD`, mirroring the price tier at `game-information-broker.js:54`. Both are display-only, so they are weaker cases than F-4's.
 
 Possible fix: expose the ship manager's warning check and the broker's recency tier as game methods, and have the panels call them.
+
+## The encounter Outcome panel doesn't list cargo gained
+
+After "Salvage the Wreck" the Outcome panel's Consequences show the day,
+karma and faction changes, but not the parts stowed, the reward the Distress
+Call preview advertised as "Salvaged Cargo: 2 parts". The player sees the
+gain only in the HUD's cargo count, or in a toast when part of it didn't fit
+("Could only fit 1 of 2 units."). `OutcomePanel.jsx` (~line 45) reads
+`resourceChanges`, `karmaChanges` and `reputationChanges`, and
+`formatResourceChange` (~line 327) words cargo only as a percentage lost;
+nothing reads the `rewards.cargo` stacks `resolveDistressLoot`
+(`managers/distress.js:197`) returns. Same on `main`.
+
+Possible fix: have the outcome carry the units actually stowed per good, and
+list them under Ship & Resources with a new catalog key in `en` and `fr`.
+
+Found during UAT of `ovid/architecture` on 2026-12-20.
