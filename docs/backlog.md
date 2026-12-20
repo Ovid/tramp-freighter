@@ -591,3 +591,14 @@ Possible fix: have the outcome carry the units actually stowed per good, and
 list them under Ship & Resources with a new catalog key in `en` and `fr`.
 
 Found during UAT of `ovid/architecture` on 2026-12-20.
+
+## Job board ids are not guaranteed unique
+
+Found while choosing a fix for an architecture flaw (2026-12-20). Board ids are
+`cargo_run_<day>_<n>` and `passenger_<day>_<n>`, with `n` drawn from
+`ID_SUFFIX_RANGE` (10,000) and no dedup step (`mission-generator.js:195, 303`;
+`constants.js:507`). Two same-type jobs on one board collide about once in
+10,000 pairs. On a collision, the panel's `key={mission.id}` repeats and
+accepting either job removes both from the board (`mission.js:180`).
+
+Possible fix: redraw the suffix while it matches an id already on the board.

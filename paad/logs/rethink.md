@@ -1355,3 +1355,14 @@ Verdict: Wrong reason, plus Lucky. False: the option said the distress panel re-
 - When an option moves a UI check behind the game, list every comparison in that component against the same config block, not only the line the report cites.
 - Before proposing `@type {const}` on a shared array, grep its `.includes(` calls with a `string` argument; each needs a guard.
 - Treat a report's list of copies as a sample. Grep the flaw's pattern (UI comparisons against rule thresholds) across `src/features` before scoping.
+
+## 2026-12-20 — S:F-2 options (fix-architecture, report 2026-12-19; details in paad/security/)
+
+Verdict: Wrong reason, plus Lucky. False: the claim that option 2 saves only a call-shape change in tests. Where a check sits in the order decides which refusal tests need new fixtures, and option 2 could put its new check last. Overstated: a new capability was proposed where an existing one, already wired to one manager only, could be rewired (`capabilities.js:513`). Counts were off by one, because one grep hit was a wiring line in `tests/test-utils.js:111`, not a call. Missed: `cole-favor-missions.test.js:29` takes the other path through the same method, and `test-utils.js:111` holds a second copy of the wiring. Held but unchecked: the only `src` callers, the other path's ids, the pin scan's discovery rule, the frozen tests' assertions. A pre-existing defect surfaced (board ids not guaranteed unique), recorded in `docs/backlog.md`.
+
+**Guidance for future sessions:**
+
+- When an option adds a refusal to a check with several refusals, say where it goes in the order, and count the tests that assert each earlier refusal's exact reason.
+- Before claiming two options cost the same test churn, count the tests that expect success separately from those that expect each refusal.
+- Grep `tests/test-utils.js` for hand-wired copies of any capability the option rewires.
+- Separate a grep's call sites from its definitions and wiring before quoting a count.
