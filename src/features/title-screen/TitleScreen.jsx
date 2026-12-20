@@ -7,7 +7,7 @@
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
-import { useReducer, useState } from 'react';
+import { useReducer, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -65,6 +65,7 @@ export function TitleScreen({ onStartGame }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   // The repairs live in the game, which emits nothing when a load succeeds
   const [, refresh] = useReducer((n) => n + 1, 0);
+  const menuRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 
   // Reload here rather than trusting the boot-time load: the player may be
   // back from the epilogue, or the save may have changed since boot. A
@@ -97,11 +98,14 @@ export function TitleScreen({ onStartGame }) {
     setShowConfirmation(false);
   };
 
-  // The game emits nothing when the copy goes, so refresh to drop the notice
+  // The game emits nothing when the copy goes, so refresh to drop the notice.
+  // The Discard button goes with it, and the title screen has no
+  // #main-content for the dialog to fall back to, so focus the menu instead
   const handleDiscardRejectedSave = () => {
     setConfirmDiscard(false);
     game.discardRejectedSave();
     refresh();
+    menuRef.current?.querySelector('button')?.focus();
   };
 
   return (
@@ -152,7 +156,7 @@ export function TitleScreen({ onStartGame }) {
           </div>
         )}
 
-        <div className={styles.menuButtons} data-title-menu>
+        <div className={styles.menuButtons} data-title-menu ref={menuRef}>
           {hasSave && !loadError && (
             <button className={buttonStyles.menuBtn} onClick={handleContinue}>
               {t('title.continueGame')}

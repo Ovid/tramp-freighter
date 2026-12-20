@@ -196,6 +196,20 @@ describe('Rejected save copy', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  // The Discard button goes with the copy, so focus has nowhere to return to
+  it('moves focus to the menu once the copy is discarded', () => {
+    store[REJECTED_SAVE_KEY] = '{not json';
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(newGame()),
+    });
+
+    screen.getByRole('button', { name: 'Discard the copy' }).focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard the copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+
+    expect(screen.getByRole('button', { name: 'New Game' })).toHaveFocus();
+  });
+
   it('offers no download, and no older copy, when storage is too full to keep one', () => {
     store[REJECTED_SAVE_KEY] = 'an older refused save';
     store[SAVE_KEY] = '{not json';
