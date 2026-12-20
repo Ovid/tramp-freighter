@@ -1856,6 +1856,14 @@ export class GameCoordinator {
     return this.saveLoadManager.getLoadError();
   }
 
+  getLoadErrorKind() {
+    return this.saveLoadManager.getLoadErrorKind();
+  }
+
+  getRejectedSave() {
+    return this.saveLoadManager.getRejectedSave();
+  }
+
   /** @type {SaveLoadManager['getLoadRepairs']} */
   getLoadRepairs() {
     return this.saveLoadManager.getLoadRepairs();

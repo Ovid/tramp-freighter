@@ -13,6 +13,14 @@ export default {
   'title.version': 'v{version}',
   'title.loadError':
     'Your saved game could not be loaded. Starting a new game will replace it.',
+  'title.loadError.corrupted': "The save file is damaged and can't be read.",
+  'title.loadError.incompatible':
+    "It was saved by a version of the game this one can't read.",
+  'title.loadError.invalid':
+    "It holds data this version of the game doesn't accept.",
+  'title.loadError.unreadable': 'Something went wrong while loading it.',
+  'title.loadError.copyKept': 'A copy has been kept.',
+  'title.loadError.download': 'Download the saved game',
   'title.loadRepair.heading':
     'Your saved game had damaged data, which was repaired when it loaded.',
   'title.loadRepair.credits':

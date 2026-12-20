@@ -1335,3 +1335,13 @@ Verdict: Lucky. All premises held, but three were unchecked when option 1 was re
 
 - When an option changes an event payload's shape, read the emit typing and the UI hook's handling of non-object payloads before presenting it, and name any test that uses the event as a typing example.
 - A claim that a modal "blocks" something needs both pointer and keyboard checked; a focus trap only covers the keyboard.
+
+## 2026-12-20 — F-5 options (fix-architecture, report 2026-12-19)
+
+Verdict: Wrong reason, plus Lucky. False: option 1 said telling "incompatible version" from "failed validation" needed `restoreState` to return a kind. The save manager already holds the parsed save and can classify it with the exported `findUnreadableSave` before restoring (`state-validators.js:500`, `managers/save-load.js:188`). The choice survives and gets smaller. Overstated: `load-error-safety-net.test.jsx:112` forbids only the thrown engine error's text, not every raw reason. Unchecked but held: the alert assertions match by containment. Missed: a second `role="alert"` element would break six `getByRole('alert')` assertions. The copy has to re-read the raw string, because the loader returns a parsed and later mutated object. Adding `kind` to the `LOAD_FAILED` payload would break exact `toHaveBeenCalledWith` checks.
+
+**Guidance for future sessions:**
+
+- Before claiming a change "requires" widening a shared return shape, check whether the caller already holds the input and an exported helper that can derive the same answer.
+- When an option adds UI next to an element tests find by role, grep for `getByRole` on that role. A second match throws.
+- When an option copies or preserves stored data, check whether the loader returns the raw bytes or a parsed object that later steps mutate.

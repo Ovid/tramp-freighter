@@ -164,6 +164,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Every rejection shows one generic line. The specific reason goes only to the console, and the only way to keep playing is New Game, which overwrites the single save key after a confirmation. The rejected save stays in storage until then. Losing it would take a validator that wrongly rejects a good save, and none is known. Structural only.
 - **Evidence:** `src/game/state/managers/save-load.js:197-199` (`this.error('Saved game rejected:', result.reason); this._failLoad(result.reason)`); `src/features/title-screen/TitleScreen.jsx:65-78, 94-98`; `src/game/save-format.js:31`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A refused save is copied, byte for byte, to `REJECTED_SAVE_KEY` (`save-format.js`) during the load, so New Game's first write no longer destroys it. If storage is too full, the copy is dropped rather than an older one being offered. The save manager classifies each failure as `corrupted`, `incompatible`, `invalid` or `unreadable`. It calls `findUnreadableSave` before restoring, so `restoreState`'s shape is unchanged. `getLoadErrorKind()` exposes the kind; the `LOAD_FAILED` payload is unchanged. Inside the existing alert, the title screen shows a translated line for the kind and a link to download the copy. That `data:` link was checked by hand to download under the built page's content policy, and the policy guard now exempts download links. The user authorized narrowing a frozen safety-net assertion in `load-failure-safety-net.test.js` from "the load calls no setItem" to "no setItem on the save key". The stored save is still checked untouched.
+- **Status date:** 2026-12-20 UTC
 
 ### [F-6] Being docked exists only as a React view mode, and the two undock paths differ
 - **Category:** 13 Inconsistent boundaries

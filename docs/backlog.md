@@ -555,3 +555,16 @@ narrative choice on what it costs.
 Possible fix: pass the costs through `game.previewTakenCosts` before
 formatting, as the encounter panels now do, and subscribe the panel to
 `TAKEN_COSTS_EVENTS`.
+
+## Unreadable browser storage shows no load error on the title screen
+
+Found while checking options for architecture flaw F-5 (2026-12-20). If
+`localStorage.getItem` itself throws, `loadGame` in
+`src/game/state/save-load.js` returns null and `hasSavedGame` catches the
+error and returns false. `SaveLoadManager.loadGame` then calls
+`_failLoad(null)`, the "no save" path, so the title screen shows no error
+and no Continue. A save the player can't reach looks the same as having no
+save. Not reproduced in a browser.
+
+Possible fix: let the storage read report "unreadable" separately from
+"absent", and fail the load with `SAVE_UNREADABLE` in that case.

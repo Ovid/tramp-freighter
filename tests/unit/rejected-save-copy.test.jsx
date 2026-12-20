@@ -1,0 +1,161 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
+import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
+import { createWrapper } from '../react-test-utils.jsx';
+import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
+import { REJECTED_SAVE_KEY, SAVE_KEY } from '../../src/game/save-format.js';
+
+/**
+ * A save the game refuses is copied aside before anything can overwrite it,
+ * so a check that wrongly refuses a good save costs the player nothing.
+ *
+ * Feature: save-load, load failure reporting
+ */
+describe('Rejected save copy', () => {
+  /** @type {Record<string, string>} */
+  let store;
+
+  beforeEach(() => {
+    store = {};
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn((key) => (key in store ? store[key] : null)),
+      setItem: vi.fn((key, value) => {
+        store[key] = value;
+      }),
+      removeItem: vi.fn((key) => {
+        delete store[key];
+      }),
+      clear: vi.fn(),
+    });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const newGame = () => new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+  /** @param {(state: Record<string, any>) => void} mutate */
+  function writeSave(mutate) {
+    const state = JSON.parse(JSON.stringify(createRealGame().getState()));
+    mutate(state);
+    store[SAVE_KEY] = JSON.stringify(state);
+  }
+
+  it('keeps the refused bytes after a new game is written over the save', () => {
+    store[SAVE_KEY] = '{not json';
+    const game = newGame();
+
+    expect(game.loadGame()).toBeNull();
+    game.initNewGame();
+    game.saveGame();
+
+    expect(store[SAVE_KEY]).not.toBe('{not json');
+    expect(store[REJECTED_SAVE_KEY]).toBe('{not json');
+    expect(game.getRejectedSave()).toBe('{not json');
+  });
+
+  it('names the kind of each failure, and none once a save is written', () => {
+    const kindAfterLoad = (/** @type {() => void} */ setUp, spy = false) => {
+      setUp();
+      const game = newGame();
+      if (spy) {
+        vi.spyOn(game, 'restoreState').mockImplementation(() => {
+          throw new TypeError('engine detail');
+        });
+      }
+      game.loadGame();
+      return game;
+    };
+
+    const kinds = {
+      corruptJson: kindAfterLoad(() => {
+        store[SAVE_KEY] = '{not json';
+      }).getLoadErrorKind(),
+      noVersion: kindAfterLoad(() => {
+        store[SAVE_KEY] = '{}';
+      }).getLoadErrorKind(),
+      oldVersion: kindAfterLoad(() =>
+        writeSave((state) => {
+          state.meta.version = '0.0.1';
+        })
+      ).getLoadErrorKind(),
+      failsChecks: kindAfterLoad(() =>
+        writeSave((state) => {
+          delete state.player;
+        })
+      ).getLoadErrorKind(),
+      restoreThrows: kindAfterLoad(
+        () => writeSave(() => {}),
+        true
+      ).getLoadErrorKind(),
+    };
+
+    expect(kinds).toEqual({
+      corruptJson: 'corrupted',
+      noVersion: 'corrupted',
+      oldVersion: 'incompatible',
+      failsChecks: 'invalid',
+      restoreThrows: 'unreadable',
+    });
+
+    store[SAVE_KEY] = '{not json';
+    const game = newGame();
+    game.loadGame();
+    game.initNewGame();
+    game.saveGame();
+    expect(game.getLoadErrorKind()).toBeNull();
+  });
+
+  it('the title screen says what went wrong and offers the refused save as a download', () => {
+    writeSave((state) => {
+      state.meta.version = '0.0.1';
+    });
+    const refused = store[SAVE_KEY];
+    const game = newGame();
+    game.loadGame();
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(
+      "It was saved by a version of the game this one can't read."
+    );
+    expect(alert).toHaveTextContent('A copy has been kept.');
+    const link = screen.getByRole('link', { name: 'Download the saved game' });
+    expect(link).toHaveAttribute('download');
+    expect(link.getAttribute('href')).toBe(
+      `data:application/json;charset=utf-8,${encodeURIComponent(refused)}`
+    );
+  });
+
+  it('offers no download, and no older copy, when storage is too full to keep one', () => {
+    store[REJECTED_SAVE_KEY] = 'an older refused save';
+    store[SAVE_KEY] = '{not json';
+    vi.mocked(localStorage.setItem).mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    const game = newGame();
+    game.loadGame();
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(
+      "The save file is damaged and can't be read."
+    );
+    expect(alert).not.toHaveTextContent('A copy has been kept.');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(game.getRejectedSave()).toBeNull();
+  });
+});

@@ -30,6 +30,16 @@ const LOAD_REPAIR_KEYS = {
   upgrades: 'title.loadRepair.upgrades',
 };
 
+/** @type {Record<import('@game/state/game-state').LoadErrorKind, import('@i18n/index.js').MessageKey>} */
+const LOAD_ERROR_KIND_KEYS = {
+  corrupted: 'title.loadError.corrupted',
+  incompatible: 'title.loadError.incompatible',
+  invalid: 'title.loadError.invalid',
+  unreadable: 'title.loadError.unreadable',
+};
+
+const REJECTED_SAVE_FILENAME = 'tramp-freighter-save.json';
+
 /**
  * TitleScreen component that displays the game title and menu options.
  *
@@ -45,6 +55,8 @@ export function TitleScreen({ onStartGame }) {
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
+  const loadErrorKind = game.getLoadErrorKind();
+  const rejectedSave = loadError ? game.getRejectedSave() : null;
   const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
   // The repairs live in the game, which emits nothing when a load succeeds
@@ -93,7 +105,19 @@ export function TitleScreen({ onStartGame }) {
 
         {loadError && (
           <div className={styles.menuLoadError} role="alert">
-            {t('title.loadError')}
+            <p>{t('title.loadError')}</p>
+            {loadErrorKind && <p>{t(LOAD_ERROR_KIND_KEYS[loadErrorKind])}</p>}
+            {rejectedSave !== null && (
+              <p>
+                {t('title.loadError.copyKept')}{' '}
+                <a
+                  href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave)}`}
+                  download={REJECTED_SAVE_FILENAME}
+                >
+                  {t('title.loadError.download')}
+                </a>
+              </p>
+            )}
           </div>
         )}
 

@@ -87,6 +87,19 @@
   font-family: 'Courier New', monospace;
 }
 
+.menu-load-error p {
+  margin: 0;
+}
+
+.menu-load-error p + p {
+  margin-top: 8px;
+}
+
+.menu-load-error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .menu-buttons {
   display: flex;
   flex-direction: column;

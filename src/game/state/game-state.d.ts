@@ -36,6 +36,13 @@ export interface Finance {
 /** What a load had to drop or reset in the player's save, so the player can be told. */
 export type LoadRepair = 'credits' | 'stats' | 'quirks' | 'upgrades';
 
+/** Why a stored save could not be loaded, as the title screen words it. */
+export type LoadErrorKind =
+  | 'corrupted'
+  | 'incompatible'
+  | 'invalid'
+  | 'unreadable';
+
 export type Faction = 'authorities' | 'traders' | 'outlaws' | 'civilians';
 
 /** Every faction's standing; the loader fills in any a save lacks */

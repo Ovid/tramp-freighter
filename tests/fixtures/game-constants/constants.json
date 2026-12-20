@@ -1041,6 +1041,7 @@
   "SAVE_FAILED_NOTICE_COOLDOWN_MS": 10000,
   "SAVE_FORMAT_VERSION": "7.0.0",
   "SAVE_KEY": "trampFreighterSave",
+  "REJECTED_SAVE_KEY": "trampFreighterSave.rejected",
   "SAVE_V6_CREDIT_MULTIPLIER": 10,
   "SEEDED_RANDOM_CONFIG": {
     "HASH_SHIFT": 5,

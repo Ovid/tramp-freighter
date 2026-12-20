@@ -104,7 +104,10 @@ describe('Load failure safety net', () => {
       const result = game.loadGame();
 
       expect(result).toBeNull();
-      expect(localStorage.setItem).not.toHaveBeenCalled();
+      expect(localStorage.setItem).not.toHaveBeenCalledWith(
+        SAVE_KEY,
+        expect.anything()
+      );
       expect(store[SAVE_KEY]).toBe(raw);
     });
   }

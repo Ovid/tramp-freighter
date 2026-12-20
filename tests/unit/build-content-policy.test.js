@@ -18,6 +18,9 @@ const BLOCKED_IN_BUILD = [
 ];
 // A link the player follows is navigation, which the policy does not govern
 const FOLLOWED_LINK = /href="https?:\/\/[^"]*"/;
+// Nor does it govern a link the player downloads: checked by hand in Chrome
+// on the built title screen's refused-save link, which downloaded
+const DOWNLOADED_DATA_LINK = /href=\{`data:[^`]*`\}/;
 
 function pageSources() {
   const files = readdirSync('src', { recursive: true })
@@ -74,7 +77,7 @@ describe('built page origin policy', () => {
         .map((line, i) => ({ line, at: `${file}:${i + 1}` }))
         .filter(({ line }) => {
           const loaded = file.endsWith('.jsx')
-            ? line.replace(FOLLOWED_LINK, '')
+            ? line.replace(FOLLOWED_LINK, '').replace(DOWNLOADED_DATA_LINK, '')
             : line;
           return BLOCKED_IN_BUILD.some((pattern) => pattern.test(loaded));
         })
