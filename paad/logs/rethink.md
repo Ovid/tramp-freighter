@@ -1387,3 +1387,12 @@ Guidance for future sessions:
 - When an option rewrites test queries, name the replacement query for each assertion and run it in a scratch copy before recommending; "find the real element" is a claim, not a plan.
 - Count queries and mock targets separately; one mock target can back zero or several assertions.
 - Before converting a mock, check that the module under test still imports what is mocked; dead mocks are deletions, not conversions.
+
+## 2026-12-20 — fix-architecture F-23 slice E2 options for `starmap-unmount-resets-star-caches`
+
+Verdict: Premise false (primary), plus Lucky. False: that the call-count assertions (`resetStarCaches` not called before unmount, called once after) cannot survive without the `stars.js` module mock because `vi.spyOn` cannot patch an ESM namespace export. Under this repo's Vitest 1.6.1 it can: `vi.spyOn(starsNamespace, 'resetStarCaches')` sees StarMapCanvas's call, passes, and fails when the call at `StarMapCanvas.jsx:273` is removed. Every recommended option changed frozen assertions for nothing. Held but unchecked when recommended: `createSelectionRing` shares the cache `resetStarCaches` clears; nothing during mount resets or disposes that cache; the post-unmount dispose comes from the reset, not the scene traverse (true only because the stub scene has no stars).
+
+Guidance for future sessions:
+- Before saying an assertion "cannot be kept" without a mock, prototype the setup-only route (here, `vi.spyOn` on the module namespace, calling through); a claim about what the test runner cannot do is a premise, not a fact.
+- In the F-23 work, prefer a call-through spy over changing a frozen assertion; offer assertion rewrites only after the spy route fails in a prototype.
+- A dispose-count assertion depends on what the stub scene contains; note that dependency when proposing it.
