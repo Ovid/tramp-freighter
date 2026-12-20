@@ -188,6 +188,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** Docking is game state: `player.docked`, owned by NavigationManager. `dock()` sets it and `undock()` clears it, and so does a jump, before its animation. The credits set it, and Continue clears it unless the game is past the credits, so a save made while docked still resumes in orbit. A `DOCKED_CHANGED` state event carries it. The App no longer sets a STATION mode: the station is orbit with the ship docked, so all six ways in and out (the report named two) follow the game, and the HUD toggle undocks like the close button. Station business refuses with `game.nav.notDocked` in the coordinator: trade, fence, refuel, repairs and free repair, upgrades, intel and rumors, Cole's loan and payments, job accept and complete, NPC tips, loans and storage, and the conversation itself. Each action's check refuses too, and the five panel event lists include the new event. The test helpers return a docked game. Actions that a conversation's choices run besides those went to `docs/backlog.md`.
 - **Status date:** 2026-12-20 UTC
+- **Status commit:** e2e34678
 
 ### [F-7] The game coordinator holds the Three.js animation system and gates jumps on it
 - **Category:** 3 Tight coupling (also 13)
