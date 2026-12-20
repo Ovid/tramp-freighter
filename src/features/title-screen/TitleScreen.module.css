@@ -88,6 +88,13 @@
   font-family: 'Courier New', monospace;
 }
 
+/* Amber like the repair notice: the copy is still shown after the load
+   error is gone, when nothing is wrong any more */
+.menu-rejected-save {
+  border-color: #ffb347;
+  color: #ffb347;
+}
+
 .menu-load-error p,
 .menu-rejected-save p {
   margin: 0;
