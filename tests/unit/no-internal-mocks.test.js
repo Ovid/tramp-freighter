@@ -369,19 +369,13 @@ const FORBIDDEN = 'src/hooks/useGameEvent.js';
  * each may still mock. Converting a file removes its targets here and lowers
  * LEGACY_TARGET_COUNT. Never add an entry: render with a real game instead.
  */
-const LEGACY = {
-  'tests/integration/app-endgame-flow.integration.test.jsx': [
-    'src/features/endgame/Epilogue.jsx',
-    'src/features/endgame/PavonisRun.jsx',
-    'src/features/endgame/PostCreditsStation.jsx',
-  ],
-};
+const LEGACY = {};
 
 /**
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 3;
+const LEGACY_TARGET_COUNT = 0;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

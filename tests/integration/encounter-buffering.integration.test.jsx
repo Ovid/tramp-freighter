@@ -296,6 +296,9 @@ describe('Encounter Buffering During Jump Animations', () => {
     expect(nearEndUnsubscriptions.length).toBeGreaterThanOrEqual(1);
   });
 
+  // Role queries over the real SystemPanel are slow (jsdom styles each element
+  // against every CSS module), so this test runs past the 5 s default when
+  // the full suite shares the CPU
   it('should clear viewingSystemId and deselect star on jump complete', async () => {
     render(
       <GameProvider game={game}>
@@ -346,7 +349,7 @@ describe('Encounter Buffering During Jump Animations', () => {
         screen.queryByRole('region', { name: 'Alpha Centauri' })
       ).not.toBeInTheDocument();
     });
-  });
+  }, 15000);
 
   it('should reveal buffered encounter on jump complete as safety fallback', async () => {
     render(
