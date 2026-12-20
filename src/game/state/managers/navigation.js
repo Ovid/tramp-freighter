@@ -106,6 +106,9 @@ export class NavigationManager extends BaseManager {
       return { success: false, ...reasonOf(validation) };
     }
 
+    // A docked ship may jump; it leaves the station first
+    if (this.isDocked()) this.undock();
+
     const degraded = this.capabilities.withTimeChecksHeld(() => {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
       this.capabilities.updateTime(
@@ -267,6 +270,7 @@ export class NavigationManager extends BaseManager {
       INTELLIGENCE_CONFIG.SOURCES.VISITED
     );
 
+    this.#writeDocked(true);
     // Persist state transition - prevents loss if player closes browser while docked
     this.capabilities.markDirty();
 
@@ -301,13 +305,11 @@ export class NavigationManager extends BaseManager {
   /**
    * Undock from current system's station to resume navigation
    *
-   * Currently a state transition marker for auto-save
-   * Future: Will close station UI, enable jumps, track undocked state.
-   *
    * @returns {{ success: boolean }}
    * @throws {Error} If called before game initialization
    */
   undock() {
+    this.#writeDocked(false);
     const { currentSystem } = this.capabilities.getOwnState();
 
     // Persist state transition - prevents loss if player closes browser while undocked
@@ -318,6 +320,28 @@ export class NavigationManager extends BaseManager {
     });
 
     return { success: true };
+  }
+
+  /** @returns {boolean} */
+  isDocked() {
+    return this.capabilities.getOwnState().docked;
+  }
+
+  /**
+   * Places the ship without docking or undocking, for the credits and a
+   * Continue. No DOCKED event: that would run a dock's quest work again.
+   *
+   * @param {boolean} docked
+   */
+  setDocked(docked) {
+    this.#writeDocked(docked);
+    this.capabilities.markDirty();
+  }
+
+  /** @param {boolean} docked */
+  #writeDocked(docked) {
+    this.capabilities.getOwnState().docked = docked;
+    this.capabilities.emit(EVENT_NAMES.DOCKED_CHANGED, docked);
   }
 
   /**

@@ -1400,6 +1400,11 @@ export function addStateDefaults(state, systemData, repairs) {
     state.player.pendingArrival = false;
   }
 
+  // Saves from before the game tracked docking
+  if (typeof state.player.docked !== 'boolean') {
+    state.player.docked = false;
+  }
+
   return /** @type {GameState} */ (state);
 }
 /**

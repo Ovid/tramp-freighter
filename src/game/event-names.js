@@ -29,6 +29,7 @@ export const EVENT_NAMES = Object.freeze({
   LOCATION_CHANGED: 'locationChanged',
   DOCKED: 'docked',
   UNDOCKED: 'undocked',
+  DOCKED_CHANGED: 'dockedChanged',
   JUMP_COMPLETED: 'jumpCompleted',
 
   // Time & events

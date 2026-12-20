@@ -1366,3 +1366,14 @@ Verdict: Wrong reason, plus Lucky. False: the claim that option 2 saves only a c
 - Before claiming two options cost the same test churn, count the tests that expect success separately from those that expect each refusal.
 - Grep `tests/test-utils.js` for hand-wired copies of any capability the option rewires.
 - Separate a grep's call sites from its definitions and wiring before quoting a count.
+
+## 2026-12-20 — F-6 test repair: docked test helpers vs `dock()` per file (fix-architecture, report 2026-12-19)
+
+Verdict: Wrong reason, plus Lucky. False: that every failure was a missing dock. `event-lists-cover-reads.test.js` fails because the gated getters now read `player.docked` and five panel display event lists don't include the dock events. That is a gap in the source change, not test setup. False: that no frozen file was failing. `accepted-job-keeps-its-terms.test.js` (b215b51e) was failing, but it passes once the helpers change. Held, but only after an experiment in a copy of the tree: the helper change fixes 124 of 129 files (466 → 55 failing tests), leaving 6 test files and 1 source fix. Held but unchecked when proposed: `dock()`'s side effects (navigation.js:265-285), and the group of tests that call `initNewGame()` again and so lose the helper default.
+
+**Guidance for future sessions:**
+
+- When a change adds a new state read to a getter, run `event-lists-cover-reads.test.js` before classifying failures; a getter that reads new state needs its event list widened.
+- Before calling a suite-wide failure "all setup", group the failures by assertion message, not by sampling files.
+- Check the failing-file list against `git show --stat` of the safety-net commits before claiming no frozen test fails.
+- When a test-helper default is the proposed fix, run it in a copy of the tree (rsync without node_modules, symlinked) before quoting the remaining file count.

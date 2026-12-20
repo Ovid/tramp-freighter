@@ -602,3 +602,18 @@ Found while choosing a fix for an architecture flaw (2026-12-20). Board ids are
 accepting either job removes both from the board (`mission.js:180`).
 
 Possible fix: redraw the suffix while it matches an id already on the board.
+
+## Quest and favor actions reached from dialogue have no dock gate of their own
+
+Found while fixing architecture flaw F-6 (2026-12-20). Station business now
+refuses unless the ship is docked (`game.nav.notDocked`, gated in
+`GameCoordinator`). That covers the station panels' actions and their
+checks, NPC tips, loans and cargo storage, and the conversation itself
+(`startDialogue`, `selectDialogueChoice`). The actions that a conversation's
+choices run besides those (`advanceQuest`, `claimStageRewards`,
+`contributeSupply`, `resolveColeFavor`, `modifyColeRep`, `updateQuestData`)
+and their checks (`canAdvanceQuest`, `canContributeSupply`,
+`canOfferColeFavor`) are still public coordinator methods with no gate. They
+are safe today only because the conversation is. Some may also run away from
+a station, such as quest progress on arrival, so each needs checking before
+it is gated.

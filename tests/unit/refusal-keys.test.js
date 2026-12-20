@@ -16,6 +16,7 @@ describe('refusal keys', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     game.initNewGame();
+    game.dock();
   });
 
   it('a refused purchase carries the key and params of its reason', () => {

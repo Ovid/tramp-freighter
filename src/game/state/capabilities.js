@@ -34,7 +34,8 @@
  * |                    | world.currentSystemPrices                                            |
  * | DangerManager      | player.karma, player.factions, world.dangerFlags,                    |
  * |                    | world.openEncounter                                                  |
- * | NavigationManager  | player.currentSystem, player.pendingArrival, world.visitedSystems    |
+ * | NavigationManager  | player.currentSystem, player.pendingArrival, player.docked,          |
+ * |                    | world.visitedSystems                                                 |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
  * | DebtManager        | player.debt, player.finance                                          |
@@ -47,7 +48,7 @@
  *
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
- *   (DangerManager), currentSystem and pendingArrival (NavigationManager),
+ *   (DangerManager), currentSystem, pendingArrival and docked (NavigationManager),
  *   daysElapsed (TimeManager), debt and finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
@@ -530,10 +531,11 @@
 /**
  * @typedef {Object} NavigationCapabilities
  *
- * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean}} getOwnState
+ * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean, docked: boolean}} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
  *              visitedSystems: state.world.visitedSystems,
- *              pendingArrival: state.player.pendingArrival }
+ *              pendingArrival: state.player.pendingArrival,
+ *              docked: state.player.docked }
  *
  * @property {() => boolean} hasOpenEncounter
  *   Delegates to DangerManager

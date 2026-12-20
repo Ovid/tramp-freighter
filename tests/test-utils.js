@@ -22,6 +22,7 @@ export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
  *
  * Encapsulates the standard test setup pattern of creating a GameCoordinator
  * with TEST_STAR_DATA and TEST_WORMHOLE_DATA, then calling initNewGame().
+ * Docked, unlike a real new game: see createRealGame.
  *
  * @returns {GameCoordinator} An initialized GameCoordinator instance
  */
@@ -30,6 +31,7 @@ export function createTestGame() {
   manager.initNewGame();
   // See createRealGame
   manager.state.meta.seed = '';
+  manager.state.player.docked = true;
   return manager;
 }
 
@@ -70,12 +72,15 @@ export function placeAtNPC(game, npcId) {
  *   pass one when the test needs the same quirks, events or IDs every run.
  *   Without one the encounter rolls are unsalted, as in a save from before
  *   games had a seed, so they are the same every run.
- * @returns {GameCoordinator}
+ * @returns {GameCoordinator} Docked, unlike a real new game, because most
+ *   tests do station business; a test about orbit calls undock(). Set
+ *   directly, as dock() would also update prices and fire the dock events.
  */
 export function createRealGame({ seed } = {}) {
   const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   game.initNewGame(seed);
   if (seed === undefined) game.state.meta.seed = '';
+  game.state.player.docked = true;
   return game;
 }
 

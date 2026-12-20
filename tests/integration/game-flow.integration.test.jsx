@@ -43,6 +43,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should complete a full game cycle successfully', async () => {
       // Step 1: Initialize new game
       const initialState = game.initNewGame();
+      game.dock();
 
       expect(initialState.player.credits).toBe(5000);
       expect(initialState.player.debt).toBe(100000);
@@ -53,6 +54,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       // Step 2: Execute a jump to Alpha Centauri (system 1)
       const jumpResult = await game.executeJump(1);
+      if (game.getOpenEncounter()) game.abandonEncounter();
+      game.dock();
 
       expect(jumpResult.success).toBe(true);
       expect(game.state.player.currentSystem).toBe(1);
@@ -147,10 +150,13 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should verify profit from trading cycle', async () => {
       // Initialize new game
       game.initNewGame();
+      game.dock();
       const initialCredits = game.state.player.credits;
 
       // Jump to a system with better grain prices
       await game.executeJump(1);
+      if (game.getOpenEncounter()) game.abandonEncounter();
+      game.dock();
 
       // Sell initial grain
       game.sellGood(0, 20);
@@ -201,6 +207,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should handle insufficient credits for purchase', () => {
       game.initNewGame();
+      game.dock();
 
       // Set credits to low amount
       game.updateCredits(10);
@@ -219,6 +226,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should handle insufficient cargo space for purchase', () => {
       game.initNewGame();
+      game.dock();
 
       // Fill cargo to near capacity
 
@@ -238,6 +246,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should handle insufficient credits for refuel', () => {
       game.initNewGame();
+      game.dock();
 
       // Set credits to low amount
       game.updateCredits(5);
@@ -258,6 +267,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should handle refuel beyond capacity', () => {
       game.initNewGame();
+      game.dock();
 
       // Fuel is full, attempt to refuel
       const refuelResult = game.refuel(10);
@@ -373,6 +383,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should auto-save after trade transaction', () => {
       game.initNewGame();
+      game.dock();
 
       // Clear any existing save
       localStorage.clear();
@@ -392,6 +403,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
     it('should auto-save after refuel transaction', () => {
       game.initNewGame();
+      game.dock();
 
       // Reduce fuel first
       game.updateFuel(50);
@@ -451,6 +463,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should complete a profitable multi-system trading route', async () => {
       // Fixed, so the jumps meet the same encounters every run
       game.initNewGame('trade-route');
+      game.dock();
 
       // Step 1: Sell initial grain at Sol
       game.sellGood(0, 20);
@@ -460,6 +473,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       // Step 3: Jump to Alpha Centauri
       await game.executeJump(1);
+      if (game.getOpenEncounter()) game.abandonEncounter();
+      game.dock();
 
       // Step 4: Sell ore at Alpha Centauri
       game.sellGood(0, 20);
@@ -469,6 +484,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       // Step 6: Jump back to Sol
       await game.executeJump(0);
+      if (game.getOpenEncounter()) game.abandonEncounter();
+      game.dock();
 
       // Step 7: Sell grain at Sol
       game.sellGood(0, 20);

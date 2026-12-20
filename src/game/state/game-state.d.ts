@@ -73,6 +73,8 @@ export interface PlayerState {
   currentSystem: number;
   daysElapsed: number;
   pendingArrival: boolean;
+  /** At a station, where its business can be done; a jump leaves it */
+  docked: boolean;
   karma: number;
   factions: Factions;
   /** The validator accepts saves without it; addStateDefaults fills it in at load */

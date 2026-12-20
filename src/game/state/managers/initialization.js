@@ -91,6 +91,7 @@ export class InitializationManager {
       currentSystem: SOL_SYSTEM_ID,
       daysElapsed: 0,
       pendingArrival: false,
+      docked: false,
       karma: KARMA_CONFIG.INITIAL,
       factions: createDefaultFactions(),
       finance: createDefaultFinance(0),
