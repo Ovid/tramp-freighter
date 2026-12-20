@@ -286,3 +286,24 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-20-03-10-38-1e56945b.md`
   - **Why rejected:** the current translation is correct. « celle-ci » is the standard demonstrative for "this one" and contrasts the running version with « une version du jeu », just as the English does. Neither alternative reading makes sense, so nothing is actually ambiguous. The proposal is a preference between two good translations. The finding was at 68.
 - **Merged:** Logic & Correctness A F1 (60) and Error Handling A F1 (60) were merged into I1 (lone-surrogate crash) at 60. The specialists cited `TitleScreen.jsx:209`; the call is at :129.
 - **Merged:** Logic & Correctness A F2 (85) and Spec Compliance A F2 (75) were merged into OOSS1 (Dev Admin clear-save button) at 85.
+
+## ovid/architecture @ 0c4c1f6e — 2026-12-20
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-20-12-41-01-0c4c1f6e.md`
+
+- **Lens:** Spec Compliance (A, Finding 3)
+  - **Where:** `src/game/state/game-coordinator.js:119`, `:375`, `:384`
+  - **Claim:** F-10 left three own-slice setters (`setPlayerCredits`, `setKarma`, `setOpenEncounter`) that work around `getOwnState` like the six it removed.
+  - **Why rejected:** F-10 promised that every `getOwnState` is live and that six named setters, which existed only to work around lost writes, would go. Both hold. Credits, karma and openEncounter are not fields of any `getOwnState` wrapper, so no write was being lost and nothing deviates from the spec.
+- **Lens:** Concurrency & State (B, below floor)
+  - **Where:** `src/hooks/useEncounterOrchestration.js:198-220`
+  - **Claim:** `revealPendingRef` isn't cleared if the held encounter closes before it is revealed.
+  - **Why rejected:** reported at about 40, below the 60 floor. Only the dev panel or a test helper can trigger it.
+- **Lens:** Error Handling (B, below floor)
+  - **Where:** `src/game/state/managers/navigation.js:221`
+  - **Claim:** only the HUD button stops a dock mid-jump.
+  - **Why rejected:** reported at about 55, below the floor. It counts only as corroboration for OOSS1.
+- **Merged:** Logic & Correctness A F1 (62), Error Handling A F1 (72), Contract & Integration A F1 (78), Concurrency & State A F1 (72) and Spec Compliance A F1 (66) were merged into I1 at 78.
+- **Merged:** Logic & Correctness B F1 (62) and Contract & Integration B F1 (65) were merged into S2 at 65.
+- **Merged:** Contract & Integration A F2 (62) and Spec Compliance A F2 (63) were merged into S3 at 63.
+- **Merged:** Logic & Correctness A F2 (60) and Concurrency & State A F2 (62) were merged into OOSS1 at 62.

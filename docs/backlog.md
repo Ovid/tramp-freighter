@@ -617,3 +617,17 @@ and their checks (`canAdvanceQuest`, `canContributeSupply`,
 are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
+
+## dock() has no game-side gate for a stationless system or a jump in progress
+
+Found by `/agentic-review` of `ovid/architecture` (2026-12-20, paad backlog id
+`d5e38345`). `NavigationManager.dock()` refuses only when an encounter is
+open. The checks that the system has a station and that no jump is playing
+live only in `QuickAccessButtons.jsx`, and `GameCoordinator.dock()` adds no
+gate. Since F-6, `player.docked` opens every station action, so any other
+caller of `game.dock()` could trade or refuel at a system with no station or
+mid-jump. Only the HUD calls it today.
+
+Possible fix: refuse in `NavigationManager.dock()` when the system has no
+station and in `GameCoordinator.dock()` while `isJumping()`, with catalog
+keys in `en` and `fr`.
