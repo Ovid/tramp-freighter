@@ -7,12 +7,6 @@ import { ErrorBoundary } from '../../src/components/ErrorBoundary.jsx';
  * check font sizes; inline styles slip past those checks.
  */
 
-vi.mock('@game/state/game-coordinator', () => ({
-  GameCoordinator: vi.fn(() => {
-    throw new Error('boot exploded');
-  }),
-}));
-
 function Boom() {
   throw new Error('reactor breach');
 }
@@ -41,6 +35,11 @@ describe('error screens styling', () => {
 
   it('the boot failure screen has no inline styles', async () => {
     vi.resetModules();
+    // Import after the reset so the spy lands on the copy main.jsx will load
+    const { GameCoordinator } = await import('@game/state/game-coordinator');
+    vi.spyOn(GameCoordinator.prototype, 'loadGame').mockImplementation(() => {
+      throw new Error('boot exploded');
+    });
     document.body.innerHTML = '<div id="root"></div>';
     await import('@/main.jsx');
 

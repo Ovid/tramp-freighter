@@ -9,18 +9,17 @@ import { SAVE_KEY } from '@game/save-format.js';
  * Feature: save-load
  */
 
-vi.mock('@game/state/game-coordinator', () => ({
-  GameCoordinator: vi.fn(() => {
-    throw new Error('boot exploded');
-  }),
-}));
-
 describe('Boot failure screen', () => {
   const originalLocation = window.location;
   let reload;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules();
+    // Import after the reset so the spy lands on the copy main.jsx will load
+    const { GameCoordinator } = await import('@game/state/game-coordinator');
+    vi.spyOn(GameCoordinator.prototype, 'loadGame').mockImplementation(() => {
+      throw new Error('boot exploded');
+    });
     document.body.innerHTML = '<div id="root"></div>';
     localStorage.clear();
     reload = vi.fn();
