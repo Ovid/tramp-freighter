@@ -54,6 +54,26 @@ describe('a jump in progress', () => {
     expect(announced).toEqual([true, false]);
   });
 
+  // A failed commit starts no animation, so nothing else would end the jump:
+  // jumping and docking would stay locked until a reload
+  it('ends when committing the jump throws', async () => {
+    const game = createRealGame();
+    game.setJumpAnimator(() => Promise.resolve());
+    /** @type {unknown[]} */
+    const announced = [];
+    game.subscribe(EVENT_NAMES.JUMPING_CHANGED, (jumping) => {
+      announced.push(jumping);
+    });
+    // Recording the new system as visited throws partway through the commit
+    Object.freeze(game.state.world.visitedSystems);
+
+    await expect(game.executeJump(1)).rejects.toThrow();
+
+    expect(game.isJumping()).toBe(false);
+    // An encounter held back during the commit is shown on this
+    expect(announced).toEqual([false]);
+  });
+
   it('ends at once when the jump is refused', async () => {
     const game = createRealGame();
     game.setJumpAnimator(() => new Promise(() => {}));

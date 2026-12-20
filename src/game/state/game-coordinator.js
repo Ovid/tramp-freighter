@@ -1054,23 +1054,24 @@ export class GameCoordinator {
     const fromSystemId = this.requireState().player.currentSystem;
     // Set before the commit: an encounter met on the jump opens during it, and
     // is held back while the jump plays out
-    this.jumping = Boolean(this.jumpAnimator);
-    const result = this.navigationManager.executeJump(targetSystemId);
-    if (!result.success || !this.jumpAnimator) {
-      this.jumping = false;
-      return result;
-    }
-
-    this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
+    const animator = this.jumpAnimator;
+    this.jumping = Boolean(animator);
+    // The finally also covers a commit that throws or is refused, which
+    // starts no animation that would otherwise end the jump
     try {
-      await this.jumpAnimator(fromSystemId, targetSystemId, () =>
+      const result = this.navigationManager.executeJump(targetSystemId);
+      if (!result.success || !animator) return result;
+
+      this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
+      await animator(fromSystemId, targetSystemId, () =>
         this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
       );
+      return result;
     } finally {
       this.jumping = false;
-      this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
+      // An encounter held back during the commit is released on this
+      if (animator) this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
     }
-    return result;
   }
 
   /** @type {StateManager['setCredits']} */
