@@ -275,3 +275,14 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-20-02-30-50-5bb33cde.md`
   - **Claim:** after the documented wipe, the rejected copy stays in storage and is offered again.
   - **Why rejected:** with `SAVE_KEY` removed, `loadGame` takes the `_failLoad(null, null)` path, `loadError` stays null and `TitleScreen.jsx:59` hides the link. The rest of the finding survived as S1.
 - **Merged:** Logic & Correctness A F1 (60), Contract & Integration A F1 (66) and Spec Compliance A F1 (70) were merged into I1 at 70.
+
+## ovid/architecture @ 1e56945b — 2026-12-20
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-20-03-10-38-1e56945b.md`
+
+- **Lens:** Language (fr)
+  - **Where:** `src/i18n/locales/fr/ui.js:19` (`title.loadError.incompatible`)
+  - **Claim:** « celle-ci » refers back to « une version du jeu » (or, after 1007e3bf, « Cette sauvegarde »), so the sentence says the version can't read itself. Proposed « que la version actuelle ne sait pas lire ».
+  - **Why rejected:** the current translation is correct. « celle-ci » is the standard demonstrative for "this one" and contrasts the running version with « une version du jeu », just as the English does. Neither alternative reading makes sense, so nothing is actually ambiguous. The proposal is a preference between two good translations. The finding was at 68.
+- **Merged:** Logic & Correctness A F1 (60) and Error Handling A F1 (60) were merged into I1 (lone-surrogate crash) at 60. The specialists cited `TitleScreen.jsx:209`; the call is at :129.
+- **Merged:** Logic & Correctness A F2 (85) and Spec Compliance A F2 (75) were merged into OOSS1 (Dev Admin clear-save button) at 85.

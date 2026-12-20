@@ -574,3 +574,16 @@ Possible fix: let the storage read report "unreadable" separately from
 Found while checking options for architecture flaw F-4 (2026-12-20). `CombatPanel.jsx:229` and `MechanicalFailurePanel.jsx:157,168,180` compare against `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` themselves, which copies the ship manager's warning checks (`managers/ship.js:329,338,349`). `infoBrokerUtils.js:19` sorts by `lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD`, mirroring the price tier at `game-information-broker.js:54`. Both are display-only, so they are weaker cases than F-4's.
 
 Possible fix: expose the ship manager's warning check and the broker's recency tier as game methods, and have the panels call them.
+
+## DEVELOPMENT.md names a Dev Admin clear-save button that does not exist
+
+Found by `/agentic-review` of `ovid/architecture` at 1e56945b (2026-12-20;
+paad backlog id `c0007ef2`). Step 3 of "Wiping a save during development"
+(`DEVELOPMENT.md:303`) says the Dev Admin panel has a clear-save button.
+`src/features/dev-admin/DevAdminPanel.jsx` has no such control (its only
+Clear action is "Clear All Cargo"), and nothing in `src/` removes the save
+key. The text predates the branch.
+
+Possible fix: drop the button sentence and keep the `requireDevBuild()`
+text, or add a dev-only button that removes both `trampFreighterSave` and
+`trampFreighterSave.rejected`.
