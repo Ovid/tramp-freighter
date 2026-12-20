@@ -44,10 +44,7 @@ describe('SaveLoadManager emits SAVE_FAILED on save failure', () => {
     manager.markDirty();
     vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 100);
 
-    expect(emitSpy).toHaveBeenCalledWith(
-      EVENT_NAMES.SAVE_FAILED,
-      expect.objectContaining({ message: expect.any(String) })
-    );
+    expect(emitSpy).toHaveBeenCalledWith(EVENT_NAMES.SAVE_FAILED);
   });
 
   it('retries a failed debounced write when the page closes', async () => {

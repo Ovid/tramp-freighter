@@ -177,6 +177,8 @@ export default {
   'danger.distress.materialGainsHeading': 'Material Gains:',
   'danger.distress.salvageLabel': 'Salvaged Cargo:',
   'danger.distress.salvageParts': '{qty} parts',
+  'danger.distress.salvageOnePart': '1 part',
+  'danger.distress.salvageNone': 'None: the hold is full',
   'danger.distress.lootWarning':
     '⚠ This action will be remembered by the sector',
   'danger.distress.confirm':

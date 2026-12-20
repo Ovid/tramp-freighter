@@ -198,3 +198,43 @@ Config guidance to add:
 - When an option closes a route to a resource (a lint ban, a guard), list every other route to the same resource before presenting it. F-9's option missed public manager fields and `capabilities`.
 - Mutation-check any new structural test (drop one entry, confirm it fails) before trusting it. F-14's first version passed a removed event.
 - Grep `tests/` for assertions on a log or message string before changing its format, and count them in the option. F-16's prefix touched four, not three.
+
+## 2026-12-20 — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit cbcac3f2
+
+Baseline: `npm test`, 834 files, 8210 tests passed, 0 failed, 0 skipped. Batch, chosen by the user ("every medium complexity flaw", plus F-7 ahead of F-8): F-15, F-5, S:F-3, F-4, F-6, F-21, F-7, F-8.
+
+### F-15 — Save and error event payloads carry translated text
+
+- **Options:** 1) events carry no text and the App words each notice; 2) events carry a catalog key. The user ran `/paad:rethink` on these (verdict: Lucky, all premises held but three were unchecked when option 1 was recommended), then chose option 1.
+- The full run after option 1 turned up a failure in the S:F-3 safety-net property test that predates F-15 (shown by rerunning the case with the F-15 changes stashed). At the user's choice the F-15 changes were stashed, S:F-3 was fixed first, and F-15 is committed after it.
+
+### S:F-3 — (security flaw; details in paad/security/)
+
+- **Options:** 1) fix it at the save check, which every load passes through; 2) fix it in one migration step; 3) the report's suggested pre-migration check. The user chose 1.
+- **Claims that failed:** the report's framing pointed at the migrations, but a probe showed the same problem in a current-version save with no migration involved, so options 2 and 3 would have left it open. The property test found the case on a random input only after three clean runs.
+- **Surprises during the fix:** `isNumber` had to become a type guard to keep tsc's narrowing. One inline check (`stack.qty`) was left as it was, because the check right after it already gives a more specific reason (`state-structure-rejections.test.js` asserts it). One follow-up went to the ignored security backlog.
+- **Outcome:** fixed, 31753379.
+
+### F-15 (completed)
+
+- **Claims that failed:** none. Rethink found the test list understated: `event-payload-types.test.js` needed a new example event, not just an edited assertion.
+- **Surprises during the fix:** the App effect now reads `t`, so `t` joined its dependency list. The French payload case in `coordinator-french.test.js` had nothing left to test, so it was deleted, which left the file's `EVENT_NAMES` import unused.
+- **Outcome:** fixed, c0de1d2f.
+
+## 2026-12-20 (resumed) — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit 6726308f
+
+Resumed from handoff. Remaining batch: F-5, F-4, F-6, F-21, F-7, F-8.
+
+### F-5 — A rejected save can only be replaced; no copy is kept and the reason is only logged
+
+- **Options:** 1) keep a copy of the rejected save under a second key and show a translated line for the kind of failure; 2) kind only; 3) copy only. The user ran `/paad:rethink` (verdict: Wrong reason, plus Lucky), then chose "1+": option 1 plus a link to download the rejected save.
+- **Claims that failed:** option 1 said telling "incompatible" from "invalid" required `restoreState` to return a kind. False: the manager holds the parsed save and can classify it with `findUnreadableSave` (`state-validators.js:500`) before restoring. Overstated: `load-error-safety-net.test.jsx:112` forbids only the thrown engine error's text. Missed: a second `role="alert"` breaks six `getByRole('alert')` assertions, and the `LOAD_FAILED` payload is checked as an exact object (`load-failed-event.test.js:53-81`), so the kind lives on the manager. Edge case to the backlog: a storage read that throws shows no error.
+- **Surprises during the fix:** the frozen `load-failure-safety-net.test.js:107` asserted that a refused load calls no `setItem` at all, which pinned "no copy is kept" itself. The user authorized narrowing it to the save key. `build-content-policy.test.js` bans `data:` URLs in the source. A download link in the built game was checked in Chrome and worked under the policy, so the guard now exempts `href={`data:…`}`, as the user chose. `game-constants-values` needed the new key in its fixture. In the browser, the alert needed paragraph spacing and an inherited link colour. A failed copy now removes any older copy, so the screen never offers a stale save.
+- **Outcome:** fixed, 08a315b5.
+
+### F-4 — The UI re-derives rules that the managers own, keyed on untyped good ids
+
+- **Options:** 1) move each rule behind a game method and type the good id; 2) option 1 without the type; 3) the type only. The user ran `/paad:rethink` (verdict: Wrong reason, plus Lucky), then chose 1, which rethink widened to cover the engine-penalty copy in `CombatPanel.jsx:243`.
+- **Claims that failed:** the option said the distress panel copies only the fuel half of the respond check. It also copies life support (`DistressCallPanel.jsx:193`). It also missed that `const` good lists break `.includes(string)` calls (`danger-utils.js:41`, `portrait-url.js:47`). The report missed the engine-penalty copy. The weaker display-only copies went to `docs/backlog.md`.
+- **Surprises during the fix:** typing the good id took about 15 one-line edits across two layers (the 6 probed errors, 4 `.includes`/`pickRandom` sites, the loot outcome's untyped return, the Cole job literal, `buyGood`'s input, and a `Set` in `portrait-url.js`). It stayed within the bound the user approved. knip flagged `STORY_CARGO_TYPES` as unused until the Cole job data used it. The French catalog needs a no-break space before a colon. Nothing tested the combat panel's engine line; a boundary test now does, and was mutation-checked, as was the catalog pin. I inserted a coordinator method between an existing method and its doc comment, which tsc caught. The commit-message hook scans the whole shell call from the commit command onward, including heredoc text, so commit in a call of its own.
+- **Outcome:** fixed, a8b8ba6c.

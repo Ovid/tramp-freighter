@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
-import { EVENT_NAMES } from '@game/event-names.js';
 import { setLocale } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
@@ -17,20 +16,6 @@ describe('Coordinator messages in French', () => {
     const result = await game.executeJump(1);
 
     expect(result.reason).toBe('Saut déjà en cours');
-  });
-
-  it('reports an unexpected error in French', () => {
-    const game = createRealGame();
-    const notices = vi.fn();
-    game.subscribe(EVENT_NAMES.UNEXPECTED_ERROR, notices);
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    setLocale('fr');
-
-    game.reportUnexpectedError(new Error('boom'));
-
-    expect(notices.mock.calls[0]?.[0].message).toBe(
-      'Une erreur est survenue. Si le jeu se comporte bizarrement, rechargez la page.'
-    );
   });
 
   it('warns in French when a dialogue action throws', async () => {

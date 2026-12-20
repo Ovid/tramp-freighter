@@ -1,7 +1,12 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { refuseUnloadableStacks } from '@game/state/state-validators.js';
-import { percentLossUnits } from '@game/utils/cargo-space.js';
+import {
+  passengerCargoUsed,
+  percentLossUnits,
+  tradeCargoUsed,
+} from '@game/utils/cargo-space.js';
+import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { assertFaction } from '@game/utils/standing.js';
 import { takenCosts } from '@game/utils/taken-costs.js';
 import { t } from '@i18n/index.js';
@@ -296,6 +301,30 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
+   * How many of a salvage reward would fit once the outcome's days pass. A
+   * job whose deadline goes by in them fails before the reward is stowed,
+   * and the space its cargo and passengers took is free for the salvage.
+   *
+   * @param {number} qty - Units the reward offers
+   * @param {number} days - Days the outcome costs before the reward
+   * @returns {number}
+   */
+  previewSalvageFit(qty, days) {
+    const { expired } = partitionExpiredMissions(
+      this.capabilities.getActiveMissions(),
+      this.capabilities.getPlayer().daysElapsed + days
+    );
+    const expiredIds = new Set(expired.map((job) => job.id));
+    const freed =
+      tradeCargoUsed(
+        this.capabilities
+          .getShip()
+          .cargo.filter((stack) => expiredIds.has(stack.missionId ?? ''))
+      ) + passengerCargoUsed(expired);
+    return fittedQty(qty, this.capabilities.getCargoRemaining() + freed);
+  }
+
+  /**
    * The two slices outcomes read, as read-only views
    *
    * @returns {PlayerAndShip}
@@ -339,7 +368,7 @@ export class OutcomeManager extends BaseManager {
         break;
       }
 
-      const qtyToAdd = Math.min(reward.qty, availableSpace);
+      const qtyToAdd = fittedQty(reward.qty, availableSpace);
       if (qtyToAdd < reward.qty) {
         salvageMessages.push(
           t('game.outcome.partialFit', { fitted: qtyToAdd, total: reward.qty })
@@ -374,6 +403,15 @@ export class OutcomeManager extends BaseManager {
 
     return cargo;
   }
+}
+
+/**
+ * @param {number} qty - Units offered
+ * @param {number} availableSpace - Free hold space, which may be negative
+ * @returns {number} The units that fit
+ */
+function fittedQty(qty, availableSpace) {
+  return Math.max(0, Math.min(qty, availableSpace));
 }
 
 /** @param {CargoStack[]} cargo */

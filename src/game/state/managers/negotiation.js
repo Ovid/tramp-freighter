@@ -175,6 +175,14 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
+   * @returns {boolean} Whether the hold carries medicine, which the medicine
+   *   claim needs to be believed
+   */
+  hasMedicineAboard() {
+    return carriesMedicine(this.capabilities.getShipCargo());
+  }
+
+  /**
    * Resolve medicine claim negotiation choice
    *
    * Success rate: 40% sympathy chance if medicine present
@@ -187,11 +195,7 @@ export class NegotiationManager extends BaseManager {
    * @returns {ResolvedOutcome}
    */
   resolveMedicineClaim(encounter, gameState, rng) {
-    const hasMedicine = gameState.ship.cargo.some(
-      (item) => item.good === 'medicine'
-    );
-
-    if (!hasMedicine) {
+    if (!carriesMedicine(gameState.ship.cargo)) {
       return {
         success: false,
         costs: {},
@@ -407,4 +411,12 @@ function medicineClaimChance(karma) {
     NEGOTIATION_CONFIG.MEDICINE_CLAIM.SYMPATHY_CHANCE +
       calculateKarmaModifier(karma)
   );
+}
+
+/**
+ * @param {readonly import('@game/state/game-state').CargoStack[]} cargo
+ * @returns {boolean}
+ */
+function carriesMedicine(cargo) {
+  return cargo.some((item) => item.good === 'medicine');
 }

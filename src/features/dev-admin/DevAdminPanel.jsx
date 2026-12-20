@@ -226,7 +226,9 @@ export function DevAdminPanel({ onClose }) {
   );
   const [selectedQuirk, setSelectedQuirk] = useState('');
   const [selectedUpgrade, setSelectedUpgrade] = useState('');
-  const [selectedCommodity, setSelectedCommodity] = useState('grain');
+  const [selectedCommodity, setSelectedCommodity] = useState(
+    /** @type {import('@game/state/game-state').GoodId} */ ('grain')
+  );
   const [cargoQuantity, setCargoQuantity] = useState('5');
   const [useHiddenCargo, setUseHiddenCargo] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -894,7 +896,12 @@ export function DevAdminPanel({ onClose }) {
           <CustomSelect
             variant="dev-admin"
             value={selectedCommodity}
-            onChange={(val) => setSelectedCommodity(val)}
+            // The options are COMMODITY_TYPES, so the value is one of them
+            onChange={(val) =>
+              setSelectedCommodity(
+                /** @type {import('@game/state/game-state').GoodId} */ (val)
+              )
+            }
             aria-label="Commodity"
             options={COMMODITY_TYPES.map((type) => ({
               value: type,

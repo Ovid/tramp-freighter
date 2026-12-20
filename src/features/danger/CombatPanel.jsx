@@ -11,6 +11,7 @@ import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
+import { enginePenalty } from '@game/utils/danger-utils.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import {
   formatShipEffects,
@@ -240,7 +241,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 {t('common.percent', { value: conditionPercent(engine) })}
               </span>
               <span className={styles.conditionImpact}>
-                {engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
+                {enginePenalty(engine) !== 0
                   ? t('danger.combat.engineReduced')
                   : t('danger.combat.engineNormal')}
               </span>

@@ -78,13 +78,47 @@
   padding-left: 1.5em;
 }
 
-.menu-load-error {
+.menu-load-error,
+.menu-rejected-save {
   max-width: 480px;
   margin: 0 auto 24px;
   padding: 12px 16px;
   border: 1px solid #ff6b6b;
   color: #ff6b6b;
   font-family: 'Courier New', monospace;
+}
+
+/* Amber like the repair notice: the copy is still shown after the load
+   error is gone, when nothing is wrong any more */
+.menu-rejected-save {
+  border-color: #ffb347;
+  color: #ffb347;
+}
+
+.menu-load-error p,
+.menu-rejected-save p {
+  margin: 0;
+}
+
+.menu-load-error p + p {
+  margin-top: 8px;
+}
+
+.menu-load-error a,
+.menu-rejected-save a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.menu-rejected-save button {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .menu-buttons {

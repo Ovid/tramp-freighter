@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getKarmaLabel } from '@features/achievements/standing-labels.js';
-import { EVENT_NAMES } from '@game/event-names.js';
 import { setLocale, t } from '@i18n/index.js';
 
 import { createRealGame, outcomeText } from '../test-utils.js';
@@ -55,11 +54,10 @@ describe('encounter and save messages in French', () => {
   });
 
   it('the notice that another tab took over the save', () => {
-    let notice;
-    game.subscribe(EVENT_NAMES.SAVES_SUSPENDED, (data) => (notice = data));
-    game.suspendSaves();
     // It is this tab that stopped saving, not the other one
-    expect(notice.message).toContain('l’onglet actuel ne sauvegarde donc plus');
+    expect(t('game.save.suspended')).toContain(
+      'l’onglet actuel ne sauvegarde donc plus'
+    );
   });
 
   it('karma labels from their config ids', () => {

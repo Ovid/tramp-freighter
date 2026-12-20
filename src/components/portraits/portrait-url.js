@@ -5,6 +5,7 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 
+/** @type {ReadonlySet<string>} */
 const JOB_CARGO = new Set([
   ...MISSION_CARGO_TYPES.legal,
   ...MISSION_CARGO_TYPES.illegal,
@@ -44,7 +45,7 @@ export function getPiratePortraitUrl(threatLevel) {
  * @param {string} good
  */
 export function getGoodIconUrl(good) {
-  if (COMMODITY_TYPES.includes(good)) {
+  if (/** @type {readonly string[]} */ (COMMODITY_TYPES).includes(good)) {
     return getPortraitUrl('icon', `commodity_${good}`);
   }
   if (JOB_CARGO.has(good)) return getPortraitUrl('icon', `cargo_${good}`);

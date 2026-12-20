@@ -1,4 +1,4 @@
-import { SAVE_KEY } from '@game/save-format.js';
+import { REJECTED_SAVE_KEY, SAVE_KEY } from '@game/save-format.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
@@ -79,5 +79,45 @@ export function hasSavedGame() {
   } catch (error) {
     console.error('Failed to check for saved game:', error);
     return false;
+  }
+}
+
+/**
+ * Copy the save, exactly as stored, to the rejected-save key. A failed copy
+ * (storage full) is logged, and the load error is still reported.
+ */
+export function keepRejectedSave() {
+  try {
+    const saveData = localStorage.getItem(SAVE_KEY);
+    if (saveData !== null) localStorage.setItem(REJECTED_SAVE_KEY, saveData);
+  } catch (error) {
+    console.error('Failed to keep a copy of the rejected save:', error);
+    // An older copy left there would be offered as this save
+    try {
+      localStorage.removeItem(REJECTED_SAVE_KEY);
+    } catch (removeError) {
+      console.error('Failed to drop the older rejected save:', removeError);
+    }
+  }
+}
+
+/**
+ * @returns {string|null} The last save the game refused, as stored, or null
+ */
+export function readRejectedSave() {
+  try {
+    return localStorage.getItem(REJECTED_SAVE_KEY);
+  } catch (error) {
+    console.error('Failed to read the rejected save:', error);
+    return null;
+  }
+}
+
+/** Delete the kept copy of a refused save, once the player no longer wants it */
+export function discardRejectedSave() {
+  try {
+    localStorage.removeItem(REJECTED_SAVE_KEY);
+  } catch (error) {
+    console.error('Failed to discard the rejected save:', error);
   }
 }

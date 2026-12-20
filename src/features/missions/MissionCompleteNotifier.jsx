@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
-import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText, passengerName } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
@@ -17,25 +16,16 @@ import portraitStyles from '@components/styles/portrait.module.css';
 
 import styles from './MissionCompleteNotifier.module.css';
 
-const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
+/** @type {Record<import('@game/state/game-state').SatisfactionTier, import('@i18n/index.js').MessageKey>} */
+const SATISFACTION_LABEL_KEYS = {
+  VERY_SATISFIED: 'jobs.complete.satisfaction.verySatisfied',
+  SATISFIED: 'jobs.complete.satisfaction.satisfied',
+  NEUTRAL: 'jobs.complete.satisfaction.neutral',
+  DISSATISFIED: 'jobs.complete.satisfaction.dissatisfied',
+  VERY_DISSATISFIED: 'jobs.complete.satisfaction.veryDissatisfied',
+};
 // Differs from every missions value, so the first render reads the set
 const NOT_SEEN = Symbol('not seen');
-
-/**
- * @param {number} satisfaction
- * @returns {import('@i18n/index.js').MessageKey}
- */
-function getSatisfactionLabelKey(satisfaction) {
-  if (satisfaction >= THRESHOLDS.VERY_SATISFIED)
-    return 'jobs.complete.satisfaction.verySatisfied';
-  if (satisfaction >= THRESHOLDS.SATISFIED)
-    return 'jobs.complete.satisfaction.satisfied';
-  if (satisfaction >= THRESHOLDS.NEUTRAL)
-    return 'jobs.complete.satisfaction.neutral';
-  if (satisfaction >= THRESHOLDS.DISSATISFIED)
-    return 'jobs.complete.satisfaction.dissatisfied';
-  return 'jobs.complete.satisfaction.veryDissatisfied';
-}
 
 export function MissionCompleteNotifier() {
   const game = useGame();
@@ -119,7 +109,9 @@ export function MissionCompleteNotifier() {
                 {t('jobs.complete.satisfaction', {
                   value: current.passenger.satisfaction,
                   label: t(
-                    getSatisfactionLabelKey(current.passenger.satisfaction)
+                    SATISFACTION_LABEL_KEYS[
+                      game.getSatisfactionTier(current.passenger.satisfaction)
+                    ]
                   ),
                 })}
               </div>

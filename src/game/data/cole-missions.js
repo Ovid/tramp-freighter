@@ -1,4 +1,8 @@
-import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import {
+  COLE_DEBT_CONFIG,
+  PASSENGER_CONFIG,
+  STORY_CARGO_TYPES,
+} from '@game/constants.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { keyOf } from '@i18n/index.js';
 
@@ -12,7 +16,7 @@ export const COLE_FAVOR_MISSIONS = [
       cargoSpace: 1,
     },
     missionCargo: {
-      good: 'sealed_package',
+      good: STORY_CARGO_TYPES[0],
       quantity: 1,
     },
     reward: 0,

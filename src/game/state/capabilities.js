@@ -670,6 +670,7 @@
  * @property {function(number): void} updateDebt
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(): number} getCargoRemaining
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss

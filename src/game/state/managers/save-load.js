@@ -2,16 +2,19 @@ import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {
+  discardRejectedSave,
   hasSavedGame as checkSavedGame,
+  keepRejectedSave,
   loadGame as loadGameFromStorage,
+  readRejectedSave,
   saveGame as saveGameToStorage,
 } from '@game/state/save-load.js';
 import {
+  findUnreadableSave,
   SAVE_CORRUPTED,
   SAVE_UNREADABLE,
 } from '@game/state/state-validators.js';
 import { inCooldown, now } from '@game/utils/clock.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -37,6 +40,8 @@ export class SaveLoadManager extends BaseManager {
     // Why the last load was rejected, kept so the title screen can tell the
     // player before anything is written over the unreadable save.
     this._loadError = null;
+    /** @type {import('@game/state/game-state').LoadErrorKind|null} */
+    this._loadErrorKind = null;
     /** @type {import('@game/state/game-state').LoadRepair[]} */
     this._loadRepairs = [];
     // Set once another tab writes the save; this tab must not write over it
@@ -60,9 +65,7 @@ export class SaveLoadManager extends BaseManager {
 
   /** @private */
   _announceSuspended() {
-    this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, {
-      message: t('game.save.suspended'),
-    });
+    this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, true);
   }
 
   /**
@@ -71,6 +74,27 @@ export class SaveLoadManager extends BaseManager {
    */
   getLoadError() {
     return this._loadError;
+  }
+
+  /**
+   * @returns {import('@game/state/game-state').LoadErrorKind|null} The kind
+   *   of failure behind getLoadError, null whenever that is null
+   */
+  getLoadErrorKind() {
+    return this._loadErrorKind;
+  }
+
+  /**
+   * @returns {string|null} The last save a load refused, exactly as stored,
+   *   or null. Kept after a new game is written, until the player discards
+   *   it, so it can still be fetched.
+   */
+  getRejectedSave() {
+    return readRejectedSave();
+  }
+
+  discardRejectedSave() {
+    discardRejectedSave();
   }
 
   /**
@@ -144,6 +168,7 @@ export class SaveLoadManager extends BaseManager {
     const result = saveGameToStorage(fullState);
     if (result.success) {
       this._loadError = null;
+      this._loadErrorKind = null;
       return true;
     }
 
@@ -155,9 +180,7 @@ export class SaveLoadManager extends BaseManager {
       !inCooldown(this._saveFailedNoticeAt, at, SAVE_FAILED_NOTICE_COOLDOWN_MS)
     ) {
       this._saveFailedNoticeAt = at;
-      this.capabilities.emit(EVENT_NAMES.SAVE_FAILED, {
-        message: t('game.save.failed'),
-      });
+      this.capabilities.emit(EVENT_NAMES.SAVE_FAILED);
     }
     return false;
   }
@@ -189,14 +212,18 @@ export class SaveLoadManager extends BaseManager {
   loadGame() {
     try {
       this._loadError = null;
+      this._loadErrorKind = null;
       this._loadRepairs = [];
       const loadedState = loadGameFromStorage();
 
       if (!loadedState) {
-        this._failLoad(checkSavedGame() ? SAVE_CORRUPTED : null);
+        if (checkSavedGame()) this._failLoad(SAVE_CORRUPTED, 'corrupted');
+        else this._failLoad(null, null);
         return null;
       }
 
+      // Asked before restoring, which migrates the save in place
+      const unreadable = findUnreadableSave(loadedState);
       const result = this.capabilities.restoreState(loadedState);
 
       if (result.success) {
@@ -205,12 +232,15 @@ export class SaveLoadManager extends BaseManager {
       }
 
       this.error('Saved game rejected:', result.reason);
-      this._failLoad(result.reason);
+      if (unreadable === null) this._failLoad(result.reason, 'invalid');
+      else if (unreadable === SAVE_CORRUPTED) {
+        this._failLoad(result.reason, 'corrupted');
+      } else this._failLoad(result.reason, 'incompatible');
       return null;
     } catch (error) {
       this.error('Failed to load game:', error);
       // The raw engine error goes to the log above, not into the reason
-      this._failLoad(SAVE_UNREADABLE);
+      this._failLoad(SAVE_UNREADABLE, 'unreadable');
       return null;
     }
   }
@@ -219,9 +249,14 @@ export class SaveLoadManager extends BaseManager {
    * @private
    * @param {string|null} message - Why, in English for the log; null when
    *   there was no save to load
+   * @param {import('@game/state/game-state').LoadErrorKind|null} kind - The
+   *   same failure as an id the title screen words; null with message
    */
-  _failLoad(message) {
+  _failLoad(message, kind) {
+    // Copied before anything can write over it; null means there was no save
+    if (message !== null) keepRejectedSave();
     this._loadError = message;
+    this._loadErrorKind = kind;
     this.capabilities.emit(EVENT_NAMES.LOAD_FAILED, { message });
   }
 

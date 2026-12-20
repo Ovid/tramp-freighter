@@ -157,6 +157,16 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   - `DistressCallPanel.jsx:495`, vs `managers/distress.js:190`
   - `src/game/state/game-state.d.ts:7` (`good: string;`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The panels now ask the game:
+  - the medicine claim (`game.hasMedicineAboard()`, one helper in the negotiation manager);
+  - the distress fuel and life-support lines (`hasRespondFuel`/`hasRespondLifeSupport`, which `validateDistressChoice` also uses);
+  - the passenger mood label (`getSatisfactionTier`, which the fare also uses);
+  - the salvage count (`previewSalvageFit`, built on the same fit calculation as applying the loot).
+
+  The salvage preview now shows what fits in the hold instead of always 2 parts, and the panel re-renders on cargo changes. The combat panel's engine line uses the shared `enginePenalty`; the report missed that copy. `CargoStack.good` is `GoodId`, built from `COMMODITY_TYPES`, `MISSION_CARGO_TYPES` and the new `STORY_CARGO_TYPES` (now `const`). A type test rejects a misspelt good, and a runtime test pins those lists to the English catalog that the loader checks. Weaker display-only copies (ship-condition warnings, broker recency) went to `docs/backlog.md`.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** a8b8ba6c
 
 ### [F-5] A rejected save can only be replaced; no copy is kept and the reason is only logged
 - **Category:** 20 Weak error handling strategy
@@ -164,6 +174,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** Every rejection shows one generic line. The specific reason goes only to the console, and the only way to keep playing is New Game, which overwrites the single save key after a confirmation. The rejected save stays in storage until then. Losing it would take a validator that wrongly rejects a good save, and none is known. Structural only.
 - **Evidence:** `src/game/state/managers/save-load.js:197-199` (`this.error('Saved game rejected:', result.reason); this._failLoad(result.reason)`); `src/features/title-screen/TitleScreen.jsx:65-78, 94-98`; `src/game/save-format.js:31`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A refused save is copied, byte for byte, to `REJECTED_SAVE_KEY` (`save-format.js`) during the load, so New Game's first write no longer destroys it. If storage is too full, the copy is dropped rather than an older one being offered. The save manager classifies each failure as `corrupted`, `incompatible`, `invalid` or `unreadable`. It calls `findUnreadableSave` before restoring, so `restoreState`'s shape is unchanged. `getLoadErrorKind()` exposes the kind; the `LOAD_FAILED` payload is unchanged. Inside the existing alert, the title screen shows a translated line for the kind. Outside the alert, a separate notice offers a link to download the copy and a button to discard it after a confirmation. The notice shows on every visit while a copy exists, not only while the load error stands. That `data:` link was checked by hand to download under the built page's content policy, and the policy guard now exempts download links. The user authorized narrowing a frozen safety-net assertion in `load-failure-safety-net.test.js` from "the load calls no setItem" to "no setItem on the save key". The stored save is still checked untouched.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** 08a315b5, 04254176
 
 ### [F-6] Being docked exists only as a React view mode, and the two undock paths differ
 - **Category:** 13 Inconsistent boundaries
@@ -266,6 +280,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `SAVES_SUSPENDED`, `SAVE_FAILED` and `UNEXPECTED_ERROR` carry `message: t(...)`, against the CLAUDE.md rule that text which stays on screen is held as a key. The suspended modal's focus trap blocks the language picker, and the other two events become passing toasts. No wrong-language case was found. Structural only.
 - **Evidence:** `src/game/state/managers/save-load.js:58-62` (`{ message: t('game.save.suspended') }`), `:151-152`; `src/App.jsx:76, 695-708`; `src/components/Modal.jsx:44`
 - **Found by:** Error Handling & Observability, Integration & Data
+- **Status:** Fixed
+- **Status reason:** The three events carry no text. `SAVES_SUSPENDED` sends `true`, and `SAVE_FAILED` and `UNEXPECTED_ERROR` send nothing, since each has only one notice. App words them: the suspended modal renders `t('game.save.suspended')` each render, and the toast handler maps each event to its key. `save-load.js` and `game-coordinator.js` no longer import `t`. The `EventPayloads` typedef maps `SAVES_SUSPENDED` to `true` and drops the other two. Verified (by `/paad:rethink`) to change nothing the player sees today: the modal's overlay sits above every language picker, and its focus trap holds the keyboard. Nine tests that read or sent `.message` were updated; `event-payload-types.test.js` now uses `LOAD_FAILED` as its typed example; the French check of the unexpected-error payload was removed, and `save-error-notices-safety-net` covers both languages on screen.
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** c0de1d2f
 
 ### [F-16] Error reporting is inconsistent between paths
 - **Category:** 34 Inconsistent error/logging conventions

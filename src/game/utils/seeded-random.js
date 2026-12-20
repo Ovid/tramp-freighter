@@ -70,7 +70,7 @@ export class SeededRandom {
    * Pick a random element from an array.
    *
    * @template T
-   * @param {T[]} array - Non-empty array to pick from
+   * @param {readonly T[]} array - Non-empty array to pick from
    * @returns {T} A random element
    */
   pickRandom(array) {

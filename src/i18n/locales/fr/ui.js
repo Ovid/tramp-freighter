@@ -13,6 +13,21 @@ const FR = {
   'title.version': 'v{version}',
   'title.loadError':
     'Votre partie sauvegardée n’a pas pu être chargée. Une nouvelle partie la remplacera.',
+  'title.loadError.corrupted':
+    'Le fichier de sauvegarde est endommagé et illisible.',
+  'title.loadError.incompatible':
+    'Cette sauvegarde a été enregistrée par une version du jeu que celle-ci ne sait pas lire.',
+  'title.loadError.invalid':
+    'Cette sauvegarde contient des données que cette version du jeu n’accepte pas.',
+  'title.loadError.unreadable':
+    'Une erreur s’est produite pendant le chargement de la sauvegarde.',
+  'title.loadError.copyKept':
+    'Une copie de la sauvegarde qui n’a pas pu être chargée a été conservée.',
+  'title.loadError.download': 'Télécharger la partie sauvegardée',
+  'title.rejectedSave.discard': 'Supprimer la copie',
+  'title.rejectedSave.confirmDiscard':
+    'La copie sera supprimée définitivement. Téléchargez-la d’abord si vous risquez d’en avoir besoin.',
+  'title.rejectedSave.discardConfirm': 'Supprimer',
   'title.loadRepair.heading':
     'Votre partie sauvegardée contenait des données endommagées, réparées au chargement.',
   'title.loadRepair.credits':

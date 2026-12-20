@@ -15,7 +15,6 @@ import { inCooldown, now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
-import { t } from '@i18n/index.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
 import { AchievementsManager } from './managers/achievements.js';
@@ -589,6 +588,7 @@ export class GameCoordinator {
       updateDebt: (...args) => this.debtManager.updateDebt(...args),
       updateCargo: (...args) => this.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
+      getActiveMissions: () => this.missionManager.getActiveMissions(),
       clearHiddenCargo: () => this.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
@@ -931,9 +931,7 @@ export class GameCoordinator {
     // Set before emitting: a notice subscriber that throws reports again,
     // and must land inside the cooldown
     this.lastUnexpectedErrorAt = at;
-    this.emit(EVENT_NAMES.UNEXPECTED_ERROR, {
-      message: t('game.unexpectedError'),
-    });
+    this.emit(EVENT_NAMES.UNEXPECTED_ERROR);
   }
 
   // ========================================================================
@@ -1859,6 +1857,18 @@ export class GameCoordinator {
     return this.saveLoadManager.getLoadError();
   }
 
+  getLoadErrorKind() {
+    return this.saveLoadManager.getLoadErrorKind();
+  }
+
+  getRejectedSave() {
+    return this.saveLoadManager.getRejectedSave();
+  }
+
+  discardRejectedSave() {
+    this.saveLoadManager.discardRejectedSave();
+  }
+
   /** @type {SaveLoadManager['getLoadRepairs']} */
   getLoadRepairs() {
     return this.saveLoadManager.getLoadRepairs();
@@ -2012,6 +2022,11 @@ export class GameCoordinator {
     return this.combatManager.getCombatHullDamage();
   }
 
+  /** @type {OutcomeManager['previewSalvageFit']} */
+  previewSalvageFit(qty, days) {
+    return this.outcomeManager.previewSalvageFit(qty, days);
+  }
+
   /** @param {Parameters<OutcomeManager['previewTaken']>[0]} costs */
   previewTakenCosts(costs) {
     return this.outcomeManager.previewTaken(costs);
@@ -2044,6 +2059,26 @@ export class GameCoordinator {
   /** @type {CombatManager['validateCombatChoice']} */
   validateCombatChoice(choice) {
     return this.combatManager.validateCombatChoice(choice);
+  }
+
+  /** @type {MissionManager['getSatisfactionTier']} */
+  getSatisfactionTier(satisfaction) {
+    return this.missionManager.getSatisfactionTier(satisfaction);
+  }
+
+  /** @type {NegotiationManager['hasMedicineAboard']} */
+  hasMedicineAboard() {
+    return this.negotiationManager.hasMedicineAboard();
+  }
+
+  /** @type {DistressManager['hasRespondFuel']} */
+  hasRespondFuel() {
+    return this.distressManager.hasRespondFuel();
+  }
+
+  /** @type {DistressManager['hasRespondLifeSupport']} */
+  hasRespondLifeSupport() {
+    return this.distressManager.hasRespondLifeSupport();
   }
 
   /** @type {DistressManager['validateDistressChoice']} */

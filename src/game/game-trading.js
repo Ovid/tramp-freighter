@@ -423,7 +423,7 @@ export class TradingSystem {
    * Validates: Requirements 5.6
    *
    * @param {import('@game/state/game-state').CargoStack[]} cargo - Current cargo array
-   * @param {string} goodType - Commodity type
+   * @param {import('@game/state/game-state').GoodId} goodType - Commodity type
    * @param {number} quantity - Quantity purchased
    * @param {number} price - Price per unit
    * @param {number} systemId - System ID where purchased

@@ -30,5 +30,9 @@ export const SAVE_V6_CREDIT_MULTIPLIER = 10;
  */
 export const SAVE_KEY = 'trampFreighterSave';
 
+// A save the game refused is copied here, so New Game's first write over
+// SAVE_KEY doesn't destroy it. Only the latest refused save is kept.
+export const REJECTED_SAVE_KEY = 'trampFreighterSave.rejected';
+
 // Trailing debounce for markDirty auto-save
 export const MARK_DIRTY_DEBOUNCE_MS = 500;
