@@ -213,10 +213,10 @@ Baseline: `npm test`, 834 files, 8210 tests passed, 0 failed, 0 skipped. Batch, 
 - **Options:** 1) fix it at the save check, which every load passes through; 2) fix it in one migration step; 3) the report's suggested pre-migration check. The user chose 1.
 - **Claims that failed:** the report's framing pointed at the migrations, but a probe showed the same problem in a current-version save with no migration involved, so options 2 and 3 would have left it open. The property test found the case on a random input only after three clean runs.
 - **Surprises during the fix:** `isNumber` had to become a type guard to keep tsc's narrowing. One inline check (`stack.qty`) was left as it was, because the check right after it already gives a more specific reason (`state-structure-rejections.test.js` asserts it). One follow-up went to the ignored security backlog.
-- **Outcome:** fixed; commit below.
+- **Outcome:** fixed, 31753379.
 
 ### F-15 (completed)
 
 - **Claims that failed:** none. Rethink found the test list understated: `event-payload-types.test.js` needed a new example event, not just an edited assertion.
 - **Surprises during the fix:** the App effect now reads `t`, so `t` joined its dependency list. The French payload case in `coordinator-french.test.js` had nothing left to test, so it was deleted, which left the file's `EVENT_NAMES` import unused.
-- **Outcome:** fixed; commit below.
+- **Outcome:** fixed, c0de1d2f.
