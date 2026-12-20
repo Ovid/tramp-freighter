@@ -1405,3 +1405,5 @@ Guidance for future sessions:
 - Before saying a behaviour is visible only in the scene, list every UI path that can reach the same state mid-flow (here, buttons not gated by the jump).
 - When a test needs an async flow to finish, look for the game's own seam first (`setJumpAnimator`, reduced motion) before waiting out real animation time.
 - Before offering "delete the test" as an option, grep for other coverage and check that what you find actually runs (conditional `if (button)` clicks can skip silently).
+
+Follow-up (same day): option A as first prototyped was flaky and then hollow. An encounter rolled on some seeds disabled System Info, and when abandoned, its reveal at the jump's end hid the panel regardless. Guidance: after any rethink-recommended test rewrite, run the mutation check on several runs before trusting it, and read logged objects at the right depth (`getOpenEncounter()` wraps the encounter, so `.type` is always undefined).
