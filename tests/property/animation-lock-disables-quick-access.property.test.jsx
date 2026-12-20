@@ -4,7 +4,6 @@ import {
   screen,
   fireEvent,
   cleanup,
-  waitFor,
   act,
 } from '@testing-library/react';
 import * as fc from 'fast-check';
@@ -144,6 +143,7 @@ describe('Property 49: Animation lock disables quick access', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
 
+  // The game announces the jump's end, so nothing has to rerender or poll
   it('should re-enable buttons when animation completes', async () => {
     const game = createRealGame();
 
@@ -153,9 +153,7 @@ describe('Property 49: Animation lock disables quick access', () => {
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
 
-    const { rerender } = render(<QuickAccessButtons onDock={mockOnDock} />, {
-      wrapper,
-    });
+    render(<QuickAccessButtons onDock={mockOnDock} />, { wrapper });
 
     const dockBtn = screen.getByText('Dock');
 
@@ -165,9 +163,6 @@ describe('Property 49: Animation lock disables quick access', () => {
     // The animation completes
     await act(finish);
 
-    // Force re-render to pick up new animation state
-    rerender(<QuickAccessButtons onDock={mockOnDock} />);
-
     // Button should now be enabled
     expect(dockBtn).not.toBeDisabled();
 
@@ -176,7 +171,7 @@ describe('Property 49: Animation lock disables quick access', () => {
     expect(mockOnDock).toHaveBeenCalledTimes(1);
   });
 
-  it('should poll animation state and re-enable buttons after location change during animation', async () => {
+  it('should re-enable buttons after a location change during the animation', async () => {
     const game = createRealGame();
 
     // A jump whose animation has not finished, to a station other than the
@@ -193,8 +188,7 @@ describe('Property 49: Animation lock disables quick access', () => {
     // Initially disabled because animation is running
     expect(dockBtn).toBeDisabled();
 
-    // Simulate location change (which happens before animation completes)
-    // This triggers the useEffect that starts polling
+    // A location change while the animation still plays
     await act(async () => {
       game.updateLocation(1); // Jump to Alpha Centauri A
     });
@@ -205,94 +199,10 @@ describe('Property 49: Animation lock disables quick access', () => {
     // The animation completes
     await act(finish);
 
-    // Wait for polling to detect animation completion and re-enable button
-    await waitFor(
-      () => {
-        expect(dockBtn).not.toBeDisabled();
-      },
-      { timeout: 500, interval: 50 }
-    );
+    expect(dockBtn).not.toBeDisabled();
 
     // Clicking should work
     fireEvent.click(dockBtn);
     expect(mockOnDock).toHaveBeenCalledTimes(1);
-  });
-
-  it('should stop polling once animation completes', async () => {
-    const game = createRealGame();
-
-    // A jump whose animation has not finished, to a station other than the
-    // one the location change below moves to
-    const finish = holdJump(game, 9);
-
-    const wrapper = createWrapper(game);
-
-    render(<QuickAccessButtons onDock={vi.fn()} />, { wrapper });
-
-    // Trigger location change to start polling
-    await act(async () => {
-      game.updateLocation(1);
-    });
-
-    // Wait a bit for initial polling to start
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-
-    const isJumping = vi.spyOn(game, 'isJumping');
-
-    // Unlock animation
-    await act(finish);
-
-    // Wait for polling to detect unlock
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    });
-
-    const callsAfterUnlock = isJumping.mock.calls.length;
-
-    // Wait significantly longer
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    });
-
-    // Should not have made additional calls (polling stopped)
-    expect(isJumping.mock.calls.length).toBe(callsAfterUnlock);
-  });
-
-  it('should clean up polling interval on unmount', async () => {
-    const game = createRealGame();
-
-    // A jump whose animation has not finished
-    holdJump(game, 9);
-
-    const wrapper = createWrapper(game);
-
-    const { unmount } = render(<QuickAccessButtons onDock={vi.fn()} />, {
-      wrapper,
-    });
-
-    // Trigger location change to start polling
-    await act(async () => {
-      game.updateLocation(1);
-    });
-
-    // Wait for polling to start
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-
-    const isJumping = vi.spyOn(game, 'isJumping');
-
-    // Unmount component
-    unmount();
-
-    // Wait significantly
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-    });
-
-    // Should not have made any calls after unmount (interval was cleaned up)
-    expect(isJumping).not.toHaveBeenCalled();
   });
 });
