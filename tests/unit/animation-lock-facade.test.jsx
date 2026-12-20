@@ -1,41 +1,30 @@
-import { describe, it, expect, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
 import { useAnimationLock } from '../../src/hooks/useAnimationLock';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
-
-function lockedSystem() {
-  return {
-    isAnimating: true,
-    inputLockManager: { isInputLocked: vi.fn(() => true) },
-  };
-}
+import { createRealGame, holdJump } from '../test-utils.js';
 
 describe('animation lock reads', () => {
-  it('reports no lock and no animation before the star map attaches', () => {
+  it('reports no jump before one starts', () => {
     const game = createRealGame();
 
-    expect(game.isInputLocked()).toBe(false);
-    expect(game.isAnimating()).toBe(false);
+    expect(game.isJumping()).toBe(false);
   });
 
-  it('reports the attached animation system', () => {
-    const game = createRealGame();
-    game.setAnimationSystem(lockedSystem());
-
-    expect(game.isInputLocked()).toBe(true);
-    expect(game.isAnimating()).toBe(true);
-  });
-
-  it('the hook sees a system attached after it rendered', () => {
+  it('the hook reads the lock when called, not when it rendered', async () => {
     const game = createRealGame();
     const { result } = renderHook(() => useAnimationLock(), {
       wrapper: createWrapper(game),
     });
 
-    game.setAnimationSystem(lockedSystem());
-
+    /** @type {() => Promise<unknown>} */
+    let finish = async () => {};
+    act(() => {
+      finish = holdJump(game);
+    });
     expect(result.current.isLocked()).toBe(true);
-    expect(result.current.isAnimating()).toBe(true);
+
+    await act(finish);
+    expect(result.current.isLocked()).toBe(false);
   });
 });

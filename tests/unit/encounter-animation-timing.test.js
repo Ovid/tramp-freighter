@@ -77,7 +77,7 @@ describe('executeJump near-end event', () => {
 
     const mockGSM = buildMockGameCoordinator();
 
-    mockGSM.setAnimationSystem(mockAnimationSystem);
+    mockGSM.setJumpAnimator(mockAnimationSystem.playJumpAnimation);
     await mockGSM.executeJump(1);
 
     // Third argument should be the near-end callback function
@@ -102,7 +102,7 @@ describe('executeJump near-end event', () => {
       emittedEvents.push(event)
     );
 
-    mockGSM.setAnimationSystem(mockAnimationSystem);
+    mockGSM.setJumpAnimator(mockAnimationSystem.playJumpAnimation);
     await mockGSM.executeJump(1);
 
     expect(emittedEvents).toContain(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);
@@ -114,8 +114,8 @@ describe('executeJump near-end event', () => {
       emittedEvents.push(event)
     );
 
-    // No animation system — should not emit
-    mockGSM.setAnimationSystem(null);
+    // No animator — should not emit
+    mockGSM.setJumpAnimator(null);
     await mockGSM.executeJump(1);
 
     expect(emittedEvents).not.toContain(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);

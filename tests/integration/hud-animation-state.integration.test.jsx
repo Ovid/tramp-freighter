@@ -23,17 +23,8 @@ describe('HUD Animation State Integration', () => {
     // Initialize game state
     game = createRealGame();
 
-    // Mock animation system to resolve immediately
-    const mockAnimationSystem = {
-      isAnimating: false,
-      playJumpAnimation: vi.fn().mockResolvedValue(undefined),
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
+    // An animation that finishes at once
+    game.setJumpAnimator(vi.fn().mockResolvedValue(undefined));
   });
 
   afterEach(() => {
@@ -53,7 +44,7 @@ describe('HUD Animation State Integration', () => {
     let stateChangedBeforeAnimation = false;
 
     game.subscribe('locationChanged', () => {
-      if (!game.animationSystem?.isAnimating) {
+      if (!game.isJumping()) {
         stateChangedBeforeAnimation = true;
       }
     });

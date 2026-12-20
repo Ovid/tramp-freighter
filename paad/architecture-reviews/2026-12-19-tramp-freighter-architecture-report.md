@@ -196,6 +196,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** A React component injects the animation system into the coordinator. `executeJump` refuses only through `isAnimating()`, reaches two levels into the animation system for the input lock, and awaits the animation. The reference is a JSDoc-only type import, so `RENDER_IN_STATE` lint does not see it. Structural only.
 - **Evidence:** `src/game/state/game-coordinator.js:101` (`this.animationSystem = null`), `:688-708` (`this.animationSystem?.inputLockManager?.isInputLocked()`), `:1086-1104` (`executeJump`); `src/features/navigation/StarMapCanvas.jsx:200, 355` (`game.setAnimationSystem`)
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The game owns whether a jump is in progress. The star map hands the coordinator a plain function that plays the animation (`setJumpAnimator`), not the animation system, and `executeJump` keeps its own `jumping` flag while it waits for that function, clearing it even when the animation throws. One `isJumping()` replaces `isInputLocked` and `isAnimating`, which reported the same window, so nothing outside the animation layer reads its fields. The animator's shape is the `JumpAnimator` type. One behaviour changed: a star map that unmounts mid-jump no longer drops the lock at once; the lock lasts until the animation settles, which it does on its own frames. No lint rule stops game state importing `@game/engine` (`RENDER_IN_STATE` covers only `@game/render-config`); with the reference gone there is nothing left for one to catch here.
+- **Status date:** 2026-12-20 UTC
 
 ### [F-8] Jump and encounter timing depend on a UI-side calling order and on polling
 - **Category:** 27 Temporal coupling

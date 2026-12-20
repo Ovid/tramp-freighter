@@ -163,12 +163,12 @@ describe('Star map setup that throws', () => {
     vi.restoreAllMocks();
   });
 
-  it('removes the canvas, disposes the renderer and unregisters the animation system', async () => {
+  it('removes the canvas, disposes the renderer and unregisters the jump animator', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const components = sceneWithRender(vi.fn());
     initScene.mockReturnValueOnce(components);
     const game = createRealGame();
-    const setAnimationSystem = vi.spyOn(game, 'setAnimationSystem');
+    const setJumpAnimator = vi.spyOn(game, 'setJumpAnimator');
 
     render(
       <GameProvider game={game}>
@@ -188,6 +188,6 @@ describe('Star map setup that throws', () => {
     expect(screen.getByText('map failed')).toBeInTheDocument();
     expect(components.renderer.domElement.isConnected).toBe(false);
     expect(components.renderer.dispose).toHaveBeenCalled();
-    expect(setAnimationSystem).toHaveBeenLastCalledWith(null);
+    expect(setJumpAnimator).toHaveBeenLastCalledWith(null);
   });
 });

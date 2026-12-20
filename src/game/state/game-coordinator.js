@@ -85,9 +85,11 @@ export class GameCoordinator {
     // Built here, not passed in, so jumps use the same lanes as everything else
     this.navigationSystem = new NavigationSystem(starData, wormholeData);
 
-    // Animation system reference (set by StarMapCanvas after scene initialization)
-    // Used by useAnimationLock hook to check animation state
-    this.animationSystem = null;
+    // Supplied by the star map once its scene exists; a jump with none
+    // finishes as soon as its state is committed
+    /** @type {import('@game/state/game-state').JumpAnimator|null} */
+    this.jumpAnimator = null;
+    this.jumping = false;
 
     // Initialize with null state (will be set by initNewGame or loadGame)
     /** @type {import('@game/state/game-state').GameState|null} */
@@ -637,36 +639,23 @@ export class GameCoordinator {
   }
 
   /**
-   * Set the animation system reference
+   * Set the animation each jump waits for, or null when no star map can play
+   * one.
    *
-   * Called by StarMapCanvas after scene initialization to make the animation
-   * system accessible to React components via useAnimationLock hook.
-   *
-   * React Migration Spec: Requirements 43.2, 43.5
-   *
-   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem|null} animationSystem - The animation system instance, or null on unmount
+   * @param {import('@game/state/game-state').JumpAnimator|null} animator
    */
-  setAnimationSystem(animationSystem) {
-    this.animationSystem = animationSystem;
+  setJumpAnimator(animator) {
+    this.jumpAnimator = animator;
   }
 
   /**
-   * Whether a jump animation holds the player's input. False while no star
-   * map is mounted, since nothing can animate then.
+   * Whether a jump is still playing out. The player's input waits for it, and
+   * a second jump is refused until it ends.
    *
    * @returns {boolean}
    */
-  isInputLocked() {
-    return this.animationSystem?.inputLockManager?.isInputLocked() ?? false;
-  }
-
-  /**
-   * Whether a jump animation is playing. False while no star map is mounted.
-   *
-   * @returns {boolean}
-   */
-  isAnimating() {
-    return this.animationSystem?.isAnimating ?? false;
+  isJumping() {
+    return this.jumping;
   }
 
   // ========================================================================
@@ -1038,20 +1027,19 @@ export class GameCoordinator {
   }
 
   /**
-   * Jump to a connected system, then play the jump animation if one is
-   * attached. State is committed before the animation starts. Refuses while
-   * a jump animation is playing.
+   * Jump to a connected system, then wait for the jump animation if one is
+   * set. State is committed before the animation starts. Refuses while
+   * another jump is in progress.
    *
    * @param {number} targetSystemId - Destination system ID
    * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
    *   The game.nav.alreadyJumping key marks the refusal, so the caller doesn't
    *   finish the jump; alreadyJumping says the same
-   *   that is still animating
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
     // camera state and scratch vectors
-    if (this.isAnimating()) {
+    if (this.jumping) {
       return {
         success: false,
         ...refusal('game.nav.alreadyJumping'),
@@ -1060,15 +1048,18 @@ export class GameCoordinator {
     }
     const fromSystemId = this.requireState().player.currentSystem;
     const result = this.navigationManager.executeJump(targetSystemId);
-    if (!result.success || !this.animationSystem) {
+    if (!result.success || !this.jumpAnimator) {
       return result;
     }
 
-    await this.animationSystem.playJumpAnimation(
-      fromSystemId,
-      targetSystemId,
-      () => this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
-    );
+    this.jumping = true;
+    try {
+      await this.jumpAnimator(fromSystemId, targetSystemId, () =>
+        this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
+      );
+    } finally {
+      this.jumping = false;
+    }
     return result;
   }
 

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 /**
  * Integration tests for System Info accessibility.
@@ -19,17 +19,8 @@ describe('System Info Always Accessible', () => {
   it('should allow System Info to be clicked during animations', () => {
     const game = createRealGame();
 
-    // Create mock animation system with lock enabled
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
@@ -85,18 +76,6 @@ describe('System Info Always Accessible', () => {
   it('should allow System Info to be clicked when animation is not running', () => {
     const game = createRealGame();
 
-    // Create mock animation system with lock disabled
-    const mockAnimationSystem = {
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
-
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
 
@@ -117,17 +96,8 @@ describe('System Info Always Accessible', () => {
   it('should allow multiple System Info clicks during animation', () => {
     const game = createRealGame();
 
-    // Create mock animation system with lock enabled
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
@@ -150,19 +120,6 @@ describe('System Info Always Accessible', () => {
   it('should keep System Info enabled when transitioning from unlocked to locked', () => {
     const game = createRealGame();
 
-    // Create mock animation system starting unlocked
-    let isLocked = false;
-    const mockAnimationSystem = {
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => isLocked),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
-
     const wrapper = createWrapper(game);
     const mockOnSystemInfo = vi.fn();
 
@@ -180,9 +137,10 @@ describe('System Info Always Accessible', () => {
     fireEvent.click(systemInfoBtn);
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
 
-    // Simulate animation starting
-    isLocked = true;
-    mockAnimationSystem.isAnimating = true;
+    // A jump starts
+    act(() => {
+      holdJump(game);
+    });
 
     // Force re-render
     rerender(<QuickAccessButtons onSystemInfo={mockOnSystemInfo} />);

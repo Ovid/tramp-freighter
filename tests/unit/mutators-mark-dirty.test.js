@@ -30,7 +30,7 @@ const READS = [
 
 /** Method name → why it needn't mark the save dirty */
 const EXEMPT = {
-  setAnimationSystem: 'wires the renderer; not saved state',
+  setJumpAnimator: 'wires the renderer; not saved state',
   subscribe: 'event bus, not saved state',
   unsubscribe: 'event bus, not saved state',
   emit: 'event bus, not saved state',

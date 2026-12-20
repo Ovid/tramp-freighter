@@ -117,7 +117,7 @@ describe('Jump execution safety net', () => {
       }),
     };
 
-    game.setAnimationSystem(animationSystem);
+    game.setJumpAnimator(animationSystem.playJumpAnimation);
     await game.executeJump(dest);
 
     expect(seen).toEqual([{ from: SOL, to: dest, at: dest }]);
@@ -131,11 +131,11 @@ describe('Jump execution safety net', () => {
       }),
     };
 
-    game.setAnimationSystem(animationSystem);
+    game.setJumpAnimator(animationSystem.playJumpAnimation);
     await expect(game.executeJump(dest)).rejects.toThrow('animation failure');
     expect(game.state.player.currentSystem).toBe(dest);
 
-    game.setAnimationSystem(null);
+    game.setJumpAnimator(null);
     const back = await game.executeJump(SOL);
     expect(back.success).toBe(true);
     expect(game.state.player.currentSystem).toBe(SOL);

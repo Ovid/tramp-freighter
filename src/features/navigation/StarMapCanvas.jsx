@@ -225,8 +225,8 @@ export const StarMapCanvas = forwardRef(
           );
         }
 
-        // Clear animation system reference from GameCoordinator
-        game.setAnimationSystem(null);
+        // No scene left to play a jump in
+        game.setJumpAnimator(null);
 
         // Dispose of Three.js resources
         if (renderer) {
@@ -351,8 +351,10 @@ export const StarMapCanvas = forwardRef(
           () => game.reportUnexpectedError()
         );
 
-        // Register animation system with GameCoordinator for useAnimationLock hook
-        game.setAnimationSystem(animationSystem);
+        // The game decides when a jump runs; the scene only plays it
+        game.setJumpAnimator((fromSystemId, toSystemId, onNearEnd) =>
+          animationSystem.playJumpAnimation(fromSystemId, toSystemId, onNearEnd)
+        );
 
         // Store scene components for cleanup
         sceneRef.current = {

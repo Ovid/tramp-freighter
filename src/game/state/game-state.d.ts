@@ -847,3 +847,14 @@ export interface AbandonPreview {
   faction: Record<string, number>;
   karma: number;
 }
+
+/**
+ * Plays a jump from one system to another and settles when it ends. Calls
+ * onNearEnd once, when the ship nears its destination, so an encounter can be
+ * revealed before the camera pulls back.
+ */
+export type JumpAnimator = (
+  fromSystemId: number,
+  toSystemId: number,
+  onNearEnd: () => void
+) => Promise<void>;

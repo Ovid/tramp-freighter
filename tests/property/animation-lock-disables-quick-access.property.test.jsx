@@ -10,7 +10,7 @@ import {
 import * as fc from 'fast-check';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 /**
  * Feature: react-migration, Property 49: Animation lock disables quick access
@@ -28,17 +28,7 @@ describe('Property 49: Animation lock disables quick access', () => {
 
         const game = createRealGame();
 
-        // Create mock animation system with specified lock state
-        const mockAnimationSystem = {
-          isAnimating: isAnimationRunning,
-          inputLockManager: {
-            isInputLocked: vi.fn(() => isAnimationRunning),
-            lock: vi.fn(),
-            unlock: vi.fn(),
-          },
-        };
-
-        game.setAnimationSystem(mockAnimationSystem);
+        if (isAnimationRunning) holdJump(game);
 
         const wrapper = createWrapper(game);
         const mockOnDock = vi.fn();
@@ -72,17 +62,8 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should prevent dock callback when animation is running even if button is clicked', () => {
     const game = createRealGame();
 
-    // Create mock animation system with lock enabled
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
@@ -116,18 +97,6 @@ describe('Property 49: Animation lock disables quick access', () => {
 
   it('should allow dock callback when animation is not running', () => {
     const game = createRealGame();
-
-    // Create mock animation system with lock disabled
-    const mockAnimationSystem = {
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
 
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
@@ -175,20 +144,11 @@ describe('Property 49: Animation lock disables quick access', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
 
-  it('should re-enable buttons when animation completes', () => {
+  it('should re-enable buttons when animation completes', async () => {
     const game = createRealGame();
 
-    // Create mock animation system starting locked
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    const finish = holdJump(game);
 
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
@@ -202,9 +162,8 @@ describe('Property 49: Animation lock disables quick access', () => {
     // Initially disabled
     expect(dockBtn).toBeDisabled();
 
-    // Simulate animation completing
-    mockAnimationSystem.isAnimating = false;
-    mockAnimationSystem.inputLockManager.isInputLocked.mockReturnValue(false);
+    // The animation completes
+    await act(finish);
 
     // Force re-render to pick up new animation state
     rerender(<QuickAccessButtons onDock={mockOnDock} />);
@@ -220,18 +179,9 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should poll animation state and re-enable buttons after location change during animation', async () => {
     const game = createRealGame();
 
-    // Create mock animation system starting locked
-    let isLocked = true;
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => isLocked),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished, to a station other than the
+    // one the location change below moves to
+    const finish = holdJump(game, 9);
 
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
@@ -252,11 +202,8 @@ describe('Property 49: Animation lock disables quick access', () => {
     // Animation is still running, button should still be disabled
     expect(dockBtn).toBeDisabled();
 
-    // Simulate animation completing
-    await act(async () => {
-      isLocked = false;
-      mockAnimationSystem.isAnimating = false;
-    });
+    // The animation completes
+    await act(finish);
 
     // Wait for polling to detect animation completion and re-enable button
     await waitFor(
@@ -274,18 +221,9 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should stop polling once animation completes', async () => {
     const game = createRealGame();
 
-    // Create mock animation system starting locked
-    let isLocked = true;
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => isLocked),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished, to a station other than the
+    // one the location change below moves to
+    const finish = holdJump(game, 9);
 
     const wrapper = createWrapper(game);
 
@@ -301,22 +239,17 @@ describe('Property 49: Animation lock disables quick access', () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
-    // Clear mock call count
-    mockAnimationSystem.inputLockManager.isInputLocked.mockClear();
+    const isJumping = vi.spyOn(game, 'isJumping');
 
     // Unlock animation
-    await act(async () => {
-      isLocked = false;
-      mockAnimationSystem.isAnimating = false;
-    });
+    await act(finish);
 
     // Wait for polling to detect unlock
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 150));
     });
 
-    const callsAfterUnlock =
-      mockAnimationSystem.inputLockManager.isInputLocked.mock.calls.length;
+    const callsAfterUnlock = isJumping.mock.calls.length;
 
     // Wait significantly longer
     await act(async () => {
@@ -324,25 +257,14 @@ describe('Property 49: Animation lock disables quick access', () => {
     });
 
     // Should not have made additional calls (polling stopped)
-    expect(
-      mockAnimationSystem.inputLockManager.isInputLocked.mock.calls.length
-    ).toBe(callsAfterUnlock);
+    expect(isJumping.mock.calls.length).toBe(callsAfterUnlock);
   });
 
   it('should clean up polling interval on unmount', async () => {
     const game = createRealGame();
 
-    // Create mock animation system starting locked
-    const mockAnimationSystem = {
-      isAnimating: true,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => true),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-
-    game.setAnimationSystem(mockAnimationSystem);
+    // A jump whose animation has not finished
+    holdJump(game, 9);
 
     const wrapper = createWrapper(game);
 
@@ -360,8 +282,7 @@ describe('Property 49: Animation lock disables quick access', () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
-    // Clear mock call count
-    mockAnimationSystem.inputLockManager.isInputLocked.mockClear();
+    const isJumping = vi.spyOn(game, 'isJumping');
 
     // Unmount component
     unmount();
@@ -372,8 +293,6 @@ describe('Property 49: Animation lock disables quick access', () => {
     });
 
     // Should not have made any calls after unmount (interval was cleaned up)
-    expect(
-      mockAnimationSystem.inputLockManager.isInputLocked
-    ).not.toHaveBeenCalled();
+    expect(isJumping).not.toHaveBeenCalled();
   });
 });

@@ -11,17 +11,6 @@ describe('Quick Access Buttons Integration', () => {
 
   beforeEach(() => {
     game = createRealGame();
-
-    // Mock animation system
-    const mockAnimationSystem = {
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
   });
 
   afterEach(() => {

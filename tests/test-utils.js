@@ -85,6 +85,35 @@ export function createRealGame({ seed } = {}) {
 }
 
 /**
+ * Leaves the game mid-jump: the jump is committed and its animation has not
+ * finished. From a new game, the jump to system 1 lands at a station and
+ * opens no encounter.
+ *
+ * @param {GameCoordinator} game
+ * @param {number} [targetSystemId]
+ * @returns {() => Promise<unknown>} Ends the animation; resolves with the
+ *   jump's result
+ */
+export function holdJump(game, targetSystemId = 1) {
+  /** @type {() => void} */
+  let finish = () => {};
+  game.setJumpAnimator(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+  );
+  const jump = game.executeJump(targetSystemId);
+  if (!game.isJumping()) {
+    throw new Error(`The jump to ${targetSystemId} was refused`);
+  }
+  return () => {
+    finish();
+    return jump;
+  };
+}
+
+/**
  * Puts a quest at `stage` without passing its gates, for tests that start
  * mid-quest. advanceQuest refuses a stage whose requirements are unmet.
  *

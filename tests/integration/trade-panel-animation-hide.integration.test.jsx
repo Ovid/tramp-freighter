@@ -11,6 +11,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
+import { holdJump } from '../test-utils.js';
 
 /**
  * Integration tests for panel hiding during jump animation
@@ -32,17 +33,8 @@ describe('Panel Animation Hide Integration', () => {
     // Initialize game state
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
-    // Mock animation system to resolve immediately
-    const mockAnimationSystem = {
-      isAnimating: false,
-      playJumpAnimation: vi.fn().mockResolvedValue(undefined),
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-    };
-    game.setAnimationSystem(mockAnimationSystem);
+    // An animation that finishes at once
+    game.setJumpAnimator(vi.fn().mockResolvedValue(undefined));
   });
 
   afterEach(() => {
@@ -150,7 +142,7 @@ describe('Panel Animation Hide Integration', () => {
     let result;
     await act(async () => {
       game.updateFuel(100);
-      game.setAnimationSystem(null);
+      game.setJumpAnimator(null);
       result = await game.executeJump(1); // Alpha Centauri
     });
 
@@ -182,23 +174,15 @@ describe('Panel Animation Hide Integration', () => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Set animation to running
-    game.animationSystem.isAnimating = true;
-    game.animationSystem.inputLockManager.isInputLocked.mockReturnValue(true);
-
-    // Wait for state to propagate
-    await waitFor(() => {
-      expect(game.animationSystem.isAnimating).toBe(true);
+    /** @type {() => Promise<unknown>} */
+    let finish = async () => {};
+    act(() => {
+      finish = holdJump(game);
     });
+    expect(game.isJumping()).toBe(true);
 
-    // Set animation to stopped
-    game.animationSystem.isAnimating = false;
-    game.animationSystem.inputLockManager.isInputLocked.mockReturnValue(false);
-
-    // Wait for state to propagate
-    await waitFor(() => {
-      expect(game.animationSystem.isAnimating).toBe(false);
-    });
+    await act(finish);
+    expect(game.isJumping()).toBe(false);
   });
 
   it('should handle multiple jumps in sequence', async () => {
