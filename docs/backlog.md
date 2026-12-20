@@ -630,3 +630,9 @@ unchanged because its assertions were frozen as a safety net.
 Possible fix: assert something the confirm can actually get wrong, such as
 the save's `pavonisRun`/victory state being unchanged after confirm, or
 delete the test and keep the comment's point in `markVictory`'s tests.
+
+## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
+
+Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
+
+Possible fix: select the star through the real connected-system button in the System Info panel (or the starmap context's `selectStarById`), drop the `if`, and hold the jump with `game.setJumpAnimator` so the in-animation checks run.

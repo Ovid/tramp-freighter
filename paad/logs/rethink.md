@@ -1396,3 +1396,12 @@ Guidance for future sessions:
 - Before saying an assertion "cannot be kept" without a mock, prototype the setup-only route (here, `vi.spyOn` on the module namespace, calling through); a claim about what the test runner cannot do is a premise, not a fact.
 - In the F-23 work, prefer a call-through spy over changing a frozen assertion; offer assertion rewrites only after the spy route fails in a prototype.
 - A dispose-count assertion depends on what the stub scene contains; note that dependency when proposing it.
+
+## 2026-12-20 — fix-architecture F-23 slice D2 options for `encounter-buffering` (`SystemPanel` stub)
+
+Verdict: Wrong reason (primary), plus Lucky. False: that the deselect in the 3D scene is the only effect unique to `handleJumpComplete`. The player can open System Info mid-jump (`QuickAccessButtons.jsx:47-52` has no jump gate), and the jump's end closes that panel through `deselectStar` → `onSystemDeselected` → `setViewingSystemId(null)` (`StarMapCanvas.jsx:387-393`, `App.jsx:374-376`). That's a DOM-visible replacement for `:305`. Also false in effect: that option 1 needs the 4-second real animation; `game.setJumpAnimator` after the map mounts, or a `matchMedia` stub for reduced motion, controls when the jump ends. Held but unchecked when recommended: no other test covers `handleJumpComplete` (the App jump tests that might are vacuous; see the backlog entry on `window.StarmapBridge`), so deleting `:305` would leave it uncovered. Unsettled: why the prototype's real jump left the ship at Sol.
+
+Guidance for future sessions:
+- Before saying a behaviour is visible only in the scene, list every UI path that can reach the same state mid-flow (here, buttons not gated by the jump).
+- When a test needs an async flow to finish, look for the game's own seam first (`setJumpAnimator`, reduced motion) before waiting out real animation time.
+- Before offering "delete the test" as an option, grep for other coverage and check that what you find actually runs (conditional `if (button)` clicks can skip silently).
