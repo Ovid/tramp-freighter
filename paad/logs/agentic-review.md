@@ -307,3 +307,21 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-20-12-41-01-0c4c1f6e.md`
 - **Merged:** Logic & Correctness B F1 (62) and Contract & Integration B F1 (65) were merged into S2 at 65.
 - **Merged:** Contract & Integration A F2 (62) and Spec Compliance A F2 (63) were merged into S3 at 63.
 - **Merged:** Logic & Correctness A F2 (60) and Concurrency & State A F2 (62) were merged into OOSS1 at 62.
+
+## ovid/architecture @ 59fcb1a2 — 2026-12-21
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-21-00-18-21-59fcb1a2.md`
+
+- **Lens:** Concurrency & State (A, Finding 1)
+  - **Where:** `tests/integration/app-endgame-flow.integration.test.jsx:140-157`, with `src/features/endgame/Epilogue.jsx:65-71`
+  - **Claim:** `finishCredits()` calls `vi.useRealTimers()` while Epilogue's fake `revealTimerRef` is still pending, so the credits never reach `'credits-revealed'` and a regression in that transition would go unnoticed. The finding was at 62.
+  - **Why rejected:** the mechanism is real, but it is not a defect. `EndCredits` renders the same in `'credits'` and `'credits-revealed'`; the only difference is a CSS overlay div. The Skip button and `onCreditsComplete` path behave the same either way, no assertion depends on the reveal, and the helper's comment is accurate. The transition was never covered here, since Epilogue was stubbed on main. Advancing `FADE_IN_MS` too would add coverage; it would not fix a bug.
+- **Lens:** Contract & Integration (A and B, sub-claim)
+  - **Where:** `DEVELOPMENT.md:572-590`
+  - **Claim:** the call-through `vi.spyOn` pattern on module namespaces and prototypes, and `setDevMode()`, are undocumented, so the next author may reach for a banned `vi.mock`.
+  - **Why rejected as a standalone finding:** the Mocks section does not forbid namespace spies, and the lock test catches any new `vi.mock`, so the gap cannot fail silently. It was kept as an optional part of S1.
+- **Lens:** Spec Compliance (B, part of Finding 1)
+  - **Where:** `paad/adrs/0017-no-internal-mocks.md:22-26,46`
+  - **Claim:** ADR 0017 is stale because it describes files on `LEGACY`.
+  - **Why rejected as a defect:** an ADR records the context at decision time, so its text is correct history. It was kept as an optional note in S1.
+- **Merged:** Spec Compliance A F1 (85), Contract & Integration A F1 (70), Contract & Integration B F1 (66) and Spec Compliance B F1 (60) were merged into S1 at 85.
