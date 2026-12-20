@@ -333,3 +333,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none. The handoff marked the `resetModules` + dynamic-import route as unprototyped; it worked first time.
 - **Surprises during the fix:** none. Mutation checks: no spy (real boot) fails 5 of 6; dropping the error message fails 1; an inline style on Retry fails 1; no `console.error` in `renderErrorUI` fails 1; Retry clearing `localStorage` fails 1; boot text mentioning "save" fails "does not blame the save". Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E1), d741b718. LEGACY now has 26 files and 36 targets. Next: E2, file by file, the user choosing each.
+
+### F-23 slice E2 — `scene-init-failure` (1 file, 1 target)
+
+- **Options:** 1) drop the `stars.js` mock and pass a star with no `type`, so the real guard in `getStarVisuals` (`star-visuals.js:34-35`) throws; the expected message changes; 2) keep `'stars failed'` with a star whose `type` getter throws it; 3) leave it in LEGACY. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks: no `renderer.dispose()` in `initScene`'s catch fails 1; swallowing the error instead of rethrowing fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, scene-init-failure), 60dde1d4. LEGACY now has 25 files and 35 targets.
