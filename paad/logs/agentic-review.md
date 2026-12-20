@@ -253,3 +253,25 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-19-22-57-26-932bf02f.md`
   - **Where:** `src/game/state/managers/save-load.js:144-160` (`_forceSave`)
   - **Claim:** a successful save does not reset `_saveFailedNoticeAt`, so a new failure within `SAVE_FAILED_NOTICE_COOLDOWN_MS` of the last notice shows no notice.
   - **Why rejected:** this is the cooldown working as designed. It limits notices to one per window measured from the last one shown, the same as `reportUnexpectedError` through the shared `inCooldown`. The player saw "save failed" less than one window ago. The failure is still logged, and `_isDirty` is set again, so the next debounced write or `flushSave` retries. Concurrency & State A traced the same path and judged it intended. The finding was at the 60 floor.
+
+## ovid/architecture @ 5bb33cde — 2026-12-20
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-20-02-30-50-5bb33cde.md`
+
+- **Lens:** Contract & Integration (A, Finding 2)
+  - **Where:** `src/game/state/managers/save-load.js:219-232`, `src/game/state/game-coordinator.js:778-779`
+  - **Claim:** `loadGame` repeats `restoreState`'s `findUnreadableSave` check to work out the failure kind, so a new rejection path or return value could be mislabelled.
+  - **Why rejected:** no defect today, and the specialist said so. `restoreState` returns early only when `findUnreadableSave` is non-null, and every non-null value other than `SAVE_CORRUPTED` is an incompatible version. The "No state data provided" reason can't be reached, because a falsy save takes the corrupted path first. What remains is a maintenance concern.
+- **Lens:** Spec Compliance (A, Finding 3)
+  - **Where:** `src/game/state/state-validators.js:427`
+  - **Claim:** the 31753379 commit says every inline number check uses `Number.isFinite`, but `stack.qty` still uses `typeof`.
+  - **Why rejected:** `Number.isInteger(stack.qty)` on line 429 already rejects NaN and Infinity, so the behaviour is correct. Only the commit message overstates, and there is nothing in the repo to fix.
+- **Lens:** Spec Compliance (B, Finding 1)
+  - **Where:** `src/features/danger/DistressCallPanel.jsx:72-74` vs `src/game/state/managers/distress.js:197-202`
+  - **Claim:** the salvage count still comes from the panel (`DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY`), not from the game, so F-4 is incomplete.
+  - **Why rejected:** no rule is copied. The panel and `resolveDistressLoot` read the same single config constant. The rule the panel used to copy, the hold-fit clamp, now comes from `game.previewSalvageFit`, built on the same `fittedQty` as the manager. That matches F-4's status text.
+- **Lens:** Spec Compliance (A, Finding 2, partial)
+  - **Where:** `DEVELOPMENT.md:301-302`
+  - **Claim:** after the documented wipe, the rejected copy stays in storage and is offered again.
+  - **Why rejected:** with `SAVE_KEY` removed, `loadGame` takes the `_failLoad(null, null)` path, `loadError` stays null and `TitleScreen.jsx:59` hides the link. The rest of the finding survived as S1.
+- **Merged:** Logic & Correctness A F1 (60), Contract & Integration A F1 (66) and Spec Compliance A F1 (70) were merged into I1 at 70.
