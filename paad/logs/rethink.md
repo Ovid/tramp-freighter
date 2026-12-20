@@ -1407,3 +1407,12 @@ Guidance for future sessions:
 - Before offering "delete the test" as an option, grep for other coverage and check that what you find actually runs (conditional `if (button)` clicks can skip silently).
 
 Follow-up (same day): option A as first prototyped was flaky and then hollow. An encounter rolled on some seeds disabled System Info, and when abandoned, its reveal at the jump's end hid the panel regardless. Guidance: after any rethink-recommended test rewrite, run the mutation check on several runs before trusting it, and read logged objects at the right depth (`getOpenEncounter()` wraps the encounter, so `.type` is always undefined).
+
+## 2026-12-20 — fix-architecture F-23 slice D2 proposal for `app-endgame-flow` (3 endgame stubs)
+
+Verdict: Lucky (primary), with the load-bearing part Sound. All seven premises held. Sound because checked before proposing: the trade→dialogue swap guards the same App behaviour. The last session's mutation check (Return to Title not closing the panel) fails the converted test, and the analyst confirmed `handleOpenPanel`/`handleClosePanel` hold every panel in one `activePanel` state (`App.jsx:341-349, 431-434`). The original UAT bug (H33, commit 8e93b5cb) was a stale dialogue, not trade. Held but unchecked when proposed: no other reachable heading ends in "Colony" (only the post-credits h2 does; Yumi's "Delta Pavonis Colony" is a span); "EPILOGUE" and `#pavonis-run` are unique; Vitest 1.6.1 isolates each file by default, so the unrestored `Element.prototype.animate` stub can't leak; FADE_OUT_MS + FADE_HOLD_MS is exactly the Epilogue's wait before the credits. Residual risk: the final "Close dialogue is gone" check passes vacuously if the dialogue would reopen only after a later effect, because DialoguePanel renders null until its start-dialogue event returns.
+
+Guidance for future sessions:
+- When a lookup moves from a test id to a text or heading match, grep the locale catalogs for that text and check whether each match renders in a heading in the screens the test reaches. Record that in the proposal.
+- When an assertion's target changes, trace both targets to the same state and code path in the component under test, and cite the lines. A mutation check alone shows that the test fails now, not why.
+- A negative check (`queryBy… toBeNull`) on a component that renders after an effect can pass vacuously. Re-run the mutation that would make it present each time the test is touched.
