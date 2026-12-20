@@ -220,6 +220,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Fixed
 - **Status reason:** Every `getOwnState` is now live. The seven managers whose slice is spread across the state tree (State, Trading, Navigation, Events, Time, Danger, Debt) get an object of get/set accessors over their state paths, built by the new `src/game/state/live-fields.js`, so assigning a field lands as it does for a single-object slice. The six setters that existed only to work around the lost writes (`setCurrentSystemPrices` on Trading, `setCurrentSystem`, `setPendingArrival`, `setActiveEvents`, `setDaysElapsed`, `setDebt`) are gone, and their callers assign through `getOwnState`. Navigation's cross-manager `setCurrentSystemPrices` stays. Reads are now lazy, so the `READ_UNUSED` exception in `event-lists-cover-reads.test.js` was deleted. The ownership comment in `capabilities.js` describes live fields. The test-utils debt wiring uses `liveFields` too.
 - **Status date:** 2026-12-20 UTC
+- **Status commit:** 716a7598
 
 ### [F-11] Capability objects do not describe what each manager actually uses
 - **Category:** 23 Dependency injection misuse (also 6, 31)

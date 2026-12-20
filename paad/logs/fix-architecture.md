@@ -259,3 +259,4 @@ Safety net: F-6, F-7 and F-8 already had safety-net tests from b2879fe3 (an earl
 - **Options:** 1) make every `getOwnState` live, with accessor objects for spread slices, and delete the own-setters; 2) freeze the wrappers and type them `Readonly`. The user chose 1.
 - **Claims that failed:** none. The one claim marked unverified (the `READ_UNUSED` exception becomes removable) proved true: the test passes without it.
 - **Surprises during the fix:** `tsc` inferred the helper's type parameter from the path map, which made every field `unknown`; `NoInfer<keyof T>` on the paths makes it infer from the capability type instead. The test-utils debt wiring built its own plain wrapper and wrote debt through `setDebt`; without that setter its writes would have been lost, so it uses `liveFields` too.
+- **Outcome:** fixed, 716a7598.
