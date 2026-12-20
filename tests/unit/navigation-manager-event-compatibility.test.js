@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NavigationManager } from '../../src/game/state/managers/navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { liveFields } from '../../src/game/state/live-fields.js';
 
 /**
  * Helper to create a capabilities object for NavigationManager tests.
@@ -8,13 +9,14 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 function makeCapabilities(mockState, overrides = {}) {
   const emittedEvents = overrides.emittedEvents || [];
   return {
-    getOwnState: () => ({
-      currentSystem: mockState.player.currentSystem,
-      visitedSystems: mockState.world.visitedSystems,
-    }),
-    setCurrentSystem: (systemId) => {
-      mockState.player.currentSystem = systemId;
-    },
+    // As the game wires it, so the manager's writes land in mockState
+    getOwnState: () =>
+      liveFields(() => mockState, {
+        currentSystem: 'player.currentSystem',
+        visitedSystems: 'world.visitedSystems',
+        pendingArrival: 'player.pendingArrival',
+        docked: 'player.docked',
+      }),
     setCurrentSystemPrices: (prices) => {
       mockState.world.currentSystemPrices = prices;
     },
@@ -48,7 +50,12 @@ describe('NavigationManager Event Compatibility', () => {
   beforeEach(() => {
     // Mock game state
     mockState = {
-      player: { currentSystem: 0, daysElapsed: 10 },
+      player: {
+        currentSystem: 0,
+        daysElapsed: 10,
+        pendingArrival: false,
+        docked: false,
+      },
       world: {
         visitedSystems: [0],
         activeEvents: [],

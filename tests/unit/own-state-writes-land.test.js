@@ -13,6 +13,8 @@ const WRITES = [
   ['navigationManager', 'currentSystem', 'player.currentSystem', 4],
   ['navigationManager', 'visitedSystems', 'world.visitedSystems', [0, 4]],
   ['navigationManager', 'pendingArrival', 'player.pendingArrival', true],
+  // createRealGame starts docked
+  ['navigationManager', 'docked', 'player.docked', false],
   ['eventsManager', 'activeEvents', 'world.activeEvents', []],
   ['timeManager', 'daysElapsed', 'player.daysElapsed', 9],
   ['dangerManager', 'factions', 'player.factions', {}],

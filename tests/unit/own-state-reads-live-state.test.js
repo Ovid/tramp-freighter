@@ -19,6 +19,7 @@ const OWN_FIELDS = {
     currentSystem: 'player.currentSystem',
     visitedSystems: 'world.visitedSystems',
     pendingArrival: 'player.pendingArrival',
+    docked: 'player.docked',
   },
   dialogueManager: { '': 'dialogue' },
   eventsManager: { activeEvents: 'world.activeEvents' },
