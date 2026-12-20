@@ -27,6 +27,9 @@ describe('Notice when another tab takes the save', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent(/changed in another tab/);
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+    // The action row puts space between the message and the button
+    expect(
+      screen.getByRole('button', { name: 'Reload' }).closest('.modal-actions')
+    ).not.toBeNull();
   });
 });

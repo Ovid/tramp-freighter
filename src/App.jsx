@@ -45,6 +45,7 @@ import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
 import styles from './App.module.css';
 import buttonStyles from './components/styles/button.module.css';
+import modalStyles from './components/styles/modal.module.css';
 
 // No numbers: exact values are in the Cargo Manifest and on Job Complete.
 const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
@@ -696,12 +697,14 @@ export default function App({ devMode = false }) {
           showCloseButton={false}
         >
           <p>{t('game.save.suspended')}</p>
-          <button
-            className={buttonStyles.menuBtn}
-            onClick={() => window.location.reload()}
-          >
-            {t('app.otherTab.reload')}
-          </button>
+          <div className={modalStyles.modalActions}>
+            <button
+              className={buttonStyles.menuBtn}
+              onClick={() => window.location.reload()}
+            >
+              {t('app.otherTab.reload')}
+            </button>
+          </div>
         </Modal>
       </div>
     </ErrorBoundary>
