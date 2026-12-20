@@ -382,3 +382,11 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. Mutation checks on `AchievementsList.jsx`: tier ignored (`:49`) fails 1; every category given one badge image (`:48`) fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E3), 373602bf. Slice E is complete. LEGACY now has 22 files and 26 targets: 22 `game-animation.js` targets and 4 flow-driving stubs (`Epilogue`, `PavonisRun`, `PostCreditsStation` in `app-endgame-flow`; `SystemPanel` in `encounter-buffering`). Slice D is next.
+
+### F-23 slice D1 — `game-animation.js` mocks (22 files, 22 targets)
+
+- **Validation:** all 22 mocks are the same no-op `JumpAnimationSystem` stub. In a copy of the tree with every one deleted, 21 files passed unchanged, with no console output and per-file timings within noise of the mocked run. Only `starmap-input-lock` failed: it locked input by setting the stub's `isInputLocked`.
+- **Options:** 1) delete all 22, with `starmap-input-lock` locking input through a real jump (`game.executeJump` to a connected system, in `act`; the real `playJumpAnimation` locks before its first `await`), and its scene stub's controls given a real `target` and `enabled`; 2) the same, but leave `starmap-input-lock` for a separate decision. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** the jump's state change needed `act`, or React's warning fails the test (unmocked console output). The jump's animation keeps running after each `starmap-input-lock` test, until the file ends; it logs nothing. Mutation checks: a click ignoring the lock fails 1; select-by-id ignoring it fails 1; a jump that never locks fails 2; the props ref never updated fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice D1), 0ecd35b9. LEGACY now has 2 files and 4 targets: `app-endgame-flow` (`Epilogue`, `PavonisRun`, `PostCreditsStation` stubs) and `encounter-buffering` (`SystemPanel` stub). Slice D2 assesses them next.
