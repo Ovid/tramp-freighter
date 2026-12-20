@@ -238,3 +238,11 @@ Resumed from handoff. Remaining batch: F-5, F-4, F-6, F-21, F-7, F-8.
 - **Claims that failed:** the option said the distress panel copies only the fuel half of the respond check. It also copies life support (`DistressCallPanel.jsx:193`). It also missed that `const` good lists break `.includes(string)` calls (`danger-utils.js:41`, `portrait-url.js:47`). The report missed the engine-penalty copy. The weaker display-only copies went to `docs/backlog.md`.
 - **Surprises during the fix:** typing the good id took about 15 one-line edits across two layers (the 6 probed errors, 4 `.includes`/`pickRandom` sites, the loot outcome's untyped return, the Cole job literal, `buyGood`'s input, and a `Set` in `portrait-url.js`). It stayed within the bound the user approved. knip flagged `STORY_CARGO_TYPES` as unused until the Cole job data used it. The French catalog needs a no-break space before a colon. Nothing tested the combat panel's engine line; a boundary test now does, and was mutation-checked, as was the catalog pin. I inserted a coordinator method between an existing method and its doc comment, which tsc caught. The commit-message hook scans the whole shell call from the commit command onward, including heredoc text, so commit in a call of its own.
 - **Outcome:** fixed, a8b8ba6c.
+
+## 2026-12-20 — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit fc02d880
+
+Baseline: `npm test`, 843 files, 8254 tests passed, 0 failed, 0 skipped. Batch, chosen by the user: S:F-2, F-10, F-6, F-7, F-8.
+
+Safety net: F-6, F-7 and F-8 already had safety-net tests from b2879fe3 (an earlier session that stopped before reaching them). New gap tests: S:F-2 (details in paad/security/) (mutation-checked: a changed reward fails both cases); every `getOwnState` field is the live object or current value (mutation-checked: a cloned slice and a frozen value each fail); the game takes station business on every way into the station and lets the ship jump on every way out.
+
+- **Claims that failed (validation):** F-6 understates the paths. Besides `handleDock` and `handleUndock`, the view enters or leaves STATION with no game call at `App.jsx:288-289` (post-credits reload), `:403-407` (jump from the station), `:427-430` (credits end) and `:681` (Pavonis cancel). A jump from a docked ship succeeds today with no `undock()`.
