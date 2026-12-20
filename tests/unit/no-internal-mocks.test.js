@@ -443,8 +443,6 @@ const LEGACY = {
   'tests/unit/migration-version-bump.test.js': ['src/game/save-format.js'],
   'tests/unit/starmap-drag-click.test.jsx': [
     'src/game/engine/game-animation.js',
-    'src/game/engine/starmap-math.js',
-    'src/game/engine/wormholes.js',
   ],
   'tests/unit/starmap-input-lock.test.jsx': [
     'src/game/engine/game-animation.js',
@@ -458,7 +456,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 34;
+const LEGACY_TARGET_COUNT = 32;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

@@ -15,11 +15,13 @@ import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { STARMAP_CONFIG } from '../../src/game/render-config.js';
 import { createRealGame } from '../test-utils.js';
+import * as starmapMath from '../../src/game/engine/starmap-math';
+import * as wormholes from '../../src/game/engine/wormholes';
 
 /**
  * Mock Three.js for testing
  */
-function createMockSceneComponents() {
+function createMockSceneComponents(THREE) {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -41,12 +43,8 @@ function createMockSceneComponents() {
     }),
   };
 
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  // Real, so the real pickStar can project through it
+  const mockCamera = new THREE.PerspectiveCamera();
 
   const mockLights = {
     ambientLight: {},
@@ -79,7 +77,7 @@ function createMockSceneComponents() {
 // Mock MobileContext
 // Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
-  const mockComponents = createMockSceneComponents();
+  const mockComponents = createMockSceneComponents(await import('three'));
   return {
     ...(await importOriginal()),
     initScene: vi.fn(() => mockComponents),
@@ -101,16 +99,6 @@ vi.mock('../../src/game/engine/game-animation', () => {
     })),
   };
 });
-
-vi.mock('../../src/game/engine/wormholes', () => ({
-  updateConnectionColors: vi.fn(),
-}));
-
-// Partial mock: the real isDrag runs, but picking is controlled by the test
-vi.mock('../../src/game/engine/starmap-math', async (importOriginal) => ({
-  ...(await importOriginal()),
-  pickStar: vi.fn(() => null),
-}));
 
 async function renderCanvas() {
   const game = createRealGame();
@@ -136,11 +124,15 @@ async function renderCanvas() {
 }
 
 describe('StarMapCanvas drag versus click', () => {
-  beforeEach(async () => {
-    const { pickStar } = await import('../../src/game/engine/starmap-math');
-    vi.mocked(pickStar).mockClear();
+  // Watches the real pick, which misses: the one star sits at the camera
+  let pickStar;
+  beforeEach(() => {
+    pickStar = vi.spyOn(starmapMath, 'pickStar');
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    pickStar.mockRestore();
+  });
 
   it('ignores a click that ends past the drag threshold', async () => {
     const { canvas, onSystemSelected, onSystemDeselected } =
@@ -191,7 +183,6 @@ describe('StarMapCanvas drag versus click', () => {
       new MouseEvent('click', { clientX: 110, clientY: 120 })
     );
 
-    const { pickStar } = await import('../../src/game/engine/starmap-math');
     expect(pickStar).toHaveBeenCalledWith(
       expect.objectContaining({ x: 100, y: 100, width: 800, height: 600 })
     );
@@ -208,7 +199,6 @@ describe('StarMapCanvas drag versus click', () => {
       new MouseEvent('click', { clientX: 100, clientY: 100 })
     );
 
-    const { pickStar } = await import('../../src/game/engine/starmap-math');
     expect(pickStar).toHaveBeenCalledWith(
       expect.objectContaining({
         minRadiusPx: STARMAP_CONFIG.MIN_PICK_RADIUS_TOUCH_PX,
@@ -224,9 +214,11 @@ describe('StarMapCanvas wormhole colours', () => {
   afterEach(cleanup);
 
   it('colours the lines once the scene is built', async () => {
-    const { updateConnectionColors } =
-      await import('../../src/game/engine/wormholes');
-    vi.mocked(updateConnectionColors).mockClear();
+    const updateConnectionColors = vi.spyOn(
+      wormholes,
+      'updateConnectionColors'
+    );
+    onTestFinished(() => updateConnectionColors.mockRestore());
 
     await renderCanvas();
 
