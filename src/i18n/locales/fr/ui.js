@@ -21,8 +21,13 @@ const FR = {
     'Elle contient des données que cette version du jeu n’accepte pas.',
   'title.loadError.unreadable':
     'Une erreur s’est produite pendant son chargement.',
-  'title.loadError.copyKept': 'Une copie a été conservée.',
+  'title.loadError.copyKept':
+    'Une copie de la sauvegarde qui n’a pas pu être chargée a été conservée.',
   'title.loadError.download': 'Télécharger la partie sauvegardée',
+  'title.rejectedSave.discard': 'Supprimer la copie',
+  'title.rejectedSave.confirmDiscard':
+    'La copie sera supprimée définitivement. Téléchargez-la d’abord si vous risquez d’en avoir besoin.',
+  'title.rejectedSave.discardConfirm': 'Supprimer',
   'title.loadRepair.heading':
     'Votre partie sauvegardée contenait des données endommagées, réparées au chargement.',
   'title.loadRepair.credits':

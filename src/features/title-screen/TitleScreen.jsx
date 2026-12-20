@@ -56,9 +56,10 @@ export function TitleScreen({ onStartGame }) {
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
   const loadErrorKind = game.getLoadErrorKind();
-  const rejectedSave = loadError ? game.getRejectedSave() : null;
+  const rejectedSave = game.getRejectedSave();
   const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   // The repairs live in the game, which emits nothing when a load succeeds
   const [, refresh] = useReducer((n) => n + 1, 0);
 
@@ -93,6 +94,13 @@ export function TitleScreen({ onStartGame }) {
     setShowConfirmation(false);
   };
 
+  // The game emits nothing when the copy goes, so refresh to drop the notice
+  const handleDiscardRejectedSave = () => {
+    setConfirmDiscard(false);
+    game.discardRejectedSave();
+    refresh();
+  };
+
   return (
     <div className={styles.titleScreen}>
       <Portrait
@@ -107,17 +115,26 @@ export function TitleScreen({ onStartGame }) {
           <div className={styles.menuLoadError} role="alert">
             <p>{t('title.loadError')}</p>
             {loadErrorKind && <p>{t(LOAD_ERROR_KIND_KEYS[loadErrorKind])}</p>}
-            {rejectedSave !== null && (
-              <p>
-                {t('title.loadError.copyKept')}{' '}
-                <a
-                  href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave)}`}
-                  download={REJECTED_SAVE_FILENAME}
-                >
-                  {t('title.loadError.download')}
-                </a>
-              </p>
-            )}
+          </div>
+        )}
+
+        {/* Offered on every visit, not only while the load error stands: New
+            Game's first save clears that error, and the player may want the
+            old save back later */}
+        {rejectedSave !== null && (
+          <div className={styles.menuRejectedSave}>
+            <p>
+              {t('title.loadError.copyKept')}{' '}
+              <a
+                href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave)}`}
+                download={REJECTED_SAVE_FILENAME}
+              >
+                {t('title.loadError.download')}
+              </a>
+            </p>
+            <button type="button" onClick={() => setConfirmDiscard(true)}>
+              {t('title.rejectedSave.discard')}
+            </button>
           </div>
         )}
 
@@ -159,6 +176,16 @@ export function TitleScreen({ onStartGame }) {
         title={t('title.confirmNewGame.title')}
         message={t('title.confirmNewGame.message')}
         confirmText={t('common.ok')}
+        cancelText={t('common.cancel')}
+      />
+
+      <ConfirmModal
+        isOpen={confirmDiscard}
+        onConfirm={handleDiscardRejectedSave}
+        onCancel={() => setConfirmDiscard(false)}
+        title={t('title.rejectedSave.discard')}
+        message={t('title.rejectedSave.confirmDiscard')}
+        confirmText={t('title.rejectedSave.discardConfirm')}
         cancelText={t('common.cancel')}
       />
     </div>

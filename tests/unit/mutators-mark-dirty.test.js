@@ -34,6 +34,7 @@ const EXEMPT = {
   markDirty: 'is the mark',
   flushSave: 'writes the save itself',
   suspendSaves: 'stops saving on purpose',
+  discardRejectedSave: 'deletes the kept copy of a refused save, not the game',
   loadGame: 'replaces state from the save',
   initNewGame: 'replaces the whole state; new-game flow saves it',
   restoreState: 'replaces state from the save',

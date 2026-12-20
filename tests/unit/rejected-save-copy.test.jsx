@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
 import { createWrapper } from '../react-test-utils.jsx';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
@@ -130,12 +130,53 @@ describe('Rejected save copy', () => {
     expect(alert).toHaveTextContent(
       "It was saved by a version of the game this one can't read."
     );
-    expect(alert).toHaveTextContent('A copy has been kept.');
+    expect(document.body).toHaveTextContent(
+      "A copy of the save that couldn't be loaded has been kept."
+    );
     const link = screen.getByRole('link', { name: 'Download the saved game' });
     expect(link).toHaveAttribute('download');
     expect(link.getAttribute('href')).toBe(
       `data:application/json;charset=utf-8,${encodeURIComponent(refused)}`
     );
+  });
+
+  it('still offers the kept copy on a later boot, after a new game was saved', () => {
+    store[SAVE_KEY] = '{not json';
+    const firstBoot = newGame();
+    firstBoot.loadGame();
+    firstBoot.initNewGame();
+    firstBoot.saveGame();
+
+    const laterBoot = newGame();
+    expect(laterBoot.loadGame()).not.toBeNull();
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(laterBoot),
+    });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Download the saved game' })
+    ).toHaveAttribute(
+      'href',
+      `data:application/json;charset=utf-8,${encodeURIComponent('{not json')}`
+    );
+  });
+
+  it('lets the player discard the kept copy, after confirming', () => {
+    store[REJECTED_SAVE_KEY] = '{not json';
+    const game = newGame();
+    render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(game),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard the copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(store[REJECTED_SAVE_KEY]).toBe('{not json');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard the copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(store[REJECTED_SAVE_KEY]).toBeUndefined();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('offers no download, and no older copy, when storage is too full to keep one', () => {
@@ -154,7 +195,7 @@ describe('Rejected save copy', () => {
     expect(alert).toHaveTextContent(
       "The save file is damaged and can't be read."
     );
-    expect(alert).not.toHaveTextContent('A copy has been kept.');
+    expect(document.body).not.toHaveTextContent('has been kept');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(game.getRejectedSave()).toBeNull();
   });

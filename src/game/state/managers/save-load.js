@@ -2,6 +2,7 @@ import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {
+  discardRejectedSave,
   hasSavedGame as checkSavedGame,
   keepRejectedSave,
   loadGame as loadGameFromStorage,
@@ -85,10 +86,15 @@ export class SaveLoadManager extends BaseManager {
 
   /**
    * @returns {string|null} The last save a load refused, exactly as stored,
-   *   or null. Kept after a new game is written, so it can still be fetched.
+   *   or null. Kept after a new game is written, until the player discards
+   *   it, so it can still be fetched.
    */
   getRejectedSave() {
     return readRejectedSave();
+  }
+
+  discardRejectedSave() {
+    discardRejectedSave();
   }
 
   /**

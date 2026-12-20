@@ -112,3 +112,12 @@ export function readRejectedSave() {
     return null;
   }
 }
+
+/** Delete the kept copy of a refused save, once the player no longer wants it */
+export function discardRejectedSave() {
+  try {
+    localStorage.removeItem(REJECTED_SAVE_KEY);
+  } catch (error) {
+    console.error('Failed to discard the rejected save:', error);
+  }
+}
