@@ -150,17 +150,17 @@
   }
 
   .menu-rejected-save button {
-  margin-top: 8px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
+    margin-top: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
 
-.menu-buttons {
+  .menu-buttons {
     gap: 10px;
     margin-bottom: 20px;
   }
