@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { REPUTATION_BOUNDS } from '@game/constants.js';
-import { createRealGame, placeAtNPC } from '../test-utils.js';
+import { acceptJob, createRealGame, placeAtNPC } from '../test-utils.js';
 
 // The game, not the view, keeps station business to the station: in orbit
 // each action and its check refuse, and nothing changes.
@@ -50,6 +50,29 @@ const STATION_ACTIONS = {
   selectDialogueChoice: (game) => game.selectDialogueChoice(NPC, 0),
 };
 
+const SOL = 0; // electronics are restricted here
+const LUYTENS_STAR = 34; // and legal here
+
+/** Docked at Sol with imported restricted cargo and a fence who will buy */
+function gameWithFenceableCargo() {
+  const game = createRealGame({ seed: 'fence' });
+  game.state.player.factions.outlaws = 50;
+  game.updateLocation(SOL);
+  game.updateCargo([
+    { good: 'electronics', qty: 12, buyPrice: 10, buySystem: LUYTENS_STAR },
+  ]);
+  return game;
+}
+
+const DELIVERY_TO_SOL = {
+  id: 'delivery_to_sol',
+  type: 'delivery',
+  title: 'Grain to Sol',
+  requirements: { cargo: 'grain', quantity: 10, destination: SOL, deadline: 10 },
+  rewards: { credits: 200 },
+  penalties: { failure: {} },
+};
+
 /** A game at the NPC's station, in orbit or docked */
 function gameAtNpc({ docked }) {
   const game = createRealGame();
@@ -72,9 +95,32 @@ describe('station business in orbit', () => {
 
   it('getMaxBuyQuantity is 0, as validateBuy refuses every quantity', () => {
     expect(gameAtNpc({ docked: false }).getMaxBuyQuantity('grain')).toBe(0);
-    expect(gameAtNpc({ docked: true }).getMaxBuyQuantity('grain')).toBe(
-      gameAtNpc({ docked: true }).getMaxBuyQuantity('grain')
-    );
+  });
+
+  it('getMaxRefuel is 0, as validateRefuel refuses every amount', () => {
+    const game = gameAtNpc({ docked: true });
+    game.setFuel(10);
+    expect(game.getMaxRefuel()).toBeGreaterThan(0);
+
+    game.undock();
+    expect(game.getMaxRefuel()).toBe(0);
+  });
+
+  it('getFenceQuote has no quote, as fenceGood refuses', () => {
+    const game = gameWithFenceableCargo();
+    expect(game.getFenceQuote(0, 1)).not.toBeNull();
+
+    game.undock();
+    expect(game.getFenceQuote(0, 1)).toBeNull();
+  });
+
+  it('getCompletableMissions lists none, as completeMission refuses', () => {
+    const game = createRealGame();
+    acceptJob(game, DELIVERY_TO_SOL);
+    expect(game.getCompletableMissions()).toHaveLength(1);
+
+    game.undock();
+    expect(game.getCompletableMissions()).toEqual([]);
   });
 
   it('takeTip gives none from an NPC who would tip, and changes nothing', () => {

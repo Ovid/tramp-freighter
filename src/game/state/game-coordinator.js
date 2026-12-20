@@ -1669,7 +1669,9 @@ export class GameCoordinator {
 
   /** @type {TradingManager['getFenceQuote']} */
   getFenceQuote(stackIndex, quantity) {
-    return this.tradingManager.getFenceQuote(stackIndex, quantity);
+    return this.isDocked()
+      ? this.tradingManager.getFenceQuote(stackIndex, quantity)
+      : null;
   }
 
   /** @type {TradingManager['fenceGood']} */
@@ -1703,7 +1705,7 @@ export class GameCoordinator {
 
   /** @type {RefuelManager['getMaxRefuel']} */
   getMaxRefuel() {
-    return this.refuelManager.getMaxRefuel();
+    return this.isDocked() ? this.refuelManager.getMaxRefuel() : 0;
   }
 
   /** @type {RefuelManager['refuel']} */
@@ -2230,7 +2232,9 @@ export class GameCoordinator {
 
   /** @type {MissionManager['getCompletableMissions']} */
   getCompletableMissions() {
-    return readOnlyView(this.missionManager.getCompletableMissions());
+    return readOnlyView(
+      this.isDocked() ? this.missionManager.getCompletableMissions() : []
+    );
   }
 
   getActiveMissions() {
