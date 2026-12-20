@@ -378,9 +378,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Evidence:** `tests/unit/no-internal-mocks.test.js:370-544` (`LEGACY_TARGET_COUNT = 89`)
 - **Found by:** Security & Code Quality
 - **Status:** Partially fixed
-- **Status reason:** Slices A and B of five. A: the `dev-logger.js` and `dev-mode.js` mocks are gone from 11 files; tests switch dev mode through the real `initDevMode()` with a stubbed `fetch` (`setDevMode` in `tests/test-utils.js`). B: 10 files render real child components and a real game in place of stubs and a mocked `GameContext`; 13 lookups that found stub-only markup now find the real element (role, accessible name, label text or class), with the same expected outcomes. LEGACY now has 30 files and 47 targets. Left: `MobileContext`/`NotificationContext`, the remaining engine and boot mocks, `game-animation.js` (22 files), and the flow-driving stubs in `app-endgame-flow` and `encounter-buffering` (moved to the `game-animation` slice).
+- **Status reason:** Slices A, B and C of five. A: the `dev-logger.js` and `dev-mode.js` mocks are gone from 11 files; tests switch dev mode through the real `initDevMode()` with a stubbed `fetch` (`setDevMode` in `tests/test-utils.js`). B: 10 files render real child components and a real game in place of stubs and a mocked `GameContext`; 13 lookups that found stub-only markup now find the real element (role, accessible name, label text or class), with the same expected outcomes. C: the 7 starmap tests wrap a real `MobileProvider`; `system-panel-a11y` checks the real failed-jump toast; `NotificationContainer` is split into a context wrapper and `NotificationList`, which its test draws directly. LEGACY now has 28 files and 38 targets. Left: the remaining engine and boot mocks, `game-animation.js` (22 files), and the flow-driving stubs in `app-endgame-flow` and `encounter-buffering` (moved to the `game-animation` slice).
 - **Status date:** 2026-12-20 UTC
-- **Status commit:** c0989248 (slice A), 014f2c33 (slice B)
+- **Status commit:** c0989248 (slice A), 014f2c33 (slice B), pending (slice C)
 
 ### [F-24] The most-imported modules are also the most-changed
 - **Category:** 4 High/unstable dependencies

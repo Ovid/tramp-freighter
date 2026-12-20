@@ -3,6 +3,7 @@ import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
@@ -84,10 +85,6 @@ function createMockSceneComponents() {
 }
 
 // Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 // Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents();
@@ -157,9 +154,11 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount } = render(
           <GameProvider game={game}>
-            <StarmapProvider value={noopStarmap}>
-              <StarMapCanvas />
-            </StarmapProvider>
+            <MobileProvider isMobile={false}>
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
+            </MobileProvider>
           </GameProvider>
         );
 
@@ -198,9 +197,11 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount } = render(
           <GameProvider game={game}>
-            <StarmapProvider value={noopStarmap}>
-              <StarMapCanvas />
-            </StarmapProvider>
+            <MobileProvider isMobile={false}>
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
+            </MobileProvider>
           </GameProvider>
         );
 
@@ -240,9 +241,11 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount, container } = render(
           <GameProvider game={game}>
-            <StarmapProvider value={noopStarmap}>
-              <StarMapCanvas />
-            </StarmapProvider>
+            <MobileProvider isMobile={false}>
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
+            </MobileProvider>
           </GameProvider>
         );
 

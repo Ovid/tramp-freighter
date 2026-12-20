@@ -417,20 +417,14 @@ const LEGACY = {
     'src/game/engine/game-animation.js',
   ],
   'tests/integration/starmap-frame-error.integration.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
   ],
   'tests/integration/starmap-remount-safety-net.integration.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
   ],
   'tests/integration/starmap-unmount-resets-star-caches.integration.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
     'src/game/engine/stars.js',
-  ],
-  'tests/integration/system-panel-a11y.integration.test.jsx': [
-    'src/context/NotificationContext.jsx',
   ],
   'tests/integration/two-step-encounter-flow.integration.test.jsx': [
     'src/game/engine/game-animation.js',
@@ -439,11 +433,9 @@ const LEGACY = {
     'src/game/engine/game-animation.js',
   ],
   'tests/property/starmap-resource-cleanup.property.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
   ],
   'tests/property/starmap-scene-initialization.property.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
   ],
   'tests/unit/achievements-list.test.jsx': [
@@ -456,18 +448,13 @@ const LEGACY = {
     'src/game/state/game-coordinator.js',
   ],
   'tests/unit/migration-version-bump.test.js': ['src/game/save-format.js'],
-  'tests/unit/notification-container.test.jsx': [
-    'src/context/NotificationContext.jsx',
-  ],
   'tests/unit/scene-init-failure.test.jsx': ['src/game/engine/stars.js'],
   'tests/unit/starmap-drag-click.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
     'src/game/engine/starmap-math.js',
     'src/game/engine/wormholes.js',
   ],
   'tests/unit/starmap-input-lock.test.jsx': [
-    'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
     'src/game/engine/interaction.js',
     'src/game/engine/starmap-math.js',
@@ -479,7 +466,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 47;
+const LEGACY_TARGET_COUNT = 38;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

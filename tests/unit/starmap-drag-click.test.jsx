@@ -10,6 +10,7 @@ import {
 import { render, cleanup } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { STARMAP_CONFIG } from '../../src/game/render-config.js';
@@ -76,10 +77,6 @@ function createMockSceneComponents() {
 }
 
 // Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 // Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents();
@@ -122,12 +119,14 @@ async function renderCanvas() {
 
   render(
     <GameProvider game={game}>
-      <StarmapProvider value={noopStarmap}>
-        <StarMapCanvas
-          onSystemSelected={onSystemSelected}
-          onSystemDeselected={onSystemDeselected}
-        />
-      </StarmapProvider>
+      <MobileProvider isMobile={false}>
+        <StarmapProvider value={noopStarmap}>
+          <StarMapCanvas
+            onSystemSelected={onSystemSelected}
+            onSystemDeselected={onSystemDeselected}
+          />
+        </StarmapProvider>
+      </MobileProvider>
     </GameProvider>
   );
 

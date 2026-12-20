@@ -4,15 +4,12 @@ import { render, cleanup, act } from '@testing-library/react';
 import * as THREE from 'three';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { initScene } from '../../src/game/engine/scene';
 import { resetStarCaches } from '../../src/game/engine/stars';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
-
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
 
 // jsdom has no WebGL, so the renderer is a stub
 vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
@@ -71,9 +68,11 @@ describe('Star map unmount', () => {
     initScene.mockReturnValueOnce(emptyScene());
     const { unmount } = render(
       <GameProvider game={createRealGame()}>
-        <StarmapProvider value={noopStarmap}>
-          <StarMapCanvas ref={createRef()} />
-        </StarmapProvider>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <StarMapCanvas ref={createRef()} />
+          </StarmapProvider>
+        </MobileProvider>
       </GameProvider>
     );
     await act(async () => {});

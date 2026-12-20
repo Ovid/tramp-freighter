@@ -4,13 +4,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
+import { NotificationProvider } from '../../src/context/NotificationContext';
+import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createRealGame } from '../test-utils.js';
-
-const showError = vi.hoisted(() => vi.fn());
-vi.mock('../../src/context/NotificationContext', () => ({
-  useNotificationContext: () => ({ showError }),
-}));
 
 describe('Integration: SystemPanel accessibility', () => {
   let game;
@@ -22,19 +19,22 @@ describe('Integration: SystemPanel accessibility', () => {
   function panel(viewingSystemId, props = {}) {
     return (
       <GameProvider game={game}>
-        <StarmapProvider
-          value={{
-            selectStarById: props.selectStarById ?? vi.fn(),
-            deselectStar: vi.fn(),
-          }}
-        >
-          <SystemPanel
-            viewingSystemId={viewingSystemId}
-            onClose={props.onClose ?? (() => {})}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
-        </StarmapProvider>
+        <NotificationProvider>
+          <NotificationContainer />
+          <StarmapProvider
+            value={{
+              selectStarById: props.selectStarById ?? vi.fn(),
+              deselectStar: vi.fn(),
+            }}
+          >
+            <SystemPanel
+              viewingSystemId={viewingSystemId}
+              onClose={props.onClose ?? (() => {})}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
+        </NotificationProvider>
       </GameProvider>
     );
   }
@@ -199,11 +199,10 @@ describe('Integration: SystemPanel accessibility', () => {
     render(panel(targetId));
     // State changes behind the panel's back, so the game refuses the jump
     game.state.ship.fuel = 0;
-    showError.mockClear();
     fireEvent.click(screen.getByRole('button', { name: /jump to system/i }));
     await waitFor(() =>
-      expect(showError).toHaveBeenCalledWith(
-        expect.stringContaining('Insufficient fuel')
+      expect(document.querySelector('[data-notifications]')).toHaveTextContent(
+        'Insufficient fuel'
       )
     );
   });

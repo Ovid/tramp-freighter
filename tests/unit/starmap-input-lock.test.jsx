@@ -2,13 +2,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
-
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
 
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const components = {
@@ -94,9 +91,11 @@ async function renderCanvas() {
   };
   const ui = (p) => (
     <GameProvider game={game}>
-      <StarmapProvider value={noopStarmap}>
-        <StarMapCanvas {...p} />
-      </StarmapProvider>
+      <MobileProvider isMobile={false}>
+        <StarmapProvider value={noopStarmap}>
+          <StarMapCanvas {...p} />
+        </StarmapProvider>
+      </MobileProvider>
     </GameProvider>
   );
   const { rerender } = render(ui(props));

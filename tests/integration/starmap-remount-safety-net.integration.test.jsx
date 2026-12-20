@@ -4,16 +4,13 @@ import { render, cleanup, act } from '@testing-library/react';
 import * as THREE from 'three';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { initScene } from '../../src/game/engine/scene';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
-
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
 
 // jsdom has no WebGL, so the renderer is a stub; the scene, camera and
 // sprites are real Three.js objects so selection state lands on them
@@ -83,9 +80,11 @@ describe('Star map remount safety net', () => {
     const mount = (starmapRef) =>
       render(
         <GameProvider game={game}>
-          <StarmapProvider value={noopStarmap}>
-            <StarMapCanvas ref={starmapRef} />
-          </StarmapProvider>
+          <MobileProvider isMobile={false}>
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas ref={starmapRef} />
+            </StarmapProvider>
+          </MobileProvider>
         </GameProvider>
       );
 
@@ -139,9 +138,11 @@ describe('Star map remount safety net', () => {
     const mount = (starmapRef) =>
       render(
         <GameProvider game={game}>
-          <StarmapProvider value={noopStarmap}>
-            <StarMapCanvas ref={starmapRef} />
-          </StarmapProvider>
+          <MobileProvider isMobile={false}>
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas ref={starmapRef} />
+            </StarmapProvider>
+          </MobileProvider>
         </GameProvider>
       );
     const starById = (built, id) => built.stars.find((s) => s.data.id === id);
