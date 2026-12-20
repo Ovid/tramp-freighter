@@ -166,6 +166,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 
   The salvage preview now shows what fits in the hold instead of always 2 parts, and the panel re-renders on cargo changes. The combat panel's engine line uses the shared `enginePenalty`; the report missed that copy. `CargoStack.good` is `GoodId`, built from `COMMODITY_TYPES`, `MISSION_CARGO_TYPES` and the new `STORY_CARGO_TYPES` (now `const`). A type test rejects a misspelt good, and a runtime test pins those lists to the English catalog that the loader checks. Weaker display-only copies (ship-condition warnings, broker recency) went to `docs/backlog.md`.
 - **Status date:** 2026-12-20 UTC
+- **Status commit:** a8b8ba6c
 
 ### [F-5] A rejected save can only be replaced; no copy is kept and the reason is only logged
 - **Category:** 20 Weak error handling strategy
