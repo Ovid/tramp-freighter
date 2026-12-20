@@ -8,14 +8,11 @@ import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const components = {
     scene: { background: null, fog: null, add: vi.fn(), traverse: vi.fn() },
-    camera: {
-      aspect: 1,
-      position: { set: vi.fn() },
-      lookAt: vi.fn(),
-      updateProjectionMatrix: vi.fn(),
-    },
+    // Real, so the real pickStar can project through it
+    camera: new THREE.PerspectiveCamera(),
     renderer: {
       domElement: document.createElement('canvas'),
       setSize: vi.fn(),
@@ -34,7 +31,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       {
         data: { id: 1 },
         position: { x: 0, y: 0, z: 0 },
-        sprite: { material: { color: { setHex: vi.fn() } } },
+        // Real, so the real selection can clone and colour it
+        sprite: { material: new THREE.SpriteMaterial() },
         originalColor: 0xffffff,
       },
     ],
@@ -59,28 +57,8 @@ vi.mock('../../src/game/engine/game-animation', () => ({
   })),
 }));
 
-vi.mock('../../src/game/engine/interaction', () => ({
-  createStarSelection: () => ({
-    selectStar: vi.fn(),
-    deselectStar: vi.fn(),
-    getSelectedStar: () => null,
-    updateCurrentSystemIndicator: vi.fn(),
-    // The render loop calls these every frame
-    getCurrentSystemStar: () => null,
-    getCurrentSystemIndicator: () => null,
-    updateSelectionRingAnimations: vi.fn(),
-  }),
-}));
-
-vi.mock('../../src/game/engine/wormholes', () => ({
-  updateConnectionColors: vi.fn(),
-}));
-
-// The real isDrag runs; picking always misses, so a click means "deselect"
-vi.mock('../../src/game/engine/starmap-math', async (importOriginal) => ({
-  ...(await importOriginal()),
-  pickStar: vi.fn(() => null),
-}));
+// The real pick misses (the one star sits at the camera), so a click means
+// "deselect"
 
 async function renderCanvas() {
   const game = createRealGame();

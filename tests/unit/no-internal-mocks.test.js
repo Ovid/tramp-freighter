@@ -446,9 +446,6 @@ const LEGACY = {
   ],
   'tests/unit/starmap-input-lock.test.jsx': [
     'src/game/engine/game-animation.js',
-    'src/game/engine/interaction.js',
-    'src/game/engine/starmap-math.js',
-    'src/game/engine/wormholes.js',
   ],
 };
 
@@ -456,7 +453,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 32;
+const LEGACY_TARGET_COUNT = 29;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
