@@ -7,7 +7,7 @@ import { GameProvider } from '../../src/context/GameContext';
 import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { initScene } from '../../src/game/engine/scene';
-import { resetStarCaches } from '../../src/game/engine/stars';
+import * as stars from '../../src/game/engine/stars';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
@@ -16,11 +16,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
   ...(await importOriginal()),
   initScene: vi.fn(),
   onWindowResize: vi.fn(),
-}));
-
-vi.mock('../../src/game/engine/stars', async (importOriginal) => ({
-  ...(await importOriginal()),
-  resetStarCaches: vi.fn(),
 }));
 
 vi.mock('../../src/game/engine/game-animation', () => ({
@@ -65,6 +60,8 @@ describe('Star map unmount', () => {
   });
 
   it('resets the shared star caches, so a later map builds its own', async () => {
+    // Watches the real reset without replacing it
+    const resetStarCaches = vi.spyOn(stars, 'resetStarCaches');
     initScene.mockReturnValueOnce(emptyScene());
     const { unmount } = render(
       <GameProvider game={createRealGame()}>

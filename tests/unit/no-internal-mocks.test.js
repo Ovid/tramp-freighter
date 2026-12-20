@@ -421,7 +421,6 @@ const LEGACY = {
   ],
   'tests/integration/starmap-unmount-resets-star-caches.integration.test.jsx': [
     'src/game/engine/game-animation.js',
-    'src/game/engine/stars.js',
   ],
   'tests/integration/two-step-encounter-flow.integration.test.jsx': [
     'src/game/engine/game-animation.js',
@@ -459,7 +458,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 35;
+const LEGACY_TARGET_COUNT = 34;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
