@@ -61,7 +61,7 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughC
 - **Test types:** Unit (`tests/unit/`), property-based with fast-check (`tests/property/`), integration (`tests/integration/`)
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
 - **Property tests:** tag each file with a tag that resolves (tested; forms in DEVELOPMENT.md). Lint fails `numRuns` below 100.
-- Don't `vi.mock` our own modules; `no-internal-mocks.test.js` enforces it. Render with a real game (`createRealGame()` + `createWrapper()`). Adding a test to a file on its `LEGACY` list converts that file.
+- Don't `vi.mock` our own modules; `no-internal-mocks.test.js` enforces it. Render with a real game (`createRealGame()` + `createWrapper()`).
 - **All tasks must leave the full test suite passing.**
 
 ### React Patterns

@@ -365,9 +365,8 @@ const scanned = () =>
 const FORBIDDEN = 'src/hooks/useGameEvent.js';
 
 /**
- * Test files that mocked our own modules before this lock, and the targets
- * each may still mock. Converting a file removes its targets here and lowers
- * LEGACY_TARGET_COUNT. Never add an entry: render with a real game instead.
+ * Test files allowed to keep mocking our own modules, and the targets each
+ * may mock. Empty: never add an entry, render with a real game instead.
  */
 const LEGACY = {};
 
