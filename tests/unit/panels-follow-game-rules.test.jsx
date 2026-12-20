@@ -114,6 +114,41 @@ describe('panels follow the game rules', () => {
     expect(screen.getByText('None: the hold is full')).toBeInTheDocument();
   });
 
+  it('the distress panel counts hold space freed by a job expiring during the looting day', () => {
+    const game = createRealGame();
+    const capacity = game.getShip().cargoCapacity;
+    const today = game.getPlayer().daysElapsed;
+    game.state.missions.active = [
+      {
+        id: 'cargo_run_1',
+        type: 'delivery',
+        missionCargo: { good: 'medicine', quantity: 2 },
+        requirements: { destination: 1, deadline: 1 },
+        deadlineDay: today,
+        penalties: { failure: {} },
+      },
+    ];
+    game.state.ship.cargo = [
+      { good: 'grain', qty: capacity - 2, buyPrice: 10 },
+      { good: 'medicine', qty: 2, buyPrice: 0, missionId: 'cargo_run_1' },
+    ];
+
+    render(
+      <DistressCallPanel
+        distressCall={{ type: 'stranded' }}
+        onChoice={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+    expect(screen.getByText('2 parts')).toBeInTheDocument();
+    cleanup();
+
+    game.applyEncounterOutcome(game.distressManager.resolveDistressLoot());
+    expect(
+      game.getShip().cargo.find((stack) => stack.good === 'parts')?.qty
+    ).toBe(2);
+  });
+
   it('the combat panel reports reduced evasion exactly when the engine penalty applies', () => {
     const at = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD;
     const lineFor = (engine) => {

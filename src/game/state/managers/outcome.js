@@ -1,7 +1,12 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { refuseUnloadableStacks } from '@game/state/state-validators.js';
-import { percentLossUnits } from '@game/utils/cargo-space.js';
+import {
+  passengerCargoUsed,
+  percentLossUnits,
+  tradeCargoUsed,
+} from '@game/utils/cargo-space.js';
+import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { assertFaction } from '@game/utils/standing.js';
 import { takenCosts } from '@game/utils/taken-costs.js';
 import { t } from '@i18n/index.js';
@@ -296,14 +301,27 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * How many of a salvage reward would fit in the hold now. Time a cost takes
-   * first can free job cargo, so the outcome may fit more, never less.
+   * How many of a salvage reward would fit once the outcome's days pass. A
+   * job whose deadline goes by in them fails before the reward is stowed,
+   * and the space its cargo and passengers took is free for the salvage.
    *
    * @param {number} qty - Units the reward offers
+   * @param {number} days - Days the outcome costs before the reward
    * @returns {number}
    */
-  previewSalvageFit(qty) {
-    return fittedQty(qty, this.capabilities.getCargoRemaining());
+  previewSalvageFit(qty, days) {
+    const { expired } = partitionExpiredMissions(
+      this.capabilities.getActiveMissions(),
+      this.capabilities.getPlayer().daysElapsed + days
+    );
+    const expiredIds = new Set(expired.map((job) => job.id));
+    const freed =
+      tradeCargoUsed(
+        this.capabilities
+          .getShip()
+          .cargo.filter((stack) => expiredIds.has(stack.missionId ?? ''))
+      ) + passengerCargoUsed(expired);
+    return fittedQty(qty, this.capabilities.getCargoRemaining() + freed);
   }
 
   /**

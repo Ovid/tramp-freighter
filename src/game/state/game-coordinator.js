@@ -588,6 +588,7 @@ export class GameCoordinator {
       updateDebt: (...args) => this.debtManager.updateDebt(...args),
       updateCargo: (...args) => this.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
+      getActiveMissions: () => this.missionManager.getActiveMissions(),
       clearHiddenCargo: () => this.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
@@ -2022,8 +2023,8 @@ export class GameCoordinator {
   }
 
   /** @type {OutcomeManager['previewSalvageFit']} */
-  previewSalvageFit(qty) {
-    return this.outcomeManager.previewSalvageFit(qty);
+  previewSalvageFit(qty, days) {
+    return this.outcomeManager.previewSalvageFit(qty, days);
   }
 
   /** @param {Parameters<OutcomeManager['previewTaken']>[0]} costs */

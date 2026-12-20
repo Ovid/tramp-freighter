@@ -70,7 +70,8 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   const game = useGame();
   const respondCheck = game.validateDistressChoice('respond');
   const salvageQty = game.previewSalvageFit(
-    DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY
+    DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
+    DISTRESS_CONFIG.LOOT.DAYS_COST
   );
   const salvageText =
     salvageQty === 0
