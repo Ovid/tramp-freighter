@@ -361,3 +361,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** with only the real camera, the "select by id while locked" mutation was caught by a `TypeError` (the real `selectStar` cloning a plain-object material), not by its assertion; the real `SpriteMaterial` makes the assertion catch it. Mutation checks on `StarMapCanvas.jsx`: click ignoring the lock (`:310`) fails 1; select-by-id ignoring it (`:377`) fails 1; props ref never updated (`:83`) fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, starmap-input-lock), 541c8285. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 29 targets.
+
+### F-23 slice E2 — `encounter-orchestration-display-failure` (1 file, 1 target)
+
+- **Options:** 1) drop the module mock; the outcome names a key the catalogs lack, so the real transform throws in `t()` (`src/i18n/index.js:104`), set through a spy on the real game (the second test wraps the real `chooseEncounterOption`, so the game still applies and closes the encounter); 2) a namespace spy forcing `transformOutcomeForDisplay` to throw; 3) leave it. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Both tests' logged error is the real `No English message: …`. Mutation checks on `useEncounterOrchestration.js`: no abandon (`:118`) fails 1; no leaving the view (`:119`) fails 1; no error toast (`:120`) fails 1; not drawing the outcome inside the `try` (`:128`) fails 2. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, encounter-orchestration-display-failure), 40fe78c2. The file leaves LEGACY. LEGACY now has 24 files and 28 targets.
