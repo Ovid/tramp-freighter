@@ -3,11 +3,6 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 
-vi.mock('../../src/game/utils/dev-logger.js', () => ({
-  devLog: (...args) => console.log(...args),
-  devWarn: (...args) => console.warn(...args),
-}));
-
 function makeGSM() {
   return new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 }

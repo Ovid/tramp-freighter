@@ -14,10 +14,6 @@ vi.mock('@game/state/game-coordinator', () => ({
     throw new Error('boot exploded');
   }),
 }));
-vi.mock('@game/utils/dev-mode.js', () => ({
-  DEV_MODE: false,
-  initDevMode: vi.fn(async () => false),
-}));
 
 describe('Boot failure screen', () => {
   const originalLocation = window.location;
@@ -33,6 +29,8 @@ describe('Boot failure screen', () => {
       value: { ...originalLocation, reload },
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    // No .dev file, so main.jsx's real dev-mode check leaves dev mode off.
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('no .dev file')));
   });
 
   afterEach(() => {
@@ -41,6 +39,7 @@ describe('Boot failure screen', () => {
       value: originalLocation,
     });
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     localStorage.clear();
   });
 

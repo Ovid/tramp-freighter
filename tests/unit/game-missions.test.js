@@ -1,11 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/game/utils/dev-logger.js', () => ({
-  devLog: (...args) => console.log(...args),
-  devWarn: (...args) => console.warn(...args),
-}));
-
 describe('checkMissionDeadlines persistence', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

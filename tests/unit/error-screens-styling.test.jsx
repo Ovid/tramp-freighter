@@ -12,10 +12,6 @@ vi.mock('@game/state/game-coordinator', () => ({
     throw new Error('boot exploded');
   }),
 }));
-vi.mock('@game/utils/dev-mode.js', () => ({
-  DEV_MODE: false,
-  initDevMode: vi.fn(async () => false),
-}));
 
 function Boom() {
   throw new Error('reactor breach');
@@ -24,10 +20,13 @@ function Boom() {
 describe('error screens styling', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    // No .dev file, so main.jsx's real dev-mode check leaves dev mode off.
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('no .dev file')));
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('the error boundary fallback has no inline styles', () => {

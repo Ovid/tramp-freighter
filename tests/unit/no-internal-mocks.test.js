@@ -402,7 +402,6 @@ const LEGACY = {
   ],
   'tests/integration/boot-failure-screen.integration.test.jsx': [
     'src/game/state/game-coordinator.js',
-    'src/game/utils/dev-mode.js',
   ],
   'tests/integration/encounter-buffering.integration.test.jsx': [
     'src/features/navigation/SystemPanel.jsx',
@@ -454,13 +453,6 @@ const LEGACY = {
   'tests/unit/achievements-list.test.jsx': [
     'src/game/data/achievements-data.js',
   ],
-  'tests/unit/apply-encounter-outcome.test.js': [
-    'src/game/utils/dev-logger.js',
-  ],
-  'tests/unit/base-manager-seeded-random-gaps.test.js': [
-    'src/game/utils/dev-mode.js',
-  ],
-  'tests/unit/base-manager.test.js': ['src/game/utils/dev-mode.js'],
   'tests/unit/camera-controls-mobile-switch.test.jsx': [
     'src/components/CustomSelect.jsx',
     'src/features/achievements/AchievementsModal.jsx',
@@ -468,7 +460,6 @@ const LEGACY = {
     'src/features/navigation/MobileCameraToolbar.jsx',
     'src/hooks/useClickOutside.js',
   ],
-  'tests/unit/dev-logger.test.js': ['src/game/utils/dev-mode.js'],
   'tests/unit/encounter-orchestration-display-failure.test.jsx': [
     'src/hooks/encounter-outcome-display.js',
   ],
@@ -476,13 +467,7 @@ const LEGACY = {
   'tests/unit/epilogue-credits-phase.test.jsx': ['src/context/GameContext.jsx'],
   'tests/unit/error-screens-styling.test.jsx': [
     'src/game/state/game-coordinator.js',
-    'src/game/utils/dev-mode.js',
   ],
-  'tests/unit/event-emission.test.js': ['src/game/utils/dev-logger.js'],
-  'tests/unit/game-constants.test.js': ['src/game/utils/dev-logger.js'],
-  'tests/unit/game-missions.test.js': ['src/game/utils/dev-logger.js'],
-  'tests/unit/game-npc.test.js': ['src/game/utils/dev-logger.js'],
-  'tests/unit/game-ship.test.js': ['src/game/utils/dev-logger.js'],
   'tests/unit/hud-mobile-switch.test.jsx': [
     'src/features/hud/ActiveMissions.jsx',
     'src/features/hud/DateDisplay.jsx',
@@ -541,7 +526,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 89;
+const LEGACY_TARGET_COUNT = 78;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

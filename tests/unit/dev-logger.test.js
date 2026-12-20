@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-// We need to control DEV_MODE for these tests
-let devLog, devWarn;
+import { devLog, devWarn } from '../../src/game/utils/dev-logger.js';
+import { setDevMode } from '../test-utils.js';
 
 describe('Dev Logger', () => {
   beforeEach(() => {
@@ -15,13 +15,7 @@ describe('Dev Logger', () => {
 
   describe('when DEV_MODE is false', () => {
     beforeEach(async () => {
-      vi.resetModules();
-      vi.doMock('../../src/game/utils/dev-mode.js', () => ({
-        DEV_MODE: false,
-      }));
-      const mod = await import('../../src/game/utils/dev-logger.js');
-      devLog = mod.devLog;
-      devWarn = mod.devWarn;
+      await setDevMode(false);
     });
 
     it('should suppress console.log when DEV_MODE is false', () => {
@@ -39,13 +33,7 @@ describe('Dev Logger', () => {
 
   describe('when DEV_MODE is true', () => {
     beforeEach(async () => {
-      vi.resetModules();
-      vi.doMock('../../src/game/utils/dev-mode.js', () => ({
-        DEV_MODE: true,
-      }));
-      const mod = await import('../../src/game/utils/dev-logger.js');
-      devLog = mod.devLog;
-      devWarn = mod.devWarn;
+      await setDevMode(true);
     });
 
     it('should pass through console.log when DEV_MODE is true', () => {

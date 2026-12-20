@@ -287,3 +287,18 @@ Safety net: F-6, F-7 and F-8 already had safety-net tests from b2879fe3 (an earl
 - **Outcome:** fixed, 95f7ccf8.
 
 Guidance for this config: prototype the chosen-looking option before presenting options when the churn is uncertain; F-7 and F-8's prototypes predicted the failing tests exactly, where F-6's grep was off by 2×.
+
+## 2026-12-20 — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit 3edec49d
+
+Baseline: `npm test`, 852 files, 8384 tests passed, 0 failed, 0 skipped. Remaining unfixed: F-18, F-19, F-21, F-23, F-24 (all security flaws already fixed).
+
+The user picked F-23, split by mock target into slices A–E (A: `dev-logger` and `dev-mode`; B: stubbed child components; C: `MobileContext` and `NotificationContext`; E: the rest; D: `game-animation`, last). This sitting: slice A.
+
+### F-23 slice A — `dev-logger.js` and `dev-mode.js` mocks (11 files, 11 targets)
+
+- **Validation:** holds. LEGACY has 49 files and 89 targets (`no-internal-mocks.test.js:544`), unchanged since the report.
+- **Safety net:** existing, no tests written. The 11 converted files' own assertions are frozen, and `dev-mode-logging-safety-net.test.js` pins the real dev-mode → logger path with no mock. 12 files, 93 tests, all pass.
+- **Options:** 1) delete the 6 `dev-logger` mocks, and switch dev mode through the real `initDevMode()` with a stubbed `fetch` via a shared `setDevMode` helper in `tests/test-utils.js`; 2) the same, with a copy of the stub in each file; 3) a `DEV_MODE` setter in `dev-mode.js`. The user chose 1.
+- **Claims that failed:** option 2's first draft said the `dup` check would flag the copied stubs. It scans `src` only (`package.json:21`), so the claim was corrected before the options were shown. The `src`-only scope has no recorded reason (it comes from `docs/plans/2026-11-28-lint-enforcement.md` step 13c). Option 3's knip claim was left unverified. Everything else held.
+- **Surprises during the fix:** none in behaviour. I didn't move `fetchReturning` out of `dev-mode-logging-safety-net.test.js` after all, though option 1 said the helper would serve it too: its "off" case uses `ok: false`, a different branch of the probe than the helper's failing fetch, so replacing it would test less. The boot tests stub `fetch` with `vi.stubGlobal` and undo it with `vi.unstubAllGlobals()`, because `restoreAllMocks` leaves globals stubbed. Mutation checks: making `devLog`/`devWarn` always log fails 4 tests, never log fails 6, and ignoring the `.dev` probe in `initDevMode` fails 6. The old mocked tests could not see that last one.
+- **Outcome:** partly fixed (slice A of five), COMMIT_PENDING. LEGACY now has 40 files and 78 targets.

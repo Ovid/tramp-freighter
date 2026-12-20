@@ -377,6 +377,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** 49 files on the LEGACY list mock 89 internal targets, against ADR 0017. A ratchet stops the list from growing. Structural only.
 - **Evidence:** `tests/unit/no-internal-mocks.test.js:370-544` (`LEGACY_TARGET_COUNT = 89`)
 - **Found by:** Security & Code Quality
+- **Status:** Partially fixed
+- **Status reason:** Slice A of five: the `dev-logger.js` and `dev-mode.js` mocks are gone from 11 files. Tests switch dev mode through the real `initDevMode()` with a stubbed `fetch` (`setDevMode` in `tests/test-utils.js`). LEGACY now has 40 files and 78 targets. Left: stubbed child components, `MobileContext`/`NotificationContext`, the remaining engine and boot mocks, and `game-animation.js` (22 files).
+- **Status date:** 2026-12-20 UTC
+- **Status commit:** pending
 
 ### [F-24] The most-imported modules are also the most-changed
 - **Category:** 4 High/unstable dependencies
