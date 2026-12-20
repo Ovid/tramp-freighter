@@ -70,3 +70,7 @@ No changes. Still provides raw localStorage I/O.
 - Verify SaveLoadManager.loadGame() delegates to restoreState()
 - Verify NPC recovery path still works
 - Existing test suite must continue passing
+
+## Any stored data loads as a valid game or is refused
+
+Whatever text sits under the save key, `loadGame()` either refuses it and leaves the stored text as it was, or returns a state that passes `checkSave` and that the game can play from. It never throws. This holds for text that is not JSON, for JSON that is not a save, and for a valid save with any one field replaced or removed, labelled with any version the loader accepts.
