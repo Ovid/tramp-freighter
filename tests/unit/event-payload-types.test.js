@@ -19,13 +19,13 @@ describe('event payload types', () => {
 
   it('rejects a direct event emitted with the wrong payload, and accepts the right one', () => {
     expect(
-      typeDiagnosticsFor(`${HEADER}emit(EVENT_NAMES.SAVE_FAILED, 42);\n`).join(
+      typeDiagnosticsFor(`${HEADER}emit(EVENT_NAMES.LOAD_FAILED, 42);\n`).join(
         '\n'
       )
     ).toMatch(/message/);
     expect(
       typeDiagnosticsFor(
-        `${HEADER}emit(EVENT_NAMES.SAVE_FAILED, { message: 'x' });\n`
+        `${HEADER}emit(EVENT_NAMES.LOAD_FAILED, { message: 'x' });\n`
       )
     ).toEqual([]);
   }, 60_000);
@@ -35,11 +35,11 @@ describe('event payload types', () => {
       typeDiagnosticsFor(`import { EVENT_NAMES } from '@game/event-names.js';
 /** @typedef {import('@game/state/managers/event-system.js').EventPayloads} P */
 /** @template {string} K @typedef {import('@hooks/useGameEvent.js').EventValue<K>} V */
-/** @type {V<typeof EVENT_NAMES.SAVE_FAILED>} */
+/** @type {V<typeof EVENT_NAMES.LOAD_FAILED>} */
 const direct = null;
-/** @type {P[typeof EVENT_NAMES.SAVE_FAILED] | null} */
+/** @type {P[typeof EVENT_NAMES.LOAD_FAILED] | null} */
 const directBack = direct;
-/** @type {V<typeof EVENT_NAMES.SAVE_FAILED>} */
+/** @type {V<typeof EVENT_NAMES.LOAD_FAILED>} */
 const directForth = directBack;
 /** @type {V<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED>} */
 const unlocked = null;

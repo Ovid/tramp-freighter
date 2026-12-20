@@ -15,7 +15,6 @@ import { inCooldown, now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
-import { t } from '@i18n/index.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
 import { AchievementsManager } from './managers/achievements.js';
@@ -931,9 +930,7 @@ export class GameCoordinator {
     // Set before emitting: a notice subscriber that throws reports again,
     // and must land inside the cooldown
     this.lastUnexpectedErrorAt = at;
-    this.emit(EVENT_NAMES.UNEXPECTED_ERROR, {
-      message: t('game.unexpectedError'),
-    });
+    this.emit(EVENT_NAMES.UNEXPECTED_ERROR);
   }
 
   // ========================================================================

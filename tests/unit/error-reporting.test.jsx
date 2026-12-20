@@ -29,7 +29,6 @@ describe('registerErrorReporting', () => {
   it('tells the player about an uncaught error', () => {
     window.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
     expect(notices()).toHaveLength(1);
-    expect(notices()[0][1].message).toMatch(/went wrong/i);
   });
 
   it('tells the player about an unhandled rejection, at most once per cooldown', () => {

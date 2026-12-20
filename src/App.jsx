@@ -134,22 +134,19 @@ export default function App({ devMode = false }) {
   const showError = notificationCtx?.showError;
   const showInfo = notificationCtx?.showInfo;
 
-  // Subscribed directly, like the scanner toasts: these carry their data in
-  // the event, and a hook would re-render all of App for each one
+  // Subscribed directly, like the scanner toasts: a hook would re-render all
+  // of App for each one. The events carry no text; each has one notice.
   useEffect(() => {
     if (!game || !showError) return;
-    /** @param {unknown} data */
-    const handleErrorNotice = (data) => {
-      const { message } = /** @type {{message: string}} */ (data);
-      if (message) showError(message);
-    };
-    game.subscribe(EVENT_NAMES.SAVE_FAILED, handleErrorNotice);
-    game.subscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleErrorNotice);
+    const handleSaveFailed = () => showError(t('game.save.failed'));
+    const handleUnexpectedError = () => showError(t('game.unexpectedError'));
+    game.subscribe(EVENT_NAMES.SAVE_FAILED, handleSaveFailed);
+    game.subscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleUnexpectedError);
     return () => {
-      game.unsubscribe(EVENT_NAMES.SAVE_FAILED, handleErrorNotice);
-      game.unsubscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleErrorNotice);
+      game.unsubscribe(EVENT_NAMES.SAVE_FAILED, handleSaveFailed);
+      game.unsubscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleUnexpectedError);
     };
-  }, [game, showError]);
+  }, [game, showError, t]);
 
   // Move focus to the appropriate element when the view mode changes.
   // This ensures keyboard users maintain context across transitions.
@@ -693,12 +690,12 @@ export default function App({ devMode = false }) {
 
         {/* Another tab owns the save now; writing on would overwrite it */}
         <Modal
-          isOpen={Boolean(savesSuspended?.message)}
+          isOpen={savesSuspended === true}
           onClose={() => {}}
           title={t('app.otherTab.title')}
           showCloseButton={false}
         >
-          <p>{savesSuspended?.message}</p>
+          <p>{t('game.save.suspended')}</p>
           <button
             className={buttonStyles.menuBtn}
             onClick={() => window.location.reload()}

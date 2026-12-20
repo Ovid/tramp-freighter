@@ -203,7 +203,7 @@ Config guidance to add:
 
 Baseline: `npm test`, 834 files, 8210 tests passed, 0 failed, 0 skipped. Batch, chosen by the user ("every medium complexity flaw", plus F-7 ahead of F-8): F-15, F-5, S:F-3, F-4, F-6, F-21, F-7, F-8.
 
-### F-15 — Save and error event payloads carry translated text (in progress)
+### F-15 — Save and error event payloads carry translated text
 
 - **Options:** 1) events carry no text and the App words each notice; 2) events carry a catalog key. The user ran `/paad:rethink` on these (verdict: Lucky, all premises held but three were unchecked when option 1 was recommended), then chose option 1.
 - The full run after option 1 turned up a failure in the S:F-3 safety-net property test that predates F-15 (shown by rerunning the case with the F-15 changes stashed). At the user's choice the F-15 changes were stashed, S:F-3 was fixed first, and F-15 is committed after it.
@@ -213,4 +213,10 @@ Baseline: `npm test`, 834 files, 8210 tests passed, 0 failed, 0 skipped. Batch, 
 - **Options:** 1) fix it at the save check, which every load passes through; 2) fix it in one migration step; 3) the report's suggested pre-migration check. The user chose 1.
 - **Claims that failed:** the report's framing pointed at the migrations, but a probe showed the same problem in a current-version save with no migration involved, so options 2 and 3 would have left it open. The property test found the case on a random input only after three clean runs.
 - **Surprises during the fix:** `isNumber` had to become a type guard to keep tsc's narrowing. One inline check (`stack.qty`) was left as it was, because the check right after it already gives a more specific reason (`state-structure-rejections.test.js` asserts it). One follow-up went to the ignored security backlog.
+- **Outcome:** fixed; commit below.
+
+### F-15 (completed)
+
+- **Claims that failed:** none. Rethink found the test list understated: `event-payload-types.test.js` needed a new example event, not just an edited assertion.
+- **Surprises during the fix:** the App effect now reads `t`, so `t` joined its dependency list. The French payload case in `coordinator-french.test.js` had nothing left to test, so it was deleted, which left the file's `EVENT_NAMES` import unused.
 - **Outcome:** fixed; commit below.

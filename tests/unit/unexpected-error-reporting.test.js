@@ -27,7 +27,6 @@ describe('unexpected error notice', () => {
     game.reportUnexpectedError();
     game.reportUnexpectedError();
     expect(notices).toHaveBeenCalledTimes(1);
-    expect(notices.mock.calls[0][0].message).toMatch(/went wrong/i);
 
     vi.advanceTimersByTime(UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS);
     game.reportUnexpectedError();

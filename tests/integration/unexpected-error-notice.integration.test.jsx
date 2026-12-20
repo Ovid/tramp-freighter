@@ -5,7 +5,11 @@ import { NotificationProvider } from '../../src/context/NotificationContext';
 import App from '../../src/App';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
+import { t } from '../../src/i18n/index.js';
 import { createRealGame } from '../test-utils.js';
+
+// The game sends no text; the App shows this catalog line inside the toast
+const noticeText = (content) => content.includes(t('game.unexpectedError'));
 
 describe('Notice for an error that escaped every handler', () => {
   afterEach(() => {
@@ -24,11 +28,9 @@ describe('Notice for an error that escaped every handler', () => {
       </GameProvider>
     );
 
-    act(() =>
-      game.emit(EVENT_NAMES.UNEXPECTED_ERROR, { message: 'It broke.' })
-    );
+    act(() => game.emit(EVENT_NAMES.UNEXPECTED_ERROR));
 
-    const notice = screen.getByText(/It broke\./);
+    const notice = screen.getByText(noticeText);
     expect(notice.closest('.notification')).toHaveClass('notification-error');
   });
 
@@ -46,9 +48,7 @@ describe('Notice for an error that escaped every handler', () => {
         </GameProvider>
       );
 
-      act(() =>
-        game.emit(EVENT_NAMES.UNEXPECTED_ERROR, { message: 'It broke.' })
-      );
+      act(() => game.emit(EVENT_NAMES.UNEXPECTED_ERROR));
       act(() =>
         vi.advanceTimersByTime(
           NOTIFICATION_CONFIG.DEFAULT_ERROR_DURATION +
@@ -56,7 +56,7 @@ describe('Notice for an error that escaped every handler', () => {
         )
       );
 
-      expect(screen.queryByText(/It broke\./)).toBeNull();
+      expect(screen.queryByText(noticeText)).toBeNull();
     } finally {
       vi.useRealTimers();
     }

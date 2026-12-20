@@ -11,7 +11,6 @@ import {
   SAVE_UNREADABLE,
 } from '@game/state/state-validators.js';
 import { inCooldown, now } from '@game/utils/clock.js';
-import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -60,9 +59,7 @@ export class SaveLoadManager extends BaseManager {
 
   /** @private */
   _announceSuspended() {
-    this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, {
-      message: t('game.save.suspended'),
-    });
+    this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, true);
   }
 
   /**
@@ -155,9 +152,7 @@ export class SaveLoadManager extends BaseManager {
       !inCooldown(this._saveFailedNoticeAt, at, SAVE_FAILED_NOTICE_COOLDOWN_MS)
     ) {
       this._saveFailedNoticeAt = at;
-      this.capabilities.emit(EVENT_NAMES.SAVE_FAILED, {
-        message: t('game.save.failed'),
-      });
+      this.capabilities.emit(EVENT_NAMES.SAVE_FAILED);
     }
     return false;
   }

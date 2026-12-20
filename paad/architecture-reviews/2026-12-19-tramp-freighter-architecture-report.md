@@ -266,6 +266,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `SAVES_SUSPENDED`, `SAVE_FAILED` and `UNEXPECTED_ERROR` carry `message: t(...)`, against the CLAUDE.md rule that text which stays on screen is held as a key. The suspended modal's focus trap blocks the language picker, and the other two events become passing toasts. No wrong-language case was found. Structural only.
 - **Evidence:** `src/game/state/managers/save-load.js:58-62` (`{ message: t('game.save.suspended') }`), `:151-152`; `src/App.jsx:76, 695-708`; `src/components/Modal.jsx:44`
 - **Found by:** Error Handling & Observability, Integration & Data
+- **Status:** Fixed
+- **Status reason:** The three events carry no text. `SAVES_SUSPENDED` sends `true`, and `SAVE_FAILED` and `UNEXPECTED_ERROR` send nothing, since each has only one notice. App words them: the suspended modal renders `t('game.save.suspended')` each render, and the toast handler maps each event to its key. `save-load.js` and `game-coordinator.js` no longer import `t`. The `EventPayloads` typedef maps `SAVES_SUSPENDED` to `true` and drops the other two. Verified (by `/paad:rethink`) to change nothing the player sees today: the modal's overlay sits above every language picker, and its focus trap holds the keyboard. Nine tests that read or sent `.message` were updated; `event-payload-types.test.js` now uses `LOAD_FAILED` as its typed example; the French check of the unexpected-error payload was removed, and `save-error-notices-safety-net` covers both languages on screen.
+- **Status date:** 2026-12-20 UTC
 
 ### [F-16] Error reporting is inconsistent between paths
 - **Category:** 34 Inconsistent error/logging conventions

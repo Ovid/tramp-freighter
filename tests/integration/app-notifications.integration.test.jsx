@@ -12,7 +12,11 @@ import { NotificationProvider } from '../../src/context/NotificationContext';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
 import App from '../../src/App';
+import { t } from '../../src/i18n/index.js';
 import { createRealGame } from '../test-utils.js';
+
+// The game sends no text; the App shows this catalog line inside the toast
+const noticeText = (content) => content.includes(t('game.save.failed'));
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
@@ -148,16 +152,14 @@ describe('App Notification Integration', () => {
       await navigateToOrbit();
 
       // Emit save failed event
-      game.emit(EVENT_NAMES.SAVE_FAILED, {
-        message: 'Storage quota exceeded',
-      });
+      game.emit(EVENT_NAMES.SAVE_FAILED);
 
       await waitFor(() => {
-        expect(screen.getByText(/Storage quota exceeded/)).toBeInTheDocument();
+        expect(screen.getByText(noticeText)).toBeInTheDocument();
       });
 
       // Verify it's rendered as an error notification
-      const notification = screen.getByText(/Storage quota exceeded/);
+      const notification = screen.getByText(noticeText);
       expect(notification.closest('.notification')).toHaveClass(
         'notification-error'
       );
@@ -169,11 +171,7 @@ describe('App Notification Integration', () => {
       try {
         renderApp();
 
-        act(() =>
-          game.emit(EVENT_NAMES.SAVE_FAILED, {
-            message: 'Storage quota exceeded',
-          })
-        );
+        act(() => game.emit(EVENT_NAMES.SAVE_FAILED));
         act(() =>
           vi.advanceTimersByTime(
             NOTIFICATION_CONFIG.DEFAULT_ERROR_DURATION +
@@ -181,7 +179,7 @@ describe('App Notification Integration', () => {
           )
         );
 
-        expect(screen.queryByText(/Storage quota exceeded/)).toBeNull();
+        expect(screen.queryByText(noticeText)).toBeNull();
       } finally {
         vi.useRealTimers();
       }
