@@ -375,3 +375,10 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. Mutation checks on `state-validators.js`: the v4.1, v5 or v6 step stamping `SAVE_FORMAT_VERSION` (`:1485`, `:1573`, `:1633`) each fails 2; no final version check (`:263`) fails 1. Full `make all`: 852 files, 8386 tests pass.
 - **Outcome:** partly fixed (slice E2, migration-version-bump), 1e24f5e6. The file leaves LEGACY. LEGACY now has 23 files and 27 targets. E2 is complete; E3 (`achievements-list`) is next.
+
+### F-23 slice E3 — `achievements-list` (1 file, 1 target)
+
+- **Options:** 1) drop the mock that cut the categories to 3; the badge expectation (`:191-195`) lists all 6 real categories in order, keeping the 3 existing rows and adding social, danger and moral at tier 0; 2) a getter spy forcing the 3-category list (fakes data that exists, with nothing to simulate); 3) leave it. With only the mock deleted, the badge test alone fails; the other 11 pass on real data. Option 1 was prototyped before the options were shown. The user chose 1 and approved the assertion change.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks on `AchievementsList.jsx`: tier ignored (`:49`) fails 1; every category given one badge image (`:48`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E3), 373602bf. Slice E is complete. LEGACY now has 22 files and 26 targets: 22 `game-animation.js` targets and 4 flow-driving stubs (`Epilogue`, `PavonisRun`, `PostCreditsStation` in `app-endgame-flow`; `SystemPanel` in `encounter-buffering`). Slice D is next.
