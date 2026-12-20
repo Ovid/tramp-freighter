@@ -1,14 +1,15 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { EndCredits } from '../../src/features/endgame/EndCredits.jsx';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
+import { createWrapper } from '../react-test-utils.jsx';
 
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getShip: () => ({ name: 'The Rusty Bucket' }),
-    getAllNPCs: () => ALL_NPCS,
-  }),
-}));
+const render = (ui) => {
+  const game = createRealGame();
+  game.updateShipName('The Rusty Bucket');
+  return rtlRender(ui, { wrapper: createWrapper(game) });
+};
 
 // jsdom doesn't support Element.animate
 beforeAll(() => {

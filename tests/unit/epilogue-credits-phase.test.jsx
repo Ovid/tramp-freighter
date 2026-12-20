@@ -7,39 +7,44 @@ import {
   beforeEach,
   afterEach,
 } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  act,
+} from '@testing-library/react';
 import { Epilogue } from '../../src/features/endgame/Epilogue.jsx';
 import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
-import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
+import { createWrapper } from '../react-test-utils.jsx';
 
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getEpilogueData: () => [
-      { id: 'arrival', text: 'Test arrival text' },
-      {
-        id: 'tanaka',
-        text: 'Test Tanaka text',
-        art: 'npc/tanaka_barnards_arrived',
-      },
-      {
-        id: 'reflection',
-        text: 'Test reflection text',
-        art: 'keyart/epilogue_good',
-      },
-    ],
-    getEpilogueStats: () => ({
-      daysElapsed: 100,
-      systemsVisited: 5,
-      creditsEarned: 10000,
-      missionsCompleted: 3,
-      trustedNPCs: 1,
-      cargoHauled: 200,
-      jumpsCompleted: 50,
-    }),
-    getShip: () => ({ name: 'Test Ship' }),
-    getAllNPCs: () => ALL_NPCS,
-  }),
-}));
+const render = (ui) => {
+  const game = createRealGame();
+  vi.spyOn(game, 'getEpilogueData').mockImplementation(() => [
+    { id: 'arrival', text: 'Test arrival text' },
+    {
+      id: 'tanaka',
+      text: 'Test Tanaka text',
+      art: 'npc/tanaka_barnards_arrived',
+    },
+    {
+      id: 'reflection',
+      text: 'Test reflection text',
+      art: 'keyart/epilogue_good',
+    },
+  ]);
+  vi.spyOn(game, 'getEpilogueStats').mockImplementation(() => ({
+    daysElapsed: 100,
+    systemsVisited: 5,
+    creditsEarned: 10000,
+    missionsCompleted: 3,
+    trustedNPCs: 1,
+    cargoHauled: 200,
+    jumpsCompleted: 50,
+  }));
+  game.updateShipName('Test Ship');
+  return rtlRender(ui, { wrapper: createWrapper(game) });
+};
 
 beforeAll(() => {
   Element.prototype.animate = vi.fn(() => ({

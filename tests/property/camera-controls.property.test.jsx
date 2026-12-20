@@ -23,16 +23,6 @@ import { VISUAL_CONFIG } from '../../src/game/render-config.js';
  * Validates: docs/plans/2026-03-02-settings-panel-redesign-design.md#settings-panel-layout
  */
 
-// Mock the modal components
-vi.mock('../../src/features/instructions/InstructionsModal', () => ({
-  InstructionsModal: ({ isOpen }) =>
-    isOpen ? <div data-testid="instructions-modal">Instructions</div> : null,
-}));
-vi.mock('../../src/features/achievements/AchievementsModal', () => ({
-  AchievementsModal: ({ isOpen }) =>
-    isOpen ? <div data-testid="achievements-modal">Achievements</div> : null,
-}));
-
 let game;
 const render = (ui) => {
   return rtlRender(ui, {

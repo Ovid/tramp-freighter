@@ -5,22 +5,6 @@ import { MobileProvider } from '../../src/context/MobileContext';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/features/navigation/MobileCameraToolbar', () => ({
-  MobileCameraToolbar: () => <div data-testid="mobile-camera-toolbar" />,
-}));
-vi.mock('../../src/hooks/useClickOutside', () => ({
-  useClickOutside: vi.fn(),
-}));
-vi.mock('../../src/features/instructions/InstructionsModal', () => ({
-  InstructionsModal: () => null,
-}));
-vi.mock('../../src/features/achievements/AchievementsModal', () => ({
-  AchievementsModal: () => null,
-}));
-vi.mock('../../src/components/CustomSelect', () => ({
-  CustomSelect: () => <select data-testid="custom-select" />,
-}));
-
 afterEach(() => vi.restoreAllMocks());
 
 // The inner MobileProvider in each test overrides the wrapper's
@@ -44,9 +28,7 @@ describe('CameraControls mobile/desktop switch', () => {
         />
       </MobileProvider>
     );
-    expect(
-      container.querySelector('[data-testid="mobile-camera-toolbar"]')
-    ).toBeTruthy();
+    expect(container.querySelector('[role="toolbar"]')).toBeTruthy();
     expect(container.querySelector('#camera-controls')).toBeNull();
   });
 
@@ -64,8 +46,6 @@ describe('CameraControls mobile/desktop switch', () => {
       </MobileProvider>
     );
     expect(container.querySelector('#camera-controls')).toBeTruthy();
-    expect(
-      container.querySelector('[data-testid="mobile-camera-toolbar"]')
-    ).toBeNull();
+    expect(container.querySelector('[role="toolbar"]')).toBeNull();
   });
 });

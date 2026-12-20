@@ -378,9 +378,9 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Evidence:** `tests/unit/no-internal-mocks.test.js:370-544` (`LEGACY_TARGET_COUNT = 89`)
 - **Found by:** Security & Code Quality
 - **Status:** Partially fixed
-- **Status reason:** Slice A of five: the `dev-logger.js` and `dev-mode.js` mocks are gone from 11 files. Tests switch dev mode through the real `initDevMode()` with a stubbed `fetch` (`setDevMode` in `tests/test-utils.js`). LEGACY now has 40 files and 78 targets. Left: stubbed child components, `MobileContext`/`NotificationContext`, the remaining engine and boot mocks, and `game-animation.js` (22 files).
+- **Status reason:** Slices A and B of five. A: the `dev-logger.js` and `dev-mode.js` mocks are gone from 11 files; tests switch dev mode through the real `initDevMode()` with a stubbed `fetch` (`setDevMode` in `tests/test-utils.js`). B: 10 files render real child components and a real game in place of stubs and a mocked `GameContext`; 13 lookups that found stub-only markup now find the real element (role, accessible name, label text or class), with the same expected outcomes. LEGACY now has 30 files and 47 targets. Left: `MobileContext`/`NotificationContext`, the remaining engine and boot mocks, `game-animation.js` (22 files), and the flow-driving stubs in `app-endgame-flow` and `encounter-buffering` (moved to the `game-animation` slice).
 - **Status date:** 2026-12-20 UTC
-- **Status commit:** c0989248
+- **Status commit:** c0989248 (slice A), pending (slice B)
 
 ### [F-24] The most-imported modules are also the most-changed
 - **Category:** 4 High/unstable dependencies

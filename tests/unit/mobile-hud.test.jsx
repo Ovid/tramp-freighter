@@ -6,28 +6,6 @@ import { MobileProvider } from '../../src/context/MobileContext';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/features/hud/ResourceBar', () => ({
-  ResourceBar: () => <div data-testid="resource-bar">ResourceBar</div>,
-}));
-vi.mock('../../src/features/hud/DateDisplay', () => ({
-  DateDisplay: () => <div data-testid="date-display">DateDisplay</div>,
-}));
-vi.mock('../../src/features/hud/ShipStatus', () => ({
-  ShipStatus: () => <div data-testid="ship-status">ShipStatus</div>,
-}));
-vi.mock('../../src/features/hud/LocationDisplay', () => ({
-  LocationDisplay: () => (
-    <div data-testid="location-display">LocationDisplay</div>
-  ),
-}));
-vi.mock('../../src/features/hud/QuickAccessButtons', () => ({
-  QuickAccessButtons: () => (
-    <div data-testid="quick-access">QuickAccessButtons</div>
-  ),
-}));
-vi.mock('../../src/features/hud/ActiveMissions', () => ({
-  ActiveMissions: () => <div data-testid="active-missions">ActiveMissions</div>,
-}));
 let game;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
@@ -75,22 +53,22 @@ describe('MobileHUD', () => {
   it('should expand when summary bar is tapped', () => {
     renderMobileHUD();
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
-    expect(screen.getByTestId('resource-bar')).toBeTruthy();
-    expect(screen.getByTestId('ship-status')).toBeTruthy();
+    expect(screen.getByText('Debt:')).toBeTruthy();
+    expect(screen.getByRole('meter', { name: 'Fuel' })).toBeTruthy();
   });
 
   it('should collapse when summary bar is tapped again', () => {
     renderMobileHUD();
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
     fireEvent.click(screen.getByRole('button', { name: /collapse hud/i }));
-    expect(screen.queryByTestId('resource-bar')).toBeNull();
+    expect(screen.queryByText('Debt:')).toBeNull();
   });
 
   it('should collapse when backdrop is tapped', () => {
     renderMobileHUD();
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
     fireEvent.click(screen.getByTestId('hud-backdrop'));
-    expect(screen.queryByTestId('resource-bar')).toBeNull();
+    expect(screen.queryByText('Debt:')).toBeNull();
   });
 
   it('should block expansion when a panel is active', () => {
@@ -106,7 +84,7 @@ describe('MobileHUD', () => {
 
     // Click the HUD bar — should NOT expand when panelActive is true
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
-    expect(screen.queryByTestId('resource-bar')).toBeNull();
+    expect(screen.queryByText('Debt:')).toBeNull();
   });
 
   it('should auto-collapse when panelActive becomes true', () => {
@@ -120,7 +98,7 @@ describe('MobileHUD', () => {
       </MobileProvider>
     );
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
-    expect(screen.getByTestId('resource-bar')).toBeTruthy();
+    expect(screen.getByText('Debt:')).toBeTruthy();
 
     rerender(
       <MobileProvider isMobile={true}>
@@ -131,7 +109,7 @@ describe('MobileHUD', () => {
         />
       </MobileProvider>
     );
-    expect(screen.queryByTestId('resource-bar')).toBeNull();
+    expect(screen.queryByText('Debt:')).toBeNull();
   });
 
   describe('fuel chip with the Extended Fuel Tank', () => {

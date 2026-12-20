@@ -438,10 +438,6 @@ const LEGACY = {
   'tests/property/app-view-modes.property.test.jsx': [
     'src/game/engine/game-animation.js',
   ],
-  'tests/property/camera-controls.property.test.jsx': [
-    'src/features/achievements/AchievementsModal.jsx',
-    'src/features/instructions/InstructionsModal.jsx',
-  ],
   'tests/property/starmap-resource-cleanup.property.test.jsx': [
     'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
@@ -453,60 +449,17 @@ const LEGACY = {
   'tests/unit/achievements-list.test.jsx': [
     'src/game/data/achievements-data.js',
   ],
-  'tests/unit/camera-controls-mobile-switch.test.jsx': [
-    'src/components/CustomSelect.jsx',
-    'src/features/achievements/AchievementsModal.jsx',
-    'src/features/instructions/InstructionsModal.jsx',
-    'src/features/navigation/MobileCameraToolbar.jsx',
-    'src/hooks/useClickOutside.js',
-  ],
   'tests/unit/encounter-orchestration-display-failure.test.jsx': [
     'src/hooks/encounter-outcome-display.js',
   ],
-  'tests/unit/end-credits.test.jsx': ['src/context/GameContext.jsx'],
-  'tests/unit/epilogue-credits-phase.test.jsx': ['src/context/GameContext.jsx'],
   'tests/unit/error-screens-styling.test.jsx': [
     'src/game/state/game-coordinator.js',
   ],
-  'tests/unit/hud-mobile-switch.test.jsx': [
-    'src/features/hud/ActiveMissions.jsx',
-    'src/features/hud/DateDisplay.jsx',
-    'src/features/hud/LocationDisplay.jsx',
-    'src/features/hud/MobileHUD.jsx',
-    'src/features/hud/QuickAccessButtons.jsx',
-    'src/features/hud/ResourceBar.jsx',
-    'src/features/hud/ShipStatus.jsx',
-  ],
   'tests/unit/migration-version-bump.test.js': ['src/game/save-format.js'],
-  'tests/unit/mobile-hud.test.jsx': [
-    'src/features/hud/ActiveMissions.jsx',
-    'src/features/hud/DateDisplay.jsx',
-    'src/features/hud/LocationDisplay.jsx',
-    'src/features/hud/QuickAccessButtons.jsx',
-    'src/features/hud/ResourceBar.jsx',
-    'src/features/hud/ShipStatus.jsx',
-  ],
   'tests/unit/notification-container.test.jsx': [
     'src/context/NotificationContext.jsx',
   ],
-  'tests/unit/pavonis-run.test.jsx': [
-    'src/components/Button.jsx',
-    'src/context/GameContext.jsx',
-  ],
   'tests/unit/scene-init-failure.test.jsx': ['src/game/engine/stars.js'],
-  'tests/unit/settings-panel.test.jsx': [
-    'src/features/achievements/AchievementsModal.jsx',
-    'src/features/instructions/InstructionsModal.jsx',
-  ],
-  'tests/unit/star-finder-sort-order.test.jsx': [
-    'src/features/achievements/AchievementsModal.jsx',
-    'src/features/instructions/InstructionsModal.jsx',
-    'src/hooks/useStarData.js',
-  ],
-  'tests/unit/star-finder-systems.test.jsx': [
-    'src/features/achievements/AchievementsModal.jsx',
-    'src/features/instructions/InstructionsModal.jsx',
-  ],
   'tests/unit/starmap-drag-click.test.jsx': [
     'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
@@ -526,7 +479,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 78;
+const LEGACY_TARGET_COUNT = 47;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

@@ -1377,3 +1377,13 @@ Verdict: Wrong reason, plus Lucky. False: that every failure was a missing dock.
 - Before calling a suite-wide failure "all setup", group the failures by assertion message, not by sampling files.
 - Check the failing-file list against `git show --stat` of the safety-net commits before claiming no frozen test fails.
 - When a test-helper default is the proposed fix, run it in a copy of the tree (rsync without node_modules, symlinked) before quoting the remaining file count.
+
+## 2026-12-20 — fix-architecture F-23 slice B options (convert stubbed child components)
+
+Verdict: Lucky (primary), with small Wrong-reason corrections. All premises held, but the key one, that every stub-only query has a real element to point at with the same expected outcome, was not checked before option 1 was recommended. A scratch conversion of all 10 files proved it (65 tests pass, no src change).
+Corrections: group (b) is 13 query rewrites, not 22 (22 is mock targets); `pavonis-run`'s `GameContext` mock is dead (`PavonisRun.jsx` no longer calls `useGame`), and its `markDirty` "not called" assertion is vacuous; `hud-mobile-switch` needs a real-game wrapper added.
+
+Guidance for future sessions:
+- When an option rewrites test queries, name the replacement query for each assertion and run it in a scratch copy before recommending; "find the real element" is a claim, not a plan.
+- Count queries and mock targets separately; one mock target can back zero or several assertions.
+- Before converting a mock, check that the module under test still imports what is mocked; dead mocks are deletions, not conversions.

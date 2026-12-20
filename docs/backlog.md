@@ -617,3 +617,16 @@ and their checks (`canAdvanceQuest`, `canContributeSupply`,
 are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
+
+## `pavonis-run`'s "confirm leaves saving to the game" test cannot fail
+
+Found while fixing architecture flaw F-23 (2026-12-20). The test
+(`tests/unit/pavonis-run.test.jsx`) expects `markDirty` not to be called
+after "YES, I'M READY". `PavonisRun.jsx` never reaches the game (it doesn't
+call `useGame`), so the spy can't be called whatever the component does. It
+was just as empty under the old `GameContext` mock. The fix session kept it
+unchanged because its assertions were frozen as a safety net.
+
+Possible fix: assert something the confirm can actually get wrong, such as
+the save's `pavonisRun`/victory state being unchanged after confirm, or
+delete the test and keep the comment's point in `markVictory`'s tests.
