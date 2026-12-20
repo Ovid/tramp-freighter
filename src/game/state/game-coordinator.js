@@ -55,11 +55,6 @@ import {
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
-/** Events after which isJumping() may answer differently */
-export const JUMPING_EVENTS = /** @type {const} */ ([
-  EVENT_NAMES.JUMPING_CHANGED,
-]);
-
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity
  *

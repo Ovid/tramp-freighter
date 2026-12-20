@@ -1,6 +1,6 @@
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { JUMPING_EVENTS } from '@game/state/game-coordinator.js';
+import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';

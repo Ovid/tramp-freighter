@@ -12,6 +12,12 @@ import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events after which GameCoordinator.isJumping() may answer differently. Kept
+ * here rather than beside that getter, so UI need not load the coordinator.
+ */
+export const JUMPING_EVENTS = Object.freeze([EVENT_NAMES.JUMPING_CHANGED]);
+
+/**
  * Events that change what previewJump reads: location, fuel, ship condition,
  * quirks, upgrades (fuel consumption) and the open encounter. A new read
  * there needs its event here, or a shown preview goes stale.

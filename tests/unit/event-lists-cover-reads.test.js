@@ -12,7 +12,10 @@ import {
   ABANDON_PREVIEW_EVENTS,
   MISSION_BOARD_EVENTS,
 } from '@game/state/managers/mission.js';
-import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
+import {
+  JUMPING_EVENTS,
+  PREVIEW_JUMP_EVENTS,
+} from '@game/state/managers/navigation.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
@@ -196,6 +199,8 @@ const LISTS = {
     ACTIVE_EVENT_DISPLAY_EVENTS,
     (g) => g.getActiveEventForSystem(SOL),
   ],
+  // isJumping reads the coordinator's own flag, not game state
+  JUMPING_EVENTS: [JUMPING_EVENTS, (g) => g.isJumping()],
   PREVIEW_JUMP_EVENTS: [
     PREVIEW_JUMP_EVENTS,
     (g) => g.previewJump(g.getConnectedSystems(SOL)[0]),

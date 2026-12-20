@@ -68,7 +68,12 @@ const DELIVERY_TO_SOL = {
   id: 'delivery_to_sol',
   type: 'delivery',
   title: 'Grain to Sol',
-  requirements: { cargo: 'grain', quantity: 10, destination: SOL, deadline: 10 },
+  requirements: {
+    cargo: 'grain',
+    quantity: 10,
+    destination: SOL,
+    deadline: 10,
+  },
   rewards: { credits: 200 },
   penalties: { failure: {} },
 };
