@@ -60,6 +60,21 @@ describe('a saved number JSON cannot write back', () => {
     }
   );
 
+  it.each(['hull', 'engine', 'lifeSupport'])(
+    'refuses ship.%s stored as 1e999 and keeps the save',
+    (field) => {
+      const save = saveJson();
+      const raw = JSON.stringify(save).replace(
+        `"${field}":${save.ship[field]}`,
+        `"${field}":1e999`
+      );
+      expect(raw).toContain('1e999');
+
+      expect(load(raw)).toBeNull();
+      expect(store[SAVE_KEY]).toBe(raw);
+    }
+  );
+
   it('refuses an old save whose credit conversion overflows, and keeps it', () => {
     const save = saveJson();
     save.meta.version = '2.1.0';
