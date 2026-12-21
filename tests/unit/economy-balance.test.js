@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
+import { DANGER_CONFIG } from '@game/constants/danger.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { createRealGame } from '../test-utils.js';
-import { sweep } from '../balance/sweep.js';
+import { sweep, worstCaseMargin } from '../balance/sweep.js';
 
 // Tuned values are in docs/balance-log.md
 /** Tuned at 0.32, about 20% below; above this, noise drowns the spread */
@@ -32,5 +35,30 @@ describe('economy balance', () => {
 
   it('price drift stays below the spread', () => {
     expect(result.driftShare).toBeLessThan(DRIFT_SHARE_MAX);
+  });
+});
+
+/** Measured maximum with regions in: Sol to Barnard's Star electronics, +101
+ * a unit guaranteed. Raising it is Ovid's decision (ADR 0020). */
+const STARTING_ROUTE_MARGIN_CAP = 101;
+
+describe('starting routes', () => {
+  const safe = DANGER_CONFIG.ZONES.safe.systems;
+  const jumps = WORMHOLE_DATA.flatMap(([a, b]) => [
+    [a, b],
+    [b, a],
+  ]).filter(([a, b]) => safe.includes(a) && safe.includes(b));
+
+  it('never guarantee more than STARTING_ROUTE_MARGIN_CAP', () => {
+    for (const [from, to] of jumps) {
+      for (const good of COMMODITY_TYPES) {
+        const m = worstCaseMargin(from, to, good);
+        expect(m).toBeLessThanOrEqual(STARTING_ROUTE_MARGIN_CAP);
+      }
+    }
+  });
+
+  it('measures the Alpha Centauri to Sol grain margin as 18', () => {
+    expect(worstCaseMargin(1, 0, 'grain')).toBe(18);
   });
 });

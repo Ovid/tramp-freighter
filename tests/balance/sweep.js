@@ -61,6 +61,26 @@ function prices(systemId, day) {
   return found;
 }
 
+/**
+ * Guaranteed per-unit profit of buying `good` at `from` and selling at `to`.
+ * Prices freeze at arrival and the player may wait before selling, so the
+ * buy and sell days are independent across the cycle.
+ *
+ * @param {number} from
+ * @param {number} to
+ * @param {string} good
+ * @returns {number}
+ */
+export function worstCaseMargin(from, to, good) {
+  const days = Array.from({ length: CYCLE_DAYS }, (_, d) => d);
+  const at = (/** @type {number} */ id, /** @type {number} */ d) =>
+    prices(id, d)[good] ?? NaN;
+  return (
+    Math.min(...days.map((d) => at(to, d))) -
+    Math.max(...days.map((d) => at(from, d)))
+  );
+}
+
 /** @param {number[]} values */
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
