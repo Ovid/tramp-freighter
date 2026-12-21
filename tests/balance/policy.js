@@ -33,9 +33,11 @@ export const POLICY = {
   COURIER_RESERVE: 2000,
   /** Credits the trader keeps for buying cargo before paying Cole or upgrading */
   TRADING_CAPITAL: 10000,
-  /** Upgrades the trading bots buy, in order */
   /** The mixed bot heads straight for a job with less spare time than this */
   DEADLINE_SLACK_DAYS: 3,
+  /** Paid to Cole before each checkpoint when nothing else is spare */
+  CHECKPOINT_TOKEN: 100,
+  /** Upgrades the trading bots buy, in order */
   UPGRADES: ['expanded_hold', 'efficient_drive'],
 };
 
@@ -227,9 +229,17 @@ export function survive(game, ctx) {
  * @param {number} reserve
  */
 export function payCole(game, reserve) {
-  const { debt, earlyRepaymentFeeRate } = game.getDebtInfo();
-  const spare = game.getPlayer().credits - reserve - upkeep(game);
-  if (debt <= 0 || spare <= 0 || earlyRepaymentFeeRate > 0) return;
+  const { debt, earlyRepaymentFeeRate, paidSinceCheckpoint } =
+    game.getDebtInfo();
+  if (debt <= 0) return;
+  const afterUpkeep = game.getPlayer().credits - upkeep(game);
+  // Any payment counts at a checkpoint, and missing one raises the lien, so
+  // a token comes out of trading money when nothing else is spare
+  const spare = Math.max(
+    afterUpkeep - reserve,
+    paidSinceCheckpoint ? 0 : Math.min(POLICY.CHECKPOINT_TOKEN, afterUpkeep)
+  );
+  if (spare <= 0 || (earlyRepaymentFeeRate > 0 && paidSinceCheckpoint)) return;
   game.makeDebtPayment(Math.min(debt, spare));
 }
 

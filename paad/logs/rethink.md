@@ -1416,3 +1416,13 @@ Guidance for future sessions:
 - When a lookup moves from a test id to a text or heading match, grep the locale catalogs for that text and check whether each match renders in a heading in the screens the test reaches. Record that in the proposal.
 - When an assertion's target changes, trace both targets to the same state and code path in the component under test, and cite the lines. A mutation check alone shows that the test fails now, not why.
 - A negative check (`queryBy… toBeNull`) on a component that renders after an effect can pass vacuously. Re-run the mutation that would make it present each time the test is touched.
+
+## 2026-12-21 — economy balance Task 9 options (relax courier band / widen gaps past 2× / bring lien or starting capital into scope)
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "moving the mixed band won't help". It was true only at the 0.6 markup that met the courier band. At gaps 0.16 with markup 1.0, 97% of mixed careers paid off (p10/median/p90 177/228/265), and a payoff band of [200, 230] passes both mixed checks in `tests/balance/bands.js`. Wrong reason: "trading from 5,000 credits loses money even at 2×" came from the sweep's median over a random station and day. The trader bot's net worth rose about 290/day over its first 60 days at 0.16. Held but unchecked: that the lien is the main lever. A later experiment confirmed it: with unlimited cash, the 5% lien on gross revenue halves trade profit at 0.16 (574 → 267/day) and flips it negative at 0.08 (206 → −66). Defect in the option set: the trader bot pays Cole only above its 10,000 trading capital, so it misses checkpoints. Any payment, even ₡1, counts. Its lien climbs to 10–20% (3 of 5 seeds by day 90 at 0.08), which contaminates every trader result the options were weighed on.
+
+Guidance for future sessions:
+- A static sweep's median (a random station on a random day) is not a bot's or a player's income. Before calling a strategy unprofitable, check bot net worth over time alongside the sweep.
+- A claim that "moving a band won't help" must name the parameter values it was measured at. Re-check it at every candidate setting, not only the one that triggered the stop.
+- Before trusting bot results under debt, log `getDebtInfo().heat` and `lienRate` at the sample days. A bot that lets heat climb plays a different, harsher game.
+- When one fee looks like the lever, run the cheap in-memory experiment (set the constant on the imported config object in a scratch test) before offering it as an option.

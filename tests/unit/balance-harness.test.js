@@ -151,6 +151,17 @@ describe('balance harness', () => {
     expect(game.getDebtInfo().debt).toBe(debt);
   });
 
+  it('pays Cole a token from trading money once per checkpoint', () => {
+    const game = createRealGame({ seed: 'b1' });
+    const debt = game.getDebtInfo().debt;
+
+    payCole(game, POLICY.TRADING_CAPITAL);
+    payCole(game, POLICY.TRADING_CAPITAL);
+
+    expect(game.getDebtInfo().paidSinceCheckpoint).toBe(true);
+    expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
+  });
+
   it('drains a narrative chain', () => {
     const game = createRealGame({ seed: 'b1' });
     const last = { text: 'Done', next: null };
