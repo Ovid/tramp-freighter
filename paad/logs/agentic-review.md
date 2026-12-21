@@ -364,3 +364,17 @@ Report: `paad/code-reviews/ovid-balancing-2026-12-21-15-53-40-8b612dd9.md`
 - **Merged:** Spec Compliance B F2 (65) was merged into A F4, giving S1 at 65.
 - **Merged:** Contract & Integration B F2 (65) was merged into Logic & Correctness B F1 (62), giving S2 at 65.
 - **Merged:** Contract & Integration A F1 (60) was merged into Spec Compliance A F6, giving OOSA1 at 75.
+
+## ovid/balancing @ e9f68f00 — 2026-12-21
+
+Report: `paad/code-reviews/ovid-balancing-2026-12-21-16-33-47-e9f68f00.md`
+
+- **Lens:** Spec Compliance (A, OOSA 2)
+  - **Where:** `src/game/utils/navigation-formulas.js:64-76`, `src/game/game-navigation.js:68-70`
+  - **Claim:** extracting `calculateBaseFuelCost` is a navigation refactor the spec didn't promise. The finding was at 60.
+  - **Why rejected:** the plan's Architecture line promises it ("one pure fuel-cost helper"), and `mission-generator.js:135` and `sweep.js:90` use it. It is in scope, not an addition.
+- **Lens:** Contract & Integration (B, Finding 1)
+  - **Where:** `jsconfig.json:31`
+  - **Claim:** tsc never checks the balance harness's JSDoc types, and including `tests/balance` gives 8 errors. The finding was at 72.
+  - **Why rejected:** `include: ["src"]` predates this branch, and tsc has never covered any test directory. Nothing fails at runtime: the cited null case (`getUpgradeDefinition` on the fixed `POLICY.UPGRADES` ids) can't happen. The plan's "JS + JSDoc (tsc strict)" describes the project's stack, not a promise to check tests.
+- **Narrowed:** Spec Compliance B Finding 2 (80) lost its courier-reserve half (`COURIER_RESERVE` 10000), because the spec's "Left to the builder" lists cash reserves. The early-window token rule remains as S2.
