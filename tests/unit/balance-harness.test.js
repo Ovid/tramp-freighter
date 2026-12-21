@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame, showNarrative } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
-import { POLICY, resolveOpenEvents } from '../balance/policy.js';
+import { createPriceMemory } from '../balance/price-memory.js';
+import {
+  payCole,
+  POLICY,
+  resolveOpenEvents,
+  survive,
+} from '../balance/policy.js';
 
 /** Does no business and always takes the lowest-id neighbour */
 const wanderer = {
@@ -88,6 +94,43 @@ describe('balance harness', () => {
     resolveOpenEvents(game, () => {});
 
     expect(game.getOpenEncounter()).toBeNull();
+  });
+
+  it('repairs the worst system first when a full repair is out of reach', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(30, 30, 10);
+    const credits = game.getPlayer().credits;
+    expect(game.getRepairAllCost()).toBeGreaterThan(credits);
+
+    survive(game, { log: () => {}, coleDraws: 0, memory: createPriceMemory() });
+
+    expect(game.getShip().lifeSupport).toBeGreaterThan(30);
+    expect(game.getPlayer().credits).toBeLessThan(credits);
+  });
+
+  it('mends a critical system before buying fuel', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(100, 100, 15);
+    game.setFuel(0);
+    // 500 lifts life support clear of critical; 500 buys the cheapest jump
+    game.setCredits(1000);
+    const ctx = { log: () => {}, coleDraws: 0, memory: createPriceMemory() };
+
+    expect(survive(game, ctx)).toBe('ok');
+
+    expect(game.getShip().lifeSupport).toBeGreaterThan(20);
+    expect(ctx.coleDraws).toBe(0);
+  });
+
+  it('pays Cole nothing that upkeep needs', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(30, 30, 30);
+    const debt = game.getDebtInfo().debt;
+    game.setCredits(game.getRepairAllCost());
+
+    payCole(game, 0);
+
+    expect(game.getDebtInfo().debt).toBe(debt);
   });
 
   it('drains a narrative chain', () => {

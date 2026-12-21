@@ -4,6 +4,7 @@
  */
 import { PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
+import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} Game */
 /** @typedef {(entry: string) => void} Log */
@@ -23,6 +24,10 @@ export const POLICY = {
   MAX_RESOLVE_STEPS: 50,
   /** Fuel kept aboard, in multiples of the dearest jump from here */
   FUEL_JUMPS: 2,
+  /** A critical system is lifted this far above the critical line first */
+  CRITICAL_MARGIN: 5,
+  /** Credits the courier keeps for fuel and repairs before paying Cole */
+  COURIER_RESERVE: 2000,
 };
 
 /**
@@ -122,24 +127,62 @@ function refuelToTarget(game) {
   if (amount > 0) game.refuel(amount);
 }
 
-/** @param {Game} game */
-function repairIfWorn(game) {
-  const { hull, engine, lifeSupport } = game.getShip();
-  if (Math.min(hull, engine, lifeSupport) >= POLICY.REPAIR_BELOW) return;
-  if (game.getRepairAllCost() <= game.getPlayer().credits) game.repairAll();
+/**
+ * Repairs each system below `below` toward `target`, worst first, as far as
+ * the credits go: a full repair can cost more than a struggling ship has.
+ *
+ * @param {Game} game
+ * @param {number} below
+ * @param {number} target
+ */
+function repairUpTo(game, below, target) {
+  const ship = game.getShip();
+  const worn = REPAIR_CONFIG.SYSTEMS.filter(
+    (system) => ship[system] < below
+  ).sort((a, b) => ship[a] - ship[b]);
+  for (const system of worn) {
+    const condition = game.getShip()[system];
+    const perPoint = game.getRepairCost(system, 1, condition);
+    const amount = Math.min(
+      target - condition,
+      Math.floor(game.getPlayer().credits / perPoint)
+    );
+    if (amount > 0) game.repairShipSystem(system, amount);
+  }
 }
 
 /**
- * Credits short of a full tank and a full repair here
+ * Credits to fill the tank to its target and mend every worn system here
  *
  * @param {Game} game
  */
-function shortfall(game) {
-  const fuel = Math.max(0, fuelTarget(game) - game.getShip().fuel);
-  const cost =
-    fuel * game.getFuelPrice(game.getCurrentSystem().id) +
-    game.getRepairAllCost();
-  return Math.ceil(cost - game.getPlayer().credits);
+function upkeep(game) {
+  const ship = game.getShip();
+  const fuel =
+    Math.max(0, fuelTarget(game) - ship.fuel) *
+    game.getFuelPrice(game.getCurrentSystem().id);
+  const repairs = REPAIR_CONFIG.SYSTEMS.filter(
+    (system) => ship[system] < POLICY.REPAIR_BELOW
+  ).reduce(
+    (sum, system) =>
+      sum +
+      game.getRepairCost(
+        system,
+        SHIP_CONFIG.CONDITION_BOUNDS.MAX - ship[system],
+        ship[system]
+      ),
+    0
+  );
+  return Math.ceil(fuel + repairs);
+}
+
+/** @param {Game} game */
+function mend(game) {
+  // A critical system refuses every jump, so it comes before fuel
+  const critical = REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
+  repairUpTo(game, critical + 1, critical + POLICY.CRITICAL_MARGIN);
+  refuelToTarget(game);
+  repairUpTo(game, POLICY.REPAIR_BELOW, SHIP_CONFIG.CONDITION_BOUNDS.MAX);
 }
 
 /**
@@ -152,14 +195,13 @@ function shortfall(game) {
  */
 export function survive(game, ctx) {
   if (!game.isDocked()) return canLeave(game) ? 'ok' : 'stranded';
-  refuelToTarget(game);
-  repairIfWorn(game);
+  mend(game);
   if (canLeave(game)) return 'ok';
 
   const { maxDraw } = game.getDebtInfo();
   const amount = Math.min(
     maxDraw,
-    Math.max(COLE_DEBT_CONFIG.MIN_DRAW, shortfall(game))
+    Math.max(COLE_DEBT_CONFIG.MIN_DRAW, upkeep(game) - game.getPlayer().credits)
   );
   const drawn = game.borrowFromCole(amount);
   if (!drawn.success) {
@@ -168,9 +210,22 @@ export function survive(game, ctx) {
   }
   ctx.coleDraws++;
   ctx.log(`drew ${amount} from Cole`);
-  refuelToTarget(game);
-  if (game.getRepairAllCost() <= game.getPlayer().credits) game.repairAll();
+  mend(game);
   return canLeave(game) ? 'ok' : 'stranded';
+}
+
+/**
+ * Pays Cole whatever is above `reserve` and this station's upkeep, outside
+ * the early-repayment window whose fee a sensible captain waits out.
+ *
+ * @param {Game} game
+ * @param {number} reserve
+ */
+export function payCole(game, reserve) {
+  const { debt, earlyRepaymentFeeRate } = game.getDebtInfo();
+  const spare = game.getPlayer().credits - reserve - upkeep(game);
+  if (debt <= 0 || spare <= 0 || earlyRepaymentFeeRate > 0) return;
+  game.makeDebtPayment(Math.min(debt, spare));
 }
 
 /**

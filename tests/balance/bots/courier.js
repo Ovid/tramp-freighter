@@ -1,0 +1,180 @@
+/**
+ * The courier: lives on legal board jobs alone, never trades, never
+ * upgrades. Its career shows what missions are worth by themselves.
+ */
+import {
+  MISSION_CARGO_TYPES,
+  MISSION_CONFIG,
+} from '@game/constants/missions.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
+import { hasStation, nextHop, travelDays } from '../planning.js';
+import { payCole, POLICY } from '../policy.js';
+
+/** @typedef {import('../policy.js').Game} Game */
+/** @typedef {import('@game/state/game-state').Mission} Mission */
+
+/** @type {readonly string[]} */
+const LEGAL = MISSION_CARGO_TYPES.legal;
+
+/**
+ * @param {number} from
+ * @param {number} to
+ * @returns {number[]} Systems on the shortest route, both ends included
+ */
+function route(from, to) {
+  return (
+    getWormholeGraph(STAR_DATA, WORMHOLE_DATA).getShortestPath(from, to)
+      ?.path ?? []
+  );
+}
+
+/**
+ * A legal job the ship can reach before its deadline, from here
+ *
+ * @param {Game} game
+ * @param {Mission} job
+ */
+function isFeasibleLegal(game, job) {
+  const good = job.missionCargo?.good;
+  const legal =
+    job.type === 'passenger' || (good !== undefined && LEGAL.includes(good));
+  const days = travelDays(
+    game.getCurrentSystem().id,
+    job.requirements.destination
+  );
+  return legal && days <= (job.requirements.deadline ?? Infinity);
+}
+
+/**
+ * Whether two jobs share a trip from here: the same destination, or one
+ * lies on the route to the other
+ *
+ * @param {Game} game
+ * @param {Mission} a
+ * @param {Mission} b
+ */
+export function onOneRoute(game, a, b) {
+  const here = game.getCurrentSystem().id;
+  const to = a.requirements.destination;
+  const theirs = b.requirements.destination;
+  return (
+    theirs === to ||
+    route(here, theirs).includes(to) ||
+    route(here, to).includes(theirs)
+  );
+}
+
+/**
+ * Whether `job` shares a trip with any job already taken
+ *
+ * @param {Game} game
+ * @param {Mission} job
+ */
+export function stacksWith(game, job) {
+  return game
+    .getActiveMissions()
+    .some((active) => onOneRoute(game, job, active));
+}
+
+/**
+ * Jobs that stack first, then the best paid; ties by id
+ *
+ * @param {Game} game
+ * @param {readonly Mission[]} jobs
+ * @returns {Mission[]}
+ */
+export function rankJobs(game, jobs) {
+  const stacks = new Map(jobs.map((job) => [job.id, stacksWith(game, job)]));
+  return [...jobs].sort(
+    (a, b) =>
+      Number(stacks.get(b.id)) - Number(stacks.get(a.id)) ||
+      (b.rewards.credits ?? 0) - (a.rewards.credits ?? 0) ||
+      a.id.localeCompare(b.id)
+  );
+}
+
+/**
+ * Delivers what it can, then takes the best jobs `accept` allows until the
+ * slots are full.
+ *
+ * @param {Game} game
+ * @param {(job: Mission) => boolean} accept
+ */
+function doMissions(game, accept) {
+  for (const job of game.getCompletableMissions()) game.completeMission(job.id);
+  const board = game.refreshMissionBoard();
+  for (;;) {
+    if (game.getActiveMissions().length >= MISSION_CONFIG.MAX_ACTIVE) return;
+    const open = board.filter(
+      (job) =>
+        game.validateAcceptMission(job.id).valid &&
+        isFeasibleLegal(game, job) &&
+        // Jobs in two directions make one of them late
+        game
+          .getActiveMissions()
+          .every((taken) => onOneRoute(game, job, taken)) &&
+        accept(job)
+    );
+    const best = rankJobs(game, open)[0];
+    if (!best) return;
+    game.acceptMission(best.id);
+  }
+}
+
+/**
+ * Next hop toward the job due soonest, or null with no job
+ *
+ * @param {Game} game
+ * @returns {number|null}
+ */
+function towardDueJob(game) {
+  const due = [...game.getActiveMissions()].sort(
+    (a, b) => (a.deadlineDay ?? Infinity) - (b.deadlineDay ?? Infinity)
+  )[0];
+  return due ? nextHop(game, due.requirements.destination) : null;
+}
+
+/**
+ * The nearest neighbour with a station, lowest id on a tie
+ *
+ * @param {Game} game
+ * @returns {number}
+ */
+function nearestStation(game) {
+  const options = game
+    .getConnectedSystems(game.getCurrentSystem().id)
+    .map((to) => ({ to, days: game.previewJump(to).jumpTime }))
+    .sort((a, b) => a.days - b.days || a.to - b.to);
+  const best = options.find(({ to }) => hasStation(to)) ?? options[0];
+  if (!best) throw new Error('No neighbour to jump to');
+  return best.to;
+}
+
+/**
+ * Sells everything aboard that is not job cargo
+ *
+ * @param {Game} game
+ */
+function sellAll(game) {
+  // From the end, so a sale that empties a stack doesn't shift the rest
+  const cargo = game.getShip().cargo;
+  for (let i = cargo.length - 1; i >= 0; i--) {
+    const stack = cargo[i];
+    if (stack && !stack.missionId) game.sellGood(i, stack.qty);
+  }
+}
+
+/** @type {import('../harness.js').Bot} */
+export const courier = {
+  name: 'courier',
+  stationBusiness(game) {
+    sellAll(game);
+    doMissions(game, () => true);
+    payCole(game, POLICY.COURIER_RESERVE);
+  },
+  chooseDestination(game) {
+    return towardDueJob(game) ?? nearestStation(game);
+  },
+};

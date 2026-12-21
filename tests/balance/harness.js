@@ -79,7 +79,11 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
   /** @param {'stranded'|'idle'} reason */
   const stall = (reason) => {
     result.stall = { day: game.getDaysElapsed(), reason };
-    ctx.log(`stall: ${reason}`);
+    const { hull, engine, lifeSupport, fuel } = game.getShip();
+    ctx.log(
+      `stall: ${reason} at ${game.getCurrentSystem().id}, credits ${game.getPlayer().credits}, ` +
+        `fuel ${fuel}, hull ${hull}, engine ${engine}, life support ${lifeSupport}`
+    );
   };
 
   resolveOpenEvents(game, ctx.log);

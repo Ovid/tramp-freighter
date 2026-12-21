@@ -72,3 +72,26 @@ export function nextHop(game, toSystem) {
   if (hop === undefined) throw new Error(`No route to ${toSystem}`);
   return hop;
 }
+
+/**
+ * Base travel time along the shortest route, as the mission board reckons it
+ *
+ * @param {number} fromSystem
+ * @param {number} toSystem
+ * @returns {number} Days; Infinity when there is no route
+ */
+export function travelDays(fromSystem, toSystem) {
+  if (fromSystem === toSystem) return 0;
+  const route = getWormholeGraph(STAR_DATA, WORMHOLE_DATA)
+    .getReachableSystems(fromSystem, Infinity)
+    .find(({ systemId }) => systemId === toSystem);
+  return route?.travelDays ?? Infinity;
+}
+
+/**
+ * @param {number} systemId
+ * @returns {boolean} Whether the system has a station to dock at
+ */
+export function hasStation(systemId) {
+  return (STAR_DATA.find((s) => s.id === systemId)?.st ?? 0) > 0;
+}

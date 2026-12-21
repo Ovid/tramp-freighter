@@ -1,0 +1,126 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
+import { createRealGame } from '../test-utils.js';
+import { runCareer } from '../balance/harness.js';
+import { travelDays } from '../balance/planning.js';
+import {
+  courier,
+  onOneRoute,
+  rankJobs,
+  stacksWith,
+} from '../balance/bots/courier.js';
+
+/** @typedef {import('../balance/harness.js').Bot} Bot */
+
+/**
+ * Wraps a bot so a test can look at the game after each station visit
+ *
+ * @param {Bot} bot
+ * @param {(game: import('../balance/policy.js').Game, before: Set<string>) => void} check
+ *   before: ids of the jobs active before the visit
+ * @returns {Bot}
+ */
+function watch(bot, check) {
+  return {
+    ...bot,
+    stationBusiness(game, ctx) {
+      const before = new Set(game.getActiveMissions().map((m) => m.id));
+      bot.stationBusiness(game, ctx);
+      check(game, before);
+    },
+  };
+}
+
+describe('balance bots', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('courier', () => {
+    it('accepts only legal, feasible jobs', async () => {
+      let accepted = 0;
+      const bot = watch(courier, (game, before) => {
+        const here = game.getCurrentSystem().id;
+        for (const job of game.getActiveMissions()) {
+          if (before.has(job.id)) continue;
+          accepted++;
+          const good = job.missionCargo?.good;
+          expect(
+            job.type === 'passenger' ||
+              (good !== undefined &&
+                /** @type {readonly string[]} */ (
+                  MISSION_CARGO_TYPES.legal
+                ).includes(good))
+          ).toBe(true);
+          expect(
+            travelDays(here, job.requirements.destination)
+          ).toBeLessThanOrEqual(job.requirements.deadline ?? Infinity);
+        }
+      });
+
+      await runCareer({ seed: 'courier-1', bot, maxDays: 60 });
+
+      expect(accepted).toBeGreaterThan(0);
+    });
+
+    it('takes only jobs that share one route', async () => {
+      let checked = 0;
+      const bot = watch(courier, (game, before) => {
+        const active = game.getActiveMissions();
+        for (const job of active) {
+          if (before.has(job.id)) continue;
+          for (const other of active) {
+            if (other.id === job.id) continue;
+            checked++;
+            expect(onOneRoute(game, job, other)).toBe(true);
+          }
+        }
+      });
+
+      await runCareer({ seed: 'courier-1', bot, maxDays: 90 });
+
+      expect(checked).toBeGreaterThan(0);
+    });
+
+    it('carries only job cargo and buys no upgrades', async () => {
+      // A new ship starts with grain aboard; the courier sells it and buys none
+      const bot = watch(courier, (game) => {
+        expect(game.getShip().cargo.filter((s) => !s.missionId)).toEqual([]);
+        expect(game.getShip().upgrades).toEqual([]);
+      });
+
+      await runCareer({ seed: 'courier-1', bot, maxDays: 60 });
+    });
+
+    it('prefers a job that stacks with one already taken', () => {
+      // Seeds are searched so the test finds a board with a stacking job
+      // that does not also pay the most
+      for (let i = 0; i < 200; i++) {
+        const game = createRealGame({ seed: `stack-${i}` });
+        const board = [...game.refreshMissionBoard()];
+        const taken = board.find((job) => job.type !== 'passenger');
+        if (!taken || !game.acceptMission(taken.id).success) continue;
+        const rest = board.filter((job) => job.id !== taken.id);
+        const stacking = rest.filter((job) => stacksWith(game, job));
+        const richest = Math.max(...rest.map((j) => j.rewards.credits ?? 0));
+        if (
+          stacking.length === 0 ||
+          stacking.some((j) => (j.rewards.credits ?? 0) === richest)
+        ) {
+          continue;
+        }
+
+        expect(stacking.map((j) => j.id)).toContain(
+          rankJobs(game, rest)[0]?.id
+        );
+        return;
+      }
+      throw new Error('No seed gave a board to test stacking on');
+    });
+  });
+});
