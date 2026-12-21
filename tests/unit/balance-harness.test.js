@@ -150,7 +150,7 @@ describe('balance harness', () => {
       3 * game.getRepairCost('hull', POLICY.REPAIR_TO - worn, worn)
     );
 
-    payCole(game, 0);
+    payCole(game, 0, () => {});
 
     expect(game.getDebtInfo().debt).toBe(debt);
   });
@@ -159,8 +159,8 @@ describe('balance harness', () => {
     const game = createRealGame({ seed: 'b1' });
     const debt = game.getDebtInfo().debt;
 
-    payCole(game, POLICY.TRADING_CAPITAL);
-    payCole(game, POLICY.TRADING_CAPITAL);
+    payCole(game, POLICY.TRADING_CAPITAL, () => {});
+    payCole(game, POLICY.TRADING_CAPITAL, () => {});
 
     expect(game.getDebtInfo().paidSinceCheckpoint).toBe(true);
     expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
@@ -170,10 +170,21 @@ describe('balance harness', () => {
     const game = createRealGame({ seed: 'b1' });
     game.setCredits(15000);
 
-    payCole(game, POLICY.COURIER_RESERVE);
+    payCole(game, POLICY.COURIER_RESERVE, () => {});
 
     // Below this, every setback meant a draw from Cole, and his heat spiral
     expect(game.getPlayer().credits).toBeGreaterThanOrEqual(10000);
+  });
+
+  it('logs a payment to Cole the game refuses', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.undock();
+    /** @type {string[]} */
+    const log = [];
+
+    payCole(game, 0, (entry) => log.push(entry));
+
+    expect(log).toEqual([expect.stringMatching(/^refused Cole payment/)]);
   });
 
   it('pays Cole only the token while an early-repayment fee applies', () => {
@@ -182,7 +193,7 @@ describe('balance harness', () => {
     game.setCredits(50000);
     const debt = game.getDebtInfo().debt;
 
-    payCole(game, 0);
+    payCole(game, 0, () => {});
 
     expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
   });

@@ -194,7 +194,7 @@ describe('balance bots', () => {
         stationBusiness(game, ctx) {
           const before = new Set(game.getActiveMissions().map((m) => m.id));
           // The bot sells first; selling here too leaves it nothing to sell
-          sellAll(game);
+          sellAll(game, ctx.log);
           const heading = tradeHeading(game, ctx);
           // Read before business: the bot weighs the trade from here
           const perUnit = (/** @type {number} */ to) =>

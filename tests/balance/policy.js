@@ -10,6 +10,19 @@ import { REPAIR_CONFIG } from '@game/constants/ship.js';
 /** @typedef {(entry: string) => void} Log */
 /** @typedef {{ log: Log, coleDraws: number, memory: import('./price-memory.js').PriceMemory }} Ctx */
 
+/**
+ * Logs `what` when the game refused it, so a run shows why it stalled
+ *
+ * @param {Log} log
+ * @param {string} what
+ * @param {{ success: boolean, reason?: string|null }} result
+ * @returns {boolean} Whether the game did it
+ */
+export function done(log, what, result) {
+  if (!result.success) log(`refused ${what}: ${result.reason}`);
+  return result.success;
+}
+
 /** Every threshold the bots use, in one place */
 export const POLICY = {
   /** Repair everything when any system falls below this percentage */
@@ -230,8 +243,9 @@ export function survive(game, ctx) {
  *
  * @param {Game} game
  * @param {number} reserve
+ * @param {Log} log
  */
-export function payCole(game, reserve) {
+export function payCole(game, reserve, log) {
   const { debt, earlyRepaymentFeeRate, paidSinceCheckpoint } =
     game.getDebtInfo();
   if (debt <= 0) return;
@@ -244,7 +258,8 @@ export function payCole(game, reserve) {
   const spare =
     earlyRepaymentFeeRate > 0 ? token : Math.max(afterUpkeep - reserve, token);
   if (spare <= 0) return;
-  game.makeDebtPayment(Math.min(debt, spare));
+  const amount = Math.min(debt, spare);
+  done(log, `Cole payment ${amount}`, game.makeDebtPayment(amount));
 }
 
 /**

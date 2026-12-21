@@ -8,6 +8,7 @@ import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { calculateDockingFee } from '@game/state/managers/navigation.js';
 import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
+import { done } from './policy.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./price-memory.js').PriceMemory} PriceMemory */
@@ -162,13 +163,16 @@ export function hasStation(systemId) {
  * Sells everything aboard that is not job cargo
  *
  * @param {Game} game
+ * @param {import('./policy.js').Log} log
  */
-export function sellAll(game) {
+export function sellAll(game, log) {
   // From the end, so a sale that empties a stack doesn't shift the rest
   const cargo = game.getShip().cargo;
   for (let i = cargo.length - 1; i >= 0; i--) {
     const stack = cargo[i];
-    if (stack && !stack.missionId) game.sellGood(i, stack.qty);
+    if (stack && !stack.missionId) {
+      done(log, `sell ${stack.qty} ${stack.good}`, game.sellGood(i, stack.qty));
+    }
   }
 }
 

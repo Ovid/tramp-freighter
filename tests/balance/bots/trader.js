@@ -3,7 +3,7 @@
  * more, and explores when it knows of nothing worth carrying.
  */
 import { bestTrade, hasStation, sellAll, tripCost } from '../planning.js';
-import { payCole, POLICY, upkeep } from '../policy.js';
+import { done, payCole, POLICY, upkeep } from '../policy.js';
 
 /** @typedef {import('../policy.js').Game} Game */
 /** @typedef {import('../policy.js').Ctx} Ctx */
@@ -80,7 +80,8 @@ export function tradeAtStation(game, ctx, pick) {
     game.getCargoRemaining()
   );
   if (!trade) return;
-  game.buyGood(trade.good, trade.qty);
+  const what = `buy ${trade.qty} ${trade.good}`;
+  if (!done(ctx.log, what, game.buyGood(trade.good, trade.qty))) return;
   ctx.log(
     `bought ${trade.qty} ${trade.good} for ${to}, expecting ${trade.profit}`
   );
@@ -104,13 +105,14 @@ export function plannedDestination(game, ctx, pick) {
  *
  * @param {Game} game
  * @param {number} capital
+ * @param {import('../policy.js').Log} log
  */
-export function upgrade(game, capital) {
+export function upgrade(game, capital, log) {
   for (const id of POLICY.UPGRADES) {
     if (game.getShip().upgrades.includes(id)) continue;
     const { cost } = game.getUpgradeDefinition(id);
     if (game.getPlayer().credits - cost < capital) return;
-    game.purchaseUpgrade(id);
+    if (!done(log, `upgrade ${id}`, game.purchaseUpgrade(id))) return;
   }
 }
 
@@ -118,9 +120,9 @@ export function upgrade(game, capital) {
 export const trader = {
   name: 'trader',
   stationBusiness(game, ctx) {
-    sellAll(game);
-    upgrade(game, POLICY.TRADING_CAPITAL);
-    payCole(game, POLICY.TRADING_CAPITAL);
+    sellAll(game, ctx.log);
+    upgrade(game, POLICY.TRADING_CAPITAL, ctx.log);
+    payCole(game, POLICY.TRADING_CAPITAL, ctx.log);
     tradeAtStation(game, ctx, pickDestination);
   },
   chooseDestination(game, ctx) {

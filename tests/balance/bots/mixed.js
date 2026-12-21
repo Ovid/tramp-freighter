@@ -80,7 +80,7 @@ function pickDestination(game, ctx) {
 export const mixed = {
   name: 'mixed',
   stationBusiness(game, ctx) {
-    sellAll(game);
+    sellAll(game, ctx.log);
     // A job rides along on the trip trade would make anyway: one that sends
     // the ship elsewhere costs its trip, and jobs pay little over that
     const heading = pickTrade(game, ctx);
@@ -89,10 +89,11 @@ export const mixed = {
       (job) =>
         job.requirements.destination === heading &&
         jobNet(game, job) >=
-          jobSpace(job) * bestUnitProfit(game, ctx.memory, heading)
+          jobSpace(job) * bestUnitProfit(game, ctx.memory, heading),
+      ctx.log
     );
-    upgrade(game, POLICY.TRADING_CAPITAL);
-    payCole(game, POLICY.TRADING_CAPITAL);
+    upgrade(game, POLICY.TRADING_CAPITAL, ctx.log);
+    payCole(game, POLICY.TRADING_CAPITAL, ctx.log);
     tradeAtStation(game, ctx, pickDestination);
   },
   chooseDestination(game, ctx) {

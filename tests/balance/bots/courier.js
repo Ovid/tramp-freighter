@@ -16,7 +16,7 @@ import {
   sellAll,
   travelDays,
 } from '../planning.js';
-import { payCole, POLICY } from '../policy.js';
+import { done, payCole, POLICY } from '../policy.js';
 
 /** @typedef {import('../policy.js').Game} Game */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
@@ -107,9 +107,12 @@ export function rankJobs(game, jobs) {
  *
  * @param {Game} game
  * @param {(job: Mission) => boolean} accept
+ * @param {import('../policy.js').Log} log
  */
-export function doMissions(game, accept) {
-  for (const job of game.getCompletableMissions()) game.completeMission(job.id);
+export function doMissions(game, accept, log) {
+  for (const job of game.getCompletableMissions()) {
+    done(log, `complete ${job.id}`, game.completeMission(job.id));
+  }
   const board = game.refreshMissionBoard();
   for (;;) {
     if (game.getActiveMissions().length >= MISSION_CONFIG.MAX_ACTIVE) return;
@@ -125,7 +128,8 @@ export function doMissions(game, accept) {
     );
     const best = rankJobs(game, open)[0];
     if (!best) return;
-    game.acceptMission(best.id);
+    // A refused job stays open, so trying the next best would loop forever
+    if (!done(log, `accept ${best.id}`, game.acceptMission(best.id))) return;
   }
 }
 
@@ -161,10 +165,10 @@ function nearestStation(game) {
 /** @type {import('../harness.js').Bot} */
 export const courier = {
   name: 'courier',
-  stationBusiness(game) {
-    sellAll(game);
-    doMissions(game, () => true);
-    payCole(game, POLICY.COURIER_RESERVE);
+  stationBusiness(game, ctx) {
+    sellAll(game, ctx.log);
+    doMissions(game, () => true, ctx.log);
+    payCole(game, POLICY.COURIER_RESERVE, ctx.log);
   },
   chooseDestination(game) {
     return towardDueJob(game) ?? nearestStation(game);
