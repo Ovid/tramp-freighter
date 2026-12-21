@@ -92,7 +92,7 @@ describe('FinancePanel', () => {
 
     expect(screen.getByText('Cole Credit Line')).toBeTruthy();
     expect(screen.getByText('Debt Overview')).toBeTruthy();
-    expect(screen.getByText('5% of trade sales')).toBeTruthy();
+    expect(screen.getByText('5% of trade profit')).toBeTruthy();
     expect(screen.getByText('3% every 30 days')).toBeTruthy();
     // nextInterestDay 45, currentDay 15 => 30 days
     expect(screen.getByText('30 days')).toBeTruthy();

@@ -6,7 +6,7 @@ const FR = {
   'finance.panel.debtOverview': 'Situation de la dette',
   'finance.panel.outstanding': 'Restant dû :',
   'finance.panel.withholding': 'Prélèvement :',
-  'finance.panel.withholdingRate': '{percent, number} % des ventes',
+  'finance.panel.withholdingRate': '{percent, number} % des bénéfices de vente',
   'finance.panel.interest': 'Intérêts :',
   'finance.panel.interestRate':
     '{percent, number} % tous les {period, plural, one {jours} other {# jours}}',

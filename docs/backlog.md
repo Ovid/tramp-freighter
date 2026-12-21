@@ -645,11 +645,3 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
-
-## Cole's lien takes a large share of trade profit
-
-While the player is in debt, Cole withholds `STARTING_LIEN_RATE` (5%, up to 20% with heat) of **gross** revenue on every sale (`src/game/state/managers/trading.js`, `applyTradeWithholding`) and on mission pay (`src/game/state/managers/mission.js`). Measured on `329e865a`: at 5% it takes a median 37% of the best per-unit neighbour spread, and more than the whole spread at p90 (159%). Missions lose only 5% of their pay, so the lien tilts the early game towards missions, against the intent that trading pays from day one.
-
-Out of scope for the economy balance spec, which leaves debt terms alone. If its bots can't make trading pay at 5,000 credits with a light touch, consider charging the lien on profit, or lowering the starting rate, before widening prices further.
-
-Found in pushback on the economy balance spec (2026-12-21).

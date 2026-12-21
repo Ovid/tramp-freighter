@@ -39,7 +39,7 @@ import { BaseManager } from './base-manager.js';
  *
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
+ * @property {(liened: number) => {withheld: number}} applyTradeWithholding - Takes Cole's lien from the credits it is charged on
  * @property {function(): void} checkAchievements
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
@@ -398,8 +398,10 @@ export class TradingManager extends BaseManager {
       TradingSystem.removeFromCargoStack(cargo, stackIndex, quantity)
     );
 
-    // Apply Cole's lien withholding before crediting player
-    const { withheld } = this.capabilities.applyTradeWithholding(totalRevenue);
+    // Cole's lien takes a share of the profit, so a thin or losing trade
+    // isn't taxed into a loss
+    const profit = Math.max(0, quantity * profitMargin);
+    const { withheld } = this.capabilities.applyTradeWithholding(profit);
     const playerReceives = totalRevenue - withheld;
     this.capabilities.updateCredits(
       this.capabilities.getCredits() + playerReceives
