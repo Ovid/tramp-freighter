@@ -223,8 +223,10 @@ export function survive(game, ctx) {
 }
 
 /**
- * Pays Cole whatever is above `reserve` and this station's upkeep, outside
- * the early-repayment window whose fee a sensible captain waits out.
+ * Pays Cole whatever is above `reserve` and this station's upkeep. Inside the
+ * early-repayment window, whose fee a sensible captain waits out, it pays
+ * only the checkpoint token, and that only when nothing is paid since the
+ * last checkpoint.
  *
  * @param {Game} game
  * @param {number} reserve
@@ -235,12 +237,13 @@ export function payCole(game, reserve) {
   if (debt <= 0) return;
   const afterUpkeep = game.getPlayer().credits - upkeep(game);
   // Any payment counts at a checkpoint, and missing one raises the lien, so
-  // a token comes out of trading money when nothing else is spare
-  const spare = Math.max(
-    afterUpkeep - reserve,
-    paidSinceCheckpoint ? 0 : Math.min(POLICY.CHECKPOINT_TOKEN, afterUpkeep)
-  );
-  if (spare <= 0 || (earlyRepaymentFeeRate > 0 && paidSinceCheckpoint)) return;
+  // the token comes out of trading money when nothing else is spare
+  const token = paidSinceCheckpoint
+    ? 0
+    : Math.min(POLICY.CHECKPOINT_TOKEN, afterUpkeep);
+  const spare =
+    earlyRepaymentFeeRate > 0 ? token : Math.max(afterUpkeep - reserve, token);
+  if (spare <= 0) return;
   game.makeDebtPayment(Math.min(debt, spare));
 }
 

@@ -172,6 +172,17 @@ describe('balance harness', () => {
     expect(game.getPlayer().credits).toBeGreaterThanOrEqual(10000);
   });
 
+  it('pays Cole only the token while an early-repayment fee applies', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.borrowFromCole(1000);
+    game.setCredits(50000);
+    const debt = game.getDebtInfo().debt;
+
+    payCole(game, 0);
+
+    expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
+  });
+
   it('drains a narrative chain', () => {
     const game = createRealGame({ seed: 'b1' });
     const last = { text: 'Done', next: null };
