@@ -63,8 +63,11 @@ function prices(systemId, day) {
 
 /**
  * Guaranteed per-unit profit of buying `good` at `from` and selling at `to`.
- * Prices freeze at arrival and the player may wait before selling, so the
- * buy and sell days are independent across the cycle.
+ * A station's prices are set only on arrival, and days pass without a jump
+ * only through encounters and the emergency patch, so the real sale day is
+ * arrival + jump days + any such delays. Treating the buy and sell days as
+ * independent across the cycle gives a conservative lower bound on the
+ * guaranteed margin.
  *
  * @param {number} from
  * @param {number} to

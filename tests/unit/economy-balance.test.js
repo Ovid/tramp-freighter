@@ -38,9 +38,41 @@ describe('economy balance', () => {
   });
 });
 
-/** Measured maximum with regions in: Sol to Barnard's Star electronics, +101
- * a unit guaranteed. Raising it is Ovid's decision (ADR 0020). */
-const STARTING_ROUTE_MARGIN_CAP = 101;
+/**
+ * Worst-case per-unit margin of each good on each ordered jump between
+ * safe-zone stations (0 Sol, 1 Alpha Centauri, 4 Barnard's Star), as
+ * "from->to good". These lock today's worst case per starting route: a change
+ * to any entry means a price change reached a starting route. Changing an
+ * entry is Ovid's decision (ADR 0020). Sol to Barnard's and Sol to Alpha
+ * Centauri electronics and medicine were already guaranteed before regions;
+ * regions turned Alpha Centauri to Sol grain from -23 to +18.
+ */
+const STARTING_ROUTE_MARGINS = {
+  '0->1 grain': -102,
+  '0->1 ore': -105,
+  '0->1 tritium': -223,
+  '0->1 parts': -15,
+  '0->1 medicine': 50,
+  '0->1 electronics': 92,
+  '1->0 grain': 18,
+  '1->0 ore': -32,
+  '1->0 tritium': -133,
+  '1->0 parts': -106,
+  '1->0 medicine': -173,
+  '1->0 electronics': -172,
+  '0->4 grain': -75,
+  '0->4 ore': -115,
+  '0->4 tritium': -237,
+  '0->4 parts': -2,
+  '0->4 medicine': 38,
+  '0->4 electronics': 101,
+  '4->0 grain': -18,
+  '4->0 ore': -17,
+  '4->0 tritium': -114,
+  '4->0 parts': -124,
+  '4->0 medicine': -157,
+  '4->0 electronics': -185,
+};
 
 describe('starting routes', () => {
   const safe = DANGER_CONFIG.ZONES.safe.systems;
@@ -49,16 +81,15 @@ describe('starting routes', () => {
     [b, a],
   ]).filter(([a, b]) => safe.includes(a) && safe.includes(b));
 
-  it('never guarantee more than STARTING_ROUTE_MARGIN_CAP', () => {
-    for (const [from, to] of jumps) {
-      for (const good of COMMODITY_TYPES) {
-        const m = worstCaseMargin(from, to, good);
-        expect(m).toBeLessThanOrEqual(STARTING_ROUTE_MARGIN_CAP);
-      }
-    }
-  });
-
-  it('measures the Alpha Centauri to Sol grain margin as 18', () => {
-    expect(worstCaseMargin(1, 0, 'grain')).toBe(18);
+  it('keep the worst-case margin of every good on every jump', () => {
+    const measured = Object.fromEntries(
+      jumps.flatMap(([from, to]) =>
+        COMMODITY_TYPES.map((good) => [
+          `${from}->${to} ${good}`,
+          worstCaseMargin(from, to, good),
+        ])
+      )
+    );
+    expect(measured).toEqual(STARTING_ROUTE_MARGINS);
   });
 });
