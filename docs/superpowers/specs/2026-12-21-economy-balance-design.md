@@ -132,7 +132,7 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
 | Bot | Rule |
 |---|---|
 | **Courier** | Accept feasible missions (legal only), up to the active cap, preferring stackable ones to the same or an on-route destination. Leave spare hold empty. |
-| **Skilled mixed operator** | Courier's jobs, plus fill spare hold with the best known-price trade toward the planned destination when it clears a cash reserve. A mission is accepted only if its pay beats the known trade profit of the hold space it takes (Claude's call: that is what a skilled player weighs). Choose destination by mission pay + expected trade profit − trip cost, per day. |
+| **Skilled mixed operator** | Board jobs going to the system its trading trip is headed for anyway, not the courier's wider same-or-on-route filter (changed in the build: at route-cost pay a job that picks the route loses its trip cost, and the bot fell behind the pure trader; see `docs/balance-log.md`). Plus fill spare hold with the best known-price trade toward the planned destination when it clears a cash reserve. A mission is accepted only if its pay beats the known trade profit of the hold space it takes (Claude's call: that is what a skilled player weighs). Choose destination by mission pay + expected trade profit − trip cost, per day. |
 | **Trader** | No missions. Pick the neighbour with best known-price profit − trip cost per day; buy within capital; sell on arrival. Explores (jumps to an unvisited neighbour) when no known trade is profitable. |
 
 ### 3. Report
