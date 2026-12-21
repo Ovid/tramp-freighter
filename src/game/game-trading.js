@@ -1,10 +1,12 @@
 import { ceilCredits } from '@game/utils/credits.js';
 import { refusal } from '@game/utils/refusal.js';
+import { getRegion } from '@game/utils/regions.js';
 
 import {
   BASE_PRICES,
   COMMODITY_TYPES,
   ECONOMY_CONFIG,
+  REGION_TRADE,
 } from './constants/economy.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
@@ -110,9 +112,26 @@ export class TradingSystem {
       marketConditions
     );
 
+    const regionMod = TradingSystem.getRegionModifier(goodType, system);
+
     // Apply complete formula (no event modifier — it's been handled above)
-    const price = basePrice * techMod * temporalMod * localMod;
+    const price = basePrice * techMod * temporalMod * localMod * regionMod;
     return Math.round(price);
+  }
+
+  /**
+   * @param {string} goodType
+   * @param {import('@game/state/game-state').StarSystem} system
+   * @returns {number} The system's region factor for the good: cheap, dear,
+   *   or 1 when the good is neither or the system has no region
+   */
+  static getRegionModifier(goodType, system) {
+    const region = getRegion(system);
+    const trade = region && REGION_TRADE[region];
+    if (!trade) return 1;
+    if (goodType === trade.cheap) return ECONOMY_CONFIG.REGION_CHEAP_FACTOR;
+    if (goodType === trade.dear) return ECONOMY_CONFIG.REGION_DEAR_FACTOR;
+    return 1;
   }
 
   /**
@@ -343,7 +362,13 @@ export class TradingSystem {
     const techMod = TradingSystem.getTechModifier(goodType, worstTechLevel);
     const peakTemporal = 1.0 + ECONOMY_CONFIG.TEMPORAL_AMPLITUDE;
 
-    return ceilCredits(basePrice * techMod * peakTemporal);
+    // The event price must stay above regional normal prices too
+    const isDearSomewhere = Object.values(REGION_TRADE).some(
+      (trade) => trade.dear === goodType
+    );
+    const regionMod = isDearSomewhere ? ECONOMY_CONFIG.REGION_DEAR_FACTOR : 1;
+
+    return ceilCredits(basePrice * techMod * peakTemporal * regionMod);
   }
 
   /**

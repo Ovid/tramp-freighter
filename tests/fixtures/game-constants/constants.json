@@ -326,6 +326,8 @@
     "MAX_TECH_LEVEL": 10,
     "MIN_TECH_LEVEL": 1,
     "MARKET_CAPACITY": 200,
+    "REGION_CHEAP_FACTOR": 0.85,
+    "REGION_DEAR_FACTOR": 1.15,
     "DAILY_RECOVERY_FACTOR": 0.95,
     "TEMPORAL_WAVE_PERIOD": 30,
     "TEMPORAL_AMPLITUDE": 0.15,
@@ -947,6 +949,13 @@
       "accept_demand",
       "flee"
     ]
+  },
+  "REGION_TRADE": {
+    "sol_sphere": { "cheap": "medicine", "dear": "grain" },
+    "centauri_cluster": { "cheap": "grain", "dear": "electronics" },
+    "sirius_compact": { "cheap": "electronics", "dear": "medicine" },
+    "eridani_federation": { "cheap": "ore", "dear": "tritium" },
+    "outer_reach": { "cheap": "tritium", "dear": "parts" }
   },
   "REPAIR_CONFIG": {
     "SYSTEMS": ["hull", "engine", "lifeSupport"],

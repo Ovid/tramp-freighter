@@ -58,7 +58,10 @@ describe('Price calculation with neutral modifiers', () => {
       );
 
       const basePrice = BASE_PRICES[goodType];
-      const expectedPrice = Math.round(basePrice);
+      // Sol's region prices some goods cheap or dear on top of the base
+      const expectedPrice = Math.round(
+        basePrice * TradingSystem.getRegionModifier(goodType, system)
+      );
 
       expect(price).toBe(expectedPrice);
     });
@@ -84,7 +87,11 @@ describe('Price calculation with neutral modifiers', () => {
       {} // no market conditions
     );
 
-    expect(price).toBe(Math.round(BASE_PRICES.grain));
+    expect(price).toBe(
+      Math.round(
+        BASE_PRICES.grain * TradingSystem.getRegionModifier('grain', system)
+      )
+    );
   });
 
   it('should equal base price for electronics at neutral conditions', () => {
