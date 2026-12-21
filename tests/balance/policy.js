@@ -4,7 +4,7 @@
  */
 import { PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
-import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} Game */
 /** @typedef {(entry: string) => void} Log */
@@ -14,6 +14,9 @@ import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 export const POLICY = {
   /** Repair everything when any system falls below this percentage */
   REPAIR_BELOW: 60,
+  /** ...and only back to this: wear costs the same per point whenever it is
+   * mended, so mending to full only ties up trading money early */
+  REPAIR_TO: 70,
   /** A career with no sale and no completed mission this long has stalled */
   IDLE_STALL_DAYS: 60,
   /** The same option against every pirate */
@@ -28,6 +31,10 @@ export const POLICY = {
   CRITICAL_MARGIN: 5,
   /** Credits the courier keeps for fuel and repairs before paying Cole */
   COURIER_RESERVE: 2000,
+  /** Credits the trader keeps for buying cargo before paying Cole or upgrading */
+  TRADING_CAPITAL: 10000,
+  /** Upgrades the trading bots buy, in order */
+  UPGRADES: ['expanded_hold', 'efficient_drive'],
 };
 
 /**
@@ -156,7 +163,7 @@ function repairUpTo(game, below, target) {
  *
  * @param {Game} game
  */
-function upkeep(game) {
+export function upkeep(game) {
   const ship = game.getShip();
   const fuel =
     Math.max(0, fuelTarget(game) - ship.fuel) *
@@ -166,11 +173,7 @@ function upkeep(game) {
   ).reduce(
     (sum, system) =>
       sum +
-      game.getRepairCost(
-        system,
-        SHIP_CONFIG.CONDITION_BOUNDS.MAX - ship[system],
-        ship[system]
-      ),
+      game.getRepairCost(system, POLICY.REPAIR_TO - ship[system], ship[system]),
     0
   );
   return Math.ceil(fuel + repairs);
@@ -182,7 +185,7 @@ function mend(game) {
   const critical = REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
   repairUpTo(game, critical + 1, critical + POLICY.CRITICAL_MARGIN);
   refuelToTarget(game);
-  repairUpTo(game, POLICY.REPAIR_BELOW, SHIP_CONFIG.CONDITION_BOUNDS.MAX);
+  repairUpTo(game, POLICY.REPAIR_BELOW, POLICY.REPAIR_TO);
 }
 
 /**

@@ -5,7 +5,7 @@
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
 import { netWorth, POLICY, resolveOpenEvents, survive } from './policy.js';
-import { createPriceMemory } from './price-memory.js';
+import { createPriceMemory, steadyPrices } from './price-memory.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./policy.js').Ctx} Ctx */
@@ -90,10 +90,14 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
   for (;;) {
     const day = game.getDaysElapsed();
     if (game.isDocked()) {
+      const here = game.getCurrentSystem().id;
       ctx.memory.record(
-        game.getCurrentSystem().id,
+        here,
         day,
-        game.getCurrentSystemPrices()
+        steadyPrices(
+          game.getCurrentSystemPrices(),
+          game.getActiveEventForSystem(here)
+        )
       );
       for (const sample of SAMPLE_DAYS) {
         if (day >= sample && result.netWorth[sample] === null) {

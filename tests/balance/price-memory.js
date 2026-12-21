@@ -24,3 +24,20 @@ export function createPriceMemory() {
     visited: () => [...seen.keys()].sort((a, b) => a - b),
   };
 }
+
+/**
+ * Prices with a market event's effect taken out. A captain sees that an
+ * event is on but not when it ends, so treats its prices as passing.
+ *
+ * @param {Readonly<Prices>} prices
+ * @param {{ modifiers: Readonly<Record<string, number>> }|null|undefined} event
+ * @returns {Prices}
+ */
+export function steadyPrices(prices, event) {
+  return Object.fromEntries(
+    Object.entries(prices).map(([good, price]) => [
+      good,
+      Math.round(price / (event?.modifiers[good] ?? 1)),
+    ])
+  );
+}

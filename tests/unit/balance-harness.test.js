@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame, showNarrative } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
-import { createPriceMemory } from '../balance/price-memory.js';
+import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
 import {
   payCole,
   POLICY,
@@ -51,7 +51,10 @@ describe('balance harness', () => {
         docked.push(id);
         expect(ctx.memory.get(id)).toEqual({
           day: game.getDaysElapsed(),
-          prices: { ...game.getCurrentSystemPrices() },
+          prices: steadyPrices(
+            game.getCurrentSystemPrices(),
+            game.getActiveEventForSystem(id)
+          ),
         });
       },
     };
@@ -108,6 +111,15 @@ describe('balance harness', () => {
     expect(game.getPlayer().credits).toBeLessThan(credits);
   });
 
+  it('repairs a worn system only back to its repair target', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(50, 100, 100);
+
+    survive(game, { log: () => {}, coleDraws: 0, memory: createPriceMemory() });
+
+    expect(game.getShip().hull).toBe(POLICY.REPAIR_TO);
+  });
+
   it('mends a critical system before buying fuel', () => {
     const game = createRealGame({ seed: 'b1' });
     game.updateShipCondition(100, 100, 15);
@@ -126,7 +138,10 @@ describe('balance harness', () => {
     const game = createRealGame({ seed: 'b1' });
     game.updateShipCondition(30, 30, 30);
     const debt = game.getDebtInfo().debt;
-    game.setCredits(game.getRepairAllCost());
+    const worn = 30;
+    game.setCredits(
+      3 * game.getRepairCost('hull', POLICY.REPAIR_TO - worn, worn)
+    );
 
     payCole(game, 0);
 

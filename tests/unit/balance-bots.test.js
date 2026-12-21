@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 import { createRealGame } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
-import { travelDays } from '../balance/planning.js';
+import { hasStation, travelDays } from '../balance/planning.js';
+import { POLICY } from '../balance/policy.js';
+import { createPriceMemory } from '../balance/price-memory.js';
+import { trader } from '../balance/bots/trader.js';
 import {
   courier,
   onOneRoute,
@@ -121,6 +124,53 @@ describe('balance bots', () => {
         return;
       }
       throw new Error('No seed gave a board to test stacking on');
+    });
+  });
+
+  describe('trader', () => {
+    /** @param {import('../balance/policy.js').Game} game */
+    function freshCtx(game) {
+      const memory = createPriceMemory();
+      const here = game.getCurrentSystem().id;
+      memory.record(here, game.getDaysElapsed(), game.getCurrentSystemPrices());
+      return { log: () => {}, coleDraws: 0, memory };
+    }
+
+    it('never accepts a mission', async () => {
+      const bot = watch(trader, (game) => {
+        expect(game.getActiveMissions()).toEqual([]);
+      });
+
+      await runCareer({ seed: 'trader-1', bot, maxDays: 60 });
+    });
+
+    it('explores when nothing known profits', () => {
+      const game = createRealGame({ seed: 'trader-1' });
+      const ctx = freshCtx(game);
+
+      trader.stationBusiness(game, ctx);
+      const to = trader.chooseDestination(game, ctx);
+
+      const unvisited = game
+        .getConnectedSystems(game.getCurrentSystem().id)
+        .filter((id) => hasStation(id) && !ctx.memory.get(id));
+      expect(to).toBe(Math.min(...unvisited));
+    });
+
+    it('buys upgrades only above its trading capital', () => {
+      const game = createRealGame({ seed: 'trader-1' });
+      const ctx = freshCtx(game);
+      const { cost } = game.getUpgradeDefinition('expanded_hold');
+      // Sells the grain a new ship carries, which would add to the credits
+      trader.stationBusiness(game, ctx);
+
+      game.setCredits(POLICY.TRADING_CAPITAL + cost - 1);
+      trader.stationBusiness(game, ctx);
+      expect(game.getShip().upgrades).toEqual([]);
+
+      game.setCredits(POLICY.TRADING_CAPITAL + cost);
+      trader.stationBusiness(game, ctx);
+      expect(game.getShip().upgrades).toEqual(['expanded_hold']);
     });
   });
 });

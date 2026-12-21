@@ -9,7 +9,7 @@ import {
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
-import { hasStation, nextHop, travelDays } from '../planning.js';
+import { hasStation, nextHop, sellAll, travelDays } from '../planning.js';
 import { payCole, POLICY } from '../policy.js';
 
 /** @typedef {import('../policy.js').Game} Game */
@@ -150,20 +150,6 @@ function nearestStation(game) {
   const best = options.find(({ to }) => hasStation(to)) ?? options[0];
   if (!best) throw new Error('No neighbour to jump to');
   return best.to;
-}
-
-/**
- * Sells everything aboard that is not job cargo
- *
- * @param {Game} game
- */
-function sellAll(game) {
-  // From the end, so a sale that empties a stack doesn't shift the rest
-  const cargo = game.getShip().cargo;
-  for (let i = cargo.length - 1; i >= 0; i--) {
-    const stack = cargo[i];
-    if (stack && !stack.missionId) game.sellGood(i, stack.qty);
-  }
 }
 
 /** @type {import('../harness.js').Bot} */

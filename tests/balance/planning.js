@@ -95,3 +95,17 @@ export function travelDays(fromSystem, toSystem) {
 export function hasStation(systemId) {
   return (STAR_DATA.find((s) => s.id === systemId)?.st ?? 0) > 0;
 }
+
+/**
+ * Sells everything aboard that is not job cargo
+ *
+ * @param {Game} game
+ */
+export function sellAll(game) {
+  // From the end, so a sale that empties a stack doesn't shift the rest
+  const cargo = game.getShip().cargo;
+  for (let i = cargo.length - 1; i >= 0; i--) {
+    const stack = cargo[i];
+    if (stack && !stack.missionId) game.sellGood(i, stack.qty);
+  }
+}

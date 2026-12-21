@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { createPriceMemory } from '../balance/price-memory.js';
+import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
 import { bestTrade, nextHop, tripCost } from '../balance/planning.js';
 
 const SOL = 0;
@@ -40,6 +40,16 @@ describe('balance planning', () => {
     expect(game.getPriceKnowledge()[SOL]?.prices).not.toEqual(seen);
     expect(memory.get(SOL)).toEqual({ day, prices: seen });
     expect(memory.visited()).toEqual([SOL]);
+  });
+
+  it('takes a market event out of the prices it remembers', () => {
+    const event = { modifiers: { ore: 1.5 } };
+
+    expect(steadyPrices({ ore: 150, grain: 100 }, event)).toEqual({
+      ore: 100,
+      grain: 100,
+    });
+    expect(steadyPrices({ ore: 150 }, null)).toEqual({ ore: 150 });
   });
 
   it('bestTrade nets out the lien', () => {
