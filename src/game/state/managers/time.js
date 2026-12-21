@@ -3,10 +3,38 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} TimeCapabilities
+ *
+ * @property {() => {daysElapsed: number}} getOwnState
+ *   Returns: { daysElapsed: state.player.daysElapsed }
+ *
+ * @property {function(number): void} incrementPriceKnowledgeStaleness
+ *   Delegates to TradingManager
+ * @property {function(): void} cleanupOldIntelligence
+ *   Delegates to TradingManager
+ * @property {function(number): void} applyMarketRecovery
+ *   Delegates to TradingManager
+ * @property {function(number): void} rollEconomicEvents
+ *   Delegates to EventsManager (stores, does not announce)
+ * @property {function(): void} recalculatePricesForKnownSystems
+ *   Delegates to TradingManager
+ * @property {function(): void} checkLoanDefaults
+ *   Delegates to NPCManager
+ * @property {function(): void} checkMissionDeadlines
+ *   Delegates to MissionManager
+ * @property {function(): void} processDebtTick
+ *   Delegates to DebtManager (applies interest + checks checkpoint)
+ * @property {function(): void} announceActiveEvents
+ *   Delegates to EventsManager
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ */
+
+/**
  * Time Manager - owns the day counter and runs each day's work, in order,
  * when it advances.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').TimeCapabilities>}
+ * @extends {BaseManager<TimeCapabilities>}
  */
 export class TimeManager extends BaseManager {
   /**

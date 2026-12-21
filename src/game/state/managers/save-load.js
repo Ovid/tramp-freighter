@@ -19,6 +19,18 @@ import { inCooldown, now } from '@game/utils/clock.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} SaveLoadManagerCapabilities
+ *
+ * @property {() => import('@game/state/game-state').GameState | null} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the save
+ *   is the whole state
+ * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}} restoreState
+ *   Delegates to coordinator
+ *
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ */
+
+/**
  * SaveLoadManager - Handles game state persistence and loading
  *
  * Responsibilities:
@@ -27,10 +39,10 @@ import { BaseManager } from './base-manager.js';
  * - Handle save/load errors gracefully
  * - Support version migration
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').SaveLoadManagerCapabilities>}
+ * @extends {BaseManager<SaveLoadManagerCapabilities>}
  */
 export class SaveLoadManager extends BaseManager {
-  /** @param {import('@game/state/capabilities.js').SaveLoadManagerCapabilities} capabilities */
+  /** @param {SaveLoadManagerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
 

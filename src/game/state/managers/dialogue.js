@@ -20,6 +20,20 @@ import { reasonOf } from '@game/utils/refusal.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} DialogueCapabilities
+ *
+ * @property {() => import('@game/state/game-state').DialogueState} getOwnState
+ *   Returns: state.dialogue
+ *
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ *
+ * @property {DialogueApi} dialogueApi
+ *   The coordinator methods DialogueApi names (below), each
+ *   looked up on the coordinator when called, passed to the dialogue engine
+ *   (showDialogue, selectChoice) in place of the coordinator itself.
+ */
+
+/**
  * Every game call the dialogue engine (game-dialogue.js) makes, including
  * storeCargo and retrieveCargo, which it looks up by name for picker choices.
  * The coordinator hands over only these, so the engine never holds the whole
@@ -70,7 +84,7 @@ import { BaseManager } from './base-manager.js';
  * >} DialogueApi
  */
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
+/** @extends {BaseManager<DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
   /**
    * Set current dialogue state

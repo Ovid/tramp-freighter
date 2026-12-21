@@ -30,6 +30,33 @@ import { t } from '@i18n/index.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} NPCCapabilities
+ *
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getOwnState
+ *   Returns: state.npcs (mutable reference)
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
+ *   With getShipQuirks, scales reputation gains (npcRepGain)
+ * @property {function(): number} getCargoRemaining
+ * @property {function(): number} getCurrentSystem
+ * @property {() => Record<string, boolean>} getNarrativeFlags
+ *   With getCurrentSystem, says which NPCs are at the player's station
+ *
+ * @property {function(number): void} updateCredits
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ * @property {(cargoArray: import('@game/state/game-state').CargoStack[], sourceStack: Omit<import('@game/state/game-state').CargoStack, 'qty'>, qty: number) => void} addToCargoArray
+ * @property {function(): void} checkAchievements
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
  * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
  * read: NPC records and location. The narrative flags that reveal hidden
  * NPCs have no event; they are set on arrival or in dialogue, never while a
@@ -77,7 +104,7 @@ const clampRep = (rep) =>
  * - Cargo storage with NPCs
  * - Free repair services
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').NPCCapabilities>}
+ * @extends {BaseManager<NPCCapabilities>}
  */
 export class NPCManager extends BaseManager {
   /**

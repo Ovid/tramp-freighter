@@ -14,6 +14,24 @@ import { outcomeDescription } from '@i18n/keyed-text.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} InspectionCapabilities
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
+ * @property {function(): number} getShipEngine
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
+ * @property {function(): number} getCredits
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {(cargo: import('@game/state/game-state').CargoStack[], zone: import('@game/state/game-state').DangerZone, systemId?: number) => number} countRestrictedGoods
+ *
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
+ */
+
+/**
  * Events that change what validateInspectionChoice,
  * getHiddenCargoDiscoveryChance and getInspectionFleeChance read: credits,
  * quirks, upgrades and the engine. A new read there needs its event here, or
@@ -37,7 +55,7 @@ const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
  * Feature: danger-system, Property 7: Inspection Outcomes
  * Validates: Requirements 5.3-5.11, 8.4, 8.5, 8.7, 11.8
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').InspectionCapabilities>}
+ * @extends {BaseManager<InspectionCapabilities>}
  */
 export class InspectionManager extends BaseManager {
   /**

@@ -1,33 +1,27 @@
 // tests/unit/capability-interfaces.test.js
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 
 /**
- * Validates that capabilities.js contains the expected typedef definitions
- * and documents the state ownership model. Checks for typedef presence,
- * required infrastructure properties (emit, markDirty), and ownership table.
+ * Validates that the manager files declare the expected capability typedefs
+ * and that DEVELOPMENT.md documents the state ownership model. Checks for
+ * typedef presence, required infrastructure properties (emit, markDirty),
+ * and the ownership table.
  *
  * This is a design validation test, not a runtime test.
  */
 describe('Capability interface completeness', () => {
   let capabilitiesSource;
+  let ownershipSource;
 
   beforeAll(() => {
-    const filePath = resolve('src/game/state/capabilities.js');
-    try {
-      capabilitiesSource = readFileSync(filePath, 'utf-8');
-    } catch {
-      capabilitiesSource = null;
-    }
-  });
-
-  it('capabilities.js exists and is non-empty', () => {
-    expect(
-      capabilitiesSource,
-      'capabilities.js is missing or unreadable'
-    ).not.toBeNull();
-    expect(capabilitiesSource.length).toBeGreaterThan(100);
+    const dir = join('src', 'game', 'state', 'managers');
+    capabilitiesSource = readdirSync(dir)
+      .filter((f) => f.endsWith('.js'))
+      .map((f) => readFileSync(join(dir, f), 'utf-8'))
+      .join('\n');
+    ownershipSource = readFileSync('DEVELOPMENT.md', 'utf-8');
   });
 
   it('documents all 20 domain manager capability typedefs', () => {
@@ -63,11 +57,11 @@ describe('Capability interface completeness', () => {
   });
 
   it('documents state ownership table', () => {
-    expect(capabilitiesSource).toContain('STATE SLICE OWNERSHIP');
-    expect(capabilitiesSource).toContain('ShipManager');
-    expect(capabilitiesSource).toContain('StateManager');
-    expect(capabilitiesSource).toContain('NPCManager');
-    expect(capabilitiesSource).toContain('Coordinator');
+    expect(ownershipSource).toContain('State slice ownership');
+    expect(ownershipSource).toContain('ShipManager');
+    expect(ownershipSource).toContain('StateManager');
+    expect(ownershipSource).toContain('NPCManager');
+    expect(ownershipSource).toContain('Coordinator');
   });
 
   // Combat, Negotiation, Inspection, Distress and MechanicalFailure only

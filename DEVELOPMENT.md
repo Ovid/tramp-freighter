@@ -21,9 +21,8 @@ When orienting yourself in the codebase, follow this trail:
 2. **`src/context/GameContext.jsx`** — how React reaches into game logic
 3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
-5. **`src/game/state/capabilities.js`** — capability interfaces defining what each manager can read/write
-6. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice
-7. **`src/game/constants.js`** — the game's rules and tuning numbers. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
+5. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice. Its `*Capabilities` typedef, at the top of the file, says what it can read and write
+6. **`src/game/constants.js`** — the game's rules and tuning numbers. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -252,7 +251,36 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
 
-Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — see `src/game/state/capabilities.js` for the per-manager getter/mutator interfaces. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
+Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — each manager file declares its own `*Capabilities` typedef, the getters and mutators it may call, and `tests/unit/capabilities-colocated.test.js` keeps each one there. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
+
+#### State slice ownership
+
+The coordinator owns the single `this.state` object. A manager's `getOwnState` returns live references into the slice it owns, and the manager mutates through them, assigning fields as well as editing what they hold. A slice spread across the state tree comes as an object of live fields (`live-fields.js`), so an assignment lands there too. Every other capability, whatever its name and including the functions of an API object such as `dialogueApi`, returns a read-only view (`BaseManager`, `read-only-view.js`), so a write to another manager's slice goes through that manager's setter capability (`updateCredits`, `updateFuel`, `updateStats`, ...). A record built from a view and kept in state must be a plain copy, or later writes to it throw (`DangerManager._writeOpenEncounter`).
+
+Exception: cargo holds are announced to subscribers, who keep the array they were given. So `ship.cargo` and `ship.hiddenCargo`, and their stacks, are never edited through a reference: writers build a new hold and pass it to `ShipManager`'s `updateCargo` or `updateHiddenCargo`.
+
+| Manager | Owned state paths |
+|---|---|
+| ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
+| StateManager | `player.credits`, `stats.*` |
+| NPCManager | `npcs.*` |
+| TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
+| DangerManager | `player.karma`, `player.factions`, `world.dangerFlags`, `world.openEncounter` |
+| NavigationManager | `player.currentSystem`, `player.pendingArrival`, `player.docked`, `world.visitedSystems` |
+| MissionManager | `missions.*` |
+| QuestManager | `quests.*` |
+| DebtManager | `player.debt`, `player.finance` |
+| AchievementsManager | `achievements.*` |
+| EventsManager | `world.activeEvents` |
+| TimeManager | `player.daysElapsed` (and runs each new day's work) |
+| EventEngineManager | `world.narrativeEvents.*` (flags, fired, cooldowns) |
+| DialogueManager | `dialogue.*` |
+| Coordinator | `meta.*`, `preferences.*` |
+
+Shared top-level keys:
+
+- `state.player` is fragmented: credits (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
+- `state.world` is fragmented: priceKnowledge/marketConditions/currentSystemPrices (TradingManager), activeEvents (EventsManager), narrativeEvents (EventEngineManager), visitedSystems (NavigationManager), dangerFlags and openEncounter (DangerManager)
 
 #### Save pattern
 
@@ -430,7 +458,6 @@ project-root/
 │       │
 │       ├── state/
 │       │   ├── game-coordinator.js  # The facade singleton
-│       │   ├── capabilities.js      # Per-manager capability interfaces
 │       │   ├── save-load.js
 │       │   ├── state-defaults.js    # New-game sections, also used to fill and migrate saves
 │       │   ├── cargo-stack-check.js # The cargo stack rule, shared by the loader and cargo writes

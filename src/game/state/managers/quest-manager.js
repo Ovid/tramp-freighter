@@ -17,6 +17,47 @@ import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * @typedef {Object} QuestCapabilities
+ *
+ * @property {() => Record<string, import('@game/state/game-state').QuestState>} getOwnState
+ *   Returns: state.quests
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {function(): number} getShipHull
+ * @property {function(): number} getShipEngine
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
+ *   Returns: state.npcs (read-only, for quest stage requirement checks)
+ * @property {function(): number|undefined} getDebt
+ *   Returns: state.player.debt
+ * @property {() => Record<string, boolean>|undefined} getNarrativeFlags
+ *   Returns: state.world.narrativeEvents.flags
+ * @property {function(): boolean} isVictory
+ *   Returns: whether the Pavonis Run has been won (state.meta.victory)
+ *
+ * @property {function(number): void} updateCredits
+ *   Sets player credits to exact value
+ * @property {function(string, number, string): void} modifyRepRaw
+ *   Modifies NPC reputation (bypasses trust modifier)
+ * @property {function(number, string): number} modifyKarma
+ * @property {function(string, number): void} removeCargoForMission
+ * @property {function(number): void} setShipEngine
+ *   Sets ship engine condition to exact value (for engine restore rewards)
+ * @property {function(string): void} addShipUpgrade
+ *   Adds upgrade to ship if not already present
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ *   Increments a stats key by delta
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
+ *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
 /** @typedef {import('@game/state/game-state').QuestDefinition} QuestDefinition */
 /** @typedef {NonNullable<import('@game/state/game-state').QuestStage['requirements']>} StageRequirements */
 /** @typedef {import('@game/state/game-state').TanakaRequirementKey} TanakaRequirementKey */
@@ -69,9 +110,9 @@ const TANAKA_REQUIREMENT_PROGRESS = {
     }),
 };
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
+/** @extends {BaseManager<QuestCapabilities>} */
 export class QuestManager extends BaseManager {
-  /** @param {import('@game/state/capabilities.js').QuestCapabilities} capabilities */
+  /** @param {QuestCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     /** @type {Record<string, QuestDefinition>} */

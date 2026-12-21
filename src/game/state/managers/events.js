@@ -4,6 +4,22 @@ import { EconomicEventsSystem } from '@game/game-events.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} EventsCapabilities
+ *
+ * @property {() => {activeEvents: import('@game/state/game-state').EconomicEvent[]}} getOwnState
+ *   Returns: { activeEvents: state.world.activeEvents }
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
+ *   Returns: state.world.priceKnowledge (read-only for event processing)
+ * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
+ *   Returns: state.world.marketConditions (read-only for event processing)
+ * @property {function(): string} getGameSeed
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
+ */
+
+/**
  * Events that change what getActiveEventForSystem reads: the active events.
  */
 export const ACTIVE_EVENT_DISPLAY_EVENTS = Object.freeze([
@@ -14,7 +30,7 @@ export const ACTIVE_EVENT_DISPLAY_EVENTS = Object.freeze([
  * Events Manager - owns the active economic events: rolls them each new
  * day and answers which event, if any, a system has.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').EventsCapabilities>}
+ * @extends {BaseManager<EventsCapabilities>}
  */
 export class EventsManager extends BaseManager {
   /**

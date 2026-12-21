@@ -12,6 +12,64 @@ import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} NavigationCapabilities
+ *
+ * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean, docked: boolean}} getOwnState
+ *   Returns: { currentSystem: state.player.currentSystem,
+ *              visitedSystems: state.world.visitedSystems,
+ *              pendingArrival: state.player.pendingArrival,
+ *              docked: state.player.docked }
+ *
+ * @property {() => boolean} hasOpenEncounter
+ *   Delegates to DangerManager
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ *   Delegates to DangerManager
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ * @property {function(number): {paid: number, addedToDebt: number}} chargeStationFee
+ *   Delegates to DebtManager; a shortfall goes to debt
+ * @property {function(number): ({qty: number, line: string}|null)} giveArrivalGift
+ *   Delegates to NPCManager: Father Okonkwo's medicine at Ross 154
+ * @property {(prices: Record<string, number>) => void} setCurrentSystemPrices
+ *   Delegates to TradingManager
+ * @property {function(): number} getDaysElapsed
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
+ * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ *   Delegates to StateManager
+ * @property {function(number): void} markDocked
+ *   Delegates to EventEngineManager
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
+ *   Returns: state.world.priceKnowledge
+ * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
+ *   Delegates to TradingManager
+ *
+ * @property {() => import('@game/state/game-state').ShipState} getShip
+ *   Returns: readOnlyView of state.ship (read-only-view.js)
+ * @property {() => ReturnType<typeof import('@game/utils/ship-capabilities.js').computeShipCapabilities>} calculateShipCapabilities
+ * @property {function(number, string, string[]): number} applyQuirkModifiers
+ * @property {import('@game/game-navigation.js').NavigationSystem['validateJump']} validateJump
+ *   Delegates to the game's NavigationSystem.validateJump
+ * @property {function(number): void} updateFuel
+ * @property {function(number): void} updateTime
+ * @property {function(number, number, number): void} updateShipCondition
+ * @property {<T>(work: () => T) => T} withTimeChecksHeld
+ *   Runs `work` with time-triggered encounter checks skipped, so a jump's
+ *   time is checked once, at the destination
+ * @property {function(number): void} completeJump
+ *   Call once location and wear are applied; runs the arrival checks
+ * @property {function(number): void} completeDock
+ *   Call once DOCKED has been emitted and before markDocked; runs the dock
+ *   checks
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
+ *
+ * @property {function(): void} checkAchievements
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
  * Events after which GameCoordinator.isJumping() may answer differently. Kept
  * here rather than beside that getter, so UI need not load the coordinator.
  */
@@ -52,7 +110,7 @@ export function calculateDockingFee(zone, discount) {
  * - System visitation tracking
  * - Price snapshot management on arrival
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').NavigationCapabilities>}
+ * @extends {BaseManager<NavigationCapabilities>}
  */
 export class NavigationManager extends BaseManager {
   /**

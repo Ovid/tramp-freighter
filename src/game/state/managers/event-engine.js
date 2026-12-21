@@ -5,10 +5,33 @@ import { seededFallback } from '@game/utils/seeded-random.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} EventEngineCapabilities
+ *
+ * @property {() => import('@game/state/game-state').NarrativeEventsState} getOwnState
+ *   Returns: state.world.narrativeEvents (flags, fired, cooldowns, the
+ *   pending queue)
+ *
+ * @property {() => import('@game/state/game-state').GameState} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js); authored
+ *   event conditions and content generators may read any slice
+ *
+ * @property {function(): number} getDaysElapsed
+ *
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ *   For narrative content built from the map
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
+ *   For narrative content built from the map
+ *
+ * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ *   Delegates to OutcomeManager; applies a narrative choice's effects
+ */
+
+/**
  * @typedef {import('@game/state/game-state').EventDefinition} EventDefinition
  * @typedef {import('@game/state/game-state').NarrativeEventDefinition} NarrativeEventDefinition
  * @typedef {import('@game/state/game-state').NarrativeStep} NarrativeStep
- * @typedef {import('@game/state/capabilities.js').EventEngineCapabilities} EventEngineCapabilities
  */
 
 /** Events after which getCurrentNarrative may return another step */
@@ -24,7 +47,7 @@ export const CURRENT_NARRATIVE_EVENTS = /** @type {const} */ ([
  * narrative choice, since every write it makes lands in this manager's
  * slice. Danger encounters are resolved by their own managers.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').EventEngineCapabilities>}
+ * @extends {BaseManager<EventEngineCapabilities>}
  */
 export class EventEngineManager extends BaseManager {
   /** @param {EventEngineCapabilities} capabilities */

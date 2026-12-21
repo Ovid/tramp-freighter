@@ -7,6 +7,20 @@ import { outcomeDescription } from '@i18n/keyed-text.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} MechanicalFailureCapabilities
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
+ *   Returns: { hull: number, engine: number, lifeSupport: number }
+ * @property {function(): number} getCredits
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
+ * @property {function(): number} getKarma
+ */
+
+/**
  * @typedef {Object} MechanicalFailure
  * @property {'hull_breach'|'engine_failure'|'life_support'} type
  * @property {number} severity - The failing system's condition
@@ -30,7 +44,7 @@ const ENGINE_FAILURE_CHOICES = Object.freeze([
  * Feature: danger-system, Property 10: Engine Failure Repair Options
  * Validates: Requirements 6.1-6.11
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').MechanicalFailureCapabilities>}
+ * @extends {BaseManager<MechanicalFailureCapabilities>}
  */
 export class MechanicalFailureManager extends BaseManager {
   /**

@@ -18,6 +18,36 @@ import { standingChange } from '@game/utils/standing.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} TradingCapabilities
+ *
+ * @property {() => Pick<import('@game/state/game-state').WorldState, 'priceKnowledge'|'marketConditions'|'currentSystemPrices'>} getOwnState
+ *   Returns: { priceKnowledge: state.world.priceKnowledge,
+ *              marketConditions: state.world.marketConditions,
+ *              currentSystemPrices: state.world.currentSystemPrices }
+ *
+ * @property {function(): number} getCredits
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {function(): number} getCargoRemaining
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ * @property {function(): number} getDaysElapsed
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {function(string): number} getFactionRep
+ * @property {function(string, number, string): number} modifyFactionRep
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
+ *
+ * @property {function(number): void} updateCredits
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
+ * @property {function(): void} checkAchievements
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
  * Events that change what the trade panel's getters read: the trade checks,
  * quotes and sale prices, the hold space and the hidden-hold moves. That is
  * credits, the hold and its capacity, the hidden hold and the upgrades that
@@ -51,7 +81,7 @@ export const TRADE_DISPLAY_EVENTS = Object.freeze([
  * - Market conditions tracking
  * - Price calculations and snapshots
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
+ * @extends {BaseManager<TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
   /**

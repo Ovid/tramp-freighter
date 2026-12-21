@@ -24,6 +24,21 @@ import { outcomeDescription } from '@i18n/keyed-text.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} CombatCapabilities
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
+ * @property {function(): number} getShipEngine
+ * @property {function(): number} getKarma
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ *
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
+ */
+
+/**
  * Events that change what getCombatOdds, getCombatHullDamage and
  * validateCombatChoice read: karma, quirks, upgrades, engine condition and
  * the hold. A new read there needs its event here, or a shown choice goes
@@ -54,7 +69,7 @@ export const COMBAT_DISPLAY_EVENTS = Object.freeze([
  * @typedef {ReturnType<CombatManager['_buildStateView']>} CombatStateView
  */
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').CombatCapabilities>} */
+/** @extends {BaseManager<CombatCapabilities>} */
 export class CombatManager extends BaseManager {
   /**
    * Returns whether the player can take `choice`, and why not. A dump that

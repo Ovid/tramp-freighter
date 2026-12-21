@@ -5,6 +5,28 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} AchievementsCapabilities
+ *
+ * @property {() => Record<string, import('@game/state/game-state').AchievementRecord>} getOwnState
+ *   Returns: state.achievements
+ *
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
+ *   Returns: state.npcs (read-only, for counting trusted NPCs)
+ * @property {() => import('@game/state/game-state').DangerFlags|undefined} getDangerFlags
+ *   Returns: state.world.dangerFlags
+ * @property {function(): number|undefined} getKarma
+ *   Returns: state.player.karma
+ * @property {function(): number} getDaysElapsed
+ * @property {() => import('@game/state/game-state').Stats|undefined} getStats
+ *   Returns: state.stats
+ * @property {() => number[]|undefined} getVisitedSystems
+ *   Returns: state.world.visitedSystems
+ *
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ */
+
+/**
  * Events that change what getProgress reads: unlocks, jumps (jump count and
  * visited systems), NPC trust and karma. Credits earned and danger flags have
  * no event; the achievements modal cannot stay open across a trade or an
@@ -17,7 +39,7 @@ export const ACHIEVEMENT_PROGRESS_EVENTS = Object.freeze([
   EVENT_NAMES.KARMA_CHANGED,
 ]);
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').AchievementsCapabilities>} */
+/** @extends {BaseManager<AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
   /** @param {string} statPath - From an achievement definition */
   resolveStatPath(statPath) {

@@ -23,6 +23,14 @@ import { now } from '@game/utils/clock.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 /**
+ * @typedef {Object} InitializationCapabilities
+ *
+ * @property {(rng?: () => number) => string[]} assignShipQuirks
+ *   Delegates to ShipManager
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
  * InitializationManager - Handles game initialization and setup
  *
  * Responsibilities:
@@ -33,7 +41,7 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
  */
 export class InitializationManager {
   /**
-   * @param {import('@game/state/capabilities.js').InitializationCapabilities} capabilities
+   * @param {InitializationCapabilities} capabilities
    */
   constructor(capabilities) {
     this.capabilities = capabilities;

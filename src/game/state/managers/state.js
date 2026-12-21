@@ -3,6 +3,24 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} StateManagerCapabilities
+ *
+ * @property {function(number): void} setPlayerCredits
+ * @property {() => import('@game/state/game-state').PlayerState} getPlayer
+ *   Returns: readOnlyView of state.player
+ * @property {() => import('@game/state/game-state').ShipState} getShip
+ *   Returns: readOnlyView of state.ship
+ * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
+ *   Returns: { stats: state.stats }, which updateStats writes through
+ * @property {() => import('@game/state/game-state').GameState | null} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js); it backs
+ *   the facade's getState
+ *
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {function(): void} markDirty
+ */
+
+/**
  * Events that change what getStatsSnapshot reads: jumps (jump count and
  * visited systems) and the day. Trade, charity and danger counters have no
  * event; the achievements modal cannot stay open across them, so it reads
@@ -17,7 +35,7 @@ export const STATS_SNAPSHOT_EVENTS = Object.freeze([
  * StateManager - the player's credits and lifetime stats, plus read-only
  * views of the whole state, the player and the ship.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').StateManagerCapabilities>}
+ * @extends {BaseManager<StateManagerCapabilities>}
  */
 export class StateManager extends BaseManager {
   // ========================================================================

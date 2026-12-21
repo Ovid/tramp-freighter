@@ -8,6 +8,22 @@ import { BaseManager } from './base-manager.js';
 import { NPC_DISPLAY_EVENTS } from './npc.js';
 
 /**
+ * @typedef {Object} RefuelCapabilities
+ *
+ * @property {function(): number} getShipFuel
+ * @property {function(): number} getCredits
+ * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getFuelCapacity
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ *
+ * @property {function(number): void} updateCredits
+ * @property {function(number): void} updateFuel
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
  * Events that change what validateRefuel and getMaxRefuel read: fuel, tank
  * size and the upgrades it comes from, credits, location (the price) and NPC
  * records (the discount). A new read there needs its event here, or the
@@ -31,7 +47,7 @@ export const REFUEL_DISPLAY_EVENTS = Object.freeze([
  * - Refuel transaction validation
  * - Refuel execution with safety checks
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').RefuelCapabilities>}
+ * @extends {BaseManager<RefuelCapabilities>}
  */
 export class RefuelManager extends BaseManager {
   /**

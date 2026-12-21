@@ -8,6 +8,34 @@ import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} InfoBrokerCapabilities
+ *
+ * @property {() => import('@game/state/game-state').GameState} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the
+ *   broker's rumor and price builders read player, world, meta and stats
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
+ *   Returns: state.world.priceKnowledge
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
+ *   Returns: state.world.activeEvents
+ * @property {function(): number} getCurrentSystem
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ *
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem
+ *   The game's own, built from the same starData and wormholeData
+ * @property {function(number): void} updateCredits
+ * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
+ *   Delegates to TradingManager
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ */
+
+/**
  * Events that change what the intelligence costs, checks and listing read:
  * price knowledge, credits, location, active events, the NPC records behind
  * the intel discount, and the quirks and upgrades that reveal events. A new read there needs its event here, or the
@@ -33,10 +61,10 @@ export const INFO_BROKER_DISPLAY_EVENTS = Object.freeze([
  * - Generate market rumors
  * - List available intelligence for connected systems
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').InfoBrokerCapabilities>}
+ * @extends {BaseManager<InfoBrokerCapabilities>}
  */
 export class InfoBrokerManager extends BaseManager {
-  /** @param {import('@game/state/capabilities.js').InfoBrokerCapabilities} capabilities */
+  /** @param {InfoBrokerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     this.starData = this.capabilities.starData;

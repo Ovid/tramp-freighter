@@ -5,6 +5,18 @@ import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * @typedef {Object} DistressCapabilities
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getFuel
+ * @property {function(): number} getLifeSupport
+ *
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
+ */
+
 const DISTRESS_CHOICES = Object.freeze(['respond', 'ignore', 'loot']);
 
 /**
@@ -16,7 +28,7 @@ const DISTRESS_CHOICES = Object.freeze(['respond', 'ignore', 'loot']);
  * Feature: danger-system, Property 11: Distress Call Outcomes
  * Validates: Requirements 7.1-7.10, 8.6, 8.7
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').DistressCapabilities>}
+ * @extends {BaseManager<DistressCapabilities>}
  */
 export class DistressManager extends BaseManager {
   /**
