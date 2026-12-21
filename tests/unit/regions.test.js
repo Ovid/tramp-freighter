@@ -1,15 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import {
-  REGION_IDS,
-  REGION_MEMBERS,
-  REGION_ANCHORS,
-} from '@game/data/region-data.js';
+import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 import { getRegion } from '@game/utils/regions.js';
 import { createRealGame } from '../test-utils.js';
 
 const primaries = STAR_DATA.filter((s) => s.primary === undefined);
+
+// The inner regions grow outward from these stars (Sol, Alpha Centauri, Sirius,
+// Epsilon Eridani).
+const REGION_ANCHORS = {
+  sol_sphere: 0,
+  centauri_cluster: 1,
+  sirius_compact: 7,
+  eridani_federation: 13,
+};
 
 describe('regions', () => {
   it('every primary star has exactly one region', () => {

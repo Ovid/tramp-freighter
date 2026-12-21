@@ -125,12 +125,3 @@ export const REGION_MEMBERS = Object.freeze({
     134, // SIMP 0136+0933
   ]),
 });
-
-// The inner regions grow outward from these stars (Sol, Alpha Centauri, Sirius, Epsilon Eridani).
-/** @type {Readonly<Record<Exclude<import('@game/state/game-state').RegionId, 'outer_reach'>, number>>} */
-export const REGION_ANCHORS = Object.freeze({
-  sol_sphere: 0,
-  centauri_cluster: 1,
-  sirius_compact: 7,
-  eridani_federation: 13,
-});
