@@ -438,3 +438,10 @@ Safety net: every flaw had existing coverage, so no tests were written. F-18: th
 - **Claims that failed:** the report's "42 names" was 40. "No runtime effect" held: `no-import-cycles` builds its graph with `ts.preProcessFile` (`:48`), which skips JSDoc. The option's key claim, that tsc types rest-arg lambdas from the annotation and catches mis-wiring, was prototyped before the options were shown and held.
 - **Surprises during the fix:** none. A multi-line JSDoc `Pick<..., | 'a' | 'b'>` parsed fine. Mutation checks after green: deleting `getKarma` from the literal fails tsc (TS2741); wiring `storeCargo` to `retrieveCargo` fails tsc. Test count 8393 → 8392, the deleted case.
 - **Outcome:** partly fixed, c6c10aa6. The by-name lookup and its casts are gone; the type-only cycle remains (Option 2 would remove it). `make all`: 852 files, 8392 tests pass; F-21 safety net 51/51.
+
+### F-24 — the most-imported modules are also the most-changed
+
+- **Options:** 1) colocate each `*Capabilities` typedef with its manager, plus a guard test; 2) split `constants.js` by domain; 3) split `game-state.d.ts` (rejected: type-only, 106 importers of churn for readability alone). A re-export barrel was ruled out, as in F-18. The user chose 1 with the guard, then 2.
+- **Claims that failed:** none. 26 typedefs, each used by exactly one manager file, as claimed.
+- **Surprises during the fix:** `DialogueCapabilities` named `import('./managers/dialogue.js').DialogueApi`, a path relative to the old file; tsc caught it, and it is now the bare `DialogueApi` from the same file. `event-engine.js` had a local alias typedef for its capabilities, now removed. The `capability-interfaces.test.js` ownership assertion now looks for `'State slice ownership'` (the new DEVELOPMENT.md heading) instead of `'STATE SLICE OWNERSHIP'`; that literal change was my call. Test count 8392 → 8393: +3 guard cases, −1 "capabilities.js exists", −1 per-src-file case in `no-class-selectors-in-js` for the deleted file.
+- **Outcome:** part 1 of 2, 323a1dca. `make all`: 853 files, 8393 tests pass.
