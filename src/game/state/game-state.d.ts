@@ -438,6 +438,7 @@ export type TriggerCondition =
         | 'engine_above';
       value: number;
     }
+  | { type: 'in_region'; region: RegionId }
   | { type: 'has_visited'; system: number }
   | { type: 'has_cargo'; good: string }
   | { type: 'flag_set' | 'flag_not_set'; flag: string }

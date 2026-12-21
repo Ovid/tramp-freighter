@@ -56,7 +56,20 @@ const THREAT_STATES = [
   makeGameState({ cargoValue: 0 }),
 ];
 
+// Region scenes shipped before their art. Delete a path here when its file
+// lands; the test below fails until you do.
+const PENDING_ART = new Set([
+  'narrative/scene_region_centauri',
+  'narrative/scene_region_sirius',
+  'narrative/scene_region_eridani',
+  'narrative/scene_region_outer_reach',
+]);
+
 describe('portrait assets', () => {
+  it.each([...PENDING_ART])('pending art %s is still missing', (art) => {
+    expect(portraitExists(...art.split('/'))).toBe(false);
+  });
+
   it.each(ALL_NPCS.map((npc) => npc.id))('has a portrait for NPC %s', (id) => {
     expect(portraitExists('npc', id)).toBe(true);
   });
@@ -78,10 +91,9 @@ describe('portrait assets', () => {
   // NPC speakers, named by id, get their NPC portrait; every other event names its art.
   const npcIds = new Set(ALL_NPCS.map((npc) => npc.id));
   it.each(
-    NARRATIVE_EVENTS.filter((e) => !npcIds.has(e.content.speaker)).map((e) => [
-      e.id,
-      e.content.art,
-    ])
+    NARRATIVE_EVENTS.filter(
+      (e) => !npcIds.has(e.content.speaker) && !PENDING_ART.has(e.content.art)
+    ).map((e) => [e.id, e.content.art])
   )('has art for narrative event %s', (id, art) => {
     expect(art, id).toBeTruthy();
     expect(portraitExists(...art.split('/'))).toBe(true);

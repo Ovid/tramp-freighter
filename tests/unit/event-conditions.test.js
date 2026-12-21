@@ -22,6 +22,26 @@ describe('evaluateCondition', () => {
     },
   };
 
+  describe('in_region', () => {
+    const inCentauri = {
+      type: CONDITION_TYPES.IN_REGION,
+      region: 'centauri_cluster',
+    };
+
+    it('is true for a system in the region', () => {
+      expect(evaluateCondition(inCentauri, baseState, { system: 1 })).toBe(
+        true
+      );
+    });
+
+    it('is false for a system outside it, or with no system', () => {
+      expect(evaluateCondition(inCentauri, baseState, { system: 0 })).toBe(
+        false
+      );
+      expect(evaluateCondition(inCentauri, baseState, {})).toBe(false);
+    });
+  });
+
   describe('first_visit', () => {
     it('should return true when system not in visitedSystems', () => {
       const context = { system: 4 };

@@ -57,6 +57,46 @@ export default {
   'narrative.dock_cheap_fuel.choice.no':
     '"No thanks, I like living dangerously."',
 
+  'narrative.dock_region_sol_sphere.0':
+    'Sol Sphere customs. Every bay has a queue and every queue has a clipboard.',
+  'narrative.dock_region_sol_sphere.1':
+    'An officer taps the form. "Berth permit, cargo declaration, hull attestation. Or we can skip ahead."',
+  'narrative.dock_region_sol_sphere.choice.forms':
+    'Fill in the forms and wait your turn.',
+  'narrative.dock_region_sol_sphere.choice.bribe':
+    'Slip the officer a bribe to skip the line.',
+  'narrative.dock_region_centauri_cluster.0':
+    'The Centauri Cluster runs on harvest. A long table is set on the dock apron, loaded with fresh bread and tubers.',
+  'narrative.dock_region_centauri_cluster.1':
+    'A farmer waves you over. "Sit. Eat. Nobody trades hungry out here."',
+  'narrative.dock_region_centauri_cluster.choice.share':
+    'Sit down and share the meal.',
+  'narrative.dock_region_centauri_cluster.choice.decline':
+    'Thank them and get on with business.',
+  'narrative.dock_region_sirius_compact.0':
+    'Sirius Compact money has a way of turning every dock into a party. Tonight it is a gala, glass in every hand.',
+  'narrative.dock_region_sirius_compact.1':
+    'A steward offers you a glass. "The Compact toasts all visitors. Do join us."',
+  'narrative.dock_region_sirius_compact.choice.toast':
+    'Raise a glass and mean it.',
+  'narrative.dock_region_sirius_compact.choice.slip':
+    'Pocket the silverware on your way out.',
+  'narrative.dock_region_eridani_federation.0':
+    'Union pickets ring the yard gate. They are not blocking it exactly, just standing very close.',
+  'narrative.dock_region_eridani_federation.1':
+    'A woman in a hard hat points at your hull. "Federation yards are on a work stoppage. Respect the line, spacer."',
+  'narrative.dock_region_eridani_federation.choice.respect':
+    'Respect the picket and wait it out.',
+  'narrative.dock_region_eridani_federation.choice.cross':
+    'Cross the line and dock anyway.',
+  'narrative.dock_region_outer_reach.0':
+    'Nobody in the Outer Reach asks what you carry. A man leans on a crate by your airlock, hands visible.',
+  'narrative.dock_region_outer_reach.1':
+    '"Got a thing needs moving. Don\'t ask what. Don\'t ask who."',
+  'narrative.dock_region_outer_reach.choice.take': 'Say yes and ask nothing.',
+  'narrative.dock_region_outer_reach.choice.refuse':
+    'Say no and keep your hold clean.',
+
   'narrative.jump_salvage.0': 'Your sensors ping. Debris field ahead.',
   'narrative.jump_salvage.1': 'Looks like a cargo container. Intact, maybe.',
   'narrative.jump_salvage.choice.investigate': 'Investigate the wreckage.',
