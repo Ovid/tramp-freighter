@@ -22,11 +22,9 @@ prompts filled in. If you change a prompt here, change it there too.
 1. Save each PNG under `images/` at the path given in its entry.
 2. Run `scripts/build-portraits.sh` (it needs `brew install webp`). It writes
    `public/portraits/<category>/<name>.webp`.
-3. Delete the image's line from `PENDING_ART` in
-   `tests/unit/portrait-assets.test.js`. That test fails on purpose while a
-   file listed there exists, so the list shrinks as art lands.
-4. Run `npm test -- tests/unit/portrait-assets.test.js`, then commit the PNG
-   and the WebP together.
+3. Run `npm test -- tests/unit/portrait-assets.test.js`. It fails if any
+   region emblem or region event scene is missing. Then commit the PNG and
+   the WebP together.
 
 ---
 
