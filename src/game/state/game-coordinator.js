@@ -57,8 +57,9 @@ import { checkSave } from './save-structure.js';
  *
  * This class is the composition root that owns all domain managers and provides
  * the unified API for game state management. Each manager receives a
- * capabilities object built here (see capabilities.js), never the coordinator
- * itself, so it reaches only the state and operations it is given.
+ * capabilities object built here (typed by the `*Capabilities` typedef in the
+ * manager's own file), never the coordinator itself, so it reaches only the
+ * state and operations it is given.
  *
  * DOCUMENTATION: Method documentation is maintained in the individual manager classes
  * to avoid duplication. See the respective manager files for detailed parameter and

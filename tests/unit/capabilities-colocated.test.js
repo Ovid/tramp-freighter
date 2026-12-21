@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 // Each manager's contract lives in its own file, so changing what one
 // manager may do is a one-file change.
-const CROSS_FILE = /import\(['"][^'"]+['"]\)\.[A-Z]\w*Capabilities\b/;
+// [\s*]* lets a reference wrap across JSDoc lines, whose `*` prefixes it skips.
+const CROSS_FILE =
+  /import\([\s*]*['"][^'"]+['"][\s*]*\)[\s*]*\.[\s*]*[A-Z]\w*Capabilities\b|@import\s*\{[^}]*\b[A-Z]\w*Capabilities\b/;
 const TYPEDEF = /@typedef \{Object\} (\w+Capabilities)\b/g;
 const MANAGERS_DIR = join('src', 'game', 'state', 'managers');
 const MANAGER_COUNT = 26;
@@ -30,6 +32,13 @@ describe('capabilities typedefs live with their managers', () => {
         "import('@game/utils/ship-capabilities.js').computeShipCapabilities"
       )
     ).toBe(false);
+  });
+
+  it.each([
+    ["@import { TimeCapabilities } from '@game/state/managers/time.js'"],
+    ["import(\n  '@game/state/managers/time.js'\n).TimeCapabilities"],
+  ])('flags %j', (text) => {
+    expect(CROSS_FILE.test(text)).toBe(true);
   });
 
   it('declares each *Capabilities typedef once, in a manager file', () => {

@@ -255,7 +255,7 @@ Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `
 
 #### State slice ownership
 
-The coordinator owns the single `this.state` object. A manager's `getOwnState` returns live references into the slice it owns, and the manager mutates through them, assigning fields as well as editing what they hold. A slice spread across the state tree comes as an object of live fields (`live-fields.js`), so an assignment lands there too. Every other capability, whatever its name and including the functions of an API object such as `dialogueApi`, returns a read-only view (`BaseManager`, `read-only-view.js`), so a write to another manager's slice goes through that manager's setter capability (`updateCredits`, `updateFuel`, `updateStats`, ...). A record built from a view and kept in state must be a plain copy, or later writes to it throw (`DangerManager._writeOpenEncounter`).
+The coordinator owns the single `this.state` object. A manager's `getOwnState` returns live references into the slice it owns, and the manager mutates through them, assigning fields as well as editing what they hold. A slice spread across the state tree comes as an object of live fields (`live-fields.js`), so an assignment lands there too. The read-only views come from `read-only-view.js`; `DangerManager._writeOpenEncounter` shows the plain copy.
 
 Exception: cargo holds are announced to subscribers, who keep the array they were given. So `ship.cargo` and `ship.hiddenCargo`, and their stacks, are never edited through a reference: writers build a new hold and pass it to `ShipManager`'s `updateCargo` or `updateHiddenCargo`.
 
