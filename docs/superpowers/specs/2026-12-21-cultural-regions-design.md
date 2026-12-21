@@ -84,14 +84,16 @@ Generated lists (reachable stars by name; off-network members by id):
 
 | Region | Reachable members | Off-network |
 |---|---|---|
-| Sol Sphere | Sol, Barnard's Star, Ross 248, Lacaille 9352*, L 789-6, Procyon, Struve 2398, BD+68 946 | 21, 25, 40 |
+| Sol Sphere | Sol, Barnard's Star, Ross 248, L 789-6, Procyon, Struve 2398, BD+68 946 | 21, 25, 40 |
 | Centauri Cluster | Alpha Centauri, Ross 154*, Ross 128, Lacaille 8760*, DENIS 1048-39, Wolf 1061*, Wolf 424, LP 731-58 | 3, 28, 37, 54, 117, 121 |
 | Sirius Compact | Sirius, Wolf 359, Lalande 21185, G51-15, L 372-58, Luyten's Star, Kapteyn's Star | 43, 119, 120 |
-| Eridani Federation | Epsilon Eridani, L 726-8*, Tau Ceti, L 725-32*, SO 0253+1652, CD-37 15492*, L 1159-16, van Maanen's Star† | — |
+| Eridani Federation | Epsilon Eridani, L 726-8*, Lacaille 9352*, Tau Ceti, L 725-32*, SO 0253+1652, CD-37 15492*, L 1159-16, van Maanen's Star† | — |
 | Outer Reach | every dangerous-zone star (16 reachable, 40 not) | |
 
-\* tied on jumps with Sol Sphere (Lacaille 9352: with Eridani); the tie went to
-the nearer anchor. Sol links to many stars, so it ties often. These are the
+\* tied on jumps with Sol Sphere; the tie went to the nearer anchor, except
+Lacaille 9352, which links only to Eridani stars (9 and 48), so it went to
+Eridani to keep each region connected. Sol links to many stars, so it ties
+often. These are the
 first stars to hand-move if a region feels wrong.
 † van Maanen's Star is reachable only through the Outer Reach; it went to the
 nearest anchor by distance.
@@ -122,15 +124,39 @@ Rules:
 - The factor applies in the normal price formula (`TradingSystem.calculatePrice`
   in `src/game/game-trading.js`), so it reaches arrival snapshots, sale prices,
   the fence, known prices, the information broker and the balance bots, which
-  all route through it.
+  all route through it. Passenger fares follow too: a fare adds a premium on
+  the route's best trade margin (`src/game/mission-generator.js`, computed with
+  `calculateSystemPrices`), so a route regions make richer pays its passengers
+  more. That is intended; the bots measure it.
 - **Market events still override.** An evented good keeps the galaxy-wide event
   price. But the ceiling that price is built on (`getGalaxyMaxNormalPrice`)
   must include the largest regional up-factor for that good, or an event could
   price a good *below* its regional normal. Add a test that fails if any
   good's event price is not above its highest normal price in any region.
+- **Guaranteed profit on the starting routes is capped.** Regions make some
+  jumps profitable whatever day you trade: the ±15% price wave can't offset
+  them, because neighbouring stars' waves are nearly in phase. On the
+  starting routes this is the anti-goal above. Centauri → Sol grain is −23 a
+  unit at worst today and +18 with regions. A static test in
+  `tests/unit/economy-balance.test.js` caps the worst-case per-unit margin of
+  every good on every jump between safe-zone stations (Sol, Alpha Centauri,
+  Barnard's Star). "Worst case" has to model how the game prices:
+  - a station's prices are fixed at arrival (`setCurrentSystemPrices`), so
+    allow any delay between buying and selling, not only the jump time;
+  - a worn engine adds a day to the jump.
+  The sweep (`tests/balance/sweep.js`) exports only medians today, so it has
+  to return this figure or expose its jump and price helpers. Ovid sets the
+  cap from the measured value with regions in; the test locks it.
 - ×0.85 and ×1.15 are the starting values. Run `make balance` with them in.
   If a band fails, report the numbers to Ovid before changing either the
-  factors or the bands. The Centauri-to-Sol grain route is the one to watch.
+  factors or the bands. **Expect the trader band to fail.** A scratch run
+  (2026-12-21) gave: trader 37% paid off (median Infinity, against 253 at
+  HEAD), 6 stalls in 30 against 3, fastest quarter by day 106 against 210;
+  mixed 219, inside its band. The trader band sits at its stall limit at
+  HEAD, and raising only the event-price ceiling tips it (see
+  `docs/backlog.md`, "Trader balance band sits at its stall limit"). Trace the
+  stalling seeds before reading the failure as a verdict on regions.
+  Smaller factors (×0.93/×1.07) did worse: they also failed the mixed band.
 - Old saves: no migration (regions are static data). The current star's saved
   prices lack the factor until the next arrival; acceptable.
 
@@ -209,8 +235,12 @@ Signposts:
   - the Outer Reach list equals the stars `getDangerZone` calls dangerous, so
     the two can't drift;
   - each inner region's reachable members are connected to their anchor
-    without leaving the region;
-  - the event-price ceiling test above.
+    without leaving the region, except the stars reachable only through the
+    Outer Reach. That exception list is `[49]` (van Maanen's Star, the †
+    above), and the test checks it is exactly that, so a network change
+    can't widen it silently;
+  - the event-price ceiling test above;
+  - the starting-route margin cap above.
   "Reachable" means the star data's `r === 1`, not `isWormholeConnected`, which
   also counts stars on islands cut off from Sol.
 

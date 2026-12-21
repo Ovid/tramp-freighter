@@ -1457,3 +1457,23 @@ Guidance for future sessions:
 - Any new price multiplier must be checked against the early return for event pricing and against `getGalaxyMaxNormalPrice`. "One more factor in calculatePrice" is never the whole change.
 - "Reachable" means `r === 1` (Sol's wormhole component), not `isWormholeConnected`. The two disagree on 26 stars.
 - A static list keyed to real star IDs won't follow the injected `TEST_STAR_DATA`. Pin derived lists (such as the Outer Reach = dangerous zone) with a test against the live rule.
+
+## 2026-12-21 — cultural regions pushback, Issue 1: guaranteed profit between regions (add guards / rearrange table / shrink factors / rely on make balance)
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "`make balance` stays green as written; the trader band can only fail by being too slow". In a scratch copy with ×0.85/×1.15 and the event ceiling raised, the trader band fails: median Infinity (37% pay off, against 60% at baseline) and 6 stalls against 3, while its fast quartile speeds up (p25 106 against 210). Mixed moves from 233 to 219 and passes. So a lower bound on the trader band aims at a failure that doesn't happen. Option 3 (×0.93/×1.07) is worse: it also fails mixed (267). Wrong reason: "regions alone never guarantee a profit; ×1.35 only ties the ±15% wave". The wave's worst ratio on a jump depends on the phase offset (`systemId × 0.15`) and the jump days. It is about 0.93–0.99, not 0.74, so ×1.35 beats it. 29 pairs become guaranteed, some from −107, and 14→9 medicine becomes guaranteed against the tech gap. Lucky: the margin figures held. Prices are frozen at arrival, so buy day and sell day can be further apart than the jump. Counting that, Centauri→Sol grain is −23 in the worst case today and +18 with regions, so regions make the start route guaranteed where it wasn't.
+
+Guidance for future sessions:
+- Before claiming a band can't see a change, run `npm run balance` in a scratch copy with the change patched in (about 15 seconds a variant). Predicting the bots from the price table was wrong in direction.
+- A "guaranteed profit" check has to use arrival-snapshot prices and allow any delay between buying and selling, plus the +1-day engine penalty, not just base jump time.
+- Don't reason about the temporal wave from its amplitude alone. Neighbouring systems' phases are correlated, so the worst swing on a real jump is small.
+- The trader band sits at its stall limit at baseline (3 of 30). Changing only the event-price ceiling tips it. Treat a trader-band failure as a signal to trace seeds, not as a measure of how rich routes are.
+
+## 2026-12-21 — cultural regions: starting-route cap (one global cap / per-pair / grain only / sign rule) and the failing trader band (refit / change factors / fix bot / accept)
+
+Verdict: Premise false (primary) for the cap, plus Wrong reason, and Sound for the band. False: "one global cap set to today's maximum guards the anti-goal". The maximum (+101, Sol→Barnard's electronics) predates regions unchanged, so the only route regions turned positive (Alpha Centauri→Sol grain, −23→+18) can never trip it. Also partly false: "positive per-unit margin means a guaranteed profitable trip". Grain at +18 nets about +40 a trip at 5,000 credits and loses money under about 37 units; the electronics routes net thousands and were already there. Wrong reason: the min−max model was justified by "the player can wait before selling"; there is no wait action (snapshot set only on arrival; time passes without a jump only through encounters and the emergency patch). The figure survives as a conservative lower bound. Sound: the spec said to trace stalling seeds before reading the trader failure as a verdict on regions; the trace shows all 6 stalls are bot policy (one-hop bot saturates the new grain shuttle, then explores into an expensive corridor with an empty hold). Smaller factors (×0.93/×1.07) fail mixed and stall 9 traders, confirmed.
+
+Guidance for future sessions:
+- When a cap is set to "the measured maximum", check which pair sets that maximum and whether it predates the change. A cap set by an unrelated pair guards nothing about the change.
+- Check per-unit margins against a whole trip (fuel, docking, lien, affordable hold) before calling a route "guaranteed profit". Per-unit numbers mislead across goods with very different prices.
+- Before writing a "player can do X" justification into a model or ADR, find the action in the code. If none exists, say what bound the model actually is.
+- Quote before/after figures from an exact run at each commit, not from dividing out a factor (0→1 electronics was 69, not 70).

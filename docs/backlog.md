@@ -659,3 +659,17 @@ so an economic event or a rumor's best price can point at a star nobody can
 reach. A breadth-first search from Sol over `WORMHOLE_DATA` gives exactly the
 47 `r: 1` stars, so testing `r === 1` (or Sol's component) is what ADR 0002
 intends.
+
+## Trader balance band sits at its stall limit; balance log is stale against HEAD
+
+Found during the cultural regions pushback (2026-12-21). At HEAD, `npm run balance` gives the trader 3 stalls in 30 careers, exactly the `maxStallRate 0.1` limit in `tests/balance/bands.js`. Raising only `getGalaxyMaxNormalPrice` by ×1.15 (no other price change) tips it to 4 and fails `make balance`. Any economy change will fail on this band for reasons that may have nothing to do with the change. Also, the baseline medians measured at HEAD (mixed 233, trader 253) differ from the latest rows in `docs/balance-log.md` (237, 275).
+
+Possible fix: trace the stalling trader seeds to tell bot faults from economy faults (see the courier cushion fix, c7ae6658), then refit the stall limit or the bot. Re-baseline the log at HEAD.
+
+## Trader bot stalls are policy faults that regional prices expose
+
+Found during the cultural regions rethink (2026-12-21). All 6 trader stalls with regions in (seeds balance-4, 10, 11, 19, 20, 27) trace to the bot, not the economy: the one-hop bot locks into the Sol↔Alpha Centauri grain shuttle, saturates it (dies d24–d83), then explores the lowest-id unseen station with an empty hold into the 4→23→53→63 corridor (7–10 day jumps, fuel up to 50/unit) and goes broke at 0 credits. Seeding the bot with Ross 154's prices turns 5 of 6 into payoffs (d110–d181). Before regions, seed 19 went broke the same way at d253. Trace: kept outside the repo; summary of proposed fixes: explore toward the cheapest unseen station and never with an empty hold; scout an unseen neighbour while still solvent; when broke, borrow from Cole and return to a known lane; stop the harness fallback jump from ping-ponging; buy fuel for the planned jump only.
+
+## Starting routes already guaranteed big profits before regions
+
+Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions) the worst-case margin was already positive on Sol→Barnard's electronics (+101/unit, about +4,100 a 50-unit trip after fuel, docking and lien), Sol→Alpha Centauri electronics (+69) and medicine (+20), and Sol→Barnard's medicine (+45). Electronics is restricted in the safe zone, so customs risk is the only counterweight. Not caused by regions; decide whether it is intended.
