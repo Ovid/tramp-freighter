@@ -6,7 +6,7 @@ import {
 
 describe('Cargo Run Constants', () => {
   describe('MISSION_CONFIG cargo run fields', () => {
-    it('pays a legal run less than its route cost, so a lone job only keeps you afloat', () => {
+    it('pays a legal run less than its route cost, so a lone job covers fuel and docking but not interest', () => {
       expect(MISSION_CONFIG.CARGO_RUN_MARKUP).toBe(0.7);
     });
 

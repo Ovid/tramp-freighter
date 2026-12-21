@@ -13,8 +13,8 @@ export const MISSION_CONFIG = {
   REWARD_MARKUP: 0.3,
   // Job pay is this share of the route's cost (fuel, docking, interest on
   // the starting debt while in transit), grossed up for Cole's lien. Tuned so
-  // one job alone roughly breaks even and stacked jobs keep you afloat
-  // (docs/balance-log.md)
+  // one job alone covers its fuel and docking but not the interest, and
+  // stacked jobs on one route cover the interest too (docs/balance-log.md)
   CARGO_RUN_MARKUP: 0.7,
   CARGO_RUN_ILLEGAL_MULTIPLIER: 1.6,
   PASSENGER_MARKUP: 0.7,

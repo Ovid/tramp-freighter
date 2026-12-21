@@ -180,7 +180,7 @@ Mixed and trader results are unchanged. `make balance` meets every band.
 - The mixed bot weighed job pay before Cole's lien against trade profit after it, and counted a passenger's base fare. Both now use job pay after the lien, with a passenger taken as on time at neutral satisfaction.
 
 **Changes (approved by Ovid):**
-- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 0.6 to 0.7. A lone mission goes from −23/day to +7.5/day, and the static lock's floor goes back to 0. The "no markup gives both" note above was measured before the courier's cushion. With the cushion, 0.70 and 0.75 both meet the courier band.
+- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 0.6 to 0.7. A lone mission goes from −23/day to +7.5/day (after fuel and docking; the about 100/day of interest on the starting debt is not counted, so it does not cover that), and the static lock's floor goes back to 0. The "no markup gives both" note above was measured before the courier's cushion. With the cushion, 0.70 and 0.75 both meet the courier band.
 - The lien on profit stays.
 - Payoff bands are fitted to the measured medians: mixed 215–245 (was 200–230), trader by 280 (was 270).
 

@@ -222,7 +222,7 @@
   - Fuel: over the shortest path, `calculateBaseFuelCost(edge distance)` times `getFuelPricePerUnit(toSystem)`.
   - Docking: the fee at the destination only, `DOCKING_CONFIG.FEES[destZone]`. Delivery needs a dock there; stops along the way don't.
   - Interest: `travelDays × STARTING_DEBT × COLE_DEBT_CONFIG.INTEREST_RATE / COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS`.
-- Cargo reward: `ceil(floor × CARGO_RUN_MARKUP × danger × saturation × (illegal ? CARGO_RUN_ILLEGAL_MULTIPLIER : 1) / (1 − STARTING_LIEN_RATE))`. With a markup of 1.0, one mission breaks even after the lien.
+- Cargo reward: `ceil(floor × CARGO_RUN_MARKUP × danger × saturation × (illegal ? CARGO_RUN_ILLEGAL_MULTIPLIER : 1) / (1 − STARTING_LIEN_RATE))`. With a markup of 1.0, one mission covers its whole route cost, interest included, after the lien. (As built: the markup is 0.7, so a lone job covers fuel and docking but not interest; see `docs/balance-log.md`.)
 - Passenger reward: `ceil((floor × PASSENGER_MARKUP / (1 − STARTING_LIEN_RATE) + bestMargin × cargoSpace × PASSENGER_PREMIUM) × saturation)`.
 - `pickMissionRoute` also returns `travelDays`.
 - New constants in `MISSION_CONFIG`: `CARGO_RUN_MARKUP: 1.0`, `CARGO_RUN_ILLEGAL_MULTIPLIER: 1.6`, `PASSENGER_MARKUP: 1.0`.

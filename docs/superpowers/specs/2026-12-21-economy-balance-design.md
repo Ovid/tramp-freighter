@@ -190,6 +190,11 @@ Medians count a career that never pays off as never paying off.
     "afloat" margin and rewards planning. "Breaks even" is measured after
     Cole's lien at `STARTING_LIEN_RATE`, which is withheld from mission
     pay as well as trade profit.
+    *As built:* "breaks even" leaves out interest. At markup 0.7 one job
+    alone covers its fuel and docking with about 7.5 credits a day to spare,
+    but not the about 100 a day of interest on the starting debt. Stacked
+    jobs cover the interest, so a mission-only courier stays afloat over a
+    career (day-150 debt band).
   - `HOP_MULTIPLIERS` likely become unnecessary since costs already scale
     with route length; builder's call whether to keep a small bonus.
 - **Passenger fares:** same cost-based floor in place of

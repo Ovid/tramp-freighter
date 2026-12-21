@@ -5,7 +5,7 @@ import { sweep } from '../balance/sweep.js';
 // Tuned values are in docs/balance-log.md; each limit leaves about 20%.
 /** Tuned at 0.32; above this, noise drowns the spread */
 const DRIFT_SHARE_MAX = 0.4;
-/** Tuned at +7.5 a day: one job alone roughly breaks even... */
+/** Tuned at +7.5 a day: one job alone covers fuel and docking, not interest... */
 const MISSION_FLOOR = 0;
 /** ...and doesn't get rich (it was +126 a day before the retune) */
 const MISSION_CEILING = 30;
