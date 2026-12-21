@@ -147,7 +147,7 @@
     3. Pay Cole above `POLICY.COURIER_RESERVE`.
   - **`chooseDestination`:**
     - With an active mission: the next hop toward the active mission with the earliest deadline.
-    - Without one: the nearest neighbour by `previewJump().jumpTime` whose board isn't banned (`getBoardBanDaysRemaining`).
+    - Without one: the nearest neighbour by `previewJump().jumpTime` whose board isn't banned (`getBoardBanDaysRemaining`). *As built:* the game reports a ban only for the station you are docked at, so the courier remembers each ban it has seen there and skips that board until it opens.
 - [ ] **Step 4: Run them and see them pass.** Then run `make all`.
 - [ ] **Step 5: Commit.** `git commit -m "test(balance): courier bot"`
 

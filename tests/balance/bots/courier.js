@@ -147,17 +147,49 @@ function towardDueJob(game) {
 }
 
 /**
- * The nearest neighbour with a station, lowest id on a tie
+ * The day each board the courier has found closed to it opens again. The
+ * game shows a ban only at the banned station, so this is what a captain
+ * remembers after docking there.
+ *
+ * @type {WeakMap<import('../policy.js').Ctx, Map<number, number>>}
+ */
+const bans = new WeakMap();
+
+/**
+ * @param {Game} game
+ * @param {import('../policy.js').Ctx} ctx
+ */
+function noteBan(game, ctx) {
+  const days = game.getBoardBanDaysRemaining();
+  if (days <= 0) return;
+  const known = bans.get(ctx) ?? new Map();
+  known.set(
+    game.getCurrentSystem().id,
+    Math.floor(game.getDaysElapsed()) + days
+  );
+  bans.set(ctx, known);
+}
+
+/**
+ * The nearest neighbour with a station whose board it doesn't know to be
+ * closed, lowest id on a tie
  *
  * @param {Game} game
+ * @param {import('../policy.js').Ctx} ctx
  * @returns {number}
  */
-function nearestStation(game) {
+function nearestStation(game, ctx) {
+  const today = Math.floor(game.getDaysElapsed());
+  const open = (/** @type {number} */ to) =>
+    (bans.get(ctx)?.get(to) ?? 0) <= today;
   const options = game
     .getConnectedSystems(game.getCurrentSystem().id)
     .map((to) => ({ to, days: game.previewJump(to).jumpTime }))
     .sort((a, b) => a.days - b.days || a.to - b.to);
-  const best = options.find(({ to }) => hasStation(to)) ?? options[0];
+  const best =
+    options.find(({ to }) => hasStation(to) && open(to)) ??
+    options.find(({ to }) => hasStation(to)) ??
+    options[0];
   if (!best) throw new Error('No neighbour to jump to');
   return best.to;
 }
@@ -166,11 +198,12 @@ function nearestStation(game) {
 export const courier = {
   name: 'courier',
   stationBusiness(game, ctx) {
+    noteBan(game, ctx);
     sellAll(game, ctx.log);
     doMissions(game, () => true, ctx.log);
     payCole(game, POLICY.COURIER_RESERVE, ctx.log);
   },
-  chooseDestination(game) {
-    return towardDueJob(game) ?? nearestStation(game);
+  chooseDestination(game, ctx) {
+    return towardDueJob(game) ?? nearestStation(game, ctx);
   },
 };

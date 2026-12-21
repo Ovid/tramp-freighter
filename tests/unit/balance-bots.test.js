@@ -136,6 +136,31 @@ describe('balance bots', () => {
       }
       throw new Error('No seed gave a board to test stacking on');
     });
+
+    it('stays away from a board it has seen banned', () => {
+      const game = createRealGame({ seed: 'courier-ban' });
+      const ctx = { log: () => {}, coleDraws: 0, memory: createPriceMemory() };
+      const home = game.getCurrentSystem().id;
+      // A neighbour that would send the jobless courier straight back home
+      const back = game.getConnectedSystems(home).find((id) => {
+        game.updateLocation(id);
+        const stations = game.getConnectedSystems(id).filter(hasStation);
+        const to = courier.chooseDestination(game, ctx);
+        game.updateLocation(home);
+        return to === home && stations.length > 1;
+      });
+      if (back === undefined) throw new Error('No neighbour to test from');
+      const job = game.refreshMissionBoard()[0];
+      if (!job || !game.acceptMission(job.id).success) {
+        throw new Error('No job to fail');
+      }
+      game.abandonMission(job.id);
+      courier.stationBusiness(game, ctx);
+
+      game.updateLocation(back);
+
+      expect(courier.chooseDestination(game, ctx)).not.toBe(home);
+    });
   });
 
   describe('trader', () => {
