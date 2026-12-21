@@ -119,3 +119,24 @@ Bot payoff medians by gap setting (markup 0.6):
 | 0.12 | never | never |
 | 0.14 | 297 | never |
 | 0.16 | 221 | 266 |
+
+---
+
+## 2026-12-21: Bands and static locks
+
+- The mixed payoff band moves from 120–150 days to 200–230. The bots reach a median of 221 at 2× price gaps, the most the light touch allows.
+- The trader band stays at day 250. The trader's median is 266, so `make balance` misses that band alone.
+
+The static tests in `tests/unit/economy-balance.test.js` run in `make all`:
+
+| Lock | Limit | Tuned value |
+|---|---|---|
+| Trade pays at 5,000 credits | above 0 | +9/day |
+| One mission earns less than trade at 20,000 credits | mission below trade | −23 vs +460 |
+| One mission keeps you afloat, not rich | between −30 and +30/day | −23/day |
+| Price drift stays below the spread | below 0.4 | 0.32 |
+
+Each lock fails when its value moves back:
+- At the old gaps (0.08), the trade and drift locks fail.
+- At the old markup (1.0), the mission ceiling fails.
+- With `TEMPORAL_AMPLITUDE` doubled (0.30), the drift lock fails.
