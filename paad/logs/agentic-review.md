@@ -378,3 +378,21 @@ Report: `paad/code-reviews/ovid-balancing-2026-12-21-16-33-47-e9f68f00.md`
   - **Claim:** tsc never checks the balance harness's JSDoc types, and including `tests/balance` gives 8 errors. The finding was at 72.
   - **Why rejected:** `include: ["src"]` predates this branch, and tsc has never covered any test directory. Nothing fails at runtime: the cited null case (`getUpgradeDefinition` on the fixed `POLICY.UPGRADES` ids) can't happen. The plan's "JS + JSDoc (tsc strict)" describes the project's stack, not a promise to check tests.
 - **Narrowed:** Spec Compliance B Finding 2 (80) lost its courier-reserve half (`COURIER_RESERVE` 10000), because the spec's "Left to the builder" lists cash reserves. The early-window token rule remains as S2.
+
+## ovid/cultural-regions @ b823aac6 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-00-07-07-b823aac6.md`
+
+- **Lens:** Logic & Correctness (A, Finding 1)
+  - **Where:** `src/game/data/narrative-events.js:450` (the `...regionDockEvents()` spread), with `passenger_wealthy_tip` at about line 877
+  - **Claim:** a first-in-region dock event beats the wealthy-passenger tip at equal priority, because of array order, so the tip is dropped. The finding was at 60.
+  - **Why rejected:** the spec and plan set `NARRATIVE_PRIORITY_DEFAULT` on purpose and protect only story events. The tip is `once: false`, and gets no cooldown when it doesn't fire, so it can fire on a later dock. It is lost for good only if the passenger is delivered at that same dock. Equal-priority dock events already resolve by array order.
+- **Lens:** Contract & Integration (B, Finding 2)
+  - **Where:** the `region_talk` nodes in `src/game/data/dialogue/*.js`; their text in `src/i18n/locales/{en,fr}/dialogue-{cole,station,tanaka,traders}.js`
+  - **Claim:** the NPC lines hard-code their region's cheap and dear goods instead of taking them from `REGION_TRADE`, so retuning would make the NPCs contradict the panel. The finding was at 60.
+  - **Why rejected:** all 12 match `REGION_TRADE` today. The spec asks for in-character prose that "hints at its goods", and that rules out templated good names. A test suggestion about a possible future change, not a bug.
+- **Lens:** Spec Compliance (B, Finding 3)
+  - **Where:** `src/i18n/locales/en/navigation.js:39-40` and `fr/navigation.js:39-41` (`navigation.systemPanel.region`)
+  - **Claim:** the shipped wording "Cheap here: {cheap}. Sells high: {dear}." differs from the plan's "{cheap} is cheap; {dear} fetches a premium." The finding was at 60.
+  - **Why rejected:** the spec gives its wording as "e.g.". The plan's template would be wrong with plural goods ("electronics fetches") and would need agreement in French. The shipped form avoids both problems.
+- **Merged:** Logic & Correctness B F1 (72), Contract & Integration B F1 (82) and Spec Compliance B F1 (85) were merged into Language (fr) F1 (92), giving S1.
