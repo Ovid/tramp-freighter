@@ -78,7 +78,7 @@ const PICKER_OPERATIONS = {
  * Build a flat context object for dialogue text/condition/action functions.
  * Dialogue data files read the game through this, never directly.
  *
- * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
  * @param {string} npcId - NPC identifier for NPC-specific data
  * @returns Context object with data properties and action callbacks
  * @internal
@@ -169,7 +169,7 @@ export function buildDialogueContext(game, npcId) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
- * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
  * @param {{tipIndex?: number|null}} [retold] - The node's display, when it is
  *   shown again in another language: its tip is repeated, not taken again
  * @returns Dialogue display object with the following properties:
@@ -335,7 +335,7 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {number} choiceIndex - Index of selected choice from the current dialogue node's choices array
- * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
  * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
  * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds

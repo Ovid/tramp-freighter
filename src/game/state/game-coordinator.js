@@ -22,7 +22,7 @@ import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
 import { DangerManager } from './managers/danger.js';
 import { DebtManager } from './managers/debt.js';
-import { DIALOGUE_API, DialogueManager } from './managers/dialogue.js';
+import { DialogueManager } from './managers/dialogue.js';
 import { DistressManager } from './managers/distress.js';
 import { EncounterTriggerManager } from './managers/encounter-trigger.js';
 import { EventEngineManager } from './managers/event-engine.js';
@@ -273,36 +273,55 @@ export class GameCoordinator {
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
+    // Each call reads the method when it is made, so a method replaced
+    // later (a test spy) is the one called
+    /** @type {import('./managers/dialogue.js').DialogueApi} */
+    const dialogueApi = {
+      addNPCFlags: (...args) => this.addNPCFlags(...args),
+      advanceQuest: (...args) => this.advanceQuest(...args),
+      canAdvanceQuest: (...args) => this.canAdvanceQuest(...args),
+      canContributeSupply: (...args) => this.canContributeSupply(...args),
+      canGetTip: (...args) => this.canGetTip(...args),
+      canRequestFavor: (...args) => this.canRequestFavor(...args),
+      canStartQuestStage: (...args) => this.canStartQuestStage(...args),
+      checkQuestObjectives: (...args) => this.checkQuestObjectives(...args),
+      claimNPCRepGain: (...args) => this.claimNPCRepGain(...args),
+      claimStageRewards: (...args) => this.claimStageRewards(...args),
+      clearDialogueState: (...args) => this.clearDialogueState(...args),
+      contributeSupply: (...args) => this.contributeSupply(...args),
+      getDialogueState: (...args) => this.getDialogueState(...args),
+      getFactionRep: (...args) => this.getFactionRep(...args),
+      getGameSeed: (...args) => this.getGameSeed(...args),
+      getHeatTier: (...args) => this.getHeatTier(...args),
+      getKarma: (...args) => this.getKarma(...args),
+      getNarrativeFlags: (...args) => this.getNarrativeFlags(...args),
+      getNPCState: (...args) => this.getNPCState(...args),
+      getPlayer: (...args) => this.getPlayer(...args),
+      getQuestDefinition: (...args) => this.getQuestDefinition(...args),
+      getQuestStage: (...args) => this.getQuestStage(...args),
+      getQuestState: (...args) => this.getQuestState(...args),
+      getRepTier: (...args) => this.getRepTier(...args),
+      getShip: (...args) => this.getShip(...args),
+      takeTip: (...args) => this.takeTip(...args),
+      getUnmetRequirements: (...args) => this.getUnmetRequirements(...args),
+      getVisitedSystems: (...args) => this.getVisitedSystems(...args),
+      hasClaimedStageRewards: (...args) => this.hasClaimedStageRewards(...args),
+      modifyColeRep: (...args) => this.modifyColeRep(...args),
+      modifyRepRaw: (...args) => this.modifyRepRaw(...args),
+      recordNPCInteraction: (...args) => this.recordNPCInteraction(...args),
+      repayLoan: (...args) => this.repayLoan(...args),
+      reportUnexpectedError: (...args) => this.reportUnexpectedError(...args),
+      requestLoan: (...args) => this.requestLoan(...args),
+      retrieveCargo: (...args) => this.retrieveCargo(...args),
+      setDialogueState: (...args) => this.setDialogueState(...args),
+      startPavonisRun: (...args) => this.startPavonisRun(...args),
+      storeCargo: (...args) => this.storeCargo(...args),
+      updateQuestData: (...args) => this.updateQuestData(...args),
+    };
     this.dialogueManager = new DialogueManager({
       getOwnState: () => this.requireState().dialogue,
       emit: (...args) => this.emit(...args),
-      // Looked up at call time, so a method replaced later (a test spy) is
-      // the one called; a name the game lacks still fails here, at startup
-      // Built by name, so tsc can't see that every DIALOGUE_API method is here
-      dialogueApi: /** @type {import('./managers/dialogue.js').DialogueApi} */ (
-        Object.fromEntries(
-          DIALOGUE_API.map((name) => {
-            // By name, so the coordinator is a lookup table here
-            const api =
-              /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
-                /** @type {unknown} */ (this)
-              );
-            if (typeof api[name] !== 'function') {
-              throw new Error(
-                `DIALOGUE_API names ${name}, which the game lacks`
-              );
-            }
-            return [
-              name,
-              // Checked above, so the name is known to hold a function
-              (/** @type {unknown[]} */ ...args) =>
-                /** @type {(...args: unknown[]) => unknown} */ (api[name])(
-                  ...args
-                ),
-            ];
-          })
-        )
-      ),
+      dialogueApi,
     });
     this.eventsManager = new EventsManager({
       getOwnState: () =>

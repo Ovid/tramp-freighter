@@ -209,8 +209,8 @@
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  *
  * @property {import('./managers/dialogue.js').DialogueApi} dialogueApi
- *   The coordinator methods named in DIALOGUE_API (managers/dialogue.js),
- *   each looked up on the coordinator when called, passed to the dialogue engine
+ *   The coordinator methods DialogueApi names (managers/dialogue.js), each
+ *   looked up on the coordinator when called, passed to the dialogue engine
  *   (showDialogue, selectChoice) in place of the coordinator itself.
  */
 

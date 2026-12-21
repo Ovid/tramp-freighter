@@ -22,54 +22,52 @@ import { BaseManager } from './base-manager.js';
 /**
  * Every game call the dialogue engine (game-dialogue.js) makes, including
  * storeCargo and retrieveCargo, which it looks up by name for picker choices.
- * The coordinator exposes exactly these, so the engine never holds the whole
- * game; a name the coordinator lacks fails when the game is built.
- */
-export const DIALOGUE_API = /** @type {const} */ ([
-  'addNPCFlags',
-  'advanceQuest',
-  'canAdvanceQuest',
-  'canContributeSupply',
-  'canGetTip',
-  'canRequestFavor',
-  'canStartQuestStage',
-  'checkQuestObjectives',
-  'claimNPCRepGain',
-  'claimStageRewards',
-  'clearDialogueState',
-  'contributeSupply',
-  'getDialogueState',
-  'getFactionRep',
-  'getGameSeed',
-  'getHeatTier',
-  'getKarma',
-  'getNarrativeFlags',
-  'getNPCState',
-  'getPlayer',
-  'getQuestDefinition',
-  'getQuestStage',
-  'getQuestState',
-  'getRepTier',
-  'getShip',
-  'takeTip',
-  'getUnmetRequirements',
-  'getVisitedSystems',
-  'hasClaimedStageRewards',
-  'modifyColeRep',
-  'modifyRepRaw',
-  'recordNPCInteraction',
-  'repayLoan',
-  'reportUnexpectedError',
-  'requestLoan',
-  'retrieveCargo',
-  'setDialogueState',
-  'startPavonisRun',
-  'storeCargo',
-  'updateQuestData',
-]);
-
-/**
- * @typedef {Pick<import('@game/state/game-coordinator.js').GameCoordinator, typeof DIALOGUE_API[number]>} DialogueApi
+ * The coordinator hands over only these, so the engine never holds the whole
+ * game.
+ *
+ * @typedef {Pick<
+ *   import('@game/state/game-coordinator.js').GameCoordinator,
+ *   | 'addNPCFlags'
+ *   | 'advanceQuest'
+ *   | 'canAdvanceQuest'
+ *   | 'canContributeSupply'
+ *   | 'canGetTip'
+ *   | 'canRequestFavor'
+ *   | 'canStartQuestStage'
+ *   | 'checkQuestObjectives'
+ *   | 'claimNPCRepGain'
+ *   | 'claimStageRewards'
+ *   | 'clearDialogueState'
+ *   | 'contributeSupply'
+ *   | 'getDialogueState'
+ *   | 'getFactionRep'
+ *   | 'getGameSeed'
+ *   | 'getHeatTier'
+ *   | 'getKarma'
+ *   | 'getNarrativeFlags'
+ *   | 'getNPCState'
+ *   | 'getPlayer'
+ *   | 'getQuestDefinition'
+ *   | 'getQuestStage'
+ *   | 'getQuestState'
+ *   | 'getRepTier'
+ *   | 'getShip'
+ *   | 'takeTip'
+ *   | 'getUnmetRequirements'
+ *   | 'getVisitedSystems'
+ *   | 'hasClaimedStageRewards'
+ *   | 'modifyColeRep'
+ *   | 'modifyRepRaw'
+ *   | 'recordNPCInteraction'
+ *   | 'repayLoan'
+ *   | 'reportUnexpectedError'
+ *   | 'requestLoan'
+ *   | 'retrieveCargo'
+ *   | 'setDialogueState'
+ *   | 'startPavonisRun'
+ *   | 'storeCargo'
+ *   | 'updateQuestData'
+ * >} DialogueApi
  */
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
