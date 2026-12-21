@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { createDefaultMissionState } from '@game/state/state-validators.js';
+import { createDefaultMissionState } from '@game/state/state-defaults.js';
 
 describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
   let game;

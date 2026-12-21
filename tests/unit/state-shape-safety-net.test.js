@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   isVersionCompatible,
-  addStateDefaults,
   migrateFromV4_1ToV5,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-migrations.js';
+import { addStateDefaults } from '@game/state/save-repairs.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { acceptJob } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { createDefaultMissionState } from '@game/state/state-validators.js';
+import { createDefaultMissionState } from '@game/state/state-defaults.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';

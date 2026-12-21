@@ -7,7 +7,7 @@ import { getNPCData } from '@game/data/npc-data.js';
 import { questStageName } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
-import { createDefaultQuestState } from '@game/state/state-validators.js';
+import { createDefaultQuestState } from '@game/state/state-defaults.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { refusal } from '@game/utils/refusal.js';

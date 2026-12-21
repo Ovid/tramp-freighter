@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  addStateDefaults,
-  validateStateStructure,
-} from '../../src/game/state/state-validators.js';
+import { addStateDefaults } from '../../src/game/state/save-repairs.js';
+import { validateStateStructure } from '../../src/game/state/save-structure.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createTestGame } from '../test-utils.js';
 

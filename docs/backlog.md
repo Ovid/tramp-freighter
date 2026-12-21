@@ -394,7 +394,7 @@ Found while validating the cargo-loss notice fix on `ovid/backlog`,
 
 ## Renaming or removing a faction or NPC stops old saves loading
 
-`isValidMissions` (`src/game/state/state-validators.js`) rejects a save if
+`isValidMissions` (`src/game/state/save-structure.js`) rejects a save if
 any active or board job has a reward naming a faction not in
 `FACTION_CONFIG.FACTIONS` or an NPC id not in `ALL_NPCS`
 (`hasKnownRewardNames`). The check is deliberate: completing such a job

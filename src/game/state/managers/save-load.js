@@ -13,7 +13,7 @@ import {
   findUnreadableSave,
   SAVE_CORRUPTED,
   SAVE_UNREADABLE,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-migrations.js';
 import { inCooldown, now } from '@game/utils/clock.js';
 
 import { BaseManager } from './base-manager.js';

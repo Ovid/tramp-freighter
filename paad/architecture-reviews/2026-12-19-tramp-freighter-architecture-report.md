@@ -334,6 +334,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The file holds five jobs: new-game defaults, structure checks, load repairs, migrations and a runtime cargo guard. Gameplay managers import the defaults and the cargo guard from the save validator. Structural only.
 - **Evidence:** `src/game/state/state-validators.js:273-363` (`createDefault*`), `:471` (`refuseUnloadableStacks`), `:1134` (`addStateDefaults`), `:1454+` (migrations); `managers/initialization.js:14-20`; `managers/quest-manager.js:10`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Split into five modules, one job each, and deleted `state-validators.js`: `state-defaults.js`, `cargo-stack-check.js`, `save-structure.js`, `save-repairs.js`, `save-migrations.js`. Gameplay managers import only the defaults and the cargo stack rule. Imports run defaults <- structure, repairs, migrations; cargo check <- structure; structure <- repairs, with no cycle. The i18n literal lock now exempts only the three modules that hold English log reasons.
+- **Status date:** 2026-12-21 08:53 UTC
+- **Status commit:** PENDING
 
 ### [F-19] `danger-utils.js` mixes several topics in one module
 - **Category:** 29 "Utility" dumping ground

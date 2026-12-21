@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { createDefaultDialogueState } from '@game/state/state-validators.js';
+import { createDefaultDialogueState } from '@game/state/state-defaults.js';
 
 const REFUSED = {
   success: false,

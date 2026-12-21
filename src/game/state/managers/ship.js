@@ -1,7 +1,7 @@
 import { SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { refuseUnloadableStacks } from '@game/state/state-validators.js';
+import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';

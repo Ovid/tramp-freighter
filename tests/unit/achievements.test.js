@@ -15,7 +15,7 @@ import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
-import { addStateDefaults } from '../../src/game/state/state-validators.js';
+import { addStateDefaults } from '../../src/game/state/save-repairs.js';
 import {
   getKarmaLabel,
   getFactionLabel,

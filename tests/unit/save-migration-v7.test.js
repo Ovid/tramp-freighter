@@ -3,9 +3,9 @@ import { STAR_DATA } from '@game/data/star-data.js';
 
 import {
   applyMigrations,
-  findStructureProblem,
   migrateFromV6ToV7,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-migrations.js';
+import { findStructureProblem } from '@game/state/save-structure.js';
 
 import { TEST_STAR_DATA, createRealGame } from '../test-utils.js';
 

@@ -46,12 +46,9 @@ import { StateManager } from './managers/state.js';
 import { TimeManager } from './managers/time.js';
 import { TradingManager } from './managers/trading.js';
 import { readOnlyView } from './read-only-view.js';
-import {
-  addStateDefaults,
-  applyMigrations,
-  checkSave,
-  findUnreadableSave,
-} from './state-validators.js';
+import { applyMigrations, findUnreadableSave } from './save-migrations.js';
+import { addStateDefaults } from './save-repairs.js';
+import { checkSave } from './save-structure.js';
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 

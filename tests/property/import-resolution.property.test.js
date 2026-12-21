@@ -25,10 +25,8 @@ import {
   loadGame,
   hasSavedGame,
 } from '../../src/game/state/save-load.js';
-import {
-  isVersionCompatible,
-  validateStateStructure,
-} from '../../src/game/state/state-validators.js';
+import { isVersionCompatible } from '../../src/game/state/save-migrations.js';
+import { validateStateStructure } from '../../src/game/state/save-structure.js';
 
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';

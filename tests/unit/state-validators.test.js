@@ -9,10 +9,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import {
   isVersionCompatible,
-  validateStateStructure,
   applyMigrations,
-  addStateDefaults,
-} from '../../src/game/state/state-validators.js';
+} from '../../src/game/state/save-migrations.js';
+import { validateStateStructure } from '../../src/game/state/save-structure.js';
+import { addStateDefaults } from '../../src/game/state/save-repairs.js';
 import { createRealGame, createTestGame } from '../test-utils.js';
 import {
   COMMODITY_TYPES,

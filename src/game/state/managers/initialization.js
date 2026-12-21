@@ -18,7 +18,7 @@ import {
   createDefaultMissionState,
   createDefaultNarrativeEvents,
   createDefaultStats,
-} from '@game/state/state-validators.js';
+} from '@game/state/state-defaults.js';
 import { now } from '@game/utils/clock.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 

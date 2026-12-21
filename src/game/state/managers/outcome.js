@@ -1,6 +1,6 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { refuseUnloadableStacks } from '@game/state/state-validators.js';
+import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
   passengerCargoUsed,
   percentLossUnits,
