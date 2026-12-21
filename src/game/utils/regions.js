@@ -5,7 +5,7 @@ import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 /** @type {Map<number, RegionId>} */
 const REGION_BY_STAR = new Map(
   REGION_IDS.flatMap((region) =>
-    (REGION_MEMBERS[region] ?? []).map(
+    REGION_MEMBERS[region].map(
       (id) => /** @type {const} */ ([id, region])
     )
   )

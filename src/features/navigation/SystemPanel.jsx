@@ -344,6 +344,9 @@ function SystemDetails({ system, starData, dangerZone }) {
             src={getPortraitUrl('icon', `region_${region}`)}
             className={portraitStyles.portraitThumb}
           />
+          <span className={styles.label}>
+            {t('navigation.systemPanel.region.label')}
+          </span>
           <span className={styles.value}>
             {t('navigation.systemPanel.region', {
               region: t(`region.${region}.name`),

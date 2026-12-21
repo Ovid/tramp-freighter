@@ -35,8 +35,9 @@ export default {
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
   'navigation.systemPanel.wormholes': 'Wormholes:',
   'navigation.systemPanel.distanceFromSol': 'Distance from Sol:',
+  'navigation.systemPanel.region.label': 'Region:',
   'navigation.systemPanel.region':
-    '{region}: {character}. Cheap here: {cheap}. Dearer: {dear}.',
+    '{region}: {character}. Cheap here: {cheap}. Sells high: {dear}.',
   'navigation.systemPanel.securityLevel': 'Security Level:',
   'navigation.systemPanel.dangerZone':
     '{zone, select, safe {Safe} contested {Contested} dangerous {Dangerous} other {{zone}}}',

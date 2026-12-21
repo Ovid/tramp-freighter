@@ -45,7 +45,13 @@ describe('economy balance', () => {
  * to any entry means a price change reached a starting route. Changing an
  * entry is Ovid's decision (ADR 0020). Sol to Barnard's and Sol to Alpha
  * Centauri electronics and medicine were already guaranteed before regions;
- * regions turned Alpha Centauri to Sol grain from -23 to +18.
+ * regions changed ten entries (before f3d69cd5 → after):
+ * 0->1 medicine 20→50, 0->1 electronics 69→92, 0->4 medicine 45→38,
+ * 1->0 grain −23→18 (the only loss turned guaranteed), 0->1 grain −60→−102,
+ * 0->4 grain −65→−75, 4->0 grain −16→−18, 1->0 medicine −150→−173,
+ * 1->0 electronics −142→−172, 4->0 medicine −184→−157.
+ * Ore, tritium and parts are unchanged; 0->4 electronics +101 is pre-existing.
+ * Medicine is not restricted in the safe zone (only electronics is).
  */
 const STARTING_ROUTE_MARGINS = {
   '0->1 grain': -102,

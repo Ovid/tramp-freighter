@@ -63,6 +63,11 @@ const PENDING_ART = new Set([
   'narrative/scene_region_sirius',
   'narrative/scene_region_eridani',
   'narrative/scene_region_outer_reach',
+  'icon/region_sol_sphere',
+  'icon/region_centauri_cluster',
+  'icon/region_sirius_compact',
+  'icon/region_eridani_federation',
+  'icon/region_outer_reach',
 ]);
 
 describe('portrait assets', () => {

@@ -595,7 +595,6 @@ export type ValidatedSave = VersionedSave & {
   meta: { version: string; timestamp: number };
 };
 
-/** How dangerous a system is; fees and encounter odds key on it */
 /** A cultural region of the map. */
 export type RegionId =
   | 'sol_sphere'
@@ -604,6 +603,7 @@ export type RegionId =
   | 'eridani_federation'
   | 'outer_reach';
 
+/** How dangerous a system is; fees and encounter odds key on it */
 export type DangerZone = 'safe' | 'contested' | 'dangerous';
 
 /**
