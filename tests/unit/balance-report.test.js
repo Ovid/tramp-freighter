@@ -34,7 +34,7 @@ function career(bot, i, overrides = {}) {
  */
 function passing() {
   return Array.from({ length: 10 }, (_, i) => [
-    career('mixed', i, { payoffDay: 130 + i }),
+    career('mixed', i, { payoffDay: BANDS.mixed.payoffMedian[0] + 10 + i }),
     career('courier', i),
     career('trader', i, { payoffDay: 200 + i }),
   ]).flat();
@@ -95,7 +95,9 @@ describe('balance report', () => {
 
   it('fails a mixed bot that pays off too late', () => {
     const results = passing().map((r) =>
-      r.bot === 'mixed' ? { ...r, payoffDay: 190 } : r
+      r.bot === 'mixed'
+        ? { ...r, payoffDay: BANDS.mixed.payoffMedian[1] + 20 }
+        : r
     );
 
     expect(checkBands(summarize(results), BANDS)).toEqual([
