@@ -6,12 +6,16 @@ import {
   bestUnitProfit,
   hasStation,
   jobSpace,
+  sellAll,
   travelDays,
 } from '../balance/planning.js';
 import { mixed } from '../balance/bots/mixed.js';
 import { POLICY } from '../balance/policy.js';
 import { createPriceMemory } from '../balance/price-memory.js';
-import { trader } from '../balance/bots/trader.js';
+import {
+  pickDestination as tradeHeading,
+  trader,
+} from '../balance/bots/trader.js';
 import {
   courier,
   onOneRoute,
@@ -181,13 +185,16 @@ describe('balance bots', () => {
   });
 
   describe('mixed', () => {
-    it('takes a mission only when its pay beats the displaced trade', async () => {
+    it('takes a mission only on its trading trip, for more than the displaced trade', async () => {
       let accepted = 0;
       /** @type {Bot} */
       const bot = {
         ...mixed,
         stationBusiness(game, ctx) {
           const before = new Set(game.getActiveMissions().map((m) => m.id));
+          // The bot sells first; selling here too leaves it nothing to sell
+          sellAll(game);
+          const heading = tradeHeading(game, ctx);
           // Read before business: the bot weighs the trade from here
           const perUnit = (/** @type {number} */ to) =>
             bestUnitProfit(game, ctx.memory, to);
@@ -202,6 +209,7 @@ describe('balance bots', () => {
           for (const job of game.getActiveMissions()) {
             if (before.has(job.id)) continue;
             accepted++;
+            expect(job.requirements.destination).toBe(heading);
             expect(job.rewards.credits ?? 0).toBeGreaterThanOrEqual(
               worth.get(job.id) ?? Infinity
             );

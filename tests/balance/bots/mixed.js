@@ -1,6 +1,7 @@
 /**
- * The skilled mixed operator: takes the jobs worth more than the trade
- * their hold space would carry, and fills the rest of the hold with trade.
+ * The skilled mixed operator: trades like the trader, takes the jobs going
+ * where that trade goes when they pay more than the hold space they take,
+ * and fills the rest of the hold with trade.
  */
 import { doMissions } from './courier.js';
 import {
@@ -79,12 +80,15 @@ export const mixed = {
   name: 'mixed',
   stationBusiness(game, ctx) {
     sellAll(game);
+    // A job rides along on the trip trade would make anyway: one that sends
+    // the ship elsewhere costs its trip, and jobs pay little over that
+    const heading = pickTrade(game, ctx);
     doMissions(
       game,
       (job) =>
+        job.requirements.destination === heading &&
         (job.rewards.credits ?? 0) >=
-        jobSpace(job) *
-          bestUnitProfit(game, ctx.memory, job.requirements.destination)
+          jobSpace(job) * bestUnitProfit(game, ctx.memory, heading)
     );
     upgrade(game, POLICY.TRADING_CAPITAL);
     payCole(game, POLICY.TRADING_CAPITAL);
