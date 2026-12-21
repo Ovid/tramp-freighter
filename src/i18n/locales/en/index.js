@@ -24,6 +24,7 @@ import narrative from './narrative.js';
 import navigation from './navigation.js';
 import npcs from './npcs.js';
 import refuel from './refuel.js';
+import regions from './regions.js';
 import repair from './repair.js';
 import shipStatus from './ship-status.js';
 import stars from './stars.js';
@@ -69,6 +70,7 @@ const EN = {
   ...narrative,
   ...story,
   ...npcs,
+  ...regions,
 };
 export default EN;
 
