@@ -98,7 +98,8 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
         day,
         steadyPrices(
           game.getCurrentSystemPrices(),
-          game.getActiveEventForSystem(here)
+          game.getActiveEventForSystem(here),
+          ctx.memory.get(here)?.prices
         )
       );
       for (const sample of SAMPLE_DAYS) {

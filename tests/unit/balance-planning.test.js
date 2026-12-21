@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
+import { TradingSystem } from '@game/game-trading.js';
 import { bestTrade, nextHop, tripCost } from '../balance/planning.js';
 
 const SOL = 0;
@@ -42,11 +43,16 @@ describe('balance planning', () => {
     expect(memory.visited()).toEqual([SOL]);
   });
 
-  it('takes a market event out of the prices it remembers', () => {
+  it('keeps the pre-event price of an evented good, or forgets it', () => {
+    // The game prices an evented good at its galaxy-wide event price, so
+    // the local steady price can't be backed out of it
     const event = { modifiers: { ore: 1.5 } };
+    const eventOre = TradingSystem.getEventPrice('ore');
 
-    expect(steadyPrices({ ore: 150, grain: 100 }, event)).toEqual({
-      ore: 100,
+    expect(
+      steadyPrices({ ore: eventOre, grain: 100 }, event, { ore: 40, grain: 90 })
+    ).toEqual({ ore: 40, grain: 100 });
+    expect(steadyPrices({ ore: eventOre, grain: 100 }, event)).toEqual({
       grain: 100,
     });
     expect(steadyPrices({ ore: 150 }, null)).toEqual({ ore: 150 });

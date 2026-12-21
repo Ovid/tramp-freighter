@@ -27,17 +27,23 @@ export function createPriceMemory() {
 
 /**
  * Prices with a market event's effect taken out. A captain sees that an
- * event is on but not when it ends, so treats its prices as passing.
+ * event is on but not when it ends, so treats its prices as passing. The
+ * game prices an evented good at one galaxy-wide event price, so its
+ * steady price here can't be read back out of it: the price remembered
+ * before the event stands, and a good with none is left out.
  *
  * @param {Readonly<Prices>} prices
  * @param {{ modifiers: Readonly<Record<string, number>> }|null|undefined} event
+ * @param {Readonly<Prices>} [before] - Prices remembered here before
  * @returns {Prices}
  */
-export function steadyPrices(prices, event) {
+export function steadyPrices(prices, event, before = {}) {
   return Object.fromEntries(
-    Object.entries(prices).map(([good, price]) => [
-      good,
-      Math.round(price / (event?.modifiers[good] ?? 1)),
-    ])
+    Object.entries(prices).flatMap(([good, price]) => {
+      const evented = (event?.modifiers[good] ?? 1) !== 1;
+      if (!evented) return [[good, price]];
+      const old = before[good];
+      return old === undefined ? [] : [[good, old]];
+    })
   );
 }
