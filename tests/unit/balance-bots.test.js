@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 import { createRealGame } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
-import { hasStation, travelDays } from '../balance/planning.js';
+import {
+  bestUnitProfit,
+  hasStation,
+  jobSpace,
+  travelDays,
+} from '../balance/planning.js';
+import { mixed } from '../balance/bots/mixed.js';
 import { POLICY } from '../balance/policy.js';
 import { createPriceMemory } from '../balance/price-memory.js';
 import { trader } from '../balance/bots/trader.js';
@@ -171,6 +177,41 @@ describe('balance bots', () => {
       game.setCredits(POLICY.TRADING_CAPITAL + cost);
       trader.stationBusiness(game, ctx);
       expect(game.getShip().upgrades).toEqual(['expanded_hold']);
+    });
+  });
+
+  describe('mixed', () => {
+    it('takes a mission only when its pay beats the displaced trade', async () => {
+      let accepted = 0;
+      /** @type {Bot} */
+      const bot = {
+        ...mixed,
+        stationBusiness(game, ctx) {
+          const before = new Set(game.getActiveMissions().map((m) => m.id));
+          // Read before business: the bot weighs the trade from here
+          const perUnit = (/** @type {number} */ to) =>
+            bestUnitProfit(game, ctx.memory, to);
+          const board = game.refreshMissionBoard();
+          const worth = new Map(
+            board.map((job) => [
+              job.id,
+              jobSpace(job) * perUnit(job.requirements.destination),
+            ])
+          );
+          mixed.stationBusiness(game, ctx);
+          for (const job of game.getActiveMissions()) {
+            if (before.has(job.id)) continue;
+            accepted++;
+            expect(job.rewards.credits ?? 0).toBeGreaterThanOrEqual(
+              worth.get(job.id) ?? Infinity
+            );
+          }
+        },
+      };
+
+      await runCareer({ seed: 'mixed-1', bot, maxDays: 90 });
+
+      expect(accepted).toBeGreaterThan(0);
     });
   });
 });

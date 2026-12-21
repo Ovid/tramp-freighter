@@ -27,9 +27,33 @@ export function tripCost(game, toSystem) {
 }
 
 /**
- * The most profitable good to carry from here to `toSystem`, at the price
- * last seen there, after Cole's lien. Goods restricted there are skipped:
- * an inspection would take them.
+ * Per-unit profit of each good carried from here to `toSystem`, at the
+ * price last seen there, after Cole's lien. Goods restricted there are
+ * skipped: an inspection would take them.
+ *
+ * @param {Game} game
+ * @param {PriceMemory} memory
+ * @param {number} toSystem
+ * @returns {{ good: string, price: number, perUnit: number }[]} Empty for a
+ *   system never seen
+ */
+function unitProfits(game, memory, toSystem) {
+  const there = memory.get(toSystem)?.prices;
+  if (!there) return [];
+  const keep = 1 - game.getDebtInfo().lienRate;
+  const zone = game.getDangerZone(toSystem);
+  return Object.entries(game.getCurrentSystemPrices()).flatMap(
+    ([good, price]) => {
+      const sell = there[good];
+      if (sell === undefined || !(price > 0)) return [];
+      if (isRestrictedGood(good, zone, toSystem)) return [];
+      return [{ good, price, perUnit: sell * keep - price }];
+    }
+  );
+}
+
+/**
+ * The most profitable cargo to carry from here to `toSystem`
  *
  * @param {Game} game
  * @param {PriceMemory} memory
@@ -39,23 +63,39 @@ export function tripCost(game, toSystem) {
  * @returns {Trade|null} null when nothing known makes a profit
  */
 export function bestTrade(game, memory, toSystem, budget, space) {
-  const there = memory.get(toSystem)?.prices;
-  if (!there) return null;
-  const keep = 1 - game.getDebtInfo().lienRate;
-  const zone = game.getDangerZone(toSystem);
   /** @type {Trade|null} */
   let best = null;
-  for (const [good, price] of Object.entries(game.getCurrentSystemPrices())) {
-    const sell = there[good];
-    if (sell === undefined || !(price > 0)) continue;
-    if (isRestrictedGood(good, zone, toSystem)) continue;
+  for (const { good, price, perUnit } of unitProfits(game, memory, toSystem)) {
     const qty = Math.min(Math.floor(budget / price), space);
-    const profit = Math.floor((sell * keep - price) * qty);
+    const profit = Math.floor(perUnit * qty);
     if (qty > 0 && profit > 0 && profit > (best?.profit ?? 0)) {
       best = { good, qty, profit };
     }
   }
   return best;
+}
+
+/**
+ * The best known profit per cargo unit from here to `toSystem`, 0 if none
+ *
+ * @param {Game} game
+ * @param {PriceMemory} memory
+ * @param {number} toSystem
+ */
+export function bestUnitProfit(game, memory, toSystem) {
+  return Math.max(
+    0,
+    ...unitProfits(game, memory, toSystem).map(({ perUnit }) => perUnit)
+  );
+}
+
+/**
+ * Cargo units a job takes: its freight, or its passengers' berths
+ *
+ * @param {import('@game/state/game-state').Mission} job
+ */
+export function jobSpace(job) {
+  return job.missionCargo?.quantity ?? job.requirements.cargoSpace ?? 0;
 }
 
 /**
@@ -108,4 +148,18 @@ export function sellAll(game) {
     const stack = cargo[i];
     if (stack && !stack.missionId) game.sellGood(i, stack.qty);
   }
+}
+
+/**
+ * @param {number} fromSystem
+ * @param {number} toSystem
+ * @returns {number} Jumps on the shortest route; Infinity without one
+ */
+export function hops(fromSystem, toSystem) {
+  return (
+    getWormholeGraph(STAR_DATA, WORMHOLE_DATA).getShortestPath(
+      fromSystem,
+      toSystem
+    )?.hops ?? Infinity
+  );
 }

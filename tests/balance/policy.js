@@ -34,6 +34,8 @@ export const POLICY = {
   /** Credits the trader keeps for buying cargo before paying Cole or upgrading */
   TRADING_CAPITAL: 10000,
   /** Upgrades the trading bots buy, in order */
+  /** The mixed bot heads straight for a job with less spare time than this */
+  DEADLINE_SLACK_DAYS: 3,
   UPGRADES: ['expanded_hold', 'efficient_drive'],
 };
 

@@ -21,7 +21,7 @@ const plans = new WeakMap();
  *
  * @param {Game} game
  */
-function budget(game) {
+export function budget(game) {
   return Math.max(0, game.getPlayer().credits - upkeep(game));
 }
 
@@ -33,7 +33,7 @@ function budget(game) {
  * @param {Ctx} ctx
  * @returns {number}
  */
-function pickDestination(game, ctx) {
+export function pickDestination(game, ctx) {
   const here = game.getCurrentSystem().id;
   const neighbours = game.getConnectedSystems(here);
   const stations = neighbours.filter(hasStation).sort((a, b) => a - b);
@@ -60,14 +60,17 @@ function pickDestination(game, ctx) {
   return fallback;
 }
 
+/** @typedef {(game: Game, ctx: Ctx) => number} Pick */
+
 /**
- * Plans the next jump and buys the best known cargo for it
+ * Plans the next jump with `pick` and buys the best known cargo for it
  *
  * @param {Game} game
  * @param {Ctx} ctx
+ * @param {Pick} pick
  */
-function tradeAtStation(game, ctx) {
-  const to = pickDestination(game, ctx);
+export function tradeAtStation(game, ctx, pick) {
+  const to = pick(game, ctx);
   plans.set(ctx, { from: game.getCurrentSystem().id, to });
   const trade = bestTrade(
     game,
@@ -84,12 +87,25 @@ function tradeAtStation(game, ctx) {
 }
 
 /**
+ * Where the cargo bought here was bought for; `pick` again when the ship
+ * did no business here (no station)
+ *
+ * @param {Game} game
+ * @param {Ctx} ctx
+ * @param {Pick} pick
+ */
+export function plannedDestination(game, ctx, pick) {
+  const plan = plans.get(ctx);
+  return plan?.from === game.getCurrentSystem().id ? plan.to : pick(game, ctx);
+}
+
+/**
  * Buys the next upgrade in POLICY.UPGRADES while it leaves `capital`
  *
  * @param {Game} game
  * @param {number} capital
  */
-function upgrade(game, capital) {
+export function upgrade(game, capital) {
   for (const id of POLICY.UPGRADES) {
     if (game.getShip().upgrades.includes(id)) continue;
     const { cost } = game.getUpgradeDefinition(id);
@@ -105,12 +121,9 @@ export const trader = {
     sellAll(game);
     upgrade(game, POLICY.TRADING_CAPITAL);
     payCole(game, POLICY.TRADING_CAPITAL);
-    tradeAtStation(game, ctx);
+    tradeAtStation(game, ctx, pickDestination);
   },
   chooseDestination(game, ctx) {
-    const plan = plans.get(ctx);
-    return plan?.from === game.getCurrentSystem().id
-      ? plan.to
-      : pickDestination(game, ctx);
+    return plannedDestination(game, ctx, pickDestination);
   },
 };

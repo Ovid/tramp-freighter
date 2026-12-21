@@ -102,7 +102,7 @@ export function rankJobs(game, jobs) {
  * @param {Game} game
  * @param {(job: Mission) => boolean} accept
  */
-function doMissions(game, accept) {
+export function doMissions(game, accept) {
   for (const job of game.getCompletableMissions()) game.completeMission(job.id);
   const board = game.refreshMissionBoard();
   for (;;) {
