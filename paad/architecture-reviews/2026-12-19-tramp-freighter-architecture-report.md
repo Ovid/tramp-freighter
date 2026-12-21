@@ -408,6 +408,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   The changes are mostly additive. Structural only.
 - **Evidence:** `src/game/constants.js`, `src/game/state/game-state.d.ts`, `src/game/state/capabilities.js` (`git log` counts)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `capabilities.js` is gone: each manager declares its own `*Capabilities` typedef, and `tests/unit/capabilities-colocated.test.js` fails on a `*Capabilities` type named through `import()` or declared outside a manager file. The ownership model and slice table moved to `DEVELOPMENT.md`. `constants.js` is split into eight domain files under `src/game/constants/` (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`, `game`), with no barrel, so a change to one domain's rules reaches only that domain's importers. `game-state.d.ts` was not split: it is type-only, so a split would churn its importers for readability alone. `game.js` is the file most likely to become the next catch-all; no test pins the list of files.
+- **Status date:** 2026-12-21
+- **Status commit:** 323a1dca (part 1, capabilities), 05e8a6f3 (part 2, constants)
 
 ### [F-25] Path aliases are declared in several places with no sync test
 - **Category:** 22 Configuration sprawl
