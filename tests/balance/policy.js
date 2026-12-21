@@ -29,8 +29,9 @@ export const POLICY = {
   FUEL_JUMPS: 2,
   /** A critical system is lifted this far above the critical line first */
   CRITICAL_MARGIN: 5,
-  /** Credits the courier keeps for fuel and repairs before paying Cole */
-  COURIER_RESERVE: 2000,
+  /** Credits the courier keeps before paying Cole: with less, any setback
+   * forces a draw, and each draw's heat raises the lien on all its pay */
+  COURIER_RESERVE: 10000,
   /** Credits the trader keeps for buying cargo before paying Cole or upgrading */
   TRADING_CAPITAL: 10000,
   /** The mixed bot heads straight for a job with less spare time than this */

@@ -162,6 +162,16 @@ describe('balance harness', () => {
     expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
   });
 
+  it('leaves the courier a cushion that keeps it from borrowing', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.setCredits(15000);
+
+    payCole(game, POLICY.COURIER_RESERVE);
+
+    // Below this, every setback meant a draw from Cole, and his heat spiral
+    expect(game.getPlayer().credits).toBeGreaterThanOrEqual(10000);
+  });
+
   it('drains a narrative chain', () => {
     const game = createRealGame({ seed: 'b1' });
     const last = { text: 'Done', next: null };
