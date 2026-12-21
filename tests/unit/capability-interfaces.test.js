@@ -24,6 +24,15 @@ describe('Capability interface completeness', () => {
     ownershipSource = readFileSync('DEVELOPMENT.md', 'utf-8');
   });
 
+  function typedefBlock(name) {
+    const startIdx = capabilitiesSource.indexOf(`@typedef {Object} ${name}`);
+    expect(startIdx, `Missing typedef: ${name}`).toBeGreaterThan(-1);
+    return capabilitiesSource.slice(
+      startIdx,
+      capabilitiesSource.indexOf('*/', startIdx)
+    );
+  }
+
   it('documents all 20 domain manager capability typedefs', () => {
     const expectedTypedefs = [
       'CombatCapabilities',
@@ -56,6 +65,14 @@ describe('Capability interface completeness', () => {
     }
   });
 
+  // The manager files are joined into one string, so a block that ran to the
+  // next @typedef took in class bodies whose calls satisfied the checks below
+  it('reads each typedef block only up to the end of its comment', () => {
+    for (const name of ['TradingCapabilities', 'RefuelCapabilities']) {
+      expect(typedefBlock(name)).not.toContain('this.capabilities');
+    }
+  });
+
   it('documents state ownership table', () => {
     expect(ownershipSource).toContain('State slice ownership');
     expect(ownershipSource).toContain('ShipManager');
@@ -82,16 +99,7 @@ describe('Capability interface completeness', () => {
     ];
 
     for (const name of typedefNames) {
-      // Find the typedef block (from @typedef to the next @typedef or end)
-      const startIdx = capabilitiesSource.indexOf(`@typedef {Object} ${name}`);
-      expect(startIdx, `Missing typedef: ${name}`).toBeGreaterThan(-1);
-
-      // Find the end of this typedef block
-      const nextTypedef = capabilitiesSource.indexOf('@typedef', startIdx + 1);
-      const block =
-        nextTypedef > -1
-          ? capabilitiesSource.slice(startIdx, nextTypedef)
-          : capabilitiesSource.slice(startIdx);
+      const block = typedefBlock(name);
 
       expect(block, `${name} missing emit`).toContain('emit');
       expect(block, `${name} missing markDirty`).toContain('markDirty');
@@ -104,28 +112,12 @@ describe('Capability interface completeness', () => {
     'RefuelCapabilities',
     'InfoBrokerCapabilities',
   ])('%s has markDirty but not necessarily emit', (name) => {
-    const startIdx = capabilitiesSource.indexOf(`@typedef {Object} ${name}`);
-    expect(startIdx).toBeGreaterThan(-1);
-    const nextTypedef = capabilitiesSource.indexOf('@typedef', startIdx + 1);
-    const block =
-      nextTypedef > -1
-        ? capabilitiesSource.slice(startIdx, nextTypedef)
-        : capabilitiesSource.slice(startIdx);
-    expect(block).toContain('markDirty');
+    expect(typedefBlock(name)).toContain('markDirty');
   });
 
   // DialogueCapabilities and EventEngineCapabilities intentionally omit
   // markDirty — they are read-only or emit-only managers
   it('DialogueCapabilities has emit but not necessarily markDirty', () => {
-    const startIdx = capabilitiesSource.indexOf(
-      '@typedef {Object} DialogueCapabilities'
-    );
-    expect(startIdx).toBeGreaterThan(-1);
-    const nextTypedef = capabilitiesSource.indexOf('@typedef', startIdx + 1);
-    const block =
-      nextTypedef > -1
-        ? capabilitiesSource.slice(startIdx, nextTypedef)
-        : capabilitiesSource.slice(startIdx);
-    expect(block).toContain('emit');
+    expect(typedefBlock('DialogueCapabilities')).toContain('emit');
   });
 });
