@@ -35,8 +35,9 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
 | 7 | [Stars](#tier-7-stars) | 9 | **Done.** 135 stars, but only 9 spectral classes. |
 | 8 | [Achievements](#tier-8-achievements) | 6 | **Done.** These are collectibles. A badge makes them feel worth collecting. |
+| 9 | [Cultural regions](#tier-9-cultural-regions) | 9 | **Not done: art pending.** Code ships first; the panel and events show no image until the files land. |
 
-That comes to **91 new images**, plus Tier 0, which needs code but no art.
+That comes to **100 new images**, plus Tier 0, which needs code but no art.
 
 ### Image kinds
 
@@ -837,6 +838,101 @@ These echo Captain Vasquez's route patches.
 | `survival` | green | Rookie Pilot → Void Walker (jumps made) | A round patch with a small freighter diving into a wormhole swirl. |
 | `danger` | red | Survivor → Unkillable (encounters survived) | A round patch with a cracked hull plate and a skull shape. |
 | `moral` | green | Picking Sides → Legend (karma) | A round patch with a balance scale, one side light and one side dark. |
+
+---
+
+## Tier 9: cultural regions
+
+**Status: not done (art pending).** The code ships first. None of the 9
+images exists yet. Where the code uses them:
+
+- **Icons:** `SystemPanel.jsx`, the region row, shows the emblem at 48 px
+  (`portraitStyles.portraitThumb`) beside the region's name. Until the file
+  lands the row shows no emblem.
+- **Scenes:** `narrative-events.js`, the `dock_region_*` events, one first-dock
+  event per region. Sol's event reuses `encounter/inspection`, so it needs no
+  new image.
+- **Asset test:** `tests/unit/portrait-assets.test.js` lists the four scenes in
+  `PENDING_ART`. Each entry is skipped and asserted still missing, so the
+  suite fails when a file lands until you delete its line from the set.
+
+Five regions: Sol Sphere is the crowded, regulated core with the big labs;
+the Centauri Cluster is frontier farms; the Sirius Compact is wealthy and
+buys longevity; the Eridani Federation is union yards, where industry burns
+fuel; the Outer Reach is frontier fuel, where things keep breaking.
+
+### Region emblems
+
+All are **icons**, tinted **green**, paths `icon/region_<id>`. Each is a
+badge-like emblem, one object, in the same camera angle as the Tier 6 icons.
+The text-free rule applies: no letters on the emblem.
+
+| Id | Prompt |
+|---|---|
+| `sol_sphere` | A round brass seal of a small sun inside a ring of concentric orbits, stamped like a customs permit. |
+| `centauri_cluster` | A wooden harvest crest: three sheaves of grain bound over a pair of close twin stars. |
+| `sirius_compact` | A polished gilt medallion of a bright star over a stack of coins, with a ribbon. |
+| `eridani_federation` | A scuffed steel union badge: a gear crossed with a wrench, with a hard hat on top. |
+| `outer_reach` | A battered, dented tin tag with a single crooked star scratched into it and a loose bolt. |
+
+### Region dock scenes
+
+All are **scenes**, tinted **green**, paths `narrative/scene_region_<id>`.
+They are the art for the first-dock events in `narrative.js` (keys
+`dock_region_*`). No person is shown (see Scenes with a person in them).
+
+#### Centauri Cluster
+
+- **File:** `images/narrative/scene_region_centauri.png`
+- **Canon:** "The Centauri Cluster runs on harvest. A long table is set on
+  the dock apron, loaded with fresh bread and tubers." A farmer says: "Sit.
+  Eat. Nobody trades hungry out here."
+- **Signature detail:** a long rough table of bread and tubers on the dock
+  apron, beside a docked freighter.
+- **Prompt:** A long rough wooden table set on the apron of a frontier space
+  dock, loaded with loaves of fresh bread, baskets of tubers and steaming
+  bowls. A battered freighter waits behind it and crop domes glow in the
+  distance.
+
+#### Sirius Compact
+
+- **File:** `images/narrative/scene_region_sirius.png`
+- **Canon:** "Sirius Compact money has a way of turning every dock into a
+  party. Tonight it is a gala, glass in every hand." A steward says: "The
+  Compact toasts all visitors. Do join us."
+- **Signature detail:** a rich gala on the dock, with a single scuffed
+  trader's boot at the edge of the polished floor.
+- **Prompt:** A glittering gala on a space dock: a polished floor, a long
+  table of champagne flutes and silver trays, chandeliers and a banner of a
+  bright star. At the edge of the floor, a lone scuffed work boot and a
+  grimy cargo crate look out of place. No people.
+
+#### Eridani Federation
+
+- **File:** `images/narrative/scene_region_eridani.png`
+- **Canon:** "Union pickets ring the yard gate. They are not blocking it
+  exactly, just standing very close." A picket says: "Federation yards are
+  on a work stoppage. Respect the line, spacer."
+- **Signature detail:** a row of picket signs (blank) and hard hats at the
+  shipyard gate.
+- **Prompt:** The gate of a big orbital shipyard, with a row of blank picket
+  signs on sticks and hard hats set along a painted line on the deck, as if
+  a crowd had just stepped back. Cranes and a half-built hull loom behind,
+  idle.
+
+#### Outer Reach
+
+- **File:** `images/narrative/scene_region_outer_reach.png`
+- **Canon:** "Nobody in the Outer Reach asks what you carry. A man leans on a
+  crate by your airlock, hands visible." He says: "Got a thing needs moving.
+  Don't ask what. Don't ask who."
+- **Signature detail:** a shadowed figure by a crate at the airlock. Show him
+  only as a silhouette. He is a **variant of a background figure**: use the
+  scene prompt and drop `person` from the negative prompt.
+- **Prompt:** A dim, patched-up airlock corridor on a frontier dock, with a
+  sparking conduit and a leaking pipe. A figure in a long coat is a dark
+  silhouette, leaning on a plain crate beside the hatch, hands open and
+  visible.
 
 ---
 

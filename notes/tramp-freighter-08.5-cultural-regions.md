@@ -1,3 +1,5 @@
+> **Current design:** `docs/superpowers/specs/2026-12-21-cultural-regions-design.md`. This note is the older draft.
+
 # Tramp Freighter Blues - Spec 08.5: Cultural Regions
 
 **Foundation:** Spec 07 (Endgame)
