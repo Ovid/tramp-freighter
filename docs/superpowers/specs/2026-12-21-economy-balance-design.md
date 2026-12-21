@@ -22,8 +22,9 @@ missions dominate. We re-measured on current code (commit `329e865a`):
   | One legal cargo mission | 193 | 479 | 777 |
   | Debt interest | | ~100 | |
 
-  These figures exclude the price drop when selling into one market, so real
-  trading is worse still.
+  These figures exclude the price drop when selling into one market and
+  Cole's lien (5% of gross sale revenue while in debt, which takes a median
+  37% of the best per-unit spread), so real trading is worse still.
 
 Cause: cargo-run pay is a flat fee (`CARGO_RUN_BASE_FEE`), unconnected to
 prices or costs. On 2 March the stated target was "a mission-only player
@@ -107,10 +108,13 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
   distress calls and mechanical failures; ignore the Tanaka quest except
   where it blocks play. Exceptions are logged. *(Exact thresholds: builder's
   call; keep them in one place.)*
-- **Price knowledge:** a bot knows the current station's prices and the
-  prices the game recorded for systems it has visited (the game already
-  records visited prices). It never reads prices for unvisited systems or
-  future days. No buying intel in this version.
+- **Price knowledge:** a bot knows the current station's prices and its own
+  record of the prices it saw at each station when it last docked there. It
+  does not plan from the game's `priceKnowledge`, which re-prices every
+  visited system daily (`recalculatePricesForKnownSystems`), in effect a free
+  live feed that the backlog treats as a bug. So the bands stay valid whether
+  or not that is fixed. It never reads prices for unvisited systems or future
+  days. No buying intel in this version.
 - **Debt policy (all bots):** pay Cole down whenever credits exceed a working
   reserve (trading capital for trading bots, fuel+repair money for the
   courier).
@@ -154,10 +158,14 @@ the balance harness, not game constants.
 
 ### 5. Retuning (the knobs)
 
-- **Price gaps:** raise `ECONOMY_CONFIG.TECH_MODIFIER_INTENSITY` and/or
-  `TEMPORAL_AMPLITUDE`. Base prices, tech biases and `MARKET_CAPACITY` stay
-  unless the bots show they must move. Expect roughly 1.5–2× wider gaps;
-  the bots decide.
+- **Price gaps:** raise `ECONOMY_CONFIG.TECH_MODIFIER_INTENSITY` only.
+  `TEMPORAL_AMPLITUDE` is not a widening knob: on current code, raising it
+  from 0.15 to 0.25 moves the median best neighbour spread from ₡31 to ₡32
+  but the median per-jump price move from 8% to 13% (p90 16% → 28%), and
+  planned trades that lose on arrival from 13% to 17%. It adds noise, not
+  signal. It may be *lowered* if the bots show drift hurts planned trades.
+  Base prices, tech biases and `MARKET_CAPACITY` stay unless the bots show
+  they must move. Expect roughly 1.5–2× wider gaps; the bots decide.
 - **Cargo-run pay becomes cost-based**, replacing the flat base fee:
   `reward = ceil((routeFuelCost + routeDockingFees + transitDays ×
   dailyInterestShare) × markup × dangerMultiplier × saturation)`, with an
@@ -170,7 +178,9 @@ the balance harness, not game constants.
     shouldn't reward staying in debt).
   - `markup` is set so one mission alone roughly breaks even and three
     stacked on one route leave a modest surplus. That surplus is the
-    "afloat" margin and rewards planning.
+    "afloat" margin and rewards planning. "Breaks even" is measured after
+    Cole's lien at `STARTING_LIEN_RATE`, which is withheld from mission
+    pay as well as trade revenue.
   - `HOP_MULTIPLIERS` likely become unnecessary since costs already scale
     with route length; builder's call whether to keep a small bonus.
 - **Passenger fares:** same cost-based floor in place of
@@ -188,14 +198,19 @@ the balance harness, not game constants.
 
 Property/unit tests computed from the pricing and mission-pay functions,
 sweeping every station-to-station wormhole jump over the 30-day price cycle
-(the measurement in "Why"):
+(the measurement in "Why"). Trade revenue and mission pay are both net of
+Cole's lien at `STARTING_LIEN_RATE`, so the tests measure the game the bots
+play:
 
-- Median best-neighbour trade profit after fuel and docking, at 5,000
+- Median best-neighbour trade profit after fuel, docking and lien, at 5,000
   credits, is positive.
 - Median one-mission net pay per day is below median best-neighbour trade at
   20,000 credits.
 - Median one-mission net pay per day is between 0 and a small ceiling
   (afloat, not rich).
+- Median per-jump price move at the destination (departure day to arrival
+  day) stays below a set share of the median best-neighbour spread, so a
+  later change can't trade signal for noise.
 
 Thresholds are set from the final tuned values with a margin, so they catch
 drift without breaking on noise.

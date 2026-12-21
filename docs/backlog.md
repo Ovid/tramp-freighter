@@ -116,6 +116,15 @@ damp the daily drift, or make rumours describe events that last the trip.
 
 Found during UAT on 2026-11-30.
 
+Update 2026-12-21: re-measured on `329e865a` across every wormhole edge and
+day of the 30-day cycle, with no events or saturation. The median per-jump move
+is 8% (p90 16%), the median best neighbour spread is ₡31, and 13% of trades
+planned on known prices lose on arrival. That is not a coin flip, so the
+figures above were one session's tail. Events and saturation, not measured
+here, may still push it there. The economy balance spec
+(`docs/superpowers/specs/2026-12-21-economy-balance-design.md`) keeps
+`TEMPORAL_AMPLITUDE` out of its widening knobs and may lower it.
+
 ## Hidden-compartment cargo is missing from the jump warnings
 
 The system panel and the Jump Warning list the hold cargo customs would seize
@@ -636,3 +645,11 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+
+## Cole's lien takes a large share of trade profit
+
+While the player is in debt, Cole withholds `STARTING_LIEN_RATE` (5%, up to 20% with heat) of **gross** revenue on every sale (`src/game/state/managers/trading.js`, `applyTradeWithholding`) and on mission pay (`src/game/state/managers/mission.js`). Measured on `329e865a`: at 5% it takes a median 37% of the best per-unit neighbour spread, and more than the whole spread at p90 (159%). Missions lose only 5% of their pay, so the lien tilts the early game towards missions, against the intent that trading pays from day one.
+
+Out of scope for the economy balance spec, which leaves debt terms alone. If its bots can't make trading pay at 5,000 credits with a light touch, consider charging the lien on profit, or lowering the starting rate, before widening prices further.
+
+Found in pushback on the economy balance spec (2026-12-21).
