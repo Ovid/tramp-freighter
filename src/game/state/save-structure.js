@@ -1,8 +1,5 @@
-import {
-  KARMA_CONFIG,
-  PIRATE_PHASE_CHOICES,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { missionText, passengerLine } from '@game/mission-text.js';

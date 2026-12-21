@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
-import { NPC_BENEFITS_CONFIG, REPAIR_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 
 const RODRIGUEZ = 'rodriguez_procyon';
 const FRIENDLY_REP = 30;

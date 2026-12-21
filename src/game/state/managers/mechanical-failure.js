@@ -1,4 +1,4 @@
-import { FAILURE_CONFIG } from '@game/constants.js';
+import { FAILURE_CONFIG } from '@game/constants/danger.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getLuckyNegateChance } from '@game/utils/ship-effects.js';

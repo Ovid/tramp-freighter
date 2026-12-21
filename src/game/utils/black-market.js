@@ -1,4 +1,5 @@
-import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { BLACK_MARKET_CONFIG } from '@game/constants/economy.js';
 
 /**
  * The price multiplier a fence pays, or null when outlaws don't know the

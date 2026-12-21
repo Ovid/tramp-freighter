@@ -4,10 +4,8 @@ import {
   InformationBroker,
   rumorText,
 } from '../../src/game/game-information-broker.js';
-import {
-  INTELLIGENCE_CONFIG,
-  ENDGAME_CONFIG,
-} from '../../src/game/constants.js';
+import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 
 describe('InformationBroker coverage', () => {
   const starData = [

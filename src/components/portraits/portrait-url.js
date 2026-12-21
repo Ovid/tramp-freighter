@@ -1,8 +1,6 @@
-import {
-  COMMODITY_TYPES,
-  MISSION_CARGO_TYPES,
-  THREAT_ESCALATION_DEFAULT,
-} from '@game/constants.js';
+import { THREAT_ESCALATION_DEFAULT } from '@game/constants/danger.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 
 /** @type {ReadonlySet<string>} */

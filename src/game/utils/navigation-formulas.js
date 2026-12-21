@@ -1,4 +1,5 @@
-import { FUEL_PRICING_CONFIG, NAVIGATION_CONFIG } from '@game/constants.js';
+import { FUEL_PRICING_CONFIG } from '@game/constants/economy.js';
+import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 
 /**
  * Calculate distance from Sol to a star system

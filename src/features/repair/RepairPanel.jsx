@@ -1,11 +1,8 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  NPC_BENEFITS_CONFIG,
-  REPAIR_CONFIG,
-  SHIP_CONFIG,
-} from '@game/constants';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
+import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { starName } from '@game/utils/display-names.js';

@@ -3,8 +3,8 @@ import { generatePassengerMission } from '../../src/game/mission-generator.js';
 import {
   PASSENGER_CONFIG,
   MISSION_CONFIG,
-  COMMODITY_TYPES,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 

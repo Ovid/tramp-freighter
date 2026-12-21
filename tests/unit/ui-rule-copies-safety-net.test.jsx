@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { PirateEncounterPanel } from '@features/danger/PirateEncounterPanel.jsx';
 import { DistressCallPanel } from '@features/danger/DistressCallPanel.jsx';
-import { DISTRESS_CONFIG } from '@game/constants.js';
+import { DISTRESS_CONFIG } from '@game/constants/danger.js';
 import { t } from '@i18n/index.js';
 import { createRealGame } from '../test-utils.js';
 import { createWrapper } from '../react-test-utils.jsx';

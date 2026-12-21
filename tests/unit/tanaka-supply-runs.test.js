@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  TANAKA_SUPPLY_CONFIG,
-  ENDGAME_CONFIG,
-} from '../../src/game/constants.js';
+import { TANAKA_SUPPLY_CONFIG } from '../../src/game/constants/missions.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { createTestGame } from '../test-utils.js';
 import {
   buildDialogueContext,

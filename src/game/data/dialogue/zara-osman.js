@@ -11,9 +11,11 @@
 import {
   ECONOMY_CONFIG,
   INTELLIGENCE_CONFIG,
+} from '@game/constants/economy.js';
+import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';

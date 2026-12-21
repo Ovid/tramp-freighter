@@ -1,5 +1,6 @@
 import { useGame } from '@context/GameContext.jsx';
-import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { FAILURE_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';

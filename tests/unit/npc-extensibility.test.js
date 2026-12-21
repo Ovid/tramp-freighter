@@ -10,7 +10,7 @@ import {
 } from '../../src/game/data/dialogue-trees.js';
 import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { ALPHA_CENTAURI_SYSTEM_ID } from '../../src/game/constants.js';
+import { ALPHA_CENTAURI_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 

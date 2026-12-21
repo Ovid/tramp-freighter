@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { translatorFor } from '@i18n/index.js';
 import FR from '@i18n/locales/fr/index.js';
 

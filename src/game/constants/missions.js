@@ -1,0 +1,181 @@
+/**
+ * Mission rules: mission and passenger tuning, mission and story cargo,
+ * and Tanaka's supply quest.
+ */
+
+/**
+ * Mission System Configuration
+ */
+export const MISSION_CONFIG = {
+  MAX_ACTIVE: 3,
+  BOARD_SIZE: 6,
+  DEADLINE_BUFFER_DAYS: 3,
+  REWARD_MARKUP: 0.3,
+  CARGO_RUN_BASE_FEE: 2500,
+  CARGO_RUN_ILLEGAL_BASE_FEE: 4000,
+  CARGO_RUN_LEGAL_QUANTITY: { MIN: 5, MAX: 15 },
+  CARGO_RUN_ILLEGAL_QUANTITY: { MIN: 5, MAX: 10 },
+  CARGO_RUN_ZONE_ILLEGAL_CHANCE: {
+    safe: 0.15,
+    contested: 0.5,
+    dangerous: 0.75,
+  },
+  HOP_MULTIPLIERS: [1.0, 1.05, 1.35, 1.75],
+  DANGER_MULTIPLIERS: { safe: 1.0, contested: 1.05, dangerous: 1.3 },
+  MAX_MISSION_HOPS: 3,
+  MIN_BOARD_SIZE: 1,
+  SATURATION_WINDOW_DAYS: 30,
+  SATURATION_PENALTY_PER_RUN: 0.25,
+  SATURATION_FLOOR: 0.25,
+  SATURATION_MAX_HISTORY: 50,
+  // A failed job keeps the giving station's board closed this long. Days pass
+  // only on jumps (4.6 on average), so a shorter ban would rarely be met.
+  BOARD_BAN_DAYS: 30,
+  // Share of a job's listed pay charged for abandoning it
+  ABANDON_FEE_RATE: 0.1,
+  PASSENGER_BASE_FEE: 1000,
+  PASSENGER_PREMIUM: 1.25,
+  PASSENGER_MARGIN_FLOOR: 50,
+  FEASIBILITY_WARNING_THRESHOLD: 0.7,
+  PASSENGER_BOARD_CHANCE: 0.3, // Share of board slots that are passenger missions
+  // Mission IDs end in a seeded number below this, so same-day missions differ
+  ID_SUFFIX_RANGE: 10000,
+  PRIORITY_MISSION: {
+    TRADER_REP_THRESHOLD: 30,
+    CIVILIAN_REP_THRESHOLD: 30,
+    REWARD_MULTIPLIER: 1.2,
+    BOARD_CHANCE: 0.3,
+  },
+};
+
+/**
+ * Tanaka Research Supply Run Configuration
+ */
+export const TANAKA_SUPPLY_CONFIG = {
+  QUANTITY: 5,
+  REP_GAIN: 3,
+  COOLDOWN_DAYS: 7,
+  GOODS: ['electronics', 'medicine'],
+};
+
+export const MISSION_CARGO_TYPES = /** @type {const} */ ({
+  legal: ['registered_freight', 'diplomatic_pouches', 'scientific_samples'],
+  illegal: ['unmarked_crates', 'prohibited_tech', 'black_market_goods'],
+});
+
+// Goods that only a story job carries: Cole's courier favor
+export const STORY_CARGO_TYPES = /** @type {const} */ (['sealed_package']);
+
+/**
+ * Passenger Mission Configuration
+ */
+export const PASSENGER_CONFIG = {
+  INITIAL_SATISFACTION: 50,
+  // A wealthy tip is this share of the fare at 100% satisfaction, scaled down
+  // linearly with satisfaction.
+  WEALTHY_TIP_FARE_SHARE: 0.5,
+  // Chance per dock of a wealthy tip at 100% satisfaction, likewise scaled.
+  WEALTHY_TIP_MAX_CHANCE: 0.5,
+
+  TYPES: {
+    refugee: {
+      urgency: 'high',
+      cargoSpace: 1,
+      lineCount: 2,
+      satisfactionWeights: { speed: 0.8, comfort: 0.2 },
+    },
+    business: {
+      urgency: 'medium',
+      cargoSpace: 2,
+      lineCount: 2,
+      satisfactionWeights: { speed: 0.6, comfort: 0.4 },
+    },
+    wealthy: {
+      urgency: 'low',
+      cargoSpace: 3,
+      lineCount: 2,
+      satisfactionWeights: { speed: 0.3, comfort: 0.7 },
+    },
+    scientist: {
+      urgency: 'medium',
+      cargoSpace: 2,
+      lineCount: 2,
+      satisfactionWeights: { speed: 0.5, comfort: 0.3, safety: 0.2 },
+    },
+    family: {
+      urgency: 'low',
+      cargoSpace: 3,
+      lineCount: 2,
+      satisfactionWeights: { speed: 0.4, comfort: 0.4, safety: 0.2 },
+    },
+  },
+
+  SATISFACTION_THRESHOLDS: {
+    VERY_SATISFIED: 80,
+    SATISFIED: 60,
+    NEUTRAL: 40,
+    DISSATISFIED: 20,
+  },
+
+  PAYMENT_MULTIPLIERS: {
+    VERY_SATISFIED: 1.3,
+    SATISFIED: 1.15,
+    NEUTRAL: 1.0,
+    DISSATISFIED: 0.7,
+    VERY_DISSATISFIED: 0.5,
+    ON_TIME_BONUS: 0.1,
+  },
+
+  SATISFACTION_IMPACTS: {
+    DELAY: 20,
+    COMBAT: 30,
+    LOW_LIFE_SUPPORT: 10,
+    LIFE_SUPPORT_THRESHOLD: 50,
+  },
+
+  FIRST_NAMES: [
+    'Ava',
+    'Ben',
+    'Clara',
+    'Dmitri',
+    'Elena',
+    'Felix',
+    'Grace',
+    'Hassan',
+    'Iris',
+    'Jun',
+    'Kira',
+    'Leo',
+    'Maya',
+    'Niko',
+    'Petra',
+    'Quinn',
+    'Rosa',
+    'Soren',
+    'Tara',
+    'Uri',
+  ],
+
+  LAST_NAMES: [
+    'Chen',
+    'Okafor',
+    'Singh',
+    'Petrov',
+    'Tanaka',
+    'Garcia',
+    'Bauer',
+    'Kim',
+    'Ali',
+    'Larsson',
+    'Costa',
+    'Nguyen',
+    'Frost',
+    'Amir',
+    'Volkov',
+    'Reyes',
+    'Osei',
+    'Dubois',
+    'Holm',
+    'Sharma',
+  ],
+};

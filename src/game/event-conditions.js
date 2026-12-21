@@ -1,4 +1,4 @@
-import { CONDITION_TYPES } from './constants.js';
+import { CONDITION_TYPES } from './constants/narrative.js';
 
 /**
  * Evaluate a trigger condition against game state.

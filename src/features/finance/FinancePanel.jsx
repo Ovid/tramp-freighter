@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { COLE_DEBT_CONFIG } from '@game/constants';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatCredits,

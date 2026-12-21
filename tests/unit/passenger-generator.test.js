@@ -3,7 +3,7 @@ import {
   generatePassengerMission,
   generateMissionBoard,
 } from '../../src/game/mission-generator.js';
-import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';

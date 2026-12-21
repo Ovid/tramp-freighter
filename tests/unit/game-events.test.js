@@ -4,7 +4,7 @@ import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/game.js';
 
 describe('EconomicEventsSystem', () => {
   beforeEach(() => {

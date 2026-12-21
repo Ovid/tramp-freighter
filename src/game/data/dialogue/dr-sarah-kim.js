@@ -8,7 +8,10 @@
  * @module dialogue/dr-sarah-kim
  */
 
-import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import {
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';

@@ -1,5 +1,6 @@
 import { useGame } from '@context/GameContext.jsx';
-import { ACHIEVEMENTS_CONFIG, FACTION_CONFIG } from '@game/constants';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { ACHIEVEMENTS_CONFIG } from '@game/constants/narrative.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';

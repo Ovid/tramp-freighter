@@ -3,11 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
 import { Modal } from '../../src/components/Modal.jsx';
-import {
-  DANGER_CONFIG,
-  MISSION_CARGO_TYPES,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
+import { MISSION_CARGO_TYPES } from '../../src/game/constants/missions.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

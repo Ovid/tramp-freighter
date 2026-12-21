@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { FAILURE_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { MechanicalFailureManager } from '@game/state/managers/mechanical-failure.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 

@@ -3,8 +3,8 @@ import { CombatManager } from '../../src/game/state/managers/combat.js';
 import {
   COMBAT_CONFIG,
   KARMA_CONFIG,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { outcomeText } from '../test-utils.js';
 
 describe('CombatManager coverage', () => {

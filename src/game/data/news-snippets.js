@@ -1,4 +1,4 @@
-import { NARRATIVE_EVENT_CONFIG } from '@game/constants.js';
+import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 
 const { NEWS_BROADCAST_LENGTH } = NARRATIVE_EVENT_CONFIG;

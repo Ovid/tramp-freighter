@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { BLACK_MARKET_CONFIG, COMMODITY_TYPES } from '@game/constants.js';
+import {
+  BLACK_MARKET_CONFIG,
+  COMMODITY_TYPES,
+} from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';

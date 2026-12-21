@@ -1,4 +1,4 @@
-import { INSPECTION_CONFIG } from '@game/constants.js';
+import { INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { enginePenalty } from '@game/utils/encounter-odds.js';
 import {

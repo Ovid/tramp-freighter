@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 let game;

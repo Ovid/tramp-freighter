@@ -8,7 +8,7 @@
  * change saved state, or it proves nothing; reads must change nothing.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   createRealGame,

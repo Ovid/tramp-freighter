@@ -7,10 +7,8 @@ import {
   daysUntilDeadline,
   partitionExpiredMissions,
 } from '../../src/game/utils/mission-deadlines.js';
-import {
-  COMMODITY_TYPES,
-  INSPECTION_SEVERITY_CONFIG,
-} from '../../src/game/constants.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import { INSPECTION_SEVERITY_CONFIG } from '../../src/game/constants/danger.js';
 
 describe('TradingSystem.calculateSystemPrices', () => {
   const mockSystem = { id: 1, x: 0, y: 0, z: 0 };

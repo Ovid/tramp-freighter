@@ -1,7 +1,7 @@
 import {
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import {
   isCoreSystem,
   isRestrictedStack,

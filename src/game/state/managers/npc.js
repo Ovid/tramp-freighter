@@ -1,10 +1,10 @@
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import {
-  ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
   OKONKWO_GIFT_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
 import {
   ALL_NPCS,
   FATHER_OKONKWO,

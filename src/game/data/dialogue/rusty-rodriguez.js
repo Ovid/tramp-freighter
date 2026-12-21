@@ -8,11 +8,11 @@
  * @module dialogue/rusty-rodriguez
  */
 
+import { FAILURE_CONFIG } from '@game/constants/danger.js';
 import {
-  FAILURE_CONFIG,
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { t } from '@i18n/index.js';
 

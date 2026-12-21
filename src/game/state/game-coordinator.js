@@ -1,10 +1,10 @@
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import {
   DEFAULT_PREFERENCES,
-  ENDGAME_CONFIG,
-  FACTION_CONFIG,
-  INTELLIGENCE_CONFIG,
   UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS,
-} from '@game/constants.js';
+} from '@game/constants/game.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { DANGER_EVENTS } from '@game/data/danger-events.js';
 import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';

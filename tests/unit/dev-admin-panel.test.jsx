@@ -8,7 +8,7 @@ import { EVENT_NAMES } from '../../src/game/event-names.js';
 import {
   FAILURE_CONFIG,
   THREAT_LEVEL_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
 describe('DevAdminPanel', () => {
   let game;

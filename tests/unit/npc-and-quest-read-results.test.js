@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { npcTips } from '../../src/game/utils/npc-text.js';
 import { createTestGame } from '../test-utils.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 // What the NPC and quest reads return to their callers, whatever they do to

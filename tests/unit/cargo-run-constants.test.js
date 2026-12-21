@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   MISSION_CONFIG,
   MISSION_CARGO_TYPES,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
 
 describe('Cargo Run Constants', () => {
   describe('MISSION_CONFIG cargo run fields', () => {

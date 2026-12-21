@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';

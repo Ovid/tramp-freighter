@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
-import { INTELLIGENCE_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 
 const WHISPER = 'whisper_sirius';
 const FRIENDLY_REP = 30;

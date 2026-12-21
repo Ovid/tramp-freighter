@@ -1,12 +1,14 @@
+import { KARMA_CONFIG } from '@game/constants/danger.js';
 import {
   COMMODITY_TYPES,
-  DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
-  KARMA_CONFIG,
+} from '@game/constants/economy.js';
+import {
+  DEFAULT_PREFERENCES,
   NEW_GAME_DEFAULTS,
-  SHIP_CONFIG,
   SOL_SYSTEM_ID,
-} from '@game/constants.js';
+} from '@game/constants/game.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { SAVE_FORMAT_VERSION } from '@game/save-format.js';

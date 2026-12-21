@@ -30,7 +30,7 @@
 import { reasonOf } from '@game/utils/refusal.js';
 import { t, translatorFor, withParams } from '@i18n/index.js';
 
-import { FACTION_CONFIG } from './constants.js';
+import { FACTION_CONFIG } from './constants/danger.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { formsOfAddress, getNPCData } from './data/npc-data.js';
 import { questStageName } from './data/quest-definitions.js';

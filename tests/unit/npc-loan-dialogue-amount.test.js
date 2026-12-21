@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '../../src/game/constants/npcs.js';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
 import { DR_SARAH_KIM_DIALOGUE } from '../../src/game/data/dialogue/dr-sarah-kim.js';
 import { LUCKY_LIU_DIALOGUE } from '../../src/game/data/dialogue/lucky-liu.js';

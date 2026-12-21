@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerName } from '@game/mission-text.js';
 import {

@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Zone-Specific Encounter Rates Properties', () => {

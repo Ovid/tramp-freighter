@@ -4,7 +4,7 @@ import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 
 describe('Captain Vasquez dialogue coverage', () => {
   beforeEach(() => {

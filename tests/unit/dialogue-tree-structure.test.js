@@ -18,7 +18,7 @@ import {
   validateDialogueNode,
   validateDialogueChoice,
 } from '../../src/game/data/dialogue/validation.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { translatorFor } from '../../src/i18n/index.js';
 
 /** A node's or choice's English, from its message key or its text function */

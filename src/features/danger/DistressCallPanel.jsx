@@ -3,7 +3,7 @@ import {
   DISTRESS_CONFIG,
   FACTION_CONFIG,
   KARMA_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { addStateDefaults } from '@game/state/save-repairs.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

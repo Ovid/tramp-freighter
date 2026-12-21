@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
 

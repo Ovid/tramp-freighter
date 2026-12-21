@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COMBAT_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;

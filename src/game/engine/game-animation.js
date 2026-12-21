@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 
-import { MS_PER_SECOND } from '@game/constants.js';
+import { MS_PER_SECOND } from '@game/constants/game.js';
 import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { devWarn } from '@game/utils/dev-logger.js';
 

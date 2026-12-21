@@ -14,7 +14,8 @@ import {
 } from '../../src/game/data/npc-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { REPUTATION_BOUNDS, SOL_SYSTEM_ID } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
+import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 
 /**
  * Cross-NPC validation tests for the NPC benefits system

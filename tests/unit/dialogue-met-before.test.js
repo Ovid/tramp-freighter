@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { KARMA_CONFIG } from '../../src/game/constants.js';
+import { KARMA_CONFIG } from '../../src/game/constants/danger.js';
 import { createTestGame } from '../test-utils.js';
 
 const VASQUEZ = 'vasquez_epsilon';

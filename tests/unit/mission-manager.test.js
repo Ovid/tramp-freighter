@@ -3,9 +3,9 @@ import { missionText } from '@game/mission-text.js';
 import { createTestGame, acceptJob } from '../test-utils.js';
 import {
   PASSENGER_CONFIG,
-  COLE_DEBT_CONFIG,
   MISSION_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 describe('MissionManager', () => {

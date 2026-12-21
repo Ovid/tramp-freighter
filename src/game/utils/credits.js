@@ -1,4 +1,5 @@
-import { ECONOMY_CONFIG, MISSION_CONFIG } from '@game/constants.js';
+import { ECONOMY_CONFIG } from '@game/constants/economy.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 
 // Float products like 25 × 1.3199999999999998 land a hair off a whole number,
 // and floor or ceil then moves them a full credit the wrong way

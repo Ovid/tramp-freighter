@@ -1,5 +1,5 @@
 import { useGame } from '@context/GameContext.jsx';
-import { ENDGAME_CONFIG } from '@game/constants';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { starName } from '@game/utils/display-names.js';
 import { useT } from '@hooks/useLocale.js';
 

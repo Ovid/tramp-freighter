@@ -5,7 +5,7 @@
  * @module dialogue/danger-facts
  */
 
-import { DANGER_CONFIG } from '@game/constants.js';
+import { DANGER_CONFIG } from '@game/constants/danger.js';
 import { starName } from '@game/utils/display-names.js';
 import { getLocale } from '@i18n/index.js';
 

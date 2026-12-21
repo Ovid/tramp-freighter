@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { MISSION_CONFIG, NAVIGATION_CONFIG } from '../../src/game/constants.js';
+import { MISSION_CONFIG } from '../../src/game/constants/missions.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { getReachableSystems } from '../../src/game/mission-generator.js';
 
 function distanceLY(a, b) {

@@ -1,9 +1,9 @@
 import {
   COMBAT_CONFIG,
-  SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
   THREAT_STRENGTH,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';

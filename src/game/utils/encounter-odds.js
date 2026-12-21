@@ -1,4 +1,4 @@
-import { COMBAT_CONFIG, KARMA_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, KARMA_CONFIG } from '@game/constants/danger.js';
 
 /**
  * Modifiers that change the odds in more than one kind of encounter.

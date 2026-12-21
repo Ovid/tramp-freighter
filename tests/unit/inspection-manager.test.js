@@ -7,7 +7,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, outcomeText } from '../test-utils.js';
-import { INSPECTION_CONFIG } from '@game/constants.js';
+import { INSPECTION_CONFIG } from '@game/constants/danger.js';
 import {
   SeededRandom,
   buildEncounterSeed,

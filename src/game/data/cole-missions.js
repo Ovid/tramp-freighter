@@ -1,8 +1,8 @@
 import {
-  COLE_DEBT_CONFIG,
   PASSENGER_CONFIG,
   STORY_CARGO_TYPES,
-} from '@game/constants.js';
+} from '@game/constants/missions.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { keyOf } from '@i18n/index.js';
 

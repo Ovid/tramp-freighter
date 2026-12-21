@@ -1,9 +1,8 @@
 import {
   NPC_BENEFITS_CONFIG,
-  REPAIR_CONFIG,
   REPUTATION_BOUNDS,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
+import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { tierName } from '@game/utils/npc-text.js';

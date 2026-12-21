@@ -8,13 +8,13 @@ import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import {
-  COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   PASSENGER_CONFIG,
-  SHIP_CONFIG,
-  THREAT_LEVEL_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import { THREAT_LEVEL_CONFIG } from '../../src/game/constants/danger.js';
 
 // transform-outcome.test.js pins which outcome gives each key
 const OUTCOME_KEYS = [

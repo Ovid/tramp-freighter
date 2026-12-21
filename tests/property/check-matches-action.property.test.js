@@ -12,19 +12,25 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   COLE_DEBT_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+} from '../../src/game/constants/npcs.js';
+import {
   COMMODITY_TYPES,
+  INTELLIGENCE_CONFIG,
+} from '../../src/game/constants/economy.js';
+import {
   DISTRESS_CONFIG,
-  ENDGAME_CONFIG,
   FAILURE_CONFIG,
   INSPECTION_CONFIG,
-  INTELLIGENCE_CONFIG,
-  MISSION_CONFIG,
-  NPC_BENEFITS_CONFIG,
   PIRATE_PHASE_CHOICES,
-  REPUTATION_BOUNDS,
-  SHIP_CONFIG,
+} from '../../src/game/constants/danger.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
+import {
+  MISSION_CONFIG,
   TANAKA_SUPPLY_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import {
   createRealGame,
   createTestGame,

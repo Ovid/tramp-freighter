@@ -1,8 +1,5 @@
-import {
-  PIRATE_CREDIT_DEMAND_CONFIG,
-  REPUTATION_BOUNDS,
-  REPUTATION_TIERS,
-} from '@game/constants';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
+import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants/npcs.js';
 import { formatFailedJob } from '@game/mission-text.js';
 import { tierName } from '@game/utils/npc-text.js';
 import { failureFactionChanges, standingChange } from '@game/utils/standing.js';

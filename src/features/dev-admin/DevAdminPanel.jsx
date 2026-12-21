@@ -2,15 +2,14 @@ import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import {
-  COMMODITY_TYPES,
-  ENDGAME_CONFIG,
   FACTION_CONFIG,
   FAILURE_CONFIG,
   KARMA_CONFIG,
-  REPUTATION_BOUNDS,
-  REPUTATION_TIERS,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
+import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants/npcs.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { quirkText, starName, upgradeText } from '@game/utils/display-names.js';
 import {

@@ -8,14 +8,14 @@ import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 
 // Import all modules to verify they resolve correctly
+import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import {
-  SOL_SYSTEM_ID,
   COMMODITY_TYPES,
   BASE_PRICES,
-  SHIP_CONFIG,
   ECONOMY_CONFIG,
-  NAVIGATION_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/economy.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
@@ -48,7 +48,7 @@ describe('Property 35: Import resolution correctness', () => {
    * the import should resolve to the correct file path and the module should
    * export the expected functions/classes.
    */
-  it('should resolve game constants from src/game/constants.js', () => {
+  it('should resolve game constants from src/game/constants/', () => {
     // Verify exports exist and have correct types
     expect(SOL_SYSTEM_ID).toBe(0);
     expect(Array.isArray(COMMODITY_TYPES)).toBe(true);

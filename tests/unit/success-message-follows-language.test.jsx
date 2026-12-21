@@ -12,7 +12,7 @@ import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
 import { missionText } from '@game/mission-text.js';
 import { RepairPanel } from '@features/repair/RepairPanel.jsx';
 import { InfoBrokerPanel } from '@features/info-broker/InfoBrokerPanel.jsx';
-import { REPAIR_CONFIG } from '@game/constants.js';
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 import { setLocale, translatorFor } from '@i18n/index.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

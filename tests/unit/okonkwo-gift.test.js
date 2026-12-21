@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OKONKWO_GIFT_CONFIG } from '@game/constants.js';
+import { OKONKWO_GIFT_CONFIG } from '@game/constants/npcs.js';
 import { setLocale, t } from '@i18n/index.js';
 import { createRealGame } from '../test-utils.js';
 

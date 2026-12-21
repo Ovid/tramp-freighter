@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
-import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
 import { creditText } from '../credit-text.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

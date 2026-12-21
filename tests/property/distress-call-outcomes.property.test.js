@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
-import { DISTRESS_CONFIG } from '../../src/game/constants.js';
+import { DISTRESS_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**

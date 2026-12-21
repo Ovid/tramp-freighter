@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
 import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';

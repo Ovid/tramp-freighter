@@ -1,8 +1,8 @@
 import {
   DOCKING_CONFIG,
   INTELLIGENCE_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/economy.js';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';

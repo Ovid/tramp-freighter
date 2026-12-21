@@ -1,4 +1,7 @@
-import { ALPHA_CENTAURI_SYSTEM_ID, SOL_SYSTEM_ID } from '@game/constants.js';
+import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  SOL_SYSTEM_ID,
+} from '@game/constants/game.js';
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/game-events.js').EconomicEventType} EconomicEventType */

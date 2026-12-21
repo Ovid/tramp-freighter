@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';

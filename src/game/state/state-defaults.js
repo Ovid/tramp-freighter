@@ -1,4 +1,5 @@
-import { COLE_DEBT_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 
 /**
  * The sections a new game starts with. A new game, a save that lacks a

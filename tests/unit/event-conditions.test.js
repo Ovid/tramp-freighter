@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateCondition } from '../../src/game/event-conditions.js';
-import { CONDITION_TYPES } from '../../src/game/constants.js';
+import { CONDITION_TYPES } from '../../src/game/constants/narrative.js';
 
 describe('evaluateCondition', () => {
   const baseState = {

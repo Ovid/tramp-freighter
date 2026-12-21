@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants.js';
+import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants/economy.js';
 
 describe('Restricted goods badge logic', () => {
   it('medicine is restricted in contested zones', () => {

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { DistressCallPanel } from '../../src/features/danger/DistressCallPanel.jsx';
-import { DISTRESS_CONFIG } from '../../src/game/constants.js';
+import { DISTRESS_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Distress call loot preview', () => {

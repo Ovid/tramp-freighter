@@ -3,7 +3,10 @@ import { calculateProfit } from '../../src/features/trade/tradeUtils.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { createTestGame } from '../test-utils.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { COMMODITY_TYPES, BASE_PRICES } from '../../src/game/constants.js';
+import {
+  COMMODITY_TYPES,
+  BASE_PRICES,
+} from '../../src/game/constants/economy.js';
 
 describe('calculateProfit', () => {
   it('percentage is a number, not a string', () => {

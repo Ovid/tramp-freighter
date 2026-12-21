@@ -3,9 +3,9 @@ import {
   COMBAT_CONFIG,
   FACTION_CONFIG,
   FAILURE_CONFIG,
-  SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';

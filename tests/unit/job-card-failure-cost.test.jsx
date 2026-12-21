@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

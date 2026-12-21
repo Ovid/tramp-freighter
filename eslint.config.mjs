@@ -105,7 +105,7 @@ const T_AT_MODULE_SCOPE = {
     't() at module scope runs once, at import, in whatever language is active then. Call it where the text is read.',
 };
 const NUMERIC_HOME =
-  'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
+  'Numeric values belong in a config module: src/game/constants/<domain>.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
   EVENT_NAME_LITERAL,
@@ -429,7 +429,7 @@ export default [
   },
   {
     files: [
-      'src/game/constants.js',
+      'src/game/constants/**',
       'src/game/render-config.js',
       'src/game/save-format.js',
       'src/components/ui-config.js',

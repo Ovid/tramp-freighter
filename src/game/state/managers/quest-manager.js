@@ -1,8 +1,6 @@
-import {
-  ENDGAME_CONFIG,
-  SHIP_CONFIG,
-  TANAKA_SUPPLY_CONFIG,
-} from '@game/constants.js';
+import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { getNPCData } from '@game/data/npc-data.js';
 import { questStageName } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';

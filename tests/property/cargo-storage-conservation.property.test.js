@@ -4,8 +4,8 @@ import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-  COMMODITY_TYPES,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 
 /**
  * Property: Storage Conservation

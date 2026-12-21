@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { acceptJob, createRealGame, placeAtNPC } from '../test-utils.js';
 
 // The game, not the view, keeps station business to the station: in orbit

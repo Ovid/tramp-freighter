@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { translatorFor } from '@i18n/index.js';
 import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 
 /**
  * Unit tests for Tanaka quest narrative breadcrumbs.

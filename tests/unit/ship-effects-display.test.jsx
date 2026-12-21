@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { upgradeText } from '@game/utils/display-names.js';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 
 import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel.jsx';

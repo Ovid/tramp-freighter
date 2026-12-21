@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { FUEL_PRICING_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { FUEL_PRICING_CONFIG } from '@game/constants/economy.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 describe('RefuelManager', () => {
   let gsm;

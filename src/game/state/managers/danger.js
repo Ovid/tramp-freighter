@@ -3,7 +3,7 @@ import {
   FACTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_PHASE_CHOICES,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {

@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  COLE_DEBT_CONFIG,
-  NEW_GAME_DEFAULTS,
-} from '../../src/game/constants.js';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
+import { NEW_GAME_DEFAULTS } from '../../src/game/constants/game.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
 import { buildDebtCapabilities, createRealGame } from '../test-utils.js';
 

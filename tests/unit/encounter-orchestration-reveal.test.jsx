@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useEncounterOrchestration } from '@hooks/useEncounterOrchestration.js';
-import { SOL_SYSTEM_ID } from '@game/constants.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

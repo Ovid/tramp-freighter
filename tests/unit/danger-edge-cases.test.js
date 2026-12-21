@@ -13,7 +13,7 @@ import {
   INSPECTION_CONFIG,
   DISTRESS_CONFIG,
   FACTION_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import {
   SeededRandom,
   buildEncounterSeed,

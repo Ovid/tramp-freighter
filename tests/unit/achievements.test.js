@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  ACHIEVEMENTS_CONFIG,
-  SOL_SYSTEM_ID,
-  KARMA_CONFIG,
-} from '../../src/game/constants.js';
+import { ACHIEVEMENTS_CONFIG } from '../../src/game/constants/narrative.js';
+import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
+import { KARMA_CONFIG } from '../../src/game/constants/danger.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { keyOf, t } from '../../src/i18n/index.js';
 import { ACHIEVEMENT_TOAST_DURATION } from '../../src/components/ui-config.js';

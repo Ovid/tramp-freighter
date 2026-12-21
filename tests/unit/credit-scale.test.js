@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { determineThreatLevel } from '@game/utils/pirate-rules.js';
-import { BASE_PRICES, NEW_GAME_DEFAULTS } from '@game/constants.js';
+import { BASE_PRICES } from '@game/constants/economy.js';
+import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 
 // Credit values are scaled together. Scaling prices without cash, or cargo
 // value without the thresholds that read it, would change balance even though

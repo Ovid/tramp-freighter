@@ -7,7 +7,7 @@ import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
   THREAT_LEVEL_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
 function makeGameState(overrides = {}) {
   return {

@@ -1,7 +1,11 @@
 import { ceilCredits } from '@game/utils/credits.js';
 import { refusal } from '@game/utils/refusal.js';
 
-import { BASE_PRICES, COMMODITY_TYPES, ECONOMY_CONFIG } from './constants.js';
+import {
+  BASE_PRICES,
+  COMMODITY_TYPES,
+  ECONOMY_CONFIG,
+} from './constants/economy.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
 // Lookups by a commodity name from saves or callers: a miss is undefined.

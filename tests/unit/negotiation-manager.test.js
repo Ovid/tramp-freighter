@@ -7,7 +7,7 @@ import {
 import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 
 describe('NegotiationManager', () => {
   let gsm;

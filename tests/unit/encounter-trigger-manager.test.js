@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { THREAT_LEVEL_CONFIG } from '../../src/game/constants.js';
+import { THREAT_LEVEL_CONFIG } from '../../src/game/constants/danger.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';

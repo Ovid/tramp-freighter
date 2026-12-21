@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 // A job taken from the board, or from Cole's offer, keeps the terms it was

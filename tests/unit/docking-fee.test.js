@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DOCKING_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { DOCKING_CONFIG } from '@game/constants/economy.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;

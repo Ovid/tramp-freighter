@@ -1,4 +1,4 @@
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';

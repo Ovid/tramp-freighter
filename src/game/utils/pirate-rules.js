@@ -3,7 +3,7 @@ import {
   THREAT_ESCALATION,
   THREAT_ESCALATION_DEFAULT,
   THREAT_LEVEL_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 
 /**

@@ -1,4 +1,4 @@
-import { FACTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
 
 /**
  * How far a bounded standing (karma or a faction's reputation) actually moves

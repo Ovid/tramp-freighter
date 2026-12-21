@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
 import { setLocale } from '@i18n/index.js';
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx';
 import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';

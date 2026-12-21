@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { REPUTATION_TIERS } from '@game/constants.js';
+import { REPUTATION_TIERS } from '@game/constants/npcs.js';
 
 // The station People list classes each badge `tier-<name>`. Hostile,
 // Friendly and Family had no rule, so they rendered as bare text beside the

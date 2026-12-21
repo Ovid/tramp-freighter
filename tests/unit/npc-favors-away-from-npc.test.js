@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { npcName } from '../../src/game/utils/npc-text.js';
 import { createTestGame } from '../test-utils.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 // The game refuses an NPC's services when the NPC is not at the player's

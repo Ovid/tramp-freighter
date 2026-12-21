@@ -5,11 +5,11 @@ import { GameProvider } from '../../src/context/GameContext';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
+import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
 import {
-  INTELLIGENCE_CONFIG,
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

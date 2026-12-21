@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Negotiation Escalation (#68/73)', () => {

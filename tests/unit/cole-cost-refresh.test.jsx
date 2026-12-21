@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
-import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { CombatPanel } from '@features/danger/CombatPanel.jsx';
 import { MechanicalFailurePanel } from '@features/danger/MechanicalFailurePanel.jsx';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';

@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS_CONFIG } from '@game/constants.js';
+import { ACHIEVEMENTS_CONFIG } from '@game/constants/narrative.js';
 
 const T = ACHIEVEMENTS_CONFIG.THRESHOLDS;
 

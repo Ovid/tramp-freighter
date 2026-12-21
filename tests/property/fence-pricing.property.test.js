@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 
-import { BLACK_MARKET_CONFIG } from '@game/constants.js';
+import { BLACK_MARKET_CONFIG } from '@game/constants/economy.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import {
   fenceAuthorityCost,

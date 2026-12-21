@@ -4,13 +4,13 @@
  * @module dialogue/captain-vasquez
  */
 
+import { DANGER_CONFIG } from '@game/constants/danger.js';
+import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import {
-  DANGER_CONFIG,
-  ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
-  TANAKA_SUPPLY_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';

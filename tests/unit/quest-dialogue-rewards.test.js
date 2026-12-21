@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { createTestGame } from '../test-utils.js';
 import { t as translate } from '@i18n/index.js';
 

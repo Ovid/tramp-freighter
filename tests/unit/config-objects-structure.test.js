@@ -1,14 +1,13 @@
 'use strict';
 
 import { describe, it, expect } from 'vitest';
+import { SHIP_CONFIG, REPAIR_CONFIG } from '../../src/game/constants/ship.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import {
-  SHIP_CONFIG,
-  NAVIGATION_CONFIG,
-  REPAIR_CONFIG,
   INTELLIGENCE_CONFIG,
   FUEL_PRICING_CONFIG,
   ECONOMY_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/economy.js';
 import {
   VISUAL_CONFIG,
   LABEL_CONFIG,

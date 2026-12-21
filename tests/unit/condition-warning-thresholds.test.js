@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { SHIP_CONFIG, FAILURE_CONFIG } from '../../src/game/constants.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
 
 // A failure that can strike before its warning shows takes the player by
 // surprise, so each warning must start no later than its failure.

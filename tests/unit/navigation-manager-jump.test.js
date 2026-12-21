@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { createRealGame } from '../test-utils.js';
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 
 const SOL = 0;

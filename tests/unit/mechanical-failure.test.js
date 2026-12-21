@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MechanicalFailureManager } from '../../src/game/state/managers/mechanical-failure.js';
-import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
 import { outcomeText } from '../test-utils.js';
 
 describe('MechanicalFailureManager', () => {

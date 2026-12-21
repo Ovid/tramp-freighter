@@ -4,7 +4,7 @@ import * as fc from 'fast-check';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
-import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createRealGame } from '../test-utils.js';
 

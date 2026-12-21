@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
 import {
   SeededRandom,
   buildEncounterSeed,

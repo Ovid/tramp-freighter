@@ -1,4 +1,4 @@
-import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { unpaidCredits } from '@game/utils/credits.js';
 import {
   bribeFailureCredits,

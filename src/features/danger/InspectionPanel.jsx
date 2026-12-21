@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';

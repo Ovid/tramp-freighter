@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { escalateEncounter } from '@game/utils/pirate-rules.js';
 import { createRealGame } from '../test-utils.js';
 

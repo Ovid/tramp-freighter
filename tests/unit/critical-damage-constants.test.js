@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { REPAIR_CONFIG } from '../../src/game/constants.js';
+import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 describe('Critical Damage Confinement Constants', () => {
   it.each([

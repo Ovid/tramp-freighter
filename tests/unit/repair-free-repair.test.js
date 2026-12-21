@@ -3,8 +3,8 @@ import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 
 const TEST_NPC_ID = 'chen_barnards';
 

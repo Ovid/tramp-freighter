@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '../../src/game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

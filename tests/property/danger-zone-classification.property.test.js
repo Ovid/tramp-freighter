@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { createRealGame } from '../test-utils.js';
 
@@ -78,7 +78,7 @@ describe('Danger Zone Classification Properties', () => {
     for (const system of STAR_DATA) {
       if (explicitSystems.includes(system.id)) continue;
 
-      // Use the canonical distance calculation from constants.js
+      // Use the canonical distance calculation from navigation-formulas.js
       const distance = calculateDistanceFromSol(system);
 
       if (distance > threshold) {

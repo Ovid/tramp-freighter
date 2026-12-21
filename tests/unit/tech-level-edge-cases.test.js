@@ -7,7 +7,8 @@
 
 import { describe, it, expect } from 'vitest';
 import { TradingSystem } from '../../src/game/game-trading.js';
-import { ECONOMY_CONFIG, NAVIGATION_CONFIG } from '../../src/game/constants.js';
+import { ECONOMY_CONFIG } from '../../src/game/constants/economy.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 
 const LY_PER_UNIT = NAVIGATION_CONFIG.LY_PER_UNIT;
 

@@ -1,8 +1,5 @@
-import {
-  KARMA_CONFIG,
-  MISSION_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+import { KARMA_CONFIG } from '@game/constants/danger.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';

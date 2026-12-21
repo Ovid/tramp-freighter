@@ -8,8 +8,8 @@ import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   KARMA_CONFIG,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

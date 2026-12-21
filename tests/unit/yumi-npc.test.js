@@ -4,7 +4,7 @@ import {
   ALL_NPCS,
   validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { npcRole } from '../../src/game/utils/npc-text.js';
 import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from '../../src/game/data/dialogue/yumi-tanaka.js';
 import { validateDialogueTree } from '../../src/game/data/dialogue/validation.js';

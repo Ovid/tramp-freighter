@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { NARRATIVE_EVENT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 import { createRealGame } from '../test-utils.js';
 

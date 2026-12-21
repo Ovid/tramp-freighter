@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext';
-import { DANGER_CONFIG } from '@game/constants.js';
+import { DANGER_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { goodName } from '@game/utils/display-names.js';
 import { restrictedGoods } from '@game/utils/restricted-goods.js';

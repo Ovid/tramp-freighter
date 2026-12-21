@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  INTELLIGENCE_CONFIG,
-  COLE_DEBT_CONFIG,
-  SOL_SYSTEM_ID,
-} from '@game/constants.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import {
   formatVisitInfo,
   formatSource,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildStorageDialogue } from '../../src/game/data/dialogue/storage-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '../../src/game/constants/npcs.js';
 
 const LIMIT = NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT;
 const STORAGE_NPCS = [

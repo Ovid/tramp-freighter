@@ -1,4 +1,4 @@
-import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants.js';
+import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants/game.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {

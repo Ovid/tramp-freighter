@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { registerErrorReporting } from '../../src/error-reporting.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS } from '../../src/game/constants.js';
+import { UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS } from '../../src/game/constants/game.js';
 import { createTestGame } from '../test-utils.js';
 
 describe('registerErrorReporting', () => {

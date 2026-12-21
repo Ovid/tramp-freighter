@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 
 describe('Narrative Event Data', () => {
   it('should export a non-empty array', () => {

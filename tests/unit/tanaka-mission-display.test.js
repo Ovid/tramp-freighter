@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { ENDGAME_CONFIG } from '@game/constants.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { formatCredits } from '../../src/game/utils/string-utils.js';
 
 // The HUD kept counting past the goal ("4/3 jumps · Ongoing") and never said

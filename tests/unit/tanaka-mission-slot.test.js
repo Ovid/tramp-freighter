@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame, acceptJob } from '../test-utils.js';
-import { MISSION_CONFIG } from '../../src/game/constants.js';
+import { MISSION_CONFIG } from '../../src/game/constants/missions.js';
 
 describe('Tanaka quest mission slot', () => {
   let game;

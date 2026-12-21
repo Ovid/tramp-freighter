@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { INSPECTION_CONFIG } from '../../src/game/constants.js';
+import { INSPECTION_CONFIG } from '../../src/game/constants/danger.js';
 import {
   hiddenCargoDiscoveryChance,
   securityMultiplier,

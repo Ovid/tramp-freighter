@@ -1,4 +1,4 @@
-import { DISTRESS_CONFIG } from '@game/constants.js';
+import { DISTRESS_CONFIG } from '@game/constants/danger.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';

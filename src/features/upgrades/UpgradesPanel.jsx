@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { SHIP_CONFIG } from '@game/constants';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { starName, upgradeText } from '@game/utils/display-names.js';
 import {

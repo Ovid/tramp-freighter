@@ -12,7 +12,7 @@ import {
   INSPECTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
 describe('danger-utils', () => {
   describe('calculateKarmaModifier', () => {

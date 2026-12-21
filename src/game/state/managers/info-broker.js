@@ -1,4 +1,4 @@
-import { INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { ceilCredits } from '@game/utils/credits.js';

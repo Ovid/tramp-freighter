@@ -1,9 +1,9 @@
+import { RESTRICTED_GOODS_CONFIG } from '@game/constants/economy.js';
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
-  MISSION_CARGO_TYPES,
-  RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
-} from '@game/constants.js';
+} from '@game/constants/game.js';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 
 /**
  * What customs seize: goods restricted in a zone or system, and illegal job

@@ -2,7 +2,7 @@ import {
   FAILURE_CONFIG,
   THREAT_ESCALATION_DEFAULT,
   THREAT_STRENGTH,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { formatFailedJob } from '@game/mission-text.js';
 import { escalateEncounter } from '@game/utils/pirate-rules.js';
 import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';

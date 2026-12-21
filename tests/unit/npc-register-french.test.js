@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { showDialogue } from '@game/game-dialogue.js';
 import { setLocale } from '@i18n/index.js';
 

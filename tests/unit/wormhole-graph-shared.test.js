@@ -7,7 +7,7 @@ import {
   generateMissionBoard,
   getReachableSystems,
 } from '@game/mission-generator.js';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 
 const STARS = [
   { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },

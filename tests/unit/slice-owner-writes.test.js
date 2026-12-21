@@ -3,7 +3,7 @@ import { createTestGame } from '../test-utils.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 
 // Writes go through the manager that owns the slice, so pure helpers must
 // leave state alone and hand back what to apply.

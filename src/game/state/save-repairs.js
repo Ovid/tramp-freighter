@@ -1,10 +1,10 @@
 import {
   COMMODITY_TYPES,
-  DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
-  MISSION_CARGO_TYPES,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/economy.js';
+import { DEFAULT_PREFERENCES } from '@game/constants/game.js';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { fillOptionalFields } from '@game/state/save-structure.js';
 import {

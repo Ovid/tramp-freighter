@@ -11,7 +11,7 @@ import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { StarmapProvider } from '@context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 const srcs = (root) =>

@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { KARMA_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import {
   formatShipEffects,
   getLuckyNegateChance,

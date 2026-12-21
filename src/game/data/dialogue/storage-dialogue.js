@@ -10,7 +10,7 @@
  * @module dialogue/storage-dialogue
  */
 
-import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@i18n/index.js').MessageKey} MessageKey */

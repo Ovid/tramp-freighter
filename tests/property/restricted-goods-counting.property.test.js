@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants.js';
+import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants/economy.js';
 import { createRealGame } from '../test-utils.js';
 
 // Property: countRestrictedGoods counts only cargo restricted in the zone,

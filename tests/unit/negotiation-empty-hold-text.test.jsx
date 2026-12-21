@@ -5,7 +5,7 @@ import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
-import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants/danger.js';
 
 let game;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });

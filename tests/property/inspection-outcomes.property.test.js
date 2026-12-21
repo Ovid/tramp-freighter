@@ -8,11 +8,11 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { INSPECTION_CONFIG } from '../../src/game/constants/danger.js';
 import {
-  INSPECTION_CONFIG,
   COMMODITY_TYPES,
   RESTRICTED_GOODS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/economy.js';
 import {
   SeededRandom,
   buildEncounterSeed,

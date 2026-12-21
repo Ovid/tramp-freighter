@@ -1,4 +1,4 @@
-import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
