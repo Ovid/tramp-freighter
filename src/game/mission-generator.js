@@ -117,11 +117,11 @@ export function routeCostFloor(
   starData,
   wormholeData
 ) {
-  const path =
-    getWormholeGraph(starData, wormholeData).getShortestPath(
-      fromSystem,
-      toSystem
-    )?.path ?? [];
+  const path = getWormholeGraph(starData, wormholeData).getShortestPath(
+    fromSystem,
+    toSystem
+  )?.path;
+  if (!path) throw new Error(`No route from ${fromSystem} to ${toSystem}`);
   /** @param {number} id */
   const star = (id) => {
     const found = starData.find((s) => s.id === id);

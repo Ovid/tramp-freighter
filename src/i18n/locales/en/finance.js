@@ -5,7 +5,8 @@ export default {
   'finance.panel.debtOverview': 'Debt Overview',
   'finance.panel.outstanding': 'Outstanding:',
   'finance.panel.withholding': 'Withholding:',
-  'finance.panel.withholdingRate': '{percent, number}% of trade profit',
+  'finance.panel.withholdingRate':
+    '{percent, number}% of trade profit and job pay',
   'finance.panel.interest': 'Interest:',
   'finance.panel.interestRate':
     '{percent, number}% every {period, plural, one {day} other {# days}}',

@@ -58,6 +58,13 @@ describe('cost-based mission pay', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
+  it('refuses to price a route that does not exist', () => {
+    // Two stars with no wormhole between them: pricing no fuel would hide it
+    expect(() => routeCostFloor(SOL, 1, 1, 'safe', STAR_DATA, [])).toThrow(
+      /No route/
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
