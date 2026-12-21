@@ -370,7 +370,7 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Status:** Partially fixed
 - **Status reason:** The by-name lookup is gone. The coordinator builds the API as one object literal annotated `DialogueApi`, so tsc checks every name and wiring. Mutation checks: a missing entry and a mis-wired entry each fail tsc. The runtime `DIALOGUE_API` list is replaced by a literal union in the `Pick`. Calls still read the method when made, so test spies are seen. Not fixed: the type-only cycle, because `DialogueApi` still derives from `GameCoordinator`. Removing it needs an explicit interface with 15 hand-written signatures for the coordinator's `readOnlyView` wrappers (Option 2 in the session log). The test "fails when the game is built if the API names a method the game lacks" was deleted with the developer's approval, because tsc now enforces it.
 - **Status date:** 2026-12-21 09:14 UTC
-- **Status commit:** PENDING
+- **Status commit:** c6c10aa6
 
 ### [F-22] knip counts tests as project files, so exports used only by tests pass
 - **Category:** 31 Dead code / unused dependencies
