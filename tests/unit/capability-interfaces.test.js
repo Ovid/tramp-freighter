@@ -96,6 +96,7 @@ describe('Capability interface completeness', () => {
       'TimeCapabilities',
       'DebtCapabilities',
       'NavigationCapabilities',
+      'EventEngineCapabilities',
     ];
 
     for (const name of typedefNames) {
@@ -115,8 +116,7 @@ describe('Capability interface completeness', () => {
     expect(typedefBlock(name)).toContain('markDirty');
   });
 
-  // DialogueCapabilities and EventEngineCapabilities intentionally omit
-  // markDirty — they are read-only or emit-only managers
+  // Dialogue writes no state of its own, so it has no use for markDirty
   it('DialogueCapabilities has emit but not necessarily markDirty', () => {
     expect(typedefBlock('DialogueCapabilities')).toContain('emit');
   });

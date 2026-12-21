@@ -470,14 +470,6 @@ which already emitted it (`state.js` ~50). Subscribers run twice per job paid.
 
 Found during the 2026-12-18 architecture review.
 
-## The ownership table leaves out `player.pendingArrival`
-
-The state-slice ownership table in `src/game/state/capabilities.js` (~22-50)
-does not list `player.pendingArrival`, which NavigationManager writes
-(`game-coordinator.js` ~212).
-
-Found during the 2026-12-18 architecture review.
-
 ## A throw partway through a jump leaves it half applied
 
 `SystemPanel.jsx` (~188-191) catches a jump failure with a generic toast;
@@ -489,16 +481,6 @@ there is no game state, so a dirty flag set before a game exists is dropped
 silently (probably harmless).
 
 Found during the 2026-12-18 architecture review.
-
-## Stale comment: EventEngineCapabilities "omits markDirty"
-
-`tests/unit/capability-interfaces.test.js:127-128` says DialogueCapabilities
-and EventEngineCapabilities "intentionally omit markDirty — they are
-read-only or emit-only managers". EventEngineManager gets `markDirty`
-(`game-coordinator.js:546`, typedef `capabilities.js:613-625`) and writes
-`world.narrativeEvents`. Fix the comment.
-
-Found during the 2026-12-18 fix-architecture session (rethink of F-11).
 
 ## Path aliases are defined three times, with nothing keeping them in step
 
