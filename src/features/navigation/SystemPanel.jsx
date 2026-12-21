@@ -340,7 +340,10 @@ function SystemDetails({ system, starData, dangerZone }) {
       </div>
       {region && (
         <div className={styles.systemProperty}>
-          <Portrait src={getPortraitUrl('icon', `region_${region}`)} />
+          <Portrait
+            src={getPortraitUrl('icon', `region_${region}`)}
+            className={portraitStyles.portraitThumb}
+          />
           <span className={styles.value}>
             {t('navigation.systemPanel.region', {
               region: t(`region.${region}.name`),

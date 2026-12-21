@@ -2,7 +2,9 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
 import { REGION_TRADE } from '@game/constants/economy.js';
-import { REGION_MEMBERS } from '@game/data/region-data.js';
+import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
+import EN from '@i18n/locales/en/index.js';
+import FR from '@i18n/locales/fr/index.js';
 import { goodName } from '@game/utils/display-names.js';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -49,5 +51,15 @@ describe('System panel region line', () => {
     const { container } = renderPanel(1);
     expect(container.textContent).toContain('Centauri Cluster');
     expect(container.textContent).toContain('frontier farms');
+  });
+
+  // 'region.' is exempt from the unused-key check, so a typo would pass there
+  it.each(REGION_IDS)('%s has en and fr name and character text', (id) => {
+    for (const catalog of [EN, FR]) {
+      for (const part of ['name', 'character']) {
+        const key = `region.${id}.${part}`;
+        expect(catalog[key], key).toBeTruthy();
+      }
+    }
   });
 });
