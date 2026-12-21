@@ -124,6 +124,9 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
 - **Debt policy (all bots):** pay Cole down whenever credits exceed a working
   reserve (trading capital for trading bots, fuel+repair money for the
   courier).
+  *As built:* while an early-repayment fee applies, the bots pay only the
+  checkpoint token. The 10% fee outweighs the at most 5% interest saved by
+  paying early (`docs/balance-log.md`, "The courier's cash cushion").
 - **Upgrades (decided by Ovid):** the skilled mixed bot and the trader buy
   Expanded Hold and Efficient Drive once the purchase still leaves their
   trading reserve. No other upgrades. The courier buys none.
