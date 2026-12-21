@@ -24,7 +24,8 @@ missions dominate. We re-measured on current code (commit `329e865a`):
 
   These figures exclude the price drop when selling into one market and
   Cole's lien (5% of gross sale revenue while in debt, which takes a median
-  37% of the best per-unit spread), so real trading is worse still.
+  37% of the best per-unit spread), so real trading is worse still. (The
+  lien now takes 5% of a sale's profit instead; see Non-goals.)
 
 Cause: cargo-run pay is a flat fee (`CARGO_RUN_BASE_FEE`), unconnected to
 prices or costs. On 2 March the stated target was "a mission-only player
@@ -63,6 +64,11 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
 - An upgrade-gated endgame (upgrades earned through missions and required by
   later ones). Separate project; it would change what missions are for.
 - UI changes, new mechanics, new goods, changes to base prices or debt terms.
+  **One exception, approved by Ovid:** Cole's lien takes its rate of a
+  sale's profit over the stack's buy price, not of the gross revenue. At 5%
+  of gross revenue it halved trade profit even with unlimited capital, and
+  taxed losing sales. Mission pay is still liened in full, since it has no
+  purchase cost. The finance panel's withholding text changed to match.
 
 ## Anti-goals (failure even if it "works")
 
@@ -183,7 +189,7 @@ Medians count a career that never pays off as never paying off.
     stacked on one route leave a modest surplus. That surplus is the
     "afloat" margin and rewards planning. "Breaks even" is measured after
     Cole's lien at `STARTING_LIEN_RATE`, which is withheld from mission
-    pay as well as trade revenue.
+    pay as well as trade profit.
   - `HOP_MULTIPLIERS` likely become unnecessary since costs already scale
     with route length; builder's call whether to keep a small bonus.
 - **Passenger fares:** same cost-based floor in place of
@@ -201,7 +207,7 @@ Medians count a career that never pays off as never paying off.
 
 Property/unit tests computed from the pricing and mission-pay functions,
 sweeping every station-to-station wormhole jump over the 30-day price cycle
-(the measurement in "Why"). Trade revenue and mission pay are both net of
+(the measurement in "Why"). Trade profit and mission pay are both net of
 Cole's lien at `STARTING_LIEN_RATE`, so the tests measure the game the bots
 play:
 

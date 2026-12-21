@@ -17,7 +17,7 @@
 - Bots are deterministic per seed: no `Math.random`, ties broken by lowest system id.
 - No `vi.mock` of our own modules. No `../` imports in `src`. Numbers in `src` live in `src/game/constants/<domain>.js`.
 - Mission pay stays rounded with `Math.ceil`. No save-format change: missions already on a board keep their stored reward.
-- Out of scope: base prices, tech biases, `MARKET_CAPACITY` and debt terms (including the lien), unless the bots show they must move. Also out: UI, new mechanics, new goods.
+- Out of scope: base prices, tech biases, `MARKET_CAPACITY` and debt terms (including the lien), unless the bots show they must move. Also out: UI, new mechanics, new goods. (As built, approved by Ovid: the lien takes its rate of a sale's profit, not of gross revenue. See the spec's Non-goals.)
 - Price gaps widen through `TECH_MODIFIER_INTENSITY` only. `TEMPORAL_AMPLITUDE` may only go down.
 - The light-touch rule beats the 120–150-day payoff target. Move the band later rather than widen past roughly 2×.
 - `make balance` is not part of `make all`. `make all` stays green after every task.
@@ -112,13 +112,13 @@
   - `PriceMemory = { record(systemId, day, prices: Record<string, number>): void, get(systemId) => { day, prices }|undefined, visited(): number[] }`
 - Produces, in `tests/balance/planning.js`:
   - `tripCost(game, toSystem) => number`: `previewJump(to).fuelCost × getFuelPrice(current)` plus the docking fee at the destination's zone (`calculateDockingFee(game.getDangerZone(to), 0)`).
-  - `bestTrade(game, memory, toSystem, budget, space) => { good, qty, profit }|null`: per unit, the remembered sell price × (1 − current `lienRate`) minus the price here. Quantity is capped by the budget, the space, and goods sold here.
+  - `bestTrade(game, memory, toSystem, budget, space) => { good, qty, profit }|null`: per unit, the margin (remembered sell price minus the price here), times (1 − current `lienRate`) when positive. (Written as a lien on the sell price; changed with the lien on profit.) Quantity is capped by the budget, the space, and goods sold here.
   - `nextHop(game, toSystem) => number`, using `getWormholeGraph(...).getShortestPath`.
 - Consumes: `PriceMemory` records written by Task 1's runner. Change the runner to call `memory.record(current, day, game.getCurrentSystemPrices())` at every dock.
 
 - [ ] **Step 1: Write the failing tests.**
   - `'memory keeps the price seen at dock, not today's'`: record, then jump away and back. `get` returns the recorded day's prices even after `getPriceKnowledge()` has changed.
-  - `'bestTrade nets out the lien'`: with a hand-built memory where the destination price is 100 and the price here is 96, and a lien of 5%, the result is `null`, because 95 < 96.
+  - `'bestTrade nets out the lien'`: the lien comes off the margin, not the sell price. (Written for a lien on the sell price, where a 100 sale against a 96 buy at 5% gave `null`; with the lien on profit it keeps 3.8 a unit.)
   - `'bestTrade respects budget and space'`.
   - `'tripCost matches what the jump and dock actually charge'`: in a real game, credits before minus after, across a refuel, a jump and a dock, equal `tripCost`.
 - [ ] **Step 2: Run them and see them fail.** Run `npm test -- tests/unit/balance-planning.test.js`.
@@ -246,7 +246,7 @@
 
 **Interfaces:**
 - `neighbourJumps(game) => { from, to, jumpDays, fuelUnits }[]`: every wormhole edge, both directions.
-- `tradeNetPerDay(game, jump, day, { credits, hold }) => number`: the best good, sold at the same-day destination price × (1 − `STARTING_LIEN_RATE`), minus fuel at the origin price, minus the destination dock fee, divided by `jumpDays`.
+- `tradeNetPerDay(game, jump, day, { credits, hold }) => number`: the best good, the same-day margin (destination price minus origin price) × (1 − `STARTING_LIEN_RATE`), minus fuel at the origin price, minus the destination dock fee, divided by `jumpDays`.
 - `missionNetPerDay(game, jump) => number`: a legal one-jump cargo reward × (1 − lien), minus fuel and dock, divided by days.
 - `driftShare(game) => number`: the median of `|p(to, d + jumpDays) − p(to, d)|` divided by the median best spread.
 - `sweep(game, opts) => { tradeMedian5k, tradeMedian20k, missionMedian, driftShare }`, over days 0–29 with no events and no saturation.
@@ -266,7 +266,7 @@
 - [ ] **Step 3: Try lowering `TEMPORAL_AMPLITUDE`** if the sweep's `driftShare` or the bots' losing trades say drift hurts.
 - [ ] **Step 4: Stop and report to Ovid in three cases. Don't push past them.**
   - The mixed bot misses 120–150 at about 2× gaps. Set `BANDS.mixed.payoffMedian` to the later band the bots reach, and record why.
-  - The trader can't profit by day 60 at 5,000 credits. That is the lien backlog item; it's Ovid's call.
+  - The trader can't profit by day 60 at 5,000 credits. That is the lien backlog item; it's Ovid's call. (Ovid approved moving the lien to profit.)
   - The courier band can't hold with markup alone. Stacking three jobs on one route pays three times for one trip's cost; capping that is a new mechanic.
 - [ ] **Step 5: Run `make all`** with the price-pinning tests updated, then `make balance`, which must exit 0.
 - [ ] **Step 6: Commit.** `git commit -m "balance: widen tech price gaps and tune mission markup"`
