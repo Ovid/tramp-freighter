@@ -462,7 +462,6 @@ REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD = 20
 - `DEVELOPMENT.md`: Full development guide (architecture, patterns, migration notes)
 - `CLAUDE.md`: Claude AI coding instructions (architecture, standards, patterns)
 - `AGENTS.md`: Agent-specific guidelines (TDD, testing, game architecture)
-- `.kiro/steering/`: Tech stack, product overview, structure, UX patterns
 - `notes/`: Game design specs and breakdown
 
 ## Interaction Preferences

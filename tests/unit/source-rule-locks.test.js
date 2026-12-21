@@ -310,9 +310,9 @@ export function tagProblems(text, read = readOrNull) {
           line: n,
           message: 'Feature tag not in spec form',
         });
-      const design = read(`.kiro/specs/${m[1]}/design.md`);
+      const design = read(`docs/specs/${m[1]}/design.md`);
       if (design === null)
-        return problems.push({ line: n, message: `no .kiro/specs/${m[1]}` });
+        return problems.push({ line: n, message: `no docs/specs/${m[1]}` });
       const def = propertyDefs(design, m[2]).find((d) => d.title === m[3]);
       if (!def) {
         return problems.push({
@@ -335,7 +335,7 @@ export function tagProblems(text, read = readOrNull) {
           line: n,
           message: 'Requirements with no Feature line above',
         });
-      const requirements = read(`.kiro/specs/${folder}/requirements.md`) ?? '';
+      const requirements = read(`docs/specs/${folder}/requirements.md`) ?? '';
       for (const id of req[1].split(/,\s*/)) {
         const [x, y] = id.split('.').map(Number);
         if (criteriaCount(requirements, x) < y) {
@@ -380,12 +380,12 @@ describe('tagProblems', () => {
   const files = {
     // The lowercase bullet mirrors a Testing Strategy list: a tag must match
     // the heading, not any line that happens to contain its text
-    '.kiro/specs/feat/design.md':
+    'docs/specs/feat/design.md':
       '### Property 3: Save/Load State\n\n**Validates: Requirements 2.2**\n\n' +
       '- Property 3: Save/load state (arbitrary saves)\n',
-    '.kiro/specs/bare/design.md':
+    'docs/specs/bare/design.md':
       'Property 1: Round trip\n\n1. **Property 2: Bold list** - summary\n',
-    '.kiro/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
+    'docs/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
     'docs/plans/p.md':
       '# Plan\n## The Rule: Markup\n```bash\n# not a heading\n```\n',
   };
@@ -405,7 +405,7 @@ describe('tagProblems', () => {
     expect(
       tagProblems(text, (p) =>
         p.endsWith('requirements.md')
-          ? files['.kiro/specs/feat/requirements.md']
+          ? files['docs/specs/feat/requirements.md']
           : read(p)
       )
     ).toEqual([]);

@@ -591,7 +591,7 @@ describe('Karma Clamping Properties', () => {
 
 Conventions to follow:
 - **Tag the file** with the design text that states its rule, in one of two forms. `tests/unit/source-rule-locks.test.js` fails on a property test whose tag doesn't resolve.
-  - Spec form, when a `.kiro/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
+  - Spec form, when a `docs/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
   - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`.
   - A new property test needs its design heading first. If no design states the rule, add a short heading stating it to the closest feature design.
 - **Pass `{ numRuns: 100 }`** explicitly to `fc.assert` — CLAUDE.md mandates ≥100 iterations.
@@ -703,5 +703,5 @@ npm run dev
 
 - `CLAUDE.md` — canonical coding standards (constants, rounding, commits, TDD).
 - `notes/tramp-freighter.md` — product requirements and design notes.
-- `.kiro/steering/` — additional development guidelines.
-- `.kiro/specs/react-migration/` — historical migration spec (kept for reference; current architecture is documented above).
+- `docs/specs/` — older feature specs, kept because property-test tags cite their properties and requirements.
+- `docs/specs/react-migration/` — historical migration spec (kept for reference; current architecture is documented above).
