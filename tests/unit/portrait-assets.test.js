@@ -6,6 +6,7 @@ import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '@game/utils/pirate-rules.js';
 import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
+import { REGION_IDS } from '@game/data/region-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
@@ -56,23 +57,9 @@ const THREAT_STATES = [
   makeGameState({ cargoValue: 0 }),
 ];
 
-// Region scenes shipped before their art. Delete a path here when its file
-// lands; the test below fails until you do.
-const PENDING_ART = new Set([
-  'narrative/scene_region_centauri',
-  'narrative/scene_region_sirius',
-  'narrative/scene_region_eridani',
-  'narrative/scene_region_outer_reach',
-  'icon/region_sol_sphere',
-  'icon/region_centauri_cluster',
-  'icon/region_sirius_compact',
-  'icon/region_eridani_federation',
-  'icon/region_outer_reach',
-]);
-
 describe('portrait assets', () => {
-  it.each([...PENDING_ART])('pending art %s is still missing', (art) => {
-    expect(portraitExists(...art.split('/'))).toBe(false);
+  it.each(REGION_IDS)('has an emblem for region %s', (region) => {
+    expect(portraitExists('icon', `region_${region}`)).toBe(true);
   });
 
   it.each(ALL_NPCS.map((npc) => npc.id))('has a portrait for NPC %s', (id) => {
@@ -96,9 +83,10 @@ describe('portrait assets', () => {
   // NPC speakers, named by id, get their NPC portrait; every other event names its art.
   const npcIds = new Set(ALL_NPCS.map((npc) => npc.id));
   it.each(
-    NARRATIVE_EVENTS.filter(
-      (e) => !npcIds.has(e.content.speaker) && !PENDING_ART.has(e.content.art)
-    ).map((e) => [e.id, e.content.art])
+    NARRATIVE_EVENTS.filter((e) => !npcIds.has(e.content.speaker)).map((e) => [
+      e.id,
+      e.content.art,
+    ])
   )('has art for narrative event %s', (id, art) => {
     expect(art, id).toBeTruthy();
     expect(portraitExists(...art.split('/'))).toBe(true);

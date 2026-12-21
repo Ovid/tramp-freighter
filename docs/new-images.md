@@ -35,7 +35,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
 | 7 | [Stars](#tier-7-stars) | 9 | **Done.** 135 stars, but only 9 spectral classes. |
 | 8 | [Achievements](#tier-8-achievements) | 6 | **Done.** These are collectibles. A badge makes them feel worth collecting. |
-| 9 | [Cultural regions](#tier-9-cultural-regions) | 9 | **Not done: art pending.** Code ships first; the panel and events show no image until the files land. |
+| 9 | [Cultural regions](#tier-9-cultural-regions) | 9 | **Done.** Region emblems in the system panel and one scene per region's first dock. |
 
 That comes to **100 new images**, plus Tier 0, which needs code but no art.
 
@@ -843,18 +843,13 @@ These echo Captain Vasquez's route patches.
 
 ## Tier 9: cultural regions
 
-**Status: not done (art pending).** The code ships first. None of the 9
-images exists yet. Where the code uses them:
+**Status: done.** Where the code uses them:
 
 - **Icons:** `SystemPanel.jsx`, the region row, shows the emblem at 48 px
-  (`portraitStyles.portraitThumb`) beside the region's name. Until the file
-  lands the row shows no emblem.
+  (`portraitStyles.portraitThumb`) beside the region's name.
 - **Scenes:** `narrative-events.js`, the `dock_region_*` events, one first-dock
   event per region. Sol's event reuses `encounter/inspection`, so it needs no
   new image.
-- **Asset test:** `tests/unit/portrait-assets.test.js` lists the four scenes in
-  `PENDING_ART`. Each entry is skipped and asserted still missing, so the
-  suite fails when a file lands until you delete its line from the set.
 
 Five regions: Sol Sphere is the crowded, regulated core with the big labs;
 the Centauri Cluster is frontier farms; the Sirius Compact is wealthy and
