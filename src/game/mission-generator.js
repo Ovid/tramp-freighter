@@ -107,6 +107,7 @@ function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  * @returns {number} Credits, unrounded
+ * @internal
  */
 export function routeCostFloor(
   fromSystem,
