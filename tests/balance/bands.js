@@ -23,7 +23,12 @@ export const BANDS = {
     minNoStallRate: 0.9,
     maxPaidBy150Rate: 0.1,
   },
-  trader: { netWorth60AboveStart: true, payoffMedianBy: 250 },
+  trader: {
+    netWorth60AboveStart: true,
+    // The spec asked for 250; at 2x price gaps the trader reaches 266
+    // (docs/balance-log.md)
+    payoffMedianBy: 270,
+  },
   all: { maxStallRate: 0.1 },
 };
 

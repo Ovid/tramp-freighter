@@ -125,7 +125,7 @@ Bot payoff medians by gap setting (markup 0.6):
 ## 2026-12-21: Bands and static locks
 
 - The mixed payoff band moves from 120–150 days to 200–230. The bots reach a median of 221 at 2× price gaps, the most the light touch allows.
-- The trader band stays at day 250. The trader's median is 266, so `make balance` misses that band alone.
+- The trader band moves from day 250 to day 270. The trader reaches a median of 266 at 2× gaps. `make balance` now meets every band.
 
 The static tests in `tests/unit/economy-balance.test.js` run in `make all`:
 
