@@ -450,3 +450,4 @@ Safety net: every flaw had existing coverage, so no tests were written. F-18: th
 - **Part 2 — outcome:** fixed, 05e8a6f3. `make all`: 853 files, 8400 tests pass; F-24 safety net (value snapshot, game-constants, import-resolution, no-internal-mocks, lint-locks) 193/193. F-24 is Fixed.
 
 Guidance for this config: none.
+- **Review minors:** a fresh review of the four F-24 commits found no Critical or Important issues and four minors, all fixed at the user's request in 1c76d49d: the guard now catches `@import { XCapabilities }` and `import()` wrapped across JSDoc lines (two new cases, red first); `game-coordinator.js` no longer cites `capabilities.js`; the `DEVELOPMENT.md` ownership section no longer repeats the paragraph above it; the status reason now names the `economy`→`game`→`ship` import chain. `make all`: 853 files, 8402 tests pass.
