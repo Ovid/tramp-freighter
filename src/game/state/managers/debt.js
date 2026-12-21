@@ -1,8 +1,5 @@
-import {
-  COLE_DEBT_CONFIG,
-  MISSION_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
+import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
@@ -15,6 +12,35 @@ import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} DebtCapabilities
+ *
+ * @property {() => {debt: number, finance: import('@game/state/game-state').Finance}} getOwnState
+ *   Returns: { debt: state.player.debt, finance: state.player.finance }
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
+ * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} startOfferedJob
+ *   Takes a job offered outside the board (Cole's favor)
+ * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
+ *   Delegates to NPCManager
+ *
+ * @property {function(number): void} updateCredits
+ * @property {function(string, number, string): void} modifyRepRaw
+ *   For Cole reputation changes
+ * @property {function(string): number} getNPCRep
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {function(string): void} setNarrativeFlag
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
+ */
+
+/**
  * Events that change what previewFavorFailure reads: Cole's standing, heat
  * and the debt. A new read there needs its event here, or an open encounter
  * panel shows a stale Cole cost.
@@ -25,7 +51,7 @@ export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
   EVENT_NAMES.DEBT_CHANGED,
 ]);
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').DebtCapabilities>} */
+/** @extends {BaseManager<DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   /** @returns {import('@game/state/game-state').Finance} */
   getFinance() {

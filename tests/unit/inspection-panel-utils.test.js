@@ -14,8 +14,8 @@ import {
 import {
   isRestrictedGood,
   isRestrictedStack,
-} from '../../src/game/utils/danger-utils.js';
-import { MISSION_CARGO_TYPES } from '@game/constants.js';
+} from '@game/utils/restricted-goods.js';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 
 // The old UI helper's signature, mapped onto the shared game rules
 const isGoodRestrictedInZone = (good, zone, systemId, item) =>

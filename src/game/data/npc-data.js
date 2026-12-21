@@ -13,13 +13,13 @@
  * @module NPCData
  */
 
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import {
-  ENDGAME_CONFIG,
   NPC_INITIAL_REPUTATION,
   NPC_PERSONALITY_VALUES,
   NPC_VALIDATION,
   REPUTATION_BOUNDS,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
 
 /**
  * Validates NPC definition structure to prevent runtime errors during game initialization.

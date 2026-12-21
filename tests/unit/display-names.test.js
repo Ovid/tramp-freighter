@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  COMMODITY_TYPES,
-  MISSION_CARGO_TYPES,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
+import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import {
   goodName,

@@ -1,6 +1,6 @@
-import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { refuseUnloadableStacks } from '@game/state/state-validators.js';
+import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
   passengerCargoUsed,
   percentLossUnits,
@@ -12,6 +12,37 @@ import { takenCosts } from '@game/utils/taken-costs.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} OutcomeCapabilities
+ *
+ * Every mutator routes through the GameCoordinator facade, so an outcome
+ * uses the same entry points as every other caller.
+ *
+ * @property {() => import('@game/state/game-state').PlayerState} getPlayer
+ *   Returns: readOnlyView of state.player
+ * @property {() => import('@game/state/game-state').ShipState} getShip
+ *   Returns: readOnlyView of state.ship
+ * @property {function(number): void} updateFuel
+ * @property {function(): number} getFuelCapacity
+ * @property {function(number, number, number): void} updateShipCondition
+ * @property {function(number): void} updateCredits
+ * @property {function(number): void} updateDebt
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ * @property {function(): number} getCargoRemaining
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
+ * @property {function(): void} clearHiddenCargo
+ * @property {function(): void} removeRestrictedCargo
+ * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
+ * @property {function(number): void} updateTime
+ * @property {function(string, string): void} failMissionById
+ * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
+ * @property {function(string, number, string): number} modifyFactionRep
+ * @property {function(number, string): number} modifyKarma
+ * @property {function(number): void} modifyAllPassengerSatisfaction
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
+ * @property {function(): void} markDirty
+ */
 
 /**
  * @typedef {Pick<import('@game/state/game-state').GameState, 'player' | 'ship'>} PlayerAndShip
@@ -40,7 +71,7 @@ export const TAKEN_COSTS_EVENTS = Object.freeze([
  * the names and bounds a write would throw on; a write that throws anyway
  * leaves the earlier ones applied.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').OutcomeCapabilities>}
+ * @extends {BaseManager<OutcomeCapabilities>}
  */
 export class OutcomeManager extends BaseManager {
   /**

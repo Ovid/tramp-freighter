@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { COMMODITY_TYPES } from '@game/constants';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { rumorText } from '@game/game-information-broker.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';

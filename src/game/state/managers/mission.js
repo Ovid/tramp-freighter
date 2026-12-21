@@ -1,24 +1,65 @@
-import {
-  KARMA_CONFIG,
-  MISSION_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+import { KARMA_CONFIG } from '@game/constants/danger.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { missionTextFields } from '@game/mission-text.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { failureFactionChanges } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import {
   assertFaction,
+  failureFactionChanges,
   isFaction,
   standingChange,
 } from '@game/utils/standing.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} MissionCapabilities
+ *
+ * @property {() => import('@game/state/game-state').MissionState} getOwnState
+ *   Returns: state.missions
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
+ * @property {function(): number} getCargoRemaining
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {function(string): number} getFactionRep
+ * @property {() => Record<string, number>} getFactions
+ * @property {function(): number} getKarma
+ * @property {(npcId: string, amount: number) => number} previewRepChange
+ *   The change modifyRep would make now, trust and bounds included
+ *
+ * @property {function(number): void} updateCredits
+ * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
+ * @property {function(string, number, string): number} modifyFactionRep
+ * @property {function(string, number, string): void} modifyRep
+ *   NPC reputation (trust-modified)
+ * @property {function(number, string): number} modifyKarma
+ * @property {function(number): void} modifyColeRep
+ *   Direct Cole reputation delta (bypasses trust modifier)
+ * @property {function(boolean): void} applyColeFavorFailure
+ *   Cole's penalties for a failed favor; heat only when it was mandatory
+ * @property {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
+ * @property {function(string, number): void} removeCargoForMission
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateHiddenCargo
+ *   Replaces the hidden hold; pass a new array (see STATE OWNERSHIP MODEL)
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @property {function(): boolean} isTanakaQuestActive
+ */
 
 /**
  * The station whose board failing this job bans. Cole's jobs carry a
@@ -77,7 +118,7 @@ const SATISFACTION_DROPS = {
   low_life_support: ['LOW_LIFE_SUPPORT', 'comfort'],
 };
 
-/** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
+/** @extends {BaseManager<MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   /**
    * Why no job with this id can be taken now: the job limit, or the job is

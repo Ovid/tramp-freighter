@@ -1,9 +1,9 @@
+import { COMMODITY_TYPES } from './constants/economy.js';
 import {
-  COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
-} from './constants.js';
+} from './constants/missions.js';
 import { TradingSystem } from './game-trading.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import { getWormholeGraph } from './utils/wormhole-graph.js';

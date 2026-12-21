@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
-import { hiddenCargoDiscoveryChance } from '@game/utils/danger-utils.js';
+import { COMBAT_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
+import { hiddenCargoDiscoveryChance } from '@game/utils/inspection-rules.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { createTestGame } from '../test-utils.js';

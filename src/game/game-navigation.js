@@ -1,7 +1,8 @@
 import { refusal } from '@game/utils/refusal.js';
 import { t, unitList } from '@i18n/index.js';
 
-import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
+import { NAVIGATION_CONFIG } from './constants/navigation.js';
+import { REPAIR_CONFIG, SHIP_CONFIG } from './constants/ship.js';
 import {
   calculateBaseJumpTime,
   calculateDistanceBetween,

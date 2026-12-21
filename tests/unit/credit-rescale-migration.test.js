@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { migrateFromV5ToV6 } from '@game/state/state-validators.js';
+import { migrateFromV5ToV6 } from '@game/state/save-migrations.js';
 
 // Built as a function because the migration changes the save in place
 const v5Save = () => ({

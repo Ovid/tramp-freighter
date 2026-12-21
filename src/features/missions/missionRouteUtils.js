@@ -1,4 +1,4 @@
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { t } from '@i18n/index.js';
 
 /**

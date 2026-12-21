@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { goodName } from '@game/utils/display-names.js';
 import { useInGameEvent } from '@hooks/useGameEvent.js';

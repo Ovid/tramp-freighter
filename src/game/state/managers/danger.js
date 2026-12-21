@@ -3,22 +3,62 @@ import {
   FACTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_PHASE_CHOICES,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {
   escalateEncounter,
+  pirateCargoValue,
+} from '@game/utils/pirate-rules.js';
+import { refusal } from '@game/utils/refusal.js';
+import {
   isCoreSystem,
   isIllegalMissionCargo,
   isRestrictedStack,
-  pirateCargoValue,
   restrictedGoods,
-} from '@game/utils/danger-utils.js';
-import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { refusal } from '@game/utils/refusal.js';
+} from '@game/utils/restricted-goods.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { assertFaction, standingChange } from '@game/utils/standing.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} DangerCapabilities
+ *
+ * @property {function(): number} getKarma
+ *   Returns: state.player.karma (read only — use setKarma to write)
+ * @property {function(number): void} setKarma
+ *   Sets state.player.karma to exact value
+ * @property {() => {factions: import('@game/state/game-state').Factions, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
+ *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
+ * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
+ *   Returns: state.world.openEncounter
+ * @property {(value: import('@game/state/game-state').OpenEncounter|null) => void} setOpenEncounter
+ *   Sets state.world.openEncounter
+ * @property {import('@game/state/managers/combat.js').CombatManager['resolveCombatChoice']} resolveCombatChoice
+ *   Delegates to CombatManager
+ * @property {import('@game/state/managers/negotiation.js').NegotiationManager['resolveNegotiation']} resolveNegotiation
+ *   Delegates to NegotiationManager
+ * @property {import('@game/state/managers/inspection.js').InspectionManager['resolveInspection']} resolveInspection
+ *   Delegates to InspectionManager
+ * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
+ *   Delegates to DistressManager
+ * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
+ *   Delegates to MechanicalFailureManager
+ * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ *   Delegates to OutcomeManager
+ *
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ *
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ *   For removeRestrictedCargo
+ * @property {function(): void} checkAchievements
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
 
 /**
  * DangerManager - Handles danger zone classification and shared encounter state
@@ -35,7 +75,7 @@ import { BaseManager } from './base-manager.js';
  * Feature: danger-system
  * Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12, 8.3, 9.1, 9.2, 9.3
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').DangerCapabilities>}
+ * @extends {BaseManager<DangerCapabilities>}
  */
 export class DangerManager extends BaseManager {
   /**

@@ -1,4 +1,4 @@
-import { ENDGAME_CONFIG } from '@game/constants.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { keyOf, t } from '@i18n/index.js';
 
 /**

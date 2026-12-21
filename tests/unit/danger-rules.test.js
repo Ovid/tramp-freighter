@@ -1,20 +1,19 @@
 import { describe, it, expect } from 'vitest';
+import { calculateKarmaModifier } from '@game/utils/encounter-odds.js';
 import {
-  calculateKarmaModifier,
   bribeFailureCredits,
   cooperateRepChange,
-  counterProposalCredits,
-  failureFactionChanges,
-} from '../../src/game/utils/danger-utils.js';
-import { standingChange } from '../../src/game/utils/standing.js';
+} from '@game/utils/inspection-rules.js';
+import { counterProposalCredits } from '@game/utils/pirate-rules.js';
+import { failureFactionChanges, standingChange } from '@game/utils/standing.js';
 import {
   FACTION_CONFIG,
   INSPECTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
-describe('danger-utils', () => {
+describe('danger rules', () => {
   describe('calculateKarmaModifier', () => {
     it('should return 0 for neutral karma', () => {
       expect(calculateKarmaModifier(0)).toBe(0);

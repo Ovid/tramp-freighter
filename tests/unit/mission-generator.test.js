@@ -9,8 +9,8 @@ import {
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
-} from '../../src/game/constants.js';
-import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
+} from '../../src/game/constants/missions.js';
+import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';

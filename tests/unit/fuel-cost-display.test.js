@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Fuel Cost Display (#33/61/88)', () => {

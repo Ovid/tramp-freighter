@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { FACTION_CONFIG, SHIP_CONFIG, SOL_SYSTEM_ID } from '@game/constants.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 
 // The coordinator gates its development-only methods itself, so a production
 // build refuses them whoever calls.

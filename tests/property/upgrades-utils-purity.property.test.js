@@ -5,7 +5,7 @@ import {
   getInstalledUpgrades,
   calculateCreditsAfterPurchase,
 } from '../../src/features/upgrades/upgradesUtils.js';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { formatShipEffects } from '../../src/game/utils/ship-effects.js';
 
 /**

@@ -13,7 +13,7 @@
  * @module dialogue/faction-karma-conditions
  */
 
-import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants/danger.js';
 import { t } from '@i18n/index.js';
 
 /**

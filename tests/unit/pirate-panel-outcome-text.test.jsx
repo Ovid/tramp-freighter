@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
-import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 // Fight resolves as return fire and Flee as evasive maneuvers, so the

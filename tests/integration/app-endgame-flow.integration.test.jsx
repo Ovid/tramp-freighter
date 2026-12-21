@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { ENDGAME_CONFIG } from '../../src/game/constants';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 import { CREDITS_CONFIG } from '../../src/components/ui-config.js';

@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import fc from 'fast-check';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
-import { COMMODITY_TYPES } from '@game/constants.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
 import { goodName } from '@game/utils/display-names.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

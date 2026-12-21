@@ -16,7 +16,7 @@ import {
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { setLocale, translatorFor } from '../../src/i18n/index.js';
 
 const NPC_ID = 'rodriguez_procyon';

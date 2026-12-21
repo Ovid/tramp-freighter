@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { createTestGame, placeAtNPC, acceptJob } from '../test-utils.js';
 
 // A step that can throw is checked before the first write, so a bad name in

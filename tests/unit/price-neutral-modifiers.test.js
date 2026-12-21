@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TradingSystem } from '../../src/game/game-trading.js';
-import { BASE_PRICES, NAVIGATION_CONFIG } from '../../src/game/constants.js';
+import { BASE_PRICES } from '../../src/game/constants/economy.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 
 /**
  * Feature: deterministic-economy, Property 28: Price with all modifiers at 1.0 equals base price

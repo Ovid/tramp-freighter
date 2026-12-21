@@ -1,16 +1,14 @@
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
-import {
-  bribeFailureCredits,
-  isRestrictedStack,
-} from '@game/utils/danger-utils.js';
 import { goodName } from '@game/utils/display-names.js';
+import { bribeFailureCredits } from '@game/utils/inspection-rules.js';
+import { isRestrictedStack } from '@game/utils/restricted-goods.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';

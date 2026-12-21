@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { BLACK_MARKET_CONFIG } from '@game/constants/economy.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { fenceMultiplier } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
 import { createRealGame } from '../test-utils.js';

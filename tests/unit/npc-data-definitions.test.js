@@ -25,8 +25,8 @@ import {
 import {
   REPUTATION_TIERS,
   REPUTATION_BOUNDS,
-  ENDGAME_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 
 /**
  * Unit tests for NPC data definitions

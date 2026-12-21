@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fc from 'fast-check';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
-import { COMMODITY_TYPES } from '../../src/game/constants.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 
 /**
  * Property: Cargo Retrieval

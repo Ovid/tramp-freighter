@@ -1,4 +1,5 @@
-import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { KARMA_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 

@@ -5,7 +5,7 @@ import { TEST_WORMHOLE_DATA } from '../test-data.js';
 import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/game.js';
 
 /**
  * Tests for restricted goods trading methods in TradingManager:

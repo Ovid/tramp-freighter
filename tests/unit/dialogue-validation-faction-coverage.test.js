@@ -26,11 +26,11 @@ import { MARCUS_COLE_DIALOGUE } from '../../src/game/data/dialogue/marcus-cole.j
 // Import for dialogue-trees.js aggregator
 import { validateAllDialogueTrees } from '../../src/game/data/dialogue-trees.js';
 
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import {
-  REPUTATION_BOUNDS,
   KARMA_CONFIG,
   FACTION_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
 describe('validation.js uncovered error paths', () => {
   let originalBounds;

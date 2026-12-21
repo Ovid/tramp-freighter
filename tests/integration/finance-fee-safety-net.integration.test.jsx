@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { FinancePanel } from '../../src/features/finance/FinancePanel';
-import { COLE_DEBT_CONFIG } from '../../src/game/constants';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 // Pins that the fee FinancePanel shows on each payment button is the fee the

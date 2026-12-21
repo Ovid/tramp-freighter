@@ -2,15 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
-import { determineInspectionSeverity } from '../../src/game/utils/danger-utils.js';
+import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
   daysUntilDeadline,
   partitionExpiredMissions,
 } from '../../src/game/utils/mission-deadlines.js';
-import {
-  COMMODITY_TYPES,
-  INSPECTION_SEVERITY_CONFIG,
-} from '../../src/game/constants.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import { INSPECTION_SEVERITY_CONFIG } from '../../src/game/constants/danger.js';
 
 describe('TradingSystem.calculateSystemPrices', () => {
   const mockSystem = { id: 1, x: 0, y: 0, z: 0 };

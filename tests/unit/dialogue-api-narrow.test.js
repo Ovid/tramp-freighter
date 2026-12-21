@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { DIALOGUE_API } from '@game/state/managers/dialogue.js';
 
 // The dialogue engine gets the calls it makes, not the whole game: it has no
 // route to the coordinator or the state root. getPlayer, getShip and
@@ -28,12 +27,18 @@ describe('DialogueManager hands the dialogue engine a narrow API', () => {
     expect(game.dialogueManager.capabilities.dialogueApi.getKarma()).toBe(99);
   });
 
-  it('fails when the game is built if the API names a method the game lacks', () => {
-    DIALOGUE_API.push('noSuchMethod');
-    try {
-      expect(() => createTestGame()).toThrow(/noSuchMethod/);
-    } finally {
-      DIALOGUE_API.pop();
+  // tsc catches a swapped entry only when the two methods' types differ
+  it('wires every entry to the game method of the same name', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createTestGame();
+    const api = game.dialogueManager.capabilities.dialogueApi;
+
+    for (const [name, entry] of Object.entries(api)) {
+      const result = Symbol(name);
+      const spy = vi.spyOn(game, name).mockReturnValue(result);
+
+      expect(entry('arg'), name).toBe(result);
+      expect(spy, name).toHaveBeenCalledWith('arg');
     }
   });
 });

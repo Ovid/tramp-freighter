@@ -122,7 +122,9 @@ export const eslint = new ESLint({
         'src/i18n/index.js',
         // Validator reasons go to the console; the title screen shows a
         // translated message instead
-        'src/game/state/state-validators.js',
+        'src/game/state/cargo-stack-check.js',
+        'src/game/state/save-migrations.js',
+        'src/game/state/save-structure.js',
       ],
       // An eslint-disable comment cannot switch the lock off
       linterOptions: {

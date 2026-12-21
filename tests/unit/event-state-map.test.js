@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
+import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { EVENT_STATE_MAP } from '../../src/game/state/event-state-map.js';
 
 describe('EVENT_STATE_MAP', () => {

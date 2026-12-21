@@ -7,7 +7,7 @@
  * @module dialogue/validation
  */
 
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 
 /**
  * Validates that all required constants are properly defined
@@ -34,7 +34,7 @@ export function validateRequiredConstants() {
 
   if (!REPUTATION_BOUNDS || typeof REPUTATION_BOUNDS !== 'object') {
     throw new Error(
-      'REPUTATION_BOUNDS must be defined as an object in constants.js'
+      'REPUTATION_BOUNDS must be defined as an object in constants/npcs.js'
     );
   }
 

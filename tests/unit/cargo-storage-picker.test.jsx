@@ -4,7 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { CargoStoragePicker } from '../../src/features/cargo-storage/CargoStoragePicker.jsx';
 import { createTestGame } from '../test-utils.js';
-import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '../../src/game/constants/npcs.js';
 
 const NPC_ID = 'rodriguez_procyon';
 const NPC_NAME = npcName(NPC_ID);

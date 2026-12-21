@@ -3,7 +3,7 @@ import {
   generateEpilogue,
   generateStats,
 } from '../../src/game/data/epilogue-data.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { setLocale, t } from '@i18n/index.js';
 
 describe('Epilogue generation', () => {

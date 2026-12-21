@@ -1,4 +1,4 @@
-import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 
 /**
  * Where an NPC emergency loan stands on a given day. The loan is good through

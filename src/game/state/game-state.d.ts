@@ -3,16 +3,17 @@
 // reach this shape only after applyMigrations and addStateDefaults, so code
 // that reads raw save data must not assume it.
 
-type GoodLists = typeof import('@game/constants.js');
+type EconomyLists = typeof import('@game/constants/economy.js');
+type MissionLists = typeof import('@game/constants/missions.js');
 
 /**
  * Every good a hold can carry. The loader accepts exactly the goods the
  * English catalog names, and a test pins that list to these.
  */
 export type GoodId =
-  | GoodLists['COMMODITY_TYPES'][number]
-  | GoodLists['MISSION_CARGO_TYPES']['legal' | 'illegal'][number]
-  | GoodLists['STORY_CARGO_TYPES'][number];
+  | EconomyLists['COMMODITY_TYPES'][number]
+  | MissionLists['MISSION_CARGO_TYPES']['legal' | 'illegal'][number]
+  | MissionLists['STORY_CARGO_TYPES'][number];
 
 export interface CargoStack {
   good: GoodId;
@@ -406,7 +407,7 @@ export type PassengerMission = Mission & {
   passenger: NonNullable<Mission['passenger']>;
 };
 
-/** An event trigger test; CONDITION_TYPES in constants.js names the types */
+/** An event trigger test; CONDITION_TYPES in constants/narrative.js names the types */
 export type TriggerCondition =
   | {
       type:
@@ -719,7 +720,8 @@ export interface ResolvedOutcome extends EncounterOutcome {
 }
 
 /** A pirate crew's tier: the keys THREAT_STRENGTH prices in combat */
-export type ThreatTier = keyof typeof import('../constants.js').THREAT_STRENGTH;
+export type ThreatTier =
+  keyof typeof import('@game/constants/danger.js').THREAT_STRENGTH;
 
 export interface PirateEncounter {
   id: string;

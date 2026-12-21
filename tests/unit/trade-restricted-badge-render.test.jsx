@@ -3,7 +3,7 @@ import { starName } from '@game/utils/display-names.js';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
+import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

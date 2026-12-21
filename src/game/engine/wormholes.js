@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { NAVIGATION_CONFIG } from '@game/constants.js';
+import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import { VECTOR3_COMPONENTS, VISUAL_CONFIG } from '@game/render-config.js';
 import { devLog } from '@game/utils/dev-logger.js';
 

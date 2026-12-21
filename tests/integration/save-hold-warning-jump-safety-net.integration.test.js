@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { SOL_SYSTEM_ID } from '@game/constants.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Pins behaviour that structural changes to finance defaults, the save

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 // Property: a jump costs a whole number of fuel, the raw cost rounded up,

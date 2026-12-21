@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;

@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import {
-  checkSave,
-  MIGRATABLE_VERSIONS,
-} from '@game/state/state-validators.js';
+import { checkSave } from '@game/state/save-structure.js';
+import { MIGRATABLE_VERSIONS } from '@game/state/save-migrations.js';
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { REPAIR_CONFIG } from '../../src/game/constants.js';
+import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 vi.spyOn(console, 'log').mockImplementation(() => {});
 

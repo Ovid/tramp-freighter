@@ -1,4 +1,4 @@
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { t } from '@i18n/index.js';
 
 /**

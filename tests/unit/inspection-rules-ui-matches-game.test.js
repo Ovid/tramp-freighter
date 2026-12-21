@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import {
-  COMMODITY_TYPES,
-  MISSION_CARGO_TYPES,
-} from '../../src/game/constants.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import { MISSION_CARGO_TYPES } from '../../src/game/constants/missions.js';
 import {
   isRestrictedGood,
   isRestrictedStack,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/restricted-goods.js';
 import { createRealGame } from '../test-utils.js';
 
 // The trade and inspection panels warn the player using the same rules the

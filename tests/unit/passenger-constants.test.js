@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 
 describe('Passenger Constants', () => {
   it('should define all five passenger types', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { COLE_DEBT_CONFIG } from '../../src/game/constants.js';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
 import { missionText } from '@game/mission-text.js';
 import { createTestGame } from '../test-utils.js';
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '../../src/game/constants.js';
+import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '../../src/game/constants/game.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '../../src/game/save-format.js';
 import { createTestGame } from '../test-utils.js';
 

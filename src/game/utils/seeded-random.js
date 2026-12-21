@@ -1,4 +1,4 @@
-import { SEEDED_RANDOM_CONFIG } from '@game/constants.js';
+import { SEEDED_RANDOM_CONFIG } from '@game/constants/game.js';
 
 /**
  * Seeded Random Number Generator

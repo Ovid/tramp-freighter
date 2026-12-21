@@ -9,9 +9,9 @@ import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-v
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 import {
   REPUTATION_BOUNDS,
-  ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { showDialogue } from '../../src/game/game-dialogue.js';
 import { createTestGame } from '../test-utils.js';
 import { t as translate } from '@i18n/index.js';

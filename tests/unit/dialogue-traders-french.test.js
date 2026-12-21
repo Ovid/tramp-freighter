@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { NPC_BENEFITS_CONFIG, TANAKA_SUPPLY_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
+import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { showDialogue } from '@game/game-dialogue.js';
 import { setLocale, translatorFor } from '@i18n/index.js';
 

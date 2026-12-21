@@ -1,4 +1,4 @@
-import { INTELLIGENCE_CONFIG } from '@game/constants';
+import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { t } from '@i18n/index.js';
 
 /**

@@ -1,8 +1,8 @@
+import { FACTION_CONFIG } from '@game/constants/danger.js';
 import {
   ECONOMY_CONFIG,
-  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { TradingSystem } from '@game/game-trading.js';
@@ -11,11 +11,41 @@ import {
   fenceMultiplier,
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
-import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import { standingChange } from '@game/utils/standing.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} TradingCapabilities
+ *
+ * @property {() => Pick<import('@game/state/game-state').WorldState, 'priceKnowledge'|'marketConditions'|'currentSystemPrices'>} getOwnState
+ *   Returns: { priceKnowledge: state.world.priceKnowledge,
+ *              marketConditions: state.world.marketConditions,
+ *              currentSystemPrices: state.world.currentSystemPrices }
+ *
+ * @property {function(): number} getCredits
+ * @property {function(): number} getCurrentSystem
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {function(): number} getCargoRemaining
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ * @property {function(): number} getDaysElapsed
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {function(string): number} getFactionRep
+ * @property {function(string, number, string): number} modifyFactionRep
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
+ *
+ * @property {function(number): void} updateCredits
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
+ * @property {function(): void} checkAchievements
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
 
 /**
  * Events that change what the trade panel's getters read: the trade checks,
@@ -51,7 +81,7 @@ export const TRADE_DISPLAY_EVENTS = Object.freeze([
  * - Market conditions tracking
  * - Price calculations and snapshots
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
+ * @extends {BaseManager<TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
   /**

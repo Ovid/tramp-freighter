@@ -1,4 +1,5 @@
-import { ECONOMY_CONFIG, MISSION_CONFIG } from '@game/constants.js';
+import { ECONOMY_CONFIG } from '@game/constants/economy.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 
 // Float products like 25 × 1.3199999999999998 land a hair off a whole number,
 // and floor or ceil then moves them a full credit the wrong way
@@ -37,3 +38,15 @@ export const ceilCredits = (amount) => Math.ceil(snapToWhole(amount));
  */
 export const calculateAbandonFee = (pay, credits) =>
   Math.min(ceilCredits(pay * MISSION_CONFIG.ABANDON_FEE_RATE), credits);
+
+/**
+ * The part of a credit cost the player can't cover. A cost takes what the
+ * player has; the outcome puts a fine's unpaid rest onto the debt.
+ *
+ * @param {number} cost - Credits the cost asks for
+ * @param {number} credits - Credits the player has
+ * @returns {number}
+ */
+export function unpaidCredits(cost, credits) {
+  return Math.max(0, cost - credits);
+}

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { addStateDefaults } from '@game/state/save-repairs.js';
 import {
-  addStateDefaults,
   applyMigrations,
   isVersionCompatible,
   migrateFromV4_1ToV5,
   MIGRATABLE_VERSIONS,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-migrations.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { SAVE_FORMAT_VERSION } from '@game/save-format.js';

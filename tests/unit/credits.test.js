@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { BLACK_MARKET_CONFIG } from '@game/constants/economy.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { fenceMultiplier } from '@game/utils/black-market.js';
 import {
   calculateAbandonFee,

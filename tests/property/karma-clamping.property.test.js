@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { KARMA_CONFIG } from '../../src/game/constants.js';
+import { KARMA_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Karma Clamping Properties', () => {

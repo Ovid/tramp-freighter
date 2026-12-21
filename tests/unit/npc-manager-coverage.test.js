@@ -4,7 +4,7 @@ import { npcTips } from '@game/utils/npc-text.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 
 describe('NPCManager coverage', () => {
   let gsm;

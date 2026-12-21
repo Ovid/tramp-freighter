@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 
 const DEADLINE = NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE;
 const loan = { loanAmount: 500, loanDay: 0 };

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 import {
   createTestGame,
   TEST_STAR_DATA,

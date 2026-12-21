@@ -8,7 +8,7 @@
  */
 import { useRef, useState } from 'react';
 
-import { SHIP_CONFIG } from '@game/constants';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { sanitizeShipName } from '@game/utils/string-utils';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 // Feature: ship-personality, Property 2: Quirk Effect Application

@@ -4,7 +4,7 @@ import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 const NPC_ID = 'rodriguez_procyon';

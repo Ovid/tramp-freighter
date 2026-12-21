@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { addStateDefaults } from '@game/state/state-validators.js';
+import { addStateDefaults } from '@game/state/save-repairs.js';
 import { DEV_MODE } from '@game/utils/dev-mode.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { createRealGame } from '../test-utils.js';

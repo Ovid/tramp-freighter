@@ -4,7 +4,7 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**

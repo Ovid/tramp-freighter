@@ -3,18 +3,18 @@ import { existsSync } from 'fs';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { EPILOGUE_CONFIG } from '../../src/game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
-import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
+import { determineThreatLevel } from '@game/utils/pirate-rules.js';
 import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import {
-  COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   PASSENGER_CONFIG,
-  SHIP_CONFIG,
-  THREAT_LEVEL_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import { THREAT_LEVEL_CONFIG } from '../../src/game/constants/danger.js';
 
 // transform-outcome.test.js pins which outcome gives each key
 const OUTCOME_KEYS = [

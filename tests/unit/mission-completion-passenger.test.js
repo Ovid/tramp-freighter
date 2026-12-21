@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 
 describe('MissionManager completeMission passenger and edge cases', () => {
   let gsm;

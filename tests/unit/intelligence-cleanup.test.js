@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { InformationBroker } from '../../src/game/game-information-broker.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { INTELLIGENCE_CONFIG } from '../../src/game/constants.js';
+import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
 
 const INTELLIGENCE_MAX_AGE = INTELLIGENCE_CONFIG.MAX_AGE;
 

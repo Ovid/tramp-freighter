@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import {
-  COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   STORY_CARGO_TYPES,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/missions.js';
 import goods from '../../src/i18n/locales/en/goods.js';
 import { typeDiagnosticsFor as diagnosticsFor } from '../type-diagnostics.js';
 

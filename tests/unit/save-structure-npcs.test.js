@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { validateStateStructure } from '../../src/game/state/state-validators.js';
+import { validateStateStructure } from '../../src/game/state/save-structure.js';
 
 describe('validateStateStructure NPC validation', () => {
   let validState;

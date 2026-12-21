@@ -1,9 +1,9 @@
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import {
   CONDITION_TYPES,
   ENDGAME_CONFIG,
   NARRATIVE_EVENT_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/narrative.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { ENDGAME_CONFIG } from '@game/constants.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { buildDialogueContext } from '@game/game-dialogue.js';
 import { YUKI_TANAKA_DIALOGUE } from '@game/data/dialogue/tanaka-dialogue.js';
 

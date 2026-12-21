@@ -15,7 +15,7 @@ import {
   LUCKY_LIU,
   validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
-import { NPC_INITIAL_REPUTATION } from '../../src/game/constants.js';
+import { NPC_INITIAL_REPUTATION } from '../../src/game/constants/npcs.js';
 
 /**
  * Parameterized NPC data validation tests

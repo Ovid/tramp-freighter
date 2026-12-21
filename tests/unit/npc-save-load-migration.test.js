@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import {
-  addStateDefaults,
-  applyMigrations,
-} from '../../src/game/state/state-validators.js';
+import { addStateDefaults } from '../../src/game/state/save-repairs.js';
+import { applyMigrations } from '../../src/game/state/save-migrations.js';
 import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pirateCargoValue } from '@game/utils/danger-utils.js';
+import { pirateCargoValue } from '@game/utils/pirate-rules.js';
 
 const job = (id, credits) => ({
   id,

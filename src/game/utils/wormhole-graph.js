@@ -1,4 +1,4 @@
-import { NAVIGATION_CONFIG } from '@game/constants.js';
+import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import {
   calculateBaseJumpTime,
   calculateDistanceBetween,

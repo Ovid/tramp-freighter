@@ -2,14 +2,13 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
-  creditDemandRangeText,
   pirateCargoValue,
-} from '@game/utils/danger-utils.js';
+} from '@game/utils/pirate-rules.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
@@ -18,6 +17,7 @@ import { useT } from '@hooks/useLocale.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
+import { creditDemandRangeText } from '@features/danger/dangerDisplayUtils.js';
 
 import {
   getKarmaClass,

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 const TEST_NPC_ID = 'chen_barnards';

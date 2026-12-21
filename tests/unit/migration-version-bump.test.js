@@ -6,7 +6,7 @@ import {
   migrateFromV4_1ToV5,
   migrateFromV5ToV6,
   migrateFromV6ToV7,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-migrations.js';
 
 // Simulates the next save-format bump before its migration step exists. Each
 // step must stamp the version it produces, not the current one, or a later

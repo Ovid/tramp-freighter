@@ -1,13 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { INSPECTION_CONFIG } from '../../src/game/constants.js';
+import { INSPECTION_CONFIG } from '../../src/game/constants/danger.js';
 import {
   hiddenCargoDiscoveryChance,
+  securityMultiplier,
+} from '@game/utils/inspection-rules.js';
+import {
   isCoreSystem,
   isIllegalMissionCargo,
   isRestrictedGood,
   isRestrictedStack,
-  securityMultiplier,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/restricted-goods.js';
 
 const SOL = 0;
 const ALPHA_CENTAURI = 1;

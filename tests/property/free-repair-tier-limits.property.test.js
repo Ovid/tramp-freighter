@@ -4,7 +4,7 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 describe('Free Repair Tier Limits Property Tests', () => {

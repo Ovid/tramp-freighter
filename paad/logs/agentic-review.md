@@ -325,3 +325,18 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-21-00-18-21-59fcb1a2.md`
   - **Claim:** ADR 0017 is stale because it describes files on `LEGACY`.
   - **Why rejected as a defect:** an ADR records the context at decision time, so its text is correct history. It was kept as an optional note in S1.
 - **Merged:** Spec Compliance A F1 (85), Contract & Integration A F1 (70), Contract & Integration B F1 (66) and Spec Compliance B F1 (60) were merged into S1 at 85.
+
+## ovid/architecture @ cc389837 — 2026-12-21
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-21-11-13-00-cc389837.md`
+
+- **Lens:** Error Handling & Edge Cases (B, Finding 2)
+  - **Where:** `tests/unit/capabilities-colocated.test.js:8-10`
+  - **Claim:** `CROSS_FILE` misses a namespace `@import * as`, bracket access and `ConstructorParameters<typeof import()>`. `TYPEDEF` misses `{object}` and extra spaces, so a stray `*Capabilities` typedef could slip past the guard. The finding was at 60.
+  - **Why rejected:** none of these forms appears anywhere in `src`, so the claim is hypothetical. The `TYPEDEF` half is already covered: `toHaveLength(MANAGER_COUNT)` at :51 fails if any manager's typedef stops matching. What is left is hardening against an evasion nobody has written, not a bug.
+- **Lens:** Spec Compliance (B, Finding 3)
+  - **Where:** `tests/unit/capability-interfaces.test.js:14-25`
+  - **Claim:** deleting the "capabilities.js exists and is non-empty" test breaks the spec's "keep the same assertions". The finding was at 60.
+  - **Why rejected:** step 5 of the F-24 plan (`docs/superpowers/plans/2026-12-21-f24-colocate-capabilities-split-constants.md:81`) says "Drop the `capabilities.js exists` case". The file the test checked was deleted, so the deviation was approved.
+- **Merged:** Error Handling & Edge Cases B F1 (65) and Logic & Correctness B F1 (65) were merged into I1 at 65.
+- **Merged:** Spec Compliance B F1 (72), Contract & Integration B F2 (65) and Logic & Correctness B F2 (60) were merged into S2 at 72. Error Handling A's below-threshold note on the same lines was counted as corroboration.

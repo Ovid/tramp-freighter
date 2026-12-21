@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { getNPCData } from '@game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
 

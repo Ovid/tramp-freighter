@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COLE_DEBT_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 describe("Cole's interest discount", () => {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { MISSION_CONFIG, DISTRESS_CONFIG } from '../../src/game/constants.js';
+import { MISSION_CONFIG } from '../../src/game/constants/missions.js';
+import { DISTRESS_CONFIG } from '../../src/game/constants/danger.js';
 
 describe('Mission Constants', () => {
   it('should export MISSION_CONFIG with required fields', () => {

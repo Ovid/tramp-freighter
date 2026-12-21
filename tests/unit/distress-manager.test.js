@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, outcomeText } from '../test-utils.js';
-import { DISTRESS_CONFIG } from '@game/constants.js';
+import { DISTRESS_CONFIG } from '@game/constants/danger.js';
 
 describe('DistressManager', () => {
   let gsm;

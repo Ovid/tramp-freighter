@@ -1,11 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { buildDebtCapabilities, createTestGame } from '../test-utils.js';
-import {
-  NEW_GAME_DEFAULTS,
-  SHIP_CONFIG,
-  REPAIR_CONFIG,
-  COLE_DEBT_CONFIG,
-} from '@game/constants.js';
+import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
+import { SHIP_CONFIG, REPAIR_CONFIG } from '@game/constants/ship.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { DebtManager } from '@game/state/managers/debt.js';
 
 describe('Finance Boundary Tests', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MISSION_CONFIG } from '../../src/game/constants.js';
+import { MISSION_CONFIG } from '../../src/game/constants/missions.js';
 import { getFeasibilityWarning } from '../../src/features/missions/missionRouteUtils.js';
 
 /**

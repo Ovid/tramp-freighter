@@ -5,9 +5,11 @@ import {
   DANGER_CONFIG,
   KARMA_CONFIG,
   FACTION_CONFIG,
+} from '../../src/game/constants/danger.js';
+import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/game.js';
 
 describe('DangerManager coverage', () => {
   let gsm;

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';

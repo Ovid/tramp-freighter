@@ -2,20 +2,32 @@ import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerNameText } from '@game/mission-text.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
-import {
-  calculateKarmaModifier,
-  counterProposalCredits,
-} from '@game/utils/danger-utils.js';
+import { calculateKarmaModifier } from '@game/utils/encounter-odds.js';
+import { counterProposalCredits } from '@game/utils/pirate-rules.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { keyedCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} NegotiationCapabilities
+ *
+ * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
+ * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getKarma
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {function(): number} getCredits
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
+ *
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
+ */
 
 /**
  * Events that change what getNegotiationOdds reads: karma. A new read there
@@ -47,7 +59,7 @@ export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
  * Feature: danger-system, Property 6: Negotiation Outcomes
  * Validates: Requirements 4.1-4.7, 4.10, 4.11, 8.7, 9.4, 9.10
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').NegotiationCapabilities>}
+ * @extends {BaseManager<NegotiationCapabilities>}
  */
 export class NegotiationManager extends BaseManager {
   /**

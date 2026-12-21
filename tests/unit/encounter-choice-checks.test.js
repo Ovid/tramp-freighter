@@ -4,7 +4,7 @@ import {
   DISTRESS_CONFIG,
   FAILURE_CONFIG,
   INSPECTION_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/danger.js';
 
 // The panels turn these choices off when the player can't pay, so a refusal
 // here only fires if a panel's gate is wrong. The game then refuses instead

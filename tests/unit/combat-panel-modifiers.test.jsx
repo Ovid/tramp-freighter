@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GameProvider } from '@context/GameContext.jsx';
 import { CombatPanel } from '@features/danger/CombatPanel.jsx';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 
 import { createRealGame } from '../test-utils.js';

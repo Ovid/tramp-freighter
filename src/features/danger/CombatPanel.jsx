@@ -3,16 +3,16 @@ import {
   COMBAT_CONFIG,
   FACTION_CONFIG,
   FAILURE_CONFIG,
-  SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
-import { enginePenalty } from '@game/utils/danger-utils.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
+import { enginePenalty } from '@game/utils/encounter-odds.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,

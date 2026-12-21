@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { COMMODITY_TYPES, INSPECTION_CONFIG } from '@game/constants.js';
-import { isRestrictedGood } from '@game/utils/danger-utils.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
+import { INSPECTION_CONFIG } from '@game/constants/danger.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import { fineDebtPreview } from '@/features/danger/inspectionUtils.js';
 import { createRealGame } from '../test-utils.js';
 

@@ -411,3 +411,43 @@ The user picked F-23, split by mock target into slices A–E (A: `dev-logger` an
 Guidance for this config:
 - Time a converted App-level test under `make all` (or a parallel `--coverage` run), not only standalone, before quoting its cost or approving its timeout.
 - When an App-level test times out under load, profile before raising the timeout: here the cost was test-side (ByRole over injected CSS), not app code.
+
+## 2026-12-21 — `2026-12-19-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit f5031a90
+
+Batch chosen: F-18, F-19, F-21, F-24 (option 1: all Low impact, by complexity). Baseline `make all` passed: 852 files, 8386 tests, no failures.
+
+Safety net: every flaw had existing coverage, so no tests were written. F-18: the state-validators, structure-rejection, migration, optional-field, round-trip, loader-fuzz and cargo-guard tests (340 cases). F-19: danger-utils plus the caller tests for the three functions with no direct test (`enginePenalty` in combat-odds and inspection-flee-costs; `creditDemandRangeText` in negotiation-empty-hold-text; `unpaidCredits` in inspection-flee-preview and inspection-fine-debt-ui-matches-game). F-21: dialogue-api-narrow, dialogue-picker-choices, storage-dialogue, state-root-read-only, capability-views (52). F-24: game-constants-values (frozen value snapshot), import-resolution, and tsc.
+
+### F-18 — `state-validators.js` mixes five jobs that both runtime and load depend on
+
+- **Options:** 1) split into five modules (defaults, cargo stack rule, structure check, load repairs, migrations) and delete the file; 2) extract only what gameplay imports (defaults and cargo rule), leaving about 1450 lines with three jobs. A re-export barrel was ruled out because it keeps the coupling. The user chose 1.
+- **Claims that failed:** none. The report's line citations held (`createDefault*` at 277+, `refuseUnloadableStacks` at 476, `addStateDefaults` at 1162, migrations from 1478; `initialization.js:13-21`, `quest-manager.js:10`). The option's unverified claim that the defaults hold no literal the i18n lock would flag proved true: the lock flagged only `cargo-stack-check` (14), `save-migrations` (6) and `save-structure` (61), so `state-defaults` and `save-repairs` stay locked.
+- **Surprises during the fix:** none in the code. Mapping the references between sections showed the migration steps need only `createDefaultMissionState`, and `findStackProblem` uses none of the shared helpers, so the split is acyclic without moving any helper twice. A slicing script with a "no line used twice, no non-blank line left behind" check did the move; only imports, two `export` keywords and module headers are new. Red was the test imports pointing at the new modules (module not found). Test count rose 8386 → 8390, from per-file tests over `src` (net 4 new files). Test diffs are import lines only.
+- **Outcome:** fixed, ab57051b. `make all`: 852 files, 8390 tests pass; F-18 safety net 340/340.
+
+### F-19 — `danger-utils.js` mixes several topics in one module
+
+- **Options:** 1) split by topic into `restricted-goods`, `inspection-rules`, `pirate-rules` and `encounter-odds`, move the three strays to `standing.js`, `credits.js` and `features/danger/dangerDisplayUtils.js`, and delete the file; 2) move only the three strays. The user chose 1.
+- **Claims that failed:** none. The report's counts held (21 exports, 22 src importers) and `creditDemandRangeText` was at `:289`. Every claimed internal dependency (`:54`, `:71`, `:86`, `:103`, `:118`, `:138`, `:187-188`, `:359`) held, and `formatCredits` does call `t()` (`string-utils.js:81-82`).
+- **Surprises during the fix:** one test imported `securityMultiplier as securityLevel`, which the first version of the import rewriter didn't handle. Lint doesn't flag two imports from the same module, so the moves into `standing.js` left two duplicate imports (`dangerDisplayUtils.js`, `mission.js`), merged by hand. The moved `creditDemandRangeText` needed `formatCredits` and `PIRATE_CREDIT_DEMAND_CONFIG` imports, caught by lint. Out of scope: its hard-coded `-` between translated amounts went to `docs/backlog.md`. Test count rose 8390 → 8393 (net 3 new files). Test diffs are import lines only.
+- **Outcome:** fixed, 1067375c. `make all`: 852 files, 8393 tests pass; F-19 safety net 100/100.
+
+### F-21 — The dialogue API is a by-name lookup typed as a `Pick` of the whole coordinator
+
+- **Options:** 1) build the API as an annotated object literal of `(...args) => this.name(...args)` lambdas and drop the runtime `DIALOGUE_API` list, keeping the `Pick` (and so the type-only cycle); 2) Option 1 plus an explicit `DialogueApi` interface in `game-state.d.ts` (25 manager-typed, 15 hand-written signatures) to remove the cycle. The user chose 1, and separately authorized deleting the frozen safety-net case "fails when the game is built if the API names a method the game lacks", whose `DIALOGUE_API` no longer exists.
+- **Claims that failed:** the report's "42 names" was 40. "No runtime effect" held: `no-import-cycles` builds its graph with `ts.preProcessFile` (`:48`), which skips JSDoc. The option's key claim, that tsc types rest-arg lambdas from the annotation and catches mis-wiring, was prototyped before the options were shown and held.
+- **Surprises during the fix:** none. A multi-line JSDoc `Pick<..., | 'a' | 'b'>` parsed fine. Mutation checks after green: deleting `getKarma` from the literal fails tsc (TS2741); wiring `storeCargo` to `retrieveCargo` fails tsc. Test count 8393 → 8392, the deleted case.
+- **Outcome:** partly fixed, c6c10aa6. The by-name lookup and its casts are gone; the type-only cycle remains (Option 2 would remove it). `make all`: 852 files, 8392 tests pass; F-21 safety net 51/51.
+
+### F-24 — the most-imported modules are also the most-changed
+
+- **Options:** 1) colocate each `*Capabilities` typedef with its manager, plus a guard test; 2) split `constants.js` by domain; 3) split `game-state.d.ts` (rejected: type-only, 106 importers of churn for readability alone). A re-export barrel was ruled out, as in F-18. The user chose 1 with the guard, then 2.
+- **Claims that failed:** none. 26 typedefs, each used by exactly one manager file, as claimed.
+- **Surprises during the fix:** `DialogueCapabilities` named `import('./managers/dialogue.js').DialogueApi`, a path relative to the old file; tsc caught it, and it is now the bare `DialogueApi` from the same file. `event-engine.js` had a local alias typedef for its capabilities, now removed. The `capability-interfaces.test.js` ownership assertion now looks for `'State slice ownership'` (the new DEVELOPMENT.md heading) instead of `'STATE SLICE OWNERSHIP'`; that literal change was my call. Test count 8392 → 8393: +3 guard cases, −1 "capabilities.js exists", −1 per-src-file case in `no-class-selectors-in-js` for the deleted file.
+- **Outcome:** part 1 of 2, 323a1dca. `make all`: 853 files, 8393 tests pass.
+- **Part 2 — constants by domain. Claims that failed:** the plan named a `danger`→`ship` import at `constants.js:1066`; it was a comment naming `SHIP_CONFIG`, so `danger.js` imports nothing. The other two links (`economy`→`game`, `game`→`ship`) held, and the slicing script found them by itself.
+- **Part 2 — surprises during the fix:** 358 files were rewritten, not the 355 counted (the value test and the `game-state.d.ts` type positions are counted with them). `no-internal-mocks.test.js` fixtures now name `render-config.js`, because `resolveTarget` checks the file exists. A test comment that called `constants.js` the home of the distance calculation was already stale; it now names `navigation-formulas.js`. With the user's approval, two frozen-test labels that named `constants.js` now name `src/game/constants/`. Test count 8393 → 8400: one `no-class-selectors-in-js` case per src file, 8 new files minus the deleted one.
+- **Part 2 — outcome:** fixed, 05e8a6f3. `make all`: 853 files, 8400 tests pass; F-24 safety net (value snapshot, game-constants, import-resolution, no-internal-mocks, lint-locks) 193/193. F-24 is Fixed.
+
+Guidance for this config: none.
+- **Review minors:** a fresh review of the four F-24 commits found no Critical or Important issues and four minors, all fixed at the user's request in 1c76d49d: the guard now catches `@import { XCapabilities }` and `import()` wrapped across JSDoc lines (two new cases, red first); `game-coordinator.js` no longer cites `capabilities.js`; the `DEVELOPMENT.md` ownership section no longer repeats the paragraph above it; the status reason now names the `economy`→`game`→`ship` import chain. `make all`: 853 files, 8402 tests pass.

@@ -394,7 +394,7 @@ Found while validating the cargo-loss notice fix on `ovid/backlog`,
 
 ## Renaming or removing a faction or NPC stops old saves loading
 
-`isValidMissions` (`src/game/state/state-validators.js`) rejects a save if
+`isValidMissions` (`src/game/state/save-structure.js`) rejects a save if
 any active or board job has a reward naming a faction not in
 `FACTION_CONFIG.FACTIONS` or an NPC id not in `ALL_NPCS`
 (`hasKnownRewardNames`). The check is deliberate: completing such a job
@@ -470,14 +470,6 @@ which already emitted it (`state.js` ~50). Subscribers run twice per job paid.
 
 Found during the 2026-12-18 architecture review.
 
-## The ownership table leaves out `player.pendingArrival`
-
-The state-slice ownership table in `src/game/state/capabilities.js` (~22-50)
-does not list `player.pendingArrival`, which NavigationManager writes
-(`game-coordinator.js` ~212).
-
-Found during the 2026-12-18 architecture review.
-
 ## A throw partway through a jump leaves it half applied
 
 `SystemPanel.jsx` (~188-191) catches a jump failure with a generic toast;
@@ -489,16 +481,6 @@ there is no game state, so a dirty flag set before a game exists is dropped
 silently (probably harmless).
 
 Found during the 2026-12-18 architecture review.
-
-## Stale comment: EventEngineCapabilities "omits markDirty"
-
-`tests/unit/capability-interfaces.test.js:127-128` says DialogueCapabilities
-and EventEngineCapabilities "intentionally omit markDirty — they are
-read-only or emit-only managers". EventEngineManager gets `markDirty`
-(`game-coordinator.js:546`, typedef `capabilities.js:613-625`) and writes
-`world.narrativeEvents`. Fix the comment.
-
-Found during the 2026-12-18 fix-architecture session (rethink of F-11).
 
 ## Path aliases are defined three times, with nothing keeping them in step
 
@@ -648,3 +630,9 @@ Possible fix: in `reveal()`, switch to `ENCOUNTER` only if `game.getOpenEncounte
 Found while fixing architecture flaw F-23 (2026-12-20). The system panel's `ErrorBoundary` is keyed by `viewingSystemId` (`src/App.jsx:576-577`) and the narrative overlay's by `narrativeCount` (`:653`); both are bare numbers under the same parent, so whenever they're equal React warns "Encountered two children with the same key" and may drop or duplicate one. Seen once in a test run with no visible effect.
 
 Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and `` key={`narrative-${narrativeCount}`} ``.
+
+## The pirate credit demand range joins its amounts with a hard-coded `-`
+
+Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
+
+Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.

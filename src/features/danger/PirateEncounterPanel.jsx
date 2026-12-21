@@ -5,17 +5,14 @@ import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION_DEFAULT,
-} from '@game/constants.js';
+} from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
-import {
-  counterProposalCredits,
-  creditDemandRangeText,
-} from '@game/utils/danger-utils.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
+import { counterProposalCredits } from '@game/utils/pirate-rules.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -25,6 +22,7 @@ import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
+import { creditDemandRangeText } from '@features/danger/dangerDisplayUtils.js';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
 import {

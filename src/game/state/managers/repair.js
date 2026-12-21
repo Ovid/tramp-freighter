@@ -1,9 +1,8 @@
 import {
   NPC_BENEFITS_CONFIG,
-  REPAIR_CONFIG,
   REPUTATION_BOUNDS,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+} from '@game/constants/npcs.js';
+import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { tierName } from '@game/utils/npc-text.js';
@@ -11,6 +10,38 @@ import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} RepairCapabilities
+ *
+ * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
+ *   Returns: { hull, engine, lifeSupport }
+ * @property {function(): number} getCredits
+ * @property {function(): number} getDaysElapsed
+ * @property {function(string): void} recordFreeRepair
+ *   Dates the NPC's free repair and interaction today (NPCManager).
+ * @property {function(string): number} getNPCRep
+ *   Returns stored rep, or the NPC's initialRep, without creating a record.
+ *   Safe during render (canGetFreeRepair).
+ * @property {(npcId: string) => import('@game/state/game-state').NPCState|null} getStoredNPCState
+ *   Returns state.npcs[npcId], or null, without creating a record.
+ * @property {(npcId: string) => import('@game/state/game-state').NPCDefinition} validateAndGetNPCData
+ *   Returns NPC static data (from ALL_NPCS)
+ * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
+ *   Returns reputation tier object for given rep value
+ * @property {(npcId: string) => import('@game/utils/refusal.js').RefusalReason|null} notHereReason
+ *   Why the NPC can't help because they are elsewhere, or null when present
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ *
+ * @property {function(number): void} updateCredits
+ * @property {function(number, number, number): void} updateShipCondition
+ * @property {function(number): void} advanceTime
+ *   For emergency patch time penalty
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
+ *   The patch moves time outside the outcome path, so it drops for delay itself
+ * @property {function(): void} markDirty
+ */
 
 /**
  * Events that change what the repair costs and checks read: ship condition,
@@ -65,7 +96,7 @@ function maxDonation(donorCondition) {
  * - Repair transaction validation and execution
  * - NPC free repair benefits system
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').RepairCapabilities>}
+ * @extends {BaseManager<RepairCapabilities>}
  */
 export class RepairManager extends BaseManager {
   /**

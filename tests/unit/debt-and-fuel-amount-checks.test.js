@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 // Draws and payments are whole credits; a fuel amount is any real number in

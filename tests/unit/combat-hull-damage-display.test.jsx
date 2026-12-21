@@ -4,7 +4,8 @@ import { render, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
-import { COMBAT_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 // Resolution passes every hull cost through the hull modifiers, so the

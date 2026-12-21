@@ -3,7 +3,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   OPTIONAL_SAVE_FIELDS,
   findStructureProblem,
-} from '@game/state/state-validators.js';
+} from '@game/state/save-structure.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 

@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  PIRATE_CREDIT_DEMAND_CONFIG,
-  PASSENGER_CONFIG,
-} from '../../src/game/constants.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants/danger.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 import { SeededRandom } from '../../src/game/utils/seeded-random.js';
 import { generatePassengerMission } from '../../src/game/mission-generator.js';
 import { missionText } from '@game/mission-text.js';

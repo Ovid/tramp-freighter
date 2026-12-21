@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { FACTION_CONFIG } from '@game/constants.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';

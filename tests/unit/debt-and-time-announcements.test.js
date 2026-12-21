@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { COLE_DEBT_CONFIG } from '../../src/game/constants.js';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 // Pins what the player-facing facade does when debt or the day changes,

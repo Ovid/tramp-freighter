@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { ECONOMY_CONFIG } from '../../src/game/constants.js';
+import { ECONOMY_CONFIG } from '../../src/game/constants/economy.js';
 
 describe('ECONOMY_CONFIG Constants', () => {
   /**

@@ -1,4 +1,5 @@
-import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '@game/constants.js';
+import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import {
   getShipEffect,
   getUpgradeDefinition,

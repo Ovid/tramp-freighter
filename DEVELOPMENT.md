@@ -21,9 +21,8 @@ When orienting yourself in the codebase, follow this trail:
 2. **`src/context/GameContext.jsx`** — how React reaches into game logic
 3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
-5. **`src/game/state/capabilities.js`** — capability interfaces defining what each manager can read/write
-6. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice
-7. **`src/game/constants.js`** — the game's rules and tuning numbers. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
+5. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice. Its `*Capabilities` typedef, at the top of the file, says what it can read and write
+6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -252,7 +251,36 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
 
-Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — see `src/game/state/capabilities.js` for the per-manager getter/mutator interfaces. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
+Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — each manager file declares its own `*Capabilities` typedef, the getters and mutators it may call, and `tests/unit/capabilities-colocated.test.js` keeps each one there. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
+
+#### State slice ownership
+
+The coordinator owns the single `this.state` object. A manager's `getOwnState` returns live references into the slice it owns, and the manager mutates through them, assigning fields as well as editing what they hold. A slice spread across the state tree comes as an object of live fields (`live-fields.js`), so an assignment lands there too. The read-only views come from `read-only-view.js`; `DangerManager._writeOpenEncounter` shows the plain copy.
+
+Exception: cargo holds are announced to subscribers, who keep the array they were given. So `ship.cargo` and `ship.hiddenCargo`, and their stacks, are never edited through a reference: writers build a new hold and pass it to `ShipManager`'s `updateCargo` or `updateHiddenCargo`.
+
+| Manager | Owned state paths |
+|---|---|
+| ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
+| StateManager | `player.credits`, `stats.*` |
+| NPCManager | `npcs.*` |
+| TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
+| DangerManager | `player.karma`, `player.factions`, `world.dangerFlags`, `world.openEncounter` |
+| NavigationManager | `player.currentSystem`, `player.pendingArrival`, `player.docked`, `world.visitedSystems` |
+| MissionManager | `missions.*` |
+| QuestManager | `quests.*` |
+| DebtManager | `player.debt`, `player.finance` |
+| AchievementsManager | `achievements.*` |
+| EventsManager | `world.activeEvents` |
+| TimeManager | `player.daysElapsed` (and runs each new day's work) |
+| EventEngineManager | `world.narrativeEvents.*` (flags, fired, cooldowns) |
+| DialogueManager | `dialogue.*` |
+| Coordinator | `meta.*`, `preferences.*` |
+
+Shared top-level keys:
+
+- `state.player` is fragmented: credits (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
+- `state.world` is fragmented: priceKnowledge/marketConditions/currentSystemPrices (TradingManager), activeEvents (EventsManager), narrativeEvents (EventEngineManager), visitedSystems (NavigationManager), dangerFlags and openEncounter (DangerManager)
 
 #### Save pattern
 
@@ -288,11 +316,11 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Format:** The state tree is serialized as JSON, except `dialogue`: a load always starts with no conversation open, so it is never written. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
 
-**Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`). A plain optional field (a number, array or object with a fixed default) is one row in `OPTIONAL_SAVE_FIELDS` (`state-validators.js`): its path, its type check and its load default. `findStructureProblem` checks it and `addStateDefaults` fills it from that row. Then add its type to `game-state.d.ts` and set it in the new game (`initialization.js`); `tests/unit/optional-save-fields.test.js` fails until the new game does. A field that needs more than a default, such as a whole section merged with its `createDefault*` factory or a value repaired from others, stays as code in `addStateDefaults` and its check in `findStructureProblem`.
+**Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/save-migrations.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `save-migrations.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`). A plain optional field (a number, array or object with a fixed default) is one row in `OPTIONAL_SAVE_FIELDS` (`save-structure.js`): its path, its type check and its load default. `findStructureProblem` checks it and `addStateDefaults` fills it from that row. Then add its type to `game-state.d.ts` and set it in the new game (`initialization.js`); `tests/unit/optional-save-fields.test.js` fails until the new game does. A field that needs more than a default, such as a whole section merged with its `createDefault*` factory (`state-defaults.js`) or a value repaired from others, stays as code in `addStateDefaults` and its check in `findStructureProblem`.
 
 **Error handling:**
-- Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` and a manager's `log` are for optional dev output; real problems use `console.warn`/`console.error`, or a manager's `warn`/`error`, which always print, so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` (`src/game/constants.js`); the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
-- Save failures log via the manager's `error()` method and emit `EVENT_NAMES.SAVE_FAILED` at most once per `SAVE_FAILED_NOTICE_COOLDOWN_MS` (`src/game/constants.js`); failures inside that window are only logged. The game does not stop.
+- Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` and a manager's `log` are for optional dev output; real problems use `console.warn`/`console.error`, or a manager's `warn`/`error`, which always print, so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
+- Save failures log via the manager's `error()` method and emit `EVENT_NAMES.SAVE_FAILED` at most once per `SAVE_FAILED_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); failures inside that window are only logged. The game does not stop.
 - Load failures are reported, never patched over. Any rejected save (unreadable JSON, incompatible version, failed validation, or a throw during restore) makes `loadGame()` return `null` and record the reason in English, for the log and bug reports, readable via `game.getLoadError()`. `game.getLoadErrorKind()` names the failure as a `LoadErrorKind` (`corrupted`, `incompatible`, `invalid` or `unreadable`), which the title screen translates; both read null once a save is written. Boot then starts a fresh in-memory game, but the save in `localStorage` is left untouched: the title screen hides Continue, shows its translated message for the kind instead of the reason, and warns that New Game will replace the save. The refused save is also copied, byte for byte, to `REJECTED_SAVE_KEY`, so New Game's first write doesn't destroy it. The title screen offers that copy as a download on every visit while it exists, not only while the load error stands, with a confirmed discard that deletes it (`game.getRejectedSave()`, `game.discardRejectedSave()`). Only the latest refused save is kept. If storage is too full to copy it, the older copy is deleted too, so it is never offered as this save. If a step after `restoreState` installs the new state throws, the coordinator puts the previous state back. State events are emitted last, so a throw before them leaves subscribers untouched; a throw while emitting re-emits the previous state's events.
 - A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences or `player.finance` section, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, and for a job or failure notice of an unknown type or whose text can't be built. A section that is missing or null is still filled by `addStateDefaults` (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod` and `lastBorrowDay`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `restoreState` resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
 - Load repairs are reported, not silent. When `restoreState` accepts a save but drops or resets part of it (null credits or stats, an unknown quirk or upgrade), it adds a `LoadRepair` id (`src/game/state/game-state.d.ts`) to the `repairs` it returns. `loadGame()` keeps them for `game.getLoadRepairs()`, and the title screen lists them until the player continues or starts a new game. A Continue that finds a repair not yet on screen stays on the title screen to show it. A new kind of repair needs all four: the id in `LoadRepair`, a `title.loadRepair.*` key in the en and fr catalogs, its entry in `LOAD_REPAIR_KEYS` (`src/features/title-screen/TitleScreen.jsx`), and the `repairs.add(...)` call where the data is fixed.
@@ -419,7 +447,7 @@ project-root/
 │   │   └── upgrades/             # Upgrades panel
 │   │
 │   └── game/                     # Pure game logic — no React
-│       ├── constants.js          # Game rules and tuning numbers
+│       ├── constants/            # Game rules and tuning numbers, one file per domain
 │       ├── render-config.js      # Starmap rendering settings
 │       ├── save-format.js        # Save key, version, debounce
 │       ├── event-names.js        # Bridge Pattern event names
@@ -430,9 +458,12 @@ project-root/
 │       │
 │       ├── state/
 │       │   ├── game-coordinator.js  # The facade singleton
-│       │   ├── capabilities.js      # Per-manager capability interfaces
 │       │   ├── save-load.js
-│       │   ├── state-validators.js
+│       │   ├── state-defaults.js    # New-game sections, also used to fill and migrate saves
+│       │   ├── cargo-stack-check.js # The cargo stack rule, shared by the loader and cargo writes
+│       │   ├── save-structure.js    # Save shape check
+│       │   ├── save-repairs.js      # Load-time defaults and repairs (addStateDefaults)
+│       │   ├── save-migrations.js   # Save format migrations
 │       │   ├── event-state-map.js   # Event name → state slice, for useGameEvent and the load/new-game resync
 │       │   └── managers/            # domain managers (see table above)
 │       │
@@ -457,7 +488,8 @@ project-root/
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
-│           ├── danger-utils.js / standing.js / date-utils.js / mission-deadlines.js
+│           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
+│           ├── standing.js / date-utils.js / mission-deadlines.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
@@ -539,7 +571,7 @@ describe('validateBuy', () => {
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { KARMA_CONFIG } from '@game/constants.js';
+import { KARMA_CONFIG } from '@game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Karma Clamping Properties', () => {
@@ -559,7 +591,7 @@ describe('Karma Clamping Properties', () => {
 
 Conventions to follow:
 - **Tag the file** with the design text that states its rule, in one of two forms. `tests/unit/source-rule-locks.test.js` fails on a property test whose tag doesn't resolve.
-  - Spec form, when a `.kiro/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
+  - Spec form, when a `docs/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
   - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`.
   - A new property test needs its design heading first. If no design states the rule, add a short heading stating it to the closest feature design.
 - **Pass `{ numRuns: 100 }`** explicitly to `fc.assert` — CLAUDE.md mandates ≥100 iterations.
@@ -671,5 +703,5 @@ npm run dev
 
 - `CLAUDE.md` — canonical coding standards (constants, rounding, commits, TDD).
 - `notes/tramp-freighter.md` — product requirements and design notes.
-- `.kiro/steering/` — additional development guidelines.
-- `.kiro/specs/react-migration/` — historical migration spec (kept for reference; current architecture is documented above).
+- `docs/specs/` — older feature specs, kept because property-test tags cite their properties and requirements.
+- `docs/specs/react-migration/` — historical migration spec (kept for reference; current architecture is documented above).

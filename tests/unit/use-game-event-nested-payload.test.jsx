@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
-import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
 import { createWrapper } from '../react-test-utils.jsx';

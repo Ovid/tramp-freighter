@@ -6,7 +6,7 @@ import { DistressCallPanel } from '@features/danger/DistressCallPanel.jsx';
 import { MissionCompleteNotifier } from '@features/missions/MissionCompleteNotifier.jsx';
 import { PirateEncounterPanel } from '@features/danger/PirateEncounterPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
-import { COMBAT_CONFIG, DISTRESS_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, DISTRESS_CONFIG } from '@game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 // The panels hold no game rule of their own: what they show follows the

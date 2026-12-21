@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { npcName } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
-import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '../../src/game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

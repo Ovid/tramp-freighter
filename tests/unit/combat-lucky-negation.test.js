@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CombatManager } from '../../src/game/state/managers/combat.js';
-import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
 import { outcomeText } from '../test-utils.js';
 
 describe('CombatManager lucky_ship negation paths', () => {

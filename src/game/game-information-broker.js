@@ -1,11 +1,8 @@
 import { refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
-import {
-  COMMODITY_TYPES,
-  ENDGAME_CONFIG,
-  INTELLIGENCE_CONFIG,
-} from './constants.js';
+import { COMMODITY_TYPES, INTELLIGENCE_CONFIG } from './constants/economy.js';
+import { ENDGAME_CONFIG } from './constants/narrative.js';
 import { EconomicEventsSystem } from './game-events.js';
 import { TradingSystem } from './game-trading.js';
 import { starName } from './utils/display-names.js';

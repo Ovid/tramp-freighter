@@ -1,8 +1,6 @@
-import {
-  ENDGAME_CONFIG,
-  REPUTATION_BOUNDS,
-  TANAKA_SUPPLY_CONFIG,
-} from '@game/constants.js';
+import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { t } from '@i18n/index.js';
 

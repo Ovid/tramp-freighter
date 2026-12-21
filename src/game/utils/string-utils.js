@@ -5,7 +5,7 @@
  * consistent formatting and avoid duplication.
  */
 
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { t } from '@i18n/index.js';
 
 /**

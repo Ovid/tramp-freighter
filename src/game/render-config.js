@@ -1,7 +1,7 @@
 /**
  * Starmap rendering configuration: colors, sizes, textures and animation
  * timing. Only the engine, the star utilities and the UI that draws the map
- * read these; game rules live in constants.js.
+ * read these; game rules live in constants/.
  */
 
 /**

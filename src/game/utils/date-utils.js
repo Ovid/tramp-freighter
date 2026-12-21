@@ -1,4 +1,4 @@
-import { GAME_START_DATE } from '@game/constants.js';
+import { GAME_START_DATE } from '@game/constants/game.js';
 import { t } from '@i18n/index.js';
 
 /**

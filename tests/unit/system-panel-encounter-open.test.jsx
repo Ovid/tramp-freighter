@@ -3,7 +3,7 @@ import { act, render, screen, cleanup } from '@testing-library/react';
 import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { StarmapProvider } from '@context/StarmapContext.jsx';
-import { SOL_SYSTEM_ID } from '@game/constants.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

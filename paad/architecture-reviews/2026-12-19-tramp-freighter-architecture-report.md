@@ -334,6 +334,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** The file holds five jobs: new-game defaults, structure checks, load repairs, migrations and a runtime cargo guard. Gameplay managers import the defaults and the cargo guard from the save validator. Structural only.
 - **Evidence:** `src/game/state/state-validators.js:273-363` (`createDefault*`), `:471` (`refuseUnloadableStacks`), `:1134` (`addStateDefaults`), `:1454+` (migrations); `managers/initialization.js:14-20`; `managers/quest-manager.js:10`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Split into five modules, one job each, and deleted `state-validators.js`: `state-defaults.js`, `cargo-stack-check.js`, `save-structure.js`, `save-repairs.js`, `save-migrations.js`. Gameplay managers import only the defaults and the cargo stack rule. Imports run defaults <- structure, repairs, migrations; cargo check <- structure; structure <- repairs, with no cycle. The i18n literal lock now exempts only the three modules that hold English log reasons.
+- **Status date:** 2026-12-21 08:53 UTC
+- **Status commit:** ab57051b
 
 ### [F-19] `danger-utils.js` mixes several topics in one module
 - **Category:** 29 "Utility" dumping ground
@@ -341,6 +345,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** 22 files import its 21 exports. They cover restricted goods, threat tiers, karma, inspection reputation and fines, and display text. Structural only.
 - **Evidence:** `src/game/utils/danger-utils.js:287` (`creditDemandRangeText()` returns formatted display text)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Split by topic and deleted `danger-utils.js`: `restricted-goods.js`, `inspection-rules.js` (imports restricted-goods), `pirate-rules.js` and `encounter-odds.js` (karma and engine modifiers) in `src/game/utils/`. `failureFactionChanges` moved to `standing.js`, `unpaidCredits` to `credits.js`, and the display text `creditDemandRangeText` to `src/features/danger/dangerDisplayUtils.js`, so the game layer no longer builds it.
+- **Status date:** 2026-12-21 09:04 UTC
+- **Status commit:** 1067375c
 
 ### [F-20] Some code reads the static star data instead of the injected copy
 - **Category:** 3 Tight coupling
@@ -359,6 +367,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** `DialogueApi` is a `Pick<GameCoordinator, …>` over 42 names, mutators included. The constructor comment justifies the late lookup with test spies. This creates a type-only cycle that `no-import-cycles.test.js` cannot see. It has no runtime effect. Structural only.
 - **Evidence:** `src/game/state/managers/dialogue.js:28-72`; `src/game/state/game-coordinator.js:296-321`
 - **Found by:** Coupling & Dependencies
+- **Status:** Partially fixed
+- **Status reason:** The by-name lookup is gone. The coordinator builds the API as one object literal annotated `DialogueApi`, so tsc checks every name and wiring. Mutation checks: a missing entry fails tsc, and so does a mis-wired entry whose method has a different type. `dialogue-api-narrow.test.js` also checks that every entry calls the coordinator method of the same name, which covers two methods of the same type. The runtime `DIALOGUE_API` list is replaced by a literal union in the `Pick`. Calls still read the method when made, so test spies are seen. Not fixed: the type-only cycle, because `DialogueApi` still derives from `GameCoordinator`. Removing it needs an explicit interface with 15 hand-written signatures for the coordinator's `readOnlyView` wrappers (Option 2 in the session log). The test "fails when the game is built if the API names a method the game lacks" was deleted with the developer's approval, because tsc now enforces it.
+- **Status date:** 2026-12-21 09:14 UTC
+- **Status commit:** c6c10aa6
 
 ### [F-22] knip counts tests as project files, so exports used only by tests pass
 - **Category:** 31 Dead code / unused dependencies
@@ -396,6 +408,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
   The changes are mostly additive. Structural only.
 - **Evidence:** `src/game/constants.js`, `src/game/state/game-state.d.ts`, `src/game/state/capabilities.js` (`git log` counts)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `capabilities.js` is gone: each manager declares its own `*Capabilities` typedef, and `tests/unit/capabilities-colocated.test.js` fails on a `*Capabilities` type named through `import()` or declared outside a manager file. The ownership model and slice table moved to `DEVELOPMENT.md`. `constants.js` is split into eight domain files under `src/game/constants/` (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`, `game`), with no barrel, so a change to one domain's rules reaches only that domain's importers, except along the one import chain: `economy.js` imports from `game.js`, which imports from `ship.js`, so a change to `ship.js` also reaches the importers of `game.js` and `economy.js`, and a change to `game.js` also reaches the importers of `economy.js`. `game-state.d.ts` was not split: it is type-only, so a split would churn its importers for readability alone. `game.js` is the file most likely to become the next catch-all; no test pins the list of files.
+- **Status date:** 2026-12-21
+- **Status commit:** 323a1dca (part 1, capabilities), 05e8a6f3 (part 2, constants)
 
 ### [F-25] Path aliases are declared in several places with no sync test
 - **Category:** 22 Configuration sprawl

@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { act, render, screen, cleanup, within } from '@testing-library/react';
-import { COMBAT_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, FACTION_CONFIG } from '@game/constants/danger.js';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

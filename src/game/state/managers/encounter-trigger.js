@@ -1,17 +1,51 @@
-import {
-  NARRATIVE_EVENT_CONFIG,
-  PIRATE_CREDIT_DEMAND_CONFIG,
-} from '@game/constants.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
+import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
-  determineInspectionSeverity,
   determineThreatLevel,
   hullDrawsCrew,
-} from '@game/utils/danger-utils.js';
+} from '@game/utils/pirate-rules.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} EncounterTriggerCapabilities
+ *
+ * @property {() => import('@game/state/game-state').GameState | null} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js); the threat
+ *   and hull calculators it passes the state to read across slices
+ * @property {function(): void} reportUnexpectedError
+ *   Tells the player a contained fault happened (GameCoordinator)
+ * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
+ *   Delegates to EventEngineManager
+ * @property {(id: string) => import('@game/state/game-state').EventDefinition|null} getEventById
+ *   Delegates to EventEngineManager
+ * @property {(event: import('@game/state/game-state').NarrativeEventDefinition) => void} queueNarrative
+ *   Delegates to EventEngineManager
+ * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculatePirateEncounterChance
+ *   Delegates to DangerManager
+ * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculateInspectionChance
+ *   Delegates to DangerManager
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ *   Delegates to DangerManager
+ * @property {() => import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null} checkMechanicalFailure
+ *   Delegates to MechanicalFailureManager (seeded roll)
+ * @property {() => ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>} checkDistressCall
+ *   Delegates to DistressManager (seeded roll)
+ * @property {() => import('@game/state/game-state').DistressCall} buildDistressCall
+ *   Delegates to DistressManager (no roll)
+ * @property {function(): void} retargetColeFavor
+ *   Delegates to DebtManager
+ * @property {function(): boolean} canOfferColeFavor
+ *   Whether a pending Cole favor would be accepted now
+ * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
+ *   Opens the encounter in DangerManager and announces it
+ *
+ * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
+ */
 
 /**
  * @typedef {import('@game/state/game-state').EventDefinition} EventDefinition
@@ -39,10 +73,10 @@ import { BaseManager } from './base-manager.js';
  * each check runs at a point the caller states rather than in subscription
  * order.
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').EncounterTriggerCapabilities>}
+ * @extends {BaseManager<EncounterTriggerCapabilities>}
  */
 export class EncounterTriggerManager extends BaseManager {
-  /** @param {import('@game/state/capabilities.js').EncounterTriggerCapabilities} capabilities */
+  /** @param {EncounterTriggerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     this.timeChecksHeld = false;

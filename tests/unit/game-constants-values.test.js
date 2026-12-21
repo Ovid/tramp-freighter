@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import * as domainConstants from '../../src/game/constants.js';
+import * as economyConstants from '../../src/game/constants/economy.js';
+import * as shipConstants from '../../src/game/constants/ship.js';
+import * as navigationConstants from '../../src/game/constants/navigation.js';
+import * as missionsConstants from '../../src/game/constants/missions.js';
+import * as npcsConstants from '../../src/game/constants/npcs.js';
+import * as dangerConstants from '../../src/game/constants/danger.js';
+import * as narrativeConstants from '../../src/game/constants/narrative.js';
+import * as gameConstants from '../../src/game/constants/game.js';
 import * as renderConfig from '../../src/game/render-config.js';
 import { STAR_KINDS, starKind } from '../../src/game/utils/star-systems.js';
 import * as saveFormat from '../../src/game/save-format.js';
@@ -26,7 +33,14 @@ const frozen = JSON.parse(
 function reassembleFrozenShape() {
   const all = JSON.parse(
     JSON.stringify({
-      ...domainConstants,
+      ...economyConstants,
+      ...shipConstants,
+      ...navigationConstants,
+      ...missionsConstants,
+      ...npcsConstants,
+      ...dangerConstants,
+      ...narrativeConstants,
+      ...gameConstants,
       ...renderConfig,
       // Star kinds moved to the English catalog; the table keeps their ids
       STAR_KINDS: Object.fromEntries(

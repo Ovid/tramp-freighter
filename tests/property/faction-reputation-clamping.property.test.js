@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { FACTION_CONFIG } from '../../src/game/constants.js';
+import { FACTION_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Faction Reputation Clamping Properties', () => {

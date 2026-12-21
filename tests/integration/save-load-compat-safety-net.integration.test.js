@@ -2,16 +2,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { acceptJob } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { createDefaultMissionState } from '@game/state/state-validators.js';
+import { createDefaultMissionState } from '@game/state/state-defaults.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { SAVE_KEY, SAVE_FORMAT_VERSION } from '@game/save-format.js';
-import {
-  DEFAULT_PREFERENCES,
-  ENDGAME_CONFIG,
-  SOL_SYSTEM_ID,
-} from '@game/constants.js';
+import { DEFAULT_PREFERENCES, SOL_SYSTEM_ID } from '@game/constants/game.js';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 
 // Pins which saves a real player can have on disk and what they load as, so
 // stricter checks on load can be added without turning any of them away.

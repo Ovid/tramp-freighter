@@ -9,16 +9,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import {
   isVersionCompatible,
-  validateStateStructure,
   applyMigrations,
-  addStateDefaults,
-} from '../../src/game/state/state-validators.js';
+} from '../../src/game/state/save-migrations.js';
+import { validateStateStructure } from '../../src/game/state/save-structure.js';
+import { addStateDefaults } from '../../src/game/state/save-repairs.js';
 import { createRealGame, createTestGame } from '../test-utils.js';
-import {
-  COMMODITY_TYPES,
-  NEW_GAME_DEFAULTS,
-  SHIP_CONFIG,
-} from '../../src/game/constants.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import { NEW_GAME_DEFAULTS } from '../../src/game/constants/game.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 

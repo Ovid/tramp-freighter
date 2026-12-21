@@ -167,9 +167,9 @@ describe('resolveTarget', () => {
   });
 
   it('resolves the bare @ alias', () => {
-    expect(resolveTarget('@/game/constants', FROM)).toEqual({
+    expect(resolveTarget('@/game/render-config', FROM)).toEqual({
       kind: 'internal',
-      path: 'src/game/constants.js',
+      path: 'src/game/render-config.js',
     });
   });
 
@@ -190,16 +190,16 @@ describe('resolveTarget', () => {
   });
 
   it('resolves a root-relative path against the project root', () => {
-    expect(resolveTarget('/src/game/constants', FROM)).toEqual({
+    expect(resolveTarget('/src/game/render-config', FROM)).toEqual({
       kind: 'internal',
-      path: 'src/game/constants.js',
+      path: 'src/game/render-config.js',
     });
   });
 
   it('falls back to a filesystem path when the root has no such file', () => {
     expect(
-      resolveTarget(join(process.cwd(), 'src/game/constants'), FROM)
-    ).toEqual({ kind: 'internal', path: 'src/game/constants.js' });
+      resolveTarget(join(process.cwd(), 'src/game/render-config'), FROM)
+    ).toEqual({ kind: 'internal', path: 'src/game/render-config.js' });
   });
 
   it('leaves a file outside src alone', () => {
@@ -289,7 +289,7 @@ describe('mockProblems', () => {
     const text = [
       'const re = /`/;',
       'const s = `/*`;',
-      "vi.mock('../../src/game/constants.js');",
+      "vi.mock('../../src/game/render-config.js');",
       'const t = `*/`;',
     ].join('\n');
     expect(mockProblems(text, FROM).problems).toEqual([
@@ -302,7 +302,7 @@ describe('mockProblems', () => {
   it('reports a hidden mock that does not start its line', () => {
     const text = [
       'const re = /src\\/*/;',
-      "beforeEach(() => vi.doMock('../../src/game/constants.js'));",
+      "beforeEach(() => vi.doMock('../../src/game/render-config.js'));",
       '/** a later doc comment */',
     ].join('\n');
     expect(mockProblems(text, FROM).problems).toEqual([
@@ -325,7 +325,7 @@ describe('mockProblems', () => {
 describe('blankFixtures', () => {
   it('blanks only from the first describe to SELF', () => {
     const text = [
-      "vi.mock('../../src/game/constants.js');",
+      "vi.mock('../../src/game/render-config.js');",
       'describe(',
       "vi.mock('fixture');",
       'const SELF',
@@ -333,7 +333,7 @@ describe('blankFixtures', () => {
     const lines = blankFixtures(text).split('\n');
     expect(lines).toHaveLength(4);
     expect(mockCalls(blankFixtures(text)).map((c) => c.target)).toEqual([
-      '../../src/game/constants.js',
+      '../../src/game/render-config.js',
     ]);
   });
 

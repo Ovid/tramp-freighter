@@ -85,9 +85,9 @@ src/
 │   ├── useDangerZone.js
 │   └── useJumpValidation.js
 └── game/                 # Game logic (separate from UI)
-    ├── constants.js      # ALL game configuration values
+    ├── constants/        # Game rules, one module per domain (economy, ship, …)
     ├── state/
-    │   ├── game-state-manager.js  # Central singleton
+    │   ├── game-coordinator.js    # Central singleton (GameCoordinator)
     │   └── managers/              # Domain-specific managers
     │       ├── base-manager.js
     │       ├── event-system.js
@@ -144,7 +144,7 @@ notes/                    # Specifications and documentation
 - Utility functions: `.js` extension (e.g., `trading-utils.js`)
 - Tests: `.test.js` or `.property.test.js` suffix
 - Managers: `.js` in `src/game/state/managers/`
-- Constants: Single `constants.js` file in `src/game/`
+- Constants: game rules in `src/game/constants/<domain>.js`; rendering, save format and UI settings in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`
 
 ## React Component Pattern
 
@@ -419,36 +419,11 @@ npm test -- --grep "Bridge Pattern"
 4. **Property tests**: Use for invariants and complex calculations
 5. **Code review**: Follow ESLint config (rules-of-hooks, exhaustive-deps, no-unused-vars)
 
-## Important Constants
+## Constants
 
-From `src/game/constants.js`:
+Game rules live in `src/game/constants/<domain>.js`: `economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`, or `game` for ids, start values and defaults that belong to no one domain. Rendering, the save format and UI-only settings live in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`.
 
-```javascript
-// System IDs
-SOL_SYSTEM_ID = 0
-ALPHA_CENTAURI_SYSTEM_ID = 1
-
-// New game defaults
-NEW_GAME_DEFAULTS.STARTING_CREDITS = 500
-NEW_GAME_DEFAULTS.STARTING_DEBT = 10000
-NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY = 50
-
-// Ship configuration
-SHIP_CONFIG.CONDITION_BOUNDS.MAX = 100
-SHIP_CONFIG.DEFAULT_NAME = 'Serendipity'
-
-// Commodity types
-COMMODITY_TYPES = ['grain', 'ore', 'tritium', 'parts', 'medicine', 'electronics']
-
-// Save/load
-SAVE_DEBOUNCE_MS = 1000
-
-// Repair costs
-REPAIR_CONFIG.COST_PER_PERCENT = 5
-REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD = 20
-```
-
-**CRITICAL**: ALL magic numbers must be defined in `src/game/constants.js`. Never hard-code numeric values in implementation files.
+**CRITICAL**: no magic numbers in implementation files. Lint (`no-magic-numbers`) enforces it.
 
 ## Current Development State
 
@@ -462,7 +437,6 @@ REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD = 20
 - `DEVELOPMENT.md`: Full development guide (architecture, patterns, migration notes)
 - `CLAUDE.md`: Claude AI coding instructions (architecture, standards, patterns)
 - `AGENTS.md`: Agent-specific guidelines (TDD, testing, game architecture)
-- `.kiro/steering/`: Tech stack, product overview, structure, UX patterns
 - `notes/`: Game design specs and breakdown
 
 ## Interaction Preferences
@@ -548,7 +522,7 @@ import * as THREE from 'three';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import Button from '@components/Button.jsx';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { COMMODITY_TYPES } from '@game/constants.js';
+import { COMMODITY_TYPES } from '@game/constants/economy.js';
 import './TradePanel.css';
 ```
 

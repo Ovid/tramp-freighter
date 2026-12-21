@@ -1,11 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
-import {
-  COLE_DEBT_CONFIG,
-  MISSION_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants/missions.js';
 
 function addPassenger(game, type, satisfaction = 50) {
   game.state.missions.active.push({

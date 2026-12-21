@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import {
-  COMMODITY_TYPES,
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/game.js';
 
 describe('TradingManager coverage', () => {
   let gsm;

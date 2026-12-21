@@ -1,12 +1,14 @@
+import { KARMA_CONFIG } from '@game/constants/danger.js';
 import {
   COMMODITY_TYPES,
-  DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
-  KARMA_CONFIG,
+} from '@game/constants/economy.js';
+import {
+  DEFAULT_PREFERENCES,
   NEW_GAME_DEFAULTS,
-  SHIP_CONFIG,
   SOL_SYSTEM_ID,
-} from '@game/constants.js';
+} from '@game/constants/game.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
@@ -18,9 +20,17 @@ import {
   createDefaultMissionState,
   createDefaultNarrativeEvents,
   createDefaultStats,
-} from '@game/state/state-validators.js';
+} from '@game/state/state-defaults.js';
 import { now } from '@game/utils/clock.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
+
+/**
+ * @typedef {Object} InitializationCapabilities
+ *
+ * @property {(rng?: () => number) => string[]} assignShipQuirks
+ *   Delegates to ShipManager
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
 
 /**
  * InitializationManager - Handles game initialization and setup
@@ -33,7 +43,7 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
  */
 export class InitializationManager {
   /**
-   * @param {import('@game/state/capabilities.js').InitializationCapabilities} capabilities
+   * @param {InitializationCapabilities} capabilities
    */
   constructor(capabilities) {
     this.capabilities = capabilities;

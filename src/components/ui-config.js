@@ -1,8 +1,8 @@
 /**
  * Settings only the React UI reads: display timings, layout and the
- * thresholds that pick a status color. Game rules live in @game/constants.js.
+ * thresholds that pick a status color. Game rules live in @game/constants/.
  */
-import { REPUTATION_TIERS } from '@game/constants.js';
+import { REPUTATION_TIERS } from '@game/constants/npcs.js';
 
 /**
  * Trade Configuration

@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import {
-  COLE_DEBT_CONFIG,
-  MISSION_CONFIG,
-  SOL_SYSTEM_ID,
-} from '@game/constants.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';

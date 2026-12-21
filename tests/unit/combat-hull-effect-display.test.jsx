@@ -3,7 +3,7 @@ import { upgradeText } from '@game/utils/display-names.js';
 import { render, screen, cleanup, within } from '@testing-library/react';
 import { UpgradesPanel } from '@features/upgrades/UpgradesPanel.jsx';
 import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel.jsx';
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { SHIP_EFFECTS } from '@game/utils/ship-effects.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

@@ -10,7 +10,7 @@ import {
 import * as THREE from 'three';
 
 import { useGame } from '@context/GameContext';
-import { MS_PER_SECOND } from '@game/constants.js';
+import { MS_PER_SECOND } from '@game/constants/game.js';
 import { JumpAnimationSystem } from '@game/engine/game-animation';
 import { createStarSelection } from '@game/engine/interaction';
 import {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   NPC_INITIAL_REPUTATION,
   REPUTATION_TIERS,
-} from '../../src/game/constants.js';
+} from '../../src/game/constants/npcs.js';
 
 describe('NPC_INITIAL_REPUTATION', () => {
   it.each(Object.entries(NPC_INITIAL_REPUTATION))(

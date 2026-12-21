@@ -8,7 +8,7 @@
  * and reusability.
  */
 
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 /** @type {Record<string, (typeof SHIP_CONFIG.UPGRADES)[keyof typeof SHIP_CONFIG.UPGRADES]|undefined>} */
 const UPGRADES = SHIP_CONFIG.UPGRADES;

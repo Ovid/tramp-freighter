@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SOL_SYSTEM_ID } from '@game/constants.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 
 import { createRealGame } from '../test-utils.js';
 

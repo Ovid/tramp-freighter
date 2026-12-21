@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('markVictory', () => {

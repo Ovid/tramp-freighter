@@ -1,7 +1,7 @@
-import { SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { refuseUnloadableStacks } from '@game/state/state-validators.js';
+import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -15,6 +15,20 @@ import { sanitizeShipName } from '@game/utils/string-utils.js';
 import { getLocale, t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @typedef {Object} ShipCapabilities
+ *
+ * @property {() => import('@game/state/game-state').ShipState} getOwnState
+ *   Returns: state.ship; ShipManager owns all of it
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
+ *   For the cargo space passengers take
+ *
+ * @property {function(): number} getCredits
+ * @property {function(number): void} updateCredits
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ */
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks
@@ -44,7 +58,7 @@ const UPGRADES = SHIP_CONFIG.UPGRADES;
  * - Cargo management (regular and hidden)
  * - Ship name management
  *
- * @extends {BaseManager<import('@game/state/capabilities.js').ShipCapabilities>}
+ * @extends {BaseManager<ShipCapabilities>}
  */
 export class ShipManager extends BaseManager {
   /**

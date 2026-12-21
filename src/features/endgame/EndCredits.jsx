@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { MS_PER_SECOND } from '@game/constants.js';
+import { MS_PER_SECOND } from '@game/constants/game.js';
 import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';

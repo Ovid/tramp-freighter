@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { REPAIR_CONFIG } from '../../src/game/constants.js';
+import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 const TEST_STARS = [
   { id: 0, x: 0, y: 0, z: 0, name: 'Sol' },

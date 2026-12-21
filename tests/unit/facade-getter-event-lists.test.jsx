@@ -3,7 +3,7 @@ import { render, screen, act, cleanup } from '@testing-library/react';
 import { GameProvider, useGame } from '../../src/context/GameContext.jsx';
 import { useGameEvents } from '../../src/hooks/useGameEvent.js';
 import { createRealGame } from '../test-utils.js';
-import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';

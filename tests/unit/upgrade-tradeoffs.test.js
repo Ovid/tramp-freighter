@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 import { createRealGame } from '../test-utils.js';
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { RepairManager } from '../../src/game/state/managers/repair.js';
-import { REPAIR_CONFIG } from '../../src/game/constants.js';
+import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 describe('Integration: Critical Damage Confinement Flow', () => {
   const stars = [

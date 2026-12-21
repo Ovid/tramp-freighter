@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { RepairManager } from '../../src/game/state/managers/repair.js';
-import { REPAIR_CONFIG } from '../../src/game/constants.js';
+import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 describe('Emergency Patch', () => {
   let repairManager;

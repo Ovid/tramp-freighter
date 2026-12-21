@@ -28,7 +28,7 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 - 2-space indentation
 - Use `const` and `let`, never `var`
 - Prefer functional patterns and pure functions
-- Extract all magic numbers to `src/game/constants.js`
+- Extract all magic numbers to the domain file in `src/game/constants/`
 - Use descriptive, domain-specific naming (avoid generic terms like `data`, `item`, `handler`)
 
 ### React Patterns
@@ -127,11 +127,7 @@ For new functionality, follow RED/GREEN/REFACTOR:
 - **Save/Load:** Versioned localStorage with migration support
 
 ### Constants Management
-All configuration values must be defined in `src/game/constants.js`:
-- Game balance values (prices, capacities, ranges)
-- UI configuration (colors, sizes, timeouts)
-- System data and game rules
-- Never hard-code numbers in implementation files
+Game rules live in `src/game/constants/<domain>.js` (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`, or `game` for ids, start and defaults that belong to no one domain). Rendering, the save format and UI-only settings live in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`. Never hard-code numbers in implementation files.
 
 ## Development Workflow
 
@@ -146,7 +142,7 @@ All configuration values must be defined in `src/game/constants.js`:
 - [ ] No object allocation in hot loops
 - [ ] GameCoordinator remains single source of truth
 - [ ] Components use Bridge Pattern (no direct state access)
-- [ ] All constants defined in `game/constants.js`
+- [ ] All constants defined in their domain file in `game/constants/`
 - [ ] Tests produce clean output (no stderr)
 - [ ] Property tests include universal quantification ("for all")
 - [ ] Input validation with descriptive error messages
@@ -187,7 +183,7 @@ Target modern browsers:
 ## Common Patterns
 
 ### Adding New Game Features
-1. Define constants in `game/constants.js`
+1. Define constants in their domain file in `game/constants/`
 2. Add state fields to appropriate manager or GameCoordinator
 3. Implement game logic methods in the relevant manager
 4. Create React components with Bridge Pattern

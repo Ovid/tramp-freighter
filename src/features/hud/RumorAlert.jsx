@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
-import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
+import { isIllegalMissionCargo } from '@game/utils/restricted-goods.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 

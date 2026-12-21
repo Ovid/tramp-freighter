@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
-import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
 import { CONDITION_DISPLAY_THRESHOLDS } from '../../src/components/ui-config.js';
 import { creditText } from '../credit-text.js';
 import { createWrapper } from '../react-test-utils.jsx';

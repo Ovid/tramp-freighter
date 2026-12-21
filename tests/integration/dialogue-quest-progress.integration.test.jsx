@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('DialoguePanel Quest Progress', () => {

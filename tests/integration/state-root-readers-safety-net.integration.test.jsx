@@ -4,7 +4,7 @@ import { DevAdminPanel } from '../../src/features/dev-admin/DevAdminPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createTestGame } from '../test-utils.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
-import { INTELLIGENCE_CONFIG } from '../../src/game/constants.js';
+import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
 import { SAVE_KEY } from '../../src/game/save-format.js';
 
 // Pins what the managers that read the whole state root produce, so a change

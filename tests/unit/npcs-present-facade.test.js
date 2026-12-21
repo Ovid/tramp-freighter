@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
-import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 describe('NPCs present, through the facade', () => {
