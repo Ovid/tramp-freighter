@@ -609,8 +609,9 @@
     "BOARD_SIZE": 6,
     "DEADLINE_BUFFER_DAYS": 3,
     "REWARD_MARKUP": 0.3,
-    "CARGO_RUN_BASE_FEE": 2500,
-    "CARGO_RUN_ILLEGAL_BASE_FEE": 4000,
+    "CARGO_RUN_MARKUP": 1,
+    "CARGO_RUN_ILLEGAL_MULTIPLIER": 1.6,
+    "PASSENGER_MARKUP": 1,
     "CARGO_RUN_LEGAL_QUANTITY": {
       "MIN": 5,
       "MAX": 15
@@ -624,7 +625,6 @@
       "contested": 0.5,
       "dangerous": 0.75
     },
-    "HOP_MULTIPLIERS": [1, 1.05, 1.35, 1.75],
     "DANGER_MULTIPLIERS": {
       "safe": 1,
       "contested": 1.05,
@@ -638,7 +638,6 @@
     "SATURATION_MAX_HISTORY": 50,
     "BOARD_BAN_DAYS": 30,
     "ABANDON_FEE_RATE": 0.1,
-    "PASSENGER_BASE_FEE": 1000,
     "PASSENGER_PREMIUM": 1.25,
     "PASSENGER_MARGIN_FLOOR": 50,
     "FEASIBILITY_WARNING_THRESHOLD": 0.7,

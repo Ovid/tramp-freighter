@@ -1,9 +1,9 @@
 import { refusal } from '@game/utils/refusal.js';
 import { t, unitList } from '@i18n/index.js';
 
-import { NAVIGATION_CONFIG } from './constants/navigation.js';
 import { REPAIR_CONFIG, SHIP_CONFIG } from './constants/ship.js';
 import {
+  calculateBaseFuelCost,
   calculateBaseJumpTime,
   calculateDistanceBetween,
 } from './utils/navigation-formulas.js';
@@ -66,10 +66,7 @@ export class NavigationSystem {
    * @returns {number} Fuel cost in units
    */
   calculateFuelCost(distance) {
-    return (
-      NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
-      distance * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER
-    );
+    return calculateBaseFuelCost(distance);
   }
 
   /**

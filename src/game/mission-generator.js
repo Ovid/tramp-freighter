@@ -1,10 +1,17 @@
-import { COMMODITY_TYPES } from './constants/economy.js';
+import { COMMODITY_TYPES, DOCKING_CONFIG } from './constants/economy.js';
+import { NEW_GAME_DEFAULTS } from './constants/game.js';
 import {
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
 } from './constants/missions.js';
+import { COLE_DEBT_CONFIG } from './constants/npcs.js';
 import { TradingSystem } from './game-trading.js';
+import {
+  calculateBaseFuelCost,
+  calculateDistanceBetween,
+  getFuelPricePerUnit,
+} from './utils/navigation-formulas.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import { getWormholeGraph } from './utils/wormhole-graph.js';
 
@@ -82,9 +89,63 @@ function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
     toSystem: chosen.systemId,
     hopCount: chosen.hopCount,
     destStar: starData.find((s) => s.id === chosen.systemId),
+    travelDays: chosen.travelDays,
     deadline: chosen.travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS,
   };
 }
+
+/**
+ * What a job's route costs a captain, before any markup: base fuel for each
+ * jump at the destination's fuel price, docking at the destination, and
+ * interest on the starting debt while in transit. Fixed by the route alone,
+ * so pay doesn't follow the player's ship or how much they owe.
+ *
+ * @param {number} fromSystem
+ * @param {number} toSystem
+ * @param {number} travelDays
+ * @param {string} destZone - Danger zone of the destination
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @returns {number} Credits, unrounded
+ */
+export function routeCostFloor(
+  fromSystem,
+  toSystem,
+  travelDays,
+  destZone,
+  starData,
+  wormholeData
+) {
+  const path =
+    getWormholeGraph(starData, wormholeData).getShortestPath(
+      fromSystem,
+      toSystem
+    )?.path ?? [];
+  /** @param {number} id */
+  const star = (id) => {
+    const found = starData.find((s) => s.id === id);
+    if (!found) throw new Error(`No star system with id ${id}`);
+    return found;
+  };
+  let fuel = 0;
+  for (let i = 1; i < path.length; i++) {
+    const from = star(/** @type {number} */ (path[i - 1]));
+    const to = star(/** @type {number} */ (path[i]));
+    fuel += calculateBaseFuelCost(calculateDistanceBetween(from, to));
+  }
+  /** @type {Record<string, number|undefined>} */
+  const fees = DOCKING_CONFIG.FEES;
+  const docking = fees[destZone] ?? DOCKING_CONFIG.FEES.safe;
+  const interest =
+    (travelDays *
+      NEW_GAME_DEFAULTS.STARTING_DEBT *
+      COLE_DEBT_CONFIG.INTEREST_RATE) /
+    COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS;
+  return fuel * getFuelPricePerUnit(toSystem, starData) + docking + interest;
+}
+
+/** Pay is grossed up so Cole's lien leaves the job its route cost */
+const AFTER_LIEN = 1 - COLE_DEBT_CONFIG.STARTING_LIEN_RATE;
 
 /**
  * Reward multiplier for a route run recently: each run in the window takes
@@ -136,7 +197,7 @@ export function generateCargoRun(
 ) {
   const route = pickMissionRoute(fromSystem, starData, wormholeData, rng);
   if (!route) return null;
-  const { toSystem, hopCount, deadline } = route;
+  const { toSystem, hopCount, deadline, travelDays } = route;
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
@@ -155,13 +216,6 @@ export function generateCargoRun(
   const qty =
     qtyRange.MIN + Math.floor(rng() * (qtyRange.MAX - qtyRange.MIN + 1));
 
-  // Risk-scaled reward
-  const baseFee = isIllegal
-    ? MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE
-    : MISSION_CONFIG.CARGO_RUN_BASE_FEE;
-
-  const hopMultiplier = MISSION_CONFIG.HOP_MULTIPLIERS[hopCount] || 1.0;
-
   const destDangerZone = destinationDangerZoneFn
     ? destinationDangerZoneFn(toSystem)
     : dangerZone;
@@ -174,8 +228,21 @@ export function generateCargoRun(
     currentDay
   );
 
+  const floor = routeCostFloor(
+    fromSystem,
+    toSystem,
+    travelDays,
+    destDangerZone,
+    starData,
+    wormholeData
+  );
   const reward = Math.ceil(
-    baseFee * hopMultiplier * dangerMultiplier * saturationMultiplier
+    (floor *
+      MISSION_CONFIG.CARGO_RUN_MARKUP *
+      dangerMultiplier *
+      saturationMultiplier *
+      (isIllegal ? MISSION_CONFIG.CARGO_RUN_ILLEGAL_MULTIPLIER : 1)) /
+      AFTER_LIEN
   );
 
   // Build faction rewards
@@ -229,6 +296,8 @@ function generatePersonName(rng) {
  * @param {() => number} [rng]
  * @param {CompletionHistory} [completionHistory]
  * @param {number} [currentDay]
+ * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
+ *   Prices docking at the destination; without it, a safe system's fee
  * @returns {(import('@game/state/game-state').PassengerMission & PaidReward)|null}
  * @internal
  */
@@ -238,11 +307,14 @@ export function generatePassengerMission(
   wormholeData,
   rng = seededFallback('passenger-mission'),
   completionHistory = [],
-  currentDay = 0
+  currentDay = 0,
+  destinationDangerZoneFn = /** @type {((systemId: number) => string)|null} */ (
+    null
+  )
 ) {
   const route = pickMissionRoute(fromSystem, starData, wormholeData, rng);
   if (!route) return null;
-  const { toSystem, hopCount, destStar, deadline } = route;
+  const { toSystem, hopCount, destStar, deadline, travelDays } = route;
 
   const typeNames = /** @type {(keyof typeof PASSENGER_CONFIG.TYPES)[]} */ (
     Object.keys(PASSENGER_CONFIG.TYPES)
@@ -291,11 +363,18 @@ export function generatePassengerMission(
         /** @type {number} */ (originPrices[good])
     )
   );
-  const hopMultiplier = MISSION_CONFIG.HOP_MULTIPLIERS[hopCount] || 1.0;
+  const floor = routeCostFloor(
+    fromSystem,
+    toSystem,
+    travelDays,
+    destinationDangerZoneFn ? destinationDangerZoneFn(toSystem) : 'safe',
+    starData,
+    wormholeData
+  );
+  // The fare covers the route; the margin term is the passenger's premium
   const reward = Math.ceil(
-    (MISSION_CONFIG.PASSENGER_BASE_FEE +
+    ((floor * MISSION_CONFIG.PASSENGER_MARKUP) / AFTER_LIEN +
       bestMargin * typeConfig.cargoSpace * MISSION_CONFIG.PASSENGER_PREMIUM) *
-      hopMultiplier *
       saturationMultiplier
   );
 
@@ -373,7 +452,8 @@ export function generateMissionBoard(
           wormholeData,
           rng,
           completionHistory,
-          currentDay
+          currentDay,
+          destinationDangerZoneFn
         )
       : generateCargoRun(
           systemId,

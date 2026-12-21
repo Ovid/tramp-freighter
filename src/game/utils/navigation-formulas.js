@@ -62,6 +62,20 @@ export function getFuelPricePerUnit(systemId, starData) {
 }
 
 /**
+ * Fuel for a jump of `distanceLY` before engine wear, quirks and upgrades.
+ * NavigationSystem and the mission board both price fuel from this.
+ *
+ * @param {number} distanceLY - Distance in light years
+ * @returns {number} Fuel units
+ */
+export function calculateBaseFuelCost(distanceLY) {
+  return (
+    NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
+    distanceLY * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER
+  );
+}
+
+/**
  * Calculate base jump time from distance in light-years.
  * Single source of truth for the jump-time formula used by NavigationSystem,
  * wormhole-graph, and mission-generator.

@@ -34,3 +34,36 @@ that starved trading money (now: worn systems mended to 70); paying Cole the
 money needed for fuel and repairs (now: upkeep kept back); mending after
 refuelling, which left critical systems unaffordable; planning trades on prices
 a market event had inflated (now: events taken out of remembered prices).
+
+---
+
+## 2026-12-21: Cost-based mission pay (markup 1.0)
+
+**Change:** cargo and passenger pay follow the route's cost (base fuel per
+jump at the destination's fuel price, docking at the destination, interest on
+the starting debt in transit), grossed up for the 5% lien; illegal runs ×1.6.
+`CARGO_RUN_BASE_FEE`, `CARGO_RUN_ILLEGAL_BASE_FEE`, `PASSENGER_BASE_FEE` and
+`HOP_MULTIPLIERS` removed. **Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 235 / 272 / 299 | 47% | -86088 / -75828 / -66500 | -66822 / -45518 / -22590 | -26412 / 1393 / 36921 | 31297 / 53828 / 72453 | 0 | 0, 0 |
+| courier | 30 | 248 / 295 / 299 | 13% | -83807 / -77789 / -67867 | -81788 / -58045 / -40386 | -124978 / -20578 / 2366 | 36065 / 58158 / 75845 | 2 | 94, 1 |
+| trader | 30 | — / — / — | 0% | -116656 / -101419 / -96305 | -142256 / -121583 / -109565 | — / — / — | 110390 / 122645 / 142256 | 30 | 247, 6 |
+
+Board pay from 40 seeded new-game boards at Sol (median, legal and illegal together):
+
+| Job | Before | After |
+|---|---|---|
+| Cargo, 1 hop | 2,625 | 1,695 |
+| Cargo, 2 hops | ~2,756 | 4,264 |
+| Cargo, 3 hops | ~3,544 | 6,203 |
+| Passenger, 1 / 2 / 3 hops | — | 2,233 / 4,256 / 6,103 |
+
+**Reading:** one-hop jobs now pay less, but two- and three-hop jobs pay far
+more than the old hop multipliers gave, and both job-taking bots prefer the
+best-paid jobs, so the courier repays more than before (debt 58k at day 150
+against 68k), the opposite of "afloat". The interest term and stacking (three
+jobs on one route, each paying the whole route) push multi-hop pay up. The
+trader is unchanged: it takes no jobs. Next: Task 8 (static sweep), then
+Task 9 tunes the markups and price gaps.
