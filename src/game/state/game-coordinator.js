@@ -147,8 +147,8 @@ export class GameCoordinator {
       getActiveEvents: () => this.requireState().world.activeEvents,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.shipManager.updateCargo(newCargo),
-      applyTradeWithholding: (totalRevenue) =>
-        this.debtManager.applyWithholding(totalRevenue),
+      applyTradeWithholding: (liened) =>
+        this.debtManager.applyWithholding(liened),
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
@@ -499,8 +499,8 @@ export class GameCoordinator {
       previewRepChange: (npcId, amount) =>
         this.npcManager.previewRepChange(npcId, amount),
       updateCredits: (value) => this.stateManager.updateCredits(value),
-      applyTradeWithholding: (totalRevenue) =>
-        this.debtManager.applyWithholding(totalRevenue),
+      applyTradeWithholding: (liened) =>
+        this.debtManager.applyWithholding(liened),
       modifyFactionRep: (faction, amount, reason) =>
         this.dangerManager.modifyFactionRep(faction, amount, reason),
       modifyRep: (npcId, amount, reason) =>
@@ -1419,13 +1419,13 @@ export class GameCoordinator {
   }
 
   /** @type {DebtManager['calculateWithholding']} */
-  calculateTradeWithholding(totalRevenue) {
-    return this.debtManager.calculateWithholding(totalRevenue);
+  calculateTradeWithholding(liened) {
+    return this.debtManager.calculateWithholding(liened);
   }
 
   /** @type {DebtManager['applyWithholding']} */
-  applyTradeWithholding(totalRevenue) {
-    return this.debtManager.applyWithholding(totalRevenue);
+  applyTradeWithholding(liened) {
+    return this.debtManager.applyWithholding(liened);
   }
 
   getHeatTier() {

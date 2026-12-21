@@ -11,8 +11,9 @@ export const MISSION_CONFIG = {
   BOARD_SIZE: 6,
   DEADLINE_BUFFER_DAYS: 3,
   REWARD_MARKUP: 0.3,
-  // Job pay covers the route's cost (fuel, docking, interest on the
-  // starting debt while in transit), grossed up for Cole's lien, times this
+  // Job pay is this share of the route's cost (fuel, docking, interest on
+  // the starting debt while in transit), grossed up for Cole's lien: below 1,
+  // so one job alone doesn't cover its trip and stacked jobs keep you afloat
   CARGO_RUN_MARKUP: 0.6,
   CARGO_RUN_ILLEGAL_MULTIPLIER: 1.6,
   PASSENGER_MARKUP: 0.6,

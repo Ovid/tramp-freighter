@@ -405,25 +405,30 @@ export class DebtManager extends BaseManager {
     return { success: true, amount: actualPayment, fee };
   }
 
-  /** @param {number} totalRevenue */
-  calculateWithholding(totalRevenue) {
+  /**
+   * Returns Cole's cut of `liened` and what is left of it.
+   *
+   * @param {number} liened - Credits the lien is charged on: a sale's profit,
+   *   or a job's whole pay
+   */
+  calculateWithholding(liened) {
     const debt = this.getDebt();
     if (debt === 0) {
-      return { withheld: 0, playerReceives: totalRevenue };
+      return { withheld: 0, playerReceives: liened };
     }
 
     const lienRate = this.getLienRate();
-    const withheld = ceilCredits(totalRevenue * lienRate);
+    const withheld = ceilCredits(liened * lienRate);
 
     return {
       withheld,
-      playerReceives: totalRevenue - withheld,
+      playerReceives: liened - withheld,
     };
   }
 
-  /** @param {number} totalRevenue */
-  applyWithholding(totalRevenue) {
-    const { withheld } = this.calculateWithholding(totalRevenue);
+  /** @param {number} liened - As for calculateWithholding */
+  applyWithholding(liened) {
+    const { withheld } = this.calculateWithholding(liened);
     if (withheld === 0) return { withheld: 0 };
     this.capabilities.updateStats('creditsWithheld', withheld);
 

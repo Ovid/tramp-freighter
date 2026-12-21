@@ -145,7 +145,7 @@ export function routeCostFloor(
   return fuel * getFuelPricePerUnit(toSystem, starData) + docking + interest;
 }
 
-/** Pay is grossed up so Cole's lien leaves the job its route cost */
+/** Pay is grossed up so Cole's lien leaves the job its share of route cost */
 const AFTER_LIEN = 1 - COLE_DEBT_CONFIG.STARTING_LIEN_RATE;
 
 /**
