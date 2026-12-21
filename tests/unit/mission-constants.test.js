@@ -13,10 +13,6 @@ describe('Mission Constants', () => {
 });
 
 describe('Mission Arbitrage Fix Constants', () => {
-  it('should have hop multipliers array with entries for 0-3 hops', () => {
-    expect(MISSION_CONFIG.HOP_MULTIPLIERS).toEqual([1.0, 1.05, 1.35, 1.75]);
-  });
-
   it('should have danger multipliers for all zones', () => {
     expect(MISSION_CONFIG.DANGER_MULTIPLIERS).toEqual({
       safe: 1.0,
@@ -46,8 +42,8 @@ describe('Mission Balance Constants', () => {
     expect(MISSION_CONFIG.PRIORITY_MISSION.REWARD_MULTIPLIER).toBe(1.2);
   });
 
-  it('should set smuggling base fee to 4000', () => {
-    expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE).toBe(4000);
+  it('should pay smuggling 1.6 times a legal run', () => {
+    expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_MULTIPLIER).toBe(1.6);
   });
 
   it('should set distress respond reward to 1500', () => {

@@ -108,8 +108,9 @@ describe('Fence quotes and sales', () => {
   it('fenceGood applies Cole withholding like a normal sale', () => {
     game.state.player.debt = 10000;
     const quote = game.getFenceQuote(0, 12);
+    // The lien is charged on the profit over the stack's buy price of 10
     const { withheld } = game.calculateTradeWithholding(
-      12 * quote.pricePerUnit
+      12 * (quote.pricePerUnit - 10)
     );
     expect(withheld).toBeGreaterThan(0);
 

@@ -1,0 +1,258 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
+import { runCareer } from '../balance/harness.js';
+import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
+import {
+  payCole,
+  POLICY,
+  resolveOpenEvents,
+  survive,
+} from '../balance/policy.js';
+
+/** Does no business and always takes the lowest-id neighbour */
+const wanderer = {
+  name: 'wanderer',
+  stationBusiness() {},
+  /** @param {import('@game/state/game-coordinator.js').GameCoordinator} game */
+  chooseDestination(game) {
+    return Math.min(...game.getConnectedSystems(game.getCurrentSystem().id));
+  },
+};
+
+describe('balance harness', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('runs a seeded career to its day limit', async () => {
+    const result = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
+
+    expect(result.bot).toBe('wanderer');
+    expect(result.seed).toBe('b1');
+    // A new captain: 5,000 credits and the hold's grain, against Cole's debt
+    expect(result.startNetWorth).toBeGreaterThan(-95000);
+    expect(result.startNetWorth).toBeLessThan(-90000);
+    expect(result.lastDay >= 30 || result.stall !== null).toBe(true);
+  });
+
+  it('remembers the prices at every station it docks at', async () => {
+    /** @type {number[]} */
+    const docked = [];
+    /** @type {Map<number, Record<string, number>>} */
+    const before = new Map();
+    const recorder = {
+      ...wanderer,
+      /** @type {typeof wanderer.stationBusiness} */
+      stationBusiness(game, ctx) {
+        const id = game.getCurrentSystem().id;
+        docked.push(id);
+        expect(ctx.memory.get(id)).toEqual({
+          day: game.getDaysElapsed(),
+          prices: steadyPrices(
+            game.getCurrentSystemPrices(),
+            game.getActiveEventForSystem(id),
+            before.get(id)
+          ),
+        });
+        before.set(id, ctx.memory.get(id)?.prices ?? {});
+      },
+    };
+
+    await runCareer({ seed: 'b1', bot: recorder, maxDays: 30 });
+
+    expect(docked.length).toBeGreaterThan(1);
+  });
+
+  it('is deterministic per seed', async () => {
+    const a = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
+    const b = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
+
+    expect(a).toEqual(b);
+  });
+
+  it.each(['surrender', 'fight', 'negotiate', 'flee'])(
+    'closes a multi-phase pirate encounter when the pirate choice is %s',
+    (choice) => {
+      const game = createRealGame({ seed: 'b1' });
+      game.undock();
+      game.startEncounter(game.buildEncounter('pirate'));
+      const original = POLICY.PIRATE_CHOICE;
+      POLICY.PIRATE_CHOICE = choice;
+      try {
+        resolveOpenEvents(game, () => {});
+      } finally {
+        POLICY.PIRATE_CHOICE = original;
+      }
+
+      expect(game.getOpenEncounter()).toBeNull();
+    }
+  );
+
+  it.each(['inspection', 'distress_call'])('closes a %s', (generator) => {
+    const game = createRealGame({ seed: 'b1' });
+    game.undock();
+    game.startEncounter(game.buildEncounter(generator));
+
+    resolveOpenEvents(game, () => {});
+
+    expect(game.getOpenEncounter()).toBeNull();
+  });
+
+  it('repairs the worst system first when a full repair is out of reach', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(30, 30, 10);
+    const credits = game.getPlayer().credits;
+    expect(game.getRepairAllCost()).toBeGreaterThan(credits);
+
+    survive(game, { log: () => {}, coleDraws: 0, memory: createPriceMemory() });
+
+    expect(game.getShip().lifeSupport).toBeGreaterThan(30);
+    expect(game.getPlayer().credits).toBeLessThan(credits);
+  });
+
+  it('repairs a worn system only back to its repair target', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(50, 100, 100);
+
+    survive(game, { log: () => {}, coleDraws: 0, memory: createPriceMemory() });
+
+    expect(game.getShip().hull).toBe(POLICY.REPAIR_TO);
+  });
+
+  it('mends a critical system before buying fuel', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(100, 100, 15);
+    game.setFuel(0);
+    // 500 lifts life support clear of critical; 500 buys the cheapest jump
+    game.setCredits(1000);
+    const ctx = { log: () => {}, coleDraws: 0, memory: createPriceMemory() };
+
+    expect(survive(game, ctx)).toBe('ok');
+
+    expect(game.getShip().lifeSupport).toBeGreaterThan(20);
+    expect(ctx.coleDraws).toBe(0);
+  });
+
+  it('pays Cole nothing that upkeep needs', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.updateShipCondition(30, 30, 30);
+    const debt = game.getDebtInfo().debt;
+    const worn = 30;
+    game.setCredits(
+      3 * game.getRepairCost('hull', POLICY.REPAIR_TO - worn, worn)
+    );
+
+    payCole(game, 0, () => {});
+
+    expect(game.getDebtInfo().debt).toBe(debt);
+  });
+
+  it('pays Cole a token from trading money once per checkpoint', () => {
+    const game = createRealGame({ seed: 'b1' });
+    const debt = game.getDebtInfo().debt;
+
+    payCole(game, POLICY.TRADING_CAPITAL, () => {});
+    payCole(game, POLICY.TRADING_CAPITAL, () => {});
+
+    expect(game.getDebtInfo().paidSinceCheckpoint).toBe(true);
+    expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
+  });
+
+  it('leaves the courier a cushion that keeps it from borrowing', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.setCredits(15000);
+
+    payCole(game, POLICY.COURIER_RESERVE, () => {});
+
+    // Below this, every setback meant a draw from Cole, and his heat spiral
+    expect(game.getPlayer().credits).toBeGreaterThanOrEqual(10000);
+  });
+
+  it('logs a payment to Cole the game refuses', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.undock();
+    /** @type {string[]} */
+    const log = [];
+
+    payCole(game, 0, (entry) => log.push(entry));
+
+    expect(log).toEqual([expect.stringMatching(/^refused Cole payment/)]);
+  });
+
+  it('pays Cole only the token while an early-repayment fee applies', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.borrowFromCole(1000);
+    game.setCredits(50000);
+    const debt = game.getDebtInfo().debt;
+
+    payCole(game, 0, () => {});
+
+    expect(game.getDebtInfo().debt).toBe(debt - POLICY.CHECKPOINT_TOKEN);
+  });
+
+  it('drains a narrative chain', () => {
+    const game = createRealGame({ seed: 'b1' });
+    const last = { text: 'Done', next: null };
+    const step = {
+      id: 'balance_chain_2',
+      content: { text: ['Second'], choices: [last] },
+    };
+    showNarrative(game, {
+      id: 'balance_chain',
+      category: 'narrative',
+      type: 'dock',
+      trigger: { system: null, condition: null, chance: 1 },
+      once: false,
+      priority: 1,
+      content: {
+        text: ['First'],
+        choices: [{ text: 'Go on', nextEvent: step }],
+      },
+    });
+
+    resolveOpenEvents(game, () => {});
+
+    expect(game.getCurrentNarrative()).toBeNull();
+  });
+
+  it('stops on victory', async () => {
+    let paid = false;
+    /** @type {typeof wanderer} */
+    const retiree = {
+      ...wanderer,
+      name: 'retiree',
+      stationBusiness(game) {
+        if (paid) return;
+        paid = true;
+        const { debt } = game.getDebtInfo();
+        game.setCredits(ENDGAME_CONFIG.VICTORY_CREDITS + debt);
+        game.makeDebtPayment(debt);
+      },
+    };
+
+    const result = await runCareer({ seed: 'b1', bot: retiree, maxDays: 60 });
+
+    expect(result.victoryDay).toBe(0);
+    expect(result.payoffDay).toBe(0);
+  });
+
+  it('never touches game.state', () => {
+    const dir = join(import.meta.dirname, '..', 'balance');
+    /** @param {string} d @returns {string[]} */
+    const files = (d) =>
+      readdirSync(d).flatMap((f) =>
+        statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]
+      );
+    for (const file of files(dir)) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/\bgame\.state\b/);
+    }
+  });
+});

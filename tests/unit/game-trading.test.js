@@ -6,6 +6,7 @@ import { EVENT_NAMES } from '../../src/game/event-names.js';
 import {
   COMMODITY_TYPES,
   BASE_PRICES,
+  ECONOMY_CONFIG,
 } from '../../src/game/constants/economy.js';
 
 describe('calculateProfit', () => {
@@ -638,6 +639,17 @@ describe('TradingSystem.getTechModifier', () => {
   it('returns modifier < 1.0 for negative-bias good at low tech level', () => {
     const modifier = TradingSystem.getTechModifier('ore', 1.0);
     expect(modifier).toBeLessThan(1.0);
+  });
+
+  it('stays above zero for every good at both ends of the tech range', () => {
+    // The formula has no floor: too high an intensity prices a good at or below 0
+    for (const good of Object.keys(ECONOMY_CONFIG.TECH_BIASES)) {
+      for (const techLevel of [1.0, 10.0]) {
+        expect(TradingSystem.getTechModifier(good, techLevel)).toBeGreaterThan(
+          0
+        );
+      }
+    }
   });
 });
 

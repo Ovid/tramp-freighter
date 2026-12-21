@@ -857,13 +857,13 @@ describe('Cole Debt System', () => {
       const result = gsm.sellGood(0, 10);
 
       expect(result.success).toBe(true);
-      // Revenue = 10 * 100 = 1000
-      // Withholding = ceil(1000 * 0.05) = 50
-      // Player gets 500 + 950 = 1450
-      expect(gsm.state.player.credits).toBe(1450);
+      // Revenue = 10 * 100 = 1000, profit = 10 * (100 - 50) = 500
+      // Withholding = ceil(500 * 0.05) = 25
+      // Player gets 500 + 975 = 1475
+      expect(gsm.state.player.credits).toBe(1475);
       // Debt NOT reduced — Cole's cut is a penalty, not repayment
       expect(gsm.state.player.debt).toBe(10000);
-      expect(result.withheld).toBe(50);
+      expect(result.withheld).toBe(25);
     });
 
     it('returns receipt data (totalRevenue, playerReceives) for trade receipt display', () => {
@@ -879,10 +879,10 @@ describe('Cole Debt System', () => {
       expect(result.success).toBe(true);
       // Revenue = 10 * 100 = 1000
       expect(result.totalRevenue).toBe(1000);
-      // Withholding = ceil(1000 * 0.05) = 50
-      expect(result.withheld).toBe(50);
-      // Player receives = 1000 - 50 = 950
-      expect(result.playerReceives).toBe(950);
+      // Withholding = ceil(profit 500 * 0.05) = 25
+      expect(result.withheld).toBe(25);
+      // Player receives = 1000 - 25 = 975
+      expect(result.playerReceives).toBe(975);
     });
 
     it('does not withhold when debt is 0', () => {

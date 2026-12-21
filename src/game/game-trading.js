@@ -181,11 +181,14 @@ export class TradingSystem {
    * At TL 10.0 (Sol), negative bias commodities are expensive, positive bias are cheap.
    * At TL 1.0 (frontier), negative bias commodities are cheap, positive bias are expensive.
    *
-   * Examples:
-   * - Electronics (bias +1.0) at Sol (TL 10.0): 1.0 + (1.0 × (5.0 - 10.0) × 0.08) = 0.6 (40% cheaper)
-   * - Electronics (bias +1.0) at frontier (TL 1.0): 1.0 + (1.0 × (5.0 - 1.0) × 0.08) = 1.32 (32% more expensive)
-   * - Ore (bias -0.8) at Sol (TL 10.0): 1.0 + (-0.8 × (5.0 - 10.0) × 0.08) = 1.32 (32% more expensive)
-   * - Ore (bias -0.8) at frontier (TL 1.0): 1.0 + (-0.8 × (5.0 - 1.0) × 0.08) = 0.744 (25.6% cheaper)
+   * Examples, at intensity 0.16:
+   * - Electronics (bias +1.0) at Sol (TL 10.0): 1.0 + (1.0 × (5.0 - 10.0) × 0.16) = 0.2 (80% cheaper)
+   * - Electronics (bias +1.0) at frontier (TL 1.0): 1.0 + (1.0 × (5.0 - 1.0) × 0.16) = 1.64 (64% more expensive)
+   * - Ore (bias -0.8) at Sol (TL 10.0): 1.0 + (-0.8 × (5.0 - 10.0) × 0.16) = 1.64 (64% more expensive)
+   * - Ore (bias -0.8) at frontier (TL 1.0): 1.0 + (-0.8 × (5.0 - 1.0) × 0.16) = 0.488 (51.2% cheaper)
+   *
+   * Nothing floors the result: an intensity of 0.2 or more prices electronics
+   * at Sol at or below zero.
    *
    * @param {string} goodType - Commodity type (grain, ore, tritium, parts, medicine, electronics)
    * @param {number} techLevel - Technology level between 1.0 and 10.0

@@ -44,7 +44,8 @@ npm run knip             # Find unused exports; a second pass ignores tests, so 
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
-make all                 # everything above plus the CSS lints, the build and the coverage floors: the pre-commit gate
+make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
 # Run a single test file
 npm test -- tests/unit/game-trading.test.js

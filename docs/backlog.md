@@ -116,6 +116,15 @@ damp the daily drift, or make rumours describe events that last the trip.
 
 Found during UAT on 2026-11-30.
 
+Update 2026-12-21: re-measured on `329e865a` across every wormhole edge and
+day of the 30-day cycle, with no events or saturation. The median per-jump move
+is 8% (p90 16%), the median best neighbour spread is ₡31, and 13% of trades
+planned on known prices lose on arrival. That is not a coin flip, so the
+figures above were one session's tail. Events and saturation, not measured
+here, may still push it there. The economy balance spec
+(`docs/superpowers/specs/2026-12-21-economy-balance-design.md`) keeps
+`TEMPORAL_AMPLITUDE` out of its widening knobs and may lower it.
+
 ## Hidden-compartment cargo is missing from the jump warnings
 
 The system panel and the Jump Warning list the hold cargo customs would seize

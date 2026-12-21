@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { generatePassengerMission } from '../../src/game/mission-generator.js';
+import {
+  generatePassengerMission,
+  getReachableSystems,
+  routeCostFloor,
+} from '../../src/game/mission-generator.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import {
   PASSENGER_CONFIG,
   MISSION_CONFIG,
@@ -7,6 +12,29 @@ import {
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
+
+/**
+ * The part of a fare that covers the route: its cost, marked up and grossed
+ * up for Cole's lien. The rest is the margin premium.
+ */
+function routeFare(
+  mission,
+  stars = TEST_STAR_DATA,
+  wormholes = TEST_WORMHOLE_DATA
+) {
+  const to = mission.requirements.destination;
+  const route = getReachableSystems(
+    0,
+    wormholes,
+    MISSION_CONFIG.MAX_MISSION_HOPS,
+    stars
+  ).find((r) => r.systemId === to);
+  return (
+    (routeCostFloor(0, to, route.travelDays, 'safe', stars, wormholes) *
+      MISSION_CONFIG.PASSENGER_MARKUP) /
+    (1 - COLE_DEBT_CONFIG.STARTING_LIEN_RATE)
+  );
+}
 
 describe('Passenger Payment Rebalance', () => {
   describe('constants', () => {
@@ -69,14 +97,9 @@ describe('Passenger Payment Rebalance', () => {
       );
 
       const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
-      const hopMultiplier =
-        MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] || 1.0;
       const expected = Math.ceil(
-        (MISSION_CONFIG.PASSENGER_BASE_FEE +
-          bestMargin *
-            typeConfig.cargoSpace *
-            MISSION_CONFIG.PASSENGER_PREMIUM) *
-          hopMultiplier
+        routeFare(mission) +
+          bestMargin * typeConfig.cargoSpace * MISSION_CONFIG.PASSENGER_PREMIUM
       );
 
       expect(mission.rewards.credits).toBe(expected);
@@ -124,14 +147,11 @@ describe('Passenger Payment Rebalance', () => {
 
       // With identical systems, all margins are 0, so floor of 50 is used
       const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
-      const hopMultiplier =
-        MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] || 1.0;
       const expected = Math.ceil(
-        (MISSION_CONFIG.PASSENGER_BASE_FEE +
+        routeFare(mission, sameSystemStarData, sameSystemWormholes) +
           MISSION_CONFIG.PASSENGER_MARGIN_FLOOR *
             typeConfig.cargoSpace *
-            MISSION_CONFIG.PASSENGER_PREMIUM) *
-          hopMultiplier
+            MISSION_CONFIG.PASSENGER_PREMIUM
       );
 
       expect(mission.rewards.credits).toBe(expected);
@@ -178,14 +198,11 @@ describe('Passenger Payment Rebalance', () => {
           )
         );
         const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
-        const hopMultiplier =
-          MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] || 1.0;
         const expected = Math.ceil(
-          (MISSION_CONFIG.PASSENGER_BASE_FEE +
+          routeFare(mission) +
             bestMargin *
               typeConfig.cargoSpace *
-              MISSION_CONFIG.PASSENGER_PREMIUM) *
-            hopMultiplier
+              MISSION_CONFIG.PASSENGER_PREMIUM
         );
         expect(mission.rewards.credits).toBe(expected);
       }

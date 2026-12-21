@@ -4,7 +4,9 @@ import {
   generateMissionBoard,
   generatePassengerMission,
   getReachableSystems,
+  routeCostFloor,
 } from '../../src/game/mission-generator.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import {
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
@@ -21,13 +23,7 @@ describe('Mission Generator', () => {
     ...MISSION_CARGO_TYPES.illegal,
   ];
 
-  // Local test data used by coverage/gaps tests (destination missing from starData)
-  const starDataMissingDest = [
-    { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
-  ];
-  const wormholeWithUnknownDest = [
-    [0, 2], // system 2 is reachable but not in starData
-  ];
+  const wormholeWithUnknownDest = [[0, 2]];
 
   // Local test data with destination present
   const starDataWithDest = [
@@ -49,6 +45,40 @@ describe('Mission Generator', () => {
     [1, 3],
     [2, 4],
   ];
+
+  /**
+   * What a cargo run from system 0 should pay: its route cost, marked up,
+   * times `factor` (danger, saturation, illegal), grossed up for the lien
+   */
+  function routePay(
+    mission,
+    {
+      zone = 'safe',
+      stars = TEST_STAR_DATA,
+      wormholes = TEST_WORMHOLE_DATA,
+      factor = 1,
+    } = {}
+  ) {
+    const to = mission.requirements.destination;
+    const route = getReachableSystems(
+      0,
+      wormholes,
+      MISSION_CONFIG.MAX_MISSION_HOPS,
+      stars
+    ).find((r) => r.systemId === to);
+    const floor = routeCostFloor(
+      0,
+      to,
+      route.travelDays,
+      zone,
+      stars,
+      wormholes
+    );
+    return Math.ceil(
+      (floor * MISSION_CONFIG.CARGO_RUN_MARKUP * factor) /
+        (1 - COLE_DEBT_CONFIG.STARTING_LIEN_RATE)
+    );
+  }
 
   let callCount;
   const deterministicRng = () => {
@@ -407,7 +437,7 @@ describe('Mission Generator', () => {
       expect(destinations.size).toBeGreaterThan(1);
     });
 
-    it('should calculate reward using hop and danger multipliers', () => {
+    it('should pay a safe legal run its route cost', () => {
       const rng = makeLegalCargoRng();
       const mission = generateCargoRun(
         0,
@@ -416,13 +446,7 @@ describe('Mission Generator', () => {
         'safe',
         rng
       );
-      // 1-hop safe legal: baseFee * hopMult * dangerMult(1.0)
-      expect(mission.rewards.credits).toBe(
-        Math.ceil(
-          MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-            MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount]
-        )
-      );
+      expect(mission.rewards.credits).toBe(routePay(mission));
     });
 
     it('should include hopCount on generated mission', () => {
@@ -449,13 +473,11 @@ describe('Mission Generator', () => {
         rng,
         dangerZoneFn
       );
-      // 1-hop dangerous: base * 1.0 * 2.0 = 240
       expect(mission.rewards.credits).toBe(
-        Math.ceil(
-          MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-            MISSION_CONFIG.HOP_MULTIPLIERS[1] *
-            MISSION_CONFIG.DANGER_MULTIPLIERS.dangerous
-        )
+        routePay(mission, {
+          zone: 'dangerous',
+          factor: MISSION_CONFIG.DANGER_MULTIPLIERS.dangerous,
+        })
       );
     });
 
@@ -477,14 +499,7 @@ describe('Mission Generator', () => {
         15
       );
       // 2 completions: penalty = 0.5, mult = 0.5
-      expect(mission.rewards.credits).toBe(
-        Math.ceil(
-          MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-            MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] *
-            1.0 *
-            0.5
-        )
-      );
+      expect(mission.rewards.credits).toBe(routePay(mission, { factor: 0.5 }));
     });
 
     it('should not reduce reward below saturation floor', () => {
@@ -508,13 +523,7 @@ describe('Mission Generator', () => {
         15
       );
       // 5 completions: penalty = 1.25, clamped to floor 0.25
-      expect(mission.rewards.credits).toBe(
-        Math.ceil(
-          MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-            MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] *
-            0.25
-        )
-      );
+      expect(mission.rewards.credits).toBe(routePay(mission, { factor: 0.25 }));
     });
 
     it('should ignore completionHistory entries outside saturation window', () => {
@@ -532,12 +541,7 @@ describe('Mission Generator', () => {
         50
       );
       // Entry at day 1, current day 50, window 30 => stale
-      expect(mission.rewards.credits).toBe(
-        Math.ceil(
-          MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-            MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount]
-        )
-      );
+      expect(mission.rewards.credits).toBe(routePay(mission));
     });
 
     it('should use travel-time-based deadline', () => {
@@ -605,11 +609,11 @@ describe('Mission Generator', () => {
   });
 
   describe('generateCargoRun destStar fallback', () => {
-    it('saves only the destination id when the star is not in starData', () => {
+    it('saves only the destination id, not the star', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'safe',
         rng
@@ -626,7 +630,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'dangerous',
         rng
@@ -650,7 +654,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'dangerous',
         rng
@@ -666,7 +670,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'dangerous',
         rng
@@ -709,7 +713,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'safe',
         rng
@@ -726,7 +730,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'safe',
         rng
@@ -749,11 +753,11 @@ describe('Mission Generator', () => {
       expect(typeof mission.saturated).toBe('boolean');
     });
 
-    it('should use illegal base fee for illegal cargo', () => {
+    it('should pay illegal cargo the illegal multiplier', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'dangerous',
         rng
@@ -761,8 +765,15 @@ describe('Mission Generator', () => {
 
       expect(mission).not.toBeNull();
       expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(true);
-      expect(mission.rewards.credits).toBeGreaterThanOrEqual(
-        Math.ceil(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE)
+      expect(mission.rewards.credits).toBe(
+        routePay(mission, {
+          zone: 'dangerous',
+          stars: starDataWithDest,
+          wormholes: wormholeWithUnknownDest,
+          factor:
+            MISSION_CONFIG.DANGER_MULTIPLIERS.dangerous *
+            MISSION_CONFIG.CARGO_RUN_ILLEGAL_MULTIPLIER,
+        })
       );
     });
   });
@@ -775,7 +786,7 @@ describe('Mission Generator', () => {
       for (let i = 0; i < runs; i++) {
         const mission = generateCargoRun(
           0,
-          starDataMissingDest,
+          starDataWithDest,
           wormholeWithUnknownDest,
           'unknown_zone',
           () => r.next()
@@ -792,7 +803,7 @@ describe('Mission Generator', () => {
       const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
-        starDataMissingDest,
+        starDataWithDest,
         wormholeWithUnknownDest,
         'safe',
         rng,
@@ -800,44 +811,13 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      const expectedReward = Math.ceil(
-        MISSION_CONFIG.CARGO_RUN_BASE_FEE *
-          (MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] || 1.0)
+      expect(mission.rewards.credits).toBe(
+        routePay(mission, {
+          zone: 'nonexistent_zone',
+          stars: starDataWithDest,
+          wormholes: wormholeWithUnknownDest,
+        })
       );
-      expect(mission.rewards.credits).toBe(expectedReward);
-    });
-  });
-
-  describe('generateCargoRun with unknown hop multiplier', () => {
-    it('should default to 1.0 hop multiplier for hop counts without config', () => {
-      const bigStarData = [
-        { id: 0, name: 'S0', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 1, name: 'S1', x: 10, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 2, name: 'S2', x: 20, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 3, name: 'S3', x: 30, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 4, name: 'S4', x: 40, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 5, name: 'S5', x: 50, y: 0, z: 0, type: 'G2V', st: 1 },
-        { id: 6, name: 'S6', x: 60, y: 0, z: 0, type: 'G2V', st: 1 },
-      ];
-      const bigWormholes = [
-        [0, 1],
-        [1, 2],
-        [2, 3],
-        [3, 4],
-        [4, 5],
-        [5, 6],
-      ];
-
-      const rng = () => 0.99;
-      const mission = generateCargoRun(
-        0,
-        bigStarData,
-        bigWormholes,
-        'safe',
-        rng
-      );
-      expect(mission).not.toBeNull();
-      expect(mission.rewards.credits).toBeGreaterThan(0);
     });
   });
 

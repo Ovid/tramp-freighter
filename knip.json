@@ -1,5 +1,5 @@
 {
-  "entry": ["tests/fixtures/console-net/*.js"],
+  "entry": ["tests/fixtures/console-net/*.js", "tests/balance/**/*.balance.js"],
   "project": ["src/**/*.{js,jsx}!", "tests/**/*.{js,jsx}"],
   "paths": {
     "@/*": ["./src/*"],

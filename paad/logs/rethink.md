@@ -1416,3 +1416,34 @@ Guidance for future sessions:
 - When a lookup moves from a test id to a text or heading match, grep the locale catalogs for that text and check whether each match renders in a heading in the screens the test reaches. Record that in the proposal.
 - When an assertion's target changes, trace both targets to the same state and code path in the component under test, and cite the lines. A mutation check alone shows that the test fails now, not why.
 - A negative check (`queryBy… toBeNull`) on a component that renders after an effect can pass vacuously. Re-run the mutation that would make it present each time the test is touched.
+
+## 2026-12-21 — economy balance Task 9 options (relax courier band / widen gaps past 2× / bring lien or starting capital into scope)
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "moving the mixed band won't help". It was true only at the 0.6 markup that met the courier band. At gaps 0.16 with markup 1.0, 97% of mixed careers paid off (p10/median/p90 177/228/265), and a payoff band of [200, 230] passes both mixed checks in `tests/balance/bands.js`. Wrong reason: "trading from 5,000 credits loses money even at 2×" came from the sweep's median over a random station and day. The trader bot's net worth rose about 290/day over its first 60 days at 0.16. Held but unchecked: that the lien is the main lever. A later experiment confirmed it: with unlimited cash, the 5% lien on gross revenue halves trade profit at 0.16 (574 → 267/day) and flips it negative at 0.08 (206 → −66). Defect in the option set: the trader bot pays Cole only above its 10,000 trading capital, so it misses checkpoints. Any payment, even ₡1, counts. Its lien climbs to 10–20% (3 of 5 seeds by day 90 at 0.08), which contaminates every trader result the options were weighed on.
+
+Guidance for future sessions:
+- A static sweep's median (a random station on a random day) is not a bot's or a player's income. Before calling a strategy unprofitable, check bot net worth over time alongside the sweep.
+- A claim that "moving a band won't help" must name the parameter values it was measured at. Re-check it at every candidate setting, not only the one that triggered the stop.
+- Before trusting bot results under debt, log `getDebtInfo().heat` and `lienRate` at the sample days. A bot that lets heat climb plays a different, harsher game.
+- When one fee looks like the lever, run the cheap in-memory experiment (set the constant on the imported config object in a scratch test) before offering it as an option.
+
+## 2026-12-21 — economy balance: finish with a slowly sinking courier, or raise mission pay and add a day-300 check
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "the courier sinks because mission pay is too low". It sinks because the bot pays Cole down to a 2,000-credit cushion. Any setback then forces a loan from Cole, each loan adds 8 heat and pulls the next checkpoint closer, and the lien climbs to 15–20%. Mission pay is padded only for 5% (`AFTER_LIEN`), so those careers spiral. 27 of 30 careers borrowed; the ones that didn't stayed flat. With a 10,000 cushion, the one the trading bots already use, only 3 careers borrow, none stall, debt at day 150 is 100k, and median net worth goes −91k → −96k from a start of about −93k. Raising pay to 0.65–0.70 left the worst tenth at about −150k to −158k and broke the day-150 band at 0.70. Wrong reason: I called the stall shift from the fee fix (3 → 4) noise. It was spiral sensitivity: which careers tip depends on cash timing. Lucky: the fee fix being right in principle held but wasn't checked until now. The fee is 10% against at most 3–5% interest saved over the 20-day window.
+
+Guidance for future sessions:
+- Before blaming an economy number for a bot's long-run decline, split the careers by what happened in them (borrowing, heat, lien) and compare the groups. A median over two populations hides a spiral.
+- Sweep a bot policy knob (cash cushion, reserve) before a game constant. A bot fault that every option assumes away contaminates every option.
+- When a fix moves a band by one seed, trace the seeds that moved before calling it noise.
+- For any bot under debt, log draws, heat and lien rate at the sample days by default.
+
+## 2026-12-21 — review response decisions: balance bands after the evented-price fix, lone-mission markup, lien on profit, out-of-scope additions
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "restoring a break-even lone mission costs the courier band". That came from balance-log.md:110, measured before the courier's 10,000 cushion (c7ae6658). In a scratch copy of HEAD, markup 0.70 gives a lone mission +7.5/day and courier debt at day 150 of 92k (band 85k–115k), with 0 stalls. 0.75 gives +23.1/day and 89k. False: "one keep/split/revert answer for both out-of-scope additions". The review's handoff says the user decides per item. Wrong reason: the questions were ordered as if independent. A gross lien (scratch run) pushes the mixed band median to 292 and leaves the trader below 50% payoff. So the lien decides whether the bands are reachable at all. The markup barely moves the mixed bot (237 at 0.60–0.70, 233 at 0.75) and never moves the trader. Lucky: the evented-price fix alone moved the bands (checked afterwards at 77966b45 vs 83bc2f44). The "275 vs 253" gap is real: the band check medians over all careers with unpaid as Infinity, and the table medians payers only (p10/median/p90). The proposed new band numbers had no source; they were fitted to the measurement.
+
+Guidance for future sessions:
+- Before offering a trade-off from the balance log, check the log entry's date against later bot-policy commits. A trade-off measured under an old bot policy is stale.
+- When several owner decisions feed the same balance result, measure each in a scratch copy first, and ask them in dependency order (lien, then markup, then bands).
+- Never offer band numbers fitted to the latest measurement without saying they are fitted and naming what the spec allows.
+- Name which statistic a band uses (all careers vs payers only) when quoting a balance median.
+- Follow a review report's handoff instructions on how to ask (per item vs batched) exactly.

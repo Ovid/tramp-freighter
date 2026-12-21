@@ -32,8 +32,12 @@ describe('a success message kept on screen', () => {
 
   it("redraws Cole's sale receipt in the new language", () => {
     const game = createRealGame();
-    const before = game.getPlayer().credits;
     const price = game.getCurrentSystemPrices().grain;
+    // Bought cheaper than it sells, so Cole takes a cut of the profit
+    game.updateCargo([
+      { good: 'grain', qty: 1, buyPrice: Math.floor(price / 2), buySystem: 0 },
+    ]);
+    const before = game.getPlayer().credits;
 
     render(<TradePanel onClose={() => {}} />, {
       wrapper: createWrapper(game),

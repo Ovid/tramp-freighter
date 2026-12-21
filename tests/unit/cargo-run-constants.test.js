@@ -6,12 +6,12 @@ import {
 
 describe('Cargo Run Constants', () => {
   describe('MISSION_CONFIG cargo run fields', () => {
-    it('should have base fee constants for legal cargo', () => {
-      expect(MISSION_CONFIG.CARGO_RUN_BASE_FEE).toBe(2500);
+    it('pays a legal run less than its route cost, so a lone job covers fuel and docking but not interest', () => {
+      expect(MISSION_CONFIG.CARGO_RUN_MARKUP).toBe(0.7);
     });
 
-    it('should have base fee constants for illegal cargo', () => {
-      expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE).toBe(4000);
+    it('pays an illegal run more for the risk', () => {
+      expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_MULTIPLIER).toBe(1.6);
     });
 
     it('should have quantity ranges for legal and illegal cargo', () => {

@@ -38,7 +38,7 @@ import { BaseManager } from './base-manager.js';
  *   The change modifyRep would make now, trust and bounds included
  *
  * @property {function(number): void} updateCredits
- * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
+ * @property {(liened: number) => {withheld: number}} applyTradeWithholding
  * @property {function(string, number, string): number} modifyFactionRep
  * @property {function(string, number, string): void} modifyRep
  *   NPC reputation (trust-modified)

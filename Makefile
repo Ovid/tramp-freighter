@@ -1,4 +1,4 @@
-.PHONY: all build test cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
+.PHONY: all build test balance cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
 
 all: lint format typecheck build cover knip dup ## Lint, format, typecheck, build, test with coverage floors, knip, and dup check
 
@@ -7,6 +7,9 @@ build: ## Build production bundle to dist/
 
 test: ## Run full test suite
 	npm test
+
+balance: ## Run the balance bots (slow; not in make all)
+	npm run balance
 
 cover: ## Run the full test suite with coverage; fails below the floors in vitest.config.js
 	npm run test:coverage -- --run

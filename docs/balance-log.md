@@ -1,0 +1,206 @@
+# Economy Balance Log
+
+Results of `make balance` (bots playing the real game, `tests/balance/`)
+against the bands in `docs/superpowers/specs/2026-12-21-economy-balance-design.md`.
+Spreads read p10 / median / p90. Net worth is credits plus cargo at the local
+sale price minus debt. Payoff day counts only the careers that paid Cole off.
+
+---
+
+## 2026-12-21: Baseline on current constants
+
+**Commit:** 3b834260 (bots added, game unchanged). **Seeds:** 30 per bot (`balance-0`…`balance-29`), 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 259 / 259 / 259 | 3% | -93943 / -80556 / -69087 | -82436 / -61247 / -39749 | -64709 / -29046 / -61 | 37679 / 70524 / 90392 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -91118 / -80433 / -74550 | -81840 / -68368 / -48621 | -117203 / -50376 / -11008 | 50291 / 68368 / 81840 | 2 | 83, 1 |
+| trader | 30 | — / — / — | 0% | -116656 / -101419 / -96305 | -142256 / -121583 / -109565 | — / — / — | 110390 / 122645 / 142256 | 30 | 247, 6 |
+
+Missed bands:
+
+- mixed: median payoff never within 300 days, want 120–150; 0% paid off by day 200, want 80%
+- courier: debt at 150 is 68,368, want 100,000 ± 15% (missions pay down a third of the debt: more than "afloat")
+- trader: net worth at 60 is -101,419, below the start (-92,520); never pays off; every career stalls (broke, then idle)
+
+**Reading:** as measured in the spec, the courier out-earns the trader:
+missions alone repay about 32,000 by day 150, while a trader starting from
+5,000 credits loses money from day one. Trading adds little to the mixed bot
+(-61k net worth at 150 against the courier's -68k).
+
+**Bot fixes made before this baseline** (each a thing no sensible player does):
+jobs accepted in three directions at once (now: one route only); full repairs
+that starved trading money (now: worn systems mended to 70); paying Cole the
+money needed for fuel and repairs (now: upkeep kept back); mending after
+refuelling, which left critical systems unaffordable; planning trades on prices
+a market event had inflated (now: events taken out of remembered prices).
+
+---
+
+## 2026-12-21: Cost-based mission pay (markup 1.0)
+
+**Change:** cargo and passenger pay follow the route's cost (base fuel per
+jump at the destination's fuel price, docking at the destination, interest on
+the starting debt in transit), grossed up for the 5% lien; illegal runs ×1.6.
+`CARGO_RUN_BASE_FEE`, `CARGO_RUN_ILLEGAL_BASE_FEE`, `PASSENGER_BASE_FEE` and
+`HOP_MULTIPLIERS` removed. **Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 235 / 272 / 299 | 47% | -86088 / -75828 / -66500 | -66822 / -45518 / -22590 | -26412 / 1393 / 36921 | 31297 / 53828 / 72453 | 0 | 0, 0 |
+| courier | 30 | 248 / 295 / 299 | 13% | -83807 / -77789 / -67867 | -81788 / -58045 / -40386 | -124978 / -20578 / 2366 | 36065 / 58158 / 75845 | 2 | 94, 1 |
+| trader | 30 | — / — / — | 0% | -116656 / -101419 / -96305 | -142256 / -121583 / -109565 | — / — / — | 110390 / 122645 / 142256 | 30 | 247, 6 |
+
+Board pay from 40 seeded new-game boards at Sol (median, legal and illegal together):
+
+| Job | Before | After |
+|---|---|---|
+| Cargo, 1 hop | 2,625 | 1,695 |
+| Cargo, 2 hops | ~2,756 | 4,264 |
+| Cargo, 3 hops | ~3,544 | 6,203 |
+| Passenger, 1 / 2 / 3 hops | — | 2,233 / 4,256 / 6,103 |
+
+**Reading:** one-hop jobs now pay less, but two- and three-hop jobs pay far
+more than the old hop multipliers gave, and both job-taking bots prefer the
+best-paid jobs, so the courier repays more than before (debt 58k at day 150
+against 68k), the opposite of "afloat". The interest term and stacking (three
+jobs on one route, each paying the whole route) push multi-hop pay up. The
+trader is unchanged: it takes no jobs. Next: Task 8 (static sweep), then
+Task 9 tunes the markups and price gaps.
+
+---
+
+## 2026-12-21: Lien on profit, wider gaps, missions afloat
+
+**Changes:**
+- Cole's lien now takes its rate of a sale's profit over the stack's buy price, not of the gross revenue. Mission pay is still liened in full, since it has no purchase cost.
+- `TECH_MODIFIER_INTENSITY` goes from 0.08 to 0.16 (2×).
+- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 1.0 to 0.6.
+- `TEMPORAL_AMPLITUDE` stays at 0.15.
+
+**Bot fixes:**
+- Every bot pays Cole a 100-credit token at each checkpoint when nothing else is spare. Holding back its trading capital let the trader miss checkpoints and climb to a 20% lien.
+- The mixed bot takes a job only when it goes where its trading trip is headed anyway. Jobs that chose the route lost their trip cost at cost-based pay, and the mixed bot fell behind the pure trader.
+
+**Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 164 / 216 / 281 | 93% | -74619 / -65472 / -49680 | -51892 / -25924 / -816 | 16316 / 35976 / 67739 | 9429 / 39182 / 57253 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -94027 / -88323 / -83593 | -112744 / -88839 / -77069 | -158613 / -108036 / -79263 | 77116 / 88839 / 105702 | 3 | 172, 4 |
+| trader | 30 | 179 / 238 / 292 | 67% | -78194 / -70303 / -55779 | -56567 / -35936 / -7163 | 8032 / 18116 / 70179 | 18378 / 48868 / 67715 | 3 | 32, 0 |
+
+**Sweep:**
+
+| Measure | Before | After |
+|---|---|---|
+| Best-neighbour trade at 5,000 credits | −201/day | +9/day |
+| Best-neighbour trade at 20,000 credits | −85/day | +460/day |
+| One legal mission | +126/day | −23/day |
+| Price drift ÷ spread | 0.61 | 0.32 |
+
+**Still missed:**
+- mixed: the median payoff, counting a non-payer as never, is day 221. The band wants 120–150, and only 30% pay off by day 200.
+- trader: the median payoff, counting a non-payer as never, is day 266. The band wants day 250 or earlier.
+
+**Tuning notes:**
+
+Missions:
+- Markup 0.65 gives a lone mission −8/day, but leaves the courier's day-150 debt only 15 credits inside its band. At 0.67 and above, the courier repays too much.
+- No markup gives both a lone mission above 0 and the courier band.
+
+Price noise:
+- Lowering `TEMPORAL_AMPLITUDE` to 0.10 or 0.05 hurt both trading bots. The price swings are part of their profit.
+
+Bot payoff medians by gap setting (markup 0.6):
+
+| Gap setting | Mixed | Trader |
+|---|---|---|
+| 0.12 | never | never |
+| 0.14 | 297 | never |
+| 0.16 | 221 | 266 |
+
+---
+
+## 2026-12-21: Bands and static locks
+
+- The mixed payoff band moves from 120–150 days to 200–230. The bots reach a median of 221 at 2× price gaps, the most the light touch allows.
+- The trader band moves from day 250 to day 270. The trader reaches a median of 266 at 2× gaps. `make balance` now meets every band.
+
+The static tests in `tests/unit/economy-balance.test.js` run in `make all`:
+
+| Lock | Limit | Tuned value |
+|---|---|---|
+| Trade pays at 5,000 credits | above 0 | +9/day |
+| One mission earns less than trade at 20,000 credits | mission below trade | −23 vs +460 |
+| One mission keeps you afloat, not rich | between −30 and +30/day | −23/day |
+| Price drift stays below the spread | below 0.4 | 0.32 |
+
+Each lock fails when its value moves back:
+- At the old gaps (0.08), the trade and drift locks fail.
+- At the old markup (1.0), the mission ceiling fails.
+- With `TEMPORAL_AMPLITUDE` doubled (0.30), the drift lock fails.
+
+**Thin margins:**
+- Mixed and trader pass their bands by little: mixed 221 in 200–230, trader 266 against 270.
+- The runs are deterministic per seed. A change to encounters, narrative or bot policy can still move a career across a line, so a failing `make balance` after an unrelated change may be this noise, not a broken economy.
+
+---
+
+## 2026-12-21: The courier's cash cushion
+
+**Finding:** the courier's slow slide (median net worth −88k at day 150, −108k at day 300; worst tenth −159k) was a bot fault, not low mission pay.
+- The courier paid Cole down to a 2,000-credit cushion, so any setback forced a draw from Cole.
+- Each draw adds 8 heat and pulls the next checkpoint closer. 27 of 30 careers borrowed, and those that borrowed often climbed to a 15–20% lien.
+- Mission pay is grossed up only for the 5% starting lien, so those careers spiralled.
+- Raising the markup to 0.65–0.70 left the worst tenth near −150k, and broke the day-150 band at 0.70.
+
+**Changes (bots only):**
+- The courier keeps 10,000 credits before paying Cole, as the trading bots do.
+- Bots pay only the checkpoint token inside the early-repayment window. The 10% fee outweighs the at most 5% interest saved by paying early.
+
+**Courier, 30 seeds, 300 days:**
+
+| | Cushion 2,000 | Cushion 10,000 |
+|---|---|---|
+| Careers that borrowed | 27 | few (13 draws in all) |
+| Stalls | 3 (at the limit) | 0 |
+| Debt at day 150 (median) | 88,839 | 99,942 |
+| Net worth 60 / 150 / 300 (median) | −88k / −89k / −108k | −91k / −92k / −99k |
+| Net worth at 300 (p10) | −159k | −119k |
+
+Mixed and trader results are unchanged. `make balance` meets every band.
+
+---
+
+## 2026-12-21: Review fixes, markup 0.7, bands moved
+
+**Bot fixes (from the code review):**
+- A good under a market event was remembered at its price divided by the event's modifier. The game prices an evented good at one galaxy-wide event price, so that division gave no real local price, and the bots planned trades from inflated prices. They now keep the price remembered before the event, or forget the good.
+- The mixed bot weighed job pay before Cole's lien against trade profit after it, and counted a passenger's base fare. Both now use job pay after the lien, with a passenger taken as on time at neutral satisfaction.
+
+**Changes (approved by Ovid):**
+- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 0.6 to 0.7. A lone mission goes from −23/day to +7.5/day (after fuel and docking; the about 100/day of interest on the starting debt is not counted, so it does not cover that), and the static lock's floor goes back to 0. The "no markup gives both" note above was measured before the courier's cushion. With the cushion, 0.70 and 0.75 both meet the courier band.
+- The lien on profit stays.
+- Payoff bands are fitted to the measured medians: mixed 215–245 (was 200–230), trader by 280 (was 270).
+
+**Effect of each step on the band-check medians (all careers, never-paid counts as never):**
+
+| Step | Mixed | Trader | Courier debt at 150 |
+|---|---|---|---|
+| Before the review fixes | 221 | 266 | 99,942 |
+| Evented-price fix | 237 | 275 | 99,942 |
+| Job pay after the lien | 237 | 275 | 100,447 |
+| Markup 0.7 | 237 | 275 | 92,479 |
+
+The evented-price fix alone moved both trading bots: the bug had flattered them. The markup moves the mixed bot only a little and the trader not at all, since it takes no jobs.
+
+**Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 160 / 233 / 268 | 90% | -74175 / -64199 / -48787 | -44682 / -26567 / 770 | 4884 / 41565 / 68576 | 8288 / 38441 / 54001 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -95520 / -88609 / -81988 | -96830 / -83376 / -72760 | -104991 / -82455 / -56410 | 73597 / 92479 / 99269 | 0 | 10, 0 |
+| trader | 30 | 210 / 253 / 283 | 60% | -79217 / -69868 / -54366 | -52095 / -40582 / -5093 | -44934 / 30169 / 67485 | 27762 / 53509 / 65485 | 3 | 36, 0 |
+
+The table's payoff column is p10/median/p90 over careers that paid off; the bands use the median over all careers.
