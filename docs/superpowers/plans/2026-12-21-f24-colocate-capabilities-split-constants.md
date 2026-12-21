@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Every export keeps its name and value. There is no barrel (`index.js`) in `src/game/constants/`.
-- Frozen tests change only as approved: `game-constants-values.test.js` (imports only) and `capability-interfaces.test.js` (the source it reads). `game-constants.test.js` and `import-resolution.property.test.js` change their import lines only.
+- Frozen tests change only as approved: `game-constants-values.test.js` (imports only) and `capability-interfaces.test.js` (the source it reads). `game-constants.test.js` and `import-resolution.property.test.js` change their import lines only. Deviation, noted in review: each also had one title renamed, because the old title named `src/game/constants.js`, which this plan deletes. No assertion changed.
 - `src` imports use aliases (`@game/constants/<domain>.js`), because lint bans `../`. Test files keep the path style they already use (relative stays relative, alias stays alias).
 - `make all` passes before each commit. Commit messages are plain `-m` strings ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Run `git rev-parse` as a separate command.
 - Use the writing-comments skill before writing the new files' header comments.
