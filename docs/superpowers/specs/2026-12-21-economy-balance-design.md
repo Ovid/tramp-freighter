@@ -148,13 +148,16 @@ every outlier's seed is printed so it can be replayed.
 
 | Bot | Target |
 |---|---|
-| Skilled mixed | Median debt payoff in 120–150 days (or the later band set under "Intent" if the light touch can't reach it); ≥80% pay off within 50 days after the band's upper end. |
+| Skilled mixed | Median debt payoff in 120–150 days (or the later band set under "Intent" if the light touch can't reach it); ≥80% pay off within 50 days after the band's upper end. **As built (approved by Ovid):** 215–245, fitted to the measured median of 237 at 2× price gaps. |
 | Courier | "Afloat": debt at day 150 within ±15% of starting debt *and* no stall in ≥90% of seeds. Does not pay off the debt by day 150. |
-| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250. No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
+| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250 (**as built, approved by Ovid:** by day 280, fitted to the measured 275). No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
 | All | Stall rate ≤ 10%. |
 
 `make balance` exits non-zero when a band is missed. Bands are constants in
-the balance harness, not game constants.
+the balance harness, not game constants. The as-built payoff bands are
+measurements, not design targets: they catch a later change that makes the
+game harder or easier, and say nothing about whether these medians are right.
+Medians count a career that never pays off as never paying off.
 
 ### 5. Retuning (the knobs)
 

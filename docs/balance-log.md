@@ -170,3 +170,37 @@ Each lock fails when its value moves back:
 | Net worth at 300 (p10) | −159k | −119k |
 
 Mixed and trader results are unchanged. `make balance` meets every band.
+
+---
+
+## 2026-12-21: Review fixes, markup 0.7, bands moved
+
+**Bot fixes (from the code review):**
+- A good under a market event was remembered at its price divided by the event's modifier. The game prices an evented good at one galaxy-wide event price, so that division gave no real local price, and the bots planned trades from inflated prices. They now keep the price remembered before the event, or forget the good.
+- The mixed bot weighed job pay before Cole's lien against trade profit after it, and counted a passenger's base fare. Both now use job pay after the lien, with a passenger taken as on time at neutral satisfaction.
+
+**Changes (approved by Ovid):**
+- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 0.6 to 0.7. A lone mission goes from −23/day to +7.5/day, and the static lock's floor goes back to 0. The "no markup gives both" note above was measured before the courier's cushion. With the cushion, 0.70 and 0.75 both meet the courier band.
+- The lien on profit stays.
+- Payoff bands are fitted to the measured medians: mixed 215–245 (was 200–230), trader by 280 (was 270).
+
+**Effect of each step on the band-check medians (all careers, never-paid counts as never):**
+
+| Step | Mixed | Trader | Courier debt at 150 |
+|---|---|---|---|
+| Before the review fixes | 221 | 266 | 99,942 |
+| Evented-price fix | 237 | 275 | 99,942 |
+| Job pay after the lien | 237 | 275 | 100,447 |
+| Markup 0.7 | 237 | 275 | 92,479 |
+
+The evented-price fix alone moved both trading bots: the bug had flattered them. The markup moves the mixed bot only a little and the trader not at all, since it takes no jobs.
+
+**Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 160 / 233 / 268 | 90% | -74175 / -64199 / -48787 | -44682 / -26567 / 770 | 4884 / 41565 / 68576 | 8288 / 38441 / 54001 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -95520 / -88609 / -81988 | -96830 / -83376 / -72760 | -104991 / -82455 / -56410 | 73597 / 92479 / 99269 | 0 | 10, 0 |
+| trader | 30 | 210 / 253 / 283 | 60% | -79217 / -69868 / -54366 | -52095 / -40582 / -5093 | -44934 / 30169 / 67485 | 27762 / 53509 / 65485 | 3 | 36, 0 |
+
+The table's payoff column is p10/median/p90 over careers that paid off; the bands use the median over all careers.
