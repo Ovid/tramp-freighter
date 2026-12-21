@@ -17,7 +17,7 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test with coverage floors + knip + dup — run before committing
+make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test with coverage floors + knip + dup — run once the work is finished
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
@@ -62,7 +62,7 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughC
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
 - **Property tests:** tag each file with a tag that resolves (tested; forms in DEVELOPMENT.md). Lint fails `numRuns` below 100.
 - Don't `vi.mock` our own modules; `no-internal-mocks.test.js` enforces it. Render with a real game (`createRealGame()` + `createWrapper()`).
-- **All tasks must leave the full test suite passing.**
+- **While working, run only the tests a change can affect**: the tests for the files you touched, plus every test that names a constant, fixture or helper you changed (grep for it), plus `npm run typecheck`. Run `make all` once at the end of the work; it must pass before the work is called done.
 
 ### React Patterns
 - Functional components with hooks only

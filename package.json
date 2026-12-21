@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest --run",
     "test:watch": "vitest",
+    "balance": "vitest --run --config vitest.balance.config.js",
     "test:coverage": "vitest --coverage",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",

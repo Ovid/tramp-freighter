@@ -1,0 +1,141 @@
+/**
+ * Plays one seeded career on the real starmap with a bot, through the
+ * GameCoordinator only, and reports how it went.
+ */
+import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
+import { createRealGame } from '../test-utils.js';
+import { netWorth, POLICY, resolveOpenEvents, survive } from './policy.js';
+
+/** @typedef {import('./policy.js').Game} Game */
+/** @typedef {import('./policy.js').Ctx} Ctx */
+/**
+ * @typedef {object} Bot
+ * @property {string} name
+ * @property {(game: Game, ctx: Ctx) => void} stationBusiness
+ * @property {(game: Game, ctx: Ctx) => number} chooseDestination
+ */
+/** @typedef {60|150|300} SampleDay */
+/**
+ * @typedef {object} CareerResult
+ * @property {string} seed
+ * @property {string} bot
+ * @property {number|null} payoffDay - First day the debt was 0
+ * @property {number|null} victoryDay - First day of debt 0 and the victory credits
+ * @property {Record<SampleDay, number|null>} netWorth - At the first dock on or after each day
+ * @property {Record<SampleDay, number|null>} debt
+ * @property {{ day: number, reason: 'stranded'|'idle' }|null} stall
+ * @property {number} coleDraws
+ * @property {number} lastDay
+ * @property {string[]} log
+ */
+
+/** @type {SampleDay[]} */
+const SAMPLE_DAYS = [60, 150, 300];
+
+/**
+ * @param {Game} game
+ * @returns {number|null} The cheapest neighbour the ship can reach now
+ */
+function cheapestJump(game) {
+  const reachable = game
+    .getConnectedSystems(game.getCurrentSystem().id)
+    .map((to) => ({ to, preview: game.previewJump(to) }))
+    .filter(({ preview }) => preview.valid)
+    .sort((a, b) => a.preview.fuelCost - b.preview.fuelCost || a.to - b.to);
+  return reachable[0]?.to ?? null;
+}
+
+/**
+ * @param {{ seed: string, bot: Bot, maxDays?: number, ctx?: Partial<Ctx> }} options
+ *   ctx: extra context for the bot, such as its price memory
+ * @returns {Promise<CareerResult>}
+ */
+export async function runCareer({ seed, bot, maxDays = 300, ctx: extra }) {
+  const game = createRealGame({ seed });
+  game.setJumpAnimator(async () => {});
+  /** @type {string[]} */
+  const log = [];
+  /** @type {Ctx} */
+  const ctx = {
+    ...extra,
+    log: (entry) => log.push(`d${game.getDaysElapsed()} ${entry}`),
+    coleDraws: 0,
+  };
+  /** @type {CareerResult} */
+  const result = {
+    seed,
+    bot: bot.name,
+    payoffDay: null,
+    victoryDay: null,
+    netWorth: { 60: null, 150: null, 300: null },
+    debt: { 60: null, 150: null, 300: null },
+    stall: null,
+    coleDraws: 0,
+    lastDay: 0,
+    log,
+  };
+  let earned = game.getStatsSnapshot().creditsEarned;
+  let lastProgressDay = 0;
+  /** @param {'stranded'|'idle'} reason */
+  const stall = (reason) => {
+    result.stall = { day: game.getDaysElapsed(), reason };
+    ctx.log(`stall: ${reason}`);
+  };
+
+  resolveOpenEvents(game, ctx.log);
+  for (;;) {
+    const day = game.getDaysElapsed();
+    if (game.isDocked()) {
+      for (const sample of SAMPLE_DAYS) {
+        if (day >= sample && result.netWorth[sample] === null) {
+          result.netWorth[sample] = netWorth(game);
+          result.debt[sample] = game.getDebtInfo().debt;
+        }
+      }
+      bot.stationBusiness(game, ctx);
+      resolveOpenEvents(game, ctx.log);
+    }
+
+    const { debt } = game.getDebtInfo();
+    if (debt === 0 && result.payoffDay === null) result.payoffDay = day;
+    if (
+      (debt === 0 &&
+        game.getPlayer().credits >= ENDGAME_CONFIG.VICTORY_CREDITS) ||
+      game.getState().meta.victory
+    ) {
+      result.victoryDay = day;
+      break;
+    }
+    if (day >= maxDays) break;
+
+    const nowEarned = game.getStatsSnapshot().creditsEarned;
+    if (nowEarned > earned) {
+      earned = nowEarned;
+      lastProgressDay = day;
+    } else if (day - lastProgressDay >= POLICY.IDLE_STALL_DAYS) {
+      stall('idle');
+      break;
+    }
+    if (survive(game, ctx) === 'stranded') {
+      stall('stranded');
+      break;
+    }
+
+    const wanted = bot.chooseDestination(game, ctx);
+    const to = game.previewJump(wanted).valid ? wanted : cheapestJump(game);
+    if (to !== wanted) ctx.log(`cannot jump to ${wanted}; taking ${to}`);
+    if (to === null) {
+      stall('stranded');
+      break;
+    }
+    if (game.isDocked()) game.undock();
+    const jump = await game.executeJump(to);
+    if (!jump.success) throw new Error(`Jump to ${to} refused: ${jump.reason}`);
+    resolveOpenEvents(game, ctx.log);
+    game.dock();
+    resolveOpenEvents(game, ctx.log);
+  }
+  result.coleDraws = ctx.coleDraws;
+  result.lastDay = game.getDaysElapsed();
+  return result;
+}
