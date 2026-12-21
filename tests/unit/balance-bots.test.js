@@ -9,6 +9,7 @@ import {
   jobSpace,
   sellAll,
   travelDays,
+  tripCost,
 } from '../balance/planning.js';
 import { mixed } from '../balance/bots/mixed.js';
 import { POLICY } from '../balance/policy.js';
@@ -25,6 +26,10 @@ import {
 } from '../balance/bots/courier.js';
 
 /** @typedef {import('../balance/harness.js').Bot} Bot */
+
+// Sirius's station neighbours: Sol has the lowest id, Luyten's Star the
+// cheapest trip
+const LOWEST_ID_NOT_CHEAPEST = 7;
 
 /**
  * Wraps a bot so a test can look at the game after each station visit
@@ -180,17 +185,21 @@ describe('balance bots', () => {
       await runCareer({ seed: 'trader-1', bot, maxDays: 60 });
     });
 
-    it('explores when nothing known profits', () => {
+    it('explores the cheapest unseen station when nothing known profits', () => {
       const game = createRealGame({ seed: 'trader-1' });
+      // Its lowest-id neighbour is not its cheapest
+      game.updateLocation(LOWEST_ID_NOT_CHEAPEST);
       const ctx = freshCtx(game);
 
       trader.stationBusiness(game, ctx);
       const to = trader.chooseDestination(game, ctx);
 
-      const unvisited = game
+      const costs = game
         .getConnectedSystems(game.getCurrentSystem().id)
-        .filter((id) => hasStation(id) && !ctx.memory.get(id));
-      expect(to).toBe(Math.min(...unvisited));
+        .filter((id) => hasStation(id) && !ctx.memory.get(id))
+        .map((id) => tripCost(game, id));
+      expect(new Set(costs).size).toBeGreaterThan(1);
+      expect(tripCost(game, to)).toBe(Math.min(...costs));
     });
 
     it('buys upgrades only above its trading capital', () => {
