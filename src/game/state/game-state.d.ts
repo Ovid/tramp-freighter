@@ -595,6 +595,14 @@ export type ValidatedSave = VersionedSave & {
 };
 
 /** How dangerous a system is; fees and encounter odds key on it */
+/** A cultural region of the map. */
+export type RegionId =
+  | 'sol_sphere'
+  | 'centauri_cluster'
+  | 'sirius_compact'
+  | 'eridani_federation'
+  | 'outer_reach';
+
 export type DangerZone = 'safe' | 'contested' | 'dangerous';
 
 /**
