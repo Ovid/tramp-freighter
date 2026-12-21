@@ -216,6 +216,8 @@ const FR = {
     '« Je peux m’en servir. Le prototype du propulseur consomme des composants plus vite que prévu. »',
   'dialogue.tanaka_barnards.mission_5_offer':
     '{register, select, tu {« Nous y voilà. La dernière étape. » Elle se tient devant votre vaisseau, outils en main. « Pour faire le saut vers Pavonis, il te faut : zéro dette, {credits, number} crédits pour le carburant et les provisions, une coque à quatre-vingts pour cent, un moteur à quatre-vingt-dix. » Elle vous regarde droit dans les yeux. « Et ma confiance. Totale. »} other {« Nous y voilà. La dernière étape. » Elle se tient devant votre vaisseau, outils en main. « Pour faire le saut vers Pavonis, il vous faut : zéro dette, {credits, number} crédits pour le carburant et les provisions, une coque à quatre-vingts pour cent, un moteur à quatre-vingt-dix. » Elle vous regarde droit dans les yeux. « Et ma confiance. Totale. »}}',
+  'dialogue.tanaka_barnards.region_talk':
+    '« Ici, c’est la Sphère de Sol. Trop de monde, trop de règlements, et les meilleurs laboratoires du secteur — c’est pour ça que je suis là. Les médicaments sont bon marché ; les labos en produisent plus que le noyau n’en consomme. Les céréales, non. Personne dans le noyau n’a la place d’en cultiver. »',
   'dialogue.yumi_delta_pavonis.greeting.findYou':
     '{captainRegister, select, tu {« J’ai fait tout ce chemin pour te retrouver. »} other {« J’ai fait tout ce chemin pour vous retrouver. »}}',
   'dialogue.yumi_delta_pavonis.greeting.secretEnding':
@@ -260,6 +262,8 @@ const FR = {
     '« Sérieusement ? Qu’est-ce que tu fais encore là ? Tu vis dans les menus, c’est ça ? C’est ton truc ? »',
   'dialogue.yumi_delta_pavonis.greeting.line.later':
     '« Encore toi. Je commence à croire que t’as nulle part ailleurs où aller. …Enfin, littéralement, t’as nulle part où aller. Le jeu est terminé. »',
+  'dialogue.yumi_delta_pavonis.region_talk':
+    '« Les Confins. Le tritium est bon marché parce qu’on est assis dessus. Les pièces détachées coûtent une fortune parce que tout casse, ici. Le recycleur d’eau. Le sas. Le quatrième mur. »',
   'dialogue.faction.karma.veryGood.lawful':
     '{register, select, tu { Tu as l’air honnête.} other { Vous avez l’air honnête.}}',
   'dialogue.faction.karma.veryGood.chaotic':

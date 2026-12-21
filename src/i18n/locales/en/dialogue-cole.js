@@ -122,6 +122,8 @@ export default {
     "Perhaps. You've demonstrated reliability. That has value in my line of work. When opportunities arise, I'll know where to find you.",
   'dialogue.cole_sol.future_business.keepInMind': "I'll keep that in mind.",
   'dialogue.cole_sol.future_business.ratherNot': "I'd rather not.",
+  'dialogue.cole_sol.region_talk':
+    'The Sol Sphere. Crowded, regulated, and very well funded. The big labs here turn out medicine by the crate, so it sells cheap. Grain is another matter: every mouth in the core must be fed by someone else, and hungry markets pay. That is worth noting. I noted it.',
 
   // Father Okonkwo
   'dialogue.okonkwo_ross154.greeting.friendly':
@@ -164,6 +166,8 @@ export default {
     'That means more than you know.',
   'dialogue.okonkwo_ross154.help_details.remember':
     "Thank you, Father. I'll remember that.",
+  'dialogue.okonkwo_ross154.region_talk':
+    'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous: grain is cheap here. But fields cannot grow circuitry, so electronics come dear. Every place is given one blessing and asked to go without another.',
 
   // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':
@@ -363,4 +367,6 @@ export default {
     '"That\'s a lot. I\'d better get trading."',
   'dialogue.vasquez_epsilon.pavonis_prep_credits.gotIt':
     '"Got it. Thanks, Captain."',
+  'dialogue.vasquez_epsilon.region_talk':
+    "You're in the Eridani Federation. Union yards, honest work, and industry that burns fuel like there's no tomorrow. Ore's cheap out here - we dig more than we can smelt. Tritium's what they pay for. Haul some in and you'll do fine.",
 };

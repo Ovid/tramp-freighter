@@ -208,6 +208,8 @@ export default {
     '"I can use these. The drive prototype consumes components faster than I projected."',
   'dialogue.tanaka_barnards.mission_5_offer':
     '"This is it. The final stage." She stands before your ship, tools in hand. "To make the Pavonis jump, you need: zero debt, {credits, number} credits for fuel and supplies, hull at eighty percent, engine at ninety." She meets your eyes. "And my trust. Completely."',
+  'dialogue.tanaka_barnards.region_talk':
+    "\"This is the Sol Sphere. Too many people, too many regulations, and the best labs in the sector — that's why I'm here. Medicine is cheap; the labs make more than the core can use. Grain isn't. Nobody in the core has room to grow it.\"",
   'dialogue.yumi_delta_pavonis.greeting.findYou':
     '"I came all this way to find you."',
   'dialogue.yumi_delta_pavonis.greeting.secretEnding':
@@ -252,6 +254,8 @@ export default {
     '"Seriously? What are you still doing here? Do you just... live in menus? Is that your thing?"',
   'dialogue.yumi_delta_pavonis.greeting.line.later':
     "\"You again. I'm starting to think you don't have anywhere else to be. ...I mean, you literally don't. The game is over.\"",
+  'dialogue.yumi_delta_pavonis.region_talk':
+    '"The Outer Reach. Tritium is cheap because we\'re sitting on it. Spare parts cost a fortune because everything out here breaks. The water reclaimer. The airlock. The fourth wall."',
   'dialogue.faction.karma.veryGood.lawful':
     ' You have an honest look about you.',
   'dialogue.faction.karma.veryGood.chaotic':

@@ -237,10 +237,19 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (rep) => rep >= REPUTATION_BOUNDS.TRUSTED_MIN,
       },
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.tanaka_barnards.greeting.goodbye',
         next: null,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.tanaka_barnards.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   about_work: {

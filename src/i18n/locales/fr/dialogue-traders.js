@@ -97,6 +97,8 @@ const FR = {
     'Voilà les crédits. Merci pour le coup de main.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Il me faut encore un peu de temps pour réunir les crédits.',
+  'dialogue.rodriguez_procyon.region_talk':
+    'La Sphère de Sol, petit. Un noyau bondé, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
 
   // Wei Chen
   'dialogue.chen_barnards.greeting.friendly':
@@ -210,6 +212,8 @@ const FR = {
     '« Tanaka parle de toi. Elle se dégèle, mais elle reste prudente. Continue de lui apporter des fournitures de recherche : électronique ou médicaments. Elle le remarque, même si elle le dit pas. »',
   'dialogue.chen_barnards.tanaka_progress.keepAt': '« Je continue. »',
   'dialogue.chen_barnards.tanaka_progress.headsUp': '« Merci du tuyau. »',
+  'dialogue.chen_barnards.region_talk':
+    'Sphère de Sol. Du monde partout, règlements partout, contrôleurs partout. Gros labos, par contre, donc médicaments pas chers ici. Céréales ? Ça coûte. Trop de bouches, pas assez de terre.',
 
   // Whisper
   'dialogue.whisper_sirius.request_storage':
@@ -327,6 +331,8 @@ const FR = {
     'Parfois, il faut choisir son camp.',
   'dialogue.whisper_sirius.mixed_reputation_comment.tool':
     'La réputation n’est qu’un outil de plus.',
+  'dialogue.whisper_sirius.region_talk':
+    'Le Pacte de Sirius. Riche, et vieillissant dans le confort. On y paierait presque n’importe quoi pour une décennie de plus : les médicaments s’y vendent cher. L’électronique, en revanche, ils la fabriquent en abondance et la cèdent à bas prix. Libre à chacun d’en tirer ses conclusions.',
 };
 
 export default FR;

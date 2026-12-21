@@ -49,6 +49,7 @@ const STORAGE = buildStorageDialogue({
  * - greeting → backstory (FRIENDLY_MIN tier) → pavonis_hints → greeting
  * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
  * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
+ * - greeting → region_talk → greeting
  */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const CAPTAIN_VASQUEZ_DIALOGUE = {
@@ -243,6 +244,10 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         },
       },
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.vasquez_epsilon.greeting.leave',
         next: null,
       },
@@ -269,6 +274,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         },
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.vasquez_epsilon.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   trading_talk: {

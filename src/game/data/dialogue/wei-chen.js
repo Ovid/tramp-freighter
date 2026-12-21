@@ -31,6 +31,7 @@ import {
  * - greeting → small_talk → (boring_response | honest_work) → greeting
  * - greeting → backstory (FRIENDLY_MIN tier) → (backstory_2 | bad_deal) → greeting
  * - honest_work → backstory at FRIENDLY_MIN tier, honest_work_story below it
+ * - greeting → region_talk → greeting
  */
 // Both ways through the story end here. Sharing the texts means their
 // repGain is paid once, whichever way the player came
@@ -160,10 +161,19 @@ export const WEI_CHEN_DIALOGUE = {
         },
       },
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.chen_barnards.greeting.leave',
         next: null,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.chen_barnards.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   small_talk: {
