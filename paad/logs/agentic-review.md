@@ -340,3 +340,27 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-21-11-13-00-cc389837.md`
   - **Why rejected:** step 5 of the F-24 plan (`docs/superpowers/plans/2026-12-21-f24-colocate-capabilities-split-constants.md:81`) says "Drop the `capabilities.js exists` case". The file the test checked was deleted, so the deviation was approved.
 - **Merged:** Error Handling & Edge Cases B F1 (65) and Logic & Correctness B F1 (65) were merged into I1 at 65.
 - **Merged:** Spec Compliance B F1 (72), Contract & Integration B F2 (65) and Logic & Correctness B F2 (60) were merged into S2 at 72. Error Handling A's below-threshold note on the same lines was counted as corroboration.
+
+## ovid/balancing @ 8b612dd9 — 2026-12-21
+
+Report: `paad/code-reviews/ovid-balancing-2026-12-21-15-53-40-8b612dd9.md`
+
+- **Lens:** Error Handling & Edge Cases (A, Finding 1)
+  - **Where:** `src/game/mission-generator.js:118-133` (`routeCostFloor`)
+  - **Claim:** `star()` throws for a path hop missing from `starData`, while `calculatePathTravelDays` (`wormhole-graph.js:107-121`) falls back to `MIN_JUMP_DAYS`. So a board refresh could fail uncaught. The finding was at 60.
+  - **Why rejected:** the shipped star and wormhole data can't trigger it, and the specialist couldn't show it firing. Throwing on inconsistent data matches the project's rule against silent fallbacks.
+- **Lens:** Spec Compliance (A Finding 5, B Finding 3)
+  - **Where:** `tests/balance/policy.js` (`COURIER_RESERVE` 10000; token-only payment inside the early-repayment window)
+  - **Claim:** this departs from spec §1 ("fuel+repair money for the courier"), and the courier band becomes blind to mission pay. The findings were at 62 and 70.
+  - **Why rejected:**
+    - The spec's "Left to the builder" lists "cash reserves", and §7.1 says to fix the bot first. The change and its reasons are in commits c7ae6658 and 01c71b67 and in `balance-log.md:150-172`.
+    - The band isn't blind: weaker mission pay forces draws from Cole, which push day-150 debt past +15%.
+- **Lens:** Language (fr), below the floor
+  - **Where:** `narrative` line 94 (fr) and line 89 (en), "the lien on your trades just got heavier"
+  - **Claim:** the line describes the lien too narrowly, now that the lien also takes job pay. Confidence was about 40.
+  - **Why rejected:** it's below the floor, the issue is in the English source, the branch doesn't touch the line, and the French is faithful to the English.
+- **Merged:** Spec Compliance A F3 (80) and B F1 (85) were merged into A F2, giving I2 at 85.
+- **Merged:** Spec Compliance B F5 (60) was merged into A F1, giving I3 at 72.
+- **Merged:** Spec Compliance B F2 (65) was merged into A F4, giving S1 at 65.
+- **Merged:** Contract & Integration B F2 (65) was merged into Logic & Correctness B F1 (62), giving S2 at 65.
+- **Merged:** Contract & Integration A F1 (60) was merged into Spec Compliance A F6, giving OOSA1 at 75.
