@@ -12,11 +12,12 @@ export const MISSION_CONFIG = {
   DEADLINE_BUFFER_DAYS: 3,
   REWARD_MARKUP: 0.3,
   // Job pay is this share of the route's cost (fuel, docking, interest on
-  // the starting debt while in transit), grossed up for Cole's lien: below 1,
-  // so one job alone doesn't cover its trip and stacked jobs keep you afloat
-  CARGO_RUN_MARKUP: 0.6,
+  // the starting debt while in transit), grossed up for Cole's lien. Tuned so
+  // one job alone roughly breaks even and stacked jobs keep you afloat
+  // (docs/balance-log.md)
+  CARGO_RUN_MARKUP: 0.7,
   CARGO_RUN_ILLEGAL_MULTIPLIER: 1.6,
-  PASSENGER_MARKUP: 0.6,
+  PASSENGER_MARKUP: 0.7,
   CARGO_RUN_LEGAL_QUANTITY: { MIN: 5, MAX: 15 },
   CARGO_RUN_ILLEGAL_QUANTITY: { MIN: 5, MAX: 10 },
   CARGO_RUN_ZONE_ILLEGAL_CHANCE: {
