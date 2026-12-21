@@ -3,6 +3,7 @@ import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
@@ -68,10 +69,6 @@ function createMockSceneComponents() {
 }
 
 // Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 // Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents();
@@ -79,21 +76,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     ...(await importOriginal()),
     initScene: vi.fn(() => mockComponents),
     onWindowResize: vi.fn(),
-  };
-});
-
-// Mock the animation system
-vi.mock('../../src/game/engine/game-animation', () => {
-  return {
-    JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-      playJumpAnimation: vi.fn(),
-    })),
   };
 });
 
@@ -134,9 +116,11 @@ describe('Property: Scene initialization', () => {
         // Render StarMapCanvas
         render(
           <GameProvider game={game}>
-            <StarmapProvider value={noopStarmap}>
-              <StarMapCanvas />
-            </StarmapProvider>
+            <MobileProvider isMobile={false}>
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
+            </MobileProvider>
           </GameProvider>
         );
 
@@ -175,9 +159,11 @@ describe('Property: Scene initialization', () => {
           // Render StarMapCanvas
           const { rerender } = render(
             <GameProvider game={game}>
-              <StarmapProvider value={noopStarmap}>
-                <StarMapCanvas />
-              </StarmapProvider>
+              <MobileProvider isMobile={false}>
+                <StarmapProvider value={noopStarmap}>
+                  <StarMapCanvas />
+                </StarmapProvider>
+              </MobileProvider>
             </GameProvider>
           );
 
@@ -190,9 +176,11 @@ describe('Property: Scene initialization', () => {
           for (let i = 0; i < rerenderCount; i++) {
             rerender(
               <GameProvider game={game}>
-                <StarmapProvider value={noopStarmap}>
-                  <StarMapCanvas />
-                </StarmapProvider>
+                <MobileProvider isMobile={false}>
+                  <StarmapProvider value={noopStarmap}>
+                    <StarMapCanvas />
+                  </StarmapProvider>
+                </MobileProvider>
               </GameProvider>
             );
             await new Promise((resolve) => setTimeout(resolve, 5));

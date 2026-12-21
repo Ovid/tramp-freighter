@@ -586,12 +586,17 @@ subscription passed. `tests/unit/no-internal-mocks.test.js` enforces:
 - **Mock paths are string literals**, so the lock can resolve them.
 - **`vi.spyOn` on the real game is fine** for forcing one answer (a "not
   allowed" check, a roll). It fails loudly if the method is renamed.
+- **`vi.spyOn` on a `src` module's export is fine too**, including a constant
+  through its getter: `vi.spyOn(saveFormat, 'SAVE_FORMAT_VERSION', 'get')`.
+  Restore it with `vi.restoreAllMocks()` in `afterEach`; `tests/setup.js`
+  only clears mocks.
+- **Dev mode:** `setDevMode(on)` (`tests/test-utils.js`) runs the real
+  `initDevMode()`. The flag outlives the test, so set it in `beforeEach`.
 - **Packages** (`three`, `node:child_process`) may be mocked.
 
-Older files sit on the lock's `LEGACY` list. It must only shrink: a pinned
-count fails if it grows, but not if one change removes an entry and adds
-another, so reject any added `LEGACY` line in review. When you add a test to a
-legacy file, convert the file in the same change and remove its entry.
+The lock's `LEGACY` list, which once let older files keep their mocks, is
+empty. Never add an entry or raise `LEGACY_TARGET_COUNT` from 0: convert the
+test instead.
 
 ## Troubleshooting
 

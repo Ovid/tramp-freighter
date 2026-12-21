@@ -1,30 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render as rtlRender } from '@testing-library/react';
 import { HUD } from '../../src/features/hud/HUD';
 import { MobileProvider } from '../../src/context/MobileContext';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/features/hud/ResourceBar', () => ({
-  ResourceBar: () => <div data-testid="resource-bar" />,
-}));
-vi.mock('../../src/features/hud/DateDisplay', () => ({
-  DateDisplay: () => <div data-testid="date-display" />,
-}));
-vi.mock('../../src/features/hud/ShipStatus', () => ({
-  ShipStatus: () => <div data-testid="ship-status" />,
-}));
-vi.mock('../../src/features/hud/LocationDisplay', () => ({
-  LocationDisplay: () => <div data-testid="location-display" />,
-}));
-vi.mock('../../src/features/hud/QuickAccessButtons', () => ({
-  QuickAccessButtons: () => <div data-testid="quick-access" />,
-}));
-vi.mock('../../src/features/hud/ActiveMissions', () => ({
-  ActiveMissions: () => <div data-testid="active-missions" />,
-}));
-vi.mock('../../src/features/hud/MobileHUD', () => ({
-  MobileHUD: () => <div data-testid="mobile-hud" />,
-}));
+const render = (ui) =>
+  rtlRender(ui, { wrapper: createWrapper(createRealGame()) });
+
 afterEach(() => vi.restoreAllMocks());
 
 describe('HUD mobile/desktop switch', () => {
@@ -35,7 +19,7 @@ describe('HUD mobile/desktop switch', () => {
       </MobileProvider>
     );
     expect(container.querySelector('#game-hud')).toBeTruthy();
-    expect(container.querySelector('[data-testid="mobile-hud"]')).toBeNull();
+    expect(container.querySelector('[data-mobile-hud]')).toBeNull();
   });
 
   it('should render MobileHUD when mobile', () => {
@@ -44,7 +28,7 @@ describe('HUD mobile/desktop switch', () => {
         <HUD onDock={() => {}} onSystemInfo={() => {}} />
       </MobileProvider>
     );
-    expect(container.querySelector('[data-testid="mobile-hud"]')).toBeTruthy();
+    expect(container.querySelector('[data-mobile-hud]')).toBeTruthy();
     expect(container.querySelector('#game-hud')).toBeNull();
   });
 });

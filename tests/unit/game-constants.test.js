@@ -4,11 +4,6 @@ import {
   DISTRESS_CONFIG,
 } from '../../src/game/constants.js';
 
-vi.mock('../../src/game/utils/dev-logger.js', () => ({
-  devLog: (...args) => console.log(...args),
-  devWarn: (...args) => console.warn(...args),
-}));
-
 describe('Magic constants are named in constants.js', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

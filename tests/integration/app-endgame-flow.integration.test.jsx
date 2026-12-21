@@ -1,10 +1,17 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
+import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
@@ -61,48 +68,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// Mock animation system
-vi.mock('../../src/game/engine/game-animation', () => {
-  return {
-    JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-      playJumpAnimation: vi.fn(),
-    })),
-  };
-});
-
-// Mock endgame components as simple stubs
-vi.mock('../../src/features/endgame/PavonisRun.jsx', () => ({
-  PavonisRun: ({ onComplete, onCancel }) => (
-    <div data-testid="pavonis-run">
-      <button onClick={onComplete}>Complete Run</button>
-      <button onClick={onCancel}>Cancel Run</button>
-    </div>
-  ),
-}));
-
-vi.mock('../../src/features/endgame/Epilogue.jsx', () => ({
-  Epilogue: ({ onCreditsComplete }) => (
-    <div data-testid="epilogue">
-      <button onClick={onCreditsComplete}>Credits Done</button>
-    </div>
-  ),
-}));
-
-vi.mock('../../src/features/endgame/PostCreditsStation.jsx', () => ({
-  PostCreditsStation: ({ onOpenPanel, onReturnToTitle }) => (
-    <div data-testid="post-credits-station">
-      <button onClick={() => onOpenPanel('trade')}>Open Panel</button>
-      <button onClick={onReturnToTitle}>Return to Title</button>
-    </div>
-  ),
-}));
-
 /**
  * Integration tests for endgame flows
  *
@@ -111,9 +76,11 @@ vi.mock('../../src/features/endgame/PostCreditsStation.jsx', () => ({
  *
  * Feature: endgame
  */
-// Each test renders the whole app and plays through the run; about 2s alone
-// under coverage, past the 5s default when the full suite shares the CPU
-describe('Endgame Flow Integration', { timeout: 15000 }, () => {
+// Each test renders the whole app and plays through the real endgame screens.
+// Role queries there are slow (jsdom styles each element against every CSS
+// module), so the slowest test takes up to ~18 s when the full suite shares
+// the CPU
+describe('Endgame Flow Integration', { timeout: 30000 }, () => {
   let game;
 
   beforeEach(() => {
@@ -127,6 +94,12 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    // jsdom has no Web Animations; the credits scroll with one
+    Element.prototype.animate = vi.fn(() => ({
+      onfinish: null,
+      cancel: vi.fn(),
+    }));
 
     game = createRealGame();
   });
@@ -150,6 +123,39 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
+  const pavonisRun = () => document.querySelector('#pavonis-run');
+  const epilogue = () => screen.queryByRole('heading', { name: 'EPILOGUE' });
+  const postCredits = () => screen.queryByRole('heading', { name: /Colony$/ });
+
+  /** Confirms the run and reads every beat through to arrival */
+  async function completeRun() {
+    fireEvent.click(await screen.findByText("YES, I'M READY"));
+    while (!screen.queryByText('Arrive at Delta Pavonis')) {
+      fireEvent.click(screen.getByText('Continue'));
+    }
+    fireEvent.click(screen.getByText('Arrive at Delta Pavonis'));
+  }
+
+  /** Reads the epilogue, sits through the fade to the credits, and skips them */
+  async function finishCredits() {
+    await waitFor(() => expect(epilogue()).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Continue'));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.click(screen.getByText('Credits'));
+      act(() => {
+        vi.advanceTimersByTime(
+          CREDITS_CONFIG.FADE_OUT_MS + CREDITS_CONFIG.FADE_HOLD_MS
+        );
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Skip credits' })
+    );
+  }
+
   it('resets Yumi interaction counter when the credits finish', async () => {
     render(
       <GameProvider game={game}>
@@ -162,16 +168,16 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     game.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, true);
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Complete Run'));
+    await completeRun();
     await waitFor(() => {
-      expect(screen.getByTestId('epilogue')).toBeInTheDocument();
+      expect(epilogue()).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText('Credits Done'));
+    await finishCredits();
     await waitFor(() => {
-      expect(screen.getByTestId('post-credits-station')).toBeInTheDocument();
+      expect(postCredits()).toBeInTheDocument();
     });
 
     expect(
@@ -189,8 +195,8 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     await navigateToOrbit();
     game.startPavonisRun();
-    fireEvent.click(await screen.findByText('Complete Run'));
-    await screen.findByTestId('epilogue');
+    await completeRun();
+    await waitFor(() => expect(epilogue()).toBeInTheDocument());
 
     expect(document.querySelector('#dev-admin-btn')).toBeNull();
   });
@@ -204,9 +210,9 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     await navigateToOrbit();
     game.startPavonisRun();
-    fireEvent.click(await screen.findByText('Complete Run'));
-    fireEvent.click(await screen.findByText('Credits Done'));
-    await screen.findByTestId('post-credits-station');
+    await completeRun();
+    await finishCredits();
+    await waitFor(() => expect(postCredits()).toBeInTheDocument());
 
     game.saveLoadManager.flushSave();
     const lastWrite = localStorage.setItem.mock.calls.at(-1);
@@ -229,24 +235,24 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     // PavonisRun should render
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
 
     // Complete the Pavonis Run → should transition to Epilogue
-    fireEvent.click(screen.getByText('Complete Run'));
+    await completeRun();
 
     await waitFor(() => {
-      expect(screen.getByTestId('epilogue')).toBeInTheDocument();
+      expect(epilogue()).toBeInTheDocument();
     });
 
     // Verify markVictory was called
     expect(game.getState().meta.victory).toBe(true);
 
     // Complete credits → should transition to STATION with postCredits=true
-    fireEvent.click(screen.getByText('Credits Done'));
+    await finishCredits();
 
     await waitFor(() => {
-      expect(screen.getByTestId('post-credits-station')).toBeInTheDocument();
+      expect(postCredits()).toBeInTheDocument();
     });
 
     // Verify narrative flag was set
@@ -260,9 +266,7 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     });
 
     // PostCreditsStation should be gone
-    expect(
-      screen.queryByTestId('post-credits-station')
-    ).not.toBeInTheDocument();
+    expect(postCredits()).not.toBeInTheDocument();
   });
 
   it('should return to station when Pavonis Run is cancelled', async () => {
@@ -281,21 +285,19 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     game.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, true);
 
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
 
     // Cancel the run → should go to STATION mode
-    fireEvent.click(screen.getByText('Cancel Run'));
+    fireEvent.click(screen.getByText('NOT YET'));
 
     // PavonisRun should be gone, and since postCredits is false, StationMenu shows
     await waitFor(() => {
-      expect(screen.queryByTestId('pavonis-run')).not.toBeInTheDocument();
+      expect(pavonisRun()).not.toBeInTheDocument();
     });
 
     // Should not show PostCreditsStation (postCredits is false)
-    expect(
-      screen.queryByTestId('post-credits-station')
-    ).not.toBeInTheDocument();
+    expect(postCredits()).not.toBeInTheDocument();
   });
 
   // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
@@ -316,13 +318,13 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     game.startPavonisRun();
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Complete Run'));
-    fireEvent.click(await screen.findByText('Credits Done'));
+    await completeRun();
+    await finishCredits();
 
     await waitFor(() => {
-      expect(screen.getByTestId('post-credits-station')).toBeInTheDocument();
+      expect(postCredits()).toBeInTheDocument();
     });
     expect(document.querySelector('#trade-panel')).toBeNull();
   });
@@ -336,18 +338,21 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     await navigateToOrbit();
     game.startPavonisRun();
-    fireEvent.click(await screen.findByText('Complete Run'));
-    fireEvent.click(await screen.findByText('Credits Done'));
-    fireEvent.click(await screen.findByText('Open Panel'));
+    await completeRun();
+    await finishCredits();
+    await waitFor(() => expect(postCredits()).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Yumi Tanaka/ }));
     await waitFor(() => {
-      expect(document.querySelector('#trade-panel')).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Close dialogue' })
+      ).toBeTruthy();
     });
 
     fireEvent.click(screen.getByText('Return to Title'));
     await navigateToOrbit();
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     await screen.findByRole('button', { name: 'Trade' });
-    expect(document.querySelector('#trade-panel')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close dialogue' })).toBeNull();
   });
 
   it('should restart the Pavonis Run after the player cancels once', async () => {
@@ -362,18 +367,18 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     game.startPavonisRun();
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText('Cancel Run'));
+    fireEvent.click(screen.getByText('NOT YET'));
     await waitFor(() => {
-      expect(screen.queryByTestId('pavonis-run')).not.toBeInTheDocument();
+      expect(pavonisRun()).not.toBeInTheDocument();
     });
 
     // Choosing "Let's fly." again must reopen the Point of No Return screen
     game.startPavonisRun();
     await waitFor(() => {
-      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+      expect(pavonisRun()).toBeInTheDocument();
     });
   });
 
@@ -393,10 +398,10 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
 
     // Epilogue should render directly (no PavonisRun)
     await waitFor(() => {
-      expect(screen.getByTestId('epilogue')).toBeInTheDocument();
+      expect(epilogue()).toBeInTheDocument();
     });
 
-    expect(screen.queryByTestId('pavonis-run')).not.toBeInTheDocument();
+    expect(pavonisRun()).not.toBeInTheDocument();
 
     expect(markVictorySpy).toHaveBeenCalled();
     expect(game.getState().player.currentSystem).toBe(
@@ -428,7 +433,7 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     game.emit(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, true);
 
     await waitFor(() => {
-      expect(screen.getByTestId('epilogue')).toBeInTheDocument();
+      expect(epilogue()).toBeInTheDocument();
     });
     const encounters = emitSpy.mock.calls.filter(
       ([event]) => event === EVENT_NAMES.ENCOUNTER_TRIGGERED

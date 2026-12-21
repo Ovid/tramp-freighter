@@ -6,12 +6,6 @@ import { VIEW_MODES } from '@/view-modes.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('@hooks/encounter-outcome-display', () => ({
-  transformOutcomeForDisplay: () => {
-    throw new Error('display broke');
-  },
-}));
-
 /**
  * The game has applied the choice by the time the outcome is built for
  * display; a failure there must still leave the encounter view, or the
@@ -19,6 +13,9 @@ vi.mock('@hooks/encounter-outcome-display', () => ({
  *
  * Feature: open encounter, section 3 (hook, App and restore)
  */
+// A key the catalogs lack makes t() throw while the outcome is drawn
+const MISSING_KEY = 'app.encounterOutcome.noSuchMessage';
+
 const inspection = {
   type: 'inspection',
   encounter: {
@@ -49,7 +46,7 @@ describe('an outcome that fails to display', () => {
     act(() => game.startEncounter(inspection));
     vi.spyOn(game, 'chooseEncounterOption').mockReturnValue({
       kind: 'escalated',
-      outcome: {},
+      outcome: { descriptionKey: MISSING_KEY },
       encounter: inspection,
     });
 
@@ -79,6 +76,16 @@ describe('an outcome that fails to display', () => {
         },
       })
     );
+
+    // The real choice applies and closes; only drawing its outcome fails
+    const choose = game.chooseEncounterOption.bind(game);
+    vi.spyOn(game, 'chooseEncounterOption').mockImplementation((choice) => {
+      const chosen = choose(choice);
+      return {
+        ...chosen,
+        outcome: { ...chosen.outcome, descriptionKey: MISSING_KEY },
+      };
+    });
 
     act(() => result.current.handleEncounterChoice('cooperate'));
 

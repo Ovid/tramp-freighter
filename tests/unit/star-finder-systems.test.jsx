@@ -21,12 +21,6 @@ const render = (ui) => {
   });
 };
 
-vi.mock('../../src/features/instructions/InstructionsModal', () => ({
-  InstructionsModal: () => null,
-}));
-vi.mock('../../src/features/achievements/AchievementsModal', () => ({
-  AchievementsModal: () => null,
-}));
 const props = {
   cameraState: { boundaryVisible: true },
   onZoomIn: vi.fn(),

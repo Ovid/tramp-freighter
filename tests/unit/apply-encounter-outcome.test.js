@@ -3,11 +3,6 @@ import { missionText } from '@game/mission-text.js';
 import { createRealGame } from '../test-utils.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
 
-vi.mock('../../src/game/utils/dev-logger.js', () => ({
-  devLog: (...args) => console.log(...args),
-  devWarn: (...args) => console.warn(...args),
-}));
-
 describe('applyEncounterOutcome', () => {
   let gsm;
 

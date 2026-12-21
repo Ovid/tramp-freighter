@@ -26,6 +26,9 @@ swap that removes one entry and adds another, so review rejects any added
 on `LEGACY`. Adding a test to a legacy file converts that file in the same
 change (review, not the lock).
 
+Update (2026-12-21): architecture flaw F-23 converted every legacy file.
+`LEGACY` is empty and `LEGACY_TARGET_COUNT` is 0.
+
 Tests use `createRealGame()` + `createWrapper()`; to force one answer, they
 `vi.spyOn` the real game.
 

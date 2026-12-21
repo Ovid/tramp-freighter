@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
+import * as saveFormat from '@game/save-format.js';
 import {
   applyMigrations,
   migrateFromV4_1ToV5,
@@ -10,12 +11,12 @@ import {
 // Simulates the next save-format bump before its migration step exists. Each
 // step must stamp the version it produces, not the current one, or a later
 // step keyed on that version would be skipped for every older save.
-vi.mock('@game/save-format.js', async (importOriginal) => ({
-  ...(await importOriginal()),
-  SAVE_FORMAT_VERSION: '8.0.0',
-}));
-
 describe('migration chain after a save-format bump', () => {
+  beforeEach(() => {
+    vi.spyOn(saveFormat, 'SAVE_FORMAT_VERSION', 'get').mockReturnValue('8.0.0');
+  });
+  afterEach(() => vi.restoreAllMocks());
+
   it('the v4.1 step stamps 5.0.0, not the current version', () => {
     const result = migrateFromV4_1ToV5({ meta: { version: '4.1.0' } });
 

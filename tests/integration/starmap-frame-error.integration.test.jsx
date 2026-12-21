@@ -4,31 +4,16 @@ import { render, screen, cleanup, act } from '@testing-library/react';
 import * as THREE from 'three';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { initScene } from '../../src/game/engine/scene';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
   ...(await importOriginal()),
   initScene: vi.fn(),
   onWindowResize: vi.fn(),
-}));
-
-vi.mock('../../src/game/engine/game-animation', () => ({
-  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-    isAnimating: false,
-    inputLockManager: {
-      isInputLocked: vi.fn(() => false),
-      lock: vi.fn(),
-      unlock: vi.fn(),
-    },
-    playJumpAnimation: vi.fn(),
-  })),
 }));
 
 class Boundary extends Component {
@@ -93,11 +78,13 @@ describe('Star map frame that throws', () => {
 
     render(
       <GameProvider game={createRealGame()}>
-        <StarmapProvider value={noopStarmap}>
-          <Boundary>
-            <StarMapCanvas />
-          </Boundary>
-        </StarmapProvider>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <Boundary>
+              <StarMapCanvas />
+            </Boundary>
+          </StarmapProvider>
+        </MobileProvider>
       </GameProvider>
     );
     await act(async () => {});
@@ -133,16 +120,18 @@ describe('Star map frame that throws', () => {
 
     render(
       <GameProvider game={createRealGame()}>
-        <StarmapProvider value={noopStarmap}>
-          <Boundary>
-            <StarMapCanvas
-              onSystemSelected={onSystemSelected}
-              onStarmapMethodsReady={(m) => {
-                methods = m;
-              }}
-            />
-          </Boundary>
-        </StarmapProvider>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <Boundary>
+              <StarMapCanvas
+                onSystemSelected={onSystemSelected}
+                onStarmapMethodsReady={(m) => {
+                  methods = m;
+                }}
+              />
+            </Boundary>
+          </StarmapProvider>
+        </MobileProvider>
       </GameProvider>
     );
     await act(async () => {});
@@ -172,15 +161,17 @@ describe('Star map setup that throws', () => {
 
     render(
       <GameProvider game={game}>
-        <StarmapProvider value={noopStarmap}>
-          <Boundary>
-            <StarMapCanvas
-              onStarmapMethodsReady={() => {
-                throw new Error('setup failed');
-              }}
-            />
-          </Boundary>
-        </StarmapProvider>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <Boundary>
+              <StarMapCanvas
+                onStarmapMethodsReady={() => {
+                  throw new Error('setup failed');
+                }}
+              />
+            </Boundary>
+          </StarmapProvider>
+        </MobileProvider>
       </GameProvider>
     );
     await act(async () => {});

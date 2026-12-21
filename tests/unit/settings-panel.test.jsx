@@ -4,16 +4,6 @@ import { CameraControls } from '../../src/features/navigation/CameraControls.jsx
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Mock the modal components
-vi.mock('../../src/features/instructions/InstructionsModal', () => ({
-  InstructionsModal: ({ isOpen }) =>
-    isOpen ? <div data-testid="instructions-modal">Instructions</div> : null,
-}));
-vi.mock('../../src/features/achievements/AchievementsModal', () => ({
-  AchievementsModal: ({ isOpen }) =>
-    isOpen ? <div data-testid="achievements-modal">Achievements</div> : null,
-}));
-
 let game;
 const render = (ui) => {
   return rtlRender(ui, {
@@ -50,7 +40,9 @@ describe('Settings Panel', () => {
       /portraits\/icon\/achievements\.webp$/
     );
     fireEvent.click(button);
-    expect(screen.getByTestId('achievements-modal')).toBeTruthy();
+    expect(
+      screen.getByRole('dialog', { name: 'Achievements & Stats' })
+    ).toBeTruthy();
     expect(screen.queryByText('Settings')).toBeNull();
   });
 

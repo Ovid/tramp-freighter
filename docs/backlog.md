@@ -617,3 +617,34 @@ and their checks (`canAdvanceQuest`, `canContributeSupply`,
 are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
+
+## `pavonis-run`'s "confirm leaves saving to the game" test cannot fail
+
+Found while fixing architecture flaw F-23 (2026-12-20). The test
+(`tests/unit/pavonis-run.test.jsx`) expects `markDirty` not to be called
+after "YES, I'M READY". `PavonisRun.jsx` never reaches the game (it doesn't
+call `useGame`), so the spy can't be called whatever the component does. It
+was just as empty under the old `GameContext` mock. The fix session kept it
+unchanged because its assertions were frozen as a safety net.
+
+Possible fix: assert something the confirm can actually get wrong, such as
+the save's `pavonisRun`/victory state being unchanged after confirm, or
+delete the test and keep the comment's point in `markVictory`'s tests.
+
+## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
+
+Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
+
+Possible fix: select the star through the real connected-system button in the System Info panel (or the starmap context's `selectStarById`), drop the `if`, and hold the jump with `game.setJumpAnimator` so the in-animation checks run.
+
+## A held-back encounter is revealed even if it has closed
+
+Found while fixing architecture flaw F-23 (2026-12-20). An encounter that opens during a jump sets `revealPendingRef` (`src/hooks/useEncounterOrchestration.js:201`), and the jump's near-end or end calls `reveal()` (`:92-97`), which switches the view to `ENCOUNTER` without checking `game.getOpenEncounter()`. If the encounter closed in between, the player gets an empty encounter view and the system panel hides. No known player path closes an encounter mid-jump (`abandonEncounter` is called only from the encounter screen, `:118` and `:193`), but a test that abandons one mid-jump reaches it.
+
+Possible fix: in `reveal()`, switch to `ENCOUNTER` only if `game.getOpenEncounter()` is non-null; otherwise just clear the flag.
+
+## Numeric React keys can collide in App's `<main>`
+
+Found while fixing architecture flaw F-23 (2026-12-20). The system panel's `ErrorBoundary` is keyed by `viewingSystemId` (`src/App.jsx:576-577`) and the narrative overlay's by `narrativeCount` (`:653`); both are bare numbers under the same parent, so whenever they're equal React warns "Encountered two children with the same key" and may drop or duplicate one. Seen once in a test run with no visible effect.
+
+Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and `` key={`narrative-${narrativeCount}`} ``.

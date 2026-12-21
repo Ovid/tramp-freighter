@@ -1,20 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// Mock DEV_MODE - start with false, override per test as needed
-const devMode = vi.hoisted(() => ({ DEV_MODE: false }));
-vi.mock('../../src/game/utils/dev-mode.js', () => devMode);
-
-// Import after mock setup
-const { BaseManager } =
-  await import('../../src/game/state/managers/base-manager.js');
+import { BaseManager } from '../../src/game/state/managers/base-manager.js';
+import { setDevMode } from '../test-utils.js';
 
 describe('BaseManager', () => {
   let spyLog;
   let spyWarn;
   let spyError;
 
-  beforeEach(() => {
-    devMode.DEV_MODE = false;
+  beforeEach(async () => {
+    await setDevMode(false);
     spyLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     spyError = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -62,15 +57,15 @@ describe('BaseManager', () => {
   });
 
   describe('logging methods', () => {
-    it('error always logs to console.error', () => {
-      devMode.DEV_MODE = false;
+    it('error always logs to console.error', async () => {
+      await setDevMode(false);
       const manager = new BaseManager({});
       manager.error('something broke');
       expect(spyError).toHaveBeenCalledWith('[BaseManager]', 'something broke');
     });
 
-    it('error logs with the subclass name', () => {
-      devMode.DEV_MODE = false;
+    it('error logs with the subclass name', async () => {
+      await setDevMode(false);
 
       class TestManager extends BaseManager {}
       const manager = new TestManager({});
@@ -78,29 +73,29 @@ describe('BaseManager', () => {
       expect(spyError).toHaveBeenCalledWith('[TestManager]', 'test error');
     });
 
-    it('log does not output when DEV_MODE is false', () => {
-      devMode.DEV_MODE = false;
+    it('log does not output when DEV_MODE is false', async () => {
+      await setDevMode(false);
       const manager = new BaseManager({});
       manager.log('debug info');
       expect(spyLog).not.toHaveBeenCalled();
     });
 
-    it('log outputs when DEV_MODE is true', () => {
-      devMode.DEV_MODE = true;
+    it('log outputs when DEV_MODE is true', async () => {
+      await setDevMode(true);
       const manager = new BaseManager({});
       manager.log('debug info');
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'debug info');
     });
 
-    it('warn outputs when DEV_MODE is false, since it reports faults', () => {
-      devMode.DEV_MODE = false;
+    it('warn outputs when DEV_MODE is false, since it reports faults', async () => {
+      await setDevMode(false);
       const manager = new BaseManager({});
       manager.warn('caution');
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'caution');
     });
 
-    it('warn outputs when DEV_MODE is true', () => {
-      devMode.DEV_MODE = true;
+    it('warn outputs when DEV_MODE is true', async () => {
+      await setDevMode(true);
       const manager = new BaseManager({});
       manager.warn('caution');
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'caution');

@@ -4,10 +4,6 @@ import { AchievementsList } from '../../src/features/achievements/AchievementsLi
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/game/data/achievements-data.js', () => ({
-  ACHIEVEMENT_CATEGORIES: ['exploration', 'trading', 'survival'],
-}));
-
 let game;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
@@ -191,7 +187,10 @@ describe('AchievementsList', () => {
     expect(badges.map((b) => [b.getAttribute('src'), tier(b)])).toEqual([
       ['/portraits/badge/exploration.webp', 'badge-tier-2'],
       ['/portraits/badge/trading.webp', 'badge-tier-0'],
+      ['/portraits/badge/social.webp', 'badge-tier-0'],
       ['/portraits/badge/survival.webp', 'badge-tier-0'],
+      ['/portraits/badge/danger.webp', 'badge-tier-0'],
+      ['/portraits/badge/moral.webp', 'badge-tier-0'],
     ]);
     badges.forEach((b) => expect(b.classList).toContain('portrait-thumb'));
   });

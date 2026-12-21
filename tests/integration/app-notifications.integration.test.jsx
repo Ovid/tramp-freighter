@@ -73,21 +73,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// Mock animation system
-vi.mock('../../src/game/engine/game-animation', () => {
-  return {
-    JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-      isAnimating: false,
-      inputLockManager: {
-        isInputLocked: vi.fn(() => false),
-        lock: vi.fn(),
-        unlock: vi.fn(),
-      },
-      playJumpAnimation: vi.fn(),
-    })),
-  };
-});
-
 /**
  * Integration tests for App.jsx notification effects.
  *

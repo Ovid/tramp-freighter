@@ -1,24 +1,18 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, act } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const components = {
     scene: { background: null, fog: null, add: vi.fn(), traverse: vi.fn() },
-    camera: {
-      aspect: 1,
-      position: { set: vi.fn() },
-      lookAt: vi.fn(),
-      updateProjectionMatrix: vi.fn(),
-    },
+    // Real, so the real pickStar can project through it
+    camera: new THREE.PerspectiveCamera(),
     renderer: {
       domElement: document.createElement('canvas'),
       setSize: vi.fn(),
@@ -26,7 +20,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       render: vi.fn(),
       dispose: vi.fn(),
     },
-    controls: { update: vi.fn() },
+    // The jump animation saves and restores the camera target
+    controls: { update: vi.fn(), target: new THREE.Vector3(), enabled: true },
     lights: {
       ambientLight: {},
       directionalLight: {
@@ -37,7 +32,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       {
         data: { id: 1 },
         position: { x: 0, y: 0, z: 0 },
-        sprite: { material: { color: { setHex: vi.fn() } } },
+        // Real, so the real selection can clone and colour it
+        sprite: { material: new THREE.SpriteMaterial() },
         originalColor: 0xffffff,
       },
     ],
@@ -50,40 +46,8 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-vi.mock('../../src/game/engine/game-animation', () => ({
-  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-    isAnimating: false,
-    inputLockManager: {
-      isInputLocked: vi.fn(() => false),
-      lock: vi.fn(),
-      unlock: vi.fn(),
-    },
-    playJumpAnimation: vi.fn(),
-  })),
-}));
-
-vi.mock('../../src/game/engine/interaction', () => ({
-  createStarSelection: () => ({
-    selectStar: vi.fn(),
-    deselectStar: vi.fn(),
-    getSelectedStar: () => null,
-    updateCurrentSystemIndicator: vi.fn(),
-    // The render loop calls these every frame
-    getCurrentSystemStar: () => null,
-    getCurrentSystemIndicator: () => null,
-    updateSelectionRingAnimations: vi.fn(),
-  }),
-}));
-
-vi.mock('../../src/game/engine/wormholes', () => ({
-  updateConnectionColors: vi.fn(),
-}));
-
-// The real isDrag runs; picking always misses, so a click means "deselect"
-vi.mock('../../src/game/engine/starmap-math', async (importOriginal) => ({
-  ...(await importOriginal()),
-  pickStar: vi.fn(() => null),
-}));
+// The real pick misses (the one star sits at the camera), so a click means
+// "deselect"
 
 async function renderCanvas() {
   const game = createRealGame();
@@ -94,20 +58,24 @@ async function renderCanvas() {
   };
   const ui = (p) => (
     <GameProvider game={game}>
-      <StarmapProvider value={noopStarmap}>
-        <StarMapCanvas {...p} />
-      </StarmapProvider>
+      <MobileProvider isMobile={false}>
+        <StarmapProvider value={noopStarmap}>
+          <StarMapCanvas {...p} />
+        </StarmapProvider>
+      </MobileProvider>
     </GameProvider>
   );
   const { rerender } = render(ui(props));
 
   const { initScene } = await import('../../src/game/engine/scene');
   const canvas = initScene.mock.results.at(-1).value.renderer.domElement;
-  const { JumpAnimationSystem } =
-    await import('../../src/game/engine/game-animation');
-  const animation = JumpAnimationSystem.mock.results.at(-1).value;
-  const lockInput = () =>
-    animation.inputLockManager.isInputLocked.mockReturnValue(true);
+  // A real jump locks input before its first animation frame
+  const lockInput = () => {
+    const [to] = game.getConnectedSystems(game.getCurrentSystem().id);
+    act(() => {
+      void game.executeJump(to);
+    });
+  };
   const click = () => {
     canvas.dispatchEvent(
       new MouseEvent('pointerdown', { clientX: 100, clientY: 100 })

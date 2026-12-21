@@ -1377,3 +1377,42 @@ Verdict: Wrong reason, plus Lucky. False: that every failure was a missing dock.
 - Before calling a suite-wide failure "all setup", group the failures by assertion message, not by sampling files.
 - Check the failing-file list against `git show --stat` of the safety-net commits before claiming no frozen test fails.
 - When a test-helper default is the proposed fix, run it in a copy of the tree (rsync without node_modules, symlinked) before quoting the remaining file count.
+
+## 2026-12-20 — fix-architecture F-23 slice B options (convert stubbed child components)
+
+Verdict: Lucky (primary), with small Wrong-reason corrections. All premises held, but the key one, that every stub-only query has a real element to point at with the same expected outcome, was not checked before option 1 was recommended. A scratch conversion of all 10 files proved it (65 tests pass, no src change).
+Corrections: group (b) is 13 query rewrites, not 22 (22 is mock targets); `pavonis-run`'s `GameContext` mock is dead (`PavonisRun.jsx` no longer calls `useGame`), and its `markDirty` "not called" assertion is vacuous; `hud-mobile-switch` needs a real-game wrapper added.
+
+Guidance for future sessions:
+- When an option rewrites test queries, name the replacement query for each assertion and run it in a scratch copy before recommending; "find the real element" is a claim, not a plan.
+- Count queries and mock targets separately; one mock target can back zero or several assertions.
+- Before converting a mock, check that the module under test still imports what is mocked; dead mocks are deletions, not conversions.
+
+## 2026-12-20 — fix-architecture F-23 slice E2 options for `starmap-unmount-resets-star-caches`
+
+Verdict: Premise false (primary), plus Lucky. False: that the call-count assertions (`resetStarCaches` not called before unmount, called once after) cannot survive without the `stars.js` module mock because `vi.spyOn` cannot patch an ESM namespace export. Under this repo's Vitest 1.6.1 it can: `vi.spyOn(starsNamespace, 'resetStarCaches')` sees StarMapCanvas's call, passes, and fails when the call at `StarMapCanvas.jsx:273` is removed. Every recommended option changed frozen assertions for nothing. Held but unchecked when recommended: `createSelectionRing` shares the cache `resetStarCaches` clears; nothing during mount resets or disposes that cache; the post-unmount dispose comes from the reset, not the scene traverse (true only because the stub scene has no stars).
+
+Guidance for future sessions:
+- Before saying an assertion "cannot be kept" without a mock, prototype the setup-only route (here, `vi.spyOn` on the module namespace, calling through); a claim about what the test runner cannot do is a premise, not a fact.
+- In the F-23 work, prefer a call-through spy over changing a frozen assertion; offer assertion rewrites only after the spy route fails in a prototype.
+- A dispose-count assertion depends on what the stub scene contains; note that dependency when proposing it.
+
+## 2026-12-20 — fix-architecture F-23 slice D2 options for `encounter-buffering` (`SystemPanel` stub)
+
+Verdict: Wrong reason (primary), plus Lucky. False: that the deselect in the 3D scene is the only effect unique to `handleJumpComplete`. The player can open System Info mid-jump (`QuickAccessButtons.jsx:47-52` has no jump gate), and the jump's end closes that panel through `deselectStar` → `onSystemDeselected` → `setViewingSystemId(null)` (`StarMapCanvas.jsx:387-393`, `App.jsx:374-376`). That's a DOM-visible replacement for `:305`. Also false in effect: that option 1 needs the 4-second real animation; `game.setJumpAnimator` after the map mounts, or a `matchMedia` stub for reduced motion, controls when the jump ends. Held but unchecked when recommended: no other test covers `handleJumpComplete` (the App jump tests that might are vacuous; see the backlog entry on `window.StarmapBridge`), so deleting `:305` would leave it uncovered. Unsettled: why the prototype's real jump left the ship at Sol.
+
+Guidance for future sessions:
+- Before saying a behaviour is visible only in the scene, list every UI path that can reach the same state mid-flow (here, buttons not gated by the jump).
+- When a test needs an async flow to finish, look for the game's own seam first (`setJumpAnimator`, reduced motion) before waiting out real animation time.
+- Before offering "delete the test" as an option, grep for other coverage and check that what you find actually runs (conditional `if (button)` clicks can skip silently).
+
+Follow-up (same day): option A as first prototyped was flaky and then hollow. An encounter rolled on some seeds disabled System Info, and when abandoned, its reveal at the jump's end hid the panel regardless. Guidance: after any rethink-recommended test rewrite, run the mutation check on several runs before trusting it, and read logged objects at the right depth (`getOpenEncounter()` wraps the encounter, so `.type` is always undefined).
+
+## 2026-12-20 — fix-architecture F-23 slice D2 proposal for `app-endgame-flow` (3 endgame stubs)
+
+Verdict: Lucky (primary), with the load-bearing part Sound. All seven premises held. Sound because checked before proposing: the trade→dialogue swap guards the same App behaviour. The last session's mutation check (Return to Title not closing the panel) fails the converted test, and the analyst confirmed `handleOpenPanel`/`handleClosePanel` hold every panel in one `activePanel` state (`App.jsx:341-349, 431-434`). The original UAT bug (H33, commit 8e93b5cb) was a stale dialogue, not trade. Held but unchecked when proposed: no other reachable heading ends in "Colony" (only the post-credits h2 does; Yumi's "Delta Pavonis Colony" is a span); "EPILOGUE" and `#pavonis-run` are unique; Vitest 1.6.1 isolates each file by default, so the unrestored `Element.prototype.animate` stub can't leak; FADE_OUT_MS + FADE_HOLD_MS is exactly the Epilogue's wait before the credits. Residual risk: the final "Close dialogue is gone" check passes vacuously if the dialogue would reopen only after a later effect, because DialoguePanel renders null until its start-dialogue event returns.
+
+Guidance for future sessions:
+- When a lookup moves from a test id to a text or heading match, grep the locale catalogs for that text and check whether each match renders in a heading in the screens the test reaches. Record that in the proposal.
+- When an assertion's target changes, trace both targets to the same state and code path in the component under test, and cite the lines. A mutation check alone shows that the test fails now, not why.
+- A negative check (`queryBy… toBeNull`) on a component that renders after an effect can pass vacuously. Re-run the mutation that would make it present each time the test is touched.

@@ -6,6 +6,7 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getNPCData } from '@game/data/npc-data.js';
 import { translateKeyed } from '@i18n/keyed-text.js';
+import { initDevMode } from '@game/utils/dev-mode.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from './test-data.js';
 
 export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
@@ -199,4 +200,23 @@ export function coleFavorMission(game, templateId) {
  */
 export function outcomeText(outcome) {
   return translateKeyed(outcome.descriptionKey, outcome.descriptionParams);
+}
+
+/**
+ * Turn dev mode on or off the way the game does: run the real initDevMode()
+ * against a .dev probe that finds the file, or fails. Restores fetch after.
+ *
+ * @param {boolean} on - Whether the probe finds a .dev file
+ */
+export async function setDevMode(on) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = () =>
+    on
+      ? Promise.resolve({ ok: true, headers: { get: () => 'text/plain' } })
+      : Promise.reject(new Error('no .dev file'));
+  try {
+    await initDevMode();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 }

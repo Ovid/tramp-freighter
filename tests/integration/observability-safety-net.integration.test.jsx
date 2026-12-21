@@ -62,18 +62,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-vi.mock('../../src/game/engine/game-animation', () => ({
-  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
-    isAnimating: false,
-    inputLockManager: {
-      isInputLocked: vi.fn(() => false),
-      lock: vi.fn(),
-      unlock: vi.fn(),
-    },
-    playJumpAnimation: vi.fn(),
-  })),
-}));
-
 // Pins what the player sees when the star map cannot start or a save
 // write fails, so logging changes on those paths keep the same UI.
 describe('Observability safety net', () => {

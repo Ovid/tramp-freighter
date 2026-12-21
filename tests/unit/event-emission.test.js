@@ -2,11 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/game/utils/dev-logger.js', () => ({
-  devLog: (...args) => console.log(...args),
-  devWarn: (...args) => console.warn(...args),
-}));
-
 describe('Event emission reference equality', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

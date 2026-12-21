@@ -1,20 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { PavonisRun } from '../../src/features/endgame/PavonisRun.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-const mockMarkDirty = vi.fn();
-
-vi.mock('../../src/context/GameContext.jsx', () => ({
-  useGame: vi.fn(() => ({ markDirty: mockMarkDirty })),
-}));
-
-vi.mock('../../src/components/Button.jsx', () => ({
-  Button: ({ children, onClick, compact, ...rest }) => (
-    <button onClick={onClick} data-compact={compact} {...rest}>
-      {children}
-    </button>
-  ),
-}));
+let game;
+let mockMarkDirty;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('PavonisRun', () => {
   let onComplete;
@@ -23,7 +15,8 @@ describe('PavonisRun', () => {
   beforeEach(() => {
     onComplete = vi.fn();
     onCancel = vi.fn();
-    mockMarkDirty.mockClear();
+    game = createRealGame();
+    mockMarkDirty = vi.spyOn(game, 'markDirty');
   });
 
   it('renders confirmation screen initially with "POINT OF NO RETURN"', () => {
@@ -80,7 +73,7 @@ describe('PavonisRun', () => {
   it('sizes the YES / NOT YET buttons to their labels', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     for (const label of ["YES, I'M READY", 'NOT YET'])
-      expect(screen.getByText(label).dataset.compact).toBe('true');
+      expect(screen.getByText(label).classList.contains('compact')).toBe(true);
   });
 
   it('cancel button calls onCancel', () => {

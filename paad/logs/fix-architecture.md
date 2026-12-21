@@ -287,3 +287,127 @@ Safety net: F-6, F-7 and F-8 already had safety-net tests from b2879fe3 (an earl
 - **Outcome:** fixed, 95f7ccf8.
 
 Guidance for this config: prototype the chosen-looking option before presenting options when the churn is uncertain; F-7 and F-8's prototypes predicted the failing tests exactly, where F-6's grep was off by 2×.
+
+## 2026-12-20 — 2026-12-19-tramp-freighter-architecture-report.md, branch ovid/architecture, commit 3edec49d
+
+Baseline: `npm test`, 852 files, 8384 tests passed, 0 failed, 0 skipped. Remaining unfixed: F-18, F-19, F-21, F-23, F-24 (all security flaws already fixed).
+
+The user picked F-23, split by mock target into slices A–E (A: `dev-logger` and `dev-mode`; B: stubbed child components; C: `MobileContext` and `NotificationContext`; E: the rest; D: `game-animation`, last). This sitting: slice A.
+
+### F-23 slice A — `dev-logger.js` and `dev-mode.js` mocks (11 files, 11 targets)
+
+- **Validation:** holds. LEGACY has 49 files and 89 targets (`no-internal-mocks.test.js:544`), unchanged since the report.
+- **Safety net:** existing, no tests written. The 11 converted files' own assertions are frozen, and `dev-mode-logging-safety-net.test.js` pins the real dev-mode → logger path with no mock. 12 files, 93 tests, all pass.
+- **Options:** 1) delete the 6 `dev-logger` mocks, and switch dev mode through the real `initDevMode()` with a stubbed `fetch` via a shared `setDevMode` helper in `tests/test-utils.js`; 2) the same, with a copy of the stub in each file; 3) a `DEV_MODE` setter in `dev-mode.js`. The user chose 1.
+- **Claims that failed:** option 2's first draft said the `dup` check would flag the copied stubs. It scans `src` only (`package.json:21`), so the claim was corrected before the options were shown. The `src`-only scope has no recorded reason (it comes from `docs/plans/2026-11-28-lint-enforcement.md` step 13c). Option 3's knip claim was left unverified. Everything else held.
+- **Surprises during the fix:** none in behaviour. I didn't move `fetchReturning` out of `dev-mode-logging-safety-net.test.js` after all, though option 1 said the helper would serve it too: its "off" case uses `ok: false`, a different branch of the probe than the helper's failing fetch, so replacing it would test less. The boot tests stub `fetch` with `vi.stubGlobal` and undo it with `vi.unstubAllGlobals()`, because `restoreAllMocks` leaves globals stubbed. Mutation checks: making `devLog`/`devWarn` always log fails 4 tests, never log fails 6, and ignoring the `.dev` probe in `initDevMode` fails 6. The old mocked tests could not see that last one.
+- **Outcome:** partly fixed (slice A of five), c0989248. LEGACY now has 40 files and 78 targets.
+
+### F-23 slice B — stubbed child components and `GameContext` (12 files, 35 targets)
+
+- **Validation:** holds. 12 files, 83 tests, all pass. Three groups: (a) the stub only stands in for data or keeps a closed modal from rendering, and no assertion depends on it (star-finder-systems, camera-controls property, star-finder-sort-order, end-credits, epilogue-credits-phase: 9 targets); (b) an assertion queries something only the stub has: `data-testid`s for the HUD children, `mobile-hud`, `mobile-camera-toolbar` and `achievements-modal`, plus `dataset.compact`, which the stub `Button` sets and the real one doesn't (`Button.jsx:35` uses a class) (hud-mobile-switch, mobile-hud, camera-controls-mobile-switch, settings-panel, pavonis-run: 22 targets); (c) the stub's buttons drive the flow (app-endgame-flow: 43 lines; encounter-buffering's `mock-jump-*`: 4 targets). None of the stub test ids exist in `src` except `hud-backdrop`.
+- **Options:** 1) group (a) by setup only; group (b) by pointing each stub-only lookup at the real element, keeping each expected outcome, with the user approving the lookup edits up front; group (c) moved to slice D; 2) the same, but adding the stub test ids and a `data-compact` attribute to the real components so assertions stay byte-identical; 3) group (a) only. After a `/paad:rethink` pass, the user chose 1.
+- **Claims that failed:** I recommended option 1 before checking that each stub-only lookup had a real equivalent; the rethink's scratch conversion proved it held (verdict: lucky). I said group (b) meant 22 rewrites; it was 13 lookups (22 is mock targets). `pavonis-run`'s `GameContext` mock was dead (`PavonisRun.jsx` doesn't call `useGame`), so its `markDirty` assertion can't fail. It's kept frozen, with a backlog entry in `docs/backlog.md`. `hud-mobile-switch` had no game at all and needed a real-game wrapper.
+- **Surprises during the fix:** none. The rethink's scratch run predicted every replacement. Mutation checks: making `Button` ignore `compact` fails 1 (the stub had hidden this); a `MobileHUD` that never expands fails 4; no auto-collapse fails 1; a toolbar without `role="toolbar"` fails 1.
+- **Outcome:** partly fixed (slice B), 014f2c33. LEGACY now has 30 files and 47 targets.
+
+### F-23 slice C — `MobileContext` and `NotificationContext` mocks (9 files, 9 targets)
+
+- **Validation:** holds. 9 files, 42 tests, all pass. The 7 starmap files mock `useMobile` to `{ isMobile: false }`; each also mocks `game-animation` (and some engine modules), so none leaves LEGACY in this slice. `system-panel-a11y` spies on `showError` through the mock (1 case, `:197-209`). `notification-container` feeds the context value directly; 3 of its 6 cases show 2–3 notifications at once, which the real queue never does (`useNotification.js:61-86` shows one at a time, and `:38-50` removes it before the next).
+- **Probe:** a real `MobileProvider isMobile={false}` inside each `GameProvider` in the 7 starmap files: 19 tests pass (patch kept in the scratchpad, tree reverted).
+- **Options:** 1) C1 by setup only; C2 checks the real toast; C3 splits `NotificationContainer` into a context wrapper and a list that takes props, so its test draws the list with unchanged data and assertions; 2) the same C2, with C3 rewritten to drive the real queue one notification at a time (3 frozen cases change shape); 3) C1 only. The user chose 1.
+- **Claims that failed:** none. The C1 prototype predicted 19/19. The split was unprototyped and went as described.
+- **Surprises during the fix:** the toast assertion first used `getByText(/Insufficient fuel/)`, which matched the panel's own fuel warning as well as the toast. It now checks the toast region (`[data-notifications]`) for the text, the closest match to the old "showError called with a string containing it". `NotificationList` lives in its own file so production code imports it; a same-file export used only by tests would fail `knip --production`. It still imports `NotificationContainer.module.css`. Mutation checks: SystemPanel dropping the failed-jump toast fails 1; a container that never draws fails 1; the list ignoring `fadeOut` fails 1; the list losing `aria-live` fails 1.
+- **Outcome:** partly fixed (slice C), 2668a7c5. LEGACY now has 28 files and 38 targets.
+
+### F-23 slice E — remaining engine, boot, `save-format` and hook mocks (9 files, 12 targets)
+
+- **Validation:** holds, but it isn't mechanical. E1 (`boot-failure-screen`, `error-screens-styling`: `GameCoordinator` throws) has a setup-only route: spy on `GameCoordinator.prototype.loadGame`, which `main.jsx:30` calls inside the boot `try`. E2 (`scene-init-failure`, `starmap-unmount-resets-star-caches`, `starmap-drag-click`, `starmap-input-lock`, `encounter-orchestration-display-failure`, `migration-version-bump`) forces throws no real input reaches, checks calls on spied module functions, or fakes a future `SAVE_FORMAT_VERSION`. Each needs a `src` seam or a change to a frozen assertion. E3 (`achievements-list`) pins 3 categories; the real data has 6, so the badge expectation would change.
+- **Options:** 1) E1 now, then stop; 2) E1 + E3; 3) E1, then E2 file by file with a decision from the user on each. The user chose 3, to run in a fresh session after a handoff.
+- **Outcome:** deferred to the next session (handoff written); nothing converted yet.
+
+### F-23 slice E1 — boot-failure tests (2 files, 2 targets)
+
+- **Resumed** from the handoff at 5530c400; HEAD matched, tree clean.
+- **Fix:** both tests drop `vi.mock('@game/state/game-coordinator')`. After `vi.resetModules()` they import the module again and spy on `GameCoordinator.prototype.loadGame` to throw `'boot exploded'`. `main.jsx` loads that same copy, so the spy holds. Assertions unchanged.
+- **Claims that failed:** none. The handoff marked the `resetModules` + dynamic-import route as unprototyped; it worked first time.
+- **Surprises during the fix:** none. Mutation checks: no spy (real boot) fails 5 of 6; dropping the error message fails 1; an inline style on Retry fails 1; no `console.error` in `renderErrorUI` fails 1; Retry clearing `localStorage` fails 1; boot text mentioning "save" fails "does not blame the save". Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E1), d741b718. LEGACY now has 26 files and 36 targets. Next: E2, file by file, the user choosing each.
+
+### F-23 slice E2 — `scene-init-failure` (1 file, 1 target)
+
+- **Options:** 1) drop the `stars.js` mock and pass a star with no `type`, so the real guard in `getStarVisuals` (`star-visuals.js:34-35`) throws; the expected message changes; 2) keep `'stars failed'` with a star whose `type` getter throws it; 3) leave it in LEGACY. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks: no `renderer.dispose()` in `initScene`'s catch fails 1; swallowing the error instead of rethrowing fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, scene-init-failure), 60dde1d4. LEGACY now has 25 files and 35 targets.
+
+### F-23 slice E2 — `starmap-unmount-resets-star-caches` (1 of its 2 targets)
+
+- **Options:** first set: 1) a `dispose` listener on a cached selection-ring material; 2) checking that the ring material is the same object before unmount and a new one after; 3) both (recommended); 4) leave it. All of these rewrote the frozen call-count assertions (`:79`, `:83`) on the claim that `vi.spyOn` cannot see calls made through an ESM import. A `/paad:rethink` pass found that false (Vitest 1.6.1 spies on the module namespace fine) and added 5) a call-through `vi.spyOn(stars, 'resetStarCaches')`, with only setup changing. The user chose 5.
+- **Claims that failed:** that the call counts needed the module mock (see the rethink log entry).
+- **Surprises during the fix:** none. The file stays on LEGACY for its `game-animation` mock (slice D). Mutation checks: no reset in the unmount cleanup (`StarMapCanvas.jsx:273`) fails 1; a reset during mount fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-unmount-resets-star-caches), 4e0c36c0. LEGACY now has 25 files and 34 targets.
+
+### F-23 slice E2 — `starmap-drag-click` (2 of its 3 targets)
+
+- **Options:** 1) call-through spies on `pickStar` and `updateConnectionColors`, with a real `THREE.PerspectiveCamera` in the allowed `scene.js` stub so the real pick runs (it misses: the one stub star sits at the camera); 2) the same spies, with `pickStar` forced to return null and no camera change; 3) leave it. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. `updateConnectionColors` needed nothing: with a real game it loops over an empty, module-level list. Mutation checks on `StarMapCanvas.jsx`: no colouring at scene build fails 1; picking not relative to the canvas fails 1; ignoring the touch radius fails 1; no drag check fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-drag-click), 9f6d828d. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 32 targets.
+
+### F-23 slice E2 — `starmap-input-lock` (3 of its 4 targets)
+
+- **Options:** 1) delete the `interaction`, `starmap-math` and `wormholes` mocks (no assertion reads them), with a real `PerspectiveCamera` and a real star `SpriteMaterial` in the allowed `scene.js` stub; 2) leave them. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** with only the real camera, the "select by id while locked" mutation was caught by a `TypeError` (the real `selectStar` cloning a plain-object material), not by its assertion; the real `SpriteMaterial` makes the assertion catch it. Mutation checks on `StarMapCanvas.jsx`: click ignoring the lock (`:310`) fails 1; select-by-id ignoring it (`:377`) fails 1; props ref never updated (`:83`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, starmap-input-lock), 541c8285. The file stays on LEGACY for `game-animation` (slice D). LEGACY now has 25 files and 29 targets.
+
+### F-23 slice E2 — `encounter-orchestration-display-failure` (1 file, 1 target)
+
+- **Options:** 1) drop the module mock; the outcome names a key the catalogs lack, so the real transform throws in `t()` (`src/i18n/index.js:104`), set through a spy on the real game (the second test wraps the real `chooseEncounterOption`, so the game still applies and closes the encounter); 2) a namespace spy forcing `transformOutcomeForDisplay` to throw; 3) leave it. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Both tests' logged error is the real `No English message: …`. Mutation checks on `useEncounterOrchestration.js`: no abandon (`:118`) fails 1; no leaving the view (`:119`) fails 1; no error toast (`:120`) fails 1; not drawing the outcome inside the `try` (`:128`) fails 2. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, encounter-orchestration-display-failure), 40fe78c2. The file leaves LEGACY. LEGACY now has 24 files and 28 targets.
+
+### F-23 slice E2 — `migration-version-bump` (1 file, 1 target)
+
+- **Options:** 1) a getter spy, `vi.spyOn(saveFormat, 'SAVE_FORMAT_VERSION', 'get')`, returning `'8.0.0'`; 2) a target-version parameter on `applyMigrations` (covers only the last test, and adds a test-only parameter to `src`); 3) leave it. No real input exists: the simulated bump is the scenario itself. With the mock simply deleted, the chain test fails and the v6 test can't see a step stamping the current version. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks on `state-validators.js`: the v4.1, v5 or v6 step stamping `SAVE_FORMAT_VERSION` (`:1485`, `:1573`, `:1633`) each fails 2; no final version check (`:263`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E2, migration-version-bump), 1e24f5e6. The file leaves LEGACY. LEGACY now has 23 files and 27 targets. E2 is complete; E3 (`achievements-list`) is next.
+
+### F-23 slice E3 — `achievements-list` (1 file, 1 target)
+
+- **Options:** 1) drop the mock that cut the categories to 3; the badge expectation (`:191-195`) lists all 6 real categories in order, keeping the 3 existing rows and adding social, danger and moral at tier 0; 2) a getter spy forcing the 3-category list (fakes data that exists, with nothing to simulate); 3) leave it. With only the mock deleted, the badge test alone fails; the other 11 pass on real data. Option 1 was prototyped before the options were shown. The user chose 1 and approved the assertion change.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. Mutation checks on `AchievementsList.jsx`: tier ignored (`:49`) fails 1; every category given one badge image (`:48`) fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice E3), 373602bf. Slice E is complete. LEGACY now has 22 files and 26 targets: 22 `game-animation.js` targets and 4 flow-driving stubs (`Epilogue`, `PavonisRun`, `PostCreditsStation` in `app-endgame-flow`; `SystemPanel` in `encounter-buffering`). Slice D is next.
+
+### F-23 slice D1 — `game-animation.js` mocks (22 files, 22 targets)
+
+- **Validation:** all 22 mocks are the same no-op `JumpAnimationSystem` stub. In a copy of the tree with every one deleted, 21 files passed unchanged, with no console output and per-file timings within noise of the mocked run. Only `starmap-input-lock` failed: it locked input by setting the stub's `isInputLocked`.
+- **Options:** 1) delete all 22, with `starmap-input-lock` locking input through a real jump (`game.executeJump` to a connected system, in `act`; the real `playJumpAnimation` locks before its first `await`), and its scene stub's controls given a real `target` and `enabled`; 2) the same, but leave `starmap-input-lock` for a separate decision. Option 1 was prototyped before the options were shown. The user chose 1.
+- **Claims that failed:** none.
+- **Surprises during the fix:** the jump's state change needed `act`, or React's warning fails the test (unmocked console output). The jump's animation keeps running after each `starmap-input-lock` test, until the file ends; it logs nothing. Mutation checks: a click ignoring the lock fails 1; select-by-id ignoring it fails 1; a jump that never locks fails 2; the props ref never updated fails 1. Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice D1), 0ecd35b9. LEGACY now has 2 files and 4 targets: `app-endgame-flow` (`Epilogue`, `PavonisRun`, `PostCreditsStation` stubs) and `encounter-buffering` (`SystemPanel` stub). Slice D2 assesses them next.
+
+### F-23 slice D2 — `encounter-buffering` (`SystemPanel` stub)
+
+- **Validation:** 7 of 8 tests only waited for the stub to appear. The 8th (`:305`) fired the stub's jump-complete callback directly. With the real panel, that assertion is hollow: the real panel closes itself when a jump starts (`SystemPanel.jsx:167-170`), so the panel was gone even with `handleJumpComplete` gutted (prototype, 212 ms into the jump).
+- **Options:** 1) real panel, `:305` checks the star deselect in the scene stub; 2) real panel, delete `:305`; 3) keep the stub. A `/paad:rethink` pass found the player can open System Info mid-jump (no jump gate, `QuickAccessButtons.jsx:47-52`) and that the jump's end closes it through `handleJumpComplete`, and that nothing else covers that handler; it added A) open System Info during a held jump and check the jump's end closes it. The user chose A.
+- **Claims that failed:** the rethink's claim that only `handleJumpComplete` closes the mid-jump panel held only when no encounter rolls. The first version of A was flaky (about 1 run in 5). Systematic debugging, pinning `Date.now` during "New Game", made it deterministic: on some seeds the jump rolls an inspection, which disables System Info (`QuickAccessButtons.jsx:30`, `:80`). An earlier log said "no encounter" because it read `getOpenEncounter()?.type`, which is one level too shallow. Abandoning the encounter in the test made it pass, but the mutation check then showed it hollow again: `reveal()` switches to the encounter view at the jump's end regardless (`useEncounterOrchestration.js:92-97`, `:210`), and that hides the panel. The final test pins a seed whose jump rolls no encounter and asserts no encounter is open, so a rules change fails loudly instead of going hollow.
+- **Surprises during the fix:** two out-of-scope findings went to `docs/backlog.md`: `reveal()` doesn't check the encounter is still open, and App's numeric `ErrorBoundary` keys can collide. Mutation checks: `handleJumpComplete` as a no-op fails `:305` (3 of 3 runs); removing only its deselect or only its `setViewingSystemId` passes, because either closes the panel (the deselect goes through `onSystemDeselected`). Full `make all`: 852 files, 8386 tests pass.
+- **Outcome:** partly fixed (slice D2, encounter-buffering), 7b9781f6. LEGACY now has 1 file and 3 targets: `app-endgame-flow`'s `Epilogue`, `PavonisRun` and `PostCreditsStation` stubs.
+
+### F-23 slice D2 — `app-endgame-flow` (3 stubs)
+
+- **Validation:** the 10 tests drive `PavonisRun`, `Epilogue` and `PostCreditsStation` stubs through test ids and stub buttons ("Complete Run", "Cancel Run", "Credits Done", "Open Panel"). The real components reach the same callbacks through their own buttons: PavonisRun's "YES, I'M READY", its "Continue" beats and "Arrive at Delta Pavonis" (or "NOT YET"); Epilogue's "Continue", then "Credits", a 2.8 s fade (`ui-config.js:44-45`), then EndCredits' "Skip credits"; PostCreditsStation's "Return to Title" and its NPC buttons. Its only panel is an NPC dialogue, so "Open Panel" (which opened trade) has no real equivalent.
+- **Prototype:** stubs deleted; `completeRun`/`finishCredits` helpers drive the real screens; `Element.prototype.animate` stubbed (jsdom has no Web Animations, as in `end-credits.test.jsx`); fake timers only across the fade. Lookups move from test ids to `#pavonis-run`, the "EPILOGUE" heading and the "… Colony" heading. One assertion target changes: the panel carried through the title screen is Yumi's dialogue ("Close dialogue"), not `#trade-panel`. 10/10 pass, 4 of 4 repeat runs, lint clean; the file's test time rises from about 4 s to about 12 s. Mutation checks on `App.jsx`: Return to Title not closing the panel fails 1; no `markVictory` fails 1; no `enterPostCredits` fails 5; launch not closing the station panel fails 1; Cancel doing nothing fails 2.
+- **Options:** apply the prototype as is (lookup rewrites plus the trade→dialogue target) or keep the stubs. A `/paad:rethink` pass checked the proposal first: all seven premises held, and the trade→dialogue swap guards the same `App.jsx` state (`handleOpenPanel`/`handleClosePanel`, 341-349, 431-434). The user chose to apply it.
+- **Claims that failed:** "the file's test time rises from about 4 s to about 12 s" was measured standalone. Under `make all` its worst test, "does not carry a post-credits panel back through the title screen", took 17.9 s against the file's 15 s timeout (it passed, probably because the timer fired late on a busy event loop). The patch was said to be in "the session scratchpad"; it was in the repo's git-ignored `scratch/`.
+- **Surprises during the fix:** the first `make all` failed: `encounter-buffering`'s jump-complete test (converted in 7b9781f6) timed out at 5 s; it takes 2.5-3 s alone under coverage. Profiling showed the game logic takes ~3 ms; the time is Testing Library's ByRole queries. jsdom loads every CSS module (59 sheets, 1659 rules), each `getComputedStyle` costs ~2 ms, and ByRole calls it for the hidden check and for accessible names (~200 ms per query on the orbit screen). `hidden: true` cut the slowest test only from 9.4 s to 8.1 s. The user chose to raise timeouts here (endgame 30 s, that test 15 s) and put the suite-wide fix in `scratch/TODO.md`.
+- **Outcome:** fixed (slice D2, app-endgame-flow), 624b0316. Mutation checks re-run on the committed code: all five caught with the same counts, and Return to Title not closing the panel fails the changed dialogue test itself. 4 of 4 clean runs; `make all` passes (852 files, 8386 tests). LEGACY is empty and F-23 is Fixed.
+
+Guidance for this config:
+- Time a converted App-level test under `make all` (or a parallel `--coverage` run), not only standalone, before quoting its cost or approving its timeout.
+- When an App-level test times out under load, profile before raising the timeout: here the cost was test-side (ByRole over injected CSS), not app code.
