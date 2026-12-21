@@ -37,6 +37,9 @@ describe('balance harness', () => {
 
     expect(result.bot).toBe('wanderer');
     expect(result.seed).toBe('b1');
+    // A new captain: 5,000 credits and the hold's grain, against Cole's debt
+    expect(result.startNetWorth).toBeGreaterThan(-95000);
+    expect(result.startNetWorth).toBeLessThan(-90000);
     expect(result.lastDay >= 30 || result.stall !== null).toBe(true);
   });
 

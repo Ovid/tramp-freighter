@@ -22,6 +22,7 @@ import { createPriceMemory, steadyPrices } from './price-memory.js';
  * @property {string} bot
  * @property {number|null} payoffDay - First day the debt was 0
  * @property {number|null} victoryDay - First day of debt 0 and the victory credits
+ * @property {number} startNetWorth - Before the first day's business
  * @property {Record<SampleDay, number|null>} netWorth - At the first dock on or after each day
  * @property {Record<SampleDay, number|null>} debt
  * @property {{ day: number, reason: 'stranded'|'idle' }|null} stall
@@ -67,6 +68,7 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     bot: bot.name,
     payoffDay: null,
     victoryDay: null,
+    startNetWorth: netWorth(game),
     netWorth: { 60: null, 150: null, 300: null },
     debt: { 60: null, 150: null, 300: null },
     stall: null,
