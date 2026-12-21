@@ -7,7 +7,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} Game */
 /** @typedef {(entry: string) => void} Log */
-/** @typedef {{ log: Log, coleDraws: number, memory?: unknown }} Ctx */
+/** @typedef {{ log: Log, coleDraws: number, memory: import('./price-memory.js').PriceMemory }} Ctx */
 
 /** Every threshold the bots use, in one place */
 export const POLICY = {

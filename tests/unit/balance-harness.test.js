@@ -34,6 +34,27 @@ describe('balance harness', () => {
     expect(result.lastDay >= 30 || result.stall !== null).toBe(true);
   });
 
+  it('remembers the prices at every station it docks at', async () => {
+    /** @type {number[]} */
+    const docked = [];
+    const recorder = {
+      ...wanderer,
+      /** @type {typeof wanderer.stationBusiness} */
+      stationBusiness(game, ctx) {
+        const id = game.getCurrentSystem().id;
+        docked.push(id);
+        expect(ctx.memory.get(id)).toEqual({
+          day: game.getDaysElapsed(),
+          prices: { ...game.getCurrentSystemPrices() },
+        });
+      },
+    };
+
+    await runCareer({ seed: 'b1', bot: recorder, maxDays: 30 });
+
+    expect(docked.length).toBeGreaterThan(1);
+  });
+
   it('is deterministic per seed', async () => {
     const a = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
     const b = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });

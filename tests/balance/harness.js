@@ -5,6 +5,7 @@
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
 import { netWorth, POLICY, resolveOpenEvents, survive } from './policy.js';
+import { createPriceMemory } from './price-memory.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./policy.js').Ctx} Ctx */
@@ -46,18 +47,17 @@ function cheapestJump(game) {
 }
 
 /**
- * @param {{ seed: string, bot: Bot, maxDays?: number, ctx?: Partial<Ctx> }} options
- *   ctx: extra context for the bot, such as its price memory
+ * @param {{ seed: string, bot: Bot, maxDays?: number }} options
  * @returns {Promise<CareerResult>}
  */
-export async function runCareer({ seed, bot, maxDays = 300, ctx: extra }) {
+export async function runCareer({ seed, bot, maxDays = 300 }) {
   const game = createRealGame({ seed });
   game.setJumpAnimator(async () => {});
   /** @type {string[]} */
   const log = [];
   /** @type {Ctx} */
   const ctx = {
-    ...extra,
+    memory: createPriceMemory(),
     log: (entry) => log.push(`d${game.getDaysElapsed()} ${entry}`),
     coleDraws: 0,
   };
@@ -86,6 +86,11 @@ export async function runCareer({ seed, bot, maxDays = 300, ctx: extra }) {
   for (;;) {
     const day = game.getDaysElapsed();
     if (game.isDocked()) {
+      ctx.memory.record(
+        game.getCurrentSystem().id,
+        day,
+        game.getCurrentSystemPrices()
+      );
       for (const sample of SAMPLE_DAYS) {
         if (day >= sample && result.netWorth[sample] === null) {
           result.netWorth[sample] = netWorth(game);

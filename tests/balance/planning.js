@@ -1,0 +1,74 @@
+/**
+ * What a bot weighs before it moves: the cost of a trip and the best trade
+ * it knows of, from its own price memory.
+ */
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { calculateDockingFee } from '@game/state/managers/navigation.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
+import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
+
+/** @typedef {import('./policy.js').Game} Game */
+/** @typedef {import('./price-memory.js').PriceMemory} PriceMemory */
+/** @typedef {{ good: string, qty: number, profit: number }} Trade */
+
+/**
+ * Fuel bought here for the jump to `toSystem`, plus docking there
+ *
+ * @param {Game} game
+ * @param {number} toSystem
+ * @returns {number} Credits
+ */
+export function tripCost(game, toSystem) {
+  const fuel =
+    game.previewJump(toSystem).fuelCost *
+    game.getFuelPrice(game.getCurrentSystem().id);
+  return Math.ceil(fuel) + calculateDockingFee(game.getDangerZone(toSystem), 0);
+}
+
+/**
+ * The most profitable good to carry from here to `toSystem`, at the price
+ * last seen there, after Cole's lien. Goods restricted there are skipped:
+ * an inspection would take them.
+ *
+ * @param {Game} game
+ * @param {PriceMemory} memory
+ * @param {number} toSystem
+ * @param {number} budget - Credits to spend
+ * @param {number} space - Free cargo units
+ * @returns {Trade|null} null when nothing known makes a profit
+ */
+export function bestTrade(game, memory, toSystem, budget, space) {
+  const there = memory.get(toSystem)?.prices;
+  if (!there) return null;
+  const keep = 1 - game.getDebtInfo().lienRate;
+  const zone = game.getDangerZone(toSystem);
+  /** @type {Trade|null} */
+  let best = null;
+  for (const [good, price] of Object.entries(game.getCurrentSystemPrices())) {
+    const sell = there[good];
+    if (sell === undefined || !(price > 0)) continue;
+    if (isRestrictedGood(good, zone, toSystem)) continue;
+    const qty = Math.min(Math.floor(budget / price), space);
+    const profit = Math.floor((sell * keep - price) * qty);
+    if (qty > 0 && profit > 0 && profit > (best?.profit ?? 0)) {
+      best = { good, qty, profit };
+    }
+  }
+  return best;
+}
+
+/**
+ * @param {Game} game
+ * @param {number} toSystem
+ * @returns {number} The neighbour on the shortest route to `toSystem`
+ */
+export function nextHop(game, toSystem) {
+  const route = getWormholeGraph(STAR_DATA, WORMHOLE_DATA).getShortestPath(
+    game.getCurrentSystem().id,
+    toSystem
+  );
+  const hop = route?.path[1];
+  if (hop === undefined) throw new Error(`No route to ${toSystem}`);
+  return hop;
+}
