@@ -46,6 +46,8 @@ describe('balance harness', () => {
   it('remembers the prices at every station it docks at', async () => {
     /** @type {number[]} */
     const docked = [];
+    /** @type {Map<number, Record<string, number>>} */
+    const before = new Map();
     const recorder = {
       ...wanderer,
       /** @type {typeof wanderer.stationBusiness} */
@@ -56,9 +58,11 @@ describe('balance harness', () => {
           day: game.getDaysElapsed(),
           prices: steadyPrices(
             game.getCurrentSystemPrices(),
-            game.getActiveEventForSystem(id)
+            game.getActiveEventForSystem(id),
+            before.get(id)
           ),
         });
+        before.set(id, ctx.memory.get(id)?.prices ?? {});
       },
     };
 
