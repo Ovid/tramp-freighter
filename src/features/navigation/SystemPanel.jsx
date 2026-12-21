@@ -339,7 +339,7 @@ function SystemDetails({ system, starData, dangerZone }) {
         </span>
       </div>
       {region && (
-        <div className={styles.systemProperty}>
+        <div className={`${styles.systemProperty} ${styles.regionProperty}`}>
           <Portrait
             src={getPortraitUrl('icon', `region_${region}`)}
             className={portraitStyles.portraitThumb}
@@ -347,7 +347,7 @@ function SystemDetails({ system, starData, dangerZone }) {
           <span className={styles.label}>
             {t('navigation.systemPanel.region.label')}
           </span>
-          <span className={styles.value}>
+          <span className={styles.regionText}>
             {t('navigation.systemPanel.region', {
               region: t(`region.${region}.name`),
               character: t(`region.${region}.character`),

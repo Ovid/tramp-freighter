@@ -136,6 +136,20 @@
   text-align: right;
 }
 
+/* A full sentence: in the right-aligned value column it wrapped into a
+   strip a few words wide, so it takes its own line under the emblem */
+.region-property {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.region-text {
+  flex-basis: 100%;
+  text-align: left;
+  color: #ffffff;
+}
+
 /* Right-aligned like the other property values */
 .system-stars ul {
   margin: 0;

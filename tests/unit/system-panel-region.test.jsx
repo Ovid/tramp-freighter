@@ -53,6 +53,16 @@ describe('System panel region line', () => {
     expect(container.textContent).toContain('frontier farms');
   });
 
+  // A full sentence squeezed into the right-aligned value column wrapped
+  // into a ragged strip several words wide
+  it('left-aligns the region sentence', () => {
+    const { container } = renderPanel(1);
+    const sentence = [...container.querySelectorAll('span')].find((s) =>
+      s.textContent.includes('frontier farms')
+    );
+    expect(getComputedStyle(sentence).textAlign).toBe('left');
+  });
+
   // 'region.' is exempt from the unused-key check, so a typo would pass there
   it.each(REGION_IDS)('%s has en and fr name and character text', (id) => {
     for (const catalog of [EN, FR]) {
