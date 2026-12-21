@@ -645,3 +645,17 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+
+## Economic events and rumors can land on stars the player can never reach
+
+Found during a rethink of the cultural regions design (2026-12-21).
+`isWormholeConnected` (`src/game/utils/wormhole-graph.js`) counts a star as
+connected if it has any wormhole. But 26 stars with the reachable flag
+`r: 0` still have wormholes, on islands cut off from Sol: Epsilon Indi (28),
+for example, has three. 18 of the 70 wormholes have an `r: 0` end.
+`game-events.js:65` ("Events only matter where the player can trade") and
+the information broker's rumors (`game-information-broker.js:196,227`) use it,
+so an economic event or a rumor's best price can point at a star nobody can
+reach. A breadth-first search from Sol over `WORMHOLE_DATA` gives exactly the
+47 `r: 1` stars, so testing `r === 1` (or Sol's component) is what ADR 0002
+intends.

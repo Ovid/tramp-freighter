@@ -1447,3 +1447,13 @@ Guidance for future sessions:
 - Never offer band numbers fitted to the latest measurement without saying they are fitted and naming what the spec allows.
 - Name which statistic a band uses (all careers vs payers only) when quoting a balance median.
 - Follow a review report's handoff instructions on how to ask (per item vs batched) exactly.
+
+## 2026-12-21 — cultural regions: how each star gets its region (computed nearest anchor / explicit lists / region manager)
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "a region price factor in the normal price formula reaches every price". Evented goods return early (`game-trading.js:84-97`), and `getGalaxyMaxNormalPrice` ignores region. A +15% regional good can then sit above the event price (premium 1.1), so an event would lower its price. Defect in the option set: all three options assumed straight-line distance to an anchor. Computed that way, regions are patchwork on the wormhole graph players travel. Sol Sphere's Wolf 359 and Lalande are reached only through Sirius, Procyon links only to Sol, and the Outer Reach's 16 reachable stars split into 12 fragments. Wrong reason: "stateless lookups are utilities". `getDangerZone` is a stateless manager method, but there are utility lookups too, so the choice of a utility survives. Lucky: no state or save migration is needed (event conditions are a pure switch on `context.system`). The reachable flag is Sol's wormhole component, companions carry `primary`, and lint lets `src/game/data/` hold ID arrays. All of this held, but none of it was checked before the options were offered.
+
+Guidance for future sessions:
+- Before proposing how stars are grouped, compute the grouping and check it against the wormhole graph, not only 3D distance. Players experience jumps, not light-years.
+- Any new price multiplier must be checked against the early return for event pricing and against `getGalaxyMaxNormalPrice`. "One more factor in calculatePrice" is never the whole change.
+- "Reachable" means `r === 1` (Sol's wormhole component), not `isWormholeConnected`. The two disagree on 26 stars.
+- A static list keyed to real star IDs won't follow the injected `TEST_STAR_DATA`. Pin derived lists (such as the Outer Reach = dangerous zone) with a test against the live rule.
