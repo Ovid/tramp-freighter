@@ -1426,3 +1426,13 @@ Guidance for future sessions:
 - A claim that "moving a band won't help" must name the parameter values it was measured at. Re-check it at every candidate setting, not only the one that triggered the stop.
 - Before trusting bot results under debt, log `getDebtInfo().heat` and `lienRate` at the sample days. A bot that lets heat climb plays a different, harsher game.
 - When one fee looks like the lever, run the cheap in-memory experiment (set the constant on the imported config object in a scratch test) before offering it as an option.
+
+## 2026-12-21 — economy balance: finish with a slowly sinking courier, or raise mission pay and add a day-300 check
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "the courier sinks because mission pay is too low". It sinks because the bot pays Cole down to a 2,000-credit cushion. Any setback then forces a loan from Cole, each loan adds 8 heat and pulls the next checkpoint closer, and the lien climbs to 15–20%. Mission pay is padded only for 5% (`AFTER_LIEN`), so those careers spiral. 27 of 30 careers borrowed; the ones that didn't stayed flat. With a 10,000 cushion, the one the trading bots already use, only 3 careers borrow, none stall, debt at day 150 is 100k, and median net worth goes −91k → −96k from a start of about −93k. Raising pay to 0.65–0.70 left the worst tenth at about −150k to −158k and broke the day-150 band at 0.70. Wrong reason: I called the stall shift from the fee fix (3 → 4) noise. It was spiral sensitivity: which careers tip depends on cash timing. Lucky: the fee fix being right in principle held but wasn't checked until now. The fee is 10% against at most 3–5% interest saved over the 20-day window.
+
+Guidance for future sessions:
+- Before blaming an economy number for a bot's long-run decline, split the careers by what happened in them (borrowing, heat, lien) and compare the groups. A median over two populations hides a spiral.
+- Sweep a bot policy knob (cash cushion, reserve) before a game constant. A bot fault that every option assumes away contaminates every option.
+- When a fix moves a band by one seed, trace the seeds that moved before calling it noise.
+- For any bot under debt, log draws, heat and lien rate at the sample days by default.

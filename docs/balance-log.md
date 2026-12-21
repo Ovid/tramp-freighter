@@ -142,7 +142,31 @@ Each lock fails when its value moves back:
 - With `TEMPORAL_AMPLITUDE` doubled (0.30), the drift lock fails.
 
 **Thin margins:**
-- The bands pass by little: mixed 221 in 200–230, trader 266 against 270, and courier stalls at 3 of 30, the 10% limit.
+- Mixed and trader pass their bands by little: mixed 221 in 200–230, trader 266 against 270.
 - The runs are deterministic per seed. A change to encounters, narrative or bot policy can still move a career across a line, so a failing `make balance` after an unrelated change may be this noise, not a broken economy.
-- For example, making bots pay only the checkpoint token inside the early-repayment window was right in principle. It turned courier seeds 20 and 24 into late-career debt spirals and rescued seed 10, so the stall count crossed the limit by one, and it was reverted.
-- The courier at 0.6 markup sinks slowly: median net worth is −88k at day 150 and −98k to −108k at day 300.
+
+---
+
+## 2026-12-21: The courier's cash cushion
+
+**Finding:** the courier's slow slide (median net worth −88k at day 150, −108k at day 300; worst tenth −159k) was a bot fault, not low mission pay.
+- The courier paid Cole down to a 2,000-credit cushion, so any setback forced a draw from Cole.
+- Each draw adds 8 heat and pulls the next checkpoint closer. 27 of 30 careers borrowed, and those that borrowed often climbed to a 15–20% lien.
+- Mission pay is grossed up only for the 5% starting lien, so those careers spiralled.
+- Raising the markup to 0.65–0.70 left the worst tenth near −150k, and broke the day-150 band at 0.70.
+
+**Changes (bots only):**
+- The courier keeps 10,000 credits before paying Cole, as the trading bots do.
+- Bots pay only the checkpoint token inside the early-repayment window. The 10% fee outweighs the at most 5% interest saved by paying early.
+
+**Courier, 30 seeds, 300 days:**
+
+| | Cushion 2,000 | Cushion 10,000 |
+|---|---|---|
+| Careers that borrowed | 27 | few (13 draws in all) |
+| Stalls | 3 (at the limit) | 0 |
+| Debt at day 150 (median) | 88,839 | 99,942 |
+| Net worth 60 / 150 / 300 (median) | −88k / −89k / −108k | −91k / −92k / −99k |
+| Net worth at 300 (p10) | −159k | −119k |
+
+Mixed and trader results are unchanged. `make balance` meets every band.
