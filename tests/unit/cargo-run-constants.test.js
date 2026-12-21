@@ -6,8 +6,8 @@ import {
 
 describe('Cargo Run Constants', () => {
   describe('MISSION_CONFIG cargo run fields', () => {
-    it('pays a legal run its route cost, with no markup', () => {
-      expect(MISSION_CONFIG.CARGO_RUN_MARKUP).toBe(1);
+    it('pays a legal run less than its route cost, so a lone job only keeps you afloat', () => {
+      expect(MISSION_CONFIG.CARGO_RUN_MARKUP).toBe(0.6);
     });
 
     it('pays an illegal run more for the risk', () => {

@@ -28,11 +28,14 @@ describe('credits are taken only after every check that can throw', () => {
 
   it('buyGood keeps credits when the current system is unknown', () => {
     const state = gsm.state;
-    state.player.credits = 1000;
+    // Enough that validation passes and the unknown system is what throws
+    state.player.credits = 100000;
     state.ship.cargo = [];
     state.player.currentSystem = 99999;
 
-    expect(() => gsm.tradingManager.buyGood('ore', 5)).toThrow();
-    expect(state.player.credits).toBe(1000);
+    expect(() => gsm.tradingManager.buyGood('ore', 5)).toThrow(
+      /Unknown current system/
+    );
+    expect(state.player.credits).toBe(100000);
   });
 });

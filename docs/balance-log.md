@@ -67,3 +67,55 @@ against 68k), the opposite of "afloat". The interest term and stacking (three
 jobs on one route, each paying the whole route) push multi-hop pay up. The
 trader is unchanged: it takes no jobs. Next: Task 8 (static sweep), then
 Task 9 tunes the markups and price gaps.
+
+---
+
+## 2026-12-21: Lien on profit, wider gaps, missions afloat
+
+**Changes:**
+- Cole's lien now takes its rate of a sale's profit over the stack's buy price, not of the gross revenue. Mission pay is still liened in full, since it has no purchase cost.
+- `TECH_MODIFIER_INTENSITY` goes from 0.08 to 0.16 (2×).
+- `CARGO_RUN_MARKUP` and `PASSENGER_MARKUP` go from 1.0 to 0.6.
+- `TEMPORAL_AMPLITUDE` stays at 0.15.
+
+**Bot fixes:**
+- Every bot pays Cole a 100-credit token at each checkpoint when nothing else is spare. Holding back its trading capital let the trader miss checkpoints and climb to a 20% lien.
+- The mixed bot takes a job only when it goes where its trading trip is headed anyway. Jobs that chose the route lost their trip cost at cost-based pay, and the mixed bot fell behind the pure trader.
+
+**Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 164 / 216 / 281 | 93% | -74619 / -65472 / -49680 | -51892 / -25924 / -816 | 16316 / 35976 / 67739 | 9429 / 39182 / 57253 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -94027 / -88323 / -83593 | -112744 / -88839 / -77069 | -158613 / -108036 / -79263 | 77116 / 88839 / 105702 | 3 | 172, 4 |
+| trader | 30 | 179 / 238 / 292 | 67% | -78194 / -70303 / -55779 | -56567 / -35936 / -7163 | 8032 / 18116 / 70179 | 18378 / 48868 / 67715 | 3 | 32, 0 |
+
+**Sweep:**
+
+| Measure | Before | After |
+|---|---|---|
+| Best-neighbour trade at 5,000 credits | −201/day | +9/day |
+| Best-neighbour trade at 20,000 credits | −85/day | +460/day |
+| One legal mission | +126/day | −23/day |
+| Price drift ÷ spread | 0.61 | 0.32 |
+
+**Still missed:**
+- mixed: the median payoff, counting a non-payer as never, is day 221. The band wants 120–150, and only 30% pay off by day 200.
+- trader: the median payoff, counting a non-payer as never, is day 266. The band wants day 250 or earlier.
+
+**Tuning notes:**
+
+Missions:
+- Markup 0.65 gives a lone mission −8/day, but leaves the courier's day-150 debt only 15 credits inside its band. At 0.67 and above, the courier repays too much.
+- No markup gives both a lone mission above 0 and the courier band.
+
+Price noise:
+- Lowering `TEMPORAL_AMPLITUDE` to 0.10 or 0.05 hurt both trading bots. The price swings are part of their profit.
+
+Bot payoff medians by gap setting (markup 0.6):
+
+| Gap setting | Mixed | Trader |
+|---|---|---|
+| 0.12 | never | never |
+| 0.14 | 297 | never |
+| 0.16 | 221 | 266 |

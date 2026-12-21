@@ -36,7 +36,7 @@ describe('Trade receipt persistence', () => {
     gsm.state.player.debt = 10000;
     gsm.state.player.currentSystem = 0; // Sol
     gsm.state.ship.cargo = [
-      { good: 'electronics', qty: 10, buyPrice: 100, buySystem: 0, buyDate: 0 },
+      { good: 'electronics', qty: 10, buyPrice: 1, buySystem: 0, buyDate: 0 },
     ];
 
     const wrapper = createWrapper(gsm);

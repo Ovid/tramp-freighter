@@ -128,7 +128,7 @@ export const ECONOMY_CONFIG = {
   TEMPORAL_PHASE_OFFSET: 0.15, // System ID phase offset for temporal waves
 
   TECH_LEVEL_MIDPOINT: 5.0, // Neutral point where tech modifiers equal 1.0
-  TECH_MODIFIER_INTENSITY: 0.08, // Controls tech level price impact strength
+  TECH_MODIFIER_INTENSITY: 0.16, // Controls tech level price impact strength
 
   LOCAL_MODIFIER_MIN: 0.25, // Prevents prices below 25% of baseline
   LOCAL_MODIFIER_MAX: 2.0, // Prevents prices above 200% of baseline

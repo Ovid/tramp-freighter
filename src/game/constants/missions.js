@@ -13,9 +13,9 @@ export const MISSION_CONFIG = {
   REWARD_MARKUP: 0.3,
   // Job pay covers the route's cost (fuel, docking, interest on the
   // starting debt while in transit), grossed up for Cole's lien, times this
-  CARGO_RUN_MARKUP: 1.0,
+  CARGO_RUN_MARKUP: 0.6,
   CARGO_RUN_ILLEGAL_MULTIPLIER: 1.6,
-  PASSENGER_MARKUP: 1.0,
+  PASSENGER_MARKUP: 0.6,
   CARGO_RUN_LEGAL_QUANTITY: { MIN: 5, MAX: 15 },
   CARGO_RUN_ILLEGAL_QUANTITY: { MIN: 5, MAX: 10 },
   CARGO_RUN_ZONE_ILLEGAL_CHANCE: {
