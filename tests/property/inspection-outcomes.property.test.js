@@ -20,7 +20,7 @@ import {
 import {
   hiddenCargoDiscoveryChance,
   securityMultiplier as securityLevel,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/inspection-rules.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

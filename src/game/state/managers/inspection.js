@@ -1,11 +1,11 @@
 import { INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { enginePenalty } from '@game/utils/encounter-odds.js';
 import {
   bribeFailureCredits,
   cooperateRepChange,
-  enginePenalty,
   hiddenCargoDiscoveryChance,
-} from '@game/utils/danger-utils.js';
+} from '@game/utils/inspection-rules.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';

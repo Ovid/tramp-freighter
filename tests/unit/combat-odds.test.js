@@ -4,7 +4,7 @@ import {
   NEGOTIATION_CONFIG,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
-import { escalateEncounter } from '../../src/game/utils/danger-utils.js';
+import { escalateEncounter } from '@game/utils/pirate-rules.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

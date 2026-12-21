@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
+import { calculateKarmaModifier } from '@game/utils/encounter-odds.js';
 import {
-  calculateKarmaModifier,
   bribeFailureCredits,
   cooperateRepChange,
-  counterProposalCredits,
-  failureFactionChanges,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/inspection-rules.js';
+import { counterProposalCredits } from '@game/utils/pirate-rules.js';
+import { failureFactionChanges } from '@game/utils/standing.js';
 import { standingChange } from '../../src/game/utils/standing.js';
 import {
   FACTION_CONFIG,

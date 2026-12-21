@@ -11,8 +11,8 @@ import {
   fenceMultiplier,
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
-import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import { standingChange } from '@game/utils/standing.js';
 
 import { BaseManager } from './base-manager.js';

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   determineThreatLevel,
-  determineInspectionSeverity,
   hullDrawsCrew,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/pirate-rules.js';
+import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
   THREAT_LEVEL_CONFIG,
   INSPECTION_SEVERITY_CONFIG,

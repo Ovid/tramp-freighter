@@ -1,5 +1,5 @@
-import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import { starName } from '@game/utils/display-names.js';
+import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { keyOf, t, unitList } from '@i18n/index.js';
 import { translateKeyed } from '@i18n/keyed-text.js';
 

@@ -3,11 +3,11 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
-  determineInspectionSeverity,
   determineThreatLevel,
   hullDrawsCrew,
-} from '@game/utils/danger-utils.js';
+} from '@game/utils/pirate-rules.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 

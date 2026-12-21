@@ -4,7 +4,7 @@ import {
   THREAT_STRENGTH,
 } from '@game/constants.js';
 import { formatFailedJob } from '@game/mission-text.js';
-import { escalateEncounter } from '@game/utils/danger-utils.js';
+import { escalateEncounter } from '@game/utils/pirate-rules.js';
 import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 import { translateKeyed } from '@i18n/keyed-text.js';

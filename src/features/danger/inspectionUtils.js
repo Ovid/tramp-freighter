@@ -1,11 +1,11 @@
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { unpaidCredits } from '@game/utils/credits.js';
 import {
   bribeFailureCredits,
   cooperateRepChange,
-  isRestrictedStack,
   securityMultiplier,
-  unpaidCredits,
-} from '@game/utils/danger-utils.js';
+} from '@game/utils/inspection-rules.js';
+import { isRestrictedStack } from '@game/utils/restricted-goods.js';
 import { standingChange } from '@game/utils/standing.js';
 
 import {

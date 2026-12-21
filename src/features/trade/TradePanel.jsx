@@ -5,8 +5,8 @@ import { BLACK_MARKET_CONFIG, COMMODITY_TYPES } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
-import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import { goodName, starName } from '@game/utils/display-names.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import {
   eventTimeLeft,
   formatCredits,

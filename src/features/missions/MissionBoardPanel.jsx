@@ -10,8 +10,8 @@ import {
 } from '@game/mission-text.js';
 import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import { goodName } from '@game/utils/display-names.js';
+import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';

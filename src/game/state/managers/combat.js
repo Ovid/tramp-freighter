@@ -6,11 +6,11 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import {
   calculateKarmaModifier,
   enginePenalty,
-} from '@game/utils/danger-utils.js';
-import { quirkText, upgradeText } from '@game/utils/display-names.js';
+} from '@game/utils/encounter-odds.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import {

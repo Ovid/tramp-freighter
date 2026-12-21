@@ -1,8 +1,12 @@
-import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants';
+import {
+  PIRATE_CREDIT_DEMAND_CONFIG,
+  REPUTATION_BOUNDS,
+  REPUTATION_TIERS,
+} from '@game/constants';
 import { formatFailedJob } from '@game/mission-text.js';
-import { failureFactionChanges } from '@game/utils/danger-utils.js';
 import { tierName } from '@game/utils/npc-text.js';
-import { standingChange } from '@game/utils/standing.js';
+import { failureFactionChanges, standingChange } from '@game/utils/standing.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { keyOf, t } from '@i18n/index.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
@@ -123,4 +127,13 @@ export function getThreatLevelColor(threatLevel) {
     default:
       return '#ffffff'; // White - unknown threat
   }
+}
+
+/**
+ * The range a pirate credit demand is drawn from, as the panels show it.
+ *
+ * @returns {string}
+ */
+export function creditDemandRangeText() {
+  return `${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND)}-${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND)}`;
 }

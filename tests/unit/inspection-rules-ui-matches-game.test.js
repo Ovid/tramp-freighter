@@ -7,7 +7,7 @@ import {
 import {
   isRestrictedGood,
   isRestrictedStack,
-} from '../../src/game/utils/danger-utils.js';
+} from '@game/utils/restricted-goods.js';
 import { createRealGame } from '../test-utils.js';
 
 // The trade and inspection panels warn the player using the same rules the

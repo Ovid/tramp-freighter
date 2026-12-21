@@ -1,0 +1,107 @@
+import {
+  INSPECTION_CONFIG,
+  INSPECTION_SEVERITY_CONFIG,
+} from '@game/constants.js';
+import {
+  isCoreSystem,
+  isRestrictedStack,
+} from '@game/utils/restricted-goods.js';
+
+/**
+ * The rules of a customs inspection, shared by the resolver and the panels
+ * that preview it. What counts as restricted is restricted-goods.js.
+ */
+
+/** @typedef {import('@game/state/game-state').DangerZone} DangerZone */
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+
+/**
+ * Returns the security multiplier for inspections at `systemId`: the core
+ * value in a core system, otherwise the zone's.
+ *
+ * @param {DangerZone} zone
+ * @param {number} systemId
+ * @returns {number}
+ */
+export function securityMultiplier(zone, systemId) {
+  return isCoreSystem(systemId)
+    ? INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core
+    : INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
+}
+
+/**
+ * Returns the chance an inspection at `systemId` finds hidden cargo.
+ *
+ * @param {DangerZone} zone
+ * @param {number} systemId
+ * @param {number} discoveryMultiplier - The ship's hiddenCargoDiscovery effect
+ * @returns {number}
+ */
+export function hiddenCargoDiscoveryChance(
+  zone,
+  systemId,
+  discoveryMultiplier
+) {
+  return (
+    INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
+    securityMultiplier(zone, systemId) *
+    discoveryMultiplier
+  );
+}
+
+/**
+ * The standing a Cooperate inspection changes, before the bounds: goodwill
+ * for cooperating, plus each penalty for what customs found, added together.
+ * The resolver applies it and the Inspection panel previews it.
+ *
+ * @param {{cooperated: boolean, restrictedFound: boolean, hiddenFound: boolean}} found
+ * @returns {{authorities: number, outlaws: number}}
+ */
+export function cooperateRepChange({
+  cooperated,
+  restrictedFound,
+  hiddenFound,
+}) {
+  const { COOPERATE, REPUTATION_PENALTIES } = INSPECTION_CONFIG;
+  return {
+    authorities:
+      (cooperated ? COOPERATE.AUTHORITY_REP_GAIN : 0) +
+      (restrictedFound ? REPUTATION_PENALTIES.RESTRICTED_GOODS : 0) +
+      (hiddenFound ? REPUTATION_PENALTIES.HIDDEN_CARGO : 0),
+    outlaws: hiddenFound ? REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS : 0,
+  };
+}
+
+/**
+ * Credits a failed bribe costs: the bribe itself plus the inspector's fine.
+ *
+ * @returns {number}
+ */
+export function bribeFailureCredits() {
+  return (
+    INSPECTION_CONFIG.BRIBE.COST +
+    INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
+  );
+}
+
+/**
+ * Determine inspection severity based on game state.
+ *
+ * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: import('@game/state/game-state').Factions}}} gameState
+ * @param {DangerZone} zone - Zone of the system being inspected
+ * @param {number} systemId - System being inspected
+ * @returns {string} 'thorough' | 'routine'
+ */
+export function determineInspectionSeverity(gameState, zone, systemId) {
+  const hasRestrictedGoods = gameState.ship.cargo.some((stack) =>
+    isRestrictedStack(stack, zone, systemId)
+  );
+  const hasHiddenCargo =
+    gameState.ship.hiddenCargo && gameState.ship.hiddenCargo.length > 0;
+  const authorityRep = gameState.player.factions.authorities;
+
+  if (hasRestrictedGoods && hasHiddenCargo) return 'thorough';
+  if (authorityRep < INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH)
+    return 'thorough';
+  return 'routine';
+}

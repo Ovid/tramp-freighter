@@ -345,6 +345,10 @@ Tramp Freighter Blues is a single-player browser game about trading in space. It
 - **Explanation:** 22 files import its 21 exports. They cover restricted goods, threat tiers, karma, inspection reputation and fines, and display text. Structural only.
 - **Evidence:** `src/game/utils/danger-utils.js:287` (`creditDemandRangeText()` returns formatted display text)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Split by topic and deleted `danger-utils.js`: `restricted-goods.js`, `inspection-rules.js` (imports restricted-goods), `pirate-rules.js` and `encounter-odds.js` (karma and engine modifiers) in `src/game/utils/`. `failureFactionChanges` moved to `standing.js`, `unpaidCredits` to `credits.js`, and the display text `creditDemandRangeText` to `src/features/danger/dangerDisplayUtils.js`, so the game layer no longer builds it.
+- **Status date:** 2026-12-21 09:04 UTC
+- **Status commit:** PENDING
 
 ### [F-20] Some code reads the static star data instead of the injected copy
 - **Category:** 3 Tight coupling

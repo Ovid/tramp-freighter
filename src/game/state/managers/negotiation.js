@@ -6,10 +6,8 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerNameText } from '@game/mission-text.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
-import {
-  calculateKarmaModifier,
-  counterProposalCredits,
-} from '@game/utils/danger-utils.js';
+import { calculateKarmaModifier } from '@game/utils/encounter-odds.js';
+import { counterProposalCredits } from '@game/utils/pirate-rules.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { keyedCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { determineThreatLevel } from '@game/utils/danger-utils.js';
+import { determineThreatLevel } from '@game/utils/pirate-rules.js';
 import { BASE_PRICES, NEW_GAME_DEFAULTS } from '@game/constants.js';
 
 // Credit values are scaled together. Scaling prices without cash, or cargo

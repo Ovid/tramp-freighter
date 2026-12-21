@@ -10,11 +10,11 @@ import {
   passengerSpace,
   tradeCargoUsed,
 } from '@game/utils/cargo-space.js';
+import { goodName, starName } from '@game/utils/display-names.js';
 import {
   isIllegalMissionCargo,
   isRestrictedGood,
-} from '@game/utils/danger-utils.js';
-import { goodName, starName } from '@game/utils/display-names.js';
+} from '@game/utils/restricted-goods.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';

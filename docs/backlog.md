@@ -648,3 +648,9 @@ Possible fix: in `reveal()`, switch to `ENCOUNTER` only if `game.getOpenEncounte
 Found while fixing architecture flaw F-23 (2026-12-20). The system panel's `ErrorBoundary` is keyed by `viewingSystemId` (`src/App.jsx:576-577`) and the narrative overlay's by `narrativeCount` (`:653`); both are bare numbers under the same parent, so whenever they're equal React warns "Encountered two children with the same key" and may drop or duplicate one. Seen once in a test run with no visible effect.
 
 Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and `` key={`narrative-${narrativeCount}`} ``.
+
+## The pirate credit demand range joins its amounts with a hard-coded `-`
+
+Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
+
+Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.

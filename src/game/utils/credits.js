@@ -37,3 +37,15 @@ export const ceilCredits = (amount) => Math.ceil(snapToWhole(amount));
  */
 export const calculateAbandonFee = (pay, credits) =>
   Math.min(ceilCredits(pay * MISSION_CONFIG.ABANDON_FEE_RATE), credits);
+
+/**
+ * The part of a credit cost the player can't cover. A cost takes what the
+ * player has; the outcome puts a fine's unpaid rest onto the debt.
+ *
+ * @param {number} cost - Credits the cost asks for
+ * @param {number} credits - Credits the player has
+ * @returns {number}
+ */
+export function unpaidCredits(cost, credits) {
+  return Math.max(0, cost - credits);
+}

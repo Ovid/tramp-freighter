@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { escalateEncounter } from '../../src/game/utils/danger-utils.js';
+import { escalateEncounter } from '@game/utils/pirate-rules.js';
 
 /**
  * Feature: danger-system, negotiation escalation

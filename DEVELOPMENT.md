@@ -461,7 +461,8 @@ project-root/
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
-│           ├── danger-utils.js / standing.js / date-utils.js / mission-deadlines.js
+│           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
+│           ├── standing.js / date-utils.js / mission-deadlines.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │

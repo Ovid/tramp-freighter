@@ -5,16 +5,18 @@ import {
   PIRATE_PHASE_CHOICES,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {
   escalateEncounter,
+  pirateCargoValue,
+} from '@game/utils/pirate-rules.js';
+import { refusal } from '@game/utils/refusal.js';
+import {
   isCoreSystem,
   isIllegalMissionCargo,
   isRestrictedStack,
-  pirateCargoValue,
   restrictedGoods,
-} from '@game/utils/danger-utils.js';
-import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { refusal } from '@game/utils/refusal.js';
+} from '@game/utils/restricted-goods.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { assertFaction, standingChange } from '@game/utils/standing.js';
 
