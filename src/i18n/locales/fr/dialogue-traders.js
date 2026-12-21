@@ -98,7 +98,7 @@ const FR = {
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Il me faut encore un peu de temps pour réunir les crédits.',
   'dialogue.rodriguez_procyon.region_talk':
-    'La Sphère de Sol, petit. Un noyau bondé, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
+    'La Sphère de Sol, capitaine. Un noyau bondé, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
 
   // Wei Chen
   'dialogue.chen_barnards.greeting.friendly':

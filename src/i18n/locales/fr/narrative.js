@@ -85,7 +85,7 @@ const FR = {
   'narrative.dock_region_eridani_federation.0':
     'Des piquets syndicaux entourent la grille du chantier. Ils ne la bloquent pas vraiment, ils se tiennent juste très près.',
   'narrative.dock_region_eridani_federation.1':
-    'Une femme en casque désigne votre coque. « Les chantiers de la Fédération sont en grève. Respecte la ligne, spatial. »',
+    'Une femme en casque désigne votre coque. « Les chantiers de la Fédération sont en grève. Respecte la ligne, capitaine. »',
   'narrative.dock_region_eridani_federation.choice.respect':
     'Respecter le piquet et attendre.',
   'narrative.dock_region_eridani_federation.choice.cross':
