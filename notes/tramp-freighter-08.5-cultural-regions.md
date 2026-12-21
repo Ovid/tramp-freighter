@@ -7,9 +7,9 @@ docking, inspection, events). Not ready for development: see **Open Issues**.
 for the economy balance work (`docs/superpowers/specs/2026-12-21-economy-balance-design.md`),
 which tunes the same numbers.
 **Related:** 08.1 (Economic Balance), 08.2 (NPC Expansion), 08.3 (Station
-Personality, not built), 08.4 (Event Expansion). The original copy of this
-spec is also in `08-polish.md` ("Cultural Region Implementation"), which is
-not patched.
+Personality, not built), 08.4 (Event Expansion). The unpatched original
+that stood in `08-polish.md` ("Cultural Region Implementation") was replaced
+by a pointer here.
 
 ---
 
