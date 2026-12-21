@@ -28,7 +28,7 @@ export function tripCost(game, toSystem) {
 
 /**
  * Per-unit profit of each good carried from here to `toSystem`, at the
- * price last seen there, after Cole's lien. Goods restricted there are
+ * price last seen there, after Cole's lien on the margin. Goods restricted there are
  * skipped: an inspection would take them.
  *
  * @param {Game} game
@@ -47,7 +47,8 @@ function unitProfits(game, memory, toSystem) {
       const sell = there[good];
       if (sell === undefined || !(price > 0)) return [];
       if (isRestrictedGood(good, zone, toSystem)) return [];
-      return [{ good, price, perUnit: sell * keep - price }];
+      const margin = sell - price;
+      return [{ good, price, perUnit: margin > 0 ? margin * keep : margin }];
     }
   );
 }

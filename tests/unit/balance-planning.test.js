@@ -52,17 +52,17 @@ describe('balance planning', () => {
     expect(steadyPrices({ ore: 150 }, null)).toEqual({ ore: 150 });
   });
 
-  it('bestTrade nets out the lien', () => {
+  it('bestTrade nets the lien out of the margin', () => {
     const game = createRealGame();
     const here = game.getCurrentSystemPrices().grain ?? 0;
+    const { lienRate } = game.getDebtInfo();
     const memory = createPriceMemory();
 
-    // 4% above here: the 5% lien takes more than the spread
-    memory.record(1, 0, { grain: Math.round(here / 0.96) });
-    expect(bestTrade(game, memory, 1, 5000, 10)).toBeNull();
+    memory.record(1, 0, { grain: here + 10 });
 
-    memory.record(1, 0, { grain: Math.round(here / 0.8) });
-    expect(bestTrade(game, memory, 1, 5000, 10)?.good).toBe('grain');
+    expect(bestTrade(game, memory, 1, 100000, 10)?.profit).toBe(
+      Math.floor(10 * 10 * (1 - lienRate))
+    );
   });
 
   it('bestTrade respects budget and space', () => {

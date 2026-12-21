@@ -119,7 +119,7 @@ function bestSpread(jump, day) {
 
 /**
  * Credits per day from the best cargo for this jump, sold at the same day's
- * destination price after Cole's lien, less fuel and docking. Nothing that
+ * destination price after Cole's lien on the margin, less fuel and docking. Nothing that
  * profits means an empty hold: the trip cost alone.
  *
  * @param {Game} game
@@ -136,7 +136,7 @@ function tradeNetPerDay(game, jump, day, { credits, hold }) {
     const sell = there[good] ?? 0;
     if (!(buy > 0)) continue;
     const qty = Math.min(Math.floor(credits / buy), hold);
-    profit = Math.max(profit, qty * (sell * KEEP - buy));
+    profit = Math.max(profit, qty * (sell - buy) * KEEP);
   }
   return (profit - tripCost(game, jump)) / jump.jumpDays;
 }
