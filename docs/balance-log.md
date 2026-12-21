@@ -140,3 +140,9 @@ Each lock fails when its value moves back:
 - At the old gaps (0.08), the trade and drift locks fail.
 - At the old markup (1.0), the mission ceiling fails.
 - With `TEMPORAL_AMPLITUDE` doubled (0.30), the drift lock fails.
+
+**Thin margins:**
+- The bands pass by little: mixed 221 in 200–230, trader 266 against 270, and courier stalls at 3 of 30, the 10% limit.
+- The runs are deterministic per seed. A change to encounters, narrative or bot policy can still move a career across a line, so a failing `make balance` after an unrelated change may be this noise, not a broken economy.
+- For example, making bots pay only the checkpoint token inside the early-repayment window was right in principle. It turned courier seeds 20 and 24 into late-career debt spirals and rescued seed 10, so the stall count crossed the limit by one, and it was reverted.
+- The courier at 0.6 markup sinks slowly: median net worth is −88k at day 150 and −98k to −108k at day 300.
