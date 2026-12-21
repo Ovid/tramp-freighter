@@ -91,7 +91,7 @@ const FR = {
   'narrative.dock_region_eridani_federation.choice.cross':
     'Franchir la ligne et s’amarrer quand même.',
   'narrative.dock_region_outer_reach.0':
-    'Dans la Frange extérieure, personne ne demande ce que vous transportez. Un homme est adossé à une caisse près de votre sas, les mains bien en vue.',
+    'Dans les Confins, personne ne demande ce que vous transportez. Un homme est adossé à une caisse près de votre sas, les mains bien en vue.',
   'narrative.dock_region_outer_reach.1':
     '« J’ai un truc à déplacer. Ne demande pas quoi. Ne demande pas pour qui. »',
   'narrative.dock_region_outer_reach.choice.take':
