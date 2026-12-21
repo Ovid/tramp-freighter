@@ -16,6 +16,7 @@ import {
   bestUnitProfit,
   hasStation,
   hops,
+  jobNet,
   jobSpace,
   nextHop,
   sellAll,
@@ -54,7 +55,7 @@ function pickDestination(game, ctx) {
   for (const job of jobs) {
     const to = job.requirements.destination;
     const hop = nextHop(game, to);
-    const share = (job.rewards.credits ?? 0) / hops(here, to);
+    const share = jobNet(game, job) / hops(here, to);
     jobPay.set(hop, (jobPay.get(hop) ?? 0) + share);
   }
   const space = game.getCargoRemaining();
@@ -87,7 +88,7 @@ export const mixed = {
       game,
       (job) =>
         job.requirements.destination === heading &&
-        (job.rewards.credits ?? 0) >=
+        jobNet(game, job) >=
           jobSpace(job) * bestUnitProfit(game, ctx.memory, heading)
     );
     upgrade(game, POLICY.TRADING_CAPITAL);

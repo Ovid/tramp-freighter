@@ -2,6 +2,7 @@
  * What a bot weighs before it moves: the cost of a trip and the best trade
  * it knows of, from its own price memory.
  */
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { calculateDockingFee } from '@game/state/managers/navigation.js';
@@ -11,6 +12,7 @@ import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./price-memory.js').PriceMemory} PriceMemory */
 /** @typedef {{ good: string, qty: number, profit: number }} Trade */
+/** @typedef {import('@game/state/game-state').Mission} Mission */
 
 /**
  * Fuel bought here for the jump to `toSystem`, plus docking there
@@ -24,6 +26,25 @@ export function tripCost(game, toSystem) {
     game.previewJump(toSystem).fuelCost *
     game.getFuelPrice(game.getCurrentSystem().id);
   return Math.ceil(fuel) + calculateDockingFee(game.getDangerZone(toSystem), 0);
+}
+
+/**
+ * What a job pays once Cole's lien is out, the same footing as a trade's
+ * profit. A passenger is taken as delivered on time at the satisfaction
+ * they board with, neutral, since the bot can't foresee the trip.
+ *
+ * @param {Game} game
+ * @param {Mission} job
+ * @returns {number} Credits
+ */
+export function jobNet(game, job) {
+  const { NEUTRAL, ON_TIME_BONUS } = PASSENGER_CONFIG.PAYMENT_MULTIPLIERS;
+  const base = job.rewards.credits ?? 0;
+  const pay =
+    job.type === 'passenger'
+      ? Math.round(base * (NEUTRAL + ON_TIME_BONUS))
+      : base;
+  return pay * (1 - game.getDebtInfo().lienRate);
 }
 
 /**

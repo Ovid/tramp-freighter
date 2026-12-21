@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { bestTrade, nextHop, tripCost } from '../balance/planning.js';
+import { bestTrade, jobNet, nextHop, tripCost } from '../balance/planning.js';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 
 const SOL = 0;
 
@@ -56,6 +57,22 @@ describe('balance planning', () => {
       grain: 100,
     });
     expect(steadyPrices({ ore: 150 }, null)).toEqual({ ore: 150 });
+  });
+
+  it('jobNet is job pay after the lien, a passenger on time and neutral', () => {
+    const game = createRealGame();
+    const [job] = game.refreshMissionBoard();
+    if (!job) throw new Error('empty board');
+    const keep = 1 - game.getDebtInfo().lienRate;
+    const { NEUTRAL, ON_TIME_BONUS } = PASSENGER_CONFIG.PAYMENT_MULTIPLIERS;
+    const onTime = NEUTRAL + ON_TIME_BONUS;
+
+    expect(
+      jobNet(game, { ...job, type: 'cargo', rewards: { credits: 1000 } })
+    ).toBe(1000 * keep);
+    expect(
+      jobNet(game, { ...job, type: 'passenger', rewards: { credits: 1000 } })
+    ).toBe(Math.round(1000 * onTime) * keep);
   });
 
   it('bestTrade nets the lien out of the margin', () => {

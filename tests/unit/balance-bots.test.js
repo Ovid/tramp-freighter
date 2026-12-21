@@ -5,6 +5,7 @@ import { runCareer } from '../balance/harness.js';
 import {
   bestUnitProfit,
   hasStation,
+  jobNet,
   jobSpace,
   sellAll,
   travelDays,
@@ -205,12 +206,13 @@ describe('balance bots', () => {
               jobSpace(job) * perUnit(job.requirements.destination),
             ])
           );
+          const pay = new Map(board.map((job) => [job.id, jobNet(game, job)]));
           mixed.stationBusiness(game, ctx);
           for (const job of game.getActiveMissions()) {
             if (before.has(job.id)) continue;
             accepted++;
             expect(job.requirements.destination).toBe(heading);
-            expect(job.rewards.credits ?? 0).toBeGreaterThanOrEqual(
+            expect(pay.get(job.id)).toBeGreaterThanOrEqual(
               worth.get(job.id) ?? Infinity
             );
           }

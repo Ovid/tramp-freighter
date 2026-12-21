@@ -9,7 +9,13 @@ import {
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
-import { hasStation, nextHop, sellAll, travelDays } from '../planning.js';
+import {
+  hasStation,
+  jobNet,
+  nextHop,
+  sellAll,
+  travelDays,
+} from '../planning.js';
 import { payCole, POLICY } from '../policy.js';
 
 /** @typedef {import('../policy.js').Game} Game */
@@ -90,7 +96,7 @@ export function rankJobs(game, jobs) {
   return [...jobs].sort(
     (a, b) =>
       Number(stacks.get(b.id)) - Number(stacks.get(a.id)) ||
-      (b.rewards.credits ?? 0) - (a.rewards.credits ?? 0) ||
+      jobNet(game, b) - jobNet(game, a) ||
       a.id.localeCompare(b.id)
   );
 }
