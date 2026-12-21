@@ -645,3 +645,13 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+
+## Balance log: "no markup gives both" is stale
+
+`docs/balance-log.md:110` says no mission markup gives both a lone mission
+above 0 and the courier band. That was measured before the courier kept a
+10,000-credit cushion (c7ae6658). On the current bots, markup 0.70 gives a
+lone mission +7.5/day and courier debt at day 150 of about 92k, inside the
+85k–115k band. Correct or annotate the line when the markup is next touched.
+Related: the comment at `tests/unit/economy-balance.test.js:7-8` says "Tuned
+at -23 a day: one job alone roughly breaks even", which contradicts itself.

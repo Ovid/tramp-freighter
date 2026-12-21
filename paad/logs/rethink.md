@@ -1436,3 +1436,14 @@ Guidance for future sessions:
 - Sweep a bot policy knob (cash cushion, reserve) before a game constant. A bot fault that every option assumes away contaminates every option.
 - When a fix moves a band by one seed, trace the seeds that moved before calling it noise.
 - For any bot under debt, log draws, heat and lien rate at the sample days by default.
+
+## 2026-12-21 — review response decisions: balance bands after the evented-price fix, lone-mission markup, lien on profit, out-of-scope additions
+
+Verdict: Premise false (primary), plus Wrong reason and Lucky. False: "restoring a break-even lone mission costs the courier band". That came from balance-log.md:110, measured before the courier's 10,000 cushion (c7ae6658). In a scratch copy of HEAD, markup 0.70 gives a lone mission +7.5/day and courier debt at day 150 of 92k (band 85k–115k), with 0 stalls. 0.75 gives +23.1/day and 89k. False: "one keep/split/revert answer for both out-of-scope additions". The review's handoff says the user decides per item. Wrong reason: the questions were ordered as if independent. A gross lien (scratch run) pushes the mixed band median to 292 and leaves the trader below 50% payoff. So the lien decides whether the bands are reachable at all. The markup barely moves the mixed bot (237 at 0.60–0.70, 233 at 0.75) and never moves the trader. Lucky: the evented-price fix alone moved the bands (checked afterwards at 77966b45 vs 83bc2f44). The "275 vs 253" gap is real: the band check medians over all careers with unpaid as Infinity, and the table medians payers only (p10/median/p90). The proposed new band numbers had no source; they were fitted to the measurement.
+
+Guidance for future sessions:
+- Before offering a trade-off from the balance log, check the log entry's date against later bot-policy commits. A trade-off measured under an old bot policy is stale.
+- When several owner decisions feed the same balance result, measure each in a scratch copy first, and ask them in dependency order (lien, then markup, then bands).
+- Never offer band numbers fitted to the latest measurement without saying they are fitted and naming what the spec allows.
+- Name which statistic a band uses (all careers vs payers only) when quoting a balance median.
+- Follow a review report's handoff instructions on how to ask (per item vs batched) exactly.
