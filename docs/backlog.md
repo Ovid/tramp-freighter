@@ -897,3 +897,23 @@ Found during UAT of `ovid/uat` on 2026-12-24.
 The new-player run of 2026-12-24 didn't try the sound switches or the phone layout. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
 
 Possible fix: include them in the next UAT run.
+
+## Refusals pass already-translated text as `reasonParams`
+
+Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` at `src/game/state/managers/npc.js:427, 712, 722`, and `goodName(...).toLocaleLowerCase(getLocale())` at `managers/repair.js:568` and `managers/ship.js:785`. `messageText` (`src/components/message-text.js:53`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx:127-133` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
+
+## Faction reward numbers in local object literals in the mission generator
+
+Found during the 2026-12-21 architecture review (out of scope). `src/game/mission-generator.js:182-191, 310-311` holds faction reward and penalty amounts in local object literals (`{ traders: 2 }`, `outlaws = 3`, `{ traders: -2 }`, `{ civilians: 5 }`, `{ civilians: -3 }`). CLAUDE.md puts these in `src/game/constants/`, and the magic-number lint cannot see object properties.
+
+## `CONDITION_WARNING` carries translated text, and it and `UNDOCKED` have no subscribers
+
+Found during the 2026-12-21 architecture review (out of scope). `src/game/state/managers/ship.js:343-367` emits `CONDITION_WARNING` with `message: t('game.ship.warning.hull')` rather than a key, and nothing in `src` subscribes to it (`ship.js:308`). `UNDOCKED` (`managers/navigation.js:389`) is also emitted with no subscriber.
+
+## A purchased rumor lives only in the panel's React state
+
+Found during the 2026-12-21 architecture review (out of scope). `src/features/info-broker/InfoBrokerPanel.jsx:58-60, 91` keeps the rumor the player paid for in `useState`. Closing the panel or reloading loses the text. The rumor is seeded by purchase count, so the player cannot read it again.
+
+## `app.devAdminLabel` ships in the production locale chunk
+
+Found during the 2026-12-21 architecture review (out of scope). `src/i18n/locales/en/app.js:8` is used only by the dev admin button (`src/App.jsx:561`), which production builds strip, but the catalog entry still ships. Harmless.
