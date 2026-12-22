@@ -472,7 +472,7 @@ export default function App({ devMode = false }) {
   }, [game]);
 
   const handleReturnToTitle = () => {
-    handleClosePanel();
+    resetPanels();
     setViewMode(VIEW_MODES.TITLE);
   };
 

@@ -374,8 +374,12 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
       ).toBeTruthy();
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
+
     fireEvent.click(screen.getByText('Return to Title'));
     await navigateToOrbit();
+    expect(document.querySelector('.system-panel')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     await screen.findByRole('button', { name: 'Trade' });
     expect(screen.queryByRole('button', { name: 'Close dialogue' })).toBeNull();
