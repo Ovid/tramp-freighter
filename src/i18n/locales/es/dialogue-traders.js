@@ -130,7 +130,7 @@ const ES = {
   'dialogue.chen_barnards.boring_response':
     '¿Aburrido? Para ti, quizá. Pero cada nave que atraca sin daños, cada carga que llega a su destino… eso importa. No todo tiene que ser emocionante para ser importante.',
   'dialogue.chen_barnards.boring_response.sorry':
-    'Tienes razón. No quería sonar con desprecio.',
+    'Tienes razón. No quería restarle importancia.',
   'dialogue.chen_barnards.boring_response.ifYouSay': 'Si tú lo dices.',
   'dialogue.chen_barnards.honest_work':
     'Exacto. Antes creía que emoción lo era todo. Aventura, riesgo, grandes golpes… ya aprendí. Trabajo fijo, paga fija, suelo firme bajo los pies. Eso vale algo.',

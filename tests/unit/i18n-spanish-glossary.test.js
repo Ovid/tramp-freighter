@@ -49,6 +49,7 @@ const REJECTED = [
   ],
   [/(?<!\p{L})confiscarlo(?!\p{L})/iu, 'confiscación, or mercancía … la'],
   [/(?<!\p{L})medicinas?(?!\p{L})/iu, 'medicamentos (medicine)'],
+  [/sonar con desprecio/iu, 'restarle importancia (sound dismissive)'],
   [/más o menos para/iu, 'las teclas más y menos: más o menos is roughly'],
   [
     /\{(?:Refugio|Lujo)\}/iu,

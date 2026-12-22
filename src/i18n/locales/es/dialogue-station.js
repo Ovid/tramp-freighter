@@ -202,7 +202,7 @@ const ES = {
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize':
     '{captainRegister, select, tu {Tienes razón. Te pido disculpas por ese comentario.} other {Tiene razón. Le pido disculpas por ese comentario.}}',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive':
-    'No quería sonar con desprecio.',
+    'No quería restarle importancia.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.redTape':
     'Me sigue pareciendo mucho papeleo.',
   'dialogue.kowalski_alpha_centauri.ask_tip':
