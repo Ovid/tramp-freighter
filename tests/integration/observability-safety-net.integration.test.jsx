@@ -127,7 +127,7 @@ describe('Observability safety net', () => {
     expect(screen.getAllByText('Something went wrong')).toHaveLength(1);
     expect(screen.getByText(/WebGL context unavailable/)).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Reload Application' })
+      screen.getByRole('button', { name: 'Close' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('navigation', { name: 'Game HUD' })
