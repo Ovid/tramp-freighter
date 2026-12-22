@@ -210,15 +210,15 @@
 }
 
 .resource-value.adequate {
-  color: var(--color-info);
+  color: var(--condition-fair);
 }
 
 .resource-value.limited {
-  color: var(--color-secondary);
+  color: var(--condition-poor);
 }
 
 .resource-value.critical {
-  color: var(--color-danger);
+  color: var(--condition-critical);
 }
 
 .resource-value.very-good {

@@ -53,3 +53,17 @@ it('the title menu has the same border width as other panels', () => {
     rule('src/features/title-screen/TitleScreen.module.css', '.menu-content')
   ).toMatch(/border:\s*var\(--panel-border-width\) solid/);
 });
+
+// The HUD beside the panel shows the same fuel and life support
+it.each([
+  ['adequate', 'fair'],
+  ['limited', 'poor'],
+  ['critical', 'critical'],
+])('the distress panel colours %s as the HUD colours %s', (name, level) => {
+  expect(
+    rule(
+      'src/features/danger/DistressCallPanel.module.css',
+      `.resource-value.${name}`
+    )
+  ).toMatch(new RegExp(`color:\\s*var\\(--condition-${level}\\)`));
+});
