@@ -1,13 +1,68 @@
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { getConditionClass } from '@components/condition-class.js';
 import barStyles from '@components/styles/condition-bar.module.css';
 import hudStyles from '@components/styles/hud-section.module.css';
 
 import styles from './ShipStatus.module.css';
+
+/**
+ * One HUD row: a label, a thin bar, and the number beside it. The bar is
+ * the text colour while healthy and takes a warning colour only when worn.
+ *
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {string} props.meterLabel - Accessible name of the meter
+ * @param {string|undefined} props.containerClass
+ * @param {string|undefined} props.barClass
+ * @param {number} props.percent - How full the bar is, 0-100
+ * @param {number} [props.value] - Meter value when it isn't the percent
+ * @param {number} [props.max]
+ * @param {string} [props.valueText]
+ * @param {string} [props.text] - Shown beside the bar when it isn't the percent
+ */
+function Gauge({
+  label,
+  meterLabel,
+  containerClass,
+  barClass,
+  percent,
+  value = Math.round(percent),
+  max = SHIP_CONFIG.CONDITION_BOUNDS.MAX,
+  valueText,
+  text,
+}) {
+  const t = useT();
+  return (
+    <div className={hudStyles.hudRow}>
+      <span className={hudStyles.hudLabel}>{label}</span>
+      <div
+        className={containerClass}
+        role="meter"
+        aria-label={meterLabel}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuetext={valueText}
+      >
+        <div className={styles.gaugeTrack}>
+          <div
+            className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${styles[getConditionClass(percent)]}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <span className={styles.conditionText}>
+          {text ?? t('common.percent', { value: Math.round(percent) })}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * ShipStatus component displays ship name, fuel, condition bars, and cargo.
@@ -45,90 +100,41 @@ export function ShipStatus() {
           {shipName}
         </span>
       </div>
-      <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.fuel')}</span>
-        <div
-          className={styles.fuelBarContainer}
-          role="meter"
-          aria-label={t('hud.shipStatus.fuelMeter')}
-          aria-valuenow={fuel}
-          aria-valuemin={0}
-          aria-valuemax={fuelCapacity}
-          aria-valuetext={t('hud.shipStatus.fuelValueText', {
-            fuel,
-            capacity: fuelCapacity,
-          })}
-        >
-          <div
-            className={styles.fuelBar}
-            style={{ width: `${fuelBarPercent}%` }}
-          />
-          <span className={styles.conditionText}>
-            {t('hud.shipStatus.fuelAmount', { fuel, capacity: fuelCapacity })}
-          </span>
-        </div>
-      </div>
-      <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.hull')}</span>
-        <div
-          className={styles.hullBarContainer}
-          role="meter"
-          aria-label={t('hud.shipStatus.hullMeter')}
-          aria-valuenow={Math.round(condition.hull)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className={`${barStyles.conditionBar} ${barStyles.hullBar}`}
-            style={{ width: `${condition.hull}%` }}
-          />
-          <span className={styles.conditionText}>
-            {t('common.percent', { value: Math.round(condition.hull) })}
-          </span>
-        </div>
-      </div>
-      <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.engine')}</span>
-        <div
-          className={styles.engineBarContainer}
-          role="meter"
-          aria-label={t('hud.shipStatus.engineMeter')}
-          aria-valuenow={Math.round(condition.engine)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className={`${barStyles.conditionBar} ${barStyles.engineBar}`}
-            style={{ width: `${condition.engine}%` }}
-          />
-          <span className={styles.conditionText}>
-            {t('common.percent', { value: Math.round(condition.engine) })}
-          </span>
-        </div>
-      </div>
-      <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>
-          {t('hud.shipStatus.lifeSupport')}
-        </span>
-        <div
-          className={styles.lifeSupportBarContainer}
-          role="meter"
-          aria-label={t('hud.shipStatus.lifeSupportMeter')}
-          aria-valuenow={Math.round(condition.lifeSupport)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className={`${barStyles.conditionBar} ${barStyles.lifeSupportBar}`}
-            style={{ width: `${condition.lifeSupport}%` }}
-          />
-          <span className={styles.conditionText}>
-            {t('common.percent', {
-              value: Math.round(condition.lifeSupport),
-            })}
-          </span>
-        </div>
-      </div>
+      <Gauge
+        label={t('hud.shipStatus.fuel')}
+        meterLabel={t('hud.shipStatus.fuelMeter')}
+        containerClass={styles.fuelBarContainer}
+        barClass={styles.fuelBar}
+        percent={fuelBarPercent}
+        value={fuel}
+        max={fuelCapacity}
+        valueText={t('hud.shipStatus.fuelValueText', {
+          fuel,
+          capacity: fuelCapacity,
+        })}
+        text={t('hud.shipStatus.fuelAmount', { fuel, capacity: fuelCapacity })}
+      />
+      <Gauge
+        label={t('hud.shipStatus.hull')}
+        meterLabel={t('hud.shipStatus.hullMeter')}
+        containerClass={styles.hullBarContainer}
+        barClass={barStyles.hullBar}
+        percent={condition.hull}
+      />
+      <Gauge
+        label={t('hud.shipStatus.engine')}
+        meterLabel={t('hud.shipStatus.engineMeter')}
+        containerClass={styles.engineBarContainer}
+        barClass={barStyles.engineBar}
+        percent={condition.engine}
+      />
+      <Gauge
+        label={t('hud.shipStatus.lifeSupport')}
+        meterLabel={t('hud.shipStatus.lifeSupportMeter')}
+        containerClass={styles.lifeSupportBarContainer}
+        barClass={barStyles.lifeSupportBar}
+        percent={condition.lifeSupport}
+      />
       <div className={hudStyles.hudRow}>
         <span className={hudStyles.hudLabel}>{t('hud.shipStatus.cargo')}</span>
         <span id="hud-cargo" className={hudStyles.hudValue}>
