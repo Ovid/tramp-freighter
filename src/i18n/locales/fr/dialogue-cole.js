@@ -135,7 +135,7 @@ const FR = {
   'dialogue.cole_sol.future_business.keepInMind': 'Je le garderai à l’esprit.',
   'dialogue.cole_sol.future_business.ratherNot': 'Je préfère m’abstenir.',
   'dialogue.cole_sol.region_talk':
-    'La Sphère de Sol. Dense, réglementée, et fort bien financée. Les grands laboratoires y produisent des médicaments par caisses entières, qui se vendent donc à bas prix. Les céréales, c’est une autre affaire : chaque bouche du noyau doit être nourrie par d’autres, et un marché affamé paie. Cela mérite d’être noté. Je l’ai noté.',
+    'La Sphère de Sol. Dense, réglementée, et fort bien financée. Les grands laboratoires y produisent des médicaments par caisses entières, qui se vendent donc à bas prix. Les céréales, c’est une autre affaire : chaque bouche des systèmes centraux doit être nourrie par d’autres, et un marché affamé paie. Cela mérite d’être noté. Je l’ai noté.',
 
   // Father Okonkwo
   'dialogue.okonkwo_ross154.greeting.friendly':

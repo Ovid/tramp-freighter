@@ -2,7 +2,7 @@
 const FR = {
   'region.sol_sphere.name': 'Sphère de Sol',
   'region.sol_sphere.character':
-    'noyau dense et réglementé, aux grands laboratoires',
+    'systèmes centraux surpeuplés et réglementés, aux grands laboratoires',
   'region.centauri_cluster.name': 'Amas du Centaure',
   'region.centauri_cluster.character': 'fermes de la frontière',
   'region.sirius_compact.name': 'Pacte de Sirius',
