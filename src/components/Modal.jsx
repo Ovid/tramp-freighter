@@ -57,7 +57,7 @@ export function Modal({
         isTopFocusTrap(dialogRef)
       ) {
         // React can remove the overlay before the next document listener
-        // runs, and the station menu undocks when it sees no overlay
+        // runs, and useClickOutside closes its panel when it sees no overlay
         event.stopImmediatePropagation();
         onClose();
       }

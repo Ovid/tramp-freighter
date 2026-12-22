@@ -55,8 +55,8 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
         focusedPanel.id !== 'station-interface'
       )
         return;
-      // Capture phase + stopPropagation: the panel sits above the station
-      // menu, so it takes this Escape and the menu must not undock as well
+      // Capture phase + stopPropagation: one Escape closes one thing, so no
+      // other document listener (useClickOutside) may act on it as well
       e.stopPropagation();
       onClose();
     };
