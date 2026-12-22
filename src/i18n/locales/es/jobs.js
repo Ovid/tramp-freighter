@@ -32,7 +32,7 @@ const ES = {
   'jobs.feasibility.impossible': 'Plazo probablemente imposible',
   'jobs.feasibility.tight': 'Plazo ajustado',
   'jobs.complete.title': '¡Trabajo completado!',
-  'jobs.complete.disembarks': '{name} desembarca.',
+  'jobs.complete.disembarks': 'Desembarco: {name}.',
   'jobs.complete.satisfaction': 'Satisfacción: {value} % ({label})',
   'jobs.complete.satisfaction.verySatisfied': 'Muy alta',
   'jobs.complete.satisfaction.satisfied': 'Alta',

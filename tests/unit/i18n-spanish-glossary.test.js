@@ -68,6 +68,12 @@ const BARE_NPC_NAME =
 // A passenger's name
 const FIXED_NPC = ['mission.passenger.description'];
 
+// So does one that a verb follows, or that a comma sets beside a noun: "Sr.
+// Lisle desembarca". After a colon it needs none.
+const SUBJECT_NAME = /^\{name\} \p{L}|(?:,|(?<!\p{L})que) \{name\}/iu;
+// Only Marcus Cole, who has no title
+const FIXED_SUBJECT = ['hud.activeMissions.abandon.npc'];
+
 const keysMatching = (pattern) =>
   Object.keys(ES).filter((key) => pattern.test(ES[key]));
 
@@ -82,6 +88,10 @@ describe('Spanish wording', () => {
 
   it('puts no bare NPC name after a preposition', () => {
     expect(keysMatching(BARE_NPC_NAME).sort()).toEqual(FIXED_NPC);
+  });
+
+  it('puts no bare name where a title would need an article', () => {
+    expect(keysMatching(SUBJECT_NAME)).toEqual(FIXED_SUBJECT);
   });
 
   it.each(Object.keys(PASSENGER_CONFIG.TYPES))(

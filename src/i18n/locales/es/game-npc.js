@@ -93,7 +93,7 @@ const ES = {
   'game.npc.noTips': 'El PNJ no tiene consejos',
   'game.npc.tipCooldown':
     'Aún no hay más consejos ({days, plural, one {falta # día} other {faltan # días}})',
-  'game.npc.notHere': '{name} no está aquí',
+  'game.npc.notHere': 'No está aquí: {name}',
   'game.npc.notMet': 'Aún no conoces a este PNJ',
   'game.npc.storageFull': 'Depósito lleno',
   'game.npc.unknownFavor': 'Tipo de favor desconocido: {favor}',
@@ -135,7 +135,7 @@ const ES = {
   'game.negotiation.creditDemand':
     'A los piratas no les sirve tu carga. En su lugar exigieron {amount} en créditos.',
   'game.negotiation.passengerSeized':
-    'No pudiste pagar. Los piratas se llevaron a tu pasajero, {name}.',
+    'No pudiste pagar. Los piratas se llevaron a tu pasajero: {name}.',
   'game.negotiation.shipDamaged':
     'No pudiste pagar. Los piratas dañaron {system, select, hull {el casco} engine {el motor} lifeSupport {el soporte vital} other {{system}}} de tu nave antes de irse.',
 };
