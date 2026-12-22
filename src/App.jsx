@@ -187,9 +187,10 @@ export default function App({ devMode = false }) {
           if (heading) {
             heading.setAttribute('tabindex', '-1');
             heading.focus();
-          } else if (mainRef.current) {
-            // Looking at the map from the dock
-            mainRef.current.focus();
+          } else if (document.activeElement === document.body) {
+            // Looking at the map from the dock. A system panel or dialog that
+            // opened with it has already taken focus.
+            mainRef.current?.focus();
           }
           break;
         }
@@ -383,11 +384,15 @@ export default function App({ devMode = false }) {
     setShowDevAdmin(false);
   };
 
+  const handleShowMap = () => {
+    handleClosePanel();
+    setMapOpen(true);
+  };
+
   const handleOpenSystemInfo = () => {
     if (stationCovers) {
       // The panel belongs to the map, which the docked screen covers
-      handleClosePanel();
-      setMapOpen(true);
+      handleShowMap();
       setViewingSystemId(currentSystemId);
     } else if (viewingSystemId === currentSystemId) {
       // If already viewing current system, close the panel
@@ -400,6 +405,8 @@ export default function App({ devMode = false }) {
 
   /** @param {number} systemId */
   const handleSystemSelected = (systemId) => {
+    // Find Star stays on screen over the docked screen, which covers the map
+    if (stationCovers) handleShowMap();
     setViewingSystemId(systemId);
   };
 
@@ -569,10 +576,7 @@ export default function App({ devMode = false }) {
                         <StationMenu
                           onOpenPanel={handleOpenPanel}
                           onUndock={handleUndock}
-                          onShowMap={() => {
-                            handleClosePanel();
-                            setMapOpen(true);
-                          }}
+                          onShowMap={handleShowMap}
                         />
                       )}
                       {/* Panel container displayed alongside station menu */}

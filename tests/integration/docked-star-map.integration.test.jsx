@@ -11,6 +11,42 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
+import { initScene } from '../../src/game/engine/scene';
+
+const ALPHA_CENTAURI_ID = 1;
+
+// WebGL has no jsdom equivalent, so the scene is a stand-in with real sprites
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
+  const star = (id) => ({
+    data: { id },
+    position: new THREE.Vector3(),
+    sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
+    label: new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(document.createElement('canvas')),
+      })
+    ),
+    originalColor: 0xffffff,
+  });
+  return {
+    ...(await importOriginal()),
+    initScene: vi.fn(() => ({
+      scene: new THREE.Scene(),
+      camera: new THREE.PerspectiveCamera(),
+      renderer: {
+        domElement: document.createElement('canvas'),
+        render: vi.fn(),
+        dispose: vi.fn(),
+      },
+      controls: { update: vi.fn() },
+      lights: {},
+      stars: [star(0), star(1)],
+      sectorBoundary: { visible: true },
+    })),
+    onWindowResize: vi.fn(),
+  };
+});
 
 // The docked screen covers the window, star map included. A jump is planned on the map, so the player can look at it without
 // undocking; "looking at the map" is interface state and ends with the dock.
@@ -48,6 +84,13 @@ describe('Star map while docked', () => {
     // The first dock's story panel hides the station from assistive
     // technology, and so from role queries, until it is dismissed
     fireEvent.click(await screen.findByText('Time to get to work.'));
+  }
+
+  // The settings stay on screen over the station, so Find Star works there
+  function findStar(name) {
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Find star system' }));
+    fireEvent.click(screen.getByRole('option', { name }));
   }
 
   it(
@@ -103,6 +146,14 @@ describe('Star map while docked', () => {
       fireEvent.click(screen.getByText('System Info'));
       await screen.findByRole('button', { name: 'Back to station' });
       expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
+
+      // The panel's own Escape handler needs focus inside it
+      await act(() => new Promise((r) => requestAnimationFrame(r)));
+      expect(document.activeElement).toBe(
+        screen.getByRole('heading', { name: 'Sol' })
+      );
+      fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+      expect(screen.queryByText('Spectral Class:')).toBeNull();
     },
     SLOW_TEST_MS
   );
@@ -127,6 +178,21 @@ describe('Star map while docked', () => {
           document.querySelector('#station-interface h2')
         )
       );
+    },
+    SLOW_TEST_MS
+  );
+
+  it(
+    'Find Star on the docked screen opens the map with that star',
+    async () => {
+      await dock();
+
+      findStar(/Alpha Centauri/);
+
+      await screen.findByRole('button', { name: 'Back to station' });
+      expect(
+        screen.getByRole('heading', { name: 'Alpha Centauri' })
+      ).toBeInTheDocument();
     },
     SLOW_TEST_MS
   );
