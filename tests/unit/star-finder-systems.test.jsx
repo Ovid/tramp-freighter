@@ -22,10 +22,11 @@ const render = (ui) => {
 };
 
 const props = {
-  cameraState: { boundaryVisible: true },
+  cameraState: { boundaryVisible: true, regionsVisible: false },
   onZoomIn: vi.fn(),
   onZoomOut: vi.fn(),
   onToggleBoundary: vi.fn(),
+  onToggleRegions: vi.fn(),
 };
 
 function expectSystems(labels) {

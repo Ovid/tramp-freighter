@@ -31,6 +31,7 @@ import {
 import {
   relabelStars,
   resetStarCaches,
+  setLabelRegionTints,
   updateLabels,
 } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
@@ -88,6 +89,7 @@ export const StarMapCanvas = forwardRef(
     const locale = useLocale();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
+    const [regionsVisible, setRegionsVisible] = useState(false);
     // Rethrows a frame's error during render so the ErrorBoundary catches it
     const [, setFrameError] = useState(null);
 
@@ -144,12 +146,21 @@ export const StarMapCanvas = forwardRef(
       []
     );
 
-    // Update wormhole connection colors whenever the jump cost or fuel changes
+    // Update wormhole connection colors whenever the jump cost, fuel, or the
+    // Regions view changes
     useEffect(() => {
       if (sceneRef.current) {
-        updateConnectionColors(game);
+        updateConnectionColors(game, regionsVisible);
       }
-    }, [fuel, currentSystem, shipCondition, quirks, upgrades, game]);
+    }, [
+      fuel,
+      currentSystem,
+      shipCondition,
+      quirks,
+      upgrades,
+      regionsVisible,
+      game,
+    ]);
 
     // Labels are canvas textures drawn once; a language switch redraws them
     useEffect(() => {
@@ -539,6 +550,12 @@ export const StarMapCanvas = forwardRef(
       }
     };
 
+    const handleToggleRegions = () => {
+      const next = !regionsVisible;
+      setRegionsVisible(next);
+      if (sceneRef.current) setLabelRegionTints(sceneRef.current.stars, next);
+    };
+
     // Keyboard camera controls: arrow keys rotate, +/- zoom
     const handleKeyDown = useCallback(
       (/** @type {import('react').KeyboardEvent} */ event) => {
@@ -614,10 +631,11 @@ export const StarMapCanvas = forwardRef(
         {/* Shown while the map is hidden too: settings, achievements and the
             language choice live here */}
         <CameraControls
-          cameraState={{ boundaryVisible }}
+          cameraState={{ boundaryVisible, regionsVisible }}
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
           onToggleBoundary={handleToggleBoundary}
+          onToggleRegions={handleToggleRegions}
         />
       </>
     );

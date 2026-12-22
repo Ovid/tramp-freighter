@@ -29,16 +29,18 @@ import styles from './CameraControls.module.css';
 
 /**
  * @param {object} props
- * @param {{boundaryVisible: boolean}} props.cameraState
+ * @param {{boundaryVisible: boolean, regionsVisible: boolean}} props.cameraState
  * @param {() => void} props.onZoomIn
  * @param {() => void} props.onZoomOut
  * @param {() => void} props.onToggleBoundary
+ * @param {() => void} props.onToggleRegions
  */
 export function CameraControls({
   cameraState,
   onZoomIn,
   onZoomOut,
   onToggleBoundary,
+  onToggleRegions,
 }) {
   const game = useGame();
   const t = useT();
@@ -128,6 +130,7 @@ export function CameraControls({
             showAntimatter: antimatter,
             showJumpWarnings: jumpWarningsEnabled,
             showBoundary: cameraState.boundaryVisible,
+            showRegions: cameraState.regionsVisible,
           }}
           onToggle={(key) => {
             /** @type {Record<string, (() => void) | undefined>} */
@@ -135,6 +138,7 @@ export function CameraControls({
               showAntimatter: toggleAntimatter,
               showJumpWarnings: toggleJumpWarnings,
               showBoundary: onToggleBoundary,
+              showRegions: onToggleRegions,
             };
             handlers[key]?.();
           }}
@@ -214,6 +218,20 @@ export function CameraControls({
                 checked={cameraState.boundaryVisible}
                 onChange={onToggleBoundary}
                 aria-label={t('navigation.cameraControls.boundary')}
+              />
+              <span className={styles.settingsToggleSlider} />
+            </label>
+
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.regions')}
+              </span>
+              <input
+                type="checkbox"
+                className={styles.settingsToggleInput}
+                checked={cameraState.regionsVisible}
+                onChange={onToggleRegions}
+                aria-label={t('navigation.cameraControls.regions')}
               />
               <span className={styles.settingsToggleSlider} />
             </label>

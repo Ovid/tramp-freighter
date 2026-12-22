@@ -21,10 +21,11 @@ describe('starmap UI in French', () => {
   it('CameraControls', () => {
     renderFrench(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         onZoomIn={() => {}}
         onZoomOut={() => {}}
         onToggleBoundary={() => {}}
+        onToggleRegions={() => {}}
       />
     );
     fireEvent.click(

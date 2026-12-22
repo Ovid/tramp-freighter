@@ -21,10 +21,11 @@ describe('CameraControls mobile/desktop switch', () => {
     const { container } = render(
       <MobileProvider isMobile={true}>
         <CameraControls
-          cameraState={{ boundaryVisible: false }}
+          cameraState={{ boundaryVisible: false, regionsVisible: false }}
           onZoomIn={() => {}}
           onZoomOut={() => {}}
           onToggleBoundary={() => {}}
+          onToggleRegions={() => {}}
         />
       </MobileProvider>
     );
@@ -38,10 +39,11 @@ describe('CameraControls mobile/desktop switch', () => {
     const { container } = render(
       <MobileProvider isMobile={false}>
         <CameraControls
-          cameraState={{ boundaryVisible: false }}
+          cameraState={{ boundaryVisible: false, regionsVisible: false }}
           onZoomIn={() => {}}
           onZoomOut={() => {}}
           onToggleBoundary={() => {}}
+          onToggleRegions={() => {}}
         />
       </MobileProvider>
     );

@@ -10,6 +10,7 @@ const FR = {
   'navigation.cameraControls.settings': 'Réglages',
   'navigation.cameraControls.starRotation': 'Rotation des étoiles',
   'navigation.cameraControls.boundary': 'Limite',
+  'navigation.cameraControls.regions': 'Régions',
   'navigation.cameraControls.antimatter': 'Antimatière',
   'navigation.cameraControls.jumpWarnings': 'Alertes de saut',
   'navigation.cameraControls.findStar': 'Trouver une étoile',

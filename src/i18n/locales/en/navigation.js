@@ -10,6 +10,7 @@ export default {
   'navigation.cameraControls.settings': 'Settings',
   'navigation.cameraControls.starRotation': 'Star Rotation',
   'navigation.cameraControls.boundary': 'Boundary',
+  'navigation.cameraControls.regions': 'Regions',
   'navigation.cameraControls.antimatter': 'Antimatter',
   'navigation.cameraControls.jumpWarnings': 'Jump Warnings',
   'navigation.cameraControls.findStar': 'Find Star',
