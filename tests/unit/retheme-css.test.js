@@ -165,3 +165,20 @@ it('the achievements and settings buttons take the accent border on hover', () =
     )
   ).toMatch(/border-color:\s*var\(--border-emphasis\)/);
 });
+
+it('the shared modal frame matches the panels', () => {
+  const dialog = rule(
+    'src/components/styles/modal.module.css',
+    ':where(.modal-dialog)'
+  );
+  expect(dialog).toMatch(/background-color:\s*var\(--bg-panel\)/);
+  expect(dialog).toMatch(
+    /border:\s*var\(--panel-border-width\) solid var\(--border-primary\)/
+  );
+});
+
+it('the crash message uses no colours from the old theme', () => {
+  expect(read('src/components/ErrorBoundary.module.css')).not.toMatch(
+    /#[0-9a-f]{3,6}\b/i
+  );
+});
