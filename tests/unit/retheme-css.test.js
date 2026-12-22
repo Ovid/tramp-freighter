@@ -183,3 +183,17 @@ it('the crash message uses no colours from the old theme', () => {
     /#[0-9a-f]{3,6}\b/i
   );
 });
+
+it('no stylesheet keeps the old cyan', () => {
+  const cyan = readdirSync('src', { recursive: true })
+    .filter((name) => name.endsWith('.css'))
+    .filter((name) => /#00ccff/i.test(read(`src/${name}`)));
+  expect(cyan).toEqual([]);
+});
+
+// Otherwise the browser draws sliders in its own blue
+it('native controls take their colour from the palette', () => {
+  expect(rule('css/base.css', 'body')).toMatch(
+    /accent-color:\s*var\(--fill-primary\)/
+  );
+});

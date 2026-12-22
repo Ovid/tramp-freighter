@@ -129,7 +129,7 @@
 }
 
 .upgrade-effects-list li {
-  color: #00ccff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   padding: 3px 0;
   padding-left: 15px;
@@ -206,7 +206,7 @@
 }
 
 .upgrade-effect-item {
-  color: #00ccff;
+  color: var(--color-text);
   font-size: var(--font-size-large);
   padding: 4px 0;
 }

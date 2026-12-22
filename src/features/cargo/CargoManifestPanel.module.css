@@ -116,7 +116,7 @@
 }
 
 .cargo-manifest-detail .detail-value {
-  color: #00ccff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
