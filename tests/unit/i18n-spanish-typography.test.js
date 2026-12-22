@@ -1,7 +1,8 @@
-import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
 import ES from '@i18n/locales/es/index.js';
+
+import { shownTexts } from '../message-texts.js';
 
 /**
  * Spanish typography in every Spanish message: opening ¿ and ¡, “quotes” with
@@ -9,28 +10,6 @@ import ES from '@i18n/locales/es/index.js';
  * comma, and a no-break space before %. Checked on the message's literal
  * text, so ICU syntax such as {d, number, ::.0} is not mistaken for text.
  */
-
-// The parser's element type for literal text
-const LITERAL = 0;
-
-/** Every text a message can show: one per option, a placeholder as 0 */
-function texts(elements) {
-  let out = [''];
-  for (const el of elements) {
-    const parts =
-      el.type === LITERAL
-        ? [el.value]
-        : el.options
-          ? Object.values(el.options).flatMap((o) => texts(o.value))
-          : ['0'];
-    // Each option once is enough; every combination would grow without bound
-    out =
-      parts.length === 1
-        ? out.map((text) => text + parts[0])
-        : parts.map((part) => out[0] + part);
-  }
-  return out;
-}
 
 const count = (text, char) => text.split(char).length - 1;
 
@@ -50,11 +29,7 @@ const RULES = [
 
 /** Spanish problems in one message, as readable descriptions */
 export function typographyProblems(message) {
-  const all = texts(
-    new IntlMessageFormat(message, 'es', undefined, {
-      ignoreTag: true,
-    }).getAst()
-  );
+  const all = shownTexts(message, 'es');
   return RULES.filter(([broken]) => all.some(broken)).map(
     ([, problem]) => problem
   );
@@ -77,6 +52,12 @@ describe('Spanish typography', () => {
     expect(typographyProblems('{a, select, x {Sí?} other {¿Sí?}}')).toEqual([
       'unpaired ¿ ?',
     ]);
+    // Each option of an earlier choice counts, not only its first
+    expect(
+      typographyProblems(
+        '{a, select, x {Sí} other {Sí?}} {b, select, y {no} other {ni}}'
+      )
+    ).toEqual(['unpaired ¿ ?']);
     expect(
       typographyProblems('“¿Listo?” {n, number, ::.0}\u00a0% y 2,3…')
     ).toEqual([]);
