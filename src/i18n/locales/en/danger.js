@@ -121,7 +121,7 @@ export default {
     '{severity, select, routine {Routine} moderate {Moderate} urgent {Urgent} critical {Critical} other {Unknown}}',
   'danger.distress.typeLabel': 'Emergency Type:',
   'danger.distress.callType':
-    '{type, select, mechanical {Mechanical Failure} medical {Medical Emergency} pirate {Pirate Attack} navigation {Navigation Failure} general {General Distress} other {Unknown Emergency}}',
+    '{type, select, civilian_distress {General Distress} other {Unknown Emergency}}',
   'danger.distress.transmissionLabel': 'Transmission:',
   'danger.distress.vesselTypeLabel': 'Vessel Type:',
   'danger.distress.vesselType': 'Civilian Transport',

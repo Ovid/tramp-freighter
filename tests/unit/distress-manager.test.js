@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, outcomeText } from '../test-utils.js';
 import { DISTRESS_CONFIG } from '@game/constants/danger.js';
+import { LOCALES, translatorFor } from '@i18n/index.js';
 
 describe('DistressManager', () => {
   let gsm;
@@ -44,6 +45,15 @@ describe('DistressManager', () => {
       const result = gsm.checkDistressCall();
 
       expect(result.type).toBe('civilian_distress');
+    });
+
+    it.each(Object.keys(LOCALES))('has a name for its type in %s', (lang) => {
+      const t = translatorFor(lang);
+      const { type } = gsm.distressManager.buildDistressCall();
+
+      expect(t('danger.distress.callType', { type })).not.toBe(
+        t('danger.distress.callType', { type: 'no such type' })
+      );
     });
 
     it('returns object with all three options: respond, ignore, loot', () => {

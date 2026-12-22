@@ -87,9 +87,8 @@ export function DistressCallPanel({ distressCall, onChoice }) {
     cancel: handleCancel,
   } = useOptionChoice(onChoice);
 
-  // Determine distress call severity and type for display
+  // Determine distress call severity for display
   const severity = 'moderate';
-  const callType = distressCall.type || 'general';
   const severityColor = getDistressSeverityColor(severity);
 
   return (
@@ -133,7 +132,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     {t('danger.distress.typeLabel')}
                   </span>
                   <span className={styles.typeValue}>
-                    {t('danger.distress.callType', { type: callType })}
+                    {t('danger.distress.callType', { type: distressCall.type })}
                   </span>
                 </div>
               </div>

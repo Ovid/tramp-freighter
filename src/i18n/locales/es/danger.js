@@ -131,7 +131,7 @@ const ES = {
     '{severity, select, routine {Rutinaria} moderate {Moderada} urgent {Urgente} critical {Crítica} other {Desconocida}}',
   'danger.distress.typeLabel': 'Tipo:',
   'danger.distress.callType':
-    '{type, select, mechanical {Fallo mecánico} medical {Emergencia médica} pirate {Ataque pirata} navigation {Fallo de navegación} general {Socorro general} other {Emergencia desconocida}}',
+    '{type, select, civilian_distress {Socorro general} other {Emergencia desconocida}}',
   'danger.distress.transmissionLabel': 'Transmisión:',
   'danger.distress.vesselTypeLabel': 'Tipo de nave:',
   'danger.distress.vesselType': 'Transporte civil',

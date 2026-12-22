@@ -541,17 +541,3 @@ vary the cast, and can be changed.
   with an oxygen mask hanging loose around their neck. Pleading, desperate
   expression, leaning toward the camera. A damaged cockpit with flashing
   emergency lighting and drifting smoke behind them.
-
----
-
-## Inconsistencies Found
-
-This came up while writing this brief. It is not fixed here because a UAT run
-is in progress.
-
-1. **Distress calls always show "Unknown Emergency".** `distress.js` creates
-   calls with `type: 'civilian_distress'`, but `formatCallType()` in
-   `DistressCallPanel.jsx` only recognises `mechanical`, `medical`, `pirate`,
-   `navigation` and `general`. So the "Type" field always falls through to
-   `'Unknown Emergency'`. Those five types are never generated, which is why
-   this brief has a single distress portrait.
