@@ -13,14 +13,16 @@ const boxArb = fc
     h: fc.integer({ min: 1, max: 30 }),
     depth: fc.integer({ min: 1, max: 1000 }),
     pinned: fc.boolean(),
+    reachable: fc.boolean(),
   })
-  .map(({ x0, y0, w, h, depth, pinned }) => ({
+  .map(({ x0, y0, w, h, depth, pinned, reachable }) => ({
     x0,
     y0,
     x1: x0 + w,
     y1: y0 + h,
     depth,
     pinned,
+    reachable,
     visible: false,
   }));
 

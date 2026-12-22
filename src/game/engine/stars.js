@@ -441,7 +441,7 @@ const _labelBoxes = [];
 /**
  * Keep labels a fixed height on screen, fade them with distance, hide those
  * so close to the camera that they would cover the wormhole lanes, and hide
- * those that would overlap a nearer or pinned label (see declutterLabels).
+ * those that would overlap a label with a better claim (see declutterLabels).
  * @param {StarObject[]} stars - Array of star objects
  * @param {THREE.PerspectiveCamera} camera - The camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
@@ -502,6 +502,7 @@ export function updateLabels(
       y1: 0,
       depth: 0,
       pinned: false,
+      reachable: star.data.r === 1,
       visible: false,
     });
     box.x0 = sx - halfWidthPx + inset;

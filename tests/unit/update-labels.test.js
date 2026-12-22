@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { updateLabels } from '../../src/game/engine/stars.js';
 import { LABEL_CONFIG, STARMAP_CONFIG } from '../../src/game/render-config.js';
 
-function labelledStar(z) {
+function labelledStar(z, r = 1) {
   return {
+    data: { r },
     position: new THREE.Vector3(0, 0, z),
     label: {
       visible: true,
@@ -58,6 +59,14 @@ describe('updateLabels', () => {
     updateLabels([far, near], camera, unitsPerPx, viewport);
     expect(near.label.visible).toBe(true);
     expect(far.label.visible).toBe(false);
+  });
+
+  it('shows a reachable star over a nearer unreachable one', () => {
+    const near = labelledStar(-LABEL_CONFIG.nearDistance, 0);
+    const far = labelledStar(-LABEL_CONFIG.farDistance);
+    updateLabels([near, far], camera, unitsPerPx, viewport);
+    expect(far.label.visible).toBe(true);
+    expect(near.label.visible).toBe(false);
   });
 
   it('a pinned label shows even behind a nearer overlapping one', () => {

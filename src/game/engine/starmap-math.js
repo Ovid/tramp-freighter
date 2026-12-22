@@ -69,7 +69,7 @@ export function pxToSpriteScale(px, fovDeg, viewportHeightPx) {
 
 /**
  * A label's screen rect; declutterLabels writes `visible`.
- * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, visible: boolean}} LabelRect
+ * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, reachable: boolean, visible: boolean}} LabelRect
  */
 
 // Reused so per-frame decluttering doesn't allocate
@@ -81,7 +81,11 @@ const _kept = [];
  * @param {LabelRect} b
  */
 function byClaimOrder(a, b) {
-  return Number(b.pinned) - Number(a.pinned) || a.depth - b.depth;
+  return (
+    Number(b.pinned) - Number(a.pinned) ||
+    Number(b.reachable) - Number(a.reachable) ||
+    a.depth - b.depth
+  );
 }
 
 /** @param {LabelRect} b */
@@ -94,9 +98,9 @@ function overlapsKept(b) {
 
 /**
  * Fixed-size labels can't all fit in a dense view, so a label is hidden
- * when it overlaps one already shown. Pinned labels claim space first,
- * then nearer ones. Boxes are screen rects {x0, y0, x1, y1, depth, pinned};
- * `visible` is written on each. Sorts `boxes` in place.
+ * when it overlaps one already shown. Pinned labels claim space first, then
+ * those of stars the player can reach (or Proxima would hide Alpha Centauri),
+ * then nearer ones. `visible` is written on each box. Sorts `boxes` in place.
  * ponytail: O(n²) overlap scan; fine for ~100 labels, use a grid if that grows.
  *
  * @param {LabelRect[]} boxes
