@@ -346,6 +346,7 @@ export interface Preferences {
   /** Degrees per second; null until the player picks one */
   autoRotationSpeed: number | null;
   restrictedExplained: boolean;
+  regionsVisible: boolean;
 }
 
 export interface GameState {

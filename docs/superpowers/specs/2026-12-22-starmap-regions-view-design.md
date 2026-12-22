@@ -12,7 +12,9 @@ Sol" means clicking stars to find where one region ends and the next begins.
 
 ## What Ovid decided
 
-- The cue is **on demand**, not always on.
+- The cue is **on demand**, not always on. *Changed 2026-12-22, after seeing
+  it in the game:* it is on by default, because nothing on the map
+  hinted that the view existed. The toggle turns it off.
 - It is for **route planning**.
 - It is a **Regions view that shows every region at once** (approach 2
   below).
@@ -40,8 +42,8 @@ region on every star selection (not on demand).
 ## Design
 
 **The switch.** A "Regions" toggle beside the existing map toggles, in the
-desktop map settings and the mobile toolbar. Off when the game starts. Not
-saved, like the Boundary toggle *(my call)*.
+desktop map settings and the mobile toolbar. On in a new game, and
+saved with the game as the `regionsVisible` preference, like Jump Warnings.
 
 **While it is on:**
 
@@ -80,7 +82,6 @@ with the other map colours.
 ## Non-goals
 
 - Spotlighting one region (approach 3; later if wanted).
-- Remembering the toggle between sessions.
 - Any change to region membership, prices, or the system info panel.
 - Hulls, shells, or tinted volumes.
 

@@ -90,7 +90,6 @@ export const StarMapCanvas = forwardRef(
     const locale = useLocale();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
-    const [regionsVisible, setRegionsVisible] = useState(false);
     // Rethrows a frame's error during render so the ErrorBoundary catches it
     const [, setFrameError] = useState(null);
 
@@ -108,6 +107,12 @@ export const StarMapCanvas = forwardRef(
     const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
     const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
     const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+    const { regionsVisible } = preferences;
+    // The scene is built once, so its first colouring reads this through a ref
+    const regionsVisibleRef = useRef(regionsVisible);
+    useLayoutEffect(() => {
+      regionsVisibleRef.current = regionsVisible;
+    }, [regionsVisible]);
     // The animation loop is set up once, so it reads the latest preference via a ref
     const autoRotationPrefRef = useRef(preferences.autoRotationSpeed);
     useLayoutEffect(() => {
@@ -162,6 +167,12 @@ export const StarMapCanvas = forwardRef(
       regionsVisible,
       game,
     ]);
+
+    useEffect(() => {
+      if (sceneRef.current) {
+        setLabelRegionTints(sceneRef.current.stars, regionsVisible);
+      }
+    }, [regionsVisible]);
 
     // Labels are canvas textures drawn once; a language switch redraws them
     useEffect(() => {
@@ -382,7 +393,8 @@ export const StarMapCanvas = forwardRef(
           selection,
         };
         // The colour effect ran before this scene existed, so colour now
-        updateConnectionColors(game);
+        updateConnectionColors(game, regionsVisibleRef.current);
+        setLabelRegionTints(stars, regionsVisibleRef.current);
 
         // Set up starmap interaction methods for context
         /** @param {number} systemId */
@@ -552,9 +564,7 @@ export const StarMapCanvas = forwardRef(
     };
 
     const handleToggleRegions = () => {
-      const next = !regionsVisible;
-      setRegionsVisible(next);
-      if (sceneRef.current) setLabelRegionTints(sceneRef.current.stars, next);
+      game.setPreference('regionsVisible', !regionsVisible);
     };
 
     // Keyboard camera controls: arrow keys rotate, +/- zoom

@@ -284,7 +284,8 @@
   "DEFAULT_PREFERENCES": {
     "jumpWarningsEnabled": true,
     "autoRotationSpeed": null,
-    "restrictedExplained": false
+    "restrictedExplained": false,
+    "regionsVisible": true
   },
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,

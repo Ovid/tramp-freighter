@@ -56,10 +56,11 @@ describe('StarMapCanvas Regions toggle', () => {
   });
 
   const canvasElement = (props) => <StarMapCanvas {...props} />;
-  const renderCanvas = () =>
+  const renderCanvas = (game = createRealGame()) =>
     render(canvasElement(), {
-      wrapper: createWrapper(createRealGame(), { starmap: noopStarmap }),
+      wrapper: createWrapper(game, { starmap: noopStarmap }),
     });
+  const legend = () => screen.queryByRole('list', { name: 'Regions' });
   const labelColor = (id) =>
     initScene.mock.results
       .at(-1)
@@ -72,25 +73,47 @@ describe('StarMapCanvas Regions toggle', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Regions' }));
   };
 
-  it('turning Regions on tints labels and recolours lanes; off undoes both', () => {
+  it('opens with Regions on: labels tinted, lanes recoloured, legend shown', () => {
     renderCanvas();
-    clickRegions();
     expect(labelColor(SOL_ID)).toBe(VISUAL_CONFIG.regionTints.sol_sphere);
     expect(labelColor(OUTER_REACH_ID)).toBe(LABEL_CONFIG.untinted);
     expect(updateSpy.mock.lastCall[1]).toBe(true);
+    expect(legend()).toBeTruthy();
+  });
+
+  it('turning Regions off undoes the tints; on brings them back', () => {
+    renderCanvas();
+    clickRegions();
+    expect(labelColor(SOL_ID)).toBe(LABEL_CONFIG.untinted);
+    expect(updateSpy.mock.lastCall[1]).toBe(false);
 
     clickRegions();
+    expect(labelColor(SOL_ID)).toBe(VISUAL_CONFIG.regionTints.sol_sphere);
+    expect(updateSpy.mock.lastCall[1]).toBe(true);
+  });
+
+  it('stays off after the game is saved and loaded again', () => {
+    const game = createRealGame();
+    renderCanvas(game);
+    clickRegions();
+    game.saveGame();
+    cleanup();
+
+    const reloaded = createRealGame();
+    reloaded.loadGame();
+    renderCanvas(reloaded);
+    expect(legend()).toBeNull();
     expect(labelColor(SOL_ID)).toBe(LABEL_CONFIG.untinted);
     expect(updateSpy.mock.lastCall[1]).toBe(false);
   });
 
   it('shows the legend only while Regions is on and the map is shown', () => {
-    const legend = () => screen.queryByRole('list', { name: 'Regions' });
     const { rerender } = renderCanvas();
-    expect(legend()).toBeNull();
-    clickRegions();
-    expect(legend()).toBeTruthy();
     rerender(canvasElement({ hidden: true }));
+    expect(legend()).toBeNull();
+    rerender(canvasElement({ hidden: false }));
+    expect(legend()).toBeTruthy();
+    clickRegions();
     expect(legend()).toBeNull();
   });
 });

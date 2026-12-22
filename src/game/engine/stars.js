@@ -181,6 +181,7 @@ export function relabelStars(stars) {
  */
 export function setLabelRegionTints(stars, on) {
   for (const star of stars) {
+    if (!star.label) continue;
     star.label.material.color.setHex(
       (on ? regionTint(star.data) : undefined) ?? LABEL_CONFIG.untinted
     );
