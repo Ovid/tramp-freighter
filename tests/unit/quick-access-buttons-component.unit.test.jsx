@@ -111,6 +111,22 @@ describe('QuickAccessButtons Component', () => {
     expect(onSystemInfo).toHaveBeenCalledTimes(1);
   });
 
+  // While docked the first click opens the map and its panel, and a second
+  // would close the panel again
+  it("ignores a double-click's second click on System Info", () => {
+    const onSystemInfo = vi.fn();
+    render(
+      <GameProvider game={game}>
+        <QuickAccessButtons onDock={() => {}} onSystemInfo={onSystemInfo} />
+      </GameProvider>
+    );
+
+    const button = screen.getByText('System Info');
+    fireEvent.click(button, { detail: 1 });
+    fireEvent.click(button, { detail: 2 });
+    expect(onSystemInfo).toHaveBeenCalledTimes(1);
+  });
+
   it('should call onDock when Dock button is clicked at system with station', () => {
     const onDock = vi.fn();
     const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
