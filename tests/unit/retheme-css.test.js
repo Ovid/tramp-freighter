@@ -105,3 +105,22 @@ it('no stylesheet keeps the old navy backgrounds', () => {
     .filter((name) => /rgba\(0, 40, 80|#1a1a2e/.test(read(`src/${name}`)));
   expect(navy).toEqual([]);
 });
+
+// It rests in the text colour, so hovering to that shows nothing
+it.each([
+  'navigation/SystemPanel',
+  'trade/TradePanel',
+  'refuel/RefuelPanel',
+  'repair/RepairPanel',
+  'finance/FinancePanel',
+  'cargo/CargoManifestPanel',
+  'missions/MissionBoardPanel',
+  'info-broker/InfoBrokerPanel',
+  'upgrades/UpgradesPanel',
+  'ship-status/ShipStatusPanel',
+  'dialogue/DialoguePanel',
+])('%s: the × takes the accent on hover', (panel) => {
+  expect(rule(`src/features/${panel}.module.css`, '.close-btn:hover')).toMatch(
+    /[^-]color:\s*var\(--color-accent\)/
+  );
+});

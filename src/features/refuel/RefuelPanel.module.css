@@ -36,7 +36,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-text);
+  color: var(--color-accent);
 }
 
 .refuel-content {
