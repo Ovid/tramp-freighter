@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import ES from '@i18n/locales/es/index.js';
 
+import { shownTexts } from '../message-texts.js';
 import { playerLineKeys } from '../player-lines.js';
 
 /**
@@ -24,6 +25,8 @@ const NOT_AGREEING = new Set([
   'los',
   'las',
   'justo',
+  'lo',
+  'poco',
   'pero',
   'ya',
 ]);
@@ -57,6 +60,13 @@ const TO_PLAYER = after([
   'usted está',
 ]);
 
+// Formal Spanish usually drops usted, leaving a verb that fits anyone, so it
+// counts only where a sentence starts with it: "¿Está listo, comandante?"
+const TO_PLAYER_FORMAL = new RegExp(
+  String.raw`(?<=^\s*|[.!?…¿¡“:]\s*)(?:está|estaba|estará|será|parece|se ve|se siente|sigue|queda|quedó)${ADVERBS}\s+(?!buena gente)(\p{L}+)|(?<=¿\s*)es${ADVERBS}\s+(\p{L}+)`,
+  'giu'
+);
+
 // "I am …", checked only in the player's own lines
 const BY_PLAYER = after(['soy', 'estoy', 'estaba', 'seré', 'me siento']);
 
@@ -74,8 +84,8 @@ const VASQUEZ = /(?<!\p{L})(?:el|la|del|al) (?:comandante )?Vasquez/giu;
 
 const agreeing = (pattern, text) =>
   [...text.matchAll(pattern)]
-    .filter(([, word]) => {
-      const lower = word.toLowerCase();
+    .filter(([, ...words]) => {
+      const lower = words.find(Boolean).toLowerCase();
       return (
         AGREEING.test(lower) && !GERUND.test(lower) && !NOT_AGREEING.has(lower)
       );
@@ -84,17 +94,21 @@ const agreeing = (pattern, text) =>
 
 /** The gendered phrases in one message; player lines also check "estoy" */
 export function playerGenderProblems(message, isPlayerLine) {
-  return [
-    ...agreeing(TO_PLAYER, message),
-    ...(isPlayerLine ? agreeing(BY_PLAYER, message) : []),
-    ...(message.match(ADDRESS) ?? []),
-    ...(message.match(VOCATIVE) ?? []),
-    ...(message.match(VASQUEZ) ?? []),
-  ];
+  const found = shownTexts(message, 'es').flatMap((text) => [
+    ...agreeing(TO_PLAYER, text),
+    ...agreeing(TO_PLAYER_FORMAL, text),
+    ...(isPlayerLine ? agreeing(BY_PLAYER, text) : []),
+    ...(text.match(ADDRESS) ?? []),
+    ...(text.match(VOCATIVE) ?? []),
+    ...(text.match(VASQUEZ) ?? []),
+  ]);
+  // The options of a choice share the text around it
+  return [...new Set(found)];
 }
 
 // Lines the heuristic flags that do not describe the player, each with why
 const ALLOWED = new Map([
+  ['narrative.jump_salvage.1', 'the container found in the wreck'],
   ['dialogue.kowalski_alpha_centauri.greeting.leave', 'Kowalski is he/him'],
   ['dialogue.tanaka_barnards.why_pavonis', 'her sister Yumi'],
   ['dialogue.yumi_delta_pavonis.greeting.findYou', 'Yumi is she/her'],
@@ -110,6 +124,13 @@ describe('Spanish never gives the player a gender', () => {
     expect(npc('Bienvenido a bordo.')).toEqual(['Bienvenido']);
     expect(npc('Me alegra verlo.')).toEqual(['verlo']);
     expect(npc('Sin problema, amigo.')).toEqual([', amigo']);
+    // The end of an option is the end of what the player reads
+    expect(
+      npc('{register, select, tu {Hola, amigo} other {Buen día}}')
+    ).toEqual([', amigo']);
+    // Formal speech usually drops usted
+    expect(npc('¿Está listo, comandante?')).toEqual(['Está listo']);
+    expect(npc('¿Es nueva por aquí?')).toEqual(['Es nueva']);
     expect(npc('Habla con la comandante Vasquez.')).toEqual([
       'la comandante Vasquez',
     ]);

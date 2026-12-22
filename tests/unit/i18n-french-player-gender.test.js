@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import FR from '@i18n/locales/fr/index.js';
 
+import { shownTexts } from '../message-texts.js';
 import { playerLineKeys } from '../player-lines.js';
 
 /**
@@ -116,15 +117,17 @@ const agreeing = (pattern, text) =>
 
 /** The gendered phrases in one message; player lines also check "je suis" */
 export function playerGenderProblems(message, isPlayerLine) {
-  return [
-    ...agreeing(TO_PLAYER, message),
-    ...(isPlayerLine ? agreeing(BY_PLAYER, message) : []),
-    ...(message.match(ABOUT_PLAYER) ?? []),
-    ...(isPlayerLine ? (message.match(ABOUT_ME) ?? []) : []),
-    ...(message.match(ADDRESS) ?? []),
-    ...(message.match(VOCATIVE) ?? []),
-    ...(message.match(TRADE) ?? []),
-  ];
+  const found = shownTexts(message, 'fr').flatMap((text) => [
+    ...agreeing(TO_PLAYER, text),
+    ...(isPlayerLine ? agreeing(BY_PLAYER, text) : []),
+    ...(text.match(ABOUT_PLAYER) ?? []),
+    ...(isPlayerLine ? (text.match(ABOUT_ME) ?? []) : []),
+    ...(text.match(ADDRESS) ?? []),
+    ...(text.match(VOCATIVE) ?? []),
+    ...(text.match(TRADE) ?? []),
+  ]);
+  // The options of a choice share the text around it
+  return [...new Set(found)];
 }
 
 // Lines the heuristic flags that do not describe the player, each with why
@@ -168,6 +171,13 @@ describe('French never gives the player a gender', () => {
     ]);
     expect(playerGenderProblems('Tu m’as surpris.', false)).toEqual([]);
     expect(playerGenderProblems('Je t’ai dit non.', false)).toEqual([]);
+    // The end of an option is the end of what the player reads
+    expect(
+      playerGenderProblems(
+        '{register, select, tu {Salut, petit} other {Bonjour}}',
+        false
+      )
+    ).toEqual([', petit']);
     // Words that do not agree pass
     expect(
       playerGenderProblems('Tu es fiable, et vous êtes là.', false)
