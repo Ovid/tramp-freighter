@@ -14,7 +14,9 @@ Sol" means clicking stars to find where one region ends and the next begins.
 
 - The cue is **on demand**, not always on. *Changed 2026-12-22, after seeing
   it in the game:* it is on by default, because nothing on the map
-  hinted that the view existed. The toggle turns it off.
+  hinted that the view existed. The toggle turns it off, and the choice is
+  saved with the game. That drops a non-goal of the first draft,
+  "Remembering the toggle between sessions".
 - It is for **route planning**.
 - It is a **Regions view that shows every region at once** (approach 2
   below).

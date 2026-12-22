@@ -90,8 +90,9 @@ export const VISUAL_CONFIG = {
     active: 0.8,
   },
   // Chosen to stay apart from each other and from the fuel colours for
-  // red-green colour-blind players too, both as solid labels and as see-through
-  // lanes; region-tint.test.js measures it.
+  // red-green colour-blind players too, both as labels at full opacity and as
+  // see-through lanes; region-tint.test.js measures it. Labels fade with
+  // distance, and no palette stays apart at LABEL_CONFIG.minOpacity.
   /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
   regionTints: {
     sol_sphere: 0x80b1f8,

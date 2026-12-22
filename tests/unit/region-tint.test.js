@@ -124,8 +124,9 @@ describe('region tints', () => {
   const { sufficient, warning, insufficient } = VISUAL_CONFIG.connectionColors;
   const FUEL = { sufficient, warning, insufficient };
 
+  // Full opacity only: a distant label fades until some pairs look alike
   it.each(Object.keys(VISION))(
-    'keeps the label tints apart from each other and from fuel colours: %s vision',
+    'keeps the near label tints apart from each other and from fuel colours: %s vision',
     (vision) => {
       expect(tooClose(TINTS, FUEL, vision)).toEqual([]);
     }
