@@ -79,4 +79,43 @@ describe('station panels fit a 375px phone', () => {
     const css = 'src/features/danger/OutcomePanel.module.css';
     expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
   });
+
+  it('Ship naming: the suggestions scroll, so Confirm stays on screen', () => {
+    const css = 'src/features/title-screen/ShipNamingDialog.module.css';
+    expect(rule(css, 'ship-name-suggestions')).toMatch(/overflow-y:\s*auto/);
+  });
+
+  it('Encounters: a value moves under its label when both do not fit', () => {
+    const inspection = 'src/features/danger/InspectionPanel.module.css';
+    expect(rule(inspection, 'inspection-severity')).toMatch(
+      /flex-wrap:\s*wrap/
+    );
+    const distress = 'src/features/danger/DistressCallPanel.module.css';
+    expect(rule(distress, 'signal-strength')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(distress, 'call-type')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('Endgame: the panel gives its padding to the statistics', () => {
+    const css = readFileSync(
+      'src/features/endgame/endgame.module.css',
+      'utf-8'
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 600px\) \{\s*\.endgame-panel \{\s*padding: 40px 16px;/
+    );
+  });
+
+  it('Epilogue: a statistic wraps and the panel can shrink to the phone', () => {
+    const css = 'src/features/endgame/Epilogue.module.css';
+    expect(rule(css, 'epilogue-panel')).toMatch(/min-width:\s*0/);
+    expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('End credits: a role moves under its name', () => {
+    const phone = readFileSync(
+      'src/features/endgame/EndCredits.module.css',
+      'utf-8'
+    ).split('@media (max-width: 600px)')[1];
+    expect(phone).toMatch(/\.credits-cast-row \{\s*flex-wrap: wrap;/);
+  });
 });

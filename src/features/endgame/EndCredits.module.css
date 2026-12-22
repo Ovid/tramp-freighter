@@ -169,3 +169,29 @@
   color: var(--color-text);
   border-color: rgba(255, 255, 255, 0.6);
 }
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  .credits-scroll {
+    padding: 40px 16px;
+  }
+
+  .credits-cast-row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
+
+  .credits-cast-name {
+    white-space: normal;
+  }
+
+  /* A leader can't join a name to a role on the next line */
+  .credits-cast-dots {
+    display: none;
+  }
+
+  .credits-cast-role {
+    margin-left: auto;
+  }
+}
