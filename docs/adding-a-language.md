@@ -1,10 +1,10 @@
 # Adding a language
 
 What it takes to add a language to the game: the steps, the rules a translation
-must follow, the code that assumes English or French, and what each planned
+must follow, the code that assumes something about the language, and what each planned
 language needs beyond that.
 
-English and French ship today. Spanish, Japanese, Chinese, German, and Georgian
+English, French, and Spanish ship today. Japanese, Chinese, German, and Georgian
 are planned. Why the system works this way is in
 `docs/plans/2026-12-15-i18n-design.md`.
 
@@ -46,18 +46,20 @@ messages are dialogue.
 Settle these before translating. Changing one later means rereading the whole
 catalog.
 
-| Decision | Notes | French chose |
-|---|---|---|
-| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser. | `fr` |
-| Its name in the picker | In the language itself | Français |
-| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character |
-| How narration and the interface address the player | One form everywhere | *vous* |
-| The player's gender | The game never states one, so no line may imply one | Reworded to avoid agreement |
-| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender; where the word for "Captain" has one, decide how to write the title. | Repeats the name: "Vasquez se penche vers vous" |
-| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" |
-| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" |
-| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` |
-| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces |
+| Decision | Notes | French chose | Spanish chose |
+|---|---|---|---|
+| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser. | `fr` | `es` |
+| Its name in the picker | In the language itself | Français | Español |
+| Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain |
+| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French |
+| How narration and the interface address the player | One form everywhere | *vous* | *tú* |
+| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* |
+| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine |
+| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject |
+| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" |
+| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" |
+| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, ¿ ¡, a no-break space before `%` |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
 sign, generated passenger names, the default ship name, and Dev Admin's labels.
@@ -68,7 +70,7 @@ will appear in Latin letters inside Japanese, Chinese, or Georgian sentences.
 
 ## 3. Steps
 
-`es` stands for the new code throughout. Work on a branch: once a language is in
+`de` stands for the new code throughout. Work on a branch: once a language is in
 `LOCALES`, every player sees it in the picker, and anyone whose browser prefers
 it starts in it.
 
@@ -80,10 +82,10 @@ it starts in it.
 
    ```js
    /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
-   const ES = {
-     'common.ok': 'Aceptar',
+   const DE = {
+     'common.ok': 'OK',
    };
-   export default ES;
+   export default DE;
    ```
 
 2. **Register it in `src/i18n/index.js`**: import the catalog, add it to
@@ -91,11 +93,11 @@ it starts in it.
    `CATALOGS`. The picker, `<html lang>`, browser detection, and validation all
    read `LOCALES`.
 3. **Add it to the build in `vite.config.js`**: put
-   `./src/i18n/locales/es/index.js` in the `locales` chunk. With two languages
-   that chunk is about 516 kB (146 kB gzipped), and each language adds roughly
-   half of that. A third will pass `chunkSizeWarningLimit` (700) and the build
-   will warn. Raise the limit, or decide then to load languages on demand,
-   which means making startup and `setLocale()` wait for a download.
+   `./src/i18n/locales/de/index.js` in the `locales` chunk. With three languages
+   that chunk is about 772 kB (220 kB gzipped), and each language adds roughly
+   250 kB. A fourth will pass `chunkSizeWarningLimit` (850) and the build will
+   warn. Raise the limit, or decide then to load languages on demand, which
+   means making startup and `setLocale()` wait for a download.
 
 ### Prepare the code and tests
 
@@ -103,8 +105,8 @@ it starts in it.
    [section 5](#5-code-that-depends-on-the-language) and the language's part of
    [section 7](#7-what-each-planned-language-needs).
 5. **Extend the tests**: see [section 6](#6-tests). Do this before translating.
-   Some checks name French only, so until then a missing key, a broken
-   placeholder, or a syntax error in the new language fails nothing.
+   Syntax, placeholders, and completeness are checked as soon as the language is
+   in `LOCALES`; its typography, its glossary, and its grammar are not.
 
 ### Translate
 
@@ -115,11 +117,11 @@ it starts in it.
    then dialogue, one character at a time.
 7. **List what is left.** This prints missing keys, and keys whose text is still
    the English. No test catches a message copied from English and left there.
-   Some are right: French has about 190, mostly star names, personal names, and
-   format-only messages.
+   Some are right: French and Spanish have about 200 each, mostly star names,
+   personal names, and format-only messages.
 
    ```bash
-   LANG_CODE=es node --input-type=module -e "
+   LANG_CODE=de node --input-type=module -e "
    const load = async (l) =>
      (await import(process.cwd() + '/src/i18n/locales/' + l + '/index.js')).default;
    const [en, tr] = [await load('en'), await load(process.env.LANG_CODE)];
@@ -149,7 +151,8 @@ it starts in it.
 
     Record English text, missing letters, and overflow. English text on screen is
     a gap in a test, so fix the test too. Fix overflow with flexible widths and
-    wrapping, never smaller fonts.
+    wrapping, or a shorter label, never smaller fonts. Two labels have little
+    room at 375 px: `hud.mobile.fuel` and `hud.shipStatus.lifeSupport`.
 11. **Check the production build** (`npm run build && npm run preview`): the
     content security policy exists only there, and it blocks any font not served
     from the game's own origin.
@@ -176,6 +179,9 @@ From then on, every new or changed English message needs that language too.
 - **Use the plural categories the language has**, whatever the English uses.
   Japanese and Chinese have only `other`. A `=0` or `=1` option is an exact
   number, not a category.
+- **Give a count a plural even where the English has none.** English "need 1"
+  is right, but Spanish needs "hace falta 1" and "hacen falta 2". Check every
+  message with a number in it.
 - **`'` is an escape before `{`, `}`, `<`, or `>`**: `l'{name}` prints
   `l{name}`. Use `’`.
 - **Let ICU format numbers**: `{amount, number}`, `{distance, number, ::.0}`.
@@ -201,7 +207,13 @@ on it will be wrong for some names.
 
 Put the name where it stays in its basic form, usually after a noun that takes
 the grammar: French writes "le système {system}" rather than "à {system}". The
-same goes for `{npc}`, `{good}`, `{station}`, and `{destination}`.
+same goes for `{npc}`, `{good}`, `{station}`, and `{destination}`. A translated
+title makes this true of people too: Spanish needs an article for "Padre
+Okonkwo" but not for "Wei Chen".
+
+A participle or adjective next to `{good}` has to agree with a noun of unknown
+gender and number. Use a noun instead: "precio de compra: {price}", not
+"comprado a {price}".
 
 ### Form of address
 
@@ -222,6 +234,10 @@ language that draws the line in the same place can use the same options (`tu
 {Hola, ¿cómo estás?} other {¿Cómo está?}`). If a character should be familiar in
 one language and formal in another, or a language needs more than two levels, the
 data must become per-language; do that before translating dialogue.
+
+Don't take the French as the list of lines that need a `select`. A language that
+marks address in more verb forms needs one in lines where French could do
+without.
 
 Only these lines get the parameters. Using them anywhere else throws when the
 line is shown, which can crash the screen or reject a good save.
@@ -309,22 +325,19 @@ look for:
 
 | Test | Change |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Checks syntax, placeholders, completeness, and the type comment **for French only**. Run the French cases for every language except English. |
+| `tests/unit/i18n-family-address.test.js` | If the language uses `register`, add its quote marks and its familiar and formal words to `ADDRESS`. It checks familiar speech at the family tier, and formal speech below it from NPCs who are formal. |
 | `tests/unit/i18n-core.test.js` | Uses `de-DE` as a language the game doesn't have, in two tests. Adding German breaks both; use another code. |
-| `tests/unit/save-text-free.test.js` | Compares a French save with an English one. Compare every language. |
 
 ### Write these for the language
 
-French has a test for each kind of mistake it kept making. Write the ones that
-apply, before translating:
+French and Spanish have a test for each kind of mistake their translations made.
+Write the ones that apply, before translating:
 
-| French test | For the new language |
+| Tests to copy | For the new language |
 |---|---|
-| `tests/unit/i18n-french-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
-| `tests/unit/i18n-french-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. |
-| `tests/unit/i18n-french-star-names.test.js` | No English star name in prose where the map has a translated one. Easy to run for every language. |
-| `tests/unit/i18n-french-player-gender.test.js` | No line gives the player a gender. Needed for Spanish and German. |
-| `tests/unit/i18n-french-family-tu.test.js` | No formal address at the family tier. Needed if the language uses `register`. |
+| `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
+| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. |
+| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. The Spanish one covers Vasquez too. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
 text from the catalog. That holds for any language, so don't copy them. Test
@@ -334,11 +347,17 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, and that the folders match `LOCALES` |
+| `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
+| `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
 | `tests/unit/i18n-with-params.test.js` | How a conversation shares its form of address |
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
+
+The first three read `LOCALES`, the first two through `tests/translations.js`, so
+they need no change.
 
 `tests/setup.js` puts every test in English to start with. Call `setLocale()` in
 a test to change it.
@@ -350,26 +369,10 @@ the decision in section 2.
 
 | | Plurals | 12345.6 | Main work |
 |---|---|---|---|
-| Spanish | `one`, `many`, `other` | 12.345,6 | Gender |
 | German | `one`, `other` | 12.345,6 | Length, cases, capitals |
 | Georgian | `one`, `other` | 12 345,6 | Font, no capitals, cases |
 | Japanese | `other` | 12,345.6 | Font, politeness, line breaks, typing |
 | Chinese | `other` | 12,345.6 | Font, script choice, lists, typing |
-
-Spanish is the closest to French and needs no code change beyond registering it.
-It is the one to do first: it will turn the French-only tests into tests for any
-language, which the other four then use.
-
-### Spanish (`es`)
-
-- `many` is for whole millions. `other` covers it, so leaving it out is safe.
-- Four-digit numbers have no separator (`1234`, but `12.345`). That is correct.
-- Decide on neutral Latin American or European Spanish (*ustedes* or *vosotros*,
-  and vocabulary). The code is `es` either way.
-- Form of address: *tú* and *usted* fit the French data. Check each character.
-- Gender: adjectives and participles agree with the player and with the speaking
-  character, as in French.
-- Typography: `¿` and `¡`, and one style of quote marks (« » or “ ”).
 
 ### German (`de`)
 

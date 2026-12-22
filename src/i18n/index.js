@@ -1,6 +1,7 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 
 import EN from './locales/en/index.js';
+import ES from './locales/es/index.js';
 import FR from './locales/fr/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
@@ -8,13 +9,13 @@ import FR from './locales/fr/index.js';
 /** @typedef {(key: MessageKey, params?: Record<string, unknown>) => string} Translator */
 
 /** Each language named in its own language, so a player can find theirs. */
-export const LOCALES = { en: 'English', fr: 'Français' };
+export const LOCALES = { en: 'English', es: 'Español', fr: 'Français' };
 
 // Not part of the save: the language belongs to the browser, not the game
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
 
 /** @type {Record<Locale, Partial<Record<MessageKey, string>>>} */
-const CATALOGS = { en: EN, fr: FR };
+const CATALOGS = { en: EN, es: ES, fr: FR };
 
 /** @param {unknown} value @returns {value is Locale} */
 function isLocale(value) {
@@ -98,7 +99,7 @@ export function subscribe(listener) {
  * @param {Record<string, unknown>} [params]
  */
 function format(lang, key, params) {
-  // A test keeps French complete, so the English fallback is a safety net;
+  // A test keeps every translation complete, so the English fallback is a safety net;
   // English itself must have every key
   const message = CATALOGS[lang][key] ?? EN[key];
   if (message === undefined) throw new Error(`No English message: ${key}`);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import FR from '@i18n/locales/fr/index.js';
+
+import { playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no French line may give them one.
@@ -126,23 +127,6 @@ export function playerGenderProblems(message, isPlayerLine) {
   ];
 }
 
-/** Message keys of what the player says: dialogue choices, and danger replies */
-function playerLineKeys() {
-  const keys = new Set(
-    Object.keys(FR).filter((key) =>
-      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)/.test(key)
-    )
-  );
-  for (const tree of Object.values(ALL_DIALOGUE_TREES)) {
-    for (const node of Object.values(tree)) {
-      for (const choice of node.choices ?? []) {
-        if (choice.textKey) keys.add(choice.textKey);
-      }
-    }
-  }
-  return keys;
-}
-
 // Lines the heuristic flags that do not describe the player, each with why
 /** @type {Map<string, string>} */
 const ALLOWED = new Map();
@@ -194,7 +178,7 @@ describe('French never gives the player a gender', () => {
   });
 
   it('holds in every French message', () => {
-    const playerLines = playerLineKeys();
+    const playerLines = playerLineKeys(FR);
     const problems = Object.entries(FR)
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
@@ -206,7 +190,7 @@ describe('French never gives the player a gender', () => {
   });
 
   it('allows only lines that still need it', () => {
-    const playerLines = playerLineKeys();
+    const playerLines = playerLineKeys(FR);
     const stale = [...ALLOWED.keys()].filter(
       (key) =>
         !(key in FR) ||

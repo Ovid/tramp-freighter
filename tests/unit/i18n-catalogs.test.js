@@ -5,7 +5,8 @@ import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
 import EN from '@i18n/locales/en/index.js';
-import FR from '@i18n/locales/fr/index.js';
+
+import { TRANSLATIONS } from '../translations.js';
 
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
 // element with a string value names an argument or a tag
@@ -81,15 +82,36 @@ describe('catalogs', () => {
     }
   });
 
-  it('every French message parses, with the English placeholders', () => {
-    for (const [key, message] of Object.entries(FR)) {
-      expect(EN, key).toHaveProperty([key]);
-      const names = [...argumentNames(ast(message, 'fr'))];
-      const address = addressParams(key);
-      expect(names.filter((n) => !address.includes(n)).sort(), key).toEqual(
-        [...argumentNames(ast(EN[key], 'en'))].sort()
+  it('has a folder for every language, and no other', () => {
+    expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(
+      readdirSync('src/i18n/locales').sort()
+    );
+  });
+
+  describe.each(Object.entries(TRANSLATIONS))('%s', (lang, catalog) => {
+    it('parses, with the English placeholders', () => {
+      for (const [key, message] of Object.entries(catalog)) {
+        expect(EN, key).toHaveProperty([key]);
+        const names = [...argumentNames(ast(message, lang))];
+        const address = addressParams(key);
+        expect(names.filter((n) => !address.includes(n)).sort(), key).toEqual(
+          [...argumentNames(ast(EN[key], 'en'))].sort()
+        );
+      }
+    });
+
+    it('has every English key', () => {
+      expect(Object.keys(EN).filter((key) => !(key in catalog))).toEqual([]);
+    });
+
+    it('types every file, so tsc names a misspelled key', () => {
+      const dir = `src/i18n/locales/${lang}`;
+      const type = `/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst ${lang.toUpperCase()} = {`;
+      const untyped = readdirSync(dir).filter(
+        (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
       );
-    }
+      expect(untyped).toEqual([]);
+    });
   });
 
   it('allows a form of address only where the game supplies it', () => {
@@ -102,20 +124,6 @@ describe('catalogs', () => {
     expect(addressParams('game.mission.cole.accept')).toEqual([]);
     expect(addressParams('npc.liu_wolf359.role')).toEqual([]);
     expect(addressParams('common.ok')).toEqual([]);
-  });
-
-  it('types every French file, so tsc names a misspelled key', () => {
-    const dir = 'src/i18n/locales/fr';
-    const type =
-      "/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst FR = {";
-    const untyped = readdirSync(dir).filter(
-      (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
-    );
-    expect(untyped).toEqual([]);
-  });
-
-  it('French has every English key', () => {
-    expect(Object.keys(EN).filter((key) => !(key in FR))).toEqual([]);
   });
 
   it('has no English message that nothing uses', () => {

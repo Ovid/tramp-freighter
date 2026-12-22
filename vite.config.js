@@ -48,9 +48,9 @@ export default defineConfig({
     // Vite would inline a small asset as a data: URL, which the
     // content-security-policy plugin blocks in the build but not in dev
     assetsInlineLimit: 0,
-    // The app chunk loads once per session and is over the 500 kB default,
-    // which warned on every build; this still flags real growth
-    chunkSizeWarningLimit: 700,
+    // The app and locales chunks load once per session and are over the 500 kB
+    // default, which warned on every build; this still flags real growth
+    chunkSizeWarningLimit: 850,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -59,6 +59,7 @@ export default defineConfig({
           intl: ['intl-messageformat'],
           locales: [
             './src/i18n/locales/en/index.js',
+            './src/i18n/locales/es/index.js',
             './src/i18n/locales/fr/index.js',
           ],
         },

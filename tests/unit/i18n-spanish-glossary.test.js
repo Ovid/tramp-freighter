@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
+import { translatorFor } from '@i18n/index.js';
+import ES from '@i18n/locales/es/index.js';
+
+/**
+ * One game term, one Spanish word, so the player recognises in dialogue what
+ * the panels name. Each row is a rejected translation and the one the game
+ * uses. Vocabulary is neutral Latin American.
+ */
+const REJECTED = [
+  [/capit[aá]n(?:a|es|as)?(?!\p{L})/iu, 'comandante, which has no gender'],
+  [/(?<!\p{L})barcos?(?!\p{L})/iu, 'nave (ship)'],
+  [/(?<!\p{L})buques?(?!\p{L})/iu, 'nave (ship)'],
+  [/(?<!\p{L})fuselaje/iu, 'casco (hull)'],
+  [/cargamento de (?:trabajo|misión)/iu, 'carga de trabajos (job cargo)'],
+  [
+    /reabastec|(?<!\p{L})repost|(?<!\p{L})recarga(?:r|s)? (?:de )?combustible/iu,
+    'cargar combustible',
+  ],
+  [/(?<!\p{L})malos? tratos?(?!\p{L})/iu, 'mal negocio; mal trato is abuse'],
+  [/(?<!\p{L})peristas?(?!\p{L})/iu, 'traficante (fence)'],
+  [/(?<!\p{L})mono(?!\p{L})/iu, 'overol; a mono is a monkey'],
+  [/(?<!\p{L})apaño/iu, 'arreglo improvisado'],
+  [/profesionalidad/iu, 'profesionalismo'],
+  [/(?<!\p{L})(?:los|de|diez) espaciales(?!\p{L})/iu, 'navegantes (spacers)'],
+  [/soporte de vida/iu, 'soporte vital (life support)'],
+  [/agujeros? de lombriz/iu, 'agujero de gusano (wormhole)'],
+  [/mercanc[ií]as? (?:regulada|controlada)s?/iu, 'mercancía restringida'],
+  [/extensor de (?:rango|autonomía)/iu, 'extensor de alcance'],
+  [/(?<!\p{L})manías?(?!\p{L})/iu, 'peculiaridad (ship quirk)'],
+  [/tablero de (?:trabajos|misiones)/iu, 'tablón de trabajos (job board)'],
+  [/tasas? de (?:atraque|muelle)/iu, 'tarifa de atraque (docking fee)'],
+  [/(?<!\p{L})coste/iu, 'costo'],
+  [/(?<!\p{L})ordenador(?:es)?(?!\p{L})/iu, 'computadora'],
+  [
+    /(?<!\p{L})(?:vosotr[oa]s|os|vuestr[oa]s?)(?!\p{L})/iu,
+    'ustedes, never vosotros',
+  ],
+  [/(?<!\p{L})(?:coger|cog[ei]s?)(?!\p{L})/iu, 'tomar, which is safe anywhere'],
+];
+
+// "Estrella de Barnard" takes an article, so a bare star name cannot follow a
+// preposition or que: "a Estrella de Barnard". "El sistema {system}" can.
+const BARE_STAR_NAME =
+  /(?<!\p{L})(?:a|al|de|del|en|que|para|hacia|desde|hasta) \{(?:system|systemName|destination|giver|station)\}/iu;
+// Always Delta Pavonis, which takes no article
+const FIXED_STAR = ['endgame.postCredits.colony'];
+
+// "Jefe de estación Kowalski" takes an article too: "a Jefe de estación …"
+const BARE_NPC_NAME =
+  /(?<!\p{L})(?:a|de|en|para|con|por|sin) \{(?:npc|npcName|name)\}/iu;
+// A passenger's name, and the name of a star or a panel
+const FIXED_NPC = [
+  'mission.passenger.description',
+  'navigation.systemPanel.close',
+];
+
+const keysMatching = (pattern) =>
+  Object.keys(ES).filter((key) => pattern.test(ES[key]));
+
+describe('Spanish wording', () => {
+  it.each(REJECTED)('never uses %s: the game says %s', (pattern) => {
+    expect(keysMatching(pattern)).toEqual([]);
+  });
+
+  it('puts no bare star name after a preposition', () => {
+    expect(keysMatching(BARE_STAR_NAME)).toEqual(FIXED_STAR);
+  });
+
+  it('puts no bare NPC name after a preposition', () => {
+    expect(keysMatching(BARE_NPC_NAME).sort()).toEqual(FIXED_NPC);
+  });
+
+  it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
+    'calls a %s passenger the same on the job board and in the manifest',
+    (type) => {
+      const t = translatorFor('es');
+      expect(t('cargo.manifest.passengerType', { type })).toBe(
+        t('jobs.board.passengerType', { type })
+      );
+    }
+  );
+});
