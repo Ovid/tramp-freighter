@@ -43,6 +43,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CameraControls } from './CameraControls';
+import { RegionLegend } from './RegionLegend';
 
 import styles from './StarMapCanvas.module.css';
 
@@ -628,6 +629,7 @@ export const StarMapCanvas = forwardRef(
           aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
+        {regionsVisible && !props.hidden && <RegionLegend />}
         {/* Shown while the map is hidden too: settings, achievements and the
             language choice live here */}
         <CameraControls

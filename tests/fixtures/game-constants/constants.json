@@ -322,7 +322,7 @@
     }
   },
   "ECONOMY_CONFIG": {
-    "CREDIT_ROUNDING_EPSILON": 0.000001,
+    "CREDIT_ROUNDING_EPSILON": 1e-6,
     "MAX_COORD_DISTANCE": 21,
     "MAX_TECH_LEVEL": 10,
     "MIN_TECH_LEVEL": 1,
@@ -603,7 +603,8 @@
     "lineHeight": 1.4,
     "paddingX": 20,
     "paddingY": 10,
-    "glowBlur": 0
+    "glowBlur": 0,
+    "untinted": 16777215
   },
   "MISSION_CARGO_TYPES": {
     "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],
@@ -955,11 +956,26 @@
     ]
   },
   "REGION_TRADE": {
-    "sol_sphere": { "cheap": "medicine", "dear": "grain" },
-    "centauri_cluster": { "cheap": "grain", "dear": "electronics" },
-    "sirius_compact": { "cheap": "electronics", "dear": "medicine" },
-    "eridani_federation": { "cheap": "ore", "dear": "tritium" },
-    "outer_reach": { "cheap": "tritium", "dear": "parts" }
+    "sol_sphere": {
+      "cheap": "medicine",
+      "dear": "grain"
+    },
+    "centauri_cluster": {
+      "cheap": "grain",
+      "dear": "electronics"
+    },
+    "sirius_compact": {
+      "cheap": "electronics",
+      "dear": "medicine"
+    },
+    "eridani_federation": {
+      "cheap": "ore",
+      "dear": "tritium"
+    },
+    "outer_reach": {
+      "cheap": "tritium",
+      "dear": "parts"
+    }
   },
   "REPAIR_CONFIG": {
     "SYSTEMS": ["hull", "engine", "lifeSupport"],
@@ -1408,6 +1424,16 @@
       "G": 0.25,
       "K": 0.2,
       "M": 0.1
+    },
+    "regionTints": {
+      "sol_sphere": 9418984,
+      "centauri_cluster": 11916431,
+      "sirius_compact": 12164064,
+      "eridani_federation": 13658172
+    },
+    "regionNeutralLane": {
+      "color": 9078390,
+      "opacity": 0.25
     }
   }
 }

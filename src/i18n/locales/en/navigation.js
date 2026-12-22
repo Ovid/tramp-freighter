@@ -23,6 +23,8 @@ export default {
   'navigation.mobileToolbar.zoomIn': 'Zoom in',
   'navigation.mobileToolbar.findPlaceholder': 'Find...',
   'navigation.mobileToolbar.findStar': 'Find star',
+  'navigation.regionLegend.label': 'Regions',
+  'navigation.regionLegend.untinted': 'not tinted',
   'navigation.systemPanel.stars': 'Stars:',
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Jump failed: {reason}',

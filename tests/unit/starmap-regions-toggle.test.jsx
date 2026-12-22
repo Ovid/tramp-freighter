@@ -83,4 +83,14 @@ describe('StarMapCanvas Regions toggle', () => {
     expect(labelColor(SOL_ID)).toBe(LABEL_CONFIG.untinted);
     expect(updateSpy.mock.lastCall[1]).toBe(false);
   });
+
+  it('shows the legend only while Regions is on and the map is shown', () => {
+    const legend = () => screen.queryByRole('list', { name: 'Regions' });
+    const { rerender } = renderCanvas();
+    expect(legend()).toBeNull();
+    clickRegions();
+    expect(legend()).toBeTruthy();
+    rerender(canvasElement({ hidden: true }));
+    expect(legend()).toBeNull();
+  });
 });

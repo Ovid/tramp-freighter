@@ -23,6 +23,8 @@ const FR = {
   'navigation.mobileToolbar.zoomIn': 'Zoom avant',
   'navigation.mobileToolbar.findPlaceholder': 'Chercher…',
   'navigation.mobileToolbar.findStar': 'Trouver une étoile',
+  'navigation.regionLegend.label': 'Régions',
+  'navigation.regionLegend.untinted': 'non teinté',
   'navigation.systemPanel.stars': 'Étoiles :',
   'navigation.systemPanel.starEntry': '{name} : {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Échec du saut : {reason}',
