@@ -449,3 +449,35 @@ Report: `paad/code-reviews/ovid-redesign-2026-12-22-14-47-27-3349e175.md`
 - **Merged:** Logic & Correctness B F6 (75) and Spec Compliance B F2 (88) gave S4.
 - **Merged:** Contract & Integration B F3 (66) and Spec Compliance B F3 (66) gave S7.
 - **Merged:** Contract & Integration A F3 (80) and B F4 (92) gave S10.
+
+## ovid/redesign @ 1d04f383 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-15-24-54-1d04f383.md`
+
+- **Lens:** Spec Compliance (A, Finding 2)
+  - **Where:** `src/game/render-config.js:96-101`
+  - **Claim:** the region tints are no longer "muted", as the Regions spec asks. The finding was at 66.
+  - **Why rejected:** the spec leaves the exact colours to be tuned by eye, and `region-tint.test.js` would catch the feared harm, someone muting them again.
+- **Lens:** Spec Compliance (A, Finding 4)
+  - **Where:** `src/features/hud/HUD.module.css:10`
+  - **Claim:** the HUD is darker than the page, though the spec says panels are slightly lighter. The finding was at 62.
+  - **Why rejected:** the line is unchanged from main, the spec's own mock gives the HUD no surface, and no harm was shown.
+- **Lens:** Spec Compliance (B, Finding 1)
+  - **Where:** `src/features/station/StationMenu.module.css:12-13`, `src/features/hud/HUD.module.css:6`
+  - **Claim:** the HUD column is 320px, not the spec's 250px, and the station art shrinks for it. The finding was at 80.
+  - **Why rejected:** same ruling as at 3349e175. The CSS gives a reason for 320px. At 1051px wide, a 250px HUD would still leave the art only about 338px, against 268px now.
+- **Lens:** Spec Compliance (B, Finding 6)
+  - **Where:** `src/features/station/StationMenu.jsx:126`, `:129`; `src/components/styles/button.module.css:17-20`
+  - **Claim:** Undock and Star map fill solid amber on hover, though the spec says the border and text change. The finding was at 66.
+  - **Why rejected:** same ruling as at 3349e175. `css/variables.css` defines `--fill-hover` for "any button under the pointer", so it is deliberate.
+- **Narrowed:** Contract & Integration A Finding 2 (72) said the distress panel's `abundant` level agrees with every other screen. It agrees only with the other encounter panels; the HUD's `good` is cream. The rest is S2.
+- **Narrowed:** Error Handling B Finding 2 (62) lost its case of loading a save made at a dock, because `resumeGame` starts such a save in orbit, where the message shows. The rest is S4.
+- **Narrowed:** Concurrency & State B Finding 1 (64) applies only above 1050px wide. Below that, the Dock button is gone after the first click. The rest is S5.
+- **Narrowed:** Logic & Correctness A Finding 1 (72) went from a fault in the colours to a gap in what the test covers. The rest is S8.
+- **Narrowed:** Spec Compliance A Finding 3 (72) lost its point that "on demand" and "Dropped early" contradict the new default. Line 15 carries its amendment, and the other records a rejected alternative. The rest is in S12.
+- **Merged:** Logic & Correctness A F2 (68) and B F1 (74), Error Handling B F1 (66), and Contract & Integration A F1 (70) and B F1 (78) gave S1.
+- **Merged:** Logic & Correctness B F2 (68) and Concurrency & State B F2 (72) gave S6.
+- **Merged:** Logic & Correctness A F3 (62) and Spec Compliance B F4 (75) gave S7.
+- **Merged:** Spec Compliance A F3 (72) and B F3 (88) gave S12.
+- **Merged:** Spec Compliance A F6 (80) and B F8 (70) gave OOSA2.
+- **Backlog id changed:** the verifier gave OOSS1 the id `e8dcb779`. The orchestrator's hash of file, symbol, bug class, and date gave `f65cf9ee`, which is the one recorded.
