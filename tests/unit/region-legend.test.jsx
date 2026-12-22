@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import { setLocale } from '@i18n/index.js';
 import { RegionLegend } from '../../src/features/navigation/RegionLegend';
 
 describe('RegionLegend', () => {
@@ -24,6 +25,14 @@ describe('RegionLegend', () => {
       .getByText('Sol Sphere')
       .closest('li')
       .querySelector('span[aria-hidden]');
-    expect(swatch.style.backgroundColor).toBe('rgb(143, 184, 232)'); // #8fb8e8
+    expect(swatch.style.backgroundColor).toBe('rgb(116, 180, 255)'); // #74b4ff
+  });
+
+  it('agrees the untinted note with the plural name in French', () => {
+    setLocale('fr');
+    render(<RegionLegend />);
+    expect(screen.getByText(/^Confins/).textContent).toBe(
+      'Confins (non teintés)'
+    );
   });
 });

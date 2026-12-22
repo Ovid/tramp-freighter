@@ -3,8 +3,6 @@ import { useT } from '@hooks/useLocale.js';
 
 import styles from './RegionLegend.module.css';
 
-const ENTRIES = regionLegend();
-
 /** Names each region beside its colour on the star map's Regions view. */
 export function RegionLegend() {
   const t = useT();
@@ -13,7 +11,7 @@ export function RegionLegend() {
       className={styles.regionLegend}
       aria-label={t('navigation.regionLegend.label')}
     >
-      {ENTRIES.map(({ region, css }) => (
+      {regionLegend().map(({ region, css }) => (
         <li key={region} className={styles.regionLegendItem}>
           <span
             aria-hidden="true"

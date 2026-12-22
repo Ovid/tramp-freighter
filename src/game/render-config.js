@@ -93,13 +93,13 @@ export const VISUAL_CONFIG = {
   // as well as hue, for red-green colour blindness.
   /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
   regionTints: {
-    sol_sphere: 0x8fb8e8,
-    centauri_cluster: 0xb5d48f,
-    sirius_compact: 0xb99be0,
-    eridani_federation: 0xd0683c,
+    sol_sphere: 0x74b4ff,
+    centauri_cluster: 0xc4e08a,
+    sirius_compact: 0xcf94ff,
+    eridani_federation: 0xec7840,
   },
   // Regions view: lanes between regions, or touching the Outer Reach
-  regionNeutralLane: { color: 0x8a8676, opacity: 0.25 },
+  regionNeutralLane: { color: 0x8a8676, opacity: 0.55 },
   // Scene atmosphere
   fogDensity: 0.0003,
   ambientLightIntensity: 1.5,

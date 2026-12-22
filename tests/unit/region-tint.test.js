@@ -36,10 +36,10 @@ describe('region tints', () => {
 
   it('lists every region for the legend, with the Outer Reach untinted', () => {
     expect(regionLegend()).toEqual([
-      { region: 'sol_sphere', css: '#8fb8e8' },
-      { region: 'centauri_cluster', css: '#b5d48f' },
-      { region: 'sirius_compact', css: '#b99be0' },
-      { region: 'eridani_federation', css: '#d0683c' },
+      { region: 'sol_sphere', css: '#74b4ff' },
+      { region: 'centauri_cluster', css: '#c4e08a' },
+      { region: 'sirius_compact', css: '#cf94ff' },
+      { region: 'eridani_federation', css: '#ec7840' },
       { region: 'outer_reach', css: null },
     ]);
   });
