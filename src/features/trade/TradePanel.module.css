@@ -68,6 +68,7 @@
 .good-item {
   display: flex;
   flex-wrap: wrap;
+  row-gap: var(--grid-gap-small);
   justify-content: space-between;
   align-items: center;
   padding: 10px;
@@ -78,6 +79,12 @@
 
 .good-info {
   flex: 1;
+}
+
+/* Beside the Buy buttons the restriction explanation runs a word or two
+   per line; give it the row and let the buttons wrap below */
+.good-info:has(.restricted-hint) {
+  flex-basis: 100%;
 }
 
 .good-name {
@@ -122,6 +129,7 @@
   background: none;
   border: none;
   color: #ffcc00;
+  font-family: var(--font-family-mono);
   font-size: 1em;
   text-decoration: underline;
   cursor: pointer;
@@ -131,6 +139,7 @@
 
 .good-actions {
   display: flex;
+  margin-left: auto;
   gap: var(--grid-gap-small);
   align-items: center;
 }
@@ -393,12 +402,6 @@
 
   .good-actions {
     flex-wrap: wrap;
-  }
-
-  /* Beside the Buy buttons the restriction explanation runs a word or two
-     per line; give it the row and let the buttons wrap below */
-  .good-info:has(.restricted-hint) {
-    flex-basis: 100%;
   }
 
   .cargo-stack {

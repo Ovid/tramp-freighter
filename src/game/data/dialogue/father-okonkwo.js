@@ -24,10 +24,12 @@ import { t } from '@i18n/index.js';
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const FATHER_OKONKWO_DIALOGUE = {
   greeting: {
-    text: (rep) => {
+    text: (rep, context) => {
+      // He starts out warm to strangers, who can't be welcomed back
+      const welcomeBack = context?.metBefore !== false;
       if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
         return t('dialogue.okonkwo_ross154.greeting.friendly');
-      } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
+      } else if (rep >= REPUTATION_BOUNDS.WARM_MIN && welcomeBack) {
         return t('dialogue.okonkwo_ross154.greeting.warm');
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
         return t('dialogue.okonkwo_ross154.greeting.neutral');

@@ -245,7 +245,7 @@ const FR = {
   'danger.inspection.bribeName': 'Tenter la corruption',
   'danger.inspection.bribeType': 'Corruption',
   'danger.inspection.bribeDescription':
-    'Offrir des crédits à l’inspecteur pour éviter un contrôle approfondi.',
+    'Offrir des crédits à l’inspectrice pour éviter un contrôle approfondi.',
   'danger.inspection.successChanceLabel': 'Chances de réussite :',
   'danger.inspection.attemptCostLabel': 'Coût de la tentative :',
   'danger.inspection.bribeSuccess':

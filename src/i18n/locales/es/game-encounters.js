@@ -34,15 +34,15 @@ const ES = {
   'game.inspection.bribeUnaffordable':
     'No hay créditos suficientes para el soborno',
   'game.inspection.cooperate':
-    '{finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto del inspector se endurece. Mercancía restringida. Habrá una multa.} other {Inspección completada. Todo está en orden. El inspector asiente con aprobación.}}',
+    '{finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto de la inspectora se endurece. Mercancía restringida. Habrá una multa.} other {Inspección completada. Todo está en orden. La inspectora asiente con aprobación.}}',
   'game.inspection.bribeAccepted':
-    'El inspector se guarda tus créditos y te deja pasar con un gesto. Dudas que esto quede entre ustedes.',
+    'La inspectora se guarda tus créditos y te deja pasar con un gesto. Dudas que esto quede entre ustedes.',
   'game.inspection.bribeRefused':
-    'El inspector rechaza tus créditos, te multa por el intento y ordena una inspección completa. {finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto del inspector se endurece. Mercancía restringida. Habrá una multa.} other {No aparece nada más.}}',
+    'La inspectora rechaza tus créditos, te multa por el intento y ordena una inspección completa. {finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto de la inspectora se endurece. Mercancía restringida. Habrá una multa.} other {No aparece nada más.}}',
   'game.inspection.flee':
     'Aceleras a fondo y te alejas. La maniobra de emergencia gasta combustible y sacude el casco.',
   'game.inspection.fleeCaught':
-    'Aceleras a fondo, pero la patrullera iguala tu maniobra. Te multan por resistencia y el inspector ordena una inspección completa. {finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto del inspector se endurece. Mercancía restringida. Habrá una multa.} other {No aparece nada más.}}',
+    'Aceleras a fondo, pero la patrullera iguala tu maniobra. Te multan por resistencia y la inspectora ordena una inspección completa. {finding, select, hidden {Encontraron el compartimento oculto. Esto va a salir caro.} restricted {El gesto de la inspectora se endurece. Mercancía restringida. Habrá una multa.} other {No aparece nada más.}}',
   'game.distress.noFuel': 'No hay combustible suficiente para responder',
   'game.distress.noLifeSupport':
     'No hay soporte vital suficiente para responder',

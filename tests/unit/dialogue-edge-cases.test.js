@@ -160,15 +160,18 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'okonkwo_ross154';
 
       // Don't initialize NPC state - should use initialRep from NPC data
-      // Father Okonkwo has initialRep: 10, which should show warm greeting
+      // Father Okonkwo has initialRep: 10, which is in the warm range
 
       const dialogue = showDialogue(npcId, 'greeting', game);
 
-      // Should show warm greeting (rep 10 is in warm range)
-      expect(dialogue.text).toBe(
-        "Welcome back, child. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here."
-      );
       expect(dialogue.reputationTier.id).toBe('warm');
+      expect(dialogue.text).toMatch(/^Peace be with you, traveler\./);
+    });
+
+    it('Father Okonkwo welcomes back only a captain he has met', () => {
+      game.npcManager.ensureNPCState('okonkwo_ross154').interactions = 1;
+      const dialogue = showDialogue('okonkwo_ross154', 'greeting', game);
+      expect(dialogue.text).toMatch(/^Welcome back, child\./);
     });
 
     it('should transition from initialRep to actual rep after first interaction', () => {

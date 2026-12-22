@@ -53,7 +53,7 @@ const ES = {
   'narrative.dock_region_sol_sphere.0':
     'Aduana de la Esfera de Sol. Cada bahía tiene una fila y cada fila tiene un formulario.',
   'narrative.dock_region_sol_sphere.1':
-    'Un agente da golpecitos en el papel. “Permiso de atraque, declaración de carga, certificado del casco. ¿O es una emergencia?”',
+    'Una agente da golpecitos en el papel. “Permiso de atraque, declaración de carga, certificado del casco. ¿O es una emergencia?”',
   'narrative.dock_region_sol_sphere.choice.forms':
     'Rellenar los formularios y esperar tu turno.',
   'narrative.dock_region_sol_sphere.choice.jump':

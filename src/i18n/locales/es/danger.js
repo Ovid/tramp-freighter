@@ -242,7 +242,7 @@ const ES = {
   'danger.inspection.bribeName': 'Intentar un soborno',
   'danger.inspection.bribeType': 'Corrupción',
   'danger.inspection.bribeDescription':
-    'Ofrece créditos al inspector para evitar una inspección minuciosa.',
+    'Ofrece créditos a la inspectora para evitar una inspección minuciosa.',
   'danger.inspection.successChanceLabel': 'Probabilidad de éxito:',
   'danger.inspection.attemptCostLabel': 'Costo del intento:',
   'danger.inspection.bribeSuccess':

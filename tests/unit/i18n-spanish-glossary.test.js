@@ -39,6 +39,10 @@ const REJECTED = [
     'ustedes, never vosotros',
   ],
   [/(?<!\p{L})(?:coger|cog[ei]s?)(?!\p{L})/iu, 'tomar, which is safe anywhere'],
+  [
+    /(?<!\p{L})(?:el|al|del|un) (?:inspector|agente)(?!\p{L})/iu,
+    'la inspectora, una agente: the portrait is a woman',
+  ],
 ];
 
 // "Estrella de Barnard" takes an article, so a bare star name cannot follow a

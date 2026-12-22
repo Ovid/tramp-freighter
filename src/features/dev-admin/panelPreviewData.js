@@ -1,3 +1,5 @@
+import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
+
 /**
  * Mock data for the DevPanelPreview component.
  * Each key maps to a panel name and contains the props needed to render it.
@@ -109,27 +111,21 @@ export const PREVIEW_PANELS = {
   outcome: {
     label: 'Outcome',
     component: 'OutcomePanel',
-    props:
-      /** @satisfies {Omit<import('react').ComponentProps<typeof import('@features/danger/OutcomePanel.jsx').OutcomePanel>, 'onClose'|'onContinue'>} */ ({
-        outcome: {
-          success: true,
-          encounterType: 'pirate',
-          choiceMade: 'return_fire',
-          // The preview skips transformOutcomeForDisplay, which sets this in play
-          outcomeKey: 'pirate_drove_off',
-          explanation:
-            'Your weapons found their mark. The pirate vessel broke off its attack and limped away.',
-          consequences: {},
-          karmaChanges: [{ amount: 2 }],
-          reputationChanges: [
-            { faction: 'outlaws', amount: -5 },
-            { faction: 'authorities', amount: 3 },
-          ],
-          resourceChanges: {
-            hull: -8,
-            fuel: -2,
+    // A getter, so the text is in the language on screen
+    get props() {
+      return /** @satisfies {Omit<import('react').ComponentProps<typeof import('@features/danger/OutcomePanel.jsx').OutcomePanel>, 'onClose'|'onContinue'>} */ ({
+        outcome: transformOutcomeForDisplay(
+          {
+            success: true,
+            costs: { hull: 8, fuel: 2 },
+            rewards: { karma: 2, factionRep: { outlaws: -5, authorities: 3 } },
+            descriptionKey: 'game.combat.returnFire.success',
+            descriptionParams: {},
           },
-        },
-      }),
+          'pirate',
+          'return_fire'
+        ),
+      });
+    },
   },
 };

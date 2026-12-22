@@ -25,6 +25,22 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'value')).toMatch(/margin-left:\s*auto/);
   });
 
+  it('Finance: a payment label keeps clear of the button border', () => {
+    const css = 'src/features/finance/FinancePanel.module.css';
+    expect(rule(css, 'finance-btn')).toMatch(/padding:\s*\d+px [1-9]\d*px/);
+  });
+
+  // Beside the Buy buttons the note ran a word or two per line on a desktop too
+  it('Trade: the restriction note gets its own row at every width', () => {
+    const css = readFileSync(
+      'src/features/trade/TradePanel.module.css',
+      'utf-8'
+    ).split('@media')[0];
+    expect(css).toMatch(
+      /\.good-info:has\(\.restricted-hint\) \{\s*flex-basis: 100%;/
+    );
+  });
+
   it('Trade: the cargo capacity line wraps', () => {
     const css = 'src/features/trade/TradePanel.module.css';
     expect(rule(css, 'cargo-capacity-display')).toMatch(/flex-wrap:\s*wrap/);
@@ -131,6 +147,15 @@ describe('station panels fit a 375px phone', () => {
     )?.[1];
     expect(Number(width)).toBeGreaterThanOrEqual(720);
     expect(rule(css, 'credits-cast')).not.toMatch(/max-width/);
+  });
+
+  // On a phone the names scroll under the Pause and Skip buttons
+  it('End credits: the controls hide the text behind them', () => {
+    const css = readFileSync(
+      'src/features/endgame/EndCredits.module.css',
+      'utf-8'
+    );
+    expect(css).toMatch(/\.credits-pause-btn \{\s*background: black;/);
   });
 
   it('End credits: a role moves under its name', () => {
