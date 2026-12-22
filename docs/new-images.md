@@ -874,7 +874,8 @@ The text-free rule applies: no letters on the emblem.
 
 All are **scenes**, tinted **green**, paths `narrative/scene_region_<id>`.
 They are the art for the first-dock events in `narrative.js` (keys
-`dock_region_*`). No person is shown (see Scenes with a person in them).
+`dock_region_*`). No person is shown, except the Outer Reach silhouette (see
+Scenes with a person in them).
 
 #### Centauri Cluster
 
