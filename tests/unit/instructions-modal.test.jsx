@@ -45,6 +45,15 @@ describe('InstructionsModal', () => {
     expect(screen.getByText(/Ship Status/)).toBeInTheDocument();
   });
 
+  // A flex row keeps the text in a column beside the art, which leaves the
+  // space under the art empty in a narrow modal
+  it('floats the ship art so the text wraps around it', () => {
+    render(<InstructionsModal isOpen={true} onClose={() => {}} />);
+    const art = document.querySelector('img[src$="/ship/tanaka_mk3.webp"]');
+    expect(art?.classList.contains('ship-art')).toBe(true);
+    expect(art?.closest('.portrait-row')).toBeNull();
+  });
+
   it('should call onClose when close button is clicked', () => {
     const onClose = vi.fn();
     render(<InstructionsModal isOpen={true} onClose={onClose} />);
