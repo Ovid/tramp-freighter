@@ -8,8 +8,6 @@ Use `.worktrees/` (project-local, hidden) for all git worktrees.
 
 ## Project Overview
 
-Tramp Freighter Blues is a single-player space trading survival game built with React 18, Three.js, and Vite. Players navigate a 3D starmap of 135 real stars in 99 systems within 20 light-years of Sol, connected by wormhole networks. Core gameplay: commodity trading, ship resource management, NPC relationships, and danger encounters.
-
 IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about what's being asked and offer honest feedback. After that, if the user insists, assume there's a reason for and you go with it.
 
 ## Commands
@@ -23,7 +21,6 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
 
 - `npm test` already runs `vitest --run`. Args need the `--` separator: `npm test --run` silently drops the flag instead of failing.
-- `npm run lint` fails on any warning (`--max-warnings 0`).
 - `npm run all` skips the CSS lints (`make lint-css`), the build and the coverage floors; only `make all` runs everything.
 
 ## Architecture
@@ -37,8 +34,6 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 - **Wall clock.** Game code (`src/game/`) reads it only through `now()` in `src/game/utils/clock.js` (lint), and the IDs it creates use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`. `STATION` is never set: it is `ORBIT` while the game says `player.docked`, changed only by `game.dock()`/`game.undock()`, and station actions refuse in orbit with `game.nav.notDocked`.
 - **Text (i18n).** Player-facing text comes from the catalogs in `src/i18n/locales/{en,fr}/` through `t(key, params)` (`@i18n/index.js`). Components call `useT()` from `@hooks/useLocale.js` instead, so they re-render on a language switch (lint bans importing bare `t` in JSX and calling `t()` at module scope). Saves hold ids (star, good, NPC, line index), never text. Anything compared, stored or used as a key is an id or a catalog key, never text from `t()` (ADR `paad/adrs/0019`). Text that stays on screen is held as a key plus ids and translated when drawn: narrative content uses `keyedContent`/`keyedChoice`, whose `systemId` param becomes the star's name when read.
-
-Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, `@game`, `@i18n`, `@assets`, `@css` (root `css/`). Lint bans `../` imports in `src`.
 
 ## Coding Standards
 
@@ -58,14 +53,12 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughC
 - Never interpolate a calculation result directly into JSX without ensuring the underlying function already rounds.
 
 ### Testing
-- **Test types:** Unit (`tests/unit/`), property-based with fast-check (`tests/property/`), integration (`tests/integration/`)
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
 - **Property tests:** tag each file with a tag that resolves (tested; forms in DEVELOPMENT.md). Lint fails `numRuns` below 100.
 - Don't `vi.mock` our own modules; `no-internal-mocks.test.js` enforces it. Render with a real game (`createRealGame()` + `createWrapper()`).
 - **While working, run only the tests a change can affect**: the tests for the files you touched, plus every test that names a constant, fixture or helper you changed (grep for it), plus `npm run typecheck`. Run `make all` once at the end of the work; it must pass before the work is called done.
 
 ### React Patterns
-- Functional components with hooks only
 - Feature utility files contain pure functions for validation/calculations
 - Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
 - Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler. `react-hooks/set-state-in-effect` enforces part of this.
