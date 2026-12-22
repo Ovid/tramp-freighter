@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { CameraControls } from '@features/navigation/CameraControls.jsx';
 import { StationMenu } from '@features/station/StationMenu.jsx';
-import { createWrapper } from '../react-test-utils.jsx';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // Docking shows a place, not a dialog: leaving it is a named action, and a
@@ -32,6 +33,39 @@ describe('Station screen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Undock' }));
     expect(onUndock).toHaveBeenCalledTimes(1);
+  });
+
+  // The docked screen is the background here, not another panel beside it
+  it.each([
+    [
+      'a click on the station',
+      () => fireEvent.mouseDown(screen.getByText('Services')),
+    ],
+    ['Escape', () => fireEvent.keyDown(document.body, { key: 'Escape' })],
+  ])('%s closes the settings popover', (_name, dismiss) => {
+    render(
+      <>
+        <StationMenu
+          onOpenPanel={() => {}}
+          onUndock={() => {}}
+          onShowMap={() => {}}
+        />
+        <CameraControls
+          cameraState={{ boundaryVisible: false, regionsVisible: false }}
+          onZoomIn={() => {}}
+          onZoomOut={() => {}}
+          onToggleBoundary={() => {}}
+          onToggleRegions={() => {}}
+          overStation
+        />
+      </>,
+      { wrapper: createWrapper(createRealGame(), { starmap: noopStarmap }) }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+    expect(screen.getByLabelText('Regions')).toBeTruthy();
+
+    dismiss();
+    expect(screen.queryByLabelText('Regions')).toBeNull();
   });
 
   // Planning a jump is part of a station visit, so the map opens without

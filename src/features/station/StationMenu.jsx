@@ -100,7 +100,9 @@ export function StationMenu({ onOpenPanel, onUndock, onShowMap }) {
   const npcsAtSystem = game.getNPCsHere();
 
   return (
-    <div id="station-interface" className={styles.stationInterface} data-panel>
+    // No data-panel: it fills the window, so a click on it is a click outside
+    // any open popover
+    <div id="station-interface" className={styles.stationInterface}>
       <section className={styles.place}>
         <h2>{t('station.menu.title', { system: starName(system.id) })}</h2>
         <p className={styles.stationInfo}>

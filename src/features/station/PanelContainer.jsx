@@ -46,7 +46,7 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
       )
         return;
       // Focus in another panel (dev admin, camera controls) means Escape is
-      // for it. The station menu is exempt: focus stays on the menu button
+      // for it. The colony's menu is exempt: focus stays on the menu button
       // that opened this panel.
       const focusedPanel = document.activeElement?.closest('[data-panel]');
       if (
