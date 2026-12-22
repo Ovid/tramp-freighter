@@ -9,8 +9,9 @@ Prices are deterministic apart from a ±15% wave per star, and the wave is
 nearly in phase between neighbouring stars. Any price factor that differs
 from star to star can therefore make a jump profitable on every day of the
 cycle. The cultural regions spec (`docs/superpowers/specs/2026-12-21-cultural-regions-design.md`)
-showed this. With ×0.85/×1.15 regional factors, 29 jump-and-good pairs
-become guaranteed profits. One is Centauri → Sol grain, a safe route from
+showed this. With ×0.85/×1.15 regional factors, 21 reachable
+jump-and-good pairs become guaranteed profits (29 counting stars cut off
+from Sol). One is Centauri → Sol grain, a safe route from
 the start, at −23 a unit in the worst case before and +18 after. The
 balance bots didn't measure it. Their trader band failed on stalls instead,
 and that band sits at its stall limit already.
