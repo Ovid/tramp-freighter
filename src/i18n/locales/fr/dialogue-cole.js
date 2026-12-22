@@ -183,7 +183,7 @@ const FR = {
   'dialogue.okonkwo_ross154.help_details.remember':
     'Merci, mon Père. Je m’en souviendrai.',
   'dialogue.okonkwo_ross154.region_talk':
-    'L’Amas du Centaure est une terre de fermes, mon enfant. Ses gens sèment et récoltent sous une lumière empruntée, et la moisson est généreuse : les céréales y sont bon marché. Mais les champs ne font pas pousser de circuits, alors l’électronique coûte cher. Chaque lieu reçoit une bénédiction et doit se passer d’une autre.',
+    'L’Amas du Centaure est une terre de fermes, mon enfant. Ses gens sèment et récoltent sous une lumière empruntée, et la moisson est généreuse, ce qui allège un peu le prix des céréales. Mais les champs ne font pas pousser de circuits, ce qui alourdit un peu celui de l’électronique. Chaque lieu reçoit une bénédiction et doit se passer d’une autre.',
 
   // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':

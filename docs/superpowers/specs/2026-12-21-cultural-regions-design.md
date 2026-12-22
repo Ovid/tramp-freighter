@@ -164,8 +164,10 @@ Rules:
 
 - **System panel** (`src/features/navigation/SystemPanel.jsx`), for any star
   viewed: the region emblem, the region name, and one line of character that
-  states the goods, e.g. "Centauri Cluster: frontier farms. Grain is cheap;
-  electronics fetch a premium." It sits by the existing danger-zone line.
+  states the goods, e.g. "Centauri Cluster: frontier farms. Regional
+  discount: grain. Regional premium: electronics." The wording is relative on
+  purpose: near Sol the tech gradient outweighs the regional factor, so "cheap"
+  or "dear" would be false there. It sits by the existing danger-zone line.
 - **Region event:** once per region, on the first dock in that region where
   no story event is due (`once: true`, a new `in_region` condition in
   `CONDITION_TYPES`, evaluated from `context.system` in

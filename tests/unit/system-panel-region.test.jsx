@@ -5,6 +5,7 @@ import { REGION_TRADE } from '@game/constants/economy.js';
 import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 import EN from '@i18n/locales/en/index.js';
 import FR from '@i18n/locales/fr/index.js';
+import { setLocale } from '@i18n/index.js';
 import { goodName } from '@game/utils/display-names.js';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -23,7 +24,10 @@ function renderPanel(id) {
 }
 
 describe('System panel region line', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    setLocale('en');
+  });
 
   // Star 2 is Alpha Centauri B, a companion of the Centauri primary
   const cases = [
@@ -51,6 +55,19 @@ describe('System panel region line', () => {
     const { container } = renderPanel(1);
     expect(container.textContent).toContain('Centauri Cluster');
     expect(container.textContent).toContain('frontier farms');
+  });
+
+  // The tech gradient outweighs the regional factor near Sol: Alpha Centauri
+  // pays about half the average for electronics, so "sells high" was false
+  it.each([
+    ['en', 'Regional discount: Grain. Regional premium: Electronics.'],
+    ['fr', 'Remise régionale : Céréales. Majoration régionale : Électronique.'],
+  ])('%s calls the goods a regional discount and premium', (lang, goods) => {
+    setLocale(lang);
+    const { container } = renderPanel(1);
+    expect(container.textContent.replace(/[\u00a0\u202f]/gu, ' ')).toContain(
+      goods
+    );
   });
 
   // A full sentence squeezed into the right-aligned value column wrapped

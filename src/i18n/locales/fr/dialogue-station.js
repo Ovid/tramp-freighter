@@ -250,7 +250,7 @@ const FR = {
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     'Je vais d’abord faire de la place dans ma soute.',
   'dialogue.kowalski_alpha_centauri.region_talk':
-    'Amas du Centaure. Des fermes de la frontière, surtout. Les céréales ne sont pas chères : on en fait pousser plus qu’on n’en mange. L’électronique coûte. Tout ce qui a un circuit vient d’ailleurs, et on nous fait payer le voyage.',
+    'Amas du Centaure. Des fermes de la frontière, surtout. On fait pousser plus de céréales qu’on n’en mange, et ça fait un peu baisser le prix. L’électronique, c’est l’inverse. Tout ce qui a un circuit vient d’ailleurs, et on nous fait payer le voyage.',
   'dialogue.liu_wolf359.greeting.gamblingTalk': 'Parle-moi du business du jeu.',
   'dialogue.liu_wolf359.greeting.askTip':
     'T’as des tuyaux pour prendre des risques ?',
@@ -339,7 +339,7 @@ const FR = {
   'dialogue.liu_wolf359.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.liu_wolf359.region_talk':
-    'Le Pacte de Sirius, la table des gros joueurs ! Des richards qui veulent vivre éternellement, et qui paient les médicaments à prix d’or pour essayer. L’électronique ? Pour trois fois rien, ils en sortent à la pelle. Achète les puces, revends le remède. La meilleure cote de la maison.',
+    'Le Pacte de Sirius, la table des gros joueurs ! Des richards qui veulent vivre éternellement, et qui rallongent la mise sur les médicaments pour essayer. L’électronique ? Au rabais, ils en sortent à la pelle. Une remise sur les puces, un pourboire sur le remède. C’est la règle de la maison.',
 };
 
 export default FR;

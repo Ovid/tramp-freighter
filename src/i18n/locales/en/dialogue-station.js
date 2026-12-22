@@ -249,7 +249,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     'Let me make room in my hold first.',
   'dialogue.kowalski_alpha_centauri.region_talk':
-    "Centauri Cluster. Frontier farms, mostly. Grain's cheap, because we grow more than we eat. Electronics cost. Everything with a circuit in it comes from somewhere else, and they charge us for the trip.",
+    'Centauri Cluster. Frontier farms, mostly. We grow more grain than we eat, and that knocks some off the price. Electronics go the other way. Everything with a circuit in it comes from somewhere else, and they charge us for the trip.',
   'dialogue.liu_wolf359.greeting.gamblingTalk':
     'Tell me about the gambling business.',
   'dialogue.liu_wolf359.greeting.askTip': 'Got any risk-taking tips for me?',
@@ -335,5 +335,5 @@ export default {
     "Retrieve your stash? *heads to the back room* No problem, sport. Got your goods locked up tight - better security than most banks, and twice as discreet. Let me get your cargo transferred back to your ship. If your hold's getting crowded, we can work out the details.",
   'dialogue.liu_wolf359.retrieve_cargo.decline': 'Let me make some room first.',
   'dialogue.liu_wolf359.region_talk':
-    "Sirius Compact, baby! Rich folks who wanna live forever, and they'll pay through the nose for the medicine to try. Electronics? Dirt cheap, they churn 'em out. Buy the chips, sell the cure. Best odds in the house.",
+    "Sirius Compact, baby! Rich folks who wanna live forever, and they'll throw in extra for the medicine to try. Electronics? Marked down, they churn 'em out. A discount on the chips, a tip on the cure. House rules.",
 };

@@ -332,7 +332,7 @@ const FR = {
   'dialogue.whisper_sirius.mixed_reputation_comment.tool':
     'La réputation n’est qu’un outil de plus.',
   'dialogue.whisper_sirius.region_talk':
-    'Le Pacte de Sirius. Riche, et vieillissant dans le confort. On y paierait presque n’importe quoi pour une décennie de plus : les médicaments s’y vendent cher. L’électronique, en revanche, ils la fabriquent en abondance et la cèdent à bas prix. Libre à chacun d’en tirer ses conclusions.',
+    'Le Pacte de Sirius. Riche, et vieillissant dans le confort. Tout le monde y veut une décennie de plus, et cela gonfle le prix des médicaments. L’électronique, en revanche, ils la fabriquent en abondance, et cela en rogne le prix. Libre à chacun d’en tirer ses conclusions.',
 };
 
 export default FR;

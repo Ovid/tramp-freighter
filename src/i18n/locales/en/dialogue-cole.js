@@ -167,7 +167,7 @@ export default {
   'dialogue.okonkwo_ross154.help_details.remember':
     "Thank you, Father. I'll remember that.",
   'dialogue.okonkwo_ross154.region_talk':
-    'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous: grain is cheap here. But fields cannot grow circuitry, so electronics come dear. Every place is given one blessing and asked to go without another.',
+    'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous, so grain has a little taken off its price. But fields cannot grow circuitry, so electronics have a little added. Every place is given one blessing and asked to go without another.',
 
   // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':

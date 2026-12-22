@@ -37,7 +37,7 @@ export default {
   'navigation.systemPanel.distanceFromSol': 'Distance from Sol:',
   'navigation.systemPanel.region.label': 'Region:',
   'navigation.systemPanel.region':
-    '{region}: {character}. Cheap here: {cheap}. Sells high: {dear}.',
+    '{region}: {character}. Regional discount: {cheap}. Regional premium: {dear}.',
   'navigation.systemPanel.securityLevel': 'Security Level:',
   'navigation.systemPanel.dangerZone':
     '{zone, select, safe {Safe} contested {Contested} dangerous {Dangerous} other {{zone}}}',

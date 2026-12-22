@@ -324,5 +324,5 @@ export default {
   'dialogue.whisper_sirius.mixed_reputation_comment.tool':
     'Reputation is just another tool.',
   'dialogue.whisper_sirius.region_talk':
-    'The Sirius Compact. Wealthy, and growing old in comfort. They will pay almost anything for another decade, so medicine sells dear. Electronics, on the other hand, they make in abundance and part with cheaply. Draw your own conclusions.',
+    'The Sirius Compact. Wealthy, and growing old in comfort. Everyone here wants another decade, and that adds a margin to the price of medicine. Electronics, on the other hand, they make in abundance, and that shaves the price. Draw your own conclusions.',
 };
