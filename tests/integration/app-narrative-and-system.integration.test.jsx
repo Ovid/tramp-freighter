@@ -333,6 +333,33 @@ describe('Narrative Events and System Panel Integration', () => {
   });
 
   describe('System Info Toggle', () => {
+    // Sol's id and the first narrative's count are both 0; as equal React keys
+    // they left a panel that nothing could close
+    it('closes the panel for Sol while the first narrative event is open', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      await navigateToOrbit();
+      fireEvent.click(screen.getByText('System Info'));
+      act(() => {
+        showNarrative(game, {
+          id: 'test_key_clash',
+          category: 'narrative',
+          content: {
+            speaker: 'chen_barnards',
+            text: ['Your berth fee is due.'],
+            choices: [{ text: 'Pay up.' }],
+          },
+        });
+      });
+      await screen.findByText('Your berth fee is due.');
+
+      fireEvent.click(screen.getByLabelText(/^Close .* panel$/));
+      expect(document.querySelector('.system-panel')).toBeNull();
+    });
+
     it('should show SystemPanel when System Info button is clicked', async () => {
       render(
         <GameProvider game={game}>

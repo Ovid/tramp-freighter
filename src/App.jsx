@@ -629,7 +629,7 @@ export default function App({ devMode = false }) {
                   {/* System panel (rendered when viewing a system) */}
                   {showSystemPanel && (
                     <ErrorBoundary
-                      key={viewingSystemId}
+                      key={`system:${viewingSystemId}`}
                       onClose={handleCloseSystemPanel}
                     >
                       <SystemPanel
@@ -705,7 +705,7 @@ export default function App({ devMode = false }) {
                       save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
                     // Remount per event: the panel copies its event into state
-                    <ErrorBoundary key={narrativeCount}>
+                    <ErrorBoundary key={`narrative:${narrativeCount}`}>
                       <NarrativeEventPanel
                         event={activeNarrativeEvent}
                         onClose={handleNarrativeClose}
