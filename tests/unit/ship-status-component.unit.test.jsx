@@ -375,7 +375,7 @@ describe('ShipStatus Component', () => {
     );
   });
 
-  it('puts each number beside its bar, not inside it', () => {
+  it('puts each number above its bar, not inside it', () => {
     render(
       <GameProvider game={game}>
         <ShipStatus />

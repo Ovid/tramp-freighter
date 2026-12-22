@@ -12,13 +12,10 @@
   width: 100%;
 }
 
-/* A thin bar with its number beside it. Fixed width so the four gauges
-   line up down the HUD. */
+/* The bar sits under its label and number, so it spans the HUD whatever
+   the browser's font size */
 .gauge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 150px;
+  margin-bottom: 8px;
 }
 
 .fuel-bar-container,
@@ -29,10 +26,10 @@
 }
 
 .gauge-track {
-  flex: 1;
-  height: 4px;
-  background-color: var(--color-line);
-  border-radius: 2px;
+  height: 5px;
+  margin-top: 3px;
+  background-color: rgba(var(--chrome-rgb), 0.22);
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -64,11 +61,6 @@
 }
 
 .condition-text {
-  flex-shrink: 0;
-  /* As wide as "150 / 150", so every bar is the same length */
-  min-width: 9ch;
-  text-align: right;
   white-space: nowrap;
   color: var(--color-text);
-  font-size: var(--font-size-small);
 }

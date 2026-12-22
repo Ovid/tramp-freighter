@@ -8,6 +8,9 @@ import { GameProvider } from '../../src/context/GameContext';
 
 // The docked screen covers the window, star map included. A jump is planned on the map, so the player can look at it without
 // undocking; "looking at the map" is interface state and ends with the dock.
+// A new game, naming, and a first dock: slow under the coverage run
+const SLOW_TEST_MS = 30_000;
+
 describe('Star map while docked', () => {
   let game;
 
@@ -41,36 +44,46 @@ describe('Star map while docked', () => {
     fireEvent.click(await screen.findByText('Time to get to work.'));
   }
 
-  it('shows the map without undocking, and comes back', async () => {
-    await dock();
+  it(
+    'shows the map without undocking, and comes back',
+    async () => {
+      await dock();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
-    const back = await screen.findByRole('button', { name: 'Back to station' });
-    expect(document.getElementById('station-interface')).toBeNull();
-    expect(game.getPlayer().docked).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
+      const back = await screen.findByRole('button', {
+        name: 'Back to station',
+      });
+      expect(document.getElementById('station-interface')).toBeNull();
+      expect(game.getPlayer().docked).toBe(true);
 
-    fireEvent.click(back);
-    await screen.findByRole('button', { name: 'Undock' });
-    expect(
-      screen.queryByRole('button', { name: 'Back to station' })
-    ).toBeNull();
-  });
+      fireEvent.click(back);
+      await screen.findByRole('button', { name: 'Undock' });
+      expect(
+        screen.queryByRole('button', { name: 'Back to station' })
+      ).toBeNull();
+    },
+    SLOW_TEST_MS
+  );
 
   // A jump from the map undocks the ship without passing through the
   // station's Undock button
-  it('the next dock shows the station, not the map', async () => {
-    await dock();
-    fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
-    await screen.findByRole('button', { name: 'Back to station' });
+  it(
+    'the next dock shows the station, not the map',
+    async () => {
+      await dock();
+      fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
+      await screen.findByRole('button', { name: 'Back to station' });
 
-    act(() => {
-      game.undock();
-    });
-    expect(
-      screen.queryByRole('button', { name: 'Back to station' })
-    ).toBeNull();
+      act(() => {
+        game.undock();
+      });
+      expect(
+        screen.queryByRole('button', { name: 'Back to station' })
+      ).toBeNull();
 
-    fireEvent.click(screen.getByText('Dock'));
-    await screen.findByRole('button', { name: 'Undock' });
-  });
+      fireEvent.click(screen.getByText('Dock'));
+      await screen.findByRole('button', { name: 'Undock' });
+    },
+    SLOW_TEST_MS
+  );
 });

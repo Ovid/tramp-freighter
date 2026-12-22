@@ -12,8 +12,9 @@ import hudStyles from '@components/styles/hud-section.module.css';
 import styles from './ShipStatus.module.css';
 
 /**
- * One HUD row: a label, a thin bar, and the number beside it. The bar is
- * the text colour while healthy and takes a warning colour only when worn.
+ * One HUD gauge: a label with its number, and a thin bar beneath that spans
+ * the HUD. The bar is the text colour while healthy and takes a warning
+ * colour only when worn.
  *
  * @param {Object} props
  * @param {string} props.label
@@ -39,26 +40,26 @@ function Gauge({
 }) {
   const t = useT();
   return (
-    <div className={hudStyles.hudRow}>
-      <span className={hudStyles.hudLabel}>{label}</span>
-      <div
-        className={containerClass}
-        role="meter"
-        aria-label={meterLabel}
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuetext={valueText}
-      >
-        <div className={styles.gaugeTrack}>
-          <div
-            className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${styles[getConditionClass(percent)]}`}
-            style={{ width: `${percent}%` }}
-          />
-        </div>
+    <div
+      className={containerClass}
+      role="meter"
+      aria-label={meterLabel}
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuetext={valueText}
+    >
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>{label}</span>
         <span className={styles.conditionText}>
           {text ?? t('common.percent', { value: Math.round(percent) })}
         </span>
+      </div>
+      <div className={styles.gaugeTrack}>
+        <div
+          className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${styles[getConditionClass(percent)]}`}
+          style={{ width: `${percent}%` }}
+        />
       </div>
     </div>
   );
