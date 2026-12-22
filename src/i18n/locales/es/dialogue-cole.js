@@ -21,7 +21,7 @@ const ES = {
   'dialogue.cole_sol.greeting.heatLowCold':
     '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente. Confío en que me traiga buenas noticias.}}',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Hace falta valor para que des la cara por aquí. Más te vale que se trate de un pago.} other {Hace falta valor para que dé la cara por aquí. Más le vale que se trate de un pago.}}',
+    '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí. Más le vale que se trate de un pago.}}',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {¿Mencionaste algo que podría interesarme?} other {¿Mencionó algo que podría interesarme?}}',
   'dialogue.cole_sol.greeting.aboutDebt': 'Sobre mi deuda…',

@@ -170,7 +170,7 @@ const ES = {
   'dialogue.chen_barnards.bad_deal_sympathy.survival':
     'Sobrevivir es lo primero.',
   'dialogue.chen_barnards.authority_advice':
-    '¿Autoridades te dan problemas? Mira, he visto a muchos comandantes torcerse con la ley. ¿Mejor consejo? Agacha cabeza, paga multas y no les des más motivos para fijarse en ti. Tiempo cura casi todos los rencores, si lo dejas.',
+    '¿Autoridades te dan problemas? Mira, he visto a muchos comandantes meterse en líos con la ley. ¿Mejor consejo? Agacha cabeza, paga multas y no les des más motivos para fijarse en ti. Tiempo cura casi todos los rencores, si lo dejas.',
   'dialogue.chen_barnards.authority_advice.goodAdvice':
     'Buen consejo. Agradezco el aviso.',
   'dialogue.chen_barnards.authority_advice.hardToStayClean':

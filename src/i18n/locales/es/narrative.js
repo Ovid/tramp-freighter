@@ -157,7 +157,7 @@ const ES = {
     'Es un carguero, no un crucero.',
   'narrative.passenger_complaint_comfort.choice.ignore': 'Ignorar la queja.',
   'narrative.passenger_wealthy_tip.0':
-    'Tu servicio impresiona a tu pasajero de lujo.',
+    'Tu servicio impresiona a tu pasajero adinerado.',
   'narrative.passenger_wealthy_tip.1': 'Te ofrece una propina generosa.',
   'narrative.passenger_wealthy_tip.choice.accept': 'Aceptarla con elegancia.',
   'narrative.passenger_wealthy_tip.choice.decline': 'Rechazarla con cortesía.',

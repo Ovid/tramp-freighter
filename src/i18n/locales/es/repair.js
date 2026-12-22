@@ -36,7 +36,8 @@ const ES = {
     'Sacrifica piezas de otros sistemas. Se desperdicia un 50 % (costo ×1,5).',
   'repair.panel.cannibalizeTarget':
     'Reparar: {system} ({current} % → {target} %)',
-  'repair.panel.cannibalizeNeed': 'Hace falta un {required} % de los donantes:',
+  'repair.panel.cannibalizeNeed':
+    'Hace falta un {required} %, tomado de los donantes:',
   'repair.panel.donor': '{system} ({condition} %, máx. {max} %)',
   'repair.panel.donorLabel': 'Canibalizar: {system}',
   'repair.panel.cannibalizeButton': 'Canibalizar ({allocated}/{required} %)',

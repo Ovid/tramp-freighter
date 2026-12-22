@@ -340,6 +340,6 @@ const ES = {
     '¿Recoger tu botín? *va hacia la trastienda* Sin problema, colega. Tus cosas están bajo llave: mejor seguridad que en la mayoría de los bancos, y el doble de discreción. Deja que transfiera la carga a tu nave. Si te queda poco sitio en la bodega, vemos los detalles.',
   'dialogue.liu_wolf359.retrieve_cargo.decline': 'Primero déjame hacer sitio.',
   'dialogue.liu_wolf359.region_talk':
-    '¡Pacto de Sirio, colega! Gente rica que quiere vivir para siempre y paga un extra en medicamentos por intentarlo. ¿Electrónica? Rebajada, la fabrican a montones. Descuento en los chips, propina en la cura. Reglas de la casa.',
+    '¡Pacto de Sirio, colega! Gente rica que quiere vivir para siempre y paga un extra por los medicamentos para intentarlo. ¿Electrónica? Rebajada, la fabrican a montones. Descuento en los chips, propina en la cura. Reglas de la casa.',
 };
 export default ES;
