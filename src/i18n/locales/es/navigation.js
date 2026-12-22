@@ -1,7 +1,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'navigation.starMap.label':
-    'Mapa estelar 3D — usa las flechas para girar y más o menos para acercar o alejar',
+    'Mapa estelar 3D — usa las flechas para girar y las teclas más y menos para acercar o alejar',
   'navigation.rotationSpeed.valueText':
     '{value, plural, =0 {Desactivada} one {# grado por segundo} other {# grados por segundo}}',
   'navigation.cameraControls.github': 'GitHub',
