@@ -58,6 +58,9 @@ the economy balance's aim, "trading makes you rich", gets a sense of place.
 
 - Regions that make a short, safe route near the start so profitable that
   missions stop mattering, or that undo the bands the balance work just set.
+  *As built (approved by Ovid):* the payoff bands were refitted with regions
+  in: mixed 145–175 (was 215–245), trader by day 180 (was 280). See the
+  2026-12-22 entry in `docs/balance-log.md`.
 - A market event that *lowers* a price (see *Prices*).
 - Replacing or diluting an NPC's existing voice with generic regional lines.
 
@@ -147,6 +150,8 @@ Rules:
   The sweep (`tests/balance/sweep.js`) exports only medians today, so it has
   to return this figure or expose its jump and price helpers. Ovid sets the
   cap from the measured value with regions in; the test locks it.
+  *As built:* the test pins all 24 margins exactly, so a lower margin fails
+  too. Changing any of them is Ovid's decision (ADR 0020).
 - ×0.85 and ×1.15 are the starting values. Run `make balance` with them in.
   If a band fails, report the numbers to Ovid before changing either the
   factors or the bands. **Expect the trader band to fail.** A scratch run
@@ -157,6 +162,10 @@ Rules:
   `docs/backlog.md`, "Trader balance band sits at its stall limit"). Trace the
   stalling seeds before reading the failure as a verdict on regions.
   Smaller factors (×0.93/×1.07) did worse: they also failed the mixed band.
+  *As built:* the stalls came from the trader bot exploring the lowest-id
+  station. With that fixed it has no stalls and both payoff bands were
+  refitted, so a trader-band failure now means something. The backlog entry
+  named above is gone; `docs/balance-log.md` (2026-12-22) replaces it.
 - Old saves: no migration (regions are static data). The current star's saved
   prices lack the factor until the next arrival; acceptable.
 
