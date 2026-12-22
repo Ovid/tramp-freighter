@@ -123,9 +123,14 @@
     overflow-y: auto;
   }
 
+  /* The screen scrolls as one; neither part may shrink into the other */
+  .place,
+  .menu {
+    flex-shrink: 0;
+  }
+
   .menu {
     overflow-y: visible;
-    flex-shrink: 0;
   }
 
   /* A square would push the menu off the first screen */
