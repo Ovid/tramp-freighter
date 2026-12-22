@@ -311,6 +311,8 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     fireEvent.click(await screen.findByText('Star map'));
     await screen.findByText('Back to station');
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
 
     act(() => {
       game.emit(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, 1);
@@ -319,6 +321,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
 
     await waitFor(() => expect(postCredits()).toBeInTheDocument());
     expect(screen.queryByText('Back to station')).toBeNull();
+    expect(document.querySelector('.system-panel')).toBeNull();
   });
 
   // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and

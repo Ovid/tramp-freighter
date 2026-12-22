@@ -488,6 +488,7 @@ export default function App({ devMode = false }) {
   useEffect(() => {
     const showEpiloguePreview = () => {
       setShowDevAdmin(false);
+      resetPanels();
       // The credits leave the ship docked, where an open map hides the colony
       setMapOpen(false);
       // Same path as the real ending, so the jump to Delta Pavonis can't
@@ -501,7 +502,7 @@ export default function App({ devMode = false }) {
         EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED,
         showEpiloguePreview
       );
-  }, [game]);
+  }, [game, resetPanels]);
 
   return (
     <ErrorBoundary>
