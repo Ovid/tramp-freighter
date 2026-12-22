@@ -2,7 +2,9 @@
 
 **Done.** The three scenes are in `images/scene/` and all nine rows on the
 docked screen have a thumbnail. The rest of this file is the brief as it
-was written.
+was written, with one change since: Finance was first painted amber, as
+the brief asks, and it stood out too much from the other eight rows. The
+image in use is a cool sage version of the same scene.
 
 The docked screen lists nine things to do. Six have a thumbnail
 (`scene/service_jobs`, `_trade`, `_refuel`, `_repair`, `_info_broker`,
