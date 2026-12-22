@@ -396,3 +396,29 @@ Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-00-07-07-b823aac6.md
   - **Claim:** the shipped wording "Cheap here: {cheap}. Sells high: {dear}." differs from the plan's "{cheap} is cheap; {dear} fetches a premium." The finding was at 60.
   - **Why rejected:** the spec gives its wording as "e.g.". The plan's template would be wrong with plural goods ("electronics fetches") and would need agreement in French. The shipped form avoids both problems.
 - **Merged:** Logic & Correctness B F1 (72), Contract & Integration B F1 (82) and Spec Compliance B F1 (85) were merged into Language (fr) F1 (92), giving S1.
+
+## ovid/cultural-regions @ a936b57a — 2026-12-22
+
+Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-11-00-16-a936b57a.md`
+
+- **Lens:** Spec Compliance (A, Finding 4)
+  - **Where:** `src/game/data/narrative-events.js:59`, against `:315-330` (`dock_beyond_the_lanes_rumor`)
+  - **Claim:** the once-only endgame rumor has LOW priority, so it loses to a region event due on the same dock, against the plan's "story events always beat region events". The finding was at 60.
+  - **Why rejected:** the spec sets the region priority between LOW and HIGH on purpose, and every story event it names does win. The rumor's condition is a visited-systems count, so it fires on a later dock and is never lost. This is nearly a repeat of the `passenger_wealthy_tip` finding rejected at b823aac6.
+- **Lens:** Spec Compliance (B, Finding 2)
+  - **Where:** `CLAUDE.md`, React Patterns (the line a936b57a removed)
+  - **Claim:** "Functional components with hooks only" is now recorded nowhere, though the commit says the code and DEVELOPMENT.md cover what it dropped. The finding was at 85.
+  - **Why rejected:** it's a deliberate trim, and nothing behaves differently. The code shows the rule: the only three class components in `src` are error boundaries, which React requires to be classes. The removed line was inaccurate as written.
+- **Lens:** Language (fr) (Finding 4)
+  - **Where:** `narrative.dock_region_outer_reach.1`, `src/i18n/locales/fr/narrative.js:96`
+  - **Claim:** « J'ai un truc à déplacer » reads as shifting a crate, not smuggling; « à faire passer » was proposed. The finding was at 62.
+  - **Why rejected:** the current translation is also correct. "Needs moving" is just as vague, and « Ne demande pas quoi. Ne demande pas pour qui. » carries the covert sense.
+- **Narrowed:** Spec Compliance A Finding 1 (72) lost its claim that the refitted bands in `tests/balance/bands.js` breach the spec's anti-goal. Spec line 42 allows retuning with Ovid's say, and the balance log records it. Only the missing "as built" note remains, in S1.
+- **Narrowed:** Spec Compliance A Finding 3 (80) lost its ADR 0020 `:15-16` and plan `:106` parts, because both record the context when they were written. The spec part remains in S1.
+- **Narrowed:** Spec Compliance A Finding 5 (65) lost its point about "cap" in ADR 0020's title, because the Decision section states the exact pin.
+- **Narrowed:** Logic & Correctness B Finding 1 (78) lost Vasquez's line (`dialogue.vasquez_epsilon.region_talk`, `src/i18n/locales/en/dialogue-cole.js:371`). Ore at Epsilon Eridani is average (1.01x), not dear, and the tritium claim there is right.
+- **Narrowed:** Language (fr) Finding 1 (78) lost its point that « dense » loses "crowded" (`dialogue.cole_sol.region_talk`), because « dense » also means densely populated.
+- **Narrowed:** Language (fr) Finding 2 (76) lost its point that « en casque » loses "hard hat" (`narrative.dock_region_eridani_federation.1`), because « casque » is correct and the next sentence mentions « chantiers ».
+- **Merged:** Logic & Correctness B Finding 1 (78) was merged into Spec Compliance B Finding 1 (80), giving I1.
+- **Merged:** Spec Compliance A Findings 1 (72) and 5 (65) were merged into Spec Compliance A Finding 3 (80), giving S1.
+- **Correction to the b823aac6 entry above:** it says the shipped panel wording avoids an agreement problem in French. That holds for « Bon marché » but not for « Se vend cher » (S8).
