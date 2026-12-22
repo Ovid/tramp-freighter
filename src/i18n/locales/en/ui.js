@@ -1,7 +1,7 @@
 /** English messages for screens and controls. Keys are permanent. */
 export default {
   'title.gameName': 'Tramp Freighter Blues',
-  'title.subtitle': 'Sol Sector Trading Simulation',
+  'title.subtitle': 'An old ship, a mountain of debt and the stars around Sol',
   'view.shipNaming': 'Name Your Ship',
   'view.orbit': 'Starmap',
   'view.station': 'Station',

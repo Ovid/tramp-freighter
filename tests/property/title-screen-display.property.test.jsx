@@ -54,7 +54,7 @@ describe('Property: Title screen displays on load', () => {
         // Verify subtitle is displayed
         const menuSubtitle = container.querySelector('.menu-subtitle');
         expect(menuSubtitle).toBeTruthy();
-        expect(menuSubtitle.textContent).toBe('Sol Sector Trading Simulation');
+        expect(menuSubtitle.textContent).toBe('An old ship, a mountain of debt and the stars around Sol');
 
         // Verify menu buttons container is present
         const menuButtons = container.querySelector('.menu-buttons');
