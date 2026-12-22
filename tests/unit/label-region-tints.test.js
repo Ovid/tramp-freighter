@@ -32,6 +32,10 @@ describe('setLabelRegionTints', () => {
     vi.restoreAllMocks();
   });
 
+  it('starts every label untinted, before the view is ever switched', () => {
+    expect(labelColor(SOL_ID)).toBe(LABEL_CONFIG.untinted);
+  });
+
   it('tints each label by its region when the view is on', () => {
     setLabelRegionTints(stars, true);
     expect(labelColor(SOL_ID)).toBe(VISUAL_CONFIG.regionTints.sol_sphere);

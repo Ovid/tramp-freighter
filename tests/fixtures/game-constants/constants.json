@@ -593,7 +593,7 @@
   "LABEL_CONFIG": {
     "maxFontSize": 18,
     "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-    "color": "#ece5d3",
+    "color": "#ffffff",
     "maxOpacity": 1,
     "minOpacity": 0.15,
     "nearDistance": 450,
@@ -605,7 +605,7 @@
     "paddingX": 20,
     "paddingY": 10,
     "glowBlur": 0,
-    "untinted": 16777215
+    "untinted": 15525331
   },
   "MISSION_CARGO_TYPES": {
     "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],

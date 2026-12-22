@@ -145,6 +145,7 @@ function createLabelTexture(text, fontSize) {
 function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
     map: createLabelTexture(text, fontSize),
+    color: LABEL_CONFIG.untinted,
     transparent: true,
     depthTest: false,
     depthWrite: false,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import * as THREE from 'three';
 
-import { VISUAL_CONFIG } from '../../src/game/render-config.js';
+import { LABEL_CONFIG, VISUAL_CONFIG } from '../../src/game/render-config.js';
 import {
   laneTint,
   regionLegend,
@@ -40,6 +40,15 @@ function asDrawn({ color, opacity }) {
       (hex << 8) | Math.round(c * opacity + behind[i] * (1 - opacity)),
     0
   );
+}
+
+/** A label's colour on the map: its material colour times its text's */
+function labelAsDrawn(tint) {
+  const text = parseInt(LABEL_CONFIG.color.slice(1), 16);
+  return [16, 8, 0].reduce((hex, shift) => {
+    const product = ((tint >> shift) & 0xff) * ((text >> shift) & 0xff);
+    return (hex << 8) | Math.round(product / 0xff);
+  }, 0);
 }
 
 /** CIELAB of a colour as a player with that vision sees it */
@@ -128,7 +137,10 @@ describe('region tints', () => {
   it.each(Object.keys(VISION))(
     'keeps the near label tints apart from each other and from fuel colours: %s vision',
     (vision) => {
-      expect(tooClose(TINTS, FUEL, vision)).toEqual([]);
+      const labels = Object.fromEntries(
+        Object.entries(TINTS).map(([name, tint]) => [name, labelAsDrawn(tint)])
+      );
+      expect(tooClose(labels, FUEL, vision)).toEqual([]);
     }
   );
 

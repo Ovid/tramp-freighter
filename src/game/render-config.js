@@ -152,8 +152,10 @@ export const VISUAL_CONFIG = {
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
   fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-  color: '#ece5d3', // text and its glow
-  untinted: 0xffffff, // material colour; multiplies the cream text, so no change
+  // Text and its glow. White, because the material colour multiplies it: a
+  // cream text would shift every region tint
+  color: '#ffffff',
+  untinted: 0xece5d3, // material colour of a label with no region tint
   maxOpacity: 1.0,
   minOpacity: 0.15,
   // The fade band spans the overview (initialCameraDistance ± the ~280-unit
