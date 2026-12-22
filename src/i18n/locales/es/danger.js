@@ -105,7 +105,7 @@ const ES = {
     'La reputación entre los forajidos puede disuadir a algunos piratas',
   'danger.warning.outlawPoorFactor':
     'Una mala reputación ante los forajidos vuelve más agresivos a los piratas',
-  'danger.warning.restrictedHeading': 'Restringido en el destino',
+  'danger.warning.restrictedHeading': 'Mercancía restringida en el destino',
   'danger.warning.restrictedGood':
     '{good}: riesgo de confiscación si hay una inspección',
   'danger.warning.recommendationsHeading': 'Recomendaciones de seguridad',
@@ -206,7 +206,7 @@ const ES = {
     '“Prepare su manifiesto de carga para la inspección. Debe declarar todo artículo restringido”.',
   'danger.inspection.manifestHeading': 'Manifiesto de carga',
   'danger.inspection.declaredHeading': 'Carga declarada',
-  'danger.inspection.restricted': 'RESTRINGIDO',
+  'danger.inspection.restricted': 'RESTRICCIÓN',
   'danger.inspection.legal': 'Legal',
   'danger.inspection.noCargo': 'Sin carga declarada',
   'danger.inspection.hiddenLabel': 'Compartimentos ocultos:',

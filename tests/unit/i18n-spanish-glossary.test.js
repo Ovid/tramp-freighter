@@ -49,6 +49,10 @@ const REJECTED = [
   ],
   [/(?<!\p{L})confiscarlo(?!\p{L})/iu, 'confiscación, or mercancía … la'],
   [/(?<!\p{L})medicinas?(?!\p{L})/iu, 'medicamentos (medicine)'],
+  [
+    /^(?:restringid|regulad)[oa]s?(?!\p{L})/iu,
+    'restricción, or mercancía restringida: a good has no fixed gender',
+  ],
 ];
 
 // "Estrella de Barnard" takes an article, so a bare star name cannot follow a

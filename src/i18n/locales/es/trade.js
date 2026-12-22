@@ -5,10 +5,10 @@ const ES = {
   'trade.panel.eventName': '{name}:',
   'trade.panel.eventDetail': '{description} ({timeLeft})',
   'trade.panel.marketGoods': 'Mercancías del mercado',
-  'trade.panel.restricted': 'RESTRINGIDO',
-  'trade.panel.restrictedLabel': 'Restringido: {tooltip}',
+  'trade.panel.restricted': 'RESTRICCIÓN',
+  'trade.panel.restrictedLabel': 'Restricción: {tooltip}',
   'trade.panel.restrictedTooltip':
-    'Regulado en esta zona. Riesgo de multas y confiscación en las inspecciones de aduana. Aquí los traficantes pagan más si los forajidos te conocen, y las autoridades se enteran.',
+    'Mercancía restringida en esta zona. Riesgo de multas y confiscación en las inspecciones de aduana. Aquí los traficantes pagan más si los forajidos te conocen, y las autoridades se enteran.',
   'trade.panel.dismissHint':
     'Cerrar la explicación sobre mercancía restringida',
   'trade.panel.gotIt': 'Entendido',
