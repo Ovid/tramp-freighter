@@ -5,12 +5,12 @@ import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
 
 describe('t', () => {
   it('formats the English message', () => {
-    expect(t('title.subtitle')).toBe('An old ship, a mountain of debt and the stars around Sol');
+    expect(t('title.subtitle')).toBe('An old ship, a deep debt, and a sky to cross');
   });
 
   it('formats in the active language', () => {
     setLocale('fr');
-    expect(t('title.subtitle')).toBe('Un vieux cargo, une montagne de dettes et les étoiles autour de Sol');
+    expect(t('title.subtitle')).toBe('Un vieux cargo, une lourde dette et un ciel à traverser');
   });
 
   it('stores the choice and reports it', () => {
