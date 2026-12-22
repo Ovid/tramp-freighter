@@ -541,7 +541,8 @@ export default function App({ devMode = false }) {
                 <ErrorBoundary>
                   <StarMapCanvas
                     ref={starmapRef}
-                    hidden={stationCovers}
+                    // On a phone the colony fills the screen as well
+                    hidden={stationCovers || (postCredits && isMobile)}
                     onSystemSelected={handleSystemSelected}
                     onSystemDeselected={handleSystemDeselected}
                     onStarmapMethodsReady={(methods) => {

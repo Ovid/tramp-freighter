@@ -324,6 +324,28 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     expect(document.querySelector('.system-panel')).toBeNull();
   });
 
+  // The colony fills a phone's screen, so the map's buttons would be tab stops
+  // nobody can see
+  it("leaves the map toolbar out behind a phone's colony", async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+    await navigateToOrbit();
+    expect(document.querySelector('[role="toolbar"]')).toBeTruthy();
+
+    act(() => game.enterPostCredits());
+    await waitFor(() => expect(postCredits()).toBeInTheDocument());
+    expect(document.querySelector('[role="toolbar"]')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
   // it reappeared over the post-credits colony, offering the run again.
   it('does not carry a station or system panel open at launch into the post-credits station', async () => {

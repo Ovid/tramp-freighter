@@ -642,7 +642,8 @@ export const StarMapCanvas = forwardRef(
         {regionsVisible && !props.hidden && <RegionLegend />}
         {/* Kept while the map is hidden too: settings, achievements and the
             language choice live here. A phone's docked screen has no room for
-            them, so there they are on the Star map. */}
+            them, so there they are on the Star map; the colony has no Star map
+            button, so there a phone goes without them. */}
         <CameraControls
           cameraState={{ boundaryVisible, regionsVisible }}
           onZoomIn={handleZoomIn}
