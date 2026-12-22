@@ -17,7 +17,7 @@
   padding: 10px 20px;
   border-radius: 4px;
   font-size: var(--font-size-medium);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   text-align: center;
   animation: notificationSlideIn 0.3s ease-out;
   pointer-events: auto;
@@ -55,9 +55,9 @@
 }
 
 .notification-success {
-  background-color: rgba(0, 255, 136, 0.9);
+  background-color: rgba(var(--success-rgb), 0.9);
   color: #000;
-  border: 1px solid #00ff88;
+  border: 1px solid var(--color-success);
 }
 
 .notification-error {

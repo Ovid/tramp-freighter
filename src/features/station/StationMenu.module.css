@@ -36,12 +36,12 @@
   background-color: rgb(0, 0, 0);
   margin: -20px -20px 0;
   padding: 20px 20px 10px;
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .station-interface h2 {
   margin: 0;
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
@@ -54,7 +54,7 @@
   right: 15px;
   background: none;
   border: none;
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: 24px;
   cursor: pointer;
   padding: 5px;
@@ -68,8 +68,8 @@
 .station-info {
   margin-bottom: 20px;
   padding: 15px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 5px;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .station-info .label {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
 }
 

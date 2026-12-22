@@ -29,7 +29,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -50,7 +50,7 @@
 
 .finance-section {
   background-color: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }

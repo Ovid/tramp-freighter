@@ -64,7 +64,7 @@
   align-items: center;
   margin-bottom: var(--section-padding);
   padding-bottom: 10px;
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -119,7 +119,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 5px 0;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+  border-bottom: 1px solid rgba(var(--chrome-rgb), 0.2);
 }
 
 .system-property:last-child {
@@ -127,7 +127,7 @@
 }
 
 .system-property .label {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
 }
 
@@ -161,7 +161,7 @@
 /* Divider */
 .system-divider {
   height: 1px;
-  background: rgba(0, 255, 136, 0.5);
+  background: rgba(var(--chrome-rgb), 0.5);
   margin: 10px 0;
 }
 
@@ -179,7 +179,7 @@
 }
 
 .jump-info-row .label {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
 }
 
@@ -193,8 +193,8 @@
 
 /* Economic Event Info */
 .system-event-info {
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid #00ff88;
+  background: rgba(var(--chrome-rgb), 0.1);
+  border: 1px solid var(--border-primary);
   border-radius: 5px;
   padding: 12px;
   margin-bottom: 20px;
@@ -208,7 +208,7 @@
 }
 
 .event-name {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -234,7 +234,7 @@
 }
 
 .connections-heading {
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-large);
   margin: 0;
 }
@@ -250,24 +250,24 @@
 
 .connection-item {
   width: 100%;
-  background: rgba(0, 255, 136, 0.05);
-  border: 1px solid rgba(0, 255, 136, 0.6);
+  background: rgba(var(--chrome-rgb), 0.05);
+  border: 1px solid rgba(var(--chrome-rgb), 0.6);
   border-radius: 5px;
   padding: 10px;
   transition: all 0.2s;
   cursor: pointer;
   text-align: left;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
 }
 
 .connection-item:hover {
-  background: rgba(0, 255, 136, 0.15);
-  border-color: #00ff88;
+  background: rgba(var(--chrome-rgb), 0.15);
+  border-color: var(--border-emphasis);
   transform: translateX(5px);
 }
 
 .connection-name {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
   margin-bottom: 4px;
@@ -280,7 +280,7 @@
 
 /* Security Level Styling */
 .danger-safe {
-  color: #00ff88; /* Green for safe */
+  color: var(--color-success); /* Green for safe */
 }
 
 .danger-contested {
@@ -309,11 +309,11 @@
   width: 100%;
   padding: 12px;
   margin-top: 10px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 2px solid #00ff88;
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border: 2px solid var(--border-primary);
   border-radius: 5px;
-  color: #00ff88;
-  font-family: 'Courier New', monospace;
+  color: var(--color-primary);
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   font-weight: bold;
   cursor: pointer;
@@ -321,7 +321,7 @@
 }
 
 .jump-btn:hover:not(:disabled) {
-  background-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.2);
   border-color: #ffffff;
   color: #ffffff;
 }

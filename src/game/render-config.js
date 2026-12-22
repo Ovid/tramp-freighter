@@ -138,6 +138,8 @@ export const VISUAL_CONFIG = {
  */
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
+  fontFamily: "'Courier New', monospace",
+  color: '#00FF88', // text and its glow
   maxOpacity: 1.0,
   minOpacity: 0.15,
   // The fade band spans the overview (initialCameraDistance ± the ~280-unit
@@ -171,6 +173,7 @@ export const STAR_TEXTURE_CONFIG = {
 };
 
 export const RETICLE_TEXTURE_CONFIG = {
+  color: '#00FF88',
   size: 256,
   radius: 80,
   lineWidth: 3,

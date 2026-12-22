@@ -86,7 +86,7 @@
 }
 
 .threat-value.weak {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .threat-value.moderate {
@@ -111,8 +111,8 @@
 }
 
 .ship-status {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border-color: rgba(var(--chrome-rgb), 0.2);
 }
 
 .status-grid {
@@ -130,13 +130,13 @@
   align-items: center;
   padding: 8px 12px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
 }
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .status-value.good {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .status-value.fair {
@@ -181,9 +181,9 @@
 }
 
 .modifier.upgrade {
-  background-color: rgba(0, 255, 136, 0.2);
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  background-color: rgba(var(--success-rgb), 0.2);
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .modifier.quirk {
@@ -245,9 +245,9 @@
 }
 
 .tactical-option.selected {
-  border-color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+  border-color: var(--border-emphasis);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.3);
 }
 
 .option-header {
@@ -302,7 +302,7 @@
 }
 
 .prob-value {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
@@ -321,8 +321,8 @@
 }
 
 .consequence.success {
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
+  background-color: rgba(var(--success-rgb), 0.1);
+  border-color: var(--color-success);
   color: rgba(255, 255, 255, 0.9);
 }
 
@@ -352,22 +352,22 @@
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid;
 }
 
 .encounter-btn.primary {
-  background-color: #00ff88;
+  background-color: var(--fill-primary);
   color: #000000;
-  border-color: #00ff88;
+  border-color: var(--border-primary);
 }
 
 .encounter-btn.primary:hover {
   background-color: #00cc6a;
   border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
 }
 
 .encounter-btn.secondary {

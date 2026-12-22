@@ -1,7 +1,7 @@
 .active-missions-hud {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-top: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .active-missions-hud h2 {
@@ -41,7 +41,7 @@
 }
 
 .mission-hud-cargo.complete {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .mission-hud-deadline {

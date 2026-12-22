@@ -47,7 +47,7 @@
 }
 
 .mobile-hud-indicator.ok {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 .mobile-hud-indicator.warning {
   color: var(--color-warning);

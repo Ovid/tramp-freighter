@@ -72,16 +72,16 @@
 }
 
 :where(.modal-cancel):hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
 }
 
 :where(.modal-cancel):focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 :where(.modal-confirm) {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
 }
 
@@ -92,14 +92,14 @@
 
 /* After :hover so a disabled button doesn't light up under the cursor */
 :where(.modal-confirm):disabled {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   border-color: var(--border-primary);
   opacity: 0.4;
   cursor: not-allowed;
 }
 
 :where(.modal-confirm):focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 

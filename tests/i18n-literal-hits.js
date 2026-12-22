@@ -14,7 +14,7 @@ import { ESLint } from 'eslint';
 // NOT_DISPLAY says otherwise: the lock fails closed, so a shape nobody
 // predicted ("Goodbye.", "Wolf 359", "Passenger: ") is still caught.
 const NOT_TEXT =
-  '/^([a-z][A-Za-z0-9_.\\u002F-]*|[A-Z0-9_]+([.][0-9]+)?|#[0-9a-fA-F]+|rgba?[(].*|[^A-Za-z]*)$/';
+  '/^([a-z][A-Za-z0-9_.\\u002F-]*|[A-Z0-9_]+([.][0-9]+)?|#[0-9a-fA-F]+|rgba?[(].*|var[(]--.*|[^A-Za-z]*)$/';
 // Punctuation joining pieces of text; it differs per language
 // (French ' :' and '45 %', German „…“, Chinese '：' '、', Arabic '،')
 const GLUE = '/^[\\s:;,·|"“”«»%→−()+-]*[:;,·"“”«»%→][\\s:;,·|"“”«»%→−()+-]*$/';
@@ -55,6 +55,7 @@ const NOT_SHOWN =
     'CallExpression[callee.property.name="includes"][arguments.0.property.name="key"]',
     'BinaryExpression[left.property.name="key"]',
     'AssignmentExpression[left.property.name="font"]',
+    'Property[key.name="fontFamily"]',
     'Property[key.name="transform"]',
     'ImportDeclaration',
     'JSXAttribute[name.name="style"]',

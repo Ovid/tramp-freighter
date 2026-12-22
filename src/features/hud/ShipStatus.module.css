@@ -20,7 +20,7 @@
 
 .fuel-bar-container {
   composes: gauge;
-  border: var(--section-border-width) solid var(--color-primary);
+  border: var(--section-border-width) solid var(--border-primary);
 }
 
 .hull-bar-container {
@@ -41,7 +41,7 @@
 /* Hull, engine and life support take their colours from the shared module */
 .fuel-bar {
   composes: condition-bar from '../../components/styles/condition-bar.module.css';
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
 }
 
 .condition-text {

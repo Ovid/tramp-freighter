@@ -28,7 +28,7 @@
 }
 
 .custom-select-trigger:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
@@ -82,7 +82,7 @@
 }
 
 .custom-select-filter:focus {
-  outline: 1px solid var(--color-primary);
+  outline: 1px solid var(--border-emphasis);
 }
 
 .custom-select-empty {
@@ -105,12 +105,12 @@
 
 .custom-select-option:hover,
 .custom-select-option.focused {
-  background: rgba(0, 255, 136, 0.15);
+  background: rgba(var(--chrome-rgb), 0.15);
   color: var(--color-white);
 }
 
 .custom-select-option.selected {
-  background: rgba(0, 255, 136, 0.25);
+  background: rgba(var(--chrome-rgb), 0.25);
   color: var(--color-primary);
 }
 

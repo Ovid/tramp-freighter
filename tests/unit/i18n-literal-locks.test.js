@@ -64,6 +64,8 @@ describe('the selectors', () => {
     ['a key built from an id', 'const a = (id) => `star.${id}`;'],
     ['a constant', "const a = 'ORBIT';"],
     ['a colour', "const a = '#ff0000';"],
+    ['a CSS variable', "const a = 'var(--color-success)';"],
+    ['a font stack', 'const a = { fontFamily: "Menlo, monospace" };'],
     ['the active language', 'const a = new Intl.ListFormat(getLocale());'],
     ['a key name', "const a = (e) => e.key === 'Escape';"],
     ['a key case', "switch (e.key) {\n  case 'ArrowUp':\n    break;\n}"],

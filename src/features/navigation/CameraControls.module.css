@@ -76,7 +76,7 @@
 }
 
 .settings-toggle-row:hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
 }
 
 .settings-range-input {
@@ -123,24 +123,24 @@
 
 /* Checked state */
 .settings-toggle-input:checked + .settings-toggle-slider {
-  background-color: rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.3);
 }
 
 .settings-toggle-input:checked + .settings-toggle-slider::after {
   transform: translateX(16px);
-  background-color: var(--color-primary);
+  background-color: var(--fill-hover);
 }
 
 /* Focus visible for keyboard nav */
 .settings-toggle-input:focus-visible + .settings-toggle-slider {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 /* Divider between toggles and actions */
 .settings-divider {
   height: 1px;
-  background-color: rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.3);
   margin: 6px 0;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .settings-action-btn:hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
   color: var(--color-primary);
 }
 

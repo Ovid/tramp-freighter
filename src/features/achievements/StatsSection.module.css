@@ -11,7 +11,7 @@
   font-size: var(--font-size-large);
   font-family: var(--font-family-mono);
   margin-bottom: 8px;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+  border-bottom: 1px solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: 4px;
 }
 
@@ -23,7 +23,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 3px 0;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+  border-bottom: 1px solid rgba(var(--chrome-rgb), 0.1);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
 }

@@ -4,7 +4,7 @@
 :where(.hud-section) {
   margin-bottom: var(--section-padding);
   padding-bottom: 10px;
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
 }
 
 :where(.hud-section:last-child) {

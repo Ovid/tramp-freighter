@@ -3,7 +3,7 @@
 }
 
 .station-people h3 {
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-large);
   margin-bottom: 10px;
   letter-spacing: 1px;
@@ -20,9 +20,9 @@
   min-height: 56px;
   background-color: var(--bg-button);
   color: #ffffff;
-  border: 2px solid #00ff88;
+  border: 2px solid var(--border-primary);
   border-radius: 5px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-xlarge);
   cursor: pointer;
   transition: all 0.2s;
@@ -43,7 +43,7 @@
 }
 
 .npc-btn:hover {
-  background-color: #00ff88;
+  background-color: var(--fill-hover);
   color: #000000;
 }
 
@@ -113,8 +113,8 @@
 }
 
 .npc-tier.tier-trusted {
-  color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.3);
+  color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.3);
 }
 
 .npc-tier.tier-family {

@@ -42,7 +42,7 @@
 
 .mission-card {
   background-color: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
@@ -80,7 +80,7 @@
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   font-weight: bold;
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
   border: var(--button-border-width) solid var(--border-primary);
   border-radius: var(--button-border-radius);
@@ -105,8 +105,8 @@
   padding: 10px;
   margin-bottom: var(--section-gap);
   border-radius: var(--section-border-radius);
-  background-color: rgba(0, 255, 136, 0.1);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   color: var(--color-primary);
   text-align: center;
   font-size: var(--font-size-medium);

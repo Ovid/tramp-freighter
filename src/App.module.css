@@ -7,7 +7,7 @@
   padding: 8px 16px;
   background: var(--bg-panel);
   color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--border-primary);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
   text-decoration: none;

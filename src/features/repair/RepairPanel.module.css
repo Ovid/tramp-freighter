@@ -28,7 +28,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -56,7 +56,7 @@
 
 .repair-section {
   background-color: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
@@ -93,7 +93,7 @@
 .condition-bar-container {
   composes: condition-bar-container from '../../components/styles/condition-bar.module.css';
   width: 100%;
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .condition-bar {
@@ -137,43 +137,43 @@
 .repair-btn {
   padding: 10px 12px;
   background-color: var(--bg-button);
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-primary);
+  border: 1px solid var(--border-primary);
   border-radius: 3px;
   font-size: var(--font-size-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
 }
 
 .repair-btn:hover:not(:disabled) {
-  background-color: #00ff88;
+  background-color: var(--fill-hover);
   color: #000000;
 }
 
 .repair-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  border-color: rgba(0, 255, 136, 0.3);
+  border-color: rgba(var(--chrome-rgb), 0.3);
 }
 
 .repair-all-section {
   margin-top: 10px;
   padding-top: 15px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .repair-all-btn {
   width: 100%;
   padding: 15px;
-  background-color: #00ff88;
+  background-color: var(--fill-primary);
   color: #000000;
-  border: 2px solid #00ff88;
+  border: 2px solid var(--border-primary);
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -188,15 +188,15 @@
   opacity: 0.5;
   cursor: not-allowed;
   background-color: var(--bg-button);
-  color: rgba(0, 255, 136, 0.5);
-  border-color: rgba(0, 255, 136, 0.3);
+  color: rgba(var(--chrome-rgb), 0.5);
+  border-color: rgba(var(--chrome-rgb), 0.3);
 }
 
 .repair-actions {
   display: flex;
   justify-content: center;
   padding-top: 10px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
 /* Free Repair Section Styling */
@@ -211,8 +211,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 15px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: 1px solid rgba(var(--success-rgb), 0.3);
   border-radius: 5px;
   gap: 15px;
 }
@@ -233,7 +233,7 @@
 }
 
 .free-repair-details .tier-info {
-  color: #00ff88;
+  color: var(--color-success);
   font-weight: bold;
 }
 
@@ -252,13 +252,13 @@
 
 .free-repair-btn {
   padding: 12px 20px;
-  background-color: #00ff88;
+  background-color: var(--color-success);
   color: #000000;
-  border: 2px solid #00ff88;
+  border: 2px solid var(--color-success);
   border-radius: 5px;
   font-size: var(--font-size-medium);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
@@ -274,8 +274,8 @@
   opacity: 0.5;
   cursor: not-allowed;
   background-color: var(--bg-button);
-  color: rgba(0, 255, 136, 0.5);
-  border-color: rgba(0, 255, 136, 0.3);
+  color: rgba(var(--success-rgb), 0.5);
+  border-color: rgba(var(--success-rgb), 0.3);
 }
 
 /* Free Repair Unavailable Section */

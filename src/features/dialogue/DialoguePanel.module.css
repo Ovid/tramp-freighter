@@ -31,7 +31,7 @@
 .dialogue-header {
   margin-bottom: 25px;
   padding-bottom: var(--section-padding);
-  border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+  border-bottom: 2px solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .dialogue-header .npc-name {
@@ -97,9 +97,9 @@
 }
 
 .reputation-tier.tier-friendly {
-  background-color: rgba(0, 255, 136, 0.2);
-  border: 1px solid #00ff88;
-  color: #00ff88;
+  background-color: rgba(var(--success-rgb), 0.2);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
 }
 
 .reputation-tier.tier-trusted {
@@ -157,8 +157,8 @@
 
 /* Dialogue Text Area */
 .dialogue-text {
-  background-color: rgba(0, 255, 136, 0.05);
-  border: 1px solid rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border: 1px solid rgba(var(--chrome-rgb), 0.2);
   border-radius: 5px;
   padding: 20px;
   min-height: 80px;
@@ -175,10 +175,10 @@
 
 /* Dialogue Choices Section */
 .dialogue-choices h3 {
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-xlarge);
   margin-bottom: 15px;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+  border-bottom: 1px solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -196,10 +196,10 @@
   gap: 10px;
   padding: 12px 15px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 5px;
   color: #ffffff;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   cursor: pointer;
   transition: all 0.2s;
@@ -208,13 +208,13 @@
 }
 
 .choice-btn:hover {
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border-color: var(--border-emphasis);
   color: #ffffff;
 }
 
 .choice-btn:active {
-  background-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.2);
   transform: scale(0.98);
 }
 
@@ -249,12 +249,12 @@
 
 /* Accessibility Improvements */
 .choice-btn:focus {
-  outline: 2px solid #00ff88;
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 .close-btn:focus {
-  outline: 2px solid #00ff88;
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 

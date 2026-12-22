@@ -314,7 +314,7 @@
 }
 
 .dev-admin-state-row .zone-safe {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .dev-admin-state-row .zone-contested {

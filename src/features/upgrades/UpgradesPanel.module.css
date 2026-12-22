@@ -2,7 +2,7 @@
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
-  border-color: var(--color-primary);
+  border-color: var(--border-primary);
 }
 
 .panel h2 {
@@ -16,7 +16,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xxlarge);
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: var(--grid-gap-small);
 }
 
@@ -35,7 +35,7 @@
 
 .upgrades-credits {
   background: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 4px;
   padding: var(--grid-gap-medium);
   margin-bottom: var(--section-gap);
@@ -63,14 +63,14 @@
 
 .upgrade-card {
   background: rgba(0, 40, 80, 0.6);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 6px;
   padding: 15px;
   transition: border-color 0.2s;
 }
 
 .upgrade-card:hover {
-  border-color: rgba(0, 255, 136, 0.6);
+  border-color: rgba(var(--chrome-rgb), 0.6);
 }
 
 .upgrade-header {
@@ -88,7 +88,7 @@
 }
 
 .upgrade-name {
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-xlarge);
   font-weight: bold;
 }
@@ -140,7 +140,7 @@
   content: '•';
   position: absolute;
   left: 0;
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .upgrade-tradeoff {
@@ -170,9 +170,9 @@
 }
 
 .upgrade-purchase-btn {
-  background: rgba(0, 255, 136, 0.2);
-  border: 1px solid #00ff88;
-  color: #00ff88;
+  background: rgba(var(--chrome-rgb), 0.2);
+  border: 1px solid var(--border-primary);
+  color: var(--color-primary);
   padding: 8px 20px;
   border-radius: 4px;
   cursor: pointer;
@@ -181,7 +181,7 @@
 }
 
 .upgrade-purchase-btn:hover:not(:disabled) {
-  background: rgba(0, 255, 136, 0.3);
+  background: rgba(var(--chrome-rgb), 0.3);
   border-color: #00ffaa;
 }
 
@@ -198,7 +198,7 @@
   gap: 15px;
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .upgrade-confirmation-section {
@@ -221,7 +221,7 @@
 
 .upgrade-cost-display {
   background: rgba(0, 40, 80, 0.6);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 4px;
   padding: 12px;
 }
@@ -238,7 +238,7 @@
 }
 
 .upgrade-cost-display .cost-row.total-row {
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
   margin-top: 8px;
   padding-top: 12px;
   font-weight: bold;
@@ -251,7 +251,7 @@
 }
 
 .upgrade-cost-display .cost-value {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-xxlarge);
 }

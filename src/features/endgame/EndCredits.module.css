@@ -29,7 +29,7 @@
   color: var(--color-primary);
   font-size: 32px;
   letter-spacing: 4px;
-  text-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+  text-shadow: 0 0 20px rgba(var(--chrome-rgb), 0.6);
   margin: 0;
 }
 
@@ -123,7 +123,7 @@
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
   margin: 6px 0;
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+  text-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.4);
 }
 
 .credits-body {
@@ -136,7 +136,7 @@
   color: var(--color-primary);
   font-size: var(--font-size-title);
   letter-spacing: 3px;
-  text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+  text-shadow: 0 0 15px rgba(var(--chrome-rgb), 0.5);
 }
 
 .credits-quote {

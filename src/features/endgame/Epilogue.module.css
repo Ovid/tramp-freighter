@@ -33,8 +33,8 @@
 .stats-grid {
   margin: 1.5rem 0;
   text-align: left;
-  background-color: rgba(0, 255, 136, 0.05);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
@@ -44,7 +44,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+  border-bottom: 1px solid rgba(var(--chrome-rgb), 0.1);
   font-size: var(--font-size-large);
 }
 

@@ -100,8 +100,8 @@
 }
 
 .classification-value.safe {
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .classification-value.contested {
@@ -169,8 +169,8 @@
 }
 
 .risk-value.minimal {
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .risk-value.low {
@@ -222,8 +222,8 @@
 }
 
 .factor.positive {
-  border-color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
+  border-color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
 }
 
 .factor-icon {
@@ -239,8 +239,8 @@
 }
 
 .safety-recommendations {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--success-rgb), 0.05);
+  border-color: rgba(var(--success-rgb), 0.2);
 }
 
 .recommendations-list {
@@ -256,7 +256,7 @@
   padding: 10px 12px;
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 3px;
-  border: 1px solid #00ff88;
+  border: 1px solid var(--color-success);
 }
 
 .recommendation.warning {
@@ -296,7 +296,7 @@
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid;
@@ -304,15 +304,15 @@
 }
 
 .warning-btn.primary {
-  background-color: #00ff88;
+  background-color: var(--fill-primary);
   color: #000000;
-  border-color: #00ff88;
+  border-color: var(--border-primary);
 }
 
 .warning-btn.primary:hover {
   background-color: #00cc6a;
   border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
 }
 
 .warning-btn.secondary {

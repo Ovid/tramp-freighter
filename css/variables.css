@@ -3,6 +3,10 @@
 
 :root {
   /* Color Palette */
+  /* Interface chrome (headings, labels, borders, fills) is kept apart from
+     success, so a theme can move one without the other */
+  --chrome-rgb: 0, 255, 136;
+  --success-rgb: 0, 255, 136;
   --color-primary: #00ff88;
   --color-secondary: #ffaa00;
   --color-danger: #ff6b6b;
@@ -17,7 +21,7 @@
   --bg-panel: rgb(0, 0, 0);
   --bg-section-primary: rgba(255, 0, 0, 0.05);
   --bg-section-secondary: rgba(255, 170, 0, 0.05);
-  --bg-section-success: rgba(0, 255, 136, 0.05);
+  --bg-section-success: rgba(var(--success-rgb), 0.05);
   --bg-section-danger: rgba(255, 107, 107, 0.05);
   --bg-overlay: rgba(0, 0, 0, 0.3);
   --bg-overlay-light: rgba(0, 0, 0, 0.2);
@@ -27,6 +31,11 @@
 
   /* Border Colors */
   --border-primary: #00ff88;
+  /* Borders and outlines of a hovered, focused or selected control */
+  --border-emphasis: #00ff88;
+  /* Solid fills: a primary button at rest, and any button under the pointer */
+  --fill-primary: #00ff88;
+  --fill-hover: #00ff88;
   --border-secondary: #ffaa00;
   --border-danger: #ff6b6b;
   --border-critical: #ff0000;
@@ -103,7 +112,7 @@
   --z-hud-expanded: 40;
 
   /* Shadows and Effects */
-  --shadow-glow-primary: 0 0 10px rgba(0, 255, 136, 0.5);
+  --shadow-glow-primary: 0 0 10px rgba(var(--chrome-rgb), 0.5);
   --shadow-glow-secondary: 0 0 10px rgba(255, 170, 0, 0.5);
   --shadow-glow-danger: 0 0 10px rgba(255, 107, 107, 0.5);
   --shadow-glow-critical: 0 0 10px rgba(255, 0, 0, 0.5);

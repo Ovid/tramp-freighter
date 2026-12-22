@@ -289,7 +289,7 @@
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
     "SEVERITY_COLORS": {
-      "routine": "#00ff88",
+      "routine": "var(--color-success)",
       "moderate": "#ffaa00",
       "urgent": "#ff6b6b",
       "critical": "#ff0000",
@@ -591,6 +591,8 @@
   },
   "LABEL_CONFIG": {
     "maxFontSize": 18,
+    "fontFamily": "'Courier New', monospace",
+    "color": "#00FF88",
     "maxOpacity": 1,
     "minOpacity": 0.15,
     "nearDistance": 450,
@@ -1041,6 +1043,7 @@
     "CORE_SYSTEM_RESTRICTED": ["parts"]
   },
   "RETICLE_TEXTURE_CONFIG": {
+    "color": "#00FF88",
     "size": 256,
     "radius": 80,
     "lineWidth": 3,

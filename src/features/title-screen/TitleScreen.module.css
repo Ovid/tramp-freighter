@@ -38,16 +38,16 @@
   text-align: center;
   padding: 40px;
   background-color: rgba(0, 0, 0, 0.75);
-  border: 3px solid #00ff88;
+  border: 3px solid var(--border-primary);
   border-radius: 10px;
   min-width: 400px;
 }
 
 .menu-title {
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: 36px;
   margin-bottom: 10px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   text-transform: uppercase;
   letter-spacing: 2px;
 }
@@ -56,7 +56,7 @@
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-size-large);
   margin-bottom: 40px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
 }
 
 .menu-load-repair {
@@ -65,7 +65,7 @@
   padding: 12px 16px;
   border: 1px solid #ffb347;
   color: #ffb347;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   text-align: left;
 }
 
@@ -85,7 +85,7 @@
   padding: 12px 16px;
   border: 1px solid #ff6b6b;
   color: #ff6b6b;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
 }
 
 /* Amber like the repair notice: the copy is still shown after the load
@@ -130,13 +130,13 @@
 
 .menu-footer {
   padding-top: 20px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
 .menu-version {
   color: rgba(255, 255, 255, 0.5);
   font-size: var(--font-size-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
 }
 
 /* Mobile title screen — breakpoint: 600px matches --breakpoint-mobile */

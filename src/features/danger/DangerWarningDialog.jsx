@@ -371,7 +371,7 @@ export function DangerWarningDialog({
 function getZoneColor(dangerZone) {
   switch (dangerZone) {
     case 'safe':
-      return '#00ff88';
+      return 'var(--color-success)';
     case 'contested':
       return '#ffaa00';
     case 'dangerous':

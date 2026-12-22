@@ -21,10 +21,10 @@ describe('System panel CSS accessibility', () => {
   });
 
   it('connection button border is at least 3:1 against the panel at rest', () => {
-    // rgba(0,255,136,a) over near-black reaches 3:1 at about a = 0.45
+    // The chrome colour over near-black reaches 3:1 at about a = 0.45
     const alpha = Number(
       rule('.connection-item').match(
-        /border:\s*1px solid rgba\(0, 255, 136, ([\d.]+)\)/
+        /border:\s*1px solid rgba\(var\(--chrome-rgb\), ([\d.]+)\)/
       )?.[1]
     );
     expect(alpha).toBeGreaterThanOrEqual(0.6);

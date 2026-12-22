@@ -29,7 +29,7 @@
 }
 
 .quick-access-btn:hover:not(:disabled) {
-  background-color: var(--color-primary);
+  background-color: var(--fill-hover);
   color: var(--color-black);
 }
 

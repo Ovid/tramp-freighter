@@ -110,7 +110,7 @@ function createLabelTexture(text, fontSize) {
   }
 
   // Set font for measuring text
-  ctx.font = `${fontSize}px 'Courier New', monospace`;
+  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
 
   // Measure text to size canvas appropriately
   const metrics = ctx.measureText(text);
@@ -122,13 +122,13 @@ function createLabelTexture(text, fontSize) {
   canvas.height = textHeight + LABEL_CONFIG.paddingY;
 
   // Re-set font after canvas resize (canvas resize clears context)
-  ctx.font = `${fontSize}px 'Courier New', monospace`;
+  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   // Draw text with glow effect
-  ctx.fillStyle = '#00FF88';
-  ctx.shadowColor = '#00FF88';
+  ctx.fillStyle = LABEL_CONFIG.color;
+  ctx.shadowColor = LABEL_CONFIG.color;
   ctx.shadowBlur = LABEL_CONFIG.glowBlur;
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
@@ -292,7 +292,7 @@ function createTargetingReticleTexture() {
   ctx.clearRect(0, 0, size, size);
 
   // Set line style
-  ctx.strokeStyle = '#00FF88';
+  ctx.strokeStyle = RETICLE_TEXTURE_CONFIG.color;
   ctx.lineWidth = lineWidth;
   ctx.lineCap = 'round';
 

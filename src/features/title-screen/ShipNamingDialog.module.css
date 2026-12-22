@@ -69,13 +69,13 @@
 }
 
 .suggestion-btn:hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
   border-color: #00dd77;
   color: #00dd77;
 }
 
 .suggestion-btn:focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
