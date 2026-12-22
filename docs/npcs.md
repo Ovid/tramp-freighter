@@ -503,19 +503,20 @@ vary the cast, and can be changed.
 
 - **File:** `customs_inspector.png`
 - **Tint:** cyan
+- **Pronouns:** she/her
 - **Canon:** "Customs officials are conducting a standard cargo inspection.
   Cooperation is expected." (`InspectionPanel.jsx`). Belongs to the
   *authorities* faction.
-- **Look:** an inspector of any gender, in their 40s. A crisp, slate-grey
+- **Look:** a woman in her 40s. A crisp, slate-grey
   authority uniform with a cyan-trimmed collar and a faction badge, and an
   officer's cap or a helmet with the visor up. A handheld cargo scanner raised
   into frame.
-  **Signature detail:** the handheld scanner's glow lighting their chin.
+  **Signature detail:** the handheld scanner's glow lighting her chin.
 - **Expression:** impassive, bureaucratic and slightly bored. It's nothing
   personal.
-- **Prompt:** A stern customs inspector in their 40s wearing a crisp
+- **Prompt:** A stern female customs inspector in her 40s wearing a crisp
   slate-grey authority uniform with a cyan-trimmed collar, a faction badge and
-  an officer's cap, holding a handheld cargo scanner whose glow lights their
+  an officer's cap, holding a handheld cargo scanner whose glow lights her
   chin. An impassive, bureaucratic, slightly bored expression. Clinical
   patrol-ship interior lighting.
 

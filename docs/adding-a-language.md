@@ -55,7 +55,7 @@ catalog.
 | How narration and the interface address the player | One form everywhere | *vous* | *tú* |
 | The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* |
 | The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine |
-| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject |
+| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject |
 | NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" |
 | Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" |
 | Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` |
@@ -87,6 +87,8 @@ it starts in it.
    };
    export default DE;
    ```
+
+   A code with a hyphen, such as `zh-Hans`, is `ZH_HANS` here.
 
 2. **Register it in `src/i18n/index.js`**: import the catalog, add it to
    `LOCALES` (picker order, with its own name for itself), and add it to
@@ -159,10 +161,9 @@ it starts in it.
 
 ### Finish
 
-12. **Update the documents**: the feature list in `README.md`, the places
-    `CLAUDE.md` and `DEVELOPMENT.md` name `{en,fr}` or "en and fr", and this
-    guide. Move the language out of section 7 and record its decisions in
-    section 2.
+12. **Update the documents**: the feature list in `README.md`, the list of
+    locale folders in `CLAUDE.md` (`{en,es,fr}`), and this guide. Move the
+    language out of section 7 and record its decisions in section 2.
 
 From then on, every new or changed English message needs that language too.
 
@@ -307,8 +308,10 @@ look for:
   messages, which is wrong in Japanese and Chinese. The literal lock doesn't
   flag a space. Known places: `src/features/station/arrivalUtils.js`,
   `src/game/data/dialogue/captain-vasquez.js`,
+  `src/game/data/dialogue/whisper.js`,
   `src/features/title-screen/TitleScreen.jsx`, and JSX `{' '}`
-  (`grep -rn "{' '}" src`).
+  (`grep -rn "{' '}" src`). To find template strings, use
+  ``grep -rnE '[`}] \$\{t\(' src``.
 - **A fixed hyphen** joins the range in `creditDemandRangeText()`
   (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
 - **Capitals and letter spacing.** Many headings and buttons use

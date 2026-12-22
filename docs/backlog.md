@@ -22,7 +22,7 @@ Possible fixes:
 - Make the offer real: yes puts a smuggling job in the active missions, with
   pay and a risk at customs. This is the better scene. It needs an answer for a
   player with a full hold or no free mission slot.
-- Rewrite the English and French lines as a small moral moment that promises
+- Rewrite the lines in every catalog as a small moral moment that promises
   nothing, such as whether to look away while he moves a crate past the
   airlock.
 
@@ -456,20 +456,6 @@ runs inside RTL) and speed them up, or give the slow files an explicit timeout.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 
-## DEVELOPMENT.md says nothing about translation
-
-Every string the player sees now comes from the catalogs in
-`src/i18n/locales/{en,fr}/`, and the literal locks
-(`tests/unit/i18n-literal-locks.test.js`) fail on English anywhere else, but
-`DEVELOPMENT.md` never mentions i18n, `t()`, the catalogs, message keys in
-dialogue nodes, or the French typography lock. A contributor adding text
-learns the rules only from a failing test.
-
-Possible fix: add an i18n section to `DEVELOPMENT.md` covering where keys
-live, how to add one in both languages, and which tests enforce it.
-
-Found during a pushback review of `README.md` on 2026-12-16.
-
 ## The event bus skips a subscriber when one unsubscribes mid-dispatch
 
 `EventSystemManager.emit` (`src/game/state/managers/event-system.js`) runs
@@ -599,7 +585,7 @@ nothing reads the `rewards.cargo` stacks `resolveDistressLoot`
 (`managers/distress.js:197`) returns. Same on `main`.
 
 Possible fix: have the outcome carry the units actually stowed per good, and
-list them under Ship & Resources with a new catalog key in `en` and `fr`.
+list them under Ship & Resources with a new key in every catalog.
 
 Found during UAT of `ovid/architecture` on 2026-12-20.
 
@@ -664,7 +650,7 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
-Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in every catalog, and `creditDemandRangeText` calling it through `t()`.
 
 ## Economic events and rumors can land on stars the player can never reach
 
