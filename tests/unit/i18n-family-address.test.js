@@ -31,7 +31,7 @@ const ADDRESS = {
     formal:
       /(?<!\p{L})(?:usted|(?:déje|háble|cuénte|díga|permíta|considére|instále|piénse)(?:me|l[oae])|deme|delo|cuídese|siéntese|niéguese)(?!\p{L})/iu,
     familiar:
-      /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
+      /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|pareces|inspiras|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
   },
 };
 
@@ -79,6 +79,15 @@ const formalNpcs = ALL_NPCS.filter(
   (npc) => npc.register === 'vous' && npc.captainRegister === 'vous'
 );
 
+// Lines any NPC can say, such as dialogue.faction.*: they follow the speaker's
+// form too, but no NPC's id is in the key
+const sharedLines = (catalog) =>
+  Object.keys(catalog).filter(
+    (key) =>
+      /\{(?:register|captainRegister),/u.test(catalog[key]) &&
+      !ALL_NPCS.some((npc) => spokenBy(npc.id, key))
+  );
+
 describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
   const catalog = TRANSLATIONS[lang];
 
@@ -105,6 +114,19 @@ describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
   it.each(formalNpcs.map((npc) => npc.id))('%s: formal below it', (id) => {
     expect(
       offending(id, 'vous', r.familiar, (key) => !FAMILY_ONLY.test(key))
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['tu', r.formal],
+    ['vous', r.familiar],
+  ])('lines any NPC can say keep to %s', (form, wrong) => {
+    const shared = sharedLines(catalog);
+    expect(shared).toContain('dialogue.faction.karma.good.lawful');
+    expect(
+      shared.filter((key) =>
+        wrong.test(speech(format(catalog[key], lang, form), r.quotes))
+      )
     ).toEqual([]);
   });
 });
