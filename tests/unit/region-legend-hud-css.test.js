@@ -10,9 +10,9 @@ describe('Region legend beside the HUD', () => {
     'utf-8'
   );
 
-  it('starts right of the HUD between the phone layout and 900px', () => {
+  it('starts right of the HUD between the phone layout and 1000px', () => {
     const block = css.match(
-      /@media \(min-width: 601px\) and \(max-width: 900px\) \{([^]*?)\n\}/
+      /@media \(min-width: 601px\) and \(max-width: 1000px\) \{([^]*?)\n\}/
     )?.[1];
     const rule = block?.match(/\.region-legend\s*\{([^}]*)\}/)?.[1];
     expect(rule).toMatch(/left:\s*calc\(var\(--hud-width, 320px\) \+ \d+px\)/);

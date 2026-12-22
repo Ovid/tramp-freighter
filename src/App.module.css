@@ -50,8 +50,22 @@
   left: 50%;
   transform: translateX(-50%);
   width: auto;
-  padding: 0 16px;
+  padding: 8px 16px;
+  white-space: nowrap;
   z-index: var(--z-hud);
+}
+
+/* No room between the HUD and the system panel at these widths, so it sits
+   under the HUD, between the corner buttons and the region legend. The
+   smaller type keeps the French label on one line there. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .back-to-station {
+    top: auto;
+    bottom: 20px;
+    left: 120px;
+    transform: none;
+    font-size: var(--font-size-medium);
+  }
 }
 
 /* Breakpoint: 600px matches --breakpoint-mobile. Clear of the HUD bar. */
