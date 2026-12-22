@@ -89,14 +89,14 @@ export const VISUAL_CONFIG = {
     default: 0.6,
     active: 0.8,
   },
-  // Muted, so none reads as a fuel colour. Sage and rust differ in lightness
-  // as well as hue, for red-green colour blindness.
+  // Chosen to stay apart from each other and from the fuel colours for
+  // red-green colour-blind players too; region-tint.test.js measures it.
   /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
   regionTints: {
     sol_sphere: 0x74b4ff,
     centauri_cluster: 0xc4e08a,
-    sirius_compact: 0xcf94ff,
-    eridani_federation: 0xec7840,
+    sirius_compact: 0xa96afb,
+    eridani_federation: 0xd37750,
   },
   // Regions view: lanes between regions, or touching the Outer Reach
   regionNeutralLane: { color: 0x8a8676, opacity: 0.55 },
