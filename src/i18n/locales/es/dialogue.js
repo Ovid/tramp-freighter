@@ -1,6 +1,6 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
-  'dialogue.tip': '“{tip}”',
+  'dialogue.tip': '—{tip}',
   'dialogue.actionFailed':
     'Algo salió mal con esa petición. Puede que no se haya completado.',
   'dialogue.noTip':

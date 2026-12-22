@@ -30,7 +30,7 @@ const ES = {
     'Tarifa de atraque: {fee} ({discount, number} % de descuento — {npc}).',
   'station.arrival.debt': '{amount} sumados a tu deuda.',
   'station.arrival.gift':
-    'El padre Okonkwo te da {qty, plural, one {# unidad} other {# unidades}} de medicamentos: “{line}”',
-  'station.arrival.giftNoRoom': 'El padre Okonkwo: “{line}”',
+    'Recibes {qty, plural, one {# unidad} other {# unidades}} de medicamentos. Padre Okonkwo: {line}',
+  'station.arrival.giftNoRoom': 'Padre Okonkwo: {line}',
 };
 export default ES;

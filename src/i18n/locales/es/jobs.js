@@ -6,7 +6,7 @@ const ES = {
   'jobs.board.priority': 'PRIORITARIO',
   'jobs.board.passengerType':
     '{type, select, refugee {Refugio} business {Negocios} wealthy {Lujo} scientist {Ciencia} family {Familia} other {{type}}}',
-  'jobs.board.passengerLine': '“{line}”',
+  'jobs.board.passengerLine': '—{line}',
   'jobs.board.spaceRequired':
     'Espacio necesario: {count, plural, one {# unidad} other {# unidades}}',
   'jobs.board.cargo': 'Carga: {good} × {quantity}',

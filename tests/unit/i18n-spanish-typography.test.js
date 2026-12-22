@@ -82,6 +82,15 @@ describe('Spanish typography', () => {
     ).toEqual([]);
   });
 
+  // {tip} and {line} are whole sentences, so their full stop would land inside
+  // the quotes, where the check above sees only a placeholder
+  it('never quotes a whole inserted sentence', () => {
+    const quoted = Object.keys(ES).filter((key) =>
+      /“\{(?:tip|line)\}”/u.test(ES[key])
+    );
+    expect(quoted).toEqual([]);
+  });
+
   it('holds in every Spanish message', () => {
     const problems = Object.entries(ES).flatMap(([key, message]) =>
       typographyProblems(message).map((p) => `${key}: ${p}`)
