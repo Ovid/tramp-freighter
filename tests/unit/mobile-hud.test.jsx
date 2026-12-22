@@ -150,6 +150,18 @@ describe('MobileHUD', () => {
       expect(chip).toHaveClass('fair');
     });
 
+    it('has the same colour as the gauge that opens under it', () => {
+      withFuel(60, 70);
+      renderMobileHUD();
+      const chip = screen.getByText('Fuel 60');
+      fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
+      const fill = screen
+        .getByRole('meter', { name: 'Fuel' })
+        .querySelector('.gauge-fill');
+      expect(chip).toHaveClass('fair');
+      expect(fill).toHaveClass('fair');
+    });
+
     it('ranks low fuel by units against hull', () => {
       withFuel(20, 30);
       renderMobileHUD();

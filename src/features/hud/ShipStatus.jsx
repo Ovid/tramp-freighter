@@ -22,7 +22,8 @@ import styles from './ShipStatus.module.css';
  * @param {string|undefined} props.containerClass
  * @param {string|undefined} props.barClass
  * @param {number} props.percent - How full the bar is, 0-100
- * @param {number} [props.value] - Meter value when it isn't the percent
+ * @param {number} [props.value] - Meter value when it isn't the percent. It
+ *   picks the colour, since the other screens judge fuel by units too.
  * @param {number} [props.max]
  * @param {string} [props.valueText]
  * @param {string} [props.text] - Shown beside the bar when it isn't the percent
@@ -57,7 +58,7 @@ function Gauge({
       </div>
       <div className={styles.gaugeTrack}>
         <div
-          className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${barStyles[getConditionClass(percent)]}`}
+          className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${barStyles[getConditionClass(value)]}`}
           style={{ width: `${percent}%` }}
         />
       </div>
