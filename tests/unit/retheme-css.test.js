@@ -124,3 +124,13 @@ it.each([
     /[^-]color:\s*var\(--color-accent\)/
   );
 });
+
+// The border alone goes from one amber to another
+it('a story choice takes the accent on hover', () => {
+  expect(
+    rule(
+      'src/features/narrative/NarrativeEventPanel.module.css',
+      '.event-choice-btn:hover'
+    )
+  ).toMatch(/[^-]color:\s*var\(--color-accent\)/);
+});

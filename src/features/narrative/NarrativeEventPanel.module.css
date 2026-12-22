@@ -75,4 +75,5 @@
 .event-choice-btn:hover {
   background-color: var(--bg-overlay-dark);
   border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
