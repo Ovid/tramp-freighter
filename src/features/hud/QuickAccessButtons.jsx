@@ -52,7 +52,11 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
     }
   };
 
-  const handleDock = () => {
+  /** @param {import('react').MouseEvent} event */
+  const handleDock = (event) => {
+    // A double-click's second click would land on what the first one opened,
+    // and undock
+    if (event.detail > 1) return;
     // Don't execute if animation is running
     if (isAnimationRunning) return;
 

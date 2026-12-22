@@ -189,6 +189,23 @@ describe('QuickAccessButtons Component', () => {
     }
   });
 
+  // On the docked map the first click goes back to the station, where the same
+  // button undocks
+  it('ignores the second click of a double-click on Dock', () => {
+    const onDock = vi.fn();
+    render(
+      <GameProvider game={game}>
+        <QuickAccessButtons onDock={onDock} onSystemInfo={() => {}} />
+      </GameProvider>
+    );
+
+    const dockBtn = screen.getByText('Dock');
+    fireEvent.click(dockBtn, { detail: 1 });
+    fireEvent.click(dockBtn, { detail: 2 });
+
+    expect(onDock).toHaveBeenCalledTimes(1);
+  });
+
   it('should handle missing callbacks gracefully', () => {
     render(
       <GameProvider game={game}>
