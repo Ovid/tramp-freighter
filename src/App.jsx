@@ -60,6 +60,8 @@ const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
   less_happy: 'app.passengerMood.lessHappy',
 });
 
+const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
+
 /**
  * Root application orchestrator.
  *
@@ -72,8 +74,6 @@ const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
  * @param {Object} props
  * @param {boolean} [props.devMode] - Whether dev mode is enabled (a dev build with a .dev file; see initDevMode)
  */
-const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
-
 export default function App({ devMode = false }) {
   const game = useGame();
   const { isMobile } = useMobileLayout();
@@ -285,8 +285,6 @@ export default function App({ devMode = false }) {
       );
   }, [game, showInfo, t]);
 
-  // Shown when a system is selected, even over other panels, but not beside
-  // an encounter: a star clicked on the map would offer a jump the game refuses
   // The docked screen fills the window; the colony keeps the old floating
   // panel, with the map behind it
   // Asked only once docked: before a game exists there are no flags to read
@@ -299,6 +297,8 @@ export default function App({ devMode = false }) {
   // window, so the HUD becomes the phone's bar
   const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
 
+  // Shown when a system is selected, even over other panels, but not beside
+  // an encounter: a star clicked on the map would offer a jump the game refuses
   const showSystemPanel =
     viewingSystemId !== null &&
     viewMode !== VIEW_MODES.ENCOUNTER &&
@@ -333,9 +333,11 @@ export default function App({ devMode = false }) {
   };
 
   const handleDock = () => {
-    if (viewMode === VIEW_MODES.STATION) {
-      game.undock();
-      setActivePanel(null);
+    if (mapOpen) {
+      // The map looks like orbit, so Dock there means "back to the station"
+      setMapOpen(false);
+    } else if (viewMode === VIEW_MODES.STATION) {
+      handleUndock();
     } else {
       // If in orbit mode, go to station
       const { success, arrival } = game.dock();
@@ -345,21 +347,16 @@ export default function App({ devMode = false }) {
       if (showInfo && notices.gift) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
-      // On mobile, dismiss the system panel since fullscreen panels can't
-      // coexist. Desktop keeps it open (there's room for both).
-      if (isMobile) {
-        setViewingSystemId(null);
-        if (starmapRef.current) {
-          starmapRef.current.deselectStar();
-        }
-      }
+      // On mobile, drop the selected star. Desktop keeps it: the docked
+      // screen hides its panel, and Star map shows it again.
+      if (isMobile) handleCloseSystemPanel();
     }
   };
 
   const handleUndock = () => {
     game.undock();
     setActivePanel(null);
-    setViewingSystemId(null);
+    handleCloseSystemPanel();
   };
 
   /**

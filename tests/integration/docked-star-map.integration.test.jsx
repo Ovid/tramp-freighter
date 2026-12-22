@@ -196,4 +196,51 @@ describe('Star map while docked', () => {
     },
     SLOW_TEST_MS
   );
+
+  // The map looks like orbit, so Dock there reads as the way to the station
+  it(
+    "the HUD's Dock button on the map goes back to the station",
+    async () => {
+      await dock();
+      fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
+      await screen.findByRole('button', { name: 'Back to station' });
+
+      fireEvent.click(screen.getByText('Dock'));
+
+      await screen.findByRole('button', { name: 'Undock' });
+      expect(game.getPlayer().docked).toBe(true);
+    },
+    SLOW_TEST_MS
+  );
+
+  it.each([
+    [
+      "the station's Undock",
+      () => screen.getByRole('button', { name: 'Undock' }),
+    ],
+    ["the HUD's Dock", () => screen.getByText('Dock')],
+  ])(
+    '%s clears the star picked on the map',
+    async (_name, undockButton) => {
+      await dock();
+      findStar(/Alpha Centauri/);
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Back to station' })
+      );
+      const star = initScene.mock.results
+        .at(-1)
+        .value.stars.find((s) => s.data.id === ALPHA_CENTAURI_ID);
+      expect(star.selectionRing.visible).toBe(true);
+
+      await screen.findByRole('button', { name: 'Undock' });
+      fireEvent.click(undockButton());
+
+      expect(game.getPlayer().docked).toBe(false);
+      expect(star.selectionRing.visible).toBe(false);
+      expect(
+        screen.queryByRole('heading', { name: 'Alpha Centauri' })
+      ).toBeNull();
+    },
+    SLOW_TEST_MS
+  );
 });
