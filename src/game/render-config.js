@@ -90,16 +90,17 @@ export const VISUAL_CONFIG = {
     active: 0.8,
   },
   // Chosen to stay apart from each other and from the fuel colours for
-  // red-green colour-blind players too; region-tint.test.js measures it.
+  // red-green colour-blind players too, both as solid labels and as see-through
+  // lanes; region-tint.test.js measures it.
   /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
   regionTints: {
-    sol_sphere: 0x74b4ff,
-    centauri_cluster: 0xc4e08a,
-    sirius_compact: 0xa96afb,
-    eridani_federation: 0xd37750,
+    sol_sphere: 0x80b1f8,
+    centauri_cluster: 0xcdeb96,
+    sirius_compact: 0x9d68fb,
+    eridani_federation: 0xcd784b,
   },
   // Regions view: lanes between regions, or touching the Outer Reach
-  regionNeutralLane: { color: 0x8a8676, opacity: 0.55 },
+  regionNeutralLane: { color: 0x8a8676, opacity: 0.45 },
   // Scene atmosphere
   fogDensity: 0.0003,
   ambientLightIntensity: 1.5,

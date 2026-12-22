@@ -31,6 +31,17 @@ const VISION = {
   ],
 };
 
+/** A lane's colour once its opacity mixes it with the background */
+function asDrawn({ color, opacity }) {
+  const channels = (hex) => [16, 8, 0].map((shift) => (hex >> shift) & 0xff);
+  const behind = channels(VISUAL_CONFIG.sceneBackground);
+  return channels(color).reduce(
+    (hex, c, i) =>
+      (hex << 8) | Math.round(c * opacity + behind[i] * (1 - opacity)),
+    0
+  );
+}
+
 /** CIELAB of a colour as a player with that vision sees it */
 function seenAs(hex, vision) {
   const linear = new THREE.Color(hex).convertSRGBToLinear().toArray();
@@ -77,10 +88,10 @@ describe('region tints', () => {
 
   it('lists every region for the legend, with the Outer Reach untinted', () => {
     expect(regionLegend()).toEqual([
-      { region: 'sol_sphere', css: '#74b4ff' },
-      { region: 'centauri_cluster', css: '#c4e08a' },
-      { region: 'sirius_compact', css: '#a96afb' },
-      { region: 'eridani_federation', css: '#d37750' },
+      { region: 'sol_sphere', css: '#80b1f8' },
+      { region: 'centauri_cluster', css: '#cdeb96' },
+      { region: 'sirius_compact', css: '#9d68fb' },
+      { region: 'eridani_federation', css: '#cd784b' },
       { region: 'outer_reach', css: null },
     ]);
   });
@@ -93,20 +104,48 @@ describe('region tints', () => {
     }
   });
 
+  const MIN_DISTANCE = 18; // colours this far apart differ at a glance
+  /** Pairs too close to tell apart: among the tints, or tint against other */
+  const tooClose = (tints, others, vision) => {
+    const entries = Object.entries(tints);
+    return entries.flatMap(([name, tint], i) =>
+      [...entries.slice(i + 1), ...Object.entries(others)]
+        .filter(([, other]) => distance(tint, other, vision) < MIN_DISTANCE)
+        .map(([otherName]) => `${name} / ${otherName}`)
+    );
+  };
+  const drawnAt = (colors, opacity) =>
+    Object.fromEntries(
+      Object.entries(colors).map(([name, color]) => [
+        name,
+        asDrawn({ color, opacity }),
+      ])
+    );
+  const { sufficient, warning, insufficient } = VISUAL_CONFIG.connectionColors;
+  const FUEL = { sufficient, warning, insufficient };
+
   it.each(Object.keys(VISION))(
-    'keeps the tints apart from each other and from fuel colours: %s vision',
+    'keeps the label tints apart from each other and from fuel colours: %s vision',
     (vision) => {
-      const MIN_DISTANCE = 18; // colours this far apart differ at a glance
-      const { sufficient, warning, insufficient } =
-        VISUAL_CONFIG.connectionColors;
-      const tints = Object.entries(TINTS);
-      const others = Object.entries({ sufficient, warning, insufficient });
-      const tooClose = tints.flatMap(([name, tint], i) =>
-        [...tints.slice(i + 1), ...others]
-          .filter(([, other]) => distance(tint, other, vision) < MIN_DISTANCE)
-          .map(([otherName]) => `${name} / ${otherName}`)
-      );
-      expect(tooClose).toEqual([]);
+      expect(tooClose(TINTS, FUEL, vision)).toEqual([]);
+    }
+  );
+
+  // Lanes are see-through, which pulls every colour toward the background
+  it.each(Object.keys(VISION))(
+    'keeps the lanes apart as drawn, neutral lanes included: %s vision',
+    (vision) => {
+      const { default: laneOpacity, active } = VISUAL_CONFIG.connectionOpacity;
+      expect(
+        tooClose(
+          drawnAt(TINTS, laneOpacity),
+          {
+            ...drawnAt(FUEL, active),
+            neutral: asDrawn(VISUAL_CONFIG.regionNeutralLane),
+          },
+          vision
+        )
+      ).toEqual([]);
     }
   );
 });

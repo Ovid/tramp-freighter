@@ -25,7 +25,7 @@ describe('RegionLegend', () => {
       .getByText('Sol Sphere')
       .closest('li')
       .querySelector('span[aria-hidden]');
-    expect(swatch.style.backgroundColor).toBe('rgb(116, 180, 255)'); // #74b4ff
+    expect(swatch.style.backgroundColor).toBe('rgb(128, 177, 248)'); // #80b1f8
   });
 
   it('agrees the untinted note with the plural name in French', () => {

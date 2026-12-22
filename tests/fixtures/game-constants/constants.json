@@ -1412,14 +1412,14 @@
       "M": 0.1
     },
     "regionTints": {
-      "sol_sphere": 7648511,
-      "centauri_cluster": 12902538,
-      "sirius_compact": 11102971,
-      "eridani_federation": 13858640
+      "sol_sphere": 8434168,
+      "centauri_cluster": 13495190,
+      "sirius_compact": 10316027,
+      "eridani_federation": 13465675
     },
     "regionNeutralLane": {
       "color": 9078390,
-      "opacity": 0.55
+      "opacity": 0.45
     }
   }
 }
