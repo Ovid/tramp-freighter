@@ -52,7 +52,8 @@
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
   min-width: 200px;
-  max-height: 400px;
+  /* A short window still leaves the docked screen's HUD bar clear */
+  max-height: min(400px, calc(100vh - 88px));
   overflow-y: auto;
   font-family: var(--font-family-mono);
 }

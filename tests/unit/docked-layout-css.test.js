@@ -47,6 +47,13 @@ describe('docked screen and its map: nothing covers anything', () => {
     ).toMatch(/z-index:\s*var\(--z-hud-collapsed\)/);
   });
 
+  // 88px: the HUD bar's 48, the controls' 20 from the bottom, and a gap
+  it('the settings stop below the HUD bar on a short window', () => {
+    expect(rule(CONTROLS, '.settings-panel')).toMatch(
+      /max-height:\s*min\(400px, calc\(100vh - 88px\)\)/
+    );
+  });
+
   it('a two-line station button grows instead of spilling', () => {
     const button = rule(
       read('src/components/styles/button.module.css'),
