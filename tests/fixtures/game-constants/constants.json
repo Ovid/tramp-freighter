@@ -322,7 +322,7 @@
     }
   },
   "ECONOMY_CONFIG": {
-    "CREDIT_ROUNDING_EPSILON": 1e-6,
+    "CREDIT_ROUNDING_EPSILON": 0.000001,
     "MAX_COORD_DISTANCE": 21,
     "MAX_TECH_LEVEL": 10,
     "MIN_TECH_LEVEL": 1,
@@ -956,26 +956,11 @@
     ]
   },
   "REGION_TRADE": {
-    "sol_sphere": {
-      "cheap": "medicine",
-      "dear": "grain"
-    },
-    "centauri_cluster": {
-      "cheap": "grain",
-      "dear": "electronics"
-    },
-    "sirius_compact": {
-      "cheap": "electronics",
-      "dear": "medicine"
-    },
-    "eridani_federation": {
-      "cheap": "ore",
-      "dear": "tritium"
-    },
-    "outer_reach": {
-      "cheap": "tritium",
-      "dear": "parts"
-    }
+    "sol_sphere": { "cheap": "medicine", "dear": "grain" },
+    "centauri_cluster": { "cheap": "grain", "dear": "electronics" },
+    "sirius_compact": { "cheap": "electronics", "dear": "medicine" },
+    "eridani_federation": { "cheap": "ore", "dear": "tritium" },
+    "outer_reach": { "cheap": "tritium", "dear": "parts" }
   },
   "REPAIR_CONFIG": {
     "SYSTEMS": ["hull", "engine", "lifeSupport"],
