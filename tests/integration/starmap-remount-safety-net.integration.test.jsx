@@ -191,9 +191,10 @@ describe('Star map remount safety net', () => {
     expect(secondOther.sprite.material).toBe(secondOtherMaterial);
   });
 
-  // The docked screen covers the map: drawing it would be wasted frames,
-  // and its controls would be reachable behind the station
-  it('a hidden map is not shown, draws nothing and has no camera controls', async () => {
+  // The docked screen covers the map: drawing it would be wasted frames.
+  // The corner controls stay, because settings, achievements and the
+  // language choice live there and are not about the map.
+  it('a hidden map is not shown and draws nothing, but keeps its corner controls', async () => {
     const game = createRealGame();
     const built = sceneFor([game.getPlayer().currentSystem]);
     initScene.mockReturnValueOnce(built);
@@ -210,7 +211,7 @@ describe('Star map remount safety net', () => {
     const { container, rerender } = render(tree(true));
     await act(async () => {});
     expect(container.querySelector('[data-starmap]').hidden).toBe(true);
-    expect(container.querySelector('#camera-controls')).toBeNull();
+    expect(container.querySelector('#camera-controls')).not.toBeNull();
     expect(built.renderer.render).not.toHaveBeenCalled();
 
     rerender(tree(false));

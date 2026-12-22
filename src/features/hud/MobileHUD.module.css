@@ -69,10 +69,11 @@
 
 .mobile-hud-expanded {
   position: fixed;
-  top: var(--mobile-hud-height, 0px);
+  /* 48px: the bar's own height where the phone variables are not set */
+  top: var(--mobile-hud-height, 48px);
   left: 0;
   width: 100%;
-  max-height: calc(100vh - var(--mobile-hud-height, 0px));
+  max-height: calc(100vh - var(--mobile-hud-height, 48px));
   overflow-y: auto;
   /* Full-screen on a phone: anything see-through shows the map's labels */
   background-color: var(--bg-panel);

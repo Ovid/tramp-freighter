@@ -187,6 +187,9 @@ export default function App({ devMode = false }) {
           if (heading) {
             heading.setAttribute('tabindex', '-1');
             heading.focus();
+          } else if (mainRef.current) {
+            // Looking at the map from the dock
+            mainRef.current.focus();
           }
           break;
         }
@@ -214,7 +217,7 @@ export default function App({ devMode = false }) {
       }
     });
     return () => cancelAnimationFrame(id);
-  }, [viewMode]);
+  }, [viewMode, mapOpen]);
 
   // Screen readers pick their voice from lang; RTL languages will set dir here too
   useEffect(() => {
@@ -381,7 +384,12 @@ export default function App({ devMode = false }) {
   };
 
   const handleOpenSystemInfo = () => {
-    if (viewingSystemId === currentSystemId) {
+    if (stationCovers) {
+      // The panel belongs to the map, which the docked screen covers
+      handleClosePanel();
+      setMapOpen(true);
+      setViewingSystemId(currentSystemId);
+    } else if (viewingSystemId === currentSystemId) {
       // If already viewing current system, close the panel
       setViewingSystemId(null);
     } else {

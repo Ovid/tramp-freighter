@@ -56,7 +56,9 @@
 
 /* Breakpoint: 600px matches --breakpoint-mobile. Clear of the HUD bar. */
 @media (max-width: 600px) {
+  /* Over the map, under the HUD bar and any full-screen panel */
   .back-to-station {
     top: calc(var(--mobile-hud-height, 48px) + 12px);
+    z-index: var(--z-camera-toolbar);
   }
 }

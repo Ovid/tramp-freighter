@@ -611,14 +611,14 @@ export const StarMapCanvas = forwardRef(
           aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
-        {!props.hidden && (
-          <CameraControls
-            cameraState={{ boundaryVisible }}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
-            onToggleBoundary={handleToggleBoundary}
-          />
-        )}
+        {/* Shown while the map is hidden too: settings, achievements and the
+            language choice live here */}
+        <CameraControls
+          cameraState={{ boundaryVisible }}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+          onToggleBoundary={handleToggleBoundary}
+        />
       </>
     );
   }

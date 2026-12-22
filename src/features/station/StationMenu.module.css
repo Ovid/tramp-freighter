@@ -24,6 +24,8 @@
   align-items: center;
   min-width: 0;
   min-height: 0;
+  /* A short window scrolls the art instead of cutting it off */
+  overflow-y: auto;
 }
 
 .station-interface h2 {

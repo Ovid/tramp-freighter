@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
 import App from '../../src/App';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
@@ -83,6 +89,44 @@ describe('Star map while docked', () => {
 
       fireEvent.click(screen.getByText('Dock'));
       await screen.findByRole('button', { name: 'Undock' });
+    },
+    SLOW_TEST_MS
+  );
+
+  // The docked screen covers the map, so the system panel has nowhere to
+  // show: the button would do nothing and leave a selection behind
+  it(
+    'System Info opens the map with the system panel',
+    async () => {
+      await dock();
+
+      fireEvent.click(screen.getByText('System Info'));
+      await screen.findByRole('button', { name: 'Back to station' });
+      expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
+    },
+    SLOW_TEST_MS
+  );
+
+  // The focused button leaves the page both ways, which would drop a
+  // keyboard or screen-reader user at the top of the document
+  it(
+    'moves focus to the map, and back to the station name',
+    async () => {
+      await dock();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
+      await waitFor(() =>
+        expect(document.activeElement).toBe(
+          document.getElementById('main-content')
+        )
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back to station' }));
+      await waitFor(() =>
+        expect(document.activeElement).toBe(
+          document.querySelector('#station-interface h2')
+        )
+      );
     },
     SLOW_TEST_MS
   );
