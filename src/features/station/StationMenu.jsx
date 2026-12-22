@@ -20,7 +20,7 @@ import { StationPeople } from '@features/station/StationPeople.jsx';
 import styles from './StationMenu.module.css';
 
 /**
- * Services that have a scene of their own, shown as its thumbnail.
+ * The station's services, each shown with a thumbnail of its scene.
  *
  * @type {{panel: string, label: import('@i18n/index.js').MessageKey, art: string}[]}
  */
@@ -43,13 +43,17 @@ const SERVICES = [
     label: 'station.menu.upgrades',
     art: 'service_upgrades',
   },
-];
-
-/** @type {{panel: string, label: import('@i18n/index.js').MessageKey}[]} */
-const PLAIN_ACTIONS = [
-  { panel: 'finance', label: 'station.menu.finance' },
-  { panel: 'cargo-manifest', label: 'station.menu.cargoManifest' },
-  { panel: 'ship-status', label: 'station.menu.shipStatus' },
+  { panel: 'finance', label: 'station.menu.finance', art: 'service_finance' },
+  {
+    panel: 'cargo-manifest',
+    label: 'station.menu.cargoManifest',
+    art: 'service_cargo',
+  },
+  {
+    panel: 'ship-status',
+    label: 'station.menu.shipStatus',
+    art: 'service_ship_status',
+  },
 ];
 
 /**
@@ -146,18 +150,6 @@ export function StationMenu({ onOpenPanel, onUndock, onShowMap }) {
               </button>
             ))}
           </div>
-        </div>
-
-        <div className={styles.rows}>
-          {PLAIN_ACTIONS.map(({ panel, label }) => (
-            <button
-              key={panel}
-              className={`${buttonStyles.stationBtn} ${buttonStyles.secondary}`}
-              onClick={() => onOpenPanel(panel)}
-            >
-              {t(label)}
-            </button>
-          ))}
         </div>
       </div>
       <Modal

@@ -1,5 +1,9 @@
 # New images: the three station rows without art
 
+**Done.** The three scenes are in `images/scene/` and all nine rows on the
+docked screen have a thumbnail. The rest of this file is the brief as it
+was written.
+
 The docked screen lists nine things to do. Six have a thumbnail
 (`scene/service_jobs`, `_trade`, `_refuel`, `_repair`, `_info_broker`,
 `_upgrades`). Finance, Cargo Manifest, and Ship Status are plain outlined
@@ -43,10 +47,9 @@ readable text.
   `scripts/build-portraits.sh` makes the 768 px
   `public/portraits/scene/<key>.webp`.
 
-## Wiring, once the art exists
+## Wiring
 
-In `src/features/station/StationMenu.jsx`, move the three entries from
-`PLAIN_ACTIONS` to `SERVICES` with their `art` keys; the "has no art and
-stays a plain button" test in `tests/unit/station-screen.test.jsx` changes
-with them. The panels' own headings can keep Cole and the ship, or take the
-new scenes as banners like the other six panels: a separate decision.
+The three entries are in `SERVICES` in
+`src/features/station/StationMenu.jsx` with their `art` keys. Still open:
+the panels' own headings can keep Cole and the ship, or take the new scenes
+as banners like the other six panels: a separate decision.

@@ -44,7 +44,7 @@ describe('Station screen', () => {
     expect(onShowMap).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the six services that have art with a thumbnail each', () => {
+  it('shows every service with a thumbnail of its own', () => {
     renderStation();
 
     const thumbs = [
@@ -54,6 +54,9 @@ describe('Station screen', () => {
       'Repairs',
       'Info Broker',
       'Upgrades',
+      'Finance',
+      'Cargo Manifest',
+      'Ship Status',
     ].map((name) =>
       screen
         .getByRole('button', { name })
@@ -61,22 +64,20 @@ describe('Station screen', () => {
         ?.getAttribute('src')
     );
     expect(thumbs).toEqual(
-      ['jobs', 'trade', 'refuel', 'repair', 'info_broker', 'upgrades'].map(
-        (id) => `/portraits/scene/service_${id}.webp`
-      )
+      [
+        'jobs',
+        'trade',
+        'refuel',
+        'repair',
+        'info_broker',
+        'upgrades',
+        'finance',
+        'cargo',
+        'ship_status',
+      ].map((id) => `/portraits/scene/service_${id}.webp`)
     );
     expect(screen.getByRole('heading', { name: 'Services' })).toBeTruthy();
   });
-
-  it.each(['Finance', 'Cargo Manifest', 'Ship Status'])(
-    '%s has no art and stays a plain button',
-    (name) => {
-      renderStation();
-      expect(
-        screen.getByRole('button', { name }).querySelector('img')
-      ).toBeNull();
-    }
-  );
 
   // The banner crop cut the station to a strip; the art is the place
   it('shows the station art whole, not as a banner', () => {
