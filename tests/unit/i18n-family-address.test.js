@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 
+import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
 /**
@@ -79,12 +80,19 @@ const formalNpcs = ALL_NPCS.filter(
   (npc) => npc.register === 'vous' && npc.captainRegister === 'vous'
 );
 
+// They say tú or tu; the captain answers formally
+const formalCaptain = ALL_NPCS.filter(
+  (npc) => npc.register !== 'vous' && npc.captainRegister === 'vous'
+);
+
 // Lines any NPC can say, such as dialogue.faction.*: they follow the speaker's
-// form too, but no NPC's id is in the key
+// form too, but no NPC's id is in the key. Chosen by key as well as by select:
+// a translator who forgets the select is the mistake to catch
 const sharedLines = (catalog) =>
   Object.keys(catalog).filter(
     (key) =>
-      /\{(?:register|captainRegister),/u.test(catalog[key]) &&
+      (/^(?:dialogue\.|game\.mission\.cole\.)/.test(key) ||
+        /\{(?:register|captainRegister),/u.test(catalog[key])) &&
       !ALL_NPCS.some((npc) => spokenBy(npc.id, key))
   );
 
@@ -116,6 +124,21 @@ describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
       offending(id, 'vous', r.familiar, (key) => !FAMILY_ONLY.test(key))
     ).toEqual([]);
   });
+
+  it.each(formalCaptain.map((npc) => npc.id))(
+    '%s: the captain is formal below it',
+    (id) => {
+      const playerLines = playerLineKeys(catalog);
+      expect(
+        offending(
+          id,
+          'vous',
+          r.familiar,
+          (key) => playerLines.has(key) && !FAMILY_ONLY.test(key)
+        )
+      ).toEqual([]);
+    }
+  );
 
   it.each([
     ['tu', r.formal],
