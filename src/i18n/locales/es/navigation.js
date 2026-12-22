@@ -3,7 +3,7 @@ const ES = {
   'navigation.starMap.label':
     'Mapa estelar 3D — usa las flechas para girar y más o menos para acercar o alejar',
   'navigation.rotationSpeed.valueText':
-    '{value, plural, =0 {Desactivada} one {{value} grado por segundo} other {{value} grados por segundo}}',
+    '{value, plural, =0 {Desactivada} one {# grado por segundo} other {# grados por segundo}}',
   'navigation.cameraControls.github': 'GitHub',
   'navigation.cameraControls.achievements': 'Logros',
   'navigation.cameraControls.toggleSettings': 'Mostrar u ocultar los ajustes',
