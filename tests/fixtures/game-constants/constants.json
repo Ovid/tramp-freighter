@@ -284,12 +284,13 @@
   "DEFAULT_PREFERENCES": {
     "jumpWarningsEnabled": true,
     "autoRotationSpeed": null,
-    "restrictedExplained": false
+    "restrictedExplained": false,
+    "regionsVisible": true
   },
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
     "SEVERITY_COLORS": {
-      "routine": "#00ff88",
+      "routine": "var(--color-success)",
       "moderate": "#ffaa00",
       "urgent": "#ff6b6b",
       "critical": "#ff0000",
@@ -591,6 +592,8 @@
   },
   "LABEL_CONFIG": {
     "maxFontSize": 18,
+    "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+    "color": "#ffffff",
     "maxOpacity": 1,
     "minOpacity": 0.15,
     "nearDistance": 450,
@@ -601,7 +604,8 @@
     "lineHeight": 1.4,
     "paddingX": 20,
     "paddingY": 10,
-    "glowBlur": 10
+    "glowBlur": 0,
+    "untinted": 15525331
   },
   "MISSION_CARGO_TYPES": {
     "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],
@@ -667,7 +671,6 @@
     "NARRATIVE_PRIORITY_LOW": 5,
     "RUMOR_MAX_HOPS": 3,
     "NEWS_BROADCAST_LENGTH": 3,
-    "REGION_EVENT_BRIBE": 150,
     "CHEAP_FUEL_FILL_TO": 30,
     "CHEAP_FUEL_PRICE_MULTIPLIER": 0.5
   },
@@ -1041,6 +1044,7 @@
     "CORE_SYSTEM_RESTRICTED": ["parts"]
   },
   "RETICLE_TEXTURE_CONFIG": {
+    "color": "#ffffff",
     "size": 256,
     "radius": 80,
     "lineWidth": 3,
@@ -1339,6 +1343,7 @@
     "UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS": 10000,
     "MOBILE_BREAKPOINT_PX": 600
   },
+  "STATION_COMPACT_BREAKPOINT_PX": 1050,
   "VECTOR3_COMPONENTS": 3,
   "VISUAL_CONFIG": {
     "starSize": 30,
@@ -1346,10 +1351,10 @@
     "pulseSpeed": 2,
     "selectionRingPulseSpeed": 3,
     "selectionColor": 16776960,
-    "currentSystemColor": 65416,
-    "sectorBoundaryColor": 65416,
+    "currentSystemColor": 15311419,
+    "sectorBoundaryColor": 15525331,
     "defaultStarColor": 16777215,
-    "sceneBackground": 0,
+    "sceneBackground": 658955,
     "ambientLightColor": 4210752,
     "directionalLightColor": 16777215,
     "selectionRingScaleAmplitude": 0.08,
@@ -1404,6 +1409,16 @@
       "G": 0.25,
       "K": 0.2,
       "M": 0.1
+    },
+    "regionTints": {
+      "sol_sphere": 8434168,
+      "centauri_cluster": 13495190,
+      "sirius_compact": 10316027,
+      "eridani_federation": 13465675
+    },
+    "regionNeutralLane": {
+      "color": 9078390,
+      "opacity": 0.45
     }
   }
 }

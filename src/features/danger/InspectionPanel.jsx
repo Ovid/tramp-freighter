@@ -561,7 +561,7 @@ export function InspectionPanel({ inspection, onChoice }) {
 function getInspectionSeverityColor(severity) {
   switch (severity) {
     case 'routine':
-      return '#00ff88'; // Green - standard inspection
+      return 'var(--color-success)'; // Green - standard inspection
     case 'thorough':
       return '#ffaa00'; // Orange - detailed inspection
     case 'intensive':

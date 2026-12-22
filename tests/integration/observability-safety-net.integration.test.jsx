@@ -126,9 +126,7 @@ describe('Observability safety net', () => {
     // Only the star map's own boundary tripped, not the app-level one
     expect(screen.getAllByText('Something went wrong')).toHaveLength(1);
     expect(screen.getByText(/WebGL context unavailable/)).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Reload Application' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
     expect(
       screen.getByRole('navigation', { name: 'Game HUD' })
     ).toBeInTheDocument();

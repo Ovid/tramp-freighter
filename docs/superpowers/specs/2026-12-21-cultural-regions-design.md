@@ -52,6 +52,8 @@ the economy balance's aim, "trading makes you rich", gets a sense of place.
   decided when 08.3 is designed.
 - Colouring the starmap by region (Ovid's choice of B′ over B assumes regions
   are travel neighbourhoods, not clean 3D clusters).
+  *Later (2026-12-22):* a Regions view, on by default, tints labels and lanes; see
+  [`2026-12-22-starmap-regions-view-design.md`](2026-12-22-starmap-regions-view-design.md).
 - Insider region lines for NPCs at higher reputation (considered; later).
 
 ## Anti-goals

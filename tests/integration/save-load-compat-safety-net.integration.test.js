@@ -227,6 +227,7 @@ describe('save loading compatibility', () => {
     expect(loaded.preferences).toEqual({
       ...save.preferences,
       restrictedExplained: false,
+      regionsVisible: true,
     });
     expect(game.getPreference('autoRotationSpeed')).toBe(ROTATION_SPEED);
   });

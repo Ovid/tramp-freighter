@@ -351,4 +351,41 @@ describe('ShipStatus Component', () => {
     expect(meter).toHaveAttribute('aria-valuemax', '150');
     expect(meter).toHaveAttribute('aria-valuetext', '120 of 150 fuel');
   });
+
+  // Amber already means warning, so a healthy gauge is drawn in the text
+  // colour and only a worn one takes a warning colour
+  it.each([
+    [100, 'good'],
+    [60, 'fair'],
+    [30, 'poor'],
+    [10, 'critical'],
+  ])('a hull at %i%% is drawn as %s', (hull, level) => {
+    act(() => {
+      game.updateShipCondition(hull, 100, 100);
+    });
+    render(
+      <GameProvider game={game}>
+        <ShipStatus />
+      </GameProvider>
+    );
+
+    expect([...document.querySelector('.hull-bar').classList]).toContain(level);
+    expect([...document.querySelector('.engine-bar').classList]).toContain(
+      'good'
+    );
+  });
+
+  it('puts each number above its bar, not inside it', () => {
+    render(
+      <GameProvider game={game}>
+        <ShipStatus />
+      </GameProvider>
+    );
+
+    for (const meter of screen.getAllByRole('meter')) {
+      const text = meter.querySelector('.condition-text');
+      expect(text).not.toBeNull();
+      expect(meter.querySelector('.gauge-track').contains(text)).toBe(false);
+    }
+  });
 });

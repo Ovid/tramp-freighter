@@ -67,7 +67,7 @@ describe('UI writes reach the game', () => {
       system
     );
 
-    fireEvent.click(screen.getByLabelText(t('station.menu.close')));
+    fireEvent.click(screen.getByText(t('station.menu.undock')));
     expect(undocked).toHaveBeenCalledWith({ systemId: system });
   });
 
@@ -75,10 +75,11 @@ describe('UI writes reach the game', () => {
     const game = createRealGame();
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         onZoomIn={() => {}}
         onZoomOut={() => {}}
         onToggleBoundary={() => {}}
+        onToggleRegions={() => {}}
       />,
       { wrapper: createWrapper(game, { starmap: noopStarmap }) }
     );

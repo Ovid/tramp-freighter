@@ -7,7 +7,7 @@
   padding: 8px 16px;
   background: var(--bg-panel);
   color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--border-primary);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
   text-decoration: none;
@@ -27,7 +27,7 @@
   background: rgba(255, 0, 0, 0.7);
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-title);
   font-weight: bold;
   cursor: pointer;
@@ -41,4 +41,38 @@
 .dev-admin-btn:hover {
   background: rgba(255, 0, 0, 0.9);
   transform: scale(1.1);
+}
+
+/* Shown over the star map when it was opened from the dock */
+.back-to-station {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  padding: 8px 16px;
+  white-space: nowrap;
+  z-index: var(--z-hud);
+}
+
+/* The HUD and system panel leave no gap between them at these widths. The
+   smaller type fits the French label between the corner buttons and the
+   region legend. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .back-to-station {
+    top: auto;
+    bottom: 20px;
+    left: 120px;
+    transform: none;
+    font-size: var(--font-size-medium);
+  }
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile. Clear of the HUD bar. */
+@media (max-width: 600px) {
+  /* Over the map, under the HUD bar and any full-screen panel */
+  .back-to-station {
+    top: calc(var(--mobile-hud-height, 48px) + 12px);
+    z-index: var(--z-camera-toolbar);
+  }
 }

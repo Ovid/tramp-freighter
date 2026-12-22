@@ -183,7 +183,7 @@ function setupSectorBoundary(scene) {
   const material = new THREE.LineBasicMaterial({
     color: VISUAL_CONFIG.sectorBoundaryColor,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.16,
   });
 
   // Create line segments from edges geometry

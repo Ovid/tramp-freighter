@@ -59,6 +59,9 @@ describe('Save section shapes on load', () => {
     expect(loadWith((s) => (s.preferences.restrictedExplained = 1))).toEqual(
       REFUSED
     );
+    expect(loadWith((s) => (s.preferences.regionsVisible = 'yes'))).toEqual(
+      REFUSED
+    );
   });
 
   it('refuses a current system that is not a known star', () => {

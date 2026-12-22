@@ -24,11 +24,11 @@
 }
 
 .custom-select-trigger:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
 }
 
 .custom-select-trigger:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
@@ -53,7 +53,7 @@
   margin: 2px 0 0;
   display: flex;
   flex-direction: column;
-  background: #1a1a2e;
+  background: var(--bg-button);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 4px;
   max-height: 200px;
@@ -74,7 +74,7 @@
   margin: 4px;
   padding: 4px 8px;
   background: rgba(0, 0, 0, 0.6);
-  color: var(--color-white);
+  color: var(--color-text);
   border: 1px solid var(--border-primary);
   border-radius: 4px;
   font-family: inherit;
@@ -82,7 +82,7 @@
 }
 
 .custom-select-filter:focus {
-  outline: 1px solid var(--color-primary);
+  outline: 1px solid var(--border-emphasis);
 }
 
 .custom-select-empty {
@@ -105,12 +105,12 @@
 
 .custom-select-option:hover,
 .custom-select-option.focused {
-  background: rgba(0, 255, 136, 0.15);
-  color: var(--color-white);
+  background: rgba(var(--chrome-rgb), 0.15);
+  color: var(--color-text);
 }
 
 .custom-select-option.selected {
-  background: rgba(0, 255, 136, 0.25);
+  background: rgba(var(--chrome-rgb), 0.25);
   color: var(--color-primary);
 }
 

@@ -1,5 +1,3 @@
-import { useRef } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -7,7 +5,6 @@ import { missionText } from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -23,12 +20,47 @@ import { StationPeople } from '@features/station/StationPeople.jsx';
 import styles from './StationMenu.module.css';
 
 /**
+ * The station's services, each shown with a thumbnail of its scene.
+ *
+ * @type {{panel: string, label: import('@i18n/index.js').MessageKey, art: string}[]}
+ */
+const SERVICES = [
+  {
+    panel: 'mission-board',
+    label: 'station.menu.jobBoard',
+    art: 'service_jobs',
+  },
+  { panel: 'trade', label: 'station.menu.trade', art: 'service_trade' },
+  { panel: 'refuel', label: 'station.menu.refuel', art: 'service_refuel' },
+  { panel: 'repair', label: 'station.menu.repairs', art: 'service_repair' },
+  {
+    panel: 'info-broker',
+    label: 'station.menu.infoBroker',
+    art: 'service_info_broker',
+  },
+  {
+    panel: 'upgrades',
+    label: 'station.menu.upgrades',
+    art: 'service_upgrades',
+  },
+  { panel: 'finance', label: 'station.menu.finance', art: 'service_finance' },
+  {
+    panel: 'cargo-manifest',
+    label: 'station.menu.cargoManifest',
+    art: 'service_cargo',
+  },
+  {
+    panel: 'ship-status',
+    label: 'station.menu.shipStatus',
+    art: 'service_ship_status',
+  },
+];
+
+/**
  * Station menu component.
  *
- * Displays station information and action buttons when docked.
- * Provides access to Trade, Refuel, Repairs, Info Broker, Upgrades,
- * Cargo Manifest, and Ship Status actions.
- * Shows NPCs present at the current station in a "PEOPLE" section.
+ * The docked screen: the station's name and art, then the people here,
+ * the services, and the way out (Undock, or the star map without undocking).
  *
  * React Migration Spec: Requirements 9.3
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
@@ -36,11 +68,10 @@ import styles from './StationMenu.module.css';
  * @param {Object} props
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
  * @param {() => void} props.onUndock - Callback to undock from station
+ * @param {() => void} props.onShowMap - Shows the star map; the ship stays docked
  */
-export function StationMenu({ onOpenPanel, onUndock }) {
+export function StationMenu({ onOpenPanel, onUndock, onShowMap }) {
   const t = useT();
-  const ref = useRef(null);
-  useClickOutside(ref, onUndock);
 
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
@@ -69,96 +100,59 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const npcsAtSystem = game.getNPCsHere();
 
   return (
-    <div
-      id="station-interface"
-      className={styles.stationInterface}
-      ref={ref}
-      data-panel
-    >
-      <div className={styles.stationHeader}>
-        <button
-          className={styles.closeBtn}
-          onClick={onUndock}
-          aria-label={t('station.menu.close')}
-        >
-          ×
-        </button>
+    // No data-panel: it fills the window, so a click on it is a click outside
+    // any open popover
+    <div id="station-interface" className={styles.stationInterface}>
+      <section className={styles.place}>
         <h2>{t('station.menu.title', { system: starName(system.id) })}</h2>
-      </div>
-      <Portrait
-        src={getPortraitUrl('scene', `station_${dangerZone}`)}
-        className={portraitStyles.sceneBanner}
-      />
-      <div className={styles.stationInfo}>
-        <div className={styles.infoRow}>
-          <span className={styles.label}>{t('station.menu.system')}</span>
-          <span>{starName(system.id)}</span>
-        </div>
-        <div className={styles.infoRow}>
-          <span className={styles.label}>
-            {t('station.menu.distanceFromSol')}
+        <p className={styles.stationInfo}>
+          <span>
+            <span className={styles.label}>{t('station.menu.system')}</span>{' '}
+            {starName(system.id)}
           </span>
-          <span>{t('nav.distanceLy', { distance })}</span>
+          <span>
+            <span className={styles.label}>
+              {t('station.menu.distanceFromSol')}
+            </span>{' '}
+            {t('nav.distanceLy', { distance })}
+          </span>
+        </p>
+        <Portrait
+          src={getPortraitUrl('scene', `station_${dangerZone}`)}
+          className={styles.stationArt}
+        />
+      </section>
+
+      <div className={styles.menu}>
+        <div className={styles.stationNav}>
+          <button className={buttonStyles.stationBtn} onClick={onShowMap}>
+            {t('station.menu.starMap')}
+          </button>
+          <button className={buttonStyles.stationBtn} onClick={onUndock}>
+            {t('station.menu.undock')}
+          </button>
         </div>
-      </div>
 
-      <StationPeople npcs={npcsAtSystem} onOpenPanel={onOpenPanel} />
+        <StationPeople npcs={npcsAtSystem} onOpenPanel={onOpenPanel} />
 
-      <div className={styles.stationActions}>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('mission-board')}
-        >
-          {t('station.menu.jobBoard')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('finance')}
-        >
-          {t('station.menu.finance')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('trade')}
-        >
-          {t('station.menu.trade')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('refuel')}
-        >
-          {t('station.menu.refuel')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('repair')}
-        >
-          {t('station.menu.repairs')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('info-broker')}
-        >
-          {t('station.menu.infoBroker')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('upgrades')}
-        >
-          {t('station.menu.upgrades')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('cargo-manifest')}
-        >
-          {t('station.menu.cargoManifest')}
-        </button>
-        <button
-          className={buttonStyles.stationBtn}
-          onClick={() => onOpenPanel('ship-status')}
-        >
-          {t('station.menu.shipStatus')}
-        </button>
+        <div>
+          <h3 className={styles.sectionTitle}>{t('station.menu.services')}</h3>
+          <div className={styles.rows}>
+            {SERVICES.map(({ panel, label, art }) => (
+              <button
+                key={panel}
+                className={styles.serviceBtn}
+                onClick={() => onOpenPanel(panel)}
+              >
+                <Portrait
+                  src={getPortraitUrl('scene', art)}
+                  className={styles.serviceArt}
+                />
+                <span>{t(label)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <Modal
         isOpen={currentNotice !== null}

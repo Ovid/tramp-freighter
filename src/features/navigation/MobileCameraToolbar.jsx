@@ -18,6 +18,7 @@ const TOGGLE_LABELS = {
   showAntimatter: 'navigation.cameraControls.antimatter',
   showJumpWarnings: 'navigation.cameraControls.jumpWarnings',
   showBoundary: 'navigation.cameraControls.boundary',
+  showRegions: 'navigation.cameraControls.regions',
 };
 
 /**

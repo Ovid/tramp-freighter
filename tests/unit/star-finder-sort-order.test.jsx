@@ -21,10 +21,11 @@ describe('Star finder dropdown sort order', () => {
     game.state.world.visitedSystems = [];
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         onZoomIn={vi.fn()}
         onZoomOut={vi.fn()}
         onToggleBoundary={vi.fn()}
+        onToggleRegions={vi.fn()}
       />,
       { wrapper: createWrapper(game, { starmap: noopStarmap }) }
     );

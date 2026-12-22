@@ -485,3 +485,37 @@ describe('source rule locks', () => {
     expect(problems).toEqual([]);
   });
 });
+
+/** Lines that hard-code the old interface green, a hover shade of it, or a font family */
+export function hardCodedTheme(text) {
+  return text
+    .split('\n')
+    .flatMap((l, i) =>
+      /#00ff88|#00cc6a|#00dd77|#00cc66|#00ffaa|#33ffaa|0x00ff88|rgba?\(0, ?255, ?136|Courier New/i.test(
+        l
+      )
+        ? [i + 1]
+        : []
+    );
+}
+
+describe('theme tokens', () => {
+  it('flags the green in hex and rgba form, and the font', () => {
+    expect(
+      hardCodedTheme(
+        'a\ncolor: #00FF88;\nb: rgba(0, 255, 136, 0.3);\nfont: "Courier New";'
+      )
+    ).toEqual([2, 3, 4]);
+  });
+
+  // The palette is split by meaning (chrome, success, star map), so a
+  // literal anywhere else can't follow a theme change.
+  it('colours and fonts come from variables.css or render-config.js', () => {
+    const files = filesUnder(['src', 'css'], ['.css', '.js', '.jsx']).filter(
+      (f) =>
+        f !== join('css', 'variables.css') &&
+        f !== join('src', 'game', 'render-config.js')
+    );
+    expect(scan(files, hardCodedTheme)).toEqual([]);
+  });
+});

@@ -29,11 +29,12 @@ import styles from './HUD.module.css';
  * @param {() => void} props.onDock - Callback to trigger docking at a station
  * @param {() => void} props.onSystemInfo - Callback to open system info panel
  * @param {boolean} props.panelActive - Whether a panel or encounter is currently active
+ * @param {boolean} [props.compact] - Use the phone's bar on a wider window too
  */
-export function HUD({ onDock, onSystemInfo, panelActive }) {
+export function HUD({ onDock, onSystemInfo, panelActive, compact = false }) {
   const { isMobile } = useMobile();
 
-  if (isMobile) {
+  if (isMobile || compact) {
     return (
       <MobileHUD
         onDock={onDock}

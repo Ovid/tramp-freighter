@@ -9,7 +9,7 @@
   border: 2px solid rgba(255, 0, 0, 0.5);
   border-radius: var(--panel-border-radius);
   padding: var(--panel-padding);
-  color: var(--color-white);
+  color: var(--color-text);
   z-index: var(--z-modal);
   overflow-y: auto;
 }
@@ -140,7 +140,7 @@
 }
 
 .dev-admin-npc-tier {
-  color: #aaa;
+  color: var(--color-muted);
   font-size: var(--font-size-normal);
 }
 
@@ -204,7 +204,7 @@
 
 .dev-admin-cargo-header {
   font-size: var(--font-size-normal);
-  color: #aaa;
+  color: var(--color-muted);
   margin-top: 8px;
   margin-bottom: 4px;
 }
@@ -314,7 +314,7 @@
 }
 
 .dev-admin-state-row .zone-safe {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .dev-admin-state-row .zone-contested {
@@ -330,7 +330,7 @@
   padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   font-size: var(--font-size-small);
-  color: #aaa;
+  color: var(--color-muted);
 }
 
 /* Warning banner */

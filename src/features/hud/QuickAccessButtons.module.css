@@ -4,7 +4,7 @@
 }
 
 .hud-quick-access-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-medium);
   margin-bottom: var(--grid-gap-small);
@@ -29,7 +29,7 @@
 }
 
 .quick-access-btn:hover:not(:disabled) {
-  background-color: var(--color-primary);
+  background-color: var(--fill-hover);
   color: var(--color-black);
 }
 

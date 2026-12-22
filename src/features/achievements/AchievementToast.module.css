@@ -4,7 +4,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.95);
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--border-primary);
   border-radius: 5px;
   padding: 12px 20px;
   z-index: var(--z-modal);
@@ -23,7 +23,7 @@
 }
 
 .achievement-toast-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -58,8 +58,7 @@
 }
 
 .badge-tier-4 {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 8px var(--color-primary);
+  border-color: var(--color-success);
 }
 
 @keyframes toast-slide-in {

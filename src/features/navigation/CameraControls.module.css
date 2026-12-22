@@ -9,12 +9,20 @@
   gap: 10px;
 }
 
+/* Must match STATION_COMPACT_BREAKPOINT_PX. Here the docked screen has the
+   phone's HUD bar, which expands over the whole window, these included. */
+@media (max-width: 1050px) {
+  .over-station {
+    z-index: var(--z-hud-collapsed);
+  }
+}
+
 .achievements-toggle,
 .camera-controls-toggle {
   width: 40px;
   height: 40px;
   background-color: var(--bg-button);
-  color: #ffffff;
+  color: var(--color-text);
   border: 2px solid var(--border-primary);
   border-radius: 5px;
   font-size: var(--font-size-title);
@@ -26,7 +34,7 @@
 
 .achievements-toggle:hover,
 .camera-controls-toggle:hover {
-  background-color: #333333;
+  border-color: var(--border-emphasis);
 }
 
 /* Painted art, not a glyph: center it and let it fill most of the button */
@@ -44,7 +52,8 @@
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
   min-width: 200px;
-  max-height: 400px;
+  /* A short window still leaves the docked screen's HUD bar clear */
+  max-height: min(400px, calc(100vh - 88px));
   overflow-y: auto;
   font-family: var(--font-family-mono);
 }
@@ -76,7 +85,7 @@
 }
 
 .settings-toggle-row:hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
 }
 
 .settings-range-input {
@@ -85,7 +94,7 @@
 
 .settings-label {
   min-width: 0;
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -123,24 +132,24 @@
 
 /* Checked state */
 .settings-toggle-input:checked + .settings-toggle-slider {
-  background-color: rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.3);
 }
 
 .settings-toggle-input:checked + .settings-toggle-slider::after {
   transform: translateX(16px);
-  background-color: var(--color-primary);
+  background-color: var(--fill-hover);
 }
 
 /* Focus visible for keyboard nav */
 .settings-toggle-input:focus-visible + .settings-toggle-slider {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 /* Divider between toggles and actions */
 .settings-divider {
   height: 1px;
-  background-color: rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.3);
   margin: 6px 0;
 }
 
@@ -150,7 +159,7 @@
   width: 100%;
   padding: 6px 8px;
   background-color: transparent;
-  color: var(--color-white);
+  color: var(--color-text);
   border: none;
   border-radius: 3px;
   font-size: var(--font-size-large);
@@ -163,8 +172,8 @@
 }
 
 .settings-action-btn:hover {
-  background-color: rgba(0, 255, 136, 0.1);
-  color: var(--color-primary);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  color: var(--color-accent);
 }
 
 .settings-star-finder {

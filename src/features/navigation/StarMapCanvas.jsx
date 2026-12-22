@@ -31,6 +31,7 @@ import {
 import {
   relabelStars,
   resetStarCaches,
+  setLabelRegionTints,
   updateLabels,
 } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
@@ -42,6 +43,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CameraControls } from './CameraControls';
+import { RegionLegend } from './RegionLegend';
 
 import styles from './StarMapCanvas.module.css';
 
@@ -66,6 +68,7 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {(systemId: number) => void} [onSystemSelected]
  * @property {() => void} [onSystemDeselected]
  * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
+ * @property {boolean} [hidden] - Covered by the docked screen: not shown, and no frames drawn
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
 /**
@@ -104,6 +107,12 @@ export const StarMapCanvas = forwardRef(
     const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
     const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
     const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+    const { regionsVisible } = preferences;
+    // The scene is built once, so its first colouring reads this through a ref
+    const regionsVisibleRef = useRef(regionsVisible);
+    useLayoutEffect(() => {
+      regionsVisibleRef.current = regionsVisible;
+    }, [regionsVisible]);
     // The animation loop is set up once, so it reads the latest preference via a ref
     const autoRotationPrefRef = useRef(preferences.autoRotationSpeed);
     useLayoutEffect(() => {
@@ -143,12 +152,27 @@ export const StarMapCanvas = forwardRef(
       []
     );
 
-    // Update wormhole connection colors whenever the jump cost or fuel changes
+    // Update wormhole connection colors whenever the jump cost, fuel, or the
+    // Regions view changes
     useEffect(() => {
       if (sceneRef.current) {
-        updateConnectionColors(game);
+        updateConnectionColors(game, regionsVisible);
       }
-    }, [fuel, currentSystem, shipCondition, quirks, upgrades, game]);
+    }, [
+      fuel,
+      currentSystem,
+      shipCondition,
+      quirks,
+      upgrades,
+      regionsVisible,
+      game,
+    ]);
+
+    useEffect(() => {
+      if (sceneRef.current) {
+        setLabelRegionTints(sceneRef.current.stars, regionsVisible);
+      }
+    }, [regionsVisible]);
 
     // Labels are canvas textures drawn once; a language switch redraws them
     useEffect(() => {
@@ -369,7 +393,8 @@ export const StarMapCanvas = forwardRef(
           selection,
         };
         // The colour effect ran before this scene existed, so colour now
-        updateConnectionColors(game);
+        updateConnectionColors(game, regionsVisibleRef.current);
+        setLabelRegionTints(stars, regionsVisibleRef.current);
 
         // Set up starmap interaction methods for context
         /** @param {number} systemId */
@@ -424,7 +449,12 @@ export const StarMapCanvas = forwardRef(
         // every frame, and rAF errors never reach the ErrorBoundary on their own.
         function animate() {
           try {
-            renderFrame();
+            if (propsRef.current.hidden) {
+              // Nothing to draw; keep the clock so rotation doesn't leap on return
+              lastFrameTime = Date.now() / MS_PER_SECOND;
+            } else {
+              renderFrame();
+            }
           } catch (error) {
             animationFrameId = null;
             setFrameError(() => {
@@ -533,6 +563,10 @@ export const StarMapCanvas = forwardRef(
       }
     };
 
+    const handleToggleRegions = () => {
+      game.setPreference('regionsVisible', !regionsVisible);
+    };
+
     // Keyboard camera controls: arrow keys rotate, +/- zoom
     const handleKeyDown = useCallback(
       (/** @type {import('react').KeyboardEvent} */ event) => {
@@ -598,17 +632,25 @@ export const StarMapCanvas = forwardRef(
           ref={containerRef}
           className={styles.starmapContainer}
           data-starmap
+          hidden={props.hidden}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="application"
           aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
+        {regionsVisible && !props.hidden && <RegionLegend />}
+        {/* Kept while the map is hidden too: settings, achievements and the
+            language choice live here. A phone's docked screen has no room for
+            them, so there they are on the Star map; the colony has no Star map
+            button, so there a phone goes without them. */}
         <CameraControls
-          cameraState={{ boundaryVisible }}
+          cameraState={{ boundaryVisible, regionsVisible }}
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
           onToggleBoundary={handleToggleBoundary}
+          onToggleRegions={handleToggleRegions}
+          overStation={props.hidden}
         />
       </>
     );

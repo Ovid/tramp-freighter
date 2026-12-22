@@ -34,7 +34,7 @@
 }
 
 .mobile-toolbar-btn:active {
-  background-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.2);
 }
 
 .mobile-toolbar-find {
@@ -63,20 +63,20 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-medium);
 }
 
 .mobile-toolbar-action {
   background: none;
   border: none;
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-medium);
   padding: 8px 0;
   cursor: pointer;
   text-align: left;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
   width: 100%;
 }
 

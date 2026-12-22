@@ -60,17 +60,18 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
 
         <section className={styles.instructionsSection}>
           <h3>{t('instructions.ship.heading')}</h3>
-          <div className={portraitStyles.portraitRow}>
-            <Portrait src={getPortraitUrl('ship', 'tanaka_mk3')} />
-            <p>
-              {withElements(t, 'instructions.ship.quirks', {
-                shipName: (
-                  <em>{shipName || t('instructions.ship.defaultName')}</em>
-                ),
-                shipStatus: <strong>{t('station.menu.shipStatus')}</strong>,
-              })}
-            </p>
-          </div>
+          <Portrait
+            src={getPortraitUrl('ship', 'tanaka_mk3')}
+            className={`${portraitStyles.portrait} ${styles.shipArt}`}
+          />
+          <p>
+            {withElements(t, 'instructions.ship.quirks', {
+              shipName: (
+                <em>{shipName || t('instructions.ship.defaultName')}</em>
+              ),
+              shipStatus: <strong>{t('station.menu.shipStatus')}</strong>,
+            })}
+          </p>
         </section>
 
         <section className={styles.instructionsSection}>

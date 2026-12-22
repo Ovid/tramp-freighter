@@ -13,10 +13,12 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { getConditionClass } from '@components/condition-class.js';
 import { messageText } from '@components/message-text.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
+import conditionBarStyles from '@components/styles/condition-bar.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 
@@ -215,7 +217,7 @@ export function RepairPanel({ onClose }) {
         </div>
         <div className={styles.conditionBarContainer}>
           <div
-            className={`${styles.conditionBar} ${barClass}`}
+            className={`${styles.conditionBar} ${barClass} ${conditionBarStyles[getConditionClass(currentCondition)]}`}
             style={{ width: `${currentCondition}%` }}
           />
         </div>

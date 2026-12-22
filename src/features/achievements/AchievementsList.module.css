@@ -29,11 +29,11 @@
 .achievement-name {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .achievement-name.unlocked {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .achievement-progress-text {
@@ -60,7 +60,7 @@
 
 .achievement-progress-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: var(--fill-primary);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
@@ -96,6 +96,5 @@
 }
 
 .badge-tier-4 {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 8px var(--color-primary);
+  border-color: var(--color-success);
 }

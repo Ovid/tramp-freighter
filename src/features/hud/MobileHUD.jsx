@@ -41,18 +41,6 @@ function getWorstResources(fuel, condition) {
   return resources.slice(0, 1);
 }
 
-const CONDITION_TO_SEVERITY = {
-  good: 'ok',
-  fair: 'ok',
-  poor: 'warning',
-  critical: 'critical',
-};
-
-/** @param {number} value */
-function getSeverityClass(value) {
-  return CONDITION_TO_SEVERITY[getConditionClass(value)];
-}
-
 /**
  * @param {Object} props
  * @param {() => void} props.onDock
@@ -98,7 +86,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
           {worst.map((r) => (
             <span
               key={r.key}
-              className={`${styles.mobileHudIndicator} ${styles[getSeverityClass(r.value)]}`}
+              className={`${styles.mobileHudIndicator} ${styles[getConditionClass(r.value)]}`}
             >
               {t(r.key, { value: r.value })}
             </span>

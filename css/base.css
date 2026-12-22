@@ -7,7 +7,7 @@
     padding: 0;
     box-sizing: border-box;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-primary) rgba(0, 255, 136, 0.1);
+    scrollbar-color: var(--color-muted) rgba(var(--chrome-rgb), 0.1);
   }
 }
 
@@ -18,23 +18,24 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 255, 136, 0.1);
+  background: rgba(var(--chrome-rgb), 0.1);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
+  background: var(--color-muted);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #33ffaa;
+  background: var(--fill-hover);
 }
 
 body {
   font-family: var(--font-family-mono);
-  background-color: var(--color-black);
-  color: var(--color-white);
+  background-color: var(--bg-page);
+  color: var(--color-text);
+  accent-color: var(--fill-primary);
   overflow: hidden;
 }
 
@@ -52,7 +53,7 @@ canvas {
 
 /* Replace default browser focus ring with game-themed outline */
 button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 

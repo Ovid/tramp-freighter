@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -39,7 +39,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .negotiation-content {
@@ -83,7 +83,7 @@
 }
 
 .demand-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -108,8 +108,8 @@
 }
 
 .status-section {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border-color: rgba(var(--chrome-rgb), 0.2);
 }
 
 .status-grid {
@@ -127,13 +127,13 @@
   align-items: center;
   padding: 8px 12px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
 }
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: #00ff88;
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -143,11 +143,11 @@
 }
 
 .status-value.very-good {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .status-value.good {
-  color: #88ff88;
+  color: var(--color-success);
 }
 
 .status-value.neutral {
@@ -208,28 +208,26 @@
 }
 
 .negotiation-option:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background-color: rgba(0, 0, 0, 0.4);
 }
 
 .negotiation-option.selected {
   border-color: #ffaa00;
   background-color: rgba(255, 170, 0, 0.1);
-  box-shadow: 0 0 10px rgba(255, 170, 0, 0.3);
 }
 
 .negotiation-option.conditional {
-  border-color: rgba(0, 255, 136, 0.3);
+  border-color: rgba(var(--success-rgb), 0.3);
 }
 
 .negotiation-option.conditional:hover {
-  border-color: rgba(0, 255, 136, 0.5);
+  border-color: rgba(var(--success-rgb), 0.5);
 }
 
 .negotiation-option.conditional.selected {
-  border-color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+  border-color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
 }
 
 .option-header {
@@ -242,7 +240,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -258,12 +256,12 @@
 }
 
 .conditional .option-type {
-  color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.2);
+  color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.2);
 }
 
 .option-dialogue {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   margin-bottom: 12px;
   padding: 10px;
@@ -275,8 +273,8 @@
 }
 
 .conditional .option-dialogue {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: #00ff88;
+  background-color: rgba(var(--success-rgb), 0.05);
+  border-color: var(--color-success);
 }
 
 .option-analysis {
@@ -304,24 +302,24 @@
 }
 
 .probability-display.guaranteed {
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border-color: rgba(var(--success-rgb), 0.3);
 }
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
 .prob-value {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
 .prob-value.guaranteed {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .modifier-display {
@@ -337,8 +335,8 @@
 }
 
 .modifier-display.bonus {
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid #00ff88;
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: 1px solid var(--color-success);
 }
 
 .modifier-display.penalty {
@@ -356,7 +354,7 @@
 }
 
 .modifier-display.bonus .modifier-value {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .modifier-display.penalty .modifier-value {
@@ -368,14 +366,14 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: 1px solid rgba(var(--success-rgb), 0.3);
   border-radius: 3px;
   margin-top: 8px;
 }
 
 .panel .condition-label {
-  color: #00ff88;
+  color: var(--color-muted);
   font-size: var(--font-size-small);
   font-weight: bold;
 }
@@ -402,10 +400,10 @@
 }
 
 .outcome.success {
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid var(--color-primary);
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
+  background: rgba(var(--success-rgb), 0.1);
+  border: 1px solid var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border-color: var(--color-success);
 }
 
 .outcome.failure {
@@ -416,8 +414,8 @@
 }
 
 .outcome.guaranteed {
-  background: rgba(0, 255, 136, 0.15);
-  border: 1px solid var(--color-primary);
+  background: rgba(var(--success-rgb), 0.15);
+  border: 1px solid var(--color-success);
   background-color: rgba(255, 170, 0, 0.1);
   border-color: #ffaa00;
 }
@@ -425,7 +423,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -450,7 +448,7 @@
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid;
@@ -459,26 +457,27 @@
 }
 
 .negotiation-btn.primary {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
-  border-color: var(--color-primary);
+  border-color: var(--border-primary);
 }
 
 .negotiation-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .negotiation-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
-  border-color: #ffffff;
+  color: var(--color-text);
+  border-color: var(--border-primary);
 }
 
 .negotiation-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {

@@ -82,7 +82,7 @@ describe('PostCreditsStation', () => {
     const thumb = screen
       .getByText('Yumi Tanaka')
       .closest('button')
-      .querySelector('img.portrait-thumb');
+      .querySelector('img');
     expect(thumb?.getAttribute('src')).toBe(
       '/portraits/npc/yumi_delta_pavonis.webp'
     );

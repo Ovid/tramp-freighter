@@ -13,10 +13,11 @@ const render = (ui) => {
 
 describe('Settings Panel', () => {
   const defaultProps = {
-    cameraState: { boundaryVisible: true },
+    cameraState: { boundaryVisible: true, regionsVisible: false },
     onZoomIn: vi.fn(),
     onZoomOut: vi.fn(),
     onToggleBoundary: vi.fn(),
+    onToggleRegions: vi.fn(),
   };
 
   beforeEach(() => {

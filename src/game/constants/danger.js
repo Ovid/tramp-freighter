@@ -319,7 +319,7 @@ export const DISTRESS_CONFIG = {
 
   // Severity level colors for UI display
   SEVERITY_COLORS: {
-    routine: '#00ff88', // Green - standard maintenance call
+    routine: 'var(--color-success)', // Green - standard maintenance call
     moderate: '#ffaa00', // Orange - genuine emergency
     urgent: '#ff6b6b', // Red - life-threatening situation
     critical: '#ff0000', // Bright red - immediate danger

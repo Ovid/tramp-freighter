@@ -36,7 +36,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .combat-content {
@@ -51,9 +51,6 @@
   border: 2px solid #ff0000;
   border-radius: 5px;
   padding: 16px 20px;
-  box-shadow:
-    0 0 16px rgba(255, 0, 0, 0.5),
-    inset 0 0 8px rgba(255, 0, 0, 0.1);
 }
 
 .flee-failed-title {
@@ -62,7 +59,6 @@
   font-size: var(--font-size-xxlarge);
   text-transform: uppercase;
   letter-spacing: 2px;
-  text-shadow: 0 0 8px #ff0000;
   margin-bottom: 10px;
 }
 
@@ -73,7 +69,7 @@
 }
 
 .flee-failed-body p {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   margin: 0;
 }
@@ -116,7 +112,7 @@
 }
 
 .threat-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -124,7 +120,6 @@
   font-weight: bold;
   font-size: var(--font-size-xlarge);
   text-transform: uppercase;
-  text-shadow: 0 0 5px currentColor;
   padding: 4px 8px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -132,7 +127,7 @@
 }
 
 .combat-description {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -178,8 +173,8 @@
 }
 
 .panel .condition-value.good {
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .panel .condition-value.fair {
@@ -195,7 +190,6 @@
 .panel .condition-value.critical {
   color: #ff0000;
   border: 1px solid #ff0000;
-  text-shadow: 0 0 5px #ff0000;
 }
 
 .panel .condition-impact {
@@ -229,8 +223,8 @@
 }
 
 .modifier-item.upgrade {
-  border: 1px solid #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
 }
 
 .modifier-item.quirk {
@@ -239,7 +233,7 @@
 }
 
 .modifier-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
@@ -275,7 +269,7 @@
 }
 
 .combat-option:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background-color: rgba(0, 0, 0, 0.4);
 }
 
@@ -295,9 +289,8 @@
 }
 
 .combat-option.selected {
-  border-color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+  border-color: var(--border-emphasis);
+  background-color: rgba(var(--chrome-rgb), 0.1);
 }
 
 .option-header {
@@ -310,7 +303,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -386,8 +379,8 @@
 .guaranteed-success {
   padding: 4px 8px;
   border-radius: 2px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: 1px solid rgba(var(--success-rgb), 0.3);
   display: flex;
   flex-wrap: wrap;
   column-gap: 8px;
@@ -408,7 +401,7 @@
 }
 
 .modifier-breakdown.bonus {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--success-rgb), 0.1);
 }
 
 .modifier-breakdown.penalty {
@@ -431,7 +424,7 @@
 }
 
 .breakdown-value.guaranteed {
-  color: #00ff88;
+  color: var(--color-success);
   font-size: var(--font-size-large);
 }
 
@@ -452,10 +445,10 @@
 }
 
 .outcome.success {
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid var(--color-primary);
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
+  background: rgba(var(--success-rgb), 0.1);
+  border: 1px solid var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border-color: var(--color-success);
 }
 
 .outcome.failure {
@@ -466,8 +459,8 @@
 }
 
 .outcome.guaranteed {
-  background: rgba(0, 255, 136, 0.15);
-  border: 1px solid var(--color-primary);
+  background: rgba(var(--success-rgb), 0.15);
+  border: 1px solid var(--color-success);
   background-color: rgba(255, 170, 0, 0.1);
   border-color: #ffaa00;
 }
@@ -475,7 +468,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -500,33 +493,33 @@
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid;
 }
 
 .combat-btn.primary {
-  background-color: #00ff88;
+  background-color: var(--fill-primary);
   color: #000000;
-  border-color: #00ff88;
+  border-color: var(--border-primary);
 }
 
 .combat-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .combat-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
-  border-color: #ffffff;
+  color: var(--color-text);
+  border-color: var(--border-primary);
 }
 
 .combat-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {

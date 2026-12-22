@@ -1,7 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
-import { useRef } from 'react';
-import { useClickOutside } from '../../src/hooks/useClickOutside.js';
 import { PanelContainer } from '../../src/features/station/PanelContainer.jsx';
 
 // An unknown panel name renders an empty container, which is enough to test
@@ -93,12 +91,15 @@ describe('PanelContainer Escape key', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('closes only the panel, not the station menu that opened it', () => {
+  it('takes the key, so nothing listening behind the panel closes too', () => {
     const onClose = vi.fn();
-    const onUndock = vi.fn();
+    const behind = vi.fn();
+    document.addEventListener('keydown', behind);
     const { getByText } = render(
       <>
-        <StationMenuStandIn onUndock={onUndock} />
+        <div id="station-interface" data-panel>
+          <button>Trade</button>
+        </div>
         <PanelContainer activePanel={EMPTY_PANEL} onClose={onClose} />
       </>
     );
@@ -106,22 +107,12 @@ describe('PanelContainer Escape key', () => {
     getByText('Trade').focus();
 
     fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    document.removeEventListener('keydown', behind);
 
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onUndock).not.toHaveBeenCalled();
+    expect(behind).not.toHaveBeenCalled();
   });
 });
-
-// Same Escape wiring as StationMenu, which is mounted before any panel
-function StationMenuStandIn({ onUndock }) {
-  const ref = useRef(null);
-  useClickOutside(ref, onUndock);
-  return (
-    <div id="station-interface" ref={ref} data-panel>
-      <button>Trade</button>
-    </div>
-  );
-}
 
 describe('PanelContainer dialogue', () => {
   afterEach(() => {

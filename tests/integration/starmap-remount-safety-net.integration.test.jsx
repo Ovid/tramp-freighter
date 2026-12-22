@@ -119,7 +119,7 @@ describe('Star map remount safety net', () => {
   // owns the selection state
   it('selection shows on the scene and a remounted map selects on its own scene only', async () => {
     const SELECTION_COLOR = 0xffff00;
-    const CURRENT_SYSTEM_COLOR = 0x00ff88;
+    const CURRENT_SYSTEM_COLOR = 0xe9a23b;
     const game = createRealGame();
     const currentId = game.getPlayer().currentSystem;
     const otherId = STAR_DATA.find((s) => s.id !== currentId).id;
@@ -189,5 +189,34 @@ describe('Star map remount safety net', () => {
 
     secondRef.current.selectStarById(currentId);
     expect(secondOther.sprite.material).toBe(secondOtherMaterial);
+  });
+
+  // The docked screen covers the map: drawing it would be wasted frames.
+  // The corner controls stay, because settings, achievements and the
+  // language choice live there and are not about the map.
+  it('a hidden map is not shown and draws nothing, but keeps its corner controls', async () => {
+    const game = createRealGame();
+    const built = sceneFor([game.getPlayer().currentSystem]);
+    initScene.mockReturnValueOnce(built);
+    const tree = (hidden) => (
+      <GameProvider game={game}>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <StarMapCanvas hidden={hidden} />
+          </StarmapProvider>
+        </MobileProvider>
+      </GameProvider>
+    );
+
+    const { container, rerender } = render(tree(true));
+    await act(async () => {});
+    expect(container.querySelector('[data-starmap]').hidden).toBe(true);
+    expect(container.querySelector('#camera-controls')).not.toBeNull();
+    expect(built.renderer.render).not.toHaveBeenCalled();
+
+    rerender(tree(false));
+    await vi.waitFor(() => expect(built.renderer.render).toHaveBeenCalled());
+    expect(container.querySelector('[data-starmap]').hidden).toBe(false);
+    expect(container.querySelector('#camera-controls')).not.toBeNull();
   });
 });

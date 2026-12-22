@@ -332,7 +332,73 @@ describe('Narrative Events and System Panel Integration', () => {
     });
   });
 
+  // App moves focus a frame after the view changes; a dialog that opened with
+  // the view has already taken it
+  describe('Focus when a dialog opens with the view', () => {
+    const nextFrame = () =>
+      act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+
+    it("stays in the Captain's Briefing after the ship is named", async () => {
+      render(
+        <GameProvider game={game}>
+          <App />
+        </GameProvider>
+      );
+      fireEvent.click(screen.getByText('New Game'));
+      const nameInput = screen.getByPlaceholderText('Enter ship name...');
+      fireEvent.change(nameInput, { target: { value: 'Test Ship' } });
+      fireEvent.keyDown(nameInput, { key: 'Enter' });
+      const briefing = await screen.findByRole('dialog');
+
+      await nextFrame();
+      expect(briefing).toContainElement(document.activeElement);
+    });
+
+    it('stays in the story event that the first dock opens', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      await navigateToOrbit();
+      await nextFrame();
+      fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+      const story = await screen.findByRole('dialog');
+      expect(document.querySelector('#station-interface')).toBeTruthy();
+
+      await nextFrame();
+      expect(story).toContainElement(document.activeElement);
+    });
+  });
+
   describe('System Info Toggle', () => {
+    // Sol's id and the first narrative's count are both 0; as equal React keys
+    // they left a panel that nothing could close
+    it('closes the panel for Sol while the first narrative event is open', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      await navigateToOrbit();
+      fireEvent.click(screen.getByText('System Info'));
+      act(() => {
+        showNarrative(game, {
+          id: 'test_key_clash',
+          category: 'narrative',
+          content: {
+            speaker: 'chen_barnards',
+            text: ['Your berth fee is due.'],
+            choices: [{ text: 'Pay up.' }],
+          },
+        });
+      });
+      await screen.findByText('Your berth fee is due.');
+
+      fireEvent.click(screen.getByLabelText(/^Close .* panel$/));
+      expect(document.querySelector('.system-panel')).toBeNull();
+    });
+
     it('should show SystemPanel when System Info button is clicked', async () => {
       render(
         <GameProvider game={game}>

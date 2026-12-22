@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { NARRATIVE_EVENT_CONFIG } from '../../src/game/constants/narrative.js';
 
 const SOL = 0;
 const ALPHA_CENTAURI = 1;
@@ -41,17 +40,17 @@ describe('region first-dock events', () => {
     expect(dockAt(game, SOL)).toBe('dock_region_sol_sphere');
   });
 
-  it('takes only what the player has when the bribe is unaffordable', () => {
+  it.each([
+    ['filling in the forms', 0, 1],
+    ['jumping the queue', 1, -1],
+  ])('makes %s at Sol a free karma choice', (_label, pick, karmaChange) => {
     const game = createRealGame({ seed: 'region-events' });
     dockAt(game, SOL);
-    game.state.player.credits = NARRATIVE_EVENT_CONFIG.REGION_EVENT_BRIBE - 1;
-    game.state.player.currentSystem = SOL;
-    game.dock();
-    const shown = game.getCurrentNarrative();
-    expect(shown?.id).toBe('dock_region_sol_sphere');
+    const { credits, karma } = game.state.player;
 
-    game.resolveNarrativeChoice(shown, shown.content.choices[1]);
+    expect(dockAt(game, SOL, pick)).toBe('dock_region_sol_sphere');
 
-    expect(game.state.player.credits).toBe(0);
+    expect(game.state.player.karma).toBe(karma + karmaChange);
+    expect(game.state.player.credits).toBe(credits);
   });
 });

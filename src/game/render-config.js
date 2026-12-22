@@ -61,10 +61,10 @@ export const VISUAL_CONFIG = {
   pulseSpeed: 2.0,
   selectionRingPulseSpeed: 3.0,
   selectionColor: 0xffff00,
-  currentSystemColor: 0x00ff88,
-  sectorBoundaryColor: 0x00ff88,
+  currentSystemColor: 0xe9a23b,
+  sectorBoundaryColor: 0xece5d3,
   defaultStarColor: 0xffffff,
-  sceneBackground: 0x000000,
+  sceneBackground: 0x0a0e0b,
   ambientLightColor: 0x404040,
   directionalLightColor: 0xffffff,
   // Selection ring animation parameters
@@ -89,6 +89,19 @@ export const VISUAL_CONFIG = {
     default: 0.6,
     active: 0.8,
   },
+  // Chosen to stay apart from each other and from the fuel colours for
+  // red-green colour-blind players too, both as labels at full opacity and as
+  // see-through lanes; region-tint.test.js measures it. Labels fade with
+  // distance, and no palette stays apart at LABEL_CONFIG.minOpacity.
+  /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
+  regionTints: {
+    sol_sphere: 0x80b1f8,
+    centauri_cluster: 0xcdeb96,
+    sirius_compact: 0x9d68fb,
+    eridani_federation: 0xcd784b,
+  },
+  // Regions view: lanes between regions, or touching the Outer Reach
+  regionNeutralLane: { color: 0x8a8676, opacity: 0.45 },
   // Scene atmosphere
   fogDensity: 0.0003,
   ambientLightIntensity: 1.5,
@@ -138,6 +151,11 @@ export const VISUAL_CONFIG = {
  */
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
+  fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+  // Text and its glow. White, because the material colour multiplies it: a
+  // cream text would shift every region tint
+  color: '#ffffff',
+  untinted: 0xece5d3, // material colour of a label with no region tint
   maxOpacity: 1.0,
   minOpacity: 0.15,
   // The fade band spans the overview (initialCameraDistance ± the ~280-unit
@@ -150,7 +168,7 @@ export const LABEL_CONFIG = {
   lineHeight: 1.4, // canvas text height as a multiple of font size
   paddingX: 20, // canvas px around the text, so the glow isn't clipped
   paddingY: 10,
-  glowBlur: 10,
+  glowBlur: 0,
 };
 
 /**
@@ -171,6 +189,8 @@ export const STAR_TEXTURE_CONFIG = {
 };
 
 export const RETICLE_TEXTURE_CONFIG = {
+  // White, so the material's colour is the colour drawn
+  color: '#ffffff',
   size: 256,
   radius: 80,
   lineWidth: 3,

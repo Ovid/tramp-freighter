@@ -10,6 +10,7 @@ describe('Panel background', () => {
 
   it('is fully opaque so stacked panels never show through', () => {
     const value = css.match(/--bg-panel:\s*([^;]+);/)[1].trim();
-    expect(value).toMatch(/^(#000|#000000|rgba?\(0,\s*0,\s*0(,\s*1)?\))$/);
+    // A hex colour with no alpha digits
+    expect(value).toMatch(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   });
 });

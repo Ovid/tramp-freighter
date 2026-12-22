@@ -38,6 +38,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   jumpWarningsEnabled: true,
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
   restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
+  regionsVisible: true, // the star map's Regions view
 });
 
 export const GAME_START_DATE = '2167-06-20';

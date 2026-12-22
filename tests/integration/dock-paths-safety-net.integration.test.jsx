@@ -56,11 +56,11 @@ describe('leaving the station', () => {
     await screen.findByText('Trade');
   });
 
-  it('the station close button returns to orbit, and the ship can dock again', async () => {
+  it('the station Undock button returns to orbit, and the ship can dock again', async () => {
     const game = createRealGame();
     await startDocked(game);
 
-    fireEvent.click(screen.getByLabelText(t('station.menu.close')));
+    fireEvent.click(screen.getByText(t('station.menu.undock')));
 
     await waitFor(() => expect(screen.queryByText('Trade')).toBeNull());
     fireEvent.click(screen.getByText('Dock'));

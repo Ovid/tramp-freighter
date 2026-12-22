@@ -44,11 +44,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -63,11 +64,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -91,7 +93,7 @@ describe('Property: Settings Panel', () => {
     // Verify toggle rows and action buttons are present
     const toggleRows = settingsPanel.querySelectorAll('.settings-toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
-    expect(toggleRows.length).toBe(4);
+    expect(toggleRows.length).toBe(5);
     expect(actionBtns.length).toBe(4);
 
     // Click to collapse
@@ -109,11 +111,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -140,11 +143,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container, rerender } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -170,7 +174,7 @@ describe('Property: Settings Panel', () => {
     // Re-render with boundary hidden
     rerender(
       <CameraControls
-        cameraState={{ boundaryVisible: false }}
+        cameraState={{ boundaryVisible: false, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -193,10 +197,11 @@ describe('Property: Settings Panel', () => {
 
         const { container, unmount } = render(
           <CameraControls
-            cameraState={{ boundaryVisible: true }}
+            cameraState={{ boundaryVisible: true, regionsVisible: false }}
             onZoomIn={vi.fn()}
             onZoomOut={vi.fn()}
             onToggleBoundary={vi.fn()}
+            onToggleRegions={vi.fn()}
           />
         );
         fireEvent.click(container.querySelector('.camera-controls-toggle'));
@@ -223,11 +228,12 @@ describe('Property: Settings Panel', () => {
           onZoomIn: vi.fn(),
           onZoomOut: vi.fn(),
           onToggleBoundary: vi.fn(),
+          onToggleRegions: vi.fn(),
         };
 
         const { container } = render(
           <CameraControls
-            cameraState={{ boundaryVisible: true }}
+            cameraState={{ boundaryVisible: true, regionsVisible: false }}
             {...mockHandlers}
           />
         );
@@ -259,11 +265,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -289,11 +296,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -306,7 +314,7 @@ describe('Property: Settings Panel', () => {
     });
 
     const toggleRows = container.querySelectorAll('.settings-toggle-row');
-    expect(toggleRows.length).toBe(4);
+    expect(toggleRows.length).toBe(5);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
     expect(actionBtns.length).toBe(4);
@@ -327,11 +335,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -356,11 +365,12 @@ describe('Property: Settings Panel', () => {
       onZoomIn: vi.fn(),
       onZoomOut: vi.fn(),
       onToggleBoundary: vi.fn(),
+      onToggleRegions: vi.fn(),
     };
 
     const { container } = render(
       <CameraControls
-        cameraState={{ boundaryVisible: true }}
+        cameraState={{ boundaryVisible: true, regionsVisible: false }}
         {...mockHandlers}
       />
     );
@@ -390,11 +400,12 @@ describe('Property: Settings Panel', () => {
           onZoomIn: vi.fn(),
           onZoomOut: vi.fn(),
           onToggleBoundary: vi.fn(),
+          onToggleRegions: vi.fn(),
         };
 
         const { container } = render(
           <CameraControls
-            cameraState={{ boundaryVisible: true }}
+            cameraState={{ boundaryVisible: true, regionsVisible: false }}
             {...mockHandlers}
           />
         );
@@ -426,11 +437,12 @@ describe('Property: Settings Panel', () => {
           onZoomIn: vi.fn(),
           onZoomOut: vi.fn(),
           onToggleBoundary: vi.fn(),
+          onToggleRegions: vi.fn(),
         };
 
         const { container } = render(
           <CameraControls
-            cameraState={{ boundaryVisible: true }}
+            cameraState={{ boundaryVisible: true, regionsVisible: false }}
             {...mockHandlers}
           />
         );

@@ -10,7 +10,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   /* Cole's portrait makes the panel taller than a laptop viewport */
@@ -29,7 +29,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -39,7 +39,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-accent);
 }
 
 .finance-content {
@@ -50,7 +50,7 @@
 
 .finance-section {
   background-color: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
@@ -64,14 +64,14 @@
 }
 
 .label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   /* Beside the portrait the column is narrow; wrap the value, not the label */
   white-space: nowrap;
 }
 
 .value {
-  color: var(--color-white);
+  color: var(--color-text);
   text-align: right;
   margin-left: auto;
 }

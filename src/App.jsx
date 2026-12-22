@@ -3,7 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 
-import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
+import {
+  NOTIFICATION_CONFIG,
+  STATION_COMPACT_BREAKPOINT_PX,
+} from '@components/ui-config.js';
 
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Modal } from './components/Modal';
@@ -40,6 +43,7 @@ import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
 import { useLocale, useT } from './hooks/useLocale.js';
+import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
@@ -55,6 +59,8 @@ const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
   happier: 'app.passengerMood.happier',
   less_happy: 'app.passengerMood.lessHappy',
 });
+
+const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
 
 /**
  * Root application orchestrator.
@@ -106,6 +112,10 @@ export default function App({ devMode = false }) {
     baseViewMode === VIEW_MODES.ORBIT && docked
       ? VIEW_MODES.STATION
       : baseViewMode;
+  // Looking at the star map from the dock. Interface state: it is not
+  // saved, and it ends with the dock, whichever path undocked the ship.
+  const [mapOpen, setMapOpen] = useState(false);
+  if (mapOpen && !docked) setMapOpen(false);
   const [activePanel, setActivePanel] = useState(
     /** @type {string|null} */ (null)
   );
@@ -128,6 +138,10 @@ export default function App({ devMode = false }) {
       deselectStar: () => {},
     })
   );
+
+  // The player closed the crashed map's message. Nothing resets this but a
+  // reload: a map that failed once would likely fail again.
+  const [mapClosed, setMapClosed] = useState(false);
 
   // Register setViewMode with the encounter orchestration hook
   useEffect(() => {
@@ -167,16 +181,23 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ORBIT: {
+          // A dialog that opened with the view has already taken focus
+          if (document.querySelector('[aria-modal="true"]')) break;
           if (mainRef.current) mainRef.current.focus();
           break;
         }
         case VIEW_MODES.STATION: {
+          if (document.querySelector('[aria-modal="true"]')) break;
           const heading = /** @type {HTMLElement | null} */ (
             document.querySelector('#station-interface h2')
           );
           if (heading) {
             heading.setAttribute('tabindex', '-1');
             heading.focus();
+          } else if (document.activeElement === document.body) {
+            // Looking at the map from the dock. A system panel or dialog that
+            // opened with it has already taken focus.
+            mainRef.current?.focus();
           }
           break;
         }
@@ -204,7 +225,7 @@ export default function App({ devMode = false }) {
       }
     });
     return () => cancelAnimationFrame(id);
-  }, [viewMode]);
+  }, [viewMode, mapOpen]);
 
   // Screen readers pick their voice from lang; RTL languages will set dir here too
   useEffect(() => {
@@ -271,10 +292,24 @@ export default function App({ devMode = false }) {
       );
   }, [game, showInfo, t]);
 
+  // The docked screen fills the window; the colony keeps the old floating
+  // panel, with the map behind it
+  // Asked only once docked: before a game exists there are no flags to read
+  const postCredits =
+    viewMode === VIEW_MODES.STATION &&
+    Boolean(game.getNarrativeFlags().post_credits);
+  const stationCovers =
+    viewMode === VIEW_MODES.STATION && !mapOpen && !postCredits;
+  // With the HUD's column the station art gets too little room on a narrow
+  // window, so the HUD becomes the phone's bar
+  const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
+
   // Shown when a system is selected, even over other panels, but not beside
   // an encounter: a star clicked on the map would offer a jump the game refuses
   const showSystemPanel =
-    viewingSystemId !== null && viewMode !== VIEW_MODES.ENCOUNTER;
+    viewingSystemId !== null &&
+    viewMode !== VIEW_MODES.ENCOUNTER &&
+    !stationCovers;
 
   /** @param {boolean} isNewGame */
   const handleStartGame = (isNewGame) => {
@@ -305,9 +340,11 @@ export default function App({ devMode = false }) {
   };
 
   const handleDock = () => {
-    if (viewMode === VIEW_MODES.STATION) {
-      game.undock();
-      setActivePanel(null);
+    if (mapOpen) {
+      // The map looks like orbit, so Dock there means "back to the station"
+      setMapOpen(false);
+    } else if (viewMode === VIEW_MODES.STATION) {
+      handleUndock();
     } else {
       // If in orbit mode, go to station
       const { success, arrival } = game.dock();
@@ -317,21 +354,16 @@ export default function App({ devMode = false }) {
       if (showInfo && notices.gift) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
-      // On mobile, dismiss the system panel since fullscreen panels can't
-      // coexist. Desktop keeps it open (there's room for both).
-      if (isMobile) {
-        setViewingSystemId(null);
-        if (starmapRef.current) {
-          starmapRef.current.deselectStar();
-        }
-      }
+      // On mobile, drop the selected star. Desktop keeps it: the docked
+      // screen hides its panel, and Star map shows it again.
+      if (isMobile) handleCloseSystemPanel();
     }
   };
 
   const handleUndock = () => {
     game.undock();
     setActivePanel(null);
-    setViewingSystemId(null);
+    handleCloseSystemPanel();
   };
 
   /**
@@ -356,8 +388,17 @@ export default function App({ devMode = false }) {
     setShowDevAdmin(false);
   };
 
+  const handleShowMap = () => {
+    handleClosePanel();
+    setMapOpen(true);
+  };
+
   const handleOpenSystemInfo = () => {
-    if (viewingSystemId === currentSystemId) {
+    if (stationCovers) {
+      // The panel belongs to the map, which the docked screen covers
+      handleShowMap();
+      setViewingSystemId(currentSystemId);
+    } else if (viewingSystemId === currentSystemId) {
       // If already viewing current system, close the panel
       setViewingSystemId(null);
     } else {
@@ -368,11 +409,20 @@ export default function App({ devMode = false }) {
 
   /** @param {number} systemId */
   const handleSystemSelected = (systemId) => {
+    // Find Star stays on screen over the docked screen, which covers the map
+    if (stationCovers) handleShowMap();
     setViewingSystemId(systemId);
   };
 
   const handleSystemDeselected = () => {
     setViewingSystemId(null);
+  };
+
+  // With no map to select a star on, the system panel's connection list still
+  // has to open the next system, or the player could never jump again
+  const mapFreeMethods = {
+    selectStarById: handleSystemSelected,
+    deselectStar: handleSystemDeselected,
   };
 
   /**
@@ -409,13 +459,20 @@ export default function App({ devMode = false }) {
     setNarrativeCount((count) => count + 1);
   };
 
-  // The run is launched from Tanaka's dialogue; closing it here stops that
-  // panel resurfacing over the post-credits station.
-  const handleStartPavonisRun = useCallback(() => {
+  // For leaving the game screens: App never unmounts, so a panel still open,
+  // or hidden behind the docked screen, would come back on the next one
+  const resetPanels = useCallback(() => {
     setActivePanel(null);
     setActivePanelNpcId(null);
-    setViewMode(VIEW_MODES.PAVONIS_RUN);
+    setViewingSystemId(null);
+    starmapRef.current?.deselectStar();
   }, []);
+
+  // The run is launched from Tanaka's dialogue, over the docked screen
+  const handleStartPavonisRun = useCallback(() => {
+    resetPanels();
+    setViewMode(VIEW_MODES.PAVONIS_RUN);
+  }, [resetPanels]);
 
   const handlePavonisComplete = () => {
     game.markVictory();
@@ -429,7 +486,7 @@ export default function App({ devMode = false }) {
   }, [game]);
 
   const handleReturnToTitle = () => {
-    handleClosePanel();
+    resetPanels();
     setViewMode(VIEW_MODES.TITLE);
   };
 
@@ -445,6 +502,9 @@ export default function App({ devMode = false }) {
   useEffect(() => {
     const showEpiloguePreview = () => {
       setShowDevAdmin(false);
+      resetPanels();
+      // The credits leave the ship docked, where an open map hides the colony
+      setMapOpen(false);
       // Same path as the real ending, so the jump to Delta Pavonis can't
       // trigger a random encounter over the Epilogue
       game.markVictory();
@@ -456,7 +516,7 @@ export default function App({ devMode = false }) {
         EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED,
         showEpiloguePreview
       );
-  }, [game]);
+  }, [game, resetPanels]);
 
   return (
     <ErrorBoundary>
@@ -487,22 +547,29 @@ export default function App({ devMode = false }) {
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <MobileProvider isMobile={isMobile}>
-              <StarmapProvider value={starmapMethods}>
-                {/* Starmap is always rendered (z-index 0) */}
-                <ErrorBoundary>
-                  <StarMapCanvas
-                    ref={starmapRef}
-                    onSystemSelected={handleSystemSelected}
-                    onSystemDeselected={handleSystemDeselected}
-                    onStarmapMethodsReady={(methods) => {
-                      setStarmapMethods(methods);
-                    }}
-                  />
-                </ErrorBoundary>
+              <StarmapProvider
+                value={mapClosed ? mapFreeMethods : starmapMethods}
+              >
+                {/* Starmap is always rendered (z-index 0), unless it crashed */}
+                {!mapClosed && (
+                  <ErrorBoundary onClose={() => setMapClosed(true)}>
+                    <StarMapCanvas
+                      ref={starmapRef}
+                      // On a phone the colony fills the screen as well
+                      hidden={stationCovers || (postCredits && isMobile)}
+                      onSystemSelected={handleSystemSelected}
+                      onSystemDeselected={handleSystemDeselected}
+                      onStarmapMethodsReady={(methods) => {
+                        setStarmapMethods(methods);
+                      }}
+                    />
+                  </ErrorBoundary>
+                )}
 
                 {/* HUD is always rendered */}
                 <nav aria-label={t('app.hudLabel')}>
                   <HUD
+                    compact={compactHud}
                     onDock={handleDock}
                     onSystemInfo={handleOpenSystemInfo}
                     panelActive={
@@ -519,7 +586,14 @@ export default function App({ devMode = false }) {
                   {viewMode === VIEW_MODES.STATION && (
                     <>
                       <MissionCompleteNotifier />
-                      {game.getNarrativeFlags().post_credits ? (
+                      {mapOpen ? (
+                        <button
+                          className={`${buttonStyles.stationBtn} ${styles.backToStation}`}
+                          onClick={() => setMapOpen(false)}
+                        >
+                          {t('station.menu.backToStation')}
+                        </button>
+                      ) : postCredits ? (
                         <PostCreditsStation
                           onOpenPanel={handleOpenPanel}
                           onReturnToTitle={handleReturnToTitle}
@@ -528,6 +602,7 @@ export default function App({ devMode = false }) {
                         <StationMenu
                           onOpenPanel={handleOpenPanel}
                           onUndock={handleUndock}
+                          onShowMap={handleShowMap}
                         />
                       )}
                       {/* Panel container displayed alongside station menu */}
@@ -574,7 +649,7 @@ export default function App({ devMode = false }) {
                   {/* System panel (rendered when viewing a system) */}
                   {showSystemPanel && (
                     <ErrorBoundary
-                      key={viewingSystemId}
+                      key={`system:${viewingSystemId}`}
                       onClose={handleCloseSystemPanel}
                     >
                       <SystemPanel
@@ -650,7 +725,7 @@ export default function App({ devMode = false }) {
                       save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
                     // Remount per event: the panel copies its event into state
-                    <ErrorBoundary key={narrativeCount}>
+                    <ErrorBoundary key={`narrative:${narrativeCount}`}>
                       <NarrativeEventPanel
                         event={activeNarrativeEvent}
                         onClose={handleNarrativeClose}

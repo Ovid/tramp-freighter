@@ -5,7 +5,7 @@
   text-align: center;
   padding: 40px;
   background-color: var(--bg-panel);
-  border: var(--panel-border-width) solid var(--color-primary);
+  border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
   font-family: var(--font-family-mono);
 }
@@ -17,7 +17,6 @@
   font-family: var(--font-family-mono);
   text-transform: uppercase;
   letter-spacing: 3px;
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
 }
 
 .endgame-panel p {
@@ -46,7 +45,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   margin-bottom: var(--section-gap);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--border-primary);
 }
 
 /* The colony's sun and moon sit near the top of the square art, which a

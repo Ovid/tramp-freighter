@@ -79,14 +79,13 @@
 }
 
 .type-value {
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: bold;
   font-size: 1.1em;
 }
 
 .severity-value {
   text-transform: uppercase;
-  text-shadow: 0 0 5px currentColor;
   padding: 4px 8px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -162,13 +161,13 @@
   align-items: center;
   padding: 8px 12px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
 }
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: #00ff88;
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -178,7 +177,7 @@
 }
 
 .status-value.good {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .status-value.fair {
@@ -220,13 +219,13 @@
 }
 
 .repair-option:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background: var(--bg-overlay-dark);
 }
 
 .repair-option.selected {
-  border-color: var(--color-primary);
-  background: rgba(0, 255, 136, 0.1);
+  border-color: var(--border-emphasis);
+  background: rgba(var(--chrome-rgb), 0.1);
 }
 
 .repair-option.disabled {
@@ -262,7 +261,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -327,8 +326,8 @@
 .guaranteed-success {
   padding: 4px 8px;
   border-radius: 2px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: 1px solid rgba(var(--success-rgb), 0.3);
   display: flex;
   flex-wrap: wrap;
   column-gap: 8px;
@@ -338,12 +337,12 @@
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
 .cost-label {
-  color: #00ff88;
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -353,17 +352,17 @@
 }
 
 .prob-value {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
 .prob-value.guaranteed {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .cost-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
@@ -405,10 +404,10 @@
 }
 
 .outcome.success {
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid var(--color-primary);
-  background-color: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
+  background: rgba(var(--success-rgb), 0.1);
+  border: 1px solid var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border-color: var(--color-success);
 }
 
 .outcome.failure {
@@ -419,8 +418,8 @@
 }
 
 .outcome.guaranteed {
-  background: rgba(0, 255, 136, 0.15);
-  border: 1px solid var(--color-primary);
+  background: rgba(var(--success-rgb), 0.15);
+  border: 1px solid var(--color-success);
   background-color: rgba(255, 170, 0, 0.1);
   border-color: #ffaa00;
 }
@@ -443,7 +442,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -468,7 +467,7 @@
   border: var(--button-border-width) solid;
   border-radius: var(--button-border-radius);
   background: transparent;
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   font-weight: bold;
@@ -480,33 +479,34 @@
 }
 
 .failure-btn.primary {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
-  border-color: var(--color-primary);
+  border-color: var(--border-primary);
 }
 
 .failure-btn.primary:hover:not(:disabled) {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .failure-btn.primary:disabled {
   background-color: #666666;
-  color: #999999;
+  color: var(--color-muted);
   border-color: #666666;
   cursor: not-allowed;
 }
 
 .failure-btn.secondary {
   background-color: transparent;
-  color: var(--color-white);
-  border-color: var(--color-white);
+  color: var(--color-text);
+  border-color: var(--border-primary);
 }
 
 .failure-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {
@@ -518,8 +518,8 @@
 }
 
 .ship-status {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border-color: rgba(var(--chrome-rgb), 0.2);
 }
 
 .repair-options {

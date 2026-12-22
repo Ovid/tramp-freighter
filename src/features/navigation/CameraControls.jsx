@@ -29,16 +29,20 @@ import styles from './CameraControls.module.css';
 
 /**
  * @param {object} props
- * @param {{boundaryVisible: boolean}} props.cameraState
+ * @param {{boundaryVisible: boolean, regionsVisible: boolean}} props.cameraState
  * @param {() => void} props.onZoomIn
  * @param {() => void} props.onZoomOut
  * @param {() => void} props.onToggleBoundary
+ * @param {() => void} props.onToggleRegions
+ * @param {boolean} [props.overStation] - The docked screen covers the map
  */
 export function CameraControls({
   cameraState,
   onZoomIn,
   onZoomOut,
   onToggleBoundary,
+  onToggleRegions,
+  overStation = false,
 }) {
   const game = useGame();
   const t = useT();
@@ -117,30 +121,35 @@ export function CameraControls({
   if (isMobile) {
     return (
       <>
-        <MobileCameraToolbar
-          onZoomIn={onZoomIn}
-          onZoomOut={onZoomOut}
-          onFindStar={findStar}
-          starOptions={starOptions}
-          rotationSpeed={autoRotationSpeed}
-          onRotationSpeedChange={setAutoRotationSpeed}
-          toggles={{
-            showAntimatter: antimatter,
-            showJumpWarnings: jumpWarningsEnabled,
-            showBoundary: cameraState.boundaryVisible,
-          }}
-          onToggle={(key) => {
-            /** @type {Record<string, (() => void) | undefined>} */
-            const handlers = {
-              showAntimatter: toggleAntimatter,
-              showJumpWarnings: toggleJumpWarnings,
-              showBoundary: onToggleBoundary,
-            };
-            handlers[key]?.();
-          }}
-          onShowInstructions={() => setShowInstructions(true)}
-          onShowAchievements={() => setShowAchievements(true)}
-        />
+        {/* A phone's docked screen covers it */}
+        {!overStation && (
+          <MobileCameraToolbar
+            onZoomIn={onZoomIn}
+            onZoomOut={onZoomOut}
+            onFindStar={findStar}
+            starOptions={starOptions}
+            rotationSpeed={autoRotationSpeed}
+            onRotationSpeedChange={setAutoRotationSpeed}
+            toggles={{
+              showAntimatter: antimatter,
+              showJumpWarnings: jumpWarningsEnabled,
+              showBoundary: cameraState.boundaryVisible,
+              showRegions: cameraState.regionsVisible,
+            }}
+            onToggle={(key) => {
+              /** @type {Record<string, (() => void) | undefined>} */
+              const handlers = {
+                showAntimatter: toggleAntimatter,
+                showJumpWarnings: toggleJumpWarnings,
+                showBoundary: onToggleBoundary,
+                showRegions: onToggleRegions,
+              };
+              handlers[key]?.();
+            }}
+            onShowInstructions={() => setShowInstructions(true)}
+            onShowAchievements={() => setShowAchievements(true)}
+          />
+        )}
         <InstructionsModal
           isOpen={showInstructions}
           onClose={() => setShowInstructions(false)}
@@ -159,7 +168,7 @@ export function CameraControls({
       id="camera-controls"
       ref={controlsRef}
       data-panel
-      className={styles.cameraControls}
+      className={`${styles.cameraControls} ${overStation ? styles.overStation : ''}`}
     >
       <button
         className={styles.achievementsToggle}
@@ -214,6 +223,20 @@ export function CameraControls({
                 checked={cameraState.boundaryVisible}
                 onChange={onToggleBoundary}
                 aria-label={t('navigation.cameraControls.boundary')}
+              />
+              <span className={styles.settingsToggleSlider} />
+            </label>
+
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.regions')}
+              </span>
+              <input
+                type="checkbox"
+                className={styles.settingsToggleInput}
+                checked={cameraState.regionsVisible}
+                onChange={onToggleRegions}
+                aria-label={t('navigation.cameraControls.regions')}
               />
               <span className={styles.settingsToggleSlider} />
             </label>

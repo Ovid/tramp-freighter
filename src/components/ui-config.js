@@ -56,6 +56,9 @@ export const CONDITION_DISPLAY_THRESHOLDS = {
 
 // Must match --breakpoint-mobile in CSS and @media queries
 export const MOBILE_BREAKPOINT_PX = 600;
+// Below this the docked screen has no room for the HUD's column; matches
+// the 1050px query in StationMenu.module.css
+export const STATION_COMPACT_BREAKPOINT_PX = 1050;
 
 // Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
 // below LOW_LIFE_SUPPORT life support reads "emergency protocols"

@@ -26,7 +26,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -43,7 +43,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .outcome-content {
@@ -84,7 +84,7 @@
 }
 
 .encounter-type {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -95,13 +95,12 @@
   text-transform: uppercase;
   padding: 4px 12px;
   border-radius: 3px;
-  text-shadow: 0 0 5px currentColor;
 }
 
 .result-status.success {
-  color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.2);
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.2);
+  border: 1px solid var(--color-success);
 }
 
 .result-status.failure {
@@ -132,7 +131,7 @@
 }
 
 .choice-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -213,8 +212,8 @@
 }
 
 .change-value.positive {
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .change-value.negative {
@@ -261,8 +260,8 @@
 
 /* Karma and Reputation Value Colors (scoped to outcome panel) */
 .very-good {
-  color: #00ff88;
-  border: 1px solid #00ff88;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
 }
 
 .good {
@@ -361,7 +360,7 @@
   border-radius: 5px;
   font-size: var(--font-size-large);
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.3s ease;
   border: 2px solid;
@@ -369,26 +368,26 @@
 }
 
 .outcome-btn.primary {
-  background-color: #00ff88;
+  background-color: var(--fill-primary);
   color: #000000;
-  border-color: #00ff88;
+  border-color: var(--border-primary);
 }
 
 .outcome-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .outcome-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
-  border-color: #ffffff;
+  color: var(--color-text);
+  border-color: var(--border-primary);
 }
 
 .outcome-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 /* Responsive Design */

@@ -17,8 +17,8 @@
 
 :where(.modal-dialog) {
   position: relative;
-  background-color: #1a1a1a;
-  border: 2px solid var(--border-primary);
+  background-color: var(--bg-panel);
+  border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
   padding: 30px;
   max-width: var(--modal-max-width, 500px);
@@ -72,34 +72,36 @@
 }
 
 :where(.modal-cancel):hover {
-  background-color: rgba(0, 255, 136, 0.1);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 :where(.modal-cancel):focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 :where(.modal-confirm) {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
 }
 
 :where(.modal-confirm):hover {
-  background-color: #00dd77;
-  border-color: #00dd77;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 /* After :hover so a disabled button doesn't light up under the cursor */
 :where(.modal-confirm):disabled {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   border-color: var(--border-primary);
   opacity: 0.4;
   cursor: not-allowed;
 }
 
 :where(.modal-confirm):focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 

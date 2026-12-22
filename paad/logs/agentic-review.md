@@ -422,3 +422,81 @@ Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-11-00-16-a936b57a.md
 - **Merged:** Logic & Correctness B Finding 1 (78) was merged into Spec Compliance B Finding 1 (80), giving I1.
 - **Merged:** Spec Compliance A Findings 1 (72) and 5 (65) were merged into Spec Compliance A Finding 3 (80), giving S1.
 - **Correction to the b823aac6 entry above:** it says the shipped panel wording avoids an agreement problem in French. That holds for « Bon marché » but not for « Se vend cher » (S8).
+
+## ovid/redesign @ 3349e175 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-14-47-27-3349e175.md`
+
+- **Lens:** Spec Compliance (B, Finding 4)
+  - **Where:** `src/features/station/StationMenu.jsx:126`, `:129`; `src/components/styles/button.module.css:4-26`
+  - **Claim:** Undock and Star map fill solid amber on hover and scale to 0.98, against the spec's accent border and text and 0.99. The finding was at 70.
+  - **Why rejected:** a deliberate choice. `css/variables.css` defines `--fill-hover` as the fill for "any button under the pointer", and 3c6c18a4 and 5d2c05f7 introduced it on purpose. Hover does use the accent, and the rest is taste.
+- **Lens:** Spec Compliance (B, Finding 5)
+  - **Where:** `src/features/station/StationMenu.module.css:12-13`
+  - **Claim:** the HUD column is 320px, not the spec's 250px, and its type is larger than 15px. The finding was at 65.
+  - **Why rejected:** `HUD.module.css` says 320px is room for the "Distance from Sol:" row, and the spec admits its mock left that row out. The compact breakpoint covers the narrow case. No defect shown.
+- **Narrowed:** Contract & Integration B Finding 3 (66) lost its point that the compact bar should judge fuel by percent (`src/features/hud/MobileHUD.jsx:44-49`), because a test pins judging it by units. The rest is in S7.
+- **Narrowed:** Spec Compliance B Finding 7 (72) lost the 2px boxes at `RefuelPanel.module.css:127` and `CargoManifestPanel.module.css:130`, which are not panel frames. The rest is S16.
+- **Narrowed:** Spec Compliance A Finding 4 (80) lost its claim that the Regions view spec contradicts itself (`docs/superpowers/specs/2026-12-22-starmap-regions-view-design.md:15`, `:40`). Line 15 carries its dated amendment and line 40 records a rejected alternative. The rest is S17.
+- **Narrowed:** Logic & Correctness A Finding 1, Contract & Integration A Finding 1, and Concurrency & State A Finding 1 lost their point that Zoom, Boundary, Regions, and Star Rotation give no feedback while the station covers the map (`src/features/navigation/CameraControls.jsx`). They take effect and leave nothing stale, and the controls stay visible on purpose. The rest is in I1.
+- **Merged:** Logic & Correctness A F1 (85) and B F2 (85), Error Handling A F1 (88), Contract & Integration A F1 (88), and Concurrency & State A F1 (88) gave I1.
+- **Merged:** Logic & Correctness B F1 (88) and Concurrency & State B F1 (88) gave I2.
+- **Merged:** Logic & Correctness B F3 (84), Error Handling B F1 (86), Contract & Integration B F1 (88), and Spec Compliance B F1 (85) gave I3.
+- **Merged:** Logic & Correctness B F5 (76) and Concurrency & State B F2 (80) gave I4.
+- **Merged:** Concurrency & State A F2 (72) and B F3 (65) gave S1.
+- **Merged:** Logic & Correctness B F4 (80), Error Handling A F2 (74) and B F2 (78), and Contract & Integration B F2 (78) gave S2.
+- **Merged:** Logic & Correctness B F7 (68) and Error Handling B F3 (85) gave S3.
+- **Merged:** Logic & Correctness B F6 (75) and Spec Compliance B F2 (88) gave S4.
+- **Merged:** Contract & Integration B F3 (66) and Spec Compliance B F3 (66) gave S7.
+- **Merged:** Contract & Integration A F3 (80) and B F4 (92) gave S10.
+
+## ovid/redesign @ 1d04f383 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-15-24-54-1d04f383.md`
+
+- **Lens:** Spec Compliance (A, Finding 2)
+  - **Where:** `src/game/render-config.js:96-101`
+  - **Claim:** the region tints are no longer "muted", as the Regions spec asks. The finding was at 66.
+  - **Why rejected:** the spec leaves the exact colours to be tuned by eye, and `region-tint.test.js` would catch the feared harm, someone muting them again.
+- **Lens:** Spec Compliance (A, Finding 4)
+  - **Where:** `src/features/hud/HUD.module.css:10`
+  - **Claim:** the HUD is darker than the page, though the spec says panels are slightly lighter. The finding was at 62.
+  - **Why rejected:** the line is unchanged from main, the spec's own mock gives the HUD no surface, and no harm was shown.
+- **Lens:** Spec Compliance (B, Finding 1)
+  - **Where:** `src/features/station/StationMenu.module.css:12-13`, `src/features/hud/HUD.module.css:6`
+  - **Claim:** the HUD column is 320px, not the spec's 250px, and the station art shrinks for it. The finding was at 80.
+  - **Why rejected:** same ruling as at 3349e175. The CSS gives a reason for 320px. At 1051px wide, a 250px HUD would still leave the art only about 338px, against 268px now.
+- **Lens:** Spec Compliance (B, Finding 6)
+  - **Where:** `src/features/station/StationMenu.jsx:126`, `:129`; `src/components/styles/button.module.css:17-20`
+  - **Claim:** Undock and Star map fill solid amber on hover, though the spec says the border and text change. The finding was at 66.
+  - **Why rejected:** same ruling as at 3349e175. `css/variables.css` defines `--fill-hover` for "any button under the pointer", so it is deliberate.
+- **Narrowed:** Contract & Integration A Finding 2 (72) said the distress panel's `abundant` level agrees with every other screen. It agrees only with the other encounter panels; the HUD's `good` is cream. The rest is S2.
+- **Narrowed:** Error Handling B Finding 2 (62) lost its case of loading a save made at a dock, because `resumeGame` starts such a save in orbit, where the message shows. The rest is S4.
+- **Narrowed:** Concurrency & State B Finding 1 (64) applies only above 1050px wide. Below that, the Dock button is gone after the first click. The rest is S5.
+- **Narrowed:** Logic & Correctness A Finding 1 (72) went from a fault in the colours to a gap in what the test covers. The rest is S8.
+- **Narrowed:** Spec Compliance A Finding 3 (72) lost its point that "on demand" and "Dropped early" contradict the new default. Line 15 carries its amendment, and the other records a rejected alternative. The rest is in S12.
+- **Merged:** Logic & Correctness A F2 (68) and B F1 (74), Error Handling B F1 (66), and Contract & Integration A F1 (70) and B F1 (78) gave S1.
+- **Merged:** Logic & Correctness B F2 (68) and Concurrency & State B F2 (72) gave S6.
+- **Merged:** Logic & Correctness A F3 (62) and Spec Compliance B F4 (75) gave S7.
+- **Merged:** Spec Compliance A F3 (72) and B F3 (88) gave S12.
+- **Merged:** Spec Compliance A F6 (80) and B F8 (70) gave OOSA2.
+- **Backlog id changed:** the verifier gave OOSS1 the id `e8dcb779`. The orchestrator's hash of file, symbol, bug class, and date gave `f65cf9ee`, which is the one recorded.
+
+## ovid/redesign @ ae243464 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-15-59-25-ae243464.md`
+
+Everything was treated as in scope at Ovid's request.
+
+- **Rejected:** none. The verifier confirmed all 21 raw findings.
+- **Narrowed:** Error Handling A Finding 1 (78): the crash message covers a panel's close button only at 600px wide and below. Above that, station panels paint over it. The rest is I3.
+- **Narrowed:** Contract & Integration A Finding 1 (75) lost its first-choice fix, changing `stationCovers`, because System Info, the system panel, and the compact HUD use it too. Its claim that the language choice can't be reached was also dropped, since the title screen has it. The rest is S3.
+- **Narrowed:** Spec Compliance A Finding 2 (72) said nothing uses `.station-btn.secondary`. Refuel's Cancel and Repair's Back use it. The rest is S10.
+- **Corrected:** Contract & Integration B Finding 3 (70) left out the `hud-condition-bar-*` line in `vitest.config.js`, which has to go with the deleted tests. The rest is S8.
+- **Corrected:** Logic & Correctness A Finding 1 (76): the white label texture is now the first choice, because it needs no palette change. The rest is S7.
+- **Merged:** Logic & Correctness B F1 (88), Error Handling B F1 (92), and Concurrency & State B F1 (88) gave I1. Their dev preview parts went to S5.
+- **Merged:** Logic & Correctness B F2 (88), with the Return to Title parts of Error Handling B F1 and Concurrency & State B F1, gave I2.
+- **Merged:** Spec Compliance A F1 (90) and B F1 (90) gave S1.
+- **Merged:** Contract & Integration A F1 (75) and B F2 (76) gave S3.
+- **Merged:** Contract & Integration B F4 (64) and Concurrency & State B F3 (72) gave S4.
+- **Merged:** Error Handling B F2 (90), with the preview parts named above, gave S5.

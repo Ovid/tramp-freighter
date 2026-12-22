@@ -44,7 +44,10 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   // Determine if docking is available (system has a station)
   const canDock = currentSystem.st > 0 && !encounterOpen;
 
-  const handleSystemInfo = () => {
+  /** @param {import('react').MouseEvent} event */
+  const handleSystemInfo = (event) => {
+    // A double-click's second click would close the panel the first one opened
+    if (event.detail > 1) return;
     // Accessible even during animations, but not over an encounter
     if (encounterOpen) return;
     if (onSystemInfo) {
@@ -52,7 +55,11 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
     }
   };
 
-  const handleDock = () => {
+  /** @param {import('react').MouseEvent} event */
+  const handleDock = (event) => {
+    // A double-click's second click would land on what the first one opened,
+    // and undock
+    if (event.detail > 1) return;
     // Don't execute if animation is running
     if (isAnimationRunning) return;
 

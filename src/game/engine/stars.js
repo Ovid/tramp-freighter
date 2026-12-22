@@ -12,6 +12,7 @@ import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems.js';
 import { getStarVisuals } from '@game/utils/star-visuals.js';
 
+import { regionTint } from './region-tint.js';
 import { declutterLabels } from './starmap-math.js';
 
 /**
@@ -110,7 +111,7 @@ function createLabelTexture(text, fontSize) {
   }
 
   // Set font for measuring text
-  ctx.font = `${fontSize}px 'Courier New', monospace`;
+  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
 
   // Measure text to size canvas appropriately
   const metrics = ctx.measureText(text);
@@ -122,13 +123,13 @@ function createLabelTexture(text, fontSize) {
   canvas.height = textHeight + LABEL_CONFIG.paddingY;
 
   // Re-set font after canvas resize (canvas resize clears context)
-  ctx.font = `${fontSize}px 'Courier New', monospace`;
+  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   // Draw text with glow effect
-  ctx.fillStyle = '#00FF88';
-  ctx.shadowColor = '#00FF88';
+  ctx.fillStyle = LABEL_CONFIG.color;
+  ctx.shadowColor = LABEL_CONFIG.color;
   ctx.shadowBlur = LABEL_CONFIG.glowBlur;
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
@@ -144,6 +145,7 @@ function createLabelTexture(text, fontSize) {
 function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
     map: createLabelTexture(text, fontSize),
+    color: LABEL_CONFIG.untinted,
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -168,6 +170,21 @@ export function relabelStars(stars) {
     star.label.material.map = createLabelTexture(
       starName(star.data.id),
       LABEL_CONFIG.maxFontSize
+    );
+  }
+}
+
+/**
+ * Colour every label for the Regions view, or clear the tints when it is off.
+ * The tint is on the material, so a redrawn label texture keeps it.
+ * @param {StarObject[]} stars
+ * @param {boolean} on
+ */
+export function setLabelRegionTints(stars, on) {
+  for (const star of stars) {
+    if (!star.label) continue;
+    star.label.material.color.setHex(
+      (on ? regionTint(star.data) : undefined) ?? LABEL_CONFIG.untinted
     );
   }
 }
@@ -292,7 +309,7 @@ function createTargetingReticleTexture() {
   ctx.clearRect(0, 0, size, size);
 
   // Set line style
-  ctx.strokeStyle = '#00FF88';
+  ctx.strokeStyle = RETICLE_TEXTURE_CONFIG.color;
   ctx.lineWidth = lineWidth;
   ctx.lineCap = 'round';
 

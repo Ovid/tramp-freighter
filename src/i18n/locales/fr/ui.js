@@ -1,7 +1,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'title.gameName': 'Tramp Freighter Blues',
-  'title.subtitle': 'Simulation commerciale du secteur Sol',
+  'title.subtitle': 'Un vieux cargo, une lourde dette et un ciel à traverser',
   'view.shipNaming': 'Baptême du vaisseau',
   'view.orbit': 'Carte stellaire',
   'view.station': 'Station',

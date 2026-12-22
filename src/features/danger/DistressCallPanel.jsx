@@ -9,14 +9,14 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
-import { conditionPercent } from '@components/condition-class.js';
+import {
+  conditionPercent,
+  getConditionClass,
+} from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
-import {
-  CONDITION_DISPLAY_THRESHOLDS,
-  KARMA_DISPLAY_THRESHOLDS,
-} from '@components/ui-config.js';
+import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 import {
   getKarmaClass,
@@ -576,6 +576,13 @@ function getDistressSeverityColor(severity) {
   );
 }
 
+const RESOURCE_CLASS = {
+  good: 'abundant',
+  fair: 'adequate',
+  poor: 'limited',
+  critical: 'critical',
+};
+
 /**
  * Get CSS class for resource display based on percentage value.
  * Thresholds reflect resource availability for distress response operations.
@@ -584,11 +591,7 @@ function getDistressSeverityColor(severity) {
  * @returns {string} CSS class name for styling the resource display
  */
 function getResourceClass(resource) {
-  const thresholds = CONDITION_DISPLAY_THRESHOLDS;
-  if (resource >= thresholds.EXCELLENT) return 'abundant';
-  if (resource >= thresholds.FAIR) return 'adequate';
-  if (resource >= thresholds.POOR) return 'limited';
-  return 'critical';
+  return RESOURCE_CLASS[getConditionClass(resource)];
 }
 
 /**

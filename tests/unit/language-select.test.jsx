@@ -72,10 +72,11 @@ describe('LanguageSelect', () => {
     it('in the starmap settings', () => {
       render(
         <CameraControls
-          cameraState={{ boundaryVisible: true }}
+          cameraState={{ boundaryVisible: true, regionsVisible: false }}
           onZoomIn={vi.fn()}
           onZoomOut={vi.fn()}
           onToggleBoundary={vi.fn()}
+          onToggleRegions={vi.fn()}
         />,
         { wrapper: createWrapper(createRealGame(), { starmap: noopStarmap }) }
       );
@@ -107,7 +108,9 @@ describe('LanguageSelect', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(screen.getByText('Nouvelle partie')).toBeInTheDocument();
     expect(
-      screen.getByText('Simulation commerciale du secteur Sol')
+      screen.getByText(
+        'Un vieux cargo, une lourde dette et un ciel à traverser'
+      )
     ).toBeInTheDocument();
   });
 });

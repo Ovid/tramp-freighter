@@ -682,6 +682,10 @@ function isValidPreferences(preferences) {
       (value) => typeof value === 'boolean'
     ) &&
     isOptional(
+      preferences.regionsVisible,
+      (value) => typeof value === 'boolean'
+    ) &&
+    isOptional(
       preferences.autoRotationSpeed,
       (value) => value === null || isNumber(value)
     )

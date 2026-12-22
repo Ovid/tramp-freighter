@@ -343,10 +343,10 @@ describe('Property: View mode changes update visibility', () => {
         expect(stationMenu).toBeTruthy();
         expect(panelContainer).toBeFalsy();
 
-        // Transition back to ORBIT mode via close button
-        const stationCloseBtn = container.querySelector(
-          '#station-interface .close-btn'
-        );
+        // Transition back to ORBIT mode via the Undock button
+        const stationCloseBtn = [
+          ...container.querySelectorAll('#station-interface button'),
+        ].find((b) => b.textContent === 'Undock');
         fireEvent.click(stationCloseBtn);
 
         stationMenu = container.querySelector('#station-interface');

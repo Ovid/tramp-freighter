@@ -19,7 +19,6 @@ export default defineConfig({
     environment: 'node',
     environmentMatchGlobs: [
       ['**/*.test.jsx', 'jsdom'],
-      ['tests/property/hud-condition-bar-*.property.test.js', 'jsdom'],
       ['tests/unit/modal-dialog.test.js', 'jsdom'],
     ],
     setupFiles: './tests/setup.js',

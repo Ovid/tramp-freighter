@@ -1,6 +1,9 @@
 /** English messages for the station menu and arrival notices. Keys are permanent. */
 export default {
-  'station.menu.close': 'Close station menu',
+  'station.menu.undock': 'Undock',
+  'station.menu.starMap': 'Star map',
+  'station.menu.services': 'Services',
+  'station.menu.backToStation': 'Back to station',
   'station.menu.title': '{system} Station',
   'station.menu.system': 'System:',
   'station.menu.distanceFromSol': 'Distance from Sol:',

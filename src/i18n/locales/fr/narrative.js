@@ -61,11 +61,11 @@ const FR = {
   'narrative.dock_region_sol_sphere.0':
     'Douane de la Sphère de Sol. Chaque baie a sa file et chaque file son porte-bloc.',
   'narrative.dock_region_sol_sphere.1':
-    'Un agent tapote le formulaire. « Permis d’amarrage, déclaration de fret, attestation de coque. Ou on peut accélérer les choses. »',
+    'Un agent tapote le formulaire. « Permis d’amarrage, déclaration de fret, attestation de coque. Sauf urgence ? »',
   'narrative.dock_region_sol_sphere.choice.forms':
     'Remplir les formulaires et attendre son tour.',
-  'narrative.dock_region_sol_sphere.choice.bribe':
-    'Glisser un pot-de-vin à l’agent pour passer devant.',
+  'narrative.dock_region_sol_sphere.choice.jump':
+    'Inventer une urgence et passer devant tout le monde.',
   'narrative.dock_region_centauri_cluster.0':
     'L’Amas du Centaure vit au rythme des récoltes. Une longue table, chargée de pain frais et de tubercules, occupe le parvis du quai.',
   'narrative.dock_region_centauri_cluster.1':

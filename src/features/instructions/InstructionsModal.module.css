@@ -6,6 +6,15 @@
 
 .instructions-section {
   margin-bottom: 20px;
+  /* Contains the floated ship art, so the next heading starts below it */
+  display: flow-root;
+}
+
+/* Floated, not a flex row: the modal is narrow, and a row would leave the
+   space under the art empty */
+.ship-art {
+  float: left;
+  margin: 0 16px 8px 0;
 }
 
 .instructions-section:last-child {
@@ -23,7 +32,7 @@
 }
 
 .instructions-section p {
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-medium);
   line-height: 1.6;

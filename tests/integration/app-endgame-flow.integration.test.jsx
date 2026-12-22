@@ -300,9 +300,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     expect(postCredits()).not.toBeInTheDocument();
   });
 
-  // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
-  // it reappeared over the post-credits colony, offering the run again.
-  it('does not carry a station panel open at launch into the post-credits station', async () => {
+  it('an epilogue preview from the docked map ends at the colony, not the map', async () => {
     render(
       <GameProvider game={game}>
         <App devMode={true} />
@@ -310,6 +308,57 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     );
 
     await navigateToOrbit();
+    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(await screen.findByText('Star map'));
+    await screen.findByText('Back to station');
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
+
+    act(() => {
+      game.emit(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, 1);
+    });
+    await finishCredits();
+
+    await waitFor(() => expect(postCredits()).toBeInTheDocument());
+    expect(screen.queryByText('Back to station')).toBeNull();
+    expect(document.querySelector('.system-panel')).toBeNull();
+  });
+
+  // The colony fills a phone's screen, so the map's buttons would be tab stops
+  // nobody can see
+  it("leaves the map toolbar out behind a phone's colony", async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+    await navigateToOrbit();
+    expect(document.querySelector('[role="toolbar"]')).toBeTruthy();
+
+    act(() => game.enterPostCredits());
+    await waitFor(() => expect(postCredits()).toBeInTheDocument());
+    expect(document.querySelector('[role="toolbar"]')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
+  // it reappeared over the post-credits colony, offering the run again.
+  it('does not carry a station or system panel open at launch into the post-credits station', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+    // Docking hides this panel but keeps the selection for the Star map
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Trade' }));
     await waitFor(() => {
@@ -320,6 +369,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     await waitFor(() => {
       expect(pavonisRun()).toBeInTheDocument();
     });
+    expect(document.querySelector('.system-panel')).toBeNull();
     await completeRun();
     await finishCredits();
 
@@ -327,6 +377,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
       expect(postCredits()).toBeInTheDocument();
     });
     expect(document.querySelector('#trade-panel')).toBeNull();
+    expect(document.querySelector('.system-panel')).toBeNull();
   });
 
   it('does not carry a post-credits panel back through the title screen', async () => {
@@ -348,8 +399,12 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
       ).toBeTruthy();
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
+
     fireEvent.click(screen.getByText('Return to Title'));
     await navigateToOrbit();
+    expect(document.querySelector('.system-panel')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     await screen.findByRole('button', { name: 'Trade' });
     expect(screen.queryByRole('button', { name: 'Close dialogue' })).toBeNull();

@@ -105,7 +105,7 @@ describe('Station Menu NPC Integration', () => {
       const thumb = screen
         .getByText('Marcus Cole')
         .closest('button')
-        .querySelector('img.portrait-thumb');
+        .querySelector('img');
       expect(thumb?.getAttribute('src')).toBe('/portraits/npc/cole_sol.webp');
     });
   });

@@ -11,7 +11,7 @@
   background-color: rgba(0, 0, 0, 0.95);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   max-height: calc(100vh - 40px);
@@ -23,13 +23,15 @@
    the phone's home indicator. */
 @media (max-width: 600px) {
   .station-interface {
+    /* fullscreen-mobile paints this; the rows are --bg-surface */
+    --bg-panel: var(--bg-page);
     padding-bottom: calc(20px + var(--safe-bottom, 0px));
   }
 }
 
 .station-interface h2 {
   margin: 0;
-  color: #00ff88;
+  color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
@@ -37,8 +39,8 @@
 .station-info {
   margin-bottom: 20px;
   padding: 15px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 5px;
 }
 
@@ -49,7 +51,7 @@
 }
 
 .station-info .label {
-  color: #00ff88;
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -57,4 +59,5 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 20px;
 }

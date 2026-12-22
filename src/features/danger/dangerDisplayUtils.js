@@ -114,7 +114,7 @@ export function getReputationClass(reputation = 0) {
 export function getThreatLevelColor(threatLevel) {
   switch (threatLevel) {
     case 'weak':
-      return '#00ff88'; // Green - easy encounter
+      return 'var(--color-success)'; // Green - easy encounter
     case 'moderate':
       return '#ffaa00'; // Orange - standard threat
     case 'strong':

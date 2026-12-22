@@ -11,9 +11,9 @@ describe('CSS variable extraction for mobile', () => {
     expect(css).toMatch(/\.hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s);
   });
 
-  it('station interface width should use var(--station-width, 400px)', () => {
+  it('colony station width should use var(--station-width, 400px)', () => {
     const css = readFileSync(
-      resolve('src/features/station/StationMenu.module.css'),
+      resolve('src/features/endgame/PostCreditsStation.module.css'),
       'utf-8'
     );
     expect(css).toMatch(

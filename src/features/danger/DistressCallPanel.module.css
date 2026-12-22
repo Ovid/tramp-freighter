@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -46,7 +46,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .distress-content {
@@ -94,7 +94,7 @@
 }
 
 .signal-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
@@ -109,14 +109,13 @@
   font-weight: bold;
   font-size: var(--font-size-large);
   text-transform: uppercase;
-  text-shadow: 0 0 var(--grid-gap-small) currentColor;
   padding: 2px 6px;
   border-radius: 3px;
   background-color: var(--bg-overlay);
 }
 
 .type-value {
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: bold;
   font-size: 1.1em;
 }
@@ -137,7 +136,7 @@
 }
 
 .message-text {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   line-height: 1.4;
   padding: var(--grid-gap-small);
@@ -169,13 +168,13 @@
 }
 
 .analysis-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
 }
 
 .player-resources {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--chrome-rgb), 0.05);
+  border-color: rgba(var(--chrome-rgb), 0.2);
 }
 
 .resources-grid {
@@ -191,12 +190,12 @@
   gap: 4px;
   padding: var(--grid-gap-small);
   background-color: var(--bg-overlay);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
 }
 
 .resource-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-normal);
 }
@@ -207,32 +206,31 @@
 }
 
 .resource-value.abundant {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .resource-value.adequate {
-  color: var(--color-info);
+  color: var(--condition-fair);
 }
 
 .resource-value.limited {
-  color: var(--color-secondary);
+  color: var(--condition-poor);
 }
 
 .resource-value.critical {
-  color: var(--color-danger);
+  color: var(--condition-critical);
 }
 
 .resource-value.very-good {
   color: var(--color-cyan);
-  text-shadow: 0 0 var(--grid-gap-small) var(--color-cyan);
 }
 
 .resource-value.good {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .resource-value.neutral {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .resource-value.bad {
@@ -253,7 +251,7 @@
 .moral-standing {
   margin-top: var(--grid-gap-large);
   padding-top: var(--grid-gap-large);
-  border-top: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border-top: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);
 }
 
 .reputation-grid {
@@ -275,7 +273,7 @@
 }
 
 .rep-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-size: var(--font-size-normal);
   font-weight: bold;
 }
@@ -335,13 +333,13 @@
 }
 
 .moral-choice.available:hover:not(.selected) {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background-color: var(--bg-overlay-dark);
 }
 
 .moral-choice.selected {
-  border-color: var(--color-primary);
-  background-color: rgba(0, 255, 136, 0.1);
+  border-color: var(--border-emphasis);
+  background-color: rgba(var(--chrome-rgb), 0.1);
   box-shadow: var(--shadow-glow-primary);
 }
 
@@ -361,7 +359,7 @@
 }
 
 .choice-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -375,8 +373,8 @@
 }
 
 .choice-type.moral-good {
-  color: var(--color-primary);
-  background-color: rgba(0, 255, 136, 0.2);
+  color: var(--color-success);
+  background-color: rgba(var(--success-rgb), 0.2);
 }
 
 .choice-type.moral-neutral {
@@ -413,8 +411,8 @@
 .rewards-section {
   padding: var(--grid-gap-small);
   border-radius: 3px;
-  background-color: rgba(0, 255, 136, 0.1);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  background-color: rgba(var(--success-rgb), 0.1);
+  border: var(--section-border-width) solid rgba(var(--success-rgb), 0.2);
 }
 
 .cost-item {
@@ -458,11 +456,11 @@
 }
 
 .reward-value.positive {
-  color: #00ff88;
+  color: var(--color-success);
 }
 
 .reward-value.neutral {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .choice-restriction {
@@ -491,7 +489,7 @@
 .warning-text {
   text-align: center;
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -516,26 +514,27 @@
 }
 
 .distress-btn.primary {
-  background-color: var(--color-primary);
+  background-color: var(--fill-primary);
   color: var(--color-black);
-  border-color: var(--color-primary);
+  border-color: var(--border-primary);
 }
 
 .distress-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .distress-btn.secondary {
   background-color: transparent;
-  color: var(--color-white);
-  border-color: var(--color-white);
+  color: var(--color-text);
+  border-color: var(--border-primary);
 }
 
 .distress-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {

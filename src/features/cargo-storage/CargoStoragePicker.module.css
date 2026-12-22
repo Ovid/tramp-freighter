@@ -21,7 +21,7 @@
   align-items: center;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 136, 0.3);
+  border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
 }
 
@@ -31,13 +31,13 @@
 }
 
 .stack-name {
-  color: #00ff88;
+  color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
 
 .stack-details {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
   margin-top: 3px;
 }
@@ -62,7 +62,7 @@
   padding: 6px 12px;
   background-color: var(--bg-button);
   color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--border-primary);
   border-radius: 3px;
   font-size: var(--font-size-normal);
   font-family: var(--font-family-mono);
@@ -71,7 +71,7 @@
 }
 
 .cargo-storage-picker .picker-controls button:hover:not(:disabled) {
-  background-color: var(--color-primary);
+  background-color: var(--fill-hover);
   color: var(--color-black);
 }
 

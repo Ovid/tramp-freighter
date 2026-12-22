@@ -31,16 +31,16 @@
 }
 
 .modal-close:hover {
-  color: #00dd77;
+  color: var(--color-accent);
 }
 
 .modal-close:focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
 
 .modal-message {
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xlarge);
   line-height: 1.5;

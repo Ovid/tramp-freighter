@@ -301,7 +301,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 **Container handoff:** the renderer's `domElement` is appended to a stable `containerRef` `<div>`. The ref is set once and the renderer never re-attaches.
 
-**Animation loop:** `requestAnimationFrame` runs inside `StarMapCanvas` (`animate()` closure), decoupled from React's render cycle. It animates label scale, selection rings, and camera damping, then calls `renderer.render()`. It never sets React state; React updates come only from `useGameEvent` subscriptions.
+**Animation loop:** `requestAnimationFrame` runs inside `StarMapCanvas` (`animate()` closure), decoupled from React's render cycle. It animates label scale, selection rings, and camera damping, then calls `renderer.render()`. While the docked screen covers the map (the `hidden` prop) the loop keeps running but draws nothing. It never sets React state; React updates come only from `useGameEvent` subscriptions.
 
 **Data flow:** `createStarSystems(scene, starData)` and `createWormholeLines(scene, connections, starObjects)` receive their data as parameters at init time — they do not read from `GameCoordinator`. Dynamic updates (current-system indicator, selection ring, fuel-range coloring) are imperative function calls from `StarMapCanvas` in response to `useGameEvent` re-renders.
 
@@ -352,7 +352,7 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 
 **Consumer hook:** Components read mobile state with `useMobile()` from `@context/MobileContext`. It throws if used outside `MobileProvider`, so the consumer assumption is safe.
 
-**Z-index layering:** Every layer above 1 names a `--z-*` token from `css/variables.css`. Desktop and mobile use separate scales; the mobile tokens only apply inside the mobile media query, where they keep the camera toolbar, HUD and full-screen panels from overlapping.
+**Z-index layering:** Every layer above 1 names a `--z-*` token from `css/variables.css`. Desktop and mobile use separate scales. The mobile tokens keep the camera toolbar, HUD, and full-screen panels from overlapping on phones. The docked screen uses them too, up to 1050px (`STATION_COMPACT_BREAKPOINT_PX`), because its HUD is the phone's bar there; the achievements and settings buttons drop to `--z-hud-collapsed` with it.
 
 | Token | Value | Purpose |
 |---|---|---|
@@ -363,6 +363,7 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 | `--z-hud-collapsed` | 30 | Collapsed mobile HUD |
 | `--z-hud-expanded` | 40 | Expanded mobile HUD with quick-access buttons |
 | `--z-system-panel` | 150 | Desktop system info panel |
+| `--z-station` | 180 | Docked screen above 1050px: over the map and its system panel, under the HUD |
 | `--z-hud` | 200 | Desktop HUD |
 | `--z-camera-controls` | 210 | Desktop camera controls |
 | `--z-panel` | 300 | Desktop panels |
