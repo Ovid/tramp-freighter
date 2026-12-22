@@ -65,6 +65,17 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
+  // On one line, a donor's name and slider or the free-repair button made the
+  // whole panel scroll sideways, in every language
+  it('Repairs: donor rows, repair buttons and free repairs wrap', () => {
+    const css = 'src/features/repair/RepairPanel.module.css';
+    expect(rule(css, 'donor-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, 'donor-row label')).not.toMatch(/nowrap/);
+    expect(rule(css, 'repair-btn')).not.toMatch(/nowrap/);
+    expect(rule(css, 'free-repair-option')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, 'free-repair-btn')).not.toMatch(/nowrap/);
+  });
+
   // Four across was wider than the panel even on a desktop, in every language
   it('Repairs: the four repair buttons sit two by two at every width', () => {
     const css = readFileSync(
