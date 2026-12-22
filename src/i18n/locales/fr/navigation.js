@@ -36,6 +36,9 @@ const FR = {
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
   'navigation.systemPanel.wormholes': 'Trous de ver :',
   'navigation.systemPanel.distanceFromSol': 'Distance de Sol :',
+  'navigation.systemPanel.region.label': 'Région :',
+  'navigation.systemPanel.region':
+    '{region} : {character}. Remise régionale : {cheap}. Majoration régionale : {dear}.',
   'navigation.systemPanel.securityLevel': 'Niveau de sécurité :',
   'navigation.systemPanel.dangerZone':
     '{zone, select, safe {Sûr} contested {Contesté} dangerous {Dangereux} other {{zone}}}',

@@ -438,6 +438,7 @@ export type TriggerCondition =
         | 'engine_above';
       value: number;
     }
+  | { type: 'in_region'; region: RegionId }
   | { type: 'has_visited'; system: number }
   | { type: 'has_cargo'; good: string }
   | { type: 'flag_set' | 'flag_not_set'; flag: string }
@@ -593,6 +594,14 @@ export type ValidatedSave = VersionedSave & {
   world: DeepPartial<WorldState> & { visitedSystems: number[] };
   meta: { version: string; timestamp: number };
 };
+
+/** A cultural region of the map. */
+export type RegionId =
+  | 'sol_sphere'
+  | 'centauri_cluster'
+  | 'sirius_compact'
+  | 'eridani_federation'
+  | 'outer_reach';
 
 /** How dangerous a system is; fees and encounter odds key on it */
 export type DangerZone = 'safe' | 'contested' | 'dangerous';

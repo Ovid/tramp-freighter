@@ -1,3 +1,5 @@
+import { getRegion } from '@game/utils/regions.js';
+
 import { CONDITION_TYPES } from './constants/narrative.js';
 
 /**
@@ -32,6 +34,12 @@ export function evaluateCondition(condition, gameState, context = {}) {
         context.system === undefined || !dockedSystems.includes(context.system)
       );
     }
+
+    case CONDITION_TYPES.IN_REGION:
+      return (
+        context.system !== undefined &&
+        getRegion({ id: context.system }) === condition.region
+      );
 
     case CONDITION_TYPES.DEBT_ABOVE:
       return gameState.player.debt > condition.value;

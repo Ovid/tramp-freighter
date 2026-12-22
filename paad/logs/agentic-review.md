@@ -378,3 +378,47 @@ Report: `paad/code-reviews/ovid-balancing-2026-12-21-16-33-47-e9f68f00.md`
   - **Claim:** tsc never checks the balance harness's JSDoc types, and including `tests/balance` gives 8 errors. The finding was at 72.
   - **Why rejected:** `include: ["src"]` predates this branch, and tsc has never covered any test directory. Nothing fails at runtime: the cited null case (`getUpgradeDefinition` on the fixed `POLICY.UPGRADES` ids) can't happen. The plan's "JS + JSDoc (tsc strict)" describes the project's stack, not a promise to check tests.
 - **Narrowed:** Spec Compliance B Finding 2 (80) lost its courier-reserve half (`COURIER_RESERVE` 10000), because the spec's "Left to the builder" lists cash reserves. The early-window token rule remains as S2.
+
+## ovid/cultural-regions @ b823aac6 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-00-07-07-b823aac6.md`
+
+- **Lens:** Logic & Correctness (A, Finding 1)
+  - **Where:** `src/game/data/narrative-events.js:450` (the `...regionDockEvents()` spread), with `passenger_wealthy_tip` at about line 877
+  - **Claim:** a first-in-region dock event beats the wealthy-passenger tip at equal priority, because of array order, so the tip is dropped. The finding was at 60.
+  - **Why rejected:** the spec and plan set `NARRATIVE_PRIORITY_DEFAULT` on purpose and protect only story events. The tip is `once: false`, and gets no cooldown when it doesn't fire, so it can fire on a later dock. It is lost for good only if the passenger is delivered at that same dock. Equal-priority dock events already resolve by array order.
+- **Lens:** Contract & Integration (B, Finding 2)
+  - **Where:** the `region_talk` nodes in `src/game/data/dialogue/*.js`; their text in `src/i18n/locales/{en,fr}/dialogue-{cole,station,tanaka,traders}.js`
+  - **Claim:** the NPC lines hard-code their region's cheap and dear goods instead of taking them from `REGION_TRADE`, so retuning would make the NPCs contradict the panel. The finding was at 60.
+  - **Why rejected:** all 12 match `REGION_TRADE` today. The spec asks for in-character prose that "hints at its goods", and that rules out templated good names. A test suggestion about a possible future change, not a bug.
+- **Lens:** Spec Compliance (B, Finding 3)
+  - **Where:** `src/i18n/locales/en/navigation.js:39-40` and `fr/navigation.js:39-41` (`navigation.systemPanel.region`)
+  - **Claim:** the shipped wording "Cheap here: {cheap}. Sells high: {dear}." differs from the plan's "{cheap} is cheap; {dear} fetches a premium." The finding was at 60.
+  - **Why rejected:** the spec gives its wording as "e.g.". The plan's template would be wrong with plural goods ("electronics fetches") and would need agreement in French. The shipped form avoids both problems.
+- **Merged:** Logic & Correctness B F1 (72), Contract & Integration B F1 (82) and Spec Compliance B F1 (85) were merged into Language (fr) F1 (92), giving S1.
+
+## ovid/cultural-regions @ a936b57a — 2026-12-22
+
+Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-11-00-16-a936b57a.md`
+
+- **Lens:** Spec Compliance (A, Finding 4)
+  - **Where:** `src/game/data/narrative-events.js:59`, against `:315-330` (`dock_beyond_the_lanes_rumor`)
+  - **Claim:** the once-only endgame rumor has LOW priority, so it loses to a region event due on the same dock, against the plan's "story events always beat region events". The finding was at 60.
+  - **Why rejected:** the spec sets the region priority between LOW and HIGH on purpose, and every story event it names does win. The rumor's condition is a visited-systems count, so it fires on a later dock and is never lost. This is nearly a repeat of the `passenger_wealthy_tip` finding rejected at b823aac6.
+- **Lens:** Spec Compliance (B, Finding 2)
+  - **Where:** `CLAUDE.md`, React Patterns (the line a936b57a removed)
+  - **Claim:** "Functional components with hooks only" is now recorded nowhere, though the commit says the code and DEVELOPMENT.md cover what it dropped. The finding was at 85.
+  - **Why rejected:** it's a deliberate trim, and nothing behaves differently. The code shows the rule: the only three class components in `src` are error boundaries, which React requires to be classes. The removed line was inaccurate as written.
+- **Lens:** Language (fr) (Finding 4)
+  - **Where:** `narrative.dock_region_outer_reach.1`, `src/i18n/locales/fr/narrative.js:96`
+  - **Claim:** « J'ai un truc à déplacer » reads as shifting a crate, not smuggling; « à faire passer » was proposed. The finding was at 62.
+  - **Why rejected:** the current translation is also correct. "Needs moving" is just as vague, and « Ne demande pas quoi. Ne demande pas pour qui. » carries the covert sense.
+- **Narrowed:** Spec Compliance A Finding 1 (72) lost its claim that the refitted bands in `tests/balance/bands.js` breach the spec's anti-goal. Spec line 42 allows retuning with Ovid's say, and the balance log records it. Only the missing "as built" note remains, in S1.
+- **Narrowed:** Spec Compliance A Finding 3 (80) lost its ADR 0020 `:15-16` and plan `:106` parts, because both record the context when they were written. The spec part remains in S1.
+- **Narrowed:** Spec Compliance A Finding 5 (65) lost its point about "cap" in ADR 0020's title, because the Decision section states the exact pin.
+- **Narrowed:** Logic & Correctness B Finding 1 (78) lost Vasquez's line (`dialogue.vasquez_epsilon.region_talk`, `src/i18n/locales/en/dialogue-cole.js:371`). Ore at Epsilon Eridani is average (1.01x), not dear, and the tritium claim there is right.
+- **Narrowed:** Language (fr) Finding 1 (78) lost its point that « dense » loses "crowded" (`dialogue.cole_sol.region_talk`), because « dense » also means densely populated.
+- **Narrowed:** Language (fr) Finding 2 (76) lost its point that « en casque » loses "hard hat" (`narrative.dock_region_eridani_federation.1`), because « casque » is correct and the next sentence mentions « chantiers ».
+- **Merged:** Logic & Correctness B Finding 1 (78) was merged into Spec Compliance B Finding 1 (80), giving I1.
+- **Merged:** Spec Compliance A Findings 1 (72) and 5 (65) were merged into Spec Compliance A Finding 3 (80), giving S1.
+- **Correction to the b823aac6 entry above:** it says the shipped panel wording avoids an agreement problem in French. That holds for « Bon marché » but not for « Se vend cher » (S8).

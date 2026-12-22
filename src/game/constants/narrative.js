@@ -69,6 +69,11 @@ export const NARRATIVE_EVENT_CONFIG = {
   // fraction of the local station price.
   CHEAP_FUEL_FILL_TO: 30,
   CHEAP_FUEL_PRICE_MULTIPLIER: 0.5,
+
+  // dock_region_sol_sphere: a bribe to skip the paperwork. Enough to sting a
+  // starting captain, too little to strand one; an unaffordable bribe takes
+  // what the player has, as any cost does.
+  REGION_EVENT_BRIBE: 150,
 };
 
 /**
@@ -79,6 +84,7 @@ export const NARRATIVE_EVENT_CONFIG = {
 export const CONDITION_TYPES = /** @type {const} */ ({
   FIRST_VISIT: 'first_visit',
   FIRST_DOCK: 'first_dock',
+  IN_REGION: 'in_region',
   DEBT_ABOVE: 'debt_above',
   DEBT_BELOW: 'debt_below',
   KARMA_ABOVE: 'karma_above',

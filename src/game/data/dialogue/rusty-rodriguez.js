@@ -43,6 +43,7 @@ const STORAGE = buildStorageDialogue({
  * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
  * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
  * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
+ * - greeting → region_talk → greeting
  */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const RUSTY_RODRIGUEZ_DIALOGUE = {
@@ -114,10 +115,19 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.rodriguez_procyon.greeting.leave',
         next: null,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.rodriguez_procyon.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   ship_talk: {

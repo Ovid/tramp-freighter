@@ -78,6 +78,8 @@ const FR = {
     '{register, select, tu {Demande de retrait de cargaison enregistrée. Conformément au protocole de station 8-C, je peux transférer tes articles entreposés vers ton vaisseau. Note que le transfert est limité par la place disponible dans ta soute.} other {Demande de retrait de cargaison enregistrée. Conformément au protocole de station 8-C, je peux transférer vos articles entreposés vers votre vaisseau. Veuillez noter que le transfert est limité par la place disponible dans votre soute.}}',
   'dialogue.kim_tau_ceti.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
+  'dialogue.kim_tau_ceti.region_talk':
+    'La station Tau de la Baleine relève de la Fédération de l’Éridan et de ses accords de chantiers syndiqués. L’industrie de la Fédération consomme du carburant à un rythme considérable, et le tritium est tarifé en conséquence : cher. Le minerai, à l’inverse, est excédentaire et se vend sous la moyenne du secteur. Il convient d’en tenir compte dans tout manifeste.',
   'dialogue.osman_luyten.greeting.tradingBusiness': 'Parle-moi du commerce.',
   'dialogue.osman_luyten.greeting.askTip': 'Tu as des tuyaux sur le marché ?',
   'dialogue.osman_luyten.greeting.requestLoan':
@@ -162,6 +164,8 @@ const FR = {
     'Récupérer ta cargaison ? Pas de souci. *se dirige vers l’entrepôt* Tes affaires sont bien bouclées : climatisées, sous surveillance, la totale. Je te fais transférer tout ça sur ton vaisseau. Si ta soute est à l’étroit, on peut s’arranger.',
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
+  'dialogue.osman_luyten.region_talk':
+    'Le Pacte de Sirius. L’argent coule à flots, tu vois ? Ici, les gens achètent des années, pas des choses : les médicaments partent au prix fort. L’électronique va dans l’autre sens, pas chère, tout droit sortie de la chaîne. Lis le courant : les puces sortent, les médocs entrent.',
   'dialogue.kowalski_alpha_centauri.greeting.stationBusiness':
     '{captainRegister, select, tu {Parle-moi de la gestion de cette station.} other {Parlez-moi de la gestion de cette station.}}',
   'dialogue.kowalski_alpha_centauri.greeting.askTip':
@@ -245,6 +249,8 @@ const FR = {
     '{register, select, tu {Demande de retrait traitée. *consulte l’inventaire de la station* Tes articles sont en sécurité dans l’entrepôt sous douane, selon les protocoles standard. Transfert vers ton vaisseau en cours. Le transfert reste limité par la place disponible dans ta soute.} other {Demande de retrait traitée. *consulte l’inventaire de la station* Vos articles sont en sécurité dans l’entrepôt sous douane, selon les protocoles standard. Transfert vers votre vaisseau en cours. Le transfert reste limité par la place disponible dans votre soute.}}',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     'Je vais d’abord faire de la place dans ma soute.',
+  'dialogue.kowalski_alpha_centauri.region_talk':
+    'Amas du Centaure. Des fermes de la frontière, surtout. On fait pousser plus de céréales qu’on n’en mange, et ça fait un peu baisser le prix. L’électronique, c’est l’inverse. Tout ce qui a un circuit vient d’ailleurs, et on nous fait payer le voyage.',
   'dialogue.liu_wolf359.greeting.gamblingTalk': 'Parle-moi du business du jeu.',
   'dialogue.liu_wolf359.greeting.askTip':
     'T’as des tuyaux pour prendre des risques ?',
@@ -332,6 +338,8 @@ const FR = {
     'Récupérer ton magot ? *file vers l’arrière-salle* Pas de souci, partenaire. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
   'dialogue.liu_wolf359.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
+  'dialogue.liu_wolf359.region_talk':
+    'Le Pacte de Sirius, la table des gros joueurs ! Des richards qui veulent vivre éternellement, et qui rallongent la mise sur les médicaments pour essayer. L’électronique ? Au rabais, ils en sortent à la pelle. Une remise sur les puces, un pourboire sur le remède. C’est la règle de la maison.',
 };
 
 export default FR;

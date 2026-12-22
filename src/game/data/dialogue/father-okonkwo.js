@@ -19,6 +19,7 @@ import { t } from '@i18n/index.js';
  * Dialogue Flow:
  * - greeting → faith_talk → (agree | skeptical) → greeting
  * - greeting → help (WARM_MIN tier) → help_details → greeting
+ * - greeting → region_talk → greeting
  */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const FATHER_OKONKWO_DIALOGUE = {
@@ -47,10 +48,19 @@ export const FATHER_OKONKWO_DIALOGUE = {
         condition: (rep) => rep >= REPUTATION_BOUNDS.WARM_MIN,
       },
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.okonkwo_ross154.greeting.leave',
         next: null,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.okonkwo_ross154.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   faith_talk: {

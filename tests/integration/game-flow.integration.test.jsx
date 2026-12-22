@@ -227,8 +227,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should handle insufficient cargo space for purchase', () => {
       game.initNewGame();
       game.dock();
-
-      // Fill cargo to near capacity
+      // Sol's region makes grain dear; fund the fill so cargo space is the limit
+      game.updateCredits(10000);
 
       // Buy 30 more grain (20 initial + 30 = 50, at capacity)
       game.buyGood('grain', 30);

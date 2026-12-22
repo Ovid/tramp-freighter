@@ -94,6 +94,8 @@ export default {
     'Here are the credits. Thanks for the help.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'I need a bit more time to get the credits.',
+  'dialogue.rodriguez_procyon.region_talk':
+    "Sol Sphere, kid. Crowded core, regulations thicker than hull plating. Upside is the big labs - medicine's cheap, so stock your med kit. Downside, grain costs plenty. Too many people, not a farm in sight. A ship that hauls grain in here leaves a whole lot lighter and a whole lot richer.",
 
   // Wei Chen
   'dialogue.chen_barnards.greeting.friendly':
@@ -205,6 +207,8 @@ export default {
   'dialogue.chen_barnards.tanaka_progress.keepAt': '"I\'ll keep at it."',
   'dialogue.chen_barnards.tanaka_progress.headsUp':
     '"Thanks for the heads up."',
+  'dialogue.chen_barnards.region_talk':
+    "Sol Sphere. Crowded, rules everywhere, inspectors everywhere. Big labs, though, so medicine's cheap here. Grain? Grain costs. Too many mouths, not enough dirt.",
 
   // Whisper
   'dialogue.whisper_sirius.request_storage':
@@ -319,4 +323,6 @@ export default {
     'Sometimes you have to pick a side.',
   'dialogue.whisper_sirius.mixed_reputation_comment.tool':
     'Reputation is just another tool.',
+  'dialogue.whisper_sirius.region_talk':
+    'The Sirius Compact. Wealthy, and growing old in comfort. Everyone here wants another decade, and that adds a margin to the price of medicine. Electronics, on the other hand, they make in abundance, and that shaves the price. Draw your own conclusions.',
 };

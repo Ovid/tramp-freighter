@@ -119,6 +119,10 @@ export const ECONOMY_CONFIG = {
   MAX_TECH_LEVEL: 10.0, // Sol and core systems
   MIN_TECH_LEVEL: 1.0, // Frontier systems at 21+ LY
 
+  // Each region sells one good cheap and buys one dear (see REGION_TRADE)
+  REGION_CHEAP_FACTOR: 0.85,
+  REGION_DEAR_FACTOR: 1.15,
+
   MARKET_CAPACITY: 200, // Units traded before extreme price impact
 
   DAILY_RECOVERY_FACTOR: 0.95, // Market conditions decay 5% per day
@@ -186,3 +190,17 @@ export const BLACK_MARKET_CONFIG = {
   FENCE_MAX_MULTIPLIER: 2.0, // Markup at +100 outlaw standing
   FENCE_UNITS_PER_AUTHORITY_POINT: 5, // Units fenced per point of authority lost
 };
+
+/**
+ * Each region's cheap and dear good. Keyed by region id string so this
+ * constants module need not import the region data.
+ *
+ * @type {Readonly<Record<import('@game/state/game-state').RegionId, { cheap: (typeof COMMODITY_TYPES)[number], dear: (typeof COMMODITY_TYPES)[number] }>>}
+ */
+export const REGION_TRADE = Object.freeze({
+  sol_sphere: { cheap: 'medicine', dear: 'grain' },
+  centauri_cluster: { cheap: 'grain', dear: 'electronics' },
+  sirius_compact: { cheap: 'electronics', dear: 'medicine' },
+  eridani_federation: { cheap: 'ore', dear: 'tritium' },
+  outer_reach: { cheap: 'tritium', dear: 'parts' },
+});

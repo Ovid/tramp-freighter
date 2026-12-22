@@ -27,7 +27,8 @@ export function budget(game) {
 
 /**
  * The neighbour with the best known trade, net of the trip, per day. Without
- * one, the lowest-id station not yet seen; then the one seen longest ago.
+ * one, the station not yet seen that is cheapest to reach; then the one
+ * seen longest ago.
  *
  * @param {Game} game
  * @param {Ctx} ctx
@@ -50,7 +51,10 @@ export function pickDestination(game, ctx) {
   const best = scored[0]?.to;
   if (best !== undefined) return best;
 
-  const unseen = stations.find((to) => !ctx.memory.get(to));
+  // Cheapest first: lowest id led into long, dear jumps that broke the ship
+  const unseen = stations
+    .filter((to) => !ctx.memory.get(to))
+    .sort((a, b) => tripCost(game, a) - tripCost(game, b) || a - b)[0];
   if (unseen !== undefined) return unseen;
   const stale = [...stations].sort(
     (a, b) =>

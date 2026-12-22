@@ -58,6 +58,47 @@ const FR = {
   'narrative.dock_cheap_fuel.choice.no':
     '« Non merci, j’aime vivre dangereusement. »',
 
+  'narrative.dock_region_sol_sphere.0':
+    'Douane de la Sphère de Sol. Chaque baie a sa file et chaque file son porte-bloc.',
+  'narrative.dock_region_sol_sphere.1':
+    'Un agent tapote le formulaire. « Permis d’amarrage, déclaration de fret, attestation de coque. Ou on peut accélérer les choses. »',
+  'narrative.dock_region_sol_sphere.choice.forms':
+    'Remplir les formulaires et attendre son tour.',
+  'narrative.dock_region_sol_sphere.choice.bribe':
+    'Glisser un pot-de-vin à l’agent pour passer devant.',
+  'narrative.dock_region_centauri_cluster.0':
+    'L’Amas du Centaure vit au rythme des récoltes. Une longue table, chargée de pain frais et de tubercules, occupe le parvis du quai.',
+  'narrative.dock_region_centauri_cluster.1':
+    'Un fermier vous fait signe. « Assieds-toi. Mange. Ici, personne ne commerce le ventre vide. »',
+  'narrative.dock_region_centauri_cluster.choice.share':
+    'S’asseoir et partager le repas.',
+  'narrative.dock_region_centauri_cluster.choice.decline':
+    'Remercier et passer aux affaires.',
+  'narrative.dock_region_sirius_compact.0':
+    'L’argent du Pacte de Sirius transforme chaque quai en fête. Ce soir, c’est un gala, une coupe dans chaque main.',
+  'narrative.dock_region_sirius_compact.1':
+    'Un maître d’hôtel vous tend une coupe. « Le Pacte porte un toast à tous ses visiteurs. Joignez-vous à nous. »',
+  'narrative.dock_region_sirius_compact.choice.toast':
+    'Lever sa coupe, sincèrement.',
+  'narrative.dock_region_sirius_compact.choice.slip':
+    'Empocher l’argenterie en partant.',
+  'narrative.dock_region_eridani_federation.0':
+    'Des piquets syndicaux entourent la grille du chantier. Ils ne la bloquent pas vraiment, ils se tiennent juste très près.',
+  'narrative.dock_region_eridani_federation.1':
+    'Une femme en casque désigne votre coque. « Les chantiers de la Fédération sont en grève. Respecte le piquet, capitaine. »',
+  'narrative.dock_region_eridani_federation.choice.respect':
+    'Respecter le piquet et attendre.',
+  'narrative.dock_region_eridani_federation.choice.cross':
+    'Franchir le piquet et s’occuper de sa cargaison.',
+  'narrative.dock_region_outer_reach.0':
+    'Dans les Confins, personne ne demande ce que vous transportez. Un homme est adossé à une caisse près de votre sas, les mains bien en vue.',
+  'narrative.dock_region_outer_reach.1':
+    '« J’ai un truc à déplacer. Ne demande pas quoi. Ne demande pas pour qui. »',
+  'narrative.dock_region_outer_reach.choice.take':
+    'Accepter sans poser de questions.',
+  'narrative.dock_region_outer_reach.choice.refuse':
+    'Refuser et garder sa soute propre.',
+
   'narrative.jump_salvage.0':
     'Vos capteurs bipent. Champ de débris droit devant.',
   'narrative.jump_salvage.1':

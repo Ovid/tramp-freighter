@@ -21,6 +21,7 @@ const {
   RUMOR_MAX_HOPS,
   CHEAP_FUEL_FILL_TO,
   CHEAP_FUEL_PRICE_MULTIPLIER,
+  REGION_EVENT_BRIBE,
 } = NARRATIVE_EVENT_CONFIG;
 
 /**
@@ -33,6 +34,113 @@ const cheapFuelDeal = (effects) =>
     { next: null, effects },
     { fuel: CHEAP_FUEL_FILL_TO }
   );
+
+/**
+ * One first-dock event per region. A story event outranks these, and each
+ * fires once, so a region's event comes on the first dock with none due.
+ * @param {import('@game/state/game-state').RegionId} id
+ * @param {string} art
+ * @param {import('@i18n/index.js').MessageKey[]} lines
+ * @param {[import('@i18n/index.js').MessageKey, import('@game/state/game-state').NarrativeChoice['effects']][]} choices
+ * @returns {import('@game/state/game-state').EventDefinition}
+ */
+function regionDock(id, art, lines, choices) {
+  return {
+    id: `dock_region_${id}`,
+    type: 'dock',
+    category: 'narrative',
+    trigger: {
+      system: null,
+      condition: { type: 'in_region', region: id },
+      chance: 1.0,
+    },
+    once: true,
+    cooldown: 0,
+    priority: NARRATIVE_PRIORITY_DEFAULT,
+    content: keyedContent(lines, {
+      speaker: null,
+      art,
+      mood: 'neutral',
+      choices: choices.map(([key, effects]) =>
+        keyedChoice(key, { next: null, effects })
+      ),
+    }),
+  };
+}
+
+const noEffect = { costs: {}, rewards: {} };
+const karma = (/** @type {number} */ k) => ({
+  costs: {},
+  rewards: { karma: k },
+});
+
+function regionDockEvents() {
+  return [
+    regionDock(
+      'sol_sphere',
+      'encounter/inspection',
+      [
+        'narrative.dock_region_sol_sphere.0',
+        'narrative.dock_region_sol_sphere.1',
+      ],
+      [
+        ['narrative.dock_region_sol_sphere.choice.forms', noEffect],
+        [
+          'narrative.dock_region_sol_sphere.choice.bribe',
+          { costs: { credits: REGION_EVENT_BRIBE }, rewards: { karma: -1 } },
+        ],
+      ]
+    ),
+    regionDock(
+      'centauri_cluster',
+      'narrative/scene_region_centauri',
+      [
+        'narrative.dock_region_centauri_cluster.0',
+        'narrative.dock_region_centauri_cluster.1',
+      ],
+      [
+        ['narrative.dock_region_centauri_cluster.choice.share', karma(1)],
+        ['narrative.dock_region_centauri_cluster.choice.decline', noEffect],
+      ]
+    ),
+    regionDock(
+      'sirius_compact',
+      'narrative/scene_region_sirius',
+      [
+        'narrative.dock_region_sirius_compact.0',
+        'narrative.dock_region_sirius_compact.1',
+      ],
+      [
+        ['narrative.dock_region_sirius_compact.choice.toast', karma(1)],
+        ['narrative.dock_region_sirius_compact.choice.slip', karma(-1)],
+      ]
+    ),
+    regionDock(
+      'eridani_federation',
+      'narrative/scene_region_eridani',
+      [
+        'narrative.dock_region_eridani_federation.0',
+        'narrative.dock_region_eridani_federation.1',
+      ],
+      [
+        ['narrative.dock_region_eridani_federation.choice.respect', karma(1)],
+        ['narrative.dock_region_eridani_federation.choice.cross', karma(-1)],
+      ]
+    ),
+    regionDock(
+      'outer_reach',
+      'narrative/scene_region_outer_reach',
+      [
+        'narrative.dock_region_outer_reach.0',
+        'narrative.dock_region_outer_reach.1',
+      ],
+      [
+        ['narrative.dock_region_outer_reach.choice.take', karma(-1)],
+        ['narrative.dock_region_outer_reach.choice.refuse', karma(1)],
+      ]
+    ),
+  ];
+}
 
 /**
  * The wealthy passenger with the highest satisfaction; the tip event's
@@ -341,6 +449,8 @@ export const NARRATIVE_EVENTS = [
       }
     ),
   },
+
+  ...regionDockEvents(),
 
   // === JUMP EVENTS ===
 

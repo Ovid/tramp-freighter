@@ -76,6 +76,8 @@ export default {
     'Cargo retrieval request acknowledged. Per Station Protocol 8-C, I can transfer your stored items back to your vessel. Please note that transfer capacity is limited by your current cargo hold availability.',
   'dialogue.kim_tau_ceti.retrieve_cargo.decline':
     'Let me make some space first.',
+  'dialogue.kim_tau_ceti.region_talk':
+    'Tau Ceti Station falls under the Eridani Federation and its union yard agreements. Federation industry consumes fuel at a considerable rate, and tritium is priced accordingly: high. Ore, by contrast, is in surplus and sells below the sector average. Both should be factored into any cargo manifest.',
   'dialogue.osman_luyten.greeting.tradingBusiness':
     'Tell me about the trading business.',
   'dialogue.osman_luyten.greeting.askTip': 'Got any market tips for me?',
@@ -160,6 +162,8 @@ export default {
     "Retrieve your cargo? No problem, sport. *heads to storage* Got your stuff locked up tight - climate controlled, security monitored, the full package. Let me get it transferred back to your ship. If your hold's getting cramped, we can work something out.",
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Let me clear some space first.',
+  'dialogue.osman_luyten.region_talk':
+    'Sirius Compact. Money everywhere, you know? Folks here are buying years, not things - medicine moves at a premium. Electronics flow the other way, cheap off the line. Read the current: chips out, meds in.',
   'dialogue.kowalski_alpha_centauri.greeting.stationBusiness':
     'Tell me about running this station.',
   'dialogue.kowalski_alpha_centauri.greeting.askTip':
@@ -244,6 +248,8 @@ export default {
     'Cargo retrieval request processed. *accesses station inventory* Your items are secured in bonded storage per standard protocols. Initiating transfer to your vessel. Note that transfer capacity is limited by your current cargo hold status.',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     'Let me make room in my hold first.',
+  'dialogue.kowalski_alpha_centauri.region_talk':
+    'Centauri Cluster. Frontier farms, mostly. We grow more grain than we eat, and that knocks some off the price. Electronics go the other way. Everything with a circuit in it comes from somewhere else, and they charge us for the trip.',
   'dialogue.liu_wolf359.greeting.gamblingTalk':
     'Tell me about the gambling business.',
   'dialogue.liu_wolf359.greeting.askTip': 'Got any risk-taking tips for me?',
@@ -328,4 +334,6 @@ export default {
   'dialogue.liu_wolf359.retrieve_cargo':
     "Retrieve your stash? *heads to the back room* No problem, sport. Got your goods locked up tight - better security than most banks, and twice as discreet. Let me get your cargo transferred back to your ship. If your hold's getting crowded, we can work out the details.",
   'dialogue.liu_wolf359.retrieve_cargo.decline': 'Let me make some room first.',
+  'dialogue.liu_wolf359.region_talk':
+    "Sirius Compact, baby! Rich folks who wanna live forever, and they'll throw in extra for the medicine to try. Electronics? Marked down, they churn 'em out. A discount on the chips, a tip on the cure. House rules.",
 };

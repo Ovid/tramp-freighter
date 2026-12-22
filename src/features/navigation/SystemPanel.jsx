@@ -3,11 +3,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
+import { REGION_TRADE } from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { goodName, ownStarName, starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { getRegion } from '@game/utils/regions.js';
 import { restrictedGoods } from '@game/utils/restricted-goods.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
@@ -294,6 +296,7 @@ export function SystemPanel({
  */
 function SystemDetails({ system, starData, dangerZone }) {
   const t = useT();
+  const region = getRegion(system);
   return (
     <div className={styles.systemDetails}>
       <Portrait
@@ -335,6 +338,25 @@ function SystemDetails({ system, starData, dangerZone }) {
           {t('navigation.systemPanel.dangerZone', { zone: dangerZone })}
         </span>
       </div>
+      {region && (
+        <div className={`${styles.systemProperty} ${styles.regionProperty}`}>
+          <Portrait
+            src={getPortraitUrl('icon', `region_${region}`)}
+            className={portraitStyles.portraitThumb}
+          />
+          <span className={styles.label}>
+            {t('navigation.systemPanel.region.label')}
+          </span>
+          <span className={styles.regionText}>
+            {t('navigation.systemPanel.region', {
+              region: t(`region.${region}.name`),
+              character: t(`region.${region}.character`),
+              cheap: goodName(REGION_TRADE[region].cheap),
+              dear: goodName(REGION_TRADE[region].dear),
+            })}
+          </span>
+        </div>
+      )}
       <div className={styles.systemProperty}>
         <span className={styles.label}>
           {t('navigation.systemPanel.station')}

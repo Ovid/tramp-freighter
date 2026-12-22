@@ -204,3 +204,36 @@ The evented-price fix alone moved both trading bots: the bug had flattered them.
 | trader | 30 | 210 / 253 / 283 | 60% | -79217 / -69868 / -54366 | -52095 / -40582 / -5093 | -44934 / 30169 / 67485 | 27762 / 53509 / 65485 | 3 | 36, 0 |
 
 The table's payoff column is p10/median/p90 over careers that paid off; the bands use the median over all careers.
+
+---
+
+## 2026-12-22: Cultural regions in, trader exploration fixed, bands refitted
+
+**Commit:** a574d141 (regions at ×0.85 / ×1.15, trader bot fix). **Seeds:** 30 per bot, 300 days.
+
+**Regions in, before the bot fix** (scratch runs, recorded here because no entry was made at the time): the trader paid off in 37% of careers (band median: never), with 6 stalls (balance-4, 10, 11, 19, 20, 27). The mixed bot's median was 219, inside its band. Every stall had the same cause. The bot ran the Sol↔Alpha Centauri grain trade until that market was saturated. It then explored the lowest-id unseen station with an empty hold, into the 4→23→53→63 corridor of long, dear jumps, and went broke.
+
+**Bot fix (approved by Ovid):** the trader explores the unseen station that is cheapest to reach, not the one with the lowest id. The mixed bot shares this rule. With regions off, the fixed bots reproduce the previous entry's numbers exactly (mixed 160 / 233 / 268, trader 210 / 253 / 283). The fix changes nothing until regions push the bot to explore.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 109 / 161 / 199 | 100% | -75400 / -56984 / -31832 | -26754 / 8671 / 42881 | 33402 / 77522 / 154557 | 0 / 4001 / 35305 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -94755 / -88124 / -82597 | -95637 / -83053 / -71563 | -100673 / -81223 / -53941 | 72072 / 91220 / 97722 | 0 | 9, 0 |
+| trader | 30 | 106 / 171 / 235 | 100% | -78711 / -60928 / -24067 | -35669 / 347 / 48526 | 25336 / 46387 / 106185 | 0 / 14089 / 46200 | 0 | 0, 0 |
+
+**Bands (approved by Ovid):** fitted to these medians, as measurements, not targets. Mixed goes to 145–175 (was 215–245). Trader goes to "by 180" (was "by 280").
+
+**Why the payoff got faster.** The fixed bot finds Barnard's Star ↔ 70 Ophiuchi, one jump from Sol. About 60% of both trading bots' planned profit runs on it, mostly electronics and medicine out, tritium back. The route is not a regions effect:
+- Dropping either regional leg (Sol's cheap medicine, or the Outer Reach's cheap tritium) leaves mixed at 165–167.
+- Its largest leg, electronics to the frontier, comes from the tech gradient.
+
+**Bots that know every price from day 0:**
+
+| | Mixed median | Trader median |
+|---|---|---|
+| Regions off | 167 | 192 |
+| Regions in | 123 | 131 |
+
+So the old bands held only because the bots didn't find the best routes. A captain who knows the prices pays off faster than the old bands allowed, regions or not. Regions take about 45 more days off for that captain. That finding is in `docs/backlog.md` ("The economy is easy for a captain who knows the prices").
+
+**Factor sweep with the fixed bot** (mixed / trader median payoff day among careers that paid off): ±10% gives 173 / 195. ±7% gives 191 / 219. ±5% gives 207 / 234. ±3% gives 209 / 240. Off gives 233 / 253. No factor that leaves regions noticeable met the old mixed band.

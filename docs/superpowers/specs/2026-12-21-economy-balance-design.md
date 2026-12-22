@@ -157,9 +157,9 @@ every outlier's seed is printed so it can be replayed.
 
 | Bot | Target |
 |---|---|
-| Skilled mixed | Median debt payoff in 120–150 days (or the later band set under "Intent" if the light touch can't reach it); ≥80% pay off within 50 days after the band's upper end. **As built (approved by Ovid):** 215–245, fitted to the measured median of 237 at 2× price gaps. |
+| Skilled mixed | Median debt payoff in 120–150 days (or the later band set under "Intent" if the light touch can't reach it); ≥80% pay off within 50 days after the band's upper end. **As built (approved by Ovid):** 145–175, fitted to the measured median of 161 with cultural regions in (was 215–245, fitted to 237 before regions). |
 | Courier | "Afloat": debt at day 150 within ±15% of starting debt *and* no stall in ≥90% of seeds. Does not pay off the debt by day 150. |
-| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250 (**as built, approved by Ovid:** by day 280, fitted to the measured 275). No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
+| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250 (**as built, approved by Ovid:** by day 180, fitted to the measured 171 with cultural regions in; was 280, fitted to 275 before regions). No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
 | All | Stall rate ≤ 10%. |
 
 `make balance` exits non-zero when a band is missed. Bands are constants in

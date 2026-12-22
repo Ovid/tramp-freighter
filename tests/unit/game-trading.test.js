@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { calculateProfit } from '../../src/features/trade/tradeUtils.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { createTestGame } from '../test-utils.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import {
   COMMODITY_TYPES,
@@ -851,6 +852,57 @@ describe('TradingSystem.getEventPrice', () => {
       const price = TradingSystem.getEventPrice(goodType);
       expect(Number.isInteger(price)).toBe(true);
       expect(price).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('regional prices', () => {
+  const unfactored = (good, star, day) =>
+    BASE_PRICES[good] *
+    TradingSystem.getTechModifier(
+      good,
+      TradingSystem.calculateTechLevel(star)
+    ) *
+    TradingSystem.getTemporalModifier(star.id, day) *
+    TradingSystem.getLocalModifier(star.id, good, {});
+  const star = (id) => STAR_DATA.find((s) => s.id === id);
+
+  it('regional factor scales the normal price', () => {
+    const sol = star(0);
+    const centauri = star(1);
+    expect(TradingSystem.calculatePrice('grain', sol, 0)).toBe(
+      Math.round(
+        unfactored('grain', sol, 0) * ECONOMY_CONFIG.REGION_DEAR_FACTOR
+      )
+    );
+    expect(TradingSystem.calculatePrice('grain', centauri, 0)).toBe(
+      Math.round(
+        unfactored('grain', centauri, 0) * ECONOMY_CONFIG.REGION_CHEAP_FACTOR
+      )
+    );
+    expect(TradingSystem.calculatePrice('ore', sol, 0)).toBe(
+      Math.round(unfactored('ore', sol, 0))
+    );
+  });
+
+  it('a star with no region prices as before', () => {
+    const nowhere = { id: 999, x: 3, y: 4, z: 0 };
+    expect(TradingSystem.getRegionModifier('grain', nowhere)).toBe(1);
+    expect(TradingSystem.calculatePrice('grain', nowhere, 0)).toBe(
+      Math.round(unfactored('grain', nowhere, 0))
+    );
+  });
+
+  it('an event price beats every regional normal price', () => {
+    for (const good of COMMODITY_TYPES) {
+      const ceiling = TradingSystem.getEventPrice(good);
+      for (const s of STAR_DATA.filter((x) => x.st > 0 && x.r === 1)) {
+        for (let day = 0; day < 30; day++) {
+          expect(TradingSystem.calculatePrice(good, s, day)).toBeLessThan(
+            ceiling
+          );
+        }
+      }
     }
   });
 });

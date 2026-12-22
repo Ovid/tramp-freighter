@@ -134,6 +134,8 @@ const FR = {
     '{register, select, tu {Peut-être. Tu as fait preuve de fiabilité. Cela a de la valeur dans mon métier. Quand des occasions se présenteront, je saurai où te trouver.} other {Peut-être. Vous avez fait preuve de fiabilité. Cela a de la valeur dans mon métier. Quand des occasions se présenteront, je saurai où vous trouver.}}',
   'dialogue.cole_sol.future_business.keepInMind': 'Je le garderai à l’esprit.',
   'dialogue.cole_sol.future_business.ratherNot': 'Je préfère m’abstenir.',
+  'dialogue.cole_sol.region_talk':
+    'La Sphère de Sol. Dense, réglementée, et fort bien financée. Les grands laboratoires y produisent des médicaments par caisses entières, qui se vendent donc à bas prix. Les céréales, c’est une autre affaire : chaque bouche des systèmes centraux doit être nourrie par d’autres, et un marché affamé paie. Cela mérite d’être noté. Je l’ai noté.',
 
   // Father Okonkwo
   'dialogue.okonkwo_ross154.greeting.friendly':
@@ -180,6 +182,8 @@ const FR = {
     '{captainRegister, select, tu {Cela compte plus que tu ne le penses.} other {Cela compte plus que vous ne le pensez.}}',
   'dialogue.okonkwo_ross154.help_details.remember':
     'Merci, mon Père. Je m’en souviendrai.',
+  'dialogue.okonkwo_ross154.region_talk':
+    'L’Amas du Centaure est une terre de fermes, mon enfant. Ses gens sèment et récoltent sous une lumière empruntée, et la moisson est généreuse, ce qui allège un peu le prix des céréales. Mais les champs ne font pas pousser de circuits, ce qui alourdit un peu celui de l’électronique. Chaque lieu reçoit une bénédiction et doit se passer d’une autre.',
 
   // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':
@@ -386,6 +390,8 @@ const FR = {
     '« C’est beaucoup. Je ferais bien de me remettre au commerce. »',
   'dialogue.vasquez_epsilon.pavonis_prep_credits.gotIt':
     '« Compris. Merci, Capitaine. »',
+  'dialogue.vasquez_epsilon.region_talk':
+    'Tu es dans la Fédération de l’Éridan. Des chantiers syndiqués, du travail honnête, et une industrie qui brûle du carburant comme s’il n’y avait pas de lendemain. Le minerai est bon marché par ici — on en extrait plus qu’on ne peut en fondre. Le tritium, c’est ce qui se paie. Apportes-en et tu t’en sortiras bien.',
 };
 
 export default FR;

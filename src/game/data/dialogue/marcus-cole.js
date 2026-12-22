@@ -89,6 +89,7 @@ function getGreetingText(rep, context) {
  * - greeting → business (NEUTRAL_MIN tier) → business_details → greeting
  * - greeting → cole_threat (high heat) → (comply | refuse_job) → greeting
  * - greeting → cole_demand (critical heat) → comply_demand → greeting
+ * - greeting → region_talk → greeting
  */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const MARCUS_COLE_DIALOGUE = {
@@ -146,10 +147,19 @@ export const MARCUS_COLE_DIALOGUE = {
         },
       },
       {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
+      {
         textKey: 'dialogue.cole_sol.greeting.leave',
         next: null,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.cole_sol.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   debt_talk: {

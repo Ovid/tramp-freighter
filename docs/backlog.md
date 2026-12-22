@@ -645,3 +645,27 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+
+## Economic events and rumors can land on stars the player can never reach
+
+Found during a rethink of the cultural regions design (2026-12-21).
+`isWormholeConnected` (`src/game/utils/wormhole-graph.js`) counts a star as
+connected if it has any wormhole. But 26 stars with the reachable flag
+`r: 0` still have wormholes, on islands cut off from Sol: Epsilon Indi (28),
+for example, has three. 18 of the 70 wormholes have an `r: 0` end.
+`game-events.js:65` ("Events only matter where the player can trade") and
+the information broker's rumors (`game-information-broker.js:196,227`) use it,
+so an economic event or a rumor's best price can point at a star nobody can
+reach. A breadth-first search from Sol over `WORMHOLE_DATA` gives exactly the
+47 `r: 1` stars, so testing `r === 1` (or Sol's component) is what ADR 0002
+intends.
+
+## Starting routes already guaranteed big profits before regions
+
+Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions) the worst-case margin was already positive on Sol→Barnard's electronics (+101/unit, about +4,100 a 50-unit trip after fuel, docking and lien), Sol→Alpha Centauri electronics (+69) and medicine (+20), and Sol→Barnard's medicine (+45). Electronics is restricted in the safe zone, so customs risk is the only counterweight. Not caused by regions; decide whether it is intended.
+
+## The economy is easy for a captain who knows the prices
+
+Found while refitting the balance bands for cultural regions (2026-12-22; see `docs/balance-log.md`, entry of that date). The bands measure how well the bots find good routes as much as they measure the economy. With every station's prices known from day 0 and regions off, the mixed bot pays off at a median of day 167 and the trader at 192. The old mixed band was 215–245. Regions take that down to 123 / 131. Most of the money runs Barnard's Star ↔ 70 Ophiuchi, one jump from Sol: electronics to the frontier comes from the tech gradient, not regions. The spec aimed for 120–150 days for a skilled captain and called the as-built bands measurements, not targets. So decide what payoff pace is intended, then measure against a bot that knows the prices, which no exploration fix can move.
+
+Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.

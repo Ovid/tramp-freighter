@@ -82,6 +82,10 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
         next: 'r3_tanaka',
         condition: (rep, context) => context.npcState.interactions === 2,
       },
+      {
+        textKey: 'dialogue.region.ask',
+        next: 'region_talk',
+      },
       // Goodbye (always available, no condition)
       {
         textKey: 'dialogue.yumi_delta_pavonis.goodbye',
@@ -89,6 +93,11 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
         action: advanceRound,
       },
     ],
+  },
+
+  region_talk: {
+    textKey: 'dialogue.yumi_delta_pavonis.region_talk',
+    choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
   // Round 1 responses

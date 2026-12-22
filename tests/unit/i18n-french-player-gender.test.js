@@ -95,6 +95,10 @@ const ABOUT_ME = new RegExp(
 const ADDRESS =
   /(?<![\p{L}])(?:mon|ma) (?:pote|gars|grand|grande|beau|belle|cher|chère|vieux|vieille|petit|petite|ami|amie)(?=\s*[,!?.;…»]|$)/giu;
 
+// A gendered noun alone as a form of address: "Respecte la ligne, spatial."
+const VOCATIVE =
+  /, (?:petite?|gamine?|spatiale?|garçon|fiston)(?=\s*[,!?.;…»]|$)/giu;
+
 // "A captain", "a fellow player", "a real pro": the article or adjective
 // genders the player
 const TRADE =
@@ -117,6 +121,7 @@ export function playerGenderProblems(message, isPlayerLine) {
     ...(message.match(ABOUT_PLAYER) ?? []),
     ...(isPlayerLine ? (message.match(ABOUT_ME) ?? []) : []),
     ...(message.match(ADDRESS) ?? []),
+    ...(message.match(VOCATIVE) ?? []),
     ...(message.match(TRADE) ?? []),
   ];
 }
@@ -151,6 +156,12 @@ describe('French never gives the player a gender', () => {
     expect(playerGenderProblems('Salut, mon pote !', false)).toEqual([
       'mon pote',
     ]);
+    expect(playerGenderProblems('La Sphère de Sol, petit.', false)).toEqual([
+      ', petit',
+    ]);
+    expect(
+      playerGenderProblems('Respecte la ligne, spatial. »', false)
+    ).toEqual([', spatial']);
     expect(
       playerGenderProblems('Un conseil pour un capitaine ?', false)
     ).toEqual(['un capitaine']);

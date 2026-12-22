@@ -61,6 +61,29 @@ function prices(systemId, day) {
   return found;
 }
 
+/**
+ * Guaranteed per-unit profit of buying `good` at `from` and selling at `to`.
+ * A station's prices are set only on arrival, and days pass without a jump
+ * only through encounters and the emergency patch, so the real sale day is
+ * arrival + jump days + any such delays. Treating the buy and sell days as
+ * independent across the cycle gives a conservative lower bound on the
+ * guaranteed margin.
+ *
+ * @param {number} from
+ * @param {number} to
+ * @param {string} good
+ * @returns {number}
+ */
+export function worstCaseMargin(from, to, good) {
+  const days = Array.from({ length: CYCLE_DAYS }, (_, d) => d);
+  const at = (/** @type {number} */ id, /** @type {number} */ d) =>
+    prices(id, d)[good] ?? NaN;
+  return (
+    Math.min(...days.map((d) => at(to, d))) -
+    Math.max(...days.map((d) => at(from, d)))
+  );
+}
+
 /** @param {number[]} values */
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);

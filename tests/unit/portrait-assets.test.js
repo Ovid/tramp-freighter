@@ -6,6 +6,7 @@ import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '@game/utils/pirate-rules.js';
 import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
+import { REGION_IDS } from '@game/data/region-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
@@ -57,6 +58,10 @@ const THREAT_STATES = [
 ];
 
 describe('portrait assets', () => {
+  it.each(REGION_IDS)('has an emblem for region %s', (region) => {
+    expect(portraitExists('icon', `region_${region}`)).toBe(true);
+  });
+
   it.each(ALL_NPCS.map((npc) => npc.id))('has a portrait for NPC %s', (id) => {
     expect(portraitExists('npc', id)).toBe(true);
   });
