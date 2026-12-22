@@ -90,6 +90,7 @@ it.each([
   ['danger/CombatPanel', '.combat-option:hover'],
   ['danger/PirateEncounterPanel', '.tactical-option:hover'],
   ['danger/NegotiationPanel', '.negotiation-option:hover'],
+  ['danger/InspectionPanel', '.inspection-option:hover'],
   ['danger/MechanicalFailurePanel', '.repair-option:hover'],
   ['danger/DistressCallPanel', '.moral-choice.available:hover:not(.selected)'],
   ['../components/CustomSelect', '.custom-select-trigger:hover'],
