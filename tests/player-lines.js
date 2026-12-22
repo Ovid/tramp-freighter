@@ -8,7 +8,7 @@ import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 export function playerLineKeys(catalog) {
   const keys = new Set(
     Object.keys(catalog).filter((key) =>
-      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)|^narrative\.(?:.*\.)?choice\./.test(
+      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)|^narrative\.(?:.*\.)?choice\.|^game\.mission\.cole\.(?:accept|decline)$|^news\.(?:listen|off)$/.test(
         key
       )
     )
