@@ -49,6 +49,17 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
+  // Four across was wider than the panel even on a desktop, in every language
+  it('Repairs: the four repair buttons sit two by two at every width', () => {
+    const css = readFileSync(
+      'src/features/repair/RepairPanel.module.css',
+      'utf-8'
+    );
+    const grids = [...css.matchAll(/\.repair-buttons\s*\{([^}]*)\}/g)];
+    expect(grids).toHaveLength(1);
+    expect(grids[0]?.[1]).toMatch(/repeat\(2, 1fr\)/);
+  });
+
   // Encounter panels lay out "label … value" rows with space-between; on a
   // phone a French label and its value did not fit side by side
   it('encounter panels: every label-and-value row wraps', () => {
@@ -109,6 +120,17 @@ describe('station panels fit a 375px phone', () => {
     const css = 'src/features/endgame/Epilogue.module.css';
     expect(rule(css, 'epilogue-panel')).toMatch(/min-width:\s*0/);
     expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  // "Jefe de estación Kowalski … Jefe de estación" needs about 620px, inside
+  // 40px of padding on each side
+  it('End credits: the desktop column holds a long name and role', () => {
+    const css = 'src/features/endgame/EndCredits.module.css';
+    const width = rule(css, 'credits-center')?.match(
+      /max-width:\s*(\d+)px/
+    )?.[1];
+    expect(Number(width)).toBeGreaterThanOrEqual(720);
+    expect(rule(css, 'credits-cast')).not.toMatch(/max-width/);
   });
 
   it('End credits: a role moves under its name', () => {

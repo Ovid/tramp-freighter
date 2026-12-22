@@ -29,6 +29,6 @@ describe('counter-proposal failure line', () => {
     render(<NegotiationPanel encounter={encounter} onChoice={() => {}} />, {
       wrapper: createWrapper(createRealGame()),
     });
-    expect(screen.getByText('combat, no change in odds')).toBeInTheDocument();
+    expect(screen.getByText('Combat, no change in odds')).toBeInTheDocument();
   });
 });

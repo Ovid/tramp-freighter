@@ -265,6 +265,14 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('+3 days')).toBeInTheDocument();
   });
 
+  it('colours a delay as a loss', () => {
+    renderWithContext({
+      outcome: { ...defaultOutcome, resourceChanges: { days: 2 } },
+    });
+
+    expect(screen.getByText('+2 days').className).toMatch(/negative/);
+  });
+
   // A hull breach or failed Return Fire empties only the hold; hidden
   // compartment cargo survives
   it('says the hold was lost, not all cargo', () => {

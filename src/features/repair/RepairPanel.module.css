@@ -127,7 +127,7 @@
 
 .repair-buttons {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 
@@ -434,9 +434,5 @@
 @media (max-width: 600px) {
   .panel h2 {
     word-break: break-word;
-  }
-
-  .repair-buttons {
-    grid-template-columns: repeat(2, 1fr);
   }
 }

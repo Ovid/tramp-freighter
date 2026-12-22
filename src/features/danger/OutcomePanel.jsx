@@ -307,13 +307,13 @@ function ChangeRow({ kind, label, change }) {
   );
 }
 
-// More debt is a loss even though the number goes up
+// More debt or a longer trip is a loss even though the number goes up
 /**
  * @param {string} resource
  * @param {number} change
  */
 function isGain(resource, change) {
-  return resource === 'debt' ? change <= 0 : change >= 0;
+  return resource === 'debt' || resource === 'days' ? change <= 0 : change >= 0;
 }
 
 /**

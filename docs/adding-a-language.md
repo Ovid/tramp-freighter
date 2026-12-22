@@ -281,6 +281,7 @@ fails if this table and the code disagree.
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
 | `src/features/hud/ActiveMissions.jsx` | Capitalizes and joins the costs of abandoning a job | Same |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
+| `src/features/danger/NegotiationPanel.jsx` | Capitalizes the same line on the option card | Same |
 | `src/game/state/managers/ship.js` | Lower-cases a good's name mid-sentence in `game.ship.cargo.notEnoughGood` | Wrong for German, whose nouns keep their capital |
 | `src/game/data/dialogue/danger-facts.js` | Joins the safe systems into a list | Nothing: `Intl.ListFormat` does it |
 | `src/features/navigation/CameraControls.jsx` | Sorts the star finder by name | Nothing: `localeCompare` does it |
