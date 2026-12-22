@@ -443,7 +443,7 @@ const ES = {
   'danger.pirate.negotiateDescription':
     'Intenta resolver la situación con palabras y regateo.',
   'danger.pirate.counterChanceLabel': 'Contrapropuesta:',
-  'danger.pirate.medicineChanceLabel': 'Compasión por los medicamentos:',
+  'danger.pirate.medicineChanceLabel': 'Compasión (medicamentos):',
   'danger.pirate.counterCargo':
     'Éxito: pago reducido ({percent} % de la carga en vez del {demand} %)',
   'danger.pirate.counterCredits':
