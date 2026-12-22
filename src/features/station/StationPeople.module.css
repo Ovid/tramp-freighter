@@ -1,11 +1,8 @@
-.station-people {
-  margin-bottom: 20px;
-}
-
 .station-people h3 {
-  color: var(--color-primary);
-  font-size: var(--font-size-large);
   margin-bottom: 10px;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-weight: normal;
   letter-spacing: 1px;
 }
 
@@ -15,58 +12,64 @@
   gap: 8px;
 }
 
-.npc-btn {
+/* One row shape for people and services: a thumbnail, then the name */
+.station-row {
   width: 100%;
   min-height: 56px;
-  background-color: var(--bg-button);
+  background-color: var(--bg-surface);
   color: var(--color-text);
-  border: 2px solid var(--border-primary);
-  border-radius: 5px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-xlarge);
+  font-size: var(--font-size-medium);
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  column-gap: 10px;
-  padding: 8px 12px;
+  column-gap: 14px;
+  padding: 8px 12px 8px 8px;
   text-align: left;
 }
 
+.station-row:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.station-row:active {
+  transform: scale(0.99);
+}
+
 /* Missing art renders nothing, so the auto column collapses to zero */
-.npc-portrait {
-  composes: portrait-thumb from '../../components/styles/portrait.module.css';
+.row-art {
   grid-column: 1;
   grid-row: 1 / span 2;
-  margin-right: 0;
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
-.npc-btn:hover {
-  background-color: var(--fill-hover);
-  color: #000000;
+.npc-btn {
+  composes: station-row;
 }
 
-.npc-btn:hover .npc-name,
-.npc-btn:hover .npc-role {
-  color: #000000;
+.npc-portrait {
+  composes: row-art;
 }
 
-.npc-btn:hover .npc-tier {
-  background-color: rgba(0, 0, 0, 0.3);
-  color: #000000;
-}
-
-.npc-btn:active {
-  transform: scale(0.98);
+.npc-btn:hover .npc-name {
+  color: var(--color-accent);
 }
 
 .npc-btn .npc-name {
   grid-column: 2;
   grid-row: 1;
   color: var(--color-text);
-  font-weight: bold;
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-medium);
 }
 
 .npc-btn .npc-role {

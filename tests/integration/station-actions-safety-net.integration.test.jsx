@@ -143,11 +143,11 @@ describe('leaving the station', () => {
     expect(result.success).toBe(true);
   });
 
-  it('by the station close button lets the ship jump', async () => {
+  it('by the station Undock button lets the ship jump', async () => {
     const game = createRealGame();
     await startInOrbit(game);
     await dockFromHud();
-    fireEvent.click(screen.getByLabelText(t('station.menu.close')));
+    fireEvent.click(screen.getByText(t('station.menu.undock')));
     await waitFor(() => expect(screen.queryByText('Trade')).toBeNull());
 
     const result = await game.executeJump(neighbourWithStation(game));

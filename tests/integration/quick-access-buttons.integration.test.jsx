@@ -131,8 +131,7 @@ describe('Quick Access Buttons Integration (React)', () => {
         expect(screen.getByText('Refuel')).toBeInTheDocument();
       });
 
-      // Undock via close button
-      const closeBtn = document.querySelector('#station-interface .close-btn');
+      const closeBtn = screen.getByRole('button', { name: 'Undock' });
       fireEvent.click(closeBtn);
 
       // Station menu should close

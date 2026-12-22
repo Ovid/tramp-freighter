@@ -190,4 +190,32 @@ describe('Star map remount safety net', () => {
     secondRef.current.selectStarById(currentId);
     expect(secondOther.sprite.material).toBe(secondOtherMaterial);
   });
+
+  // The docked screen covers the map: drawing it would be wasted frames,
+  // and its controls would be reachable behind the station
+  it('a hidden map is not shown, draws nothing and has no camera controls', async () => {
+    const game = createRealGame();
+    const built = sceneFor([game.getPlayer().currentSystem]);
+    initScene.mockReturnValueOnce(built);
+    const tree = (hidden) => (
+      <GameProvider game={game}>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <StarMapCanvas hidden={hidden} />
+          </StarmapProvider>
+        </MobileProvider>
+      </GameProvider>
+    );
+
+    const { container, rerender } = render(tree(true));
+    await act(async () => {});
+    expect(container.querySelector('[data-starmap]').hidden).toBe(true);
+    expect(container.querySelector('#camera-controls')).toBeNull();
+    expect(built.renderer.render).not.toHaveBeenCalled();
+
+    rerender(tree(false));
+    await vi.waitFor(() => expect(built.renderer.render).toHaveBeenCalled());
+    expect(container.querySelector('[data-starmap]').hidden).toBe(false);
+    expect(container.querySelector('#camera-controls')).not.toBeNull();
+  });
 });

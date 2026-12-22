@@ -42,3 +42,21 @@
   background: rgba(255, 0, 0, 0.9);
   transform: scale(1.1);
 }
+
+/* Shown over the star map when it was opened from the dock */
+.back-to-station {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  padding: 0 16px;
+  z-index: var(--z-hud);
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile. Clear of the HUD bar. */
+@media (max-width: 600px) {
+  .back-to-station {
+    top: calc(var(--mobile-hud-height, 48px) + 12px);
+  }
+}

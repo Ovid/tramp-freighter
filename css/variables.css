@@ -103,6 +103,8 @@
   --z-hud: 200;
   --z-background: 1;
   --z-system-panel: 150;
+  /* The docked screen: over the map and its system panel, under the HUD */
+  --z-station: 180;
   --z-camera-controls: 210;
   --z-title-screen: 1000;
   /* Above --z-modal, so these stay visible over any dialog */

@@ -107,7 +107,9 @@ describe('LanguageSelect', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(screen.getByText('Nouvelle partie')).toBeInTheDocument();
     expect(
-      screen.getByText('Un vieux cargo, une montagne de dettes et les étoiles autour de Sol')
+      screen.getByText(
+        'Un vieux cargo, une lourde dette et un ciel à traverser'
+      )
     ).toBeInTheDocument();
   });
 });

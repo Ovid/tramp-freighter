@@ -3,7 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 
-import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
+import {
+  NOTIFICATION_CONFIG,
+  STATION_COMPACT_BREAKPOINT_PX,
+} from '@components/ui-config.js';
 
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Modal } from './components/Modal';
@@ -40,6 +43,7 @@ import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
 import { useLocale, useT } from './hooks/useLocale.js';
+import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
@@ -68,6 +72,8 @@ const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
  * @param {Object} props
  * @param {boolean} [props.devMode] - Whether dev mode is enabled (a dev build with a .dev file; see initDevMode)
  */
+const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
+
 export default function App({ devMode = false }) {
   const game = useGame();
   const { isMobile } = useMobileLayout();
@@ -106,6 +112,10 @@ export default function App({ devMode = false }) {
     baseViewMode === VIEW_MODES.ORBIT && docked
       ? VIEW_MODES.STATION
       : baseViewMode;
+  // Looking at the star map from the dock. Interface state: it is not
+  // saved, and it ends with the dock, whichever path undocked the ship.
+  const [mapOpen, setMapOpen] = useState(false);
+  if (mapOpen && !docked) setMapOpen(false);
   const [activePanel, setActivePanel] = useState(
     /** @type {string|null} */ (null)
   );
@@ -273,8 +283,22 @@ export default function App({ devMode = false }) {
 
   // Shown when a system is selected, even over other panels, but not beside
   // an encounter: a star clicked on the map would offer a jump the game refuses
+  // The docked screen fills the window; the colony keeps the old floating
+  // panel, with the map behind it
+  // Asked only once docked: before a game exists there are no flags to read
+  const postCredits =
+    viewMode === VIEW_MODES.STATION &&
+    Boolean(game.getNarrativeFlags().post_credits);
+  const stationCovers =
+    viewMode === VIEW_MODES.STATION && !mapOpen && !postCredits;
+  // With the HUD's column the station art gets too little room on a narrow
+  // window, so the HUD becomes the phone's bar
+  const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
+
   const showSystemPanel =
-    viewingSystemId !== null && viewMode !== VIEW_MODES.ENCOUNTER;
+    viewingSystemId !== null &&
+    viewMode !== VIEW_MODES.ENCOUNTER &&
+    !stationCovers;
 
   /** @param {boolean} isNewGame */
   const handleStartGame = (isNewGame) => {
@@ -492,6 +516,7 @@ export default function App({ devMode = false }) {
                 <ErrorBoundary>
                   <StarMapCanvas
                     ref={starmapRef}
+                    hidden={stationCovers}
                     onSystemSelected={handleSystemSelected}
                     onSystemDeselected={handleSystemDeselected}
                     onStarmapMethodsReady={(methods) => {
@@ -503,6 +528,7 @@ export default function App({ devMode = false }) {
                 {/* HUD is always rendered */}
                 <nav aria-label={t('app.hudLabel')}>
                   <HUD
+                    compact={compactHud}
                     onDock={handleDock}
                     onSystemInfo={handleOpenSystemInfo}
                     panelActive={
@@ -519,7 +545,14 @@ export default function App({ devMode = false }) {
                   {viewMode === VIEW_MODES.STATION && (
                     <>
                       <MissionCompleteNotifier />
-                      {game.getNarrativeFlags().post_credits ? (
+                      {mapOpen ? (
+                        <button
+                          className={`${buttonStyles.stationBtn} ${styles.backToStation}`}
+                          onClick={() => setMapOpen(false)}
+                        >
+                          {t('station.menu.backToStation')}
+                        </button>
+                      ) : postCredits ? (
                         <PostCreditsStation
                           onOpenPanel={handleOpenPanel}
                           onReturnToTitle={handleReturnToTitle}
@@ -528,6 +561,10 @@ export default function App({ devMode = false }) {
                         <StationMenu
                           onOpenPanel={handleOpenPanel}
                           onUndock={handleUndock}
+                          onShowMap={() => {
+                            handleClosePanel();
+                            setMapOpen(true);
+                          }}
                         />
                       )}
                       {/* Panel container displayed alongside station menu */}

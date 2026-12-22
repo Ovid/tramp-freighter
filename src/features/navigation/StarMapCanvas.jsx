@@ -66,6 +66,7 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {(systemId: number) => void} [onSystemSelected]
  * @property {() => void} [onSystemDeselected]
  * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
+ * @property {boolean} [hidden] - Covered by the docked screen: not shown, and no frames drawn
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
 /**
@@ -424,7 +425,12 @@ export const StarMapCanvas = forwardRef(
         // every frame, and rAF errors never reach the ErrorBoundary on their own.
         function animate() {
           try {
-            renderFrame();
+            if (propsRef.current.hidden) {
+              // Nothing to draw; keep the clock so rotation doesn't leap on return
+              lastFrameTime = Date.now() / MS_PER_SECOND;
+            } else {
+              renderFrame();
+            }
           } catch (error) {
             animationFrameId = null;
             setFrameError(() => {
@@ -598,18 +604,21 @@ export const StarMapCanvas = forwardRef(
           ref={containerRef}
           className={styles.starmapContainer}
           data-starmap
+          hidden={props.hidden}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="application"
           aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
-        <CameraControls
-          cameraState={{ boundaryVisible }}
-          onZoomIn={handleZoomIn}
-          onZoomOut={handleZoomOut}
-          onToggleBoundary={handleToggleBoundary}
-        />
+        {!props.hidden && (
+          <CameraControls
+            cameraState={{ boundaryVisible }}
+            onZoomIn={handleZoomIn}
+            onZoomOut={handleZoomOut}
+            onToggleBoundary={handleToggleBoundary}
+          />
+        )}
       </>
     );
   }

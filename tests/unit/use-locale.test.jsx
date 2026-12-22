@@ -14,7 +14,9 @@ describe('useT', () => {
     render(<Subtitle />);
     act(() => setLocale('fr'));
     expect(
-      screen.getByText('Un vieux cargo, une montagne de dettes et les étoiles autour de Sol')
+      screen.getByText(
+        'Un vieux cargo, une lourde dette et un ciel à traverser'
+      )
     ).toBeInTheDocument();
   });
 });
