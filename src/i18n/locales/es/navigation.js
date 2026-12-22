@@ -33,7 +33,7 @@ const ES = {
   'navigation.systemPanel.dockForRepairs':
     'Atraca en una estación para reparar antes de intentar un salto.',
   'navigation.systemPanel.understood': 'Entendido',
-  'navigation.systemPanel.close': 'Cerrar el panel de {name}',
+  'navigation.systemPanel.close': 'Cerrar el panel del sistema {name}',
   'navigation.systemPanel.spectralClass': 'Clase espectral:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
   'navigation.systemPanel.wormholes': 'Agujeros de gusano:',

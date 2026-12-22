@@ -8,7 +8,7 @@ const ES = {
   'cargo.empty': 'Sin carga',
   'cargo.age': '{days, plural, =0 {hoy} one {hace # día} other {hace # días}}',
   'cargo.stack.qty': 'Cant.: {qty}',
-  'cargo.stack.qtyAndPrice': 'Cant.: {qty} | Comprado a: {price}/unidad',
+  'cargo.stack.qtyAndPrice': 'Cant.: {qty} | Precio de compra: {price}/unidad',
   'cargo.manifest.close': 'Cerrar el manifiesto de carga',
   'cargo.manifest.title': 'MANIFIESTO DE CARGA — {ship}',
   'cargo.manifest.capacitySplit':
@@ -24,12 +24,13 @@ const ES = {
   'cargo.manifest.hiddenCompartment': 'Compartimento oculto',
   'cargo.manifest.totalValue': 'Valor total:',
   'cargo.manifest.illegal':
-    'Ilegal: la aduana lo confisca en todos los sistemas',
-  'cargo.manifest.restricted': 'Restringido aquí: la aduana puede confiscarlo',
+    'Mercancía ilegal: la aduana la confisca en todos los sistemas',
+  'cargo.manifest.restricted':
+    'Mercancía restringida aquí: la aduana puede confiscarla',
   'cargo.manifest.quantity': 'Cantidad:',
   'cargo.manifest.purchasedAt': 'Lugar de compra:',
   'cargo.manifest.purchasePrice': 'Precio de compra:',
-  'cargo.manifest.purchased': 'Comprado:',
+  'cargo.manifest.purchased': 'Fecha de compra:',
   'cargo.manifest.currentValue': 'Valor actual:',
   'cargo.jettison.button': 'Soltar',
   'cargo.jettison.label': 'Soltar carga: {good}',

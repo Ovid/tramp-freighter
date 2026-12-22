@@ -164,7 +164,7 @@ const ES = {
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Primero déjame hacer espacio.',
   'dialogue.osman_luyten.region_talk':
-    'Pacto de Sirio. Dinero por todas partes, ¿sabes? Aquí la gente compra años, no cosas: los medicamentos se mueven a precio alto. La electrónica va en sentido contrario, barata recién salida de fábrica. Lee la corriente: salen chips, entran medicinas.',
+    'Pacto de Sirio. Dinero por todas partes, ¿sabes? Aquí la gente compra años, no cosas: los medicamentos se mueven a precio alto. La electrónica va en sentido contrario, barata recién salida de fábrica. Lee la corriente: salen chips, entran medicamentos.',
   'dialogue.kowalski_alpha_centauri.greeting.stationBusiness':
     '{captainRegister, select, tu {Háblame de cómo se dirige esta estación.} other {Hábleme de cómo se dirige esta estación.}}',
   'dialogue.kowalski_alpha_centauri.greeting.askTip':

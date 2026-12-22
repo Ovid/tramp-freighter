@@ -107,7 +107,7 @@ const ES = {
     'Una mala reputación ante los forajidos vuelve más agresivos a los piratas',
   'danger.warning.restrictedHeading': 'Restringido en el destino',
   'danger.warning.restrictedGood':
-    '{good}: la aduana puede confiscarlo si hay una inspección',
+    '{good}: riesgo de confiscación si hay una inspección',
   'danger.warning.recommendationsHeading': 'Recomendaciones de seguridad',
   'danger.warning.dangerousRec':
     'Zona peligrosa: se espera mucha actividad pirata',

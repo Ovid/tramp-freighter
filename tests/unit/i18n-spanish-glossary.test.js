@@ -43,6 +43,12 @@ const REJECTED = [
     /(?<!\p{L})(?:el|al|del|un) (?:inspector|agente)(?!\p{L})/iu,
     'la inspectora, una agente: the portrait is a woman',
   ],
+  [
+    /(?<!\p{L})comprado a(?!\p{L})/iu,
+    'precio de compra: a good has no fixed gender',
+  ],
+  [/(?<!\p{L})confiscarlo(?!\p{L})/iu, 'confiscación, or mercancía … la'],
+  [/(?<!\p{L})medicinas?(?!\p{L})/iu, 'medicamentos (medicine)'],
 ];
 
 // "Estrella de Barnard" takes an article, so a bare star name cannot follow a
@@ -55,11 +61,8 @@ const FIXED_STAR = ['endgame.postCredits.colony'];
 // "Jefe de estación Kowalski" takes an article too: "a Jefe de estación …"
 const BARE_NPC_NAME =
   /(?<!\p{L})(?:a|de|en|para|con|por|sin) \{(?:npc|npcName|name)\}/iu;
-// A passenger's name, and the name of a star or a panel
-const FIXED_NPC = [
-  'mission.passenger.description',
-  'navigation.systemPanel.close',
-];
+// A passenger's name
+const FIXED_NPC = ['mission.passenger.description'];
 
 const keysMatching = (pattern) =>
   Object.keys(ES).filter((key) => pattern.test(ES[key]));

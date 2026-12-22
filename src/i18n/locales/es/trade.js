@@ -31,7 +31,7 @@ const ES = {
   'trade.panel.hiddenCapacity': 'Capacidad oculta:',
   'trade.panel.noHiddenCargo': 'No hay carga oculta',
   'trade.stack.details':
-    'Cant.: {qty} | Comprado a: {price}/unidad, sistema {system} ({age})',
+    'Cant.: {qty} | Precio de compra: {price}/unidad, sistema {system} ({age})',
   'trade.stack.unknownSystem': 'Sistema desconocido',
   'trade.profit.noMarket': 'No hay mercado para este artículo',
   'trade.profit.gain': 'Vender a: {price}/unidad | Ganancia: +{margin}/unidad',
