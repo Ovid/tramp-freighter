@@ -704,6 +704,7 @@ npm run dev
 ### In-repo
 
 - `CLAUDE.md` — canonical coding standards (constants, rounding, commits, TDD).
+- `docs/adding-a-language.md` — how translation works, the rules for messages, and what a new language needs.
 - `notes/tramp-freighter.md` — product requirements and design notes.
 - `docs/specs/` — older feature specs, kept because property-test tags cite their properties and requirements.
 - `docs/specs/react-migration/` — historical migration spec (kept for reference; current architecture is documented above).

@@ -341,9 +341,24 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds
  */
 export function selectChoice(npcId, choiceIndex, game, options = {}) {
-  // Validate NPC ID exists in NPC data
-  getNPCData(npcId);
+  const address = formsOfAddress(
+    getNPCData(npcId),
+    game.getNPCState(npcId).rep
+  );
+  return withParams(address, () =>
+    applyChoice(npcId, choiceIndex, game, options)
+  );
+}
 
+/**
+ * selectChoice's work, with the conversation's form of address in place
+ * @param {string} npcId
+ * @param {number} choiceIndex
+ * @param {DialogueApi} game
+ * @param {{selections?: Array<{stackIndex: number, qty: number}>}} options
+ * @returns {ReturnType<typeof selectChoice>}
+ */
+function applyChoice(npcId, choiceIndex, game, options) {
   // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {

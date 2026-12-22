@@ -669,3 +669,9 @@ Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions
 Found while refitting the balance bands for cultural regions (2026-12-22; see `docs/balance-log.md`, entry of that date). The bands measure how well the bots find good routes as much as they measure the economy. With every station's prices known from day 0 and regions off, the mixed bot pays off at a median of day 167 and the trader at 192. The old mixed band was 215–245. Regions take that down to 123 / 131. Most of the money runs Barnard's Star ↔ 70 Ophiuchi, one jump from Sol: electronics to the frontier comes from the tech gradient, not regions. The spec aimed for 120–150 days for a skilled captain and called the as-built bands measurements, not targets. So decide what payoff pace is intended, then measure against a bot that knows the prices, which no exploration fix can move.
 
 Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.
+
+## A mistake in a translated mission text gets a good save rejected
+
+Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
+
+Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.

@@ -45,6 +45,21 @@ const DYNAMIC = [
   'upgrade.',
 ];
 
+/**
+ * The form-of-address parameters the game supplies to a line. A translation
+ * may use them there and nowhere else, or the line throws when shown.
+ * @param {string} key
+ */
+function addressParams(key) {
+  if (/^(?:dialogue\.|npc\.[^.]+\.tip\.)/.test(key)) {
+    return ['register', 'captainRegister'];
+  }
+  // Said outside a conversation, so passed by hand, without captainRegister
+  const passed =
+    /^game\.(?:config\.okonkwo\.|mission\.cole\.(?:[^.]+\.offer|destination|mandatory)$)/;
+  return passed.test(key) ? ['register'] : [];
+}
+
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
   return readdirSync(dir, { withFileTypes: true })
@@ -67,16 +82,26 @@ describe('catalogs', () => {
   });
 
   it('every French message parses, with the English placeholders', () => {
-    // A conversation supplies these to every line: French chooses tu or vous
-    // by them, and English has one "you"
-    const address = new Set(['register', 'captainRegister']);
     for (const [key, message] of Object.entries(FR)) {
       expect(EN, key).toHaveProperty([key]);
       const names = [...argumentNames(ast(message, 'fr'))];
-      expect(names.filter((n) => !address.has(n)).sort(), key).toEqual(
+      const address = addressParams(key);
+      expect(names.filter((n) => !address.includes(n)).sort(), key).toEqual(
         [...argumentNames(ast(EN[key], 'en'))].sort()
       );
     }
+  });
+
+  it('allows a form of address only where the game supplies it', () => {
+    const both = ['register', 'captainRegister'];
+    expect(addressParams('dialogue.actionFailed')).toEqual(both);
+    expect(addressParams('npc.liu_wolf359.tip.0')).toEqual(both);
+    expect(addressParams('game.mission.cole.destination')).toEqual([
+      'register',
+    ]);
+    expect(addressParams('game.mission.cole.accept')).toEqual([]);
+    expect(addressParams('npc.liu_wolf359.role')).toEqual([]);
+    expect(addressParams('common.ok')).toEqual([]);
   });
 
   it('types every French file, so tsc names a misspelled key', () => {

@@ -325,7 +325,7 @@ export default {
     '"Any systems you\'d recommend?"',
   'dialogue.vasquez_epsilon.explore_more.getOut': '"I\'ll get out there."',
   'dialogue.vasquez_epsilon.barnards_engineer':
-    "\"Your ship's got a Tanaka Mark III drive, doesn't it? Heard the designer's daughter works at Barnard's. Engineer named Tanaka — does something with drive modifications.\" He leans in. \"Engineers like that don't grow on trees. Worth introducing yourself.\"",
+    "\"Your ship's got a Tanaka Mark III drive, doesn't it? Heard the designer's daughter works at Barnard's. Engineer named Tanaka — does something with drive modifications.\" Vasquez leans in. \"Engineers like that don't grow on trees. Worth introducing yourself.\"",
   'dialogue.vasquez_epsilon.barnards_engineer.lookUp':
     "\"I'll look her up next time I'm at Barnard's.\"",
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
@@ -345,7 +345,7 @@ export default {
   'dialogue.vasquez_epsilon.tanaka_recommendation.headThere':
     '"I\'ll head to Barnard\'s when I can."',
   'dialogue.vasquez_epsilon.tanaka_advice':
-    '"Tanaka? Yeah, she doesn\'t hand out trust for free. Bring her research supplies — electronics or medicine. {quantity, number} units at a time." He taps the bar. "Show up consistently. She\'ll come around when she sees you\'re serious."',
+    '"Tanaka? Yeah, she doesn\'t hand out trust for free. Bring her research supplies — electronics or medicine. {quantity, number} units at a time." Vasquez taps the bar. "Show up consistently. She\'ll come around when she sees you\'re serious."',
   'dialogue.vasquez_epsilon.tanaka_advice.helpful':
     '"That\'s helpful. Thanks, Captain."',
   'dialogue.vasquez_epsilon.tanaka_advice.keepBringing':

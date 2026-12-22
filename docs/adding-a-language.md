@@ -1,0 +1,466 @@
+# Adding a language
+
+What it takes to add a language to the game: the steps, the rules a translation
+must follow, the code that assumes English or French, and what each planned
+language needs beyond that.
+
+English and French ship today. Spanish, Japanese, Chinese, German, and Georgian
+are planned. Why the system works this way is in
+`docs/plans/2026-12-15-i18n-design.md`.
+
+**Contents**
+
+1. [How translation works](#1-how-translation-works)
+2. [Decide first](#2-decide-first)
+3. [Steps](#3-steps)
+4. [Writing the messages](#4-writing-the-messages)
+5. [Code that depends on the language](#5-code-that-depends-on-the-language)
+6. [Tests](#6-tests)
+7. [What each planned language needs](#7-what-each-planned-language-needs)
+8. [Keeping this guide current](#8-keeping-this-guide-current)
+
+## 1. How translation works
+
+- Every string the player sees is a message in a catalog: a folder per language,
+  `src/i18n/locales/<code>/`, split into files by area. Each folder's `index.js`
+  merges its files into one flat set of dotted keys.
+- **English is the source.** Its keys are the `MessageKey` type. A translation
+  has the same keys and the same placeholders.
+- Messages use ICU MessageFormat, through `intl-messageformat`. Plurals,
+  numbers, and choices are written inside the message.
+- `t(key, params)` in `src/i18n/index.js` formats a message in the active
+  language. Components use `useT()` from `src/hooks/useLocale.js`.
+- A key missing from a translation shows the English. A parameter missing from
+  the call throws.
+- The game starts in the stored choice, then the first of the browser's
+  languages it has, then English. The choice has its own `localStorage` key.
+- **Saves hold ids, never text**, so a new language needs no save change or
+  migration (ADR 0019, `paad/adrs/0019-logic-never-keys-on-translated-text.md`).
+- `t()` is synchronous, so every player downloads every language.
+
+The English catalog has about 2,500 messages and 21,600 words. About 720 of the
+messages are dialogue.
+
+## 2. Decide first
+
+Settle these before translating. Changing one later means rereading the whole
+catalog.
+
+| Decision | Notes | French chose |
+|---|---|---|
+| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser. | `fr` |
+| Its name in the picker | In the language itself | Français |
+| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character |
+| How narration and the interface address the player | One form everywhere | *vous* |
+| The player's gender | The game never states one, so no line may imply one | Reworded to avoid agreement |
+| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender; where the word for "Captain" has one, decide how to write the title. | Repeats the name: "Vasquez se penche vers vous" |
+| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" |
+| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" |
+| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces |
+
+These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
+sign, generated passenger names, the default ship name, and Dev Admin's labels.
+
+Passenger names (`src/game/constants/missions.js`) and the default ship name
+(`src/game/constants/ship.js`) are Latin-script text stored in the save. They
+will appear in Latin letters inside Japanese, Chinese, or Georgian sentences.
+
+## 3. Steps
+
+`es` stands for the new code throughout. Work on a branch: once a language is in
+`LOCALES`, every player sees it in the picker, and anyone whose browser prefers
+it starts in it.
+
+### Set up
+
+1. **Create the folder** `src/i18n/locales/<code>/`, with one file for each file
+   in `src/i18n/locales/fr/`, under the same names. Keep the type
+   comment at the top of each file, so `tsc` catches a misspelled key:
+
+   ```js
+   /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+   const ES = {
+     'common.ok': 'Aceptar',
+   };
+   export default ES;
+   ```
+
+2. **Register it in `src/i18n/index.js`**: import the catalog, add it to
+   `LOCALES` (picker order, with its own name for itself), and add it to
+   `CATALOGS`. The picker, `<html lang>`, browser detection, and validation all
+   read `LOCALES`.
+3. **Add it to the build in `vite.config.js`**: put
+   `./src/i18n/locales/es/index.js` in the `locales` chunk. With two languages
+   that chunk is about 516 kB (146 kB gzipped), and each language adds roughly
+   half of that. A third will pass `chunkSizeWarningLimit` (700) and the build
+   will warn. Raise the limit, or decide then to load languages on demand,
+   which means making startup and `setLocale()` wait for a download.
+
+### Prepare the code and tests
+
+4. **Fix what the language breaks**: go through
+   [section 5](#5-code-that-depends-on-the-language) and the language's part of
+   [section 7](#7-what-each-planned-language-needs).
+5. **Extend the tests**: see [section 6](#6-tests). Do this before translating.
+   Some checks name French only, so until then a missing key, a broken
+   placeholder, or a syntax error in the new language fails nothing.
+
+### Translate
+
+6. **Translate from the English**, not from the French, which has already made
+   its own choices. Read the French for how it solved a placeholder. A good
+   order is `goods.js`, `stars.js`, `regions.js`, `npcs.js`, `upgrades.js`, and
+   `ui.js`, because they fix the names everything else uses; then the panels;
+   then dialogue, one character at a time.
+7. **List what is left.** This prints missing keys, and keys whose text is still
+   the English. No test catches a message copied from English and left there.
+   Some are right: French has about 190, mostly star names, personal names, and
+   format-only messages.
+
+   ```bash
+   LANG_CODE=es node --input-type=module -e "
+   const load = async (l) =>
+     (await import(process.cwd() + '/src/i18n/locales/' + l + '/index.js')).default;
+   const [en, tr] = [await load('en'), await load(process.env.LANG_CODE)];
+   for (const k in en)
+     if (!(k in tr)) console.log('MISSING', k);
+     else if (tr[k] === en[k]) console.log('SAME', k, en[k]);
+   "
+   ```
+
+### Check
+
+8. **Run `make all`.**
+9. **Have it read by a language reviewer.** `/paad:agentic-review` sends one for
+   every folder in `src/i18n/locales/` (`paad/config/agentic-review.md`), so the
+   new language gets one without a change. Its first run reads the whole catalog.
+   A fluent human reader is worth more, if you can find one.
+10. **Play it**, with the `uat` skill, at desktop width and at 375 px:
+    - the title screen, ship naming, the starmap and its labels, and the star
+      finder;
+    - a station with every panel open;
+    - a trade, and a cargo run and a passenger job, each completed and failed;
+    - a pirate, an inspection, a distress call, and a mechanical failure;
+    - every NPC's dialogue, below the family tier and at it;
+    - a narrative event, an achievement, and Cole's favor;
+    - the Pavonis run, the epilogue, and the credits;
+    - a language switch in the middle of each of these.
+
+    Record English text, missing letters, and overflow. English text on screen is
+    a gap in a test, so fix the test too. Fix overflow with flexible widths and
+    wrapping, never smaller fonts.
+11. **Check the production build** (`npm run build && npm run preview`): the
+    content security policy exists only there, and it blocks any font not served
+    from the game's own origin.
+
+### Finish
+
+12. **Update the documents**: the feature list in `README.md`, the places
+    `CLAUDE.md` and `DEVELOPMENT.md` name `{en,fr}` or "en and fr", and this
+    guide. Move the language out of section 7 and record its decisions in
+    section 2.
+
+From then on, every new or changed English message needs that language too.
+
+## 4. Writing the messages
+
+### Syntax
+
+- **Keep every placeholder, and add none.** A test compares the names with the
+  English. If the language doesn't need a `{count, plural, …}`, it still has to
+  use `{count}` somewhere. The two exceptions are `register` and
+  `captainRegister`, below.
+- **Translate the text in a `plural` or `select`, never the option names**:
+  `{zone, select, safe {Sûr} other {…}}`. Every one needs an `other`.
+- **Use the plural categories the language has**, whatever the English uses.
+  Japanese and Chinese have only `other`. A `=0` or `=1` option is an exact
+  number, not a category.
+- **`'` is an escape before `{`, `}`, `<`, or `>`**: `l'{name}` prints
+  `l{name}`. Use `’`.
+- **Let ICU format numbers**: `{amount, number}`, `{distance, number, ::.0}`.
+  Never type a decimal or thousands separator.
+- **Punctuation is part of the message**: colons, quote marks, percent signs,
+  and slashes (`common.percent`, `common.credits`). Give each its form in the
+  language.
+- **Dates** come from `game.ship.date`, with `{year}`, `{month}`, and `{day}` as
+  zero-padded strings.
+- **`*action*` asterisks** in dialogue stay.
+- **Some elements are placed by the code** (a bold part of a sentence) through a
+  placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
+  the sentence.
+- **Some messages start with a space**, because they are appended to another
+  line, for example `dialogue.rodriguez_procyon.greeting.loanOwed`. Keep it only
+  if the language puts a space between sentences.
+
+### Grammar around inserted names
+
+A placeholder's value never changes form. `{system}` is always the star's name
+as the map gives it, so a sentence that needs an article, a case, or an ending
+on it will be wrong for some names.
+
+Put the name where it stays in its basic form, usually after a noun that takes
+the grammar: French writes "le système {system}" rather than "à {system}". The
+same goes for `{npc}`, `{good}`, `{station}`, and `{destination}`.
+
+### Form of address
+
+Each NPC has two fields in `src/game/data/npc-data.js`:
+
+- `register`: how they address the captain;
+- `captainRegister`: how the captain addresses them.
+
+Both hold `'tu'` or `'vous'`, and `formsOfAddress()` makes both `'tu'` at the
+family tier. A message picks its wording by them:
+
+```
+{register, select, tu {Tiens, te revoilà.} other {Vous revoilà.}}
+```
+
+The values are French words, but they only mean *familiar* and *formal*. A
+language that draws the line in the same place can use the same options (`tu
+{Hola, ¿cómo estás?} other {¿Cómo está?}`). If a character should be familiar in
+one language and formal in another, or a language needs more than two levels, the
+data must become per-language; do that before translating dialogue.
+
+Only these lines get the parameters. Using them anywhere else throws when the
+line is shown, which can crash the screen or reject a good save.
+`tests/unit/i18n-catalogs.test.js` allows them only here:
+
+| Lines | Gets |
+|---|---|
+| Everything in a conversation: `dialogue.*` and the tips in `npc.<id>.tip.*` | both |
+| Cole's favor offer: `game.mission.cole.<id>.offer`, `game.mission.cole.destination`, and `game.mission.cole.mandatory` | `register` |
+| Father Okonkwo's gift: `game.config.okonkwo.*` | `register` |
+
+`mission.cole.<id>.description` is part of that offer too, but the job panels
+also show it without the parameters, so it must not use them.
+
+### Voice
+
+Each NPC's voice is described in `speechStyle` in `src/game/data/npc-data.js`
+(Wei Chen drops articles, for example). Find what does the same job in the new
+language; don't copy the device. `docs/npcs.md` has their pronouns, looks, and
+background.
+
+### Not covered by the catalogs
+
+- `index.html` has `lang="en"`, the title, and an English description. The game
+  replaces the first two when it starts. The description stays in English.
+- The reason a save failed validation goes to the console, in English. The title
+  screen shows a translated message.
+- The artwork has no readable text. Keep it that way.
+
+## 5. Code that depends on the language
+
+Every file outside the catalogs whose result depends on the language. A test
+fails if this table and the code disagree.
+
+| File | What it does | Check for a new language |
+|---|---|---|
+| `src/i18n/index.js` | `LOCALES`, `CATALOGS`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which **puts nothing between them in Chinese** and only a space in Japanese. |
+| `vite.config.js` | The `locales` chunk | Register it |
+| `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? |
+| `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
+| `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
+| `src/features/hud/ActiveMissions.jsx` | Capitalizes and joins the costs of abandoning a job | Same |
+| `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
+| `src/game/state/managers/ship.js` | Lower-cases a good's name mid-sentence in `game.ship.cargo.notEnoughGood` | Wrong for German, whose nouns keep their capital |
+| `src/game/data/dialogue/danger-facts.js` | Joins the safe systems into a list | Nothing: `Intl.ListFormat` does it |
+| `src/features/navigation/CameraControls.jsx` | Sorts the star finder by name | Nothing: `localeCompare` does it |
+| `src/game/data/npc-data.js` | Who says *tu* and who says *vous* | [Form of address](#form-of-address) |
+| `src/game/state/game-state.d.ts` | The type of those two fields | Same |
+| `src/game/game-dialogue.js` | Gives a conversation its form of address | Same |
+| `src/game/data/narrative-events.js` | Gives Cole's offer its form of address | Same |
+| `src/game/data/cole-missions.js` | Builds that offer | Same |
+| `src/game/state/managers/npc.js` | Gives Father Okonkwo's gift its form of address | Same |
+
+These assume something about the language too, but have no pattern a test can
+look for:
+
+- **Typing.** Languages typed through an input method (Japanese and Chinese)
+  press Enter to accept a word. `src/features/title-screen/ShipNamingDialog.jsx`
+  and the filter in `src/components/CustomSelect.jsx` act on every Enter, so
+  accepting a word would submit the ship's name or pick a star. Both need to
+  ignore the key while `event.nativeEvent.isComposing` is true.
+- **Searching.** `foldForSearch()` in `src/components/CustomSelect.jsx` ignores
+  accents and the kind of apostrophe. It does not match `ss` to `ß`, or Latin
+  letters to another script.
+- **Spaces between translated pieces.** Some code puts a plain space between two
+  messages, which is wrong in Japanese and Chinese. The literal lock doesn't
+  flag a space. Known places: `src/features/station/arrivalUtils.js`,
+  `src/game/data/dialogue/captain-vasquez.js`,
+  `src/features/title-screen/TitleScreen.jsx`, and JSX `{' '}`
+  (`grep -rn "{' '}" src`).
+- **A fixed hyphen** joins the range in `creditDemandRangeText()`
+  (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
+- **Capitals and letter spacing.** Many headings and buttons use
+  `text-transform: uppercase` and `letter-spacing`. Neither can be turned off
+  per language in a message. CSS can: `:lang(ka) { … }`.
+- **Hyphenation.** `hyphens: auto` works only in languages the browser has a
+  dictionary for. Where it doesn't, long words need another way to wrap.
+- **Direction.** The layout is left to right. A right-to-left language needs
+  `dir` set beside `lang` in `src/App.jsx`, logical CSS properties, and a check
+  of the canvas labels.
+
+## 6. Tests
+
+### Change these
+
+| Test | Change |
+|---|---|
+| `tests/unit/i18n-catalogs.test.js` | Checks syntax, placeholders, completeness, and the type comment **for French only**. Run the French cases for every language except English. |
+| `tests/unit/i18n-core.test.js` | Uses `de-DE` as a language the game doesn't have, in two tests. Adding German breaks both; use another code. |
+| `tests/unit/save-text-free.test.js` | Compares a French save with an English one. Compare every language. |
+
+### Write these for the language
+
+French has a test for each kind of mistake it kept making. Write the ones that
+apply, before translating:
+
+| French test | For the new language |
+|---|---|
+| `tests/unit/i18n-french-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
+| `tests/unit/i18n-french-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. |
+| `tests/unit/i18n-french-star-names.test.js` | No English star name in prose where the map has a translated one. Easy to run for every language. |
+| `tests/unit/i18n-french-player-gender.test.js` | No line gives the player a gender. Needed for Spanish and German. |
+| `tests/unit/i18n-french-family-tu.test.js` | No formal address at the family tier. Needed if the language uses `register`. |
+
+The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
+text from the catalog. That holds for any language, so don't copy them. Test
+only what the new language changes in code.
+
+### Already cover every language
+
+| Test | What it covers |
+|---|---|
+| `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
+| `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
+| `tests/unit/i18n-with-params.test.js` | How a conversation shares its form of address |
+| `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
+| `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
+
+`tests/setup.js` puts every test in English to start with. Call `setLocale()` in
+a test to change it.
+
+## 7. What each planned language needs
+
+Plural categories and formats below are from Node 22. "Form of address" means
+the decision in section 2.
+
+| | Plurals | 12345.6 | Main work |
+|---|---|---|---|
+| Spanish | `one`, `many`, `other` | 12.345,6 | Gender |
+| German | `one`, `other` | 12.345,6 | Length, cases, capitals |
+| Georgian | `one`, `other` | 12 345,6 | Font, no capitals, cases |
+| Japanese | `other` | 12,345.6 | Font, politeness, line breaks, typing |
+| Chinese | `other` | 12,345.6 | Font, script choice, lists, typing |
+
+Spanish is the closest to French and needs no code change beyond registering it.
+It is the one to do first: it will turn the French-only tests into tests for any
+language, which the other four then use.
+
+### Spanish (`es`)
+
+- `many` is for whole millions. `other` covers it, so leaving it out is safe.
+- Four-digit numbers have no separator (`1234`, but `12.345`). That is correct.
+- Decide on neutral Latin American or European Spanish (*ustedes* or *vosotros*,
+  and vocabulary). The code is `es` either way.
+- Form of address: *tú* and *usted* fit the French data. Check each character.
+- Gender: adjectives and participles agree with the player and with the speaking
+  character, as in French.
+- Typography: `¿` and `¡`, and one style of quote marks (« » or “ ”).
+
+### German (`de`)
+
+- Text is often much longer, with long compound words. Check buttons, tabs, and
+  the HUD at 375 px.
+- Fix the lower-casing in `src/game/state/managers/ship.js` first: "Nicht genug
+  erz" is a spelling mistake. The message should decide the case, not the code.
+- Cases: articles and adjectives around `{good}` and `{system}` depend on the
+  noun's gender, so use the pattern in
+  [Grammar around inserted names](#grammar-around-inserted-names).
+- Form of address: *du* and *Sie* fit the French data. Check each character.
+- Gender: "the captain" is *Kapitän* or *Kapitänin*, so the captain's title needs
+  a decision.
+- `unitList()` gives "A, B und C", as it does in French.
+- Upper-case headings turn `ß` into `SS`, which is accepted.
+- Typography: „ “ quote marks, and a no-break space before `%`.
+- Change the `de-DE` tests in `tests/unit/i18n-core.test.js`.
+
+### Georgian (`ka`)
+
+- Font: most monospace fonts lack Georgian, and the browser then picks another
+  one per letter. Choose one and add it to both font settings. If the game ships
+  the font file, serve it from the game's own origin: the content security
+  policy blocks others.
+- **No capital letters in ordinary text.** JavaScript and CSS both convert to
+  Mtavruli, a separate all-capitals alphabet that many fonts lack.
+  `capitalizeFirst()` would put one Mtavruli letter at the start of a word, which
+  is always wrong. It must do nothing in Georgian. For `text-transform:
+  uppercase`, either check the font has Mtavruli or turn it off with `:lang(ka)`.
+- Cases are endings on the noun, so `{system}` and `{good}` can't simply take
+  one. Use a noun that takes the ending ("the system {system}").
+- No grammatical gender, so the player needs no special care.
+- Form of address: შენ and თქვენ fit the French data.
+- Decide whether NPC and star names are transliterated.
+- Browsers are unlikely to hyphenate it. Check long words at 375 px.
+
+### Japanese (`ja`)
+
+- Font: as for Georgian. A Japanese font file is large, so using the player's
+  installed fonts is probably right.
+- Chinese and Japanese share character codes but draw some differently. The
+  browser chooses by `<html lang>`, which the game sets. Check the star labels
+  too: they are drawn on a canvas that isn't in the page.
+- Fix typing and spaces between pieces
+  ([section 5](#5-code-that-depends-on-the-language)), and give `unitList()` a
+  `、`.
+- Politeness has more than two levels, and pronouns and sentence endings carry a
+  character's voice. Two values may be enough to mark the change at the family
+  tier, with the rest written into each character's lines. Decide before
+  translating dialogue.
+- Lines break anywhere, so a label can wrap in the middle of a word. Check
+  buttons and tabs, and look at `word-break` and `line-break`.
+- Italic text is slanted by the browser and reads badly. Consider turning it off
+  with `:lang(ja)`.
+- Typography: 「」 quote marks and full-width `、。：！？`, with no spaces around
+  them.
+- Sorting the star finder by name doesn't sort kanji by reading. Transliterated
+  names in katakana sort correctly.
+
+### Chinese (`zh`)
+
+- **Choose Simplified or Traditional first.** Browser detection reads only the
+  first part of the tag, so `zh` matches players in Taiwan and Hong Kong as well
+  as in mainland China. Offering both means changing `browserLocale()` to look at
+  the script and region, and using codes such as `zh-Hans` and `zh-Hant`.
+- Fix `unitList()` first: it returns "ABC" for three items, with nothing between
+  them.
+- Font, character shapes, typing, spaces between pieces, line breaks, and italics:
+  as for Japanese.
+- Form of address: 你 and 您 fit the French data.
+- Avoid 他 and 她 for the player.
+- Typography: “ ” or 「」 quote marks, depending on the script, and full-width
+  punctuation.
+
+## 8. Keeping this guide current
+
+`tests/unit/i18n-language-guide.test.js` fails when:
+
+- a file in `src/` or `css/`, or `vite.config.js`, starts using language code
+  (names a translated catalog, picks a form of address, formats or sorts by
+  language, capitalizes, or sets the main font) and has no row in section 5's
+  table;
+- a file in that table no longer uses any;
+- a new `tests/unit/i18n-*` test isn't named here;
+- this guide names a file that no longer exists.
+
+When it fails, don't only add the file name. Say what a new language has to
+check there.
+
+The test can't tell whether the words are still true, and it can't recognise a
+new kind of assumption. So `CLAUDE.md` also asks for this guide to be updated in
+the same change as anything that alters how text or languages are handled. If
+that change has a pattern worth looking for, add it to `LANGUAGE_CODE` in the
+test.

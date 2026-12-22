@@ -233,7 +233,7 @@ the tint colour named in that entry:
 
 - **File:** `vasquez_epsilon.png`
 - **Tint:** green
-- **Pronouns:** they/them (see *Inconsistencies found* below)
+- **Pronouns:** they/them
 - **Canon:** "Retired freighter captain. Mentor figure. Knows the old routes."
   They ran freight for thirty years and retired because "reflexes slow down".
   They miss "the freedom of the void", tell trading stories and have seen the
@@ -545,15 +545,10 @@ vary the cast, and can be changed.
 
 ## Inconsistencies Found
 
-These came up while writing this brief. They are not fixed here because a UAT
-run is in progress.
+This came up while writing this brief. It is not fixed here because a UAT run
+is in progress.
 
-1. **Captain Vasquez's pronouns disagree.** Their dialogue mostly uses
-   *they/them* (`tanaka-dialogue.js:46`, `:108`, `:479`;
-   `captain-vasquez.js:491`), but `captain-vasquez.js:511` says *"He leans
-   in"*, and the doc comment in `npc-data.js` uses *her/she*. This brief
-   follows the majority (they/them).
-2. **Distress calls always show "Unknown Emergency".** `distress.js` creates
+1. **Distress calls always show "Unknown Emergency".** `distress.js` creates
    calls with `type: 'civilian_distress'`, but `formatCallType()` in
    `DistressCallPanel.jsx` only recognises `mechanical`, `medical`, `pirate`,
    `navigation` and `general`. So the "Type" field always falls through to
