@@ -182,9 +182,9 @@ export interface NPCDefinition {
   };
   speechStyle: { greeting: string; vocabulary: string; quirk: string };
   initialRep: number;
-  /** How they address the captain in French until the captain is family */
+  /** How they address the captain, in the languages that mark it, until the captain is family */
   register: 'tu' | 'vous';
-  /** How the captain addresses them in French until the captain is family */
+  /** How the captain addresses them, likewise, until the captain is family */
   captainRegister: 'tu' | 'vous';
   discountService: string | null;
   questId?: string;
