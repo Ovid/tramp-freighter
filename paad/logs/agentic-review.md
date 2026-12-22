@@ -500,3 +500,50 @@ Everything was treated as in scope at Ovid's request.
 - **Merged:** Contract & Integration A F1 (75) and B F2 (76) gave S3.
 - **Merged:** Contract & Integration B F4 (64) and Concurrency & State B F3 (72) gave S4.
 - **Merged:** Error Handling B F2 (90), with the preview parts named above, gave S5.
+
+## ovid/spanish @ dfa59d42 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-spanish-2026-12-22-19-13-34-dfa59d42.md`
+
+Rejected:
+
+- **Lens:** Logic & Correctness (A, Finding 2)
+  - **Where:** `src/game/engine/starmap-math.js:164-165` (`pickStar`)
+  - **Claim:** a large unreachable star loses a click on its own centre to a reachable star behind it. The finding was at 60.
+  - **Why rejected:** this is the documented behaviour, described in the docstring and commit 865db9b4 and locked by `pick-star.test.js`. The proposed fix could bring back the Proxima and Alpha Centauri fault when zoomed in.
+- **Lens:** Contract & Integration (B, Finding 3)
+  - **Where:** `tests/unit/i18n-spanish-player-gender.test.js:37-42`, `:75-84`, `:122-146`; `tests/unit/i18n-spanish-glossary.test.js:80-89`
+  - **Claim:** the Spanish tests copy language-neutral logic from the French ones. The finding was at 62.
+  - **Why rejected:** a refactoring preference with no wrong result, and the guide tells translators to copy these files. The one place the copies differ is S14.
+- **Lens:** Concurrency & State (B, Finding 1)
+  - **Where:** `tests/unit/i18n-with-params.test.js:75`
+  - **Claim:** `afterEach` restores the French message but not the formatter cached from it. The finding was at 62.
+  - **Why rejected:** true, but nothing can hit it. No other test in the file formats that key, and Vitest isolates files.
+- **Lens:** Spec Compliance (B, Finding 4)
+  - **Where:** `src/i18n/locales/es/game-npc.js:96` (`game.npc.notHere`)
+  - **Claim:** "Padre Okonkwo no está aquí" lacks its article. The finding was at 66.
+  - **Why rejected:** no way was found for a player to see it. It is a defensive refusal, and the calls found pass an NPC who is present.
+- **Lens:** Language (es) (Finding 6)
+  - **Where:** `dialogue.cole_sol.comply_demand.neutral` (`es/dialogue-cole.js:105`)
+  - **Claim:** "Tenemos una historia, tú y yo" is a calque that suggests a story or a romance. The finding was at 62.
+  - **Why rejected:** it is current Spanish, and Cole's threat makes the sense clear. The proposal is a preference.
+- **Lens:** Language (es) (Finding 7)
+  - **Where:** `dialogue.liu_wolf359.ask_tip` (`es/dialogue-station.js:300`)
+  - **Claim:** "las cartas están calientes" is a literal copy of the English idiom. The finding was at 60.
+  - **Why rejected:** it reads as a gambler's metaphor in Liu's voice, and French keeps the same image. "En racha" moves the luck from the cards to the traders.
+- **Lens:** Language (es) (Finding 8)
+  - **Where:** `dialogue.vasquez_epsilon.tanaka_advice` (`es/dialogue-cole.js:357`)
+  - **Claim:** "Preséntate con constancia" reads as "introduce yourself". The finding was at 60.
+  - **Why rejected:** "presentarse" also means to show up, and Vasquez uses it that way in `tanaka_recommendation`. Stiff, but correct.
+
+Changed or merged:
+
+- **Narrowed:** Logic & Correctness B Finding 2 (66) lost its unrestricted match on `está|es|parece` plus an adjective, which gives about 40 false hits. The rest is S16.
+- **Lowered:** Spec Compliance A Finding 1 (82) went from Important to a suggestion, because no player sees it. It is in S18.
+- **Corrected:** Error Handling B Finding 1 (93) missed two test files that hard-code English and French. The full list is in I1.
+- **Corrected:** Spec Compliance B Finding 2 (78): two of its three replacement texts were changed. See S2.
+- **Merged:** Logic & Correctness B F1 (78), Error Handling B F2 (92), and Contract & Integration B F2 (88) gave S14.
+- **Merged:** Logic & Correctness A F1 (80) and Contract & Integration A F2 (82) gave S17.
+- **Merged:** Spec Compliance A F1 (82) and B F6 (70) gave S18.
+- **Merged:** Contract & Integration A F3 (78) and Spec Compliance A F2 (72) gave S19.
+- **Merged:** Language (fr) F1 (82) and F2 (80) gave S1.
