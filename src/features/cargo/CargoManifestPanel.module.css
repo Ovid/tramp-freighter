@@ -177,7 +177,8 @@
 
 .action-btn.secondary:hover:not(:disabled) {
   background-color: rgba(var(--chrome-rgb), 0.2);
-  color: var(--color-text);
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .cargo-manifest-item .action-btn {

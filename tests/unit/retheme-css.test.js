@@ -134,3 +134,34 @@ it('a story choice takes the accent on hover', () => {
     )
   ).toMatch(/[^-]color:\s*var\(--color-accent\)/);
 });
+
+it.each([
+  ['components/styles/modal', ':where(.modal-cancel):hover'],
+  ['components/styles/button', ':where(.station-btn.secondary):hover'],
+  [
+    'features/cargo/CargoManifestPanel',
+    '.action-btn.secondary:hover:not(:disabled)',
+  ],
+])('%s: %s takes the accent', (name, selector) => {
+  const hover = rule(`src/${name}.module.css`, selector);
+  expect(hover).toMatch(/border-color:\s*var\(--border-emphasis\)/);
+  expect(hover).toMatch(/[^-]color:\s*var\(--color-accent\)/);
+});
+
+it('a refused secondary button keeps its resting border under the pointer', () => {
+  expect(
+    rule(
+      'src/components/styles/button.module.css',
+      ':where(.station-btn.secondary):disabled:hover'
+    )
+  ).toMatch(/border-color:\s*rgba\(var\(--chrome-rgb\), 0\.5\)/);
+});
+
+it('the achievements and settings buttons take the accent border on hover', () => {
+  expect(
+    rule(
+      'src/features/navigation/CameraControls.module.css',
+      '.camera-controls-toggle:hover'
+    )
+  ).toMatch(/border-color:\s*var\(--border-emphasis\)/);
+});

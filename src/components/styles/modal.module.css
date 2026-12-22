@@ -73,6 +73,8 @@
 
 :where(.modal-cancel):hover {
   background-color: rgba(var(--chrome-rgb), 0.1);
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 :where(.modal-cancel):focus {

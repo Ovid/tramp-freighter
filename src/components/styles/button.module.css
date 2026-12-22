@@ -30,7 +30,8 @@
 
 :where(.station-btn.secondary):hover {
   background-color: rgba(var(--chrome-rgb), 0.2);
-  color: var(--color-text);
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 /* Without these a refused button looked and hovered like a live one */
@@ -47,6 +48,7 @@
 
 :where(.station-btn.secondary):disabled:hover {
   background-color: transparent;
+  border-color: rgba(var(--chrome-rgb), 0.5);
 }
 
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */

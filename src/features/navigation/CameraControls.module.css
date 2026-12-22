@@ -34,7 +34,7 @@
 
 .achievements-toggle:hover,
 .camera-controls-toggle:hover {
-  background-color: #333333;
+  border-color: var(--border-emphasis);
 }
 
 /* Painted art, not a glyph: center it and let it fill most of the button */
