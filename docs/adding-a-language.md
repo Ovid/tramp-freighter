@@ -59,7 +59,7 @@ catalog.
 | NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" |
 | Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" |
 | Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` |
-| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, ¿ ¡, a no-break space before `%` |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
 sign, generated passenger names, the default ship name, and Dev Admin's labels.
