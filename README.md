@@ -10,6 +10,8 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 
 **The stars are real.** The map holds 135 actual stars in 99 systems within 20 light-years of Sol: Alpha Centauri, Barnard's Star, Tau Ceti, and more. You fly a 3D starmap of the neighborhood we'll actually explore someday.
 
+**Where you are matters.** Those systems belong to five regions, and each has one good it sells at a discount and one it pays a premium for. The Centauri Cluster is frontier farms, so grain is cheap. The Sol Sphere is crowded and has to eat, so haul it there. The Sirius Compact is wealthy and would like to live forever, so it overpays for medicine. The union yards of the Eridani Federation burn through tritium, and out in the Outer Reach, where things keep breaking, they want parts. So will you.
+
 **Every jump costs you something.** Fuel runs low. Your hull takes hits. Your engines wear out and your life support needs repairs. A good trade means nothing if you can't afford to fix the ship that carries it.
 
 **The people remember you.** Stations are full of characters with their own lives: a dock worker who might tip you off, a chaplain who listens, an information broker who sells what she knows, a gambler who always has an angle. Be decent to them and doors open. Cross them and they don't forget.
@@ -23,6 +25,7 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 ## What's In It
 
 - A 3D starmap of real nearby stars, connected by wormholes
+- Five regions, each with its own prices, its own welcome the first time you dock, and locals with opinions about the place
 - Commodity trading with shifting prices, economic events, and brokers who sell market tips
 - Ship systems that wear down — fuel, hull, engines, life support
 - Named NPCs with branching dialogue and relationships that grow (or sour) over time
