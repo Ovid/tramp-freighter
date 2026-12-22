@@ -73,7 +73,7 @@ const BY_PLAYER = after(['soy', 'estoy', 'estaba', 'seré', 'me siento']);
 // Words that can only describe the player when said to them. Le is the polite
 // object that has no gender: "me alegra verle", never "verlo" or "verla"
 const ADDRESS =
-  /(?<!\p{L})(?:(?<!la )bienvenid[oa]s?|(?:querid[oa]|mi) amig[oa]|verl[oa]|encontrarl[oa]|conocerl[oa]|ayudarl[oa]|(?:un|una|otro|otra) (?:comandante|comerciante|piloto|jugador|jugadora)|(?:cada|algún|ningún|buen) amig[oa])(?!\p{L})/giu;
+  /(?<!\p{L})(?:pasar (?:inadvertid|desapercibid)[oa]s?|(?<!la )bienvenid[oa]s?|(?:querid[oa]|mi) amig[oa]|verl[oa]|encontrarl[oa]|conocerl[oa]|ayudarl[oa]|(?:un|una|otro|otra) (?:comandante|comerciante|piloto|jugador|jugadora)|(?:cada|algún|ningún|buen) amig[oa])(?!\p{L})/giu;
 
 // A gendered noun as a form of address: "Sin problema, amigo."
 const VOCATIVE =
@@ -123,6 +123,7 @@ describe('Spanish never gives the player a gender', () => {
     expect(npc('Eres muy buena.')).toEqual(['Eres muy buena']);
     expect(npc('Bienvenido a bordo.')).toEqual(['Bienvenido']);
     expect(npc('Me alegra verlo.')).toEqual(['verlo']);
+    expect(player('Debería pasar inadvertido.')).toEqual(['pasar inadvertido']);
     expect(npc('Sin problema, amigo.')).toEqual([', amigo']);
     // The end of an option is the end of what the player reads
     expect(

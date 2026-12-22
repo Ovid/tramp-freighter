@@ -293,7 +293,7 @@ const ES = {
   'dialogue.whisper_sirius.authority_intel.needHelp':
     'Necesito toda la ayuda posible.',
   'dialogue.whisper_sirius.authority_intel.layLow':
-    'Quizá debería pasar inadvertido un tiempo, mejor.',
+    'Quizá me convenga más no llamar la atención por un tiempo.',
   'dialogue.whisper_sirius.outlaw_intel':
     '{register, select, tu {Las actividades de los forajidos… Tu historial limpio hace interesante esta petición. Las autoridades pagarían bien por algo así. Puedo darte detalles de rutas de contrabando y refugios piratas, pero piénsalo con cuidado: saber estas cosas cambia cómo te ven los demás.} other {Las actividades de los forajidos… Su historial limpio hace interesante esta petición. Las autoridades pagarían bien por algo así. Puedo darle detalles de rutas de contrabando y refugios piratas, pero piénselo con cuidado: saber estas cosas cambia cómo le ven los demás.}}',
   'dialogue.whisper_sirius.outlaw_intel.threats':
