@@ -21,7 +21,6 @@ const {
   RUMOR_MAX_HOPS,
   CHEAP_FUEL_FILL_TO,
   CHEAP_FUEL_PRICE_MULTIPLIER,
-  REGION_EVENT_BRIBE,
 } = NARRATIVE_EVENT_CONFIG;
 
 /**
@@ -84,11 +83,8 @@ function regionDockEvents() {
         'narrative.dock_region_sol_sphere.1',
       ],
       [
-        ['narrative.dock_region_sol_sphere.choice.forms', noEffect],
-        [
-          'narrative.dock_region_sol_sphere.choice.bribe',
-          { costs: { credits: REGION_EVENT_BRIBE }, rewards: { karma: -1 } },
-        ],
+        ['narrative.dock_region_sol_sphere.choice.forms', karma(1)],
+        ['narrative.dock_region_sol_sphere.choice.jump', karma(-1)],
       ]
     ),
     regionDock(

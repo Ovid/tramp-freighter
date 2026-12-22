@@ -69,11 +69,6 @@ export const NARRATIVE_EVENT_CONFIG = {
   // fraction of the local station price.
   CHEAP_FUEL_FILL_TO: 30,
   CHEAP_FUEL_PRICE_MULTIPLIER: 0.5,
-
-  // dock_region_sol_sphere: a bribe to skip the paperwork. Enough to sting a
-  // starting captain, too little to strand one; an unaffordable bribe takes
-  // what the player has, as any cost does.
-  REGION_EVENT_BRIBE: 150,
 };
 
 /**

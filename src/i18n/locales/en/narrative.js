@@ -60,11 +60,11 @@ export default {
   'narrative.dock_region_sol_sphere.0':
     'Sol Sphere customs. Every bay has a queue and every queue has a clipboard.',
   'narrative.dock_region_sol_sphere.1':
-    'An officer taps the form. "Berth permit, cargo declaration, hull attestation. Or we can skip ahead."',
+    'An officer taps the form. "Berth permit, cargo declaration, hull attestation. Unless it\'s an emergency?"',
   'narrative.dock_region_sol_sphere.choice.forms':
     'Fill in the forms and wait your turn.',
-  'narrative.dock_region_sol_sphere.choice.bribe':
-    'Slip the officer a bribe to skip the line.',
+  'narrative.dock_region_sol_sphere.choice.jump':
+    'Invent an emergency and jump the queue.',
   'narrative.dock_region_centauri_cluster.0':
     'The Centauri Cluster runs on harvest. A long table is set on the dock apron, loaded with fresh bread and tubers.',
   'narrative.dock_region_centauri_cluster.1':
