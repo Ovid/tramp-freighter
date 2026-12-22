@@ -63,7 +63,7 @@ const TO_PLAYER = after([
 // Formal Spanish usually drops usted, leaving a verb that fits anyone, so it
 // counts only where a sentence starts with it: "¿Está listo, comandante?"
 const TO_PLAYER_FORMAL = new RegExp(
-  String.raw`(?<=^\s*|[.!?…¿¡“:]\s*)(?:está|estaba|estará|será|parece|se ve|se siente|sigue|queda|quedó)${ADVERBS}\s+(?!buena gente)(\p{L}+)|(?<=¿\s*)es${ADVERBS}\s+(\p{L}+)`,
+  String.raw`(?<=^\s*|[.!?…¿¡“:—]\s*|\*\s+)(?:está|estaba|estará|será|parece|se ve|se siente|sigue|queda|quedó)${ADVERBS}\s+(?!buena gente)(\p{L}+)|(?<=¿\s*)es${ADVERBS}\s+(\p{L}+)`,
   'giu'
 );
 
@@ -131,6 +131,12 @@ describe('Spanish never gives the player a gender', () => {
     ).toEqual([', amigo']);
     // Formal speech usually drops usted
     expect(npc('¿Está listo, comandante?')).toEqual(['Está listo']);
+    // After a stage direction or a dash, but not inside one
+    expect(npc('*consulta los registros* Está listo, comandante.')).toEqual([
+      'Está listo',
+    ]);
+    expect(npc('Un momento —está listo.')).toEqual(['está listo']);
+    expect(npc('*está cansado* Pase.')).toEqual([]);
     expect(npc('¿Es nueva por aquí?')).toEqual(['Es nueva']);
     expect(npc('Habla con la comandante Vasquez.')).toEqual([
       'la comandante Vasquez',
