@@ -106,7 +106,7 @@ describe('catalogs', () => {
 
     it('types every file, so tsc names a misspelled key', () => {
       const dir = `src/i18n/locales/${lang}`;
-      const type = `/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst ${lang.toUpperCase()} = {`;
+      const type = `/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst ${lang.toUpperCase().replaceAll('-', '_')} = {`;
       const untyped = readdirSync(dir).filter(
         (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
       );
