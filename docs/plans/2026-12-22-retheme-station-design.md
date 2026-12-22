@@ -1,6 +1,6 @@
 # Retheme and station screen redesign
 
-Status: design agreed from a mock on 2026-12-22. Nothing is implemented.
+Status: design agreed from a mock on 2026-12-22 and implemented on the branch.
 Branch: `ovid/redesign`.
 
 ## Why
@@ -46,7 +46,7 @@ The mock is not exact in two ways:
 | Docked screen is opaque and full-window | The star sphere is hidden while docked and shown in orbit |
 | Undock is a labelled button | Replaces the `×`; click-outside-to-undock goes away on this screen |
 | Services with art get a thumbnail | Job Board, Trade, Refuel, Repairs, Info Broker, Upgrades use `scene/service_*` |
-| Finance, Cargo Manifest, Ship Status stay plain | They have no art; they sit below the services as outlined buttons |
+| Finance, Cargo Manifest, Ship Status stay plain | Superseded: they now have art and thumbnails like the other services |
 | Gauges are thin bars with the number beside them | Not text inside a fat coloured bar |
 | A healthy gauge is the text colour | Amber, then red, only for fair and poor. The mock's amber healthy gauges are wrong |
 | Sub-panels float over the docked screen | Trade, Refuel and the rest open through `PanelContainer` as today |
@@ -102,7 +102,7 @@ Desktop, three columns in one grid, max width 1500px:
 | --- | --- | --- |
 | HUD | 250px | Credits, debt, date, ship name, gauges, cargo, plus the rows the mock left out |
 | Place | fills the rest | Station name, then System and Distance from Sol on one line, then the art |
-| Menu | 360px | Undock and Star map (top right), People, Services, then the three plain buttons |
+| Menu | 360px | Undock and Star map (top right), People, Services (superseded: the three plain buttons became service rows) |
 
 - The art is square, `min(100%, 78vh)` wide, centred in its column.
 - People rows and service rows share one shape: a thumbnail, the name, and

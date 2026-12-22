@@ -17,7 +17,7 @@
 - Star colour is never changed; it stays spectral type.
 - The Outer Reach is not tinted. There are four tints, not five.
 - Lanes from the player's current star keep their fuel colours while the view is on.
-- The toggle is off at the start and is not saved.
+- The toggle is off at the start and is not saved. (Superseded: it is on in a new game and saved as the `regionsVisible` preference; see the spec.)
 - Numbers (colours, opacities) live in `src/game/render-config.js`, not in local object literals.
 - Player-facing text goes through the catalogs in `src/i18n/locales/{en,fr}/`; components use `useT()`.
 - No `vi.mock` of our own modules. Don't suppress `react-hooks/exhaustive-deps`.
@@ -284,7 +284,7 @@ git commit -m "feat(starmap): tint lanes by region, leaving fuel colours on the 
   - Catalog key `navigation.cameraControls.regions`: English `Regions`, French `Régions`.
   - `CameraControls` props: `cameraState: { boundaryVisible: boolean, regionsVisible: boolean }` and `onToggleRegions: () => void`.
   - Mobile toggle key `showRegions`.
-  - In `StarMapCanvas`: `const [regionsVisible, setRegionsVisible] = useState(false)`, which Task 5 reads.
+  - In `StarMapCanvas`: `const [regionsVisible, setRegionsVisible] = useState(false)`, which Task 5 reads. (Superseded: it reads the `regionsVisible` preference.)
 
 - [ ] **Step 1: Write the failing tests for the controls, one at a time**
 
