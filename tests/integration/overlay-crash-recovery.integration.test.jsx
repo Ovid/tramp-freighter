@@ -53,11 +53,15 @@ describe('a crash in an overlay', () => {
     crashTradePanel(game);
 
     fireEvent.click(screen.getByText('Trade'));
-    await screen.findByText(new RegExp(CRASH));
+    const message = (await screen.findByText(new RegExp(CRASH))).closest(
+      '.fallback'
+    );
     expect(screen.getByText('Refuel')).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: t('components.errorBoundary.close') })
+      within(message).getByRole('button', {
+        name: t('components.errorBoundary.close'),
+      })
     );
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
   });
@@ -71,5 +75,40 @@ describe('a crash in an overlay', () => {
     fireEvent.click(screen.getByText('Refuel'));
 
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
+  });
+
+  // jsdom has no WebGL, so the star map crashes in every test here, as it
+  // does for a player whose browser has none
+  describe('of the star map', () => {
+    const closeButtons = () =>
+      screen.queryAllByRole('button', {
+        name: t('components.errorBoundary.close'),
+      });
+
+    it('can be closed, and stays closed at the station', async () => {
+      await dockedGame();
+      expect(closeButtons()).toHaveLength(1);
+
+      fireEvent.click(closeButtons()[0]);
+      expect(
+        screen.queryByText(t('components.errorBoundary.heading'))
+      ).toBeNull();
+
+      fireEvent.click(screen.getByText('Star map'));
+      expect(
+        screen.queryByText(t('components.errorBoundary.heading'))
+      ).toBeNull();
+    });
+
+    it('leaves the connection list able to pick a system to jump to', async () => {
+      await dockedGame();
+      fireEvent.click(closeButtons()[0]);
+      fireEvent.click(screen.getByText('System Info'));
+
+      fireEvent.click(screen.getByRole('button', { name: /Alpha Centauri/ }));
+      expect(
+        screen.getByRole('heading', { name: /Alpha Centauri/ })
+      ).toBeInTheDocument();
+    });
   });
 });

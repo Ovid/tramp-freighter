@@ -139,6 +139,10 @@ export default function App({ devMode = false }) {
     })
   );
 
+  // The player closed the crashed map's message. Nothing resets this but a
+  // reload: a map that failed once would likely fail again.
+  const [mapClosed, setMapClosed] = useState(false);
+
   // Register setViewMode with the encounter orchestration hook
   useEffect(() => {
     registerSetViewMode(setViewMode);
@@ -414,6 +418,13 @@ export default function App({ devMode = false }) {
     setViewingSystemId(null);
   };
 
+  // With no map to select a star on, the system panel's connection list still
+  // has to open the next system, or the player could never jump again
+  const mapFreeMethods = {
+    selectStarById: handleSystemSelected,
+    deselectStar: handleSystemDeselected,
+  };
+
   /**
    * @param {boolean} keepSelection - If true, don't deselect star (used during jump)
    */
@@ -536,20 +547,24 @@ export default function App({ devMode = false }) {
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <MobileProvider isMobile={isMobile}>
-              <StarmapProvider value={starmapMethods}>
-                {/* Starmap is always rendered (z-index 0) */}
-                <ErrorBoundary>
-                  <StarMapCanvas
-                    ref={starmapRef}
-                    // On a phone the colony fills the screen as well
-                    hidden={stationCovers || (postCredits && isMobile)}
-                    onSystemSelected={handleSystemSelected}
-                    onSystemDeselected={handleSystemDeselected}
-                    onStarmapMethodsReady={(methods) => {
-                      setStarmapMethods(methods);
-                    }}
-                  />
-                </ErrorBoundary>
+              <StarmapProvider
+                value={mapClosed ? mapFreeMethods : starmapMethods}
+              >
+                {/* Starmap is always rendered (z-index 0), unless it crashed */}
+                {!mapClosed && (
+                  <ErrorBoundary onClose={() => setMapClosed(true)}>
+                    <StarMapCanvas
+                      ref={starmapRef}
+                      // On a phone the colony fills the screen as well
+                      hidden={stationCovers || (postCredits && isMobile)}
+                      onSystemSelected={handleSystemSelected}
+                      onSystemDeselected={handleSystemDeselected}
+                      onStarmapMethodsReady={(methods) => {
+                        setStarmapMethods(methods);
+                      }}
+                    />
+                  </ErrorBoundary>
+                )}
 
                 {/* HUD is always rendered */}
                 <nav aria-label={t('app.hudLabel')}>
