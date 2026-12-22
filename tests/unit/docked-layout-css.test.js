@@ -55,6 +55,10 @@ describe('docked screen and its map: nothing covers anything', () => {
     );
   });
 
+  it('the docked screen fills a window of any width', () => {
+    expect(rule(STATION, '.station-interface')).not.toMatch(/max-width/);
+  });
+
   it('a two-line station button grows instead of spilling', () => {
     const button = rule(
       read('src/components/styles/button.module.css'),

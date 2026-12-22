@@ -7,7 +7,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   gap: var(--panel-gap);
-  max-width: 1500px;
   /* Left: the HUD's column */
   padding: 20px 20px 20px
     calc(var(--hud-width, 320px) + 20px + var(--panel-gap));

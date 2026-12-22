@@ -96,7 +96,9 @@ move the accent to another hue from the art.
 
 ## Station screen layout
 
-Desktop, three columns in one grid, max width 1500px:
+Desktop, three columns in one grid, as wide as the window (the mock's 1500px
+limit was dropped: the HUD is pinned to the left edge, so a limit left the
+right of a wide screen empty):
 
 | Column | Width | Content |
 | --- | --- | --- |
