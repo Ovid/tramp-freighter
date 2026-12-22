@@ -681,3 +681,9 @@ Possible fix: add the full-knowledge bot to `make balance` as the measuring stic
 Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
 
 Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.
+
+## Every distress call shows "Unknown Emergency" as its type
+
+Found in the second review of `ovid/spanish` (2026-12-22). `buildDistressCall()` (`src/game/state/managers/distress.js`) always sends `type: 'civilian_distress'`, but the `danger.distress.callType` message has options only for `mechanical`, `medical`, `pirate`, `navigation`, and `general`, so every call falls to `other`, in every language. The five named types are never generated. The note about this in `docs/npcs.md` ("Inconsistencies Found") blames `formatCallType()`, which no longer exists.
+
+Possible fix: in every catalog, rename the unused `general` option to `civilian_distress` and drop the other four. Drop the `|| 'general'` fallback in `DistressCallPanel.jsx`. Then delete the note in `docs/npcs.md`, the sentence about it in "Distress calls always show the same fallback details" above, and entries `4ce957f8` and `b309a9d5` in `paad/code-reviews/backlog.md`.

@@ -547,3 +547,23 @@ Changed or merged:
 - **Merged:** Spec Compliance A F1 (82) and B F6 (70) gave S18.
 - **Merged:** Contract & Integration A F3 (78) and Spec Compliance A F2 (72) gave S19.
 - **Merged:** Language (fr) F1 (82) and F2 (80) gave S1.
+
+## ovid/spanish @ 08022596 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-spanish-2026-12-22-20-00-25-08022596.md`
+
+Rejected: none. All 17 raw findings held up against the code.
+
+Changed or merged:
+
+- **Moved out of scope:** Spec Compliance A F1 (62), `docs/npcs.md:549-558`. The note was already stale on main, and the branch only reworded and renumbered around it. It is OOSS2. The game fault it describes became OOSS1.
+- **Corrected:** Error Handling A F1 (76), `ShipNamingDialog.module.css:38-45`. Its `flex-shrink: 0` isn't needed, and the fix needs a class in the JSX. See S1.
+- **Corrected:** Logic & Correctness B F1 (68), `i18n-spanish-player-gender.test.js:65-68`. A bare `*` in the pattern would also flag narration that opens with "está". See S11.
+- **Corrected:** Spec Compliance B F1 (78), `es/trade.js:8-11` and `es/danger.js:209`. "MERCANCÍA RESTRINGIDA" is too wide for a badge, and as the label it would be read out twice with the tooltip. Its test row caught only the badges. `danger.warning.restrictedHeading` was added. See S2.
+- **Corrected:** Contract & Integration B F1 (85), `jobs.complete.disembarks`. Its texts were kept, but its optional test rule was dropped: widened to the other name placeholders, it gives five false hits. See S3.
+- **Corrected:** Contract & Integration B F2 (60), `jobs.board.passengerType` and `cargo.manifest.passengerType`. "Fortuna" became "Persona adinerada". See S4.
+- **Corrected:** Language (es) F1 (93), `dialogue.whisper_sirius.authority_intel.layLow`. The text now keeps "instead". See S5.
+- **Corrected:** Language (es) F2 (82), `navigation.starMap.label`. "acercar y alejar" went back to "acercar o alejar". See S6.
+- **Merged:** Spec Compliance B F1 (78) and Language (es) F6 (63) gave S2.
+- **Merged:** Contract & Integration B F1 (85) and Spec Compliance B F2 (74) gave S3.
+- **Merged:** Contract & Integration B F2 (60) and Language (es) F5 (66) gave S4.
