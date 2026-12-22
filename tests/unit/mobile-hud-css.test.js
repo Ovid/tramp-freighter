@@ -27,7 +27,8 @@ describe('Mobile HUD CSS', () => {
 
   it('should define severity color classes', () => {
     expect(css).toMatch(/\.mobile-hud-indicator\.critical/);
-    expect(css).toMatch(/\.mobile-hud-indicator\.warning/);
-    expect(css).toMatch(/\.mobile-hud-indicator\.ok/);
+    expect(css).toMatch(/\.mobile-hud-indicator\.poor/);
+    expect(css).toMatch(/\.mobile-hud-indicator\.fair/);
+    expect(css).toMatch(/\.mobile-hud-indicator\.good/);
   });
 });

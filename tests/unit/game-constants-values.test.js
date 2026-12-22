@@ -130,6 +130,9 @@ describe('Game constant values', () => {
   it.each([
     [100, 'good'],
     [75, 'good'],
+    // Shown as 75%, so it takes the colour of 75%
+    [74.6, 'good'],
+    [74.4, 'fair'],
     [74, 'fair'],
     [50, 'fair'],
     [49, 'poor'],

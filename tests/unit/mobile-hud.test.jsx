@@ -112,6 +112,26 @@ describe('MobileHUD', () => {
     expect(screen.queryByText('Debt:')).toBeNull();
   });
 
+  // The expanded HUD's gauges use the same four levels
+  it.each([
+    [80, 'good'],
+    [60, 'fair'],
+    [30, 'poor'],
+    [15, 'critical'],
+  ])(
+    'an engine at %i%% has the colour level of its gauge: %s',
+    (engine, level) => {
+      Object.assign(game.state.ship, {
+        fuel: 100,
+        hull: 100,
+        engine,
+        lifeSupport: 100,
+      });
+      renderMobileHUD();
+      expect(screen.getByText(new RegExp(`${engine}%`))).toHaveClass(level);
+    }
+  );
+
   describe('fuel chip with the Extended Fuel Tank', () => {
     const withFuel = (fuel, hull) => {
       Object.assign(game.state.ship, {
@@ -127,7 +147,7 @@ describe('MobileHUD', () => {
       withFuel(60, 70);
       renderMobileHUD();
       const chip = screen.getByText('Fuel 60');
-      expect(chip).toHaveClass('ok');
+      expect(chip).toHaveClass('fair');
     });
 
     it('ranks low fuel by units against hull', () => {

@@ -46,14 +46,18 @@
   margin-left: 8px;
 }
 
-.mobile-hud-indicator.ok {
-  color: var(--color-success);
+/* The gauges' levels and colours, from condition-bar.module.css */
+.mobile-hud-indicator.good {
+  color: var(--color-text);
 }
-.mobile-hud-indicator.warning {
-  color: var(--color-warning);
+.mobile-hud-indicator.fair {
+  color: var(--condition-fair);
+}
+.mobile-hud-indicator.poor {
+  color: var(--condition-poor);
 }
 .mobile-hud-indicator.critical {
-  color: var(--color-danger);
+  color: var(--condition-critical);
 }
 
 /* Mobile HUD — expanded overlay */
