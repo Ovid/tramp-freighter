@@ -40,7 +40,7 @@ const DYNAMIC = {
     'badge-tier-4',
   ],
   'src/features/hud/MobileHUD.module.css': ['ok', 'warning', 'critical'],
-  'src/features/hud/ShipStatus.module.css': [
+  'src/components/styles/condition-bar.module.css': [
     'good',
     'fair',
     'poor',

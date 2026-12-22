@@ -33,27 +33,10 @@
   overflow: hidden;
 }
 
-/* Healthy is the text colour: amber and red are kept for wear, so a full
-   gauge never reads as a warning. Overrides the shared bar's own colour. */
+/* The shared bar is laid out for text inside it; here it only fills */
 .gauge-fill {
   position: static;
   height: 100%;
-}
-
-.gauge-fill.good {
-  background-color: var(--color-text);
-}
-
-.gauge-fill.fair {
-  background-color: var(--condition-fair);
-}
-
-.gauge-fill.poor {
-  background-color: var(--condition-poor);
-}
-
-.gauge-fill.critical {
-  background-color: var(--condition-critical);
 }
 
 .fuel-bar {

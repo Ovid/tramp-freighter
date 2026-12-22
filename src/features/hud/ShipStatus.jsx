@@ -57,7 +57,7 @@ function Gauge({
       </div>
       <div className={styles.gaugeTrack}>
         <div
-          className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${styles[getConditionClass(percent)]}`}
+          className={`${barStyles.conditionBar} ${barClass} ${styles.gaugeFill} ${barStyles[getConditionClass(percent)]}`}
           style={{ width: `${percent}%` }}
         />
       </div>

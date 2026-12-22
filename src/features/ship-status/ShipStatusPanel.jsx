@@ -5,6 +5,7 @@ import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import conditionBarStyles from '@components/styles/condition-bar.module.css';
@@ -58,7 +59,7 @@ export function ShipStatusPanel({ onClose }) {
         <div className={styles.infoLabel}>{label}</div>
         <div className={styles.conditionBar}>
           <div
-            className={`${styles.conditionFill} ${fillClass}`}
+            className={`${styles.conditionFill} ${fillClass} ${conditionBarStyles[getConditionClass(value)]}`}
             style={{ width: `${value}%` }}
           >
             <span className={styles.conditionValue}>
