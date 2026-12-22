@@ -7,7 +7,7 @@
   height: auto;
   padding: 6px 12px;
   background-color: var(--bg-button);
-  color: var(--color-white);
+  color: var(--color-text);
   border: var(--button-border-width) solid var(--border-primary);
   border-radius: var(--button-border-radius);
   font-size: var(--font-size-xxlarge);

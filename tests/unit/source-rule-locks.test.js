@@ -486,12 +486,14 @@ describe('source rule locks', () => {
   });
 });
 
-/** Lines that hard-code the old interface green or a font family */
+/** Lines that hard-code the old interface green, a hover shade of it, or a font family */
 export function hardCodedTheme(text) {
   return text
     .split('\n')
     .flatMap((l, i) =>
-      /#00ff88|0x00ff88|rgba?\(0, ?255, ?136|Courier New/i.test(l)
+      /#00ff88|#00cc6a|#00dd77|#00cc66|#00ffaa|#33ffaa|0x00ff88|rgba?\(0, ?255, ?136|Courier New/i.test(
+        l
+      )
         ? [i + 1]
         : []
     );

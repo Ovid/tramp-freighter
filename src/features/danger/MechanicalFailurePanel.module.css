@@ -79,7 +79,7 @@
 }
 
 .type-value {
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: bold;
   font-size: 1.1em;
 }
@@ -168,7 +168,7 @@
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -262,7 +262,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -338,12 +338,12 @@
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
 .cost-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -363,7 +363,7 @@
 }
 
 .cost-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
@@ -443,7 +443,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -468,7 +468,7 @@
   border: var(--button-border-width) solid;
   border-radius: var(--button-border-radius);
   background: transparent;
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   font-weight: bold;
@@ -486,21 +486,21 @@
 }
 
 .failure-btn.primary:hover:not(:disabled) {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .failure-btn.primary:disabled {
   background-color: #666666;
-  color: #999999;
+  color: var(--color-muted);
   border-color: #666666;
   cursor: not-allowed;
 }
 
 .failure-btn.secondary {
   background-color: transparent;
-  color: var(--color-white);
+  color: var(--color-text);
   border-color: var(--color-white);
 }
 

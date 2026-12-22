@@ -5,20 +5,29 @@
   /* Color Palette */
   /* Interface chrome (headings, labels, borders, fills) is kept apart from
      success, so a theme can move one without the other */
-  --chrome-rgb: 0, 255, 136;
-  --success-rgb: 0, 255, 136;
-  --color-primary: #00ff88;
+  --chrome-rgb: 236, 229, 211;
+  --success-rgb: 158, 194, 124;
+  /* The palette is taken from the painted art: night sky, stone, lamp light */
+  --color-text: #ece5d3;
+  --color-muted: #a39c88;
+  /* Hover, focus and selection only; a healthy gauge is never amber, which
+     already means warning */
+  --color-accent: #e9a23b;
+  --color-line: rgba(var(--chrome-rgb), 0.16);
+  --color-primary: var(--color-text);
   --color-secondary: #ffaa00;
   --color-danger: #ff6b6b;
   --color-critical: #ff0000;
   --color-warning: #ffaa00;
-  --color-success: #00ff88;
+  --color-success: #9ec27c;
   --color-info: #88ff00;
   --color-white: #ffffff;
   --color-black: #000000;
 
   /* Background Colors */
-  --bg-panel: rgb(0, 0, 0);
+  --bg-page: #0a0e0b;
+  --bg-surface: #141912;
+  --bg-panel: #141912;
   --bg-section-primary: rgba(255, 0, 0, 0.05);
   --bg-section-secondary: rgba(255, 170, 0, 0.05);
   --bg-section-success: rgba(var(--success-rgb), 0.05);
@@ -27,15 +36,15 @@
   --bg-overlay-light: rgba(0, 0, 0, 0.2);
   --bg-overlay-dark: rgba(0, 0, 0, 0.4);
   --bg-overlay-darker: rgba(0, 0, 0, 0.5);
-  --bg-button: #222222;
+  --bg-button: #1c2219;
 
   /* Border Colors */
-  --border-primary: #00ff88;
+  --border-primary: var(--color-line);
   /* Borders and outlines of a hovered, focused or selected control */
-  --border-emphasis: #00ff88;
+  --border-emphasis: var(--color-accent);
   /* Solid fills: a primary button at rest, and any button under the pointer */
-  --fill-primary: #00ff88;
-  --fill-hover: #00ff88;
+  --fill-primary: var(--color-text);
+  --fill-hover: var(--color-accent);
   --border-secondary: #ffaa00;
   --border-danger: #ff6b6b;
   --border-critical: #ff0000;
@@ -53,7 +62,7 @@
   --panel-max-height: 85vh;
   --panel-padding: 20px;
   --panel-padding-small: 15px;
-  --panel-border-width: 3px;
+  --panel-border-width: 1px;
   --panel-border-radius: 8px;
 
   /* Section Spacing */
@@ -69,14 +78,14 @@
   --grid-gap-xlarge: 20px;
 
   /* Typography (rem units for browser text scaling) */
-  --font-size-small: 0.6875rem;
-  --font-size-normal: 0.75rem;
-  --font-size-medium: 0.8125rem;
-  --font-size-large: 0.875rem;
-  --font-size-xlarge: 1rem;
-  --font-size-xxlarge: 1.125rem;
-  --font-size-title: 1.375rem;
-  --font-family-mono: 'Courier New', monospace;
+  --font-size-small: 0.875rem;
+  --font-size-normal: 0.9375rem;
+  --font-size-medium: 1rem;
+  --font-size-large: 1.0625rem;
+  --font-size-xlarge: 1.125rem;
+  --font-size-xxlarge: 1.25rem;
+  --font-size-title: 1.5rem;
+  --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Button Dimensions */
   --button-padding: 12px 24px;
@@ -112,45 +121,45 @@
   --z-hud-expanded: 40;
 
   /* Shadows and Effects */
-  --shadow-glow-primary: 0 0 10px rgba(var(--chrome-rgb), 0.5);
-  --shadow-glow-secondary: 0 0 10px rgba(255, 170, 0, 0.5);
-  --shadow-glow-danger: 0 0 10px rgba(255, 107, 107, 0.5);
-  --shadow-glow-critical: 0 0 10px rgba(255, 0, 0, 0.5);
-  --shadow-text-primary: 0 0 10px rgba(255, 0, 0, 0.5);
-  --shadow-text-secondary: 0 0 10px rgba(255, 170, 0, 0.5);
-  --shadow-text-critical: 0 0 5px #ff0000;
+  --shadow-glow-primary: none;
+  --shadow-glow-secondary: none;
+  --shadow-glow-danger: none;
+  --shadow-glow-critical: none;
+  --shadow-text-primary: none;
+  --shadow-text-secondary: none;
+  --shadow-text-critical: none;
 
   /* Condition Status Colors */
-  --condition-good: #00ff88;
+  --condition-good: var(--color-success);
   --condition-fair: #ffaa00;
   --condition-poor: #ff6b6b;
   --condition-critical: #ff0000;
 
   /* Threat Level Colors */
-  --threat-weak: #00ff88;
+  --threat-weak: var(--color-success);
   --threat-moderate: #ffaa00;
   --threat-strong: #ff6b6b;
   --threat-dangerous: #ff0000;
 
   /* Intensity Colors */
-  --intensity-light: #00ff88;
+  --intensity-light: var(--color-success);
   --intensity-moderate: #ffaa00;
   --intensity-heavy: #ff6b6b;
   --intensity-intense: #ff0000;
 
   /* Risk Level Colors */
-  --risk-minimal: #00ff88;
+  --risk-minimal: var(--color-success);
   --risk-low: #88ff00;
   --risk-moderate: #ffaa00;
   --risk-high: #ff6b6b;
 
   /* Zone Classification Colors */
-  --zone-safe: #00ff88;
+  --zone-safe: var(--color-success);
   --zone-contested: #ffaa00;
   --zone-dangerous: #ff6b6b;
 
   /* Reputation Tier Colors */
-  --rep-trusted: #00ff88;
+  --rep-trusted: var(--color-success);
   --rep-friendly: #88ff00;
   --rep-warm: #ffaa00;
   --rep-neutral: #ffffff;

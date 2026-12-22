@@ -86,8 +86,8 @@
 }
 
 :where(.modal-confirm):hover {
-  background-color: #00dd77;
-  border-color: #00dd77;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 /* After :hover so a disabled button doesn't light up under the cursor */

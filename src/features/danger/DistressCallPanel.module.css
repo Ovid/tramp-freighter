@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -46,7 +46,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .distress-content {
@@ -94,7 +94,7 @@
 }
 
 .signal-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
@@ -116,7 +116,7 @@
 }
 
 .type-value {
-  color: var(--color-white);
+  color: var(--color-text);
   font-weight: bold;
   font-size: 1.1em;
 }
@@ -137,7 +137,7 @@
 }
 
 .message-text {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   line-height: 1.4;
   padding: var(--grid-gap-small);
@@ -169,7 +169,7 @@
 }
 
 .analysis-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
 }
 
@@ -196,7 +196,7 @@
 }
 
 .resource-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-normal);
 }
@@ -232,7 +232,7 @@
 }
 
 .resource-value.neutral {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .resource-value.bad {
@@ -275,7 +275,7 @@
 }
 
 .rep-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-size: var(--font-size-normal);
   font-weight: bold;
 }
@@ -361,7 +361,7 @@
 }
 
 .choice-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -462,7 +462,7 @@
 }
 
 .reward-value.neutral {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .choice-restriction {
@@ -491,7 +491,7 @@
 .warning-text {
   text-align: center;
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -522,14 +522,14 @@
 }
 
 .distress-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .distress-btn.secondary {
   background-color: transparent;
-  color: var(--color-white);
+  color: var(--color-text);
   border-color: var(--color-white);
 }
 

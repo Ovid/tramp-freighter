@@ -29,7 +29,7 @@
 .achievement-name {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .achievement-name.unlocked {
@@ -97,5 +97,4 @@
 
 .badge-tier-4 {
   border-color: var(--color-success);
-  box-shadow: 0 0 8px var(--color-success);
 }

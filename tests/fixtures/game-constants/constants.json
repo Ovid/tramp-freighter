@@ -591,8 +591,8 @@
   },
   "LABEL_CONFIG": {
     "maxFontSize": 18,
-    "fontFamily": "'Courier New', monospace",
-    "color": "#00FF88",
+    "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+    "color": "#ece5d3",
     "maxOpacity": 1,
     "minOpacity": 0.15,
     "nearDistance": 450,
@@ -603,7 +603,7 @@
     "lineHeight": 1.4,
     "paddingX": 20,
     "paddingY": 10,
-    "glowBlur": 10
+    "glowBlur": 0
   },
   "MISSION_CARGO_TYPES": {
     "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],
@@ -1043,7 +1043,7 @@
     "CORE_SYSTEM_RESTRICTED": ["parts"]
   },
   "RETICLE_TEXTURE_CONFIG": {
-    "color": "#00FF88",
+    "color": "#ffffff",
     "size": 256,
     "radius": 80,
     "lineWidth": 3,
@@ -1349,10 +1349,10 @@
     "pulseSpeed": 2,
     "selectionRingPulseSpeed": 3,
     "selectionColor": 16776960,
-    "currentSystemColor": 65416,
-    "sectorBoundaryColor": 65416,
+    "currentSystemColor": 15311419,
+    "sectorBoundaryColor": 15525331,
     "defaultStarColor": 16777215,
-    "sceneBackground": 0,
+    "sceneBackground": 658955,
     "ambientLightColor": 4210752,
     "directionalLightColor": 16777215,
     "selectionRingScaleAmplitude": 0.08,

@@ -14,7 +14,7 @@ describe('useT', () => {
     render(<Subtitle />);
     act(() => setLocale('fr'));
     expect(
-      screen.getByText('Simulation commerciale du secteur Sol')
+      screen.getByText('Un vieux cargo, une montagne de dettes et les étoiles autour de Sol')
     ).toBeInTheDocument();
   });
 });

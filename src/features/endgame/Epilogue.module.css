@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   background: black;
-  color: var(--color-white);
+  color: var(--color-text);
   z-index: var(--z-modal);
   overflow-y: auto;
 }

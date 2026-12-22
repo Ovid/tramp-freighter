@@ -11,7 +11,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   overflow-y: auto;
@@ -42,7 +42,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .ship-status-section {
@@ -86,7 +86,7 @@
 }
 
 .info-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
@@ -123,7 +123,7 @@
 }
 
 .quirk-description {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   line-height: 1.5;
   margin-bottom: 8px;

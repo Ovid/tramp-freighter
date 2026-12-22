@@ -7,7 +7,7 @@
     padding: 0;
     box-sizing: border-box;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-primary) rgba(var(--chrome-rgb), 0.1);
+    scrollbar-color: var(--color-muted) rgba(var(--chrome-rgb), 0.1);
   }
 }
 
@@ -23,18 +23,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--fill-primary);
+  background: var(--color-muted);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #33ffaa;
+  background: var(--fill-hover);
 }
 
 body {
   font-family: var(--font-family-mono);
-  background-color: var(--color-black);
-  color: var(--color-white);
+  background-color: var(--bg-page);
+  color: var(--color-text);
   overflow: hidden;
 }
 

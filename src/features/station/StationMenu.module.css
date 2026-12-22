@@ -9,7 +9,7 @@
   background-color: rgba(0, 0, 0, 0.95);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   max-height: calc(100vh - 40px);
@@ -62,7 +62,7 @@
 }
 
 .close-btn:hover {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .station-info {
@@ -80,7 +80,7 @@
 }
 
 .station-info .label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 

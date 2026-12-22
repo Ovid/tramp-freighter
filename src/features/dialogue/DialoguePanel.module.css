@@ -11,7 +11,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   overflow-y: auto;
@@ -24,7 +24,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 /* Dialogue Header - NPC Info and Reputation Tier */
@@ -44,7 +44,7 @@
 
 .dialogue-header .npc-info {
   display: flex;
-  color: #ffffff;
+  color: var(--color-text);
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
@@ -87,7 +87,7 @@
 .reputation-tier.tier-neutral {
   background-color: rgba(255, 255, 255, 0.2);
   border: 1px solid #ffffff;
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .reputation-tier.tier-warm {
@@ -165,7 +165,7 @@
 }
 
 .dialogue-text p {
-  color: #ffffff;
+  color: var(--color-text);
   line-height: 1.6;
   font-size: var(--font-size-large);
   margin: 0;
@@ -198,7 +198,7 @@
   background-color: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 5px;
-  color: #ffffff;
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   cursor: pointer;
@@ -210,7 +210,7 @@
 .choice-btn:hover {
   background-color: rgba(var(--chrome-rgb), 0.1);
   border-color: var(--border-emphasis);
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .choice-btn:active {

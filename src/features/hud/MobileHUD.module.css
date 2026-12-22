@@ -36,7 +36,7 @@
 
 .mobile-hud-credits {
   flex: 0 0 auto;
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .mobile-hud-resources {

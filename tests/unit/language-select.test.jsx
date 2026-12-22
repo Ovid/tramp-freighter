@@ -107,7 +107,7 @@ describe('LanguageSelect', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(screen.getByText('Nouvelle partie')).toBeInTheDocument();
     expect(
-      screen.getByText('Simulation commerciale du secteur Sol')
+      screen.getByText('Un vieux cargo, une montagne de dettes et les étoiles autour de Sol')
     ).toBeInTheDocument();
   });
 });

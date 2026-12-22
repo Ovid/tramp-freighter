@@ -26,7 +26,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .cargo-manifest-content {
@@ -50,11 +50,11 @@
   margin-bottom: 12px;
   text-align: center;
   font-size: var(--font-size-large);
-  color: #cccccc;
+  color: var(--color-muted);
 }
 
 .cargo-capacity-display .capacity-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   margin-right: 8px;
 }
@@ -107,12 +107,12 @@
 .cargo-manifest-detail {
   display: flex;
   justify-content: space-between;
-  color: #cccccc;
+  color: var(--color-muted);
   font-size: var(--font-size-large);
 }
 
 .cargo-manifest-detail .detail-label {
-  color: #aaaaaa;
+  color: var(--color-muted);
 }
 
 .cargo-manifest-detail .detail-value {
@@ -136,7 +136,7 @@
 }
 
 .cargo-manifest-total .total-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-size: var(--font-size-xlarge);
   font-weight: bold;
 }
@@ -177,7 +177,7 @@
 
 .action-btn.secondary:hover:not(:disabled) {
   background-color: rgba(var(--chrome-rgb), 0.2);
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .cargo-manifest-item .action-btn {
@@ -195,7 +195,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  color: #cccccc;
+  color: var(--color-muted);
 }
 
 .jettison-confirm input {

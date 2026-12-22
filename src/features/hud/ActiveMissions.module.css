@@ -20,7 +20,7 @@
 }
 
 .mission-hud-title {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-small);
   margin-bottom: 2px;
 }

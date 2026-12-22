@@ -23,11 +23,11 @@
 }
 
 :where(.hud-label) {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
 :where(.hud-value) {
-  color: var(--color-white);
+  color: var(--color-text);
   text-align: right;
 }

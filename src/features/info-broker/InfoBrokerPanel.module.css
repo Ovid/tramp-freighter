@@ -11,7 +11,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   overflow-y: auto;
@@ -38,7 +38,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .info-broker-content {
@@ -120,7 +120,7 @@
 }
 
 .intelligence-cost {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   font-weight: bold;
   min-width: 60px;

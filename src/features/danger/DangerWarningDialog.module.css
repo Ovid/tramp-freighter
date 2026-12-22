@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -39,7 +39,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .warning-content {
@@ -70,7 +70,7 @@
 .destination-name {
   font-size: var(--font-size-xxlarge);
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   text-align: center;
   padding: 8px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -85,7 +85,7 @@
 }
 
 .classification-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -164,7 +164,7 @@
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.5);
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -310,14 +310,13 @@
 }
 
 .warning-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .warning-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--color-text);
   border-color: #ffffff;
 }
 

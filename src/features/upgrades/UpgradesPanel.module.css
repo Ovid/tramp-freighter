@@ -26,7 +26,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .upgrades-content {
@@ -100,13 +100,13 @@
 }
 
 .upgrade-cost {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-xlarge);
   font-weight: bold;
 }
 
 .upgrade-description {
-  color: #cccccc;
+  color: var(--color-muted);
   margin-bottom: 12px;
   font-size: var(--font-size-large);
   line-height: 1.4;
@@ -117,7 +117,7 @@
 }
 
 .upgrade-effects-label {
-  color: #aaaaaa;
+  color: var(--color-muted);
   font-size: var(--font-size-medium);
   margin-bottom: 6px;
 }
@@ -182,7 +182,7 @@
 
 .upgrade-purchase-btn:hover:not(:disabled) {
   background: rgba(var(--chrome-rgb), 0.3);
-  border-color: #00ffaa;
+  border-color: var(--border-emphasis);
 }
 
 .upgrade-purchase-btn:disabled {
@@ -234,7 +234,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 6px 0;
-  color: #cccccc;
+  color: var(--color-muted);
 }
 
 .upgrade-cost-display .cost-row.total-row {
@@ -245,7 +245,7 @@
 }
 
 .upgrade-cost-display .cost-label {
-  color: #aaaaaa;
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }

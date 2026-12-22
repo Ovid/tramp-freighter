@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .item-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
@@ -233,7 +233,7 @@
 }
 
 .hidden-count {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -256,7 +256,7 @@
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.5);
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -283,7 +283,7 @@
 }
 
 .summary-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
@@ -371,7 +371,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -436,19 +436,19 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
 .cost-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -473,7 +473,7 @@
 }
 
 .cost-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
@@ -481,7 +481,7 @@
 .warning-text {
   text-align: center;
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 

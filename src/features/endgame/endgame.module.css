@@ -17,7 +17,6 @@
   font-family: var(--font-family-mono);
   text-transform: uppercase;
   letter-spacing: 3px;
-  text-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.4);
 }
 
 .endgame-panel p {

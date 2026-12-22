@@ -61,10 +61,10 @@ export const VISUAL_CONFIG = {
   pulseSpeed: 2.0,
   selectionRingPulseSpeed: 3.0,
   selectionColor: 0xffff00,
-  currentSystemColor: 0x00ff88,
-  sectorBoundaryColor: 0x00ff88,
+  currentSystemColor: 0xe9a23b,
+  sectorBoundaryColor: 0xece5d3,
   defaultStarColor: 0xffffff,
-  sceneBackground: 0x000000,
+  sceneBackground: 0x0a0e0b,
   ambientLightColor: 0x404040,
   directionalLightColor: 0xffffff,
   // Selection ring animation parameters
@@ -138,8 +138,8 @@ export const VISUAL_CONFIG = {
  */
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
-  fontFamily: "'Courier New', monospace",
-  color: '#00FF88', // text and its glow
+  fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+  color: '#ece5d3', // text and its glow
   maxOpacity: 1.0,
   minOpacity: 0.15,
   // The fade band spans the overview (initialCameraDistance ± the ~280-unit
@@ -152,7 +152,7 @@ export const LABEL_CONFIG = {
   lineHeight: 1.4, // canvas text height as a multiple of font size
   paddingX: 20, // canvas px around the text, so the glow isn't clipped
   paddingY: 10,
-  glowBlur: 10,
+  glowBlur: 0,
 };
 
 /**
@@ -173,7 +173,8 @@ export const STAR_TEXTURE_CONFIG = {
 };
 
 export const RETICLE_TEXTURE_CONFIG = {
-  color: '#00FF88',
+  // White, so the material's colour is the colour drawn
+  color: '#ffffff',
   size: 256,
   radius: 80,
   lineWidth: 3,

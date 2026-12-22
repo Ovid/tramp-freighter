@@ -50,7 +50,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-system-panel);
   overflow-y: auto;
@@ -97,7 +97,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .system-panel-content {
@@ -127,12 +127,12 @@
 }
 
 .system-property .label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
 .system-property .value {
-  color: #ffffff;
+  color: var(--color-text);
   text-align: right;
 }
 
@@ -147,7 +147,7 @@
 .region-text {
   flex-basis: 100%;
   text-align: left;
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 /* Right-aligned like the other property values */
@@ -179,12 +179,12 @@
 }
 
 .jump-info-row .label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
 .jump-info-row .value {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .restricted-good {
@@ -214,7 +214,7 @@
 }
 
 .event-description {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-large);
   line-height: 1.4;
 }
@@ -274,7 +274,7 @@
 }
 
 .connection-details {
-  color: #aaa;
+  color: var(--color-muted);
   font-size: var(--font-size-large);
 }
 
@@ -323,7 +323,7 @@
 .jump-btn:hover:not(:disabled) {
   background-color: rgba(var(--chrome-rgb), 0.2);
   border-color: #ffffff;
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .jump-btn:disabled {

@@ -7,7 +7,7 @@
   max-width: 600px;
   margin: 40px auto 0;
   background-color: #1a1a1a;
-  color: var(--color-white);
+  color: var(--color-text);
   border-radius: 8px;
 }
 
@@ -37,13 +37,13 @@
 
 .stack-summary {
   cursor: pointer;
-  color: #aaa;
+  color: var(--color-muted);
 }
 
 .stack-trace {
   margin-top: 10px;
   font-size: var(--font-size-normal);
-  color: #ccc;
+  color: var(--color-muted);
 }
 
 .reload {
@@ -51,7 +51,7 @@
   font-size: var(--font-size-xlarge);
   cursor: pointer;
   background-color: #4a9eff;
-  color: var(--color-white);
+  color: var(--color-text);
   border: none;
   border-radius: 4px;
 }

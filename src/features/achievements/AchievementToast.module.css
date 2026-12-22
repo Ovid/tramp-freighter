@@ -23,7 +23,7 @@
 }
 
 .achievement-toast-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -59,7 +59,6 @@
 
 .badge-tier-4 {
   border-color: var(--color-success);
-  box-shadow: 0 0 8px var(--color-success);
 }
 
 @keyframes toast-slide-in {

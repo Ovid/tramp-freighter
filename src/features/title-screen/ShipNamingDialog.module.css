@@ -1,5 +1,5 @@
 .modal-description {
-  color: #cccccc;
+  color: var(--color-muted);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
   margin: 0 0 var(--section-gap) 0;
@@ -21,13 +21,13 @@
   background-color: #0a0a0a;
   border: var(--button-border-width) solid var(--border-primary);
   border-radius: var(--button-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   box-sizing: border-box;
 }
 
 .ship-name-input:focus {
   outline: 2px solid transparent;
-  border-color: #00dd77;
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
@@ -42,7 +42,7 @@
 }
 
 .suggestions-label {
-  color: #aaaaaa;
+  color: var(--color-muted);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-small);
   margin: 0;
@@ -70,8 +70,8 @@
 
 .suggestion-btn:hover {
   background-color: rgba(var(--chrome-rgb), 0.1);
-  border-color: #00dd77;
-  color: #00dd77;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .suggestion-btn:focus {

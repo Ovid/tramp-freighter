@@ -11,7 +11,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   overflow-y: auto;
@@ -44,7 +44,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .repair-content {
@@ -80,13 +80,13 @@
 }
 
 .panel .condition-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
 .panel .condition-value {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-medium);
 }
 
@@ -179,8 +179,8 @@
 }
 
 .repair-all-btn:hover:not(:disabled) {
-  background-color: #00cc66;
-  border-color: #00cc66;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   transform: scale(1.02);
 }
 
@@ -243,7 +243,7 @@
 }
 
 .free-repair-details .repair-amount {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .free-repair-details .no-damage {
@@ -265,8 +265,8 @@
 }
 
 .free-repair-btn:hover:not(:disabled) {
-  background-color: #00cc66;
-  border-color: #00cc66;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   transform: scale(1.05);
 }
 
@@ -305,7 +305,7 @@
 }
 
 .npc-info {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -337,7 +337,7 @@
 
 .tier-requirements li {
   margin-bottom: 4px;
-  color: #cccccc;
+  color: var(--color-muted);
   font-size: var(--font-size-small);
 }
 
@@ -397,7 +397,7 @@
 }
 
 .donor-row label {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   white-space: nowrap;
 }

@@ -31,7 +31,7 @@
 }
 
 .modal-close:hover {
-  color: #00dd77;
+  color: var(--color-accent);
 }
 
 .modal-close:focus {
@@ -40,7 +40,7 @@
 }
 
 .modal-message {
-  color: var(--color-white);
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xlarge);
   line-height: 1.5;

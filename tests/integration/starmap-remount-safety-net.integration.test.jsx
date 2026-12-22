@@ -119,7 +119,7 @@ describe('Star map remount safety net', () => {
   // owns the selection state
   it('selection shows on the scene and a remounted map selects on its own scene only', async () => {
     const SELECTION_COLOR = 0xffff00;
-    const CURRENT_SYSTEM_COLOR = 0x00ff88;
+    const CURRENT_SYSTEM_COLOR = 0xe9a23b;
     const game = createRealGame();
     const currentId = game.getPlayer().currentSystem;
     const otherId = STAR_DATA.find((s) => s.id !== currentId).id;

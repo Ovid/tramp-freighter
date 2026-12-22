@@ -74,7 +74,7 @@
   margin: 4px;
   padding: 4px 8px;
   background: rgba(0, 0, 0, 0.6);
-  color: var(--color-white);
+  color: var(--color-text);
   border: 1px solid var(--border-primary);
   border-radius: 4px;
   font-family: inherit;
@@ -106,7 +106,7 @@
 .custom-select-option:hover,
 .custom-select-option.focused {
   background: rgba(var(--chrome-rgb), 0.15);
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .custom-select-option.selected {

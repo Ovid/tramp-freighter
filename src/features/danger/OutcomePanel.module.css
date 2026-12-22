@@ -26,7 +26,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -43,7 +43,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .outcome-content {
@@ -84,7 +84,7 @@
 }
 
 .encounter-type {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -132,7 +132,7 @@
 }
 
 .choice-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -375,14 +375,13 @@
 }
 
 .outcome-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .outcome-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--color-text);
   border-color: #ffffff;
 }
 

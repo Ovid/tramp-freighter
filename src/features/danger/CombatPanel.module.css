@@ -36,7 +36,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .combat-content {
@@ -73,7 +73,7 @@
 }
 
 .flee-failed-body p {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   margin: 0;
 }
@@ -116,7 +116,7 @@
 }
 
 .threat-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .combat-description {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -239,7 +239,7 @@
 }
 
 .modifier-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-large);
 }
@@ -297,7 +297,6 @@
 .combat-option.selected {
   border-color: var(--border-emphasis);
   background-color: rgba(var(--chrome-rgb), 0.1);
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.3);
 }
 
 .option-header {
@@ -310,7 +309,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -475,7 +474,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -513,14 +512,13 @@
 }
 
 .combat-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .combat-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--color-text);
   border-color: #ffffff;
 }
 

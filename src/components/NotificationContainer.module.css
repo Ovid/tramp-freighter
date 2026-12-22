@@ -24,7 +24,7 @@
   /* hud.css's older .notification rule also reached these; its margin,
      text colour and shadow were never overridden, so they stay */
   margin-bottom: 10px;
-  color: #ffffff;
+  color: var(--color-text);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
 }
 

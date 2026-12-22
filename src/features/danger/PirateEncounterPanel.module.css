@@ -39,7 +39,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .encounter-content {
@@ -74,7 +74,7 @@
 }
 
 .threat-label {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
@@ -102,7 +102,7 @@
 }
 
 .pirate-description {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -136,7 +136,7 @@
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -247,7 +247,6 @@
 .tactical-option.selected {
   border-color: var(--border-emphasis);
   background-color: rgba(var(--chrome-rgb), 0.1);
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.3);
 }
 
 .option-header {
@@ -260,7 +259,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -297,7 +296,7 @@
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -365,14 +364,13 @@
 }
 
 .encounter-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(var(--chrome-rgb), 0.5);
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
 }
 
 .encounter-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--color-text);
   border-color: #ffffff;
 }
 

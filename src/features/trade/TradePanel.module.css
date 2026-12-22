@@ -11,7 +11,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
   overflow-y: auto;
@@ -38,7 +38,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .trade-event {
@@ -87,7 +87,7 @@
 }
 
 .good-price {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-medium);
   margin-top: 3px;
 }
@@ -175,22 +175,22 @@
   margin-bottom: 12px;
   font-size: var(--font-size-large);
   text-align: center;
-  color: #cccccc;
+  color: var(--color-muted);
 }
 
 .cargo-capacity-display .capacity-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   margin-right: 8px;
 }
 
 .cargo-capacity-display .cargo-used {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
 }
 
 .cargo-capacity-display .cargo-capacity {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .cargo-capacity-display .cargo-remaining {
@@ -242,7 +242,7 @@
 }
 
 .stack-details {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
   margin-top: 3px;
 }
@@ -261,7 +261,7 @@
 }
 
 .stack-profit.neutral {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .stack-actions {

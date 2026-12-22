@@ -29,7 +29,7 @@
 
 .panel h4 {
   margin-bottom: var(--grid-gap-small);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
 }
 
@@ -39,7 +39,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .negotiation-content {
@@ -83,7 +83,7 @@
 }
 
 .demand-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -133,7 +133,7 @@
 
 .status-label {
   font-size: var(--font-size-normal);
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .status-value.good {
-  color: #88ff88;
+  color: var(--color-success);
 }
 
 .status-value.neutral {
@@ -229,7 +229,6 @@
 .negotiation-option.conditional.selected {
   border-color: var(--color-success);
   background-color: rgba(var(--success-rgb), 0.1);
-  box-shadow: 0 0 10px rgba(var(--success-rgb), 0.3);
 }
 
 .option-header {
@@ -242,7 +241,7 @@
 }
 
 .option-name {
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
@@ -263,7 +262,7 @@
 }
 
 .option-dialogue {
-  color: #ffffff;
+  color: var(--color-text);
   font-style: italic;
   margin-bottom: 12px;
   padding: 10px;
@@ -310,7 +309,7 @@
 
 .prob-label {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
 }
 
@@ -375,7 +374,7 @@
 }
 
 .panel .condition-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-size: var(--font-size-small);
   font-weight: bold;
 }
@@ -425,7 +424,7 @@
 .outcome-label {
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--color-text);
   font-weight: bold;
   min-width: 70px;
 }
@@ -465,14 +464,14 @@
 }
 
 .negotiation-btn.primary:hover {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
+  background-color: var(--fill-hover);
+  border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .negotiation-btn.secondary {
   background-color: transparent;
-  color: #ffffff;
+  color: var(--color-text);
   border-color: #ffffff;
 }
 

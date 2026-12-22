@@ -10,7 +10,7 @@
   background-color: var(--bg-panel);
   border: var(--panel-border-width) solid var(--border-primary);
   border-radius: var(--panel-border-radius);
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: var(--font-size-large);
   z-index: var(--z-panel);
 }
@@ -36,7 +36,7 @@
 }
 
 .close-btn:hover {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .refuel-content {
@@ -60,12 +60,12 @@
 }
 
 .refuel-status .label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
 }
 
 .refuel-status .value {
-  color: var(--color-white);
+  color: var(--color-text);
 }
 
 .refuel-controls {
@@ -82,7 +82,7 @@
 }
 
 .refuel-input-group label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   min-width: 100px;
   flex-shrink: 0;
@@ -136,13 +136,13 @@
 }
 
 .cost-label {
-  color: var(--color-primary);
+  color: var(--color-muted);
   font-weight: bold;
   font-size: var(--font-size-xlarge);
 }
 
 .cost-value {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }

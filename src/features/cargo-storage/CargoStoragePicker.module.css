@@ -37,7 +37,7 @@
 }
 
 .stack-details {
-  color: #ffffff;
+  color: var(--color-text);
   font-size: var(--font-size-normal);
   margin-top: 3px;
 }
