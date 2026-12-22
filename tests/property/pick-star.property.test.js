@@ -10,7 +10,7 @@ const MIN_RADIUS_PX = 12;
 
 function star(id, x, y, z, size = 0.001) {
   return {
-    data: { id },
+    data: { id, r: id % 2 },
     position: new THREE.Vector3(x, y, z),
     sprite: { scale: new THREE.Vector3(size, size, 1) },
   };

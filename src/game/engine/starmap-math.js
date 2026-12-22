@@ -121,11 +121,12 @@ const _ndc = new THREE.Vector3();
 /**
  * Screen-space star picking. A star is hit within max(minRadiusPx, its
  * apparent radius); the closest hit on screen wins, so a big near star
- * can't block a distant one beside it.
+ * can't block a distant one beside it. But a reachable star within
+ * minRadiusPx beats any unreachable one, as its label does (declutterLabels).
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
  *
- * @template {{position: THREE.Vector3, sprite: THREE.Sprite}} S
+ * @template {{data: {r: number}, position: THREE.Vector3, sprite: THREE.Sprite}} S
  * @param {{x: number, y: number, width: number, height: number,
  *   camera: THREE.PerspectiveCamera, stars: S[], minRadiusPx?: number}} args
  * @returns {S|null} The star hit, or null
@@ -144,6 +145,7 @@ export function pickStar({
   /** @type {S|null} */
   let best = null;
   let bestDistance = Infinity;
+  let bestPreferred = false;
 
   for (const s of stars) {
     _view.copy(s.position).applyMatrix4(camera.matrixWorldInverse);
@@ -157,12 +159,13 @@ export function pickStar({
       (s.sprite.scale.y / 2 / (depth * tanHalfFov)) * (height / 2);
     const distance = Math.hypot(x - sx, y - sy);
 
-    if (
-      distance <= Math.max(minRadiusPx, apparentRadius) &&
-      distance < bestDistance
-    ) {
+    if (distance > Math.max(minRadiusPx, apparentRadius)) continue;
+
+    const preferred = s.data.r === 1 && distance <= minRadiusPx;
+    if (preferred === bestPreferred ? distance < bestDistance : preferred) {
       best = s;
       bestDistance = distance;
+      bestPreferred = preferred;
     }
   }
   return best;
