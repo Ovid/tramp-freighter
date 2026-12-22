@@ -422,3 +422,30 @@ Report: `paad/code-reviews/ovid-cultural-regions-2026-12-22-11-00-16-a936b57a.md
 - **Merged:** Logic & Correctness B Finding 1 (78) was merged into Spec Compliance B Finding 1 (80), giving I1.
 - **Merged:** Spec Compliance A Findings 1 (72) and 5 (65) were merged into Spec Compliance A Finding 3 (80), giving S1.
 - **Correction to the b823aac6 entry above:** it says the shipped panel wording avoids an agreement problem in French. That holds for « Bon marché » but not for « Se vend cher » (S8).
+
+## ovid/redesign @ 3349e175 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-14-47-27-3349e175.md`
+
+- **Lens:** Spec Compliance (B, Finding 4)
+  - **Where:** `src/features/station/StationMenu.jsx:126`, `:129`; `src/components/styles/button.module.css:4-26`
+  - **Claim:** Undock and Star map fill solid amber on hover and scale to 0.98, against the spec's accent border and text and 0.99. The finding was at 70.
+  - **Why rejected:** a deliberate choice. `css/variables.css` defines `--fill-hover` as the fill for "any button under the pointer", and 3c6c18a4 and 5d2c05f7 introduced it on purpose. Hover does use the accent, and the rest is taste.
+- **Lens:** Spec Compliance (B, Finding 5)
+  - **Where:** `src/features/station/StationMenu.module.css:12-13`
+  - **Claim:** the HUD column is 320px, not the spec's 250px, and its type is larger than 15px. The finding was at 65.
+  - **Why rejected:** `HUD.module.css` says 320px is room for the "Distance from Sol:" row, and the spec admits its mock left that row out. The compact breakpoint covers the narrow case. No defect shown.
+- **Narrowed:** Contract & Integration B Finding 3 (66) lost its point that the compact bar should judge fuel by percent (`src/features/hud/MobileHUD.jsx:44-49`), because a test pins judging it by units. The rest is in S7.
+- **Narrowed:** Spec Compliance B Finding 7 (72) lost the 2px boxes at `RefuelPanel.module.css:127` and `CargoManifestPanel.module.css:130`, which are not panel frames. The rest is S16.
+- **Narrowed:** Spec Compliance A Finding 4 (80) lost its claim that the Regions view spec contradicts itself (`docs/superpowers/specs/2026-12-22-starmap-regions-view-design.md:15`, `:40`). Line 15 carries its dated amendment and line 40 records a rejected alternative. The rest is S17.
+- **Narrowed:** Logic & Correctness A Finding 1, Contract & Integration A Finding 1, and Concurrency & State A Finding 1 lost their point that Zoom, Boundary, Regions, and Star Rotation give no feedback while the station covers the map (`src/features/navigation/CameraControls.jsx`). They take effect and leave nothing stale, and the controls stay visible on purpose. The rest is in I1.
+- **Merged:** Logic & Correctness A F1 (85) and B F2 (85), Error Handling A F1 (88), Contract & Integration A F1 (88), and Concurrency & State A F1 (88) gave I1.
+- **Merged:** Logic & Correctness B F1 (88) and Concurrency & State B F1 (88) gave I2.
+- **Merged:** Logic & Correctness B F3 (84), Error Handling B F1 (86), Contract & Integration B F1 (88), and Spec Compliance B F1 (85) gave I3.
+- **Merged:** Logic & Correctness B F5 (76) and Concurrency & State B F2 (80) gave I4.
+- **Merged:** Concurrency & State A F2 (72) and B F3 (65) gave S1.
+- **Merged:** Logic & Correctness B F4 (80), Error Handling A F2 (74) and B F2 (78), and Contract & Integration B F2 (78) gave S2.
+- **Merged:** Logic & Correctness B F7 (68) and Error Handling B F3 (85) gave S3.
+- **Merged:** Logic & Correctness B F6 (75) and Spec Compliance B F2 (88) gave S4.
+- **Merged:** Contract & Integration B F3 (66) and Spec Compliance B F3 (66) gave S7.
+- **Merged:** Contract & Integration A F3 (80) and B F4 (92) gave S10.
