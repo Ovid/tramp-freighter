@@ -82,4 +82,15 @@
   outline-offset: 2px;
 }
 
-/* Mobile modal styles — breakpoint: 600px matches --breakpoint-mobile */
+/* Too short to scroll the suggestions alone: scroll the whole dialog */
+@media (max-height: 500px) {
+  .ship-naming-content {
+    overflow-y: auto;
+    /* Room for a focused button's outline, which the scroll box would clip */
+    padding: 4px;
+  }
+
+  .ship-name-suggestions {
+    overflow-y: visible;
+  }
+}

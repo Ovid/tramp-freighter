@@ -123,6 +123,19 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'ship-name-suggestions')).toMatch(/overflow-y:\s*auto/);
   });
 
+  // On a phone held sideways the list alone shrank to nothing
+  it('Ship naming: on a short screen the whole dialog scrolls instead', () => {
+    const css = readFileSync(
+      'src/features/title-screen/ShipNamingDialog.module.css',
+      'utf-8'
+    ).split('@media (max-height: 500px)')[1];
+    expect(css).toMatch(/\.ship-naming-content \{\s*overflow-y: auto;/);
+    expect(css).toMatch(/\.ship-name-suggestions \{\s*overflow-y: visible;/);
+    expect(
+      readFileSync('src/features/title-screen/ShipNamingDialog.jsx', 'utf-8')
+    ).toContain('styles.shipNamingContent');
+  });
+
   it('Encounters: a value moves under its label when both do not fit', () => {
     const inspection = 'src/features/danger/InspectionPanel.module.css';
     expect(rule(inspection, 'inspection-severity')).toMatch(
