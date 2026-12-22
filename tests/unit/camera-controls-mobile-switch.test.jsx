@@ -33,6 +33,26 @@ describe('CameraControls mobile/desktop switch', () => {
     expect(container.querySelector('#camera-controls')).toBeNull();
   });
 
+  // The docked screen covers the toolbar on a phone, so its buttons would be
+  // tab stops nobody can see
+  it('leaves the mobile toolbar out while the station covers it', async () => {
+    const { CameraControls } =
+      await import('../../src/features/navigation/CameraControls');
+    const { container } = render(
+      <MobileProvider isMobile={true}>
+        <CameraControls
+          cameraState={{ boundaryVisible: false, regionsVisible: false }}
+          onZoomIn={() => {}}
+          onZoomOut={() => {}}
+          onToggleBoundary={() => {}}
+          onToggleRegions={() => {}}
+          overStation
+        />
+      </MobileProvider>
+    );
+    expect(container.querySelector('[role="toolbar"]')).toBeNull();
+  });
+
   it('should render desktop controls when isMobile is false', async () => {
     const { CameraControls } =
       await import('../../src/features/navigation/CameraControls');

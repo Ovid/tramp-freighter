@@ -640,8 +640,9 @@ export const StarMapCanvas = forwardRef(
           onKeyDown={handleKeyDown}
         />
         {regionsVisible && !props.hidden && <RegionLegend />}
-        {/* Shown while the map is hidden too: settings, achievements and the
-            language choice live here */}
+        {/* Kept while the map is hidden too: settings, achievements and the
+            language choice live here. A phone's docked screen has no room for
+            them, so there they are on the Star map. */}
         <CameraControls
           cameraState={{ boundaryVisible, regionsVisible }}
           onZoomIn={handleZoomIn}

@@ -121,32 +121,35 @@ export function CameraControls({
   if (isMobile) {
     return (
       <>
-        <MobileCameraToolbar
-          onZoomIn={onZoomIn}
-          onZoomOut={onZoomOut}
-          onFindStar={findStar}
-          starOptions={starOptions}
-          rotationSpeed={autoRotationSpeed}
-          onRotationSpeedChange={setAutoRotationSpeed}
-          toggles={{
-            showAntimatter: antimatter,
-            showJumpWarnings: jumpWarningsEnabled,
-            showBoundary: cameraState.boundaryVisible,
-            showRegions: cameraState.regionsVisible,
-          }}
-          onToggle={(key) => {
-            /** @type {Record<string, (() => void) | undefined>} */
-            const handlers = {
-              showAntimatter: toggleAntimatter,
-              showJumpWarnings: toggleJumpWarnings,
-              showBoundary: onToggleBoundary,
-              showRegions: onToggleRegions,
-            };
-            handlers[key]?.();
-          }}
-          onShowInstructions={() => setShowInstructions(true)}
-          onShowAchievements={() => setShowAchievements(true)}
-        />
+        {/* A phone's docked screen covers it */}
+        {!overStation && (
+          <MobileCameraToolbar
+            onZoomIn={onZoomIn}
+            onZoomOut={onZoomOut}
+            onFindStar={findStar}
+            starOptions={starOptions}
+            rotationSpeed={autoRotationSpeed}
+            onRotationSpeedChange={setAutoRotationSpeed}
+            toggles={{
+              showAntimatter: antimatter,
+              showJumpWarnings: jumpWarningsEnabled,
+              showBoundary: cameraState.boundaryVisible,
+              showRegions: cameraState.regionsVisible,
+            }}
+            onToggle={(key) => {
+              /** @type {Record<string, (() => void) | undefined>} */
+              const handlers = {
+                showAntimatter: toggleAntimatter,
+                showJumpWarnings: toggleJumpWarnings,
+                showBoundary: onToggleBoundary,
+                showRegions: onToggleRegions,
+              };
+              handlers[key]?.();
+            }}
+            onShowInstructions={() => setShowInstructions(true)}
+            onShowAchievements={() => setShowAchievements(true)}
+          />
+        )}
         <InstructionsModal
           isOpen={showInstructions}
           onClose={() => setShowInstructions(false)}
