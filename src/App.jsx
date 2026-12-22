@@ -177,10 +177,13 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ORBIT: {
+          // A dialog that opened with the view has already taken focus
+          if (document.querySelector('[aria-modal="true"]')) break;
           if (mainRef.current) mainRef.current.focus();
           break;
         }
         case VIEW_MODES.STATION: {
+          if (document.querySelector('[aria-modal="true"]')) break;
           const heading = /** @type {HTMLElement | null} */ (
             document.querySelector('#station-interface h2')
           );
