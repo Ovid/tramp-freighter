@@ -333,7 +333,7 @@
 }
 
 .moral-choice.available:hover:not(.selected) {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background-color: var(--bg-overlay-dark);
 }
 
@@ -528,12 +528,13 @@
 .distress-btn.secondary {
   background-color: transparent;
   color: var(--color-text);
-  border-color: var(--color-white);
+  border-color: var(--border-primary);
 }
 
 .distress-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {

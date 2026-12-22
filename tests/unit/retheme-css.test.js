@@ -67,3 +67,41 @@ it.each([
     )
   ).toMatch(new RegExp(`color:\\s*var\\(--condition-${level}\\)`));
 });
+
+it.each([
+  ['CombatPanel', '.combat-btn'],
+  ['DangerWarningDialog', '.warning-btn'],
+  ['DistressCallPanel', '.distress-btn'],
+  ['MechanicalFailurePanel', '.failure-btn'],
+  ['NegotiationPanel', '.negotiation-btn'],
+  ['OutcomePanel', '.outcome-btn'],
+  ['PirateEncounterPanel', '.encounter-btn'],
+])('%s: the secondary button takes the accent on hover', (panel, button) => {
+  const file = `src/features/danger/${panel}.module.css`;
+  expect(rule(file, `${button}.secondary`)).toMatch(
+    /border-color:\s*var\(--border-primary\)/
+  );
+  const hover = rule(file, `${button}.secondary:hover`);
+  expect(hover).toMatch(/border-color:\s*var\(--border-emphasis\)/);
+  expect(hover).toMatch(/[^-]color:\s*var\(--color-accent\)/);
+});
+
+it.each([
+  ['danger/CombatPanel', '.combat-option:hover'],
+  ['danger/PirateEncounterPanel', '.tactical-option:hover'],
+  ['danger/NegotiationPanel', '.negotiation-option:hover'],
+  ['danger/MechanicalFailurePanel', '.repair-option:hover'],
+  ['danger/DistressCallPanel', '.moral-choice.available:hover:not(.selected)'],
+  ['../components/CustomSelect', '.custom-select-trigger:hover'],
+])('%s: %s takes the accent border', (name, selector) => {
+  expect(rule(`src/features/${name}.module.css`, selector)).toMatch(
+    /border-color:\s*var\(--border-emphasis\)/
+  );
+});
+
+it('no stylesheet keeps the old navy backgrounds', () => {
+  const navy = readdirSync('src', { recursive: true })
+    .filter((name) => name.endsWith('.css'))
+    .filter((name) => /rgba\(0, 40, 80|#1a1a2e/.test(read(`src/${name}`)));
+  expect(navy).toEqual([]);
+});

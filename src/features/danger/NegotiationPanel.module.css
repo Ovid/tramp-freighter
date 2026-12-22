@@ -208,7 +208,7 @@
 }
 
 .negotiation-option:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--border-emphasis);
   background-color: rgba(0, 0, 0, 0.4);
 }
 
@@ -471,12 +471,13 @@
 .negotiation-btn.secondary {
   background-color: transparent;
   color: var(--color-text);
-  border-color: #ffffff;
+  border-color: var(--border-primary);
 }
 
 .negotiation-btn.secondary:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .selection-prompt {
