@@ -4,6 +4,8 @@ import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import { VECTOR3_COMPONENTS, VISUAL_CONFIG } from '@game/render-config.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
+import { laneTint } from './region-tint.js';
+
 /**
  * @typedef {object} WormholeConnection
  * @property {number} systemId1
@@ -131,6 +133,22 @@ export function createWormholeLines(scene, connections, starObjects) {
   return wormholeConnections;
 }
 
+const DEFAULT_LANE_STYLE = {
+  color: VISUAL_CONFIG.connectionColors.default,
+  opacity: VISUAL_CONFIG.connectionOpacity.default,
+};
+
+/**
+ * @param {WormholeConnection} conn
+ * @returns {{ color: number, opacity: number }}
+ */
+function regionLaneStyle(conn) {
+  const color = laneTint(conn.star1.data, conn.star2.data);
+  return color === undefined
+    ? VISUAL_CONFIG.regionNeutralLane
+    : { color, opacity: VISUAL_CONFIG.connectionOpacity.default };
+}
+
 /**
  * Update wormhole connection colors based on current fuel availability
  *
@@ -144,8 +162,9 @@ export function createWormholeLines(scene, connections, starObjects) {
  * upgrades and damage colour the line exactly as the jump will be judged.
  *
  * @param {Pick<import('@game/state/game-coordinator.js').GameCoordinator, 'previewJump'|'getCurrentSystem'|'getShip'>|null|undefined} game - The game coordinator
+ * @param {boolean} [regionsView] - Tint the lanes away from the current star by region
  */
-export function updateConnectionColors(game) {
+export function updateConnectionColors(game, regionsView = false) {
   if (!game?.previewJump) {
     return;
   }
@@ -158,8 +177,11 @@ export function updateConnectionColors(game) {
       conn.systemId1 !== currentSystemId &&
       conn.systemId2 !== currentSystemId
     ) {
-      conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors.default);
-      conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.default;
+      const { color, opacity } = regionsView
+        ? regionLaneStyle(conn)
+        : DEFAULT_LANE_STYLE;
+      conn.line.material.color.setHex(color);
+      conn.line.material.opacity = opacity;
       return;
     }
 

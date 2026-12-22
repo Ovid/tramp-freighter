@@ -262,4 +262,90 @@ describe('Wormhole Rendering', () => {
       }).not.toThrow();
     });
   });
+
+  describe('Regions view', () => {
+    // Sol and Barnard's Star are Sol Sphere; Alpha Centauri and Ross 128 are
+    // Centauri Cluster
+    let lanes;
+    const lane = (a, b) =>
+      lanes.find((c) => c.systemId1 === a && c.systemId2 === b).line.material;
+
+    beforeEach(() => {
+      const stars = [0, 4, 1, 15].map((id) => ({
+        data: { id, r: 1 },
+        position: { x: id, y: 0, z: 0 },
+      }));
+      lanes = createWormholeLines(
+        scene,
+        [
+          [0, 4],
+          [0, 1],
+          [1, 15],
+          [4, 15],
+        ],
+        stars
+      );
+    });
+
+    it('tints a lane inside one region and dims a lane between regions', () => {
+      updateConnectionColors(mockGame(0, 100), true);
+      expect(lane(1, 15).color.getHex()).toBe(
+        VISUAL_CONFIG.regionTints.centauri_cluster
+      );
+      expect(lane(1, 15).opacity).toBe(VISUAL_CONFIG.connectionOpacity.default);
+      expect(lane(4, 15).color.getHex()).toBe(
+        VISUAL_CONFIG.regionNeutralLane.color
+      );
+      expect(lane(4, 15).opacity).toBe(VISUAL_CONFIG.regionNeutralLane.opacity);
+    });
+
+    it("keeps fuel colours on the current star's lanes", () => {
+      updateConnectionColors(mockGame(0, 100), true);
+      for (const b of [4, 1]) {
+        expect(lane(0, b).color.getHex()).toBe(
+          VISUAL_CONFIG.connectionColors.sufficient
+        );
+        expect(lane(0, b).opacity).toBe(VISUAL_CONFIG.connectionOpacity.active);
+      }
+    });
+
+    it('re-tints the lanes of the star just left after a jump', () => {
+      const game = mockGame(0, 100);
+      updateConnectionColors(game, true);
+      game.currentSystem = 1;
+      updateConnectionColors(game, true);
+      expect(lane(0, 4).color.getHex()).toBe(
+        VISUAL_CONFIG.regionTints.sol_sphere
+      );
+      expect(lane(1, 15).color.getHex()).toBe(
+        VISUAL_CONFIG.connectionColors.sufficient
+      );
+    });
+
+    it('returns every lane to the default when the view is turned off', () => {
+      const game = mockGame(0, 100);
+      updateConnectionColors(game, true);
+      updateConnectionColors(game, false);
+      for (const [a, b] of [
+        [1, 15],
+        [4, 15],
+      ]) {
+        expect(lane(a, b).color.getHex()).toBe(
+          VISUAL_CONFIG.connectionColors.default
+        );
+        expect(lane(a, b).opacity).toBe(
+          VISUAL_CONFIG.connectionOpacity.default
+        );
+      }
+    });
+
+    it('dims a lane whose stars are in no region instead of throwing', () => {
+      // The file's original fixture: 2 is in no region list
+      lanes = createWormholeLines(scene, connections, starObjects);
+      updateConnectionColors(mockGame(1, 100), true);
+      expect(lane(0, 2).color.getHex()).toBe(
+        VISUAL_CONFIG.regionNeutralLane.color
+      );
+    });
+  });
 });
