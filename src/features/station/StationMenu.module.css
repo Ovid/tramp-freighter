@@ -77,7 +77,7 @@
 
 .station-nav button {
   width: auto;
-  padding: 0 16px;
+  padding: 8px 16px;
 }
 
 .section-title {
@@ -123,6 +123,8 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    /* Undock comes last; the settings buttons sit over this corner */
+    padding-bottom: 80px;
   }
 
   /* The screen scrolls as one; neither part may shrink into the other */
@@ -158,6 +160,8 @@
    the phone's home indicator. */
 @media (max-width: 600px) {
   .station-interface {
+    /* fullscreen-mobile paints this; the rows are --bg-surface */
+    --bg-panel: var(--bg-page);
     padding-bottom: calc(20px + var(--safe-bottom, 0px));
   }
 }

@@ -9,6 +9,14 @@
   gap: 10px;
 }
 
+/* Must match STATION_COMPACT_BREAKPOINT_PX. Here the docked screen has the
+   phone's HUD bar, which expands over the whole window, these included. */
+@media (max-width: 1050px) {
+  .over-station {
+    z-index: var(--z-hud-collapsed);
+  }
+}
+
 .achievements-toggle,
 .camera-controls-toggle {
   width: 40px;

@@ -97,11 +97,14 @@ describe('Star map while docked', () => {
     'shows the map without undocking, and comes back',
     async () => {
       await dock();
+      const controls = document.getElementById('camera-controls');
+      expect(controls).toHaveClass('over-station');
 
       fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
       const back = await screen.findByRole('button', {
         name: 'Back to station',
       });
+      expect(controls).not.toHaveClass('over-station');
       expect(document.getElementById('station-interface')).toBeNull();
       expect(game.getPlayer().docked).toBe(true);
 

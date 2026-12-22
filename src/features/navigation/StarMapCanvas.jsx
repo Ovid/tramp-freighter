@@ -648,6 +648,7 @@ export const StarMapCanvas = forwardRef(
           onZoomOut={handleZoomOut}
           onToggleBoundary={handleToggleBoundary}
           onToggleRegions={handleToggleRegions}
+          overStation={props.hidden}
         />
       </>
     );

@@ -34,6 +34,7 @@ import styles from './CameraControls.module.css';
  * @param {() => void} props.onZoomOut
  * @param {() => void} props.onToggleBoundary
  * @param {() => void} props.onToggleRegions
+ * @param {boolean} [props.overStation] - The docked screen covers the map
  */
 export function CameraControls({
   cameraState,
@@ -41,6 +42,7 @@ export function CameraControls({
   onZoomOut,
   onToggleBoundary,
   onToggleRegions,
+  overStation = false,
 }) {
   const game = useGame();
   const t = useT();
@@ -163,7 +165,7 @@ export function CameraControls({
       id="camera-controls"
       ref={controlsRef}
       data-panel
-      className={styles.cameraControls}
+      className={`${styles.cameraControls} ${overStation ? styles.overStation : ''}`}
     >
       <button
         className={styles.achievementsToggle}

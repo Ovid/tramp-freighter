@@ -3,7 +3,7 @@
 
 :where(.station-btn) {
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   background-color: var(--bg-button);
   color: var(--color-text);
   border: 2px solid var(--border-primary);

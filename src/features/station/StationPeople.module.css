@@ -27,7 +27,7 @@
     border-color 0.2s,
     color 0.2s;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 14px;
   padding: 8px 12px 8px 8px;
@@ -61,6 +61,15 @@
   composes: row-art;
 }
 
+/* Breakpoint: 600px matches --breakpoint-mobile. The name, role and standing
+   need the width more than the portrait does. */
+@media (max-width: 600px) {
+  .npc-portrait {
+    width: 48px;
+    height: 48px;
+  }
+}
+
 .npc-btn:hover .npc-name {
   color: var(--color-accent);
 }
@@ -77,6 +86,8 @@
   grid-row: 2;
   color: var(--color-muted);
   font-size: var(--font-size-normal);
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .npc-tier {
