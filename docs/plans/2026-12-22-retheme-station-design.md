@@ -48,6 +48,10 @@ The mock is not exact in two ways:
 | Services with art get a thumbnail | Job Board, Trade, Refuel, Repairs, Info Broker, Upgrades use `scene/service_*` |
 | Finance, Cargo Manifest, Ship Status stay plain | They have no art; they sit below the services as outlined buttons |
 | Gauges are thin bars with the number beside them | Not text inside a fat coloured bar |
+| A healthy gauge is the text colour | Amber, then red, only for fair and poor. The mock's amber healthy gauges are wrong |
+| Sub-panels float over the docked screen | Trade, Refuel and the rest open through `PanelContainer` as today |
+| Star map takes the new palette | Current-system marker, sector boundary and star labels |
+| The docked screen has a Star map button | Shows the sphere without undocking; a Back to station control returns |
 
 Already done and uncommitted on the branch: `images/scene/station_safe.png`
 and `public/portraits/scene/station_safe.webp` were replaced with a new
@@ -58,7 +62,9 @@ top-down wheel station.
 - A cockpit view. Rejected: play happens in panels, so a cockpit would be a
   frame around them that costs screen space, worst on phones.
 - Sound. Worth doing, but separate.
-- New art for the contested and dangerous stations.
+- New art for the contested and dangerous stations. The safe station is a
+  whole station seen from above and the other two are close-up scenes. That
+  mismatch ships; matching art is later work.
 - Redesigning the layout of any panel other than the station screen and the
   HUD. Other panels get the new colours and type only.
 
@@ -73,7 +79,7 @@ Proposed values, as used in the mock:
 | Line | `rgba(236, 229, 211, 0.16)` | 1px borders and gauge tracks |
 | Text | `#ece5d3` | Warm off-white |
 | Muted text | `#a39c88` | Labels and secondary text |
-| Accent | `#e9a23b` | Amber; hover and focus. See open question 1 |
+| Accent | `#e9a23b` | Amber; hover and focus only, never a healthy gauge |
 | Font | `ui-monospace, 'SF Mono', Menlo, Consolas, monospace` | |
 
 Desktop sizes in the mock: body 16px, HUD and secondary 15px, small 14px,
@@ -84,6 +90,10 @@ Interaction states in the mock: hover turns the border and text to the
 accent; `:focus-visible` is a 2px accent outline with 2px offset; active is
 `scale(0.99)`.
 
+The accent `#e9a23b` sits close to the warning amber `#ffaa00`. Look at a
+hovered control beside a warning in step 2. If they read as the same thing,
+move the accent to another hue from the art.
+
 ## Station screen layout
 
 Desktop, three columns in one grid, max width 1500px:
@@ -92,11 +102,15 @@ Desktop, three columns in one grid, max width 1500px:
 | --- | --- | --- |
 | HUD | 250px | Credits, debt, date, ship name, gauges, cargo, plus the rows the mock left out |
 | Place | fills the rest | Station name, then System and Distance from Sol on one line, then the art |
-| Menu | 360px | Undock (top right), People, Services, then the three plain buttons |
+| Menu | 360px | Undock and Star map (top right), People, Services, then the three plain buttons |
 
 - The art is square, `min(100%, 78vh)` wide, centred in its column.
-- People rows and service rows share one shape: a 48px thumbnail, the name,
-  and for people the role beneath and the standing on the right.
+- People rows and service rows share one shape: a thumbnail, the name, and
+  for people the role beneath and the standing on the right. The mock's
+  48px thumbnail is too small for the `service_*` scenes; use about
+  64–72px and settle the size in the live game.
+- Star map hides the docked screen and shows the sphere, with a Back to
+  station control. The player stays docked throughout.
 - With no NPC present the People section is absent, as it is today.
 - Below 1050px the HUD collapses to one wrapped line above the other two
   columns, without gauge bars.
@@ -120,7 +134,7 @@ Each step leaves the game working and can be reviewed on its own.
    game shifts at once. Look at every panel afterwards; the danger panels
    (`src/features/danger/`) have the most colour and the most CSS.
 3. **Rebuild the station screen** to the layout above, including hiding the
-   star sphere while docked and the Undock button.
+   star sphere while docked, the Undock button and the Star map button.
 4. **Rework the HUD gauges.**
 5. **Retake `screenshots/main.png`.** It is the image at the top of
    `README.md` and shows the old look: Sol Station with the Marcus Cole
@@ -140,7 +154,10 @@ the same new colour:
   and `src/game/constants/danger.js`. These keep a green meaning.
 - **Star map:** `currentSystemColor` and `sectorBoundaryColor` in
   `src/game/render-config.js`, and the canvas label font in
-  `src/game/engine/stars.js`. See open question 3.
+  `src/game/engine/stars.js`. These move to the new palette in step 2:
+  marker in the accent, boundary in the line colour, labels in the text
+  colour and the new font. Check that the marker still stands out from
+  the star colours.
 
 Step 1 has to classify each use. A blind find-and-replace would be wrong.
 
@@ -153,12 +170,15 @@ Step 1 has to classify each use. A blind find-and-replace would be wrong.
   the small ones.
 - **Z-index.** `scripts/lint-css-z-index.sh` exists; use the `--z-*`
   variables.
-- **Text.** "Undock" and "Services" are new player-facing strings. They need
+- **Text.** "Undock", "Services", "Star map" and "Back to station" are new
+  player-facing strings. They need
   keys in both `src/i18n/locales/en/station.js` and the `fr` catalog, read
   through `useT()`. No "Undock" string exists in the catalogs today.
 - **Docking.** `STATION` is never set as a view mode: it is `ORBIT` while
-  the game says `player.docked`. Hiding the sphere must follow the same
-  derived state in `App.jsx`, not a new piece of React state.
+  the game says `player.docked`. The sphere is hidden when the player is
+  docked and not looking at the map. "Docked" is read from the game, never
+  copied into React state. "Looking at the map" is interface state, not
+  game state: it is not saved, and it must not survive an undock.
 - **Three.js.** The star map canvas is always rendered. Whether it keeps
   animating when covered has not been checked. If it does, pause it while
   docked. Props reach the scene through a ref updated in `useLayoutEffect`.
@@ -193,31 +213,20 @@ by clicking outside will need to change with it.
 `StationMenu`. It needs the same layout or a deliberate decision to leave
 it.
 
-## Open questions
+## Questions answered
 
-Answer these before starting.
+Answered by Ovid on 2026-12-22. The sections above already include these.
 
-1. **Amber is already the warning colour.** `--color-warning`,
-   `--color-secondary` and `--condition-fair` are `#ffaa00`. The mock draws
-   healthy gauges in amber, which would read as "fair". Recommendation:
-   draw a healthy gauge in the text colour and keep amber, then red, for
-   fair and poor. The accent can stay amber for hover and focus, or move to
-   another hue from the art.
-2. **Sub-panels on the docked screen.** Trade, Refuel and the rest open over
-   the station menu through `PanelContainer`. The mock does not show one
-   open. Do they float over the new screen as they do today, or take over
-   the Place column?
-3. **Star map colours.** Do the green current-system marker, sector
-   boundary and star labels change to the new palette, or stay green as the
-   map's own identity?
-4. **Service thumbnails.** The `service_*` art was painted as scenes and is
-   murky at 48px. Accept, enlarge the rows, or commission icons?
-5. **Planning a jump while docked.** With the sphere hidden, a player has to
-   undock to see the map. Is that acceptable, or does the docked screen
-   need a way to look at it?
-6. **Zone art mismatch.** The safe station is a whole station seen from
-   above; contested and dangerous are close-up scenes. Leave it, or redo one
-   side later?
+1. **Amber is already the warning colour.** A healthy gauge is drawn in the
+   text colour; amber, then red, mean fair and poor. The accent stays amber
+   for hover and focus.
+2. **Sub-panels on the docked screen.** They float over it as they do
+   today. They do not take over the Place column.
+3. **Star map colours.** They change to the new palette.
+4. **Service thumbnails.** Enlarge the rows. No new icons.
+5. **Planning a jump while docked.** The docked screen gets a Star map
+   button.
+6. **Zone art mismatch.** Leave it; redo one side later.
 
 ## Checked and not checked
 
