@@ -6,6 +6,7 @@ const STATION = read('src/features/station/StationMenu.module.css');
 const PEOPLE = read('src/features/station/StationPeople.module.css');
 const COLONY = read('src/features/endgame/PostCreditsStation.module.css');
 const APP = read('src/App.module.css');
+const CRASH = read('src/components/ErrorBoundary.module.css');
 const CONTROLS = read('src/features/navigation/CameraControls.module.css');
 
 /** The text inside the media block with this exact query */
@@ -78,6 +79,21 @@ describe('docked screen and its map: nothing covers anything', () => {
     expect(rule(media(PEOPLE, '(max-width: 600px)'), '.npc-portrait')).toMatch(
       /width:\s*48px/
     );
+  });
+
+  // Otherwise the map's canvas or the docked screen paints over it, and the
+  // player gets neither the message nor its button
+  it('a crash message is drawn over the map and the station', () => {
+    const fallback = rule(CRASH, '.fallback');
+    expect(fallback).toMatch(/position:\s*relative/);
+    expect(fallback).toMatch(/z-index:\s*var\(--z-panel\)/);
+  });
+
+  // The page itself never scrolls
+  it('a crash message taller than the window scrolls to its button', () => {
+    const fallback = rule(CRASH, '.fallback');
+    expect(fallback).toMatch(/max-height:\s*calc\(100vh - 40px\)/);
+    expect(fallback).toMatch(/overflow-y:\s*auto/);
   });
 
   it.each([

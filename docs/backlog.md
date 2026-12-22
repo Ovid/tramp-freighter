@@ -669,9 +669,3 @@ Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions
 Found while refitting the balance bands for cultural regions (2026-12-22; see `docs/balance-log.md`, entry of that date). The bands measure how well the bots find good routes as much as they measure the economy. With every station's prices known from day 0 and regions off, the mixed bot pays off at a median of day 167 and the trader at 192. The old mixed band was 215–245. Regions take that down to 123 / 131. Most of the money runs Barnard's Star ↔ 70 Ophiuchi, one jump from Sol: electronics to the frontier comes from the tech gradient, not regions. The spec aimed for 120–150 days for a skilled captain and called the as-built bands measurements, not targets. So decide what payoff pace is intended, then measure against a bot that knows the prices, which no exploration fix can move.
 
 Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.
-
-## Crash messages for panels are drawn behind the star map or station
-
-Found during an agentic review of `ovid/redesign` (2026-12-22; `f65cf9ee` in `paad/code-reviews/backlog.md`). `ErrorFallback` (`src/components/ErrorBoundary.jsx`) is an unpositioned block, so the star map canvas or the docked screen paints over it. If a station panel, the system panel, or a narrative event crashes, the player sees no message and no Close or Reload button. Main has the same fault through the canvas.
-
-Possible fix: `position: relative; z-index: var(--z-panel)` on `.fallback` in `ErrorBoundary.module.css`. The same rule covers S4 in that review.
