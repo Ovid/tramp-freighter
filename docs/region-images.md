@@ -1,8 +1,9 @@
-# Cultural regions: images to generate
+# Cultural regions: image guide
 
-Nine images: five region emblems (icons) and four dock scenes. Each entry
-below is complete. Attach its reference images, paste its prompt and its
-negative prompt, and save the result under the file name given.
+All nine images are done; keep this guide for regenerating one. They are five
+region emblems (icons) and four dock scenes. Each entry below is complete.
+Attach its reference images, paste its prompt and its negative prompt, and
+save the result under the file name given.
 
 These prompts are the Tier 9 entries in `docs/new-images.md`, with the base
 prompts filled in. If you change a prompt here, change it there too.
@@ -202,12 +203,12 @@ phosphor tint, scanlines, rounded CRT corners and a soft vignette.
 
 | # | Image | Save as | Done |
 |---|---|---|---|
-| 1 | Sol Sphere emblem | `images/icon/region_sol_sphere.png` | ☐ |
-| 2 | Centauri Cluster emblem | `images/icon/region_centauri_cluster.png` | ☐ |
-| 3 | Sirius Compact emblem | `images/icon/region_sirius_compact.png` | ☐ |
-| 4 | Eridani Federation emblem | `images/icon/region_eridani_federation.png` | ☐ |
-| 5 | Outer Reach emblem | `images/icon/region_outer_reach.png` | ☐ |
-| 6 | Centauri harvest table | `images/narrative/scene_region_centauri.png` | ☐ |
-| 7 | Sirius gala | `images/narrative/scene_region_sirius.png` | ☐ |
-| 8 | Eridani picket line | `images/narrative/scene_region_eridani.png` | ☐ |
-| 9 | Outer Reach airlock | `images/narrative/scene_region_outer_reach.png` | ☐ |
+| 1 | Sol Sphere emblem | `images/icon/region_sol_sphere.png` | ☑ |
+| 2 | Centauri Cluster emblem | `images/icon/region_centauri_cluster.png` | ☑ |
+| 3 | Sirius Compact emblem | `images/icon/region_sirius_compact.png` | ☑ |
+| 4 | Eridani Federation emblem | `images/icon/region_eridani_federation.png` | ☑ |
+| 5 | Outer Reach emblem | `images/icon/region_outer_reach.png` | ☑ |
+| 6 | Centauri harvest table | `images/narrative/scene_region_centauri.png` | ☑ |
+| 7 | Sirius gala | `images/narrative/scene_region_sirius.png` | ☑ |
+| 8 | Eridani picket line | `images/narrative/scene_region_eridani.png` | ☑ |
+| 9 | Outer Reach airlock | `images/narrative/scene_region_outer_reach.png` | ☑ |
