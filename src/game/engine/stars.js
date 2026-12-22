@@ -12,6 +12,7 @@ import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems.js';
 import { getStarVisuals } from '@game/utils/star-visuals.js';
 
+import { regionTint } from './region-tint.js';
 import { declutterLabels } from './starmap-math.js';
 
 /**
@@ -168,6 +169,20 @@ export function relabelStars(stars) {
     star.label.material.map = createLabelTexture(
       starName(star.data.id),
       LABEL_CONFIG.maxFontSize
+    );
+  }
+}
+
+/**
+ * Colour every label for the Regions view, or clear the tints when it is off.
+ * The tint is on the material, so a redrawn label texture keeps it.
+ * @param {StarObject[]} stars
+ * @param {boolean} on
+ */
+export function setLabelRegionTints(stars, on) {
+  for (const star of stars) {
+    star.label.material.color.setHex(
+      (on ? regionTint(star.data) : undefined) ?? LABEL_CONFIG.untinted
     );
   }
 }
