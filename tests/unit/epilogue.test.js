@@ -112,6 +112,13 @@ describe('Epilogue cargo total', () => {
   });
 });
 
+describe('Epilogue cargo total in Spanish', () => {
+  it('counts one unit in the singular', () => {
+    setLocale('es');
+    expect(t('endgame.epilogue.units', { count: 1 })).toBe('1 unidad');
+  });
+});
+
 describe('Closing credits quote', () => {
   it.each(Object.keys(LOCALES))('repeats the epilogue in %s', (lang) => {
     setLocale(lang);

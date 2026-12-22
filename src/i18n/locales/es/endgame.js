@@ -83,7 +83,8 @@ const ES = {
   'endgame.epilogue.jobsCompleted': 'Trabajos completados:',
   'endgame.epilogue.trustedNpcs': 'PNJ en nivel De confianza o superior:',
   'endgame.epilogue.cargoHauled': 'Carga transportada:',
-  'endgame.epilogue.units': '{count} unidades',
+  'endgame.epilogue.units':
+    '{count, plural, one {{count} unidad} other {{count} unidades}}',
   'endgame.epilogue.jumpsMade': 'Saltos realizados:',
   'endgame.epilogue.credits': 'Créditos',
   'endgame.pavonisRun.title': 'PUNTO SIN RETORNO',
