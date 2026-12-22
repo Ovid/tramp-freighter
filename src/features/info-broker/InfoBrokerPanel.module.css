@@ -181,7 +181,7 @@
 }
 
 .info-broker-tab:hover {
-  color: var(--color-primary);
+  color: var(--color-accent);
   background-color: rgba(var(--chrome-rgb), 0.1);
 }
 

@@ -172,7 +172,7 @@
 
 .settings-action-btn:hover {
   background-color: rgba(var(--chrome-rgb), 0.1);
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 
 .settings-star-finder {

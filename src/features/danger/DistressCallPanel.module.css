@@ -109,7 +109,6 @@
   font-weight: bold;
   font-size: var(--font-size-large);
   text-transform: uppercase;
-  text-shadow: 0 0 var(--grid-gap-small) currentColor;
   padding: 2px 6px;
   border-radius: 3px;
   background-color: var(--bg-overlay);
@@ -224,7 +223,6 @@
 
 .resource-value.very-good {
   color: var(--color-cyan);
-  text-shadow: 0 0 var(--grid-gap-small) var(--color-cyan);
 }
 
 .resource-value.good {

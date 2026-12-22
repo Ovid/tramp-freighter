@@ -38,7 +38,7 @@
   text-align: center;
   padding: 40px;
   background-color: rgba(0, 0, 0, 0.75);
-  border: 3px solid var(--border-primary);
+  border: var(--panel-border-width) solid var(--border-primary);
   border-radius: 10px;
   min-width: 400px;
 }

@@ -93,7 +93,6 @@
   font-weight: bold;
   font-size: var(--font-size-xlarge);
   text-transform: uppercase;
-  text-shadow: 0 0 5px currentColor;
   padding: 4px 8px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.3);

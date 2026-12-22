@@ -55,9 +55,9 @@
   z-index: var(--z-hud);
 }
 
-/* No room between the HUD and the system panel at these widths, so it sits
-   under the HUD, between the corner buttons and the region legend. The
-   smaller type keeps the French label on one line there. */
+/* The HUD and system panel leave no gap between them at these widths. The
+   smaller type fits the French label between the corner buttons and the
+   region legend. */
 @media (min-width: 601px) and (max-width: 1000px) {
   .back-to-station {
     top: auto;

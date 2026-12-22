@@ -82,7 +82,6 @@
   font-weight: bold;
   font-size: var(--font-size-xlarge);
   text-transform: uppercase;
-  text-shadow: 0 0 5px currentColor;
 }
 
 .threat-value.weak {
@@ -159,7 +158,6 @@
 
 .status-value.critical {
   color: #ff0000;
-  text-shadow: 0 0 5px #ff0000;
 }
 
 .active-modifiers {

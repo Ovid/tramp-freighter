@@ -322,8 +322,8 @@
 
 .jump-btn:hover:not(:disabled) {
   background-color: rgba(var(--chrome-rgb), 0.2);
-  border-color: #ffffff;
-  color: var(--color-text);
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
 }
 
 .jump-btn:disabled {
