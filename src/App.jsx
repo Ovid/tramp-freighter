@@ -481,6 +481,8 @@ export default function App({ devMode = false }) {
   useEffect(() => {
     const showEpiloguePreview = () => {
       setShowDevAdmin(false);
+      // The credits leave the ship docked, where an open map hides the colony
+      setMapOpen(false);
       // Same path as the real ending, so the jump to Delta Pavonis can't
       // trigger a random encounter over the Epilogue
       game.markVictory();
