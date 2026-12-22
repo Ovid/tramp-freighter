@@ -3,7 +3,7 @@ import { render, screen, act, cleanup } from '@testing-library/react';
 import { GameProvider } from '@context/GameContext.jsx';
 import { NotificationProvider } from '@context/NotificationContext.jsx';
 import App from '@/App.jsx';
-import { setLocale, t } from '@i18n/index.js';
+import { LOCALES, setLocale, t } from '@i18n/index.js';
 import { createRealGame } from '../test-utils.js';
 
 // Each notice is raised the way the game raises it, and checked by what the
@@ -41,7 +41,7 @@ function failEveryWrite() {
   });
 }
 
-describe.each(['en', 'fr'])('save and error notices in %s', (lang) => {
+describe.each(Object.keys(LOCALES))('save and error notices in %s', (lang) => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

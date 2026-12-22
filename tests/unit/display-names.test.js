@@ -11,7 +11,7 @@ import {
   starName,
   upgradeText,
 } from '@game/utils/display-names.js';
-import { setLocale } from '@i18n/index.js';
+import { LOCALES, setLocale } from '@i18n/index.js';
 
 const ALL_GOODS = [
   ...COMMODITY_TYPES,
@@ -23,8 +23,8 @@ const BARNARDS_ID = 4;
 const SIRIUS_ID = 7;
 
 describe('display names', () => {
-  it('names every star and good in both languages', () => {
-    for (const lang of ['en', 'fr']) {
+  it('names every star and good in every language', () => {
+    for (const lang of Object.keys(LOCALES)) {
       setLocale(lang);
       for (const star of STAR_DATA) {
         expect(starName(star.id)).not.toBe('');

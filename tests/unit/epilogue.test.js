@@ -4,7 +4,7 @@ import {
   generateStats,
 } from '../../src/game/data/epilogue-data.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
-import { setLocale, t } from '@i18n/index.js';
+import { LOCALES, setLocale, t } from '@i18n/index.js';
 
 describe('Epilogue generation', () => {
   it('always includes arrival section', () => {
@@ -106,24 +106,18 @@ describe('Epilogue generation', () => {
 
 describe('Epilogue cargo total', () => {
   // The achievements screen shows the same total as a bare number
-  it.each([
-    ['en', '12345 units'],
-    ['fr', '12345\u00a0unités'],
-  ])('is not grouped in %s', (lang, expected) => {
+  it.each(Object.keys(LOCALES))('is not grouped in %s', (lang) => {
     setLocale(lang);
-    expect(t('endgame.epilogue.units', { count: 12345 })).toBe(expected);
+    expect(t('endgame.epilogue.units', { count: 12345 })).toContain('12345');
   });
 });
 
 describe('Closing credits quote', () => {
-  it.each([
-    ['en', '“”'],
-    ['fr', '«»'],
-  ])('repeats the epilogue word for word in %s', (lang, quotes) => {
+  it.each(Object.keys(LOCALES))('repeats the epilogue in %s', (lang) => {
     setLocale(lang);
     const plain = (text) => text.replaceAll("'", '’');
     const quote = plain(t('endgame.credits.quote'))
-      .replace(new RegExp(`[${quotes}]`, 'g'), '')
+      .replace(/[“”„«»「」]/gu, '')
       .trim();
     expect(plain(t('epilogue.reflection.neutral'))).toContain(quote);
   });

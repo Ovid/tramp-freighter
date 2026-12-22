@@ -4,7 +4,7 @@ import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { showDialogue } from '@game/game-dialogue.js';
 import { getRegion } from '@game/utils/regions.js';
-import { setLocale, translatorFor } from '@i18n/index.js';
+import { LOCALES, setLocale, translatorFor } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
 
@@ -27,7 +27,9 @@ describe('NPC region topic', () => {
 
       const region = getRegion({ id: system });
       expect(region).toBeDefined();
-      for (const lang of /** @type {const} */ (['en', 'fr'])) {
+      for (const lang of /** @type {import('@i18n/index.js').Locale[]} */ (
+        Object.keys(LOCALES)
+      )) {
         setLocale(lang);
         const shown = showDialogue(id, 'region_talk', createRealGame());
         expect(shown.text).toContain(

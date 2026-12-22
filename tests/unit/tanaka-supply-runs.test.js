@@ -6,7 +6,7 @@ import {
   buildDialogueContext,
   showDialogue,
 } from '../../src/game/game-dialogue.js';
-import { setLocale, t } from '../../src/i18n/index.js';
+import { LOCALES, setLocale, t } from '../../src/i18n/index.js';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 
 describe('Tanaka Supply Run constants', () => {
@@ -22,22 +22,32 @@ describe('Tanaka Supply Run constants', () => {
 // The supply option is hidden until the player holds enough, so this line is
 // the only place Tanaka herself says what she can use
 describe("Tanaka's low-trust line", () => {
-  it.each(['en', 'fr'])('names the goods, amount and wait in %s', (lang) => {
-    setLocale(lang);
-    const game = createTestGame();
-    setTanakaMet(game);
-    game.state.player.currentSystem = ENDGAME_CONFIG.TANAKA_SYSTEM;
+  // How each language counts the goods and the wait
+  const WORDS = {
+    en: ['units', 'days'],
+    es: ['unidades', 'días'],
+    fr: ['unités', 'jours'],
+  };
 
-    const { text } = showDialogue('tanaka_barnards', 'greeting', game);
+  it.each(Object.keys(LOCALES))(
+    'names the goods, amount and wait in %s',
+    (lang) => {
+      setLocale(lang);
+      const game = createTestGame();
+      setTanakaMet(game);
+      game.state.player.currentSystem = ENDGAME_CONFIG.TANAKA_SYSTEM;
 
-    for (const good of TANAKA_SUPPLY_CONFIG.GOODS) {
-      expect(text.toLowerCase()).toContain(t(`good.${good}`).toLowerCase());
+      const { text } = showDialogue('tanaka_barnards', 'greeting', game);
+
+      for (const good of TANAKA_SUPPLY_CONFIG.GOODS) {
+        expect(text.toLowerCase()).toContain(t(`good.${good}`).toLowerCase());
+      }
+      const [units, days] = WORDS[lang];
+      const { QUANTITY, COOLDOWN_DAYS } = TANAKA_SUPPLY_CONFIG;
+      expect(text).toMatch(new RegExp(`${QUANTITY}\\s${units}`));
+      expect(text).toMatch(new RegExp(`${COOLDOWN_DAYS}\\s${days}`));
     }
-    expect(text).toMatch(new RegExp(`${TANAKA_SUPPLY_CONFIG.QUANTITY}\\sunit`));
-    expect(text).toMatch(
-      new RegExp(`${TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS}\\s(days|jours)`)
-    );
-  });
+  );
 });
 
 function setTanakaMet(manager) {

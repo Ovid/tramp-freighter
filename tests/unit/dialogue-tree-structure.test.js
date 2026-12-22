@@ -19,7 +19,7 @@ import {
   validateDialogueChoice,
 } from '../../src/game/data/dialogue/validation.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
-import { translatorFor } from '../../src/i18n/index.js';
+import { LOCALES, translatorFor } from '../../src/i18n/index.js';
 
 /** A node's or choice's English, from its message key or its text function */
 const shownText = (item) =>
@@ -1353,9 +1353,9 @@ describe('Dialogue dead ends', () => {
     for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
       for (const [nodeId, node] of Object.entries(tree)) {
         // Static replies, held as a message key
-        // French has a reply for each form of address; both must fit
+        // Some languages have a reply for each form of address; all must fit
         const replies = node.textKey
-          ? ['en', 'fr'].flatMap((lang) =>
+          ? Object.keys(LOCALES).flatMap((lang) =>
               ['tu', 'vous'].map((form) =>
                 translatorFor(lang)(node.textKey, {
                   register: form,

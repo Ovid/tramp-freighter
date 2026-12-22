@@ -328,6 +328,8 @@ look for:
 |---|---|
 | `tests/unit/i18n-family-address.test.js` | If the language uses `register`, add its quote marks and its familiar and formal words to `ADDRESS`. It checks familiar speech at the family tier, and formal speech below it from NPCs who are formal. |
 | `tests/unit/i18n-core.test.js` | Uses `de-DE` as a language the game doesn't have, in two tests. Adding German breaks both; use another code. |
+| `tests/unit/tanaka-supply-runs.test.js` | Add the language's words for units and days to `WORDS`. The test fails until it has them. |
+| `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 
 ### Write these for the language
 
@@ -358,7 +360,8 @@ only what the new language changes in code.
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
 The first three read `LOCALES`, the first two through `tests/translations.js`, so
-they need no change.
+they need no change. A test that lists languages by hand misses the next one:
+loop over `Object.keys(LOCALES)`.
 
 `tests/setup.js` puts every test in English to start with. Call `setLocale()` in
 a test to change it.
