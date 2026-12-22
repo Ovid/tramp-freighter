@@ -42,6 +42,26 @@
   border-radius: 2px;
 }
 
+/* Centred, the legend would wrap upward behind the HUD at these widths, so it
+   takes the space beside the HUD instead. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .region-legend {
+    left: calc(var(--hud-width, 320px) + 30px);
+    right: 20px;
+    transform: none;
+    width: auto;
+    max-width: none;
+  }
+
+  .region-legend-item {
+    white-space: pre-wrap;
+  }
+
+  .region-legend-swatch {
+    flex-shrink: 0;
+  }
+}
+
 /* Breakpoint: 600px matches --breakpoint-mobile. Clear of the toolbar. */
 @media (max-width: 600px) {
   .region-legend {
