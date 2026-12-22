@@ -88,7 +88,7 @@ export default {
   'narrative.dock_region_eridani_federation.choice.respect':
     'Respect the picket and wait it out.',
   'narrative.dock_region_eridani_federation.choice.cross':
-    'Cross the line and dock anyway.',
+    'Cross the line and see to your cargo.',
   'narrative.dock_region_outer_reach.0':
     'Nobody in the Outer Reach asks what you carry. A man leans on a crate by your airlock, hands visible.',
   'narrative.dock_region_outer_reach.1':

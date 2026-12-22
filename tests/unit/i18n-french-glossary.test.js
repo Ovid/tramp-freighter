@@ -23,6 +23,7 @@ const REJECTED = [
   [/menu des paramètres/iu, 'réglages (settings)'],
   [/frange extérieure/iu, 'Confins (the Outer Reach region)'],
   [/(?<!\p{L})noyau(?!\p{L})/iu, 'systèmes centraux (core systems)'],
+  [/(?:respecte[rz]?|franchi[rs]) la ligne/iu, 'piquet (picket line)'],
   [/taxes? d’amarrage/iu, 'frais d’amarrage (docking fee)'],
   [/(?<!\p{L})défiance(?!\p{L})/iu, 'insolence (défiance is distrust)'],
   // A hidden compartment keeps its goods, so a lost fight never takes it all
