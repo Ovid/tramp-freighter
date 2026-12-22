@@ -323,7 +323,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
 
   // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
   // it reappeared over the post-credits colony, offering the run again.
-  it('does not carry a station panel open at launch into the post-credits station', async () => {
+  it('does not carry a station or system panel open at launch into the post-credits station', async () => {
     render(
       <GameProvider game={game}>
         <App devMode={true} />
@@ -331,6 +331,9 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     );
 
     await navigateToOrbit();
+    // Docking hides this panel but keeps the selection for the Star map
+    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    expect(document.querySelector('.system-panel')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Trade' }));
     await waitFor(() => {
@@ -341,6 +344,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     await waitFor(() => {
       expect(pavonisRun()).toBeInTheDocument();
     });
+    expect(document.querySelector('.system-panel')).toBeNull();
     await completeRun();
     await finishCredits();
 
@@ -348,6 +352,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
       expect(postCredits()).toBeInTheDocument();
     });
     expect(document.querySelector('#trade-panel')).toBeNull();
+    expect(document.querySelector('.system-panel')).toBeNull();
   });
 
   it('does not carry a post-credits panel back through the title screen', async () => {

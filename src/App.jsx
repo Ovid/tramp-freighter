@@ -445,13 +445,20 @@ export default function App({ devMode = false }) {
     setNarrativeCount((count) => count + 1);
   };
 
-  // The run is launched from Tanaka's dialogue; closing it here stops that
-  // panel resurfacing over the post-credits station.
-  const handleStartPavonisRun = useCallback(() => {
+  // For leaving the game screens: App never unmounts, so a panel still open,
+  // or hidden behind the docked screen, would come back on the next one
+  const resetPanels = useCallback(() => {
     setActivePanel(null);
     setActivePanelNpcId(null);
-    setViewMode(VIEW_MODES.PAVONIS_RUN);
+    setViewingSystemId(null);
+    starmapRef.current?.deselectStar();
   }, []);
+
+  // The run is launched from Tanaka's dialogue, over the docked screen
+  const handleStartPavonisRun = useCallback(() => {
+    resetPanels();
+    setViewMode(VIEW_MODES.PAVONIS_RUN);
+  }, [resetPanels]);
 
   const handlePavonisComplete = () => {
     game.markVictory();
