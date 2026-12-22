@@ -481,3 +481,22 @@ Report: `paad/code-reviews/ovid-redesign-2026-12-22-15-24-54-1d04f383.md`
 - **Merged:** Spec Compliance A F3 (72) and B F3 (88) gave S12.
 - **Merged:** Spec Compliance A F6 (80) and B F8 (70) gave OOSA2.
 - **Backlog id changed:** the verifier gave OOSS1 the id `e8dcb779`. The orchestrator's hash of file, symbol, bug class, and date gave `f65cf9ee`, which is the one recorded.
+
+## ovid/redesign @ ae243464 — 2026-12-22
+
+Report: `paad/code-reviews/ovid-redesign-2026-12-22-15-59-25-ae243464.md`
+
+Everything was treated as in scope at Ovid's request.
+
+- **Rejected:** none. The verifier confirmed all 21 raw findings.
+- **Narrowed:** Error Handling A Finding 1 (78): the crash message covers a panel's close button only at 600px wide and below. Above that, station panels paint over it. The rest is I3.
+- **Narrowed:** Contract & Integration A Finding 1 (75) lost its first-choice fix, changing `stationCovers`, because System Info, the system panel, and the compact HUD use it too. Its claim that the language choice can't be reached was also dropped, since the title screen has it. The rest is S3.
+- **Narrowed:** Spec Compliance A Finding 2 (72) said nothing uses `.station-btn.secondary`. Refuel's Cancel and Repair's Back use it. The rest is S10.
+- **Corrected:** Contract & Integration B Finding 3 (70) left out the `hud-condition-bar-*` line in `vitest.config.js`, which has to go with the deleted tests. The rest is S8.
+- **Corrected:** Logic & Correctness A Finding 1 (76): the white label texture is now the first choice, because it needs no palette change. The rest is S7.
+- **Merged:** Logic & Correctness B F1 (88), Error Handling B F1 (92), and Concurrency & State B F1 (88) gave I1. Their dev preview parts went to S5.
+- **Merged:** Logic & Correctness B F2 (88), with the Return to Title parts of Error Handling B F1 and Concurrency & State B F1, gave I2.
+- **Merged:** Spec Compliance A F1 (90) and B F1 (90) gave S1.
+- **Merged:** Contract & Integration A F1 (75) and B F2 (76) gave S3.
+- **Merged:** Contract & Integration B F4 (64) and Concurrency & State B F3 (72) gave S4.
+- **Merged:** Error Handling B F2 (90), with the preview parts named above, gave S5.
