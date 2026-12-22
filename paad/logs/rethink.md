@@ -1477,3 +1477,18 @@ Guidance for future sessions:
 - Check per-unit margins against a whole trip (fuel, docking, lien, affordable hold) before calling a route "guaranteed profit". Per-unit numbers mislead across goods with very different prices.
 - Before writing a "player can do X" justification into a model or ADR, find the action in the code. If none exists, say what bound the model actually is.
 - Quote before/after figures from an exact run at each commit, not from dividing out a factor (0→1 electronics was 69, not 70).
+
+## 2026-12-22: Balance bands after the trader bot's exploration fix (cultural regions)
+
+Options: keep ±15% region factors and refit the bands (recommended), ±10% and refit, slow the economy with a non-region lever, or shrink regions to ±2%.
+
+Verdict: premise false. The recommendation rested on "the bands were fitted to a weaker bot, so they are stale". With regions off, the fixed bot reproduces the logged pre-regions numbers exactly (mixed 160/233/268, trader 210/253/283), so the bands still describe the no-regions economy. The speed-up from 233 to 161 comes from regions and the fixed bot together. The regions spec (line 60) also lists "undo the bands the balance work just set" as an anti-goal. Lucky: the "spec aimed at 120–150" premise held, but it was quoted from a bands.js comment instead of the spec. Missing option: about 60% of both bots' planned trade profit runs Barnard's Star ↔ 70 Ophiuchi: medicine and electronics out, tritium back. That loop sits one jump from Sol, and regions make both legs pay. Every option offered tuned a global knob, and none looked at that loop.
+
+Guidance for future sessions:
+- Before you call a band "stale because the bot was weak", rerun the fixed bot with the new feature off. If it reproduces the logged numbers, the band is not stale; the feature moved it.
+- Read the spec's anti-goals before you recommend refitting a band a spec names. "Undo the bands" was written down as an anti-goal.
+- Before you tune a global factor, tally where the bots' profit comes from (by good and destination). A single loop can carry most of the effect, and a global factor is the bluntest way to touch it.
+- Measure the threshold you quote. "Passes only at ±1–2%" was interpolated, not run.
+
+Follow-up (same day): the loop finding was wrong about its cause. Dropping either regional leg (Sol cheap medicine→parts, Outer Reach cheap tritium→ore) left mixed at 165/167. The loop's largest leg, electronics to 70 Ophiuchi, comes from the tech gradient, not regions. With full price knowledge and regions off, mixed pays off at 167, already under the 215–245 band. The bands measure how little the bots know, not only the economy.
+- Before blaming a feature for a route, turn the feature off for that route alone and rerun. A tally of where profit flows does not tell you why it flows there.
