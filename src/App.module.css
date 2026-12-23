@@ -17,6 +17,16 @@
   top: 0;
 }
 
+/* Read by screen readers only */
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The floating button that opens the dev admin panel */
 .dev-admin-btn {
   position: fixed;

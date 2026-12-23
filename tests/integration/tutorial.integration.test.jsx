@@ -294,4 +294,44 @@ describe('the tutorial box', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Replay tutorial' }));
     expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
   });
+
+  // A live region is announced when its text changes, not when it arrives
+  // with text already in it
+  it('announces each step from a region already on the page', async () => {
+    renderApp();
+    const region = document.querySelector('[data-tutorial-announcer]');
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toBeEmptyDOMElement();
+
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Confirm'));
+    await screen.findByRole('region', { name: 'First run' });
+    expect(region).toHaveTextContent('1 of 7');
+    expect(region).toHaveTextContent('Press Dock to go aboard.');
+    expect(box().querySelector('[aria-live]')).toBeNull();
+
+    // The words are what a shrunk box leaves out
+    fireEvent.click(shrinkButton());
+    act(() => {
+      game.advanceTutorial();
+    });
+    expect(region).toHaveTextContent('2 of 7');
+    expect(region).toHaveTextContent('to see what you owe Marcus Cole');
+  });
+
+  it('announces the step a jump completed once the box is back', async () => {
+    await startGame();
+    const region = document.querySelector('[data-tutorial-announcer]');
+    goTo('jump');
+    let finish = async () => {};
+    act(() => {
+      finish = holdJump(game);
+    });
+    expect(region).toBeEmptyDOMElement();
+    await act(async () => {
+      await finish();
+    });
+    expect(region.isConnected).toBe(true);
+    expect(region).toHaveTextContent('6 of 7');
+  });
 });

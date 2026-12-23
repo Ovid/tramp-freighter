@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext';
 import { useMobile } from '@context/MobileContext';
@@ -69,6 +70,8 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  * @param {number|null} props.viewingSystemId - Whose system panel is on
  *   screen
  * @param {boolean} props.stationPanelOpen
+ * @param {HTMLElement|null} [props.announcer] - The live region that reads
+ *   each step out
  * @param {boolean} [props.hidden] - Another screen has taken over, such as an
  *   encounter
  */
@@ -76,6 +79,7 @@ export function Tutorial({
   atStation,
   viewingSystemId,
   stationPanelOpen,
+  announcer = null,
   hidden = false,
 }) {
   const game = useGame();
@@ -149,6 +153,14 @@ export function Tutorial({
   );
   const [first, second] = TUTORIAL_MEDICINE_SYSTEM_IDS.map(starName);
 
+  const progress = t('tutorial.progress', {
+    step: TUTORIAL_STEPS.indexOf(tutorialStep) + 1,
+    total: TUTORIAL_STEPS.length,
+  });
+  const text = keys.map((key) => (
+    <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
+  ));
+
   const handleSkip = () => {
     focusMain();
     game.skipTutorial();
@@ -187,23 +199,22 @@ export function Tutorial({
       >
         <span aria-hidden="true">{shrunk ? '+' : '–'}</span>
       </button>
-      <div aria-live="polite">
-        <h2 className={styles.title}>
-          {t('tutorial.title')}{' '}
-          <span className={styles.progress}>
-            {t('tutorial.progress', {
-              step: TUTORIAL_STEPS.indexOf(tutorialStep) + 1,
-              total: TUTORIAL_STEPS.length,
-            })}
-          </span>
-        </h2>
-        {!shrunk &&
-          keys.map((key) => (
-            <p key={key}>
-              {withElements(t, key, buttonNames, { first, second })}
+      {/* The whole step, even while the box is shrunk */}
+      {announcer &&
+        createPortal(
+          <>
+            <p>
+              {t('tutorial.title')} {progress}
             </p>
-          ))}
-      </div>
+            {text}
+          </>,
+          announcer
+        )}
+      <h2 className={styles.title}>
+        {t('tutorial.title')}{' '}
+        <span className={styles.progress}>{progress}</span>
+      </h2>
+      {!shrunk && text}
       {!shrunk && (
         <div className={styles.actions}>
           {/* One element whose label changes, so it keeps focus */}

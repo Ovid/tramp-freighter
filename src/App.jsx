@@ -133,6 +133,9 @@ export default function App({ devMode = false }) {
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
   const [tutorialReplays, setTutorialReplays] = useState(0);
+  const [tutorialAnnouncer, setTutorialAnnouncer] = useState(
+    /** @type {HTMLElement|null} */ (null)
+  );
 
   // Starmap methods that will be provided to context.
   // Uses state (not ref) so that updating methods triggers a re-render,
@@ -537,6 +540,14 @@ export default function App({ devMode = false }) {
         <NotificationContainer />
         {/* Loading a save unlocks achievements before the game view mounts */}
         <AchievementToast />
+        {/* Always on the page: a live region that arrives with its text
+            already in it is not read out */}
+        <div
+          ref={setTutorialAnnouncer}
+          className={styles.announcer}
+          aria-live="polite"
+          data-tutorial-announcer
+        />
 
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
@@ -756,6 +767,7 @@ export default function App({ devMode = false }) {
                           viewMode !== VIEW_MODES.ORBIT &&
                           viewMode !== VIEW_MODES.STATION
                         }
+                        announcer={tutorialAnnouncer}
                         atStation={stationCovers}
                         stationPanelOpen={activePanel !== null}
                         viewingSystemId={
