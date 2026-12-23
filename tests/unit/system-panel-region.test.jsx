@@ -5,7 +5,7 @@ import { REGION_TRADE } from '@game/constants/economy.js';
 import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 import EN from '@i18n/locales/en/index.js';
 import { LOCALES, setLocale } from '@i18n/index.js';
-import { goodName } from '@game/utils/display-names.js';
+import { goodName, starName } from '@game/utils/display-names.js';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 import { TRANSLATIONS } from '../translations.js';
@@ -48,6 +48,16 @@ describe('System panel region line', () => {
           .querySelector(`img[src$="icon/region_${region}.webp"]`)
           ?.getAttribute('src')
       ).toBeTruthy();
+    }
+  );
+
+  // Proxima Centauri, and G208-44 out in the dangerous zone
+  it.each([3, 58])(
+    'star %i, which no lane from Sol reaches, has no region line',
+    (id) => {
+      const { container } = renderPanel(id);
+      expect(container.querySelector('img[src*="icon/region_"]')).toBeNull();
+      expect(container.textContent).toContain(starName(id));
     }
   );
 
