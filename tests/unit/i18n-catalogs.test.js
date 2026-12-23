@@ -11,6 +11,7 @@ import { TRANSLATIONS } from '../translations.js';
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
 // element with a string value names an argument or a tag
 const LITERAL = 0;
+const PLURAL = 6;
 
 /** Argument and tag names in an ICU AST, nested plural/select options included. */
 function argumentNames(elements, names = new Set()) {
@@ -24,6 +25,24 @@ function argumentNames(elements, names = new Set()) {
   }
   return names;
 }
+
+/** The option names of every plural in an ICU AST, one array per plural. */
+function pluralOptions(elements) {
+  return elements.flatMap((el) => [
+    ...(el.type === PLURAL ? [Object.keys(el.options)] : []),
+    ...Object.values(el.options ?? {}).flatMap((o) => pluralOptions(o.value)),
+    ...pluralOptions(el.children ?? []),
+  ]);
+}
+
+// "many" there is only for numbers like 1,000,000, which no message shows
+const NO_MANY = ['es', 'fr', 'it', 'pt'];
+// The wording is the same for one, so these leave the form out
+const SAME_FOR_ONE = {
+  'trade.feedback.fenced': ['en', 'es', 'fr'],
+  'trade.fence.button': ['en', 'es', 'fr'],
+  'trade.fence.buttonLabel': ['en', 'es'],
+};
 
 // Families whose keys are built from an id with keyOf, so no file names
 // each key in full; the tests that walk each family's ids cover them
@@ -117,6 +136,26 @@ describe('catalogs', () => {
       expect(untyped).toEqual([]);
     });
   });
+
+  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
+    '%s: every plural has the forms the language needs',
+    (lang, catalog) => {
+      const needed = new Intl.PluralRules(lang)
+        .resolvedOptions()
+        .pluralCategories.filter(
+          (c) => c !== 'many' || !NO_MANY.includes(lang)
+        );
+      const missing = Object.entries(catalog).flatMap(([key, message]) =>
+        pluralOptions(ast(message, lang)).flatMap((options) =>
+          needed
+            .filter((c) => !options.includes(c))
+            .filter((c) => c !== 'one' || !SAME_FOR_ONE[key]?.includes(lang))
+            .map((c) => `${key}: ${c}`)
+        )
+      );
+      expect(missing).toEqual([]);
+    }
+  );
 
   it('allows a form of address only where the game supplies it', () => {
     const both = ['register', 'captainRegister'];

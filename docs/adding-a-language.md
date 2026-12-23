@@ -353,7 +353,7 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, and that the folders match `LOCALES` |
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, and that the folders match `LOCALES` |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
@@ -363,7 +363,12 @@ only what the new language changes in code.
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
 The first three read `LOCALES`, the first two through `tests/translations.js`, so
-they need no change. A test that lists languages by hand misses the next one:
+they need no change, with one exception. The plural check in
+`i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
+whose `many` is only for numbers like 1,000,000, which no message shows (Spanish
+and French, with Italian and Portuguese ready). `SAME_FOR_ONE` holds the messages
+that leave out `one` because their wording doesn't change. A test that lists
+languages by hand misses the next one:
 loop over `Object.keys(LOCALES)`.
 
 `tests/setup.js` puts every test in English to start with. Call `setLocale()` in
