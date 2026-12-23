@@ -158,6 +158,18 @@ describe('a switch', () => {
     await expect(pending).resolves.toBeUndefined();
   });
 
+  it('that fails is reported once, however often the player picked it', async () => {
+    const picks = [setLocale('es'), setLocale('fr'), setLocale('es')];
+    es.reject(new Error('offline'));
+    fr.reject(new Error('offline'));
+    const outcomes = await Promise.allSettled(picks);
+    expect(outcomes.map(({ status }) => status)).toEqual([
+      'fulfilled',
+      'fulfilled',
+      'rejected',
+    ]);
+  });
+
   it('can be tried again after a failure', async () => {
     vi.mocked(i18n.CATALOG_LOADERS.es)
       .mockRejectedValueOnce(new Error('offline'))

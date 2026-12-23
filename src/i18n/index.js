@@ -53,10 +53,9 @@ function readStoredLocale() {
 
 /** @type {Locale} */
 let locale = 'en';
-// The last language asked for. A download that ends after the player has asked
-// for another changes nothing.
-/** @type {Locale} */
-let requested = locale;
+// Counts the switches asked for. Only the latest may change the language or
+// report a failure, even when an earlier one asked for the same language.
+let latestSwitch = 0;
 /** @type {Set<() => void>} */
 const listeners = new Set();
 /** @type {Map<string, IntlMessageFormat>} */
@@ -123,7 +122,7 @@ export async function initLocale() {
  */
 export function setLocale(next) {
   if (!isLocale(next)) throw new Error(`Unknown locale: ${next}`);
-  requested = next;
+  latestSwitch += 1;
   if (!CATALOGS[next]) return switchWhenLoaded(next);
   activate(next);
   return undefined;
@@ -131,13 +130,14 @@ export function setLocale(next) {
 
 /** @param {Locale} next */
 async function switchWhenLoaded(next) {
+  const thisSwitch = latestSwitch;
   try {
     await load(next);
   } catch (error) {
-    if (requested === next) throw error;
+    if (thisSwitch === latestSwitch) throw error;
     return;
   }
-  if (requested === next) activate(next);
+  if (thisSwitch === latestSwitch) activate(next);
 }
 
 /** @param {Locale} next */
