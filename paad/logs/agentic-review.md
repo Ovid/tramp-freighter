@@ -567,3 +567,15 @@ Changed or merged:
 - **Merged:** Spec Compliance B F1 (78) and Language (es) F6 (63) gave S2.
 - **Merged:** Contract & Integration B F1 (85) and Spec Compliance B F2 (74) gave S3.
 - **Merged:** Contract & Integration B F2 (60) and Language (es) F5 (66) gave S4.
+
+## ovid/spanish @ c422d355 — 2026-12-23
+
+Report: `paad/code-reviews/ovid-spanish-2026-12-23-07-07-35-c422d355.md`
+
+Rejected: none. All 7 raw findings held up against the code.
+
+Changed or merged:
+
+- **Merged:** Spec Compliance A F1 (80) and Contract & Integration A F1 (78), `docs/new-images.md:963-964`, gave S3. The branch doesn't touch those lines, but it made the sentence false, so it is in scope.
+- **Reclassified:** Contract & Integration B F1 (64), `game.quest.tanaka.returnTo`, went from Contract to Translation. The parameter and its caller are correct; only the wording is wrong. See S1.
+- **Narrowed:** Contract & Integration A F2 (64), `tanaka-supply-runs.test.js:47-48` and `dialogue-traders-french.test.js:54`. It also asked for a change to section 6 of the language guide, which the test fix makes unnecessary. See S4.
