@@ -195,8 +195,9 @@ export const LABEL_CONFIG = {
   fadeInSeconds: 0.35,
   fadeOutSeconds: 0.2,
   // A shown label competes as if it were this much of its distance away, so
-  // two stars at nearly the same depth don't trade places as the map turns
-  shownDepthRatio: 0.6,
+  // two stars at nearly the same depth don't trade places as the map turns.
+  // Much lower, and faint names at the back hide brighter ones in front
+  shownDepthRatio: 0.85,
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
   anchorCenterX: 0.5, // sprite.center.x: centered over its star
   lineHeight: 1.4, // canvas text height as a multiple of font size

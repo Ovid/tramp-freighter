@@ -71,6 +71,14 @@ describe('declutterLabels', () => {
     expect(shown.visible).toBe(false);
   });
 
+  it('a shown label gives way to a rival a quarter nearer', () => {
+    const shown = box(0, 0, 100, 20, 800);
+    const rival = { ...box(50, 10, 100, 20, 600), visible: false };
+    declutterLabels([rival, shown]);
+    expect(rival.visible).toBe(true);
+    expect(shown.visible).toBe(false);
+  });
+
   it('a hidden label comes back only once it is clear by the gap', () => {
     const gap = STARMAP_CONFIG.LABEL_RETURN_GAP_PX;
     const shown = box(0, 0, 100, 20, 300);
