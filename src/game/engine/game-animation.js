@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { devWarn } from '@game/utils/dev-logger.js';
+import { calculateDistanceBetween } from '@game/utils/navigation-formulas.js';
 
 import { createStarTexture } from './stars.js';
 
@@ -28,10 +29,10 @@ export class AnimationTimingCalculator {
    * Short jumps use minimum duration to ensure visibility.
    * Long jumps use maximum duration to prevent tedium.
    *
-   * @param {number} distance - Distance in light years
+   * @param {number} distanceLY
    * @returns {number} Duration in seconds
    */
-  static calculateTravelDuration(distance) {
+  static calculateTravelDuration(distanceLY) {
     const {
       MIN_TRAVEL_DURATION,
       MAX_TRAVEL_DURATION,
@@ -42,7 +43,7 @@ export class AnimationTimingCalculator {
     // Clamp to prevent negative durations and ensure animations don't exceed tedium threshold
     const clampedDistance = Math.max(
       MIN_DISTANCE,
-      Math.min(distance, MAX_DISTANCE)
+      Math.min(distanceLY, MAX_DISTANCE)
     );
 
     // Linear scaling creates natural feel where longer jumps take proportionally longer
@@ -70,12 +71,12 @@ export class AnimationTimingCalculator {
    * Includes zoom-in, travel, and zoom-out phases.
    * Total duration is calibrated to be between 3-5 seconds for good pacing.
    *
-   * @param {number} distance - Distance in light years
+   * @param {number} distanceLY
    * @returns {number} Total duration in seconds
    */
-  static calculateTotalDuration(distance) {
+  static calculateTotalDuration(distanceLY) {
     const zoomIn = this.calculateZoomDuration();
-    const travel = this.calculateTravelDuration(distance);
+    const travel = this.calculateTravelDuration(distanceLY);
     const zoomOut = this.calculateZoomDuration();
     return zoomIn + travel + zoomOut;
   }
@@ -323,10 +324,10 @@ export class JumpAnimationSystem {
    *
    * @param {THREE.Vector3} originPos - Origin star position
    * @param {THREE.Vector3} destPos - Destination star position
-   * @param {number} distance - Distance between stars
+   * @param {number} mapDistance - Distance between the stars in map units
    * @returns {{ position: THREE.Vector3, lookAt: THREE.Vector3 }}
    */
-  calculateSideViewPosition(originPos, destPos, distance) {
+  calculateSideViewPosition(originPos, destPos, mapDistance) {
     // Position camera to look at midpoint for balanced framing of both stars
     this._tempVec1.addVectors(originPos, destPos).divideScalar(2);
 
@@ -347,7 +348,7 @@ export class JumpAnimationSystem {
     // Use multiplier to ensure both stars are comfortably in view
     // Apply minimum distance constraint for very close stars
     const baseDistance =
-      distance * ANIMATION_CONFIG.SIDE_VIEW_DISTANCE_MULTIPLIER;
+      mapDistance * ANIMATION_CONFIG.SIDE_VIEW_DISTANCE_MULTIPLIER;
     const cameraDistance = Math.max(
       baseDistance,
       ANIMATION_CONFIG.MIN_SIDE_VIEW_DISTANCE
@@ -473,31 +474,24 @@ export class JumpAnimationSystem {
    * to the destination star using linear interpolation (constant velocity).
    * Uses requestAnimationFrame for smooth 60fps animation.
    *
-   * Travel duration is calculated based on distance with min/max bounds to ensure
-   * short jumps are visible and long jumps don't feel tedious.
-   *
    * PERFORMANCE CRITICAL: This method runs inside requestAnimationFrame (60fps).
    * All Vector3 objects are pre-allocated and reused via this._tempVec1 to avoid
    * garbage collection pressure. NEVER allocate objects inside this animation loop.
    *
    * @param {THREE.Vector3} originPos - Origin star position
    * @param {THREE.Vector3} destPos - Destination star position
-   * @param {number} distance - Distance between stars in light years
+   * @param {number} duration - Travel time in seconds
    * @param {(() => void)|null} onNearEnd - Optional callback invoked once when travel
    *   progress reaches the configured encounter reveal threshold
    * @returns {Promise<void>} Resolves when travel animation completes
    */
-  animateShipTravel(originPos, destPos, distance, onNearEnd = null) {
+  animateShipTravel(originPos, destPos, duration, onNearEnd = null) {
     const indicator = this.shipIndicator;
     const reticle = this.shipReticle;
     if (!indicator || !reticle) {
       throw new Error('animateShipTravel called after dispose');
     }
     return new Promise((resolve, reject) => {
-      // Calculate travel duration based on distance with bounds
-      const duration =
-        AnimationTimingCalculator.calculateTravelDuration(distance);
-
       // Position ship indicator at origin star
       indicator.position.copy(originPos);
 
@@ -588,13 +582,15 @@ export class JumpAnimationSystem {
   }
 
   /**
-   * Load both stars' positions into the jump vectors. Only safe to call while
-   * no jump is animating, since the animation reads them until it ends.
+   * Load both stars' positions into the jump vectors, and time the travel
+   * between them. Only safe to call while no jump is animating, since the
+   * animation reads the vectors until it ends.
    *
    * @param {number} originSystemId
    * @param {number} destinationSystemId
    * @returns {{origin: THREE.Vector3, destination: THREE.Vector3,
-   *   distance: number}|null} null for an unknown star
+   *   mapDistance: number, travelDuration: number}|null} `travelDuration` is
+   *   in seconds; null for an unknown star
    */
   _loadJumpPath(originSystemId, destinationSystemId) {
     const originSystem = this.starData.find((s) => s.id === originSystemId);
@@ -621,7 +617,14 @@ export class JumpAnimationSystem {
       destinationSystem.y,
       destinationSystem.z
     );
-    return { origin, destination, distance: origin.distanceTo(destination) };
+    return {
+      origin,
+      destination,
+      mapDistance: origin.distanceTo(destination),
+      travelDuration: AnimationTimingCalculator.calculateTravelDuration(
+        calculateDistanceBetween(originSystem, destinationSystem)
+      ),
+    };
   }
 
   /**
@@ -635,8 +638,7 @@ export class JumpAnimationSystem {
     const path = this._loadJumpPath(originSystemId, destinationSystemId);
     if (!path) return null;
     return (
-      AnimationTimingCalculator.calculateZoomDuration() +
-      AnimationTimingCalculator.calculateTravelDuration(path.distance)
+      AnimationTimingCalculator.calculateZoomDuration() + path.travelDuration
     );
   }
 
@@ -687,7 +689,7 @@ export class JumpAnimationSystem {
           `Invalid system IDs: origin=${originSystemId}, destination=${destinationSystemId}`
         );
       }
-      const { origin, destination, distance } = path;
+      const { origin, destination, mapDistance, travelDuration } = path;
 
       // Store original camera state before any transitions
       this._storeCameraState();
@@ -699,7 +701,7 @@ export class JumpAnimationSystem {
       const sideView = this.calculateSideViewPosition(
         origin,
         destination,
-        distance
+        mapDistance
       );
       const zoomInDuration = AnimationTimingCalculator.calculateZoomDuration();
       await this.animateCameraTransition(
@@ -712,7 +714,7 @@ export class JumpAnimationSystem {
       await this.animateShipTravel(
         origin,
         destination,
-        distance,
+        travelDuration,
         onTravelNearEnd
       );
 

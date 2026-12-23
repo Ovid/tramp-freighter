@@ -239,7 +239,7 @@ export const ANIMATION_CONFIG = {
 
   // Distance scaling for travel duration
   MIN_DISTANCE: 0, // light years - minimum jump distance
-  MAX_DISTANCE: 20, // light years - maximum distance in Sol Sector
+  MAX_DISTANCE: 20, // light years - anything longer also takes the maximum
 
   // Ship indicator visual properties
   SHIP_INDICATOR_SIZE: 8,
