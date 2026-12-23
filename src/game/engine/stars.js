@@ -60,12 +60,13 @@ export function resetStarCaches() {
 }
 
 /**
- * Create a realistic star texture with radial glow.
- * @returns {THREE.CanvasTexture} The star texture
+ * Create a round texture shaded from its centre out: a star's glow by default.
+ * @param {Array<[number, string]>} [stops] - Gradient offsets and opaque colours
+ * @returns {THREE.CanvasTexture}
  */
-export function createStarTexture() {
+export function createStarTexture(stops = STAR_TEXTURE_CONFIG.glowStops) {
   const canvas = document.createElement('canvas');
-  const { size, glowStops } = STAR_TEXTURE_CONFIG;
+  const { size } = STAR_TEXTURE_CONFIG;
   const center = size / 2;
   canvas.width = size;
   canvas.height = size;
@@ -85,7 +86,7 @@ export function createStarTexture() {
     center,
     center
   );
-  for (const [offset, color] of glowStops) {
+  for (const [offset, color] of stops) {
     gradient.addColorStop(offset, color);
   }
 

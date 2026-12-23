@@ -95,13 +95,6 @@
     "MAX_TRAVEL_DURATION": 3,
     "MIN_DISTANCE": 0,
     "MAX_DISTANCE": 20,
-    "SHIP_INDICATOR_SIZE": 8,
-    "SHIP_INDICATOR_COLOR": 16711680,
-    "SHIP_INDICATOR_GLOW_INTENSITY": 1.5,
-    "RETICLE_SIZE": 15,
-    "RETICLE_COLOR": 65535,
-    "RETICLE_SEGMENTS": 32,
-    "RETICLE_LINE_WIDTH": 2,
     "SIDE_VIEW_DISTANCE_MULTIPLIER": 1.5,
     "MIN_SIDE_VIEW_DISTANCE": 100,
     "VECTOR_EPSILON": 0.0001,
@@ -574,6 +567,33 @@
       "INTELLIGENCE_BROKER": "intelligence_broker"
     }
   },
+  "JUMP_EFFECTS_CONFIG": {
+    "REFERENCE_DISTANCE": 100,
+    "SHIP_CORE_SIZE": 3.2,
+    "SHIP_CORE_COLOR": 16774886,
+    "SHIP_HALO_SIZE": 11,
+    "SHIP_HALO_COLOR": 15769648,
+    "TRAIL_LENGTH": 0.35,
+    "TRAIL_HALF_WIDTH": 1,
+    "TRAIL_COLOR": 16757844,
+    "LANE_AHEAD_LENGTH": 0.25,
+    "LANE_BEHIND_LENGTH": 0.6,
+    "LANE_LIGHT_HALF_WIDTH": 0.9,
+    "LANE_LIGHT_COLOR": 11130111,
+    "DEPARTURE_DURATION": 0.5,
+    "FLASH_SIZE": 34,
+    "FLASH_COLOR": 13625087,
+    "ARRIVAL_DURATION": 0.8,
+    "RING_SIZE": 44,
+    "RING_COLOR": 13625087,
+    "RING_STOPS": [
+      [0, "rgba(0, 0, 0, 1.0)"],
+      [0.7, "rgba(0, 0, 0, 1.0)"],
+      [0.88, "rgba(110, 110, 110, 1.0)"],
+      [0.93, "rgba(255, 255, 255, 1.0)"],
+      [1, "rgba(0, 0, 0, 1.0)"]
+    ]
+  },
   "KARMA_CONFIG": {
     "MIN": -100,
     "MAX": 100,
@@ -960,11 +980,26 @@
     ]
   },
   "REGION_TRADE": {
-    "sol_sphere": { "cheap": "medicine", "dear": "grain" },
-    "centauri_cluster": { "cheap": "grain", "dear": "electronics" },
-    "sirius_compact": { "cheap": "electronics", "dear": "medicine" },
-    "eridani_federation": { "cheap": "ore", "dear": "tritium" },
-    "outer_reach": { "cheap": "tritium", "dear": "parts" }
+    "sol_sphere": {
+      "cheap": "medicine",
+      "dear": "grain"
+    },
+    "centauri_cluster": {
+      "cheap": "grain",
+      "dear": "electronics"
+    },
+    "sirius_compact": {
+      "cheap": "electronics",
+      "dear": "medicine"
+    },
+    "eridani_federation": {
+      "cheap": "ore",
+      "dear": "tritium"
+    },
+    "outer_reach": {
+      "cheap": "tritium",
+      "dear": "parts"
+    }
   },
   "REPAIR_CONFIG": {
     "SYSTEMS": ["hull", "engine", "lifeSupport"],

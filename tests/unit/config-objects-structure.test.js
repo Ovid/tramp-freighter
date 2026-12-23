@@ -60,7 +60,6 @@ describe('Configuration Object Structure', () => {
       expect(ANIMATION_CONFIG).toBeDefined();
       expect(ANIMATION_CONFIG.ZOOM_DURATION).toBeDefined();
       expect(ANIMATION_CONFIG.MIN_TRAVEL_DURATION).toBeDefined();
-      expect(ANIMATION_CONFIG.SHIP_INDICATOR_SIZE).toBeDefined();
     });
   });
 

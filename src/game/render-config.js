@@ -241,16 +241,6 @@ export const ANIMATION_CONFIG = {
   MIN_DISTANCE: 0, // light years - minimum jump distance
   MAX_DISTANCE: 20, // light years - anything longer also takes the maximum
 
-  // Ship indicator visual properties
-  SHIP_INDICATOR_SIZE: 8,
-  SHIP_INDICATOR_COLOR: 0xff0000, // Red
-  SHIP_INDICATOR_GLOW_INTENSITY: 1.5,
-  // Reticle visual properties
-  RETICLE_SIZE: 15, // Radius of reticle circle
-  RETICLE_COLOR: 0x00ffff, // Cyan for contrast against red ship
-  RETICLE_SEGMENTS: 32, // Number of segments in reticle circle
-  RETICLE_LINE_WIDTH: 2, // Line width for reticle
-
   // Camera positioning for side view
   SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // Distance from midpoint as multiple of star separation
   MIN_SIDE_VIEW_DISTANCE: 100, // Minimum camera distance to prevent clipping
@@ -260,4 +250,49 @@ export const ANIMATION_CONFIG = {
 
   // Encounter reveal timing during jump animation
   ENCOUNTER_REVEAL_PROGRESS: 0.75, // fraction of ship travel before encounter panel appears
+};
+
+/**
+ * What a jump draws along the lane: the ship, its trail, the lit wormhole, the
+ * flash as it leaves and the ring as it arrives. Sizes are map units seen from
+ * REFERENCE_DISTANCE; a wider view scales them up, so a long jump's ship looks
+ * no smaller than a short one's. Lengths are fractions of the lane.
+ */
+export const JUMP_EFFECTS_CONFIG = {
+  REFERENCE_DISTANCE: 100,
+
+  SHIP_CORE_SIZE: 3.2,
+  SHIP_CORE_COLOR: 0xfff6e6,
+  SHIP_HALO_SIZE: 11,
+  SHIP_HALO_COLOR: 0xf0a030,
+
+  TRAIL_LENGTH: 0.35,
+  TRAIL_HALF_WIDTH: 1,
+  TRAIL_COLOR: 0xffb454,
+
+  // Cool against the ship's amber, and unlike any lane colour
+  LANE_AHEAD_LENGTH: 0.25,
+  LANE_BEHIND_LENGTH: 0.6,
+  LANE_LIGHT_HALF_WIDTH: 0.9,
+  LANE_LIGHT_COLOR: 0xa9d4ff,
+
+  // Shorter than the shortest travel (ANIMATION_CONFIG.MIN_TRAVEL_DURATION)
+  DEPARTURE_DURATION: 0.5, // seconds
+  FLASH_SIZE: 34,
+  FLASH_COLOR: 0xcfe6ff,
+
+  // Plays over the zoom back out, so it must be shorter than
+  // ANIMATION_CONFIG.ZOOM_DURATION
+  ARRIVAL_DURATION: 0.8, // seconds
+  RING_SIZE: 44,
+  RING_COLOR: 0xcfe6ff,
+  // Brightness lives in RGB for the same reason as STAR_TEXTURE_CONFIG's
+  /** @type {Array<[number, string]>} */
+  RING_STOPS: [
+    [0, 'rgba(0, 0, 0, 1.0)'],
+    [0.7, 'rgba(0, 0, 0, 1.0)'],
+    [0.88, 'rgba(110, 110, 110, 1.0)'],
+    [0.93, 'rgba(255, 255, 255, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
 };
