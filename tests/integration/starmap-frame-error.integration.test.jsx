@@ -7,6 +7,7 @@ import { GameProvider } from '../../src/context/GameContext';
 import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { initScene } from '../../src/game/engine/scene';
+import { FakeAudioContext, loadWithFakeAudio } from '../fake-audio-context.js';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
@@ -180,5 +181,71 @@ describe('Star map setup that throws', () => {
     expect(components.renderer.domElement.isConnected).toBe(false);
     expect(components.renderer.dispose).toHaveBeenCalled();
     expect(setJumpAnimator).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe('Star map jump', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('lands the jump thump as the ship arrives', async () => {
+    const [
+      { StarMapCanvas: Canvas },
+      { GameProvider: Game },
+      { MobileProvider: Mobile },
+      { StarmapProvider: Starmap },
+      { JumpAnimationSystem },
+      { initScene: init },
+    ] = await loadWithFakeAudio(async () => {
+      // Loaded alone, or the canvas gets the real scene while the mock loads
+      const scene = await import('../../src/game/engine/scene');
+      return Promise.all([
+        import('../../src/features/navigation/StarMapCanvas'),
+        import('../../src/context/GameContext'),
+        import('../../src/context/MobileContext'),
+        import('../../src/context/StarmapContext'),
+        import('../../src/game/engine/game-animation'),
+        scene,
+      ]);
+    });
+    // Never run, so the jump stays in its first frame
+    vi.stubGlobal('requestAnimationFrame', vi.fn());
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const secondsToArrival = vi.spyOn(
+      JumpAnimationSystem.prototype,
+      'secondsToArrival'
+    );
+    const components = sceneWithRender(vi.fn());
+    components.controls.target = new THREE.Vector3();
+    init.mockReturnValueOnce(components);
+    const game = createRealGame();
+    render(
+      <Game game={game}>
+        <Mobile isMobile={false}>
+          <Starmap value={noopStarmap}>
+            <Canvas />
+          </Starmap>
+        </Mobile>
+      </Game>
+    );
+
+    await act(async () => {
+      game.executeJump(1);
+    });
+
+    const [arrival] = secondsToArrival.mock.results;
+    expect(arrival.value).toBeGreaterThan(2);
+    const thumps = FakeAudioContext.instances
+      .flatMap((context) => context.sources)
+      .filter((source) => source.frequency === 130);
+    expect(thumps).toHaveLength(1);
+    expect(thumps[0].startedAt).toBeCloseTo(arrival.value);
   });
 });

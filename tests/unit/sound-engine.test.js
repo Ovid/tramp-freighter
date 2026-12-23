@@ -53,6 +53,17 @@ describe('sound engine', () => {
     ]);
   });
 
+  it('sends everything through a limiter', () => {
+    engine.play('click');
+    const [master, voice] = ctx().gains;
+    expect(voice.connections).toEqual([master]);
+    const [limiter] = master.connections;
+    expect(limiter.threshold.value).toBe(-9);
+    expect(limiter.ratio.value).toBe(12);
+    expect(limiter.connections).toHaveLength(1);
+    expect(limiter.connections[0]).toBe(ctx().destination);
+  });
+
   it('delays a sound', () => {
     engine.play('jump', 1.5);
     expect(Math.min(...ctx().sources.map((s) => s.startedAt))).toBe(1.5);
