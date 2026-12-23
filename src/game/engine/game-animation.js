@@ -176,7 +176,7 @@ export class JumpAnimationSystem {
    * Create jump animation system
    *
    * @param {THREE.Scene} scene - Three.js scene
-   * @param {THREE.Camera} camera - Three.js camera
+   * @param {THREE.PerspectiveCamera} camera - Three.js camera
    * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls - Three.js OrbitControls instance
    * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
    * @param {() => boolean} prefersReducedMotion - Returns the live OS reduce-motion setting
@@ -219,6 +219,10 @@ export class JumpAnimationSystem {
     // Pre-allocated vectors for camera state storage
     this._storedCameraPosition = new THREE.Vector3();
     this._storedCameraTarget = new THREE.Vector3();
+
+    // Travel drift
+    this._driftAxis = new THREE.Vector3(0, 1, 0);
+    this._driftStart = new THREE.Vector3();
   }
 
   /**
@@ -262,9 +266,20 @@ export class JumpAnimationSystem {
     // Apply minimum distance constraint for very close stars
     const baseDistance =
       mapDistance * ANIMATION_CONFIG.SIDE_VIEW_DISTANCE_MULTIPLIER;
+    // The camera is level with the lane's midpoint, so only the lane's
+    // horizontal run takes up screen width
+    const laneWidth = Math.hypot(
+      destPos.x - originPos.x,
+      destPos.z - originPos.z
+    );
+    const viewWidthPerUnit =
+      2 *
+      Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) *
+      this.camera.aspect;
     const cameraDistance = Math.max(
       baseDistance,
-      ANIMATION_CONFIG.MIN_SIDE_VIEW_DISTANCE
+      ANIMATION_CONFIG.MIN_SIDE_VIEW_DISTANCE,
+      laneWidth / (viewWidthPerUnit * ANIMATION_CONFIG.SIDE_VIEW_MAX_LANE_WIDTH)
     );
 
     // Position camera perpendicular to jump path at calculated distance
@@ -408,6 +423,7 @@ export class JumpAnimationSystem {
    */
   animateShipTravel(originPos, destPos, duration, onNearEnd = null) {
     this.effects.start(originPos, destPos, this.camera);
+    this._driftStart.subVectors(this.camera.position, this.controls.target);
     return new Promise((resolve, reject) => {
       // Track whether onNearEnd has been fired (fire only once)
       let nearEndFired = false;
@@ -428,6 +444,17 @@ export class JumpAnimationSystem {
             nearEndFired = true;
             onNearEnd();
           }
+
+          // Eased, because the zooms either side start and end at rest
+          this.camera.position
+            .copy(this._driftStart)
+            .applyAxisAngle(
+              this._driftAxis,
+              ANIMATION_CONFIG.TRAVEL_DRIFT_ANGLE *
+                EasingFunctions.easeInOutCubic(progress)
+            )
+            .add(this.controls.target);
+          this.controls.update();
 
           // Not eased: the ship travels at constant speed
           this.effects.updateTravel(progress, elapsed);

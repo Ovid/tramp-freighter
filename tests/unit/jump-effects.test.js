@@ -87,4 +87,14 @@ describe('reaching a star', () => {
     effects.updateArrival(0.4);
     expect(drawnX(effects.trail, TAIL)).toBeGreaterThan(early);
   });
+
+  it('opens a smaller ring on a phone, in step with its narrower screen', () => {
+    effects.updateArrival(0.4);
+    const wide = effects.ring.scale.x;
+
+    camera.aspect = 0.5;
+    effects.start(ORIGIN, DESTINATION, camera);
+    effects.updateArrival(0.4);
+    expect(effects.ring.scale.x).toBeCloseTo(wide / 2);
+  });
 });

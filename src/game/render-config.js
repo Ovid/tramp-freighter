@@ -244,6 +244,13 @@ export const ANIMATION_CONFIG = {
   // Camera positioning for side view
   SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // Distance from midpoint as multiple of star separation
   MIN_SIDE_VIEW_DISTANCE: 100, // Minimum camera distance to prevent clipping
+  // The most of the screen's width the lane may span. Only a screen narrower
+  // than it is tall reaches this, and the camera backs off to keep to it.
+  SIDE_VIEW_MAX_LANE_WIDTH: 0.7,
+
+  // How far the camera swings round the lane toward the destination in flight,
+  // so near stars slide past far ones
+  TRAVEL_DRIFT_ANGLE: 0.14, // radians, about 8 degrees
 
   // Floating-point comparison epsilon
   VECTOR_EPSILON: 0.0001, // Threshold for detecting parallel vectors in cross product

@@ -126,7 +126,8 @@ export class JumpEffects {
     this._direction = new THREE.Vector3();
     this._laneLength = 0;
     this._scale = 1;
-    /** @type {THREE.Camera|null} */
+    this._burstScale = 1;
+    /** @type {THREE.PerspectiveCamera|null} */
     this._camera = null;
 
     // Reused every frame
@@ -141,7 +142,7 @@ export class JumpEffects {
    *
    * @param {THREE.Vector3} origin
    * @param {THREE.Vector3} destination
-   * @param {THREE.Camera} camera
+   * @param {THREE.PerspectiveCamera} camera
    */
   start(origin, destination, camera) {
     this._origin.copy(origin);
@@ -155,6 +156,8 @@ export class JumpEffects {
     this._scale =
       camera.position.distanceTo(this._axisX) /
       JUMP_EFFECTS_CONFIG.REFERENCE_DISTANCE;
+    // The bursts are wide enough to run off a screen narrower than it is tall
+    this._burstScale = this._scale * Math.min(camera.aspect, 1);
     this.ship.scale.setScalar(this._scale * JUMP_EFFECTS_CONFIG.SHIP_CORE_SIZE);
     this.halo.scale.setScalar(this._scale * JUMP_EFFECTS_CONFIG.SHIP_HALO_SIZE);
   }
@@ -248,7 +251,9 @@ export class JumpEffects {
     const remaining = 1 - progress;
     burst.position.copy(position);
     // Eased out: fast at first, like a shock wave losing speed
-    burst.scale.setScalar(size * this._scale * (1 - remaining * remaining));
+    burst.scale.setScalar(
+      size * this._burstScale * (1 - remaining * remaining)
+    );
     burst.material.opacity = remaining;
   }
 
