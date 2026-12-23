@@ -60,6 +60,10 @@ const REJECTED = [
     /^(?:restringid|regulad)[oa]s?(?!\p{L})/iu,
     'restricción, or mercancía restringida: a good has no fixed gender',
   ],
+  [
+    /alguna duda/iu,
+    '¿Es tu decisión final?: the button that agrees says sí, which would mean doubt',
+  ],
 ];
 
 // "Estrella de Barnard" takes an article, so a bare star name cannot follow a

@@ -149,7 +149,7 @@ const ES = {
   'dialogue.tanaka_barnards.mission_5_accepted.together': '“En equipo”.',
   'dialogue.tanaka_barnards.research_supply.gladToHelp': '“Me alegra ayudar”.',
   'dialogue.tanaka_barnards.pavonis_ready':
-    '“Las coordenadas están fijadas. Delta Pavonis. Diecinueve coma ochenta y nueve años luz”. Está de pie junto a la esclusa. “Una vez que activemos el extensor de alcance, no hay vuelta atrás. El salto es solo de ida”. Su voz es perfectamente firme. “¿Hay alguna duda?”',
+    '“Las coordenadas están fijadas. Delta Pavonis. Diecinueve coma ochenta y nueve años luz”. Está de pie junto a la esclusa. “Una vez que activemos el extensor de alcance, no hay vuelta atrás. El salto es solo de ida”. Su voz es perfectamente firme. {register, select, tu {“¿Es tu decisión final?”} other {“¿Es su decisión final?”}}',
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '“A volar”.',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '“Aún no. Necesito más tiempo”.',

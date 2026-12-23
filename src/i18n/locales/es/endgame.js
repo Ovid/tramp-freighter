@@ -93,7 +93,7 @@ const ES = {
   'endgame.pavonisRun.warning':
     '“Una vez que hagamos esto, no hay vuelta atrás. El extensor de alcance es solo de ida. Llegarás a Delta Pavonis, pero no volverás a la red. No, a menos que allí hayan construido infraestructura de agujeros de gusano”.',
   'endgame.pavonisRun.pauses': 'Hace una pausa.',
-  'endgame.pavonisRun.areYouSure': '“¿Hay alguna duda?”',
+  'endgame.pavonisRun.areYouSure': '“¿Es tu decisión final?”',
   'endgame.pavonisRun.confirm': 'SÍ, ADELANTE',
   'endgame.pavonisRun.notYet': 'AÚN NO',
   'endgame.pavonisRun.continue': 'Continuar',
