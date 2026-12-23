@@ -140,7 +140,12 @@ export function unlockSound() {
 
 /** @param {boolean} hidden */
 export function setSoundHidden(hidden) {
-  attempt(() => engine.setHidden(hidden));
+  attempt(() => {
+    // Audio time stops while hidden and the ship's doesn't: silence beats a
+    // thump after the ship has arrived
+    if (hidden) engine.stop('jump');
+    engine.setHidden(hidden);
+  });
 }
 
 export { getSoundSettings, setSoundSetting, subscribeSound };

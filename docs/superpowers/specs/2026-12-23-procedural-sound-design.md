@@ -59,6 +59,7 @@ The jump sound is always the 3-second version. It has a thump 2 seconds in, whic
 - Trigger it where `StarMapCanvas` hands the jump to `playJumpAnimation`. That code knows both systems, while `JUMPING_CHANGED` carries only a boolean.
 - With reduced motion there is no animation, so only the arrival thump plays, at once.
 - If the animation ends or fails before the sound does, fade the sound out quickly. This doesn't apply with reduced motion, where the animation call returns at once and would cut off the thump. A normal arrival leaves the zoom out (1 s) for the tail to finish.
+- If the tab is hidden during a jump, the jump sound stops for good. Audio time stands still while the tab is hidden but the animation's clock doesn't, so a resumed thump would land after the ship.
 - An encounter opens at 75% of the travel, so its alert plays up to 0.75 s before the thump. That overlap is accepted.
 
 ### Docking

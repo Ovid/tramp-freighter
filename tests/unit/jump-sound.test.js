@@ -36,6 +36,20 @@ describe('withJumpSound', () => {
     expect(ctx().playing(3)).toEqual([]);
   });
 
+  // Audio time stops while the page is hidden and the ship's doesn't, so a
+  // resumed thump would land after the ship
+  it('drops the rest of the sound when the page is hidden mid-jump', async () => {
+    let arrive;
+    const jump = withJumpSound(4, () => new Promise((r) => (arrive = r)));
+    ctx().currentTime = 3;
+    expect(ctx().playing()).not.toEqual([]);
+    sound.setSoundHidden(true);
+    sound.setSoundHidden(false);
+    expect(ctx().playing(4)).toEqual([]);
+    arrive();
+    await jump;
+  });
+
   it('lets the arrival thump finish with reduced motion', async () => {
     await withJumpSound(null, async () => {});
     const thump = ctx().sources.find((s) => s.frequency === 130);
