@@ -1,6 +1,7 @@
 /**
- * @fileoverview Look of the crash screen. The app has already failed when it
- * shows, so only base.css can be relied on: no shared component styles.
+ * @fileoverview Look of the message shown in place of whatever crashed, from
+ * one panel to the whole app. It relies only on base.css, not on shared
+ * component styles, because the whole app may have failed.
  */
 
 .fallback {
