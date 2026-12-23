@@ -29,7 +29,7 @@ const engine = createSoundEngine(() => new AudioContext(), fail);
 /** @type {BackgroundName | null} */
 let screen = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
-let previewTimer;
+let previewTimer; // set only while a background preview runs
 
 /**
  * Closes rather than only swallowing: a background already playing could
@@ -81,6 +81,7 @@ export function playSound(name, delay = 0) {
 
 function applyBackground() {
   clearTimeout(previewTimer);
+  previewTimer = undefined;
   attempt(() => engine.setBackground(audible('background') ? screen : null));
 }
 
@@ -99,7 +100,8 @@ subscribeSound(() => {
       if (!settings[key]) engine.stop(/** @type {SoundName} */ (name));
     }
   });
-  applyBackground();
+  // Applying it would end a preview, which has no screen to play for
+  if (!previewTimer || !audible('background')) applyBackground();
 });
 
 /** @type {Record<Exclude<SoundSwitch, 'background'>, SoundName>} */

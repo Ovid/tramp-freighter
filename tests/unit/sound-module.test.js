@@ -102,6 +102,28 @@ describe('sound module', () => {
     expect(frequencies(60)).toEqual([]);
   });
 
+  it('keeps the background preview going through a volume change', () => {
+    sound.setSoundSetting('background', true);
+    sound.previewSound('background');
+    vi.advanceTimersByTime(3000);
+    sound.setSoundSetting('volume', 80);
+    expect(frequencies(60)).toContain(55);
+    // Four seconds from its start, not from the change
+    vi.advanceTimersByTime(1000);
+    expect(frequencies(60)).toEqual([]);
+  });
+
+  it.each([
+    ['Background is off', 'background', false],
+    ['the volume is 0', 'volume', 0],
+  ])('ends the background preview when %s', (_when, key, value) => {
+    sound.setSoundSetting('background', true);
+    sound.previewSound('background');
+    sound.setSoundSetting(key, value);
+    expect(frequencies(60)).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('cancels the background preview when a screen takes over', () => {
     sound.setSoundSetting('background', true);
     sound.previewSound('background');
