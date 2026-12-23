@@ -177,7 +177,7 @@ describe('good icons in panels', () => {
     expect(document.body.textContent).toContain('0/4 Tritium');
   });
 
-  it('System Info shows the event scene on a connection row', () => {
+  it('Routes shows the event scene on a connection row', () => {
     const game = createRealGame();
     game.state.ship.upgrades.push('advanced_sensors');
     vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
@@ -205,7 +205,7 @@ describe('good icons in panels', () => {
   });
 
   // Seeing connected events is a ship effect, so a quirk can grant it too
-  it('System Info shows connection events for any source of event visibility', () => {
+  it('Routes shows connection events for any source of event visibility', () => {
     SHIP_CONFIG.QUIRKS.test_long_ears = {
       name: 'Long Ears',
       description: 'Test quirk',

@@ -383,7 +383,7 @@ describe('InfoBrokerManager', () => {
       expect(alphaCentauri.event.modifiers).toEqual({ ore: 1.5, tritium: 1.3 });
     });
 
-    // System Info reads the same effect, so the two can't disagree
+    // Routes reads the same effect, so the two can't disagree
     it('a quirk with event visibility shows connected events too', () => {
       SHIP_CONFIG.QUIRKS.test_long_ears = {
         name: 'Long Ears',

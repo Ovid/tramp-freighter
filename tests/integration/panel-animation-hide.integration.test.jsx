@@ -69,7 +69,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Dock at station (Sol has a station)
@@ -147,7 +147,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load (in orbit, not docked)
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Verify station menu is not visible
@@ -203,7 +203,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Dock at station
@@ -269,7 +269,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Execute jump directly through GameCoordinator (no animation)
@@ -308,7 +308,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Dock at station
@@ -359,7 +359,7 @@ describe('Panel Animation Hide Integration (React)', () => {
 
     // Wait for game to load (ORBIT mode)
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
 
     // Dock at station (STATION mode)

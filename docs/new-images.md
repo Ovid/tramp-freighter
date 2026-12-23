@@ -710,7 +710,7 @@ All are **icons**, tinted **green**, paths `icon/upgrade_<id>`.
 job cargo icon before a good's name in Trade (market, cargo and hidden
 cargo), the Job Board, the Cargo Manifest, Info Broker market data,
 Inspection, the cargo storage picker and the active jobs HUD. An economic
-event's scene replaces the 📊 on System Info connections and, while the
+event's scene replaces the 📊 on Routes connections and, while the
 event runs, replaces the Trade banner, with the event's details beneath.
 Each Cole job's scene is the art of its offer narrative, shown on dock after
 a high or critical heat checkpoint.

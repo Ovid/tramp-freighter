@@ -26,9 +26,9 @@ describe('Quick Access Buttons Integration', () => {
         wrapper,
       });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
 
-      // User clicks System Info button multiple times
+      // User clicks Routes button multiple times
       fireEvent.click(systemInfoBtn);
       fireEvent.click(systemInfoBtn);
 
@@ -55,7 +55,7 @@ describe('Quick Access Buttons Integration', () => {
       expect(mockOnDock).toHaveBeenCalledTimes(1);
     });
 
-    it('should handle clicking System Info button multiple times', () => {
+    it('should handle clicking Routes button multiple times', () => {
       const wrapper = createWrapper(game);
       const mockOnSystemInfo = vi.fn();
 
@@ -63,7 +63,7 @@ describe('Quick Access Buttons Integration', () => {
         wrapper,
       });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
 
       fireEvent.click(systemInfoBtn);
       fireEvent.click(systemInfoBtn);
@@ -97,7 +97,7 @@ describe('Quick Access Buttons Integration', () => {
 
       const { rerender } = render(<QuickAccessButtons />, { wrapper });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       const dockBtn = screen.getByText('Dock');
 
       expect(systemInfoBtn).not.toBeDisabled();
@@ -116,12 +116,12 @@ describe('Quick Access Buttons Integration', () => {
       }
     });
 
-    it('should keep System Info button enabled across all systems', () => {
+    it('should keep Routes button enabled across all systems', () => {
       const wrapper = createWrapper(game);
 
       const { rerender } = render(<QuickAccessButtons />, { wrapper });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
 
       // Check at Sol
       const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
@@ -156,7 +156,7 @@ describe('Quick Access Buttons Integration', () => {
   });
 
   describe('Panel Independence', () => {
-    it('should trigger System Info callback independently', () => {
+    it('should trigger Routes callback independently', () => {
       const wrapper = createWrapper(game);
       const mockOnSystemInfo = vi.fn();
       const mockOnDock = vi.fn();
@@ -169,12 +169,12 @@ describe('Quick Access Buttons Integration', () => {
         { wrapper }
       );
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
 
-      // Click System Info button
+      // Click Routes button
       fireEvent.click(systemInfoBtn);
 
-      // System Info callback should be called
+      // Routes callback should be called
       expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
 
       // Dock callback should not be called
@@ -202,7 +202,7 @@ describe('Quick Access Buttons Integration', () => {
       // Dock callback should be called
       expect(mockOnDock).toHaveBeenCalledTimes(1);
 
-      // System Info callback should not be called
+      // Routes callback should not be called
       expect(mockOnSystemInfo).not.toHaveBeenCalled();
     });
   });
@@ -237,12 +237,12 @@ describe('Quick Access Buttons Integration', () => {
       expect(dockBtn).not.toBeDisabled();
     });
 
-    it('should never disable System Info button', () => {
+    it('should never disable Routes button', () => {
       const wrapper = createWrapper(game);
 
       render(<QuickAccessButtons />, { wrapper });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       expect(systemInfoBtn).not.toBeDisabled();
     });
   });
@@ -253,7 +253,7 @@ describe('Quick Access Buttons Integration', () => {
 
       render(<QuickAccessButtons />, { wrapper });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       const dockBtn = screen.getByText('Dock');
 
       expect(systemInfoBtn).toBeInTheDocument();
@@ -268,7 +268,7 @@ describe('Quick Access Buttons Integration', () => {
 
       render(<QuickAccessButtons />, { wrapper });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       const dockBtn = screen.getByText('Dock');
 
       expect(systemInfoBtn).not.toBeDisabled();

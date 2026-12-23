@@ -310,7 +310,7 @@ describe('Endgame Flow Integration', () => {
 
     await navigateToOrbit();
     fireEvent.click(screen.getByText('Dock', BUTTON));
-    fireEvent.click(screen.getByText('System Info', BUTTON));
+    fireEvent.click(screen.getByText('Routes', BUTTON));
     await screen.findByText('Back to station');
     expect(document.querySelector('.system-panel')).toBeTruthy();
 
@@ -357,7 +357,7 @@ describe('Endgame Flow Integration', () => {
 
     await navigateToOrbit();
     // Docking hides this panel but keeps the selection for the map
-    fireEvent.click(screen.getByText('System Info', BUTTON));
+    fireEvent.click(screen.getByText('Routes', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
     fireEvent.click(screen.getByText('Dock', BUTTON));
     fireEvent.click(await screen.findByText('Trade', IN_BUTTON));
@@ -397,7 +397,7 @@ describe('Endgame Flow Integration', () => {
       expect(screen.getByLabelText('Close dialogue', BUTTON)).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByText('System Info', BUTTON));
+    fireEvent.click(screen.getByText('Routes', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Return to Title'));

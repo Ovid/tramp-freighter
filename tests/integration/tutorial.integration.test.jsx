@@ -133,7 +133,7 @@ describe('the tutorial box', () => {
       'over a system panel',
       () => {
         fireEvent.click(screen.getByLabelText('Expand HUD', BUTTON));
-        fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
+        fireEvent.click(screen.getByText('Routes', { ignore: 'strong' }));
         fireEvent.click(inBox().getByLabelText('Show the tutorial', BUTTON));
       },
     ],
@@ -155,7 +155,7 @@ describe('the tutorial box', () => {
     }
   );
 
-  it('on a narrow window at the station, says how to reach System Info', async () => {
+  it('on a narrow window at the station, says how to reach Routes', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
       matches: query === '(max-width: 1050px)',
       addEventListener: () => {},
@@ -220,7 +220,7 @@ describe('the tutorial box', () => {
   it('a system panel already open completes pick as soon as it is reached', async () => {
     await startGame();
     goTo('buy');
-    fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
+    fireEvent.click(screen.getByText('Routes', { ignore: 'strong' }));
     fireEvent.click(screen.getByLabelText(/Alpha Centauri/, BUTTON));
     expect(
       screen.getByText('Alpha Centauri', { selector: 'h1, h2, h3' })

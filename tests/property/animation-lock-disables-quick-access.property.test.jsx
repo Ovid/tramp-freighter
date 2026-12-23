@@ -17,10 +17,10 @@ import { createRealGame, holdJump } from '../test-utils.js';
  *
  * When animations are running, the Dock button should be disabled
  * to prevent player actions during cinematic sequences.
- * System Info should remain accessible at all times.
+ * Routes should remain accessible at all times.
  */
 describe('Property 49: Animation lock disables quick access', () => {
-  it('should disable Dock button but not System Info when animation is running', () => {
+  it('should disable Dock button but not Routes when animation is running', () => {
     fc.assert(
       fc.property(fc.boolean(), (isAnimationRunning) => {
         cleanup(); // Clean up between property test iterations
@@ -36,10 +36,10 @@ describe('Property 49: Animation lock disables quick access', () => {
         render(<QuickAccessButtons onDock={mockOnDock} />, { wrapper });
 
         // Find buttons
-        const systemInfoBtn = screen.getByText('System Info');
+        const systemInfoBtn = screen.getByText('Routes');
         const dockBtn = screen.getByText('Dock');
 
-        // System Info should NEVER be disabled (always accessible)
+        // Routes should NEVER be disabled (always accessible)
         expect(systemInfoBtn).not.toBeDisabled();
 
         // Verify Dock button is disabled when animation is running
@@ -77,19 +77,19 @@ describe('Property 49: Animation lock disables quick access', () => {
     );
 
     const dockBtn = screen.getByText('Dock');
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
 
     // Dock button should be disabled
     expect(dockBtn).toBeDisabled();
 
-    // System Info button should NOT be disabled
+    // Routes button should NOT be disabled
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Try to click Dock (should not trigger callback)
     fireEvent.click(dockBtn);
     expect(mockOnDock).not.toHaveBeenCalled();
 
-    // Click System Info (should trigger callback)
+    // Click Routes (should trigger callback)
     fireEvent.click(systemInfoBtn);
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
@@ -128,7 +128,7 @@ describe('Property 49: Animation lock disables quick access', () => {
       { wrapper }
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
     // Both buttons should be enabled when animation system is not available

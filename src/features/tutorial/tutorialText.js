@@ -42,7 +42,7 @@ function allMessages({
   panel,
   atSol,
 }) {
-  // Dock and System Info are inside the closed bar on a phone, and on a narrow
+  // Dock and Routes are inside the closed bar on a phone, and on a narrow
   // window at the station. An open panel disables the bar.
   /** @type {MessageKey[]} */
   const bar =

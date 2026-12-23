@@ -115,7 +115,7 @@ describe('a crash in an overlay', () => {
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();
 
-      fireEvent.click(screen.getByText('System Info', BUTTON));
+      fireEvent.click(screen.getByText('Routes', BUTTON));
       expect(
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();
@@ -163,7 +163,7 @@ describe('a crash in an overlay', () => {
     it('leaves the connection list able to pick a system to jump to', async () => {
       await dockedGame();
       fireEvent.click(closeButtons()[0]);
-      fireEvent.click(screen.getByText('System Info'));
+      fireEvent.click(screen.getByText('Routes'));
 
       fireEvent.click(screen.getByLabelText(/Alpha Centauri/, BUTTON));
       expect(screen.getByText(/Alpha Centauri/, HEADING)).toBeInTheDocument();

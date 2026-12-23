@@ -453,7 +453,7 @@ describe('DangerWarningDialog', () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText(
-          'For a safer route, open System Info and compare your wormhole connections'
+          'For a safer trip, open Routes and compare your wormhole connections'
         )
       ).toBeInTheDocument();
     });

@@ -59,7 +59,7 @@ describe('Station screen', () => {
     expect(screen.queryByLabelText('Regions')).toBeNull();
   });
 
-  // System Info opens the map from the dock, so a second button beside Undock
+  // Routes opens the map from the dock, so a second button beside Undock
   // only looked like another way to leave
   it('offers Undock as the only way out', () => {
     renderStation();

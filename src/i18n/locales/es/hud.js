@@ -34,7 +34,7 @@ const ES = {
   'hud.rumorAlert.message': 'Se corre la voz sobre tu carga ilícita…',
   'hud.quickAccess.label': 'Acceso rápido:',
   'hud.quickAccess.dock': 'Atracar',
-  'hud.quickAccess.systemInfo': 'Info del sistema',
+  'hud.quickAccess.systemInfo': 'Rutas',
   'hud.shipStatus.fuel': 'Combustible:',
   'hud.shipStatus.fuelMeter': 'Combustible',
   'hud.shipStatus.fuelValueText': '{fuel} de {capacity} de combustible',

@@ -98,7 +98,7 @@ describe('the words for each tutorial step', () => {
     ]);
   });
 
-  it('pick: at the station, gets the player to the bar System Info is in', () => {
+  it('pick: at the station, gets the player to the bar Routes is in', () => {
     const narrow = { ...DOCKED, compactHud: true, atSol: false };
     expect(keysFor('pick', narrow)).toEqual(['openBar', 'systemInfo']);
     // Buying completes the step before this one with Trade still open, and

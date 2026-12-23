@@ -104,7 +104,7 @@ describe('Star map while docked', () => {
     const controls = document.getElementById('camera-controls');
     expect(controls).toHaveClass('over-station');
 
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     const back = await findButton('Back to station');
     expect(controls).not.toHaveClass('over-station');
     expect(document.getElementById('station-interface')).toBeNull();
@@ -119,7 +119,7 @@ describe('Star map while docked', () => {
   // station's Undock button
   it('the next dock shows the station, not the map', async () => {
     await dock();
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
 
     act(() => {
@@ -133,10 +133,10 @@ describe('Star map while docked', () => {
 
   // The docked screen covers the map, so the system panel has nowhere to
   // show: the button would do nothing and leave a selection behind
-  it('System Info opens the map with the system panel', async () => {
+  it('Routes opens the map with the system panel', async () => {
     await dock();
 
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
     expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
 
@@ -152,7 +152,7 @@ describe('Star map while docked', () => {
   it('moves focus to the system panel, and back to the station name', async () => {
     await dock();
 
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByText('Sol', HEADING))
     );
@@ -177,7 +177,7 @@ describe('Star map while docked', () => {
   // The map looks like orbit, so Dock there reads as the way to the station
   it("the HUD's Dock button on the map goes back to the station", async () => {
     await dock();
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
 
     fireEvent.click(screen.getByText('Dock'));

@@ -9,7 +9,7 @@ import { GameProvider } from '../../src/context/GameContext';
 /**
  * Integration Tests for Quick Access Buttons (React Migration)
  *
- * Verifies that quick access buttons (System Info, Dock) work correctly
+ * Verifies that quick access buttons (Routes, Dock) work correctly
  * across different game states and view modes. Tests button state updates,
  * panel independence, and user workflows.
  *
@@ -66,11 +66,11 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // Click System Info button
-      const systemInfoBtn = screen.getByText('System Info');
+      // Click Routes button
+      const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
       // System panel should appear (check for unique element)
@@ -82,7 +82,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       const closeBtn = screen.getAllByText('×')[0];
       fireEvent.click(closeBtn);
 
-      // Click System Info button again
+      // Click Routes button again
       fireEvent.click(systemInfoBtn);
 
       // System panel should appear again
@@ -150,7 +150,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       });
     });
 
-    it('should handle clicking System Info button multiple times', async () => {
+    it('should handle clicking Routes button multiple times', async () => {
       game.initNewGame();
 
       render(
@@ -177,10 +177,10 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
 
       // Click multiple times
       fireEvent.click(systemInfoBtn);
@@ -246,7 +246,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       // in the Accessibility section below.
     });
 
-    it('should keep System Info button enabled across all systems', async () => {
+    it('should keep Routes button enabled across all systems', async () => {
       game.initNewGame();
       game.updateFuel(100);
 
@@ -274,19 +274,19 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        const systemInfoBtn = screen.getByText('System Info');
+        const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
       });
 
       // Jump to another system
       // A fixed roll: a clock-seeded game can open an encounter on arrival,
-      // which rightly disables System Info
+      // which rightly disables Routes
       game.state.meta.seed = '';
       await game.executeJump(1);
 
-      // System Info button should still be enabled
+      // Routes button should still be enabled
       await waitFor(() => {
-        const systemInfoBtn = screen.getByText('System Info');
+        const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
       });
     });
@@ -370,11 +370,11 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // Click System Info button
-      const systemInfoBtn = screen.getByText('System Info');
+      // Click Routes button
+      const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
       // System panel should appear (check for unique element)
@@ -417,7 +417,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       });
 
       // Open system info panel
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
       await waitFor(() => {
@@ -482,7 +482,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       });
     });
 
-    it('should never show error when clicking System Info button', async () => {
+    it('should never show error when clicking Routes button', async () => {
       game.initNewGame();
 
       render(
@@ -509,10 +509,10 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
       // System panel should appear without errors (check for unique element)
@@ -550,15 +550,15 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
       // Verify button text is descriptive
-      const systemInfoBtn = screen.getByText('System Info');
+      const systemInfoBtn = screen.getByText('Routes');
       const dockBtn = screen.getByText('Dock');
 
-      expect(systemInfoBtn.textContent).toBe('System Info');
+      expect(systemInfoBtn.textContent).toBe('Routes');
       expect(dockBtn.textContent).toBe('Dock');
     });
 
@@ -570,7 +570,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       // which is tested in the component's property tests.
     });
 
-    it('should keep System Info button enabled at all times', async () => {
+    it('should keep Routes button enabled at all times', async () => {
       game.initNewGame();
 
       render(
@@ -597,7 +597,7 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        const systemInfoBtn = screen.getByText('System Info');
+        const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
         expect(systemInfoBtn.disabled).toBe(false);
       });
@@ -645,7 +645,7 @@ describe('Quick Access Buttons Integration (React)', () => {
       // This integration test verifies the button exists and responds to state
     });
 
-    it('should keep System Info button enabled during animations', async () => {
+    it('should keep Routes button enabled during animations', async () => {
       game.initNewGame();
       game.updateFuel(100);
 
@@ -673,21 +673,21 @@ describe('Quick Access Buttons Integration (React)', () => {
 
       // Wait for game to load
       await waitFor(() => {
-        expect(screen.getByText('System Info')).toBeInTheDocument();
+        expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // System Info button should always be enabled
-      const systemInfoBtn = screen.getByText('System Info');
+      // Routes button should always be enabled
+      const systemInfoBtn = screen.getByText('Routes');
       expect(systemInfoBtn).not.toBeDisabled();
 
-      // Even during/after jump, System Info should remain enabled
+      // Even during/after jump, Routes should remain enabled
       // A fixed roll: a clock-seeded game can open an encounter on arrival,
-      // which rightly disables System Info
+      // which rightly disables Routes
       game.state.meta.seed = '';
       await game.executeJump(1);
 
       await waitFor(() => {
-        const systemInfoBtn = screen.getByText('System Info');
+        const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
       });
     });
