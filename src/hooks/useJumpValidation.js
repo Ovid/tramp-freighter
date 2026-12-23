@@ -1,3 +1,5 @@
+/** @fileoverview Previews a jump: its cost, and whether it is allowed. */
+
 import { useGame } from '@context/GameContext';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 

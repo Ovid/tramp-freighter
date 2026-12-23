@@ -1,7 +1,9 @@
 /**
- * Settings only the React UI reads: display timings, layout and the
- * thresholds that pick a status color. Game rules live in @game/constants/.
+ * @fileoverview Settings only the React UI reads: display timings, layout, and
+ * the thresholds that pick a status color. Game rules live in
+ * src/game/constants/.
  */
+
 import { REPUTATION_TIERS } from '@game/constants/npcs.js';
 
 /**

@@ -1,4 +1,5 @@
-/** English messages for the repair panel. Keys are permanent. */
+/** @fileoverview English messages for the repair panel. Keys are permanent. */
+
 export default {
   'repair.system.hull': 'Hull',
   'repair.system.engine': 'Engine',

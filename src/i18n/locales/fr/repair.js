@@ -1,4 +1,5 @@
-/** French messages for the repair panel. Keys are permanent. */
+/** @fileoverview French messages for the repair panel. Keys are permanent. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'repair.system.hull': 'Coque',

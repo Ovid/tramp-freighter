@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Owns the ship: its name, condition, quirks, upgrades, and both
+ * holds.
+ */
+
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';

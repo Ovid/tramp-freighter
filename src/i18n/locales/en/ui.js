@@ -1,4 +1,7 @@
-/** English messages for screens and controls. Keys are permanent. */
+/**
+ * @fileoverview English messages for screens and controls. Keys are permanent.
+ */
+
 export default {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'An old ship, a deep debt, and a sky to cross',

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The page's reset and base elements, loaded by main.jsx before
+ * any component. Component styles live in each component's own CSS Module.
+ */
+
 /* Import CSS Variables */
 @import './variables.css';
 

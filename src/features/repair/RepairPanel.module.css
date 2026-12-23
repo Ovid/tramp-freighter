@@ -1,4 +1,5 @@
-/* Repair Panel Styling */
+/** @fileoverview Look of the repair panel. */
+
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;

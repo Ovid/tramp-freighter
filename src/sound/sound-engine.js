@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Plays the recipes through Web Audio. It knows nothing of the
+ * player's settings beyond the volume.
+ */
+
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The final jump to Delta Pavonis: a last confirmation, then the
+ * journey told one beat at a time.
+ */
+
 import { useState } from 'react';
 
 import { useT } from '@hooks/useLocale.js';

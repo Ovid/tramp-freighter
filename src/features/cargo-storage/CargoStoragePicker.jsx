@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The cargo picker that a dialogue opens when an NPC stores or
+ * returns cargo.
+ */
+
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

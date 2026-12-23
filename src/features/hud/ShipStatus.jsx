@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The HUD's ship block: name, fuel, condition gauges, and cargo
+ * space.
+ */
+
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';

@@ -1,9 +1,6 @@
 /**
- * DialogueManager - Manages dialogue state and interactions
- *
- * Handles dialogue state management including setting current dialogue context,
- * starting conversations with NPCs, and processing player choices. Integrates
- * with the dialogue engine for conversation flow and NPC interactions.
+ * @fileoverview Holds the current conversation, and passes the player's
+ * choices to the dialogue engine.
  *
  * Responsibilities:
  * - Maintain current dialogue state (NPC, node, active status)

@@ -1,3 +1,5 @@
+/** @fileoverview Says which piece of state each game event stands for. */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 
 /**

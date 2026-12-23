@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The phone version of the HUD: one bar with the figures that
+ * matter most, which opens to show the rest.
+ */
+
 import { useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';

@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the station menu and arrival notices. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'station.menu.undock': 'Desatracar',

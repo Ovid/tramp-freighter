@@ -1,9 +1,6 @@
 /**
- * Cargo utility functions
- *
- * Pure utility functions for cargo-related calculations and formatting.
- * These functions are separated from the CargoManifestPanel component
- * to maintain testability and reusability.
+ * @fileoverview Formats a cargo stack's age, quantity, and price for the cargo
+ * manifest.
  *
  * Architecture: react-migration
  * Validates: Requirements 15.5

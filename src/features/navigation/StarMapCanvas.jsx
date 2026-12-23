@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Mounts the Three.js star map and connects it to the game and
+ * to React. The drawing itself is in @game/engine/.
+ */
+
 import {
   forwardRef,
   useCallback,

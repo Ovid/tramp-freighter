@@ -1,4 +1,7 @@
-/* The colony reuses the station menu's look */
+/**
+ * @fileoverview Look of the post-credits colony, which reuses the station
+ * menu's.
+ */
 
 .station-interface {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Random numbers that repeat for the same seed, so reloading a
+ * save can't change what happens. Game code uses this instead of Math.random.
+ */
+
 import { SEEDED_RANDOM_CONFIG } from '@game/constants/game.js';
 
 /**

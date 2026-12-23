@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Tracks the first-run tutorial. Its words are chosen in the UI,
+ * by tutorialText.js.
+ */
+
 import { TUTORIAL_STEPS } from '@game/constants/game.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 

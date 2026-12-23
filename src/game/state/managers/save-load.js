@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Decides when the game is saved, and turns a stored save into a
+ * playable state or a refusal. localStorage itself is reached through
+ * ../save-load.js.
+ */
+
 import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants/game.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';

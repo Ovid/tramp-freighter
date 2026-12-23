@@ -1,4 +1,5 @@
-/* Refuel Panel Styling */
+/** @fileoverview Look of the refueling panel. */
+
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;

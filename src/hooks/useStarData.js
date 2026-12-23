@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Gives components the star catalog, which lint keeps them from
+ * importing.
+ */
+
 import { useGame } from '@context/GameContext';
 
 /**

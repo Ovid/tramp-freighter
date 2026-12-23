@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The panel for a ship system that fails in flight, and the ways
+ * to deal with it. MechanicalFailureManager resolves the choice.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';

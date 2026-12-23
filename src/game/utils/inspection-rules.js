@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The customs rules that both the inspection's resolver and its
+ * panel apply.
+ */
+
 import {
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,

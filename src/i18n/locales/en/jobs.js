@@ -1,4 +1,8 @@
-/** English messages for the job board and job completion. Keys are permanent. */
+/**
+ * @fileoverview English messages for the job board and job completion. Keys
+ * are permanent.
+ */
+
 export default {
   'jobs.board.close': 'Close mission board',
   'jobs.board.title': 'Job Board',

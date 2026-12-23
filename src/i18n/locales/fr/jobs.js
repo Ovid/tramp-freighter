@@ -1,4 +1,8 @@
-/** French messages for the job board and job completion. Keys are permanent. */
+/**
+ * @fileoverview French messages for the job board and job completion. Keys are
+ * permanent.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'jobs.board.close': 'Fermer le tableau des missions',

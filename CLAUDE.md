@@ -74,6 +74,7 @@ Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the b
 - Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message.
 
 ### Style
+- Every source file except tests opens with `/** @fileoverview ... */` (lint, `local/fileoverview`; `# @fileoverview` in shell). Say what the file is for and, where a reader could guess wrong, what it is not for. Don't list its contents.
 - Comments explain WHY, not WHAT. Never mention task numbers in comments (tested).
 
 # Behavior

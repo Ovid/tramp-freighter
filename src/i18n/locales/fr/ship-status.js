@@ -1,4 +1,5 @@
-/** Messages français du panneau d’état du vaisseau. */
+/** @fileoverview French messages for the ship status panel. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'shipStatus.panel.close': 'Fermer le panneau d’état du vaisseau',

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview The job board panel, where the player reads and accepts jobs.
+ */
+
 import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

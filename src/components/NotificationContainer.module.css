@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look and motion of the notification toasts, which
+ * NotificationList draws.
+ */
+
 .notification-container {
   position: fixed;
   top: 80px;

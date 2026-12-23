@@ -1,6 +1,7 @@
 /**
- * Hold-space rule shared by the game and the cargo displays, so the HUD,
- * the manifest and the trade limits can never count the hold differently.
+ * @fileoverview Hold-space rule shared by the game and the cargo displays, so
+ * the HUD, the manifest and the trade limits can never count the hold
+ * differently.
  */
 
 /**

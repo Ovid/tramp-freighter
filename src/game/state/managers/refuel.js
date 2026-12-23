@@ -1,3 +1,5 @@
+/** @fileoverview Prices, checks, and carries out refueling. */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';

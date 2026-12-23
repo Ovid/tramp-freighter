@@ -1,5 +1,7 @@
-/* Shared validation message looks, wrapped in :where() for the reason
-   panel.module.css gives. Hidden until a severity class is added. */
+/**
+ * @fileoverview Shared validation message looks, wrapped in :where() for the
+ * reason panel.module.css gives. Hidden until a severity class is added.
+ */
 
 :where(.validation-message) {
   padding: 10px;

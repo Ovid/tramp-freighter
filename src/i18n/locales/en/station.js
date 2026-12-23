@@ -1,4 +1,8 @@
-/** English messages for the station menu and arrival notices. Keys are permanent. */
+/**
+ * @fileoverview English messages for the station menu and arrival notices.
+ * Keys are permanent.
+ */
+
 export default {
   'station.menu.undock': 'Undock',
   'station.menu.services': 'Services',

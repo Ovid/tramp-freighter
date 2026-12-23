@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Carries out trades, and owns the market's memory: known prices
+ * and local supply.
+ */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import {
   ECONOMY_CONFIG,

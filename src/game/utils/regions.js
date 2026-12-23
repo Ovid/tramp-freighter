@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Finds the region a star belongs to. The membership lists are
+ * in data/region-data.js.
+ */
+
 import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 
 /** @typedef {import('@game/state/game-state').RegionId} RegionId */

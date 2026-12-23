@@ -1,3 +1,5 @@
+/** @fileoverview English messages for the danger panels. Keys are permanent. */
+
 export default {
   'danger.label': '{label}:',
   'danger.signedPercent': '{value, number, ::+?}%',

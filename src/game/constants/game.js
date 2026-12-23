@@ -1,5 +1,5 @@
 /**
- * Ids, start and defaults that belong to no one domain.
+ * @fileoverview Ids, start and defaults that belong to no one domain.
  *
  * Each domain's rules live in its own file in this folder; settings other
  * layers own live beside them: rendering in render-config.js, the save

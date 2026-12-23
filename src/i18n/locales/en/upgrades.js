@@ -1,3 +1,8 @@
+/**
+ * @fileoverview English quirks and upgrades, and messages for the upgrades
+ * panel. Keys are permanent.
+ */
+
 export default {
   'quirk.sticky_seal.name': 'Sticky Cargo Seal',
   'quirk.sticky_seal.description':

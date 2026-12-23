@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The story events: when each fires, what it says, and what its
+ * choices do.
+ */
+
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import {
   CONDITION_TYPES,

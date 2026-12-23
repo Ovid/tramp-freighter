@@ -1,8 +1,9 @@
 /**
- * English dialogue for Rusty, Wei Chen and Whisper, and the storage lines
- * every storage NPC shares. Keys are permanent: a choice's English is its
- * rep-gain claim, so changing it pays the gain again.
+ * @fileoverview English dialogue for Rusty, Wei Chen and Whisper, and the
+ * storage lines every storage NPC shares. Keys are permanent: a choice's
+ * English is its rep-gain claim, so changing it pays the gain again.
  */
+
 export default {
   'dialogue.storage.storeAsk': 'Can you store some cargo for me?',
   'dialogue.storage.retrieveAsk': 'I want to retrieve my stored cargo.',

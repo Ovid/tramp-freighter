@@ -1,3 +1,5 @@
+/** @fileoverview The language picker. */
+
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useLocale, useT } from '@hooks/useLocale.js';
 import { LOCALES, setLocale } from '@i18n/index.js';

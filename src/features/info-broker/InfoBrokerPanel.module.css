@@ -1,4 +1,5 @@
-/* Information Broker Panel Styling */
+/** @fileoverview Look of the information broker's panel. */
+
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;

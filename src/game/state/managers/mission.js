@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Runs jobs from the board to payment, failure, or abandonment,
+ * along with the passengers and cargo they carry.
+ */
+
 import { KARMA_CONFIG } from '@game/constants/danger.js';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';

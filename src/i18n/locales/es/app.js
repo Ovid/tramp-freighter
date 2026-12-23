@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for the app shell, hooks, narrative and
+ * dialogue chrome.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'app.gameTitle': 'Tramp Freighter Blues',

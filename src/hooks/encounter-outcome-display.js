@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Reshapes what an encounter manager returns into what
+ * OutcomePanel draws.
+ */
+
 import {
   FAILURE_CONFIG,
   THREAT_ESCALATION_DEFAULT,

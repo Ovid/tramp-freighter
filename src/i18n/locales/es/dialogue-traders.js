@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish dialogue of Rusty, Wei Chen, and Whisper, and the
+ * storage lines every storage NPC shares.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.storage.storeAsk':

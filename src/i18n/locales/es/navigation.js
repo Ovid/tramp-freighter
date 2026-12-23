@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the starmap and system panel. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'navigation.starMap.label':

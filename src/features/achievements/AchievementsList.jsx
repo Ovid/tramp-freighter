@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Lists every achievement by category, with the player's
+ * progress toward it.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';

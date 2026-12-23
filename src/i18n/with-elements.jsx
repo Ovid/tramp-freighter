@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Puts React elements, such as bold words, inside a translated
+ * sentence.
+ */
+
 import { Fragment } from 'react';
 
 // t() returns plain text, so a sentence with a bold or italic part passes

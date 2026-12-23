@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Modifiers to a player's chances that several kinds of
+ * encounter share.
+ */
+
 import { COMBAT_CONFIG, KARMA_CONFIG } from '@game/constants/danger.js';
 
 /**

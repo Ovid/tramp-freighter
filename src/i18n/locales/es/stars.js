@@ -1,3 +1,5 @@
+/** @fileoverview Spanish star names. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'star.0': 'Sol',

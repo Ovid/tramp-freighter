@@ -1,4 +1,9 @@
 /**
+ * @fileoverview Catches the errors that reach neither a try/catch nor a React
+ * error boundary. Component crashes belong to ErrorBoundary.
+ */
+
+/**
  * Tell the player about errors that escape every local handler: throws in
  * animation frames, click handlers and unawaited promises reach neither a
  * try/catch nor a React error boundary.

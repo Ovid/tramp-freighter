@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Owns the active economic events. Not the event bus, which is
+ * event-system.js, nor story events, which are event-engine.js.
+ */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { EconomicEventsSystem } from '@game/game-events.js';
 

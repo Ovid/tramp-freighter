@@ -1,3 +1,8 @@
+/**
+ * @fileoverview English messages for encounter results, failed saves, and Father
+ * Okonkwo's gifts. Keys are permanent.
+ */
+
 export default {
   'game.combat.nothingToJettison': 'Nothing in the hold to jettison',
   'game.combat.modifier.poorEngine': 'Poor Engine Condition',

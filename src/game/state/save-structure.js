@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Checks that a migrated save can be played, and names what is
+ * wrong when it can't.
+ */
+
 import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';

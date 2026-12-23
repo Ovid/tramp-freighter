@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for trading, ship, repair and navigation
+ * results.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'game.trade.invalidQuantity':

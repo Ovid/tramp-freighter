@@ -1,3 +1,5 @@
+/** @fileoverview The sample encounters DevPanelPreview shows. */
+
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
 
 /**

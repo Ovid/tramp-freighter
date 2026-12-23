@@ -1,3 +1,5 @@
+/** @fileoverview The sound settings dialog. */
+
 import { useSyncExternalStore } from 'react';
 
 import {

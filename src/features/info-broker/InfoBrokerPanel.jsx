@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The information broker's panel, where the player buys rumors
+ * and prices and reviews the prices they know.
+ */
+
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

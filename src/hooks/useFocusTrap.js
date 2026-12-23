@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Keyboard focus for dialogs: held inside while one is open, and
+ * handed back when it closes.
+ */
+
 import { useEffect } from 'react';
 
 // Matches only focusable controls, so the casts below to HTMLElement hold

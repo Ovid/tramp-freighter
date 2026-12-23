@@ -1,5 +1,7 @@
-/* Shown when the app crashes after it started, so only base.css can be
-   relied on: no shared component styles. */
+/**
+ * @fileoverview Look of the crash screen. The app has already failed when it
+ * shows, so only base.css can be relied on: no shared component styles.
+ */
 
 .fallback {
   /* Over the star map and the docked screen, which would hide it */

@@ -1,4 +1,8 @@
-/** Region names and the told character; the goods come from REGION_TRADE. */
+/**
+ * @fileoverview Region names and the told character; the goods come from
+ * REGION_TRADE.
+ */
+
 export default {
   'region.sol_sphere.name': 'Sol Sphere',
   'region.sol_sphere.character': 'crowded, regulated core with big labs',

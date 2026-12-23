@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The full report on the ship: condition, upgrades, and quirks.
+ * The HUD's short version is ShipStatus.jsx.
+ */
+
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';

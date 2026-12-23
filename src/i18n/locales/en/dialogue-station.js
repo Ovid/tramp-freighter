@@ -1,4 +1,8 @@
-/** English dialogue of the station NPCs Kim, Osman, Kowalski and Liu. Keys are permanent. */
+/**
+ * @fileoverview English dialogue of the station NPCs Kim, Osman, Kowalski and
+ * Liu. Keys are permanent.
+ */
+
 export default {
   'dialogue.kim_tau_ceti.greeting.stationOperations':
     'Tell me about station operations.',

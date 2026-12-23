@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Works out what the inspection panel previews: the restricted
+ * goods aboard, and the reputation and debt each choice could cost.
+ */
+
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { unpaidCredits } from '@game/utils/credits.js';
 import {

@@ -1,3 +1,5 @@
+/** @fileoverview The HUD's credits and debt. */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';

@@ -1,3 +1,5 @@
+/** @fileoverview How karma and faction standing move within their bounds. */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 
 /**

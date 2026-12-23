@@ -1,4 +1,8 @@
-/** English messages for the information broker. Keys are permanent. */
+/**
+ * @fileoverview English messages for the information broker. Keys are
+ * permanent.
+ */
+
 export default {
   'infoBroker.panel.close': 'Close info broker panel',
   'infoBroker.panel.title': 'Information Broker - {systemName}',

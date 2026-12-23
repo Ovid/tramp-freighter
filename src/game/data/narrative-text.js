@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Holds narrative text as catalog keys, so an event already on
+ * screen follows a language switch.
+ */
+
 import { starName } from '@game/utils/display-names.js';
 import { t } from '@i18n/index.js';
 

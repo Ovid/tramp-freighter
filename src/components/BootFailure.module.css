@@ -1,4 +1,4 @@
-/* The boot failure screen: shown when the game cannot start. */
+/** @fileoverview The boot failure screen: shown when the game cannot start. */
 
 .boot-failure {
   padding: 40px;

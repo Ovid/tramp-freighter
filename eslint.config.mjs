@@ -1,3 +1,7 @@
+/**
+ * @fileoverview ESLint configuration: the project's own rules as well as the
+ * shared presets. tests/unit/lint-locks.test.js proves each lock still fires.
+ */
 import js from '@eslint/js';
 import globals from 'globals';
 import reactPlugin from 'eslint-plugin-react';
@@ -124,6 +128,50 @@ const SRC_SYNTAX = [
     message: NUMERIC_HOME,
   },
 ];
+// The tag must open the file, after a line that has to come first. Reads the
+// text, not the syntax tree, so one rule serves every language here.
+const FILE_OVERVIEW =
+  /^(?:#!.*\n|<!doctype html>\s*)?(?:\/\*\*|<!--|#)[\s*]*@fileoverview[ \t]+[^\s*-]/i;
+const localPlugin = {
+  rules: {
+    fileoverview: {
+      meta: {
+        type: 'suggestion',
+        schema: [],
+        messages: {
+          missing:
+            'Open the file with a /** @fileoverview ... */ comment (# in shell, <!-- --> in HTML) saying what it is for.',
+        },
+      },
+      create: (context) => ({
+        Program() {
+          if (FILE_OVERVIEW.test(context.sourceCode.text)) return;
+          context.report({ loc: { line: 1, column: 0 }, messageId: 'missing' });
+        },
+      }),
+    },
+  },
+};
+// Gives ESLint an empty program for a language it can't parse, so that rules
+// can still read the text.
+const textOnlyParser = {
+  meta: { name: 'text-only' },
+  parse(text) {
+    const lines = text.split('\n');
+    return {
+      type: 'Program',
+      sourceType: 'module',
+      body: [],
+      comments: [],
+      tokens: [],
+      range: [0, text.length],
+      loc: {
+        start: { line: 1, column: 0 },
+        end: { line: lines.length, column: lines[lines.length - 1].length },
+      },
+    };
+  },
+};
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
 export default [
@@ -506,6 +554,25 @@ export default [
       'prefer-const': 'error',
       'no-restricted-syntax': ['error', SMALL_NUM_RUNS],
     },
+  },
+
+  {
+    files: ['**/*.{js,jsx,mjs,cjs}'],
+    ignores: ['tests/**'],
+    plugins: { local: localPlugin },
+    rules: { 'local/fileoverview': 'error' },
+  },
+  {
+    files: [
+      'src/**/*.d.ts',
+      'src/**/*.css',
+      'css/**/*.css',
+      'scripts/**/*.sh',
+      'index.html',
+    ],
+    languageOptions: { parser: textOnlyParser },
+    plugins: { local: localPlugin },
+    rules: { 'local/fileoverview': 'error' },
   },
 
   // 5. Prettier Config (MUST be last)

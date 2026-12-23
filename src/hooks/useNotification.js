@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The notification queue: how long each toast stays, and what
+ * waits behind it.
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NOTIFICATION_CONFIG } from '@components/ui-config.js';

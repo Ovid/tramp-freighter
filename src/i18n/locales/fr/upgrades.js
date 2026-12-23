@@ -1,3 +1,8 @@
+/**
+ * @fileoverview French quirks and upgrades, and messages for the upgrades
+ * panel.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'quirk.sticky_seal.name': 'Joint de soute collant',

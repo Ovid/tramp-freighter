@@ -1,3 +1,5 @@
+/** @fileoverview Unlocks achievements and reports progress toward them. */
+
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';

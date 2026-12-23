@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The repair panel: paid repairs, and the ways out for a captain
+ * who can't afford them.
+ */
+
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

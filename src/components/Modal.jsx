@@ -1,11 +1,12 @@
 /**
- * Modal dialog component using React Portals.
+ * @fileoverview Modal dialog component using React Portals.
  *
  * Renders modal content in a portal to ensure proper z-index stacking
  * and blocks interaction with underlying UI elements.
  *
  * React Migration Spec: Requirements 33.2, 33.4, 33.5, 42.1, 42.2, 42.3, 42.4, 42.5
  */
+
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 

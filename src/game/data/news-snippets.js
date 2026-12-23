@@ -1,3 +1,5 @@
+/** @fileoverview The newsfeed, assembled from interchangeable snippets. */
+
 import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Decides when a worn ship breaks down, and resolves the repair.
+ */
+
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';

@@ -1,5 +1,7 @@
-/* Shared toggle switch looks, wrapped in :where() for the reason
-   panel.module.css gives. */
+/**
+ * @fileoverview Shared toggle switch looks, wrapped in :where() for the reason
+ * panel.module.css gives.
+ */
 
 /* Toggle switch row */
 :where(.toggle-row) {

@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The information broker's prices, reports, and rumors, as
+ * calculations over state it is given. InfoBrokerManager charges the player
+ * and stores what they learn.
+ */
+
 import { refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 

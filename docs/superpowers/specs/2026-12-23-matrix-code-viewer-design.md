@@ -17,7 +17,6 @@ People who play the game, or hear how it was built, may want to know how the cod
 - Showing history, authors, or complexity scores.
 - Showing styles, type declarations, translation files, or tests as stars. Tests are listed and linked to GitHub.
 - Handling the browser's Back button. It leaves the page, as it does everywhere in the game.
-- Writing overview comments for the files that lack one.
 
 ## What would make this a failure
 
@@ -104,7 +103,7 @@ Rules for honest figures:
 
 - A figure is measured when the site is built, never typed in.
 - Coverage is shown for a file only if the coverage run is newer than the file. Otherwise the panel says "not measured". If any file is unmeasured, the headline coverage says so too. Files the coverage setup excludes, such as `main.jsx`, always read "not measured" and don't affect the headline.
-- A file's overview comes only from a comment that opens the file and describes it. Only 56 of 244 files open with a comment today. A file without one says it has no overview; a comment about its first function is never shown in its place.
+- A file's overview comes only from the `@fileoverview` comment that opens it, which lint requires of every file. A comment about its first function is never shown in its place.
 
 ### Names
 

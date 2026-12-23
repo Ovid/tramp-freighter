@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the ship status panel. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'shipStatus.panel.close': 'Cerrar el panel de estado de la nave',

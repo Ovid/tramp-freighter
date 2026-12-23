@@ -1,9 +1,6 @@
 /**
- * Star Visual Properties Utility
- *
- * Provides visual properties (color and radius) for stars based on their
- * spectral classification. This creates a realistic and visually diverse
- * starmap where star appearance reflects actual astronomical properties.
+ * @fileoverview The star map's colour and size for each spectral type, so that
+ * a star looks like what it is.
  *
  * Spectral classes represent stellar temperature and size:
  * - O, B, A: Hot, large, blue-white stars

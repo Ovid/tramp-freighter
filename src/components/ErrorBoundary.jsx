@@ -1,9 +1,6 @@
 /**
- * Error Boundary component for React error handling.
- *
- * Catches JavaScript errors anywhere in the child component tree,
- * logs the error, and displays a fallback UI instead of crashing
- * the entire application.
+ * @fileoverview The general error boundary: logs a crash in the components it
+ * wraps, and shows a fallback screen in their place.
  *
  * Usage:
  *   <ErrorBoundary>
@@ -12,6 +9,7 @@
  *
  * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
  */
+
 import React from 'react';
 
 import { useT } from '@hooks/useLocale.js';

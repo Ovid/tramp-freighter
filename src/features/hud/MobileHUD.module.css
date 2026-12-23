@@ -1,3 +1,5 @@
+/** @fileoverview Look of the phone HUD's bar and the drawer it opens. */
+
 .mobile-hud-bar {
   position: fixed;
   top: 0;

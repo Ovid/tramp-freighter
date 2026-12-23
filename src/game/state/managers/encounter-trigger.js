@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Turns jumps, docks, and passing days into encounters and story
+ * events.
+ */
+
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
 import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 import { EVENT_NAMES } from '@game/event-names.js';

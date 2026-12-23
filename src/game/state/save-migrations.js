@@ -1,3 +1,5 @@
+/** @fileoverview Upgrades saves from older versions, one version at a time. */
+
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import {
   SAVE_FORMAT_VERSION,

@@ -220,6 +220,39 @@ const LOCKS = [
       ['src/game/x.js', "export function f() {\n  return t('a');\n}\n"],
     ],
   },
+  {
+    name: '@fileoverview opens every source file',
+    rule: 'local/fileoverview',
+    fail: [
+      ['src/x.js', 'export default 1;\n'],
+      ['src/x.js', '/** Adds a and b. */\nexport const f = 1;\n'],
+      ['src/x.js', '/** @fileoverview */\nexport default 1;\n'],
+      ['src/x.js', '/**\n * @fileoverview\n */\nexport default 1;\n'],
+      ['src/x.js', "import 'y';\n/** @fileoverview Late. */\n"],
+      ['src/x.js', '/* @fileoverview Not JSDoc. */\n'],
+      ['src/features/x/X.jsx', 'export default 1;\n'],
+      ['src/i18n/locales/en/x.js', 'export default {};\n'],
+      ['vite.config.js', 'export default 1;\n'],
+      ['eslint.config.mjs', 'export default 1;\n'],
+      ['src/game/x.d.ts', 'declare const X: string;\n'],
+      ['src/features/x/X.module.css', '.a {\n  color: red;\n}\n'],
+      ['css/x.css', '/* A comment. */\n'],
+      ['scripts/x.sh', '#!/usr/bin/env bash\n# Does x.\n'],
+      ['index.html', '<!doctype html>\n<html></html>\n'],
+    ],
+    pass: [
+      ['src/x.js', '/** @fileoverview Adds. */\nexport default 1;\n'],
+      ['src/x.jsx', '/**\n * @fileoverview Adds.\n * More.\n */\n'],
+      [
+        'src/game/x.d.ts',
+        '/** @fileoverview X. */\ndeclare const X: string;\n',
+      ],
+      ['src/x.module.css', '/** @fileoverview X. */\n.a {\n}\n'],
+      ['scripts/x.sh', '#!/usr/bin/env bash\n# @fileoverview Does x.\n'],
+      ['index.html', '<!doctype html>\n<!-- @fileoverview The page. -->\n'],
+      ['tests/unit/x.test.js', 'export default 1;\n'],
+    ],
+  },
 ];
 
 describe('syntax and property locks', () => {

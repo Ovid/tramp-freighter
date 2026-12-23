@@ -1,3 +1,9 @@
+/**
+ * @fileoverview A dropdown to use instead of a native <select>, whose list
+ * browsers draw in the system's colours. It can filter its options as the
+ * player types.
+ */
+
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useT } from '@hooks/useLocale.js';

@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The panel for fighting pirates, opened from
+ * PirateEncounterPanel when the player fights or fails to flee. The odds come
+ * from CombatManager.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,

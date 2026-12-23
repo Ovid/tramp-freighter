@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The phone version of the star map's controls and settings
+ * menu.
+ */
+
 import { useCallback, useRef, useState } from 'react';
 
 import { useClickOutside } from '@hooks/useClickOutside';

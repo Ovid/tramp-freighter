@@ -1,8 +1,9 @@
-/* Shared portrait and icon looks. Zero specificity (:where) so a
-   component's own module always overrides them: Vite emits a composes:
-   dependency after the module that composes it, so source order can't be
-   relied on. Fixed sizes reserve space so lazy loading doesn't shift
-   layout. */
+/**
+ * @fileoverview Shared portrait and icon looks. Zero specificity (:where) so a
+ * component's own module always overrides them: Vite emits a composes:
+ * dependency after the module that composes it, so source order can't be
+ * relied on. Fixed sizes reserve space so lazy loading doesn't shift layout.
+ */
 
 /* Portrait on the left, text on the right */
 :where(.portrait-row) {

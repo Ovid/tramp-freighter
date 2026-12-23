@@ -1,3 +1,5 @@
+/** @fileoverview Look of the docked screen. */
+
 /* The docked screen: opaque and full-window, so the station is a place and
    not a dialog over the star map. The HUD floats above its left edge. */
 .station-interface {

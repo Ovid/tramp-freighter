@@ -1,4 +1,4 @@
-/* The look the endgame screens share */
+/** @fileoverview The look the endgame screens share */
 
 .endgame-panel {
   max-width: var(--panel-width-small);

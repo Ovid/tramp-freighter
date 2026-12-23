@@ -1,4 +1,8 @@
-/* Only the endgame screens use Button */
+/**
+ * @fileoverview Look of the Button component, which only the endgame screens
+ * use.
+ */
+
 .btn {
   width: 100%;
   max-width: 300px;

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Build settings that Vite and Vitest must agree on: path
+ * aliases, CSS Modules naming, and the version injected into the app.
+ */
+
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'path';

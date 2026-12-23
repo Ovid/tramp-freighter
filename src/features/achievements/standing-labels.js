@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Names for karma and faction standing in the achievements
+ * dialog. The encounter panels use their own, in dangerDisplayUtils.js.
+ */
+
 import { ACHIEVEMENTS_CONFIG } from '@game/constants/narrative.js';
 import { keyOf, t } from '@i18n/index.js';
 

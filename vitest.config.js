@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Vitest configuration for the main suite, with the coverage
+ * floors `make all` enforces.
+ */
+
 import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { aliases, css, define } from './shared-config.js';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview French messages for missions, quests, NPCs, debt and
+ * negotiation.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'game.mission.maxActiveWithTanaka':

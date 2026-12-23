@@ -1,3 +1,5 @@
+/** @fileoverview Sells market intelligence and rumors to the player. */
+
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';

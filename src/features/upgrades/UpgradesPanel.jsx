@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The upgrades panel, where the player buys permanent
+ * improvements to the ship.
+ */
+
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

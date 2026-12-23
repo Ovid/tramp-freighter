@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint: forbid hardcoded pixel font-sizes in CSS.
+# @fileoverview Lint: forbid hardcoded pixel font-sizes in CSS.
 # All font-size declarations must use var(--font-size-*) variables so that
 # mobile overrides in variables.css apply consistently.
 #

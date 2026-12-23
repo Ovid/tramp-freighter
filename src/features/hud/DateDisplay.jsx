@@ -1,3 +1,5 @@
+/** @fileoverview The HUD's calendar date. */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Reads CSS media queries, including the player's reduced-motion
+ * setting.
+ */
+
 import { useEffect, useState } from 'react';
 
 /** @param {string} query */

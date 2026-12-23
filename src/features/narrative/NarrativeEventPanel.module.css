@@ -1,3 +1,5 @@
+/** @fileoverview Look of the story event panel. */
+
 /* Centred on desktop; the shared rule makes it full screen on phones */
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Describes a job's route on the job board, and warns when its
+ * deadline is tight or out of reach.
+ */
+
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { t } from '@i18n/index.js';
 

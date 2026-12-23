@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The English catalog, assembled from its parts. It is the
+ * source of truth: every key exists here.
+ */
+
 import achievements from './achievements.js';
 import app from './app.js';
 import cargo from './cargo.js';

@@ -1,4 +1,8 @@
-/** Messages français de Yuki et Yumi Tanaka, et des apartés de karma et de faction des autres PNJ. */
+/**
+ * @fileoverview French messages for Yuki and Yumi Tanaka, and the karma and
+ * faction asides other NPCs add.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':

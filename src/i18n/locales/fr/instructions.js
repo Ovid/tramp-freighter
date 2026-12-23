@@ -1,4 +1,5 @@
-/** Messages français du briefing du capitaine. */
+/** @fileoverview French messages for the captain's briefing. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'instructions.modal.title': 'Briefing du capitaine',

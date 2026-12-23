@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The one object the UI talks to. It builds the domain managers
+ * and passes each call to the one that owns it, so game rules belong in the
+ * managers.
+ */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import {

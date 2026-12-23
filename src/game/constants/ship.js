@@ -1,6 +1,6 @@
 /**
- * Ship rules: hull, engine and life-support limits, upgrades, quirks and
- * repair pricing.
+ * @fileoverview Ship rules: hull, engine and life-support limits, upgrades,
+ * quirks and repair pricing.
  */
 
 /**

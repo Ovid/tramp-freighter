@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Rolls, expires, and looks up economic events. The kinds of
+ * event are in data/economic-events.js, and EventsManager owns the active
+ * ones.
+ */
+
 import {
   CORE_SYSTEM_IDS,
   ECONOMIC_EVENTS,

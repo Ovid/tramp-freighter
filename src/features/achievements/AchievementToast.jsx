@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Announces each achievement as it is unlocked, one at a time.
+ */
+
 import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

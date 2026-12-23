@@ -1,3 +1,5 @@
+/** @fileoverview Which goods and job cargo are illegal, and where. */
+
 import { RESTRICTED_GOODS_CONFIG } from '@game/constants/economy.js';
 import {
   ALPHA_CENTAURI_SYSTEM_ID,

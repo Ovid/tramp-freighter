@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint: forbid raw z-index values in CSS.
+# @fileoverview Lint: forbid raw z-index values in CSS.
 # Every z-index that creates a layer must name a --z-* variable from
 # css/variables.css, so the whole stacking order can be read in one place.
 # 0, 1, -1 and auto stay allowed: they only order siblings inside a

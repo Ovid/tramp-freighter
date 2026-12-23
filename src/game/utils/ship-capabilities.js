@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Works out a ship's capacities and wear rates from its
+ * upgrades.
+ */
+
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import {

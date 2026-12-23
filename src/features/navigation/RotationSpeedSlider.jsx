@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The slider for how fast the star map turns, shared by the
+ * desktop and phone settings.
+ */
+
 import { VISUAL_CONFIG } from '@game/render-config.js';
 import { useT } from '@hooks/useLocale.js';
 

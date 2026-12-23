@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The displayed names, roles, stations, and tips of NPCs, from
+ * their ids.
+ */
+
 import { hasMessage, keyOf, t } from '@i18n/index.js';
 
 /**

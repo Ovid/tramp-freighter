@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Protects encounter choices from clicks the player made before
+ * they could have read them.
+ */
+
 import { useLayoutEffect, useRef } from 'react';
 
 import { DOUBLE_CLICK_MS } from '@components/ui-config.js';

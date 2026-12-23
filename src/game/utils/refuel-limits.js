@@ -1,6 +1,7 @@
 /**
- * How much fuel a refuel can take, by credits and by tank room. Whole units
- * only, rounded down, so the amount never exceeds what validateRefuel accepts.
+ * @fileoverview How much fuel a refuel can take, by credits and by tank room.
+ * Whole units only, rounded down, so the amount never exceeds what
+ * validateRefuel accepts.
  */
 
 /**

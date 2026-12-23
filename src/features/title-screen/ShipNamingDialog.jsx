@@ -1,11 +1,10 @@
 /**
- * Ship Naming Dialog Component
- *
- * Displays a dialog for the player to name their ship at the start of a new game.
- * Provides suggested names and sanitizes user input.
+ * @fileoverview The dialog where a new game's ship gets its name. It suggests
+ * names, and sanitizes what the player types.
  *
  * React Migration Spec: Requirements 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 48.7
  */
+
 import { useEffect, useRef, useState } from 'react';
 
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';

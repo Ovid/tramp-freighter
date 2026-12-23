@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the danger panels. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'danger.label': '{label}:',

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Text held as a message key and parameters, for anything
+ * translated later than it is created.
+ */
+
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */

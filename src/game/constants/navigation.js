@@ -1,6 +1,4 @@
-/**
- * Navigation rules: jump fuel and time costs.
- */
+/** @fileoverview Navigation rules: jump fuel and time costs. */
 
 /**
  * Navigation Configuration

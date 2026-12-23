@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Builds the star map's Three.js scene: camera, controls,
+ * background, stars, and lanes. It also holds the camera's zoom and the sector
+ * boundary's switch.
+ */
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 

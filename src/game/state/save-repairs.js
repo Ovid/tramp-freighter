@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Fills the gaps in a loaded save, and drops what the current
+ * game no longer knows. Changes of version belong in save-migrations.js.
+ */
+
 import {
   COMMODITY_TYPES,
   INTELLIGENCE_CONFIG,

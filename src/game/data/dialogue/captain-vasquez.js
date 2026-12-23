@@ -1,6 +1,8 @@
 /**
- * Captain Vasquez Dialogue Tree
+ * @fileoverview Captain Vasquez Dialogue Tree
+ *
  * Retired Trader at Epsilon Eridani - mentor figure for new traders.
+ *
  * @module dialogue/captain-vasquez
  */
 

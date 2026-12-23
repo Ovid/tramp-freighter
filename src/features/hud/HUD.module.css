@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Places the desktop HUD on the screen. The rows inside share
+ * hud-section.module.css.
+ */
+
 .hud {
   position: absolute;
   top: 20px;

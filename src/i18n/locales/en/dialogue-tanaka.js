@@ -1,4 +1,8 @@
-/** English messages for Yuki and Yumi Tanaka, and the karma and faction asides other NPCs add. */
+/**
+ * @fileoverview English messages for Yuki and Yumi Tanaka, and the karma and
+ * faction asides other NPCs add.
+ */
+
 export default {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
     '"I\'m ready for the Pavonis Run."',

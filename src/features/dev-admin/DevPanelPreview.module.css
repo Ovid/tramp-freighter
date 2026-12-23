@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look of the frame around a previewed encounter panel. The
+ * panel inside keeps its own.
+ */
+
 .dev-panel-preview-overlay {
   position: fixed;
   top: 0;

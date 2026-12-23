@@ -1,3 +1,8 @@
+/**
+ * @fileoverview How a ship condition is shown on every screen: its rounded
+ * percentage and its colour class.
+ */
+
 import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 /**

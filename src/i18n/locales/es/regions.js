@@ -1,3 +1,5 @@
+/** @fileoverview Spanish region names and descriptions. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'region.sol_sphere.name': 'Esfera de Sol',

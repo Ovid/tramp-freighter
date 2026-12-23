@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The starting value of each part of the state, shared by new
+ * games and loaded saves.
+ */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 

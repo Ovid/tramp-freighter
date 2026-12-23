@@ -1,4 +1,9 @@
 /**
+ * @fileoverview Lets a manager whose state is spread across the tree treat it
+ * as one object.
+ */
+
+/**
  * An object whose fields read and write the given paths of the state as it is
  * at each access. A manager whose slice is spread across the state tree gets
  * one, so assigning a field through getOwnState lands exactly as it does for

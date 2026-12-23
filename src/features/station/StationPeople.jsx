@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The list of people to talk to at a station or at the
+ * post-credits colony.
+ */
+
 import { useGame } from '@context/GameContext';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { npcName, npcRole, tierName } from '@game/utils/npc-text.js';

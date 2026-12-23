@@ -1,3 +1,7 @@
+/**
+ * @fileoverview What pirates want from a ship, and how strong a crew it draws.
+ */
+
 import {
   PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION,

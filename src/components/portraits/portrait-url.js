@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Maps characters, scenes, and goods to the files in
+ * public/portraits, so no component builds an art path itself.
+ */
+
 import { THREAT_ESCALATION_DEFAULT } from '@game/constants/danger.js';
 import { COMMODITY_TYPES } from '@game/constants/economy.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';

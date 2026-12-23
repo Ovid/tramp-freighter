@@ -1,3 +1,5 @@
+/** @fileoverview Lays out the globe beside the language picker. */
+
 .language-select {
   display: flex;
   align-items: center;

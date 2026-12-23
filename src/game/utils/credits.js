@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Credit arithmetic: rounding, the fee for abandoning a job, and
+ * the part of a cost the player can't pay.
+ */
+
 import { ECONOMY_CONFIG } from '@game/constants/economy.js';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 

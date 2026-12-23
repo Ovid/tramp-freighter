@@ -1,5 +1,7 @@
-/* The Modal component's own parts. The dialog, title and action buttons
-   it shares with other dialogs live in styles/modal.module.css. */
+/**
+ * @fileoverview The Modal component's own parts. The dialog, title and action
+ * buttons it shares with other dialogs live in styles/modal.module.css.
+ */
 
 .modal-body {
   overflow-y: auto;

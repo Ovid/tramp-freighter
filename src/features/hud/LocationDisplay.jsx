@@ -1,3 +1,5 @@
+/** @fileoverview The HUD's current system and its distance from Sol. */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';

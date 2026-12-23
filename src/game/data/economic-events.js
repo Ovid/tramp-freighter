@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The economic events that move prices, and the systems each can
+ * strike. game-events.js rolls them.
+ */
+
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
   SOL_SYSTEM_ID,

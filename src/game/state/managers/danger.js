@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Owns what all encounters share: danger zones, karma, faction
+ * standing, encounter odds, and the open encounter. Each kind of encounter is
+ * resolved by its own manager.
+ */
+
 import {
   DANGER_CONFIG,
   FACTION_CONFIG,

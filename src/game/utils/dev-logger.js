@@ -1,3 +1,5 @@
+/** @fileoverview Console logging that players never see. */
+
 import { DEV_MODE } from '@game/utils/dev-mode.js';
 
 /**

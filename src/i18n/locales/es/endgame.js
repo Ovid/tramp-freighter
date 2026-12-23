@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for the endgame: Pavonis run, epilogue,
+ * credits.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'endgame.credits.title': 'TRAMP FREIGHTER BLUES',

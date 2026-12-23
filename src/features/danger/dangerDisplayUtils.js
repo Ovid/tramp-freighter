@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Labels, colours, and previews of standing that several
+ * encounter panels share.
+ */
+
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
 import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants/npcs.js';
 import { formatFailedJob } from '@game/mission-text.js';

@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The customs inspection panel: what the inspector may find, and
+ * what cooperating, bribing, or fleeing would cost. InspectionManager resolves
+ * the choice.
+ */
+
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

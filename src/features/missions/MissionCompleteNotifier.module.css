@@ -1,3 +1,5 @@
+/** @fileoverview Spacing for the passenger shown when a job is paid. */
+
 /* Keep the passenger's thumbnail off the title and rewards */
 .passenger-delivery-info {
   margin: var(--grid-gap-small) 0 var(--grid-gap-medium);

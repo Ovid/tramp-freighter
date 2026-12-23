@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The star map's desktop controls and settings menu. Phones get
+ * MobileCameraToolbar.
+ */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

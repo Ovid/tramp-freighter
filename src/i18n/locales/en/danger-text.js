@@ -1,4 +1,8 @@
-/** English messages for the danger panels' helpers. Keys are permanent: tests use them. */
+/**
+ * @fileoverview English messages for the danger panels' helpers. Keys are
+ * permanent: tests use them.
+ */
+
 export default {
   // The authorities' names for the reputation tiers, keyed by tier id
   'danger.text.tier.authority.family': 'Exemplary',

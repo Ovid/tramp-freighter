@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Generates the job board's cargo runs and passenger jobs, and
+ * their pay. MissionManager runs a job once it is accepted.
+ */
+
 import { COMMODITY_TYPES, DOCKING_CONFIG } from './constants/economy.js';
 import { NEW_GAME_DEFAULTS } from './constants/game.js';
 import {

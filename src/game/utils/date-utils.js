@@ -1,3 +1,5 @@
+/** @fileoverview Turns the game's day count into a calendar date. */
+
 import { GAME_START_DATE } from '@game/constants/game.js';
 import { t } from '@i18n/index.js';
 

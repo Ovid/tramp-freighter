@@ -1,4 +1,7 @@
-/** English messages for Cole's credit line. Keys are permanent. */
+/**
+ * @fileoverview English messages for Cole's credit line. Keys are permanent.
+ */
+
 export default {
   'finance.panel.close': 'Close finance panel',
   'finance.panel.title': 'Cole Credit Line',

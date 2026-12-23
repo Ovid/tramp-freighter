@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The screen shown when the game can't start. A crash after it
+ * has started goes to ErrorBoundary instead.
+ */
+
 import { useLocale, useT } from '@hooks/useLocale.js';
 
 import styles from './BootFailure.module.css';

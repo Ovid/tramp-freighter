@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Reads and writes the save in localStorage, exactly as stored.
+ * Migrating and checking it is SaveLoadManager's job.
+ */
+
 import { REJECTED_SAVE_KEY, SAVE_KEY } from '@game/save-format.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';

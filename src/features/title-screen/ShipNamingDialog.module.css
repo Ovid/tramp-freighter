@@ -1,3 +1,5 @@
+/** @fileoverview Look of the ship naming dialog. */
+
 .ship-naming-content {
   overflow-y: auto;
   /* Room for a focused button's outline, which the scroll box would clip */

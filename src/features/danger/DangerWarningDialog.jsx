@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The warning shown before a jump into a risky system, with the
+ * odds of meeting pirates or customs there.
+ */
+
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 

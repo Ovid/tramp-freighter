@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for missions, quests, NPCs, debt and
+ * negotiation.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'game.mission.maxActiveWithTanaka':

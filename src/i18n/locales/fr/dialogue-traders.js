@@ -1,7 +1,9 @@
 /**
- * French dialogue for Rusty, Wei Chen and Whisper, and the storage lines
- * every storage NPC shares. Rusty and Wei Chen say tu; Whisper says vous.
+ * @fileoverview French dialogue for Rusty, Wei Chen and Whisper, and the
+ * storage lines every storage NPC shares. Rusty and Wei Chen say tu; Whisper
+ * says vous.
  */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.storage.storeAsk': 'Un peu de place pour ma cargaison ?',

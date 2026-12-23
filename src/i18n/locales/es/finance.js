@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for Cole's credit line. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'finance.panel.close': 'Cerrar el panel de finanzas',

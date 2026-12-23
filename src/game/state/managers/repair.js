@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Prices, checks, and carries out repairs, including the
+ * emergency ones for a captain who can't pay.
+ */
+
 import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,

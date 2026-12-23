@@ -1,3 +1,5 @@
+/** @fileoverview Formats what a story choice costs. */
+
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 

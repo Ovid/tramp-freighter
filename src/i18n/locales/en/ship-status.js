@@ -1,4 +1,8 @@
-/** English messages for the ship status panel. Keys are permanent. */
+/**
+ * @fileoverview English messages for the ship status panel. Keys are
+ * permanent.
+ */
+
 export default {
   'shipStatus.panel.close': 'Close ship status panel',
   'shipStatus.panel.title': 'SHIP STATUS — {shipName}',

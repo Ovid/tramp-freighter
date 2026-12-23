@@ -1,3 +1,5 @@
+/** @fileoverview French narrative events, newsfeed, and economic events. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'narrative.dockworker.approach':

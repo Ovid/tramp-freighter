@@ -1,3 +1,5 @@
+/** @fileoverview The contents of the credits. */
+
 import { npcName, npcRole } from '@game/utils/npc-text.js';
 import { t } from '@i18n/index.js';
 

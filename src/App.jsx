@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The root component: decides which screen, panel, and overlay
+ * is showing, and hands player actions to the GameCoordinator. Game rules
+ * don't belong here.
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';

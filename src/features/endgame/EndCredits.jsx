@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The scrolling credits after the epilogue, which the player can
+ * pause or skip.
+ */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

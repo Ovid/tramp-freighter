@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The quests' stages, with what each requires and pays.
+ * QuestManager runs them.
+ */
+
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { keyOf, t } from '@i18n/index.js';
 

@@ -1,5 +1,7 @@
-/* The labelled rows every HUD block shares. :where() keeps these at zero
-   specificity, so a component's own rule always wins. */
+/**
+ * @fileoverview The labelled rows every HUD block shares. :where() keeps these
+ * at zero specificity, so a component's own rule always wins.
+ */
 
 :where(.hud-section) {
   margin-bottom: var(--section-padding);

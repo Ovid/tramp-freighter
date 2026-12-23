@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Shortest routes through the wormhole network, counted in
+ * jumps.
+ */
+
 import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import {
   calculateBaseJumpTime,

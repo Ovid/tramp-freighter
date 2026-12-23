@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Runs an encounter's screens, from the first panel to its
+ * outcome.
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { playSound } from '@/sound/index.js';

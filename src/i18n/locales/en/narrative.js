@@ -1,4 +1,8 @@
-/** English narrative events, newsfeed and economic events. Numbered keys are an event's lines, in order. */
+/**
+ * @fileoverview English narrative events, newsfeed and economic events.
+ * Numbered keys are an event's lines, in order.
+ */
+
 export default {
   'narrative.dockworker.approach':
     'A dockworker sidles up while you wait for clearance.',

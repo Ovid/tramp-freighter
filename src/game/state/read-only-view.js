@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Makes game state safe to hand out: a reader that tries to
+ * change it gets an error instead of a silent write.
+ */
+
 const views = new WeakMap();
 const isView = new WeakSet();
 

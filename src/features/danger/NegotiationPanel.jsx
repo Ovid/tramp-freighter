@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The panel for talking to pirates instead of fighting them.
+ * NegotiationManager resolves the choice.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import {
   NEGOTIATION_CONFIG,

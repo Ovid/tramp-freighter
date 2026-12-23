@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish dialogue of the station NPCs Kim, Osman, Kowalski, and
+ * Liu.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.kim_tau_ceti.greeting.stationOperations':

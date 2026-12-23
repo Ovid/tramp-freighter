@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Moves the ship: jump previews, jumps, docking, and undocking.
+ */
+
 import {
   DOCKING_CONFIG,
   INTELLIGENCE_CONFIG,

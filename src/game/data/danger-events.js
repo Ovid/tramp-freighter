@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Registers danger encounters with the event engine: when each
+ * may fire, and which goes first. How an encounter plays out is up to its own
+ * manager.
+ */
+
 import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 
 const {

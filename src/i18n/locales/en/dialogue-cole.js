@@ -1,7 +1,9 @@
 /**
- * English dialogue of Marcus Cole, Father Okonkwo and Captain Vasquez. Keys
- * are permanent: the rep-gain claim of a choice is its English text.
+ * @fileoverview English dialogue of Marcus Cole, Father Okonkwo and Captain
+ * Vasquez. Keys are permanent: the rep-gain claim of a choice is its English
+ * text.
  */
+
 export default {
   // Marcus Cole
   'dialogue.cole_sol.greeting.debtCleared':

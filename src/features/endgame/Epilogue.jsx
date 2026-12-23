@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The epilogue screen: how the player's story ended, their
+ * statistics, and then the credits.
+ */
+
 import {
   Fragment,
   useCallback,

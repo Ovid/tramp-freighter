@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Checks one cargo stack against what the loader accepts. Both
+ * loading and the code that writes a hold use it.
+ */
+
 import { keyOf } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 

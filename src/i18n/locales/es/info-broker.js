@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the information broker. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'infoBroker.panel.close': 'Cerrar el panel de información',
