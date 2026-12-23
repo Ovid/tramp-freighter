@@ -514,7 +514,7 @@ function stepLabelFade(box, dtSec) {
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {{width: number, height: number}} viewport - Canvas size in CSS px
  * @param {Array<StarObject|null>} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
- *   and never dim with distance (null entries ignored)
+ *   and never dim with distance, the most important first (null entries ignored)
  * @param {number} [dtSec] - Seconds since the last frame; by default fades finish at once
  */
 export function updateLabels(
@@ -541,7 +541,7 @@ export function updateLabels(
       x1: 0,
       y1: 0,
       depth: 0,
-      pinned: false,
+      pinned: 0,
       reachable: star.data.r === 1,
       visible: false,
       opacity: 0,
@@ -558,7 +558,9 @@ export function updateLabels(
       stepLabelFade(box, Infinity);
       continue;
     }
-    const pinned = pinnedStars.includes(star);
+    // The first star in the list ranks highest
+    const pinIndex = pinnedStars.indexOf(star);
+    const pinned = pinIndex < 0 ? 0 : pinnedStars.length - pinIndex;
     // The player is looking for a pinned label, so distance never dims it
     box.opacity = pinned
       ? LABEL_CONFIG.maxOpacity

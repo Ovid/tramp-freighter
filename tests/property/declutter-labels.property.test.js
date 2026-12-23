@@ -14,7 +14,7 @@ const boxArb = fc
     w: fc.integer({ min: 1, max: 120 }),
     h: fc.integer({ min: 1, max: 30 }),
     depth: fc.integer({ min: 1, max: 1000 }),
-    pinned: fc.boolean(),
+    pinned: fc.integer({ min: 0, max: 2 }),
     reachable: fc.boolean(),
     visible: fc.boolean(),
   })

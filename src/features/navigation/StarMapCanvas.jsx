@@ -507,7 +507,8 @@ export const StarMapCanvas = forwardRef(
             camera.position.copy(controls.target).add(_tempOffset);
           }
 
-          // Selected and current-system labels win declutter over unpinned ones
+          // These labels win declutter over the rest. The selected star comes
+          // first: the current system has its marker, and the player asked for this one
           pinnedStars[0] = selection.getSelectedStar();
           pinnedStars[1] = selection.getCurrentSystemStar();
           updateStarSizes(stars, camera, unitsPerPx);

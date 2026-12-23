@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { declutterLabels } from '../../src/game/engine/starmap-math.js';
 import { STARMAP_CONFIG } from '../../src/game/render-config.js';
 
-function box(x0, y0, w, h, depth, pinned = false, reachable = true) {
+function box(x0, y0, w, h, depth, pinned = 0, reachable = true) {
   return {
     x0,
     y0,
@@ -26,14 +26,14 @@ describe('declutterLabels', () => {
 
   it('a pinned label beats a nearer one it overlaps', () => {
     const near = box(0, 0, 100, 20, 300);
-    const pinned = box(50, 10, 100, 20, 600, true);
+    const pinned = box(50, 10, 100, 20, 600, 1);
     declutterLabels([near, pinned]);
     expect(pinned.visible).toBe(true);
     expect(near.visible).toBe(false);
   });
 
   it('a reachable star beats a nearer unreachable one it overlaps', () => {
-    const proxima = box(0, 0, 100, 20, 300, false, false);
+    const proxima = box(0, 0, 100, 20, 300, 0, false);
     const alpha = box(50, 10, 100, 20, 303);
     declutterLabels([proxima, alpha]);
     expect(alpha.visible).toBe(true);
@@ -41,7 +41,7 @@ describe('declutterLabels', () => {
   });
 
   it('a pinned label beats a reachable one, even if its star is not', () => {
-    const pinned = box(0, 0, 100, 20, 600, true, false);
+    const pinned = box(0, 0, 100, 20, 600, 1, false);
     const reachable = box(50, 10, 100, 20, 300);
     declutterLabels([reachable, pinned]);
     expect(pinned.visible).toBe(true);

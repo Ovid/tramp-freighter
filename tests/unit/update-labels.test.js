@@ -70,6 +70,16 @@ describe('updateLabels', () => {
     expect(near.label.visible).toBe(false);
   });
 
+  it('a newly selected star shows its name over the current system in front', () => {
+    const current = labelledStar(-LABEL_CONFIG.nearDistance);
+    const selected = labelledStar(-LABEL_CONFIG.farDistance);
+    const stars = [current, selected];
+    updateLabels(stars, camera, unitsPerPx, viewport, [null, current]);
+    updateLabels(stars, camera, unitsPerPx, viewport, [selected, current]);
+    expect(selected.label.visible).toBe(true);
+    expect(current.label.visible).toBe(false);
+  });
+
   it('a star behind the camera does not hide a visible label', () => {
     // Behind the camera, project() mirrors the star onto the screen
     const behind = labelledStar(LABEL_CONFIG.nearDistance);

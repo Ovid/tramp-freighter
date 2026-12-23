@@ -73,8 +73,9 @@ export function pxToSpriteScale(px, fovDeg, viewportHeightPx) {
 
 /**
  * A label's screen rect. declutterLabels writes `visible`, and reads the last
- * frame's value to favour labels already shown.
- * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, reachable: boolean, visible: boolean}} LabelRect
+ * frame's value to favour labels already shown. `pinned` is 0 for an ordinary
+ * label; of two pinned labels, the higher number claims space first.
+ * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: number, reachable: boolean, visible: boolean}} LabelRect
  */
 
 // Reused so per-frame decluttering doesn't allocate
@@ -92,7 +93,7 @@ function claimDepth(b) {
  */
 function byClaimOrder(a, b) {
   return (
-    Number(b.pinned) - Number(a.pinned) ||
+    b.pinned - a.pinned ||
     Number(b.reachable) - Number(a.reachable) ||
     claimDepth(a) - claimDepth(b)
   );
@@ -117,7 +118,7 @@ function crowdsKept(b) {
 /**
  * Fixed-size labels can't all fit in a dense view, so a label is hidden
  * when it overlaps one already shown, and returns only once it is clear by
- * LABEL_RETURN_GAP_PX. Pinned labels claim space first, then
+ * LABEL_RETURN_GAP_PX. Pinned labels claim space first, in rank order, then
  * those of stars the player can reach (or Proxima would hide Alpha Centauri),
  * then nearer ones, with a head start for those already shown. `visible` is written on each box. Sorts `boxes` in place.
  * ponytail: O(n²) overlap scan; fine for ~100 labels, use a grid if that grows.
