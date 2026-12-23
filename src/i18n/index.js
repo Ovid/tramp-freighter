@@ -1,5 +1,7 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 
+import { STARTUP_LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+
 import { CATALOG_LOADERS } from './catalog-loaders.js';
 import EN from './locales/en/index.js';
 
@@ -89,16 +91,27 @@ async function load(lang) {
 
 /**
  * Starts the game in the stored language, else the browser's. Call it before
- * the first render. It never rejects: if the download fails, the game runs in
- * English and the stored choice waits for the next visit.
+ * the first render. It never rejects: if the download fails or stalls, the game
+ * runs in English and the stored choice waits for the next visit.
  */
 export async function initLocale() {
   const lang = readStoredLocale();
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  // A stalled download never rejects, and nothing is on screen until this ends
+  const stalled = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Download timed out')),
+      STARTUP_LANGUAGE_TIMEOUT_MS
+    );
+  });
   try {
-    await load(lang);
+    await Promise.race([load(lang), stalled]);
     locale = lang;
   } catch (error) {
     console.warn(`Could not load language ${lang}:`, error);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

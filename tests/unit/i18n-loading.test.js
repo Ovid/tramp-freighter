@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ES from '@i18n/locales/es/index.js';
 import FR from '@i18n/locales/fr/index.js';
 
+import { STARTUP_LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+
 const STORED = 'trampFreighterLocale';
 
 function deferred() {
@@ -31,7 +33,10 @@ async function freshHeld() {
   return { ...i18n, es, fr };
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('at startup', () => {
   it('starts in the stored language once its catalog arrives', async () => {
@@ -52,6 +57,38 @@ describe('at startup', () => {
     expect(getLocale()).toBe('en');
     expect(localStorage.getItem(STORED)).toBe('fr');
     expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts in English when the download stalls, and keeps the stored choice', async () => {
+    localStorage.setItem(STORED, 'fr');
+    const { getLocale, initLocale, setLocale, fr } = await freshHeld();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.useFakeTimers();
+    const started = vi.fn();
+    initLocale().then(started);
+
+    await vi.advanceTimersByTimeAsync(STARTUP_LANGUAGE_TIMEOUT_MS - 1);
+    expect(started).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(started).toHaveBeenCalled();
+    expect(getLocale()).toBe('en');
+    expect(localStorage.getItem(STORED)).toBe('fr');
+
+    // Arriving late, it doesn't switch a game in play, but is there to pick
+    fr.resolve({ default: FR });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getLocale()).toBe('en');
+    expect(setLocale('fr')).toBeUndefined();
+    expect(getLocale()).toBe('fr');
+  });
+
+  it('leaves no timer behind once the language has arrived', async () => {
+    localStorage.setItem(STORED, 'fr');
+    const { initLocale, fr } = await freshHeld();
+    vi.useFakeTimers();
+    fr.resolve({ default: FR });
+    await initLocale();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("does not store the browser's language, which the player never chose", async () => {

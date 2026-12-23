@@ -41,7 +41,8 @@ are planned. Why the system works this way is in
   build gives each its own file. `initLocale()` loads the first language before
   the first screen. `setLocale()` switches at once if the language is loaded, and
   otherwise once it arrives, so `t()` is synchronous. If a download fails, the
-  language doesn't change; at startup, that means English, and the stored choice
+  language doesn't change; at startup, that means English (as it does if
+  the download takes more than five seconds), and the stored choice
   is kept for the next visit. If the player picks two languages quickly, the
   last one wins.
 
