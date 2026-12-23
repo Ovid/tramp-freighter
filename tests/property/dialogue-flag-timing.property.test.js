@@ -50,24 +50,18 @@ describe('Dialogue Flag Setting Timing Properties', () => {
           npcState.flags = [];
 
           // Show dialogue for this specific node
-          try {
-            const dialogueResult = showDialogue(npcId, nodeId, game);
+          const dialogueResult = showDialogue(npcId, nodeId, game);
 
-            // Verify that flags were set when the node was displayed
-            const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
+          // Verify that flags were set when the node was displayed
+          const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
-            for (const expectedFlag of node.flags) {
-              expect(currentFlags).toContain(expectedFlag);
-            }
-
-            // Verify that the dialogue was still displayed correctly
-            expect(dialogueResult).toBeDefined();
-            expect(typeof dialogueResult.text).toBe('string');
-          } catch {
-            // Some nodes might not be accessible directly (e.g., require specific conditions)
-            // This is acceptable, skip these nodes
-            continue;
+          for (const expectedFlag of node.flags) {
+            expect(currentFlags).toContain(expectedFlag);
           }
+
+          // Verify that the dialogue was still displayed correctly
+          expect(dialogueResult).toBeDefined();
+          expect(typeof dialogueResult.text).toBe('string');
         }
 
         return true;
@@ -154,20 +148,15 @@ describe('Dialogue Flag Setting Timing Properties', () => {
 
         // Visit backstory node multiple times
         for (let i = 0; i < 3; i++) {
-          try {
-            showDialogue(npcId, 'backstory', game);
+          showDialogue(npcId, 'backstory', game);
 
-            // Check that flag is present but not duplicated
-            const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
-            const flagCount = currentFlags.filter(
-              (flag) => flag === 'chen_backstory_1'
-            ).length;
+          // Check that flag is present but not duplicated
+          const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
+          const flagCount = currentFlags.filter(
+            (flag) => flag === 'chen_backstory_1'
+          ).length;
 
-            expect(flagCount).toBe(1);
-          } catch {
-            // If we can't access the node directly, that's fine
-            break;
-          }
+          expect(flagCount).toBe(1);
         }
 
         return true;
@@ -189,20 +178,15 @@ describe('Dialogue Flag Setting Timing Properties', () => {
         npcState.rep = reputation;
         npcState.flags = ['existing_flag_1', 'existing_flag_2']; // Pre-existing flags
 
-        try {
-          // Show a dialogue node that sets flags
-          showDialogue(npcId, 'backstory', game);
+        // Show a dialogue node that sets flags
+        showDialogue(npcId, 'backstory', game);
 
-          // Check that both existing and new flags are present
-          const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
+        // Check that both existing and new flags are present
+        const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
-          expect(currentFlags).toContain('existing_flag_1');
-          expect(currentFlags).toContain('existing_flag_2');
-          expect(currentFlags).toContain('chen_backstory_1');
-        } catch {
-          // If we can't access the node, that's acceptable
-          return true;
-        }
+        expect(currentFlags).toContain('existing_flag_1');
+        expect(currentFlags).toContain('existing_flag_2');
+        expect(currentFlags).toContain('chen_backstory_1');
 
         return true;
       }),
