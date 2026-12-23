@@ -121,15 +121,37 @@ describe('a crash in an overlay', () => {
       ).toBeNull();
     });
 
-    // The trophy and gear buttons go with the map
-    it('leaves the tutorial naming no button that went with it', async () => {
-      const game = await dockedGame();
-      expect(screen.queryByText(/gear button/)).toBeNull();
+    // The tutorial's last step and the skip notice name both buttons
+    it('leaves achievements and settings, without what only a map can do', async () => {
+      await dockedGame();
+      expect(
+        screen.getByRole('button', { name: 'Achievements' })
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+      for (const name of ['Zoom In', 'Zoom Out']) {
+        expect(screen.queryByRole('button', { name })).toBeNull();
+      }
+      for (const name of ['Star Rotation', 'Boundary', 'Regions']) {
+        expect(screen.queryByText(name)).toBeNull();
+      }
+      expect(screen.getByText('Replay tutorial')).toBeVisible();
 
-      act(() => game.setPreference('tutorialStep', 'wrap_up'));
-      const box = screen.getByRole('region', { name: 'First run' });
-      expect(within(box).getByText('You know the ropes.')).toBeVisible();
-      expect(within(box).queryByText(/gear button/)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Instructions' }));
+      expect(
+        screen.getByRole('dialog', { name: "Captain's Briefing" })
+      ).toBeVisible();
+    });
+
+    it('leaves Find Star working before its message is closed', async () => {
+      await dockedGame();
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+      fireEvent.click(
+        screen.getByRole('combobox', { name: 'Find star system' })
+      );
+      fireEvent.click(screen.getByRole('option', { name: /Alpha Centauri/ }));
+      expect(
+        screen.getByRole('heading', { name: /Alpha Centauri/ })
+      ).toBeInTheDocument();
     });
 
     it('leaves the connection list able to pick a system to jump to', async () => {

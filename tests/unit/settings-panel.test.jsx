@@ -160,4 +160,17 @@ describe('Settings Panel', () => {
       expect(replay()).toBeNull();
     });
   });
+
+  it('a phone with no working map keeps only what needs none', () => {
+    rtlRender(<CameraControls />, {
+      wrapper: createWrapper(game, { isMobile: true, starmap: noopStarmap }),
+    });
+    expect(screen.queryByRole('button', { name: /zoom/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByText('Star Rotation')).toBeNull();
+    expect(screen.queryByText('Boundary')).toBeNull();
+    expect(screen.queryByText('Regions')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Instructions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Achievements' })).toBeTruthy();
+  });
 });

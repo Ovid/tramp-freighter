@@ -36,9 +36,8 @@ const ES = {
     'Pulsa {jump}. Si el panel dice que tu carga está restringida allí, elige antes otro sistema: una multa de aduana puede costar más de lo que tienes.',
   'tutorial.sell':
     'Vende tu carga en {trade}. Los precios cambian de un sistema a otro, y de esa diferencia vives. Mientras la nave esté atracada, usa {refuel} y revisa {repairs}.',
-  'tutorial.wrapUp': 'Ya conoces el oficio.',
-  'tutorial.wrapUpButtons':
-    'El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
+  'tutorial.wrapUp':
+    'Ya conoces el oficio. El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
   'tutorial.wrapUpOnMap': 'Los dos botones están en el {starMap}.',
   'tutorial.skipped':
     'El botón del trofeo muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',

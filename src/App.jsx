@@ -32,6 +32,7 @@ import { HUD } from './features/hud/HUD';
 import { RumorAlert } from './features/hud/RumorAlert';
 import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
 import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
+import { CameraControls } from './features/navigation/CameraControls';
 import { StarMapCanvas } from './features/navigation/StarMapCanvas';
 import { SystemPanel } from './features/navigation/SystemPanel';
 import { describeArrival } from './features/station/arrivalUtils';
@@ -150,7 +151,7 @@ export default function App({ devMode = false }) {
   // The player closed the crashed map's message. Nothing resets this but a
   // reload: a map that failed once would likely fail again.
   const [mapClosed, setMapClosed] = useState(false);
-  // From the crash on, closed or not: achievements and settings go with it
+  // From the crash on, whether or not the message is closed
   const [mapFailed, setMapFailed] = useState(false);
 
   // Register setViewMode with the encounter orchestration hook
@@ -310,6 +311,8 @@ export default function App({ devMode = false }) {
     Boolean(game.getNarrativeFlags().post_credits);
   const stationCovers =
     viewMode === VIEW_MODES.STATION && !mapOpen && !postCredits;
+  // On a phone the colony fills the screen as well
+  const mapCovered = stationCovers || (postCredits && isMobile);
   // With the HUD's column the station art gets too little room on a narrow
   // window, so the HUD becomes the phone's bar
   const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
@@ -495,6 +498,10 @@ export default function App({ devMode = false }) {
     setViewMode(VIEW_MODES.ORBIT);
   }, [game]);
 
+  const handleTutorialReplayed = () => {
+    setTutorialReplays((count) => count + 1);
+  };
+
   const handleReturnToTitle = () => {
     resetPanels();
     setViewMode(VIEW_MODES.TITLE);
@@ -566,7 +573,7 @@ export default function App({ devMode = false }) {
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <MobileProvider isMobile={isMobile}>
               <StarmapProvider
-                value={mapClosed ? mapFreeMethods : starmapMethods}
+                value={mapFailed ? mapFreeMethods : starmapMethods}
               >
                 {/* Starmap is always rendered (z-index 0), unless it crashed */}
                 {!mapClosed && (
@@ -576,18 +583,23 @@ export default function App({ devMode = false }) {
                   >
                     <StarMapCanvas
                       ref={starmapRef}
-                      // On a phone the colony fills the screen as well
-                      hidden={stationCovers || (postCredits && isMobile)}
+                      hidden={mapCovered}
                       onSystemSelected={handleSystemSelected}
                       onSystemDeselected={handleSystemDeselected}
-                      onTutorialReplayed={() =>
-                        setTutorialReplays((count) => count + 1)
-                      }
+                      onTutorialReplayed={handleTutorialReplayed}
                       onStarmapMethodsReady={(methods) => {
                         setStarmapMethods(methods);
                       }}
                     />
                   </ErrorBoundary>
+                )}
+
+                {/* The map draws these itself, so they would go with it */}
+                {mapFailed && (
+                  <CameraControls
+                    overStation={mapCovered}
+                    onTutorialReplayed={handleTutorialReplayed}
+                  />
                 )}
 
                 {/* HUD is always rendered */}
@@ -773,7 +785,6 @@ export default function App({ devMode = false }) {
                           viewMode !== VIEW_MODES.STATION
                         }
                         announcer={tutorialAnnouncer}
-                        hasMap={!mapFailed}
                         atStation={stationCovers}
                         stationPanelOpen={activePanel !== null}
                         viewingSystemId={

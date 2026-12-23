@@ -12,8 +12,6 @@
  * @param {boolean} where.isMobile
  * @param {'current'|'connected'|'other'|null} where.panel - The system panel
  *   on screen: this system's, one a wormhole leads to, or another's
- * @param {boolean} where.hasMap - The star map works. The achievements and
- *   settings buttons are drawn with it
  * @param {boolean} where.atSol
  * @returns {MessageKey[]}
  */
@@ -32,7 +30,7 @@ export function tutorialMessages(where) {
  * @param {Parameters<typeof tutorialMessages>[0]} where
  * @returns {MessageKey[]}
  */
-function allMessages({ step, atStation, isMobile, panel, hasMap, atSol }) {
+function allMessages({ step, atStation, isMobile, panel, atSol }) {
   // On a phone Dock and System Info are inside the closed bar, which an open
   // system panel disables
   /** @type {MessageKey[]} */
@@ -69,10 +67,9 @@ function allMessages({ step, atStation, isMobile, panel, hasMap, atSol }) {
     case 'sell':
       return [...dockFirst, 'tutorial.sell'];
     case 'wrap_up':
-      if (!hasMap) return ['tutorial.wrapUp'];
       // On a phone the docked screen and a system panel cover both buttons
       return isMobile && (atStation || panel)
-        ? ['tutorial.wrapUp', 'tutorial.wrapUpButtons', 'tutorial.wrapUpOnMap']
-        : ['tutorial.wrapUp', 'tutorial.wrapUpButtons'];
+        ? ['tutorial.wrapUp', 'tutorial.wrapUpOnMap']
+        : ['tutorial.wrapUp'];
   }
 }

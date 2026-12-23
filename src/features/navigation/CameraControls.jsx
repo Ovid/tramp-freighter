@@ -30,12 +30,15 @@ import { RotationSpeedSlider } from './RotationSpeedSlider';
 import styles from './CameraControls.module.css';
 
 /**
+ * Achievements, settings, and the map's own controls. Without cameraState
+ * there is no working map, and what only a map can do is left out.
+ *
  * @param {object} props
- * @param {{boundaryVisible: boolean, regionsVisible: boolean}} props.cameraState
- * @param {() => void} props.onZoomIn
- * @param {() => void} props.onZoomOut
- * @param {() => void} props.onToggleBoundary
- * @param {() => void} props.onToggleRegions
+ * @param {{boundaryVisible: boolean, regionsVisible: boolean}} [props.cameraState]
+ * @param {() => void} [props.onZoomIn]
+ * @param {() => void} [props.onZoomOut]
+ * @param {() => void} [props.onToggleBoundary]
+ * @param {() => void} [props.onToggleRegions]
  * @param {() => void} [props.onTutorialReplayed]
  * @param {boolean} [props.overStation] - The docked screen covers the map
  */
@@ -144,12 +147,16 @@ export function CameraControls({
             onFindStar={findStar}
             starOptions={starOptions}
             rotationSpeed={autoRotationSpeed}
-            onRotationSpeedChange={setAutoRotationSpeed}
+            onRotationSpeedChange={
+              cameraState ? setAutoRotationSpeed : undefined
+            }
             toggles={{
               showAntimatter: antimatter,
               showJumpWarnings: jumpWarningsEnabled,
-              showBoundary: cameraState.boundaryVisible,
-              showRegions: cameraState.regionsVisible,
+              ...(cameraState && {
+                showBoundary: cameraState.boundaryVisible,
+                showRegions: cameraState.regionsVisible,
+              }),
             }}
             onToggle={(key) => {
               /** @type {Record<string, (() => void) | undefined>} */
@@ -218,46 +225,48 @@ export function CameraControls({
           </div>
 
           <div className={styles.settingsList}>
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.starRotation')}
-              </span>
-              <RotationSpeedSlider
-                className={styles.settingsRangeInput}
-                value={autoRotationSpeed}
-                onChange={setAutoRotationSpeed}
-              />
-            </label>
+            {cameraState && (
+              <>
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.starRotation')}
+                  </span>
+                  <RotationSpeedSlider
+                    className={styles.settingsRangeInput}
+                    value={autoRotationSpeed}
+                    onChange={setAutoRotationSpeed}
+                  />
+                </label>
 
-            {/* Toggle switches */}
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.boundary')}
+                  </span>
+                  <input
+                    type="checkbox"
+                    className={toggleStyles.toggleInput}
+                    checked={cameraState.boundaryVisible}
+                    onChange={onToggleBoundary}
+                    aria-label={t('navigation.cameraControls.boundary')}
+                  />
+                  <span className={toggleStyles.toggleSlider} />
+                </label>
 
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.boundary')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={cameraState.boundaryVisible}
-                onChange={onToggleBoundary}
-                aria-label={t('navigation.cameraControls.boundary')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
-
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.regions')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={cameraState.regionsVisible}
-                onChange={onToggleRegions}
-                aria-label={t('navigation.cameraControls.regions')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.regions')}
+                  </span>
+                  <input
+                    type="checkbox"
+                    className={toggleStyles.toggleInput}
+                    checked={cameraState.regionsVisible}
+                    onChange={onToggleRegions}
+                    aria-label={t('navigation.cameraControls.regions')}
+                  />
+                  <span className={toggleStyles.toggleSlider} />
+                </label>
+              </>
+            )}
 
             <label className={toggleStyles.toggleRow}>
               <span className={toggleStyles.toggleLabel}>
@@ -305,12 +314,19 @@ export function CameraControls({
             <div className={styles.settingsDivider} />
 
             {/* Action buttons */}
-            <button className={styles.settingsActionBtn} onClick={onZoomIn}>
-              {t('navigation.cameraControls.zoomIn')}
-            </button>
-            <button className={styles.settingsActionBtn} onClick={onZoomOut}>
-              {t('navigation.cameraControls.zoomOut')}
-            </button>
+            {cameraState && (
+              <>
+                <button className={styles.settingsActionBtn} onClick={onZoomIn}>
+                  {t('navigation.cameraControls.zoomIn')}
+                </button>
+                <button
+                  className={styles.settingsActionBtn}
+                  onClick={onZoomOut}
+                >
+                  {t('navigation.cameraControls.zoomOut')}
+                </button>
+              </>
+            )}
             <button
               className={styles.settingsActionBtn}
               onClick={() => setShowInstructions(true)}

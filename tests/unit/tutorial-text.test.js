@@ -5,7 +5,6 @@ const IN_ORBIT = {
   atStation: false,
   isMobile: false,
   panel: null,
-  hasMap: true,
   atSol: true,
 };
 const keysFor = (step, where = {}) =>
@@ -110,24 +109,18 @@ describe('the words for each tutorial step', () => {
   });
 
   it('wrap_up: says the buttons are on the map only where it hides them', () => {
-    expect(keysFor('wrap_up')).toEqual(['wrapUp', 'wrapUpButtons']);
-    expect(keysFor('wrap_up', PHONE)).toEqual(['wrapUp', 'wrapUpButtons']);
-    expect(keysFor('wrap_up', DOCKED)).toEqual(['wrapUp', 'wrapUpButtons']);
+    expect(keysFor('wrap_up')).toEqual(['wrapUp']);
+    expect(keysFor('wrap_up', PHONE)).toEqual(['wrapUp']);
+    expect(keysFor('wrap_up', DOCKED)).toEqual(['wrapUp']);
     expect(keysFor('wrap_up', { ...DOCKED, ...PHONE })).toEqual([
       'wrapUp',
-      'wrapUpButtons',
       'wrapUpOnMap',
     ]);
-    expect(keysFor('wrap_up', { hasMap: false })).toEqual(['wrapUp']);
     // A phone's system panel fills the screen
     expect(keysFor('wrap_up', { ...PHONE, panel: 'current' })).toEqual([
       'wrapUp',
-      'wrapUpButtons',
       'wrapUpOnMap',
     ]);
-    expect(keysFor('wrap_up', { panel: 'current' })).toEqual([
-      'wrapUp',
-      'wrapUpButtons',
-    ]);
+    expect(keysFor('wrap_up', { panel: 'current' })).toEqual(['wrapUp']);
   });
 });
