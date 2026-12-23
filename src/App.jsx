@@ -83,6 +83,9 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
   const docked = useGameEvent(EVENT_NAMES.DOCKED_CHANGED);
+  const tutorialRunning = Boolean(
+    useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED)?.tutorialStep
+  );
   const locale = useLocale();
   const t = useT();
 
@@ -734,8 +737,11 @@ export default function App({ devMode = false }) {
                     </ErrorBoundary>
                   )}
 
-                  {/* Not in the colony: there is nothing there to trade */}
-                  {!postCredits &&
+                  {/* Not in the colony: there is nothing there to trade.
+                      Closing a crashed box ends the tutorial, which has to
+                      unmount the boundary: it never clears its own error. */}
+                  {tutorialRunning &&
+                    !postCredits &&
                     (viewMode === VIEW_MODES.ORBIT ||
                       viewMode === VIEW_MODES.STATION) && (
                       <ErrorBoundary onClose={() => game.skipTutorial()}>

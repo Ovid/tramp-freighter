@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import App from '@/App.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { t } from '@i18n/index.js';
@@ -75,6 +75,24 @@ describe('a crash in an overlay', () => {
     fireEvent.click(screen.getByText('Refuel'));
 
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
+  });
+
+  it('of the tutorial can be closed, and a replay starts it afresh', async () => {
+    const game = await dockedGame();
+    // A step with no text is the one crash that reaches only the box
+    act(() => game.setPreference('tutorialStep', 'no such step'));
+    const error = screen.getByText(/TypeError/);
+    fireEvent.click(
+      within(error.closest('.fallback')).getByRole('button', {
+        name: t('components.errorBoundary.close'),
+      })
+    );
+    expect(screen.queryByText(/TypeError/)).toBeNull();
+
+    act(() => {
+      game.startTutorial();
+    });
+    expect(screen.getByRole('region', { name: 'First run' })).toBeVisible();
   });
 
   // jsdom has no WebGL, so the star map crashes in every test here, as it
