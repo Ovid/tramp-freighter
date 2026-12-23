@@ -618,3 +618,24 @@ Changed or merged:
 - **Corrected:** Concurrency & State B F3 (72) applies only to a replay during a running tutorial. See S5.
 - **Corrected:** Error Handling B F2 (68). Losing the instructions is a regression only for the one showing at the start of a new game. See S2.
 - **Corrected:** Spec Compliance B F3 (72). A phone player does see the medicine advice while docked. See S7.
+
+## ovid/jumps @ f158adbf — 2026-12-23
+
+Report: `paad/code-reviews/ovid-jumps-2026-12-23-13-09-12-f158adbf.md`
+
+Rejected:
+
+- **Spec Compliance A F1 (60)**, `src/game/render-config.js:342`. Claim: the ship's amber halo is no more distinct from the new M stars than the old red ship was from the old ones. Rejected because it can't be confirmed by reading. It rests on one colour distance, and leaves out the ship's size, near-white core, trail, lit lane, and motion. Only one star in the data is an M0. A look at a jump in the browser would settle it.
+- **Spec Compliance A F2 (65)**, `src/game/render-config.js:341`. Claim: the comment "unlike any lane colour" is false beside the Sol Sphere tint in the Regions view. Rejected because the two colours are still clearly different, and the jumped lane is always drawn in a fuel colour.
+- **Spec Compliance A F3 (65)**, `src/game/engine/jump-effects.js:93-100`. Claim: `docs/specs/jump-animation/` still requires a glowing red ship. Rejected because d2274de3 replaced it on purpose. DEVELOPMENT.md says the folder holds older specs, kept for property-test tags, and no test cites this one.
+- **Spec Compliance B F3 (62)**, `src/game/engine/stars.js:454-460`. Claim: Sirius grows to 223 px, so its name sits in the bright core and is hard to read. The geometry is right, but the harm isn't confirmed: the same commit draws names over the stars with a dark outline for this case, and the proportional limit is deliberate. A close-up screenshot of Sirius would settle it.
+
+Changed or merged:
+
+- **Merged:** Contract & Integration B F2 (60) and Spec Compliance B F5 (66) gave S8.
+- **Corrected:** Logic & Correctness A F1 (66), `src/game/engine/jump-effects.js:68`. It counted 30 lanes drawn before the light, 32 after, and 8 ties. With the drift and both directions, it is 75, 54, and 11 that swap partway, of 140 jumps. See S3.
+- **Narrowed:** Logic & Correctness B F1 (74), `src/game/engine/stars.js:453`. It said the smallest size is inflated too. At the default zoom the worst case is 6%. It also missed that the fix needs changes to the test mocks. See S4.
+- **Corrected:** Logic & Correctness B F2 (70), `src/game/engine/starmap-math.js:85`. Its first fix, dropping the head start and gap for pinned labels, only returns to main's behaviour. See S1.
+- **Narrowed:** Concurrency & State A F1 (74), `src/game/engine/game-animation.js:449`. A single key press or zoom click is a one-frame blip; the shake needs a held key. See S5.
+- **Lowered:** Spec Compliance B F1 (72), `src/game/render-config.js:199`, from Important to Suggestion. It affects an average of 0.75 names at any moment. See S2.
+- **Corrected:** Spec Compliance B F2 (74), `src/game/render-config.js:80`. Its star counts included companions, which aren't drawn, and the gain applies to sRGB values, not linear ones. See S6.
