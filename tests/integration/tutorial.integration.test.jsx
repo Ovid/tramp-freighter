@@ -285,4 +285,13 @@ describe('the tutorial box', () => {
     fireEvent.click(inBox().getByRole('button', { name: 'Show the tutorial' }));
     expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
   });
+
+  // At step 1 the step doesn't change, so nothing else would
+  it('Replay tutorial opens a shrunk box', async () => {
+    await startGame();
+    fireEvent.click(shrinkButton());
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Replay tutorial' }));
+    expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
+  });
 });

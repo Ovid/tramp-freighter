@@ -132,6 +132,7 @@ export default function App({ devMode = false }) {
     /** @type {number|null} */ (null)
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
+  const [tutorialReplays, setTutorialReplays] = useState(0);
 
   // Starmap methods that will be provided to context.
   // Uses state (not ref) so that updating methods triggers a re-render,
@@ -563,6 +564,9 @@ export default function App({ devMode = false }) {
                       hidden={stationCovers || (postCredits && isMobile)}
                       onSystemSelected={handleSystemSelected}
                       onSystemDeselected={handleSystemDeselected}
+                      onTutorialReplayed={() =>
+                        setTutorialReplays((count) => count + 1)
+                      }
                       onStarmapMethodsReady={(methods) => {
                         setStarmapMethods(methods);
                       }}
@@ -742,7 +746,11 @@ export default function App({ devMode = false }) {
                       Hidden rather than unmounted during an encounter, so a
                       box the player shrank stays shrunk. */}
                   {tutorialRunning && (
-                    <ErrorBoundary onClose={() => game.skipTutorial()}>
+                    // Remount per replay, which opens a box the player shrank
+                    <ErrorBoundary
+                      key={`tutorial:${tutorialReplays}`}
+                      onClose={() => game.skipTutorial()}
+                    >
                       <Tutorial
                         hidden={
                           viewMode !== VIEW_MODES.ORBIT &&

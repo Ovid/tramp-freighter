@@ -36,6 +36,7 @@ import styles from './CameraControls.module.css';
  * @param {() => void} props.onZoomOut
  * @param {() => void} props.onToggleBoundary
  * @param {() => void} props.onToggleRegions
+ * @param {() => void} [props.onTutorialReplayed]
  * @param {boolean} [props.overStation] - The docked screen covers the map
  */
 export function CameraControls({
@@ -44,6 +45,7 @@ export function CameraControls({
   onZoomOut,
   onToggleBoundary,
   onToggleRegions,
+  onTutorialReplayed,
   overStation = false,
 }) {
   const game = useGame();
@@ -104,6 +106,7 @@ export function CameraControls({
   const canReplayTutorial = !game.getNarrativeFlags().post_credits;
   const replayTutorial = () => {
     game.startTutorial();
+    onTutorialReplayed?.();
     setIsExpanded(false);
     // The menu takes this button with it, which would drop focus to <body>
     document.getElementById('main-content')?.focus();
