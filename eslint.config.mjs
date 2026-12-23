@@ -1,6 +1,7 @@
 /**
  * @fileoverview ESLint configuration: the project's own rules as well as the
- * shared presets. tests/unit/lint-locks.test.js proves each lock still fires.
+ * shared presets. tests/unit/lint-locks.test.js checks that the locks it lists
+ * still fire.
  */
 import js from '@eslint/js';
 import globals from 'globals';
