@@ -369,8 +369,10 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-The first three read `LOCALES`, the first two through `tests/translations.js`, so
-they need no change, with one exception. The plural check in
+Three of these read `LOCALES`, so they check a new language with no change:
+`save-text-free.test.js` directly, and `i18n-catalogs.test.js` and
+`i18n-star-names.test.js` through `tests/translations.js`. There is one
+exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
 whose `many` is only for numbers like 1,000,000, which no message shows (Spanish
 and French, with Italian and Portuguese ready). `SAME_FOR_ONE` holds the messages
