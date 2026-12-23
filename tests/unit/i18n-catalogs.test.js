@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
+import { LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
 import { TRANSLATIONS } from '../translations.js';
@@ -107,6 +108,13 @@ describe('catalogs', () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
     expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(folders.sort());
+  });
+
+  it('has no language code with a hyphen', () => {
+    expect(
+      Object.keys(LOCALES).filter((code) => code.includes('-')),
+      'browserLocale() drops everything after the hyphen, so this code would never match a browser. Make it match script and region first, and decide what a player gets when only a sibling variant ships (docs/adding-a-language.md, section 2).'
+    ).toEqual([]);
   });
 
   describe.each(Object.entries(TRANSLATIONS))('%s', (lang, catalog) => {

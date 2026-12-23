@@ -48,20 +48,18 @@ export default defineConfig({
     // Vite would inline a small asset as a data: URL, which the
     // content-security-policy plugin blocks in the build but not in dev
     assetsInlineLimit: 0,
-    // The app and locales chunks load once per session and are over the 500 kB
-    // default, which warned on every build; this still flags real growth
-    chunkSizeWarningLimit: 850,
+    // The app chunk loads once per session and is over the 500 kB default,
+    // which warned on every build; this still flags real growth
+    chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
           three: ['three'],
           intl: ['intl-messageformat'],
-          locales: [
-            './src/i18n/locales/en/index.js',
-            './src/i18n/locales/es/index.js',
-            './src/i18n/locales/fr/index.js',
-          ],
+          // English alone: it is always needed. Each other language gets a
+          // chunk of its own from its dynamic import, downloaded when used.
+          locales: ['./src/i18n/locales/en/index.js'],
         },
       },
     },

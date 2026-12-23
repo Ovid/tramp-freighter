@@ -1,8 +1,7 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 
+import { CATALOG_LOADERS } from './catalog-loaders.js';
 import EN from './locales/en/index.js';
-import ES from './locales/es/index.js';
-import FR from './locales/fr/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
 /** @typedef {keyof typeof LOCALES} Locale */
@@ -14,8 +13,12 @@ export const LOCALES = { en: 'English', es: 'Español', fr: 'Français' };
 // Not part of the save: the language belongs to the browser, not the game
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
 
-/** @type {Record<Locale, Partial<Record<MessageKey, string>>>} */
-const CATALOGS = { en: EN, es: ES, fr: FR };
+/**
+ * The languages downloaded so far. A language becomes active only once it is
+ * here, so t() never waits.
+ * @type {Partial<Record<Locale, Partial<Record<MessageKey, string>>>>}
+ */
+const CATALOGS = { en: EN };
 
 /** @param {unknown} value @returns {value is Locale} */
 function isLocale(value) {
@@ -46,7 +49,12 @@ function readStoredLocale() {
   }
 }
 
-let locale = readStoredLocale();
+/** @type {Locale} */
+let locale = 'en';
+// The last language asked for. A download that ends after the player has asked
+// for another changes nothing.
+/** @type {Locale} */
+let requested = locale;
 /** @type {Set<() => void>} */
 const listeners = new Set();
 /** @type {Map<string, IntlMessageFormat>} */
@@ -73,9 +81,54 @@ export function unitList(lang = locale) {
   return new Intl.ListFormat(lang, { type: 'unit', style: 'short' });
 }
 
-/** @param {string} next */
+/** @param {Locale} lang */
+async function load(lang) {
+  if (lang === 'en' || CATALOGS[lang]) return;
+  CATALOGS[lang] = (await CATALOG_LOADERS[lang]()).default;
+}
+
+/**
+ * Starts the game in the stored language, else the browser's. Call it before
+ * the first render. It never rejects: if the download fails, the game runs in
+ * English and the stored choice waits for the next visit.
+ */
+export async function initLocale() {
+  const lang = readStoredLocale();
+  try {
+    await load(lang);
+    locale = lang;
+  } catch (error) {
+    console.warn(`Could not load language ${lang}:`, error);
+  }
+}
+
+/**
+ * Switches at once if the language is loaded, and returns nothing. Otherwise
+ * switches once it arrives; the promise rejects if it can't be downloaded.
+ * @param {string} next
+ * @returns {Promise<void> | undefined}
+ */
 export function setLocale(next) {
   if (!isLocale(next)) throw new Error(`Unknown locale: ${next}`);
+  requested = next;
+  if (!CATALOGS[next]) return switchWhenLoaded(next);
+  activate(next);
+  return undefined;
+}
+
+/** @param {Locale} next */
+async function switchWhenLoaded(next) {
+  try {
+    await load(next);
+  } catch (error) {
+    if (requested === next) throw error;
+    return;
+  }
+  if (requested === next) activate(next);
+}
+
+/** @param {Locale} next */
+function activate(next) {
   try {
     globalThis.localStorage?.setItem(LOCALE_STORAGE_KEY, next);
   } catch {
@@ -101,7 +154,10 @@ export function subscribe(listener) {
 function format(lang, key, params) {
   // A test keeps every translation complete, so the English fallback is a safety net;
   // English itself must have every key
-  const message = CATALOGS[lang][key] ?? EN[key];
+  const catalog = CATALOGS[lang];
+  // Falling back here would cache the English as this language's message
+  if (!catalog) throw new Error(`Language not loaded: ${lang}`);
+  const message = catalog[key] ?? EN[key];
   if (message === undefined) throw new Error(`No English message: ${key}`);
   const cacheKey = `${lang}\u0000${key}`;
   let formatter = formatters.get(cacheKey);

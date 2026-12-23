@@ -58,6 +58,7 @@ const NOT_SHOWN =
     'Property[key.name="fontFamily"]',
     'Property[key.name="transform"]',
     'ImportDeclaration',
+    'ImportExpression',
     'JSXAttribute[name.name="style"]',
   ].join(', ') +
   ') *)' +

@@ -1,0 +1,12 @@
+/** @typedef {import('./index.js').Locale} Locale */
+/** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
+
+/**
+ * Downloads each language but English, which is built in. A module of its own
+ * so that tests can hold or fail a download.
+ * @type {Record<Exclude<Locale, 'en'>, () => Promise<{ default: Partial<Record<MessageKey, string>> }>>}
+ */
+export const CATALOG_LOADERS = {
+  es: () => import('./locales/es/index.js'),
+  fr: () => import('./locales/fr/index.js'),
+};
