@@ -29,6 +29,9 @@ export const NOTIFICATION_CONFIG = {
   ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
 
+// Two pointer clicks closer together than this count as one double-click
+export const DOUBLE_CLICK_MS = 500;
+
 /**
  * Tier midpoints for dev admin quick-set buttons.
  * Each value falls at the midpoint of the corresponding tier range.
