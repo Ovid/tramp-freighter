@@ -370,8 +370,9 @@ export default function App({ devMode = false }) {
       if (showInfo && notices.gift) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
-      // On mobile, drop the selected star. Desktop keeps it: the docked
-      // screen hides its panel, and the map shows it again.
+      // On mobile, drop the selected star. Desktop keeps it for the colony,
+      // which still shows its panel. The docked screen hides it, and Routes
+      // drops it.
       if (isMobile) handleCloseSystemPanel();
     }
   };
@@ -410,17 +411,13 @@ export default function App({ devMode = false }) {
   };
 
   const handleOpenSystemInfo = () => {
-    if (stationCovers) {
-      // The panel belongs to the map, which the docked screen covers
-      handleShowMap();
-      setViewingSystemId(currentSystemId);
-    } else if (viewingSystemId === currentSystemId) {
-      // If already viewing current system, close the panel
-      setViewingSystemId(null);
-    } else {
-      // Open system panel for current system
-      setViewingSystemId(currentSystemId);
-    }
+    // A second press closes the panel, unless the docked screen covers it
+    const closes = !stationCovers && viewingSystemId === currentSystemId;
+    if (stationCovers) handleShowMap();
+    // The ring would stay on a star the panel no longer shows. During a jump
+    // it marks the destination.
+    handleCloseSystemPanel(game.isJumping());
+    if (!closes) setViewingSystemId(currentSystemId);
   };
 
   /** @param {number} systemId */

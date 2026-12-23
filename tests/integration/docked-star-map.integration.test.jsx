@@ -174,6 +174,22 @@ describe('Star map while docked', () => {
     expect(screen.getByText('Alpha Centauri', HEADING)).toBeInTheDocument();
   });
 
+  // The panel would show this system with the ring on another star
+  it('Routes drops the star picked before going back to the station', async () => {
+    await dock();
+    findStar(/Alpha Centauri/);
+    fireEvent.click(await findButton('Back to station'));
+    const star = initScene.mock.results
+      .at(-1)
+      .value.stars.find((s) => s.data.id === ALPHA_CENTAURI_ID);
+    expect(star.selectionRing.visible).toBe(true);
+
+    fireEvent.click(await screen.findByText('Routes'));
+
+    expect(screen.getByText('Sol', HEADING)).toBeInTheDocument();
+    expect(star.selectionRing.visible).toBe(false);
+  });
+
   // The map looks like orbit, so Dock there reads as the way to the station
   it("the HUD's Dock button on the map goes back to the station", async () => {
     await dock();
