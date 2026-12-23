@@ -115,7 +115,7 @@ describe('a crash in an overlay', () => {
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();
 
-      fireEvent.click(screen.getByText('Star map'));
+      fireEvent.click(screen.getByText('System Info', BUTTON));
       expect(
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();

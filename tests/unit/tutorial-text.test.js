@@ -4,6 +4,8 @@ import { tutorialMessages } from '@/features/tutorial/tutorialText.js';
 const IN_ORBIT = {
   atStation: false,
   isMobile: false,
+  compactHud: false,
+  stationPanelOpen: false,
   panel: null,
   atSol: true,
 };
@@ -51,7 +53,9 @@ describe('the words for each tutorial step', () => {
   });
 
   it('pick: names only the next button on the way to the list', () => {
-    expect(keysFor('pick', { ...DOCKED, atSol: false })).toEqual(['openMap']);
+    expect(keysFor('pick', { ...DOCKED, atSol: false })).toEqual([
+      'systemInfo',
+    ]);
     expect(keysFor('pick')).toEqual([
       'systemInfo',
       'pickMedicine',
@@ -86,11 +90,27 @@ describe('the words for each tutorial step', () => {
 
   // On a phone the box is shrunk by the time the list of systems is open
   it('pick: says where medicine is allowed before leaving the station', () => {
-    expect(keysFor('pick', DOCKED)).toEqual(['openMap', 'pickMedicine']);
+    expect(keysFor('pick', DOCKED)).toEqual(['systemInfo', 'pickMedicine']);
     expect(keysFor('pick', { ...DOCKED, ...PHONE })).toEqual([
-      'openMap',
+      'openBar',
+      'systemInfo',
       'pickMedicine',
     ]);
+  });
+
+  it('pick: at the station, gets the player to the bar System Info is in', () => {
+    const narrow = { ...DOCKED, compactHud: true, atSol: false };
+    expect(keysFor('pick', narrow)).toEqual(['openBar', 'systemInfo']);
+    // Buying completes the step before this one with Trade still open, and
+    // an open panel disables the bar
+    expect(keysFor('pick', { ...narrow, stationPanelOpen: true })).toEqual([
+      'closePanel',
+      'systemInfo',
+    ]);
+    // The full HUD stays usable beside a panel
+    expect(
+      keysFor('pick', { ...DOCKED, atSol: false, stationPanelOpen: true })
+    ).toEqual(['systemInfo']);
   });
 
   it('jump: finds a connected system first when none is on screen', () => {
@@ -99,7 +119,7 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('jump')).toEqual(['systemInfo']);
     expect(keysFor('jump', PHONE)).toEqual(['openBar', 'systemInfo']);
     expect(keysFor('jump', { panel: 'current' })).toEqual(['pickFromList']);
-    expect(keysFor('jump', DOCKED)).toEqual(['openMap']);
+    expect(keysFor('jump', DOCKED)).toEqual(['systemInfo']);
   });
 
   it('sell: from orbit, dock first', () => {

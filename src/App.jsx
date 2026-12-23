@@ -371,7 +371,7 @@ export default function App({ devMode = false }) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
       // On mobile, drop the selected star. Desktop keeps it: the docked
-      // screen hides its panel, and Star map shows it again.
+      // screen hides its panel, and the map shows it again.
       if (isMobile) handleCloseSystemPanel();
     }
   };
@@ -641,7 +641,6 @@ export default function App({ devMode = false }) {
                         <StationMenu
                           onOpenPanel={handleOpenPanel}
                           onUndock={handleUndock}
-                          onShowMap={handleShowMap}
                         />
                       )}
                       {/* Panel container displayed alongside station menu */}
@@ -791,6 +790,7 @@ export default function App({ devMode = false }) {
                         }
                         announcer={tutorialAnnouncer}
                         atStation={stationCovers}
+                        compactHud={compactHud}
                         stationPanelOpen={activePanel !== null}
                         viewingSystemId={
                           showSystemPanel ? viewingSystemId : null

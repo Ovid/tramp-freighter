@@ -100,10 +100,11 @@ describe('Star map while docked', () => {
 
   it('shows the map without undocking, and comes back', async () => {
     await dock();
+    expect(queryButton('Star map')).toBeNull();
     const controls = document.getElementById('camera-controls');
     expect(controls).toHaveClass('over-station');
 
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('System Info'));
     const back = await findButton('Back to station');
     expect(controls).not.toHaveClass('over-station');
     expect(document.getElementById('station-interface')).toBeNull();
@@ -118,7 +119,7 @@ describe('Star map while docked', () => {
   // station's Undock button
   it('the next dock shows the station, not the map', async () => {
     await dock();
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('System Info'));
     await findButton('Back to station');
 
     act(() => {
@@ -148,14 +149,12 @@ describe('Star map while docked', () => {
 
   // The focused button leaves the page both ways, which would drop a
   // keyboard or screen-reader user at the top of the document
-  it('moves focus to the map, and back to the station name', async () => {
+  it('moves focus to the system panel, and back to the station name', async () => {
     await dock();
 
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('System Info'));
     await waitFor(() =>
-      expect(document.activeElement).toBe(
-        document.getElementById('main-content')
-      )
+      expect(document.activeElement).toBe(screen.getByText('Sol', HEADING))
     );
 
     fireEvent.click(getButton('Back to station'));
@@ -178,7 +177,7 @@ describe('Star map while docked', () => {
   // The map looks like orbit, so Dock there reads as the way to the station
   it("the HUD's Dock button on the map goes back to the station", async () => {
     await dock();
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('System Info'));
     await findButton('Back to station');
 
     fireEvent.click(screen.getByText('Dock'));

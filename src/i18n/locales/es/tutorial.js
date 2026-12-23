@@ -23,7 +23,6 @@ const ES = {
     'Los medicamentos son baratos aquí y se venden a mejor precio en otros sistemas.',
   'tutorial.buyRestricted':
     'La mercancía con la marca {restricted} puede ser confiscada y costarte una multa, así que déjala por ahora. Otros sistemas restringen otras mercancías: vuelve a comprobarlo antes de saltar.',
-  'tutorial.openMap': 'Abre el {starMap} para ver adónde puedes ir.',
   'tutorial.systemInfo':
     'Pulsa {systemInfo} para ver la lista de conexiones por agujero de gusano y elige una.',
   'tutorial.pickFromList':
@@ -38,7 +37,7 @@ const ES = {
     'Vende tu carga en {trade}. Los precios cambian de un sistema a otro, y de esa diferencia vives. Mientras la nave esté atracada, usa {refuel} y revisa {repairs}.',
   'tutorial.wrapUp':
     'Ya conoces el oficio. El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
-  'tutorial.wrapUpOnMap': 'Los dos botones están en el {starMap}.',
+  'tutorial.wrapUpOnMap': 'Los dos botones están en el mapa estelar.',
   'tutorial.skipped':
     'El botón del trofeo muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',
   'tutorial.skippedOnMap':

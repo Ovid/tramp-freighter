@@ -310,9 +310,8 @@ describe('Endgame Flow Integration', () => {
 
     await navigateToOrbit();
     fireEvent.click(screen.getByText('Dock', BUTTON));
-    fireEvent.click(await screen.findByText('Star map'));
-    await screen.findByText('Back to station');
     fireEvent.click(screen.getByText('System Info', BUTTON));
+    await screen.findByText('Back to station');
     expect(document.querySelector('.system-panel')).toBeTruthy();
 
     act(() => {
@@ -357,7 +356,7 @@ describe('Endgame Flow Integration', () => {
     );
 
     await navigateToOrbit();
-    // Docking hides this panel but keeps the selection for the Star map
+    // Docking hides this panel but keeps the selection for the map
     fireEvent.click(screen.getByText('System Info', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
     fireEvent.click(screen.getByText('Dock', BUTTON));

@@ -155,6 +155,23 @@ describe('the tutorial box', () => {
     }
   );
 
+  it('on a narrow window at the station, says how to reach System Info', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === '(max-width: 1050px)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    await startGame();
+    await dock();
+    goTo('pick');
+    expect(inBox().getByText(/^Open the bar at the top/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Trade', IN_BUTTON));
+    const expand = inBox().queryByLabelText('Show the tutorial', BUTTON);
+    if (expand) fireEvent.click(expand);
+    expect(inBox().getByText(/^Close this panel/)).toBeInTheDocument();
+  });
+
   it('the next button keeps focus as it becomes Done, which ends it', async () => {
     await startGame();
     const next = inBox().getByText('Next step', BUTTON);

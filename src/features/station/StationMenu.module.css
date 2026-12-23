@@ -71,7 +71,6 @@
 .station-nav {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
 }
 
 .station-nav button {
@@ -148,7 +147,6 @@
   /* Leaving is the last thing on a phone, under the thumb */
   .station-nav {
     order: 1;
-    flex-direction: column;
   }
 
   .station-nav button {

@@ -24,7 +24,6 @@ const FR = {
     'Les médicaments sont bon marché ici et se vendent plus cher ailleurs.',
   'tutorial.buyRestricted':
     'Les marchandises marquées {restricted} peuvent être saisies et vous valoir une amende : laissez-les pour l’instant. D’autres systèmes réglementent d’autres marchandises : vérifiez de nouveau avant de sauter.',
-  'tutorial.openMap': 'Ouvrez la {starMap} pour voir où vous pouvez aller.',
   'tutorial.systemInfo':
     'Appuyez sur {systemInfo} pour afficher les liaisons par trou de ver, et choisissez-en une.',
   'tutorial.pickFromList':
@@ -39,7 +38,8 @@ const FR = {
     'Vendez votre cargaison dans {trade}. Les prix varient d’un système à l’autre, et c’est cette différence qui vous fait vivre. Pendant que vous êtes à quai, passez par {refuel} et consultez {repairs}.',
   'tutorial.wrapUp':
     'Vous connaissez les ficelles du métier. Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings} : son, langue, alertes de saut, {instructions} et {replay}.',
-  'tutorial.wrapUpOnMap': 'Ces deux boutons se trouvent sur la {starMap}.',
+  'tutorial.wrapUpOnMap':
+    'Ces deux boutons se trouvent sur la carte stellaire.',
   'tutorial.skipped':
     'Le bouton trophée affiche vos succès. Le bouton en forme d’engrenage ouvre les réglages, où vous pouvez revoir le tutoriel.',
   'tutorial.skippedOnMap':

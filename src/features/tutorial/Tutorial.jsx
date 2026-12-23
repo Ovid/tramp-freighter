@@ -42,7 +42,6 @@ const NAMED_BUTTONS = {
   trade: 'station.menu.trade',
   refuel: 'station.menu.refuel',
   repairs: 'station.menu.repairs',
-  starMap: 'station.menu.starMap',
   restricted: 'trade.panel.restricted',
   jump: 'navigation.systemPanel.jump',
   achievements: 'navigation.cameraControls.achievements',
@@ -67,6 +66,8 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  * @param {Object} props
  * @param {boolean} props.atStation - The docked screen is showing, not the
  *   map opened from it
+ * @param {boolean} [props.compactHud] - The HUD is the phone's bar on a wider
+ *   window
  * @param {number|null} props.viewingSystemId - Whose system panel is on
  *   screen
  * @param {boolean} props.stationPanelOpen
@@ -77,6 +78,7 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  */
 export function Tutorial({
   atStation,
+  compactHud = false,
   viewingSystemId,
   stationPanelOpen,
   announcer = null,
@@ -143,6 +145,8 @@ export function Tutorial({
     step: tutorialStep,
     atStation,
     isMobile,
+    compactHud,
+    stationPanelOpen,
     panel,
     atSol: currentSystemId === SOL_SYSTEM_ID,
   });
