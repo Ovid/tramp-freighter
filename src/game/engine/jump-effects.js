@@ -133,7 +133,6 @@ export class JumpEffects {
     this._direction = new THREE.Vector3();
     this._laneLength = 0;
     this._scale = 1;
-    this._burstScale = 1;
     /** @type {THREE.PerspectiveCamera|null} */
     this._camera = null;
 
@@ -145,7 +144,8 @@ export class JumpEffects {
 
   /**
    * Set up a jump. Call it once the camera has settled on its side view, whose
-   * distance from the lane sets the size of everything.
+   * distance from the lane sets the size of everything, and again if that
+   * distance changes.
    *
    * @param {THREE.Vector3} origin
    * @param {THREE.Vector3} destination
@@ -163,8 +163,6 @@ export class JumpEffects {
     this._scale =
       camera.position.distanceTo(this._axisX) /
       JUMP_EFFECTS_CONFIG.REFERENCE_DISTANCE;
-    // The bursts are wide enough to run off a screen narrower than it is tall
-    this._burstScale = this._scale * Math.min(camera.aspect, 1);
     this.ship.scale.setScalar(this._scale * JUMP_EFFECTS_CONFIG.SHIP_CORE_SIZE);
     this.halo.scale.setScalar(this._scale * JUMP_EFFECTS_CONFIG.SHIP_HALO_SIZE);
   }
@@ -254,13 +252,15 @@ export class JumpEffects {
    */
   _drawBurst(burst, position, progress, size) {
     burst.visible = progress < 1;
-    if (!burst.visible) return;
+    if (!burst.visible || !this._camera) return;
     const remaining = 1 - progress;
     burst.position.copy(position);
     // Eased out: fast at first, like a shock wave losing speed
-    burst.scale.setScalar(
-      size * this._burstScale * (1 - remaining * remaining)
-    );
+    const swell = 1 - remaining * remaining;
+    // Bursts are wide enough to run off a screen narrower than it is tall. Read
+    // every frame, because a phone can be turned mid-jump
+    const fit = Math.min(this._camera.aspect, 1);
+    burst.scale.setScalar(size * this._scale * fit * swell);
     burst.material.opacity = remaining;
   }
 

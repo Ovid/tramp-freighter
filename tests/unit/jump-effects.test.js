@@ -105,12 +105,11 @@ describe('reaching a star', () => {
     expect(drawnX(effects.trail, TAIL)).toBeGreaterThan(early);
   });
 
-  it('opens a smaller ring on a phone, in step with its narrower screen', () => {
+  it('opens a smaller ring on a phone, even one turned mid-jump', () => {
     effects.updateArrival(0.4);
     const wide = effects.ring.scale.x;
 
     camera.aspect = 0.5;
-    effects.start(ORIGIN, DESTINATION, camera);
     effects.updateArrival(0.4);
     expect(effects.ring.scale.x).toBeCloseTo(wide / 2);
   });

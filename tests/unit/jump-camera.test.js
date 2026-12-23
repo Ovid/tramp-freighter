@@ -140,4 +140,27 @@ describe('the camera while the ship travels', () => {
       expect(worst).toBeLessThan(0.8);
     }
   });
+
+  it('frames both stars again when a phone is turned mid-flight', async () => {
+    for (const [fromId, toId] of WORMHOLE_DATA) {
+      const system = makeSystem(1 / PHONE);
+      const from = starAt(fromId);
+      const to = starAt(toId);
+      let worst = 0;
+      await fly(system, from, to, (progress) => {
+        if (system.camera.aspect === PHONE) {
+          worst = Math.max(
+            worst,
+            offCentre(system.camera, from),
+            offCentre(system.camera, to)
+          );
+        } else if (progress > 0.4) {
+          system.camera.aspect = PHONE;
+          system.camera.updateProjectionMatrix();
+        }
+      });
+      expect(worst).toBeGreaterThan(0);
+      expect(worst).toBeLessThan(0.8);
+    }
+  });
 });

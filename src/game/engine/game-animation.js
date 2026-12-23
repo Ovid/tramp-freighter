@@ -223,6 +223,8 @@ export class JumpAnimationSystem {
     // Travel drift
     this._driftAxis = new THREE.Vector3(0, 1, 0);
     this._driftStart = new THREE.Vector3();
+    // The screen shape the side view was last worked out for
+    this._framedAspect = camera.aspect;
   }
 
   /**
@@ -260,6 +262,8 @@ export class JumpAnimationSystem {
     }
 
     this._tempVec3.normalize();
+
+    this._framedAspect = this.camera.aspect;
 
     // Calculate camera distance from midpoint
     // Use multiplier to ensure both stars are comfortably in view
@@ -443,6 +447,18 @@ export class JumpAnimationSystem {
           ) {
             nearEndFired = true;
             onNearEnd();
+          }
+
+          // A phone turned mid-jump: fit the lane to the screen's new shape
+          if (this.camera.aspect !== this._framedAspect) {
+            const { position, lookAt } = this.calculateSideViewPosition(
+              originPos,
+              destPos,
+              originPos.distanceTo(destPos)
+            );
+            this._driftStart.subVectors(position, lookAt);
+            this.camera.position.copy(position);
+            this.effects.start(originPos, destPos, this.camera);
           }
 
           // Eased, because the zooms either side start and end at rest
