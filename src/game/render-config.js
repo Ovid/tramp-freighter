@@ -77,8 +77,9 @@ export const STAR_VISUALS_FALLBACK = Object.freeze({
  */
 export const VISUAL_CONFIG = {
   starSize: 40,
-  // Star colours are multiplied by this, so the middle of the glow burns out to
-  // near white and the colour shows in the halo, as in a photograph
+  // Star colours are multiplied by this, so the middle of the glow burns out as
+  // in a photograph: to near white on a hot star, and to a paler version of its
+  // own colour on a cool one. The full colour shows in the halo
   starGlowGain: 1.6,
   pulseAmplitude: 0.15,
   pulseSpeed: 2.0,
