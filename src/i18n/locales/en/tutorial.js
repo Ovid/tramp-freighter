@@ -1,5 +1,13 @@
 /** English messages for the first-run tutorial. Keys are permanent. */
 export default {
+  'tutorial.title': 'First run',
+  'tutorial.progress': '{step, number} of {total, number}',
+  'tutorial.next': 'Next step',
+  'tutorial.skip': 'Skip tutorial',
+  'tutorial.done': 'Done',
+  'tutorial.shrink': 'Shrink the tutorial',
+  'tutorial.expand': 'Show the tutorial',
+  'tutorial.replay': 'Replay tutorial',
   'tutorial.openBar': 'Open the bar at the top of the screen first.',
   'tutorial.closePanel':
     'Close this panel, then open the bar at the top of the screen.',
@@ -27,4 +35,8 @@ export default {
   'tutorial.wrapUp':
     'You know the ropes. The trophy button shows your {achievements}. The gear button opens {settings}: sound, language, jump warnings, {instructions}, and {replay}.',
   'tutorial.wrapUpOnMap': 'Both buttons are on the {starMap}.',
+  'tutorial.skipped':
+    'The trophy button shows your achievements. The gear button opens settings, where you can replay the tutorial.',
+  'tutorial.skippedOnMap':
+    'Achievements and settings are on the star map. You can replay the tutorial from settings.',
 };

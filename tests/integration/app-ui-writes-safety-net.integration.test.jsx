@@ -55,7 +55,7 @@ describe('UI writes reach the game', () => {
     fireEvent.click(within(dialog).getByText('Confirm'));
     expect(game.getShip().name).toBe('Persephone');
 
-    fireEvent.click(await screen.findByLabelText('Close modal'));
+    fireEvent.click(await screen.findByText('Skip tutorial'));
     const system = game.getCurrentSystem().id;
     expect(game.getState().world.narrativeEvents.dockedSystems).not.toContain(
       system

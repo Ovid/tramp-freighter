@@ -43,6 +43,15 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 });
 
 /**
+ * Where the tutorial suggests selling medicine bought at Sol on the first
+ * run: Alpha Centauri and Barnard's Star. tutorial-suggested-trade.test.js
+ * checks that it pays.
+ */
+export const TUTORIAL_MEDICINE_SYSTEM_IDS = Object.freeze(
+  /** @type {const} */ ([ALPHA_CENTAURI_SYSTEM_ID, 4])
+);
+
+/**
  * The first-run tutorial's steps, in order. Saves hold these ids, so they
  * are permanent.
  */

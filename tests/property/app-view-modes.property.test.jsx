@@ -112,9 +112,9 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
         const confirmButton = screen.getByText('Confirm');
         fireEvent.click(confirmButton);
 
-        // Dismiss the auto-shown instructions modal
-        const closeModal = screen.getByLabelText('Close modal');
-        fireEvent.click(closeModal);
+        // Dismiss the tutorial box
+        const skipTutorial = screen.getByText('Skip tutorial');
+        fireEvent.click(skipTutorial);
 
         // Now we should be in ORBIT mode
         // Verify starmap container is present (StarMapCanvas component)
@@ -171,9 +171,9 @@ describe('Property: STATION mode displays station menu', () => {
         const confirmButton = screen.getByText('Confirm');
         fireEvent.click(confirmButton);
 
-        // Dismiss the auto-shown instructions modal
-        const closeModal = screen.getByLabelText('Close modal');
-        fireEvent.click(closeModal);
+        // Dismiss the tutorial box
+        const skipTutorial = screen.getByText('Skip tutorial');
+        fireEvent.click(skipTutorial);
 
         // Click dock button to transition to STATION mode
         const dockButton = screen.getByText('Dock');
@@ -233,9 +233,9 @@ describe('Property: Active panel displays alongside station menu', () => {
         const confirmButton = screen.getByText('Confirm');
         fireEvent.click(confirmButton);
 
-        // Dismiss the auto-shown instructions modal
-        const closeModal = screen.getByLabelText('Close modal');
-        fireEvent.click(closeModal);
+        // Dismiss the tutorial box
+        const skipTutorial = screen.getByText('Skip tutorial');
+        fireEvent.click(skipTutorial);
 
         // Click dock button to transition to STATION mode
         const dockButton = screen.getByText('Dock');
@@ -302,9 +302,9 @@ describe('Property: View mode changes update visibility', () => {
         const confirmButton = screen.getByText('Confirm');
         fireEvent.click(confirmButton);
 
-        // Dismiss the auto-shown instructions modal
-        const closeModal = screen.getByLabelText('Close modal');
-        fireEvent.click(closeModal);
+        // Dismiss the tutorial box
+        const skipTutorial = screen.getByText('Skip tutorial');
+        fireEvent.click(skipTutorial);
 
         // Initial state: ORBIT mode
         let stationMenu = container.querySelector('#station-interface');

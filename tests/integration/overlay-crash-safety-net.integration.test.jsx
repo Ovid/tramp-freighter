@@ -37,7 +37,7 @@ describe('a station panel that throws while rendering', () => {
       target: { value: 'Persephone' },
     });
     fireEvent.click(within(dialog).getByText('Confirm'));
-    fireEvent.click(await screen.findByLabelText('Close modal'));
+    fireEvent.click(await screen.findByText('Skip tutorial'));
     fireEvent.click(await screen.findByText('Dock'));
     const trade = await screen.findByText('Trade');
 

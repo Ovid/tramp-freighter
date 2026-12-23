@@ -30,7 +30,6 @@ import { PavonisRun } from './features/endgame/PavonisRun.jsx';
 import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
 import { HUD } from './features/hud/HUD';
 import { RumorAlert } from './features/hud/RumorAlert';
-import { InstructionsModal } from './features/instructions/InstructionsModal';
 import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
 import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
 import { StarMapCanvas } from './features/navigation/StarMapCanvas';
@@ -40,6 +39,7 @@ import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
+import { Tutorial } from './features/tutorial/Tutorial';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
 import { useGameSound } from './hooks/useGameSound';
@@ -81,7 +81,6 @@ export default function App({ devMode = false }) {
   const { isMobile } = useMobileLayout();
   const notificationCtx = useNotificationContext();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
   const docked = useGameEvent(EVENT_NAMES.DOCKED_CHANGED);
   const locale = useLocale();
@@ -126,7 +125,6 @@ export default function App({ devMode = false }) {
     /** @type {string|null} */ (null)
   );
   const [showDevAdmin, setShowDevAdmin] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
   );
@@ -339,7 +337,7 @@ export default function App({ devMode = false }) {
     game.updateShipName(newName);
     // Transition to game
     setViewMode(VIEW_MODES.ORBIT);
-    setShowInstructions(true);
+    game.startTutorial();
   };
 
   const handleDock = () => {
@@ -736,16 +734,19 @@ export default function App({ devMode = false }) {
                     </ErrorBoundary>
                   )}
 
-                  {/* Mounted only while open, so its boundary starts clean each time */}
-                  {showInstructions && (
-                    <ErrorBoundary onClose={() => setShowInstructions(false)}>
-                      <InstructionsModal
-                        isOpen
-                        onClose={() => setShowInstructions(false)}
-                        shipName={shipName}
-                      />
-                    </ErrorBoundary>
-                  )}
+                  {/* Not in the colony: there is nothing there to trade */}
+                  {!postCredits &&
+                    (viewMode === VIEW_MODES.ORBIT ||
+                      viewMode === VIEW_MODES.STATION) && (
+                      <ErrorBoundary onClose={() => game.skipTutorial()}>
+                        <Tutorial
+                          atStation={stationCovers}
+                          viewingSystemId={
+                            showSystemPanel ? viewingSystemId : null
+                          }
+                        />
+                      </ErrorBoundary>
+                    )}
                 </main>
               </StarmapProvider>
 

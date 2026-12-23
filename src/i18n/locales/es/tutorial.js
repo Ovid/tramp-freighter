@@ -1,5 +1,13 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
+  'tutorial.title': 'Primer viaje',
+  'tutorial.progress': '{step, number} de {total, number}',
+  'tutorial.next': 'Siguiente paso',
+  'tutorial.skip': 'Omitir el tutorial',
+  'tutorial.done': 'Terminar',
+  'tutorial.shrink': 'Reducir el tutorial',
+  'tutorial.expand': 'Mostrar el tutorial',
+  'tutorial.replay': 'Repetir el tutorial',
   'tutorial.openBar':
     'Abre primero la barra de la parte superior de la pantalla.',
   'tutorial.closePanel':
@@ -31,5 +39,9 @@ const ES = {
   'tutorial.wrapUp':
     'Ya conoces el oficio. El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
   'tutorial.wrapUpOnMap': 'Los dos botones están en el {starMap}.',
+  'tutorial.skipped':
+    'El botón del trofeo muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',
+  'tutorial.skippedOnMap':
+    'Los logros y los ajustes están en el mapa estelar. Puedes repetir el tutorial desde los ajustes.',
 };
 export default ES;

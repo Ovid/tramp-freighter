@@ -1,0 +1,33 @@
+.tutorial {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  z-index: var(--z-panel);
+  padding: 12px 16px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-emphasis);
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: var(--font-size-normal);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-medium);
+  font-weight: normal;
+}
+
+.progress {
+  color: var(--color-muted);
+}
+
+.shrink-btn {
+  float: right;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

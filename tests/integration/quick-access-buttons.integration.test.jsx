@@ -58,11 +58,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -110,11 +110,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -167,11 +167,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -210,11 +210,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -264,11 +264,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -309,11 +309,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -360,11 +360,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -403,11 +403,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -460,11 +460,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load at Sol (has station)
       await waitFor(() => {
@@ -499,11 +499,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -540,11 +540,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -587,11 +587,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -623,11 +623,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {
@@ -663,11 +663,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the auto-shown instructions modal
+      // Dismiss the tutorial box
       await waitFor(() => {
-        expect(screen.getByLabelText('Close modal')).toBeInTheDocument();
+        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByLabelText('Close modal'));
+      fireEvent.click(screen.getByText('Skip tutorial'));
 
       // Wait for game to load
       await waitFor(() => {

@@ -1,6 +1,14 @@
 /** Messages français du tutoriel. */
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
+  'tutorial.title': 'Premier voyage',
+  'tutorial.progress': '{step, number} sur {total, number}',
+  'tutorial.next': 'Étape suivante',
+  'tutorial.skip': 'Passer le tutoriel',
+  'tutorial.done': 'Terminer',
+  'tutorial.shrink': 'Réduire le tutoriel',
+  'tutorial.expand': 'Afficher le tutoriel',
+  'tutorial.replay': 'Revoir le tutoriel',
   'tutorial.openBar': 'Ouvrez d’abord la barre en haut de l’écran.',
   'tutorial.closePanel':
     'Fermez ce panneau, puis ouvrez la barre en haut de l’écran.',
@@ -31,5 +39,9 @@ const FR = {
   'tutorial.wrapUp':
     'Vous connaissez les ficelles du métier. Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings} : son, langue, alertes de saut, {instructions} et {replay}.',
   'tutorial.wrapUpOnMap': 'Ces deux boutons se trouvent sur la {starMap}.',
+  'tutorial.skipped':
+    'Le bouton trophée affiche vos succès. Le bouton en forme d’engrenage ouvre les réglages, où vous pouvez revoir le tutoriel.',
+  'tutorial.skippedOnMap':
+    'Les succès et les réglages se trouvent sur la carte stellaire. Vous pouvez revoir le tutoriel depuis les réglages.',
 };
 export default FR;

@@ -78,7 +78,7 @@ describe('Star map while docked', () => {
     );
     fireEvent.click(screen.getByText('New Game'));
     fireEvent.click(await screen.findByText('Confirm'));
-    fireEvent.click(await screen.findByLabelText('Close modal'));
+    fireEvent.click(await screen.findByText('Skip tutorial'));
     fireEvent.click(await screen.findByText('Dock'));
     await screen.findByRole('button', { name: 'Undock' });
     // The first dock's story panel hides the station from assistive

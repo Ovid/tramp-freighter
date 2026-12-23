@@ -26,7 +26,7 @@ async function startDocked(game) {
     target: { value: 'Persephone' },
   });
   fireEvent.click(within(dialog).getByText('Confirm'));
-  fireEvent.click(await screen.findByLabelText('Close modal'));
+  fireEvent.click(await screen.findByText('Skip tutorial'));
   fireEvent.click(await screen.findByText('Dock'));
   await screen.findByText('Trade');
 }

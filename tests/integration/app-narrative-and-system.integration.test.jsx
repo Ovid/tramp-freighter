@@ -96,7 +96,7 @@ describe('Narrative Events and System Panel Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Helper: navigate past title screen to orbit mode and dismiss instructions */
+  /** Helper: navigate past title screen to orbit mode and dismiss the tutorial */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -110,10 +110,10 @@ describe('Narrative Events and System Panel Integration', () => {
     });
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
 
-    // Dismiss the instructions modal if it appeared
-    const closeModalBtn = screen.queryByLabelText('Close modal');
-    if (closeModalBtn) {
-      fireEvent.click(closeModalBtn);
+    // Dismiss the tutorial box if it appeared
+    const skipTutorial = screen.queryByText('Skip tutorial');
+    if (skipTutorial) {
+      fireEvent.click(skipTutorial);
     }
   }
 
@@ -338,7 +338,7 @@ describe('Narrative Events and System Panel Integration', () => {
     const nextFrame = () =>
       act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
-    it("stays in the Captain's Briefing after the ship is named", async () => {
+    it('goes to the map after the ship is named: the tutorial box takes none', async () => {
       render(
         <GameProvider game={game}>
           <App />
@@ -348,10 +348,12 @@ describe('Narrative Events and System Panel Integration', () => {
       const nameInput = screen.getByPlaceholderText('Enter ship name...');
       fireEvent.change(nameInput, { target: { value: 'Test Ship' } });
       fireEvent.keyDown(nameInput, { key: 'Enter' });
-      const briefing = await screen.findByRole('dialog');
+      await screen.findByText('Skip tutorial');
 
       await nextFrame();
-      expect(briefing).toContainElement(document.activeElement);
+      expect(document.activeElement).toBe(
+        document.getElementById('main-content')
+      );
     });
 
     it('stays in the story event that the first dock opens', async () => {

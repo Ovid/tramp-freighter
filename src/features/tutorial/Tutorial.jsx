@@ -1,0 +1,156 @@
+import { useState } from 'react';
+
+import { useGame } from '@context/GameContext';
+import { useMobile } from '@context/MobileContext';
+import { useNotificationContext } from '@context/NotificationContext';
+import { SOL_SYSTEM_ID, TUTORIAL_MEDICINE_SYSTEM_IDS, TUTORIAL_STEPS } from '@game/constants/game.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';
+import { starName } from '@game/utils/display-names.js';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
+import { withElements } from '@i18n/with-elements.jsx';
+
+import buttonStyles from '@components/styles/button.module.css';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
+
+import { tutorialMessages } from './tutorialText.js';
+
+import styles from './Tutorial.module.css';
+
+/**
+ * The buttons the text names, each by the message on the button itself, so
+ * the two can't drift apart.
+ *
+ * @type {Record<string, import('@i18n/index.js').MessageKey>}
+ */
+const NAMED_BUTTONS = {
+  dock: 'hud.quickAccess.dock',
+  systemInfo: 'hud.quickAccess.systemInfo',
+  finance: 'station.menu.finance',
+  trade: 'station.menu.trade',
+  refuel: 'station.menu.refuel',
+  repairs: 'station.menu.repairs',
+  starMap: 'station.menu.starMap',
+  restricted: 'trade.panel.restricted',
+  jump: 'navigation.systemPanel.jump',
+  achievements: 'navigation.cameraControls.achievements',
+  settings: 'navigation.cameraControls.settings',
+  instructions: 'navigation.cameraControls.instructions',
+  replay: 'tutorial.replay',
+};
+
+// The button that had focus is about to go, which would drop keyboard users
+// to <body>
+const focusMain = () => document.getElementById('main-content')?.focus();
+
+/**
+ * The first-run tutorial's box. The game decides the step; this shows it. A
+ * region, not a dialog: it never takes focus, and has no data-panel, which
+ * would stop Escape from closing the other panels.
+ *
+ * @param {Object} props
+ * @param {boolean} props.atStation - The docked screen is showing, not the
+ *   map opened from it
+ * @param {number|null} props.viewingSystemId - Whose system panel is on
+ *   screen
+ */
+export function Tutorial({ atStation, viewingSystemId }) {
+  const game = useGame();
+  const t = useT();
+  const { isMobile } = useMobile();
+  const notifications = useNotificationContext();
+  const { tutorialStep } = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  useGameEvents(JUMPING_EVENTS);
+  const [shrunk, setShrunk] = useState(false);
+
+  if (!tutorialStep) return null;
+  if (game.isJumping()) return null;
+
+  /** @type {'current'|'connected'|'other'|null} */
+  let panel = null;
+  if (viewingSystemId === currentSystemId) panel = 'current';
+  else if (viewingSystemId !== null) {
+    panel = game.getConnectedSystems(currentSystemId).includes(viewingSystemId)
+      ? 'connected'
+      : 'other';
+  }
+
+  const keys = tutorialMessages({
+    step: tutorialStep,
+    atStation,
+    isMobile,
+    panel,
+    atSol: currentSystemId === SOL_SYSTEM_ID,
+  });
+  const buttonNames = Object.fromEntries(
+    Object.entries(NAMED_BUTTONS).map(([name, key]) => [
+      name,
+      <strong key={name}>{t(key)}</strong>,
+    ])
+  );
+  const [first, second] = TUTORIAL_MEDICINE_SYSTEM_IDS.map(starName);
+
+  const handleSkip = () => {
+    focusMain();
+    game.skipTutorial();
+    notifications?.showInfo(
+      // On a phone the docked screen covers both buttons
+      t(
+        atStation && isMobile ? 'tutorial.skippedOnMap' : 'tutorial.skipped'
+      ),
+      NOTIFICATION_CONFIG.TUTORIAL_SKIPPED_DURATION
+    );
+  };
+
+  const isLast = tutorialStep === TUTORIAL_STEPS.at(-1);
+  const handleNext = () => {
+    if (isLast) focusMain();
+    game.advanceTutorial();
+  };
+
+  return (
+    <section
+      className={styles.tutorial}
+      aria-label={t('tutorial.title')}
+      data-tutorial
+    >
+      <button
+        className={styles.shrinkBtn}
+        onClick={() => setShrunk(!shrunk)}
+        aria-label={t(shrunk ? 'tutorial.expand' : 'tutorial.shrink')}
+      >
+        <span aria-hidden="true">{shrunk ? '+' : '–'}</span>
+      </button>
+      <div aria-live="polite">
+        <h2 className={styles.title}>
+          {t('tutorial.title')}{' '}
+          <span className={styles.progress}>
+            {t('tutorial.progress', {
+              step: TUTORIAL_STEPS.indexOf(tutorialStep) + 1,
+              total: TUTORIAL_STEPS.length,
+            })}
+          </span>
+        </h2>
+        {!shrunk &&
+          keys.map((key) => (
+          <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
+        ))}
+      </div>
+      {!shrunk && (
+        <div className={styles.actions}>
+          {/* One element whose label changes, so it keeps focus */}
+          <button className={buttonStyles.stationBtn} onClick={handleNext}>
+            {t(isLast ? 'tutorial.done' : 'tutorial.next')}
+          </button>
+          {!isLast && (
+            <button className={buttonStyles.stationBtn} onClick={handleSkip}>
+              {t('tutorial.skip')}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
