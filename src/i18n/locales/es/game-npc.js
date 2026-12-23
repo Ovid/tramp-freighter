@@ -43,7 +43,7 @@ const ES = {
   'game.quest.tanaka.pavonisRun': 'Salto a Pavonis',
   'game.quest.tanaka.stageUnknown': 'Desconocido',
   'game.quest.tanaka.talkTo': 'Habla con Tanaka en el sistema {system}',
-  'game.quest.tanaka.returnTo': 'Vuelve con Tanaka al sistema {system}',
+  'game.quest.tanaka.returnTo': 'Vuelve a ver a Tanaka en el sistema {system}',
   'game.quest.tanaka.jumps': '{done}/{needed} saltos',
   'game.quest.tanaka.samples': '{done}/{needed} muestras',
   'game.quest.tanaka.deliverTo': 'Entrega en el sistema {system}',

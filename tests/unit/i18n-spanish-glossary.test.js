@@ -61,6 +61,10 @@ const REJECTED = [
     'restricción, or mercancía restringida: a good has no fixed gender',
   ],
   [
+    /vuelve con tanaka/iu,
+    'vuelve a ver a Tanaka: vuelve con can mean take her back there',
+  ],
+  [
     /alguna duda/iu,
     '¿Es tu decisión final?: the button that agrees says sí, which would mean doubt',
   ],
