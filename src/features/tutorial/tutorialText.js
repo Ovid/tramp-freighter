@@ -18,9 +18,11 @@
 export function tutorialMessages(where) {
   const messages = allMessages(where);
   // Behind a phone's closed bar, say only how to get there: the rest shows on
-  // arrival, and all of it at once would fill the map
-  return messages[0] === 'tutorial.openBar' ||
-    messages[0] === 'tutorial.closePanel'
+  // arrival, and all of it at once would fill the map. Not for pick, whose
+  // system panel shrinks the box on arrival.
+  return where.step !== 'pick' &&
+    (messages[0] === 'tutorial.openBar' ||
+      messages[0] === 'tutorial.closePanel')
     ? messages.slice(0, 2)
     : messages;
 }

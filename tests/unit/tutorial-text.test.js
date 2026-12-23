@@ -61,7 +61,13 @@ describe('the words for each tutorial step', () => {
       'systemInfo',
       'pickPanel',
     ]);
-    expect(keysFor('pick', PHONE)).toEqual(['openBar', 'systemInfo']);
+    // In full on a phone: the list of systems shrinks the box when it opens
+    expect(keysFor('pick', PHONE)).toEqual([
+      'openBar',
+      'systemInfo',
+      'pickMedicine',
+      'pickPanel',
+    ]);
     expect(keysFor('pick', { ...PHONE, panel: 'current' })).toEqual([
       'pickFromList',
       'pickMedicine',
@@ -70,6 +76,8 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('pick', { ...PHONE, panel: 'other' })).toEqual([
       'closePanel',
       'systemInfo',
+      'pickMedicine',
+      'pickPanel',
     ]);
   });
 
