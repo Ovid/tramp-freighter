@@ -159,6 +159,8 @@ const NOT_DISPLAY = new Set([
   '(max-width:',
   "'text/html'",
   "getContext('2d')",
+  // A CSS variable set from code
+  "'--tutorial-height'",
   // Fetched to detect dev mode
   '`.dev?t=',
   // Names an animation phase in a console error

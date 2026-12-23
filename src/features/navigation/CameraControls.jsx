@@ -100,6 +100,15 @@ export function CameraControls({
   const collapseSettings = useCallback(() => setIsExpanded(false), []);
   useClickOutside(controlsRef, collapseSettings, isExpanded && !isMobile);
 
+  // In the colony there is nothing to trade
+  const canReplayTutorial = !game.getNarrativeFlags().post_credits;
+  const replayTutorial = () => {
+    game.startTutorial();
+    setIsExpanded(false);
+    // The menu takes this button with it, which would drop focus to <body>
+    document.getElementById('main-content')?.focus();
+  };
+
   const toggleExpanded = () => {
     setIsExpanded(!isExpanded);
   };
@@ -150,6 +159,7 @@ export function CameraControls({
               handlers[key]?.();
             }}
             onShowInstructions={() => setShowInstructions(true)}
+            onReplayTutorial={canReplayTutorial ? replayTutorial : undefined}
             onShowSound={() => setShowSound(true)}
             onShowAchievements={() => setShowAchievements(true)}
           />
@@ -304,6 +314,14 @@ export function CameraControls({
             >
               {t('navigation.cameraControls.instructions')}
             </button>
+            {canReplayTutorial && (
+              <button
+                className={styles.settingsActionBtn}
+                onClick={replayTutorial}
+              >
+                {t('tutorial.replay')}
+              </button>
+            )}
             <button
               className={styles.settingsActionBtn}
               onClick={() => setShowSound(true)}

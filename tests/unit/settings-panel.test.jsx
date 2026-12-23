@@ -121,4 +121,43 @@ describe('Settings Panel', () => {
     fireEvent.mouseDown(screen.getByText('Settings'));
     expect(screen.getByText('Settings')).toBeTruthy();
   });
+
+  describe.each([
+    ['desktop', false, 'Toggle settings'],
+    ['a phone', true, 'Settings'],
+  ])('Replay tutorial on %s', (_name, isMobile, gear) => {
+    const openSettings = () => {
+      rtlRender(
+        <main id="main-content" tabIndex={-1}>
+          <CameraControls {...defaultProps} />
+        </main>,
+        { wrapper: createWrapper(game, { isMobile, starmap: noopStarmap }) }
+      );
+      fireEvent.click(screen.getByRole('button', { name: gear }));
+    };
+    const replay = () =>
+      screen.queryByRole('button', { name: 'Replay tutorial' });
+
+    it.each([
+      ['docked', () => {}, 'finance'],
+      ['in orbit', () => game.undock(), 'dock'],
+    ])('%s: starts it and closes the menu', (_where, move, step) => {
+      move();
+      openSettings();
+      expect(replay().previousElementSibling).toHaveTextContent('Instructions');
+      replay().focus();
+      fireEvent.click(replay());
+
+      expect(game.getPreference('tutorialStep')).toBe(step);
+      expect(screen.queryByText('Antimatter')).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole('main'));
+    });
+
+    it('is not offered after the credits', () => {
+      game.setNarrativeFlag('post_credits');
+      openSettings();
+      expect(screen.getByText('Instructions')).toBeTruthy();
+      expect(replay()).toBeNull();
+    });
+  });
 });
