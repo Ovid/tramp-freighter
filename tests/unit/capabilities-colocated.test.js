@@ -9,7 +9,7 @@ const CROSS_FILE =
   /import\([\s*]*['"][^'"]+['"][\s*]*\)[\s*]*\.[\s*]*[A-Z]\w*Capabilities\b|@import\s*\{[^}]*\b[A-Z]\w*Capabilities\b/;
 const TYPEDEF = /@typedef \{Object\} (\w+Capabilities)\b/g;
 const MANAGERS_DIR = join('src', 'game', 'state', 'managers');
-const MANAGER_COUNT = 26;
+const MANAGER_COUNT = 27;
 
 function srcFiles() {
   return readdirSync('src', { recursive: true })

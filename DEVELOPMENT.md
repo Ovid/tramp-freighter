@@ -248,6 +248,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | TimeManager | The day counter and each new day's work | `time.js` |
 | EventEngineManager | Narrative event flags, cooldowns, triggers, and the saved queue of narrative events waiting to be seen | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
+| TutorialManager | Which first-run tutorial step is current and what completes it | `tutorial.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
@@ -276,7 +277,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 | TimeManager | `player.daysElapsed` (and runs each new day's work) |
 | EventEngineManager | `world.narrativeEvents.*` (flags, fired, cooldowns) |
 | DialogueManager | `dialogue.*` |
-| Coordinator | `meta.*`, `preferences.*` |
+| Coordinator | `meta.*`, `preferences.*` (TutorialManager sets `preferences.tutorialStep` through `setPreference`) |
 
 Shared top-level keys:
 

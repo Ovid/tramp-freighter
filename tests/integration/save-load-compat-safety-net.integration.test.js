@@ -228,8 +228,29 @@ describe('save loading compatibility', () => {
       ...save.preferences,
       restrictedExplained: false,
       regionsVisible: true,
+      tutorialStep: null,
     });
     expect(game.getPreference('autoRotationSpeed')).toBe(ROTATION_SPEED);
+  });
+
+  it('a tutorial step survives the round trip', () => {
+    const save = freshSave();
+    save.preferences.tutorialStep = 'buy';
+
+    const { game } = loadFromDisk(save);
+
+    expect(game.getPreference('tutorialStep')).toBe('buy');
+  });
+
+  // A hint isn't worth refusing a save over
+  it('a tutorial step this version does not know loads as null', () => {
+    const save = freshSave();
+    save.preferences.tutorialStep = 'no_such_step';
+
+    const { game } = loadFromDisk(save);
+
+    expect(game.getLoadError()).toBeNull();
+    expect(game.getPreference('tutorialStep')).toBeNull();
   });
 
   it('player finance with a lastBorrowDay set loads intact', () => {

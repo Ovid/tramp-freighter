@@ -39,7 +39,24 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
   restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
   regionsVisible: true, // the star map's Regions view
+  tutorialStep: null, // a TUTORIAL_STEPS id; null = the tutorial isn't running
 });
+
+/**
+ * The first-run tutorial's steps, in order. Saves hold these ids, so they
+ * are permanent.
+ */
+export const TUTORIAL_STEPS = Object.freeze(
+  /** @type {const} */ ([
+    'dock',
+    'finance',
+    'buy',
+    'pick',
+    'jump',
+    'sell',
+    'wrap_up',
+  ])
+);
 
 export const GAME_START_DATE = '2167-06-20';
 

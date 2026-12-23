@@ -285,7 +285,8 @@
     "jumpWarningsEnabled": true,
     "autoRotationSpeed": null,
     "restrictedExplained": false,
-    "regionsVisible": true
+    "regionsVisible": true,
+    "tutorialStep": null
   },
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
@@ -409,6 +410,8 @@
     "TIME_CHANGED": "timeChanged",
     "ACTIVE_EVENTS_CHANGED": "activeEventsChanged",
     "PRICE_KNOWLEDGE_CHANGED": "priceKnowledgeChanged",
+    "GOOD_BOUGHT": "goodBought",
+    "GOOD_SOLD": "goodSold",
     "UPGRADES_CHANGED": "upgradesChanged",
     "QUIRKS_CHANGED": "quirksChanged",
     "DIALOGUE_CHANGED": "dialogueChanged",
@@ -1337,6 +1340,15 @@
   "TRADE_CONFIG": {
     "QUICK_BUY_QUANTITY": 10
   },
+  "TUTORIAL_STEPS": [
+    "dock",
+    "finance",
+    "buy",
+    "pick",
+    "jump",
+    "sell",
+    "wrap_up"
+  ],
   "UI_CONFIG": {
     "REPAIR_AMOUNTS": [10, 25, 50, "full"],
     "MARK_DIRTY_DEBOUNCE_MS": 500,

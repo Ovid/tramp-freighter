@@ -62,6 +62,7 @@ describe('Save section shapes on load', () => {
     expect(loadWith((s) => (s.preferences.regionsVisible = 'yes'))).toEqual(
       REFUSED
     );
+    expect(loadWith((s) => (s.preferences.tutorialStep = 3))).toEqual(REFUSED);
   });
 
   it('refuses a current system that is not a known star', () => {

@@ -38,6 +38,8 @@ export const EVENT_NAMES = Object.freeze({
 
   // Economy & trading
   PRICE_KNOWLEDGE_CHANGED: 'priceKnowledgeChanged',
+  GOOD_BOUGHT: 'goodBought',
+  GOOD_SOLD: 'goodSold',
 
   // Upgrades & quirks
   UPGRADES_CHANGED: 'upgradesChanged',

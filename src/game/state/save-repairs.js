@@ -2,7 +2,7 @@ import {
   COMMODITY_TYPES,
   INTELLIGENCE_CONFIG,
 } from '@game/constants/economy.js';
-import { DEFAULT_PREFERENCES } from '@game/constants/game.js';
+import { DEFAULT_PREFERENCES, TUTORIAL_STEPS } from '@game/constants/game.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { TradingSystem } from '@game/game-trading.js';
@@ -363,6 +363,10 @@ export function addStateDefaults(state, systemData, repairs) {
 
   // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
+  // A hint isn't worth refusing a save over
+  if (!TUTORIAL_STEPS.some((id) => id === state.preferences?.tutorialStep)) {
+    state.preferences.tutorialStep = null;
+  }
 
   state.player.finance ??= createDefaultFinance(state.player.daysElapsed);
 

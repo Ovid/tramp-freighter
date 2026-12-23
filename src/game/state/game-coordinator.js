@@ -45,6 +45,7 @@ import { ShipManager } from './managers/ship.js';
 import { StateManager } from './managers/state.js';
 import { TimeManager } from './managers/time.js';
 import { TradingManager } from './managers/trading.js';
+import { TutorialManager } from './managers/tutorial.js';
 import { readOnlyView } from './read-only-view.js';
 import { applyMigrations, findUnreadableSave } from './save-migrations.js';
 import { addStateDefaults } from './save-repairs.js';
@@ -649,10 +650,21 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
     });
 
+    this.tutorialManager = new TutorialManager({
+      getStep: () => this.getPreference('tutorialStep'),
+      setStep: (step) => this.setPreference('tutorialStep', step),
+      isDocked: () => this.isDocked(),
+      isPostCredits: () => Boolean(this.getNarrativeFlags().post_credits),
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getConnectedSystems: (systemId) => this.getConnectedSystems(systemId),
+      subscribe: this.subscribe.bind(this),
+    });
+
     // Every manager exists now, so capabilities may run. Quest docking work
     // subscribes first, as it did when it subscribed during construction.
     this.questManager.start();
     this.encounterTriggerManager.start();
+    this.tutorialManager.start();
   }
 
   /**
@@ -1492,6 +1504,35 @@ export class GameCoordinator {
     state.preferences[key] = value;
     this.emit(EVENT_NAMES.PREFERENCES_CHANGED, { ...state.preferences });
     this.markDirty();
+  }
+
+  // ========================================================================
+  // FIRST-RUN TUTORIAL
+  // ========================================================================
+
+  /** @type {TutorialManager['begin']} */
+  startTutorial() {
+    return this.tutorialManager.begin();
+  }
+
+  /** @type {TutorialManager['skip']} */
+  skipTutorial() {
+    this.tutorialManager.skip();
+  }
+
+  /** @type {TutorialManager['advance']} */
+  advanceTutorial() {
+    this.tutorialManager.advance();
+  }
+
+  /** @type {TutorialManager['reportFinanceOpened']} */
+  reportFinanceOpened() {
+    this.tutorialManager.reportFinanceOpened();
+  }
+
+  /** @type {TutorialManager['reportSystemViewed']} */
+  reportSystemViewed(systemId) {
+    this.tutorialManager.reportSystemViewed(systemId);
   }
 
   // ========================================================================
