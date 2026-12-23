@@ -55,13 +55,12 @@ function allMessages({ step, atStation, isMobile, panel, atSol }) {
         'tutorial.buyRestricted',
       ];
     case 'pick':
-      return atStation
-        ? findSystem
-        : [
-            ...findSystem,
-            ...(atSol ? /** @type {const} */ (['tutorial.pickMedicine']) : []),
-            'tutorial.pickPanel',
-          ];
+      return [
+        ...findSystem,
+        // At the station too: on a phone the list of systems shrinks the box
+        ...(atSol ? /** @type {const} */ (['tutorial.pickMedicine']) : []),
+        ...(atStation ? [] : /** @type {const} */ (['tutorial.pickPanel'])),
+      ];
     case 'jump':
       return panel === 'connected' ? ['tutorial.jump'] : findSystem;
     case 'sell':

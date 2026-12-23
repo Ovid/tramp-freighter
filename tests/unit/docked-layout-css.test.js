@@ -39,7 +39,22 @@ describe('docked screen and its map: nothing covers anything', () => {
   it('the stacked layout scrolls Undock clear of the corner buttons', () => {
     expect(
       rule(media(STATION, '(max-width: 700px)'), '.station-interface')
-    ).toMatch(/padding-bottom:\s*80px/);
+    ).toMatch(
+      /padding-bottom:\s*calc\(80px \+ var\(--tutorial-height, 0px\)\)/
+    );
+  });
+
+  // A phone on its side is this wide
+  it('the tutorial has the width of the stacked layout', () => {
+    expect(
+      rule(
+        media(
+          read('src/features/tutorial/Tutorial.module.css'),
+          '(max-width: 700px)'
+        ),
+        '.at-station'
+      )
+    ).toMatch(/right:\s*20px/);
   });
 
   it('the corner buttons go under the expanded HUD bar', () => {

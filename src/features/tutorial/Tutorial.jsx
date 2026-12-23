@@ -21,6 +21,7 @@ import {
   NOTIFICATION_CONFIG,
   STATION_COMPACT_BREAKPOINT_PX,
   TUTORIAL_PANEL_ROOM_BREAKPOINT_PX,
+  TUTORIAL_SHORT_WINDOW_PX,
 } from '@components/ui-config.js';
 
 import { tutorialMessages } from './tutorialText.js';
@@ -50,6 +51,7 @@ const NAMED_BUTTONS = {
 };
 
 const NO_ROOM_BY_STATION_PANEL = `(max-width: ${TUTORIAL_PANEL_ROOM_BREAKPOINT_PX - 1}px)`;
+const SHORT_WINDOW = `(max-height: ${TUTORIAL_SHORT_WINDOW_PX}px)`;
 const NO_ROOM_BY_SYSTEM_PANEL = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
 
 // The button that had focus is about to go, which would drop keyboard users
@@ -78,8 +80,10 @@ export function Tutorial({ atStation, viewingSystemId, stationPanelOpen }) {
   useGameEvents(JUMPING_EVENTS);
   const noRoomByStationPanel = useMediaQuery(NO_ROOM_BY_STATION_PANEL);
   const noRoomBySystemPanel = useMediaQuery(NO_ROOM_BY_SYSTEM_PANEL);
+  const shortWindow = useMediaQuery(SHORT_WINDOW);
   // A phone is narrower than both
   const crowded =
+    shortWindow ||
     (stationPanelOpen && noRoomByStationPanel) ||
     (viewingSystemId !== null && noRoomBySystemPanel);
   const [shrunk, setShrunk] = useState(crowded);

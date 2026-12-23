@@ -157,6 +157,7 @@ const NOT_DISPLAY = new Set([
   // Asset paths, media queries, MIME types and canvas contexts
   '.webp`',
   '(max-width:',
+  '(max-height:',
   "'text/html'",
   "getContext('2d')",
   // A CSS variable set from code

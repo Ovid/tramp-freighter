@@ -23,9 +23,11 @@ describe('where the tutorial box sits', () => {
   });
 
   /** @param {number} width - The window's, in pixels */
-  function renderAt(width, props = {}) {
+  function renderAt(width, props = {}, height = 900) {
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1]),
+      matches:
+        width <= Number(/max-width: (\d+)px/.exec(query)?.[1]) ||
+        height <= Number(/max-height: (\d+)px/.exec(query)?.[1]),
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
@@ -46,7 +48,7 @@ describe('where the tutorial box sits', () => {
 
   const shrunk = () =>
     screen.queryByRole('button', { name: 'Show the tutorial' }) !== null;
-  const height = () =>
+  const heightOnPage = () =>
     document.documentElement.style.getPropertyValue('--tutorial-height');
 
   it.each([
@@ -76,6 +78,11 @@ describe('where the tutorial box sits', () => {
     }
   );
 
+  it('a phone on its side has no height for it, so it starts shrunk', () => {
+    renderAt(667, { atStation: true }, 375);
+    expect(shrunk()).toBe(true);
+  });
+
   it("the player's choice holds until a panel opens or closes", () => {
     const { update } = renderAt(375, { atStation: true });
     fireEvent.click(
@@ -100,9 +107,9 @@ describe('where the tutorial box sits', () => {
   it('its height is on the page while it shows, and gone after', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(180);
     renderAt(375);
-    expect(height()).toBe('180px');
+    expect(heightOnPage()).toBe('180px');
     act(() => game.skipTutorial());
-    expect(height()).toBe('');
+    expect(heightOnPage()).toBe('');
   });
 
   it('full-screen panels leave room for it at their foot', () => {

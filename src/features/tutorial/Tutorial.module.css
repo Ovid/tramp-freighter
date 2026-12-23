@@ -119,6 +119,22 @@
   }
 }
 
+/* Too narrow to sit beside the corner buttons, so above them */
+@media (max-width: 800px) {
+  .at-station {
+    bottom: 70px;
+    left: 20px;
+  }
+}
+
+/* Must match the docked screen's stacked layout, which has no services
+   column to stay clear of (StationMenu.module.css) */
+@media (max-width: 700px) {
+  .at-station {
+    right: 20px;
+  }
+}
+
 /* No room between the HUD and the system panel, whose buttons the steps ask
    for. Above Back to station. */
 @media (min-width: 601px) and (max-width: 1050px) {

@@ -51,8 +51,7 @@ describe('the words for each tutorial step', () => {
   });
 
   it('pick: names only the next button on the way to the list', () => {
-    expect(keysFor('pick', DOCKED)).toEqual(['openMap']);
-    expect(keysFor('pick', { ...DOCKED, ...PHONE })).toEqual(['openMap']);
+    expect(keysFor('pick', { ...DOCKED, atSol: false })).toEqual(['openMap']);
     expect(keysFor('pick')).toEqual([
       'systemInfo',
       'pickMedicine',
@@ -71,6 +70,15 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('pick', { ...PHONE, panel: 'other' })).toEqual([
       'closePanel',
       'systemInfo',
+    ]);
+  });
+
+  // On a phone the box is shrunk by the time the list of systems is open
+  it('pick: says where medicine is allowed before leaving the station', () => {
+    expect(keysFor('pick', DOCKED)).toEqual(['openMap', 'pickMedicine']);
+    expect(keysFor('pick', { ...DOCKED, ...PHONE })).toEqual([
+      'openMap',
+      'pickMedicine',
     ]);
   });
 

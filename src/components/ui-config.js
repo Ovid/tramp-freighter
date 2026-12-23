@@ -65,6 +65,10 @@ export const STATION_COMPACT_BREAKPOINT_PX = 1050;
 // the tutorial's box
 export const TUTORIAL_PANEL_ROOM_BREAKPOINT_PX = 1440;
 
+// At this height or less, such as a phone on its side, the tutorial's open box
+// leaves no room to scroll the buttons it names into view
+export const TUTORIAL_SHORT_WINDOW_PX = 500;
+
 // Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
 // below LOW_LIFE_SUPPORT life support reads "emergency protocols"
 export const COMBAT_DISPLAY_THRESHOLDS = {

@@ -122,8 +122,10 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    /* Undock comes last; the settings buttons sit over this corner */
-    padding-bottom: 80px;
+    /* Undock comes last; the settings buttons sit over this corner, and the
+       tutorial's box above them */
+    padding-bottom: calc(80px + var(--tutorial-height, 0px));
+    scroll-padding-bottom: calc(80px + var(--tutorial-height, 0px));
   }
 
   /* The screen scrolls as one; neither part may shrink into the other */
