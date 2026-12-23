@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SOUND_DEFAULTS } from '@/sound/recipes.js';
@@ -72,6 +73,35 @@ describe('sound settings', () => {
     expect(s.getSoundSettings()).toBe(before);
     s.setSoundSetting('click', false);
     expect(s.getSoundSettings()).not.toBe(before);
+  });
+
+  it('takes up a change made in another tab, and keeps it on the next save', async () => {
+    const s = await load(null);
+    const listener = vi.fn();
+    s.subscribeSound(listener);
+    localStorage.setItem('trampFreighterSound', '{"jump":false}');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'trampFreighterSound' })
+    );
+    expect(s.getSoundSettings().jump).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(1);
+    s.setSoundSetting('volume', 20);
+    const saved = JSON.parse(localStorage.getItem('trampFreighterSound'));
+    expect(saved).toMatchObject({ jump: false, volume: 20 });
+  });
+
+  it('returns to the defaults when another tab clears storage', async () => {
+    const s = await load('{"jump":false}');
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(s.getSoundSettings()).toEqual(SOUND_DEFAULTS);
+  });
+
+  it('ignores a change to another key', async () => {
+    const s = await load(null);
+    const before = s.getSoundSettings();
+    window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated' }));
+    expect(s.getSoundSettings()).toBe(before);
   });
 
   it('tells subscribers until they unsubscribe', async () => {

@@ -74,9 +74,20 @@ export function setSoundSetting(key, value) {
   } catch {
     // Full or disabled storage only costs remembering the choice next visit
   }
+  apply(next);
+}
+
+/** @param {Readonly<SoundSettings>} next */
+function apply(next) {
   current = next;
   for (const listener of listeners) listener();
 }
+
+// Every save writes all the settings, so one made from a stale copy would undo
+// another tab's change. Fires only for other tabs; a null key means cleared.
+globalThis.addEventListener?.('storage', ({ key }) => {
+  if (key === STORAGE_KEY || key === null) apply(readStored());
+});
 
 /** @param {() => void} listener @returns {() => void} */
 export function subscribeSound(listener) {

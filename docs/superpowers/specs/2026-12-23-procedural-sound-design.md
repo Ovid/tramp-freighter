@@ -101,6 +101,7 @@ SOUND                               x
 The choices belong to the browser, not the save, like the language. They live under their own `localStorage` key, `trampFreighterSound`, and survive a new game.
 
 - Treat the stored value as untrusted. Use the default for any missing or invalid field, and keep the valid ones.
+- A change made in one tab reaches the others at once, so none saves over it with an old copy.
 - If storage is unavailable, the choices still work until the page closes.
 - Use the pattern in `src/i18n/index.js`: a small module-level store with `subscribe`, read in React through `useSyncExternalStore`. This does not touch game state, `DEFAULT_PREFERENCES`, or the save version.
 
