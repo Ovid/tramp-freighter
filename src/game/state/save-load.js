@@ -1,6 +1,7 @@
 /**
- * @fileoverview Reads and writes the save in localStorage, exactly as stored.
- * Migrating and checking it is SaveLoadManager's job.
+ * @fileoverview Reads and writes the save in localStorage. A write leaves out
+ * any open conversation and stamps the time. A read does no checking or
+ * migrating: GameCoordinator.restoreState does both.
  */
 
 import { REJECTED_SAVE_KEY, SAVE_KEY } from '@game/save-format.js';

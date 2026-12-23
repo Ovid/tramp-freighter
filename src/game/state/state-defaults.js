@@ -1,6 +1,7 @@
 /**
- * @fileoverview The starting value of each part of the state, shared by new
- * games and loaded saves.
+ * @fileoverview Starting values for the sections that new games and loaded
+ * saves both have to build, such as missions and faction standing. The rest of
+ * a new game is in managers/initialization.js.
  */
 
 import { FACTION_CONFIG } from '@game/constants/danger.js';
