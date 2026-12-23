@@ -83,22 +83,67 @@ describe('the side view of a jump', () => {
   });
 });
 
-describe('the camera while the ship travels', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
+/** Draw a frame every 50ms of a fake clock, without waiting. */
+function startClock() {
+  let clock = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  vi.stubGlobal('requestAnimationFrame', (cb) =>
+    queueMicrotask(() => {
+      clock += 50;
+      cb(clock);
+    })
+  );
+}
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('the camera while it zooms in on a jump', () => {
+  // The zoom lasts a second, so a turn after 950ms is first seen by its last
+  // frame
+  it.each([100, 500, 950])(
+    'ends framing both stars when a phone is turned after %ims',
+    async (turnedAt) => {
+      for (const [fromId, toId] of WORMHOLE_DATA) {
+        const system = makeSystem(1 / PHONE);
+        const { camera, controls } = system;
+        const before = camera.position.clone();
+        startClock();
+
+        let movedByFirstTurnedFrame = null;
+        const update = controls.update;
+        controls.update = () => {
+          update();
+          if (camera.aspect === PHONE) {
+            movedByFirstTurnedFrame ??= camera.position.distanceTo(before);
+          } else if (performance.now() === turnedAt) {
+            camera.aspect = PHONE;
+            camera.updateProjectionMatrix();
+          }
+        };
+
+        let settled = null;
+        const start = system.effects.start.bind(system.effects);
+        system.effects.start = (from, to, cam) => {
+          settled ??= Math.max(offCentre(cam, from), offCentre(cam, to));
+          start(from, to, cam);
+        };
+        await system.playJumpAnimation(fromId, toId);
+
+        expect(settled).toBeLessThan(0.75);
+        // Early in the zoom the camera has barely left where it began
+        if (turnedAt === 100) expect(movedByFirstTurnedFrame).toBeLessThan(30);
+      }
+    }
+  );
+});
+
+describe('the camera while the ship travels', () => {
   /** Fly one jump, and call `onFrame` as each frame of the travel is drawn. */
   async function fly(system, from, to, onFrame) {
-    let clock = 0;
-    vi.spyOn(performance, 'now').mockImplementation(() => clock);
-    vi.stubGlobal('requestAnimationFrame', (cb) =>
-      queueMicrotask(() => {
-        clock += 50;
-        cb(clock);
-      })
-    );
+    startClock();
     lookFromTheSide(system, from, to);
     const draw = system.effects.updateTravel.bind(system.effects);
     system.effects.updateTravel = (progress, elapsed) => {

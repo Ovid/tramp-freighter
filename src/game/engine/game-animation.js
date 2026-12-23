@@ -212,6 +212,10 @@ export class JumpAnimationSystem {
     this._tempVec3 = new THREE.Vector3();
     this._tempVec4 = new THREE.Vector3();
 
+    // Not temp vectors: refitting the side view mid-transition overwrites those
+    this._transitionStartPosition = new THREE.Vector3();
+    this._transitionStartLookAt = new THREE.Vector3();
+
     // Reusable objects for side view calculation results
     this._sideViewPosition = new THREE.Vector3();
     this._sideViewLookAt = new THREE.Vector3();
@@ -302,6 +306,25 @@ export class JumpAnimationSystem {
   }
 
   /**
+   * Returns whether the screen has changed shape since the side view was last
+   * worked out, as when a phone is turned mid-jump. If it has, updates in place
+   * the vectors calculateSideViewPosition returned.
+   *
+   * @param {THREE.Vector3} originPos
+   * @param {THREE.Vector3} destPos
+   * @returns {boolean}
+   */
+  _refitSideView(originPos, destPos) {
+    if (this.camera.aspect === this._framedAspect) return false;
+    this.calculateSideViewPosition(
+      originPos,
+      destPos,
+      originPos.distanceTo(destPos)
+    );
+    return true;
+  }
+
+  /**
    * Store current camera state for later restoration
    *
    * Should be called once at the start of a jump animation sequence.
@@ -340,27 +363,33 @@ export class JumpAnimationSystem {
    * Uses requestAnimationFrame for smooth 60fps animation without blocking the main thread.
    *
    * PERFORMANCE CRITICAL: This method runs inside requestAnimationFrame (60fps).
-   * All Vector3 objects are pre-allocated and reused via this._tempVec1-4 to avoid
-   * garbage collection pressure. NEVER allocate objects inside this animation loop.
+   * All Vector3 objects are pre-allocated and reused to avoid garbage collection
+   * pressure. NEVER allocate objects inside this animation loop.
    *
-   * @param {THREE.Vector3} targetPosition - Target camera position
-   * @param {THREE.Vector3} targetLookAt - Target camera look-at point
+   * @param {THREE.Vector3} targetPosition - Target camera position, read every frame
+   * @param {THREE.Vector3} targetLookAt - Target camera look-at point, read every frame
    * @param {number} duration - Animation duration in seconds
-   * @param {((elapsed: number) => void)|null} onFrame - Called every frame with the
-   *   seconds since the transition began
+   * @param {Object} [hooks]
+   * @param {() => void} [hooks.beforeFrame] - Called every frame before the camera
+   *   is placed, so it can still move the target
+   * @param {(elapsed: number) => void} [hooks.onFrame] - Called every frame once the
+   *   camera is placed, with the seconds since the transition began
    * @returns {Promise<void>} Resolves when transition completes
    */
   animateCameraTransition(
     targetPosition,
     targetLookAt,
     duration,
-    onFrame = null
+    { beforeFrame, onFrame } = {}
   ) {
     return new Promise((resolve, reject) => {
       // Store start state for interpolation
-      // Reuse temp vectors to avoid allocations
-      const startPosition = this._tempVec1.copy(this.camera.position);
-      const startLookAt = this._tempVec2.copy(this.controls.target);
+      const startPosition = this._transitionStartPosition.copy(
+        this.camera.position
+      );
+      const startLookAt = this._transitionStartLookAt.copy(
+        this.controls.target
+      );
 
       // Pre-allocate vectors for interpolation (reused each frame)
       const currentPosition = this._tempVec3;
@@ -375,6 +404,8 @@ export class JumpAnimationSystem {
 
           // Apply easing function for smooth acceleration/deceleration
           const easedProgress = EasingFunctions.easeInOutCubic(progress);
+
+          beforeFrame?.();
 
           // Interpolate camera position using reusable vectors
           currentPosition
@@ -449,15 +480,12 @@ export class JumpAnimationSystem {
             onNearEnd();
           }
 
-          // A phone turned mid-jump: fit the lane to the screen's new shape
-          if (this.camera.aspect !== this._framedAspect) {
-            const { position, lookAt } = this.calculateSideViewPosition(
-              originPos,
-              destPos,
-              originPos.distanceTo(destPos)
+          if (this._refitSideView(originPos, destPos)) {
+            this._driftStart.subVectors(
+              this._sideViewPosition,
+              this._sideViewLookAt
             );
-            this._driftStart.subVectors(position, lookAt);
-            this.camera.position.copy(position);
+            this.camera.position.copy(this._sideViewPosition);
             this.effects.start(originPos, destPos, this.camera);
           }
 
@@ -637,7 +665,8 @@ export class JumpAnimationSystem {
       await this.animateCameraTransition(
         sideView.position,
         sideView.lookAt,
-        zoomInDuration
+        zoomInDuration,
+        { beforeFrame: () => this._refitSideView(origin, destination) }
       );
 
       phase = 'ship travel';
@@ -655,7 +684,7 @@ export class JumpAnimationSystem {
           this.originalCameraState.position,
           this.originalCameraState.target,
           zoomDuration,
-          (elapsed) => this.effects.updateArrival(elapsed)
+          { onFrame: (elapsed) => this.effects.updateArrival(elapsed) }
         );
       }
 
