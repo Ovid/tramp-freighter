@@ -1,6 +1,6 @@
 /**
- * @fileoverview Look of the post-credits colony, which reuses the station
- * menu's.
+ * @fileoverview Look of the post-credits colony's panel. The docked screen has
+ * its own look, in StationMenu.module.css.
  */
 
 .station-interface {

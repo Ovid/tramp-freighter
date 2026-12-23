@@ -1,6 +1,6 @@
 /**
- * @fileoverview Formats a cargo stack's age, quantity, and price for the cargo
- * manifest.
+ * @fileoverview Formats a cargo stack's age, quantity, and price for the panels
+ * that list cargo.
  *
  * Architecture: react-migration
  * Validates: Requirements 15.5

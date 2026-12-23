@@ -1,6 +1,6 @@
 /**
- * @fileoverview Settings only the React UI reads: display timings, layout, and
- * the thresholds that pick a status color. Game rules live in
+ * @fileoverview Settings for the interface, such as display timings, layout,
+ * and the thresholds that pick a status color. Game rules live in
  * src/game/constants/.
  */
 

@@ -1,6 +1,7 @@
 /**
- * @fileoverview How a ship condition is shown on every screen: its rounded
- * percentage and its colour class.
+ * @fileoverview The colour class for a ship condition on every screen, and the
+ * rounded percentage the encounter panels show. Other screens round it
+ * themselves.
  */
 
 import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';

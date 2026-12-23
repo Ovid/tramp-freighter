@@ -1,6 +1,6 @@
 /**
- * @fileoverview Look of the toast for an unlocked achievement. Other notices
- * use NotificationContainer.module.css.
+ * @fileoverview Look of the toast for an unlocked achievement. Notices from the
+ * notification queue use NotificationContainer.module.css.
  */
 
 .achievement-toast {
