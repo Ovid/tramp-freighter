@@ -159,6 +159,19 @@ describe('Spanish never gives the player a gender', () => {
     expect(problems).toEqual([]);
   });
 
+  it('checks the answer to Tanaka before the Pavonis run as the player', () => {
+    const playerLines = playerLineKeys(ES);
+    for (const key of [
+      'endgame.pavonisRun.confirm',
+      'endgame.pavonisRun.notYet',
+    ]) {
+      expect(
+        playerGenderProblems('SÍ, ESTOY LISTO', playerLines.has(key)),
+        key
+      ).toEqual(['ESTOY LISTO']);
+    }
+  });
+
   it('allows only lines that still need it', () => {
     const playerLines = playerLineKeys(ES);
     const stale = [...ALLOWED.keys()].filter(

@@ -1,14 +1,14 @@
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 
 /**
- * Message keys of what the player says: dialogue and narrative choices, and
- * danger replies
+ * Message keys of what the player says: dialogue and narrative choices, danger
+ * replies, and the answer to Tanaka before the Pavonis run
  * @param {Record<string, string>} catalog
  */
 export function playerLineKeys(catalog) {
   const keys = new Set(
     Object.keys(catalog).filter((key) =>
-      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)|^narrative\.(?:.*\.)?choice\.|^game\.mission\.cole\.(?:accept|decline)$|^news\.(?:listen|off)$/.test(
+      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)|^narrative\.(?:.*\.)?choice\.|^game\.mission\.cole\.(?:accept|decline)$|^news\.(?:listen|off)$|^endgame\.pavonisRun\.(?:confirm|notYet)$/.test(
         key
       )
     )
