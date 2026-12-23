@@ -9,6 +9,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 
 // Mock the scene module to avoid WebGL errors in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -28,12 +29,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     traverse: vi.fn(),
   };
 
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn(), distanceTo: () => 1 },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
 
   const mockLights = {
     ambientLight: {},

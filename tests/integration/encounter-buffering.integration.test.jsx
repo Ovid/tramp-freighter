@@ -41,12 +41,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     add: vi.fn(),
     traverse: vi.fn(),
   };
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn(), distanceTo: () => 1 },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
   const mockLights = {
     ambientLight: {},
     directionalLight: {

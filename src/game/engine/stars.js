@@ -440,6 +440,9 @@ export function createSelectionRing() {
   return new THREE.Sprite(sharedReticleMaterial);
 }
 
+// Reused every frame to avoid allocation
+const _starView = new THREE.Vector3();
+
 /**
  * Draw each star at its own size, held on screen between MIN_STAR_SIZE_PX and
  * its share of MAX_SUN_SIZE_PX.
@@ -449,8 +452,14 @@ export function createSelectionRing() {
  */
 export function updateStarSizes(stars, camera, unitsPerPx) {
   for (const { sprite, position, visualProperties } of stars) {
+    // three.js shrinks a sprite by its depth in the view, not its distance.
+    // The matrix is the one the last render used: at most a frame stale
+    const depth = -_starView
+      .copy(position)
+      .applyMatrix4(camera.matrixWorldInverse).z;
+    if (depth <= camera.near) continue; // not drawn
     const { radius } = visualProperties;
-    const unitsPerPxHere = unitsPerPx * camera.position.distanceTo(position);
+    const unitsPerPxHere = unitsPerPx * depth;
     const size = Math.max(
       STARMAP_CONFIG.MIN_STAR_SIZE_PX * unitsPerPxHere,
       Math.min(

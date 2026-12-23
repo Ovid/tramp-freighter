@@ -15,6 +15,7 @@ const sceneControl = vi.hoisted(() => ({ fail: false }));
 
 // jsdom has no WebGL; the flag lets one test make scene init fail
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockStars = [
     {
       data: { id: 1 },
@@ -35,12 +36,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       }
       return {
         scene: { background: null, fog: null, add: vi.fn(), traverse: vi.fn() },
-        camera: {
-          aspect: 1,
-          position: { set: vi.fn(), distanceTo: () => 1 },
-          lookAt: vi.fn(),
-          updateProjectionMatrix: vi.fn(),
-        },
+        camera: new THREE.PerspectiveCamera(),
         renderer: {
           domElement: document.createElement('canvas'),
           setSize: vi.fn(),

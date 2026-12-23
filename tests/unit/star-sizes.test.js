@@ -52,6 +52,27 @@ describe('updateStarSizes', () => {
     );
   });
 
+  it('holds the limit at the edge of the screen, and as the camera turns', () => {
+    const wide = new THREE.PerspectiveCamera(60, 16 / 9, 1, 10000);
+    wide.updateMatrixWorld();
+    const edge = Math.tan(THREE.MathUtils.degToRad(30)) * wide.aspect;
+    const depth = 60;
+    const star = starAt('G2', -depth);
+    star.sprite.position.x = depth * edge;
+    updateStarSizes([star], wide, unitsPerPx);
+    // three.js draws a sprite by its depth in the view, not its distance
+    expect(star.sprite.scale.x / (unitsPerPx * depth)).toBeCloseTo(
+      STARMAP_CONFIG.MAX_SUN_SIZE_PX
+    );
+
+    wide.lookAt(star.position);
+    wide.updateMatrixWorld();
+    updateStarSizes([star], wide, unitsPerPx);
+    expect(
+      star.sprite.scale.x / (unitsPerPx * star.position.length())
+    ).toBeCloseTo(STARMAP_CONFIG.MAX_SUN_SIZE_PX);
+  });
+
   it('draws names over the stars, not under them', () => {
     const star = starAt('G2', -100);
     expect(star.label.renderOrder).toBeGreaterThan(star.sprite.renderOrder);
