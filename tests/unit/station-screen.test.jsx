@@ -14,12 +14,7 @@ describe('Station screen', () => {
 
   const renderStation = (props = {}) =>
     render(
-      <StationMenu
-        onOpenPanel={() => {}}
-        onUndock={() => {}}
-        onShowMap={() => {}}
-        {...props}
-      />,
+      <StationMenu onOpenPanel={() => {}} onUndock={() => {}} {...props} />,
       { wrapper: createWrapper(createRealGame()) }
     );
 
@@ -45,11 +40,7 @@ describe('Station screen', () => {
   ])('%s closes the settings popover', (_name, dismiss) => {
     render(
       <>
-        <StationMenu
-          onOpenPanel={() => {}}
-          onUndock={() => {}}
-          onShowMap={() => {}}
-        />
+        <StationMenu onOpenPanel={() => {}} onUndock={() => {}} />
         <CameraControls
           cameraState={{ boundaryVisible: false, regionsVisible: false }}
           onZoomIn={() => {}}
@@ -68,14 +59,13 @@ describe('Station screen', () => {
     expect(screen.queryByLabelText('Regions')).toBeNull();
   });
 
-  // Planning a jump is part of a station visit, so the map opens without
-  // leaving the dock
-  it('opens the star map from a button', () => {
-    const onShowMap = vi.fn();
-    renderStation({ onShowMap });
+  // Routes opens the map from the dock, so a second button beside Undock
+  // only looked like another way to leave
+  it('offers Undock as the only way out', () => {
+    renderStation();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Star map' }));
-    expect(onShowMap).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Undock' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Star map' })).toBeNull();
   });
 
   it('shows every service with a thumbnail of its own', () => {

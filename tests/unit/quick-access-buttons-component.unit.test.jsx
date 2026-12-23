@@ -29,7 +29,7 @@ describe('QuickAccessButtons Component', () => {
     game = createRealGame();
   });
 
-  it('should render Dock button before System Info button', () => {
+  it('should render Dock button before Routes button', () => {
     render(
       <GameProvider game={game}>
         <QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />
@@ -38,28 +38,28 @@ describe('QuickAccessButtons Component', () => {
 
     const buttons = screen.getAllByRole('button');
     expect(buttons[0].textContent).toBe('Dock');
-    expect(buttons[1].textContent).toBe('System Info');
+    expect(buttons[1].textContent).toBe('Routes');
   });
 
-  it('should render System Info and Dock buttons', () => {
+  it('should render Routes and Dock buttons', () => {
     render(
       <GameProvider game={game}>
         <QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />
       </GameProvider>
     );
 
-    expect(screen.getByText('System Info')).toBeInTheDocument();
+    expect(screen.getByText('Routes')).toBeInTheDocument();
     expect(screen.getByText('Dock')).toBeInTheDocument();
   });
 
-  it('should enable System Info button when game is active', () => {
+  it('should enable Routes button when game is active', () => {
     render(
       <GameProvider game={game}>
         <QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />
       </GameProvider>
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     expect(systemInfoBtn.disabled).toBe(false);
   });
 
@@ -96,7 +96,7 @@ describe('QuickAccessButtons Component', () => {
     }
   });
 
-  it('should call onSystemInfo when System Info button is clicked', () => {
+  it('should call onSystemInfo when Routes button is clicked', () => {
     const onSystemInfo = vi.fn();
 
     render(
@@ -105,7 +105,7 @@ describe('QuickAccessButtons Component', () => {
       </GameProvider>
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
     expect(onSystemInfo).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ describe('QuickAccessButtons Component', () => {
 
   // While docked the first click opens the map and its panel, and a second
   // would close the panel again
-  it("ignores a double-click's second click on System Info", () => {
+  it("ignores a double-click's second click on Routes", () => {
     const onSystemInfo = vi.fn();
     render(
       <GameProvider game={game}>
@@ -121,7 +121,7 @@ describe('QuickAccessButtons Component', () => {
       </GameProvider>
     );
 
-    const button = screen.getByText('System Info');
+    const button = screen.getByText('Routes');
     fireEvent.click(button, { detail: 1 });
     fireEvent.click(button, { detail: 2 });
     expect(onSystemInfo).toHaveBeenCalledTimes(1);
@@ -229,7 +229,7 @@ describe('QuickAccessButtons Component', () => {
       </GameProvider>
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
     // Should not throw when clicking without callbacks

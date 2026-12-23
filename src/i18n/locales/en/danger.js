@@ -103,7 +103,7 @@ export default {
   'danger.warning.contestedRec': 'Contested zone - moderate risk of encounters',
   'danger.warning.cargoRec': 'Consider cargo value vs. risk tolerance',
   'danger.warning.routeRec':
-    'For a safer route, open System Info and compare your wormhole connections',
+    'For a safer trip, open {routes} and compare your wormhole connections',
   'danger.warning.acceptRisk': 'Accept Risk & Proceed',
   'danger.warning.proceed': 'Proceed',
   'danger.warning.cancel': 'Cancel Jump',

@@ -1,7 +1,6 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'station.menu.undock': 'Desatracar',
-  'station.menu.starMap': 'Mapa estelar',
   'station.menu.services': 'Servicios',
   'station.menu.backToStation': 'Volver a la estación',
   'station.menu.title': 'Estación {system}',

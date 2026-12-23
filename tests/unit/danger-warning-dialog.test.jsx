@@ -6,6 +6,9 @@ import { Modal } from '../../src/components/Modal.jsx';
 import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { MISSION_CARGO_TYPES } from '../../src/game/constants/missions.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import EN from '../../src/i18n/locales/en/danger.js';
+import ES from '../../src/i18n/locales/es/danger.js';
+import FR from '../../src/i18n/locales/fr/danger.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -453,10 +456,22 @@ describe('DangerWarningDialog', () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText(
-          'For a safer route, open System Info and compare your wormhole connections'
+          'For a safer trip, open Routes and compare your wormhole connections'
         )
       ).toBeInTheDocument();
     });
+
+    // Typed into the text, the name would outlive a rename of the button
+    it.each([
+      ['en', EN],
+      ['es', ES],
+      ['fr', FR],
+    ])(
+      'takes the Routes button name from the button in %s',
+      (_id, messages) => {
+        expect(messages['danger.warning.routeRec']).toContain('{routes}');
+      }
+    );
   });
 
   describe('User Interactions', () => {

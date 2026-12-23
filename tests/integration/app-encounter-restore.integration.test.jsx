@@ -196,9 +196,9 @@ describe('Continue restores an open encounter', () => {
     saveWith(null);
     await continueGame();
     await waitFor(() => {
-      expect(screen.getByText('System Info')).toBeInTheDocument();
+      expect(screen.getByText('Routes')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
 
     act(() => {

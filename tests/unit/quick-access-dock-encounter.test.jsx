@@ -40,12 +40,12 @@ describe('Dock button while an encounter opens', () => {
 
   // The jump is refused mid-encounter, so the map panel would only sit
   // beside the encounter panel
-  it('disables System Info too', () => {
+  it('disables Routes too', () => {
     const game = createRealGame();
     render(<QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />, {
       wrapper: createWrapper(game),
     });
-    expect(screen.getByText('System Info')).not.toBeDisabled();
+    expect(screen.getByText('Routes')).not.toBeDisabled();
 
     act(() => {
       game.startEncounter({
@@ -59,6 +59,6 @@ describe('Dock button while an encounter opens', () => {
       });
     });
 
-    expect(screen.getByText('System Info')).toBeDisabled();
+    expect(screen.getByText('Routes')).toBeDisabled();
   });
 });

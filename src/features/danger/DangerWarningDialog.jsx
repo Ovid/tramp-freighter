@@ -331,7 +331,9 @@ export function DangerWarningDialog({
                     🛣️
                   </span>
                   <span className={styles.recText}>
-                    {t('danger.warning.routeRec')}
+                    {t('danger.warning.routeRec', {
+                      routes: t('hud.quickAccess.systemInfo'),
+                    })}
                   </span>
                 </div>
               </div>

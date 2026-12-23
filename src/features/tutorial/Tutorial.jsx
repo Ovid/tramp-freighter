@@ -38,11 +38,11 @@ import styles from './Tutorial.module.css';
 const NAMED_BUTTONS = {
   dock: 'hud.quickAccess.dock',
   systemInfo: 'hud.quickAccess.systemInfo',
+  undock: 'station.menu.undock',
   finance: 'station.menu.finance',
   trade: 'station.menu.trade',
   refuel: 'station.menu.refuel',
   repairs: 'station.menu.repairs',
-  starMap: 'station.menu.starMap',
   restricted: 'trade.panel.restricted',
   jump: 'navigation.systemPanel.jump',
   achievements: 'navigation.cameraControls.achievements',
@@ -67,6 +67,8 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  * @param {Object} props
  * @param {boolean} props.atStation - The docked screen is showing, not the
  *   map opened from it
+ * @param {boolean} [props.compactHud] - The HUD is the phone's bar on a wider
+ *   window
  * @param {number|null} props.viewingSystemId - Whose system panel is on
  *   screen
  * @param {boolean} props.stationPanelOpen
@@ -77,6 +79,7 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  */
 export function Tutorial({
   atStation,
+  compactHud = false,
   viewingSystemId,
   stationPanelOpen,
   announcer = null,
@@ -143,6 +146,8 @@ export function Tutorial({
     step: tutorialStep,
     atStation,
     isMobile,
+    compactHud,
+    stationPanelOpen,
     panel,
     atSol: currentSystemId === SOL_SYSTEM_ID,
   });
@@ -162,16 +167,21 @@ export function Tutorial({
     <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
   ));
 
+  // On a phone the docked screen and a system panel cover both buttons
+  const skippedNotice = () => {
+    if (isMobile && atStation) {
+      return t('tutorial.skippedAtStation', {
+        undock: t('station.menu.undock'),
+      });
+    }
+    return t(isMobile && panel ? 'tutorial.skippedOnMap' : 'tutorial.skipped');
+  };
+
   const handleSkip = () => {
     focusMain();
     game.skipTutorial();
     notifications?.showInfo(
-      // On a phone the docked screen and a system panel cover both buttons
-      t(
-        isMobile && (atStation || panel)
-          ? 'tutorial.skippedOnMap'
-          : 'tutorial.skipped'
-      ),
+      skippedNotice(),
       NOTIFICATION_CONFIG.TUTORIAL_SKIPPED_DURATION
     );
   };

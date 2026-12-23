@@ -34,7 +34,7 @@ const FR = {
   'hud.rumorAlert.message': 'La rumeur de votre cargaison illicite se répand…',
   'hud.quickAccess.label': 'Accès rapide :',
   'hud.quickAccess.dock': 'Accoster',
-  'hud.quickAccess.systemInfo': 'Infos système',
+  'hud.quickAccess.systemInfo': 'Itinéraires',
   'hud.shipStatus.fuel': 'Carburant :',
   'hud.shipStatus.fuelMeter': 'Carburant',
   'hud.shipStatus.fuelValueText': '{fuel} sur {capacity} de carburant',

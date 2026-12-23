@@ -70,7 +70,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
  *
  * Tests:
  * - Narrative event overlay display and close
- * - System Info toggle via HUD button
+ * - Routes toggle via HUD button
  *
  * Feature: narrative-events, system-panel
  */
@@ -373,7 +373,7 @@ describe('Narrative Events and System Panel Integration', () => {
     });
   });
 
-  describe('System Info Toggle', () => {
+  describe('Routes Toggle', () => {
     // Sol's id and the first narrative's count are both 0; as equal React keys
     // they left a panel that nothing could close
     it('closes the panel for Sol while the first narrative event is open', async () => {
@@ -383,7 +383,7 @@ describe('Narrative Events and System Panel Integration', () => {
         </GameProvider>
       );
       await navigateToOrbit();
-      fireEvent.click(screen.getByText('System Info'));
+      fireEvent.click(screen.getByText('Routes'));
       act(() => {
         showNarrative(game, {
           id: 'test_key_clash',
@@ -401,7 +401,7 @@ describe('Narrative Events and System Panel Integration', () => {
       expect(document.querySelector('.system-panel')).toBeNull();
     });
 
-    it('should show SystemPanel when System Info button is clicked', async () => {
+    it('should show SystemPanel when Routes button is clicked', async () => {
       render(
         <GameProvider game={game}>
           <App devMode={true} />
@@ -410,8 +410,8 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Click the System Info button in HUD
-      const systemInfoButton = screen.getByText('System Info');
+      // Click the Routes button in HUD
+      const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
       // SystemPanel should appear showing the current system
@@ -423,7 +423,7 @@ describe('Narrative Events and System Panel Integration', () => {
       expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
     });
 
-    it('should close SystemPanel when System Info button is clicked again (toggle)', async () => {
+    it('should close SystemPanel when Routes button is clicked again (toggle)', async () => {
       render(
         <GameProvider game={game}>
           <App devMode={true} />
@@ -432,15 +432,15 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Click System Info to open
-      const systemInfoButton = screen.getByText('System Info');
+      // Click Routes to open
+      const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
       await waitFor(() => {
         expect(document.querySelector('.system-panel')).toBeTruthy();
       });
 
-      // Click System Info again to close (toggle behavior)
+      // Click Routes again to close (toggle behavior)
       fireEvent.click(systemInfoButton);
 
       await waitFor(() => {
@@ -458,7 +458,7 @@ describe('Narrative Events and System Panel Integration', () => {
       await navigateToOrbit();
 
       // Open system panel
-      const systemInfoButton = screen.getByText('System Info');
+      const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
       await waitFor(() => {

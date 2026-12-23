@@ -100,10 +100,11 @@ describe('Star map while docked', () => {
 
   it('shows the map without undocking, and comes back', async () => {
     await dock();
+    expect(queryButton('Star map')).toBeNull();
     const controls = document.getElementById('camera-controls');
     expect(controls).toHaveClass('over-station');
 
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('Routes'));
     const back = await findButton('Back to station');
     expect(controls).not.toHaveClass('over-station');
     expect(document.getElementById('station-interface')).toBeNull();
@@ -118,7 +119,7 @@ describe('Star map while docked', () => {
   // station's Undock button
   it('the next dock shows the station, not the map', async () => {
     await dock();
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
 
     act(() => {
@@ -132,10 +133,10 @@ describe('Star map while docked', () => {
 
   // The docked screen covers the map, so the system panel has nowhere to
   // show: the button would do nothing and leave a selection behind
-  it('System Info opens the map with the system panel', async () => {
+  it('Routes opens the map with the system panel', async () => {
     await dock();
 
-    fireEvent.click(screen.getByText('System Info'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
     expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
 
@@ -148,14 +149,12 @@ describe('Star map while docked', () => {
 
   // The focused button leaves the page both ways, which would drop a
   // keyboard or screen-reader user at the top of the document
-  it('moves focus to the map, and back to the station name', async () => {
+  it('moves focus to the system panel, and back to the station name', async () => {
     await dock();
 
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('Routes'));
     await waitFor(() =>
-      expect(document.activeElement).toBe(
-        document.getElementById('main-content')
-      )
+      expect(document.activeElement).toBe(screen.getByText('Sol', HEADING))
     );
 
     fireEvent.click(getButton('Back to station'));
@@ -175,10 +174,26 @@ describe('Star map while docked', () => {
     expect(screen.getByText('Alpha Centauri', HEADING)).toBeInTheDocument();
   });
 
+  // The panel would show this system with the ring on another star
+  it('Routes drops the star picked before going back to the station', async () => {
+    await dock();
+    findStar(/Alpha Centauri/);
+    fireEvent.click(await findButton('Back to station'));
+    const star = initScene.mock.results
+      .at(-1)
+      .value.stars.find((s) => s.data.id === ALPHA_CENTAURI_ID);
+    expect(star.selectionRing.visible).toBe(true);
+
+    fireEvent.click(await screen.findByText('Routes'));
+
+    expect(screen.getByText('Sol', HEADING)).toBeInTheDocument();
+    expect(star.selectionRing.visible).toBe(false);
+  });
+
   // The map looks like orbit, so Dock there reads as the way to the station
   it("the HUD's Dock button on the map goes back to the station", async () => {
     await dock();
-    fireEvent.click(getButton('Star map'));
+    fireEvent.click(screen.getByText('Routes'));
     await findButton('Back to station');
 
     fireEvent.click(screen.getByText('Dock'));

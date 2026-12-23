@@ -51,7 +51,7 @@ The mock is not exact in two ways:
 | A healthy gauge is the text colour | Amber, then red, only for fair and poor. The mock's amber healthy gauges are wrong |
 | Sub-panels float over the docked screen | Trade, Refuel and the rest open through `PanelContainer` as today |
 | Star map takes the new palette | Current-system marker, sector boundary and star labels |
-| The docked screen has a Star map button | Shows the sphere without undocking; a Back to station control returns |
+| The docked screen has a Star map button | Superseded: the button is gone, and Routes in the HUD opens the sphere without undocking. A Back to station control returns |
 
 Already done and uncommitted on the branch: `images/scene/station_safe.png`
 and `public/portraits/scene/station_safe.webp` were replaced with a new
@@ -104,14 +104,14 @@ right of a wide screen empty):
 | --- | --- | --- |
 | HUD | 250px | Credits, debt, date, ship name, gauges, cargo, plus the rows the mock left out |
 | Place | fills the rest | Station name, then System and Distance from Sol on one line, then the art |
-| Menu | 360px | Undock and Star map (top right), People, Services (superseded: the three plain buttons became service rows) |
+| Menu | 360px | Undock (top right), People, Services (superseded: the three plain buttons became service rows) |
 
 - The art is square, `min(100%, 78vh)` wide, centred in its column.
 - People rows and service rows share one shape: a thumbnail, the name, and
   for people the role beneath and the standing on the right. The mock's
   48px thumbnail is too small for the `service_*` scenes; use about
   64–72px and settle the size in the live game.
-- Star map hides the docked screen and shows the sphere, with a Back to
+- Routes hides the docked screen and shows the sphere, with a Back to
   station control. The player stays docked throughout.
 - With no NPC present the People section is absent, as it is today.
 - Below 1050px the HUD collapses to one wrapped line above the other two
@@ -227,7 +227,7 @@ Answered by Ovid on 2026-12-22. The sections above already include these.
 3. **Star map colours.** They change to the new palette.
 4. **Service thumbnails.** Enlarge the rows. No new icons.
 5. **Planning a jump while docked.** The docked screen gets a Star map
-   button.
+   button. (Superseded: Routes in the HUD opens the map.)
 6. **Zone art mismatch.** Leave it; redo one side later.
 
 ## Checked and not checked

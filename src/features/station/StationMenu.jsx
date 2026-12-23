@@ -60,7 +60,7 @@ const SERVICES = [
  * Station menu component.
  *
  * The docked screen: the station's name and art, then the people here,
- * the services, and the way out (Undock, or the star map without undocking).
+ * the services, and Undock.
  *
  * React Migration Spec: Requirements 9.3
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
@@ -68,9 +68,8 @@ const SERVICES = [
  * @param {Object} props
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
  * @param {() => void} props.onUndock - Callback to undock from station
- * @param {() => void} props.onShowMap - Shows the star map; the ship stays docked
  */
-export function StationMenu({ onOpenPanel, onUndock, onShowMap }) {
+export function StationMenu({ onOpenPanel, onUndock }) {
   const t = useT();
 
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
@@ -125,9 +124,6 @@ export function StationMenu({ onOpenPanel, onUndock, onShowMap }) {
 
       <div className={styles.menu}>
         <div className={styles.stationNav}>
-          <button className={buttonStyles.stationBtn} onClick={onShowMap}>
-            {t('station.menu.starMap')}
-          </button>
           <button className={buttonStyles.stationBtn} onClick={onUndock}>
             {t('station.menu.undock')}
           </button>

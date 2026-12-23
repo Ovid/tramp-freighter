@@ -6,17 +6,17 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame, holdJump } from '../test-utils.js';
 
 /**
- * Integration tests for System Info accessibility.
+ * Integration tests for Routes accessibility.
  *
- * Validates that System Info button is always accessible:
+ * Validates that Routes button is always accessible:
  * - During animations
  * - When panels are open
  * - In any view mode
  *
  * This ensures players can always view system information regardless of game state.
  */
-describe('System Info Always Accessible', () => {
-  it('should allow System Info to be clicked during animations', () => {
+describe('Routes Always Accessible', () => {
+  it('should allow Routes to be clicked during animations', () => {
     const game = createRealGame();
 
     // A jump whose animation has not finished
@@ -34,16 +34,16 @@ describe('System Info Always Accessible', () => {
       { wrapper }
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
-    // System Info should NOT be disabled during animation
+    // Routes should NOT be disabled during animation
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Dock should be disabled during animation
     expect(dockBtn).toBeDisabled();
 
-    // Clicking System Info should trigger callback
+    // Clicking Routes should trigger callback
     fireEvent.click(systemInfoBtn);
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
 
@@ -52,7 +52,7 @@ describe('System Info Always Accessible', () => {
     expect(mockOnDock).not.toHaveBeenCalled();
   });
 
-  it('should allow System Info to be clicked when no animation system exists', () => {
+  it('should allow Routes to be clicked when no animation system exists', () => {
     const game = createRealGame();
 
     // Don't set animation system (simulating before StarMapCanvas mounts)
@@ -63,9 +63,9 @@ describe('System Info Always Accessible', () => {
       wrapper,
     });
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
 
-    // System Info should be enabled
+    // Routes should be enabled
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Clicking should trigger callback
@@ -73,7 +73,7 @@ describe('System Info Always Accessible', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
 
-  it('should allow System Info to be clicked when animation is not running', () => {
+  it('should allow Routes to be clicked when animation is not running', () => {
     const game = createRealGame();
 
     const wrapper = createWrapper(game);
@@ -83,9 +83,9 @@ describe('System Info Always Accessible', () => {
       wrapper,
     });
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
 
-    // System Info should be enabled
+    // Routes should be enabled
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Clicking should trigger callback
@@ -93,7 +93,7 @@ describe('System Info Always Accessible', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
 
-  it('should allow multiple System Info clicks during animation', () => {
+  it('should allow multiple Routes clicks during animation', () => {
     const game = createRealGame();
 
     // A jump whose animation has not finished
@@ -106,7 +106,7 @@ describe('System Info Always Accessible', () => {
       wrapper,
     });
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
 
     // Click multiple times
     fireEvent.click(systemInfoBtn);
@@ -117,7 +117,7 @@ describe('System Info Always Accessible', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(3);
   });
 
-  it('should keep System Info enabled when transitioning from unlocked to locked', () => {
+  it('should keep Routes enabled when transitioning from unlocked to locked', () => {
     const game = createRealGame();
 
     const wrapper = createWrapper(game);
@@ -128,7 +128,7 @@ describe('System Info Always Accessible', () => {
       { wrapper }
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
 
     // Initially enabled
     expect(systemInfoBtn).not.toBeDisabled();
@@ -145,7 +145,7 @@ describe('System Info Always Accessible', () => {
     // Force re-render
     rerender(<QuickAccessButtons onSystemInfo={mockOnSystemInfo} />);
 
-    // System Info should STILL be enabled
+    // Routes should STILL be enabled
     expect(systemInfoBtn).not.toBeDisabled();
 
     // Click should still work
@@ -153,7 +153,7 @@ describe('System Info Always Accessible', () => {
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(2);
   });
 
-  it('should not prevent System Info callback when Dock is disabled', () => {
+  it('should not prevent Routes callback when Dock is disabled', () => {
     const game = createRealGame();
 
     // Jump to a system without a station
@@ -176,16 +176,16 @@ describe('System Info Always Accessible', () => {
       { wrapper }
     );
 
-    const systemInfoBtn = screen.getByText('System Info');
+    const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
     // Dock should be disabled (no station)
     expect(dockBtn).toBeDisabled();
 
-    // System Info should be enabled
+    // Routes should be enabled
     expect(systemInfoBtn).not.toBeDisabled();
 
-    // Clicking System Info should work
+    // Clicking Routes should work
     fireEvent.click(systemInfoBtn);
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
 

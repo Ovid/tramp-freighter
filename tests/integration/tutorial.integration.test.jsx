@@ -128,18 +128,23 @@ describe('the tutorial box', () => {
   });
 
   it.each([
-    ['at the station', dock],
+    [
+      'at the station',
+      dock,
+      /Press Undock to see achievements and settings on the star map/,
+    ],
     [
       'over a system panel',
       () => {
         fireEvent.click(screen.getByLabelText('Expand HUD', BUTTON));
-        fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
+        fireEvent.click(screen.getByText('Routes', { ignore: 'strong' }));
         fireEvent.click(inBox().getByLabelText('Show the tutorial', BUTTON));
       },
+      /Achievements and settings are on the star map/,
     ],
   ])(
     'skipping on a phone %s says the buttons are on the map',
-    async (_where, go) => {
+    async (_where, go, notice) => {
       vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
         matches: query.includes('max-width'),
         addEventListener: () => {},
@@ -149,11 +154,26 @@ describe('the tutorial box', () => {
       await go();
       fireEvent.click(inBox().getByText('Skip tutorial', BUTTON));
 
-      expect(
-        screen.getByText(/Achievements and settings are on the star map/)
-      ).toBeInTheDocument();
+      expect(screen.getByText(notice)).toBeInTheDocument();
     }
   );
+
+  it('on a narrow window at the station, says how to reach Routes', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === '(max-width: 1050px)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    await startGame();
+    await dock();
+    goTo('pick');
+    expect(inBox().getByText(/^Open the bar at the top/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Trade', IN_BUTTON));
+    const expand = inBox().queryByLabelText('Show the tutorial', BUTTON);
+    if (expand) fireEvent.click(expand);
+    expect(inBox().getByText(/^Close this panel/)).toBeInTheDocument();
+  });
 
   it('the next button keeps focus as it becomes Done, which ends it', async () => {
     await startGame();
@@ -203,7 +223,7 @@ describe('the tutorial box', () => {
   it('a system panel already open completes pick as soon as it is reached', async () => {
     await startGame();
     goTo('buy');
-    fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
+    fireEvent.click(screen.getByText('Routes', { ignore: 'strong' }));
     fireEvent.click(screen.getByLabelText(/Alpha Centauri/, BUTTON));
     expect(
       screen.getByText('Alpha Centauri', { selector: 'h1, h2, h3' })

@@ -32,7 +32,7 @@ export default {
   'hud.rumorAlert.message': 'Word of your illicit cargo is spreading...',
   'hud.quickAccess.label': 'Quick Access:',
   'hud.quickAccess.dock': 'Dock',
-  'hud.quickAccess.systemInfo': 'System Info',
+  'hud.quickAccess.systemInfo': 'Routes',
   'hud.shipStatus.fuel': 'Fuel:',
   'hud.shipStatus.fuelMeter': 'Fuel',
   'hud.shipStatus.fuelValueText': '{fuel} of {capacity} fuel',

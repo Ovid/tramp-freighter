@@ -7,7 +7,7 @@ import { noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // 135 stars share 9 spectral classes, so the art is keyed by the class letter.
-describe('System Info star banner', () => {
+describe('Routes star banner', () => {
   afterEach(() => {
     cleanup();
   });

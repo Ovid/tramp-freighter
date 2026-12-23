@@ -4,7 +4,7 @@ import { join } from 'path';
 
 // Panels go full-width on phones, but a panel's own tablet width (90vw,
 // set by id) beat the shared phone rule, so encounter panels sat flush left
-// with the starmap or System Info showing in a strip beside them.
+// with the starmap or Routes showing in a strip beside them.
 const stylesheets = [
   ...readdirSync('src', { recursive: true })
     .map((f) => join('src', String(f)))

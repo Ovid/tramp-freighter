@@ -175,8 +175,8 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Open SystemPanel via System Info button
-    const systemInfoBtn = screen.getByText('System Info');
+    // Open SystemPanel via Routes button
+    const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
@@ -301,8 +301,8 @@ describe('Encounter Buffering During Jump Animations', () => {
     // A seed whose jump to Alpha Centauri rolls no encounter
     await navigateToOrbit(QUIET_JUMP_SEED);
 
-    // Open SystemPanel via System Info button
-    const systemInfoBtn = screen.getByText('System Info');
+    // Open SystemPanel via Routes button
+    const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
@@ -320,12 +320,12 @@ describe('Encounter Buffering During Jump Animations', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Jump to System' }));
     await waitFor(() => expect(game.isJumping()).toBe(true));
-    // An encounter would block System Info, and its reveal at the jump's end
+    // An encounter would block Routes, and its reveal at the jump's end
     // would hide the panel whether or not the jump's completion closes it
     expect(game.getOpenEncounter()).toBeNull();
 
-    // System Info stays open to the player while the jump animates
-    fireEvent.click(screen.getByText('System Info'));
+    // Routes stays open to the player while the jump animates
+    fireEvent.click(screen.getByText('Routes'));
     await waitFor(() => {
       expect(
         screen.getByRole('region', { name: 'Alpha Centauri' })
@@ -352,8 +352,8 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Open SystemPanel via System Info button
-    const systemInfoBtn = screen.getByText('System Info');
+    // Open SystemPanel via Routes button
+    const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
     await waitFor(() => {
