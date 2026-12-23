@@ -1,6 +1,7 @@
 # Regions, encounter choices, plurals, and language loading
 
-Date: 2026-12-23. Status: approved by Ovid in conversation.
+Date: 2026-12-23. Status: approved by Ovid in conversation, and revised the same
+day after a pushback review of the plan.
 
 Four independent changes, built in this order, each in its own commits.
 
@@ -27,15 +28,16 @@ that no lane from Sol reaches.
 - **Every star stays in the game and on the map**, with its name, position,
   spectral type, and details. The game should appeal to astronomers, so no real
   star is ever removed. Only the region label goes.
-- Remove the 52 stars with no lane path to Sol from `REGION_MEMBERS`: 40 in the
-  Outer Reach, 6 Centauri, 3 Sol, 3 Sirius. 47 remain. This includes stars whose
-  lanes form networks that don't connect to Sol's.
-- Delta Pavonis loses its region too. Only the endgame reaches it, after
-  trading is over.
+- Of the 52 stars with no lane path to Sol, remove 51 from `REGION_MEMBERS`: 39
+  in the Outer Reach, 6 Centauri, 3 Sol, 3 Sirius. 48 remain. This includes stars
+  whose lanes form networks that don't connect to Sol's.
+- **Delta Pavonis stays in the Outer Reach**, the one exception. The endgame
+  takes the player there, and Yumi Tanaka names the region and its prices, so the
+  map must agree with her.
 - Those stars lose the region line in the system panel, and the 12 in inner
   regions lose their tint in the Regions view.
 - Test: a primary star has exactly one region if a lane path connects it to
-  Sol, and none otherwise. The path is computed from the wormhole data.
+  Sol or it is Delta Pavonis, and none otherwise. The path is computed from the wormhole data.
 - This supersedes the "Off-network" column in
   `2026-12-21-cultural-regions-design.md`.
 
@@ -53,6 +55,12 @@ click.
 - Choosing to fight opens combat at once in the same place, so a double-click
   must not also pick a combat option. The same holds wherever one click brings
   up another set of cards.
+- An encounter can open under the pointer. With reduced motion it opens within
+  milliseconds of the jump, so a double-click on "Proceed" can reach a card.
+  Clicks on an encounter's buttons are ignored for the first 500 ms.
+- Keyboard focus starts at the encounter's title, not on its first button, so an
+  Enter held from the jump chooses nothing. This covers every encounter, customs
+  inspection included.
 - An option the game refuses stays disabled, as now.
 - The danger warning before a jump keeps its two buttons. It is a question
   about the jump, not an encounter choice.
@@ -70,7 +78,8 @@ gzipped), and a fourth passes the build's chunk warning.
   English and keeps the stored choice for next time.
 - `setLocale()` switches at once when the language is already loaded. Otherwise
   it waits for the download. If that fails, the current language stays, the
-  stored choice doesn't change, and the player gets a message. With two quick
+  stored choice doesn't change, and the player gets a message, shown for 8
+  seconds because it holds instructions. With two quick
   switches, the last one wins.
 - Tests preload every language in `tests/setup`, so their synchronous
   `setLocale('fr')` calls still work.
@@ -96,5 +105,5 @@ gzipped), and a fourth passes the build's chunk warning.
 
 ## Left to the builder
 
-How the double-click guard works, the wording of the download failure message
+How the click guard works, the wording of the download failure message
 (in all three languages), and how the build splits the catalogs.

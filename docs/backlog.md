@@ -691,3 +691,15 @@ Possible fix: add the full-knowledge bot to `make balance` as the measuring stic
 Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
 
 Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.
+
+## A narrative event can take a choice the player never read
+
+Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so one Enter picks it. With reduced motion, an event opened about 5 ms after the Jump press, so an Enter held from Jump could answer it. `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. It also sits outside the encounter click guard, so a double-click on Jump or Dock could land on a choice.
+
+Possible fix: focus the text on the first step too, and wrap the panel in the encounters' `DoubleClickGuard`.
+
+## Keyboard focus is lost between the screens of an encounter
+
+Found during the same rethink (2026-12-23). `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
+
+Possible fix: focus the new panel's title whenever the encounter's phase changes or an outcome appears, as is done when an encounter opens.
