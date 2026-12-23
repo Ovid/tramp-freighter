@@ -1,6 +1,7 @@
 /**
- * @fileoverview The page's reset and base elements, loaded by main.jsx before
- * any component. Component styles live in each component's own CSS Module.
+ * @fileoverview The page's reset and base elements. main.jsx imports it after
+ * every component, so the reset sits in a layer to let component styles win.
+ * Component styles live in each component's own CSS Module.
  */
 
 /* Import CSS Variables */
