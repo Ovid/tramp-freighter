@@ -190,7 +190,11 @@ Both were added after UAT and kept after code review.
   claim space before unpinned labels and never dim with distance. The selected
   star's label ranks above the current system's, whichever is nearer. No label
   is hidden for being close to the camera: `hideDistance` was removed, and a
-  star's size on screen is capped so its name stays clear. Among unpinned
+  star's size on screen is capped to limit the glare behind its name. The cap
+  grows with the star's radius, to keep relative sizes, so the brightest stars
+  (Sirius, Altair, and Procyon) still shine behind theirs. Those names stay
+  readable because every name has a dark outline and is drawn over the stars.
+  Among unpinned
   labels, those of reachable stars come first, then nearer ones. To stop
   flicker as the map turns, a label already shown competes as if it were a
   little nearer (`LABEL_CONFIG.shownDepthRatio`), and a hidden one returns only

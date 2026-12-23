@@ -38,7 +38,7 @@ describe('updateStarSizes', () => {
     );
   });
 
-  it('stops growing up close, so its name stays clear of the glare', () => {
+  it('stops growing up close, in proportion to its radius', () => {
     const z = 60;
     const pxOf = (type) => {
       const star = starAt(type, -z);
