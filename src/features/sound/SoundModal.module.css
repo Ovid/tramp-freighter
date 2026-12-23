@@ -1,0 +1,21 @@
+.sound-settings {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-family-mono);
+}
+
+.sound-row {
+  /* Holds the hidden checkbox, so focusing it scrolls its row into view */
+  position: relative;
+  /* Finger-sized on a phone */
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.volume-input {
+  flex: 0 1 10rem;
+  min-width: 0;
+  /* Fills the row, padding included, so a finger needn't hit the thin track */
+  height: 44px;
+  margin: -6px 0;
+}

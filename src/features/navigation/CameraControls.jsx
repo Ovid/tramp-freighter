@@ -19,8 +19,10 @@ import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { Portrait } from '@components/portraits/Portrait';
 import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
+import toggleStyles from '@components/styles/toggle.module.css';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
+import { SoundModal } from '@features/sound/SoundModal.jsx';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
@@ -55,6 +57,7 @@ export function CameraControls({
   const [isExpanded, setIsExpanded] = useState(false);
   const [antimatter, setAntimatter] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
+  const [showSound, setShowSound] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
   const controlsRef = useRef(null);
 
@@ -147,6 +150,7 @@ export function CameraControls({
               handlers[key]?.();
             }}
             onShowInstructions={() => setShowInstructions(true)}
+            onShowSound={() => setShowSound(true)}
             onShowAchievements={() => setShowAchievements(true)}
           />
         )}
@@ -155,6 +159,7 @@ export function CameraControls({
           onClose={() => setShowInstructions(false)}
           shipName={shipName}
         />
+        <SoundModal isOpen={showSound} onClose={() => setShowSound(false)} />
         <AchievementsModal
           isOpen={showAchievements}
           onClose={() => setShowAchievements(false)}
@@ -200,8 +205,8 @@ export function CameraControls({
           </div>
 
           <div className={styles.settingsList}>
-            <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.starRotation')}
               </span>
               <RotationSpeedSlider
@@ -213,66 +218,66 @@ export function CameraControls({
 
             {/* Toggle switches */}
 
-            <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.boundary')}
               </span>
               <input
                 type="checkbox"
-                className={styles.settingsToggleInput}
+                className={toggleStyles.toggleInput}
                 checked={cameraState.boundaryVisible}
                 onChange={onToggleBoundary}
                 aria-label={t('navigation.cameraControls.boundary')}
               />
-              <span className={styles.settingsToggleSlider} />
+              <span className={toggleStyles.toggleSlider} />
             </label>
 
-            <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.regions')}
               </span>
               <input
                 type="checkbox"
-                className={styles.settingsToggleInput}
+                className={toggleStyles.toggleInput}
                 checked={cameraState.regionsVisible}
                 onChange={onToggleRegions}
                 aria-label={t('navigation.cameraControls.regions')}
               />
-              <span className={styles.settingsToggleSlider} />
+              <span className={toggleStyles.toggleSlider} />
             </label>
 
-            <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.antimatter')}
               </span>
               <input
                 type="checkbox"
-                className={styles.settingsToggleInput}
+                className={toggleStyles.toggleInput}
                 checked={antimatter}
                 onChange={toggleAntimatter}
                 aria-label={t('navigation.cameraControls.antimatter')}
               />
-              <span className={styles.settingsToggleSlider} />
+              <span className={toggleStyles.toggleSlider} />
             </label>
 
-            <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.jumpWarnings')}
               </span>
               <input
                 type="checkbox"
-                className={styles.settingsToggleInput}
+                className={toggleStyles.toggleInput}
                 checked={jumpWarningsEnabled}
                 onChange={toggleJumpWarnings}
                 aria-label={t('navigation.cameraControls.jumpWarnings')}
               />
-              <span className={styles.settingsToggleSlider} />
+              <span className={toggleStyles.toggleSlider} />
             </label>
 
             <div className={styles.settingsDivider} />
 
             <div className={styles.settingsStarFinder}>
-              <span className={styles.settingsLabel}>
+              <span className={toggleStyles.toggleLabel}>
                 {t('navigation.cameraControls.findStar')}
               </span>
               <CustomSelect
@@ -299,6 +304,12 @@ export function CameraControls({
             >
               {t('navigation.cameraControls.instructions')}
             </button>
+            <button
+              className={styles.settingsActionBtn}
+              onClick={() => setShowSound(true)}
+            >
+              {t('sound.open')}
+            </button>
             <a
               className={styles.settingsActionBtn}
               href="https://github.com/Ovid/tramp-freighter/"
@@ -319,6 +330,7 @@ export function CameraControls({
         onClose={() => setShowInstructions(false)}
         shipName={shipName}
       />
+      <SoundModal isOpen={showSound} onClose={() => setShowSound(false)} />
       <AchievementsModal
         isOpen={showAchievements}
         onClose={() => setShowAchievements(false)}

@@ -91,10 +91,10 @@ describe('Property: Settings Panel', () => {
     });
 
     // Verify toggle rows and action buttons are present
-    const toggleRows = settingsPanel.querySelectorAll('.settings-toggle-row');
+    const toggleRows = settingsPanel.querySelectorAll('.toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
     expect(toggleRows.length).toBe(5);
-    expect(actionBtns.length).toBe(4);
+    expect(actionBtns.length).toBe(5);
 
     // Click to collapse
     fireEvent.click(toggleButton);
@@ -313,11 +313,11 @@ describe('Property: Settings Panel', () => {
       expect(container.querySelector('.settings-panel')).toBeTruthy();
     });
 
-    const toggleRows = container.querySelectorAll('.settings-toggle-row');
+    const toggleRows = container.querySelectorAll('.toggle-row');
     expect(toggleRows.length).toBe(5);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
-    expect(actionBtns.length).toBe(4);
+    expect(actionBtns.length).toBe(5);
 
     // Verify action button labels
     const actionTexts = Array.from(actionBtns).map((btn) =>

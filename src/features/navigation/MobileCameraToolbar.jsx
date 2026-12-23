@@ -32,6 +32,7 @@ const TOGGLE_LABELS = {
  * @param {number} props.rotationSpeed - Degrees per second; 0 is off
  * @param {(speed: number) => void} props.onRotationSpeedChange
  * @param {() => void} [props.onShowInstructions]
+ * @param {() => void} [props.onShowSound]
  * @param {() => void} [props.onShowAchievements]
  */
 export function MobileCameraToolbar({
@@ -44,6 +45,7 @@ export function MobileCameraToolbar({
   rotationSpeed,
   onRotationSpeedChange,
   onShowInstructions,
+  onShowSound,
   onShowAchievements,
 }) {
   const t = useT();
@@ -142,6 +144,17 @@ export function MobileCameraToolbar({
               }}
             >
               {t('navigation.cameraControls.instructions')}
+            </button>
+          )}
+          {onShowSound && (
+            <button
+              className={styles.mobileToolbarAction}
+              onClick={() => {
+                setShowSettings(false);
+                onShowSound();
+              }}
+            >
+              {t('sound.open')}
             </button>
           )}
           <LanguageSelect />

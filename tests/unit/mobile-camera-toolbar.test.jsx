@@ -101,6 +101,15 @@ describe('MobileCameraToolbar', () => {
     ).toHaveLength(1);
   });
 
+  it('calls onShowSound and closes the popover', () => {
+    const onShowSound = vi.fn();
+    render(<MobileCameraToolbar {...defaultProps} onShowSound={onShowSound} />);
+    fireEvent.click(screen.getByRole('button', { name: /settings/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sound...' }));
+    expect(onShowSound).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Jump Warnings')).toBeNull();
+  });
+
   it('should show settings popover when pressed', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
     fireEvent.click(screen.getByRole('button', { name: /settings/i }));

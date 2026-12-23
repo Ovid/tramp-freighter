@@ -19,6 +19,7 @@ import { ConfirmModal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
+import { SoundModal } from '@features/sound/SoundModal.jsx';
 
 import styles from './TitleScreen.module.css';
 
@@ -62,6 +63,7 @@ export function TitleScreen({ onStartGame }) {
   const rejectedSave = game.getRejectedSave();
   const loadRepairs = game.getLoadRepairs();
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showSound, setShowSound] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   // The repairs live in the game, which emits nothing when a load succeeds
   const [, refresh] = useReducer((n) => n + 1, 0);
@@ -168,6 +170,13 @@ export function TitleScreen({ onStartGame }) {
         </div>
 
         <LanguageSelect />
+        <button
+          type="button"
+          className={styles.menuSound}
+          onClick={() => setShowSound(true)}
+        >
+          {t('sound.open')}
+        </button>
 
         <div className={styles.menuFooter}>
           <div className={styles.menuVersion}>
@@ -175,6 +184,8 @@ export function TitleScreen({ onStartGame }) {
           </div>
         </div>
       </div>
+
+      <SoundModal isOpen={showSound} onClose={() => setShowSound(false)} />
 
       <ConfirmModal
         isOpen={showConfirmation}

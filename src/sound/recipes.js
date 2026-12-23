@@ -7,6 +7,7 @@ export const SOUND_DEFAULTS = Object.freeze({
   volume: 50, // percent
 });
 export const MAX_VOLUME = 100;
+export const VOLUME_STEP = 5;
 
 /** @typedef {import('./sound-engine.js').SoundName} SoundName */
 /** @typedef {import('./sound-engine.js').BackgroundName} BackgroundName */

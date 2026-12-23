@@ -72,78 +72,8 @@
   gap: 6px;
 }
 
-/* Toggle switch row */
-.settings-toggle-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 8px;
-  cursor: pointer;
-  border-radius: 3px;
-  transition: var(--transition-fast);
-}
-
-.settings-toggle-row:hover {
-  background-color: rgba(var(--chrome-rgb), 0.1);
-}
-
 .settings-range-input {
   width: 6rem;
-}
-
-.settings-label {
-  min-width: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-large);
-}
-
-/* Hidden checkbox */
-.settings-toggle-input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-/* Toggle slider track */
-.settings-toggle-slider {
-  position: relative;
-  width: 36px;
-  height: 20px;
-  background-color: #444444;
-  border-radius: 10px;
-  transition: var(--transition-fast);
-  flex-shrink: 0;
-}
-
-/* Toggle slider knob */
-.settings-toggle-slider::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  background-color: #aaaaaa;
-  border-radius: 50%;
-  transition: var(--transition-fast);
-}
-
-/* Checked state */
-.settings-toggle-input:checked + .settings-toggle-slider {
-  background-color: rgba(var(--chrome-rgb), 0.3);
-}
-
-.settings-toggle-input:checked + .settings-toggle-slider::after {
-  transform: translateX(16px);
-  background-color: var(--fill-hover);
-}
-
-/* Focus visible for keyboard nav */
-.settings-toggle-input:focus-visible + .settings-toggle-slider {
-  outline: 2px solid var(--border-emphasis);
-  outline-offset: 2px;
 }
 
 /* Divider between toggles and actions */
