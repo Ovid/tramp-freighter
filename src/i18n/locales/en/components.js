@@ -4,6 +4,8 @@ export default {
   'components.customSelect.filter': 'Filter',
   'components.customSelect.noMatches': 'No matches',
   'components.languageSelect.label': 'Language',
+  'components.languageSelect.failed':
+    "Couldn't load {language}. Check your connection and try again. If it still fails, reload the page.",
   'components.errorBoundary.heading': 'Something went wrong',
   'components.errorBoundary.message':
     'An error occurred in the application. You can try reloading the page to recover.',

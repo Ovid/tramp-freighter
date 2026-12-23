@@ -4,6 +4,8 @@ const FR = {
   'components.customSelect.filter': 'Filtrer',
   'components.customSelect.noMatches': 'Aucun résultat',
   'components.languageSelect.label': 'Langue',
+  'components.languageSelect.failed':
+    'Impossible de charger la langue ({language}). Vérifiez votre connexion et réessayez. Si l’échec persiste, rechargez la page.',
   'components.errorBoundary.heading': 'Une erreur est survenue',
   'components.errorBoundary.message':
     'Une erreur s’est produite dans l’application. Rechargez la page pour reprendre.',

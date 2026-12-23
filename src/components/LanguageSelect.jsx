@@ -1,7 +1,9 @@
+import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useLocale, useT } from '@hooks/useLocale.js';
 import { LOCALES, setLocale } from '@i18n/index.js';
 
 import { CustomSelect } from '@components/CustomSelect.jsx';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
 import styles from './LanguageSelect.module.css';
 
@@ -20,6 +22,22 @@ const OPTIONS = Object.entries(LOCALES).map(([value, label]) => ({
 export function LanguageSelect() {
   const locale = useLocale();
   const t = useT();
+  const notifications = useNotificationContext();
+
+  /** @param {string} next */
+  const handleChange = async (next) => {
+    try {
+      await setLocale(next);
+    } catch {
+      notifications?.showError(
+        t('components.languageSelect.failed', {
+          language: LOCALES[/** @type {keyof typeof LOCALES} */ (next)],
+        }),
+        NOTIFICATION_CONFIG.LANGUAGE_FAILED_DURATION
+      );
+    }
+  };
+
   return (
     <div className={styles.languageSelect}>
       <svg
@@ -37,7 +55,7 @@ export function LanguageSelect() {
       <CustomSelect
         options={OPTIONS}
         value={locale}
-        onChange={setLocale}
+        onChange={handleChange}
         aria-label={t('components.languageSelect.label')}
       />
     </div>

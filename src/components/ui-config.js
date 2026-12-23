@@ -26,6 +26,7 @@ export const NOTIFICATION_CONFIG = {
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
   RUMOR_ALERT_DURATION: 3000, // milliseconds
   TUTORIAL_SKIPPED_DURATION: 8000, // milliseconds: two sentences, and the only time they show
+  LANGUAGE_FAILED_DURATION: 8000, // milliseconds: three sentences, two of them instructions
   ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
 

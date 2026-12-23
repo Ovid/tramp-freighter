@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getLocale, setLocale } from '@i18n/index.js';
 
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 import { CameraControls } from '@features/navigation/CameraControls.jsx';
 import { MobileCameraToolbar } from '@features/navigation/MobileCameraToolbar.jsx';
 import { TitleScreen } from '@features/title-screen/TitleScreen.jsx';
@@ -97,6 +98,49 @@ describe('LanguageSelect', () => {
       );
       fireEvent.click(screen.getByLabelText('Settings'));
       expect(picker()).toBeInTheDocument();
+    });
+  });
+
+  describe('when a language fails to download', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('says so, long enough to read, and stays on the current one', async () => {
+      // Everything fresh: tests/setup.js has loaded Spanish into the copy of
+      // i18n the rest of this file uses, and React must be one copy throughout
+      vi.resetModules();
+      const rtl = await import('@testing-library/react');
+      const { CATALOG_LOADERS } = await import('@i18n/catalog-loaders.js');
+      const { NotificationProvider } =
+        await import('@context/NotificationContext.jsx');
+      const { NotificationContainer } =
+        await import('@components/NotificationContainer.jsx');
+      const { LanguageSelect: FreshSelect } =
+        await import('@components/LanguageSelect.jsx');
+      vi.spyOn(CATALOG_LOADERS, 'es').mockRejectedValue(new Error('offline'));
+      vi.useFakeTimers();
+      const view = rtl.render(
+        <NotificationProvider>
+          <FreshSelect />
+          <NotificationContainer />
+        </NotificationProvider>
+      );
+
+      rtl.fireEvent.click(view.getByRole('combobox', { name: 'Language' }));
+      await rtl.act(async () => {
+        rtl.fireEvent.click(view.getByRole('option', { name: 'Español' }));
+      });
+
+      expect(view.getByText(/Couldn't load Español/)).toBeInTheDocument();
+      expect(
+        view.getByRole('combobox', { name: 'Language' })
+      ).toHaveTextContent('English');
+
+      const { DEFAULT_ERROR_DURATION, FADE_DURATION } = NOTIFICATION_CONFIG;
+      rtl.act(() =>
+        vi.advanceTimersByTime(DEFAULT_ERROR_DURATION + FADE_DURATION + 1)
+      );
+      expect(view.getByText(/Couldn't load Español/)).toBeInTheDocument();
+      view.unmount();
     });
   });
 
