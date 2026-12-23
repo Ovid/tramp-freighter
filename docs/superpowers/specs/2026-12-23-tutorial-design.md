@@ -43,10 +43,11 @@ The hard part of the game is how the steps connect: buy, jump, sell. So the play
 ## What the player sees
 
 ```
-FIRST RUN  2 of 7                        [–]
+FIRST RUN  3 of 7                        [–]
 Buy something to sell in another system.
-Goods marked RESTRICTED can get you fined
-and seized, so leave them for now.
+Medicine is cheap here. Goods marked
+RESTRICTED can get you fined and seized,
+so leave them for now.
 
 [Next step]                  [Skip tutorial]
 ```
@@ -65,21 +66,27 @@ Step ids are permanent, since saves hold them.
 | # | Id | Completes when | Draft text |
 |---|---|---|---|
 | 1 | `dock` | The ship docks. Passed over if already docked when the step is reached | Every trade starts at a station. Press **Dock** to go aboard. |
-| 2 | `buy` | The player buys a good that isn't restricted here | Open **Trade** and buy something to sell in another system. Goods marked **RESTRICTED** can be seized and get you fined, so leave them for now. Other systems restrict other goods, so check again before you jump. |
-| 3 | `finance` | The Finance panel opens | Open **Finance** to see what you owe Marcus Cole, and when the next interest lands. |
-| 4 | `pick` | The panel opens for a system connected to this one by wormhole. Any jump also completes it | Open the **Star map** and press **System Info** to list the wormhole connections. Pick one. Its panel shows the fuel and days the jump costs, and warns if your cargo is restricted there. |
+| 2 | `finance` | The Finance panel opens | Open **Finance** to see what you owe Marcus Cole, and when the next interest lands. |
+| 3 | `buy` | The player buys a good that isn't restricted here | Open **Trade** and buy something to sell in another system. *(At Sol:)* Medicine is cheap here and sells for more elsewhere. *(Everywhere:)* Goods marked **RESTRICTED** can be seized and get you fined, so leave them for now. Other systems restrict other goods, so check again before you jump. |
+| 4 | `pick` | The panel opens for a system connected to this one by wormhole. Any jump also completes it | Open the **Star map** and press **System Info** to list the wormhole connections. Pick one. *(At Sol:)* Alpha Centauri and Barnard's Star both allow medicine. *(Everywhere:)* Its panel shows the fuel and days the jump costs, and warns if your cargo is restricted there. |
 | 5 | `jump` | A jump succeeds | Press **Jump to System**. If the panel says your cargo is restricted there, pick another system first: a customs fine can cost more than you have. |
 | 6 | `sell` | The player sells, or fences, goods bought in another system | Dock and sell your cargo in **Trade**. Prices differ from system to system, and that difference is your living. While you're docked, **Refuel** and check **Repairs**. |
 | 7 | `wrap_up` | The player presses Done | You know the ropes. The trophy button shows your **achievements**. The gear button opens **settings**: sound, language, jump warnings, **Instructions**, and **Replay tutorial**. |
 
 Rules:
 
+- `finance` comes before `buy` so that buying leads straight to jumping. A player who jumps as soon as `buy` completes then still has the jump and the sale counted.
+- At Sol, `buy` suggests medicine, and `pick` suggests Alpha Centauri or Barnard's Star. Of the goods allowed at Sol, medicine is the only one that reliably pays: on day 0, grain and ore lose money at all eight neighbors and tritium at five. Those two neighbors are the only ones where medicine is legal. This is a suggestion: any unrestricted good still completes `buy`, and any connected system completes `pick`. Away from Sol, both steps leave the suggestion out.
+- The step decides what completes it; where the player is decides the wording. The text never names a button the player can't get to from there. The drafts above are for the usual place. The others:
+  - `finance` and `buy` in orbit: dock first.
+  - `pick` in orbit: press **System Info**, with no mention of **Star map**, which is only on the docked screen.
+  - `jump` with no connected system's panel open: press **System Info** and pick a connected system. If the docked screen is showing, open the **Star map** first.
 - Only the current step can complete. The one exception is that a jump during `pick` completes both `pick` and `jump`.
 - Buying a restricted good doesn't complete `buy`, and the text already says why. It isn't refused.
 - The starting grain was bought at Sol, so selling it elsewhere completes `sell`.
 - Button names inside the text come from the buttons' own messages, as the briefing does with `withElements`, so the two can't drift apart.
 - The RESTRICTED mark in Trade covers only the current system. Medicine is unmarked and cheap at Sol but restricted in contested systems, which are six of Sol's eight neighbors. The system panel already lists cargo restricted at the destination, so `pick` and `jump` send the player there. This is advice only: they can still jump.
-- Where the HUD is the bar across the top (phones, and the docked screen at 1050px or less), **Dock** and **System Info** are hidden until the bar is opened. `dock` and `pick` need their own wording there: open the bar at the top first. The open bar covers the box.
+- Where the HUD is the bar across the top (phones, and the docked screen at 1050px or less), **Dock** and **System Info** are hidden until the bar is opened. Any text that names either button needs its own wording there: open the bar at the top first. The open bar covers the box.
 - On a phone, the docked screen covers the achievements and settings buttons. There, the wrap-up text and the skip notice must say they're on the star map.
 
 ### When it shows
@@ -91,7 +98,7 @@ Dialogs, narrative events, and notices appear above it. Station panels appear be
 ### Placement
 
 - **Desktop:** it must not cover the button a step asks for, and the right side holds most of them: the station's list of services, and the system panel with **Jump to System** at its foot. So it sits at the bottom center, between the HUD and that side. While a station panel is open in the center, it moves to the bottom right, because the services aren't needed then. If the window is too narrow to clear the panel, it starts shrunk. It is above panels and below dialogs, and must stay clear of the region legend, **Back to station**, and the dev-only gear.
-- **Phone:** along the bottom, above the star map's toolbar. While a full-screen panel is open, it starts shrunk to its title line, so it doesn't cover the Buy and Sell buttons.
+- **Phone:** along the bottom, above the star map's toolbar. While a full-screen panel is open, it starts shrunk to its title line, so it covers less of it. While the box shows, the docked screen and every full-screen panel, including the system panel, get extra space at the bottom equal to the box's current height, full or shrunk. Their last buttons (**Star map**, **Undock**, **Jump to System**, and the last **Sell** row) can then always scroll clear of it.
 
 ### Starting and replaying
 
@@ -126,9 +133,10 @@ Add a sentence saying where achievements and settings are. Otherwise the briefin
 
 ## Testing
 
-- **Game:** each step completes on its action and on nothing else. Cover pirates taking cargo, salvage, a restricted purchase, selling goods bought here, and a refused jump. Also cover replaying while docked, skipping, and the save round trip, including an old save and an unknown id.
-- **Interface:** a new game shows the box and not the briefing. It hides and returns around an encounter. Clicking it leaves an open panel open. Skipping shows the notice.
-- **By eye:** no step's button is covered at any size: desktop, a short window (800px high), a window under 1050px, and a phone, in English, French, and Spanish.
+- **Game:** each step completes on its action and on nothing else. Cover pirates taking cargo, salvage, a restricted purchase, selling goods bought here, and a refused jump. Also cover replaying while docked, skipping, and the save round trip, including an old save and an unknown id. Buying and then jumping without opening a system panel must count both `pick` and `jump`.
+- **Suggested trade:** medicine is legal at Sol, Alpha Centauri, and Barnard's Star, and sells for more than its Sol price on arrival at both from a day 0 start. A later price or restriction change then can't leave the advice wrong.
+- **Interface:** a new game shows the box and not the briefing. It hides and returns around an encounter. Clicking it leaves an open panel open. Skipping shows the notice. The wording follows the player: `finance` and `buy` in orbit, `pick` in orbit, and `jump` after the panel is closed.
+- **By eye:** no step's button is covered at any size: desktop, a short window (800px high), a window under 1050px, and a phone (scrolled to the end of the docked screen, Trade, and the system panel), in English, French, and Spanish.
 
 ## Calls made while writing this
 
