@@ -43,9 +43,9 @@ describe('Camera controls CSS', () => {
       resolve('src/components/styles/toggle.module.css'),
       'utf-8'
     );
-    const row = toggleCss.match(/\.toggle-row\s*\{[^}]*\}/s)?.[0];
+    const row = toggleCss.match(/:where\(\.toggle-row\)\s*\{[^}]*\}/s)?.[0];
     expect(row).toMatch(/\bgap:/);
-    const label = toggleCss.match(/\.toggle-label\s*\{[^}]*\}/s)?.[0];
+    const label = toggleCss.match(/:where\(\.toggle-label\)\s*\{[^}]*\}/s)?.[0];
     expect(label).toMatch(/min-width:\s*0/);
   });
 });
