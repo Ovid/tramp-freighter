@@ -688,3 +688,31 @@ Changed or merged:
 
 - **Merged:** Contract & Integration B F1 (88) and Spec Compliance B F1 (92) gave S1.
 - **Reclassified:** Spec Compliance B F1, from a deviation to a contract finding. The plan asks only for the test to be named in that section, and it is; the fault is where the row went.
+
+## ovid/remove-star-map-button @ 880e917e — 2026-12-23
+
+Report: `paad/code-reviews/ovid-remove-star-map-button-2026-12-23-19-03-46-880e917e.md`
+
+Rejected:
+
+- **Spec Compliance B F1 (75)**, `docs/superpowers/specs/2026-12-23-tutorial-design.md:71`, `:80-82`. Claim: the spec doesn't record that the docked `pick` text leaves out `tutorial.pickPanel`. Rejected as a documentation nit: main leaves it out too, `docs/superpowers/plans/2026-12-23-tutorial.md:28` records why, and the sentence appears as soon as Routes opens the map.
+- **Logic & Correctness B F1 (62)** and **Error Handling & Edge Cases B F1 (62)**, `tests/unit/station-screen.test.jsx:64-69` and `tests/integration/docked-star-map.integration.test.jsx:103`. Claim: "offers Undock as the only way out" checks only that no button is named "Star map", so a second button under another name would pass. Rejected as a test nit: the claim is accurate, but the test catches the button coming back, which is what it was written for, and no current behavior is wrong. Asserting that the row's buttons equal `['Undock']` is a fair optional tidy-up.
+
+Rejected in part (the rest of the finding is in the report):
+
+- **Contract & Integration A F1 (95)**, `src/features/tutorial/Tutorial.module.css:29-37`. Claim: starting the box shrunk for those steps is a fix. Rejected because Routes is still covered at 1280x630, and it does nothing about the Trade panel. See I1.
+- **Error Handling & Edge Cases A F1 (95)**, `src/features/tutorial/Tutorial.module.css:29-38`. Claim: keeping `.beside-panel` clear of the Quick Access row is a fix. Rejected because it does nothing about the Trade panel and leaves too little room in short windows. See I1.
+- **Concurrency & State A F1 (80)**, `src/App.jsx:373-375`. Claim: the `isMobile` split preserves something nothing can show, so delete it. Rejected because the colony on desktop still shows the kept panel. See S1.
+- **Contract & Integration B F1 (70)**, `src/i18n/locales/en/tutorial.js:36`. Claim: the way to the two buttons is now through the bar and Routes. Rejected as the only way, since Undock takes one tap. See S2.
+- **Contract & Integration B F1 (70)** and **Spec Compliance B F3 (66)**, tutorial spec `:80` and `:89`. Claim: the last step's text breaks these rules. Rejected because it says the buttons are on the star map, which is all `:89` asks. See S2.
+- **Spec Compliance A F2 (70)** and **Spec Compliance B F2 (70)**, `docs/plans/2026-12-22-retheme-station-design.md:139`, `:175`. Claim: these lines are stale. Rejected because they are a finished work list and a list of strings that were new then. See S4.
+
+Changed or merged:
+
+- **Merged:** Logic & Correctness A F1 (95) and F2 (90), Error Handling & Edge Cases A F1 (95), and Contract & Integration A F1 (95) gave I1.
+- **Merged:** Contract & Integration B F1 (70), Spec Compliance A F1 (68), and Spec Compliance B F3 (66) gave S2.
+- **Merged:** Contract & Integration B F3 (65) and Spec Compliance A F3 (65) gave S3.
+- **Merged:** Contract & Integration B F2 (65), Spec Compliance A F2 (70), and Spec Compliance B F2 (70) gave S4.
+- **Corrected:** Logic & Correctness A F1. Routes is clear of the box at 820 high only in English; in Spanish and French it is covered at 860. See I1.
+- **Raised:** Concurrency & State A F1, from 80 to 85, after the verifier reproduced it. See S1.
+- **Raised:** Contract & Integration B F1, from 70 to 72, after the verifier followed both paths in a browser. See S2.
