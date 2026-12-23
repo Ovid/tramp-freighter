@@ -72,6 +72,12 @@
     border-radius: 0;
     background-color: var(--bg-panel);
     padding-top: var(--panel-padding, 20px);
+    /* The last button scrolls clear of the phone's home indicator, and of
+       the tutorial's box while it shows */
+    padding-bottom: calc(
+      var(--panel-padding, 20px) + var(--safe-bottom, 0px) +
+        var(--tutorial-height, 0px)
+    );
     overflow-y: auto;
     z-index: var(--z-fullscreen-mobile);
   }

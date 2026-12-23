@@ -1,18 +1,27 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { useMobile } from '@context/MobileContext';
 import { useNotificationContext } from '@context/NotificationContext';
-import { SOL_SYSTEM_ID, TUTORIAL_MEDICINE_SYSTEM_IDS, TUTORIAL_STEPS } from '@game/constants/game.js';
+import {
+  SOL_SYSTEM_ID,
+  TUTORIAL_MEDICINE_SYSTEM_IDS,
+  TUTORIAL_STEPS,
+} from '@game/constants/game.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';
 import { starName } from '@game/utils/display-names.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
+import { useMediaQuery } from '@hooks/useMediaQuery.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
 import buttonStyles from '@components/styles/button.module.css';
-import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
+import {
+  NOTIFICATION_CONFIG,
+  STATION_COMPACT_BREAKPOINT_PX,
+  TUTORIAL_PANEL_ROOM_BREAKPOINT_PX,
+} from '@components/ui-config.js';
 
 import { tutorialMessages } from './tutorialText.js';
 
@@ -40,6 +49,9 @@ const NAMED_BUTTONS = {
   replay: 'tutorial.replay',
 };
 
+const NO_ROOM_BY_STATION_PANEL = `(max-width: ${TUTORIAL_PANEL_ROOM_BREAKPOINT_PX - 1}px)`;
+const NO_ROOM_BY_SYSTEM_PANEL = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
+
 // The button that had focus is about to go, which would drop keyboard users
 // to <body>
 const focusMain = () => document.getElementById('main-content')?.focus();
@@ -54,8 +66,9 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  *   map opened from it
  * @param {number|null} props.viewingSystemId - Whose system panel is on
  *   screen
+ * @param {boolean} props.stationPanelOpen
  */
-export function Tutorial({ atStation, viewingSystemId }) {
+export function Tutorial({ atStation, viewingSystemId, stationPanelOpen }) {
   const game = useGame();
   const t = useT();
   const { isMobile } = useMobile();
@@ -63,10 +76,43 @@ export function Tutorial({ atStation, viewingSystemId }) {
   const { tutorialStep } = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   useGameEvents(JUMPING_EVENTS);
-  const [shrunk, setShrunk] = useState(false);
+  const noRoomByStationPanel = useMediaQuery(NO_ROOM_BY_STATION_PANEL);
+  const noRoomBySystemPanel = useMediaQuery(NO_ROOM_BY_SYSTEM_PANEL);
+  // A phone is narrower than both
+  const crowded =
+    (stationPanelOpen && noRoomByStationPanel) ||
+    (viewingSystemId !== null && noRoomBySystemPanel);
+  const [shrunk, setShrunk] = useState(crowded);
+  // The player's own choice lasts until the room around the box changes
+  const [prevCrowded, setPrevCrowded] = useState(crowded);
+  if (crowded !== prevCrowded) {
+    setPrevCrowded(crowded);
+    setShrunk(crowded);
+  }
 
-  if (!tutorialStep) return null;
-  if (game.isJumping()) return null;
+  const shown = tutorialStep !== null && !game.isJumping();
+  const boxRef = useRef(/** @type {HTMLElement|null} */ (null));
+  // On a phone the full-screen panels leave this much room at their foot, so
+  // their last button scrolls clear of the box
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!shown || !box) return;
+    const rootStyle = document.documentElement.style;
+    const measure = () =>
+      rootStyle.setProperty('--tutorial-height', `${box.offsetHeight}px`);
+    measure();
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(measure);
+    observer?.observe(box);
+    return () => {
+      observer?.disconnect();
+      rootStyle.removeProperty('--tutorial-height');
+    };
+  }, [shown]);
+
+  if (!shown) return null;
 
   /** @type {'current'|'connected'|'other'|null} */
   let panel = null;
@@ -97,9 +143,7 @@ export function Tutorial({ atStation, viewingSystemId }) {
     game.skipTutorial();
     notifications?.showInfo(
       // On a phone the docked screen covers both buttons
-      t(
-        atStation && isMobile ? 'tutorial.skippedOnMap' : 'tutorial.skipped'
-      ),
+      t(atStation && isMobile ? 'tutorial.skippedOnMap' : 'tutorial.skipped'),
       NOTIFICATION_CONFIG.TUTORIAL_SKIPPED_DURATION
     );
   };
@@ -112,7 +156,16 @@ export function Tutorial({ atStation, viewingSystemId }) {
 
   return (
     <section
-      className={styles.tutorial}
+      ref={boxRef}
+      className={[
+        styles.tutorial,
+        atStation && styles.atStation,
+        stationPanelOpen && styles.besidePanel,
+        // A phone's system panel fills the screen, toolbar included
+        viewingSystemId === null && styles.onMap,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-label={t('tutorial.title')}
       data-tutorial
     >
@@ -135,8 +188,10 @@ export function Tutorial({ atStation, viewingSystemId }) {
         </h2>
         {!shrunk &&
           keys.map((key) => (
-          <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
-        ))}
+            <p key={key}>
+              {withElements(t, key, buttonNames, { first, second })}
+            </p>
+          ))}
       </div>
       {!shrunk && (
         <div className={styles.actions}>

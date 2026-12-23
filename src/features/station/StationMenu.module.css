@@ -155,12 +155,10 @@
 }
 
 /* Breakpoint: 600px matches --breakpoint-mobile. Full-screen comes from
-   fullscreen-mobile; the bottom padding keeps the last button clear of
-   the phone's home indicator. */
+   fullscreen-mobile. */
 @media (max-width: 600px) {
   .station-interface {
     /* fullscreen-mobile paints this; the rows are --bg-surface */
     --bg-panel: var(--bg-page);
-    padding-bottom: calc(20px + var(--safe-bottom, 0px));
   }
 }

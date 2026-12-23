@@ -61,6 +61,10 @@ export const MOBILE_BREAKPOINT_PX = 600;
 // the 1050px query in StationMenu.module.css
 export const STATION_COMPACT_BREAKPOINT_PX = 1050;
 
+// Narrower than this, the widest station panel leaves no room beside it for
+// the tutorial's box
+export const TUTORIAL_PANEL_ROOM_BREAKPOINT_PX = 1440;
+
 // Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
 // below LOW_LIFE_SUPPORT life support reads "emergency protocols"
 export const COMBAT_DISPLAY_THRESHOLDS = {

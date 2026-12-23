@@ -741,6 +741,7 @@ export default function App({ devMode = false }) {
                       <ErrorBoundary onClose={() => game.skipTutorial()}>
                         <Tutorial
                           atStation={stationCovers}
+                          stationPanelOpen={activePanel !== null}
                           viewingSystemId={
                             showSystemPanel ? viewingSystemId : null
                           }

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// The station menu takes its phone layout from the shared full-screen rule
-// and adds only the safe-area padding at the bottom
+// The station menu takes its phone layout from the shared full-screen rule,
+// the safe-area padding at the bottom included
 describe('Station menu mobile styles', () => {
   const station = readFileSync(
     resolve('src/features/station/StationMenu.module.css'),
@@ -33,8 +33,8 @@ describe('Station menu mobile styles', () => {
   });
 
   it('keeps its last button clear of the home indicator', () => {
-    expect(station).toMatch(
-      /@media\s*\(max-width:\s*600px\)\s*\{\s*\.station-interface\s*\{[^}]*padding-bottom:\s*calc\(20px \+ var\(--safe-bottom/s
+    expect(panel).toMatch(
+      /\.fullscreen-mobile\.fullscreen-mobile\s*\{[^}]*padding-bottom:[^;]*var\(--safe-bottom/
     );
   });
 });
