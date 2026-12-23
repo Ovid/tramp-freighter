@@ -182,7 +182,7 @@
   padding-bottom: 5px;
 }
 
-/* Numbered Choice List. The gap is the one distress-call.css's
+/* Choice List. The gap is the one distress-call.css's
    .choices-list used to give this list, which won over a 10px gap here. */
 .choices-list {
   display: flex;

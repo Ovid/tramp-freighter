@@ -19,7 +19,7 @@ import styles from './DialoguePanel.module.css';
 /**
  * DialoguePanel - React component for NPC dialogue interactions
  *
- * Displays NPC information, dialogue text, and numbered choice list.
+ * Displays NPC information, dialogue text, and the list of choices.
  * Handles choice selection and dialogue advancement through the Bridge Pattern.
  * Uses GameCoordinator as single source of truth for dialogue state.
  *
