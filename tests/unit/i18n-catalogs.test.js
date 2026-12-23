@@ -83,9 +83,11 @@ describe('catalogs', () => {
   });
 
   it('has a folder for every language, and no other', () => {
-    expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(
-      readdirSync('src/i18n/locales').sort()
-    );
+    // Finder leaves .DS_Store files that git ignores
+    const folders = readdirSync('src/i18n/locales', { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(folders.sort());
   });
 
   describe.each(Object.entries(TRANSLATIONS))('%s', (lang, catalog) => {
@@ -108,7 +110,9 @@ describe('catalogs', () => {
       const dir = `src/i18n/locales/${lang}`;
       const type = `/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst ${lang.toUpperCase().replaceAll('-', '_')} = {`;
       const untyped = readdirSync(dir).filter(
-        (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
+        (file) =>
+          file.endsWith('.js') &&
+          !readFileSync(join(dir, file), 'utf8').includes(type)
       );
       expect(untyped).toEqual([]);
     });
