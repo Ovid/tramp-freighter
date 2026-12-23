@@ -341,12 +341,17 @@ export interface AchievementRecord {
   unlockedOnDay: number;
 }
 
+export type TutorialStepId =
+  (typeof import('@game/constants/game.js').TUTORIAL_STEPS)[number];
+
 export interface Preferences {
   jumpWarningsEnabled: boolean;
   /** Degrees per second; null until the player picks one */
   autoRotationSpeed: number | null;
   restrictedExplained: boolean;
   regionsVisible: boolean;
+  /** Null while the tutorial isn't running */
+  tutorialStep: TutorialStepId | null;
 }
 
 export interface GameState {

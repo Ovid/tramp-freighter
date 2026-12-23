@@ -1,8 +1,33 @@
+.ship-naming-content {
+  overflow-y: auto;
+  /* Room for a focused button's outline, which the scroll box would clip */
+  padding: 4px 4px 0;
+  /* A focused field or suggestion stops above Confirm */
+  scroll-padding-bottom: 72px;
+}
+
+/* In sight however long the text and suggestions above scroll */
+.ship-naming-actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: 0;
+  padding-block: 8px 4px;
+  background-color: var(--bg-panel);
+}
+
+.story {
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-normal);
+  margin: 0;
+  line-height: 1.5;
+}
+
 .modal-description {
   color: var(--color-muted);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
-  margin: 0 0 var(--section-gap) 0;
+  margin: 0;
   text-align: center;
   line-height: 1.5;
 }
@@ -39,9 +64,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  overflow-y: auto;
-  /* Room for a focused button's outline, which the scroll box would clip */
-  padding: 4px;
 }
 
 .suggestions-label {
@@ -82,15 +104,20 @@
   outline-offset: 2px;
 }
 
-/* Too short to scroll the suggestions alone: scroll the whole dialog */
-@media (max-height: 500px) {
+/* The story and the name field in sight together on a small screen.
+   Breakpoint: 600px matches --breakpoint-mobile */
+@media (max-width: 600px), (max-height: 700px) {
   .ship-naming-content {
-    overflow-y: auto;
-    /* Room for a focused button's outline, which the scroll box would clip */
-    padding: 4px;
+    gap: 10px;
   }
 
-  .ship-name-suggestions {
-    overflow-y: visible;
+  .ship-naming-content h2 {
+    margin: 0;
+  }
+
+  .story,
+  .modal-description {
+    font-size: var(--font-size-small);
+    line-height: 1.4;
   }
 }

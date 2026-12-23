@@ -44,6 +44,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
               ),
               parts: <strong>{t('instructions.goal.parts')}</strong>,
               medicine: <strong>{t('instructions.goal.medicine')}</strong>,
+              restricted: <strong>{t('trade.panel.restricted')}</strong>,
               manifest: <strong>{t('station.menu.cargoManifest')}</strong>,
             })}
           </p>
@@ -54,6 +55,16 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           <p>
             {withElements(t, 'instructions.navigation.travel', {
               systemInfo: <strong>{t('hud.quickAccess.systemInfo')}</strong>,
+            })}
+          </p>
+          <p>
+            {withElements(t, 'instructions.navigation.buttons', {
+              achievements: (
+                <strong>{t('navigation.cameraControls.achievements')}</strong>
+              ),
+              settings: (
+                <strong>{t('navigation.cameraControls.settings')}</strong>
+              ),
             })}
           </p>
         </section>

@@ -25,6 +25,7 @@ export const NOTIFICATION_CONFIG = {
   DEFAULT_ERROR_DURATION: 3000, // milliseconds
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
   RUMOR_ALERT_DURATION: 3000, // milliseconds
+  TUTORIAL_SKIPPED_DURATION: 8000, // milliseconds: two sentences, and the only time they show
   ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
 
@@ -59,6 +60,14 @@ export const MOBILE_BREAKPOINT_PX = 600;
 // Below this the docked screen has no room for the HUD's column; matches
 // the 1050px query in StationMenu.module.css
 export const STATION_COMPACT_BREAKPOINT_PX = 1050;
+
+// Narrower than this, the widest station panel leaves no room beside it for
+// the tutorial's box
+export const TUTORIAL_PANEL_ROOM_BREAKPOINT_PX = 1440;
+
+// At this height or less, such as a phone on its side, the tutorial's open box
+// leaves no room to scroll the buttons it names into view
+export const TUTORIAL_SHORT_WINDOW_PX = 500;
 
 // Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
 // below LOW_LIFE_SUPPORT life support reads "emergency protocols"

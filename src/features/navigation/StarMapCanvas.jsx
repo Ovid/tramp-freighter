@@ -69,6 +69,7 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {(systemId: number) => void} [onSystemSelected]
  * @property {() => void} [onSystemDeselected]
  * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
+ * @property {() => void} [onTutorialReplayed]
  * @property {boolean} [hidden] - Covered by the docked screen: not shown, and no frames drawn
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
@@ -659,6 +660,7 @@ export const StarMapCanvas = forwardRef(
           onZoomOut={handleZoomOut}
           onToggleBoundary={handleToggleBoundary}
           onToggleRegions={handleToggleRegions}
+          onTutorialReplayed={props.onTutorialReplayed}
           overStation={props.hidden}
         />
       </>

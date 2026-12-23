@@ -12,13 +12,15 @@ export default {
     'Clear your debt and the sector may have {more}.',
   'instructions.goal.clearDebtMore': 'more to offer than you expect',
   'instructions.goal.cargo':
-    "Your hold has 20 units of grain — enough to start, but raw commodities like grain and ore have thin margins. The real money is in manufactured goods: {electronics}, {parts}, {medicine}. Your {manifest} will show you what you're hauling.",
+    "Your hold has 20 units of grain — enough to start, but raw commodities like grain and ore have thin margins. The real money is in manufactured goods: {electronics}, {parts}, {medicine}. Some goods are restricted in some systems, and customs can seize them and fine you more than you have, so look for the {restricted} mark before you buy and check the system panel before you jump. Your {manifest} will show you what you're hauling.",
   'instructions.goal.electronics': 'electronics',
   'instructions.goal.parts': 'parts',
   'instructions.goal.medicine': 'medicine',
   'instructions.navigation.heading': 'Navigation',
   'instructions.navigation.travel':
     "The starmap shows 135 real stars in 99 systems, connected by wormhole lanes. To travel, click the {systemInfo} button in the Quick Access panel to view a system's details, wormhole connections, and the option to jump there. Every jump costs fuel and advances time.",
+  'instructions.navigation.buttons':
+    'The trophy button shows your {achievements}. The gear button opens {settings}.',
   'instructions.ship.heading': 'Your Ship',
   'instructions.ship.defaultName': 'Your ship',
   'instructions.ship.quirks':

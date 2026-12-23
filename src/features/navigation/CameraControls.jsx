@@ -30,12 +30,16 @@ import { RotationSpeedSlider } from './RotationSpeedSlider';
 import styles from './CameraControls.module.css';
 
 /**
+ * Achievements, settings, and the map's own controls. Without cameraState
+ * there is no working map, and what only a map can do is left out.
+ *
  * @param {object} props
- * @param {{boundaryVisible: boolean, regionsVisible: boolean}} props.cameraState
- * @param {() => void} props.onZoomIn
- * @param {() => void} props.onZoomOut
- * @param {() => void} props.onToggleBoundary
- * @param {() => void} props.onToggleRegions
+ * @param {{boundaryVisible: boolean, regionsVisible: boolean}} [props.cameraState]
+ * @param {() => void} [props.onZoomIn]
+ * @param {() => void} [props.onZoomOut]
+ * @param {() => void} [props.onToggleBoundary]
+ * @param {() => void} [props.onToggleRegions]
+ * @param {() => void} [props.onTutorialReplayed]
  * @param {boolean} [props.overStation] - The docked screen covers the map
  */
 export function CameraControls({
@@ -44,6 +48,7 @@ export function CameraControls({
   onZoomOut,
   onToggleBoundary,
   onToggleRegions,
+  onTutorialReplayed,
   overStation = false,
 }) {
   const game = useGame();
@@ -100,6 +105,16 @@ export function CameraControls({
   const collapseSettings = useCallback(() => setIsExpanded(false), []);
   useClickOutside(controlsRef, collapseSettings, isExpanded && !isMobile);
 
+  // In the colony there is nothing to trade
+  const canReplayTutorial = !game.getNarrativeFlags().post_credits;
+  const replayTutorial = () => {
+    game.startTutorial();
+    onTutorialReplayed?.();
+    setIsExpanded(false);
+    // The menu takes this button with it, which would drop focus to <body>
+    document.getElementById('main-content')?.focus();
+  };
+
   const toggleExpanded = () => {
     setIsExpanded(!isExpanded);
   };
@@ -132,12 +147,16 @@ export function CameraControls({
             onFindStar={findStar}
             starOptions={starOptions}
             rotationSpeed={autoRotationSpeed}
-            onRotationSpeedChange={setAutoRotationSpeed}
+            onRotationSpeedChange={
+              cameraState ? setAutoRotationSpeed : undefined
+            }
             toggles={{
               showAntimatter: antimatter,
               showJumpWarnings: jumpWarningsEnabled,
-              showBoundary: cameraState.boundaryVisible,
-              showRegions: cameraState.regionsVisible,
+              ...(cameraState && {
+                showBoundary: cameraState.boundaryVisible,
+                showRegions: cameraState.regionsVisible,
+              }),
             }}
             onToggle={(key) => {
               /** @type {Record<string, (() => void) | undefined>} */
@@ -150,6 +169,7 @@ export function CameraControls({
               handlers[key]?.();
             }}
             onShowInstructions={() => setShowInstructions(true)}
+            onReplayTutorial={canReplayTutorial ? replayTutorial : undefined}
             onShowSound={() => setShowSound(true)}
             onShowAchievements={() => setShowAchievements(true)}
           />
@@ -205,46 +225,48 @@ export function CameraControls({
           </div>
 
           <div className={styles.settingsList}>
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.starRotation')}
-              </span>
-              <RotationSpeedSlider
-                className={styles.settingsRangeInput}
-                value={autoRotationSpeed}
-                onChange={setAutoRotationSpeed}
-              />
-            </label>
+            {cameraState && (
+              <>
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.starRotation')}
+                  </span>
+                  <RotationSpeedSlider
+                    className={styles.settingsRangeInput}
+                    value={autoRotationSpeed}
+                    onChange={setAutoRotationSpeed}
+                  />
+                </label>
 
-            {/* Toggle switches */}
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.boundary')}
+                  </span>
+                  <input
+                    type="checkbox"
+                    className={toggleStyles.toggleInput}
+                    checked={cameraState.boundaryVisible}
+                    onChange={onToggleBoundary}
+                    aria-label={t('navigation.cameraControls.boundary')}
+                  />
+                  <span className={toggleStyles.toggleSlider} />
+                </label>
 
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.boundary')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={cameraState.boundaryVisible}
-                onChange={onToggleBoundary}
-                aria-label={t('navigation.cameraControls.boundary')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
-
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.regions')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={cameraState.regionsVisible}
-                onChange={onToggleRegions}
-                aria-label={t('navigation.cameraControls.regions')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
+                <label className={toggleStyles.toggleRow}>
+                  <span className={toggleStyles.toggleLabel}>
+                    {t('navigation.cameraControls.regions')}
+                  </span>
+                  <input
+                    type="checkbox"
+                    className={toggleStyles.toggleInput}
+                    checked={cameraState.regionsVisible}
+                    onChange={onToggleRegions}
+                    aria-label={t('navigation.cameraControls.regions')}
+                  />
+                  <span className={toggleStyles.toggleSlider} />
+                </label>
+              </>
+            )}
 
             <label className={toggleStyles.toggleRow}>
               <span className={toggleStyles.toggleLabel}>
@@ -292,18 +314,33 @@ export function CameraControls({
             <div className={styles.settingsDivider} />
 
             {/* Action buttons */}
-            <button className={styles.settingsActionBtn} onClick={onZoomIn}>
-              {t('navigation.cameraControls.zoomIn')}
-            </button>
-            <button className={styles.settingsActionBtn} onClick={onZoomOut}>
-              {t('navigation.cameraControls.zoomOut')}
-            </button>
+            {cameraState && (
+              <>
+                <button className={styles.settingsActionBtn} onClick={onZoomIn}>
+                  {t('navigation.cameraControls.zoomIn')}
+                </button>
+                <button
+                  className={styles.settingsActionBtn}
+                  onClick={onZoomOut}
+                >
+                  {t('navigation.cameraControls.zoomOut')}
+                </button>
+              </>
+            )}
             <button
               className={styles.settingsActionBtn}
               onClick={() => setShowInstructions(true)}
             >
               {t('navigation.cameraControls.instructions')}
             </button>
+            {canReplayTutorial && (
+              <button
+                className={styles.settingsActionBtn}
+                onClick={replayTutorial}
+              >
+                {t('tutorial.replay')}
+              </button>
+            )}
             <button
               className={styles.settingsActionBtn}
               onClick={() => setShowSound(true)}

@@ -30,6 +30,8 @@ export function useClickOutside(ref, onClose, enabled = true) {
       if (target.closest('#camera-controls')) return;
       if (target.closest('#dev-admin-btn')) return;
       if (target.closest('[data-modal-overlay]')) return;
+      // The tutorial explains the panel it sits beside
+      if (target.closest('[data-tutorial]')) return;
       // Dismissing a toast shouldn't close the panel it floats over
       if (target.closest('[data-notifications]')) return;
       // aria-modal dialogs with no modal overlay or [data-panel] ancestor

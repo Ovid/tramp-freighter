@@ -595,3 +595,26 @@ Changed or merged:
 - **Corrected:** Error Handling A F1 (70), `src/sound/jump-sound.js:17-23`. It said up to 4 s could remain before the thump after hiding during travel. At most 3 s can. See S1.
 - **Corrected:** Contract & Integration A F1 (62), `src/sound/index.js:116-123`. Calling `engine.unlock()` before `engine.play()` would do nothing in the failing case, and fewer browsers are affected than it said. See S2.
 - **Corrected:** Concurrency & State A F1 (70), `src/sound/sound-settings.js:69-78`. Merging into the stored value on write loses the session's choices when storage is unavailable. The report uses its alternative, a `storage` listener. See S3.
+
+## ovid/tutorial @ dcadd4b4 — 2026-12-23
+
+Report: `paad/code-reviews/ovid-tutorial-2026-12-23-10-58-14-dcadd4b4.md`
+
+Rejected:
+
+- **Spec Compliance A F1 (62)**, `tutorial.skipped` and `tutorial.skippedOnMap` (`src/i18n/locales/en/tutorial.js:38` and `:40`, `es/tutorial.js:42` and `:44`, `fr/tutorial.js:42` and `:44`). Claim: the skip notice writes "achievements", "settings", and "star map" as plain words, though the spec says button names come from the buttons' own messages. Rejected because the text matches the plan's English draft word for word, and the spec's rule is in the list about step text. The wording is correct in all three languages, so the only risk is a future rename.
+- **Spec Compliance A F2 (60)**, `docs/adding-a-language.md:143`. Claim: the guide's play-through list doesn't mention the tutorial. Rejected because the plan asks for a guide update only if something in it became wrong, and nothing did. Anyone following the list starts a new game, where the tutorial appears by itself.
+- **Language (es) F1 (60)**, `tutorial.buyMedicine` (`src/i18n/locales/es/tutorial.js:23`). Claim: "se venden a mejor precio" can be read as "cheaper". Rejected because the current translation is also correct. The paragraph before it says to buy something to sell in another system, so the seller's reading is the natural one.
+
+Changed or merged:
+
+- **Merged:** Logic & Correctness B F1 (90), Error Handling B F1 (93), Contract & Integration B F1 (92), and Concurrency & State B F1 (92) gave I1.
+- **Merged:** Contract & Integration A F2 (80), Contract & Integration B F3 (70), and Spec Compliance B F7 (68) gave S9.
+- **Merged:** Logic & Correctness A F1 (85) and Spec Compliance A F3 (65) gave S11.
+- **Split:** Spec Compliance B F5 (66) is OOSA2, and the bug it describes is credited in I3 with Contract & Integration B F2 (85).
+- **Corrected:** Spec Compliance B F5 said a mouse click on the HUD bar closes the settings menu first. It doesn't, because `useClickOutside` ignores `[data-mobile-hud]`. See I3.
+- **Corrected:** Contract & Integration B F2 suggested limiting the raised layer to a running tutorial. That isn't enough by itself. See I3.
+- **Corrected:** Concurrency & State A F1 (76) said the box returns showing its trading step. It shows whichever step was unfinished. See S1.
+- **Corrected:** Concurrency & State B F3 (72) applies only to a replay during a running tutorial. See S5.
+- **Corrected:** Error Handling B F2 (68). Losing the instructions is a regression only for the one showing at the start of a new game. See S2.
+- **Corrected:** Spec Compliance B F3 (72). A phone player does see the medicine advice while docked. See S7.

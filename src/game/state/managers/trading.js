@@ -188,6 +188,10 @@ export class TradingManager extends BaseManager {
     // Persist immediately - trade transactions modify credits and cargo
     this.capabilities.markDirty();
 
+    this.capabilities.emit(EVENT_NAMES.GOOD_BOUGHT, {
+      restricted: this.isGoodRestricted(goodType, currentSystemId),
+    });
+
     return { success: true };
   }
 
@@ -389,6 +393,7 @@ export class TradingManager extends BaseManager {
   _completeSale(stackIndex, quantity, unitPrice) {
     const cargo = this.capabilities.getShipCargo();
     const stack = this._stackAt(stackIndex);
+    const imported = this._isImportedStack(stack);
 
     const totalRevenue = quantity * unitPrice;
     const profitMargin = unitPrice - stack.buyPrice;
@@ -418,6 +423,8 @@ export class TradingManager extends BaseManager {
 
     // Persist immediately - trade transactions modify credits and cargo
     this.capabilities.markDirty();
+
+    this.capabilities.emit(EVENT_NAMES.GOOD_SOLD, { imported });
 
     return {
       success: true,

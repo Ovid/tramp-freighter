@@ -12,13 +12,15 @@ const ES = {
     'Salda tu deuda y puede que el sector tenga {more}.',
   'instructions.goal.clearDebtMore': 'más que ofrecer de lo que esperas',
   'instructions.goal.cargo':
-    'Tu bodega lleva 20 unidades de grano: suficiente para empezar, pero las materias primas como el grano y el mineral dejan poco margen. El dinero de verdad está en los productos manufacturados: {electronics}, {parts}, {medicine}. Tu {manifest} te mostrará lo que transportas.',
+    'Tu bodega lleva 20 unidades de grano: suficiente para empezar, pero las materias primas como el grano y el mineral dejan poco margen. El dinero de verdad está en los productos manufacturados: {electronics}, {parts}, {medicine}. Algunos sistemas restringen ciertas mercancías, y la aduana puede confiscarlas y multarte con más de lo que tienes, así que busca la marca {restricted} antes de comprar y revisa el panel del sistema antes de saltar. Tu {manifest} te mostrará lo que transportas.',
   'instructions.goal.electronics': 'electrónica',
   'instructions.goal.parts': 'repuestos',
   'instructions.goal.medicine': 'medicamentos',
   'instructions.navigation.heading': 'Navegación',
   'instructions.navigation.travel':
     'El mapa estelar muestra 135 estrellas reales en 99 sistemas, conectados por agujeros de gusano. Para viajar, pulsa el botón {systemInfo} del panel de acceso rápido: verás los detalles del sistema, sus conexiones por agujero de gusano y la opción de saltar a él. Cada salto gasta combustible y hace avanzar el tiempo.',
+  'instructions.navigation.buttons':
+    'El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}.',
   'instructions.ship.heading': 'Tu nave',
   'instructions.ship.defaultName': 'Tu nave',
   'instructions.ship.quirks':

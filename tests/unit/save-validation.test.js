@@ -472,6 +472,7 @@ describe('State Validators Module', () => {
         autoRotationSpeed: null,
         restrictedExplained: false,
         regionsVisible: true,
+        tutorialStep: null,
       });
     });
 

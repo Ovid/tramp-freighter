@@ -49,6 +49,8 @@ const ES = {
   'title.shipNaming.suggestion.stardust_runner': 'Polvo de Estrellas',
   'title.shipNaming.suggestion.cosmic_drifter': 'Deriva Cósmica',
   'title.shipNaming.title': 'Ponle nombre a tu nave',
+  'title.shipNaming.story':
+    'Llevas años transportando carga, y el cansancio pesa. Solo quieres créditos suficientes para retirarte a un lugar tranquilo. Pero tu nave es vieja y le debes {debt} a Marcus Cole. Los intereses corren.',
   'title.shipNaming.description': '¿Cómo se llamará tu nave?',
   'title.shipNaming.placeholder': 'Escribe un nombre…',
   'title.shipNaming.inputLabel': 'Nombre de la nave',

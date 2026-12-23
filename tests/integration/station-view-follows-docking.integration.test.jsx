@@ -26,7 +26,7 @@ async function startInOrbit(game) {
     target: { value: 'Persephone' },
   });
   fireEvent.click(within(dialog).getByText('Confirm'));
-  fireEvent.click(await screen.findByLabelText('Close modal'));
+  fireEvent.click(await screen.findByText('Skip tutorial'));
 }
 
 describe('the station view', () => {

@@ -688,6 +688,10 @@ function isValidPreferences(preferences) {
     isOptional(
       preferences.autoRotationSpeed,
       (value) => value === null || isNumber(value)
+    ) &&
+    isOptional(
+      preferences.tutorialStep,
+      (value) => value === null || typeof value === 'string'
     )
   );
 }

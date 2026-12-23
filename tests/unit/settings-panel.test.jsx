@@ -121,4 +121,56 @@ describe('Settings Panel', () => {
     fireEvent.mouseDown(screen.getByText('Settings'));
     expect(screen.getByText('Settings')).toBeTruthy();
   });
+
+  describe.each([
+    ['desktop', false, 'Toggle settings'],
+    ['a phone', true, 'Settings'],
+  ])('Replay tutorial on %s', (_name, isMobile, gear) => {
+    const openSettings = () => {
+      rtlRender(
+        <main id="main-content" tabIndex={-1}>
+          <CameraControls {...defaultProps} />
+        </main>,
+        { wrapper: createWrapper(game, { isMobile, starmap: noopStarmap }) }
+      );
+      fireEvent.click(screen.getByRole('button', { name: gear }));
+    };
+    const replay = () =>
+      screen.queryByRole('button', { name: 'Replay tutorial' });
+
+    it.each([
+      ['docked', () => {}, 'finance'],
+      ['in orbit', () => game.undock(), 'dock'],
+    ])('%s: starts it and closes the menu', (_where, move, step) => {
+      move();
+      openSettings();
+      expect(replay().previousElementSibling).toHaveTextContent('Instructions');
+      replay().focus();
+      fireEvent.click(replay());
+
+      expect(game.getPreference('tutorialStep')).toBe(step);
+      expect(screen.queryByText('Antimatter')).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole('main'));
+    });
+
+    it('is not offered after the credits', () => {
+      game.setNarrativeFlag('post_credits');
+      openSettings();
+      expect(screen.getByText('Instructions')).toBeTruthy();
+      expect(replay()).toBeNull();
+    });
+  });
+
+  it('a phone with no working map keeps only what needs none', () => {
+    rtlRender(<CameraControls />, {
+      wrapper: createWrapper(game, { isMobile: true, starmap: noopStarmap }),
+    });
+    expect(screen.queryByRole('button', { name: /zoom/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByText('Star Rotation')).toBeNull();
+    expect(screen.queryByText('Boundary')).toBeNull();
+    expect(screen.queryByText('Regions')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Instructions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Achievements' })).toBeTruthy();
+  });
 });

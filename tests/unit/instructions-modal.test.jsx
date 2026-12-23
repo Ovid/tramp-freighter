@@ -45,6 +45,20 @@ describe('InstructionsModal', () => {
     expect(screen.getByText(/Ship Status/)).toBeInTheDocument();
   });
 
+  it('warns about restricted goods where it recommends what to trade', () => {
+    render(<InstructionsModal isOpen={true} onClose={() => {}} />);
+    expect(
+      screen.getByText(/The real money is in manufactured goods/)
+    ).toHaveTextContent('look for the RESTRICTED mark before you buy');
+  });
+
+  it('says where achievements and settings are', () => {
+    render(<InstructionsModal isOpen={true} onClose={() => {}} />);
+    expect(screen.getByText(/The trophy button shows your/)).toHaveTextContent(
+      'The trophy button shows your Achievements. The gear button opens Settings.'
+    );
+  });
+
   // A flex row keeps the text in a column beside the art, which leaves the
   // space under the art empty in a narrow modal
   it('floats the ship art so the text wraps around it', () => {

@@ -100,6 +100,8 @@
   /* Z-Index Layers */
   --z-modal: 1100;
   --z-panel: 300;
+  /* The tutorial explains the panel it sits beside */
+  --z-tutorial: 310;
   --z-hud: 200;
   --z-background: 1;
   --z-system-panel: 150;
@@ -119,6 +121,10 @@
      itself: a doubled selector would tie with that rule and lose on load
      order. */
   --z-fullscreen-mobile: var(--z-panel-fullscreen);
+  /* On a phone, and beside the docked screen's HUD bar, the tutorial goes
+     under the bar. On a phone's map it goes under the toolbar's popover too. */
+  --z-tutorial-under-bar: 25;
+  --z-tutorial-on-map: 5;
   --z-hud-collapsed: 30;
   --z-hud-expanded: 40;
 

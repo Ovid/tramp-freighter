@@ -248,6 +248,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | TimeManager | The day counter and each new day's work | `time.js` |
 | EventEngineManager | Narrative event flags, cooldowns, triggers, and the saved queue of narrative events waiting to be seen | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
+| TutorialManager | Which first-run tutorial step is current and what completes it | `tutorial.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
 | InitializationManager | New-game and load-game initialization | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
@@ -276,7 +277,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 | TimeManager | `player.daysElapsed` (and runs each new day's work) |
 | EventEngineManager | `world.narrativeEvents.*` (flags, fired, cooldowns) |
 | DialogueManager | `dialogue.*` |
-| Coordinator | `meta.*`, `preferences.*` |
+| Coordinator | `meta.*`, `preferences.*` (TutorialManager sets `preferences.tutorialStep` through `setPreference`) |
 
 Shared top-level keys:
 
@@ -383,16 +384,19 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 | Token | Value | Purpose |
 |---|---|---|
 | `--z-background` | 1 | Starmap canvas |
+| `--z-tutorial-on-map` | 5 | The tutorial's box on a phone's map, under the toolbar's popover |
 | `--z-camera-toolbar` | 10 | Mobile camera/zoom toolbar |
 | `--z-panel-fullscreen` | 20 | Mobile full-screen panels (trade, repair, etc.) |
 | `--z-fullscreen-mobile` | `var(--z-panel-fullscreen)` | What the shared full-screen rule uses; modal panels (danger warning, negotiation, pirate encounter) set it to `--z-modal` so they stay above the System Panel |
+| `--z-tutorial-under-bar` | 25 | The tutorial's box where the HUD is a bar: phones, and the docked screen at 1050px or less |
 | `--z-hud-collapsed` | 30 | Collapsed mobile HUD |
 | `--z-hud-expanded` | 40 | Expanded mobile HUD with quick-access buttons |
 | `--z-system-panel` | 150 | Desktop system info panel |
 | `--z-station` | 180 | Docked screen above 1050px: over the map and its system panel, under the HUD |
 | `--z-hud` | 200 | Desktop HUD |
-| `--z-camera-controls` | 210 | Desktop camera controls |
+| `--z-camera-controls` | 210 | Desktop camera controls. With settings open they go to `--z-tutorial` + 1, over the tutorial and station panels. On the docked screen at 1050px or less they drop to `--z-hud-collapsed`, and with settings open only while the HUD bar is expanded |
 | `--z-panel` | 300 | Desktop panels |
+| `--z-tutorial` | 310 | The tutorial's box, over the panel it explains |
 | `--z-title-screen` | 1000 | Title screen |
 | `--z-modal` | 1100 | Modals and encounter overlays |
 | `--z-notification` | 9999 | Notifications, above any modal |
@@ -456,6 +460,7 @@ project-root/
 │   ├── features/                 # Feature modules (component + utils co-located)
 │   │   ├── achievements/         # Achievement tracking and display
 │   │   ├── cargo/                # Cargo manifest panel
+│   │   ├── cargo-storage/        # Cargo storage picker
 │   │   ├── danger/               # Encounter UI (combat, negotiation, inspection, distress)
 │   │   ├── dev-admin/            # Developer admin panel
 │   │   ├── dialogue/             # Dialogue tree UI
@@ -474,6 +479,7 @@ project-root/
 │   │   ├── station/              # StationMenu, PanelContainer
 │   │   ├── title-screen/         # Title and ship-naming
 │   │   ├── trade/                # Trading panel
+│   │   ├── tutorial/             # First-run tutorial box and its text
 │   │   └── upgrades/             # Upgrades panel
 │   │
 │   ├── sound/                    # Synthesized sound (see Sound above)

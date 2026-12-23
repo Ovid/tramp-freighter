@@ -23,15 +23,17 @@ const TOGGLE_LABELS = {
 
 /**
  * @param {object} props
- * @param {() => void} props.onZoomIn
- * @param {() => void} props.onZoomOut
+ * @param {() => void} [props.onZoomIn] - Absent, with onZoomOut, when there
+ *   is no map to zoom
+ * @param {() => void} [props.onZoomOut]
  * @param {(value: string) => void} props.onFindStar
  * @param {Array<{value: string, label: string}>} [props.starOptions]
  * @param {Record<string, boolean>} [props.toggles] - Toggle key to whether it is on
  * @param {(key: string) => void} props.onToggle
  * @param {number} props.rotationSpeed - Degrees per second; 0 is off
- * @param {(speed: number) => void} props.onRotationSpeedChange
+ * @param {(speed: number) => void} [props.onRotationSpeedChange]
  * @param {() => void} [props.onShowInstructions]
+ * @param {() => void} [props.onReplayTutorial]
  * @param {() => void} [props.onShowSound]
  * @param {() => void} [props.onShowAchievements]
  */
@@ -45,6 +47,7 @@ export function MobileCameraToolbar({
   rotationSpeed,
   onRotationSpeedChange,
   onShowInstructions,
+  onReplayTutorial,
   onShowSound,
   onShowAchievements,
 }) {
@@ -61,20 +64,24 @@ export function MobileCameraToolbar({
       role="toolbar"
       aria-label={t('navigation.mobileToolbar.label')}
     >
-      <button
-        className={styles.mobileToolbarBtn}
-        onClick={onZoomOut}
-        aria-label={t('navigation.mobileToolbar.zoomOut')}
-      >
-        −
-      </button>
-      <button
-        className={styles.mobileToolbarBtn}
-        onClick={onZoomIn}
-        aria-label={t('navigation.mobileToolbar.zoomIn')}
-      >
-        +
-      </button>
+      {onZoomIn && (
+        <>
+          <button
+            className={styles.mobileToolbarBtn}
+            onClick={onZoomOut}
+            aria-label={t('navigation.mobileToolbar.zoomOut')}
+          >
+            −
+          </button>
+          <button
+            className={styles.mobileToolbarBtn}
+            onClick={onZoomIn}
+            aria-label={t('navigation.mobileToolbar.zoomIn')}
+          >
+            +
+          </button>
+        </>
+      )}
       <div className={styles.mobileToolbarFind}>
         <CustomSelect
           options={starOptions}
@@ -144,6 +151,17 @@ export function MobileCameraToolbar({
               }}
             >
               {t('navigation.cameraControls.instructions')}
+            </button>
+          )}
+          {onReplayTutorial && (
+            <button
+              className={styles.mobileToolbarAction}
+              onClick={() => {
+                setShowSettings(false);
+                onReplayTutorial();
+              }}
+            >
+              {t('tutorial.replay')}
             </button>
           )}
           {onShowSound && (

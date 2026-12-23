@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
@@ -52,6 +52,12 @@ export function FinancePanel({ onClose }) {
       null
     )
   );
+
+  // The step is a dependency so a panel already open counts when it arrives
+  const { tutorialStep } = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  useEffect(() => {
+    game.reportFinanceOpened();
+  }, [game, tutorialStep]);
 
   // Finance is optional in the save shape; debt and credits never are
   const debtInfo = finance ? game.getDebtInfo() : null;

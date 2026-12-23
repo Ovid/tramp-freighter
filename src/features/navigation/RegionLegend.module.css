@@ -46,6 +46,8 @@
    takes the space beside the HUD instead. */
 @media (min-width: 601px) and (max-width: 1000px) {
   .region-legend {
+    /* Above the tutorial's box while it shows */
+    bottom: calc(20px + var(--tutorial-height, 0px));
     left: calc(var(--hud-width, 320px) + 30px);
     right: 20px;
     transform: none;
@@ -67,5 +69,10 @@
   .region-legend {
     bottom: calc(72px + var(--safe-bottom, 0px));
     max-width: calc(100% - 16px);
+  }
+
+  /* No room for both under Back to station */
+  :global(body:has([data-tutorial])) .region-legend {
+    display: none;
   }
 }

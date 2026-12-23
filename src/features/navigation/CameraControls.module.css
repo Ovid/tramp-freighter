@@ -15,6 +15,12 @@
   .over-station {
     z-index: var(--z-hud-collapsed);
   }
+
+  /* An open settings menu raises them (below), and opening the bar doesn't
+     close it */
+  :global(body:has([data-mobile-hud][aria-expanded='true'])) .over-station {
+    z-index: var(--z-hud-collapsed);
+  }
 }
 
 .achievements-toggle,
@@ -44,6 +50,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* The tutorial's last step asks for this menu, which opens where its box is */
+.camera-controls:has(.settings-panel) {
+  z-index: calc(var(--z-tutorial) + 1);
 }
 
 .settings-panel {

@@ -97,6 +97,12 @@ export function SystemPanel({
   const headingId = useId();
   const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
+  // The step is a dependency so a panel already open counts when it arrives
+  const { tutorialStep } = preferences;
+  useEffect(() => {
+    game.reportSystemViewed(viewingSystemId);
+  }, [game, viewingSystemId, tutorialStep]);
+
   const validation = useJumpValidation(viewingSystemId);
 
   // State for danger warning dialog

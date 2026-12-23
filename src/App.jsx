@@ -30,9 +30,9 @@ import { PavonisRun } from './features/endgame/PavonisRun.jsx';
 import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
 import { HUD } from './features/hud/HUD';
 import { RumorAlert } from './features/hud/RumorAlert';
-import { InstructionsModal } from './features/instructions/InstructionsModal';
 import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
 import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
+import { CameraControls } from './features/navigation/CameraControls';
 import { StarMapCanvas } from './features/navigation/StarMapCanvas';
 import { SystemPanel } from './features/navigation/SystemPanel';
 import { describeArrival } from './features/station/arrivalUtils';
@@ -40,6 +40,7 @@ import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
+import { Tutorial } from './features/tutorial/Tutorial';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
 import { useGameSound } from './hooks/useGameSound';
@@ -81,9 +82,11 @@ export default function App({ devMode = false }) {
   const { isMobile } = useMobileLayout();
   const notificationCtx = useNotificationContext();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
   const docked = useGameEvent(EVENT_NAMES.DOCKED_CHANGED);
+  const tutorialRunning = Boolean(
+    useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED)?.tutorialStep
+  );
   const locale = useLocale();
   const t = useT();
 
@@ -126,11 +129,14 @@ export default function App({ devMode = false }) {
     /** @type {string|null} */ (null)
   );
   const [showDevAdmin, setShowDevAdmin] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
+  const [tutorialReplays, setTutorialReplays] = useState(0);
+  const [tutorialAnnouncer, setTutorialAnnouncer] = useState(
+    /** @type {HTMLElement|null} */ (null)
+  );
 
   // Starmap methods that will be provided to context.
   // Uses state (not ref) so that updating methods triggers a re-render,
@@ -145,6 +151,8 @@ export default function App({ devMode = false }) {
   // The player closed the crashed map's message. Nothing resets this but a
   // reload: a map that failed once would likely fail again.
   const [mapClosed, setMapClosed] = useState(false);
+  // From the crash on, whether or not the message is closed
+  const [mapFailed, setMapFailed] = useState(false);
 
   // Register setViewMode with the encounter orchestration hook
   useEffect(() => {
@@ -303,6 +311,8 @@ export default function App({ devMode = false }) {
     Boolean(game.getNarrativeFlags().post_credits);
   const stationCovers =
     viewMode === VIEW_MODES.STATION && !mapOpen && !postCredits;
+  // On a phone the colony fills the screen as well
+  const mapCovered = stationCovers || (postCredits && isMobile);
   // With the HUD's column the station art gets too little room on a narrow
   // window, so the HUD becomes the phone's bar
   const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
@@ -339,7 +349,7 @@ export default function App({ devMode = false }) {
     game.updateShipName(newName);
     // Transition to game
     setViewMode(VIEW_MODES.ORBIT);
-    setShowInstructions(true);
+    game.startTutorial();
   };
 
   const handleDock = () => {
@@ -488,6 +498,10 @@ export default function App({ devMode = false }) {
     setViewMode(VIEW_MODES.ORBIT);
   }, [game]);
 
+  const handleTutorialReplayed = () => {
+    setTutorialReplays((count) => count + 1);
+  };
+
   const handleReturnToTitle = () => {
     resetPanels();
     setViewMode(VIEW_MODES.TITLE);
@@ -535,6 +549,14 @@ export default function App({ devMode = false }) {
         <NotificationContainer />
         {/* Loading a save unlocks achievements before the game view mounts */}
         <AchievementToast />
+        {/* Always on the page: a live region that arrives with its text
+            already in it is not read out */}
+        <div
+          ref={setTutorialAnnouncer}
+          className={styles.announcer}
+          aria-live="polite"
+          data-tutorial-announcer
+        />
 
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
@@ -551,22 +573,33 @@ export default function App({ devMode = false }) {
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <MobileProvider isMobile={isMobile}>
               <StarmapProvider
-                value={mapClosed ? mapFreeMethods : starmapMethods}
+                value={mapFailed ? mapFreeMethods : starmapMethods}
               >
                 {/* Starmap is always rendered (z-index 0), unless it crashed */}
                 {!mapClosed && (
-                  <ErrorBoundary onClose={() => setMapClosed(true)}>
+                  <ErrorBoundary
+                    onError={() => setMapFailed(true)}
+                    onClose={() => setMapClosed(true)}
+                  >
                     <StarMapCanvas
                       ref={starmapRef}
-                      // On a phone the colony fills the screen as well
-                      hidden={stationCovers || (postCredits && isMobile)}
+                      hidden={mapCovered}
                       onSystemSelected={handleSystemSelected}
                       onSystemDeselected={handleSystemDeselected}
+                      onTutorialReplayed={handleTutorialReplayed}
                       onStarmapMethodsReady={(methods) => {
                         setStarmapMethods(methods);
                       }}
                     />
                   </ErrorBoundary>
+                )}
+
+                {/* The map draws these itself, so they would go with it */}
+                {mapFailed && (
+                  <CameraControls
+                    overStation={mapCovered}
+                    onTutorialReplayed={handleTutorialReplayed}
+                  />
                 )}
 
                 {/* HUD is always rendered */}
@@ -736,13 +769,27 @@ export default function App({ devMode = false }) {
                     </ErrorBoundary>
                   )}
 
-                  {/* Mounted only while open, so its boundary starts clean each time */}
-                  {showInstructions && (
-                    <ErrorBoundary onClose={() => setShowInstructions(false)}>
-                      <InstructionsModal
-                        isOpen
-                        onClose={() => setShowInstructions(false)}
-                        shipName={shipName}
+                  {/* Closing a crashed box ends the tutorial, which has to
+                      unmount the boundary: it never clears its own error.
+                      Hidden rather than unmounted during an encounter, so a
+                      box the player shrank stays shrunk. */}
+                  {tutorialRunning && (
+                    // Remount per replay, which opens a box the player shrank
+                    <ErrorBoundary
+                      key={`tutorial:${tutorialReplays}`}
+                      onClose={() => game.skipTutorial()}
+                    >
+                      <Tutorial
+                        hidden={
+                          viewMode !== VIEW_MODES.ORBIT &&
+                          viewMode !== VIEW_MODES.STATION
+                        }
+                        announcer={tutorialAnnouncer}
+                        atStation={stationCovers}
+                        stationPanelOpen={activePanel !== null}
+                        viewingSystemId={
+                          showSystemPanel ? viewingSystemId : null
+                        }
                       />
                     </ErrorBoundary>
                   )}

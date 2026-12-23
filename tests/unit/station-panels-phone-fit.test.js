@@ -126,22 +126,20 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
-  it('Ship naming: the suggestions scroll, so Confirm stays on screen', () => {
+  // Scrolling the suggestions alone leaves them no room under the story
+  it('Ship naming: the whole dialog scrolls, with Confirm in sight', () => {
     const css = 'src/features/title-screen/ShipNamingDialog.module.css';
-    expect(rule(css, 'ship-name-suggestions')).toMatch(/overflow-y:\s*auto/);
-  });
-
-  // On a phone held sideways the list alone shrank to nothing
-  it('Ship naming: on a short screen the whole dialog scrolls instead', () => {
-    const css = readFileSync(
-      'src/features/title-screen/ShipNamingDialog.module.css',
+    expect(rule(css, 'ship-naming-content')).toMatch(/overflow-y:\s*auto/);
+    expect(rule(css, 'ship-name-suggestions')).not.toMatch(/overflow/);
+    const actions = rule(css, 'ship-naming-actions');
+    expect(actions).toMatch(/position:\s*sticky/);
+    expect(actions).toMatch(/bottom:\s*0/);
+    const jsx = readFileSync(
+      'src/features/title-screen/ShipNamingDialog.jsx',
       'utf-8'
-    ).split('@media (max-height: 500px)')[1];
-    expect(css).toMatch(/\.ship-naming-content \{\s*overflow-y: auto;/);
-    expect(css).toMatch(/\.ship-name-suggestions \{\s*overflow-y: visible;/);
-    expect(
-      readFileSync('src/features/title-screen/ShipNamingDialog.jsx', 'utf-8')
-    ).toContain('styles.shipNamingContent');
+    );
+    expect(jsx).toContain('styles.shipNamingContent');
+    expect(jsx).toContain('styles.shipNamingActions');
   });
 
   it('Encounters: a value moves under its label when both do not fit', () => {
