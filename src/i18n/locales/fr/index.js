@@ -27,6 +27,7 @@ import refuel from './refuel.js';
 import regions from './regions.js';
 import repair from './repair.js';
 import shipStatus from './ship-status.js';
+import sound from './sound.js';
 import stars from './stars.js';
 import station from './station.js';
 import story from './story.js';
@@ -55,6 +56,7 @@ const FR = {
   ...infoBroker,
   ...achievements,
   ...instructions,
+  ...sound,
   ...danger,
   ...dangerText,
   ...endgame,

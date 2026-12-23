@@ -39,9 +39,13 @@ describe('Camera controls CSS', () => {
   // French labels ("Rotation des étoiles") are longer than English ones, so
   // a label must keep apart from its control and wrap rather than push it
   it('keeps a settings label apart from its control, and lets it wrap', () => {
-    const row = css.match(/\.settings-toggle-row\s*\{[^}]*\}/s)?.[0];
+    const toggleCss = readFileSync(
+      resolve('src/components/styles/toggle.module.css'),
+      'utf-8'
+    );
+    const row = toggleCss.match(/:where\(\.toggle-row\)\s*\{[^}]*\}/s)?.[0];
     expect(row).toMatch(/\bgap:/);
-    const label = css.match(/\.settings-label\s*\{[^}]*\}/s)?.[0];
+    const label = toggleCss.match(/:where\(\.toggle-label\)\s*\{[^}]*\}/s)?.[0];
     expect(label).toMatch(/min-width:\s*0/);
   });
 });

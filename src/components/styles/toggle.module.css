@@ -1,0 +1,72 @@
+/* Shared toggle switch looks, wrapped in :where() for the reason
+   panel.module.css gives. */
+
+/* Toggle switch row */
+:where(.toggle-row) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: var(--transition-fast);
+}
+
+:where(.toggle-row):hover {
+  background-color: rgba(var(--chrome-rgb), 0.1);
+}
+
+:where(.toggle-label) {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-large);
+}
+
+/* Hidden checkbox */
+:where(.toggle-input) {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Toggle slider track */
+:where(.toggle-slider) {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background-color: #444444;
+  border-radius: 10px;
+  transition: var(--transition-fast);
+  flex-shrink: 0;
+}
+
+/* Toggle slider knob */
+:where(.toggle-slider)::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background-color: #aaaaaa;
+  border-radius: 50%;
+  transition: var(--transition-fast);
+}
+
+/* Checked state */
+:where(.toggle-input):checked + :where(.toggle-slider) {
+  background-color: rgba(var(--chrome-rgb), 0.3);
+}
+
+:where(.toggle-input):checked + :where(.toggle-slider)::after {
+  transform: translateX(16px);
+  background-color: var(--fill-hover);
+}
+
+/* Focus visible for keyboard nav */
+:where(.toggle-input):focus-visible + :where(.toggle-slider) {
+  outline: 2px solid var(--border-emphasis);
+  outline-offset: 2px;
+}

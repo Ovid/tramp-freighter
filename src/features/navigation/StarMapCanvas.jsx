@@ -9,6 +9,7 @@ import {
 } from 'react';
 import * as THREE from 'three';
 
+import { withJumpSound } from '@/sound/jump-sound.js';
 import { useGame } from '@context/GameContext';
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import { JumpAnimationSystem } from '@game/engine/game-animation';
@@ -377,7 +378,15 @@ export const StarMapCanvas = forwardRef(
 
         // The game decides when a jump runs; the scene only plays it
         game.setJumpAnimator((fromSystemId, toSystemId, onNearEnd) =>
-          animationSystem.playJumpAnimation(fromSystemId, toSystemId, onNearEnd)
+          withJumpSound(
+            animationSystem.secondsToArrival(fromSystemId, toSystemId),
+            () =>
+              animationSystem.playJumpAnimation(
+                fromSystemId,
+                toSystemId,
+                onNearEnd
+              )
+          )
         );
 
         // Store scene components for cleanup

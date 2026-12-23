@@ -579,3 +579,19 @@ Changed or merged:
 - **Merged:** Spec Compliance A F1 (80) and Contract & Integration A F1 (78), `docs/new-images.md:963-964`, gave S3. The branch doesn't touch those lines, but it made the sentence false, so it is in scope.
 - **Reclassified:** Contract & Integration B F1 (64), `game.quest.tanaka.returnTo`, went from Contract to Translation. The parameter and its caller are correct; only the wording is wrong. See S1.
 - **Narrowed:** Contract & Integration A F2 (64), `tanaka-supply-runs.test.js:47-48` and `dialogue-traders-french.test.js:54`. It also asked for a change to section 6 of the language guide, which the test fix makes unnecessary. See S4.
+
+## ovid/sound @ 2270e602 — 2026-12-23
+
+Report: `paad/code-reviews/ovid-sound-2026-12-23-09-26-00-2270e602.md`
+
+Rejected:
+
+- **Spec Compliance A F1 (62)**, `src/sound/index.js:103-104`. Claim: a settings change no longer cancels the background preview, though line 294 of the plan says it does. Rejected because commit 6bd691af changed this on purpose, with a test, and the design asks only that the hum plays for 4 seconds. The code is right; one sentence of a finished plan is out of date.
+- **Language (fr) F2 (60)**, `sound.volumeValue` (`src/i18n/locales/fr/sound.js:6`). Claim: the space before `%` is U+00A0, while the other French entries use U+202F. Rejected because U+00A0 is also correct French, and the text is only read out, never drawn.
+
+Changed or merged:
+
+- **Merged:** Logic & Correctness A F1 (66) and B F1 (65), Error Handling A F1 (70) and B F1 (72), Concurrency & State A F2 (68) and B F1 (72), and Spec Compliance B F2 (72) gave S1.
+- **Corrected:** Error Handling A F1 (70), `src/sound/jump-sound.js:17-23`. It said up to 4 s could remain before the thump after hiding during travel. At most 3 s can. See S1.
+- **Corrected:** Contract & Integration A F1 (62), `src/sound/index.js:116-123`. Calling `engine.unlock()` before `engine.play()` would do nothing in the failing case, and fewer browsers are affected than it said. See S2.
+- **Corrected:** Concurrency & State A F1 (70), `src/sound/sound-settings.js:69-78`. Merging into the stored value on write loses the session's choices when storage is unavailable. The report uses its alternative, a `storage` listener. See S3.

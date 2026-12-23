@@ -101,7 +101,10 @@ const LOCKS = [
       ['src/game/x.js', 'export const X = 7;\n'],
       ['src/game/x.js', 'export const X = -5;\n'],
     ],
-    pass: [['src/game/constants/economy.js', 'export const X = 7;\n']],
+    pass: [
+      ['src/game/constants/economy.js', 'export const X = 7;\n'],
+      ['src/sound/recipes.js', 'export const X = 7;\n'],
+    ],
   },
   {
     name: 'numRuns below 100',

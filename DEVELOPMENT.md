@@ -22,7 +22,7 @@ When orienting yourself in the codebase, follow this trail:
 3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
 5. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice. Its `*Capabilities` typedef, at the top of the file, says what it can read and write
-6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
+6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; sound numbers in `src/sound/recipes.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -311,7 +311,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 ### Save System
 
-The save system is the only persistence mechanism. Treat it as load-bearing.
+The save system is the only place game progress is kept. Treat it as load-bearing. The language and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale` and `trampFreighterSound`) outside the save.
 
 **Backend:** `localStorage`, key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). A second key, `'trampFreighterSave.rejected'` (`REJECTED_SAVE_KEY`), holds a copy of the last save a load refused (see Error handling). No remote sync, no IndexedDB. The only file export is the download of that refused copy. Private browsing breaks saves.
 
@@ -333,6 +333,32 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 The Dev Admin panel (gear icon) has no clear-save control. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it. The coordinator methods only the panel needs (the raw `set*`/`update*` setters for credits, debt, fuel and location, quirk and upgrade edits, `devTeleport`) call `requireDevBuild()` (`src/game/utils/dev-mode.js`) and throw in a production build. Game code reaches those slices through the managers, not through these methods.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
+
+### Sound
+
+The game synthesizes its sounds with Web Audio; there are no audio files. Everything is in `src/sound/`, which imports nothing from the UI:
+
+| File | Job |
+|---|---|
+| `recipes.js` | The config module for sound: the defaults, the tuning numbers, and one function per sound and background |
+| `sound-settings.js` | The player's choices and their subscribers |
+| `sound-engine.js` | The audio context, playing and stopping voices, and crossfades |
+| `index.js` | The one way to make a sound: checks the choices and catches errors |
+| `jump-sound.js` | Times the jump sound so its thump lands as the ship arrives |
+
+Code outside `src/sound/` makes sound only through `@/sound/index.js` (or `withJumpSound` in `jump-sound.js`, which `StarMapCanvas` uses), never through the engine. The Sound dialog (`src/features/sound/`) also reads the volume's range and step from `recipes.js`. `useGameSound`, at the app root, plays clicks and docking, picks the background for the current screen, and suspends sound while the tab is hidden. Jumps and encounter alerts are played where they happen.
+
+The choices are kept in `localStorage` under `trampFreighterSound`, never in the game save. If Web Audio is missing or throws, `index.js` closes the engine and the game carries on silently until the page is reloaded.
+
+**Adding a sound:**
+
+1. Add its name to the `SoundName` typedef in `sound-engine.js` and its recipe to `RECIPES`. Give every source a stop time, or the sound never ends. `kit.lfo` takes no stop time and never stops by itself, so use it only in backgrounds.
+2. Add it to `SWITCH_OF` in `index.js`, naming the switch that silences it.
+3. Call `playSound(name)` where the thing happens.
+
+A new switch also needs the `SoundSwitch` typedef and `normalise` in `sound-settings.js`, `SOUND_DEFAULTS`, `PREVIEW_OF` in `index.js`, and a row in `SoundModal` with its message in each catalog. A new background needs the `BackgroundName` typedef, an entry in `BACKGROUNDS`, and one in `BACKGROUND_OF` in `useGameSound.js`.
+
+Tests stand in `tests/fake-audio-context.js` for the browser's `AudioContext`. It records what was built, so no test says how anything sounds: listen to a change before calling it done.
 
 ### Styling
 
@@ -423,6 +449,7 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
+│   │   ├── useGameSound.js       # Sounds for clicks, docking, and screens
 │   │   ├── useNotification.js
 │   │   └── useMobileLayout.js / useClickOutside.js
 │   │
@@ -443,10 +470,16 @@ project-root/
 │   │   ├── refuel/               # Refueling panel
 │   │   ├── repair/               # Repair panel
 │   │   ├── ship-status/          # Ship status panel
+│   │   ├── sound/                # Sound dialog
 │   │   ├── station/              # StationMenu, PanelContainer
 │   │   ├── title-screen/         # Title and ship-naming
 │   │   ├── trade/                # Trading panel
 │   │   └── upgrades/             # Upgrades panel
+│   │
+│   ├── sound/                    # Synthesized sound (see Sound above)
+│   │   ├── index.js              # What the rest of the app calls
+│   │   ├── recipes.js            # Config module: defaults, numbers, and recipes
+│   │   └── sound-engine.js / sound-settings.js / jump-sound.js
 │   │
 │   └── game/                     # Pure game logic — no React
 │       ├── constants/            # Game rules and tuning numbers, one file per domain

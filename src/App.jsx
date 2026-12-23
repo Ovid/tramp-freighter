@@ -42,9 +42,11 @@ import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
+import { useGameSound } from './hooks/useGameSound';
 import { useLocale, useT } from './hooks/useLocale.js';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
+import { playSound } from './sound/index.js';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
 import styles from './App.module.css';
@@ -112,6 +114,7 @@ export default function App({ devMode = false }) {
     baseViewMode === VIEW_MODES.ORBIT && docked
       ? VIEW_MODES.STATION
       : baseViewMode;
+  useGameSound(game, viewMode);
   // Looking at the star map from the dock. Interface state: it is not
   // saved, and it ends with the dock, whichever path undocked the ship.
   const [mapOpen, setMapOpen] = useState(false);
@@ -324,9 +327,9 @@ export default function App({ devMode = false }) {
       // A reload during an encounter returns to it (no toast: the screen says
       // it). A finished game resumes docked at the colony, as the credits
       // leave it.
-      setViewMode(
-        game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT
-      );
+      const openEncounter = game.getOpenEncounter();
+      setViewMode(openEncounter ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT);
+      if (openEncounter) playSound('alert');
     }
   };
 

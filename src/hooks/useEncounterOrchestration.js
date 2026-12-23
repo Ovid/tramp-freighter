@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { playSound } from '@/sound/index.js';
 import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display';
@@ -94,6 +95,7 @@ export function useEncounterOrchestration(game, notificationCtx) {
     // The last outcome can still be up: the player may jump or dock from it
     setOutcomeScreen(null);
     setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
+    playSound('alert');
   }, []);
 
   /** @param {{salvageMessages: string[]}} applied */
