@@ -10,9 +10,10 @@ Send them in the same parallel batch, with the same subagent type and the same
 standing instructions as the other specialists. There is one per language
 whatever the size of the diff; don't split it in two.
 
-Tell each reviewer its language code and that language's name, and have it read
-this section first. Its output begins with `[ref-loaded:language-<code>]` (e.g.
-`[ref-loaded:language-fr]`) on its own line.
+Tell each reviewer its language code and that language's name, and have it
+read this section first, followed by docs/adding-a-language.md. Its output
+begins with `[ref-loaded:language-<code>]` (e.g.  `[ref-loaded:language-fr]`)
+on its own line.
 
 **What it reads:** its catalogs beside the English ones, matched by key. If no
 report in `paad/code-reviews/` lists `Language (<code>)` as having run, it reads

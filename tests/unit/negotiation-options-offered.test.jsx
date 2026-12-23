@@ -37,4 +37,10 @@ describe('NegotiationPanel options in a new game', () => {
     expect(screen.getByText('Medicine Claim')).toBeInTheDocument();
     expect(screen.queryByText('Intelligence Offer')).not.toBeInTheDocument();
   });
+
+  it('starts the counter-proposal failure line with a capital, like its siblings', () => {
+    render(<NegotiationPanel encounter={encounter} onChoice={vi.fn()} />);
+
+    expect(screen.getByText(/^Crew escalates to Strong/)).toBeInTheDocument();
+  });
 });

@@ -60,7 +60,9 @@ export function ShipNamingDialog({ onSubmit }) {
         aria-modal="true"
         aria-labelledby="ship-naming-title"
       >
-        <div className={modalStyles.modalContent}>
+        <div
+          className={`${modalStyles.modalContent} ${styles.shipNamingContent}`}
+        >
           <h2 id="ship-naming-title" className={modalStyles.modalTitle}>
             {t('title.shipNaming.title')}
           </h2>

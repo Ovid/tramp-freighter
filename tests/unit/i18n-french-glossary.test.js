@@ -35,6 +35,10 @@ const REJECTED = [
     /cargaisons? (?:\p{L}+ )?de contrats?/iu,
     'cargaison de mission (job cargo)',
   ],
+  [
+    /(?:l’inspecteur|(?<!\p{L})un agent)(?!\p{L})/iu,
+    'l’inspectrice, une agente: the portrait is a woman',
+  ],
 ];
 
 // "Étoile de Barnard" takes an article, so a bare star name cannot follow a

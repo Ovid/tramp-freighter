@@ -83,12 +83,14 @@
 
 .signal-strength {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--grid-gap-small);
 }
 
 .call-type {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--grid-gap-small);
 }

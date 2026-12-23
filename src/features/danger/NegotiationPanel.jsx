@@ -9,7 +9,11 @@ import {
   counterProposalCredits,
   pirateCargoValue,
 } from '@game/utils/pirate-rules.js';
-import { formatCredits, toPercent } from '@game/utils/string-utils.js';
+import {
+  capitalizeFirst,
+  formatCredits,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -235,7 +239,9 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   kind={styles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
-                  {counterProposalFailureText(encounter.threatLevel)}
+                  {capitalizeFirst(
+                    counterProposalFailureText(encounter.threatLevel)
+                  )}
                 </OutcomeLine>
               </div>
             </button>

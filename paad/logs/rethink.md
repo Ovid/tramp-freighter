@@ -1492,3 +1492,14 @@ Guidance for future sessions:
 
 Follow-up (same day): the loop finding was wrong about its cause. Dropping either regional leg (Sol cheap medicine→parts, Outer Reach cheap tritium→ore) left mixed at 165/167. The loop's largest leg, electronics to 70 Ophiuchi, comes from the tech gradient, not regions. With full price knowledge and regions off, mixed pays off at 167, already under the 215–245 band. The bands measure how little the bots know, not only the economy.
 - Before blaming a feature for a route, turn the feature off for that route alone and rerun. A tally of where profit flows does not tell you why it flows there.
+
+## 2026-12-22: Form-of-address check for new languages (language guide pushback, finding 1)
+
+Options: limit the catalog test's `register`/`captainRegister` exemption to the lines that get them (recommended), add `mission-text.test.js` to the guide's list of tests to change, or keep only the written warning.
+
+Verdict: wrong reason. The recommendation holds, but it copied its list of lines from the guide under review, and the guide is wrong for two `dialogue.*` keys: `dialogue.actionFailed` and `dialogue.vasquez_epsilon.tanaka_message.delivered`. `selectChoice` formats both outside `withParams`. Lucky: "the same mistake in Spanish would pass" and "only `mission-text.test.js` catches the Cole line" were stated before a full-suite run, and both held.
+
+Guidance for future sessions:
+- When a fix turns a document's table into a test, check the table against the code first. A test built from a wrong table locks the error in.
+- For "these lines always get X", trace what runs outside the wrapper too, such as a choice's action, and not only the wrapper's callers.
+- Before writing "only test T catches this", run the full suite on the mutation, or say which tests you ran.

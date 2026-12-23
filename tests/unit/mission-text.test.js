@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { missionText } from '@game/mission-text.js';
-import { setLocale } from '@i18n/index.js';
+import { LOCALES, setLocale } from '@i18n/index.js';
 
 const SOL = 0;
 const BARNARDS = 4;
@@ -73,8 +73,8 @@ describe('missionText', () => {
     expect(missionText(coleFavor('cole_courier')).title).toBe('Colis scellé');
   });
 
-  it('has text for every Cole favor in both languages', () => {
-    for (const lang of ['en', 'fr']) {
+  it('has text for every Cole favor in every language', () => {
+    for (const lang of Object.keys(LOCALES)) {
       setLocale(lang);
       for (const { id } of COLE_FAVOR_MISSIONS) {
         const { title, description } = missionText(coleFavor(id));

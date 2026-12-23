@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import FR from '@i18n/locales/fr/index.js';
+
+import { shownTexts } from '../message-texts.js';
+import { playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no French line may give them one.
@@ -115,32 +117,17 @@ const agreeing = (pattern, text) =>
 
 /** The gendered phrases in one message; player lines also check "je suis" */
 export function playerGenderProblems(message, isPlayerLine) {
-  return [
-    ...agreeing(TO_PLAYER, message),
-    ...(isPlayerLine ? agreeing(BY_PLAYER, message) : []),
-    ...(message.match(ABOUT_PLAYER) ?? []),
-    ...(isPlayerLine ? (message.match(ABOUT_ME) ?? []) : []),
-    ...(message.match(ADDRESS) ?? []),
-    ...(message.match(VOCATIVE) ?? []),
-    ...(message.match(TRADE) ?? []),
-  ];
-}
-
-/** Message keys of what the player says: dialogue choices, and danger replies */
-function playerLineKeys() {
-  const keys = new Set(
-    Object.keys(FR).filter((key) =>
-      /^danger\.(?:distress|negotiation)\.(?:say$|.*Quote$)/.test(key)
-    )
-  );
-  for (const tree of Object.values(ALL_DIALOGUE_TREES)) {
-    for (const node of Object.values(tree)) {
-      for (const choice of node.choices ?? []) {
-        if (choice.textKey) keys.add(choice.textKey);
-      }
-    }
-  }
-  return keys;
+  const found = shownTexts(message, 'fr').flatMap((text) => [
+    ...agreeing(TO_PLAYER, text),
+    ...(isPlayerLine ? agreeing(BY_PLAYER, text) : []),
+    ...(text.match(ABOUT_PLAYER) ?? []),
+    ...(isPlayerLine ? (text.match(ABOUT_ME) ?? []) : []),
+    ...(text.match(ADDRESS) ?? []),
+    ...(text.match(VOCATIVE) ?? []),
+    ...(text.match(TRADE) ?? []),
+  ]);
+  // The options of a choice share the text around it
+  return [...new Set(found)];
 }
 
 // Lines the heuristic flags that do not describe the player, each with why
@@ -184,6 +171,13 @@ describe('French never gives the player a gender', () => {
     ]);
     expect(playerGenderProblems('Tu m’as surpris.', false)).toEqual([]);
     expect(playerGenderProblems('Je t’ai dit non.', false)).toEqual([]);
+    // The end of an option is the end of what the player reads
+    expect(
+      playerGenderProblems(
+        '{register, select, tu {Salut, petit} other {Bonjour}}',
+        false
+      )
+    ).toEqual([', petit']);
     // Words that do not agree pass
     expect(
       playerGenderProblems('Tu es fiable, et vous êtes là.', false)
@@ -194,7 +188,7 @@ describe('French never gives the player a gender', () => {
   });
 
   it('holds in every French message', () => {
-    const playerLines = playerLineKeys();
+    const playerLines = playerLineKeys(FR);
     const problems = Object.entries(FR)
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
@@ -205,8 +199,21 @@ describe('French never gives the player a gender', () => {
     expect(problems).toEqual([]);
   });
 
+  it('checks the answer to Tanaka before the Pavonis run as the player', () => {
+    const playerLines = playerLineKeys(FR);
+    for (const key of [
+      'endgame.pavonisRun.confirm',
+      'endgame.pavonisRun.notYet',
+    ]) {
+      expect(
+        playerGenderProblems('OUI, JE SUIS PRÊT', playerLines.has(key)),
+        key
+      ).toEqual(['JE SUIS PRÊT']);
+    }
+  });
+
   it('allows only lines that still need it', () => {
-    const playerLines = playerLineKeys();
+    const playerLines = playerLineKeys(FR);
     const stale = [...ALLOWED.keys()].filter(
       (key) =>
         !(key in FR) ||

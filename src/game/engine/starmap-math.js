@@ -69,7 +69,7 @@ export function pxToSpriteScale(px, fovDeg, viewportHeightPx) {
 
 /**
  * A label's screen rect; declutterLabels writes `visible`.
- * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, visible: boolean}} LabelRect
+ * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, reachable: boolean, visible: boolean}} LabelRect
  */
 
 // Reused so per-frame decluttering doesn't allocate
@@ -81,7 +81,11 @@ const _kept = [];
  * @param {LabelRect} b
  */
 function byClaimOrder(a, b) {
-  return Number(b.pinned) - Number(a.pinned) || a.depth - b.depth;
+  return (
+    Number(b.pinned) - Number(a.pinned) ||
+    Number(b.reachable) - Number(a.reachable) ||
+    a.depth - b.depth
+  );
 }
 
 /** @param {LabelRect} b */
@@ -94,9 +98,9 @@ function overlapsKept(b) {
 
 /**
  * Fixed-size labels can't all fit in a dense view, so a label is hidden
- * when it overlaps one already shown. Pinned labels claim space first,
- * then nearer ones. Boxes are screen rects {x0, y0, x1, y1, depth, pinned};
- * `visible` is written on each. Sorts `boxes` in place.
+ * when it overlaps one already shown. Pinned labels claim space first, then
+ * those of stars the player can reach (or Proxima would hide Alpha Centauri),
+ * then nearer ones. `visible` is written on each box. Sorts `boxes` in place.
  * ponytail: O(n²) overlap scan; fine for ~100 labels, use a grid if that grows.
  *
  * @param {LabelRect[]} boxes
@@ -117,11 +121,12 @@ const _ndc = new THREE.Vector3();
 /**
  * Screen-space star picking. A star is hit within max(minRadiusPx, its
  * apparent radius); the closest hit on screen wins, so a big near star
- * can't block a distant one beside it.
+ * can't block a distant one beside it. But a reachable star within
+ * minRadiusPx beats any unreachable one, as its label does (declutterLabels).
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
  *
- * @template {{position: THREE.Vector3, sprite: THREE.Sprite}} S
+ * @template {{data: {r: number}, position: THREE.Vector3, sprite: THREE.Sprite}} S
  * @param {{x: number, y: number, width: number, height: number,
  *   camera: THREE.PerspectiveCamera, stars: S[], minRadiusPx?: number}} args
  * @returns {S|null} The star hit, or null
@@ -140,6 +145,7 @@ export function pickStar({
   /** @type {S|null} */
   let best = null;
   let bestDistance = Infinity;
+  let bestPreferred = false;
 
   for (const s of stars) {
     _view.copy(s.position).applyMatrix4(camera.matrixWorldInverse);
@@ -153,12 +159,13 @@ export function pickStar({
       (s.sprite.scale.y / 2 / (depth * tanHalfFov)) * (height / 2);
     const distance = Math.hypot(x - sx, y - sy);
 
-    if (
-      distance <= Math.max(minRadiusPx, apparentRadius) &&
-      distance < bestDistance
-    ) {
+    if (distance > Math.max(minRadiusPx, apparentRadius)) continue;
+
+    const preferred = s.data.r === 1 && distance <= minRadiusPx;
+    if (preferred === bestPreferred ? distance < bestDistance : preferred) {
       best = s;
       bestDistance = distance;
+      bestPreferred = preferred;
     }
   }
   return best;

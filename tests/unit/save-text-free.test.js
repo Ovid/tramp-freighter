@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { SAVE_KEY } from '@game/save-format.js';
-import { setLocale } from '@i18n/index.js';
+import { LOCALES, setLocale } from '@i18n/index.js';
 
 import { createRealGame, acceptJob } from '../test-utils.js';
 
@@ -146,13 +146,16 @@ describe('a save', () => {
   });
 
   // Guards text a later change sends through t() and then saves
-  it('is the same in English and French', () => {
+  it('is the same in every language', () => {
     const save = (lang) => {
       setLocale(lang);
       const saves = sessionSaves(SEEDS[0], new Set()).saves;
       for (const s of saves) delete s.meta.timestamp;
       return saves;
     };
-    expect(save('fr')).toEqual(save('en'));
+    const english = save('en');
+    for (const lang of Object.keys(LOCALES)) {
+      expect(save(lang), lang).toEqual(english);
+    }
   });
 });

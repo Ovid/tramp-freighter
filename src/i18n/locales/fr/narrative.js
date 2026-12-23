@@ -61,7 +61,7 @@ const FR = {
   'narrative.dock_region_sol_sphere.0':
     'Douane de la Sphère de Sol. Chaque baie a sa file et chaque file son porte-bloc.',
   'narrative.dock_region_sol_sphere.1':
-    'Un agent tapote le formulaire. « Permis d’amarrage, déclaration de fret, attestation de coque. Sauf urgence ? »',
+    'Une agente tapote le formulaire. « Permis d’amarrage, déclaration de fret, attestation de coque. Sauf urgence ? »',
   'narrative.dock_region_sol_sphere.choice.forms':
     'Remplir les formulaires et attendre son tour.',
   'narrative.dock_region_sol_sphere.choice.jump':

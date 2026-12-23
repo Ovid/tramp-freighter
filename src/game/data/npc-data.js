@@ -536,8 +536,8 @@ export const YUMI_TANAKA_POSTCREDITS = {
 };
 
 /**
- * How the NPC and the captain address each other in French: family say tu,
- * whoever said vous before.
+ * How the NPC and the captain address each other: family say tu (familiar),
+ * whoever said vous (formal) before.
  * @param {import('@game/state/game-state').NPCDefinition} npc
  * @param {number} rep - The captain's standing with the NPC
  * @returns {{ register: 'tu' | 'vous', captainRegister: 'tu' | 'vous' }}

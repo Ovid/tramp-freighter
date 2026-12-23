@@ -6,6 +6,26 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
+## IMPORTANT: The Outer Reach welcome scene offers a smuggling job that doesn't exist
+
+Found in play (2026-12-22). On the first dock in the Outer Reach, a man asks
+the player to move something: "Got a thing needs moving. Don't ask what. Don't
+ask who." "Say yes and ask nothing" only costs 1 karma, and "Say no and keep
+your hold clean" only gives 1 (`dock_region_outer_reach` in
+`src/game/data/narrative-events.js`). Saying yes gives no cargo, job, pay, or
+risk, and nothing mentions the man again. The other regions' welcome scenes
+are worth as little, but they are small social moments. This one promises a
+job, so a player who says yes can think the game is broken.
+
+Possible fixes:
+
+- Make the offer real: yes puts a smuggling job in the active missions, with
+  pay and a risk at customs. This is the better scene. It needs an answer for a
+  player with a full hold or no free mission slot.
+- Rewrite the lines in every catalog as a small moral moment that promises
+  nothing, such as whether to look away while he moves a crate past the
+  airlock.
+
 ## A narrative event that crashes its panel crashes it again after Reload
 
 Found while fixing architecture flaw F-23 (2026-12-18). The current narrative
@@ -184,10 +204,8 @@ Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
 `DistressCallPanel.jsx` shows the same details on every call: severity
 "moderate", "Civilian Transport", "3-5 persons" and "2.3 hours". The game never
 generated these fields, so commit 9c322708 (`ovid/improved-typing`) dropped
-them from the call's type and hard-coded the old fallbacks as text. (The
-"Unknown Emergency" type label, from `type: 'civilian_distress'`, is a separate
-known issue noted in `docs/npcs.md`.) Either generate the details, seeded per
-encounter, or remove the rows from the panel.
+them from the call's type and hard-coded the old fallbacks as text. Either
+generate the details, seeded per encounter, or remove the rows from the panel.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
@@ -436,20 +454,6 @@ runs inside RTL) and speed them up, or give the slow files an explicit timeout.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 
-## DEVELOPMENT.md says nothing about translation
-
-Every string the player sees now comes from the catalogs in
-`src/i18n/locales/{en,fr}/`, and the literal locks
-(`tests/unit/i18n-literal-locks.test.js`) fail on English anywhere else, but
-`DEVELOPMENT.md` never mentions i18n, `t()`, the catalogs, message keys in
-dialogue nodes, or the French typography lock. A contributor adding text
-learns the rules only from a failing test.
-
-Possible fix: add an i18n section to `DEVELOPMENT.md` covering where keys
-live, how to add one in both languages, and which tests enforce it.
-
-Found during a pushback review of `README.md` on 2026-12-16.
-
 ## The event bus skips a subscriber when one unsubscribes mid-dispatch
 
 `EventSystemManager.emit` (`src/game/state/managers/event-system.js`) runs
@@ -579,7 +583,7 @@ nothing reads the `rewards.cargo` stacks `resolveDistressLoot`
 (`managers/distress.js:197`) returns. Same on `main`.
 
 Possible fix: have the outcome carry the units actually stowed per good, and
-list them under Ship & Resources with a new catalog key in `en` and `fr`.
+list them under Ship & Resources with a new key in every catalog.
 
 Found during UAT of `ovid/architecture` on 2026-12-20.
 
@@ -644,7 +648,7 @@ Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and 
 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
 
-Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in both locales, and `creditDemandRangeText` calling it through `t()`.
+Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in every catalog, and `creditDemandRangeText` calling it through `t()`.
 
 ## Economic events and rumors can land on stars the player can never reach
 
@@ -669,3 +673,9 @@ Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions
 Found while refitting the balance bands for cultural regions (2026-12-22; see `docs/balance-log.md`, entry of that date). The bands measure how well the bots find good routes as much as they measure the economy. With every station's prices known from day 0 and regions off, the mixed bot pays off at a median of day 167 and the trader at 192. The old mixed band was 215–245. Regions take that down to 123 / 131. Most of the money runs Barnard's Star ↔ 70 Ophiuchi, one jump from Sol: electronics to the frontier comes from the tech gradient, not regions. The spec aimed for 120–150 days for a skilled captain and called the as-built bands measurements, not targets. So decide what payoff pace is intended, then measure against a bot that knows the prices, which no exploration fix can move.
 
 Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.
+
+## A mistake in a translated mission text gets a good save rejected
+
+Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
+
+Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.

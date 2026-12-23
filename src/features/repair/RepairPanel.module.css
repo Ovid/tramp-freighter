@@ -127,7 +127,7 @@
 
 .repair-buttons {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 
@@ -141,7 +141,6 @@
   font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.2s;
-  white-space: nowrap;
 }
 
 .repair-btn:hover:not(:disabled) {
@@ -205,6 +204,7 @@
 
 .free-repair-option {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 15px;
@@ -215,7 +215,7 @@
 }
 
 .free-repair-info {
-  flex: 1;
+  flex: 1 1 200px;
 }
 
 .free-repair-details {
@@ -258,7 +258,6 @@
   font-family: var(--font-family-mono);
   cursor: pointer;
   transition: all 0.2s;
-  white-space: nowrap;
 }
 
 .free-repair-btn:hover:not(:disabled) {
@@ -386,8 +385,9 @@
 }
 
 .donor-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: var(--grid-gap-small);
   margin-bottom: var(--grid-gap-small);
@@ -396,7 +396,6 @@
 .donor-row label {
   color: var(--color-text);
   font-size: var(--font-size-medium);
-  white-space: nowrap;
 }
 
 .donor-row .donor-slider-group {
@@ -434,9 +433,5 @@
 @media (max-width: 600px) {
   .panel h2 {
     word-break: break-word;
-  }
-
-  .repair-buttons {
-    grid-template-columns: repeat(2, 1fr);
   }
 }

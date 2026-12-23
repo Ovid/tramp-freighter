@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { showDialogue } from '@game/game-dialogue.js';
-import { setLocale, translatorFor } from '@i18n/index.js';
+import { LOCALES, setLocale, translatorFor } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
 
@@ -48,10 +48,10 @@ describe('Rusty, Wei Chen and Whisper in French', () => {
 
   it("Wei Chen's supply-count choice states TANAKA_SUPPLY_CONFIG.QUANTITY", () => {
     // Choice text takes no parameters, so the catalog spells the number out
-    for (const lang of ['en', 'fr']) {
+    for (const lang of Object.keys(LOCALES)) {
       expect(
         translatorFor(lang)('dialogue.chen_barnards.tanaka_gossip.canManage')
-      ).toMatch(new RegExp(`${TANAKA_SUPPLY_CONFIG.QUANTITY}\\s`));
+      ).toMatch(new RegExp(`(?<!\\d)${TANAKA_SUPPLY_CONFIG.QUANTITY}(?!\\d)`));
     }
   });
 });

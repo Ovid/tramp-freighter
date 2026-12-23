@@ -233,7 +233,7 @@ the tint colour named in that entry:
 
 - **File:** `vasquez_epsilon.png`
 - **Tint:** green
-- **Pronouns:** they/them (see *Inconsistencies found* below)
+- **Pronouns:** they/them
 - **Canon:** "Retired freighter captain. Mentor figure. Knows the old routes."
   They ran freight for thirty years and retired because "reflexes slow down".
   They miss "the freedom of the void", tell trading stories and have seen the
@@ -503,19 +503,20 @@ vary the cast, and can be changed.
 
 - **File:** `customs_inspector.png`
 - **Tint:** cyan
+- **Pronouns:** she/her
 - **Canon:** "Customs officials are conducting a standard cargo inspection.
   Cooperation is expected." (`InspectionPanel.jsx`). Belongs to the
   *authorities* faction.
-- **Look:** an inspector of any gender, in their 40s. A crisp, slate-grey
+- **Look:** a woman in her 40s. A crisp, slate-grey
   authority uniform with a cyan-trimmed collar and a faction badge, and an
   officer's cap or a helmet with the visor up. A handheld cargo scanner raised
   into frame.
-  **Signature detail:** the handheld scanner's glow lighting their chin.
+  **Signature detail:** the handheld scanner's glow lighting her chin.
 - **Expression:** impassive, bureaucratic and slightly bored. It's nothing
   personal.
-- **Prompt:** A stern customs inspector in their 40s wearing a crisp
+- **Prompt:** A stern female customs inspector in her 40s wearing a crisp
   slate-grey authority uniform with a cyan-trimmed collar, a faction badge and
-  an officer's cap, holding a handheld cargo scanner whose glow lights their
+  an officer's cap, holding a handheld cargo scanner whose glow lights her
   chin. An impassive, bureaucratic, slightly bored expression. Clinical
   patrol-ship interior lighting.
 
@@ -540,22 +541,3 @@ vary the cast, and can be changed.
   with an oxygen mask hanging loose around their neck. Pleading, desperate
   expression, leaning toward the camera. A damaged cockpit with flashing
   emergency lighting and drifting smoke behind them.
-
----
-
-## Inconsistencies Found
-
-These came up while writing this brief. They are not fixed here because a UAT
-run is in progress.
-
-1. **Captain Vasquez's pronouns disagree.** Their dialogue mostly uses
-   *they/them* (`tanaka-dialogue.js:46`, `:108`, `:479`;
-   `captain-vasquez.js:491`), but `captain-vasquez.js:511` says *"He leans
-   in"*, and the doc comment in `npc-data.js` uses *her/she*. This brief
-   follows the majority (they/them).
-2. **Distress calls always show "Unknown Emergency".** `distress.js` creates
-   calls with `type: 'civilian_distress'`, but `formatCallType()` in
-   `DistressCallPanel.jsx` only recognises `mechanical`, `medical`, `pirate`,
-   `navigation` and `general`. So the "Type" field always falls through to
-   `'Unknown Emergency'`. Those five types are never generated, which is why
-   this brief has a single distress portrait.

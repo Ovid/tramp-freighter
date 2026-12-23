@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { CAPTAIN_VASQUEZ_DIALOGUE } from '@game/data/dialogue/captain-vasquez.js';
+import { selectChoice } from '@game/game-dialogue.js';
 import { setLocale, t, withParams } from '@i18n/index.js';
+import FR from '@i18n/locales/fr/index.js';
+
+import { createTestGame } from '../test-utils.js';
 
 // A French line that needs the conversation's form of address
 const KEY = 'dialogue.cole_sol.greeting.debtCleared';
@@ -59,5 +64,30 @@ describe('withParams', () => {
       })
     ).toThrow('boom');
     expect(() => t(KEY)).toThrow();
+  });
+});
+
+describe('a choice', () => {
+  const DELIVERED = 'dialogue.vasquez_epsilon.tanaka_message.delivered';
+  const original = FR[DELIVERED];
+
+  afterEach(() => {
+    FR[DELIVERED] = original;
+    setLocale('en');
+  });
+
+  it('gives its action the form of address, like every other line', () => {
+    FR[DELIVERED] =
+      '{register, select, tu {Dit à toi.} other {Dit à vous.}}' +
+      '{captainRegister, select, tu { Bien.} other { Très bien.}}';
+    setLocale('fr');
+    const index = CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.findIndex(
+      (c) => c.textKey === 'dialogue.vasquez_epsilon.greeting.yukiMessage'
+    );
+    const result = selectChoice('vasquez_epsilon', index, createTestGame());
+    expect(result.warning).toBeUndefined();
+    expect(result.message).toMatch(
+      /^Dit à (?:toi|vous)\. (?:Bien|Très bien)\.$/
+    );
   });
 });

@@ -14,7 +14,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 600px;
+  max-width: 720px;
 }
 
 .credits-scroll {
@@ -70,8 +70,6 @@
 
 .credits-cast {
   text-align: left;
-  margin: 0 auto;
-  max-width: 460px;
 }
 
 .credits-cast-row {
@@ -153,7 +151,7 @@
 
 .credits-skip-btn,
 .credits-pause-btn {
-  background: none;
+  background: black;
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-family-mono);
@@ -168,4 +166,30 @@
 .credits-pause-btn:hover {
   color: var(--color-text);
   border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  .credits-scroll {
+    padding: 40px 16px;
+  }
+
+  .credits-cast-row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
+
+  .credits-cast-name {
+    white-space: normal;
+  }
+
+  /* A leader can't join a name to a role on the next line */
+  .credits-cast-dots {
+    display: none;
+  }
+
+  .credits-cast-role {
+    margin-left: auto;
+  }
 }

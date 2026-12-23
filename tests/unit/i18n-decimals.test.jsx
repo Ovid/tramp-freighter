@@ -6,7 +6,7 @@ import { GameProvider } from '@context/GameContext.jsx';
 import { StarmapProvider } from '@context/StarmapContext.jsx';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { setLocale } from '@i18n/index.js';
+import { setLocale, t } from '@i18n/index.js';
 
 import { LocationDisplay } from '@features/hud/LocationDisplay.jsx';
 import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
@@ -22,6 +22,18 @@ const frenchDistance = new Intl.NumberFormat('fr', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 }).format(calculateDistanceFromSol(barnards));
+
+describe('star rotation speed read aloud', () => {
+  it.each([
+    ['es', '0,5 grados por segundo'],
+    ['fr', '0,5 degré par seconde'],
+  ])('has a decimal comma in %s', (lang, expected) => {
+    setLocale(lang);
+    expect(t('navigation.rotationSpeed.valueText', { value: 0.5 })).toBe(
+      expected
+    );
+  });
+});
 
 describe('decimals in French', () => {
   let game;

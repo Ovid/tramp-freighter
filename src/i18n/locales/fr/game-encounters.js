@@ -36,15 +36,15 @@ const FR = {
   'game.inspection.bribeUnaffordable':
     'Pas assez de crédits pour le pot-de-vin',
   'game.inspection.cooperate':
-    '{finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspecteur se durcit. Marchandises réglementées. Il y aura une amende.} other {Contrôle terminé. Tout est en ordre. L’inspecteur hoche la tête d’un air approbateur.}}',
+    '{finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspectrice se durcit. Marchandises réglementées. Il y aura une amende.} other {Contrôle terminé. Tout est en ordre. L’inspectrice hoche la tête d’un air approbateur.}}',
   'game.inspection.bribeAccepted':
-    'L’inspecteur empoche vos crédits et vous fait signe de passer. Vous doutez que cela reste hors des registres.',
+    'L’inspectrice empoche vos crédits et vous fait signe de passer. Vous doutez que cela reste hors des registres.',
   'game.inspection.bribeRefused':
-    'L’inspecteur refuse vos crédits, vous inflige une amende pour la tentative et ordonne une fouille complète. {finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspecteur se durcit. Marchandises réglementées. Il y aura une amende.} other {Elle ne révèle rien d’autre.}}',
+    'L’inspectrice refuse vos crédits, vous inflige une amende pour la tentative et ordonne une fouille complète. {finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspectrice se durcit. Marchandises réglementées. Il y aura une amende.} other {La fouille ne révèle rien d’autre.}}',
   'game.inspection.flee':
     'Vous poussez les gaz à fond et décrochez. La poussée d’urgence coûte du carburant et secoue la coque.',
   'game.inspection.fleeCaught':
-    'Vous poussez les gaz à fond, mais la vedette des douanes suit votre accélération. Vous recevez une amende pour refus de contrôle et l’inspecteur ordonne une fouille complète. {finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspecteur se durcit. Marchandises réglementées. Il y aura une amende.} other {Elle ne révèle rien d’autre.}}',
+    'Vous poussez les gaz à fond, mais la vedette des douanes suit votre accélération. Vous recevez une amende pour refus de contrôle et l’inspectrice ordonne une fouille complète. {finding, select, hidden {Ils ont trouvé le compartiment caché. Ça va coûter cher.} restricted {Le visage de l’inspectrice se durcit. Marchandises réglementées. Il y aura une amende.} other {La fouille ne révèle rien d’autre.}}',
 
   'game.distress.noFuel': 'Pas assez de carburant pour intervenir',
   'game.distress.noLifeSupport': 'Support vital insuffisant pour intervenir',

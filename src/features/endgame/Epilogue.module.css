@@ -17,6 +17,7 @@
 .epilogue-panel {
   composes: endgame-panel from './endgame.module.css';
   margin-block: auto;
+  min-width: 0;
 }
 
 /* Epilogue narrative text */
@@ -41,8 +42,9 @@
 
 .stat-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  column-gap: 1rem;
   padding: 8px 10px;
   border-bottom: 1px solid rgba(var(--chrome-rgb), 0.1);
   font-size: var(--font-size-large);
@@ -59,6 +61,7 @@
 .stat-row span:last-child {
   color: var(--color-primary);
   font-weight: bold;
+  margin-left: auto;
 }
 
 /* Stats-to-credits fade transition: full-screen black overlay */

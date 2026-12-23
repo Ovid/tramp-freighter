@@ -5,7 +5,8 @@ import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
 import EN from '@i18n/locales/en/index.js';
-import FR from '@i18n/locales/fr/index.js';
+
+import { TRANSLATIONS } from '../translations.js';
 
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
 // element with a string value names an argument or a tag
@@ -45,6 +46,21 @@ const DYNAMIC = [
   'upgrade.',
 ];
 
+/**
+ * The form-of-address parameters the game supplies to a line. A translation
+ * may use them there and nowhere else, or the line throws when shown.
+ * @param {string} key
+ */
+function addressParams(key) {
+  if (/^(?:dialogue\.|npc\.[^.]+\.tip\.)/.test(key)) {
+    return ['register', 'captainRegister'];
+  }
+  // Said outside a conversation, so passed by hand, without captainRegister
+  const passed =
+    /^game\.(?:config\.okonkwo\.|mission\.cole\.(?:[^.]+\.offer|destination|mandatory)$)/;
+  return passed.test(key) ? ['register'] : [];
+}
+
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
   return readdirSync(dir, { withFileTypes: true })
@@ -66,31 +82,52 @@ describe('catalogs', () => {
     }
   });
 
-  it('every French message parses, with the English placeholders', () => {
-    // A conversation supplies these to every line: French chooses tu or vous
-    // by them, and English has one "you"
-    const address = new Set(['register', 'captainRegister']);
-    for (const [key, message] of Object.entries(FR)) {
-      expect(EN, key).toHaveProperty([key]);
-      const names = [...argumentNames(ast(message, 'fr'))];
-      expect(names.filter((n) => !address.has(n)).sort(), key).toEqual(
-        [...argumentNames(ast(EN[key], 'en'))].sort()
+  it('has a folder for every language, and no other', () => {
+    // Finder leaves .DS_Store files that git ignores
+    const folders = readdirSync('src/i18n/locales', { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(folders.sort());
+  });
+
+  describe.each(Object.entries(TRANSLATIONS))('%s', (lang, catalog) => {
+    it('parses, with the English placeholders', () => {
+      for (const [key, message] of Object.entries(catalog)) {
+        expect(EN, key).toHaveProperty([key]);
+        const names = [...argumentNames(ast(message, lang))];
+        const address = addressParams(key);
+        expect(names.filter((n) => !address.includes(n)).sort(), key).toEqual(
+          [...argumentNames(ast(EN[key], 'en'))].sort()
+        );
+      }
+    });
+
+    it('has every English key', () => {
+      expect(Object.keys(EN).filter((key) => !(key in catalog))).toEqual([]);
+    });
+
+    it('types every file, so tsc names a misspelled key', () => {
+      const dir = `src/i18n/locales/${lang}`;
+      const type = `/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst ${lang.toUpperCase().replaceAll('-', '_')} = {`;
+      const untyped = readdirSync(dir).filter(
+        (file) =>
+          file.endsWith('.js') &&
+          !readFileSync(join(dir, file), 'utf8').includes(type)
       );
-    }
+      expect(untyped).toEqual([]);
+    });
   });
 
-  it('types every French file, so tsc names a misspelled key', () => {
-    const dir = 'src/i18n/locales/fr';
-    const type =
-      "/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst FR = {";
-    const untyped = readdirSync(dir).filter(
-      (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
-    );
-    expect(untyped).toEqual([]);
-  });
-
-  it('French has every English key', () => {
-    expect(Object.keys(EN).filter((key) => !(key in FR))).toEqual([]);
+  it('allows a form of address only where the game supplies it', () => {
+    const both = ['register', 'captainRegister'];
+    expect(addressParams('dialogue.actionFailed')).toEqual(both);
+    expect(addressParams('npc.liu_wolf359.tip.0')).toEqual(both);
+    expect(addressParams('game.mission.cole.destination')).toEqual([
+      'register',
+    ]);
+    expect(addressParams('game.mission.cole.accept')).toEqual([]);
+    expect(addressParams('npc.liu_wolf359.role')).toEqual([]);
+    expect(addressParams('common.ok')).toEqual([]);
   });
 
   it('has no English message that nothing uses', () => {

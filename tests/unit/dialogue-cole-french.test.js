@@ -22,7 +22,7 @@ describe('Cole, Okonkwo and Vasquez in French', () => {
 
   it('Father Okonkwo greets in French', () => {
     const shown = showDialogue('okonkwo_ross154', 'greeting', game);
-    expect(shown.text).toContain('Vous voilà de retour, mon enfant.');
+    expect(shown.text).toContain('La paix soit avec vous');
     expect(shown.choices.map((c) => c.text)).toContain(
       'Parlez-moi de votre foi.'
     );

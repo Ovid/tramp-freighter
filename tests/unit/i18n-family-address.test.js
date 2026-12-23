@@ -1,0 +1,155 @@
+import { IntlMessageFormat } from 'intl-messageformat';
+import { describe, expect, it } from 'vitest';
+
+import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
+
+import { playerLineKeys } from '../player-lines.js';
+import { TRANSLATIONS } from '../translations.js';
+
+/**
+ * NPC and captain address each other as their registers say: familiar at the
+ * family tier, formal below it where both registers are formal. Narration
+ * (outside the quotes in a line that quotes speech) keeps the narrator's form.
+ */
+
+/**
+ * Per language: its quote marks, and words only a familiar or only a formal
+ * speaker says. A language that doesn't use register has no entry.
+ */
+const ADDRESS = {
+  fr: {
+    quotes: ['«', '»'],
+    // A bare imperative ("Laissez-moi") is vous without saying the word, so
+    // any verb in -ez counts; the lookahead lists words in -ez that are not
+    formal:
+      /(?<!\p{L})(?:vous|votre|vos|dites|faites|êtes|(?!(?:chez|assez|nez|Vasquez|Rodriguez)(?!\p{L}))\p{L}+ez)(?!\p{L})/iu,
+    familiar: /(?<!\p{L})(?:tu|toi|ton|tes|t’\p{L}+)(?!\p{L})/iu,
+  },
+  es: {
+    quotes: ['“', '”'],
+    // Su, le and a verb in the third person can be about someone else, so
+    // only forms that can't be are listed
+    formal:
+      /(?<!\p{L})(?:usted|(?:déje|háble|cuénte|díga|permíta|considére|instále|piénse)(?:me|l[oae])|deme|delo|cuídese|siéntese|niéguese)(?!\p{L})/iu,
+    familiar:
+      /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|pareces|inspiras|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
+  },
+};
+
+/** Any message, formatted with both registers set to form */
+const format = (message, lang, form) =>
+  String(
+    new IntlMessageFormat(message, lang).format(
+      // Every other placeholder gets a number: enough to format any message
+      new Proxy(
+        { register: form, captainRegister: form },
+        {
+          has: () => true,
+          get: (target, name) => (name in target ? target[name] : 1),
+        }
+      )
+    )
+  );
+
+/**
+ * The spoken part: inside the quotes when the line mixes narration and speech,
+ * else all of it. Narrated lines open or close with a quote; one only in the
+ * middle is the speaker quoting a word.
+ */
+const speech = (text, [open, close]) => {
+  // Spanish puts the full stop after the closing quote
+  const trimmed = text.trim().replace(/\.$/u, '');
+  return trimmed.startsWith(open) || trimmed.endsWith(close)
+    ? [...trimmed.matchAll(new RegExp(`${open}([^${close}]*)${close}`, 'gu'))]
+        .map(([, quoted]) => quoted)
+        .join(' ')
+    : trimmed;
+};
+
+// An NPC with a family greeting shows these only below family
+const BELOW_FAMILY_GREETING =
+  /\.greeting\.(?:trusted|friendly|warm|neutral|cold|hostile)$/u;
+const FAMILY_ONLY = /\.family$/u;
+
+const spokenBy = (id, key) =>
+  key.startsWith(`dialogue.${id}.`) ||
+  key.startsWith(`npc.${id}.tip.`) ||
+  (id === FATHER_OKONKWO.id && key.startsWith('game.config.okonkwo.'));
+
+const formalNpcs = ALL_NPCS.filter(
+  (npc) => npc.register === 'vous' && npc.captainRegister === 'vous'
+);
+
+// They say tú or tu; the captain answers formally
+const formalCaptain = ALL_NPCS.filter(
+  (npc) => npc.register !== 'vous' && npc.captainRegister === 'vous'
+);
+
+// Lines any NPC can say, such as dialogue.faction.*: they follow the speaker's
+// form too, but no NPC's id is in the key. Chosen by key as well as by select:
+// a translator who forgets the select is the mistake to catch
+const sharedLines = (catalog) =>
+  Object.keys(catalog).filter(
+    (key) =>
+      (/^(?:dialogue\.|game\.mission\.cole\.)/.test(key) ||
+        /\{(?:register|captainRegister),/u.test(catalog[key])) &&
+      !ALL_NPCS.some((npc) => spokenBy(npc.id, key))
+  );
+
+describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
+  const catalog = TRANSLATIONS[lang];
+
+  const offending = (id, form, wrong, shown) =>
+    Object.keys(catalog).filter(
+      (key) =>
+        spokenBy(id, key) &&
+        shown(key) &&
+        wrong.test(speech(format(catalog[key], lang, form), r.quotes))
+    );
+
+  it.each(ALL_NPCS.map((npc) => npc.id))('%s: familiar at family', (id) => {
+    const hasFamilyGreeting = `dialogue.${id}.greeting.family` in catalog;
+    expect(
+      offending(
+        id,
+        'tu',
+        r.formal,
+        (key) => !(hasFamilyGreeting && BELOW_FAMILY_GREETING.test(key))
+      )
+    ).toEqual([]);
+  });
+
+  it.each(formalNpcs.map((npc) => npc.id))('%s: formal below it', (id) => {
+    expect(
+      offending(id, 'vous', r.familiar, (key) => !FAMILY_ONLY.test(key))
+    ).toEqual([]);
+  });
+
+  it.each(formalCaptain.map((npc) => npc.id))(
+    '%s: the captain is formal below it',
+    (id) => {
+      const playerLines = playerLineKeys(catalog);
+      expect(
+        offending(
+          id,
+          'vous',
+          r.familiar,
+          (key) => playerLines.has(key) && !FAMILY_ONLY.test(key)
+        )
+      ).toEqual([]);
+    }
+  );
+
+  it.each([
+    ['tu', r.formal],
+    ['vous', r.familiar],
+  ])('lines any NPC can say keep to %s', (form, wrong) => {
+    const shared = sharedLines(catalog);
+    expect(shared).toContain('dialogue.faction.karma.good.lawful');
+    expect(
+      shared.filter((key) =>
+        wrong.test(speech(format(catalog[key], lang, form), r.quotes))
+      )
+    ).toEqual([]);
+  });
+});

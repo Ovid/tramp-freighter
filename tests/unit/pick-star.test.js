@@ -14,9 +14,9 @@ function makeCamera() {
   return camera;
 }
 
-function star(id, x, y, z, size = 0.001) {
+function star(id, x, y, z, size = 0.001, r = 1) {
   return {
-    data: { id },
+    data: { id, r },
     position: new THREE.Vector3(x, y, z),
     sprite: { scale: new THREE.Vector3(size, size, 1) },
   };
@@ -67,5 +67,19 @@ describe('pickStar', () => {
     const far = star(2, 40, 0, -900); // ~35px right of centre
     expect(pick(535, 500, [near, far])).toBe(far);
     expect(pick(535, 500, [far, near])).toBe(far);
+  });
+
+  it('a reachable star beats a closer unreachable one near the pointer', () => {
+    const unreachable = star(1, 0, 0, 0, 0.001, 0);
+    const reachable = star(2, 1, 0, 0); // ~9px right of centre
+    expect(pick(500, 500, [unreachable, reachable])).toBe(reachable);
+    expect(pick(500, 500, [reachable, unreachable])).toBe(reachable);
+  });
+
+  it("an unreachable star stays clickable in a reachable one's glow", () => {
+    const near = star(1, 0, 0, 50, 20); // ~170px apparent radius
+    const unreachable = star(2, 40, 0, -900, 0.001, 0); // ~35px right of centre
+    expect(pick(535, 500, [near, unreachable])).toBe(unreachable);
+    expect(pick(535, 500, [unreachable, near])).toBe(unreachable);
   });
 });

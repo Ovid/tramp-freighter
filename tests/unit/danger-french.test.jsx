@@ -51,7 +51,12 @@ describe('Danger panels in French', () => {
   });
 
   it('DistressCallPanel', () => {
-    render(<DistressCallPanel distressCall={{}} onChoice={noop} />);
+    render(
+      <DistressCallPanel
+        distressCall={{ type: 'civilian_distress' }}
+        onChoice={noop}
+      />
+    );
     expect(screen.getByText('Signal d’urgence')).toBeInTheDocument();
     expect(screen.getByText('Détresse générale')).toBeInTheDocument();
   });

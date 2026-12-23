@@ -4,11 +4,11 @@ import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
 import { REGION_TRADE } from '@game/constants/economy.js';
 import { REGION_IDS, REGION_MEMBERS } from '@game/data/region-data.js';
 import EN from '@i18n/locales/en/index.js';
-import FR from '@i18n/locales/fr/index.js';
-import { setLocale } from '@i18n/index.js';
+import { LOCALES, setLocale } from '@i18n/index.js';
 import { goodName } from '@game/utils/display-names.js';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+import { TRANSLATIONS } from '../translations.js';
 
 function renderPanel(id) {
   const game = createRealGame();
@@ -59,16 +59,21 @@ describe('System panel region line', () => {
 
   // The tech gradient outweighs the regional factor near Sol: Alpha Centauri
   // pays about half the average for electronics, so "sells high" was false
-  it.each([
-    ['en', 'Regional discount: Grain. Regional premium: Electronics.'],
-    ['fr', 'Remise régionale : Céréales. Majoration régionale : Électronique.'],
-  ])('%s calls the goods a regional discount and premium', (lang, goods) => {
-    setLocale(lang);
-    const { container } = renderPanel(1);
-    expect(container.textContent.replace(/[\u00a0\u202f]/gu, ' ')).toContain(
-      goods
-    );
-  });
+  const GOODS = {
+    en: 'Regional discount: Grain. Regional premium: Electronics.',
+    es: 'Descuento regional: Grano. Recargo regional: Electrónica.',
+    fr: 'Remise régionale : Céréales. Majoration régionale : Électronique.',
+  };
+  it.each(Object.keys(LOCALES))(
+    '%s calls them discount and premium',
+    (lang) => {
+      setLocale(lang);
+      const { container } = renderPanel(1);
+      expect(container.textContent.replace(/[\u00a0\u202f]/gu, ' ')).toContain(
+        GOODS[lang]
+      );
+    }
+  );
 
   // A full sentence squeezed into the right-aligned value column wrapped
   // into a ragged strip several words wide
@@ -81,8 +86,8 @@ describe('System panel region line', () => {
   });
 
   // 'region.' is exempt from the unused-key check, so a typo would pass there
-  it.each(REGION_IDS)('%s has en and fr name and character text', (id) => {
-    for (const catalog of [EN, FR]) {
+  it.each(REGION_IDS)('%s has name and character text everywhere', (id) => {
+    for (const catalog of [EN, ...Object.values(TRANSLATIONS)]) {
       for (const part of ['name', 'character']) {
         const key = `region.${id}.${part}`;
         expect(catalog[key], key).toBeTruthy();

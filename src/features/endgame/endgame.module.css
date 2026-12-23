@@ -53,3 +53,10 @@
 .colony-banner {
   object-position: 50% 10%;
 }
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  .endgame-panel {
+    padding: 40px 16px;
+  }
+}

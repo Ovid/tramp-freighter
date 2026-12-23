@@ -960,8 +960,7 @@ These came up while writing this brief. None are fixed here.
 1. **Distress call fields are never set.** `DistressCallPanel.jsx` reads
    `severity`, `vesselType`, `crewCount` and `timeElapsed`, but `distress.js`
    doesn't set any of them, so every call shows its fallbacks: "moderate",
-   "Civilian Transport", "3-5 persons", "2.3 hours". (The "Unknown
-   Emergency" type label is already noted in `npcs.md`.)
+   "Civilian Transport", "3-5 persons", "2.3 hours".
 2. **Combat intensity is never set.** `CombatPanel.jsx` styles a "Combat
    Intensity" of `light | moderate | heavy | intense`, but only the dev
    preview data sets it. In play it always reads `moderate`. (Fixed: the
