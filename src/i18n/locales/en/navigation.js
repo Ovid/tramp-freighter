@@ -24,7 +24,7 @@ export default {
   'navigation.mobileToolbar.findPlaceholder': 'Find...',
   'navigation.mobileToolbar.findStar': 'Find star',
   'navigation.regionLegend.label': 'Regions',
-  'navigation.regionLegend.untinted': 'not tinted',
+  'navigation.regionLegend.untinted': 'or no region',
   'navigation.systemPanel.stars': 'Stars:',
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Jump failed: {reason}',
