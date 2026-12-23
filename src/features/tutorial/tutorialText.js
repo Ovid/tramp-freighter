@@ -15,7 +15,21 @@
  * @param {boolean} where.atSol
  * @returns {MessageKey[]}
  */
-export function tutorialMessages({ step, atStation, isMobile, panel, atSol }) {
+export function tutorialMessages(where) {
+  const messages = allMessages(where);
+  // Behind a phone's closed bar, say only how to get there: the rest shows on
+  // arrival, and all of it at once would fill the map
+  return messages[0] === 'tutorial.openBar' ||
+    messages[0] === 'tutorial.closePanel'
+    ? messages.slice(0, 2)
+    : messages;
+}
+
+/**
+ * @param {Parameters<typeof tutorialMessages>[0]} where
+ * @returns {MessageKey[]}
+ */
+function allMessages({ step, atStation, isMobile, panel, atSol }) {
   // On a phone Dock and System Info are inside the closed bar, which an open
   // system panel disables
   /** @type {MessageKey[]} */

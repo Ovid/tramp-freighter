@@ -46,6 +46,11 @@
   justify-content: center;
 }
 
+/* The tutorial's last step asks for this menu, which opens where its box is */
+.camera-controls:has(.settings-panel) {
+  z-index: calc(var(--z-tutorial) + 1);
+}
+
 .settings-panel {
   background-color: var(--bg-panel);
   border: 2px solid var(--border-primary);

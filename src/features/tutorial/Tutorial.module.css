@@ -2,12 +2,13 @@
    region legend. The right side holds the buttons most steps ask for. */
 .tutorial {
   position: fixed;
-  bottom: 70px;
+  /* The legend takes two lines on most laptops */
+  bottom: 92px;
   left: calc(var(--hud-width, 320px) + 40px);
   right: 390px;
   box-sizing: border-box;
   max-width: 460px;
-  max-height: calc(100vh - 100px);
+  max-height: calc(100vh - 112px);
   margin-inline: auto;
   overflow-y: auto;
   z-index: var(--z-tutorial);
@@ -25,13 +26,14 @@
   bottom: 20px;
 }
 
-/* A station panel fills the centre, and the services under this corner
-   aren't needed then. Above the dev admin gear. */
+/* A station panel fills the centre, and the services are down the right.
+   This covers the HUD's lower rows, which docked players don't need, and
+   stays above the achievements and settings buttons. */
 .beside-panel {
-  bottom: 84px;
-  left: auto;
-  right: 20px;
-  width: 300px;
+  bottom: 70px;
+  left: 20px;
+  right: auto;
+  width: var(--hud-width, 320px);
 }
 
 .tutorial p {
@@ -47,8 +49,10 @@
 }
 
 .progress {
-  margin-left: 8px;
+  margin-left: 4px;
   color: var(--color-muted);
+  font-size: var(--font-size-normal);
+  white-space: nowrap;
 }
 
 .shrink-btn {
@@ -75,7 +79,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 4px;
+  padding-block: 8px 0;
+  /* In sight however long the text above scrolls */
+  position: sticky;
+  bottom: 0;
+  background-color: var(--bg-panel);
+  /* Text scrolling past would show in the box's padding below them */
+  box-shadow: 0 40px 0 var(--bg-panel);
 }
 
 .actions button {
@@ -85,12 +96,16 @@
   font-size: var(--font-size-normal);
 }
 
-/* Must match STATION_COMPACT_BREAKPOINT_PX. The docked screen has the
+/* 1050px must match STATION_COMPACT_BREAKPOINT_PX. The docked screen has the
    phone's HUD bar here, which opens over the box, and no HUD column. */
 @media (max-width: 1050px) {
-  .at-station:not(.beside-panel) {
+  .at-station {
     /* Clear of the corner's achievements and settings buttons */
+    bottom: 20px;
     left: 130px;
+  }
+
+  .at-station:not(.beside-panel) {
     z-index: var(--z-tutorial-under-bar);
   }
 }
@@ -101,6 +116,17 @@
   .tutorial:not(.at-station) {
     bottom: 20px;
     right: 20px;
+  }
+}
+
+/* No room between the HUD and the system panel, whose buttons the steps ask
+   for. Above Back to station. */
+@media (min-width: 601px) and (max-width: 1050px) {
+  .tutorial:not(.at-station):not(.on-map) {
+    bottom: 70px;
+    left: 20px;
+    right: auto;
+    width: var(--hud-width, 320px);
   }
 }
 
@@ -116,6 +142,7 @@
     width: auto;
     max-width: none;
     max-height: 60vh;
+    padding-inline: 12px;
     padding-bottom: calc(12px + var(--safe-bottom, 0px));
     border-width: 1px 0 0;
     border-radius: 0;
@@ -128,6 +155,11 @@
     padding-bottom: 12px;
     border-width: 1px 0;
     z-index: var(--z-tutorial-on-map);
+  }
+
+  /* Both on one row in French and Spanish too */
+  .actions button {
+    padding-inline: 4px;
   }
 
   .title {

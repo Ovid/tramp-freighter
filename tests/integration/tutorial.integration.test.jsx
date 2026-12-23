@@ -70,7 +70,7 @@ describe('the tutorial box', () => {
     clock.mockRestore();
     fireEvent.click(await screen.findByText('Confirm'));
     // The map lets the player in once the naming dialog is gone
-    await screen.findByText('System Info');
+    await screen.findByRole('region', { name: 'First run' });
   }
 
   // The first dock's story panel hides the rest from role queries until it
@@ -118,6 +118,21 @@ describe('the tutorial box', () => {
     expect(document.activeElement).toBe(
       document.getElementById('main-content')
     );
+  });
+
+  it('skipping on a phone at the station says the buttons are on the map', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query.includes('max-width'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    await startGame();
+    await dock();
+    fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
+
+    expect(
+      screen.getByText(/Achievements and settings are on the star map/)
+    ).toBeInTheDocument();
   });
 
   it('the next button keeps focus as it becomes Done, which ends it', async () => {

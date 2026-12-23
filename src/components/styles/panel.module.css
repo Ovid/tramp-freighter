@@ -78,6 +78,8 @@
       var(--panel-padding, 20px) + var(--safe-bottom, 0px) +
         var(--tutorial-height, 0px)
     );
+    /* Tab scrolls to a button without leaving it behind the box */
+    scroll-padding-bottom: var(--tutorial-height, 0px);
     overflow-y: auto;
     z-index: var(--z-fullscreen-mobile);
   }

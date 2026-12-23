@@ -115,6 +115,46 @@ describe('where the tutorial box sits', () => {
     expect(phone).not.toContain('padding-bottom');
   });
 
+  // Otherwise Tab leaves the focused button behind the box
+  it('full-screen panels scroll a focused button clear of it', () => {
+    expect(css('src/components/styles/panel.module.css')).toMatch(
+      /\.fullscreen-mobile\.fullscreen-mobile\s*\{[^}]*scroll-padding-bottom: var\(--tutorial-height, 0px\)/
+    );
+  });
+
+  // The services are down the right, and the steps ask for them with
+  // another service's panel still open
+  it('sits on the left beside a station panel', () => {
+    const [, besidePanel] = /\n\.beside-panel \{([^}]*)\}/.exec(
+      css('src/features/tutorial/Tutorial.module.css')
+    );
+    expect(besidePanel).toMatch(/left: 20px/);
+    expect(besidePanel).toMatch(/right: auto/);
+  });
+
+  // The panel reaches the foot of a narrow window, with Jump at its own foot
+  it('moves off the system panel on a window with no room between', () => {
+    expect(css('src/features/tutorial/Tutorial.module.css')).toMatch(
+      /@media \(min-width: 601px\) and \(max-width: 1050px\) \{\s*\.tutorial:not\(\.at-station\):not\(\.on-map\) \{[^}]*left: 20px;\s*right: auto;/
+    );
+  });
+
+  // The two together reach Back to station
+  it("takes the region legend's place on a phone", () => {
+    const legend = css('src/features/navigation/RegionLegend.module.css');
+    expect(legend.slice(legend.indexOf('(max-width: 600px)'))).toMatch(
+      /:global\(body:has\(\[data-tutorial\]\)\) \.region-legend \{\s*display: none;/
+    );
+  });
+
+  // The last step asks for the settings menu, which opens where the box sits
+  // beside a station panel
+  it('the open settings menu covers it', () => {
+    expect(css('src/features/navigation/CameraControls.module.css')).toMatch(
+      /\.camera-controls:has\(\.settings-panel\) \{\s*z-index: calc\(var\(--z-tutorial\) \+ 1\);/
+    );
+  });
+
   // Full screen on a phone, where its default layer is under the box
   it('a story event covers it', () => {
     expect(

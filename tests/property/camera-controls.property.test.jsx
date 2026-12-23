@@ -94,7 +94,7 @@ describe('Property: Settings Panel', () => {
     const toggleRows = settingsPanel.querySelectorAll('.toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
     expect(toggleRows.length).toBe(5);
-    expect(actionBtns.length).toBe(5);
+    expect(actionBtns.length).toBe(6);
 
     // Click to collapse
     fireEvent.click(toggleButton);
@@ -317,7 +317,7 @@ describe('Property: Settings Panel', () => {
     expect(toggleRows.length).toBe(5);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
-    expect(actionBtns.length).toBe(5);
+    expect(actionBtns.length).toBe(6);
 
     // Verify action button labels
     const actionTexts = Array.from(actionBtns).map((btn) =>
@@ -328,6 +328,7 @@ describe('Property: Settings Panel', () => {
     expect(actionTexts).toContain('Zoom In');
     expect(actionTexts).toContain('Zoom Out');
     expect(actionTexts).toContain('Instructions');
+    expect(actionTexts).toContain('Replay tutorial');
   });
 
   it('should render Instructions button when expanded', async () => {

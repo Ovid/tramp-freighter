@@ -28,11 +28,7 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('finance', DOCKED)).toEqual(['finance']);
     expect(keysFor('finance', { ...DOCKED, ...PHONE })).toEqual(['finance']);
     expect(keysFor('finance')).toEqual(['dockFirst', 'finance']);
-    expect(keysFor('finance', PHONE)).toEqual([
-      'openBar',
-      'dockFirst',
-      'finance',
-    ]);
+    expect(keysFor('finance', PHONE)).toEqual(['openBar', 'dockFirst']);
   });
 
   it('buy: suggests medicine only at Sol', () => {
@@ -45,13 +41,13 @@ describe('the words for each tutorial step', () => {
       'buy',
       'buyRestricted',
     ]);
-    expect(keysFor('buy', PHONE)).toEqual([
-      'openBar',
+    expect(keysFor('buy')).toEqual([
       'dockFirst',
       'buy',
       'buyMedicine',
       'buyRestricted',
     ]);
+    expect(keysFor('buy', PHONE)).toEqual(['openBar', 'dockFirst']);
   });
 
   it('pick: names only the next button on the way to the list', () => {
@@ -62,11 +58,11 @@ describe('the words for each tutorial step', () => {
       'pickMedicine',
       'pickPanel',
     ]);
-    expect(keysFor('pick', { ...PHONE, atSol: false })).toEqual([
-      'openBar',
+    expect(keysFor('pick', { atSol: false })).toEqual([
       'systemInfo',
       'pickPanel',
     ]);
+    expect(keysFor('pick', PHONE)).toEqual(['openBar', 'systemInfo']);
     expect(keysFor('pick', { ...PHONE, panel: 'current' })).toEqual([
       'pickFromList',
       'pickMedicine',
@@ -75,8 +71,6 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('pick', { ...PHONE, panel: 'other' })).toEqual([
       'closePanel',
       'systemInfo',
-      'pickMedicine',
-      'pickPanel',
     ]);
   });
 
@@ -92,7 +86,7 @@ describe('the words for each tutorial step', () => {
   it('sell: from orbit, dock first', () => {
     expect(keysFor('sell', DOCKED)).toEqual(['sell']);
     expect(keysFor('sell')).toEqual(['dockFirst', 'sell']);
-    expect(keysFor('sell', PHONE)).toEqual(['openBar', 'dockFirst', 'sell']);
+    expect(keysFor('sell', PHONE)).toEqual(['openBar', 'dockFirst']);
   });
 
   it('wrap_up: says the buttons are on the map only where it hides them', () => {

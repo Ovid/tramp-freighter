@@ -8,6 +8,7 @@
  * change saved state, or it proves nothing; reads must change nothing.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ALPHA_CENTAURI_SYSTEM_ID } from '@game/constants/game.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
@@ -213,6 +214,23 @@ const CALLS = {
     call: (g) => g.checkAchievements(),
   },
   setPreference: { call: (g) => g.setPreference('reducedMotion', true) },
+  startTutorial: { call: (g) => g.startTutorial() },
+  skipTutorial: {
+    setup: (g) => g.startTutorial(),
+    call: (g) => g.skipTutorial(),
+  },
+  advanceTutorial: {
+    setup: (g) => g.startTutorial(),
+    call: (g) => g.advanceTutorial(),
+  },
+  reportFinanceOpened: {
+    setup: (g) => g.setPreference('tutorialStep', 'finance'),
+    call: (g) => g.reportFinanceOpened(),
+  },
+  reportSystemViewed: {
+    setup: (g) => g.setPreference('tutorialStep', 'pick'),
+    call: (g) => g.reportSystemViewed(ALPHA_CENTAURI_SYSTEM_ID),
+  },
   takeTip: {
     setup: (g) => g.setNpcRep('cole_sol', 100),
     call: (g) => g.takeTip('cole_sol'),
