@@ -113,7 +113,7 @@ const ES = {
     'Zona disputada: riesgo moderado de encuentros',
   'danger.warning.cargoRec': 'Valora si lo que llevas compensa el riesgo',
   'danger.warning.routeRec':
-    'Para un viaje más seguro, abre Rutas y compara tus conexiones por agujero de gusano',
+    'Para un viaje más seguro, abre {routes} y compara tus conexiones por agujero de gusano',
   'danger.warning.acceptRisk': 'Aceptar el riesgo y continuar',
   'danger.warning.proceed': 'Continuar',
   'danger.warning.cancel': 'Cancelar el salto',

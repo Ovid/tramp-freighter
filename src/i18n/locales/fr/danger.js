@@ -113,7 +113,7 @@ const FR = {
   'danger.warning.cargoRec':
     'Mettez en balance la valeur de la cargaison et le risque',
   'danger.warning.routeRec':
-    'Pour un trajet plus sûr, ouvrez « Itinéraires » et comparez vos liaisons par trou de ver',
+    'Pour un trajet plus sûr, ouvrez « {routes} » et comparez vos liaisons par trou de ver',
   'danger.warning.acceptRisk': 'Accepter le risque et partir',
   'danger.warning.proceed': 'Partir',
   'danger.warning.cancel': 'Annuler le saut',
