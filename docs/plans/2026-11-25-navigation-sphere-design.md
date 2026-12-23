@@ -176,7 +176,7 @@ full suite, lint and format passing:
 
 ## Changes after UAT
 
-Both were added after UAT and kept after code review.
+All were added after UAT and kept after code review.
 
 - **System names in the data.** The plan's `getSystemName` helper dropped
   " A" only on the map, so stations, the HUD, NPC lines and dialogue still
@@ -201,6 +201,9 @@ Both were added after UAT and kept after code review.
   once it is clear of shown labels by `STARMAP_CONFIG.LABEL_RETURN_GAP_PX`.
   Labels fade in and out. Stars behind the camera are skipped. The fade band was retuned
   (`LABEL_CONFIG`: minOpacity 0.15, nearDistance 450, farDistance 950).
+- **Diffraction spikes.** Stars of class O, B, A, and F (`SPIKED_CLASSES`) are
+  drawn with a thin cross of light, to mark them as the brightest on the map.
+  Three have it: Sirius, Altair, and Procyon.
 
 ## Out of scope
 
