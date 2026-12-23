@@ -197,7 +197,6 @@ export const LABEL_CONFIG = {
   // A shown label competes as if it were this much of its distance away, so
   // two stars at nearly the same depth don't trade places as the map turns
   shownDepthRatio: 0.6,
-  hideDistance: 60, // labels nearer the camera than this hide (they obscure lanes)
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
   anchorCenterX: 0.5, // sprite.center.x: centered over its star
   lineHeight: 1.4, // canvas text height as a multiple of font size

@@ -631,7 +631,6 @@
     "fadeInSeconds": 0.35,
     "fadeOutSeconds": 0.2,
     "shownDepthRatio": 0.6,
-    "hideDistance": 60,
     "anchorCenterY": -0.3,
     "anchorCenterX": 0.5,
     "lineHeight": 1.4,

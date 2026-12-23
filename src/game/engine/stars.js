@@ -506,8 +506,7 @@ function stepLabelFade(box, dtSec) {
 }
 
 /**
- * Keep labels a fixed height on screen, fade them with distance, hide those
- * so close to the camera that they would cover the wormhole lanes, and hide
+ * Keep labels a fixed height on screen, fade them with distance, and hide
  * those that would overlap a label with a better claim (see declutterLabels).
  * Labels fade in and out rather than switch.
  * @param {StarObject[]} stars - Array of star objects
@@ -515,7 +514,7 @@ function stepLabelFade(box, dtSec) {
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {{width: number, height: number}} viewport - Canvas size in CSS px
  * @param {Array<StarObject|null>} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
- *   and never dim with distance; still hidden within hideDistance (null entries ignored)
+ *   and never dim with distance (null entries ignored)
  * @param {number} [dtSec] - Seconds since the last frame; by default fades finish at once
  */
 export function updateLabels(
@@ -564,11 +563,6 @@ export function updateLabels(
     box.opacity = pinned
       ? LABEL_CONFIG.maxOpacity
       : calculateLabelOpacity(distance);
-    if (distance < LABEL_CONFIG.hideDistance) {
-      box.visible = false;
-      stepLabelFade(box, dtSec);
-      continue;
-    }
     const labelTexture = star.label.material.map;
     if (!labelTexture) {
       throw new Error(`Label for star ${star.data.id} has no texture`);
