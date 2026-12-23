@@ -21,6 +21,7 @@ function createGlow(texture, color) {
       color,
       transparent: true,
       blending: THREE.AdditiveBlending,
+      depthTest: false,
       depthWrite: false,
       fog: false,
     })
@@ -72,6 +73,7 @@ function createStreak(color) {
       vertexColors: true,
       transparent: true,
       blending: THREE.AdditiveBlending,
+      depthTest: false,
       depthWrite: false,
       side: THREE.DoubleSide,
       // Fog would tint the black edges, and additive blending would show it
@@ -119,6 +121,11 @@ export class JumpEffects {
       this.flash,
       this.ring,
     ];
+    // The light lies along the lane's own line. Without a set order, three.js
+    // may draw the line on top, or let the two fight over the same depth
+    for (const object of this.objects) {
+      object.renderOrder = JUMP_EFFECTS_CONFIG.RENDER_ORDER;
+    }
     this.scene.add(...this.objects);
 
     this._origin = new THREE.Vector3();

@@ -2,6 +2,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import * as THREE from 'three';
 import { JumpEffects } from '../../src/game/engine/jump-effects';
+import { createWormholeLines } from '../../src/game/engine/wormholes';
+import { LABEL_CONFIG } from '../../src/game/render-config';
 
 const ORIGIN = new THREE.Vector3(0, 0, 0);
 const DESTINATION = new THREE.Vector3(100, 0, 0);
@@ -45,6 +47,21 @@ describe('the ship in flight', () => {
     effects.updateTravel(0.95, 1.9);
     expect(drawnX(effects.laneAhead, TAIL)).toBeCloseTo(100);
   });
+});
+
+// The light lies exactly along the lane's own line, so depth can't order them
+it('draws its light over the lane and under the names', () => {
+  const star = (id, position) => ({ data: { id, r: 1 }, position });
+  const [{ line }] = createWormholeLines(
+    scene,
+    [[0, 1]],
+    [star(0, ORIGIN), star(1, DESTINATION)]
+  );
+  for (const { renderOrder, material } of effects.objects) {
+    expect(renderOrder).toBeGreaterThan(line.renderOrder);
+    expect(renderOrder).toBeLessThan(LABEL_CONFIG.renderOrder);
+    expect(material.depthTest).toBe(false);
+  }
 });
 
 describe('leaving a star', () => {

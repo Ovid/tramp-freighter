@@ -330,6 +330,7 @@ export const ANIMATION_CONFIG = {
  */
 export const JUMP_EFFECTS_CONFIG = {
   REFERENCE_DISTANCE: 100,
+  RENDER_ORDER: 0.5, // over the lanes (0), under the names (LABEL_CONFIG)
 
   SHIP_CORE_SIZE: 3.2,
   SHIP_CORE_COLOR: 0xfff6e6,
