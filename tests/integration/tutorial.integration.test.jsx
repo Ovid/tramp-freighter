@@ -63,6 +63,9 @@ describe('the tutorial box', () => {
     );
   }
 
+  const shrinkButton = () =>
+    inBox().queryByRole('button', { name: 'Shrink the tutorial' });
+
   async function startGame() {
     renderApp();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(QUIET_JUMP_SEED);
@@ -213,6 +216,23 @@ describe('the tutorial box', () => {
 
     fireEvent.click(carryOn);
     expect(inBox().getByText('6 of 7')).toBeInTheDocument();
+  });
+
+  it('stays shrunk through an encounter', async () => {
+    await startGame();
+    goTo('sell');
+    fireEvent.click(shrinkButton());
+    act(() => {
+      game.startEncounter({
+        type: 'pirate',
+        encounter: { id: 'pirate_test', type: 'pirate', threatLevel: 'weak' },
+      });
+    });
+    fireEvent.click(await screen.findByText('Surrender'));
+    fireEvent.click(screen.getByText('Confirm Surrender'));
+    fireEvent.click(await screen.findByText('Continue'));
+    expect(shrinkButton()).toBeNull();
+    expect(box()).toBeInTheDocument();
   });
 
   it('a save made docked resumes in orbit, where the text says to dock', async () => {

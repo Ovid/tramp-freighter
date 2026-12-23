@@ -737,23 +737,25 @@ export default function App({ devMode = false }) {
                     </ErrorBoundary>
                   )}
 
-                  {/* Not in the colony: there is nothing there to trade.
-                      Closing a crashed box ends the tutorial, which has to
-                      unmount the boundary: it never clears its own error. */}
-                  {tutorialRunning &&
-                    !postCredits &&
-                    (viewMode === VIEW_MODES.ORBIT ||
-                      viewMode === VIEW_MODES.STATION) && (
-                      <ErrorBoundary onClose={() => game.skipTutorial()}>
-                        <Tutorial
-                          atStation={stationCovers}
-                          stationPanelOpen={activePanel !== null}
-                          viewingSystemId={
-                            showSystemPanel ? viewingSystemId : null
-                          }
-                        />
-                      </ErrorBoundary>
-                    )}
+                  {/* Closing a crashed box ends the tutorial, which has to
+                      unmount the boundary: it never clears its own error.
+                      Hidden rather than unmounted during an encounter, so a
+                      box the player shrank stays shrunk. */}
+                  {tutorialRunning && (
+                    <ErrorBoundary onClose={() => game.skipTutorial()}>
+                      <Tutorial
+                        hidden={
+                          viewMode !== VIEW_MODES.ORBIT &&
+                          viewMode !== VIEW_MODES.STATION
+                        }
+                        atStation={stationCovers}
+                        stationPanelOpen={activePanel !== null}
+                        viewingSystemId={
+                          showSystemPanel ? viewingSystemId : null
+                        }
+                      />
+                    </ErrorBoundary>
+                  )}
                 </main>
               </StarmapProvider>
 

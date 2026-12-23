@@ -69,8 +69,15 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  * @param {number|null} props.viewingSystemId - Whose system panel is on
  *   screen
  * @param {boolean} props.stationPanelOpen
+ * @param {boolean} [props.hidden] - Another screen has taken over, such as an
+ *   encounter
  */
-export function Tutorial({ atStation, viewingSystemId, stationPanelOpen }) {
+export function Tutorial({
+  atStation,
+  viewingSystemId,
+  stationPanelOpen,
+  hidden = false,
+}) {
   const game = useGame();
   const t = useT();
   const { isMobile } = useMobile();
@@ -94,7 +101,7 @@ export function Tutorial({ atStation, viewingSystemId, stationPanelOpen }) {
     setShrunk(crowded);
   }
 
-  const shown = tutorialStep !== null && !game.isJumping();
+  const shown = tutorialStep !== null && !hidden && !game.isJumping();
   const boxRef = useRef(/** @type {HTMLElement|null} */ (null));
   // On a phone the full-screen panels leave this much room at their foot, so
   // their last button scrolls clear of the box
