@@ -89,6 +89,7 @@
 
 .good-name {
   color: var(--color-primary);
+  white-space: nowrap;
   font-weight: bold;
   font-size: var(--font-size-large);
 }

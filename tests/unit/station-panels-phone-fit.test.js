@@ -41,6 +41,14 @@ describe('station panels fit a 375px phone', () => {
     );
   });
 
+  // Spanish Buy buttons are wide enough to push "Electrónica" under its icon;
+  // the buttons should wrap instead
+  it('Trade: a good keeps its icon and name on one line', () => {
+    const css = 'src/features/trade/TradePanel.module.css';
+    expect(rule(css, 'good-name')).toMatch(/white-space:\s*nowrap/);
+    expect(rule(css, 'good-item')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
   it('Trade: the cargo capacity line wraps', () => {
     const css = 'src/features/trade/TradePanel.module.css';
     expect(rule(css, 'cargo-capacity-display')).toMatch(/flex-wrap:\s*wrap/);
@@ -160,6 +168,14 @@ describe('station panels fit a 375px phone', () => {
     const css = 'src/features/endgame/Epilogue.module.css';
     expect(rule(css, 'epilogue-panel')).toMatch(/min-width:\s*0/);
     expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  // `gap` also spaces the wrapped lines, which left a blank line between a long
+  // Spanish label and its value
+  it('Epilogue: a wrapped value sits right under its label', () => {
+    const css = 'src/features/endgame/Epilogue.module.css';
+    expect(rule(css, 'stat-row')).toMatch(/column-gap:/);
+    expect(rule(css, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
   });
 
   // "Jefe de estación Kowalski … Jefe de estación" needs about 620px, inside
