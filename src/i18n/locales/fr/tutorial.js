@@ -26,8 +26,9 @@ const FR = {
     'Les marchandises marquées {restricted} peuvent être saisies et vous valoir une amende : laissez-les pour l’instant. D’autres systèmes réglementent d’autres marchandises : vérifiez de nouveau avant de sauter.',
   'tutorial.openMap': 'Ouvrez la {starMap} pour voir où vous pouvez aller.',
   'tutorial.systemInfo':
-    'Appuyez sur {systemInfo} pour afficher la liste des trous de ver, et choisissez-en un.',
-  'tutorial.pickFromList': 'Choisissez un des trous de ver de la liste.',
+    'Appuyez sur {systemInfo} pour afficher les liaisons par trou de ver, et choisissez-en une.',
+  'tutorial.pickFromList':
+    'Choisissez une des liaisons par trou de ver de la liste.',
   'tutorial.pickMedicine':
     'Les systèmes {first} et {second} autorisent tous deux les médicaments.',
   'tutorial.pickPanel':
