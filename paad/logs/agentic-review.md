@@ -639,3 +639,23 @@ Changed or merged:
 - **Narrowed:** Concurrency & State A F1 (74), `src/game/engine/game-animation.js:449`. A single key press or zoom click is a one-frame blip; the shake needs a held key. See S5.
 - **Lowered:** Spec Compliance B F1 (72), `src/game/render-config.js:199`, from Important to Suggestion. It affects an average of 0.75 names at any moment. See S2.
 - **Corrected:** Spec Compliance B F2 (74), `src/game/render-config.js:80`. Its star counts included companions, which aren't drawn, and the gain applies to sRGB values, not linear ones. See S6.
+
+## ovid/jumps @ d98ffcf2 — 2026-12-23
+
+Report: `paad/code-reviews/ovid-jumps-2026-12-23-15-11-44-d98ffcf2.md`
+
+No finding was rejected in full.
+
+Rejected in part (the rest of the finding is in the report):
+
+- **Spec Compliance A F1 (65)**, `src/game/engine/game-animation.js:631-641`. Claim: the fix is to recompute the side view in `onFrame`. Rejected because `onFrame` runs after the camera is placed. A turn first seen on the zoom's last frame would update `_framedAspect` without moving the camera, so travel would never refit; in simulation that left 31 of 70 lanes with a star off screen. The report checks before the camera is placed. See S1.
+- **Spec Compliance B F3 (62)**, `src/game/render-config.js:282`. Claim: another fix is to cap every star at a size that clears its name. Rejected because the cap in proportion to radius is deliberate, and `star-sizes.test.js` tests it. See S3.
+- **Spec Compliance B F3 (62)**, the same finding. Claim: Sol's name is in the faint halo. Rejected as overstated: the glow there is 77 down to 32 of 255, or about 123 down to 51 after the gain.
+
+Changed or merged:
+
+- **Merged:** Contract & Integration B F1 (62) and Spec Compliance B F2 (68) gave S2.
+- **Raised:** Spec Compliance A F1, from 65 to 79, after simulation. Its distances are the worst case, not typical. See S1.
+- **Corrected:** Contract & Integration B F1. The two dialogue comments were already wrong on main. See S2.
+- **Corrected:** Spec Compliance B F3, and raised from 62 to 66. Sirius's glow is 182 down to 93, not 185 down to 90, and Altair and Procyon are affected too. See S3.
+- **Reclassified:** Spec Compliance B F1 (88), tagged as an out-of-scope addition, is S4, because the user asked that nothing be out of scope.
