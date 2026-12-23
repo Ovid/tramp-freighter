@@ -48,7 +48,7 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 ### Getting in
 
-**Enter the Matrix** sits just above the GitHub link in the desktop settings menu, and with the other action buttons in the phone toolbar's menu, which has no GitHub link. It is available wherever those menus are, except while a jump is playing, when it is disabled: the jump would carry on underneath, and an encounter could open behind the viewer. Code rain falls for about two seconds over the sphere, then clears. The controls work during the rain.
+**Enter the Matrix** sits just above the GitHub link in the desktop settings menu, and with the other action buttons in the phone toolbar's menu, which has no GitHub link. It is available wherever those menus are, except while a jump is playing, when it is disabled: the jump would carry on underneath, and an encounter could open behind the viewer. The dialog opens as soon as the button is pressed, covers the game, and takes focus, so a jump can't start while the rest downloads. Until then it shows the trail, **Back to game**, and a loading message. Code rain falls for about two seconds over the sphere, then clears. The controls work during the rain.
 
 ### The levels
 
@@ -95,15 +95,16 @@ At the top level:
 - The titles of the design decisions, each linked to GitHub, and links to the lists of known issues: the main backlog (`docs/backlog.md`), and the one left by code reviews (`paad/code-reviews/backlog.md`), described as unchecked and possibly out of date.
 - A line saying these are the project's own figures, with the command that reproduces them.
 
-"No test imports it directly" does not mean untested, and the panel says so.
+"No test imports it directly" does not mean untested, and the panel says so. A test imports a file directly if the test file itself names it in an `import` statement or an `await import()`. Reaching it through a shared helper doesn't count.
 
 For each file: line count, statement coverage, and the test files that import it, linked to GitHub.
 
 Rules for honest figures:
 
 - A figure is measured when the site is built, never typed in.
+- Coverage counts real statements, not lines, so comments and blank lines never raise it. The figures match what `make cover` reports.
 - Coverage is shown only in a build started by the command that has just run the whole suite with coverage, such as `make deploy`. Every other build says "not measured". Comparing dates is not enough: a test weakened after the run, or a run of one test file, would pass off wrong figures as fresh. If any file is unmeasured, the headline coverage says so too. Files the coverage setup excludes, such as `main.jsx`, always read "not measured" and don't affect the headline.
-- A file's overview comes only from the `@fileoverview` comment that opens it, which lint requires of every file. A comment about its first function is never shown in its place.
+- A file's overview comes only from the `@fileoverview` comment that opens it, which lint requires of every file, shown without its tags or any "Spec: Requirements" lines. A comment about a function is never shown in its place.
 
 ### Names
 
@@ -111,11 +112,11 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
 
 ## Constraints
 
-- **Nothing loads until it is opened,** apart from the button and the viewer's interface text, a few kilobytes that travel with the rest of the game's text. The viewer, its data, and each file's source are separate downloads. If one fails, the visitor sees a message and can still go back to the game.
+- **Nothing loads until it is opened,** apart from the button, a small dialog shell, and the viewer's interface text, a few kilobytes that travel with the rest of the game. The shell holds the trail, **Back to game**, the focus trap, and the loading and failure messages. The sphere, the data, and each file's source are separate downloads that load inside it. If one fails, the shell says so, and the visitor can still go back to the game.
 - **It never touches the game.** It reads and writes no game state and saves nothing.
 - **The starmap stays mounted, but stops drawing** while the viewer is open. The map's existing `hidden` prop also removes the phone toolbar, which would lose the button that focus returns to, so pausing needs to be separate from hiding.
 - **It must not call the starmap's scene, star, or lane builders.** They share module-level state with the live map, and a second scene would break its lanes or dispose its textures. Generic helpers, such as label decluttering, drag detection, and the star texture, can be reused.
-- **It releases its graphics memory** when it closes.
+- **It releases its graphics memory and its WebGL context** every time it closes, and creates only one context per visit. Three.js's `dispose()` does not release the context; `forceContextLoss()` does. Browsers limit the contexts on a page and drop the oldest, which would be the starmap's.
 - **Without WebGL,** the panel still works, and a message replaces the sphere.
 - **Accessibility.**
   - The viewer is a dialog that traps focus.
@@ -131,18 +132,26 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
 
 These are my calls:
 
-- **The map data** is made by a small Vite plugin and imported like a module, so it works the same in development, tests, and the build. It uses TypeScript's parser, already installed, to find links. Only runtime imports count; type references in comments don't.
+- **The map data** is made by a small Vite plugin and imported like a module, so it works the same in development, tests, and the build. It uses TypeScript's parser, already installed, to find links. Only runtime imports count, both `import` statements and `import()` with a literal path; type references in comments don't. The same rule finds the files each test imports.
 - **The source** comes from Vite's own raw-file imports, one download per file, rather than the published source maps. Source maps don't exist in development and leave out two files.
 - **Three.js draws the sphere.** The game already loads it, so there is no new dependency.
 - **`make deploy` runs the tests with coverage before it builds.** Today it only builds, so figures would be missing. A failing test will now stop a deploy.
-- GitHub links point to the `main` branch.
+- **Links to tests and design decisions point to the commit that was built,** so they keep working and match the figures shown. Links to the two backlogs point to `main`, where the lists are current. `make deploy` stops if the working tree has uncommitted changes or the commit is not on GitHub. A build without git links everything to `main`.
+
+### Before the viewer
+
+Two changes to the whole codebase came first, and both are on `main`:
+
+- **Coverage uses Vitest's Istanbul provider,** which counts real statements. The v8 provider it replaced counted every line as a statement, comments and blank lines included.
+- **Every source file opens with a `@fileoverview` comment,** and lint enforces it. The rule can't judge whether an overview is true; that is for review.
 
 ## Testing
 
-- **Map data:** links are found and resolved, every file has exactly one region, coverage reads "not measured" unless the build follows a full coverage run, and an overview is never taken from a function's comment.
+- **Map data:** links are found and resolved, every file has exactly one region, coverage reads "not measured" unless the build follows a full coverage run, a file imported only through `await import()` counts as imported, and an overview is never taken from a function's comment.
 - **Moving around:** down and up through every level by click and by keyboard, Escape at each level, exit from each level, and focus after each move and after leaving.
-- **The game:** the button is disabled during a jump, the game's state is unchanged after a visit, and the starmap stops drawing and then resumes.
-- **By hand:** the look, the entrance, and the frame rate, on a desktop and on a phone.
+- **The game:** the button is disabled during a jump, the dialog covers the game and holds focus while the viewer downloads, a failed download shows a message and still lets the visitor leave, closing releases the WebGL context, the game's state is unchanged after a visit, and the starmap stops drawing and then resumes.
+- **Deploying:** `make deploy` stops on uncommitted changes and on a commit that is not on GitHub.
+- **By hand:** the look, the entrance, and the frame rate, on a desktop and on a phone. Open and close the viewer 20 times, then check that the starmap still draws.
 
 ## Left to the builder
 

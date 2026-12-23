@@ -703,3 +703,13 @@ Possible fix: focus the text on the first step too, and wrap the panel in the en
 Found during the same rethink (2026-12-23). `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
 
 Possible fix: focus the new panel's title whenever the encounter's phase changes or an outcome appears, as is done when an encounter opens.
+
+## Selecting a star leaks a GPU material
+
+Found during the codebase viewer rethink (2026-12-23), by reading, not measured. `selectStar` (`src/game/engine/interaction.js`) clones the star's material on every selection, and `deselectStar` puts the shared material back without disposing the clone. Each selection leaves one small material behind until the page reloads.
+
+Possible fix: dispose the clone in `deselectStar` before restoring the original.
+
+## ADR 0015 says the source maps publish the dev-admin panel, but they don't
+
+Found during the same rethink (2026-12-23). Production builds drop `DevAdminPanel.jsx` and `panelPreviewData.js`, because `App.jsx` renders the panel only in development, so neither file is in the maps. The decision still stands; only the statement in its Context section is wrong.
