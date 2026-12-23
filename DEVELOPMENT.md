@@ -311,7 +311,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 ### Save System
 
-The save system is the only persistence mechanism. Treat it as load-bearing.
+The save system is the only place game progress is kept. Treat it as load-bearing. The language and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale` and `trampFreighterSound`) outside the save.
 
 **Backend:** `localStorage`, key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). A second key, `'trampFreighterSave.rejected'` (`REJECTED_SAVE_KEY`), holds a copy of the last save a load refused (see Error handling). No remote sync, no IndexedDB. The only file export is the download of that refused copy. Private browsing breaks saves.
 
@@ -352,7 +352,7 @@ The choices are kept in `localStorage` under `trampFreighterSound`, never in the
 
 **Adding a sound:**
 
-1. Add its name to the `SoundName` typedef in `sound-engine.js` and its recipe to `RECIPES`. Give every source a stop time, or the sound never ends.
+1. Add its name to the `SoundName` typedef in `sound-engine.js` and its recipe to `RECIPES`. Give every source a stop time, or the sound never ends. `kit.lfo` takes no stop time and never stops by itself, so use it only in backgrounds.
 2. Add it to `SWITCH_OF` in `index.js`, naming the switch that silences it.
 3. Call `playSound(name)` where the thing happens.
 
