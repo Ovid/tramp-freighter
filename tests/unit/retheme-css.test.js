@@ -69,13 +69,8 @@ it.each([
 });
 
 it.each([
-  ['CombatPanel', '.combat-btn'],
   ['DangerWarningDialog', '.warning-btn'],
-  ['DistressCallPanel', '.distress-btn'],
-  ['MechanicalFailurePanel', '.failure-btn'],
-  ['NegotiationPanel', '.negotiation-btn'],
   ['OutcomePanel', '.outcome-btn'],
-  ['PirateEncounterPanel', '.encounter-btn'],
 ])('%s: the secondary button takes the accent on hover', (panel, button) => {
   const file = `src/features/danger/${panel}.module.css`;
   expect(rule(file, `${button}.secondary`)).toMatch(
@@ -92,7 +87,7 @@ it.each([
   ['danger/NegotiationPanel', '.negotiation-option:hover'],
   ['danger/InspectionPanel', '.inspection-option:hover'],
   ['danger/MechanicalFailurePanel', '.repair-option:hover'],
-  ['danger/DistressCallPanel', '.moral-choice.available:hover:not(.selected)'],
+  ['danger/DistressCallPanel', '.moral-choice.available:hover'],
   ['../components/CustomSelect', '.custom-select-trigger:hover'],
 ])('%s: %s takes the accent border', (name, selector) => {
   expect(rule(`src/features/${name}.module.css`, selector)).toMatch(

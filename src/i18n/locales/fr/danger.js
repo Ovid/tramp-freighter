@@ -67,11 +67,6 @@ const FR = {
     'Les secours arrivent, fuite réussie, {rep} de réputation auprès des autorités',
   'danger.combat.distressFailure':
     'Aucune réponse, dégâts à la coque (-{damage} %)',
-  'danger.combat.execute':
-    '{option, select, evasive {Lancer l’évitement} return_fire {Riposter} dump_cargo {Larguer la cargaison} distress_call {Lancer l’appel de détresse} other {Exécuter}}',
-  'danger.combat.changeOption': 'Changer d’option',
-  'danger.combat.selectPrompt':
-    'Choisissez une option de combat pour continuer',
   'danger.combat.baseRateLabel': 'Taux de réussite de base :',
   'danger.combat.finalRateLabel': 'Taux de réussite final :',
   'danger.warning.closeLabel': 'Fermer l’alerte de saut',
@@ -192,11 +187,6 @@ const FR = {
   'danger.distress.salvageOnePart': '1 pièce',
   'danger.distress.salvageNone': 'Aucune : la soute est pleine',
   'danger.distress.lootWarning': '⚠ Le secteur se souviendra de cet acte',
-  'danger.distress.confirm':
-    '{choice, select, respond {Lancer le sauvetage} ignore {Garder le cap} loot {Piller l’épave} other {Confirmer le choix}}',
-  'danger.distress.reconsider': 'Réfléchir encore',
-  'danger.distress.prompt':
-    'Le signal de détresse continue d’émettre. Que faites-vous ?',
   'danger.inspection.title': 'Contrôle douanier',
   'danger.inspection.statusHeading': 'État du contrôle',
   'danger.inspection.typeLabel': 'Type de contrôle :',
@@ -332,10 +322,6 @@ const FR = {
   'danger.failure.lifeSupportRisk':
     'Continuer sans réparer peut coûter des vies à l’équipage',
   'danger.failure.continue': 'Continuer',
-  'danger.failure.confirm':
-    '{option, select, emergency_restart {Tenter un redémarrage d’urgence} call_for_help {Appeler un réparateur} jury_rig {Tenter une réparation de fortune} other {Continuer}}',
-  'danger.failure.prompt':
-    'Choisissez une option de réparation pour la panne moteur',
   'danger.failure.acknowledge': 'Compris',
   'danger.negotiation.cargoDemand': '{percent} % de la cargaison',
   'danger.negotiation.cargoDescription':
@@ -384,10 +370,6 @@ const FR = {
   'danger.negotiation.cantPayLabel': 'En cas de non-paiement :',
   'danger.negotiation.cantPayOutcome':
     'Les pirates peuvent enlever un passager ou endommager le vaisseau',
-  'danger.negotiation.say':
-    'Dire : « {option, select, counter_proposal {Et quelque chose de plus raisonnable ?} medicine_claim {Je transporte des fournitures médicales…} accept_demand {D’accord, vous avez gagné.} other {Poursuivre la négociation}} »',
-  'danger.negotiation.selectPrompt':
-    'Choisissez bien vos mots — votre vie pourrait en dépendre',
   'danger.outcome.closeLabel': 'Fermer le résultat de la rencontre',
   'danger.outcome.title': 'Issue de la rencontre',
   'danger.outcome.resultHeading': 'Résultat',
@@ -465,9 +447,6 @@ const FR = {
   'danger.pirate.creditDemand': 'Exigence en crédits : {range}',
   'danger.pirate.cantPay':
     'Si vous ne pouvez pas payer : les pirates peuvent enlever un passager ou endommager le vaisseau',
-  'danger.pirate.confirm':
-    '{option, select, fight {Combattre} flee {Fuir} negotiate {Négocier} surrender {Se rendre} other {Confirmer}}',
-  'danger.pirate.selectPrompt': 'Choisissez une option tactique pour continuer',
 };
 
 export default FR;

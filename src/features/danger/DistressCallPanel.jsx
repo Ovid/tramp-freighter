@@ -24,7 +24,6 @@ import {
   getReputationTier,
   previewStandingChange,
 } from './dangerDisplayUtils';
-import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './DistressCallPanel.module.css';
 
@@ -79,13 +78,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
       : salvageQty === 1
         ? t('danger.distress.salvageOnePart')
         : t('danger.distress.salvageParts', { qty: salvageQty });
-
-  const {
-    selected: selectedChoice,
-    select: handleChoiceSelect,
-    confirm: handleConfirm,
-    cancel: handleCancel,
-  } = useOptionChoice(onChoice);
 
   // Determine distress call severity for display
   const severity = 'moderate';
@@ -277,13 +269,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <button
               className={[
                 styles.moralChoice,
-                selectedChoice === 'respond' && styles.selected,
                 respondCheck.valid ? styles.available : styles.unavailable,
               ]
                 .filter(Boolean)
                 .join(' ')}
               disabled={!respondCheck.valid}
-              onClick={() => handleChoiceSelect('respond')}
+              onClick={() => onChoice('respond')}
             >
               <div className={styles.choiceHeader}>
                 <span className={styles.choiceName}>
@@ -388,8 +379,8 @@ export function DistressCallPanel({ distressCall, onChoice }) {
 
             {/* Ignore Option */}
             <button
-              className={`${styles.moralChoice} ${styles.available}${selectedChoice === 'ignore' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleChoiceSelect('ignore')}
+              className={`${styles.moralChoice} ${styles.available}`}
+              onClick={() => onChoice('ignore')}
             >
               <div className={styles.choiceHeader}>
                 <span className={styles.choiceName}>
@@ -442,8 +433,8 @@ export function DistressCallPanel({ distressCall, onChoice }) {
 
             {/* Loot Option */}
             <button
-              className={`${styles.moralChoice} ${styles.available}${selectedChoice === 'loot' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleChoiceSelect('loot')}
+              className={`${styles.moralChoice} ${styles.available}`}
+              onClick={() => onChoice('loot')}
             >
               <div className={styles.choiceHeader}>
                 <span className={styles.choiceName}>
@@ -530,31 +521,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               </div>
             </button>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className={styles.distressActions}>
-          {selectedChoice && (
-            <>
-              <button
-                className={`${styles.distressBtn} ${styles.primary}`}
-                onClick={handleConfirm}
-              >
-                {t('danger.distress.confirm', { choice: selectedChoice })}
-              </button>
-              <button
-                className={`${styles.distressBtn} ${styles.secondary}`}
-                onClick={handleCancel}
-              >
-                {t('danger.distress.reconsider')}
-              </button>
-            </>
-          )}
-          {!selectedChoice && (
-            <div className={styles.selectionPrompt}>
-              {t('danger.distress.prompt')}
-            </div>
-          )}
         </div>
       </div>
     </div>

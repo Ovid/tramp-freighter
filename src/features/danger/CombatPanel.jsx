@@ -38,7 +38,6 @@ import {
   previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
-import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './CombatPanel.module.css';
 
@@ -116,13 +115,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
       lines: formatShipEffects(def?.effects, COMBAT_EFFECT_KEYS),
     }))
     .filter((item) => item.lines.length > 0);
-
-  const {
-    selected: selectedOption,
-    select: handleOptionSelect,
-    confirm: handleConfirm,
-    cancel: handleCancel,
-  } = useOptionChoice(onChoice);
 
   const combatAnalysis = game.getCombatOdds(combat);
 
@@ -305,8 +297,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
           <div className={styles.optionsList}>
             {/* Evasive Maneuvers Option */}
             <button
-              className={`${styles.combatOption}${selectedOption === 'evasive' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('evasive')}
+              className={styles.combatOption}
+              onClick={() => onChoice('evasive')}
             >
               <OptionHeader
                 styles={styles}
@@ -345,8 +337,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
             {/* Return Fire Option */}
             <button
-              className={`${styles.combatOption}${selectedOption === 'return_fire' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('return_fire')}
+              className={styles.combatOption}
+              onClick={() => onChoice('return_fire')}
             >
               <OptionHeader
                 styles={styles}
@@ -402,9 +394,9 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
             {/* Dump Cargo Option */}
             <button
-              className={`${styles.combatOption}${selectedOption === 'dump_cargo' ? ` ${styles.selected}` : ''}`}
+              className={styles.combatOption}
               disabled={!dumpCheck.valid}
-              onClick={() => handleOptionSelect('dump_cargo')}
+              onClick={() => onChoice('dump_cargo')}
             >
               <OptionHeader
                 styles={styles}
@@ -470,8 +462,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
             {/* Distress Call Option */}
             <button
-              className={`${styles.combatOption}${selectedOption === 'distress_call' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('distress_call')}
+              className={styles.combatOption}
+              onClick={() => onChoice('distress_call')}
             >
               <OptionHeader
                 styles={styles}
@@ -511,31 +503,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               </div>
             </button>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className={styles.combatActions}>
-          {selectedOption && (
-            <>
-              <button
-                className={`${styles.combatBtn} ${styles.primary}`}
-                onClick={handleConfirm}
-              >
-                {t('danger.combat.execute', { option: selectedOption })}
-              </button>
-              <button
-                className={`${styles.combatBtn} ${styles.secondary}`}
-                onClick={handleCancel}
-              >
-                {t('danger.combat.changeOption')}
-              </button>
-            </>
-          )}
-          {!selectedOption && (
-            <div className={styles.selectionPrompt}>
-              {t('danger.combat.selectPrompt')}
-            </div>
-          )}
         </div>
       </div>
     </div>

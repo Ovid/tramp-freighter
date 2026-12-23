@@ -361,15 +361,8 @@ describe('Non-Pirate Encounter Integration', () => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();
       });
 
-      // Select "Ignore the Call" then confirm
       const ignoreOption = screen.getByText('Ignore the Call');
       fireEvent.click(ignoreOption);
-
-      // Confirm the choice
-      await waitFor(() => {
-        expect(screen.getByText('Continue on Course')).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText('Continue on Course'));
 
       // OutcomePanel should appear after resolution
       await waitFor(() => {

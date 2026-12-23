@@ -17,7 +17,6 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { ConditionStatus } from './ConditionStatus.jsx';
 import { failedJobsPreview } from './dangerDisplayUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
-import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './MechanicalFailurePanel.module.css';
 
@@ -73,17 +72,10 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     factions,
     (mandatory) => game.previewColeFavorFailure(mandatory)
   );
-  /** @param {string} choice */
-  const checkChoice = (choice) =>
-    game.validateMechanicalFailureChoice(failure.type, choice);
-  const callForHelpCheck = checkChoice('call_for_help');
-
-  const {
-    selected: selectedOption,
-    select: handleOptionSelect,
-    confirm: handleConfirm,
-    cancel: handleCancel,
-  } = useOptionChoice(onChoice);
+  const callForHelpCheck = game.validateMechanicalFailureChoice(
+    failure.type,
+    'call_for_help'
+  );
 
   // Determine failure severity for display
   const severity = getFailureSeverity(failure.type);
@@ -204,8 +196,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                 <>
                   {/* Emergency Restart Option */}
                   <button
-                    className={`${styles.repairOption}${selectedOption === 'emergency_restart' ? ` ${styles.selected}` : ''}`}
-                    onClick={() => handleOptionSelect('emergency_restart')}
+                    className={styles.repairOption}
+                    onClick={() => onChoice('emergency_restart')}
                   >
                     <OptionHeader
                       styles={styles}
@@ -264,13 +256,12 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   <button
                     className={[
                       styles.repairOption,
-                      selectedOption === 'call_for_help' && styles.selected,
                       !callForHelpCheck.valid && styles.disabled,
                     ]
                       .filter(Boolean)
                       .join(' ')}
                     disabled={!callForHelpCheck.valid}
-                    onClick={() => handleOptionSelect('call_for_help')}
+                    onClick={() => onChoice('call_for_help')}
                   >
                     <OptionHeader
                       styles={styles}
@@ -352,8 +343,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
 
                   {/* Jury-Rig Repair Option */}
                   <button
-                    className={`${styles.repairOption}${selectedOption === 'jury_rig' ? ` ${styles.selected}` : ''}`}
-                    onClick={() => handleOptionSelect('jury_rig')}
+                    className={styles.repairOption}
+                    onClick={() => onChoice('jury_rig')}
                   >
                     <OptionHeader
                       styles={styles}
@@ -487,51 +478,21 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className={styles.failureActions}>
-          {failure.luckyNegated ? (
+        {/* An engine failure's cards are its only buttons */}
+        {(failure.luckyNegated || failure.type !== 'engine_failure') && (
+          <div className={styles.failureActions}>
             <button
               className={`${styles.failureBtn} ${styles.primary}`}
-              onClick={() => onChoice('lucky')}
+              onClick={() =>
+                onChoice(failure.luckyNegated ? 'lucky' : 'acknowledge')
+              }
             >
-              {t('danger.failure.continue')}
+              {failure.luckyNegated
+                ? t('danger.failure.continue')
+                : t('danger.failure.acknowledge')}
             </button>
-          ) : (
-            <>
-              {failure.type === 'engine_failure' && selectedOption && (
-                <>
-                  <button
-                    className={`${styles.failureBtn} ${styles.primary}`}
-                    onClick={handleConfirm}
-                    disabled={!checkChoice(selectedOption).valid}
-                  >
-                    {t('danger.failure.confirm', { option: selectedOption })}
-                  </button>
-                  <button
-                    className={`${styles.failureBtn} ${styles.secondary}`}
-                    onClick={handleCancel}
-                  >
-                    {t('danger.distress.reconsider')}
-                  </button>
-                </>
-              )}
-              {failure.type === 'engine_failure' && !selectedOption && (
-                <div className={styles.selectionPrompt}>
-                  {t('danger.failure.prompt')}
-                </div>
-              )}
-              {(failure.type === 'hull_breach' ||
-                failure.type === 'life_support') && (
-                <button
-                  className={`${styles.failureBtn} ${styles.primary}`}
-                  onClick={() => onChoice('acknowledge')}
-                >
-                  {t('danger.failure.acknowledge')}
-                </button>
-              )}
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

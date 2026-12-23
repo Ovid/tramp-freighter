@@ -334,15 +334,9 @@
   transition: var(--transition-fast);
 }
 
-.moral-choice.available:hover:not(.selected) {
+.moral-choice.available:hover {
   border-color: var(--border-emphasis);
   background-color: var(--bg-overlay-dark);
-}
-
-.moral-choice.selected {
-  border-color: var(--border-emphasis);
-  background-color: rgba(var(--chrome-rgb), 0.1);
-  box-shadow: var(--shadow-glow-primary);
 }
 
 .moral-choice.unavailable {
@@ -495,58 +489,6 @@
   font-size: var(--font-size-normal);
 }
 
-.distress-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--grid-gap-large);
-  padding-top: var(--grid-gap-large);
-  border-top: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
-}
-
-.distress-btn {
-  padding: var(--button-padding);
-  border-radius: var(--button-border-radius);
-  font-size: var(--font-size-large);
-  font-weight: bold;
-  font-family: var(--font-family-mono);
-  cursor: pointer;
-  transition: var(--transition-fast);
-  border: var(--button-border-width) solid;
-}
-
-.distress-btn.primary {
-  background-color: var(--fill-primary);
-  color: var(--color-black);
-  border-color: var(--border-primary);
-}
-
-.distress-btn.primary:hover {
-  background-color: var(--fill-hover);
-  border-color: var(--border-emphasis);
-  box-shadow: var(--shadow-glow-primary);
-}
-
-.distress-btn.secondary {
-  background-color: transparent;
-  color: var(--color-text);
-  border-color: var(--border-primary);
-}
-
-.distress-btn.secondary:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--border-emphasis);
-  color: var(--color-accent);
-}
-
-.selection-prompt {
-  font-size: var(--font-size-large);
-  color: rgba(255, 255, 255, 0.7);
-  font-style: italic;
-  text-align: center;
-  padding: 10px;
-}
-
 @media (max-width: 900px) {
   .panel {
     width: 90vw;
@@ -575,15 +517,6 @@
   .panel {
     width: 100%;
     max-width: none;
-  }
-
-  .distress-actions {
-    flex-direction: column;
-    gap: var(--grid-gap-small);
-  }
-
-  .distress-btn {
-    width: 100%;
   }
 
   .reputation-grid {

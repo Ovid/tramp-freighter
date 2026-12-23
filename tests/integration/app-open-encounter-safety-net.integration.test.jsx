@@ -134,14 +134,10 @@ describe('Open encounter safety net', () => {
     });
 
     fireEvent.click(screen.getByText('Negotiate'));
-    fireEvent.click(screen.getByText('Confirm Negotiate'));
     await waitFor(() => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByText('Counter-Proposal'));
-    fireEvent.click(
-      screen.getByText('Say: "How about something more reasonable?"')
-    );
 
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
@@ -173,7 +169,6 @@ describe('Open encounter safety net', () => {
     });
 
     fireEvent.click(screen.getByText('Flee'));
-    fireEvent.click(screen.getByText('Confirm Flee'));
 
     await waitFor(() => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
@@ -193,7 +188,6 @@ describe('Open encounter safety net', () => {
     );
 
     fireEvent.click(screen.getByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     await waitFor(() => {
       expect(
@@ -273,7 +267,6 @@ describe('Open encounter safety net', () => {
       });
 
     fireEvent.click(screen.getByText('Flee'));
-    fireEvent.click(screen.getByText('Confirm Flee'));
     await waitFor(() => {
       expect(
         screen.getByText(
@@ -282,14 +275,12 @@ describe('Open encounter safety net', () => {
       ).toBeInTheDocument();
     });
     fireEvent.click(screen.getByText('Return Fire'));
-    fireEvent.click(screen.getByText('Execute Return Fire'));
     await waitFor(() => {
       expect(screen.queryByText('Combat Resolution')).not.toBeInTheDocument();
     });
 
     await triggerPirate();
     fireEvent.click(screen.getByText('Fight'));
-    fireEvent.click(screen.getByText('Confirm Fight'));
     await waitFor(() => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });

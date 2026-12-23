@@ -120,16 +120,14 @@ describe('Combat and Negotiation Resolution Paths', () => {
     });
   }
 
-  /** Navigate to CombatPanel: Fight -> Confirm Fight */
+  /** Navigate to CombatPanel: Fight */
   function navigateToCombat() {
     fireEvent.click(screen.getByText('Fight'));
-    fireEvent.click(screen.getByText('Confirm Fight'));
   }
 
-  /** Navigate to NegotiationPanel: Negotiate -> Confirm Negotiate */
+  /** Navigate to NegotiationPanel: Negotiate */
   function navigateToNegotiation() {
     fireEvent.click(screen.getByText('Negotiate'));
-    fireEvent.click(screen.getByText('Confirm Negotiate'));
   }
 
   it('should resolve combat choice and show OutcomePanel after Return Fire', async () => {
@@ -159,9 +157,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
 
-    // Select Return Fire option and confirm
+    // Choose Return Fire
     fireEvent.click(screen.getByText('Return Fire'));
-    fireEvent.click(screen.getByText('Execute Return Fire'));
 
     // OutcomePanel should appear
     await waitFor(() => {
@@ -250,11 +247,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
 
-    // Select Counter-Proposal and confirm
+    // Choose Counter-Proposal
     fireEvent.click(screen.getByText('Counter-Proposal'));
-    fireEvent.click(
-      screen.getByText('Say: "How about something more reasonable?"')
-    );
 
     // OutcomePanel should appear
     await waitFor(() => {
@@ -295,11 +289,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
 
-    // Select Counter-Proposal and confirm
+    // Choose Counter-Proposal
     fireEvent.click(screen.getByText('Counter-Proposal'));
-    fireEvent.click(
-      screen.getByText('Say: "How about something more reasonable?"')
-    );
 
     // The failed counter-proposal shows its outcome before the escalated pirate
     await waitFor(() => {
@@ -347,9 +338,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
 
-    // Select Return Fire and confirm
+    // Choose Return Fire
     fireEvent.click(screen.getByText('Return Fire'));
-    fireEvent.click(screen.getByText('Execute Return Fire'));
 
     // Should return to orbit — encounter panels gone
     await waitFor(() => {

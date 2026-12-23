@@ -118,7 +118,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Fight option
     fireEvent.click(screen.getByText('Fight'));
-    fireEvent.click(screen.getByText('Confirm Fight'));
 
     // Should now see CombatPanel with its 4 options
     await waitFor(() => {
@@ -143,7 +142,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Negotiate option
     fireEvent.click(screen.getByText('Negotiate'));
-    fireEvent.click(screen.getByText('Confirm Negotiate'));
 
     // Should now see NegotiationPanel
     await waitFor(() => {
@@ -166,7 +164,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Surrender option
     fireEvent.click(screen.getByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     // Should go directly to OutcomePanel (not NegotiationPanel)
     await waitFor(() => {

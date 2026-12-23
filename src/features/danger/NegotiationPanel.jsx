@@ -29,7 +29,6 @@ import {
   getReputationTier,
 } from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
-import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './NegotiationPanel.module.css';
 
@@ -54,13 +53,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-
-  const {
-    selected: selectedOption,
-    select: handleOptionSelect,
-    confirm: handleConfirm,
-    cancel: handleCancel,
-  } = useOptionChoice(onChoice);
 
   const game = useGame();
 
@@ -179,8 +171,8 @@ export function NegotiationPanel({ encounter, onChoice }) {
           <div className={styles.optionsList}>
             {/* Counter-Proposal Option */}
             <button
-              className={`${styles.negotiationOption}${selectedOption === 'counter_proposal' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('counter_proposal')}
+              className={styles.negotiationOption}
+              onClick={() => onChoice('counter_proposal')}
             >
               <OptionHeader
                 styles={styles}
@@ -249,8 +241,8 @@ export function NegotiationPanel({ encounter, onChoice }) {
             {/* Medicine Claim Option - Only if player has medicine */}
             {hasMedicine && (
               <button
-                className={`${styles.negotiationOption} ${styles.conditional}${selectedOption === 'medicine_claim' ? ` ${styles.selected}` : ''}`}
-                onClick={() => handleOptionSelect('medicine_claim')}
+                className={`${styles.negotiationOption} ${styles.conditional}`}
+                onClick={() => onChoice('medicine_claim')}
               >
                 <OptionHeader
                   styles={styles}
@@ -301,8 +293,8 @@ export function NegotiationPanel({ encounter, onChoice }) {
 
             {/* Accept Demand Option */}
             <button
-              className={`${styles.negotiationOption}${selectedOption === 'accept_demand' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('accept_demand')}
+              className={styles.negotiationOption}
+              onClick={() => onChoice('accept_demand')}
             >
               <OptionHeader
                 styles={styles}
@@ -362,31 +354,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
               </div>
             </button>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className={styles.negotiationActions}>
-          {selectedOption && (
-            <>
-              <button
-                className={`${styles.negotiationBtn} ${styles.primary}`}
-                onClick={handleConfirm}
-              >
-                {t('danger.negotiation.say', { option: selectedOption })}
-              </button>
-              <button
-                className={`${styles.negotiationBtn} ${styles.secondary}`}
-                onClick={handleCancel}
-              >
-                {t('danger.distress.reconsider')}
-              </button>
-            </>
-          )}
-          {!selectedOption && (
-            <div className={styles.selectionPrompt}>
-              {t('danger.negotiation.selectPrompt')}
-            </div>
-          )}
         </div>
       </div>
     </div>
