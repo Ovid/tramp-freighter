@@ -120,7 +120,8 @@ export function Tutorial({
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(measure);
-    observer?.observe(box);
+    // Like offsetHeight, with the padding, which moves with the box on a phone
+    observer?.observe(box, { box: 'border-box' });
     return () => {
       observer?.disconnect();
       rootStyle.removeProperty('--tutorial-height');

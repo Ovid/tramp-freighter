@@ -112,6 +112,23 @@ describe('where the tutorial box sits', () => {
     expect(heightOnPage()).toBe('');
   });
 
+  // The home indicator's room is padding, which the default box leaves out
+  it('its height is measured again when only its padding changes', () => {
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe;
+        disconnect() {}
+      }
+    );
+    renderAt(375);
+    vi.unstubAllGlobals();
+    expect(observe).toHaveBeenCalledWith(expect.any(HTMLElement), {
+      box: 'border-box',
+    });
+  });
+
   it('full-screen panels leave room for it at their foot', () => {
     expect(css('src/components/styles/panel.module.css')).toMatch(
       /\.fullscreen-mobile\.fullscreen-mobile\s*\{[^}]*padding-bottom:[^;]*var\(--tutorial-height, 0px\)/
