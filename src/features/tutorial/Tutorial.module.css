@@ -27,8 +27,9 @@
 }
 
 /* A station panel fills the centre, and the services are down the right.
-   This covers the HUD's lower rows, which docked players don't need, and
-   stays above the achievements and settings buttons. */
+   This covers the HUD's lower rows, Routes included, so the text has the
+   player close the panel before it names Routes. It stays above the
+   achievements and settings buttons. */
 .beside-panel {
   bottom: 70px;
   left: 20px;

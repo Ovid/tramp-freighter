@@ -12,6 +12,7 @@ const ES = {
     'Abre primero la barra de la parte superior de la pantalla.',
   'tutorial.closePanel':
     'Cierra este panel y luego abre la barra de la parte superior de la pantalla.',
+  'tutorial.closePanelFirst': 'Cierra primero este panel.',
   'tutorial.dock':
     'Todo negocio empieza en una estación. Pulsa {dock} para subir a bordo.',
   'tutorial.dockFirst':

@@ -11,6 +11,7 @@ export default {
   'tutorial.openBar': 'Open the bar at the top of the screen first.',
   'tutorial.closePanel':
     'Close this panel, then open the bar at the top of the screen.',
+  'tutorial.closePanelFirst': 'Close this panel first.',
   'tutorial.dock':
     'Every trade starts at a station. Press {dock} to go aboard.',
   'tutorial.dockFirst': 'Press {dock} to go aboard the station first.',

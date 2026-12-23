@@ -51,11 +51,16 @@ function allMessages({
       : [];
   /** @type {MessageKey[]} */
   const dockFirst = atStation ? [] : [...bar, 'tutorial.dockFirst'];
+  // Beside the full HUD, a station panel or this box can cover Routes. Closing
+  // the panel uncovers it: the box moves too.
+  /** @type {MessageKey[]} */
+  const uncoverRoutes =
+    stationPanelOpen && !bar.length ? ['tutorial.closePanelFirst'] : bar;
   /** @type {MessageKey[]} */
   const findSystem =
     panel === 'current'
       ? ['tutorial.pickFromList']
-      : [...bar, 'tutorial.systemInfo'];
+      : [...uncoverRoutes, 'tutorial.systemInfo'];
   switch (step) {
     case 'dock':
       return [...bar, 'tutorial.dock'];

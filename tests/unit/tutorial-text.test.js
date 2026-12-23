@@ -107,11 +107,18 @@ describe('the words for each tutorial step', () => {
       'closePanel',
       'systemInfo',
     ]);
-    // The full HUD stays usable beside a panel
-    expect(
-      keysFor('pick', { ...DOCKED, atSol: false, stationPanelOpen: true })
-    ).toEqual(['systemInfo']);
   });
+
+  // Beside the full HUD, the panel or the box itself covers Routes at many
+  // window sizes. Closing the panel moves the box off it.
+  it.each(['pick', 'jump'])(
+    '%s: closes an open station panel before naming Routes',
+    (step) => {
+      expect(
+        keysFor(step, { ...DOCKED, atSol: false, stationPanelOpen: true })
+      ).toEqual(['closePanelFirst', 'systemInfo']);
+    }
+  );
 
   it('jump: finds a connected system first when none is on screen', () => {
     expect(keysFor('jump', { panel: 'connected' })).toEqual(['jump']);

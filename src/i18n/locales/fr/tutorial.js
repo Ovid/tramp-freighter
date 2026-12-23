@@ -12,6 +12,7 @@ const FR = {
   'tutorial.openBar': 'Ouvrez d’abord la barre en haut de l’écran.',
   'tutorial.closePanel':
     'Fermez ce panneau, puis ouvrez la barre en haut de l’écran.',
+  'tutorial.closePanelFirst': 'Fermez d’abord ce panneau.',
   'tutorial.dock':
     'Tout commerce commence dans une station. Appuyez sur {dock} pour monter à bord.',
   'tutorial.dockFirst':
