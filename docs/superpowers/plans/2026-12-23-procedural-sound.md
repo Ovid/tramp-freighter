@@ -16,7 +16,7 @@
 - Defaults: everything on except Background; volume 50.
 - Settings live in `localStorage` under `trampFreighterSound`, never in the game save.
 - Create no audio context until there is something to play.
-- Sound never breaks the game: if Web Audio is missing or throws, carry on silently.
+- Sound never breaks the game: if Web Audio is missing or throws, even in a timer or an `onended` callback, stop every sound and carry on silently.
 - Every timer, listener, subscription, and audio node is released.
 - `src/sound/` imports nothing from `@components`, `@features`, `@hooks`, or `@context`.
 - No `Math.random`. Use `SeededRandom` from `@game/utils/seeded-random.js`.
@@ -154,12 +154,13 @@ export const RECIPES   // click, dock, undock, alert, jump, thump
  *   repeat?: {first?: number, every: number, play: (kit, now, random) => void}}>} */
 export const BACKGROUNDS // orbit, station, encounter
 export const JUMP_THUMP_AT = 2;       // seconds into the jump sound
-export const ENGINE_CONFIG            // limiter, noise length, fade constants
+export const ENGINE_CONFIG            // limiter, noise length and offset range, fade constants
 
 // sound-engine.js
 /** @typedef {'click'|'dock'|'undock'|'alert'|'jump'|'thump'} SoundName */
 /** @typedef {'orbit'|'station'|'encounter'} BackgroundName */
-export function createSoundEngine(createContext) // createContext: () => AudioContext
+// createContext: () => AudioContext; onError: (error: unknown) => void
+export function createSoundEngine(createContext, onError)
 // → {
 //   unlock(): void                     create the context if needed, and resume it
 //   play(name, delay = 0): () => void  returns a function that fades it out
@@ -167,20 +168,23 @@ export function createSoundEngine(createContext) // createContext: () => AudioCo
 //   setBackground(name | null): void
 //   setVolume(percent): void           remembered if there is no context yet
 //   setHidden(hidden): void
+//   close(): void                      clear the timers and close the context, if there is one
 // }
 
 // tests/fake-audio-context.js
 export class FakeAudioContext {
   static instances = [];   // reset with FakeAudioContext.reset()
   currentTime = 0;
-  state = 'running';       // suspend() and resume() change it and return promises
-  sources = [];            // {kind: 'osc'|'noise', type, frequency, startedAt, stoppedAt, onended}
+  state = 'running';       // suspend(), resume(), and close() change it and return promises
+  sources = [];            // {kind: 'osc'|'noise', type, frequency, startedAt, offset, stoppedAt, onended}
   // createGain, createBiquadFilter, createOscillator, createBufferSource,
   // createBuffer, and createDynamicsCompressor return nodes with connect
   // (returning its argument), disconnect, and recording AudioParams
-  playing(at = this.currentTime) // sources started and not stopped by `at`
+  playing(at = this.currentTime) // sources started and not stopped by `at`; none once closed
 }
 export function installFakeAudio() // vi.stubGlobal('AudioContext', FakeAudioContext), then reset
+// installFakeAudio(), vi.resetModules(), then the result of importAll()
+export async function loadWithFakeAudio(importAll) // importAll: () => Promise<T>
 ```
 
 **Decisions**
@@ -190,8 +194,10 @@ export function installFakeAudio() // vi.stubGlobal('AudioContext', FakeAudioCon
 - `setBackground` with the name already playing does nothing.
 - `thump` is the last two sounds of the jump recipe, shared by both. In `thump` it starts at `t`.
 - Noise comes from `new SeededRandom('sound-noise')`, filled once per context. The station's repeats use `new SeededRandom('sound-station')`.
+- Each noise source starts at a random point in the first 3 seconds of the buffer, drawn from one `new SeededRandom('sound-offset')` per engine. Without this every click is the same sample, and the station's voices share their noise in step.
 - `repeat` runs on a `setInterval` that skips its turn unless `context.state === 'running'`, and is cleared with the voice. The station has `every: 4`. The encounter has `first: 1, every: 3.5`.
-- `resume()` and `suspend()` can reject, so catch both. Don't resume while hidden.
+- `resume()`, `suspend()`, and `close()` can reject, so catch all three. Don't resume while hidden.
+- Timer and `onended` callbacks run outside any caller's `try`, so each catches its own errors and passes them to `onError`. Uncaught, they would reach the window's `error` listener, which shows the player an error notice.
 
 - [ ] **Step 1: Write the fake context and the tests,** with `vi.useFakeTimers()` for the repeats.
 
@@ -240,6 +246,14 @@ it('ends the repeats with the background', () => {
   engine.setBackground(null);
   expect(vi.getTimerCount()).toBe(0);
 });
+it('reports a throw in a repeat instead of letting it escape', () => {
+  engine.setBackground('encounter');
+  ctx().createOscillator = () => { throw new Error('no audio'); };
+  expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
+  expect(onError).toHaveBeenCalledTimes(1);
+});
+it('closes without a context, and ends everything with one', () => { /* close() first: no throw, no instances. Then setBackground('station') and close(): state is 'closed', no timers */ });
+it('starts each noise at its own place in the buffer', () => { /* play('click') twice: the two noise sources have different offsets, both from 0 to 3 */ });
 it('stops one kind of sound and leaves the others', () => { /* play jump and dock; stop('jump'); only the dock sources keep their own stop times */ });
 it('does not resume while hidden', () => { /* setHidden(true), unlock(): state stays 'suspended'; setHidden(false): 'running' */ });
 ```
@@ -268,7 +282,7 @@ export function playSound(name, delay = 0) // () => void, always safe to call
 export function setSoundScreen(background) // BackgroundName | null for the current screen
 export function unlockSound()              // call from a click or key press
 export function setSoundHidden(hidden)
-export function previewSound(key)          // SoundSwitch
+export function previewSound(key)          // SoundSwitch | 'volume'
 export { getSoundSettings, setSoundSetting, subscribeSound }
 ```
 
@@ -276,10 +290,11 @@ export { getSoundSettings, setSoundSetting, subscribeSound }
 - Names map to switches: `click` to `click`; `jump` and `thump` to `jump`; `dock` and `undock` to `docking`; `alert` to `alert`.
 - Nothing plays, and no context is created, when the switch is off or the volume is 0. `unlockSound` creates a context only if the volume is above 0 and at least one switch is on.
 - The module subscribes to the settings once, when it loads. A change sets the volume, stops the sounds of every switch that is off, and starts or stops the background.
-- `previewSound` plays `click`, `jump`, `dock`, or `alert`. For `background` it does nothing if the current screen has one, because the switch has just started it. Otherwise it plays `orbit` for 4 seconds (`BACKGROUND_PREVIEW_MS` in `recipes.js`), then returns to the current screen's background. A screen or settings change cancels the timer.
-- Every call into the engine is caught. If one throws, or `AudioContext` is missing, log it once through `devLog` and make no more attempts.
+- `previewSound('volume')` plays the tick even when Button clicks is off, because the player is asking to hear the level. At volume 0 it plays nothing.
+- For a switch, `previewSound` plays `click`, `jump`, `dock`, or `alert`. For `background` it does nothing if the current screen has one, because the switch has just started it. Otherwise it plays `orbit` for 4 seconds (`BACKGROUND_PREVIEW_MS` in `recipes.js`), then returns to the current screen's background. A screen or settings change cancels the timer.
+- Every call into the engine is caught, including the functions `playSound` returns. If one throws, the engine calls `onError`, or `AudioContext` is missing, log it once through `devLog`, cancel the preview timer, close the engine, and make no more attempts. Closing matters: otherwise a background already playing could no longer be switched off.
 
-- [ ] **Step 1: Write the tests.** Load a fresh module for each with `vi.resetModules()` after `installFakeAudio()`.
+- [ ] **Step 1: Write the tests.** Load a fresh module for each with `loadWithFakeAudio(() => import('@/sound/index.js'))`.
 
 ```js
 it('plays nothing for a switch that is off', () => {
@@ -303,6 +318,16 @@ it('follows the screen once background is on', () => { /* on, then 'orbit', then
 it('stops a sound when its switch goes off', () => { /* playSound('jump', 5), switch jump off: nothing is playing at 6 */ });
 it('previews the background on a silent screen for four seconds', () => { /* previewSound('background') with screen null: 55 Hz playing; after 4000 ms, nothing at 60 */ });
 it('cancels the background preview when a screen takes over', () => { /* preview, setSoundScreen('station'), 4000 ms: station still playing */ });
+it('ticks for the volume even with clicks off, but not at 0', () => { /* click off; previewSound('volume'): one noise source; volume 0, again: still one */ });
+it('stops everything after a failure', () => {
+  // Background on, screen 'station', then the alert throws
+  ctx().createOscillator = () => { throw new Error('no audio'); };
+  expect(() => sound.playSound('alert')).not.toThrow();
+  expect(ctx().playing(60)).toEqual([]);
+  expect(vi.getTimerCount()).toBe(0);
+  sound.playSound('click');
+  expect(FakeAudioContext.instances).toHaveLength(1);
+});
 it.each(['missing', 'throwing'])('stays quiet when AudioContext is %s', (how) => {
   vi.stubGlobal('AudioContext', how === 'missing' ? undefined : class { constructor() { throw new Error('no audio'); } });
   expect(() => { sound.unlockSound(); sound.playSound('click')(); }).not.toThrow();
@@ -337,7 +362,9 @@ Write the commented tests out in full.
 - Cleanup removes every listener and subscription, and calls `setSoundScreen(null)`.
 - The alert plays in `reveal()`, and in `handleStartGame` when `game.getOpenEncounter()` sends Continue to the encounter.
 
-- [ ] **Step 1: Write the hook tests,** with `renderHook`, `createRealGame()`, and `installFakeAudio()`. Count ticks by their recipe: one new noise source per tick.
+The sound module keeps one engine and one context for as long as it is loaded. So every test here, and in Tasks 5 and 6 wherever sound plays, gets fresh modules from `loadWithFakeAudio`. Import everything the test renders inside its callback, including `App`, the context providers, and the project's own test helpers, so they share one copy. Otherwise a later test plays into the first test's context, and "no `AudioContext` instances" passes whatever the code does.
+
+- [ ] **Step 1: Write the hook tests,** with `renderHook`, `createRealGame()`, and `loadWithFakeAudio()`. Count ticks by their recipe: one new noise source per tick.
 
 ```js
 it('ticks once for a button, and once for a switch clicked by its label', ...)
@@ -352,7 +379,7 @@ it('works after StrictMode mounts it twice', ...)        // one click, one tick
 it('pauses while the tab is hidden', ...)                // document.hidden stubbed, visibilitychange dispatched
 ```
 
-- [ ] **Step 2: Write the app tests.** Render `<App />` as `tests/unit/app-french.test.jsx` does. Count alerts by their three 622 Hz sources.
+- [ ] **Step 2: Write the app tests.** Render `<App />` as `tests/unit/app-french.test.jsx` does, but with fresh modules for each test. Count alerts by their three 622 Hz sources.
 
 ```js
 it('plays no docking sound when Continue resumes a docked game', ...) // no 95 Hz source
@@ -361,6 +388,7 @@ it('alerts again for a second encounter opened over the last outcome', ...)
 // Reveal one, choose an option so its outcome shows, then trigger another
 // without continuing: six 622 Hz sources
 it('makes no sound when every switch is off', ...)                    // no AudioContext instances
+// Check this one can fail: with Button clicks on, the same steps make an instance
 ```
 
 - [ ] **Step 3: Run both and see them fail.** `npm test -- tests/unit/use-game-sound.test.jsx tests/integration/app-sound.integration.test.jsx`
@@ -405,7 +433,7 @@ game.setJumpAnimator((from, to, onNearEnd) =>
 );
 ```
 
-- [ ] **Step 1: Write the tests.**
+- [ ] **Step 1: Write the tests.** Load `jump-sound.js` with `loadWithFakeAudio` for each test in `jump-sound.test.js`.
 
 ```js
 // jump-animation-reduced-motion.test.js
@@ -469,11 +497,11 @@ Use the no-break space before `%` that the language guide and typography tests a
 **Decisions**
 - Read the settings with `useSyncExternalStore(subscribeSound, getSoundSettings)`.
 - A switch calls `setSoundSetting(key, checked)`, then `previewSound(key)` if it was turned on. This happens in the change handler, not an effect.
-- The volume is `<input type="range" min={0} max={MAX_VOLUME} step={5}>`, with the step in `recipes.js` and `aria-valuetext` from `sound.volumeValue`.
+- The volume is `<input type="range" min={0} max={MAX_VOLUME} step={5}>`, with the step in `recipes.js` and `aria-valuetext` from `sound.volumeValue`. Its change handler calls `setSoundSetting('volume', value)`, then `previewSound('volume')`, so the player hears each new level.
 - Move the `settings-toggle-row`, `-label`, `-input`, and `-slider` rules to `toggle.module.css` as `toggle-row`, `toggle-label`, `toggle-input`, and `toggle-slider`, and use them in both places. Desktop Settings must look the same.
 - Desktop Settings gets the button after Instructions. The phone popover gets it after Instructions and closes when it is pressed, as Instructions does. The title screen gets it below the language picker.
 
-- [ ] **Step 1: Write the tests.** Reset the settings to `SOUND_DEFAULTS` in `beforeEach`, because the store outlives a test.
+- [ ] **Step 1: Write the tests.** Load fresh modules for each test in `sound-modal.test.jsx` with `loadWithFakeAudio`, which also puts the settings back to their defaults.
 
 ```js
 it('shows every sound on except background, at 50%', ...)
@@ -481,7 +509,8 @@ it('shows every sound on except background, at 50%', ...)
 it('saves a change at once', ...)               // Jump off: getSoundSettings().jump is false
 it('plays a sample when a switch goes on', ...)  // Encounter alert off, then on: 622 Hz sources
 it('plays no sample when a switch goes off', ...)
-it('changes the volume', ...)                    // fireEvent.change to 20
+it('changes the volume and ticks at the new level', ...)
+// Button clicks off, fireEvent.change to 20: the setting is 20, one noise source
 it('opens from desktop Settings', ...)           // CameraControls, click Sound..., find the dialog
 it('opens from the title screen', ...)           // TitleScreen, the same
 // mobile-camera-toolbar.test.jsx

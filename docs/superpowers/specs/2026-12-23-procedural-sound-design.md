@@ -92,7 +92,7 @@ SOUND                               x
 - Changes apply at once. There is no Save button.
 - Turning a switch on plays a sample of that sound once: the tick, the 3-second jump, the docking sound, or the alert. Turning Background on starts the current screen's background; on a silent screen it plays the orbit hum for 4 seconds and fades out.
 - Turning a switch off stops that sound if it is playing.
-- Volume runs from 0% to 100% and starts at 50%, the level the sounds were balanced at. At 0% everything is silent.
+- Volume runs from 0% to 100% and starts at 50%, the level the sounds were balanced at. At 0% everything is silent. Changing it plays the tick at the new level, even when Button clicks is off.
 - All text goes through the English, Spanish, and French catalogs.
 
 ## Saving the choices
@@ -158,7 +158,7 @@ File and function names, how the engine is split, and how the fake audio context
 
 These come from the throwaway page `scratch/sound-spike/index.html`, which is gitignored. They define how each sound should turn out, not how the code should be arranged. Times are in seconds, `t` is the start, and gains are before the master volume (50% by default).
 
-Output chain: master gain, then a compressor used as a limiter (threshold -9 dB, ratio 12), then the destination. Noise is a 4-second looped buffer of white noise.
+Output chain: master gain, then a compressor used as a limiter (threshold -9 dB, ratio 12), then the destination. Noise is a 4-second looped buffer of white noise, and each noise source starts at a random point in its first 3 seconds, so no two clicks are identical and the station's voices don't share their noise in step.
 
 ```js
 // Helpers. gain, filt, osc, and noise each build a node connected to `to`.
