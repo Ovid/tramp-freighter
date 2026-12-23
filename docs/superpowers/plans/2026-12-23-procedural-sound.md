@@ -454,7 +454,7 @@ it('returns what the animation returns when Jump is off', ...) // and creates no
 
 | Key | en | es | fr |
 |---|---|---|---|
-| `sound.open` | Sound… | Sonido… | Son… |
+| `sound.open` | Sound... | Sonido… | Son… |
 | `sound.title` | Sound | Sonido | Son |
 | `sound.volume` | Volume | Volumen | Volume |
 | `sound.volumeValue` | `{percent, number}%` | `{percent, number} %` | `{percent, number} %` |
@@ -482,7 +482,7 @@ it('saves a change at once', ...)               // Jump off: getSoundSettings().
 it('plays a sample when a switch goes on', ...)  // Encounter alert off, then on: 622 Hz sources
 it('plays no sample when a switch goes off', ...)
 it('changes the volume', ...)                    // fireEvent.change to 20
-it('opens from desktop Settings', ...)           // CameraControls, click Sound…, find the dialog
+it('opens from desktop Settings', ...)           // CameraControls, click Sound..., find the dialog
 it('opens from the title screen', ...)           // TitleScreen, the same
 // mobile-camera-toolbar.test.jsx
 it('calls onShowSound and closes the popover', ...)
