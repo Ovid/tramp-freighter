@@ -36,8 +36,9 @@ const FR = {
     'Appuyez sur {jump}. Si le panneau indique que votre cargaison y est réglementée, choisissez d’abord un autre système : une amende douanière peut dépasser ce que vous possédez.',
   'tutorial.sell':
     'Vendez votre cargaison dans {trade}. Les prix varient d’un système à l’autre, et c’est cette différence qui vous fait vivre. Pendant que vous êtes à quai, passez par {refuel} et consultez {repairs}.',
-  'tutorial.wrapUp':
-    'Vous connaissez les ficelles du métier. Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings} : son, langue, alertes de saut, {instructions} et {replay}.',
+  'tutorial.wrapUp': 'Vous connaissez les ficelles du métier.',
+  'tutorial.wrapUpButtons':
+    'Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings} : son, langue, alertes de saut, {instructions} et {replay}.',
   'tutorial.wrapUpOnMap': 'Ces deux boutons se trouvent sur la {starMap}.',
   'tutorial.skipped':
     'Le bouton trophée affiche vos succès. Le bouton en forme d’engrenage ouvre les réglages, où vous pouvez revoir le tutoriel.',

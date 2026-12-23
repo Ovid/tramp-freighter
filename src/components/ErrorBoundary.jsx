@@ -81,7 +81,7 @@ function ErrorFallback({ error, errorInfo, onReload, onClose }) {
  */
 export class ErrorBoundary extends React.Component {
   /**
-   * @param {{children?: React.ReactNode, onClose?: () => void}} props
+   * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void}} props
    *   onClose: offered in place of Reload, for an overlay the player can
    *   close and keep playing without
    */
@@ -121,6 +121,7 @@ export class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     // React already logs every error a boundary catches, in every build
     this.setState({ errorInfo });
+    this.props.onError?.();
   }
 
   /**

@@ -150,6 +150,8 @@ export default function App({ devMode = false }) {
   // The player closed the crashed map's message. Nothing resets this but a
   // reload: a map that failed once would likely fail again.
   const [mapClosed, setMapClosed] = useState(false);
+  // From the crash on, closed or not: achievements and settings go with it
+  const [mapFailed, setMapFailed] = useState(false);
 
   // Register setViewMode with the encounter orchestration hook
   useEffect(() => {
@@ -568,7 +570,10 @@ export default function App({ devMode = false }) {
               >
                 {/* Starmap is always rendered (z-index 0), unless it crashed */}
                 {!mapClosed && (
-                  <ErrorBoundary onClose={() => setMapClosed(true)}>
+                  <ErrorBoundary
+                    onError={() => setMapFailed(true)}
+                    onClose={() => setMapClosed(true)}
+                  >
                     <StarMapCanvas
                       ref={starmapRef}
                       // On a phone the colony fills the screen as well
@@ -768,6 +773,7 @@ export default function App({ devMode = false }) {
                           viewMode !== VIEW_MODES.STATION
                         }
                         announcer={tutorialAnnouncer}
+                        hasMap={!mapFailed}
                         atStation={stationCovers}
                         stationPanelOpen={activePanel !== null}
                         viewingSystemId={

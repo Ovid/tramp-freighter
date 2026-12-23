@@ -72,6 +72,8 @@ const focusMain = () => document.getElementById('main-content')?.focus();
  * @param {boolean} props.stationPanelOpen
  * @param {HTMLElement|null} [props.announcer] - The live region that reads
  *   each step out
+ * @param {boolean} [props.hasMap] - False once the star map has crashed,
+ *   taking the achievements and settings buttons with it
  * @param {boolean} [props.hidden] - Another screen has taken over, such as an
  *   encounter
  */
@@ -80,6 +82,7 @@ export function Tutorial({
   viewingSystemId,
   stationPanelOpen,
   announcer = null,
+  hasMap = true,
   hidden = false,
 }) {
   const game = useGame();
@@ -144,6 +147,7 @@ export function Tutorial({
     atStation,
     isMobile,
     panel,
+    hasMap,
     atSol: currentSystemId === SOL_SYSTEM_ID,
   });
   const buttonNames = Object.fromEntries(
@@ -165,6 +169,7 @@ export function Tutorial({
   const handleSkip = () => {
     focusMain();
     game.skipTutorial();
+    if (!hasMap) return;
     notifications?.showInfo(
       // On a phone the docked screen and a system panel cover both buttons
       t(

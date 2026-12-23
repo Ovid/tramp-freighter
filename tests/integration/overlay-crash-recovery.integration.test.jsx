@@ -3,6 +3,7 @@ import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import App from '@/App.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { t } from '@i18n/index.js';
+import { NotificationProvider } from '@context/NotificationContext.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // A crash in an overlay closes that overlay, not the game.
@@ -13,7 +14,9 @@ async function dockedGame() {
   const game = createRealGame();
   render(
     <GameProvider game={game}>
-      <App />
+      <NotificationProvider>
+        <App />
+      </NotificationProvider>
     </GameProvider>
   );
   fireEvent.click(screen.getByText('New Game'));
@@ -116,6 +119,17 @@ describe('a crash in an overlay', () => {
       expect(
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();
+    });
+
+    // The trophy and gear buttons go with the map
+    it('leaves the tutorial naming no button that went with it', async () => {
+      const game = await dockedGame();
+      expect(screen.queryByText(/gear button/)).toBeNull();
+
+      act(() => game.setPreference('tutorialStep', 'wrap_up'));
+      const box = screen.getByRole('region', { name: 'First run' });
+      expect(within(box).getByText('You know the ropes.')).toBeVisible();
+      expect(within(box).queryByText(/gear button/)).toBeNull();
     });
 
     it('leaves the connection list able to pick a system to jump to', async () => {
