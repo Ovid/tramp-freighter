@@ -293,9 +293,11 @@ Migration from version 3 initializes `npcs` as an empty object.
 
 **Validates: Requirements 3.5**
 
-### Property 16: Numbered Choice List Format
+### Property 16: Unnumbered Choice List
 
-*For any* dialogue node with multiple choices, when rendering the choices, each choice should be prefixed with a unique sequential number starting from 1.
+*For any* dialogue node with choices, when rendering the choices, each button should show the choice's text alone. No key picks a choice by number, so a number would promise a shortcut that isn't there.
+
+Tested by example in `tests/integration/dialogue-panel-lifecycle.integration.test.jsx`.
 
 **Validates: Requirements 2.3**
 
@@ -387,7 +389,7 @@ Property-based tests will verify universal properties across all inputs using th
 - Property 12: Reputation update before navigation (test with arbitrary choices and gains)
 - Property 13: Flag setting before navigation (test with arbitrary flags)
 - Property 14: Dynamic text generation (test with arbitrary reputation values)
-- Property 16: Numbered choice list (test with arbitrary number of choices)
+- Property 16: Unnumbered choice list (tested by example, not as a property)
 
 **Data Persistence Properties:**
 - Property 3: Save/load preservation (test with arbitrary NPC state)
