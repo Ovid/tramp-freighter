@@ -112,6 +112,17 @@ describe('useGameSound', () => {
     expect(ticks()).toBe(1);
   });
 
+  // Dragging a slider by touch ends in no click
+  it('lets sound start when a finger lifts', () => {
+    mount(<button>Trade</button>);
+    fireEvent.click(screen.getByText('Trade'));
+    const [context] = FakeAudioContext.instances;
+    context.state = 'suspended';
+    fireEvent.pointerUp(document.body);
+    expect(context.state).toBe('running');
+    expect(ticks()).toBe(1);
+  });
+
   it('plays the docking and undocking sounds', () => {
     mount();
     game.undock();

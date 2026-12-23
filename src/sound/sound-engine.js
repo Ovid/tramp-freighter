@@ -242,10 +242,13 @@ export function createSoundEngine(createContext, onError) {
   }
 
   return {
-    /** Lets sound start; browsers allow that only in a click or key press */
-    unlock() {
-      const { context } = ensureAudio();
-      if (!hidden) ignoreRefusal(context.resume());
+    /**
+     * Lets sound start; browsers allow that only in a click or key press
+     * @param {boolean} [create] - false only resumes a context that exists
+     */
+    unlock(create = true) {
+      if (create) ensureAudio();
+      if (!hidden) ignoreRefusal(audio?.context.resume());
     },
 
     /**

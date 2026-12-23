@@ -93,7 +93,7 @@ SOUND                               x
 - Changes apply at once. There is no Save button.
 - Turning a switch on plays a sample of that sound once: the tick, the 3-second jump, the docking sound, or the alert. Turning Background on starts the current screen's background; on a silent screen it plays the orbit hum for 4 seconds and fades out.
 - Turning a switch off stops that sound if it is playing.
-- Volume runs from 0% to 100% and starts at 50%, the level the sounds were balanced at. At 0% everything is silent. Changing it plays the tick at the new level, even when Button clicks is off.
+- Volume runs from 0% to 100% and starts at 50%, the level the sounds were balanced at. At 0% everything is silent. Changing it plays the tick at the new level, even when Button clicks is off. A quick drag ticks once, when it pauses or ends.
 - All text goes through the English, Spanish, and French catalogs.
 
 ## Saving the choices
@@ -114,7 +114,7 @@ Numbers go in one config module, added to the ESLint list of config modules. Use
 
 ## Constraints
 
-- **Browsers block sound until the player interacts with the page.** Create or resume the audio context from a click or key press.
+- **Browsers block sound until the player interacts with the page.** Create or resume the audio context from a click, a key press, or a lifted finger (dragging the volume slider by touch ends in no click).
 - **Create no audio context until there is something to play.**
 - **Pause sound while the tab is hidden,** and resume it on return.
 - **Sound never breaks the game.** If Web Audio is missing or throws, the game carries on silently.

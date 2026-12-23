@@ -117,7 +117,11 @@ export function previewSound(key) {
   if (key === 'volume') {
     // The player is asking to hear the level, whether or not clicks are on
     if (getSoundSettings().volume > 0) {
-      attempt(() => engine.play('click', VOLUME_PREVIEW_DELAY));
+      attempt(() => {
+        // One tick per drag step would queue up on a suspended context
+        engine.stop('click');
+        engine.play('click', VOLUME_PREVIEW_DELAY);
+      });
     }
     return;
   }
@@ -132,10 +136,15 @@ export function previewSound(key) {
   });
 }
 
-/** Call from a click or key press; browsers let sound start only there */
+/**
+ * Call from a click, key press, or lifted finger; browsers let sound start
+ * only there
+ */
 export function unlockSound() {
-  const wanted = Object.values(SWITCH_OF).some(audible);
-  if (wanted || audible('background')) attempt(() => engine.unlock());
+  const wanted =
+    Object.values(SWITCH_OF).some(audible) || audible('background');
+  // Even with every switch off, the volume's tick may be waiting
+  attempt(() => engine.unlock(wanted));
 }
 
 /** @param {boolean} hidden */

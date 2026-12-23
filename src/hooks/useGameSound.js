@@ -49,9 +49,12 @@ export function useGameSound(game, viewMode) {
     // Capture, because some handlers stop propagation
     document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', unlockSound, true);
+    // Dragging the volume slider by touch ends in no click
+    document.addEventListener('pointerup', unlockSound, true);
     return () => {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('keydown', unlockSound, true);
+      document.removeEventListener('pointerup', unlockSound, true);
     };
   }, []);
 

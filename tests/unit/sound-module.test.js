@@ -142,6 +142,27 @@ describe('sound module', () => {
     sound.previewSound('volume');
     expect(noises()).toHaveLength(1);
   });
+
+  // The browser suspends a context made outside a click, and on it every tick
+  // would wait for the same moment
+  it('keeps only the last volume tick while the context is suspended', () => {
+    sound.previewSound('volume');
+    ctx().state = 'suspended';
+    sound.previewSound('volume');
+    sound.previewSound('volume');
+    expect(ctx().playing(0.15)).toHaveLength(1);
+  });
+
+  it('unlocks the volume tick with every switch off', () => {
+    for (const key of ['click', 'jump', 'docking', 'alert', 'background']) {
+      sound.setSoundSetting(key, false);
+    }
+    sound.previewSound('volume');
+    ctx().state = 'suspended';
+    sound.unlockSound();
+    expect(ctx().state).toBe('running');
+  });
+
   it.each([
     ['click', 'click'],
     ['jump', 'jump'],
