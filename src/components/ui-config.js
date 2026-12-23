@@ -30,9 +30,10 @@ export const NOTIFICATION_CONFIG = {
   ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
 
-// The first screen waits this long for the player's language, then shows in
-// English: long enough for a slow connection, short enough not to look broken
-export const STARTUP_LANGUAGE_TIMEOUT_MS = 5000;
+// A language download that takes longer than this counts as failed: the first
+// screen shows in English, and the picker says so. Long enough for a slow
+// connection, short enough not to look broken
+export const LANGUAGE_TIMEOUT_MS = 5000;
 
 // Two pointer clicks closer together than this count as one double-click
 export const DOUBLE_CLICK_MS = 500;

@@ -1,6 +1,6 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 
-import { STARTUP_LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
 
 import { CATALOG_LOADERS } from './catalog-loaders.js';
 import EN from './locales/en/index.js';
@@ -82,10 +82,30 @@ export function unitList(lang = locale) {
   return new Intl.ListFormat(lang, { type: 'unit', style: 'short' });
 }
 
-/** @param {Locale} lang */
+/**
+ * Rejects if the download fails or stalls. One that arrives after that is
+ * still kept, so the next pick of the language switches at once.
+ * @param {Locale} lang
+ */
 async function load(lang) {
   if (lang === 'en' || CATALOGS[lang]) return;
-  CATALOGS[lang] = (await CATALOG_LOADERS[lang]()).default;
+  const arrived = CATALOG_LOADERS[lang]().then((module) => {
+    CATALOGS[lang] = module.default;
+  });
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  // A stalled download never rejects by itself
+  const stalled = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Download timed out')),
+      LANGUAGE_TIMEOUT_MS
+    );
+  });
+  try {
+    await Promise.race([arrived, stalled]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -95,28 +115,18 @@ async function load(lang) {
  */
 export async function initLocale() {
   const lang = readStoredLocale();
-  /** @type {ReturnType<typeof setTimeout> | undefined} */
-  let timer;
-  // A stalled download never rejects, and nothing is on screen until this ends
-  const stalled = new Promise((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error('Download timed out')),
-      STARTUP_LANGUAGE_TIMEOUT_MS
-    );
-  });
   try {
-    await Promise.race([load(lang), stalled]);
+    await load(lang);
     locale = lang;
   } catch (error) {
     console.warn(`Could not load language ${lang}:`, error);
-  } finally {
-    clearTimeout(timer);
   }
 }
 
 /**
  * Switches at once if the language is loaded, and returns nothing. Otherwise
- * switches once it arrives; the promise rejects if it can't be downloaded.
+ * switches once it arrives; the promise rejects if the download fails or
+ * stalls.
  * @param {string} next
  * @returns {Promise<void> | undefined}
  */

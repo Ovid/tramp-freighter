@@ -40,10 +40,11 @@ are planned. Why the system works this way is in
   `src/i18n/catalog-loaders.js` has one dynamic import per language, and the
   build gives each its own file. `initLocale()` loads the first language before
   the first screen. `setLocale()` switches at once if the language is loaded, and
-  otherwise once it arrives, so `t()` is synchronous. If a download fails, the
-  language doesn't change; at startup, that means English (as it does if
-  the download takes more than five seconds), and the stored choice
-  is kept for the next visit. If the player picks two languages quickly, the
+  otherwise once it arrives, so `t()` is synchronous. If a download fails, or
+  takes more than five seconds, the language doesn't change. At startup, that
+  means English, and the stored choice is kept for the next visit. In the
+  picker, the player gets a message. A download that arrives too late is still
+  kept, so picking the language again switches at once. If the player picks two languages quickly, the
   last one wins.
 
 The English catalog has about 2,500 messages and 21,600 words. About 720 of the

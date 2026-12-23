@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ES from '@i18n/locales/es/index.js';
 import FR from '@i18n/locales/fr/index.js';
 
-import { STARTUP_LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
 
 const STORED = 'trampFreighterLocale';
 
@@ -67,7 +67,7 @@ describe('at startup', () => {
     const started = vi.fn();
     initLocale().then(started);
 
-    await vi.advanceTimersByTimeAsync(STARTUP_LANGUAGE_TIMEOUT_MS - 1);
+    await vi.advanceTimersByTimeAsync(LANGUAGE_TIMEOUT_MS - 1);
     expect(started).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(started).toHaveBeenCalled();
@@ -149,6 +149,25 @@ describe('a switch', () => {
     await expect(pending).rejects.toThrow('offline');
     expect(getLocale()).toBe('en');
     expect(localStorage.getItem(STORED)).toBeNull();
+  });
+
+  it('that stalls rejects, and the language is there to pick once it arrives', async () => {
+    vi.useFakeTimers();
+    const failed = vi.fn();
+    setLocale('es').catch(failed);
+
+    await vi.advanceTimersByTimeAsync(LANGUAGE_TIMEOUT_MS - 1);
+    expect(failed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(failed).toHaveBeenCalledTimes(1);
+
+    // The player has been told it failed, so arriving late it doesn't switch
+    es.resolve({ default: ES });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getLocale()).toBe('en');
+    expect(localStorage.getItem(STORED)).toBeNull();
+    expect(setLocale('es')).toBeUndefined();
+    expect(getLocale()).toBe('es');
   });
 
   it('that fails after the player moved on stays quiet', async () => {
