@@ -35,7 +35,8 @@ that no lane from Sol reaches.
   takes the player there, and Yumi Tanaka names the region and its prices, so the
   map must agree with her.
 - Those stars lose the region line in the system panel, and the 12 in inner
-  regions lose their tint in the Regions view.
+  regions lose their tint in the Regions view. The Outer Reach has no tint
+  either, so its legend entry says "or no region".
 - Test: a primary star has exactly one region if a lane path connects it to
   Sol or it is Delta Pavonis, and none otherwise. The path is computed from the wormhole data.
 - This supersedes the "Off-network" column in
@@ -76,11 +77,15 @@ gzipped), and a fourth passes the build's chunk warning.
 - Startup loads the stored or browser language before the first render,
   including the boot failure screen. If that download fails, the game runs in
   English and keeps the stored choice for next time.
+- A download that takes more than five seconds counts as failed, at startup and
+  in the picker: a stalled one never fails by itself, so startup would stay
+  blank and the picker would do nothing. If it arrives later, it is kept, and
+  picking the language again switches at once.
 - `setLocale()` switches at once when the language is already loaded. Otherwise
   it waits for the download. If that fails, the current language stays, the
   stored choice doesn't change, and the player gets a message, shown for 8
   seconds because it holds instructions. With two quick
-  switches, the last one wins.
+  switches, the last one wins, and only the last one reports a failure.
 - Tests preload every language in `tests/setup`, so their synchronous
   `setLocale('fr')` calls still work.
 
