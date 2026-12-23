@@ -166,8 +166,12 @@ export function Tutorial({
     focusMain();
     game.skipTutorial();
     notifications?.showInfo(
-      // On a phone the docked screen covers both buttons
-      t(atStation && isMobile ? 'tutorial.skippedOnMap' : 'tutorial.skipped'),
+      // On a phone the docked screen and a system panel cover both buttons
+      t(
+        isMobile && (atStation || panel)
+          ? 'tutorial.skippedOnMap'
+          : 'tutorial.skipped'
+      ),
       NOTIFICATION_CONFIG.TUTORIAL_SKIPPED_DURATION
     );
   };

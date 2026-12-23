@@ -123,20 +123,35 @@ describe('the tutorial box', () => {
     );
   });
 
-  it('skipping on a phone at the station says the buttons are on the map', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      matches: query.includes('max-width'),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
-    await startGame();
-    await dock();
-    fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
+  it.each([
+    ['at the station', dock],
+    [
+      'over a system panel',
+      () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Expand HUD' }));
+        fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
+        fireEvent.click(
+          inBox().getByRole('button', { name: 'Show the tutorial' })
+        );
+      },
+    ],
+  ])(
+    'skipping on a phone %s says the buttons are on the map',
+    async (_where, go) => {
+      vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+        matches: query.includes('max-width'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      await startGame();
+      await go();
+      fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
 
-    expect(
-      screen.getByText(/Achievements and settings are on the star map/)
-    ).toBeInTheDocument();
-  });
+      expect(
+        screen.getByText(/Achievements and settings are on the star map/)
+      ).toBeInTheDocument();
+    }
+  );
 
   it('the next button keeps focus as it becomes Done, which ends it', async () => {
     await startGame();

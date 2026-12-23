@@ -105,5 +105,11 @@ describe('the words for each tutorial step', () => {
       'wrapUp',
       'wrapUpOnMap',
     ]);
+    // A phone's system panel fills the screen
+    expect(keysFor('wrap_up', { ...PHONE, panel: 'current' })).toEqual([
+      'wrapUp',
+      'wrapUpOnMap',
+    ]);
+    expect(keysFor('wrap_up', { panel: 'current' })).toEqual(['wrapUp']);
   });
 });

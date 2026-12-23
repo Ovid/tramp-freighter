@@ -66,8 +66,8 @@ function allMessages({ step, atStation, isMobile, panel, atSol }) {
     case 'sell':
       return [...dockFirst, 'tutorial.sell'];
     case 'wrap_up':
-      // On a phone the docked screen covers both buttons
-      return atStation && isMobile
+      // On a phone the docked screen and a system panel cover both buttons
+      return isMobile && (atStation || panel)
         ? ['tutorial.wrapUp', 'tutorial.wrapUpOnMap']
         : ['tutorial.wrapUp'];
   }
