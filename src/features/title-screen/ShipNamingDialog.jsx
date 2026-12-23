@@ -6,8 +6,9 @@
  *
  * React Migration Spec: Requirements 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 48.7
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { sanitizeShipName } from '@game/utils/string-utils';
 import { useFocusTrap } from '@hooks/useFocusTrap';
@@ -29,7 +30,13 @@ export function ShipNamingDialog({ onSubmit }) {
   const t = useT();
   const [shipName, setShipName] = useState('');
   const dialogRef = useRef(null);
+  const contentRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(dialogRef);
+  // On a small screen, focusing the name field scrolled past the story.
+  // After the trap, which focuses it again.
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, []);
 
   const handleSubmit = () => {
     const sanitized = sanitizeShipName(shipName);
@@ -54,13 +61,22 @@ export function ShipNamingDialog({ onSubmit }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ship-naming-title"
+        aria-describedby="ship-naming-story"
       >
         <div
+          ref={contentRef}
           className={`${modalStyles.modalContent} ${styles.shipNamingContent}`}
         >
           <h2 id="ship-naming-title" className={modalStyles.modalTitle}>
             {t('title.shipNaming.title')}
           </h2>
+          <p id="ship-naming-story" className={styles.story}>
+            {t('title.shipNaming.story', {
+              debt: t('common.credits', {
+                amount: NEW_GAME_DEFAULTS.STARTING_DEBT,
+              }),
+            })}
+          </p>
           <p className={styles.modalDescription}>
             {t('title.shipNaming.description')}
           </p>
@@ -101,7 +117,9 @@ export function ShipNamingDialog({ onSubmit }) {
             </div>
           </div>
 
-          <div className={modalStyles.modalActions}>
+          <div
+            className={`${modalStyles.modalActions} ${styles.shipNamingActions}`}
+          >
             <button className={modalStyles.modalConfirm} onClick={handleSubmit}>
               {t('title.shipNaming.confirm')}
             </button>

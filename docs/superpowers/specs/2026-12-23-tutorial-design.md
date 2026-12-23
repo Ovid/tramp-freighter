@@ -52,7 +52,7 @@ so leave them for now.
 [Next step]                  [Skip tutorial]
 ```
 
-The box replaces the briefing that opens after the ship is named. The briefing stays under Instructions in settings.
+The box replaces the briefing that opens after the ship is named. The briefing stays under Instructions in settings. The box teaches only how to play, so the ship-naming dialog tells the story the briefing opened with: years of hauling, an old ship, the debt to Marcus Cole, and the wish to retire.
 
 - **Skip tutorial** ends it at once. A notice then says where achievements and settings are and that the tutorial can be replayed from settings. It stays up about as long as the arrival-gift notice (8 seconds).
 - **Next step** moves on without doing the step. It is the way out when a step can't be done, such as buying with a full hold.

@@ -50,6 +50,8 @@ const FR = {
   'title.shipNaming.suggestion.stardust_runner': 'Coureuse d’Étoiles',
   'title.shipNaming.suggestion.cosmic_drifter': 'Dérive cosmique',
   'title.shipNaming.title': 'Baptisez votre vaisseau',
+  'title.shipNaming.story':
+    'Voilà des années que vous transportez des marchandises, et vous êtes à bout. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
   'title.shipNaming.description':
     'Quel nom allez-vous donner à votre vaisseau ?',
   'title.shipNaming.placeholder': 'Nom du vaisseau…',

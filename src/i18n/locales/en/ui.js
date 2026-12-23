@@ -48,7 +48,9 @@ export default {
   'title.shipNaming.suggestion.stardust_runner': 'Stardust Runner',
   'title.shipNaming.suggestion.cosmic_drifter': 'Cosmic Drifter',
   'title.shipNaming.title': 'Name Your Ship',
-  'title.shipNaming.description': 'What will you call your vessel?',
+  'title.shipNaming.story':
+    "You've hauled cargo for years, and you're tired. All you want is enough credits to retire somewhere quiet. But your ship is old, and you owe Marcus Cole {debt}, with interest ticking.",
+  'title.shipNaming.description': 'What will you call her?',
   'title.shipNaming.placeholder': 'Enter ship name...',
   'title.shipNaming.inputLabel': 'Ship name',
   'title.shipNaming.suggestions': 'Suggestions:',

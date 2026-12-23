@@ -61,7 +61,7 @@ describe('Property: Ship naming dialog displays', () => {
         // Verify description is displayed
         const description = container.querySelector('.modal-description');
         expect(description).toBeTruthy();
-        expect(description.textContent).toBe('What will you call your vessel?');
+        expect(description.textContent).toBe('What will you call her?');
 
         // Verify input field is displayed
         const input = container.querySelector('.ship-name-input');
