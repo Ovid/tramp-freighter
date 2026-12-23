@@ -43,13 +43,17 @@ vi.mock('@game/engine/scene', async (importOriginal) => {
 // Centauri rolls no encounter.
 const QUIET_JUMP_SEED = 1797786538025;
 
-// A new game and naming before each case: slow under the coverage run
-vi.setConfig({ testTimeout: 30_000 });
+// Not a role and name: finding by both computes styles across the whole App,
+// which took nearly all of these tests' time
+const BUTTON = { selector: 'button' };
+// A service's name is a span inside its button
+const IN_BUTTON = { selector: 'button *' };
+const BOX = { selector: 'section' };
 
 describe('the tutorial box', () => {
   let game;
 
-  const box = () => screen.queryByRole('region', { name: 'First run' });
+  const box = () => screen.queryByLabelText('First run', BOX);
   const inBox = () => within(box());
   const step = () => game.getPreference('tutorialStep');
   const goTo = (id) => act(() => game.setPreference('tutorialStep', id));
@@ -65,7 +69,7 @@ describe('the tutorial box', () => {
   }
 
   const shrinkButton = () =>
-    inBox().queryByRole('button', { name: 'Shrink the tutorial' });
+    inBox().queryByLabelText('Shrink the tutorial', BUTTON);
 
   async function startGame() {
     renderApp();
@@ -74,11 +78,10 @@ describe('the tutorial box', () => {
     clock.mockRestore();
     fireEvent.click(await screen.findByText('Confirm'));
     // The map lets the player in once the naming dialog is gone
-    await screen.findByRole('region', { name: 'First run' });
+    await screen.findByLabelText('First run', BOX);
   }
 
-  // The first dock's story panel hides the rest from role queries until it
-  // is dismissed
+  // The first dock's story panel covers the station until it is dismissed
   async function dock() {
     act(() => {
       game.dock();
@@ -110,7 +113,7 @@ describe('the tutorial box', () => {
 
   it('skipping removes the box, says where the buttons are, and keeps focus', async () => {
     await startGame();
-    const skip = inBox().getByRole('button', { name: 'Skip tutorial' });
+    const skip = inBox().getByText('Skip tutorial', BUTTON);
     skip.focus();
     fireEvent.click(skip);
 
@@ -129,11 +132,9 @@ describe('the tutorial box', () => {
     [
       'over a system panel',
       () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Expand HUD' }));
+        fireEvent.click(screen.getByLabelText('Expand HUD', BUTTON));
         fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
-        fireEvent.click(
-          inBox().getByRole('button', { name: 'Show the tutorial' })
-        );
+        fireEvent.click(inBox().getByLabelText('Show the tutorial', BUTTON));
       },
     ],
   ])(
@@ -146,7 +147,7 @@ describe('the tutorial box', () => {
       }));
       await startGame();
       await go();
-      fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
+      fireEvent.click(inBox().getByText('Skip tutorial', BUTTON));
 
       expect(
         screen.getByText(/Achievements and settings are on the star map/)
@@ -156,7 +157,7 @@ describe('the tutorial box', () => {
 
   it('the next button keeps focus as it becomes Done, which ends it', async () => {
     await startGame();
-    const next = inBox().getByRole('button', { name: 'Next step' });
+    const next = inBox().getByText('Next step', BUTTON);
     next.focus();
     fireEvent.click(next);
     expect(inBox().getByText('2 of 7')).toBeInTheDocument();
@@ -195,7 +196,7 @@ describe('the tutorial box', () => {
     await startGame();
     await dock();
     expect(inBox().getByText('2 of 7')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Finance' }));
+    fireEvent.click(screen.getByText('Finance', IN_BUTTON));
     expect(inBox().getByText('3 of 7')).toBeInTheDocument();
   });
 
@@ -203,12 +204,12 @@ describe('the tutorial box', () => {
     await startGame();
     goTo('buy');
     fireEvent.click(screen.getByText('System Info', { ignore: 'strong' }));
-    fireEvent.click(screen.getByRole('button', { name: /Alpha Centauri/ }));
+    fireEvent.click(screen.getByLabelText(/Alpha Centauri/, BUTTON));
     expect(
-      screen.getByRole('heading', { name: 'Alpha Centauri' })
+      screen.getByText('Alpha Centauri', { selector: 'h1, h2, h3' })
     ).toBeInTheDocument();
 
-    fireEvent.click(inBox().getByRole('button', { name: 'Next step' }));
+    fireEvent.click(inBox().getByText('Next step', BUTTON));
     expect(step()).toBe('jump');
     expect(inBox().getByText(/If the panel says/)).toBeInTheDocument();
   });
@@ -259,7 +260,7 @@ describe('the tutorial box', () => {
     game = createRealGame();
     renderApp();
     fireEvent.click(screen.getByText('Continue Game'));
-    await screen.findByRole('region', { name: 'First run' });
+    await screen.findByLabelText('First run', BOX);
     expect(inBox().getByText('3 of 7')).toBeInTheDocument();
     expect(
       inBox().getByText(/to go aboard the station first/)
@@ -269,20 +270,22 @@ describe('the tutorial box', () => {
   it('a click on the box closes nothing', async () => {
     await startGame();
     await dock();
-    fireEvent.click(screen.getByRole('button', { name: 'Trade' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+    fireEvent.click(screen.getByText('Trade', IN_BUTTON));
+    fireEvent.click(screen.getByLabelText('Toggle settings', BUTTON));
     fireEvent.mouseDown(inBox().getByText('First run'));
     expect(document.getElementById('trade-panel')).not.toBeNull();
     expect(
-      screen.getByRole('combobox', { name: 'Find star system' })
+      screen.getByLabelText('Find star system', {
+        selector: '[role="combobox"]',
+      })
     ).toBeInTheDocument();
   });
 
   it('Escape in the box closes the station panel, not the tutorial', async () => {
     await startGame();
     await dock();
-    fireEvent.click(screen.getByRole('button', { name: 'Trade' }));
-    inBox().getByRole('button', { name: 'Skip tutorial' }).focus();
+    fireEvent.click(screen.getByText('Trade', IN_BUTTON));
+    inBox().getByText('Skip tutorial', BUTTON).focus();
     fireEvent.keyDown(document.activeElement, { key: 'Escape' });
     expect(document.getElementById('trade-panel')).toBeNull();
     expect(box()).toBeInTheDocument();
@@ -291,9 +294,7 @@ describe('the tutorial box', () => {
 
   it('shrinks to its title line and back', async () => {
     await startGame();
-    fireEvent.click(
-      inBox().getByRole('button', { name: 'Shrink the tutorial' })
-    );
+    fireEvent.click(inBox().getByLabelText('Shrink the tutorial', BUTTON));
     expect(inBox().getByText('1 of 7')).toBeInTheDocument();
     expect(inBox().queryByText(/Every trade starts/)).toBeNull();
     expect(
@@ -302,7 +303,7 @@ describe('the tutorial box', () => {
         .map((button) => button.textContent)
     ).toEqual(['+', 'Skip tutorial']);
 
-    fireEvent.click(inBox().getByRole('button', { name: 'Show the tutorial' }));
+    fireEvent.click(inBox().getByLabelText('Show the tutorial', BUTTON));
     expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
   });
 
@@ -313,7 +314,7 @@ describe('the tutorial box', () => {
     goTo('wrap_up');
     expect(inBox().getAllByRole('button')).toHaveLength(1);
     goTo('sell');
-    fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
+    fireEvent.click(inBox().getByText('Skip tutorial', BUTTON));
     expect(box()).toBeNull();
     expect(step()).toBeNull();
   });
@@ -322,8 +323,8 @@ describe('the tutorial box', () => {
   it('Replay tutorial opens a shrunk box', async () => {
     await startGame();
     fireEvent.click(shrinkButton());
-    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Replay tutorial' }));
+    fireEvent.click(screen.getByLabelText('Toggle settings', BUTTON));
+    fireEvent.click(screen.getByText('Replay tutorial', BUTTON));
     expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
   });
 
@@ -337,7 +338,7 @@ describe('the tutorial box', () => {
 
     fireEvent.click(screen.getByText('New Game'));
     fireEvent.click(await screen.findByText('Confirm'));
-    await screen.findByRole('region', { name: 'First run' });
+    await screen.findByLabelText('First run', BOX);
     expect(region).toHaveTextContent('1 of 7');
     expect(region).toHaveTextContent('Press Dock to go aboard.');
     expect(box().querySelector('[aria-live]')).toBeNull();

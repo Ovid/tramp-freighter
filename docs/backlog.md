@@ -453,16 +453,12 @@ One cause, measured on 2026-12-23: `ByRole` queries on a full `<App>` compute
 styles for the whole page, and took 94-99% of the time in the slow tests of
 `app-load-game` and `docked-star-map`. Both now find buttons with
 `getByText(name, { selector: 'button' })`, and their slowest test under coverage
-went from 4.5 s to 0.2 s and from 21 s to 0.2 s.
+went from 4.5 s to 0.2 s and from 21 s to 0.2 s. `overlay-crash-recovery` and
+`tutorial` were changed the same way.
 
-Still slow under coverage:
-
-- `overlay-crash-recovery.integration.test.jsx` (up to 15 s, no timeout of its
-  own) and `tutorial.integration.test.jsx` (13 s of a 30 s timeout) make many
-  `ByRole` queries, so the same fix probably applies.
-- `app-view-modes.property.test.jsx` (14 s) makes none and
-  `numbered-choice-list.property.test.jsx` (12 s) makes two; their cause hasn't
-  been looked into.
+Still slow under coverage: `app-view-modes.property.test.jsx` (14 s) makes no
+`ByRole` queries and `numbered-choice-list.property.test.jsx` (12 s) makes two;
+their cause hasn't been looked into.
 
 Where a label sits in a `<span>` inside its button, use `selector: 'button *'`.
 `selector: 'button'` never matches it, so a check that the button is absent
