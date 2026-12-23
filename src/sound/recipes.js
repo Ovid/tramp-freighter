@@ -61,6 +61,9 @@ export const ENGINE_CONFIG = Object.freeze({
   backgroundFade: Object.freeze({ timeConstant: 0.4, stopAfter: 3.2 }),
 });
 
+/** How long the Sound dialog demonstrates the background on a silent screen */
+export const BACKGROUND_PREVIEW_MS = 4000;
+
 /** Seconds into the jump sound */
 export const JUMP_THUMP_AT = 2;
 
