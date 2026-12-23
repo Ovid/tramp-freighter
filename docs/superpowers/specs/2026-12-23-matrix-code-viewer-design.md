@@ -102,7 +102,7 @@ For each file: line count, statement coverage, and the test files that import it
 Rules for honest figures:
 
 - A figure is measured when the site is built, never typed in.
-- Coverage is shown for a file only if the coverage run is newer than the file. Otherwise the panel says "not measured". If any file is unmeasured, the headline coverage says so too. Files the coverage setup excludes, such as `main.jsx`, always read "not measured" and don't affect the headline.
+- Coverage is shown only in a build started by the command that has just run the whole suite with coverage, such as `make deploy`. Every other build says "not measured". Comparing dates is not enough: a test weakened after the run, or a run of one test file, would pass off wrong figures as fresh. If any file is unmeasured, the headline coverage says so too. Files the coverage setup excludes, such as `main.jsx`, always read "not measured" and don't affect the headline.
 - A file's overview comes only from the `@fileoverview` comment that opens it, which lint requires of every file. A comment about its first function is never shown in its place.
 
 ### Names
@@ -134,12 +134,12 @@ These are my calls:
 - **The map data** is made by a small Vite plugin and imported like a module, so it works the same in development, tests, and the build. It uses TypeScript's parser, already installed, to find links. Only runtime imports count; type references in comments don't.
 - **The source** comes from Vite's own raw-file imports, one download per file, rather than the published source maps. Source maps don't exist in development and leave out two files.
 - **Three.js draws the sphere.** The game already loads it, so there is no new dependency.
-- **`make deploy` runs the tests with coverage before it builds.** Today it only builds, so figures would be missing or stale. A failing test will now stop a deploy.
+- **`make deploy` runs the tests with coverage before it builds.** Today it only builds, so figures would be missing. A failing test will now stop a deploy.
 - GitHub links point to the `main` branch.
 
 ## Testing
 
-- **Map data:** links are found and resolved, every file has exactly one region, the coverage freshness rule holds, and an overview is never taken from a function's comment.
+- **Map data:** links are found and resolved, every file has exactly one region, coverage reads "not measured" unless the build follows a full coverage run, and an overview is never taken from a function's comment.
 - **Moving around:** down and up through every level by click and by keyboard, Escape at each level, exit from each level, and focus after each move and after leaving.
 - **The game:** the button is disabled during a jump, the game's state is unchanged after a visit, and the starmap stops drawing and then resumes.
 - **By hand:** the look, the entrance, and the frame rate, on a desktop and on a phone.
