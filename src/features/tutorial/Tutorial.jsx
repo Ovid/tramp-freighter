@@ -38,6 +38,7 @@ import styles from './Tutorial.module.css';
 const NAMED_BUTTONS = {
   dock: 'hud.quickAccess.dock',
   systemInfo: 'hud.quickAccess.systemInfo',
+  undock: 'station.menu.undock',
   finance: 'station.menu.finance',
   trade: 'station.menu.trade',
   refuel: 'station.menu.refuel',
@@ -166,16 +167,21 @@ export function Tutorial({
     <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
   ));
 
+  // On a phone the docked screen and a system panel cover both buttons
+  const skippedNotice = () => {
+    if (isMobile && atStation) {
+      return t('tutorial.skippedAtStation', {
+        undock: t('station.menu.undock'),
+      });
+    }
+    return t(isMobile && panel ? 'tutorial.skippedOnMap' : 'tutorial.skipped');
+  };
+
   const handleSkip = () => {
     focusMain();
     game.skipTutorial();
     notifications?.showInfo(
-      // On a phone the docked screen and a system panel cover both buttons
-      t(
-        isMobile && (atStation || panel)
-          ? 'tutorial.skippedOnMap'
-          : 'tutorial.skipped'
-      ),
+      skippedNotice(),
       NOTIFICATION_CONFIG.TUTORIAL_SKIPPED_DURATION
     );
   };

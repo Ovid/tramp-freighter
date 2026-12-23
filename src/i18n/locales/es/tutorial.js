@@ -39,9 +39,13 @@ const ES = {
   'tutorial.wrapUp':
     'Ya conoces el oficio. El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
   'tutorial.wrapUpOnMap': 'Los dos botones están en el mapa estelar.',
+  'tutorial.wrapUpUndock':
+    'Pulsa {undock} para ver los dos botones en el mapa estelar.',
   'tutorial.skipped':
     'El botón del trofeo muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',
   'tutorial.skippedOnMap':
     'Los logros y los ajustes están en el mapa estelar. Puedes repetir el tutorial desde los ajustes.',
+  'tutorial.skippedAtStation':
+    'Pulsa {undock} para ver los logros y los ajustes en el mapa estelar. Puedes repetir el tutorial desde los ajustes.',
 };
 export default ES;

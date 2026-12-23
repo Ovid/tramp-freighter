@@ -128,7 +128,11 @@ describe('the tutorial box', () => {
   });
 
   it.each([
-    ['at the station', dock],
+    [
+      'at the station',
+      dock,
+      /Press Undock to see achievements and settings on the star map/,
+    ],
     [
       'over a system panel',
       () => {
@@ -136,10 +140,11 @@ describe('the tutorial box', () => {
         fireEvent.click(screen.getByText('Routes', { ignore: 'strong' }));
         fireEvent.click(inBox().getByLabelText('Show the tutorial', BUTTON));
       },
+      /Achievements and settings are on the star map/,
     ],
   ])(
     'skipping on a phone %s says the buttons are on the map',
-    async (_where, go) => {
+    async (_where, go, notice) => {
       vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
         matches: query.includes('max-width'),
         addEventListener: () => {},
@@ -149,9 +154,7 @@ describe('the tutorial box', () => {
       await go();
       fireEvent.click(inBox().getByText('Skip tutorial', BUTTON));
 
-      expect(
-        screen.getByText(/Achievements and settings are on the star map/)
-      ).toBeInTheDocument();
+      expect(screen.getByText(notice)).toBeInTheDocument();
     }
   );
 

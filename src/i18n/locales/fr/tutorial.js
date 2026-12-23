@@ -41,9 +41,13 @@ const FR = {
     'Vous connaissez les ficelles du métier. Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings} : son, langue, alertes de saut, {instructions} et {replay}.',
   'tutorial.wrapUpOnMap':
     'Ces deux boutons se trouvent sur la carte stellaire.',
+  'tutorial.wrapUpUndock':
+    'Appuyez sur {undock} pour voir ces deux boutons sur la carte stellaire.',
   'tutorial.skipped':
     'Le bouton trophée affiche vos succès. Le bouton en forme d’engrenage ouvre les réglages, où vous pouvez revoir le tutoriel.',
   'tutorial.skippedOnMap':
     'Les succès et les réglages se trouvent sur la carte stellaire. Vous pouvez revoir le tutoriel depuis les réglages.',
+  'tutorial.skippedAtStation':
+    'Appuyez sur {undock} pour voir les succès et les réglages sur la carte stellaire. Vous pouvez revoir le tutoriel depuis les réglages.',
 };
 export default FR;

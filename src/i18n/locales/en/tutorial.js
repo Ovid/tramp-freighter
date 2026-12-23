@@ -35,8 +35,12 @@ export default {
   'tutorial.wrapUp':
     'You know the ropes. The trophy button shows your {achievements}. The gear button opens {settings}: sound, language, jump warnings, {instructions}, and {replay}.',
   'tutorial.wrapUpOnMap': 'Both buttons are on the star map.',
+  'tutorial.wrapUpUndock':
+    'Press {undock} to see both buttons on the star map.',
   'tutorial.skipped':
     'The trophy button shows your achievements. The gear button opens settings, where you can replay the tutorial.',
   'tutorial.skippedOnMap':
     'Achievements and settings are on the star map. You can replay the tutorial from settings.',
+  'tutorial.skippedAtStation':
+    'Press {undock} to see achievements and settings on the star map. You can replay the tutorial from settings.',
 };

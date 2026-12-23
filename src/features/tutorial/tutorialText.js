@@ -85,8 +85,18 @@ function allMessages({
     case 'sell':
       return [...dockFirst, 'tutorial.sell'];
     case 'wrap_up':
-      // On a phone the docked screen and a system panel cover both buttons
-      return isMobile && (atStation || panel)
+      // On a phone the docked screen and a system panel cover both buttons,
+      // and a station panel covers Undock
+      if (isMobile && atStation) {
+        return [
+          'tutorial.wrapUp',
+          ...(stationPanelOpen
+            ? /** @type {const} */ (['tutorial.closePanelFirst'])
+            : []),
+          'tutorial.wrapUpUndock',
+        ];
+      }
+      return isMobile && panel
         ? ['tutorial.wrapUp', 'tutorial.wrapUpOnMap']
         : ['tutorial.wrapUp'];
   }

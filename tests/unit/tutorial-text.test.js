@@ -141,8 +141,13 @@ describe('the words for each tutorial step', () => {
     expect(keysFor('wrap_up', DOCKED)).toEqual(['wrapUp']);
     expect(keysFor('wrap_up', { ...DOCKED, ...PHONE })).toEqual([
       'wrapUp',
-      'wrapUpOnMap',
+      'wrapUpUndock',
     ]);
+    // Selling completes the step before this one with Trade still open, over
+    // the Undock button
+    expect(
+      keysFor('wrap_up', { ...DOCKED, ...PHONE, stationPanelOpen: true })
+    ).toEqual(['wrapUp', 'closePanelFirst', 'wrapUpUndock']);
     // A phone's system panel fills the screen
     expect(keysFor('wrap_up', { ...PHONE, panel: 'current' })).toEqual([
       'wrapUp',
