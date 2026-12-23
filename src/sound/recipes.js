@@ -65,6 +65,12 @@ export const ENGINE_CONFIG = Object.freeze({
 /** How long the Sound dialog demonstrates the background on a silent screen */
 export const BACKGROUND_PREVIEW_MS = 4000;
 
+/**
+ * Seconds the volume's sample tick waits: 3 of `volumeTimeConstant`, by when
+ * the new level is 95% reached
+ */
+export const VOLUME_PREVIEW_DELAY = 0.15;
+
 /** Seconds into the jump sound */
 export const JUMP_THUMP_AT = 2;
 

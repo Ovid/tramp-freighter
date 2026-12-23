@@ -1,6 +1,6 @@
 import { devLog } from '@game/utils/dev-logger.js';
 
-import { BACKGROUND_PREVIEW_MS } from './recipes.js';
+import { BACKGROUND_PREVIEW_MS, VOLUME_PREVIEW_DELAY } from './recipes.js';
 import { createSoundEngine } from './sound-engine.js';
 import {
   getSoundSettings,
@@ -114,7 +114,9 @@ const PREVIEW_OF = {
 export function previewSound(key) {
   if (key === 'volume') {
     // The player is asking to hear the level, whether or not clicks are on
-    if (getSoundSettings().volume > 0) attempt(() => engine.play('click'));
+    if (getSoundSettings().volume > 0) {
+      attempt(() => engine.play('click', VOLUME_PREVIEW_DELAY));
+    }
     return;
   }
   if (key !== 'background') {

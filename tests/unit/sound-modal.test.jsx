@@ -107,7 +107,11 @@ describe('Sound dialog', () => {
     fireEvent.change(volume, { target: { value: '20' } });
     expect(sound.getSoundSettings().volume).toBe(20);
     expect(volume).toHaveAttribute('aria-valuetext', '20%');
-    expect(sources().filter((s) => s.kind === 'noise')).toHaveLength(1);
+    const ticks = sources().filter((s) => s.kind === 'noise');
+    expect(ticks).toHaveLength(1);
+    // The volume glides to its new level, and an earlier tick is heard at the
+    // old one
+    expect(ticks[0].startedAt).toBeCloseTo(0.15);
   });
 
   it('opens from desktop Settings', () => {
