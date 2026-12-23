@@ -214,12 +214,14 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          const panel = document.querySelector('[aria-modal="true"]');
-          if (panel) {
-            // The first button can sit at the panel's bottom (Mechanical
-            // Failure's Acknowledge); scrolling to it would hide the title.
-            const btn = panel.querySelector('button');
-            if (btn) btn.focus({ preventScroll: true });
+          // Not the first button: it is a choice, and an Enter still held from
+          // the jump would make it before the player has read anything
+          const title = /** @type {HTMLElement | null} */ (
+            document.querySelector('[aria-modal="true"] h2')
+          );
+          if (title) {
+            title.setAttribute('tabindex', '-1');
+            title.focus({ preventScroll: true });
           }
           break;
         }
