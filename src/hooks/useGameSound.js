@@ -12,8 +12,9 @@ import { EVENT_NAMES } from '@game/event-names.js';
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@/sound/sound-engine.js').BackgroundName} BackgroundName */
 
-const CLICKABLE = 'button, a[href], input[type="checkbox"], [role="option"]';
-const DISABLED = ':disabled, [aria-disabled="true"]';
+const CLICKABLE_SELECTOR =
+  'button, a[href], input[type="checkbox"], [role="option"]';
+const DISABLED_SELECTOR = ':disabled, [aria-disabled="true"]';
 
 /** @type {Record<string, BackgroundName | undefined>} */
 const BACKGROUND_OF = {
@@ -41,8 +42,9 @@ export function useGameSound(game, viewMode) {
       // Before the tick, which would otherwise wait on a suspended context
       unlockSound();
       const control =
-        event.target instanceof Element && event.target.closest(CLICKABLE);
-      if (control && !control.matches(DISABLED)) playSound('click');
+        event.target instanceof Element &&
+        event.target.closest(CLICKABLE_SELECTOR);
+      if (control && !control.matches(DISABLED_SELECTOR)) playSound('click');
     };
     // Capture, because some handlers stop propagation
     document.addEventListener('click', onClick, true);
