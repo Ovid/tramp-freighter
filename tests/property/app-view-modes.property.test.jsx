@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
-import * as fc from 'fast-check';
+import { render, screen, fireEvent } from '@testing-library/react';
 import App from '../../src/App.jsx';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
@@ -89,54 +88,45 @@ afterEach(() => {
  */
 describe('Property: ORBIT mode displays starmap and HUD', () => {
   it('should display starmap and HUD in ORBIT mode', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+    // Clear localStorage to ensure no saved game exists
+    localStorage.clear();
 
-        // Clear localStorage to ensure no saved game exists
-        localStorage.clear();
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    // Don't initialize game - let App handle it
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        // Don't initialize game - let App handle it
+    const wrapper = createWrapper(game);
 
-        const wrapper = createWrapper(game);
+    // Render App component
+    const { container } = render(<App />, { wrapper });
 
-        // Render App component
-        const { container } = render(<App />, { wrapper });
+    // Start a new game from title screen
+    const newGameButton = screen.getByText('New Game');
+    fireEvent.click(newGameButton);
 
-        // Start a new game from title screen
-        const newGameButton = screen.getByText('New Game');
-        fireEvent.click(newGameButton);
+    // Submit ship name (uses default if empty)
+    const confirmButton = screen.getByText('Confirm');
+    fireEvent.click(confirmButton);
 
-        // Submit ship name (uses default if empty)
-        const confirmButton = screen.getByText('Confirm');
-        fireEvent.click(confirmButton);
+    // Dismiss the tutorial box
+    const skipTutorial = screen.getByText('Skip tutorial');
+    fireEvent.click(skipTutorial);
 
-        // Dismiss the tutorial box
-        const skipTutorial = screen.getByText('Skip tutorial');
-        fireEvent.click(skipTutorial);
+    // Now we should be in ORBIT mode
+    // Verify starmap container is present (StarMapCanvas component)
+    const starmapContainer = container.querySelector('.starmap-container');
+    expect(starmapContainer).toBeTruthy();
 
-        // Now we should be in ORBIT mode
-        // Verify starmap container is present (StarMapCanvas component)
-        const starmapContainer = container.querySelector('.starmap-container');
-        expect(starmapContainer).toBeTruthy();
+    // Verify HUD is present
+    const hud = container.querySelector('#game-hud');
+    expect(hud).toBeTruthy();
 
-        // Verify HUD is present
-        const hud = container.querySelector('#game-hud');
-        expect(hud).toBeTruthy();
+    // Verify station menu is NOT present (initial state is ORBIT)
+    const stationMenu = container.querySelector('#station-interface');
+    expect(stationMenu).toBeFalsy();
 
-        // Verify station menu is NOT present (initial state is ORBIT)
-        const stationMenu = container.querySelector('#station-interface');
-        expect(stationMenu).toBeFalsy();
-
-        // Verify panel container is NOT present
-        const panelContainer = container.querySelector('#trade-panel');
-        expect(panelContainer).toBeFalsy();
-
-        return starmapContainer && hud && !stationMenu && !panelContainer;
-      }),
-      { numRuns: 100 }
-    );
+    // Verify panel container is NOT present
+    const panelContainer = container.querySelector('#trade-panel');
+    expect(panelContainer).toBeFalsy();
   });
 });
 
@@ -148,56 +138,47 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
  */
 describe('Property: STATION mode displays station menu', () => {
   it('should display station menu when docked', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+    // Clear localStorage to ensure no saved game exists
+    localStorage.clear();
 
-        // Clear localStorage to ensure no saved game exists
-        localStorage.clear();
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    // Don't initialize game - let App handle it
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        // Don't initialize game - let App handle it
+    const wrapper = createWrapper(game);
 
-        const wrapper = createWrapper(game);
+    // Render App component
+    const { container } = render(<App />, { wrapper });
 
-        // Render App component
-        const { container } = render(<App />, { wrapper });
+    // Start a new game from title screen
+    const newGameButton = screen.getByText('New Game');
+    fireEvent.click(newGameButton);
 
-        // Start a new game from title screen
-        const newGameButton = screen.getByText('New Game');
-        fireEvent.click(newGameButton);
+    // Submit ship name (uses default if empty)
+    const confirmButton = screen.getByText('Confirm');
+    fireEvent.click(confirmButton);
 
-        // Submit ship name (uses default if empty)
-        const confirmButton = screen.getByText('Confirm');
-        fireEvent.click(confirmButton);
+    // Dismiss the tutorial box
+    const skipTutorial = screen.getByText('Skip tutorial');
+    fireEvent.click(skipTutorial);
 
-        // Dismiss the tutorial box
-        const skipTutorial = screen.getByText('Skip tutorial');
-        fireEvent.click(skipTutorial);
+    // Click dock button to transition to STATION mode
+    const dockButton = screen.getByText('Dock');
+    fireEvent.click(dockButton);
 
-        // Click dock button to transition to STATION mode
-        const dockButton = screen.getByText('Dock');
-        fireEvent.click(dockButton);
+    // Verify station menu is now present
+    const stationMenu = container.querySelector('#station-interface');
+    expect(stationMenu).toBeTruthy();
 
-        // Verify station menu is now present
-        const stationMenu = container.querySelector('#station-interface');
-        expect(stationMenu).toBeTruthy();
+    // Verify starmap and HUD are still present (they're always visible)
+    const starmapContainer = container.querySelector('.starmap-container');
+    expect(starmapContainer).toBeTruthy();
 
-        // Verify starmap and HUD are still present (they're always visible)
-        const starmapContainer = container.querySelector('.starmap-container');
-        expect(starmapContainer).toBeTruthy();
+    const hud = container.querySelector('#game-hud');
+    expect(hud).toBeTruthy();
 
-        const hud = container.querySelector('#game-hud');
-        expect(hud).toBeTruthy();
-
-        // Verify panel container is NOT present
-        const panelContainer = container.querySelector('#trade-panel');
-        expect(panelContainer).toBeFalsy();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
+    // Verify panel container is NOT present
+    const panelContainer = container.querySelector('#trade-panel');
+    expect(panelContainer).toBeFalsy();
   });
 });
 
@@ -210,63 +191,54 @@ describe('Property: STATION mode displays station menu', () => {
  */
 describe('Property: Active panel displays alongside station menu', () => {
   it('should display active panel alongside station menu when opened', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+    // Clear localStorage to ensure no saved game exists
+    localStorage.clear();
 
-        // Clear localStorage to ensure no saved game exists
-        localStorage.clear();
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    // Don't initialize game - let App handle it
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        // Don't initialize game - let App handle it
+    const wrapper = createWrapper(game);
 
-        const wrapper = createWrapper(game);
+    // Render App component
+    const { container } = render(<App />, { wrapper });
 
-        // Render App component
-        const { container } = render(<App />, { wrapper });
+    // Start a new game from title screen
+    const newGameButton = screen.getByText('New Game');
+    fireEvent.click(newGameButton);
 
-        // Start a new game from title screen
-        const newGameButton = screen.getByText('New Game');
-        fireEvent.click(newGameButton);
+    // Submit ship name (uses default if empty)
+    const confirmButton = screen.getByText('Confirm');
+    fireEvent.click(confirmButton);
 
-        // Submit ship name (uses default if empty)
-        const confirmButton = screen.getByText('Confirm');
-        fireEvent.click(confirmButton);
+    // Dismiss the tutorial box
+    const skipTutorial = screen.getByText('Skip tutorial');
+    fireEvent.click(skipTutorial);
 
-        // Dismiss the tutorial box
-        const skipTutorial = screen.getByText('Skip tutorial');
-        fireEvent.click(skipTutorial);
+    // Click dock button to transition to STATION mode
+    const dockButton = screen.getByText('Dock');
+    fireEvent.click(dockButton);
 
-        // Click dock button to transition to STATION mode
-        const dockButton = screen.getByText('Dock');
-        fireEvent.click(dockButton);
+    // Click open panel button
+    const openPanelButton = screen.getByText('Trade');
+    fireEvent.click(openPanelButton);
 
-        // Click open panel button
-        const openPanelButton = screen.getByText('Trade');
-        fireEvent.click(openPanelButton);
+    // Verify panel container is now present
+    const panelContainer = container.querySelector('#trade-panel');
+    expect(panelContainer).toBeTruthy();
 
-        // Verify panel container is now present
-        const panelContainer = container.querySelector('#trade-panel');
-        expect(panelContainer).toBeTruthy();
+    // Verify panel displays the trade panel (check for trade-specific content)
+    expect(panelContainer.textContent).toContain('Trade -');
 
-        // Verify panel displays the trade panel (check for trade-specific content)
-        expect(panelContainer.textContent).toContain('Trade -');
+    // Verify starmap and HUD are still present
+    const starmapContainer = container.querySelector('.starmap-container');
+    expect(starmapContainer).toBeTruthy();
 
-        // Verify starmap and HUD are still present
-        const starmapContainer = container.querySelector('.starmap-container');
-        expect(starmapContainer).toBeTruthy();
+    const hud = container.querySelector('#game-hud');
+    expect(hud).toBeTruthy();
 
-        const hud = container.querySelector('#game-hud');
-        expect(hud).toBeTruthy();
-
-        // Station menu stays visible alongside panel (flattened state)
-        const stationMenu = container.querySelector('#station-interface');
-        expect(stationMenu).toBeTruthy();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
+    // Station menu stays visible alongside panel (flattened state)
+    const stationMenu = container.querySelector('#station-interface');
+    expect(stationMenu).toBeTruthy();
   });
 });
 
@@ -279,84 +251,75 @@ describe('Property: Active panel displays alongside station menu', () => {
  */
 describe('Property: View mode changes update visibility', () => {
   it('should update visibility when transitioning between view modes', () => {
-    fc.assert(
-      fc.property(fc.constant('transition'), () => {
-        cleanup();
+    // Clear localStorage to ensure no saved game exists
+    localStorage.clear();
 
-        // Clear localStorage to ensure no saved game exists
-        localStorage.clear();
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    // Don't initialize game - let App handle it
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        // Don't initialize game - let App handle it
+    const wrapper = createWrapper(game);
 
-        const wrapper = createWrapper(game);
+    // Render App component
+    const { container } = render(<App />, { wrapper });
 
-        // Render App component
-        const { container } = render(<App />, { wrapper });
+    // Start a new game from title screen
+    const newGameButton = screen.getByText('New Game');
+    fireEvent.click(newGameButton);
 
-        // Start a new game from title screen
-        const newGameButton = screen.getByText('New Game');
-        fireEvent.click(newGameButton);
+    // Submit ship name (uses default if empty)
+    const confirmButton = screen.getByText('Confirm');
+    fireEvent.click(confirmButton);
 
-        // Submit ship name (uses default if empty)
-        const confirmButton = screen.getByText('Confirm');
-        fireEvent.click(confirmButton);
+    // Dismiss the tutorial box
+    const skipTutorial = screen.getByText('Skip tutorial');
+    fireEvent.click(skipTutorial);
 
-        // Dismiss the tutorial box
-        const skipTutorial = screen.getByText('Skip tutorial');
-        fireEvent.click(skipTutorial);
+    // Initial state: ORBIT mode
+    let stationMenu = container.querySelector('#station-interface');
+    let panelContainer = container.querySelector('#trade-panel');
+    expect(stationMenu).toBeFalsy();
+    expect(panelContainer).toBeFalsy();
 
-        // Initial state: ORBIT mode
-        let stationMenu = container.querySelector('#station-interface');
-        let panelContainer = container.querySelector('#trade-panel');
-        expect(stationMenu).toBeFalsy();
-        expect(panelContainer).toBeFalsy();
+    // Transition to STATION mode
+    const dockButton = screen.getByText('Dock');
+    fireEvent.click(dockButton);
 
-        // Transition to STATION mode
-        const dockButton = screen.getByText('Dock');
-        fireEvent.click(dockButton);
+    stationMenu = container.querySelector('#station-interface');
+    panelContainer = container.querySelector('#trade-panel');
+    expect(stationMenu).toBeTruthy();
+    expect(panelContainer).toBeFalsy();
 
-        stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('#trade-panel');
-        expect(stationMenu).toBeTruthy();
-        expect(panelContainer).toBeFalsy();
+    // Open a panel — station menu stays visible alongside it
+    const openPanelButton = screen.getByText('Trade');
+    fireEvent.click(openPanelButton);
 
-        // Open a panel — station menu stays visible alongside it
-        const openPanelButton = screen.getByText('Trade');
-        fireEvent.click(openPanelButton);
+    stationMenu = container.querySelector('#station-interface');
+    panelContainer = container.querySelector('#trade-panel');
+    expect(stationMenu).toBeTruthy();
+    expect(panelContainer).toBeTruthy();
 
-        stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('#trade-panel');
-        expect(stationMenu).toBeTruthy();
-        expect(panelContainer).toBeTruthy();
-
-        // Close the panel — station menu stays, panel goes away
-        const closePanelButtons = screen.getAllByText('×');
-        // Find the close button in the trade panel (not the station menu)
-        const closePanelButton = closePanelButtons.find((btn) =>
-          btn.closest('#trade-panel')
-        );
-        fireEvent.click(closePanelButton);
-
-        stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('#trade-panel');
-        expect(stationMenu).toBeTruthy();
-        expect(panelContainer).toBeFalsy();
-
-        // Transition back to ORBIT mode via the Undock button
-        const stationCloseBtn = [
-          ...container.querySelectorAll('#station-interface button'),
-        ].find((b) => b.textContent === 'Undock');
-        fireEvent.click(stationCloseBtn);
-
-        stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('#trade-panel');
-        expect(stationMenu).toBeFalsy();
-        expect(panelContainer).toBeFalsy();
-
-        return true;
-      }),
-      { numRuns: 100 }
+    // Close the panel — station menu stays, panel goes away
+    const closePanelButtons = screen.getAllByText('×');
+    // Find the close button in the trade panel (not the station menu)
+    const closePanelButton = closePanelButtons.find((btn) =>
+      btn.closest('#trade-panel')
     );
+    fireEvent.click(closePanelButton);
+
+    stationMenu = container.querySelector('#station-interface');
+    panelContainer = container.querySelector('#trade-panel');
+    expect(stationMenu).toBeTruthy();
+    expect(panelContainer).toBeFalsy();
+
+    // Transition back to ORBIT mode via the Undock button
+    const stationCloseBtn = [
+      ...container.querySelectorAll('#station-interface button'),
+    ].find((b) => b.textContent === 'Undock');
+    fireEvent.click(stationCloseBtn);
+
+    stationMenu = container.querySelector('#station-interface');
+    panelContainer = container.querySelector('#trade-panel');
+    expect(stationMenu).toBeFalsy();
+    expect(panelContainer).toBeFalsy();
   });
 });
