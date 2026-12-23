@@ -588,6 +588,59 @@ export class JumpAnimationSystem {
   }
 
   /**
+   * Load both stars' positions into the jump vectors. Only safe to call while
+   * no jump is animating, since the animation reads them until it ends.
+   *
+   * @param {number} originSystemId
+   * @param {number} destinationSystemId
+   * @returns {{origin: THREE.Vector3, destination: THREE.Vector3,
+   *   distance: number}|null} null for an unknown star
+   */
+  _loadJumpPath(originSystemId, destinationSystemId) {
+    const originSystem = this.starData.find((s) => s.id === originSystemId);
+    const destinationSystem = this.starData.find(
+      (s) => s.id === destinationSystemId
+    );
+    if (!originSystem || !destinationSystem) return null;
+
+    // Dedicated vectors: they persist throughout the animation sequence and are
+    // passed to async methods
+    if (!this._jumpOriginPos) {
+      this._jumpOriginPos = new THREE.Vector3();
+    }
+    if (!this._jumpDestPos) {
+      this._jumpDestPos = new THREE.Vector3();
+    }
+    const origin = this._jumpOriginPos.set(
+      originSystem.x,
+      originSystem.y,
+      originSystem.z
+    );
+    const destination = this._jumpDestPos.set(
+      destinationSystem.x,
+      destinationSystem.y,
+      destinationSystem.z
+    );
+    return { origin, destination, distance: origin.distanceTo(destination) };
+  }
+
+  /**
+   * @param {number} originSystemId
+   * @param {number} destinationSystemId
+   * @returns {number|null} seconds from the start of the animation until the
+   *   ship arrives, or null when no animation will play
+   */
+  secondsToArrival(originSystemId, destinationSystemId) {
+    if (this.isAnimating || this.prefersReducedMotion()) return null;
+    const path = this._loadJumpPath(originSystemId, destinationSystemId);
+    if (!path) return null;
+    return (
+      AnimationTimingCalculator.calculateZoomDuration() +
+      AnimationTimingCalculator.calculateTravelDuration(path.distance)
+    );
+  }
+
+  /**
    * Play the complete jump animation sequence
    *
    * Orchestrates the full animation: lock input → zoom to side view → animate ship travel →
@@ -628,36 +681,13 @@ export class JumpAnimationSystem {
     // Named in the one log line below, so a failure says where it happened
     let phase = 'setup';
     try {
-      // Find star systems in data
-      const originSystem = this.starData.find((s) => s.id === originSystemId);
-      const destinationSystem = this.starData.find(
-        (s) => s.id === destinationSystemId
-      );
-
-      if (!originSystem || !destinationSystem) {
+      const path = this._loadJumpPath(originSystemId, destinationSystemId);
+      if (!path) {
         throw new Error(
           `Invalid system IDs: origin=${originSystemId}, destination=${destinationSystemId}`
         );
       }
-
-      // Get star positions using dedicated instance vectors
-      // These persist throughout the animation sequence and are passed to async methods
-      if (!this._jumpOriginPos) {
-        this._jumpOriginPos = new THREE.Vector3();
-      }
-      if (!this._jumpDestPos) {
-        this._jumpDestPos = new THREE.Vector3();
-      }
-
-      this._jumpOriginPos.set(originSystem.x, originSystem.y, originSystem.z);
-      this._jumpDestPos.set(
-        destinationSystem.x,
-        destinationSystem.y,
-        destinationSystem.z
-      );
-
-      // Calculate distance for timing
-      const distance = this._jumpOriginPos.distanceTo(this._jumpDestPos);
+      const { origin, destination, distance } = path;
 
       // Store original camera state before any transitions
       this._storeCameraState();
@@ -667,8 +697,8 @@ export class JumpAnimationSystem {
 
       phase = 'zoom-in';
       const sideView = this.calculateSideViewPosition(
-        this._jumpOriginPos,
-        this._jumpDestPos,
+        origin,
+        destination,
         distance
       );
       const zoomInDuration = AnimationTimingCalculator.calculateZoomDuration();
@@ -680,8 +710,8 @@ export class JumpAnimationSystem {
 
       phase = 'ship travel';
       await this.animateShipTravel(
-        this._jumpOriginPos,
-        this._jumpDestPos,
+        origin,
+        destination,
         distance,
         onTravelNearEnd
       );
