@@ -24,29 +24,49 @@ export const SPECTRAL_COLORS = {
 export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
 
 /**
- * Starmap color and radius per spectral class (first letter of the type).
- * Radius is relative to Sol. White dwarfs and brown dwarfs are drawn far
- * larger than life (~0.01 and ~0.1) so they stay visible.
+ * Starmap color and radius along the spectral sequence, hottest first. Each
+ * entry is subclass 0 of its class; a subclass is mixed from its own class and
+ * the next, so an M8 is redder and smaller than an M1.
+ *
+ * Radius is relative to Sol. The order is true to life but the range is
+ * squeezed: at true scale an M9 would be a tenth of Sol, and too small to see.
+ * Colours are stronger than the eye would see, or most stars would look alike.
+ * @type {ReadonlyArray<{cls: string, color: number, radius: number}>}
  */
-const BROWN_DWARF_VISUALS = { color: '#9e2626', radius: 0.3 };
-
-export const STAR_VISUALS_BY_CLASS = Object.freeze({
-  O: { color: '#9bb0ff', radius: 3.0 }, // Extremely hot blue
-  B: { color: '#aabfff', radius: 2.2 }, // Hot blue-white
-  A: { color: '#cad7ff', radius: 1.8 }, // White (Sirius A)
-  F: { color: '#f8f7ff', radius: 1.4 }, // Yellow-white (Procyon A)
-  G: { color: '#fff4e8', radius: 1.0 }, // Yellow (Sol, Alpha Centauri A)
-  K: { color: '#ffd2a1', radius: 0.8 }, // Orange (Alpha Centauri B)
-  M: { color: '#ff4500', radius: 0.5 }, // Red dwarf (Proxima Centauri)
-  D: { color: '#e0f0ff', radius: 0.35 }, // White dwarfs (DA, DB, DC, ...)
-  L: BROWN_DWARF_VISUALS,
-  T: BROWN_DWARF_VISUALS,
-  Y: BROWN_DWARF_VISUALS,
+export const STAR_SEQUENCE = Object.freeze([
+  { cls: 'O', color: 0x9bb0ff, radius: 3.0 },
+  { cls: 'B', color: 0xaabfff, radius: 2.4 },
+  { cls: 'A', color: 0xcad7ff, radius: 1.9 }, // Sirius A
+  { cls: 'F', color: 0xf2f3ff, radius: 1.5 }, // Procyon A
+  { cls: 'G', color: 0xfff1d8, radius: 1.05 }, // Sol is a G2, at 1.0
+  { cls: 'K', color: 0xffd9a0, radius: 0.8 }, // Alpha Centauri B
+  { cls: 'M', color: 0xffa050, radius: 0.62 }, // Red dwarfs
+  { cls: 'L', color: 0xff4a20, radius: 0.4 }, // Brown dwarfs from here down
+  { cls: 'T', color: 0xa02a30, radius: 0.36 },
+  { cls: 'Y', color: 0x702234, radius: 0.33 },
+]);
+// Where the last class's subclasses lead
+export const STAR_SEQUENCE_END = Object.freeze({
+  color: 0x501a30,
+  radius: 0.3,
 });
+export const SUBCLASSES_PER_CLASS = 10;
+export const DEFAULT_SUBCLASS = 5; // for a type that gives none, such as "K"
+
+/** Off the sequence: tiny but hot. A hundredth of Sol's radius in life. */
+export const WHITE_DWARF_VISUALS = Object.freeze({
+  color: '#e0f0ff',
+  radius: 0.28,
+  spikes: false,
+});
+
+// Classes bright enough to throw diffraction spikes
+export const SPIKED_CLASSES = 'OBAF';
 
 export const STAR_VISUALS_FALLBACK = Object.freeze({
   color: '#ffffff',
   radius: 1.0,
+  spikes: false,
 });
 
 /**
@@ -56,7 +76,10 @@ export const STAR_VISUALS_FALLBACK = Object.freeze({
  * Connection colors provide player feedback for jump feasibility.
  */
 export const VISUAL_CONFIG = {
-  starSize: 30,
+  starSize: 40,
+  // Star colours are multiplied by this, so the middle of the glow burns out to
+  // near white and the colour shows in the halo, as in a photograph
+  starGlowGain: 1.6,
   pulseAmplitude: 0.15,
   pulseSpeed: 2.0,
   selectionRingPulseSpeed: 3.0,
@@ -155,6 +178,11 @@ export const LABEL_CONFIG = {
   // Text and its glow. White, because the material colour multiplies it: a
   // cream text would shift every region tint
   color: '#ffffff',
+  // Keeps a name readable over a bright star. Black, so region tints don't
+  // colour it
+  outlineColor: 'rgba(0, 0, 0, 0.85)',
+  outlineWidth: 4,
+  renderOrder: 1, // over the stars, whose light would wash the text out
   untinted: 0xece5d3, // material colour of a label with no region tint
   maxOpacity: 1.0,
   minOpacity: 0.15,
@@ -162,6 +190,13 @@ export const LABEL_CONFIG = {
   // star sphere), so front labels read bright and back labels recede
   nearDistance: 450,
   farDistance: 950,
+  // A name going out clears faster than its rival comes in, so the two are
+  // hardly ever readable on top of each other
+  fadeInSeconds: 0.35,
+  fadeOutSeconds: 0.2,
+  // A shown label competes as if it were this much of its distance away, so
+  // two stars at nearly the same depth don't trade places as the map turns
+  shownDepthRatio: 0.6,
   hideDistance: 60, // labels nearer the camera than this hide (they obscure lanes)
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
   anchorCenterX: 0.5, // sprite.center.x: centered over its star
@@ -175,7 +210,7 @@ export const LABEL_CONFIG = {
  * Canvas textures drawn once at scene setup, in canvas px.
  */
 export const STAR_TEXTURE_CONFIG = {
-  size: 64,
+  size: 128,
   // Radial glow from the center out. Brightness lives in RGB, not alpha,
   // to avoid Safari's premultiplied-alpha artifacts under AdditiveBlending.
   /** @type {Array<[number, string]>} */
@@ -186,6 +221,25 @@ export const STAR_TEXTURE_CONFIG = {
     [0.7, 'rgba(26, 26, 26, 1.0)'],
     [1, 'rgba(0, 0, 0, 1.0)'],
   ],
+  // A star on the map: a small bright core in a halo that falls away fast
+  /** @type {Array<[number, string]>} */
+  starStops: [
+    [0, 'rgba(255, 255, 255, 1.0)'],
+    [0.1, 'rgba(240, 240, 240, 1.0)'],
+    [0.17, 'rgba(165, 165, 165, 1.0)'],
+    [0.25, 'rgba(90, 90, 90, 1.0)'],
+    [0.4, 'rgba(38, 38, 38, 1.0)'],
+    [0.65, 'rgba(12, 12, 12, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
+  // Light along a diffraction spike, from the star outward
+  /** @type {Array<[number, string]>} */
+  spikeStops: [
+    [0, 'rgba(120, 120, 120, 1.0)'],
+    [0.4, 'rgba(60, 60, 60, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
+  spikeWidth: 2,
 };
 
 export const RETICLE_TEXTURE_CONFIG = {
@@ -218,6 +272,14 @@ export const STARMAP_CONFIG = Object.freeze({
   // Label sprites carry transparent padding and glow around the text; overlap
   // there shouldn't hide a label, so the declutter box is inset this much
   LABEL_DECLUTTER_INSET_PX: 6,
+  // A hidden label returns only once it is this far clear of shown ones;
+  // otherwise labels whose edges graze each other flicker as the map turns
+  LABEL_RETURN_GAP_PX: 6,
+  // The most a star of Sol's radius grows to as the camera closes in, glow
+  // included; others in proportion. Names keep their size, so a bigger star
+  // would swallow its own
+  MAX_SUN_SIZE_PX: 120,
+  MIN_STAR_SIZE_PX: 14, // glow included; the bright core is about a third
   RETICLE_SIZE_PX: 96,
   CURRENT_SYSTEM_SIZE_PX: 115,
   MAX_FRAME_DT_SEC: 0.1,

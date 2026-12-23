@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { createStarSystems } from '../../src/game/engine/stars.js';
 import { getStarVisuals } from '../../src/game/utils/star-visuals.js';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 describe('Star Rendering with Visual Properties', () => {
@@ -104,11 +105,13 @@ describe('Star Rendering with Visual Properties', () => {
       const stars = createStarSystems(scene, starData);
 
       const visuals = getStarVisuals('G2');
-      expect(visuals.radius).toBe(1.0);
 
-      // Sprite size should be base size (30) * radius (1.0) = 30
-      expect(stars[0].sprite.scale.x).toBe(30);
-      expect(stars[0].sprite.scale.y).toBe(30);
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
+      expect(stars[0].sprite.scale.y).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should apply larger size for O-type stars', () => {
@@ -119,11 +122,13 @@ describe('Star Rendering with Visual Properties', () => {
       const stars = createStarSystems(scene, starData);
 
       const visuals = getStarVisuals('O5');
-      expect(visuals.radius).toBe(3.0);
 
-      // Sprite size should be base size (30) * radius (3.0) = 90
-      expect(stars[0].sprite.scale.x).toBe(90);
-      expect(stars[0].sprite.scale.y).toBe(90);
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
+      expect(stars[0].sprite.scale.y).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should apply smaller size for M-type stars', () => {
@@ -134,11 +139,13 @@ describe('Star Rendering with Visual Properties', () => {
       const stars = createStarSystems(scene, starData);
 
       const visuals = getStarVisuals('M5');
-      expect(visuals.radius).toBe(0.5);
 
-      // Sprite size should be base size (30) * radius (0.5) = 15
-      expect(stars[0].sprite.scale.x).toBe(15);
-      expect(stars[0].sprite.scale.y).toBe(15);
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
+      expect(stars[0].sprite.scale.y).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should apply visibility-boosted size for white dwarfs', () => {
@@ -149,11 +156,13 @@ describe('Star Rendering with Visual Properties', () => {
       const stars = createStarSystems(scene, starData);
 
       const visuals = getStarVisuals('DA2');
-      expect(visuals.radius).toBe(0.35);
 
-      // Sprite size should be base size (30) * radius (0.35) = 10.5
-      expect(stars[0].sprite.scale.x).toBe(10.5);
-      expect(stars[0].sprite.scale.y).toBe(10.5);
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
+      expect(stars[0].sprite.scale.y).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should apply visibility-boosted size for brown dwarfs', () => {
@@ -164,11 +173,13 @@ describe('Star Rendering with Visual Properties', () => {
       const stars = createStarSystems(scene, starData);
 
       const visuals = getStarVisuals('L5');
-      expect(visuals.radius).toBe(0.3);
 
-      // Sprite size should be base size (30) * radius (0.3) = 9
-      expect(stars[0].sprite.scale.x).toBe(9);
-      expect(stars[0].sprite.scale.y).toBe(9);
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
+      expect(stars[0].sprite.scale.y).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
   });
 
@@ -354,8 +365,9 @@ describe('Star Rendering with Visual Properties', () => {
 
       const visuals = getStarVisuals('G2V');
       expect(stars[0].visualProperties.color).toBe(visuals.color);
-      expect(stars[0].visualProperties.radius).toBe(1.0);
-      expect(stars[0].sprite.scale.x).toBe(30); // Base size * 1.0
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should render Sirius A with correct properties', () => {
@@ -367,8 +379,9 @@ describe('Star Rendering with Visual Properties', () => {
 
       const visuals = getStarVisuals('A1V');
       expect(stars[0].visualProperties.color).toBe(visuals.color);
-      expect(stars[0].visualProperties.radius).toBe(1.8);
-      expect(stars[0].sprite.scale.x).toBe(54); // Base size * 1.8
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should render Proxima Centauri with correct properties', () => {
@@ -387,8 +400,9 @@ describe('Star Rendering with Visual Properties', () => {
 
       const visuals = getStarVisuals('M5.5Ve');
       expect(stars[0].visualProperties.color).toBe(visuals.color);
-      expect(stars[0].visualProperties.radius).toBe(0.5);
-      expect(stars[0].sprite.scale.x).toBe(15); // Base size * 0.5
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
 
     it('should render Sirius B (white dwarf) with correct properties', () => {
@@ -400,8 +414,9 @@ describe('Star Rendering with Visual Properties', () => {
 
       const visuals = getStarVisuals('DA2');
       expect(stars[0].visualProperties.color).toBe(visuals.color);
-      expect(stars[0].visualProperties.radius).toBe(0.35);
-      expect(stars[0].sprite.scale.x).toBe(10.5); // Base size * 0.35
+      expect(stars[0].sprite.scale.x).toBe(
+        VISUAL_CONFIG.starSize * visuals.radius
+      );
     });
   });
 

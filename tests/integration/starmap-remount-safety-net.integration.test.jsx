@@ -27,6 +27,7 @@ function sceneFor(systemIds) {
     position: new THREE.Vector3(id, 0, 0),
     sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
     originalColor: 0xffffff,
+    visualProperties: { radius: 1 },
   }));
   return {
     scene,

@@ -1,225 +1,101 @@
 import { describe, it, expect } from 'vitest';
 import { getStarVisuals } from '../../src/game/utils/star-visuals.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { STAR_VISUALS_FALLBACK } from '../../src/game/render-config.js';
+
+const channels = (type) => {
+  const n = parseInt(getStarVisuals(type).color.slice(1), 16);
+  return { r: n >> 16, g: (n >> 8) & 0xff, b: n & 0xff };
+};
+
+const SEQUENCE = [...'OBAFGKMLTY'].flatMap((cls) =>
+  Array.from({ length: 10 }, (_, subclass) => `${cls}${subclass}`)
+);
 
 describe('getStarVisuals', () => {
-  describe('Main Sequence Stars', () => {
-    it.each([
-      ['O-type', 'O5', '#9bb0ff', 3.0],
-      ['B-type', 'B3', '#aabfff', 2.2],
-      ['A-type', 'A2', '#cad7ff', 1.8],
-      ['F-type', 'F5', '#f8f7ff', 1.4],
-      ['G-type', 'G2', '#fff4e8', 1.0],
-      ['K-type', 'K5', '#ffd2a1', 0.8],
-      ['M-type', 'M5', '#ff4500', 0.5],
-    ])(
-      'should return correct color and radius for %s stars',
-      (label, spectralType, expectedColor, expectedRadius) => {
-        const result = getStarVisuals(spectralType);
-        expect(result.color).toBe(expectedColor);
-        expect(result.radius).toBe(expectedRadius);
-      }
+  it('draws Sol at the reference radius', () => {
+    expect(getStarVisuals('G2').radius).toBeCloseTo(1);
+  });
+
+  it('shrinks at every step from the hottest star to the coolest dwarf', () => {
+    const radii = SEQUENCE.map((type) => getStarVisuals(type).radius);
+    for (let i = 1; i < radii.length; i++) {
+      expect(radii[i], SEQUENCE[i]).toBeLessThan(radii[i - 1]);
+    }
+  });
+
+  it('gives every step of the red dwarfs its own colour', () => {
+    const reds = SEQUENCE.filter((type) => type.startsWith('M'));
+    expect(new Set(reds.map((type) => getStarVisuals(type).color)).size).toBe(
+      reds.length
     );
   });
 
-  describe('White Dwarfs', () => {
-    it('should return blue-white color and visibility-boosted radius for D-type stars', () => {
-      const result = getStarVisuals('DA2');
-      expect(result.color).toBe('#e0f0ff');
-      expect(result.radius).toBe(0.35);
-    });
-
-    it('should handle different white dwarf subtypes', () => {
-      const types = ['DA', 'DB', 'DC', 'DZ', 'DQ'];
-      types.forEach((type) => {
-        const result = getStarVisuals(type);
-        expect(result.color).toBe('#e0f0ff');
-        expect(result.radius).toBe(0.35);
-      });
-    });
+  it('reads half steps', () => {
+    const { radius } = getStarVisuals('M5.5');
+    expect(radius).toBeLessThan(getStarVisuals('M5').radius);
+    expect(radius).toBeGreaterThan(getStarVisuals('M6').radius);
   });
 
-  describe('Brown Dwarfs', () => {
-    it.each([
-      ['L-type', 'L5'],
-      ['T-type', 'T8'],
-      ['Y-type', 'Y2'],
-    ])(
-      'should return dark red color and visibility-boosted radius for %s brown dwarfs',
-      (label, spectralType) => {
-        const result = getStarVisuals(spectralType);
-        expect(result.color).toBe('#9e2626');
-        expect(result.radius).toBe(0.3);
-      }
-    );
+  it('is blue for hot stars, warm for cool ones, and near white for Sol', () => {
+    expect(channels('B3').b).toBeGreaterThan(channels('B3').r);
+    expect(channels('A1').b).toBeGreaterThan(channels('A1').r);
+    for (const type of ['K5', 'M0', 'M5', 'M9', 'L5']) {
+      expect(channels(type).r, type).toBeGreaterThan(channels(type).b);
+    }
+    expect(Math.min(...Object.values(channels('G2')))).toBeGreaterThan(200);
   });
 
-  describe('Case Insensitivity', () => {
-    it('should handle lowercase spectral types', () => {
-      const result = getStarVisuals('g2');
-      expect(result.color).toBe('#fff4e8');
-      expect(result.radius).toBe(1.0);
-    });
-
-    it('should handle mixed case spectral types', () => {
-      const result = getStarVisuals('m5');
-      expect(result.color).toBe('#ff4500');
-      expect(result.radius).toBe(0.5);
-    });
+  it('ignores the luminosity suffix and letter case', () => {
+    expect(getStarVisuals('G2V')).toEqual(getStarVisuals('G2'));
+    expect(getStarVisuals('M5.5Ve')).toEqual(getStarVisuals('M5.5'));
+    expect(getStarVisuals('F5IV-V')).toEqual(getStarVisuals('F5'));
+    expect(getStarVisuals('m5')).toEqual(getStarVisuals('M5'));
   });
 
-  describe('Spectral Subtypes', () => {
-    it('should handle spectral types with decimal subtypes', () => {
-      const result = getStarVisuals('M5.5');
-      expect(result.color).toBe('#ff4500');
-      expect(result.radius).toBe(0.5);
-    });
-
-    it('should handle spectral types with single digit subtypes', () => {
-      const result = getStarVisuals('G2');
-      expect(result.color).toBe('#fff4e8');
-      expect(result.radius).toBe(1.0);
-    });
-
-    it('should handle spectral types without subtypes', () => {
-      const result = getStarVisuals('K');
-      expect(result.color).toBe('#ffd2a1');
-      expect(result.radius).toBe(0.8);
-    });
+  it('takes the middle of the class when there is no subclass', () => {
+    expect(getStarVisuals('K')).toEqual(getStarVisuals('K5'));
   });
 
-  describe('Unknown Types', () => {
-    it.each([
-      ['unknown spectral type', 'X9'],
-      ['numeric-only type', '123'],
-      ['special characters', '!@#'],
-    ])(
-      'should return default white color and solar radius for %s',
-      (label, input) => {
-        const result = getStarVisuals(input);
-        expect(result.color).toBe('#ffffff');
-        expect(result.radius).toBe(1.0);
-      }
-    );
+  it('draws every white dwarf alike: blue-white, the smallest star there is', () => {
+    const dwarf = getStarVisuals('DA2');
+    for (const type of ['DA', 'DB', 'DC5', 'DZ7', 'DQ6']) {
+      expect(getStarVisuals(type)).toEqual(dwarf);
+    }
+    expect(channels('DA').b).toBeGreaterThan(channels('DA').r);
+    expect(dwarf.radius).toBeLessThan(getStarVisuals('Y9').radius);
   });
 
-  describe('Input Validation', () => {
-    it.each([
-      ['null', null],
-      ['undefined', undefined],
-      ['empty string', ''],
-      ['number', 123],
-      ['object', { type: 'G2' }],
-      ['array', ['G2']],
-    ])('should throw error for %s input', (label, input) => {
-      expect(() => getStarVisuals(input)).toThrow(
-        'Star type must be a non-empty string'
-      );
-    });
+  it('spikes only the bright, hot stars', () => {
+    expect(getStarVisuals('A1').spikes).toBe(true);
+    expect(getStarVisuals('F5').spikes).toBe(true);
+    expect(getStarVisuals('G2').spikes).toBe(false);
+    expect(getStarVisuals('M5').spikes).toBe(false);
+    expect(getStarVisuals('DA').spikes).toBe(false);
   });
 
-  describe('Return Value Structure', () => {
-    it('should return object with color and radius properties', () => {
-      const result = getStarVisuals('G2');
-      expect(result).toHaveProperty('color');
-      expect(result).toHaveProperty('radius');
-    });
-
-    it('should return color as string', () => {
-      const result = getStarVisuals('G2');
-      expect(typeof result.color).toBe('string');
-    });
-
-    it('should return radius as number', () => {
-      const result = getStarVisuals('G2');
-      expect(typeof result.radius).toBe('number');
-    });
-
-    it('should return color in hex format', () => {
-      const result = getStarVisuals('G2');
-      expect(result.color).toMatch(/^#[0-9a-f]{6}$/i);
-    });
-
-    it('should return positive radius', () => {
-      const result = getStarVisuals('G2');
-      expect(result.radius).toBeGreaterThan(0);
-    });
+  it.each(['X9', '123', '!@#'])('falls back for unknown type %s', (type) => {
+    expect(getStarVisuals(type)).toEqual(STAR_VISUALS_FALLBACK);
   });
 
-  describe('Realistic Astronomical Properties', () => {
-    it('should have O-type stars larger than G-type stars', () => {
-      const oType = getStarVisuals('O5');
-      const gType = getStarVisuals('G2');
-      expect(oType.radius).toBeGreaterThan(gType.radius);
-    });
-
-    it('should have M-type stars smaller than G-type stars', () => {
-      const mType = getStarVisuals('M5');
-      const gType = getStarVisuals('G2');
-      expect(mType.radius).toBeLessThan(gType.radius);
-    });
-
-    it('should have white dwarfs smaller than main sequence stars', () => {
-      const whiteDwarf = getStarVisuals('DA2');
-      const mainSequence = getStarVisuals('G2');
-      expect(whiteDwarf.radius).toBeLessThan(mainSequence.radius);
-    });
-
-    it('should have brown dwarfs smaller than main sequence stars', () => {
-      const brownDwarf = getStarVisuals('L5');
-      const mainSequence = getStarVisuals('G2');
-      expect(brownDwarf.radius).toBeLessThan(mainSequence.radius);
-    });
-
-    it('should have size progression from hot to cool stars', () => {
-      const sizes = [
-        getStarVisuals('O5').radius,
-        getStarVisuals('B3').radius,
-        getStarVisuals('A2').radius,
-        getStarVisuals('F5').radius,
-        getStarVisuals('G2').radius,
-        getStarVisuals('K5').radius,
-        getStarVisuals('M5').radius,
-      ];
-
-      // Verify descending order (hot stars are larger)
-      for (let i = 0; i < sizes.length - 1; i++) {
-        expect(sizes[i]).toBeGreaterThanOrEqual(sizes[i + 1]);
-      }
-    });
+  it('gives every star in the game a hex colour and a positive radius', () => {
+    for (const { type } of STAR_DATA) {
+      const { color, radius } = getStarVisuals(type);
+      expect(color, type).toMatch(/^#[0-9a-f]{6}$/);
+      expect(radius, type).toBeGreaterThan(0);
+    }
   });
 
-  describe('Visibility Boost for Small Stars', () => {
-    it('should boost white dwarf size above realistic scale for visibility', () => {
-      const whiteDwarf = getStarVisuals('DA2');
-      // Real white dwarfs are ~0.01 solar radii (Earth-sized)
-      // Game boosts to 0.35 for visibility
-      expect(whiteDwarf.radius).toBe(0.35);
-      expect(whiteDwarf.radius).toBeGreaterThan(0.01);
-    });
-
-    it('should boost brown dwarf size above realistic scale for visibility', () => {
-      const brownDwarf = getStarVisuals('L5');
-      // Real brown dwarfs are ~0.1 solar radii (Jupiter-sized)
-      // Game boosts to 0.3 for visibility
-      expect(brownDwarf.radius).toBe(0.3);
-      expect(brownDwarf.radius).toBeGreaterThan(0.1);
-    });
-  });
-
-  describe('Real Star Examples', () => {
-    it.each([
-      ['Sol', 'G2V', '#fff4e8', 1.0],
-      ['Sirius A', 'A1V', '#cad7ff', 1.8],
-      ['Proxima Centauri', 'M5.5Ve', '#ff4500', 0.5],
-      ['Procyon A', 'F5IV-V', '#f8f7ff', 1.4],
-      ['Sirius B', 'DA2', '#e0f0ff', 0.35],
-    ])(
-      'should handle %s (%s)',
-      (starName, spectralType, expectedColor, expectedRadius) => {
-        const result = getStarVisuals(spectralType);
-        expect(result.color).toBe(expectedColor);
-        expect(result.radius).toBe(expectedRadius);
-      }
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['empty string', ''],
+    ['number', 123],
+    ['object', { type: 'G2' }],
+    ['array', ['G2']],
+  ])('should throw error for %s input', (label, input) => {
+    expect(() => getStarVisuals(input)).toThrow(
+      'Star type must be a non-empty string'
     );
   });
 });

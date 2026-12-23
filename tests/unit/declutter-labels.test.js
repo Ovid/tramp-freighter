@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { declutterLabels } from '../../src/game/engine/starmap-math.js';
+import { STARMAP_CONFIG } from '../../src/game/render-config.js';
 
 function box(x0, y0, w, h, depth, pinned = false, reachable = true) {
   return {
@@ -52,5 +53,33 @@ describe('declutterLabels', () => {
     const b = box(100, 0, 100, 20, 600);
     declutterLabels([a, b]);
     expect(a.visible && b.visible).toBe(true);
+  });
+
+  it('a shown label keeps its place against a slightly nearer rival', () => {
+    const shown = box(0, 0, 100, 20, 610);
+    const rival = { ...box(50, 10, 100, 20, 600), visible: false };
+    declutterLabels([rival, shown]);
+    expect(shown.visible).toBe(true);
+    expect(rival.visible).toBe(false);
+  });
+
+  it('a shown label gives way to a clearly nearer rival', () => {
+    const shown = box(0, 0, 100, 20, 900);
+    const rival = { ...box(50, 10, 100, 20, 450), visible: false };
+    declutterLabels([rival, shown]);
+    expect(rival.visible).toBe(true);
+    expect(shown.visible).toBe(false);
+  });
+
+  it('a hidden label comes back only once it is clear by the gap', () => {
+    const gap = STARMAP_CONFIG.LABEL_RETURN_GAP_PX;
+    const shown = box(0, 0, 100, 20, 300);
+    const hidden = { ...box(100 + gap - 1, 0, 100, 20, 600), visible: false };
+    declutterLabels([shown, hidden]);
+    expect(hidden.visible).toBe(false);
+    hidden.x0 += 1;
+    hidden.x1 += 1;
+    declutterLabels([shown, hidden]);
+    expect(hidden.visible).toBe(true);
   });
 });

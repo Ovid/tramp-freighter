@@ -58,8 +58,12 @@ function createMockSceneComponents(THREE) {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      sprite: {
+        material: { color: { setHex: vi.fn() } },
+        scale: { set: vi.fn() },
+      },
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 

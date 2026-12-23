@@ -91,4 +91,51 @@ describe('updateLabels', () => {
     updateLabels([far], camera, unitsPerPx, viewport, [far]);
     expect(far.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
   });
+
+  describe('fading over time', () => {
+    const FRAME = 1 / 60;
+    const NEVER_PINNED = [];
+    const step = (stars, dt) =>
+      updateLabels(stars, camera, unitsPerPx, viewport, NEVER_PINNED, dt);
+
+    it('a label that gains its place brightens over several frames', () => {
+      const s = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([s], FRAME);
+      const first = s.label.material.opacity;
+      expect(first).toBeGreaterThan(0);
+      expect(first).toBeLessThan(LABEL_CONFIG.maxOpacity / 2);
+      step([s], FRAME);
+      expect(s.label.material.opacity).toBeGreaterThan(first);
+      step([s], LABEL_CONFIG.fadeInSeconds);
+      expect(s.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
+    });
+
+    it('a label that loses its place dims before it goes', () => {
+      const loser = labelledStar(-LABEL_CONFIG.farDistance);
+      step([loser], Infinity);
+      const full = loser.label.material.opacity;
+      const winner = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([loser, winner], FRAME);
+      expect(loser.label.visible).toBe(true);
+      expect(loser.label.material.opacity).toBeLessThan(full);
+      step([loser, winner], LABEL_CONFIG.fadeOutSeconds);
+      expect(loser.label.visible).toBe(false);
+    });
+
+    it('a label the camera flies up to dims before it goes', () => {
+      const s = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([s], Infinity);
+      s.position.z = -(LABEL_CONFIG.hideDistance - 1);
+      step([s], FRAME);
+      expect(s.label.visible).toBe(true);
+      expect(s.label.material.opacity).toBeLessThan(LABEL_CONFIG.maxOpacity);
+    });
+
+    it('a clock that runs backwards does not undo a fade', () => {
+      const s = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([s], Infinity);
+      step([s], -1);
+      expect(s.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
+    });
+  });
 });

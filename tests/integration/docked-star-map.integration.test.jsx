@@ -28,6 +28,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       })
     ),
     originalColor: 0xffffff,
+    visualProperties: { radius: 1 },
   });
   return {
     ...(await importOriginal()),

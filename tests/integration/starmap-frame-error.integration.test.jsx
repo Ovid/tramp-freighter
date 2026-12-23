@@ -113,6 +113,7 @@ describe('Star map frame that throws', () => {
       data: { id: 9999 },
       position: new THREE.Vector3(),
       sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
+      visualProperties: { radius: 1 },
     };
     components.stars = [star];
     initScene.mockReturnValueOnce(components);

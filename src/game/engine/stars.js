@@ -29,11 +29,13 @@ import { declutterLabels } from './starmap-math.js';
  * @property {THREE.SpriteMaterial} [originalMaterial]
  * @property {LabelBox} [labelBox]
  */
-/** @typedef {import('./starmap-math.js').LabelRect & {star: StarObject}} LabelBox */
+/** @typedef {import('./starmap-math.js').LabelRect & {star: StarObject, opacity: number, fade: number}} LabelBox */
 
 // Shared texture and material caches to reduce GPU memory usage
 /** @type {THREE.CanvasTexture|null} */
 let sharedStarTexture = null;
+/** @type {THREE.CanvasTexture|null} */
+let sharedSpikedTexture = null;
 /** @type {Map<number, THREE.SpriteMaterial>} */
 const starMaterials = new Map();
 
@@ -51,6 +53,8 @@ let sharedReticleMaterial = null;
 export function resetStarCaches() {
   sharedStarTexture?.dispose();
   sharedStarTexture = null;
+  sharedSpikedTexture?.dispose();
+  sharedSpikedTexture = null;
   for (const material of starMaterials.values()) material.dispose();
   starMaterials.clear();
   sharedReticleTexture?.dispose();
@@ -62,9 +66,13 @@ export function resetStarCaches() {
 /**
  * Create a round texture shaded from its centre out: a star's glow by default.
  * @param {Array<[number, string]>} [stops] - Gradient offsets and opaque colours
+ * @param {boolean} [spikes] - Add a cross of diffraction spikes
  * @returns {THREE.CanvasTexture}
  */
-export function createStarTexture(stops = STAR_TEXTURE_CONFIG.glowStops) {
+export function createStarTexture(
+  stops = STAR_TEXTURE_CONFIG.glowStops,
+  spikes = false
+) {
   const canvas = document.createElement('canvas');
   const { size } = STAR_TEXTURE_CONFIG;
   const center = size / 2;
@@ -78,20 +86,32 @@ export function createStarTexture(stops = STAR_TEXTURE_CONFIG.glowStops) {
 
   // Canvas 2D stores premultiplied data; AdditiveBlending applies SRC_ALPHA,
   // which double-multiplies alpha on Safari but not Chrome.
-  const gradient = ctx.createRadialGradient(
-    center,
-    center,
-    0,
-    center,
-    center,
-    center
-  );
-  for (const [offset, color] of stops) {
-    gradient.addColorStop(offset, color);
-  }
+  /** @param {Array<[number, string]>} gradientStops */
+  const radial = (gradientStops) => {
+    const gradient = ctx.createRadialGradient(
+      center,
+      center,
+      0,
+      center,
+      center,
+      center
+    );
+    for (const [offset, color] of gradientStops) {
+      gradient.addColorStop(offset, color);
+    }
+    return gradient;
+  };
 
-  ctx.fillStyle = gradient;
+  ctx.fillStyle = radial(stops);
   ctx.fillRect(0, 0, size, size);
+
+  if (spikes) {
+    const { spikeStops, spikeWidth } = STAR_TEXTURE_CONFIG;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = radial(spikeStops);
+    ctx.fillRect(0, center - spikeWidth / 2, size, spikeWidth);
+    ctx.fillRect(center - spikeWidth / 2, 0, spikeWidth, size);
+  }
 
   return new THREE.CanvasTexture(canvas);
 }
@@ -128,6 +148,11 @@ function createLabelTexture(text, fontSize) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = LABEL_CONFIG.outlineWidth;
+  ctx.strokeStyle = LABEL_CONFIG.outlineColor;
+  ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+
   // Draw text with glow effect
   ctx.fillStyle = LABEL_CONFIG.color;
   ctx.shadowColor = LABEL_CONFIG.color;
@@ -155,6 +180,7 @@ function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   });
 
   const sprite = new THREE.Sprite(spriteMaterial);
+  sprite.renderOrder = LABEL_CONFIG.renderOrder;
   // Anchor below the label so it sits above its star at any zoom
   sprite.center.set(LABEL_CONFIG.anchorCenterX, LABEL_CONFIG.anchorCenterY);
 
@@ -208,9 +234,12 @@ export function createStarSystems(scene, starData) {
   const stars = [];
 
   // Texture creation is expensive; cache and reuse across all star sprites
-  if (!sharedStarTexture) {
-    sharedStarTexture = createStarTexture();
-  }
+  const { starStops } = STAR_TEXTURE_CONFIG;
+  const plainTexture = (sharedStarTexture ??= createStarTexture(starStops));
+  const spikedTexture = (sharedSpikedTexture ??= createStarTexture(
+    starStops,
+    true
+  ));
 
   starData.forEach((data) => {
     // A multi-star system is one point on the map, drawn at its primary
@@ -223,20 +252,20 @@ export function createStarSystems(scene, starData) {
     const color = parseInt(visuals.color.substring(1), 16);
 
     // Calculate sprite size based on relative stellar radius
-    // Base size is VISUAL_CONFIG.starSize (30), scaled by relative radius
     const spriteSize = VISUAL_CONFIG.starSize * visuals.radius;
 
-    // One material per spectral class (~7), not one per sprite
+    // One material per colour, so per spectral type, not one per sprite
     let spriteMaterial = starMaterials.get(color);
     if (!spriteMaterial) {
       spriteMaterial = new THREE.SpriteMaterial({
-        map: sharedStarTexture,
+        map: visuals.spikes ? spikedTexture : plainTexture,
         color: color,
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
       });
+      spriteMaterial.color.multiplyScalar(VISUAL_CONFIG.starGlowGain);
       starMaterials.set(color, spriteMaterial);
     }
 
@@ -412,6 +441,28 @@ export function createSelectionRing() {
 }
 
 /**
+ * Draw each star at its own size, held on screen between MIN_STAR_SIZE_PX and
+ * its share of MAX_SUN_SIZE_PX.
+ * @param {StarObject[]} stars - Array of star objects
+ * @param {THREE.PerspectiveCamera} camera - The camera
+ * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
+ */
+export function updateStarSizes(stars, camera, unitsPerPx) {
+  for (const { sprite, position, visualProperties } of stars) {
+    const { radius } = visualProperties;
+    const unitsPerPxHere = unitsPerPx * camera.position.distanceTo(position);
+    const size = Math.max(
+      STARMAP_CONFIG.MIN_STAR_SIZE_PX * unitsPerPxHere,
+      Math.min(
+        STARMAP_CONFIG.MAX_SUN_SIZE_PX * radius * unitsPerPxHere,
+        VISUAL_CONFIG.starSize * radius
+      )
+    );
+    sprite.scale.set(size, size, 1);
+  }
+}
+
+/**
  * Label opacity by distance from camera: nearer labels are brighter.
  * @param {number} distance - Distance from camera
  * @returns {number} Opacity
@@ -440,22 +491,40 @@ const _labelNdc = new THREE.Vector3();
 const _labelBoxes = [];
 
 /**
+ * Move a label toward shown or hidden. `fade` is how far in it is, 0 to 1.
+ * @param {LabelBox} box
+ * @param {number} dtSec - Infinity finishes the fade at once
+ */
+function stepLabelFade(box, dtSec) {
+  const dt = Math.max(dtSec, 0);
+  box.fade = box.visible
+    ? Math.min(1, box.fade + dt / LABEL_CONFIG.fadeInSeconds)
+    : Math.max(0, box.fade - dt / LABEL_CONFIG.fadeOutSeconds);
+  const { label } = box.star;
+  label.visible = box.fade > 0;
+  label.material.opacity = box.opacity * box.fade;
+}
+
+/**
  * Keep labels a fixed height on screen, fade them with distance, hide those
  * so close to the camera that they would cover the wormhole lanes, and hide
  * those that would overlap a label with a better claim (see declutterLabels).
+ * Labels fade in and out rather than switch.
  * @param {StarObject[]} stars - Array of star objects
  * @param {THREE.PerspectiveCamera} camera - The camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {{width: number, height: number}} viewport - Canvas size in CSS px
  * @param {Array<StarObject|null>} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
- *   and never fade; still hidden within hideDistance (null entries ignored)
+ *   and never dim with distance; still hidden within hideDistance (null entries ignored)
+ * @param {number} [dtSec] - Seconds since the last frame; by default fades finish at once
  */
 export function updateLabels(
   stars,
   camera,
   unitsPerPx,
   viewport,
-  pinnedStars = []
+  pinnedStars = [],
+  dtSec = Infinity
 ) {
   const heightPx = STARMAP_CONFIG.LABEL_HEIGHT_PX;
   const inset = STARMAP_CONFIG.LABEL_DECLUTTER_INSET_PX;
@@ -465,21 +534,41 @@ export function updateLabels(
 
   for (const star of stars) {
     if (!star.label) continue;
+    // One box per star, created once
+    const box = (star.labelBox ??= {
+      star,
+      x0: 0,
+      y0: 0,
+      x1: 0,
+      y1: 0,
+      depth: 0,
+      pinned: false,
+      reachable: star.data.r === 1,
+      visible: false,
+      opacity: 0,
+      fade: 0,
+    });
     const distance = _tempLabelDistance
       .subVectors(camera.position, star.position)
       .length();
     // NDC z > 1 means behind the camera (or past the far plane): not drawn,
     // and project() would mirror it onto the screen to steal a visible slot
     _labelNdc.copy(star.position).project(camera);
-    if (distance < LABEL_CONFIG.hideDistance || _labelNdc.z > 1) {
-      star.label.visible = false;
+    if (_labelNdc.z > 1) {
+      box.visible = false;
+      stepLabelFade(box, Infinity);
       continue;
     }
     const pinned = pinnedStars.includes(star);
-    // The player is looking for a pinned label, so it never fades
-    star.label.material.opacity = pinned
+    // The player is looking for a pinned label, so distance never dims it
+    box.opacity = pinned
       ? LABEL_CONFIG.maxOpacity
       : calculateLabelOpacity(distance);
+    if (distance < LABEL_CONFIG.hideDistance) {
+      box.visible = false;
+      stepLabelFade(box, dtSec);
+      continue;
+    }
     const labelTexture = star.label.material.map;
     if (!labelTexture) {
       throw new Error(`Label for star ${star.data.id} has no texture`);
@@ -494,18 +583,6 @@ export function updateLabels(
     const halfWidthPx = (heightPx * aspect) / 2;
     const bottom = sy + LABEL_CONFIG.anchorCenterY * heightPx;
 
-    // One box per star, created once
-    const box = (star.labelBox ??= {
-      star,
-      x0: 0,
-      y0: 0,
-      x1: 0,
-      y1: 0,
-      depth: 0,
-      pinned: false,
-      reachable: star.data.r === 1,
-      visible: false,
-    });
     box.x0 = sx - halfWidthPx + inset;
     box.x1 = sx + halfWidthPx - inset;
     box.y0 = bottom - heightPx + inset;
@@ -516,5 +593,5 @@ export function updateLabels(
   }
 
   declutterLabels(_labelBoxes);
-  for (const box of _labelBoxes) box.star.label.visible = box.visible;
+  for (const box of _labelBoxes) stepLabelFade(box, dtSec);
 }

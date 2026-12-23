@@ -33,8 +33,9 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
         data: { id: 1 },
         position: { x: 0, y: 0, z: 0 },
         // Real, so the real selection can clone and colour it
-        sprite: { material: new THREE.SpriteMaterial() },
+        sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
         originalColor: 0xffffff,
+        visualProperties: { radius: 1 },
       },
     ],
     sectorBoundary: { visible: true },

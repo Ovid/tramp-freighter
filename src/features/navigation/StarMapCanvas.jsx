@@ -34,6 +34,7 @@ import {
   resetStarCaches,
   setLabelRegionTints,
   updateLabels,
+  updateStarSizes,
 } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -509,7 +510,8 @@ export const StarMapCanvas = forwardRef(
           // Selected and current-system labels win declutter over unpinned ones
           pinnedStars[0] = selection.getSelectedStar();
           pinnedStars[1] = selection.getCurrentSystemStar();
-          updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars);
+          updateStarSizes(stars, camera, unitsPerPx);
+          updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars, dt);
 
           // Update selection ring animations (static in reduced-motion mode)
           selection.updateSelectionRingAnimations(
