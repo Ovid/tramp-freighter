@@ -22,4 +22,13 @@ describe('enterPostCredits', () => {
 
     expect(game.npcManager.ensureNPCState(YUMI).interactions).toBe(0);
   });
+
+  // Undocking from the colony would bring its box back
+  it('ends a tutorial still running, in a saved game too', () => {
+    const game = createRealGame();
+    game.setPreference('tutorialStep', 'wrap_up');
+    game.markVictory();
+    game.resumeGame();
+    expect(game.getPreference('tutorialStep')).toBeNull();
+  });
 });

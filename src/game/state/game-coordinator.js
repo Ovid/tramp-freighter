@@ -2433,6 +2433,8 @@ export class GameCoordinator {
    */
   enterPostCredits() {
     this.setNarrativeFlag('post_credits');
+    // There is nothing left to trade, so no step could complete
+    this.skipTutorial();
     this.resetNPCInteractions('yumi_delta_pavonis');
     // The post-credits game is played at the colony's station
     this.navigationManager.setDocked(true);
