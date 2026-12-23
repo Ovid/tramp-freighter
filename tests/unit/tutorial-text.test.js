@@ -62,12 +62,16 @@ describe('the words for each tutorial step', () => {
       'systemInfo',
       'pickPanel',
     ]);
-    // In full on a phone: the list of systems shrinks the box when it opens
+    // Medicine now, on a phone: the list of systems shrinks the box when it
+    // opens. A fourth paragraph would push it out of sight on a small one.
     expect(keysFor('pick', PHONE)).toEqual([
       'openBar',
       'systemInfo',
       'pickMedicine',
-      'pickPanel',
+    ]);
+    expect(keysFor('pick', { ...PHONE, atSol: false })).toEqual([
+      'openBar',
+      'systemInfo',
     ]);
     expect(keysFor('pick', { ...PHONE, panel: 'current' })).toEqual([
       'pickFromList',
@@ -78,7 +82,6 @@ describe('the words for each tutorial step', () => {
       'closePanel',
       'systemInfo',
       'pickMedicine',
-      'pickPanel',
     ]);
   });
 

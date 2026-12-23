@@ -20,12 +20,11 @@
 export function tutorialMessages(where) {
   const messages = allMessages(where);
   // Behind a phone's closed bar, say only how to get there: the rest shows on
-  // arrival, and all of it at once would fill the map. Not for pick, whose
-  // system panel shrinks the box on arrival.
-  return where.step !== 'pick' &&
-    (messages[0] === 'tutorial.openBar' ||
-      messages[0] === 'tutorial.closePanel')
-    ? messages.slice(0, 2)
+  // arrival, and all of it at once would fill the map. Where medicine is
+  // allowed can't wait: opening the list of systems shrinks the box.
+  return messages[0] === 'tutorial.openBar' ||
+    messages[0] === 'tutorial.closePanel'
+    ? messages.filter((key, i) => i < 2 || key === 'tutorial.pickMedicine')
     : messages;
 }
 

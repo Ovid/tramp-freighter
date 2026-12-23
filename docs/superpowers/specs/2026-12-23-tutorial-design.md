@@ -86,7 +86,7 @@ Rules:
 - The starting grain was bought at Sol, so selling it elsewhere completes `sell`.
 - Button names inside the text come from the buttons' own messages, as the briefing does with `withElements`, so the two can't drift apart.
 - The RESTRICTED mark in Trade covers only the current system. Medicine is unmarked and cheap at Sol but restricted in contested systems, which are six of Sol's eight neighbors. The system panel already lists cargo restricted at the destination, so `pick` and `jump` send the player there. This is advice only: they can still jump.
-- Where the HUD is the bar across the top (phones, and the docked screen at 1050px or less), **Dock** and **System Info** are hidden until the bar is opened. Any text that names either button needs its own wording there: open the bar at the top first. The open bar covers the box.
+- Where the HUD is the bar across the top (phones, and the docked screen at 1050px or less), **Dock** and **System Info** are hidden until the bar is opened. Any text that names either button needs its own wording there: open the bar at the top first. The open bar covers the box. On a phone in orbit, that wording leaves out the rest of the step's text, which would fill the map, except where medicine is allowed. So `pick` doesn't say there what a system's panel shows; `jump` repeats the restricted cargo warning.
 - On a phone, the docked screen covers the achievements and settings buttons. There, the wrap-up text and the skip notice must say they're on the star map.
 
 ### When it shows
