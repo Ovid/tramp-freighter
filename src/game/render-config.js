@@ -124,7 +124,7 @@ export const VISUAL_CONFIG = {
     sirius_compact: 0x9d68fb,
     eridani_federation: 0xcd784b,
   },
-  // Regions view: lanes between regions, or touching the Outer Reach
+  // Regions view: lanes between regions, or touching a star with no tint
   regionNeutralLane: { color: 0x8a8676, opacity: 0.45 },
   // Scene atmosphere
   fogDensity: 0.0003,

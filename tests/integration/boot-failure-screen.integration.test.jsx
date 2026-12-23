@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { SAVE_KEY } from '@game/save-format.js';
+import FR from '@i18n/locales/fr/index.js';
 
 /**
  * Pins the screen main.jsx shows when the game cannot start, so changes to
@@ -51,6 +52,13 @@ describe('Boot failure screen', () => {
       'Failed to initialize game:',
       expect.any(Error)
     );
+  });
+
+  it('is in the stored language', async () => {
+    localStorage.setItem('trampFreighterLocale', 'fr');
+    await import('@/main.jsx');
+
+    expect(await screen.findByText(FR['app.boot.title'])).toBeTruthy();
   });
 
   // A save cannot reach this screen (loadGame catches every save fault), so

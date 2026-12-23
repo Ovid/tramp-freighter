@@ -124,13 +124,10 @@ describe('Pirate Flee Path Integration', () => {
     });
   }
 
-  /** Select Flee and confirm */
+  /** Choose Flee */
   function chooseFlee() {
     const fleeOption = screen.getByText('Flee');
     fireEvent.click(fleeOption);
-
-    const confirmButton = screen.getByText('Confirm Flee');
-    fireEvent.click(confirmButton);
   }
 
   it('should show OutcomePanel after successful flee', async () => {

@@ -16,21 +16,40 @@ const REGION_ANCHORS = {
   eridani_federation: 13,
 };
 
+const SOL = 0;
+const connectedToSol = new Set([SOL]);
+// A Set visits what is added to it while it is walked
+for (const id of connectedToSol) {
+  for (const [a, b] of WORMHOLE_DATA) {
+    if (a === id) connectedToSol.add(b);
+    if (b === id) connectedToSol.add(a);
+  }
+}
+
+// No lane reaches it, but the endgame does, and Yumi names its region
+const DELTA_PAVONIS = 115;
+const hasRegion = (id) => connectedToSol.has(id) || id === DELTA_PAVONIS;
+
 describe('regions', () => {
-  it('every primary star has exactly one region', () => {
+  it('a primary star has one region if lanes connect it to Sol or it is Delta Pavonis, else none', () => {
+    expect(connectedToSol.size).toBe(47);
+    expect(connectedToSol.has(DELTA_PAVONIS)).toBe(false);
     for (const s of primaries) {
       const owners = REGION_IDS.filter((r) => REGION_MEMBERS[r].includes(s.id));
-      expect(owners, `star ${s.id}`).toHaveLength(1);
+      expect(owners, `star ${s.id}`).toHaveLength(hasRegion(s.id) ? 1 : 0);
     }
+  });
+
+  it('lists only primary stars', () => {
     const primaryIds = new Set(primaries.map((s) => s.id));
     for (const r of REGION_IDS) {
       for (const id of REGION_MEMBERS[r]) expect(primaryIds.has(id)).toBe(true);
     }
   });
 
-  it('the Outer Reach is exactly the dangerous zone', () => {
+  it('among stars with a region, the Outer Reach is exactly the dangerous zone', () => {
     const game = createRealGame();
-    for (const s of primaries) {
+    for (const s of primaries.filter(({ id }) => hasRegion(id))) {
       expect(getRegion(s) === 'outer_reach', `star ${s.id}`).toBe(
         game.getDangerZone(s.id) === 'dangerous'
       );
@@ -38,7 +57,6 @@ describe('regions', () => {
   });
 
   it("inner regions are connected to their anchor, except van Maanen's Star", () => {
-    const reachable = new Map(STAR_DATA.map((s) => [s.id, s.r === 1]));
     const unreached = [];
     for (const [region, anchor] of Object.entries(REGION_ANCHORS)) {
       const members = new Set(REGION_MEMBERS[region]);
@@ -54,9 +72,7 @@ describe('regions', () => {
           }
         }
       }
-      unreached.push(
-        ...[...members].filter((id) => reachable.get(id) && !seen.has(id))
-      );
+      unreached.push(...[...members].filter((id) => !seen.has(id)));
     }
     expect(unreached).toEqual([49]);
   });

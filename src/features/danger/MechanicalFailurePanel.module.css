@@ -223,11 +223,6 @@
   background: var(--bg-overlay-dark);
 }
 
-.repair-option.selected {
-  border-color: var(--border-emphasis);
-  background: rgba(var(--chrome-rgb), 0.1);
-}
-
 .repair-option.disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -484,37 +479,10 @@
   border-color: var(--border-primary);
 }
 
-.failure-btn.primary:hover:not(:disabled) {
+.failure-btn.primary:hover {
   background-color: var(--fill-hover);
   border-color: var(--border-emphasis);
   box-shadow: var(--shadow-glow-primary);
-}
-
-.failure-btn.primary:disabled {
-  background-color: #666666;
-  color: var(--color-muted);
-  border-color: #666666;
-  cursor: not-allowed;
-}
-
-.failure-btn.secondary {
-  background-color: transparent;
-  color: var(--color-text);
-  border-color: var(--border-primary);
-}
-
-.failure-btn.secondary:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: var(--border-emphasis);
-  color: var(--color-accent);
-}
-
-.selection-prompt {
-  font-size: var(--font-size-large);
-  color: rgba(255, 255, 255, 0.7);
-  font-style: italic;
-  text-align: center;
-  padding: 10px;
 }
 
 .ship-status {

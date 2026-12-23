@@ -1,6 +1,6 @@
 /**
- * Colours for the star map's Regions view. The Outer Reach has no tint: it is
- * about half the map and already reads as "the rest".
+ * Colours for the star map's Regions view. The Outer Reach has no tint: with
+ * the stars in no region, which have none either, it reads as "the rest".
  */
 import * as THREE from 'three';
 

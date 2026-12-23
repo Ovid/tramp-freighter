@@ -36,7 +36,16 @@ are planned. Why the system works this way is in
   languages it has, then English. The choice has its own `localStorage` key.
 - **Saves hold ids, never text**, so a new language needs no save change or
   migration (ADR 0019, `paad/adrs/0019-logic-never-keys-on-translated-text.md`).
-- `t()` is synchronous, so every player downloads every language.
+- **English is built in; every other language is downloaded when used.**
+  `src/i18n/catalog-loaders.js` has one dynamic import per language, and the
+  build gives each its own file. `initLocale()` loads the first language before
+  the first screen. `setLocale()` switches at once if the language is loaded, and
+  otherwise once it arrives, so `t()` is synchronous. If a download fails, or
+  takes more than five seconds, the language doesn't change. At startup, that
+  means English, and the stored choice is kept for the next visit. In the
+  picker, the player gets a message. A download that arrives too late is still
+  kept, so picking the language again switches at once. If the player picks two languages quickly, the
+  last one wins.
 
 The English catalog has about 2,500 messages and 21,600 words. About 720 of the
 messages are dialogue.
@@ -48,7 +57,7 @@ catalog.
 
 | Decision | Notes | French chose | Spanish chose |
 |---|---|---|---|
-| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser. | `fr` | `es` |
+| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser, and `i18n-catalogs.test.js` fails on a code with a hyphen. To use one, first make `browserLocale()` match script and region, and decide what a player gets when only a sibling variant ships. | `fr` | `es` |
 | Its name in the picker | In the language itself | Français | Español |
 | Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain |
 | How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French |
@@ -90,16 +99,13 @@ it starts in it.
 
    A code with a hyphen, such as `zh-Hans`, is `ZH_HANS` here.
 
-2. **Register it in `src/i18n/index.js`**: import the catalog, add it to
-   `LOCALES` (picker order, with its own name for itself), and add it to
-   `CATALOGS`. The picker, `<html lang>`, browser detection, and validation all
-   read `LOCALES`.
-3. **Add it to the build in `vite.config.js`**: put
-   `./src/i18n/locales/de/index.js` in the `locales` chunk. With three languages
-   that chunk is about 772 kB (220 kB gzipped), and each language adds roughly
-   250 kB. A fourth will pass `chunkSizeWarningLimit` (850) and the build will
-   warn. Raise the limit, or decide then to load languages on demand, which
-   means making startup and `setLocale()` wait for a download.
+2. **Register it in `src/i18n/index.js`**: add it to `LOCALES` (picker order,
+   with its own name for itself). The picker, `<html lang>`, browser detection,
+   and validation all read `LOCALES`.
+3. **Add its download to `CATALOG_LOADERS`** in `src/i18n/catalog-loaders.js`:
+   `de: () => import('./locales/de/index.js')`. `tsc` fails until it is there.
+   The build needs no change: each language gets its own file, about 275 kB
+   (80 kB gzipped).
 
 ### Prepare the code and tests
 
@@ -275,8 +281,8 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, `CATALOGS`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which **puts nothing between them in Chinese** and only a space in Japanese. |
-| `vite.config.js` | The `locales` chunk | Register it |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which **puts nothing between them in Chinese** and only a space in Japanese. |
+| `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
@@ -353,7 +359,8 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, and that the folders match `LOCALES` |
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no code has a hyphen, and that the folders match `LOCALES` |
+| `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
@@ -362,12 +369,20 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-The first three read `LOCALES`, the first two through `tests/translations.js`, so
-they need no change. A test that lists languages by hand misses the next one:
+Three of these read `LOCALES`, so they check a new language with no change:
+`save-text-free.test.js` directly, and `i18n-catalogs.test.js` and
+`i18n-star-names.test.js` through `tests/translations.js`. There is one
+exception. The plural check in
+`i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
+whose `many` is only for numbers like 1,000,000, which no message shows (Spanish
+and French, with Italian and Portuguese ready). `SAME_FOR_ONE` holds the messages
+that leave out `one` because their wording doesn't change. A test that lists
+languages by hand misses the next one:
 loop over `Object.keys(LOCALES)`.
 
-`tests/setup.js` puts every test in English to start with. Call `setLocale()` in
-a test to change it.
+`tests/setup.js` loads every language, then puts every test in English to start
+with. Call `setLocale()` in a test to change it; it switches at once. A test that
+calls `vi.resetModules()` gets a fresh copy with only English loaded.
 
 ## 7. What each planned language needs
 
@@ -443,8 +458,10 @@ the decision in section 2.
 
 - **Choose Simplified or Traditional first.** Browser detection reads only the
   first part of the tag, so `zh` matches players in Taiwan and Hong Kong as well
-  as in mainland China. Offering both means changing `browserLocale()` to look at
-  the script and region, and using codes such as `zh-Hans` and `zh-Hant`.
+  as in mainland China. With plain `zh`, a Taiwan player gets the Chinese that
+  ships and can change it in the picker. Offering both means changing
+  `browserLocale()` to look at the script and region, and using codes such as
+  `zh-Hans` and `zh-Hant`.
 - Fix `unitList()` first: it returns "ABC" for three items, with nothing between
   them.
 - Font, character shapes, typing, spaces between pieces, line breaks, and italics:

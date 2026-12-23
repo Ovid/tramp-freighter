@@ -3,7 +3,7 @@ export default {
   'navigation.starMap.label':
     '3D Star Map — use arrow keys to rotate, plus and minus to zoom',
   'navigation.rotationSpeed.valueText':
-    '{value, plural, =0 {Off} other {{value} degrees per second}}',
+    '{value, plural, =0 {Off} one {# degree per second} other {# degrees per second}}',
   'navigation.cameraControls.github': 'GitHub',
   'navigation.cameraControls.achievements': 'Achievements',
   'navigation.cameraControls.toggleSettings': 'Toggle settings',
@@ -24,7 +24,7 @@ export default {
   'navigation.mobileToolbar.findPlaceholder': 'Find...',
   'navigation.mobileToolbar.findStar': 'Find star',
   'navigation.regionLegend.label': 'Regions',
-  'navigation.regionLegend.untinted': 'not tinted',
+  'navigation.regionLegend.untinted': 'or no region',
   'navigation.systemPanel.stars': 'Stars:',
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Jump failed: {reason}',

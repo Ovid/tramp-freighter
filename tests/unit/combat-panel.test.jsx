@@ -120,49 +120,16 @@ describe('CombatPanel', () => {
     expect(guaranteedElements.length).toBeGreaterThan(0);
   });
 
-  it('should allow selecting combat options', () => {
-    renderWithContext();
-
-    const evasiveOption = screen
-      .getByText('Evasive Maneuvers')
-      .closest('.combat-option');
-    fireEvent.click(evasiveOption);
-
-    expect(evasiveOption).toHaveClass('selected');
-    expect(screen.getByText('Execute Evasive')).toBeInTheDocument();
-  });
-
-  it('should call onChoice when confirming selection', () => {
+  it('should call onChoice when an option is clicked', () => {
     const onChoice = vi.fn();
     renderWithContext({ onChoice });
 
-    // Select evasive maneuvers
     const evasiveOption = screen
       .getByText('Evasive Maneuvers')
       .closest('.combat-option');
     fireEvent.click(evasiveOption);
-
-    // Confirm selection
-    fireEvent.click(screen.getByText('Execute Evasive'));
 
     expect(onChoice).toHaveBeenCalledWith('evasive');
-  });
-
-  it('should allow changing selection', () => {
-    renderWithContext();
-
-    // Select evasive maneuvers
-    const evasiveOption = screen
-      .getByText('Evasive Maneuvers')
-      .closest('.combat-option');
-    fireEvent.click(evasiveOption);
-
-    // Change selection
-    fireEvent.click(screen.getByText('Change Option'));
-
-    expect(
-      screen.getByText('Select a combat option to proceed')
-    ).toBeInTheDocument();
   });
 
   it('should call onChoice with flee when close button is clicked', () => {
@@ -186,13 +153,6 @@ describe('CombatPanel', () => {
     shipConditionValues.forEach((el) => {
       expect(el).toHaveClass('good');
     });
-  });
-
-  it('should show selection prompt when no option is selected', () => {
-    renderWithContext();
-    expect(
-      screen.getByText('Select a combat option to proceed')
-    ).toBeInTheDocument();
   });
 
   it('should display outcome descriptions for each option', () => {

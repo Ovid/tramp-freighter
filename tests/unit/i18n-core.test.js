@@ -3,6 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
 
+/** The language a freshly loaded game starts in */
+async function startingLocale() {
+  vi.resetModules();
+  const i18n = await import('@i18n/index.js');
+  await i18n.initLocale();
+  return i18n.getLocale();
+}
+
 describe('t', () => {
   it('formats the English message', () => {
     expect(t('title.subtitle')).toBe(
@@ -47,11 +55,9 @@ describe('t', () => {
       .spyOn(navigator, 'languages', 'get')
       .mockReturnValue(['en-US']);
     localStorage.setItem('trampFreighterLocale', 'fr');
-    vi.resetModules();
-    expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
+    expect(await startingLocale()).toBe('fr');
     localStorage.setItem('trampFreighterLocale', 'klingon');
-    vi.resetModules();
-    expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    expect(await startingLocale()).toBe('en');
     languages.mockRestore();
   });
 
@@ -60,8 +66,7 @@ describe('t', () => {
     const languages = vi
       .spyOn(navigator, 'languages', 'get')
       .mockReturnValue(['de-DE']);
-    vi.resetModules();
-    expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    expect(await startingLocale()).toBe('en');
     languages.mockRestore();
   });
 
@@ -70,9 +75,8 @@ describe('t', () => {
     const languages = vi
       .spyOn(navigator, 'languages', 'get')
       .mockReturnValue(['de-DE', 'fr-CA', 'en']);
-    vi.resetModules();
     // The first one the game has wins; a region such as -CA is ignored
-    expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
+    expect(await startingLocale()).toBe('fr');
     languages.mockRestore();
   });
 

@@ -87,6 +87,8 @@ the economy balance's aim, "trading makes you rich", gets a sense of place.
 Anchors: Sol (0), Alpha Centauri (1), Sirius (7), Epsilon Eridani (13).
 Generated lists (reachable stars by name; off-network members by id):
 
+Since 2026-12-23, off-network stars other than Delta Pavonis have no region: see [the later spec](2026-12-23-nits-design.md).
+
 | Region | Reachable members | Off-network |
 |---|---|---|
 | Sol Sphere | Sol, Barnard's Star, Ross 248, L 789-6, Procyon, Struve 2398, BD+68 946 | 21, 25, 40 |

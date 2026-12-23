@@ -15,7 +15,7 @@ describe('RegionLegend', () => {
       'Centauri Cluster',
       'Sirius Compact',
       'Eridani Federation',
-      'Outer Reach (not tinted)',
+      'Outer Reach (or no region)',
     ]);
   });
 
@@ -28,11 +28,14 @@ describe('RegionLegend', () => {
     expect(swatch.style.backgroundColor).toBe('rgb(128, 177, 248)'); // #80b1f8
   });
 
-  it('agrees the untinted note with the plural name in French', () => {
-    setLocale('fr');
+  // The map leaves stars in no region untinted too, so naming only the Outer
+  // Reach would place Proxima Centauri there
+  it.each([
+    ['es', 'Confín Exterior (o sin región)'],
+    ['fr', 'Confins (ou sans région)'],
+  ])('says in %s that an untinted star may have no region', (lang, entry) => {
+    setLocale(lang);
     render(<RegionLegend />);
-    expect(screen.getByText(/^Confins/).textContent).toBe(
-      'Confins (non teintés)'
-    );
+    expect(screen.getAllByRole('listitem').at(-1).textContent).toBe(entry);
   });
 });

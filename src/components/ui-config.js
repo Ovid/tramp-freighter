@@ -26,8 +26,17 @@ export const NOTIFICATION_CONFIG = {
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
   RUMOR_ALERT_DURATION: 3000, // milliseconds
   TUTORIAL_SKIPPED_DURATION: 8000, // milliseconds: two sentences, and the only time they show
+  LANGUAGE_FAILED_DURATION: 8000, // milliseconds: three sentences, two of them instructions
   ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
+
+// A language download that takes longer than this counts as failed: the first
+// screen shows in English, and the picker says so. Long enough for a slow
+// connection, short enough not to look broken
+export const LANGUAGE_TIMEOUT_MS = 5000;
+
+// Two pointer clicks closer together than this count as one double-click
+export const DOUBLE_CLICK_MS = 500;
 
 /**
  * Tier midpoints for dev admin quick-set buttons.

@@ -64,10 +64,6 @@ export default {
   'danger.combat.distressSuccess':
     'Rescue arrives, escape combat, {rep} authority reputation',
   'danger.combat.distressFailure': 'No response, take hull damage (-{damage}%)',
-  'danger.combat.execute':
-    '{option, select, evasive {Execute Evasive} return_fire {Execute Return Fire} dump_cargo {Execute Dump Cargo} distress_call {Execute Distress Call} other {Execute}}',
-  'danger.combat.changeOption': 'Change Option',
-  'danger.combat.selectPrompt': 'Select a combat option to proceed',
   'danger.combat.baseRateLabel': 'Base Success Rate:',
   'danger.combat.finalRateLabel': 'Final Success Rate:',
   'danger.warning.closeLabel': 'Close jump warning',
@@ -181,11 +177,6 @@ export default {
   'danger.distress.salvageNone': 'None: the hold is full',
   'danger.distress.lootWarning':
     '⚠ This action will be remembered by the sector',
-  'danger.distress.confirm':
-    '{choice, select, respond {Launch Rescue Operation} ignore {Continue on Course} loot {Salvage the Wreck} other {Confirm Choice}}',
-  'danger.distress.reconsider': 'Reconsider',
-  'danger.distress.prompt':
-    'The distress signal continues to broadcast. What will you do?',
   'danger.inspection.title': 'Customs Inspection',
   'danger.inspection.statusHeading': 'Inspection Status',
   'danger.inspection.typeLabel': 'Inspection Type:',
@@ -317,10 +308,6 @@ export default {
   'danger.failure.lifeSupportRisk':
     'Continued operation without repair may result in crew casualties',
   'danger.failure.continue': 'Continue',
-  'danger.failure.confirm':
-    '{option, select, emergency_restart {Attempt Emergency Restart} call_for_help {Call for Professional Help} jury_rig {Attempt Jury-Rig Repair} other {Proceed}}',
-  'danger.failure.prompt':
-    'Choose a repair option to address the engine failure',
   'danger.failure.acknowledge': 'Acknowledge',
   'danger.negotiation.cargoDemand': '{percent}% of cargo',
   'danger.negotiation.cargoDescription':
@@ -366,10 +353,6 @@ export default {
   'danger.negotiation.cantPayLabel': "If can't pay:",
   'danger.negotiation.cantPayOutcome':
     'Pirates may kidnap a passenger or damage the ship',
-  'danger.negotiation.say':
-    'Say: "{option, select, counter_proposal {How about something more reasonable?} medicine_claim {I\'m carrying medical supplies...} accept_demand {Alright, you\'ve got me.} other {Continue negotiation}}"',
-  'danger.negotiation.selectPrompt':
-    'Choose your words carefully - your life may depend on it',
   'danger.outcome.closeLabel': 'Close encounter outcome',
   'danger.outcome.title': 'Encounter Outcome',
   'danger.outcome.resultHeading': 'Result',
@@ -446,7 +429,4 @@ export default {
   'danger.pirate.creditDemand': 'Credit demand: {range}',
   'danger.pirate.cantPay':
     "If you can't pay: pirates may kidnap a passenger or damage the ship",
-  'danger.pirate.confirm':
-    '{option, select, fight {Confirm Fight} flee {Confirm Flee} negotiate {Confirm Negotiate} surrender {Confirm Surrender} other {Confirm}}',
-  'danger.pirate.selectPrompt': 'Select a tactical option to proceed',
 };

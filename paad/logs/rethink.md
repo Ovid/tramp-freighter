@@ -1503,3 +1503,16 @@ Guidance for future sessions:
 - When a fix turns a document's table into a test, check the table against the code first. A test built from a wrong table locks the error in.
 - For "these lines always get X", trace what runs outside the wrapper too, such as a choice's action, and not only the wrapper's callers.
 - Before writing "only test T catches this", run the full suite on the mutation, or say which tests you ran.
+
+## 2026-12-23: Stray clicks as an encounter opens (nits plan pushback, issue 2)
+
+Options: start the click guard's wait when the encounter opens and focus the engine failure panel's title (recommended), start the wait but leave focus alone, or leave the plan as is.
+
+Verdict: wrong reason. The recommendation rested on a player clicking the map mid-jump and hitting a choice. The map ignores input during a jump, and in headless Chrome no choice card was in view on opening at 375x667 or 1280x720; at larger sizes the screen centre never held one. The wait is still needed: with reduced motion the panel opens about 5 ms after the click, so the second half of a double-click on Proceed landed on Fight (1440x900) and Flee (1920x1080). Also false: "the keyboard gap is engine failure only". Customs inspection's Cooperate already takes one Enter, and is off screen at 1280x720.
+
+Guidance for future sessions:
+- Before you say a stray click can hit a control, open the real screen at phone, laptop, and desktop sizes and check what is under the pointer. A timing constant doesn't show that input is accepted or that a control is there.
+- Check the reduced-motion path of anything timed by an animation. It can remove the delay a design relies on.
+- When a guard covers a set of screens, check the click that opens the first one. It happens outside the guard.
+- When one panel has a focus problem, press Enter on every panel that shares the focus code before proposing a special case.
+- jsdom event timestamps use Date.now(), not performance.now(). A guard test that doesn't set the timestamp can pass without testing anything.

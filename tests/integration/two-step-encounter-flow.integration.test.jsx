@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import App from '../../src/App';
+import { DOUBLE_CLICK_MS } from '../../src/components/ui-config.js';
 import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
@@ -118,7 +119,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Fight option
     fireEvent.click(screen.getByText('Fight'));
-    fireEvent.click(screen.getByText('Confirm Fight'));
 
     // Should now see CombatPanel with its 4 options
     await waitFor(() => {
@@ -143,7 +143,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Negotiate option
     fireEvent.click(screen.getByText('Negotiate'));
-    fireEvent.click(screen.getByText('Confirm Negotiate'));
 
     // Should now see NegotiationPanel
     await waitFor(() => {
@@ -166,7 +165,6 @@ describe('Two-Step Encounter Flow', () => {
 
     // Click Surrender option
     fireEvent.click(screen.getByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     // Should go directly to OutcomePanel (not NegotiationPanel)
     await waitFor(() => {
@@ -174,5 +172,49 @@ describe('Two-Step Encounter Flow', () => {
       // OutcomePanel should be visible
       expect(screen.getByText('Continue')).toBeInTheDocument();
     });
+  });
+
+  // fireEvent.click has detail 0, which the guard takes for the keyboard
+  function pointerClick(text, timeStamp) {
+    const event = new MouseEvent('click', { bubbles: true, detail: 1 });
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+    fireEvent(screen.getByText(text), event);
+  }
+
+  async function openPirates() {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+    await navigateToOrbit();
+    await triggerPirateEncounter();
+  }
+
+  it('ignores a pointer click that lands as the encounter opens', async () => {
+    await openPirates();
+
+    // Before the panel was there, as the second half of a double-click on
+    // Proceed is when the jump has no animation. Not 0, which React replaces
+    // with Date.now().
+    pointerClick('Fight', 1);
+
+    expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();
+    expect(screen.queryByText('Combat Resolution')).toBeNull();
+  });
+
+  it('a double-click makes one choice, on each screen of a fight', async () => {
+    await openPirates();
+    const start = performance.now() + DOUBLE_CLICK_MS;
+
+    pointerClick('Fight', start);
+    expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
+    pointerClick('Return Fire', start + 1);
+    expect(screen.queryByText('Encounter Outcome')).toBeNull();
+
+    pointerClick('Return Fire', start + DOUBLE_CLICK_MS);
+    expect(await screen.findByText('Encounter Outcome')).toBeInTheDocument();
+    pointerClick('Continue', start + DOUBLE_CLICK_MS + 1);
+    expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
   });
 });

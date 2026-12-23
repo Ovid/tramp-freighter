@@ -659,3 +659,32 @@ Changed or merged:
 - **Corrected:** Contract & Integration B F1. The two dialogue comments were already wrong on main. See S2.
 - **Corrected:** Spec Compliance B F3, and raised from 62 to 66. Sirius's glow is 182 down to 93, not 185 down to 90, and Altair and Procyon are affected too. See S3.
 - **Reclassified:** Spec Compliance B F1 (88), tagged as an out-of-scope addition, is S4, because the user asked that nothing be out of scope.
+
+## ovid/nits @ 7ae875ac — 2026-12-23
+
+Report: `paad/code-reviews/ovid-nits-2026-12-23-17-24-18-7ae875ac.md`
+
+Rejected:
+
+- **Error Handling & Edge Cases A F1 (60)**, `src/features/danger/DoubleClickGuard.jsx:28-32`. Claim: a dropped click doesn't restart the wait, so a third rapid click commits an unread choice. Rejected because that is the plan's design (Task 3 Step 3: a too-soon click "doesn't restart the wait"), and the spec promises protection only from a double-click and for the first 500 ms. With the proposed fix, a player clicking steadily faster than 500 ms would never get through.
+- **Contract & Integration A F1 (62)**, `src/features/danger/DoubleClickGuard.jsx:28-31` with `src/hooks/useGameSound.js:39-50`. Claim: a click the guard drops still plays the click sound. Rejected because, though true, it is the sound design's intent: `docs/superpowers/specs/2026-12-23-procedural-sound-design.md:77` puts the listener on `document` so that a handler that stops propagation can't silence it. The tick marks a press, not an accepted choice.
+- **Spec Compliance A F1 (62)**, `src/features/danger/DoubleClickGuard.jsx:17-19` with `src/App.jsx:216-227`. Claim: a second encounter opened over an outcome gets neither the 500 ms wait nor title focus. Rejected because no player can reach it: jumps start from `SystemPanel`, which is hidden in the `ENCOUNTER` view, and the only other caller is the dev panel, which production builds drop. The comment at `src/hooks/useEncounterOrchestration.js:95` still says the player may jump from an outcome.
+
+Changed or merged:
+
+- **Merged:** Logic & Correctness B F2 (66), Error Handling & Edge Cases B F1 (79), Contract & Integration B F2 (64), and Concurrency & State B F1 (78) gave I1.
+- **Merged:** Logic & Correctness B F1 (72), Error Handling & Edge Cases B F2 (68), and Concurrency & State B F2 (76) gave S1.
+- **Merged:** Logic & Correctness B F3 (64), Contract & Integration B F1 (72), and Spec Compliance B F2 (78) gave S2.
+
+## ovid/nits @ 44e57d70 — 2026-12-23
+
+Report: `paad/code-reviews/ovid-nits-2026-12-23-17-37-11-44e57d70.md`
+
+Rejected:
+
+- **Concurrency & State A F1 (74)**, `src/App.jsx:706` with `src/App.jsx:767-774`. Claim: an encounter choice that costs days can open a narrative event outside the click guard, so the second half of a double-click answers it unread. Rejected because the outcome manager's `updateTime` is wired to `updateTimeWithChecksHeld` (`src/game/state/game-coordinator.js:605`), which holds back time and condition events until the next passage of time or jump arrival. The verifier found no other way for an encounter click to queue a narrative event. The same gap for a double-click on Jump or Dock is real and already in `docs/backlog.md` ("A narrative event can take a choice the player never read").
+
+Changed or merged:
+
+- **Merged:** Contract & Integration B F1 (88) and Spec Compliance B F1 (92) gave S1.
+- **Reclassified:** Spec Compliance B F1, from a deviation to a contract finding. The plan asks only for the test to be named in that section, and it is; the fault is where the row went.

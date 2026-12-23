@@ -143,9 +143,6 @@ describe('Encounter Resolution Integration', () => {
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
 
-    const confirmButton = screen.getByText('Confirm Surrender');
-    fireEvent.click(confirmButton);
-
     // OutcomePanel should appear with result
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
@@ -169,7 +166,6 @@ describe('Encounter Resolution Integration', () => {
     // Surrender and resolve
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     // Wait for OutcomePanel
     await waitFor(() => {
@@ -203,7 +199,6 @@ describe('Encounter Resolution Integration', () => {
     // Surrender (guaranteed resolution, costs cargo percentage)
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     // Wait for OutcomePanel
     await waitFor(() => {

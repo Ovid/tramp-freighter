@@ -227,7 +227,6 @@ describe('the tutorial box', () => {
     expect(box()).toBeNull();
 
     fireEvent.click(screen.getByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
     const carryOn = await screen.findByText('Continue');
     expect(box()).toBeNull();
 
@@ -246,7 +245,6 @@ describe('the tutorial box', () => {
       });
     });
     fireEvent.click(await screen.findByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
     fireEvent.click(await screen.findByText('Continue'));
     expect(shrinkButton()).toBeNull();
     expect(box()).toBeInTheDocument();

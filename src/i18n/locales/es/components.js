@@ -4,6 +4,8 @@ const ES = {
   'components.customSelect.filter': 'Filtrar',
   'components.customSelect.noMatches': 'Sin resultados',
   'components.languageSelect.label': 'Idioma',
+  'components.languageSelect.failed':
+    'No se pudo cargar el idioma ({language}). Revisa tu conexión e inténtalo de nuevo. Si sigue fallando, recarga la página.',
   'components.errorBoundary.heading': 'Algo salió mal',
   'components.errorBoundary.message':
     'Se produjo un error en la aplicación. Puedes recargar la página para recuperarla.',

@@ -105,6 +105,33 @@ describe('Non-Pirate Encounter Integration', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
+  // An Enter still held from the jump must find no choice under it
+  it.each([
+    ['inspection', { severity: 'routine' }],
+    ['pirate', { threatLevel: 'moderate' }],
+    ['distress_call', { type: 'mechanical' }],
+    ['mechanical_failure', { type: 'engine_failure' }],
+  ])('a %s starts with focus on its title', async (type, encounter) => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+
+    game.startEncounter({
+      type,
+      encounter: { id: 'focus_test', ...encounter },
+    });
+
+    await waitFor(() => {
+      const title = document.querySelector('[aria-modal="true"] h2');
+      expect(title).toBeTruthy();
+      expect(document.activeElement).toBe(title);
+    });
+  });
+
   describe('Inspection encounter', () => {
     const inspectionData = {
       type: 'inspection',
@@ -135,26 +162,6 @@ describe('Non-Pirate Encounter Integration', () => {
       expect(screen.getByText('Cooperate')).toBeInTheDocument();
       expect(screen.getByText('Attempt Bribery')).toBeInTheDocument();
       expect(screen.getByText('Flee')).toBeInTheDocument();
-    });
-
-    it('moves focus to the encounter dialog when the encounter starts', async () => {
-      render(
-        <GameProvider game={game}>
-          <App devMode={true} />
-        </GameProvider>
-      );
-
-      await navigateToOrbit();
-
-      game.startEncounter(inspectionData);
-
-      await waitFor(() => {
-        // getByRole computes styles across the whole App on every poll,
-        // which outlasts waitFor's timeout under full-suite load
-        expect(document.activeElement).toBe(
-          screen.getByText('Cooperate').closest('button')
-        );
-      });
     });
 
     it('should return to orbit after resolving inspection encounter', async () => {
@@ -251,9 +258,7 @@ describe('Non-Pirate Encounter Integration', () => {
       expect(screen.getByText('Acknowledge')).toBeInTheDocument();
     });
 
-    // Acknowledge is the panel's only button and sits at its bottom, so a
-    // plain focus() scrolls the title and failure description out of view.
-    it('focuses Acknowledge without scrolling the panel away from its top', async () => {
+    it('focuses the title without scrolling', async () => {
       render(
         <GameProvider game={game}>
           <App devMode={true} />
@@ -265,12 +270,11 @@ describe('Non-Pirate Encounter Integration', () => {
 
       game.startEncounter(hullBreachData);
 
+      const title = await screen.findByText('Mechanical Failure');
       await waitFor(() => {
-        expect(document.activeElement).toBe(screen.getByText('Acknowledge'));
+        expect(document.activeElement).toBe(title);
       });
-      const call = focusSpy.mock.instances.indexOf(
-        screen.getByText('Acknowledge')
-      );
+      const call = focusSpy.mock.instances.indexOf(title);
       expect(focusSpy.mock.calls[call]).toEqual([{ preventScroll: true }]);
     });
 
@@ -357,15 +361,8 @@ describe('Non-Pirate Encounter Integration', () => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();
       });
 
-      // Select "Ignore the Call" then confirm
       const ignoreOption = screen.getByText('Ignore the Call');
       fireEvent.click(ignoreOption);
-
-      // Confirm the choice
-      await waitFor(() => {
-        expect(screen.getByText('Continue on Course')).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText('Continue on Course'));
 
       // OutcomePanel should appear after resolution
       await waitFor(() => {

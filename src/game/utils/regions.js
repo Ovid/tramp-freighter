@@ -10,8 +10,8 @@ const REGION_BY_STAR = new Map(
 );
 
 /**
- * A companion takes its primary's region. A star in no list (test fixtures)
- * has none.
+ * A companion takes its primary's region. A star in no list has none: every
+ * star that no lane path connects to Sol, except Delta Pavonis.
  * @param {{ id: number, primary?: number }} star
  * @returns {RegionId | undefined}
  */

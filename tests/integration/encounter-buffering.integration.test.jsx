@@ -240,7 +240,6 @@ describe('Encounter Buffering During Jump Animations', () => {
     });
 
     fireEvent.click(screen.getByText('Surrender'));
-    fireEvent.click(screen.getByText('Confirm Surrender'));
 
     await waitFor(() => {
       expect(screen.getByText('Continue')).toBeInTheDocument();
@@ -417,18 +416,6 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     // Select "Salvage the Wreck" (loot choice)
     fireEvent.click(screen.getByText('Salvage the Wreck'));
-
-    // Confirm the choice
-    await waitFor(() => {
-      expect(
-        screen.getByText('Salvage the Wreck', {
-          selector: 'button.distress-btn',
-        })
-      ).toBeInTheDocument();
-    });
-    fireEvent.click(
-      screen.getByText('Salvage the Wreck', { selector: 'button.distress-btn' })
-    );
 
     // Salvage notification should appear — only 1 of 2 parts fit
     await waitFor(() => {

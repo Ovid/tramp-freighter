@@ -18,6 +18,7 @@ import { StarmapProvider } from './context/StarmapContext';
 import { AchievementToast } from './features/achievements/AchievementToast';
 import { CombatPanel } from './features/danger/CombatPanel';
 import { DistressCallPanel } from './features/danger/DistressCallPanel';
+import { DoubleClickGuard } from './features/danger/DoubleClickGuard';
 import { EncounterErrorBoundary } from './features/danger/EncounterErrorBoundary';
 import { InspectionPanel } from './features/danger/InspectionPanel';
 import { MechanicalFailurePanel } from './features/danger/MechanicalFailurePanel';
@@ -213,12 +214,14 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          const panel = document.querySelector('[aria-modal="true"]');
-          if (panel) {
-            // The first button can sit at the panel's bottom (Mechanical
-            // Failure's Acknowledge); scrolling to it would hide the title.
-            const btn = panel.querySelector('button');
-            if (btn) btn.focus({ preventScroll: true });
+          // Not the first button: it is a choice, and an Enter still held from
+          // the jump would make it before the player has read anything
+          const title = /** @type {HTMLElement | null} */ (
+            document.querySelector('[aria-modal="true"] h2')
+          );
+          if (title) {
+            title.setAttribute('tabindex', '-1');
+            title.focus({ preventScroll: true });
           }
           break;
         }
@@ -700,59 +703,61 @@ export default function App({ devMode = false }) {
                   {/* Encounter and outcome panels */}
                   {viewMode === VIEW_MODES.ENCOUNTER && (
                     <EncounterErrorBoundary onError={handleEncounterCrash}>
-                      {currentEncounter && !encounterOutcome && (
-                        <>
-                          {currentEncounter.type === 'pirate' &&
-                            encounterPhase === 'initial' && (
-                              <PirateEncounterPanel
-                                encounter={currentEncounter.encounter}
+                      <DoubleClickGuard>
+                        {currentEncounter && !encounterOutcome && (
+                          <>
+                            {currentEncounter.type === 'pirate' &&
+                              encounterPhase === 'initial' && (
+                                <PirateEncounterPanel
+                                  encounter={currentEncounter.encounter}
+                                  onChoice={handleEncounterChoice}
+                                  escalated={escalated}
+                                />
+                              )}
+                            {currentEncounter.type === 'pirate' &&
+                              encounterPhase === 'combat' && (
+                                <CombatPanel
+                                  combat={currentEncounter.encounter}
+                                  onChoice={handleEncounterChoice}
+                                  fleeContext={combatContext}
+                                />
+                              )}
+                            {currentEncounter.type === 'pirate' &&
+                              encounterPhase === 'negotiation' && (
+                                <NegotiationPanel
+                                  encounter={currentEncounter.encounter}
+                                  onChoice={handleEncounterChoice}
+                                />
+                              )}
+                            {currentEncounter.type === 'inspection' && (
+                              <InspectionPanel
+                                inspection={currentEncounter.encounter}
                                 onChoice={handleEncounterChoice}
-                                escalated={escalated}
                               />
                             )}
-                          {currentEncounter.type === 'pirate' &&
-                            encounterPhase === 'combat' && (
-                              <CombatPanel
-                                combat={currentEncounter.encounter}
-                                onChoice={handleEncounterChoice}
-                                fleeContext={combatContext}
-                              />
-                            )}
-                          {currentEncounter.type === 'pirate' &&
-                            encounterPhase === 'negotiation' && (
-                              <NegotiationPanel
-                                encounter={currentEncounter.encounter}
+                            {currentEncounter.type === 'mechanical_failure' && (
+                              <MechanicalFailurePanel
+                                failure={currentEncounter.encounter}
                                 onChoice={handleEncounterChoice}
                               />
                             )}
-                          {currentEncounter.type === 'inspection' && (
-                            <InspectionPanel
-                              inspection={currentEncounter.encounter}
-                              onChoice={handleEncounterChoice}
-                            />
-                          )}
-                          {currentEncounter.type === 'mechanical_failure' && (
-                            <MechanicalFailurePanel
-                              failure={currentEncounter.encounter}
-                              onChoice={handleEncounterChoice}
-                            />
-                          )}
-                          {currentEncounter.type === 'distress_call' && (
-                            <DistressCallPanel
-                              distressCall={currentEncounter.encounter}
-                              onChoice={handleEncounterChoice}
-                            />
-                          )}
-                        </>
-                      )}
-                      {encounterOutcome && (
-                        <OutcomePanel
-                          outcome={encounterOutcome}
-                          encounter={outcomeEncounter}
-                          onContinue={handleOutcomeContinue}
-                          onClose={handleOutcomeContinue}
-                        />
-                      )}
+                            {currentEncounter.type === 'distress_call' && (
+                              <DistressCallPanel
+                                distressCall={currentEncounter.encounter}
+                                onChoice={handleEncounterChoice}
+                              />
+                            )}
+                          </>
+                        )}
+                        {encounterOutcome && (
+                          <OutcomePanel
+                            outcome={encounterOutcome}
+                            encounter={outcomeEncounter}
+                            onContinue={handleOutcomeContinue}
+                            onClose={handleOutcomeContinue}
+                          />
+                        )}
+                      </DoubleClickGuard>
                     </EncounterErrorBoundary>
                   )}
 

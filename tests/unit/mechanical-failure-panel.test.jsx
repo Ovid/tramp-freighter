@@ -83,8 +83,8 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Jury-Rig Repair')).toBeTruthy();
   });
 
-  // 3. Selecting an option highlights it and shows confirm/cancel buttons
-  it('selecting an option highlights it and shows confirm/cancel buttons', () => {
+  // 4. Clicking an option calls onChoice with it
+  it('clicking an option calls onChoice with it', () => {
     render(
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
@@ -93,43 +93,8 @@ describe('MechanicalFailurePanel', () => {
     );
 
     fireEvent.click(screen.getByText('Emergency Restart'));
-
-    expect(screen.getByText('Attempt Emergency Restart')).toBeTruthy();
-    expect(screen.getByText('Reconsider')).toBeTruthy();
-  });
-
-  // 4. Confirm calls onChoice with selected option
-  it('confirm calls onChoice with selected option', () => {
-    render(
-      <MechanicalFailurePanel
-        failure={makeFailure('engine_failure')}
-        onChoice={onChoice}
-      />
-    );
-
-    fireEvent.click(screen.getByText('Emergency Restart'));
-    fireEvent.click(screen.getByText('Attempt Emergency Restart'));
 
     expect(onChoice).toHaveBeenCalledWith('emergency_restart');
-  });
-
-  // 5. Cancel clears selection
-  it('cancel clears selection and returns to selection prompt', () => {
-    render(
-      <MechanicalFailurePanel
-        failure={makeFailure('engine_failure')}
-        onChoice={onChoice}
-      />
-    );
-
-    fireEvent.click(screen.getByText('Emergency Restart'));
-    expect(screen.getByText('Reconsider')).toBeTruthy();
-
-    fireEvent.click(screen.getByText('Reconsider'));
-
-    expect(
-      screen.getByText('Choose a repair option to address the engine failure')
-    ).toBeTruthy();
   });
 
   // 6. Call for Help is disabled when the game refuses it
@@ -152,9 +117,8 @@ describe('MechanicalFailurePanel', () => {
       screen.getByText('Not enough credits to call for help')
     ).toBeTruthy();
 
-    // Clicking the disabled option should not select it
     fireEvent.click(screen.getByText('Call for Help'));
-    expect(screen.queryByText('Call for Professional Help')).not.toBeTruthy();
+    expect(onChoice).not.toHaveBeenCalled();
   });
 
   // 7. Hull breach renders info panel with Acknowledge button
@@ -313,23 +277,6 @@ describe('MechanicalFailurePanel', () => {
     expect(lifeSeverity.style.color).toBe('rgb(255, 0, 0)');
   });
 
-  // 13. Engine failure shows selection prompt when no option selected
-  it('engine failure shows selection prompt when no option selected', () => {
-    render(
-      <MechanicalFailurePanel
-        failure={makeFailure('engine_failure')}
-        onChoice={onChoice}
-      />
-    );
-
-    expect(
-      screen.getByText('Choose a repair option to address the engine failure')
-    ).toBeTruthy();
-
-    // Confirm/cancel buttons should not be visible
-    expect(screen.queryByText('Reconsider')).toBeNull();
-  });
-
   // Additional: engine failure options display correct constants values
   it('engine failure options display correct cost and chance values from constants', () => {
     render(
@@ -376,8 +323,7 @@ describe('MechanicalFailurePanel', () => {
     ).toBeGreaterThan(0);
   });
 
-  // Confirm works for jury_rig option
-  it('confirm calls onChoice with jury_rig when selected', () => {
+  it('clicking Jury-Rig Repair calls onChoice with jury_rig', () => {
     render(
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
@@ -386,7 +332,6 @@ describe('MechanicalFailurePanel', () => {
     );
 
     fireEvent.click(screen.getByText('Jury-Rig Repair'));
-    fireEvent.click(screen.getByText('Attempt Jury-Rig Repair'));
 
     expect(onChoice).toHaveBeenCalledWith('jury_rig');
   });

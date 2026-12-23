@@ -11,6 +11,7 @@ import { WORMHOLE_DATA } from './game/data/wormhole-data';
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 import { initDevMode } from './game/utils/dev-mode.js';
+import { initLocale } from './i18n/index.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
@@ -61,14 +62,15 @@ function renderErrorUI(error) {
 
 /**
  * Initialize the application.
- * Initializes dev mode detection, then GameCoordinator, then renders the app.
+ * Detects dev mode and loads the player's language, then initializes
+ * GameCoordinator, then renders the app.
  *
  * React Migration Spec: Requirements 45.1, 45.2, 45.3
  */
 async function initializeApp() {
-  // Initialize dev mode detection BEFORE rendering
-  // This ensures DEV_MODE is set before React evaluates the App component
-  const isDevMode = await initDevMode();
+  // Both before rendering: React evaluates App with DEV_MODE set, and the
+  // first screen, the failure screen included, is in the player's language
+  const [isDevMode] = await Promise.all([initDevMode(), initLocale()]);
 
   // Initialize GameCoordinator
   let game;

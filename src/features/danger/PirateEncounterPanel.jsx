@@ -30,7 +30,6 @@ import {
   previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
-import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './PirateEncounterPanel.module.css';
 
@@ -80,13 +79,6 @@ export function PirateEncounterPanel({
     cargo,
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
   );
-
-  const {
-    selected: selectedOption,
-    select: handleOptionSelect,
-    confirm: handleConfirm,
-    cancel: handleCancel,
-  } = useOptionChoice(onChoice);
 
   const combatOdds = game.getCombatOdds(encounter);
   const negotiationOdds = game.getNegotiationOdds();
@@ -229,8 +221,8 @@ export function PirateEncounterPanel({
           <div className={styles.optionsList}>
             {/* Fight Option */}
             <button
-              className={`${styles.tacticalOption}${selectedOption === 'fight' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('fight')}
+              className={styles.tacticalOption}
+              onClick={() => onChoice('fight')}
             >
               <OptionHeader
                 styles={styles}
@@ -274,8 +266,8 @@ export function PirateEncounterPanel({
 
             {/* Flee Option */}
             <button
-              className={`${styles.tacticalOption}${selectedOption === 'flee' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('flee')}
+              className={styles.tacticalOption}
+              onClick={() => onChoice('flee')}
             >
               <OptionHeader
                 styles={styles}
@@ -314,15 +306,11 @@ export function PirateEncounterPanel({
 
             {/* Negotiate Option */}
             <button
-              className={[
-                styles.tacticalOption,
-                selectedOption === 'negotiate' && styles.selected,
-                escalated && styles.disabled,
-              ]
+              className={[styles.tacticalOption, escalated && styles.disabled]
                 .filter(Boolean)
                 .join(' ')}
               disabled={escalated}
-              onClick={() => handleOptionSelect('negotiate')}
+              onClick={() => onChoice('negotiate')}
             >
               <OptionHeader
                 styles={styles}
@@ -385,8 +373,8 @@ export function PirateEncounterPanel({
 
             {/* Surrender Option */}
             <button
-              className={`${styles.tacticalOption}${selectedOption === 'surrender' ? ` ${styles.selected}` : ''}`}
-              onClick={() => handleOptionSelect('surrender')}
+              className={styles.tacticalOption}
+              onClick={() => onChoice('surrender')}
             >
               <OptionHeader
                 styles={styles}
@@ -432,31 +420,6 @@ export function PirateEncounterPanel({
               </div>
             </button>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className={styles.encounterActions}>
-          {selectedOption && (
-            <>
-              <button
-                className={`${styles.encounterBtn} ${styles.primary}`}
-                onClick={handleConfirm}
-              >
-                {t('danger.pirate.confirm', { option: selectedOption })}
-              </button>
-              <button
-                className={`${styles.encounterBtn} ${styles.secondary}`}
-                onClick={handleCancel}
-              >
-                {t('danger.combat.changeOption')}
-              </button>
-            </>
-          )}
-          {!selectedOption && (
-            <div className={styles.selectionPrompt}>
-              {t('danger.pirate.selectPrompt')}
-            </div>
-          )}
         </div>
       </div>
     </div>
