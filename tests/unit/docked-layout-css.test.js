@@ -63,6 +63,19 @@ describe('docked screen and its map: nothing covers anything', () => {
     ).toMatch(/z-index:\s*var\(--z-hud-collapsed\)/);
   });
 
+  // Open settings raise the buttons, by a rule that beats the one above
+  it('and stay under it with the settings menu open', () => {
+    expect(
+      rule(
+        media(CONTROLS, '(max-width: 1050px)'),
+        ":global(body:has([data-mobile-hud][aria-expanded='true'])) .over-station".replace(
+          /[()[\]]/g,
+          '\\$&'
+        )
+      )
+    ).toMatch(/z-index:\s*var\(--z-hud-collapsed\)/);
+  });
+
   // 88px: the HUD bar's 48, the controls' 20 from the bottom, and a gap
   it('the settings stop below the HUD bar on a short window', () => {
     expect(rule(CONTROLS, '.settings-panel')).toMatch(

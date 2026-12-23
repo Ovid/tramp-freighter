@@ -15,6 +15,12 @@
   .over-station {
     z-index: var(--z-hud-collapsed);
   }
+
+  /* An open settings menu raises them (below), and opening the bar doesn't
+     close it */
+  :global(body:has([data-mobile-hud][aria-expanded='true'])) .over-station {
+    z-index: var(--z-hud-collapsed);
+  }
 }
 
 .achievements-toggle,
