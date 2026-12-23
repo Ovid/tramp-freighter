@@ -38,12 +38,7 @@ export function ShipNamingDialog({ onSubmit }) {
 
   /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      // Submitting opens the briefing modal and focuses its close button
-      // before this keystroke's keypress fires; left alive, it clicks Close.
-      e.preventDefault();
-      handleSubmit();
-    }
+    if (e.key === 'Enter') handleSubmit();
   };
 
   /** @param {string} name */
