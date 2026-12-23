@@ -32,6 +32,7 @@ import stars from './stars.js';
 import station from './station.js';
 import story from './story.js';
 import trade from './trade.js';
+import tutorial from './tutorial.js';
 import ui from './ui.js';
 import upgrades from './upgrades.js';
 
@@ -56,6 +57,7 @@ const EN = {
   ...infoBroker,
   ...achievements,
   ...instructions,
+  ...tutorial,
   ...sound,
   ...danger,
   ...dangerText,
