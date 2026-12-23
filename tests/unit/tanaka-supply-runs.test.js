@@ -44,8 +44,9 @@ describe("Tanaka's low-trust line", () => {
       }
       const [units, days] = WORDS[lang];
       const { QUANTITY, COOLDOWN_DAYS } = TANAKA_SUPPLY_CONFIG;
-      expect(text).toMatch(new RegExp(`${QUANTITY}\\s${units}`));
-      expect(text).toMatch(new RegExp(`${COOLDOWN_DAYS}\\s${days}`));
+      // Japanese and Chinese put no space before a counter
+      expect(text).toMatch(new RegExp(`${QUANTITY}\\s?${units}`));
+      expect(text).toMatch(new RegExp(`${COOLDOWN_DAYS}\\s?${days}`));
     }
   );
 });

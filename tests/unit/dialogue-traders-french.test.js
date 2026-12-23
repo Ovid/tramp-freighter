@@ -51,7 +51,7 @@ describe('Rusty, Wei Chen and Whisper in French', () => {
     for (const lang of Object.keys(LOCALES)) {
       expect(
         translatorFor(lang)('dialogue.chen_barnards.tanaka_gossip.canManage')
-      ).toMatch(new RegExp(`${TANAKA_SUPPLY_CONFIG.QUANTITY}\\s`));
+      ).toMatch(new RegExp(`(?<!\\d)${TANAKA_SUPPLY_CONFIG.QUANTITY}(?!\\d)`));
     }
   });
 });
