@@ -153,7 +153,7 @@ const FR = {
   'dialogue.tanaka_barnards.mission_5_accepted.together': '« Ensemble. »',
   'dialogue.tanaka_barnards.research_supply.gladToHelp': '« Avec plaisir. »',
   'dialogue.tanaka_barnards.pavonis_ready':
-    '« Coordonnées verrouillées. Delta du Paon. Dix-neuf virgule quatre-vingt-neuf années-lumière. » Elle se tient au sas. « Une fois l’extenseur de portée activé, il n’y aura pas de retour. Le saut est un aller simple. » Sa voix est parfaitement calme. « Aucun doute ? »',
+    '« Coordonnées verrouillées. Delta du Paon. Dix-neuf virgule quatre-vingt-neuf années-lumière. » Elle se tient au sas. « Une fois l’extenseur de portée activé, il n’y aura pas de retour. Le saut est un aller simple. » Sa voix est parfaitement calme. {register, select, tu {« C’est ton dernier mot ? »} other {« C’est votre dernier mot ? »}}',
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '« En route. »',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '« Pas encore. Il me faut plus de temps. »',
