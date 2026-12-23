@@ -71,7 +71,7 @@ describe('JumpAnimationSystem frame errors', () => {
 
   it('a ship travel frame that throws rejects its phase', async () => {
     const system = makeSystem();
-    system.shipReticle.lookAt = () => {
+    system.effects.updateTravel = () => {
       throw new Error('frame broke');
     };
 

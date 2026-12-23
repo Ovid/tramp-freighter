@@ -127,13 +127,14 @@
   - Create `src/features/dialogue/DialoguePanel.jsx` React component
   - Display NPC name, role, station, and reputation tier in header
   - Display dialogue text (evaluate functions with current reputation)
-  - Display numbered list of available choices
+  - Display list of available choices, without numbers
   - Handle choice selection and dialogue advancement
   - Close dialogue when choice has no next node
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [x] 6.1 Write property test for numbered choice list
-  - **Property 16: Numbered choice list format**
+- [x] 6.1 Write example test for unnumbered choice list
+  - **Property 16: Unnumbered Choice List**
+  - Tested in `tests/integration/dialogue-panel-lifecycle.integration.test.jsx`
   - **Validates: Requirements 2.3**
 
 - [x] 7. Integrate NPCs into station menu
@@ -173,7 +174,7 @@
   - Create `css/panel/dialogue.css` with dialogue panel styles
   - Style dialogue header with NPC info and reputation tier
   - Style dialogue text area
-  - Style numbered choice list
+  - Style choice list
   - Match existing panel styling patterns
   - _Requirements: 2.1, 2.2, 2.3_
 

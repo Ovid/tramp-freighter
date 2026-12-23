@@ -90,7 +90,9 @@ rumor hint skips it.
 - Anchor each label above its star with `sprite.center` instead of a +15
   world-unit offset.
 - `updateLabelScale` becomes `updateLabels`. Opacity still fades with
-  distance. Labels closer than `LABEL_CONFIG.hideDistance` are hidden.
+  distance. (The original plan also hid labels closer than
+  `LABEL_CONFIG.hideDistance`; that cutoff was removed. See "Changes after
+  UAT".)
 
 **Reticle and current-system marker**
 - Change both from a world-space Mesh to a Sprite with
@@ -154,7 +156,7 @@ full suite, lint and format passing:
   catches distant stars, and stars behind the camera are ignored.
 - A `pickStar` property test (at least 100 runs): the result is never a star
   outside the pick radius.
-- Unit tests for the drag threshold, the label hide cutoff, `dt` scaling and
+- Unit tests for the drag threshold, label decluttering, `dt` scaling and
   capping, preference defaults, the helper functions, the px-to-scale
   conversion, and the credits "74 other star systems" line.
 - Unit tests for the reachability filter in rumors and events: a companion and
@@ -174,7 +176,7 @@ full suite, lint and format passing:
 
 ## Changes after UAT
 
-Both were added after UAT and kept after code review.
+All were added after UAT and kept after code review.
 
 - **System names in the data.** The plan's `getSystemName` helper dropped
   " A" only on the map, so stations, the HUD, NPC lines and dialogue still
@@ -185,10 +187,23 @@ Both were added after UAT and kept after code review.
 - **Label decluttering.** Fixed-size labels overlap in dense views, so a
   label is hidden when it overlaps one already shown (`declutterLabels` in
   `starmap-math.js`). The selected and current-system labels are pinned: they
-  claim space before unpinned labels and never fade. Pinned labels are still
-  hidden within `hideDistance`, and a farther pinned label loses to a nearer
-  pinned one. Stars behind the camera are skipped. The fade band was retuned
+  claim space before unpinned labels and never dim with distance. The selected
+  star's label ranks above the current system's, whichever is nearer. No label
+  is hidden for being close to the camera: `hideDistance` was removed, and a
+  star's size on screen is capped to limit the glare behind its name. The cap
+  grows with the star's radius, to keep relative sizes, so the brightest stars
+  (Sirius, Altair, and Procyon) still shine behind theirs. Those names stay
+  readable because every name has a dark outline and is drawn over the stars.
+  Among unpinned
+  labels, those of reachable stars come first, then nearer ones. To stop
+  flicker as the map turns, a label already shown competes as if it were a
+  little nearer (`LABEL_CONFIG.shownDepthRatio`), and a hidden one returns only
+  once it is clear of shown labels by `STARMAP_CONFIG.LABEL_RETURN_GAP_PX`.
+  Labels fade in and out. Stars behind the camera are skipped. The fade band was retuned
   (`LABEL_CONFIG`: minOpacity 0.15, nearDistance 450, farDistance 950).
+- **Diffraction spikes.** Stars of class O, B, A, and F (`SPIKED_CLASSES`) are
+  drawn with a thin cross of light, to mark them as the brightest on the map.
+  Three have it: Sirius, Altair, and Procyon.
 
 ## Out of scope
 

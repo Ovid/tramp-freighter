@@ -1,5 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import {
+  render,
+  cleanup,
+  act,
+  fireEvent,
+  screen,
+} from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { MobileProvider } from '../../src/context/MobileContext';
@@ -21,7 +27,13 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       dispose: vi.fn(),
     },
     // The jump animation saves and restores the camera target
-    controls: { update: vi.fn(), target: new THREE.Vector3(), enabled: true },
+    controls: {
+      update: vi.fn(),
+      target: new THREE.Vector3(),
+      enabled: true,
+      minDistance: 0,
+      maxDistance: Infinity,
+    },
     lights: {
       ambientLight: {},
       directionalLight: {
@@ -33,8 +45,9 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
         data: { id: 1 },
         position: { x: 0, y: 0, z: 0 },
         // Real, so the real selection can clone and colour it
-        sprite: { material: new THREE.SpriteMaterial() },
+        sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
         originalColor: 0xffffff,
+        visualProperties: { radius: 1 },
       },
     ],
     sectorBoundary: { visible: true },
@@ -68,7 +81,8 @@ async function renderCanvas() {
   const { rerender } = render(ui(props));
 
   const { initScene } = await import('../../src/game/engine/scene');
-  const canvas = initScene.mock.results.at(-1).value.renderer.domElement;
+  const { camera, renderer } = initScene.mock.results.at(-1).value;
+  const canvas = renderer.domElement;
   // A real jump locks input before its first animation frame
   const lockInput = () => {
     const [to] = game.getConnectedSystems(game.getCurrentSystem().id);
@@ -88,6 +102,7 @@ async function renderCanvas() {
   return {
     props,
     click,
+    camera,
     lockInput,
     methods,
     rerender: (p) => rerender(ui(p)),
@@ -116,6 +131,81 @@ describe('StarMapCanvas while input is locked', () => {
     methods().selectStarById(1);
 
     expect(props.onSystemSelected).not.toHaveBeenCalled();
+  });
+});
+
+// The jump moves the camera itself, so anything else that moves it shakes the view
+describe('StarMapCanvas camera while a jump animates', () => {
+  let frames;
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal('requestAnimationFrame', (cb) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const START = [0, 0, 500];
+  const map = () => screen.getByRole('application');
+  const settings = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+
+  const moves = [
+    ...['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-'].map(
+      (key) => [`the ${key} key`, () => fireEvent.keyDown(map(), { key })]
+    ),
+    ...['Zoom In', 'Zoom Out'].map((name) => [
+      `the ${name} button`,
+      () => fireEvent.click(screen.getByRole('button', { name })),
+    ]),
+  ];
+
+  it.each(moves)(
+    '%s moves it only when no jump is playing',
+    async (_, move) => {
+      const { camera, lockInput } = await renderCanvas();
+      settings();
+      camera.position.set(...START);
+      move();
+      expect(camera.position.toArray()).not.toEqual(START);
+
+      camera.position.set(...START);
+      lockInput();
+      move();
+      expect(camera.position.toArray()).toEqual(START);
+    }
+  );
+
+  it('a camera key still never scrolls the page', async () => {
+    const { lockInput } = await renderCanvas();
+    lockInput();
+    // fireEvent returns false when the default was prevented
+    expect(fireEvent.keyDown(map(), { key: 'ArrowDown' })).toBe(false);
+    expect(fireEvent.keyDown(map(), { key: 'Tab' })).toBe(true);
+  });
+
+  it('the map stops turning by itself', async () => {
+    let now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const { camera, lockInput } = await renderCanvas();
+    // The map's own loop is the one frame waiting before a jump starts
+    const drawFrame = () => {
+      now += 50;
+      frames.shift()();
+    };
+    camera.position.set(...START);
+    drawFrame();
+    expect(camera.position.toArray()).not.toEqual(START);
+
+    camera.position.set(...START);
+    lockInput();
+    drawFrame();
+    expect(camera.position.toArray()).toEqual(START);
   });
 });
 

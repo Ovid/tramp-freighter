@@ -41,12 +41,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     add: vi.fn(),
     traverse: vi.fn(),
   };
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
   const mockLights = {
     ambientLight: {},
     directionalLight: {
@@ -58,8 +53,9 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
       // Real, so the real selection can clone and colour it
-      sprite: { material: new THREE.SpriteMaterial() },
+      sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 

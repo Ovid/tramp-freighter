@@ -447,10 +447,22 @@ and two in `info-broker-panel-delegation.property.test.jsx`. All six pass when
 run alone, and the next `make all` with no code change passed. The change
 under test did not touch them.
 
-`app-endgame-flow` now has a 15 s timeout (499a1b92); the other five don't.
+One cause, measured on 2026-12-23: `ByRole` queries on a full `<App>` compute
+styles for the whole page, and took 94-99% of the time in the slow tests of
+`app-load-game` and `docked-star-map`. Both now find buttons with
+`getByText(name, { selector: 'button' })`, and their slowest test under coverage
+went from 4.5 s to 0.2 s and from 21 s to 0.2 s. `overlay-crash-recovery`,
+`tutorial`, and `app-endgame-flow` were changed the same way.
 
-Possible fix: find what makes these slow under coverage (render cost, fast-check
-runs inside RTL) and speed them up, or give the slow files an explicit timeout.
+A second cause: properties over `fc.constant(...)` replay one identical case 100
+times. `app-view-modes` did, and now runs each case once. Several other files
+still do, `info-broker-panel-delegation` and `trade-panel-delegation` among them
+(`grep -rn "roperty(fc.constant(" tests`). Give each a real input to vary, or
+make it an ordinary test.
+
+Where a label sits in a `<span>` inside its button, use `selector: 'button *'`.
+`selector: 'button'` never matches it, so a check that the button is absent
+would always pass.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 

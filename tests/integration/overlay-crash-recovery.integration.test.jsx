@@ -10,6 +10,12 @@ import { createRealGame } from '../test-utils.js';
 
 const CRASH = 'overlay render failed';
 
+// Not a role and name: finding by both computes styles across the whole App,
+// which took nearly all of these tests' time
+const BUTTON = { selector: 'button' };
+const HEADING = { selector: 'h1, h2, h3' };
+const CLOSE = t('components.errorBoundary.close');
+
 async function dockedGame() {
   const game = createRealGame();
   render(
@@ -20,11 +26,12 @@ async function dockedGame() {
     </GameProvider>
   );
   fireEvent.click(screen.getByText('New Game'));
-  const dialog = await screen.findByRole('dialog');
+  const confirm = await screen.findByText('Confirm');
+  const dialog = confirm.closest('[role="dialog"]');
   fireEvent.change(dialog.querySelector('.ship-name-input'), {
     target: { value: 'Persephone' },
   });
-  fireEvent.click(within(dialog).getByText('Confirm'));
+  fireEvent.click(confirm);
   fireEvent.click(await screen.findByText('Skip tutorial'));
   fireEvent.click(await screen.findByText('Dock'));
   await screen.findByText('Trade');
@@ -61,11 +68,7 @@ describe('a crash in an overlay', () => {
     );
     expect(screen.getByText('Refuel')).toBeInTheDocument();
 
-    fireEvent.click(
-      within(message).getByRole('button', {
-        name: t('components.errorBoundary.close'),
-      })
-    );
+    fireEvent.click(within(message).getByText(CLOSE, BUTTON));
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
   });
 
@@ -86,25 +89,22 @@ describe('a crash in an overlay', () => {
     act(() => game.setPreference('tutorialStep', 'no such step'));
     const error = screen.getByText(/TypeError/);
     fireEvent.click(
-      within(error.closest('.fallback')).getByRole('button', {
-        name: t('components.errorBoundary.close'),
-      })
+      within(error.closest('.fallback')).getByText(CLOSE, BUTTON)
     );
     expect(screen.queryByText(/TypeError/)).toBeNull();
 
     act(() => {
       game.startTutorial();
     });
-    expect(screen.getByRole('region', { name: 'First run' })).toBeVisible();
+    expect(
+      screen.getByLabelText('First run', { selector: 'section' })
+    ).toBeVisible();
   });
 
   // jsdom has no WebGL, so the star map crashes in every test here, as it
   // does for a player whose browser has none
   describe('of the star map', () => {
-    const closeButtons = () =>
-      screen.queryAllByRole('button', {
-        name: t('components.errorBoundary.close'),
-      });
+    const closeButtons = () => screen.queryAllByText(CLOSE, BUTTON);
 
     it('can be closed, and stays closed at the station', async () => {
       await dockedGame();
@@ -124,34 +124,40 @@ describe('a crash in an overlay', () => {
     // The tutorial's last step and the skip notice name both buttons
     it('leaves achievements and settings, without what only a map can do', async () => {
       await dockedGame();
-      expect(
-        screen.getByRole('button', { name: 'Achievements' })
-      ).toBeVisible();
-      fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
-      for (const name of ['Zoom In', 'Zoom Out']) {
-        expect(screen.queryByRole('button', { name })).toBeNull();
-      }
-      for (const name of ['Star Rotation', 'Boundary', 'Regions']) {
+      expect(screen.getByLabelText('Achievements', BUTTON)).toBeVisible();
+      fireEvent.click(screen.getByLabelText('Toggle settings', BUTTON));
+      const mapOnly = [
+        'Zoom In',
+        'Zoom Out',
+        'Star Rotation',
+        'Boundary',
+        'Regions',
+      ];
+      for (const name of mapOnly) {
         expect(screen.queryByText(name)).toBeNull();
       }
       expect(screen.getByText('Replay tutorial')).toBeVisible();
 
-      fireEvent.click(screen.getByRole('button', { name: 'Instructions' }));
+      fireEvent.click(screen.getByText('Instructions', BUTTON));
       expect(
-        screen.getByRole('dialog', { name: "Captain's Briefing" })
+        screen.getByLabelText("Captain's Briefing", {
+          selector: 'dialog, [role="dialog"]',
+        })
       ).toBeVisible();
     });
 
     it('leaves Find Star working before its message is closed', async () => {
       await dockedGame();
-      fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }));
+      fireEvent.click(screen.getByLabelText('Toggle settings', BUTTON));
       fireEvent.click(
-        screen.getByRole('combobox', { name: 'Find star system' })
+        screen.getByLabelText('Find star system', {
+          selector: '[role="combobox"]',
+        })
       );
-      fireEvent.click(screen.getByRole('option', { name: /Alpha Centauri/ }));
-      expect(
-        screen.getByRole('heading', { name: /Alpha Centauri/ })
-      ).toBeInTheDocument();
+      fireEvent.click(
+        screen.getByText(/Alpha Centauri/, { selector: '[role="option"]' })
+      );
+      expect(screen.getByText(/Alpha Centauri/, HEADING)).toBeInTheDocument();
     });
 
     it('leaves the connection list able to pick a system to jump to', async () => {
@@ -159,10 +165,8 @@ describe('a crash in an overlay', () => {
       fireEvent.click(closeButtons()[0]);
       fireEvent.click(screen.getByText('System Info'));
 
-      fireEvent.click(screen.getByRole('button', { name: /Alpha Centauri/ }));
-      expect(
-        screen.getByRole('heading', { name: /Alpha Centauri/ })
-      ).toBeInTheDocument();
+      fireEvent.click(screen.getByLabelText(/Alpha Centauri/, BUTTON));
+      expect(screen.getByText(/Alpha Centauri/, HEADING)).toBeInTheDocument();
     });
   });
 });

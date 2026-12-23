@@ -47,12 +47,7 @@ describe('Story Flag Idempotence Properties', () => {
 
           // Visit the same node multiple times
           for (let i = 0; i < visitCount; i++) {
-            try {
-              showDialogue(npcId, nodeId, game);
-            } catch {
-              // Some nodes might not be accessible directly, skip them
-              break;
-            }
+            showDialogue(npcId, nodeId, game);
           }
 
           // Check that each flag appears exactly once
@@ -102,13 +97,8 @@ describe('Story Flag Idempotence Properties', () => {
 
           const initialFlagCount = npcState.flags.length;
 
-          try {
-            // Visit the node (which should try to add the same flags)
-            showDialogue(npcId, nodeId, game);
-          } catch {
-            // Some nodes might not be accessible directly, skip them
-            continue;
-          }
+          // Visit the node (which should try to add the same flags)
+          showDialogue(npcId, nodeId, game);
 
           // Check that no duplicate flags were added
           const finalFlagCount =
@@ -166,12 +156,7 @@ describe('Story Flag Idempotence Properties', () => {
         // Visit a node that adds new flags
         const [nodeId] = nodesWithFlags[0];
 
-        try {
-          showDialogue(npcId, nodeId, game);
-        } catch {
-          // Some nodes might not be accessible directly, skip
-          return true;
-        }
+        showDialogue(npcId, nodeId, game);
 
         // Check that existing flags are still at the beginning in the same order
         const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
@@ -203,44 +188,39 @@ describe('Story Flag Idempotence Properties', () => {
           'another_existing',
         ];
 
-        try {
-          // Visit backstory node which should try to add 'chen_backstory_1' (already exists)
-          showDialogue(npcId, 'backstory', game);
+        // Visit backstory node which should try to add 'chen_backstory_1' (already exists)
+        showDialogue(npcId, 'backstory', game);
 
-          // Check that the existing flag wasn't duplicated
-          const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
-          const backstoryFlagCount = currentFlags.filter(
-            (flag) => flag === 'chen_backstory_1'
-          ).length;
+        // Check that the existing flag wasn't duplicated
+        const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
+        const backstoryFlagCount = currentFlags.filter(
+          (flag) => flag === 'chen_backstory_1'
+        ).length;
 
-          expect(backstoryFlagCount).toBe(1);
+        expect(backstoryFlagCount).toBe(1);
 
-          // Check that other existing flags are preserved
-          expect(currentFlags).toContain('existing_flag');
-          expect(currentFlags).toContain('another_existing');
+        // Check that other existing flags are preserved
+        expect(currentFlags).toContain('existing_flag');
+        expect(currentFlags).toContain('another_existing');
 
-          // Visit backstory_2 node which should add a new flag
-          showDialogue(npcId, 'backstory_2', game);
+        // Visit backstory_2 node which should add a new flag
+        showDialogue(npcId, 'backstory_2', game);
 
-          const finalFlags = game.npcManager.ensureNPCState(npcId).flags;
+        const finalFlags = game.npcManager.ensureNPCState(npcId).flags;
 
-          // Should now have the new flag
-          expect(finalFlags).toContain('chen_backstory_2');
+        // Should now have the new flag
+        expect(finalFlags).toContain('chen_backstory_2');
 
-          // Should still have exactly one of each flag
-          const backstory1Count = finalFlags.filter(
-            (flag) => flag === 'chen_backstory_1'
-          ).length;
-          const backstory2Count = finalFlags.filter(
-            (flag) => flag === 'chen_backstory_2'
-          ).length;
+        // Should still have exactly one of each flag
+        const backstory1Count = finalFlags.filter(
+          (flag) => flag === 'chen_backstory_1'
+        ).length;
+        const backstory2Count = finalFlags.filter(
+          (flag) => flag === 'chen_backstory_2'
+        ).length;
 
-          expect(backstory1Count).toBe(1);
-          expect(backstory2Count).toBe(1);
-        } catch {
-          // If we can't access the nodes, that's acceptable
-          return true;
-        }
+        expect(backstory1Count).toBe(1);
+        expect(backstory2Count).toBe(1);
 
         return true;
       }),

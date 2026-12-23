@@ -10,6 +10,7 @@ import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -24,12 +25,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     add: vi.fn(),
     traverse: vi.fn(),
   };
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
   const mockLights = {
     ambientLight: {},
     directionalLight: {
@@ -40,8 +36,12 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      sprite: {
+        material: { color: { setHex: vi.fn() } },
+        scale: { set: vi.fn() },
+      },
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 
@@ -164,6 +164,12 @@ describe('App Load Game Integration', () => {
   });
 
   describe('docking after Continue', () => {
+    // Not role queries: each one computes styles across the whole App, which
+    // took nearly all of these tests' time
+    const BUTTON = { selector: 'button' };
+    // A service's name is a span inside its button
+    const IN_BUTTON = { selector: 'button *' };
+
     async function continueAndDock() {
       render(
         <GameProvider game={game}>
@@ -171,7 +177,7 @@ describe('App Load Game Integration', () => {
         </GameProvider>
       );
       fireEvent.click(await screen.findByText('Continue Game'));
-      fireEvent.click(await screen.findByRole('button', { name: 'Dock' }));
+      fireEvent.click(await screen.findByText('Dock', BUTTON));
     }
 
     // The game is over: orbit offers nothing but the dock back to the colony
@@ -188,9 +194,9 @@ describe('App Load Game Integration', () => {
       fireEvent.click(await screen.findByText('Continue Game'));
 
       expect(
-        await screen.findByRole('button', { name: 'Return to Title' })
+        await screen.findByText('Return to Title', BUTTON)
       ).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Trade' })).toBeNull();
+      expect(screen.queryByText('Trade', IN_BUTTON)).toBeNull();
     });
 
     // A save made during the epilogue or credits has won but not yet set the
@@ -208,19 +214,15 @@ describe('App Load Game Integration', () => {
       fireEvent.click(await screen.findByText('Continue Game'));
 
       expect(
-        await screen.findByRole('button', { name: 'Return to Title' })
+        await screen.findByText('Return to Title', BUTTON)
       ).toBeInTheDocument();
     });
 
     it('opens the ordinary station for a save before the credits', async () => {
       await continueAndDock();
 
-      expect(
-        await screen.findByRole('button', { name: 'Trade' })
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('button', { name: 'Return to Title' })
-      ).toBeNull();
+      expect(await screen.findByText('Trade', IN_BUTTON)).toBeInTheDocument();
+      expect(screen.queryByText('Return to Title', BUTTON)).toBeNull();
     });
   });
 

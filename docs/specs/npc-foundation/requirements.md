@@ -38,7 +38,7 @@ This specification establishes the foundation for a Non-Player Character (NPC) s
 
 1. WHEN the player selects an NPC THEN the system SHALL display a dialogue interface showing the NPC name, role, station, and current reputation tier
 2. WHEN displaying dialogue THEN the system SHALL show the NPC greeting text appropriate to the current reputation tier
-3. WHEN displaying dialogue THEN the system SHALL present available player response choices as a numbered list
+3. WHEN displaying dialogue THEN the system SHALL present available player response choices as a list of buttons, without numbers
 4. WHEN the player selects a response choice THEN the system SHALL advance to the next dialogue node specified by that choice
 5. WHEN a dialogue choice specifies no next node THEN the system SHALL close the dialogue interface
 6. WHEN dialogue text is a function THEN the system SHALL evaluate the function with the current reputation value to generate the displayed text

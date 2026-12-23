@@ -22,10 +22,11 @@ describe('updateLabels', () => {
   const unitsPerPx = 0.002;
   const viewport = { width: 500, height: 500 };
 
-  it('hides labels closer than hideDistance', () => {
-    const s = labelledStar(-(LABEL_CONFIG.hideDistance - 1));
+  it('keeps the name of a star the camera is right up against', () => {
+    const s = labelledStar(-2);
     updateLabels([s], camera, unitsPerPx, viewport);
-    expect(s.label.visible).toBe(false);
+    expect(s.label.visible).toBe(true);
+    expect(s.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
   });
 
   it('shows farther labels at a fixed screen height, keeping aspect', () => {
@@ -43,14 +44,6 @@ describe('updateLabels', () => {
     const far = labelledStar(-LABEL_CONFIG.farDistance);
     updateLabels([near, far], camera, unitsPerPx, viewport);
     expect(near.label.scale.y).toBe(far.label.scale.y);
-  });
-
-  it('a label hidden up close shows again when the camera moves away', () => {
-    const s = labelledStar(-(LABEL_CONFIG.hideDistance - 1));
-    updateLabels([s], camera, unitsPerPx, viewport);
-    s.position.z = -LABEL_CONFIG.farDistance;
-    updateLabels([s], camera, unitsPerPx, viewport);
-    expect(s.label.visible).toBe(true);
   });
 
   it('hides a farther label that overlaps a nearer one on screen', () => {
@@ -77,6 +70,16 @@ describe('updateLabels', () => {
     expect(near.label.visible).toBe(false);
   });
 
+  it('a newly selected star shows its name over the current system in front', () => {
+    const current = labelledStar(-LABEL_CONFIG.nearDistance);
+    const selected = labelledStar(-LABEL_CONFIG.farDistance);
+    const stars = [current, selected];
+    updateLabels(stars, camera, unitsPerPx, viewport, [null, current]);
+    updateLabels(stars, camera, unitsPerPx, viewport, [selected, current]);
+    expect(selected.label.visible).toBe(true);
+    expect(current.label.visible).toBe(false);
+  });
+
   it('a star behind the camera does not hide a visible label', () => {
     // Behind the camera, project() mirrors the star onto the screen
     const behind = labelledStar(LABEL_CONFIG.nearDistance);
@@ -90,5 +93,43 @@ describe('updateLabels', () => {
     const far = labelledStar(-LABEL_CONFIG.farDistance * 2);
     updateLabels([far], camera, unitsPerPx, viewport, [far]);
     expect(far.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
+  });
+
+  describe('fading over time', () => {
+    const FRAME = 1 / 60;
+    const NEVER_PINNED = [];
+    const step = (stars, dt) =>
+      updateLabels(stars, camera, unitsPerPx, viewport, NEVER_PINNED, dt);
+
+    it('a label that gains its place brightens over several frames', () => {
+      const s = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([s], FRAME);
+      const first = s.label.material.opacity;
+      expect(first).toBeGreaterThan(0);
+      expect(first).toBeLessThan(LABEL_CONFIG.maxOpacity / 2);
+      step([s], FRAME);
+      expect(s.label.material.opacity).toBeGreaterThan(first);
+      step([s], LABEL_CONFIG.fadeInSeconds);
+      expect(s.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
+    });
+
+    it('a label that loses its place dims before it goes', () => {
+      const loser = labelledStar(-LABEL_CONFIG.farDistance);
+      step([loser], Infinity);
+      const full = loser.label.material.opacity;
+      const winner = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([loser, winner], FRAME);
+      expect(loser.label.visible).toBe(true);
+      expect(loser.label.material.opacity).toBeLessThan(full);
+      step([loser, winner], LABEL_CONFIG.fadeOutSeconds);
+      expect(loser.label.visible).toBe(false);
+    });
+
+    it('a clock that runs backwards does not undo a fade', () => {
+      const s = labelledStar(-LABEL_CONFIG.nearDistance);
+      step([s], Infinity);
+      step([s], -1);
+      expect(s.label.material.opacity).toBe(LABEL_CONFIG.maxOpacity);
+    });
   });
 });

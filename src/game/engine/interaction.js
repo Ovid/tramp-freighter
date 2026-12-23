@@ -71,7 +71,9 @@ export function createStarSelection() {
       star.originalMaterial = star.sprite.material;
     }
     star.sprite.material = star.originalMaterial.clone();
-    star.sprite.material.color.setHex(VISUAL_CONFIG.selectionColor);
+    star.sprite.material.color
+      .setHex(VISUAL_CONFIG.selectionColor)
+      .multiplyScalar(VISUAL_CONFIG.starGlowGain);
 
     // Create or show selection ring
     if (!star.selectionRing) {

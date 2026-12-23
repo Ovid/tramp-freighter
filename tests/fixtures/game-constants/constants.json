@@ -95,15 +95,10 @@
     "MAX_TRAVEL_DURATION": 3,
     "MIN_DISTANCE": 0,
     "MAX_DISTANCE": 20,
-    "SHIP_INDICATOR_SIZE": 8,
-    "SHIP_INDICATOR_COLOR": 16711680,
-    "SHIP_INDICATOR_GLOW_INTENSITY": 1.5,
-    "RETICLE_SIZE": 15,
-    "RETICLE_COLOR": 65535,
-    "RETICLE_SEGMENTS": 32,
-    "RETICLE_LINE_WIDTH": 2,
     "SIDE_VIEW_DISTANCE_MULTIPLIER": 1.5,
     "MIN_SIDE_VIEW_DISTANCE": 100,
+    "SIDE_VIEW_MAX_LANE_WIDTH": 0.7,
+    "TRAVEL_DRIFT_ANGLE": 0.14,
     "VECTOR_EPSILON": 0.0001,
     "ENCOUNTER_REVEAL_PROGRESS": 0.75
   },
@@ -288,6 +283,7 @@
     "regionsVisible": true,
     "tutorialStep": null
   },
+  "DEFAULT_SUBCLASS": 5,
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
     "SEVERITY_COLORS": {
@@ -574,6 +570,34 @@
       "INTELLIGENCE_BROKER": "intelligence_broker"
     }
   },
+  "JUMP_EFFECTS_CONFIG": {
+    "REFERENCE_DISTANCE": 100,
+    "RENDER_ORDER": 0.5,
+    "SHIP_CORE_SIZE": 3.2,
+    "SHIP_CORE_COLOR": 16774886,
+    "SHIP_HALO_SIZE": 11,
+    "SHIP_HALO_COLOR": 15769648,
+    "TRAIL_LENGTH": 0.35,
+    "TRAIL_HALF_WIDTH": 1,
+    "TRAIL_COLOR": 16757844,
+    "LANE_AHEAD_LENGTH": 0.25,
+    "LANE_BEHIND_LENGTH": 0.6,
+    "LANE_LIGHT_HALF_WIDTH": 0.9,
+    "LANE_LIGHT_COLOR": 11130111,
+    "DEPARTURE_DURATION": 0.5,
+    "FLASH_SIZE": 34,
+    "FLASH_COLOR": 13625087,
+    "ARRIVAL_DURATION": 0.8,
+    "RING_SIZE": 44,
+    "RING_COLOR": 13625087,
+    "RING_STOPS": [
+      [0, "rgba(0, 0, 0, 1.0)"],
+      [0.7, "rgba(0, 0, 0, 1.0)"],
+      [0.88, "rgba(110, 110, 110, 1.0)"],
+      [0.93, "rgba(255, 255, 255, 1.0)"],
+      [1, "rgba(0, 0, 0, 1.0)"]
+    ]
+  },
   "KARMA_CONFIG": {
     "MIN": -100,
     "MAX": 100,
@@ -597,18 +621,23 @@
     "maxFontSize": 18,
     "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
     "color": "#ffffff",
+    "outlineColor": "rgba(0, 0, 0, 0.85)",
+    "outlineWidth": 4,
+    "renderOrder": 1,
+    "untinted": 15525331,
     "maxOpacity": 1,
     "minOpacity": 0.15,
     "nearDistance": 450,
     "farDistance": 950,
-    "hideDistance": 60,
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "shownDepthRatio": 0.85,
     "anchorCenterY": -0.3,
     "anchorCenterX": 0.5,
     "lineHeight": 1.4,
     "paddingX": 20,
     "paddingY": 10,
-    "glowBlur": 0,
-    "untinted": 15525331
+    "glowBlur": 0
   },
   "MISSION_CARGO_TYPES": {
     "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],
@@ -960,12 +989,28 @@
     ]
   },
   "REGION_TRADE": {
-    "sol_sphere": { "cheap": "medicine", "dear": "grain" },
-    "centauri_cluster": { "cheap": "grain", "dear": "electronics" },
-    "sirius_compact": { "cheap": "electronics", "dear": "medicine" },
-    "eridani_federation": { "cheap": "ore", "dear": "tritium" },
-    "outer_reach": { "cheap": "tritium", "dear": "parts" }
+    "sol_sphere": {
+      "cheap": "medicine",
+      "dear": "grain"
+    },
+    "centauri_cluster": {
+      "cheap": "grain",
+      "dear": "electronics"
+    },
+    "sirius_compact": {
+      "cheap": "electronics",
+      "dear": "medicine"
+    },
+    "eridani_federation": {
+      "cheap": "ore",
+      "dear": "tritium"
+    },
+    "outer_reach": {
+      "cheap": "tritium",
+      "dear": "parts"
+    }
   },
+  "REJECTED_SAVE_KEY": "trampFreighterSave.rejected",
   "REPAIR_CONFIG": {
     "SYSTEMS": ["hull", "engine", "lifeSupport"],
     "COST_PER_PERCENT": 50,
@@ -1061,7 +1106,6 @@
   "SAVE_FAILED_NOTICE_COOLDOWN_MS": 10000,
   "SAVE_FORMAT_VERSION": "7.0.0",
   "SAVE_KEY": "trampFreighterSave",
-  "REJECTED_SAVE_KEY": "trampFreighterSave.rejected",
   "SAVE_V6_CREDIT_MULTIPLIER": 10,
   "SEEDED_RANDOM_CONFIG": {
     "HASH_SHIFT": 5,
@@ -1216,7 +1260,6 @@
     }
   },
   "SOL_SYSTEM_ID": 0,
-  "STORY_CARGO_TYPES": ["sealed_package"],
   "SPECTRAL_COLORS": {
     "O": 10203391,
     "B": 11190271,
@@ -1229,6 +1272,7 @@
     "T": 13391189,
     "D": 16777215
   },
+  "SPIKED_CLASSES": "OBAF",
   "STARMAP_CONFIG": {
     "CLICK_DRAG_THRESHOLD_PX": 5,
     "CLICK_DRAG_THRESHOLD_TOUCH_PX": 10,
@@ -1236,6 +1280,9 @@
     "MIN_PICK_RADIUS_TOUCH_PX": 22,
     "LABEL_HEIGHT_PX": 28,
     "LABEL_DECLUTTER_INSET_PX": 6,
+    "LABEL_RETURN_GAP_PX": 6,
+    "MAX_SUN_SIZE_PX": 120,
+    "MIN_STAR_SIZE_PX": 14,
     "RETICLE_SIZE_PX": 96,
     "CURRENT_SYSTEM_SIZE_PX": 115,
     "MAX_FRAME_DT_SEC": 0.1
@@ -1253,66 +1300,95 @@
     "T": "brown dwarf",
     "Y": "brown dwarf"
   },
+  "STAR_SEQUENCE": [
+    {
+      "cls": "O",
+      "color": 10203391,
+      "radius": 3
+    },
+    {
+      "cls": "B",
+      "color": 11190271,
+      "radius": 2.4
+    },
+    {
+      "cls": "A",
+      "color": 13293567,
+      "radius": 1.9
+    },
+    {
+      "cls": "F",
+      "color": 15922175,
+      "radius": 1.5
+    },
+    {
+      "cls": "G",
+      "color": 16773592,
+      "radius": 1.05
+    },
+    {
+      "cls": "K",
+      "color": 16767392,
+      "radius": 0.8
+    },
+    {
+      "cls": "M",
+      "color": 16752720,
+      "radius": 0.62
+    },
+    {
+      "cls": "L",
+      "color": 16730656,
+      "radius": 0.4
+    },
+    {
+      "cls": "T",
+      "color": 10496560,
+      "radius": 0.36
+    },
+    {
+      "cls": "Y",
+      "color": 7348788,
+      "radius": 0.33
+    }
+  ],
+  "STAR_SEQUENCE_END": {
+    "color": 5249584,
+    "radius": 0.3
+  },
   "STAR_TEXTURE_CONFIG": {
-    "size": 64,
+    "size": 128,
     "glowStops": [
       [0, "rgba(255, 255, 255, 1.0)"],
       [0.2, "rgba(204, 204, 204, 1.0)"],
       [0.4, "rgba(102, 102, 102, 1.0)"],
       [0.7, "rgba(26, 26, 26, 1.0)"],
       [1, "rgba(0, 0, 0, 1.0)"]
-    ]
-  },
-  "STAR_VISUALS_BY_CLASS": {
-    "O": {
-      "color": "#9bb0ff",
-      "radius": 3
-    },
-    "B": {
-      "color": "#aabfff",
-      "radius": 2.2
-    },
-    "A": {
-      "color": "#cad7ff",
-      "radius": 1.8
-    },
-    "F": {
-      "color": "#f8f7ff",
-      "radius": 1.4
-    },
-    "G": {
-      "color": "#fff4e8",
-      "radius": 1
-    },
-    "K": {
-      "color": "#ffd2a1",
-      "radius": 0.8
-    },
-    "M": {
-      "color": "#ff4500",
-      "radius": 0.5
-    },
-    "D": {
-      "color": "#e0f0ff",
-      "radius": 0.35
-    },
-    "L": {
-      "color": "#9e2626",
-      "radius": 0.3
-    },
-    "T": {
-      "color": "#9e2626",
-      "radius": 0.3
-    },
-    "Y": {
-      "color": "#9e2626",
-      "radius": 0.3
-    }
+    ],
+    "starStops": [
+      [0, "rgba(255, 255, 255, 1.0)"],
+      [0.1, "rgba(240, 240, 240, 1.0)"],
+      [0.17, "rgba(165, 165, 165, 1.0)"],
+      [0.25, "rgba(90, 90, 90, 1.0)"],
+      [0.4, "rgba(38, 38, 38, 1.0)"],
+      [0.65, "rgba(12, 12, 12, 1.0)"],
+      [1, "rgba(0, 0, 0, 1.0)"]
+    ],
+    "spikeStops": [
+      [0, "rgba(120, 120, 120, 1.0)"],
+      [0.4, "rgba(60, 60, 60, 1.0)"],
+      [1, "rgba(0, 0, 0, 1.0)"]
+    ],
+    "spikeWidth": 2
   },
   "STAR_VISUALS_FALLBACK": {
     "color": "#ffffff",
-    "radius": 1
+    "radius": 1,
+    "spikes": false
   },
+  "STATION_COMPACT_BREAKPOINT_PX": 1050,
+  "STORY_CARGO_TYPES": ["sealed_package"],
+  "SUBCLASSES_PER_CLASS": 10,
   "TANAKA_SUPPLY_CONFIG": {
     "QUANTITY": 5,
     "REP_GAIN": 3,
@@ -1341,9 +1417,9 @@
   "TRADE_CONFIG": {
     "QUICK_BUY_QUANTITY": 10
   },
+  "TUTORIAL_MEDICINE_SYSTEM_IDS": [1, 4],
   "TUTORIAL_PANEL_ROOM_BREAKPOINT_PX": 1440,
   "TUTORIAL_SHORT_WINDOW_PX": 500,
-  "TUTORIAL_MEDICINE_SYSTEM_IDS": [1, 4],
   "TUTORIAL_STEPS": [
     "dock",
     "finance",
@@ -1359,10 +1435,10 @@
     "UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS": 10000,
     "MOBILE_BREAKPOINT_PX": 600
   },
-  "STATION_COMPACT_BREAKPOINT_PX": 1050,
   "VECTOR3_COMPONENTS": 3,
   "VISUAL_CONFIG": {
-    "starSize": 30,
+    "starSize": 40,
+    "starGlowGain": 1.6,
     "pulseAmplitude": 0.15,
     "pulseSpeed": 2,
     "selectionRingPulseSpeed": 3,
@@ -1392,6 +1468,16 @@
     "connectionOpacity": {
       "default": 0.6,
       "active": 0.8
+    },
+    "regionTints": {
+      "sol_sphere": 8434168,
+      "centauri_cluster": 13495190,
+      "sirius_compact": 10316027,
+      "eridani_federation": 13465675
+    },
+    "regionNeutralLane": {
+      "color": 9078390,
+      "opacity": 0.45
     },
     "fogDensity": 0.0003,
     "ambientLightIntensity": 1.5,
@@ -1425,16 +1511,11 @@
       "G": 0.25,
       "K": 0.2,
       "M": 0.1
-    },
-    "regionTints": {
-      "sol_sphere": 8434168,
-      "centauri_cluster": 13495190,
-      "sirius_compact": 10316027,
-      "eridani_federation": 13465675
-    },
-    "regionNeutralLane": {
-      "color": 9078390,
-      "opacity": 0.45
     }
+  },
+  "WHITE_DWARF_VISUALS": {
+    "color": "#e0f0ff",
+    "radius": 0.28,
+    "spikes": false
   }
 }

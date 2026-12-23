@@ -34,6 +34,7 @@ import {
   resetStarCaches,
   setLabelRegionTints,
   updateLabels,
+  updateStarSizes,
 } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -78,6 +79,14 @@ const _keyboardSpherical = new THREE.Spherical();
  *   animationSystem: JumpAnimationSystem,
  *   selection: ReturnType<typeof createStarSelection>}} StarmapScene
  */
+
+/**
+ * Whether a jump is animating. It moves the camera itself, so nothing else may.
+ * @param {StarmapScene|null} scene - null before setup and after teardown
+ */
+const isInputLocked = (scene) =>
+  scene?.animationSystem.inputLockManager.isInputLocked() ?? false;
+
 export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
     const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
@@ -220,11 +229,6 @@ export const StarMapCanvas = forwardRef(
       let handleResize = null;
       // App keeps the star methods published below after the map is gone
       let disposed = false;
-      // Locked while a jump animates; the scene isn't stored until later in
-      // this effect, but handlers only run after it has been
-      const isInputLocked = () =>
-        sceneRef.current?.animationSystem.inputLockManager.isInputLocked() ??
-        false;
 
       const teardown = () => {
         disposed = true;
@@ -333,7 +337,7 @@ export const StarMapCanvas = forwardRef(
 
           // Handle star clicks
           handleCanvasClick = (event) => {
-            if (isInputLocked()) return;
+            if (isInputLocked(sceneRef.current)) return;
             if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
               return;
             }
@@ -409,7 +413,7 @@ export const StarMapCanvas = forwardRef(
         // Set up starmap interaction methods for context
         /** @param {number} systemId */
         const selectStarById = (systemId) => {
-          if (disposed || isInputLocked()) return;
+          if (disposed || isInputLocked(sceneRef.current)) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selection.selectStar(star, scene, camera);
@@ -485,7 +489,12 @@ export const StarMapCanvas = forwardRef(
             reducedMotionRef.current
           );
 
-          if (speed > 0 && controls && controls.target) {
+          if (
+            speed > 0 &&
+            controls &&
+            controls.target &&
+            !isInputLocked(sceneRef.current)
+          ) {
             // Degrees per second times frame time, so speed is the same at any frame rate
             const rotationSpeed = rotationAngle(speed, dt);
 
@@ -506,10 +515,12 @@ export const StarMapCanvas = forwardRef(
             camera.position.copy(controls.target).add(_tempOffset);
           }
 
-          // Selected and current-system labels win declutter over unpinned ones
+          // These labels win declutter over the rest. The selected star comes
+          // first: the current system has its marker, and the player asked for this one
           pinnedStars[0] = selection.getSelectedStar();
           pinnedStars[1] = selection.getCurrentSystemStar();
-          updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars);
+          updateStarSizes(stars, camera, unitsPerPx);
+          updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars, dt);
 
           // Update selection ring animations (static in reduced-motion mode)
           selection.updateSelectionRingAnimations(
@@ -555,13 +566,13 @@ export const StarMapCanvas = forwardRef(
 
     // Camera control handlers
     const handleZoomIn = () => {
-      if (sceneRef.current) {
+      if (sceneRef.current && !isInputLocked(sceneRef.current)) {
         zoomIn(sceneRef.current.camera, sceneRef.current.controls);
       }
     };
 
     const handleZoomOut = () => {
-      if (sceneRef.current) {
+      if (sceneRef.current && !isInputLocked(sceneRef.current)) {
         zoomOut(sceneRef.current.camera, sceneRef.current.controls);
       }
     };
@@ -582,6 +593,7 @@ export const StarMapCanvas = forwardRef(
       (/** @type {import('react').KeyboardEvent} */ event) => {
         if (!sceneRef.current) return;
         const { camera, controls } = sceneRef.current;
+        const locked = isInputLocked(sceneRef.current);
 
         const step =
           VISUAL_CONFIG.keyboardRotationStep * THREE.MathUtils.DEG2RAD;
@@ -592,6 +604,7 @@ export const StarMapCanvas = forwardRef(
           case 'ArrowUp':
           case 'ArrowDown': {
             event.preventDefault();
+            if (locked) break;
             const offset = _keyboardOffset.subVectors(
               camera.position,
               controls.target
@@ -622,12 +635,12 @@ export const StarMapCanvas = forwardRef(
           case '+':
           case '=':
             event.preventDefault();
-            zoomIn(camera, controls);
+            if (!locked) zoomIn(camera, controls);
             break;
           case '-':
           case '_':
             event.preventDefault();
-            zoomOut(camera, controls);
+            if (!locked) zoomOut(camera, controls);
             break;
         }
       },

@@ -131,7 +131,9 @@ describe('Quick Access Buttons Integration (React)', () => {
         expect(screen.getByText('Refuel')).toBeInTheDocument();
       });
 
-      const closeBtn = screen.getByRole('button', { name: 'Undock' });
+      // Not getByRole: it computes styles across the whole App, which under
+      // full-suite load can use up the test's timeout
+      const closeBtn = screen.getByText('Undock');
       fireEvent.click(closeBtn);
 
       // Station menu should close

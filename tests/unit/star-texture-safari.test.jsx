@@ -1,4 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import {
+  JUMP_EFFECTS_CONFIG,
+  STAR_TEXTURE_CONFIG,
+} from '../../src/game/render-config.js';
 
 /**
  * Safari WebGL premultiplied alpha compatibility test.
@@ -59,13 +63,18 @@ describe('Star glow texture Safari compatibility', () => {
     HTMLCanvasElement.prototype.getContext = originalGetContext;
   });
 
-  it('should use alpha=1.0 in all gradient stops to avoid premultiply artifacts', async () => {
+  it.each([
+    ['default glow', []],
+    ['map star', [STAR_TEXTURE_CONFIG.starStops]],
+    ['map star with spikes', [STAR_TEXTURE_CONFIG.starStops, true]],
+    ['arrival ring', [JUMP_EFFECTS_CONFIG.RING_STOPS]],
+  ])('%s: every gradient stop has alpha 1.0', async (_name, args) => {
     // Dynamic import so the module picks up our canvas mock
     const { createStarTexture } =
       await import('../../src/game/engine/stars.js');
 
     capturedStops = [];
-    createStarTexture();
+    createStarTexture(...args);
 
     expect(capturedStops.length).toBeGreaterThan(0);
 

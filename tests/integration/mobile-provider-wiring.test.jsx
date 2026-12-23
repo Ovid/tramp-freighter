@@ -12,6 +12,7 @@ import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -26,12 +27,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     add: vi.fn(),
     traverse: vi.fn(),
   };
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
   const mockLights = {
     ambientLight: {},
     directionalLight: {
@@ -42,8 +38,12 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      sprite: {
+        material: { color: { setHex: vi.fn() } },
+        scale: { set: vi.fn() },
+      },
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 

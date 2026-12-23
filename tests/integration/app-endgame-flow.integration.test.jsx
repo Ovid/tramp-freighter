@@ -15,6 +15,7 @@ import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
+  const THREE = await import('three');
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -29,12 +30,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     add: vi.fn(),
     traverse: vi.fn(),
   };
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
   const mockLights = {
     ambientLight: {},
     directionalLight: {
@@ -45,8 +41,12 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      sprite: {
+        material: { color: { setHex: vi.fn() } },
+        scale: { set: vi.fn() },
+      },
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 
@@ -76,11 +76,14 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
  *
  * Feature: endgame
  */
-// Each test renders the whole app and plays through the real endgame screens.
-// Role queries there are slow (jsdom styles each element against every CSS
-// module), so the slowest test takes up to ~18 s when the full suite shares
-// the CPU
-describe('Endgame Flow Integration', { timeout: 30000 }, () => {
+// Not a role and name: finding by both computes styles across the whole App,
+// which took nearly all of these tests' time
+const BUTTON = { selector: 'button' };
+// The name of a service or a person is a span inside its button
+const IN_BUTTON = { selector: 'button *' };
+const HEADING = { selector: 'h1, h2, h3' };
+
+describe('Endgame Flow Integration', () => {
   let game;
 
   beforeEach(() => {
@@ -124,8 +127,8 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
   }
 
   const pavonisRun = () => document.querySelector('#pavonis-run');
-  const epilogue = () => screen.queryByRole('heading', { name: 'EPILOGUE' });
-  const postCredits = () => screen.queryByRole('heading', { name: /Colony$/ });
+  const epilogue = () => screen.queryByText('EPILOGUE', HEADING);
+  const postCredits = () => screen.queryByText(/Colony$/, HEADING);
 
   /** Confirms the run and reads every beat through to arrival */
   async function completeRun() {
@@ -151,9 +154,7 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     } finally {
       vi.useRealTimers();
     }
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Skip credits' })
-    );
+    fireEvent.click(await screen.findByLabelText('Skip credits', BUTTON));
   }
 
   it('resets Yumi interaction counter when the credits finish', async () => {
@@ -308,10 +309,10 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     );
 
     await navigateToOrbit();
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByText('Dock', BUTTON));
     fireEvent.click(await screen.findByText('Star map'));
     await screen.findByText('Back to station');
-    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    fireEvent.click(screen.getByText('System Info', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
 
     act(() => {
@@ -357,10 +358,10 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
 
     await navigateToOrbit();
     // Docking hides this panel but keeps the selection for the Star map
-    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    fireEvent.click(screen.getByText('System Info', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Trade' }));
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    fireEvent.click(await screen.findByText('Trade', IN_BUTTON));
     await waitFor(() => {
       expect(document.querySelector('#trade-panel')).toBeTruthy();
     });
@@ -392,22 +393,20 @@ describe('Endgame Flow Integration', { timeout: 30000 }, () => {
     await completeRun();
     await finishCredits();
     await waitFor(() => expect(postCredits()).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: /Yumi Tanaka/ }));
+    fireEvent.click(screen.getByText('Yumi Tanaka', IN_BUTTON));
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: 'Close dialogue' })
-      ).toBeTruthy();
+      expect(screen.getByLabelText('Close dialogue', BUTTON)).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'System Info' }));
+    fireEvent.click(screen.getByText('System Info', BUTTON));
     expect(document.querySelector('.system-panel')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Return to Title'));
     await navigateToOrbit();
     expect(document.querySelector('.system-panel')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
-    await screen.findByRole('button', { name: 'Trade' });
-    expect(screen.queryByRole('button', { name: 'Close dialogue' })).toBeNull();
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    await screen.findByText('Trade', IN_BUTTON);
+    expect(screen.queryByLabelText('Close dialogue', BUTTON)).toBeNull();
   });
 
   it('should restart the Pavonis Run after the player cancels once', async () => {

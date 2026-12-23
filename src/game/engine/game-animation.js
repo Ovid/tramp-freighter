@@ -12,7 +12,7 @@ import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { devWarn } from '@game/utils/dev-logger.js';
 import { calculateDistanceBetween } from '@game/utils/navigation-formulas.js';
 
-import { createStarTexture } from './stars.js';
+import { JumpEffects } from './jump-effects.js';
 
 /**
  * Animation timing calculator
@@ -166,85 +166,6 @@ class InputLockManager {
 }
 
 /**
- * Create ship indicator sprite
- *
- * Creates a glowing red sprite to represent the player's ship during jump animations.
- * Uses the same texture creation pattern as star sprites for visual consistency.
- * Configured with red color, additive blending, and appropriate size.
- *
- * @returns {THREE.Sprite} Ship indicator sprite
- */
-function createShipIndicatorSprite() {
-  // Create glow texture for ship indicator
-  const texture = createStarTexture();
-
-  // Create sprite material with red color and additive blending
-  const material = new THREE.SpriteMaterial({
-    map: texture,
-    color: ANIMATION_CONFIG.SHIP_INDICATOR_COLOR,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-
-  // Create sprite
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.set(
-    ANIMATION_CONFIG.SHIP_INDICATOR_SIZE,
-    ANIMATION_CONFIG.SHIP_INDICATOR_SIZE,
-    1
-  );
-
-  // Initially hidden until animation begins
-  sprite.visible = false;
-
-  return sprite;
-}
-
-/**
- * Create reticle for ship indicator
- *
- * Creates a circular reticle around the ship indicator to improve visibility.
- * Uses a LineLoop with manually created circle vertices for a simple ring.
- * Configured with cyan color for contrast against the red ship indicator.
- *
- * @returns {THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial>} Reticle line object
- */
-function createShipReticle() {
-  // Create circle vertices manually
-  const vertices = [];
-  const segments = ANIMATION_CONFIG.RETICLE_SEGMENTS;
-  const radius = ANIMATION_CONFIG.RETICLE_SIZE;
-
-  for (let i = 0; i < segments; i++) {
-    const angle = (i / segments) * Math.PI * 2;
-    vertices.push(
-      new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0)
-    );
-  }
-
-  // Create line geometry from vertices
-  const geometry = new THREE.BufferGeometry().setFromPoints(vertices);
-
-  // Create line material with cyan color
-  const material = new THREE.LineBasicMaterial({
-    color: ANIMATION_CONFIG.RETICLE_COLOR,
-    transparent: true,
-    opacity: 0.8,
-    linewidth: ANIMATION_CONFIG.RETICLE_LINE_WIDTH,
-  });
-
-  // Create line loop (automatically closes the circle)
-  const reticle = new THREE.LineLoop(geometry, material);
-
-  // Initially hidden until animation begins
-  reticle.visible = false;
-
-  return reticle;
-}
-
-/**
  * Jump animation system
  *
  * Orchestrates the complete jump animation sequence including camera transitions,
@@ -255,7 +176,7 @@ export class JumpAnimationSystem {
    * Create jump animation system
    *
    * @param {THREE.Scene} scene - Three.js scene
-   * @param {THREE.Camera} camera - Three.js camera
+   * @param {THREE.PerspectiveCamera} camera - Three.js camera
    * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls - Three.js OrbitControls instance
    * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
    * @param {() => boolean} prefersReducedMotion - Returns the live OS reduce-motion setting
@@ -277,15 +198,7 @@ export class JumpAnimationSystem {
     this.prefersReducedMotion = prefersReducedMotion;
     this.isAnimating = false;
 
-    // Create ship indicator sprite (reused across all jumps); null once disposed
-    /** @type {THREE.Sprite|null} */
-    this.shipIndicator = createShipIndicatorSprite();
-    this.scene.add(this.shipIndicator);
-
-    // Create reticle for ship indicator; null once disposed
-    /** @type {ReturnType<typeof createShipReticle>|null} */
-    this.shipReticle = createShipReticle();
-    this.scene.add(this.shipReticle);
+    this.effects = new JumpEffects(scene);
 
     // Create input lock manager
     this.inputLockManager = new InputLockManager(controls);
@@ -299,6 +212,10 @@ export class JumpAnimationSystem {
     this._tempVec3 = new THREE.Vector3();
     this._tempVec4 = new THREE.Vector3();
 
+    // Not temp vectors: refitting the side view mid-transition overwrites those
+    this._transitionStartPosition = new THREE.Vector3();
+    this._transitionStartLookAt = new THREE.Vector3();
+
     // Reusable objects for side view calculation results
     this._sideViewPosition = new THREE.Vector3();
     this._sideViewLookAt = new THREE.Vector3();
@@ -306,6 +223,12 @@ export class JumpAnimationSystem {
     // Pre-allocated vectors for camera state storage
     this._storedCameraPosition = new THREE.Vector3();
     this._storedCameraTarget = new THREE.Vector3();
+
+    // Travel drift
+    this._driftAxis = new THREE.Vector3(0, 1, 0);
+    this._driftStart = new THREE.Vector3();
+    // The screen shape the side view was last worked out for
+    this._framedAspect = camera.aspect;
   }
 
   /**
@@ -344,14 +267,27 @@ export class JumpAnimationSystem {
 
     this._tempVec3.normalize();
 
+    this._framedAspect = this.camera.aspect;
+
     // Calculate camera distance from midpoint
     // Use multiplier to ensure both stars are comfortably in view
     // Apply minimum distance constraint for very close stars
     const baseDistance =
       mapDistance * ANIMATION_CONFIG.SIDE_VIEW_DISTANCE_MULTIPLIER;
+    // The camera is level with the lane's midpoint, so only the lane's
+    // horizontal run takes up screen width
+    const laneWidth = Math.hypot(
+      destPos.x - originPos.x,
+      destPos.z - originPos.z
+    );
+    const viewWidthPerUnit =
+      2 *
+      Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) *
+      this.camera.aspect;
     const cameraDistance = Math.max(
       baseDistance,
-      ANIMATION_CONFIG.MIN_SIDE_VIEW_DISTANCE
+      ANIMATION_CONFIG.MIN_SIDE_VIEW_DISTANCE,
+      laneWidth / (viewWidthPerUnit * ANIMATION_CONFIG.SIDE_VIEW_MAX_LANE_WIDTH)
     );
 
     // Position camera perpendicular to jump path at calculated distance
@@ -367,6 +303,25 @@ export class JumpAnimationSystem {
       position: this._sideViewPosition,
       lookAt: this._sideViewLookAt,
     };
+  }
+
+  /**
+   * Returns whether the screen has changed shape since the side view was last
+   * worked out, as when a phone is turned mid-jump. If it has, updates in place
+   * the vectors calculateSideViewPosition returned.
+   *
+   * @param {THREE.Vector3} originPos
+   * @param {THREE.Vector3} destPos
+   * @returns {boolean}
+   */
+  _refitSideView(originPos, destPos) {
+    if (this.camera.aspect === this._framedAspect) return false;
+    this.calculateSideViewPosition(
+      originPos,
+      destPos,
+      originPos.distanceTo(destPos)
+    );
+    return true;
   }
 
   /**
@@ -408,20 +363,33 @@ export class JumpAnimationSystem {
    * Uses requestAnimationFrame for smooth 60fps animation without blocking the main thread.
    *
    * PERFORMANCE CRITICAL: This method runs inside requestAnimationFrame (60fps).
-   * All Vector3 objects are pre-allocated and reused via this._tempVec1-4 to avoid
-   * garbage collection pressure. NEVER allocate objects inside this animation loop.
+   * All Vector3 objects are pre-allocated and reused to avoid garbage collection
+   * pressure. NEVER allocate objects inside this animation loop.
    *
-   * @param {THREE.Vector3} targetPosition - Target camera position
-   * @param {THREE.Vector3} targetLookAt - Target camera look-at point
+   * @param {THREE.Vector3} targetPosition - Target camera position, read every frame
+   * @param {THREE.Vector3} targetLookAt - Target camera look-at point, read every frame
    * @param {number} duration - Animation duration in seconds
+   * @param {Object} [hooks]
+   * @param {() => void} [hooks.beforeFrame] - Called every frame before the camera
+   *   is placed, so it can still move the target
+   * @param {(elapsed: number) => void} [hooks.onFrame] - Called every frame once the
+   *   camera is placed, with the seconds since the transition began
    * @returns {Promise<void>} Resolves when transition completes
    */
-  animateCameraTransition(targetPosition, targetLookAt, duration) {
+  animateCameraTransition(
+    targetPosition,
+    targetLookAt,
+    duration,
+    { beforeFrame, onFrame } = {}
+  ) {
     return new Promise((resolve, reject) => {
       // Store start state for interpolation
-      // Reuse temp vectors to avoid allocations
-      const startPosition = this._tempVec1.copy(this.camera.position);
-      const startLookAt = this._tempVec2.copy(this.controls.target);
+      const startPosition = this._transitionStartPosition.copy(
+        this.camera.position
+      );
+      const startLookAt = this._transitionStartLookAt.copy(
+        this.controls.target
+      );
 
       // Pre-allocate vectors for interpolation (reused each frame)
       const currentPosition = this._tempVec3;
@@ -437,6 +405,8 @@ export class JumpAnimationSystem {
           // Apply easing function for smooth acceleration/deceleration
           const easedProgress = EasingFunctions.easeInOutCubic(progress);
 
+          beforeFrame?.();
+
           // Interpolate camera position using reusable vectors
           currentPosition
             .copy(startPosition)
@@ -449,6 +419,7 @@ export class JumpAnimationSystem {
 
           // Update controls to apply new target
           this.controls.update();
+          onFrame?.(elapsed);
 
           // Continue animation or resolve
           if (progress < 1.0) {
@@ -486,25 +457,9 @@ export class JumpAnimationSystem {
    * @returns {Promise<void>} Resolves when travel animation completes
    */
   animateShipTravel(originPos, destPos, duration, onNearEnd = null) {
-    const indicator = this.shipIndicator;
-    const reticle = this.shipReticle;
-    if (!indicator || !reticle) {
-      throw new Error('animateShipTravel called after dispose');
-    }
+    this.effects.start(originPos, destPos, this.camera);
+    this._driftStart.subVectors(this.camera.position, this.controls.target);
     return new Promise((resolve, reject) => {
-      // Position ship indicator at origin star
-      indicator.position.copy(originPos);
-
-      // Position reticle at origin star
-      reticle.position.copy(originPos);
-
-      // Make ship indicator and reticle visible
-      indicator.visible = true;
-      reticle.visible = true;
-
-      // Reuse temp vector for interpolated position (avoid allocations in loop)
-      const currentPosition = this._tempVec1;
-
       // Track whether onNearEnd has been fired (fire only once)
       let nearEndFired = false;
 
@@ -525,22 +480,33 @@ export class JumpAnimationSystem {
             onNearEnd();
           }
 
-          // Apply linear interpolation for constant velocity ship movement
-          // No easing function - ship travels at constant speed
-          currentPosition.copy(originPos).lerp(destPos, progress);
-          indicator.position.copy(currentPosition);
-          reticle.position.copy(currentPosition);
+          if (this._refitSideView(originPos, destPos)) {
+            this._driftStart.subVectors(
+              this._sideViewPosition,
+              this._sideViewLookAt
+            );
+            this.camera.position.copy(this._sideViewPosition);
+            this.effects.start(originPos, destPos, this.camera);
+          }
 
-          // Orient reticle to face camera for consistent appearance
-          reticle.lookAt(this.camera.position);
+          // Eased, because the zooms either side start and end at rest
+          this.camera.position
+            .copy(this._driftStart)
+            .applyAxisAngle(
+              this._driftAxis,
+              ANIMATION_CONFIG.TRAVEL_DRIFT_ANGLE *
+                EasingFunctions.easeInOutCubic(progress)
+            )
+            .add(this.controls.target);
+          this.controls.update();
+
+          // Not eased: the ship travels at constant speed
+          this.effects.updateTravel(progress, elapsed);
 
           // Continue animation or resolve
           if (progress < 1.0) {
             requestAnimationFrame(animateShipFrame);
           } else {
-            // Hide ship indicator and reticle when travel completes
-            indicator.visible = false;
-            reticle.visible = false;
             resolve();
           }
         } catch (error) {
@@ -564,15 +530,7 @@ export class JumpAnimationSystem {
     // Restore camera to original position
     this._restoreCameraState();
 
-    // Hide ship indicator if visible
-    if (this.shipIndicator) {
-      this.shipIndicator.visible = false;
-    }
-
-    // Hide reticle if visible
-    if (this.shipReticle) {
-      this.shipReticle.visible = false;
-    }
+    this.effects.hide();
 
     // Unlock controls
     this.inputLockManager.unlock();
@@ -707,7 +665,8 @@ export class JumpAnimationSystem {
       await this.animateCameraTransition(
         sideView.position,
         sideView.lookAt,
-        zoomInDuration
+        zoomInDuration,
+        { beforeFrame: () => this._refitSideView(origin, destination) }
       );
 
       phase = 'ship travel';
@@ -724,7 +683,8 @@ export class JumpAnimationSystem {
         await this.animateCameraTransition(
           this.originalCameraState.position,
           this.originalCameraState.target,
-          zoomDuration
+          zoomDuration,
+          { onFrame: (elapsed) => this.effects.updateArrival(elapsed) }
         );
       }
 
@@ -744,39 +704,8 @@ export class JumpAnimationSystem {
     }
   }
 
-  /**
-   * Dispose of animation system resources
-   *
-   * Properly disposes of sprite material and geometry to prevent GPU memory leaks.
-   * Should be called when the animation system is no longer needed.
-   */
+  /** Free the GPU memory the jump's effects hold. */
   dispose() {
-    if (this.shipIndicator) {
-      // Dispose material and texture
-      if (this.shipIndicator.material) {
-        if (this.shipIndicator.material.map) {
-          this.shipIndicator.material.map.dispose();
-        }
-        this.shipIndicator.material.dispose();
-      }
-
-      // Remove from scene
-      this.scene.remove(this.shipIndicator);
-      this.shipIndicator = null;
-    }
-
-    if (this.shipReticle) {
-      // Dispose geometry and material
-      if (this.shipReticle.geometry) {
-        this.shipReticle.geometry.dispose();
-      }
-      if (this.shipReticle.material) {
-        this.shipReticle.material.dispose();
-      }
-
-      // Remove from scene
-      this.scene.remove(this.shipReticle);
-      this.shipReticle = null;
-    }
+    this.effects.dispose();
   }
 }

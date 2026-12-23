@@ -11,7 +11,7 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Mock Three.js for testing resource cleanup
  */
-function createMockSceneComponents() {
+function createMockSceneComponents(THREE) {
   const mockGeometry = {
     dispose: vi.fn(),
   };
@@ -47,12 +47,7 @@ function createMockSceneComponents() {
     }),
   };
 
-  const mockCamera = {
-    aspect: 1,
-    position: { set: vi.fn() },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  };
+  const mockCamera = new THREE.PerspectiveCamera();
 
   const mockLights = {
     ambientLight: {},
@@ -66,8 +61,12 @@ function createMockSceneComponents() {
     {
       data: { id: 1 },
       position: { x: 0, y: 0, z: 0 },
-      sprite: { material: { color: { setHex: vi.fn() } } },
+      sprite: {
+        material: { color: { setHex: vi.fn() } },
+        scale: { set: vi.fn() },
+      },
       originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
     },
   ];
 
@@ -87,7 +86,7 @@ function createMockSceneComponents() {
 // Mock MobileContext
 // Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
-  const mockComponents = createMockSceneComponents();
+  const mockComponents = createMockSceneComponents(await import('three'));
   return {
     ...(await importOriginal()),
     initScene: vi.fn(() => mockComponents),
