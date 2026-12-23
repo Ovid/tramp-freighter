@@ -6,7 +6,7 @@ const FR = {
   'sound.volumeValue': '{percent, number} %',
   'sound.click': 'Clics des boutons',
   'sound.jump': 'Saut',
-  'sound.docking': 'Arrivée et départ des stations',
+  'sound.docking': 'Amarrage et désamarrage',
   'sound.alert': 'Alerte de rencontre',
   'sound.background': 'Ambiance',
 };

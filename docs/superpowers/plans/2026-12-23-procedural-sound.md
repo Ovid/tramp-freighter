@@ -488,7 +488,7 @@ it('returns what the animation returns when Jump is off', ...) // and creates no
 | `sound.volumeValue` | `{percent, number}%` | `{percent, number} %` | `{percent, number} %` |
 | `sound.click` | Button clicks | Clics de los botones | Clics des boutons |
 | `sound.jump` | Jump | Salto | Saut |
-| `sound.docking` | Docking and undocking | Atraque y desatraque | Arrivée et départ des stations |
+| `sound.docking` | Docking and undocking | Atraque y desatraque | Amarrage et désamarrage |
 | `sound.alert` | Encounter alert | Aviso de encuentro | Alerte de rencontre |
 | `sound.background` | Background | Ambiente | Ambiance |
 
