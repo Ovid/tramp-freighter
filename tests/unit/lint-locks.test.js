@@ -239,6 +239,12 @@ const LOCKS = [
       ['css/x.css', '/* A comment. */\n'],
       ['scripts/x.sh', '#!/usr/bin/env bash\n# Does x.\n'],
       ['index.html', '<!doctype html>\n<html></html>\n'],
+      // Another language's comment is not a comment here
+      ['css/x.css', '# @fileoverview X.\n.a {\n}\n'],
+      ['css/x.css', '<!-- @fileoverview X. -->\n.a {\n}\n'],
+      ['index.html', '# @fileoverview X.\n<!doctype html>\n'],
+      ['scripts/x.sh', '#!/usr/bin/env bash\n/** @fileoverview X. */\n'],
+      ['scripts/x.sh', '#!/usr/bin/env bash\n#\n@fileoverview X.\n'],
     ],
     pass: [
       ['src/x.js', '/** @fileoverview Adds. */\nexport default 1;\n'],

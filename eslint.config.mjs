@@ -128,10 +128,15 @@ const SRC_SYNTAX = [
     message: NUMERIC_HOME,
   },
 ];
-// The tag must open the file, after a line that has to come first. Reads the
+// The tag must open the file, after a line that has to come first, in a
+// comment of the file's own language: any other style is stray text there,
+// and in a stylesheet it makes the browser drop the first rule. Reads the
 // text, not the syntax tree, so one rule serves every language here.
-const FILE_OVERVIEW =
-  /^(?:#!.*\n|<!doctype html>\s*)?(?:\/\*\*|<!--|#)[\s*]*@fileoverview[ \t]+[^\s*-]/i;
+const BLOCK_OVERVIEW = /^(?:#!.*\n)?\/\*\*[\s*]*@fileoverview[ \t]+[^\s*-]/;
+const OVERVIEW_BY_EXTENSION = {
+  html: /^(?:<!doctype html>\s*)?<!--\s*@fileoverview[ \t]+[^\s-]/i,
+  sh: /^(?:#!.*\n)?#[ \t]*@fileoverview[ \t]+\S/,
+};
 const localPlugin = {
   rules: {
     fileoverview: {
@@ -145,7 +150,9 @@ const localPlugin = {
       },
       create: (context) => ({
         Program() {
-          if (FILE_OVERVIEW.test(context.sourceCode.text)) return;
+          const extension = context.filename.split('.').pop();
+          const overview = OVERVIEW_BY_EXTENSION[extension] ?? BLOCK_OVERVIEW;
+          if (overview.test(context.sourceCode.text)) return;
           context.report({ loc: { line: 1, column: 0 }, messageId: 'missing' });
         },
       }),
