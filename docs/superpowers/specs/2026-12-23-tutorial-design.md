@@ -97,7 +97,7 @@ Dialogs, narrative events, and notices appear above it. Station panels appear be
 
 ### Placement
 
-- **Desktop:** it must not cover the button a step asks for, and the right side holds most of them: the station's list of services, and the system panel with **Jump to System** at its foot. So it sits at the bottom center, between the HUD and that side. While a station panel is open in the center, it moves to the bottom right, because the services aren't needed then. If the window is too narrow to clear the panel, it starts shrunk. It is above panels and below dialogs, and must stay clear of the region legend, **Back to station**, and the dev-only gear.
+- **Desktop:** it must not cover the button a step asks for, and the right side holds most of them: the station's list of services, and the system panel with **Jump to System** at its foot. So it sits at the bottom center, between the HUD and that side. While a station panel is open in the center, it moves to the bottom left, over the HUD's lower rows, because the steps still ask for the services on the right. If the window is too narrow to clear the panel, it starts shrunk. It is above panels and below dialogs, and must stay clear of the region legend, **Back to station**, and the dev-only gear.
 - **Phone:** along the bottom, above the star map's toolbar. While a full-screen panel is open, it starts shrunk to its title line, so it covers less of it. While the box shows, the docked screen and every full-screen panel, including the system panel, get extra space at the bottom equal to the box's current height, full or shrunk. Their last buttons (**Star map**, **Undock**, **Jump to System**, and the last **Sell** row) can then always scroll clear of it.
 
 ### Starting and replaying
