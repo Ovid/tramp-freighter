@@ -56,7 +56,7 @@ The box replaces the briefing that opens after the ship is named. The briefing s
 
 - **Skip tutorial** ends it at once. A notice then says where achievements and settings are and that the tutorial can be replayed from settings. It stays up about as long as the arrival-gift notice (8 seconds).
 - **Next step** moves on without doing the step. It is the way out when a step can't be done, such as buying with a full hold.
-- **The [–] button** shrinks the box to its title line. Shrinking is interface state and isn't saved.
+- **The [–] button** shrinks the box to its title and, before the last step, **Skip tutorial**, so skipping always takes one click. Shrinking is interface state and isn't saved.
 - The last step has a **Done** button in place of the other two.
 
 ### Steps
@@ -98,7 +98,11 @@ Dialogs, narrative events, and notices appear above it. Station panels appear be
 ### Placement
 
 - **Desktop:** it must not cover the button a step asks for, and the right side holds most of them: the station's list of services, and the system panel with **Jump to System** at its foot. So it sits at the bottom center, between the HUD and that side. While a station panel is open in the center, it moves to the bottom left, over the HUD's lower rows, because the steps still ask for the services on the right. If the window is too narrow to clear the panel, it starts shrunk. It is above panels and below dialogs, and must stay clear of the region legend, **Back to station**, and the dev-only gear.
-- **Phone:** along the bottom, above the star map's toolbar. While a full-screen panel is open, it starts shrunk to its title line, so it covers less of it. While the box shows, the docked screen and every full-screen panel, including the system panel, get extra space at the bottom equal to the box's current height, full or shrunk. Their last buttons (**Star map**, **Undock**, **Jump to System**, and the last **Sell** row) can then always scroll clear of it.
+- **Phone:** along the bottom, above the star map's toolbar. While a full-screen panel is open, it starts shrunk, so it covers less of it. While the box shows, the docked screen and every full-screen panel, including the system panel, get extra space at the bottom equal to the box's current height, full or shrunk. Their last buttons (**Star map**, **Undock**, **Jump to System**, and the last **Sell** row) can then always scroll clear of it.
+
+- **Short windows:** in a window 500px high or less, such as a phone on its side, the box starts shrunk. Open, it would leave no room to scroll the buttons it names into view.
+- **Region legend:** at 600px wide or less, the legend is hidden while the box shows, since there is no room for both. The map keeps its tints.
+- **Settings menu:** while open, it and the corner buttons sit above the box and station panels, with or without a tutorial, because the last step asks for the menu and it opens where the box is. The expanded HUD bar still covers them.
 
 ### Starting and replaying
 

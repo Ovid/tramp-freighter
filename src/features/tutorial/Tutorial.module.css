@@ -96,6 +96,24 @@
   font-size: var(--font-size-normal);
 }
 
+/* Skip shares the title's line where it fits, and takes the next where not */
+.shrunk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.shrunk .actions {
+  margin: 0 44px 0 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.shrunk .title {
+  padding-right: 0;
+}
+
 /* 1050px must match STATION_COMPACT_BREAKPOINT_PX. The docked screen has the
    phone's HUD bar here, which opens over the box, and no HUD column. */
 @media (max-width: 1050px) {

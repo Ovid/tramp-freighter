@@ -189,6 +189,7 @@ export function Tutorial({
         styles.tutorial,
         atStation && styles.atStation,
         stationPanelOpen && styles.besidePanel,
+        shrunk && styles.shrunk,
         // A phone's system panel fills the screen, toolbar included
         viewingSystemId === null && styles.onMap,
       ]
@@ -220,12 +221,14 @@ export function Tutorial({
         <span className={styles.progress}>{progress}</span>
       </h2>
       {!shrunk && text}
-      {!shrunk && (
+      {!(shrunk && isLast) && (
         <div className={styles.actions}>
           {/* One element whose label changes, so it keeps focus */}
-          <button className={buttonStyles.stationBtn} onClick={handleNext}>
-            {t(isLast ? 'tutorial.done' : 'tutorial.next')}
-          </button>
+          {!shrunk && (
+            <button className={buttonStyles.stationBtn} onClick={handleNext}>
+              {t(isLast ? 'tutorial.done' : 'tutorial.next')}
+            </button>
+          )}
           {!isLast && (
             <button className={buttonStyles.stationBtn} onClick={handleSkip}>
               {t('tutorial.skip')}

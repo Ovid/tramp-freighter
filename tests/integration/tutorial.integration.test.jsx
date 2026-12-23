@@ -295,10 +295,26 @@ describe('the tutorial box', () => {
     );
     expect(inBox().getByText('1 of 7')).toBeInTheDocument();
     expect(inBox().queryByText(/Every trade starts/)).toBeNull();
-    expect(inBox().getAllByRole('button')).toHaveLength(1);
+    expect(
+      inBox()
+        .getAllByRole('button')
+        .map((button) => button.textContent)
+    ).toEqual(['+', 'Skip tutorial']);
 
     fireEvent.click(inBox().getByRole('button', { name: 'Show the tutorial' }));
     expect(inBox().getByText(/Every trade starts/)).toBeInTheDocument();
+  });
+
+  // The box starts shrunk where there is no room for it
+  it('can be skipped in one press while shrunk, until the last step', async () => {
+    await startGame();
+    fireEvent.click(shrinkButton());
+    goTo('wrap_up');
+    expect(inBox().getAllByRole('button')).toHaveLength(1);
+    goTo('sell');
+    fireEvent.click(inBox().getByRole('button', { name: 'Skip tutorial' }));
+    expect(box()).toBeNull();
+    expect(step()).toBeNull();
   });
 
   // At step 1 the step doesn't change, so nothing else would
