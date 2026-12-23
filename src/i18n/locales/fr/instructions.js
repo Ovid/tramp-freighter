@@ -14,13 +14,15 @@ const FR = {
   'instructions.goal.clearDebtMore':
     'vous réserver plus que vous ne l’imaginez',
   'instructions.goal.cargo':
-    'Votre soute contient 20 unités de céréales : de quoi démarrer, mais les matières premières comme les céréales et le minerai rapportent peu. Le vrai profit se fait sur les produits manufacturés : {electronics}, {parts}, {medicine}. Votre {manifest} vous indique ce que vous transportez.',
+    'Votre soute contient 20 unités de céréales : de quoi démarrer, mais les matières premières comme les céréales et le minerai rapportent peu. Le vrai profit se fait sur les produits manufacturés : {electronics}, {parts}, {medicine}. Certaines marchandises sont réglementées dans certains systèmes, et la douane peut les saisir et vous infliger une amende supérieure à ce que vous possédez : repérez la marque {restricted} avant d’acheter, et consultez le panneau du système avant de sauter. Votre {manifest} vous indique ce que vous transportez.',
   'instructions.goal.electronics': 'électronique',
   'instructions.goal.parts': 'pièces détachées',
   'instructions.goal.medicine': 'médicaments',
   'instructions.navigation.heading': 'Navigation',
   'instructions.navigation.travel':
     'La carte stellaire montre 135 étoiles réelles réparties en 99 systèmes, reliés par des couloirs de trous de ver. Pour voyager, cliquez sur le bouton {systemInfo} du panneau Accès rapide : vous verrez les détails du système, ses trous de ver et la possibilité d’y sauter. Chaque saut consomme du carburant et fait avancer le temps.',
+  'instructions.navigation.buttons':
+    'Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings}.',
   'instructions.ship.heading': 'Votre vaisseau',
   'instructions.ship.defaultName': 'Votre vaisseau',
   'instructions.ship.quirks':
