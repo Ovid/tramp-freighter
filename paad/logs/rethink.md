@@ -1516,3 +1516,16 @@ Guidance for future sessions:
 - When a guard covers a set of screens, check the click that opens the first one. It happens outside the guard.
 - When one panel has a focus problem, press Enter on every panel that shares the focus code before proposing a special case.
 - jsdom event timestamps use Date.now(), not performance.now(). A guard test that doesn't set the timestamp can pass without testing anything.
+
+## 2026-12-23: In-game 3D codebase viewer ("Matrix")
+
+Options: areas of the code on a sphere with drill-down (on the table), every file and import at once, or a flat 2D view.
+
+Verdict: premise false for the goal of judging quality. "The live game has everything this needs" was true of the JavaScript but not of the evidence: no tests, coverage, ADRs, or lint config ship, and neither do the CSS or type files. Also unproven: that a sphere helps people understand code. CodeCity's gains were measured against Eclipse plus Excel, not a 2D view, and a 2D/2.5D/VR study found no real task advantage for 3D. Weak: folders as parts. Only 45.5% of links stay inside a top-level folder and 16.2% inside a second-level one. Lucky: the import graph's size and depth came from a regex script and held exactly under an AST parse.
+
+Guidance for future sessions:
+- When you say "the build has everything", list what the stated goal needs and check each item. Source code alone doesn't show quality.
+- Before you cite a study for a visualization, check its baseline. Beating an IDE and a spreadsheet doesn't show that 3D beats 2D.
+- Before you draw folders as regions, measure how many links stay inside them.
+- Don't call the starmap's scene, star, or lane builders from a second scene. They share module-level state with the live map, which stays mounted.
+- The Vite dev server answers a missing `.map` file with index.html and status 200, so checking `response.ok` isn't enough.

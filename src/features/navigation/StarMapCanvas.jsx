@@ -76,7 +76,10 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {() => void} [onSystemDeselected]
  * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
  * @property {() => void} [onTutorialReplayed]
+ * @property {() => void} [onOpenMatrix]
  * @property {boolean} [hidden] - Covered by the docked screen: not shown, and no frames drawn
+ * @property {boolean} [paused] - Covered by the code viewer: no frames drawn,
+ *   but its controls stay, because focus returns to one of them
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
 /**
@@ -468,7 +471,7 @@ export const StarMapCanvas = forwardRef(
         // every frame, and rAF errors never reach the ErrorBoundary on their own.
         function animate() {
           try {
-            if (propsRef.current.hidden) {
+            if (propsRef.current.hidden || propsRef.current.paused) {
               // Nothing to draw; keep the clock so rotation doesn't leap on return
               lastFrameTime = Date.now() / MS_PER_SECOND;
             } else {
@@ -680,6 +683,7 @@ export const StarMapCanvas = forwardRef(
           onToggleBoundary={handleToggleBoundary}
           onToggleRegions={handleToggleRegions}
           onTutorialReplayed={props.onTutorialReplayed}
+          onOpenMatrix={props.onOpenMatrix}
           overStation={props.hidden}
         />
       </>

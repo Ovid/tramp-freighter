@@ -355,7 +355,9 @@ export function tagProblems(text, read = readOrNull) {
       resolved += 1;
       return;
     }
-    const plan = v[1].match(/^(docs\/plans\/[^#\s]+\.md)#([\w-]+)$/);
+    const plan = v[1].match(
+      /^(docs\/(?:plans|superpowers\/specs)\/[^#\s]+\.md)#([\w-]+)$/
+    );
     if (!plan)
       return problems.push({
         line: n,
@@ -386,6 +388,7 @@ describe('tagProblems', () => {
     'docs/specs/bare/design.md':
       'Property 1: Round trip\n\n1. **Property 2: Bold list** - summary\n',
     'docs/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
+    'docs/superpowers/specs/s.md': '## The rule\n',
     'docs/plans/p.md':
       '# Plan\n## The Rule: Markup\n```bash\n# not a heading\n```\n',
   };

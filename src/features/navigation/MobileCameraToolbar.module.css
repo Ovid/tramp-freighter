@@ -82,6 +82,10 @@
   width: 100%;
 }
 
+.mobile-toolbar-action:disabled {
+  opacity: 0.5;
+}
+
 .mobile-toolbar-action:active {
   color: var(--color-primary);
 }

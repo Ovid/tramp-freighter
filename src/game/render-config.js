@@ -367,3 +367,88 @@ export const JUMP_EFFECTS_CONFIG = {
     [1, 'rgba(0, 0, 0, 1.0)'],
   ],
 };
+
+/**
+ * The code viewer's sphere (src/features/matrix/). Distances are in the star
+ * map's units, and the sphere is about the star map's size, so that the labels
+ * and star sizes made for the map suit it too.
+ */
+export const MATRIX_CONFIG = {
+  radius: 280,
+  goldenRoot: 5, // the golden ratio is (1 + √5) / 2
+  // Stars of regions that aren't open shrink toward the centre by this much
+  recededRadius: 0.45,
+  // A file of this many lines is drawn as large as Sol is on the star map;
+  // others by the square root, so area follows length
+  linesOfSunSize: 500,
+  minStarRadius: 0.15, // about 11 lines, which is shorter than any file here
+  maxStarRadius: 1.8,
+  // Glow included. Smaller than the star map's, which on a phone would draw
+  // most files at one size, and size is how a star shows a file's length.
+  minStarSizePx: 5,
+  dimmed: 0.22, // brightness of a star that isn't part of the current level
+  /** @type {Record<string, number>} */
+  regionColors: {
+    encounters: 0xff6a4a,
+    people: 0xffb060,
+    travel: 0x8fb4ff,
+    trade: 0xffd9a0,
+    language: 0xc79bff,
+    state: 0x9ee6c0,
+    rules: 0xf2f3ff,
+    screens: 0x6fd0f0,
+  },
+  // The two colours of old terminals
+  laneColors: { uses: 0x2bff6a, usedBy: 0xffa630 },
+  laneOpacity: 0.2, // faint, so that the code running along it stands out
+  laneSides: 8,
+  laneMinRadius: 0.6,
+  laneMaxRadius: 3.5,
+  fileLaneRadius: 1,
+  // How far out a beam between regions bends: 1 is a straight line, less
+  // bends it toward the centre, and more bends it out over the stars
+  arcPull: 0.35,
+  arcSegments: 48,
+  // The code that runs along every beam, in the rain's glyphs
+  code: {
+    color: 0x2bff6a, // the rain's green, deeper: these are small and overlap
+    minSize: 11, // glyph height on the thinnest beam
+    maxSize: 20, // and on the thickest
+    fileSize: 13,
+    spacing: 0.72, // from one glyph to the next, as a share of its height
+    // Glyphs are drawn once onto a square sheet
+    sheetColumns: 8,
+    cellPx: 64,
+    fontPx: 46,
+    glowPx: 9, // like the phosphor of an old screen
+    // Units each beam's code starts ahead of the last one's, so that they
+    // don't pulse together
+    stagger: 105,
+  },
+  ringSizePx: 144, // wider than the glow of the largest star
+  ringColor: 0xe9a23b,
+  ringSeconds: 4,
+  travelSeconds: 1.2, // from one level to the next
+  facingOffset: 0.5, // radians; an open file sits this far to one side
+  turnDegPerSec: 2,
+  minDistance: 120,
+  maxDistance: 1600,
+  fitMargin: 1.2, // room kept around the sphere, as a multiple of its radius
+  // More pixels than this cost frames and can't be seen
+  maxPixelRatio: 2,
+  rain: {
+    seconds: 2,
+    fadeSeconds: 0.5, // the last part, when nothing new falls
+    stepSeconds: 0.02,
+    glyphPx: 16,
+    fade: 0.12, // share of each glyph's brightness lost per step
+    color: '#8dffa8',
+    // Half-width katakana
+    firstGlyph: 0xff66,
+    glyphCount: 56,
+    // In heights of the view, over the time that new glyphs fall
+    maxHeadStart: 0.5,
+    minFall: 1.5,
+    maxFall: 2.5,
+  },
+};

@@ -57,8 +57,12 @@ const NOT_SHOWN =
     'AssignmentExpression[left.property.name="font"]',
     'Property[key.name="fontFamily"]',
     'Property[key.name="transform"]',
+    // Source code for the graphics card
+    'Property[key.name=/^(vertexShader|fragmentShader)$/]',
     'ImportDeclaration',
     'ImportExpression',
+    // import.meta.glob takes file patterns
+    'CallExpression[callee.property.name="glob"]',
     'JSXAttribute[name.name="style"]',
   ].join(', ') +
   ') *)' +

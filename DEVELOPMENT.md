@@ -45,6 +45,7 @@ npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
 make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
 # Run a single test file
@@ -361,6 +362,17 @@ A new switch also needs the `SoundSwitch` typedef and `normalise` in `sound-sett
 
 Tests stand in `tests/fake-audio-context.js` for the browser's `AudioContext`. It records what was built, so no test says how anything sounds: listen to a change before calling it done.
 
+### Code viewer
+
+**Enter the Matrix**, in the settings menus, shows the game's own code as a sphere of stars beside a panel of figures. It is a visitor's guide to the project, not a development tool. The design is `docs/superpowers/specs/2026-12-23-matrix-code-viewer-design.md`.
+
+- **The map is made by the build.** `scripts/code-map-plugin.js` serves the module `virtual:code-map`, which `scripts/code-map.js` builds from the files in `src`: overviews, links, tests that import each file, and design decisions. `scripts/code-map-regions.js` puts each file in a region by its path; a new top-level folder in `src` needs a row of its own there, or `tests/unit/code-map.test.js` fails. The dev server builds the map once, so restart it to see changes to files.
+- **Coverage is shown only when it is fresh.** A build reads the coverage report only if `CODE_MAP_COVERAGE=1`, which `make all` and `make deploy` set right after running the whole suite. Every other build, and the dev server, says "Not measured". Don't set it by hand: an old report would pass for a new one.
+- **`make deploy` refuses** uncommitted changes, and a commit that isn't on GitHub (`scripts/check-deployable.sh`), because the viewer links to that commit. It checks again after the build, in case the code changed while the tests ran.
+- **Two parts.** The shell (`MatrixDialog.jsx`, `matrix-navigation.js`, `load-viewer.js`) ships with the game, so keep it small. Everything else in `src/features/matrix/` downloads when the viewer is opened, and each source file when it is read.
+- **Its own scene.** `matrix-scene.js` must not call the star map's scene, star, or lane builders, which share module-level state with the live map. The star map stops drawing while the viewer is open. Closing the viewer releases its WebGL context, because a browser drops the oldest once there are too many.
+- **The panel holds everything the sphere shows,** so the viewer works without WebGL and for screen readers. Anything new goes in the panel first.
+
 ### Styling
 
 Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-styles.md`). Only `css/variables.css` (design tokens) and `css/base.css` (resets and element rules) are global; `tests/unit/css-global-stylesheets.test.js` fails on any other global stylesheet.
@@ -469,6 +481,7 @@ project-root/
 │   │   ├── hud/                  # HUD overlay (resources, ship, quick access)
 │   │   ├── info-broker/          # Intelligence purchase panel
 │   │   ├── instructions/         # In-game help
+│   │   ├── matrix/               # Code viewer (see Code viewer above)
 │   │   ├── missions/             # Mission board and cargo missions
 │   │   ├── narrative/            # Narrative event overlays
 │   │   ├── navigation/           # StarMapCanvas (Three.js), SystemPanel
@@ -534,6 +547,8 @@ project-root/
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
+├── scripts/                      # Build and deploy: the code map, and the deploy check
+│
 ├── css/                          # The only global stylesheets
 │   └── base.css / variables.css  # Resets and element rules / design tokens
 │
@@ -572,7 +587,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `make all` (lint, CSS lints, format, typecheck, build, test with coverage floors, knip, dup) before opening a PR.
+5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, build) before opening a PR.
 
 ## Testing
 
@@ -633,7 +648,7 @@ describe('Karma Clamping Properties', () => {
 Conventions to follow:
 - **Tag the file** with the design text that states its rule, in one of two forms. `tests/unit/source-rule-locks.test.js` fails on a property test whose tag doesn't resolve.
   - Spec form, when a `docs/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
-  - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`.
+  - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`, or the same with `docs/superpowers/specs/`.
   - A new property test needs its design heading first. If no design states the rule, add a short heading stating it to the closest feature design.
 - **Pass `{ numRuns: 100 }`** explicitly to `fc.assert` — CLAUDE.md mandates ≥100 iterations.
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.

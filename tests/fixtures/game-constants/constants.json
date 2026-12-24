@@ -1261,6 +1261,12 @@
     }
   },
   "SOL_SYSTEM_ID": 0,
+  "SOURCE_WIDTH": {
+    "INITIAL": 67,
+    "MIN": 20,
+    "MAX": 80,
+    "STEP": 5
+  },
   "SPECTRAL_COLORS": {
     "O": 10203391,
     "B": 11190271,
@@ -1520,5 +1526,72 @@
     "color": "#e0f0ff",
     "radius": 0.28,
     "spikes": false
-  }
+  },
+  "MATRIX_CONFIG": {
+    "radius": 280,
+    "goldenRoot": 5,
+    "recededRadius": 0.45,
+    "linesOfSunSize": 500,
+    "minStarRadius": 0.15,
+    "minStarSizePx": 5,
+    "maxStarRadius": 1.8,
+    "dimmed": 0.22,
+    "regionColors": {
+      "encounters": 16738890,
+      "people": 16756832,
+      "travel": 9417983,
+      "trade": 16767392,
+      "language": 13081599,
+      "state": 10413760,
+      "rules": 15922175,
+      "screens": 7327984
+    },
+    "laneColors": {
+      "uses": 2883434,
+      "usedBy": 16754224
+    },
+    "laneOpacity": 0.2,
+    "laneSides": 8,
+    "laneMinRadius": 0.6,
+    "laneMaxRadius": 3.5,
+    "fileLaneRadius": 1,
+    "arcPull": 0.35,
+    "arcSegments": 48,
+    "code": {
+      "color": 2883434,
+      "minSize": 11,
+      "maxSize": 20,
+      "fileSize": 13,
+      "spacing": 0.72,
+      "sheetColumns": 8,
+      "cellPx": 64,
+      "fontPx": 46,
+      "glowPx": 9,
+      "stagger": 105
+    },
+    "ringSizePx": 144,
+    "ringColor": 15311419,
+    "ringSeconds": 4,
+    "travelSeconds": 1.2,
+    "facingOffset": 0.5,
+    "turnDegPerSec": 2,
+    "minDistance": 120,
+    "maxDistance": 1600,
+    "fitMargin": 1.2,
+    "maxPixelRatio": 2,
+    "rain": {
+      "seconds": 2,
+      "fadeSeconds": 0.5,
+      "stepSeconds": 0.02,
+      "glyphPx": 16,
+      "fade": 0.12,
+      "color": "#8dffa8",
+      "firstGlyph": 65382,
+      "glyphCount": 56,
+      "maxHeadStart": 0.5,
+      "minFall": 1.5,
+      "maxFall": 2.5
+    }
+  },
+  "WEAK_SPOT_COUNT": 5
 }

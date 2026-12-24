@@ -119,6 +119,14 @@
   color: var(--color-accent);
 }
 
+/* After the hover rule, which it cancels */
+.settings-action-btn:disabled {
+  background-color: transparent;
+  color: var(--color-text);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .settings-star-finder {
   display: flex;
   flex-direction: column;

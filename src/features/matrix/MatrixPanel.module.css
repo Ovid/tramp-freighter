@@ -1,0 +1,140 @@
+/** @fileoverview Look of the code viewer's evidence panel. */
+
+.panel {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.heading {
+  margin: 0 0 var(--grid-gap-medium);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
+}
+
+/* It takes focus only so that the move is announced, not to be operated */
+.heading:focus {
+  outline: none;
+}
+
+.section-title {
+  margin: 36px 0 var(--grid-gap-medium);
+  font-size: var(--font-size-xlarge);
+}
+
+.path {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.overview {
+  margin: var(--grid-gap-medium) 0;
+  white-space: pre-wrap;
+}
+
+.open-source {
+  min-height: 44px;
+  margin-bottom: var(--grid-gap-medium);
+  padding: 0 var(--grid-gap-large);
+  background-color: var(--fill-primary);
+  border: none;
+  border-radius: var(--button-border-radius);
+  color: var(--bg-page);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.open-source:hover {
+  background-color: var(--fill-hover);
+}
+
+.panel > p + p {
+  margin-top: var(--grid-gap-medium);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.7em;
+  border-radius: 50%;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--grid-gap-large);
+  margin: 0 0 20px;
+}
+
+/* A note needs the full width to be readable */
+.figure:has(.note) {
+  grid-column: 1 / -1;
+}
+
+.figure dt {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.figure-value {
+  margin: 0;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.figure-value .note {
+  display: block;
+  font-weight: normal;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--grid-gap-large);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--border-light);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.item:hover {
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  color: var(--color-accent);
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.item > .detail:nth-child(2) {
+  margin-left: auto;
+}

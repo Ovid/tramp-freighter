@@ -14,6 +14,29 @@ const FOCUSABLE_SELECTOR =
 /** @type {Array<{current: HTMLElement | null}>} */
 const trapStack = [];
 
+/** @param {KeyboardEvent} event */
+const dropHeldEnter = (event) => {
+  if (event.key !== 'Enter') return;
+  if (event.type === 'keydown' && event.repeat) event.preventDefault();
+  else stopDroppingHeldEnter();
+};
+
+function stopDroppingHeldEnter() {
+  document.removeEventListener('keydown', dropHeldEnter, true);
+  document.removeEventListener('keyup', dropHeldEnter, true);
+}
+
+/**
+ * A browser presses the focused button again for every repeat of a held
+ * Enter. So when focus moves by itself, the key that moved it would press
+ * whatever has focus now, and a dialog and its opener would take turns. This
+ * drops the repeats until the key comes up or is pressed afresh.
+ */
+function startDroppingHeldEnter() {
+  document.addEventListener('keydown', dropHeldEnter, true);
+  document.addEventListener('keyup', dropHeldEnter, true);
+}
+
 /**
  * Whether `ref`'s trap is the topmost active one, so a dialog listening on
  * the document can ignore keys meant for a dialog stacked over it.
@@ -23,6 +46,19 @@ const trapStack = [];
  */
 export function isTopFocusTrap(ref) {
   return trapStack[trapStack.length - 1] === ref;
+}
+
+/**
+ * Whether `element` may take focus by itself, as something that finishes
+ * loading does. Not while a dialog that it isn't in is on top: the next key
+ * is meant for that one.
+ *
+ * @param {HTMLElement} element
+ * @returns {boolean}
+ */
+export function mayTakeFocus(element) {
+  const top = trapStack[trapStack.length - 1]?.current;
+  return !top || top.contains(element);
 }
 
 /**
@@ -41,6 +77,7 @@ export function useFocusTrap(ref, active = true) {
   useEffect(() => {
     if (!active || !ref.current) return;
 
+    startDroppingHeldEnter();
     const previous = document.activeElement;
     /** @type {HTMLElement | null} */ (
       ref.current.querySelector(FOCUSABLE_SELECTOR)
@@ -99,6 +136,7 @@ export function useFocusTrap(ref, active = true) {
  * @param {Element | null} previous - document.activeElement when it opened
  */
 export function restoreFocus(previous) {
+  startDroppingHeldEnter();
   if (
     (previous instanceof HTMLElement || previous instanceof SVGElement) &&
     previous !== document.body &&

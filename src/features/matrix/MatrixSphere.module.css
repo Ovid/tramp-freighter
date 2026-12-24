@@ -1,0 +1,22 @@
+/** @fileoverview Look of the code sphere's box, and of what replaces it. */
+
+.sphere {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+
+/* Out of the flow, so the canvas never holds the box open as it shrinks */
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.message {
+  margin: 0;
+  padding: var(--panel-padding);
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.6;
+}

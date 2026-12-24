@@ -1,6 +1,9 @@
 .PHONY: all build test balance cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
 
-all: lint format typecheck build cover knip dup ## Lint, format, typecheck, build, test with coverage floors, knip, and dup check
+all: lint format typecheck knip dup ## Lint, format, typecheck, knip, dup check, test with coverage floors, and build
+	@# In this order, so the code viewer shows the figures the tests just measured
+	$(MAKE) cover
+	CODE_MAP_COVERAGE=1 $(MAKE) build
 
 build: ## Build production bundle to dist/
 	VITE_BASE_PATH=$(or $(BASE_PATH),/) npm run build
@@ -47,14 +50,20 @@ typecheck: ## Type-check JS via tsc (jsconfig.json)
 dup: ## Fail on duplicated code above the jscpd threshold
 	npm run dup
 
-deploy: ## Build and deploy to a static site directory
+deploy: ## Test, build and deploy to a static site directory; the commit must be on GitHub
 ifndef DEPLOY_DIR
 	$(error DEPLOY_DIR is required. Usage: make deploy DEPLOY_DIR=/path/to/site BASE_PATH=/url/prefix/)
 endif
 ifndef BASE_PATH
 	$(error BASE_PATH is required. Usage: make deploy DEPLOY_DIR=/path/to/site BASE_PATH=/url/prefix/)
 endif
-	$(MAKE) build BASE_PATH=$(BASE_PATH)
+	@# Checked again at the end: an edit made while the tests ran would be
+	@# published with the old figures and a link to the wrong commit
+	@commit=$$(git rev-parse HEAD) && \
+	bash scripts/check-deployable.sh && \
+	$(MAKE) cover && \
+	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH) && \
+	bash scripts/check-deployable.sh "$$commit"
 	@mkdir -p $(DEPLOY_DIR)
 	cp -r dist/* $(DEPLOY_DIR)/
 	@echo "Deployed to $(DEPLOY_DIR) with base path $(BASE_PATH)"

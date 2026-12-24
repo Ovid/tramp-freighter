@@ -5,10 +5,11 @@
 
 import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { codeMap } from './scripts/code-map-plugin.js';
 import { aliases, css, define } from './shared-config.js';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), codeMap()],
   define,
   css,
   resolve: {

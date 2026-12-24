@@ -276,6 +276,10 @@ background.
 - The reason a save failed validation goes to the console, in English. The title
   screen shows a translated message.
 - The artwork has no readable text. Keep it that way.
+- The code viewer (**Enter the Matrix**, in settings) translates its own text,
+  region names, and region descriptions. What it quotes from the project stays
+  in English and is marked `lang="en"`: file and test names, each file's
+  overview, the source, and the titles of design decisions.
 
 ## 5. Code that depends on the language
 

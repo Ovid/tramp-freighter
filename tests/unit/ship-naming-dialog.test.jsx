@@ -28,6 +28,18 @@ describe('ShipNamingDialog', () => {
     expect(screen.getByText('What will you call her?')).toBeInTheDocument();
   });
 
+  it('waits for a fresh Enter, not one still held from New Game', () => {
+    const onSubmit = vi.fn();
+    render(<ShipNamingDialog onSubmit={onSubmit} />);
+    const field = screen.getByRole('textbox');
+    expect(field).toHaveFocus();
+    fireEvent.keyDown(field, { key: 'Enter', repeat: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.keyUp(field, { key: 'Enter' });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
   // A browser scrolls to the field that takes focus, past the story
   it('opens at the top on a small screen, with the name field focused', () => {
     const focus = vi

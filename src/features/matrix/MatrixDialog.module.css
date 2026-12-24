@@ -1,0 +1,103 @@
+/** @fileoverview Look of the code viewer's dialog shell. */
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--safe-top, 0px) env(safe-area-inset-right)
+    var(--safe-bottom, 0px) env(safe-area-inset-left);
+  background-color: var(--bg-page);
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-medium);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--grid-gap-small);
+  padding: var(--grid-gap-small) var(--grid-gap-large);
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.trail {
+  /* As wide as its text, so a long trail gets a line above the buttons */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.step + .step::before {
+  content: '›' / '';
+  margin: 0 var(--grid-gap-small);
+  color: var(--color-muted);
+}
+
+.step-button {
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.step-button:hover {
+  color: var(--color-accent);
+}
+
+.header-button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--grid-gap-medium);
+  background-color: var(--bg-button);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--button-border-radius);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.header-button:hover {
+  border-color: var(--border-emphasis);
+  color: var(--color-accent);
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.message {
+  max-width: 40rem;
+  margin: 20vh auto 0;
+  padding: 0 var(--panel-padding);
+  text-align: center;
+  line-height: 1.6;
+}

@@ -122,12 +122,12 @@ export function createStarTexture(
 }
 
 /**
- * Draw label text on a canvas sized to fit it.
+ * Draw label text on a canvas sized to fit it. The caller disposes it.
  * @param {string} text - The label text
  * @param {number} fontSize - The font size
  * @returns {THREE.CanvasTexture} The texture; its image is the canvas
  */
-function createLabelTexture(text, fontSize) {
+export function createLabelTexture(text, fontSize) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
@@ -168,12 +168,13 @@ function createLabelTexture(text, fontSize) {
 }
 
 /**
- * Create text sprite for star label.
+ * Create a text sprite, for a star's label or the code viewer's. The caller
+ * disposes its material and texture.
  * @param {string} text - The label text
  * @param {number} fontSize - The font size
  * @returns {THREE.Sprite} The label sprite
  */
-function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
+export function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
     map: createLabelTexture(text, fontSize),
     color: LABEL_CONFIG.untinted,
@@ -313,10 +314,11 @@ export function createStarSystems(scene, starData) {
 }
 
 /**
- * Create a targeting reticle texture with sci-fi HUD aesthetic
+ * Create a targeting reticle texture with sci-fi HUD aesthetic. Each call
+ * makes a new one, which the caller disposes.
  * @returns {THREE.CanvasTexture} The reticle texture
  */
-function createTargetingReticleTexture() {
+export function createTargetingReticleTexture() {
   const canvas = document.createElement('canvas');
   const {
     size,
@@ -449,13 +451,19 @@ export function createSelectionRing() {
 const _starView = new THREE.Vector3();
 
 /**
- * Draw each star at its own size, held on screen between MIN_STAR_SIZE_PX and
+ * Draw each star at its own size, held on screen between a smallest size and
  * its share of MAX_SUN_SIZE_PX.
  * @param {StarObject[]} stars - Array of star objects
  * @param {THREE.PerspectiveCamera} camera - The camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
+ * @param {number} [minSizePx]
  */
-export function updateStarSizes(stars, camera, unitsPerPx) {
+export function updateStarSizes(
+  stars,
+  camera,
+  unitsPerPx,
+  minSizePx = STARMAP_CONFIG.MIN_STAR_SIZE_PX
+) {
   for (const { sprite, position, visualProperties } of stars) {
     // three.js shrinks a sprite by its depth in the view, not its distance.
     // The matrix is the one the last render used: at most a frame stale
@@ -466,7 +474,7 @@ export function updateStarSizes(stars, camera, unitsPerPx) {
     const { radius } = visualProperties;
     const unitsPerPxHere = unitsPerPx * depth;
     const size = Math.max(
-      STARMAP_CONFIG.MIN_STAR_SIZE_PX * unitsPerPxHere,
+      minSizePx * unitsPerPxHere,
       Math.min(
         STARMAP_CONFIG.MAX_SUN_SIZE_PX * radius * unitsPerPxHere,
         VISUAL_CONFIG.starSize * radius
