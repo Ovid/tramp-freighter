@@ -107,7 +107,11 @@ export function Modal({
           {showCloseButton && (
             <button
               className={styles.modalClose}
-              onClick={onClose}
+              onClick={(e) => {
+                // The second click of a double-click lands on whatever a
+                // caller with a queue shows next
+                if (e.detail < 2) onClose();
+              }}
               aria-label={t('components.modal.close')}
             >
               ×

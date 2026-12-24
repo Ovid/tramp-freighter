@@ -3,6 +3,8 @@
  * and the way out.
  */
 
+import { useEffect, useRef } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -98,6 +100,14 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
   const bannedStation = bannedSystem && starName(bannedSystem.id);
 
+  const noticeRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
+  // Runs after the Modal's focus trap has focused the close button, where a
+  // held Enter would dismiss the next notice unread
+  const noticeId = currentNotice?.id;
+  useEffect(() => {
+    if (noticeId !== undefined) noticeRef.current?.focus();
+  }, [noticeId]);
+
   const system = starData.find((s) => s.id === currentSystemId);
 
   if (!system) {
@@ -175,7 +185,9 @@ export function StationMenu({ onOpenPanel, onUndock }) {
             src={getPortraitUrl('icon', 'job_failed')}
             className={portraitStyles.portraitThumb}
           />
-          <p>{currentNotice && jobFailedText(t, currentNotice)}</p>
+          <p ref={noticeRef} tabIndex={-1}>
+            {currentNotice && jobFailedText(t, currentNotice)}
+          </p>
         </div>
         {/* Only a missed deadline's notice carries a fee, though not in an
             older save, and a zero fee isn't worth a line */}

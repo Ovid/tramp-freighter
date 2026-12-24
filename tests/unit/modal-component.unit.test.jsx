@@ -70,6 +70,22 @@ describe('Modal Component', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  // Closing one of several queued notices puts the next under the pointer
+  it('ignores the second click of a double-click on the close button', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen={true} onClose={onClose} title="T">
+        x
+      </Modal>
+    );
+    const close = screen.getByRole('button', { name: /close modal/i });
+
+    fireEvent.click(close, { detail: 1 });
+    fireEvent.click(close, { detail: 2 });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('should not call onClose when modal content is clicked', () => {
     let closeCalled = false;
 

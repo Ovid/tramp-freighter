@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { StationMenu } from '@features/station/StationMenu.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -115,5 +115,38 @@ describe('Job Failed notice for a kidnapped passenger', () => {
       screen.getByText("Alpha Centauri won't offer you work for 30 days.")
     ).toBeInTheDocument();
     expect(screen.queryByText(/in time|cargo was lost/)).toBeNull();
+  });
+});
+
+describe('Several Job Failed notices', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  // An Enter held on the close button would dismiss the next one unread
+  it('opens each with focus on its text, not the close button', () => {
+    const game = createRealGame();
+    for (const [id, name] of [
+      ['taken_001', 'Ada'],
+      ['taken_002', 'Bo'],
+    ]) {
+      game.state.missions.pendingFailureNotices.push({
+        id,
+        type: 'passenger',
+        passenger: { type: 'wealthy', name },
+        requirements: { destination: 7 },
+        kidnapped: true,
+      });
+    }
+    render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    const text = () => screen.getByText(/pirates took your passenger/);
+    expect(text()).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', { name: /close modal/i }));
+
+    expect(game.state.missions.pendingFailureNotices).toHaveLength(1);
+    expect(text()).toHaveFocus();
   });
 });
