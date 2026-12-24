@@ -140,6 +140,7 @@ export function createMatrixScene(
     canvas.removeEventListener('pointermove', handlePointerMove);
     canvas.removeEventListener('pointerleave', handlePointerLeave);
     canvas.removeEventListener('click', handleClick);
+    canvas.removeEventListener('wheel', handleHold);
     canvas.removeEventListener('webglcontextlost', onLost);
     controls?.dispose();
     clearLanes();
@@ -230,10 +231,25 @@ export function createMatrixScene(
   const handlePointerMove = (event) => {
     // With a button down, the visitor is turning the sphere
     hovering = event.buttons === 0;
+    if (
+      !hovering &&
+      isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })
+    ) {
+      handleHold();
+    }
     aimAt(event);
   };
   const handlePointerLeave = () => {
     hovering = false;
+  };
+
+  // Dragging or zooming stops the turning until the next level. It is also
+  // how to stop it for good while reading. Not the controls' own start event:
+  // that comes on any press, so the second half of a double-click would stop
+  // the camera on its way to what the first half opened.
+  const handleHold = () => {
+    turning = false;
+    cameraTravels = false;
   };
 
   /** @param {MouseEvent} event */
@@ -556,13 +572,6 @@ export function createMatrixScene(
       ring.scale.setScalar(MATRIX_CONFIG.ringSizePx * unitsPerPx);
     };
 
-    // Dragging or zooming stops the turning until the next level. It is also
-    // how to stop it for good while reading.
-    const handleHold = () => {
-      turning = false;
-      cameraTravels = false;
-    };
-
     /** @param {Place} place */
     const show = (place) => {
       const sameLevel =
@@ -639,7 +648,6 @@ export function createMatrixScene(
     controls.enableDamping = true;
     controls.dampingFactor = VISUAL_CONFIG.dampingFactor;
     controls.enablePan = false;
-    controls.addEventListener('start', handleHold);
     controls.minDistance = MATRIX_CONFIG.minDistance;
 
     const resize = () => {
@@ -722,6 +730,7 @@ export function createMatrixScene(
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('click', handleClick);
+    canvas.addEventListener('wheel', handleHold, { passive: true });
     canvas.addEventListener('webglcontextlost', onLost);
     container.appendChild(canvas);
     frame = requestAnimationFrame(animate);

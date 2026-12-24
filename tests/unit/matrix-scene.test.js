@@ -117,6 +117,11 @@ const middleOfName = (text) => {
 };
 const send = (type, point) =>
   renderer().domElement.dispatchEvent(new MouseEvent(type, point));
+/** Presses on the canvas, and moves far enough to be turning the sphere. */
+const drag = () => {
+  send('pointerdown', { clientX: 400, clientY: 300 });
+  send('pointermove', { clientX: 440, clientY: 300, buttons: 1 });
+};
 const clickOnName = (text) => {
   const point = middleOfName(text);
   send('pointerdown', point);
@@ -438,8 +443,28 @@ describe('movement on the code sphere', () => {
       .position.clone();
   const fileA = { ...TOP, region: 'trade', file: 'a' };
   const travelFrames = framesIn(MATRIX_CONFIG.travelSeconds);
+  /** Opens a file from the far side of the sphere, and starts on the way. */
+  const setOutForA = () => {
+    create();
+    scene.show(fileA);
+    refresh();
+    const { camera } = drawn();
+    const opposite = starAt('a').negate().setLength(camera.position.length());
+    scene.show(TOP);
+    refresh();
+    reducedMotion = false;
+    camera.position.copy(opposite);
+    scene.show(fileA);
+    refresh(3);
+  };
 
-  it('turns slowly until the visitor takes hold of it', () => {
+  it.each([
+    ['drags', drag],
+    [
+      'zooms',
+      () => renderer().domElement.dispatchEvent(new WheelEvent('wheel')),
+    ],
+  ])('turns slowly until the visitor %s it', (_, hold) => {
     reducedMotion = false;
     create();
     refresh(travelFrames);
@@ -448,9 +473,9 @@ describe('movement on the code sphere', () => {
     expect(eye().distanceTo(start)).toBeGreaterThan(1);
     expect(eye().length()).toBeCloseTo(start.length(), 3);
 
-    const canvas = renderer().domElement;
-    canvas.dispatchEvent(new MouseEvent('pointerdown'));
-    canvas.dispatchEvent(new MouseEvent('pointerup'));
+    hold();
+    send('pointerup', {});
+    refresh(framesIn(20)); // a drag slides to a stop
     const held = eye();
     refresh(10);
     expect(eye().distanceTo(held)).toBeCloseTo(0, 3);
@@ -507,18 +532,27 @@ describe('movement on the code sphere', () => {
   });
 
   it('stops travelling when the visitor takes hold', () => {
-    reducedMotion = false;
-    create();
-    scene.show(fileA);
-    refresh(3);
-    renderer().domElement.dispatchEvent(new MouseEvent('pointerdown'));
+    setOutForA();
+    drag();
+    refresh(framesIn(20)); // a drag slides to a stop
     const held = eye();
     refresh(travelFrames);
     expect(eye().distanceTo(held)).toBeCloseTo(0, 3);
+    expect(eye().angleTo(starAt('a'))).toBeGreaterThan(1);
     // The stars still finish, or the level would stay half built
     expect(starAt('c').length()).toBeCloseTo(
       MATRIX_CONFIG.radius * MATRIX_CONFIG.recededRadius
     );
+  });
+
+  it('finishes the journey through a double-click, whose second press holds still', () => {
+    setOutForA();
+    send('pointerdown', { clientX: 400, clientY: 300 });
+    // A hand is never quite still
+    send('pointermove', { clientX: 401, clientY: 300, buttons: 1 });
+    send('pointerup', { clientX: 401, clientY: 300 });
+    refresh(travelFrames);
+    expect(eye().angleTo(starAt('a'))).toBeLessThan(1);
   });
 
   it('leaves the view alone when the source opens and closes', () => {
