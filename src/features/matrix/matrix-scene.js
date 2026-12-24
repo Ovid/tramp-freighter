@@ -141,6 +141,18 @@ export function createMatrixScene(
     onLost();
   };
 
+  /**
+   * Thrown into React, an error would take the panel down as well.
+   * @param {() => void} work
+   */
+  const orGiveUp = (work) => {
+    try {
+      work();
+    } catch (error) {
+      giveUp(error);
+    }
+  };
+
   const clearLanes = () => {
     for (const { mesh, code } of lanes.splice(0)) {
       scene.remove(mesh);
@@ -795,15 +807,8 @@ export function createMatrixScene(
 
     return {
       /** @param {Place} place */
-      show: (place) => {
-        // Thrown into React, it would take the panel down as well
-        try {
-          show(place);
-        } catch (error) {
-          giveUp(error);
-        }
-      },
-      relabel,
+      show: (place) => orGiveUp(() => show(place)),
+      relabel: () => orGiveUp(relabel),
       // Left for the next frame: a new size blanks the canvas, which would
       // flicker if the page were shown before the sphere is drawn again
       resize: () => {

@@ -551,6 +551,15 @@ describe("the code sphere's size and end", () => {
     expect(console.error).toHaveBeenCalledOnce();
   });
 
+  it('gives way in the same way when the regions cannot be renamed', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    language = 'región';
+    scene.relabel();
+    expect(onLost).toHaveBeenCalledOnce();
+    expect(console.error).toHaveBeenCalledOnce();
+  });
+
   it('frees everything it made, and its WebGL context', () => {
     // The top level's beams are not on the scene once a file is open
     const everything = () =>
