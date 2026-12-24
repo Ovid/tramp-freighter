@@ -114,14 +114,17 @@
   box-sizing: border-box;
 }
 
-.settings-action-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.settings-action-btn:hover:not(:disabled) {
+.settings-action-btn:hover {
   background-color: rgba(var(--chrome-rgb), 0.1);
   color: var(--color-accent);
+}
+
+/* After the hover rule, which it cancels */
+.settings-action-btn:disabled {
+  background-color: transparent;
+  color: var(--color-text);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .settings-star-finder {

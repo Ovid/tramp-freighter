@@ -22,7 +22,7 @@ LOADERS.set('src/features/matrix/source-files.js', () =>
   import('./source-files.js?raw').then((module) => module.default)
 );
 
-/** @param {string} path */
+/** @param {string} path @internal */
 export const hasSource = (path) => LOADERS.has(path);
 
 /**

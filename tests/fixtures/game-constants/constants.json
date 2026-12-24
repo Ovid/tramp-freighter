@@ -1520,5 +1520,58 @@
     "color": "#e0f0ff",
     "radius": 0.28,
     "spikes": false
-  }
+  },
+  "MATRIX_CONFIG": {
+    "radius": 280,
+    "goldenRoot": 5,
+    "recededRadius": 0.45,
+    "linesOfSunSize": 500,
+    "minStarRadius": 0.4,
+    "maxStarRadius": 1.8,
+    "dimmed": 0.22,
+    "regionColors": {
+      "encounters": 16738890,
+      "people": 16756832,
+      "travel": 9417983,
+      "trade": 16767392,
+      "language": 13081599,
+      "state": 10413760,
+      "rules": 15922175,
+      "screens": 7327984
+    },
+    "laneColors": {
+      "regions": 15525331,
+      "uses": 9417983,
+      "usedBy": 15311419
+    },
+    "laneOpacity": 0.4,
+    "laneSides": 6,
+    "laneMinRadius": 0.5,
+    "laneMaxRadius": 4,
+    "fileLaneRadius": 0.7,
+    "ringSizePx": 144,
+    "ringColor": 15311419,
+    "ringSeconds": 4,
+    "travelSeconds": 1.2,
+    "facingOffset": 0.5,
+    "turnDegPerSec": 2,
+    "minDistance": 120,
+    "maxDistance": 1600,
+    "fitMargin": 1.2,
+    "maxPixelRatio": 2,
+    "rain": {
+      "seconds": 2,
+      "fadeSeconds": 0.5,
+      "stepSeconds": 0.02,
+      "glyphPx": 16,
+      "fade": 0.12,
+      "color": "#8dffa8",
+      "firstGlyph": 65382,
+      "glyphCount": 56,
+      "maxHeadStart": 0.5,
+      "minFall": 1.5,
+      "maxFall": 2.5
+    }
+  },
+  "WEAK_SPOT_COUNT": 5
 }
