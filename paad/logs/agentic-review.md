@@ -834,3 +834,13 @@ Changed or merged:
 - **Moved out of scope:** OOSS1. Both specialists anchored it to `src/hooks/useFocusTrap.js:18-22`, which this branch wrote. The fault is in `ShipNamingDialog.jsx:47`, which it didn't touch, and `main` behaves the same.
 - **Fix corrected:** S2 (scale both zoom limits, don't store a ratio), S3 (clear the fade only for names that leave), S8 (a separate test, because the Escape test asserts that the viewer stays open), and OOSS1 (fix the dialog, not the shared guard).
 - **Fix narrowed:** S6 (a lower radius helps only in part on a phone).
+
+## ovid/matrix @ eeed8ae7 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-matrix-2026-12-24-11-09-47-eeed8ae7.md`
+
+Rejected: none. The agents raised one finding, and the verifier kept it.
+
+Changed or merged:
+
+- **Kept in scope:** S1. The branch didn't touch the backlog entry, but its fix in 1c316980 made the entry false.
