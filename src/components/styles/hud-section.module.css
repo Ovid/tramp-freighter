@@ -1,6 +1,7 @@
 /**
- * @fileoverview The labelled rows every HUD block shares. :where() keeps these
- * at zero specificity, so a component's own rule always wins.
+ * @fileoverview The sections and labelled rows most desktop HUD blocks share;
+ * the job list has its own look. :where() keeps these at zero specificity, so
+ * a component's own rule always wins.
  */
 
 :where(.hud-section) {
