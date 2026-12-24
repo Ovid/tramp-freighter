@@ -61,6 +61,8 @@ describe('visiting the code viewer during a game', () => {
   });
 
   afterEach(() => {
+    // Or its delayed save lands in the next test's storage
+    game.flushSave();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
