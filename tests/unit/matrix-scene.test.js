@@ -457,6 +457,37 @@ describe("the code sphere's size and end", () => {
     }
   });
 
+  it.each([
+    ['out', 'maxDistance'],
+    ['in', 'minDistance'],
+  ])(
+    "keeps the visitor's zoom, all the way %s, in a narrower view",
+    (_, limit) => {
+      const { camera } = drawn();
+      camera.position.setLength(MATRIX_CONFIG[limit]);
+      refresh();
+      for (const width of [300, 800]) {
+        size = { width, height: 600 };
+        scene.resize();
+        refresh();
+      }
+      expect(camera.position.length()).toBeCloseTo(MATRIX_CONFIG[limit]);
+      // And from the narrow view, through the wide one, and back
+      size = { width: 300, height: 600 };
+      scene.resize();
+      refresh();
+      camera.position.setLength(MATRIX_CONFIG[limit]);
+      refresh(); // the limit may be elsewhere in this view
+      const narrow = camera.position.length();
+      for (const width of [800, 300]) {
+        size = { width, height: 600 };
+        scene.resize();
+        refresh();
+      }
+      expect(camera.position.length()).toBeCloseTo(narrow);
+    }
+  );
+
   it('shows on a phone which files are longer', () => {
     scene.dispose();
     create({

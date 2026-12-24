@@ -700,7 +700,6 @@ export function createMatrixScene(
     controls.enableDamping = true;
     controls.dampingFactor = VISUAL_CONFIG.dampingFactor;
     controls.enablePan = false;
-    controls.minDistance = MATRIX_CONFIG.minDistance;
 
     const resize = () => {
       viewport.width = container.clientWidth;
@@ -715,12 +714,13 @@ export function createMatrixScene(
       // The narrower side of the view decides how far back the camera sits
       const halfHeight = (camera.fov * THREE.MathUtils.DEG2RAD) / 2;
       const halfWidth = Math.atan(Math.tan(halfHeight) * camera.aspect);
-      const fit =
-        (MATRIX_CONFIG.radius * MATRIX_CONFIG.fitMargin) /
-        Math.sin(Math.min(halfHeight, halfWidth));
-      // A very narrow view has to stand further back than the usual limit
+      const narrower = Math.sin(Math.min(halfHeight, halfWidth));
+      const fit = (MATRIX_CONFIG.radius * MATRIX_CONFIG.fitMargin) / narrower;
+      // The limits move with it, or they would cut off the zoom kept below
       if (controls) {
-        controls.maxDistance = Math.max(MATRIX_CONFIG.maxDistance, fit);
+        const further = Math.sin(halfHeight) / narrower;
+        controls.minDistance = MATRIX_CONFIG.minDistance * further;
+        controls.maxDistance = MATRIX_CONFIG.maxDistance * further;
       }
       // The visitor's own zoom is kept, relative to that
       if (fitDistance === 0) camera.position.setLength(fit);
