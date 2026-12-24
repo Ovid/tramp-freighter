@@ -5,8 +5,10 @@ import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterP
 import { COMBAT_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
-// Fight resolves as return fire and Flee as evasive maneuvers. The config is
-// changed here so text that only happens to match the shipped numbers fails.
+// Fight only opens combat, so its card previews return fire, one of the choices
+// there; Flee resolves as evasive maneuvers. Each card must show that choice's
+// numbers. The config is changed here so text that only happens to match the
+// shipped numbers fails.
 const CHANGED = {
   RETURN_FIRE: {
     SUCCESS_HULL_DAMAGE: 11,
