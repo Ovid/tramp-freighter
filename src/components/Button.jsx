@@ -1,8 +1,6 @@
 /**
- * @fileoverview Reusable Button component.
- *
- * Provides a consistent button interface across the application with
- * support for disabled state and click handlers.
+ * @fileoverview The button on the Pavonis run and epilogue screens. Other
+ * screens style a plain <button>, often with styles/button.module.css.
  *
  * React Migration Spec: Requirements 33.1, 33.4, 33.5
  */
