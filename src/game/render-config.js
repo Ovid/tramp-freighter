@@ -395,12 +395,16 @@ export const MATRIX_CONFIG = {
     rules: 0xf2f3ff,
     screens: 0x6fd0f0,
   },
-  laneColors: { regions: 0xece5d3, uses: 0x8fb4ff, usedBy: 0xe9a23b },
-  laneOpacity: 0.4,
-  laneSides: 6,
-  laneMinRadius: 0.5,
-  laneMaxRadius: 4,
-  fileLaneRadius: 0.7,
+  laneColors: { uses: 0x8fb4ff, usedBy: 0xe9a23b },
+  laneOpacity: 0.6,
+  laneSides: 8,
+  laneMinRadius: 0.6,
+  laneMaxRadius: 3.5,
+  fileLaneRadius: 1,
+  // How far out a beam between regions bends: 1 is a straight line, less
+  // bends it toward the centre, and more bends it out over the stars
+  arcPull: 0.35,
+  arcSegments: 48,
   ringSizePx: 144, // wider than the glow of the largest star
   ringColor: 0xe9a23b,
   ringSeconds: 4,

@@ -29,6 +29,7 @@ import {
   VISUAL_CONFIG,
 } from '@game/render-config.js';
 
+import { createArc, createBeamMaterial } from './matrix-beams.js';
 import { layoutSphere, regionLinks } from './matrix-layout.js';
 
 /** @typedef {import('virtual:code-map').CodeFile} CodeFile */
@@ -176,6 +177,10 @@ export function createMatrixScene(
   }
 
   try {
+    /** @param {string} region */
+    const colorOf = (region) =>
+      MATRIX_CONFIG.regionColors[region] ?? VISUAL_CONFIG.defaultStarColor;
+
     const texture = own(createStarTexture(STAR_TEXTURE_CONFIG.starStops));
     /** @type {Map<string, {bright: THREE.SpriteMaterial, dim: THREE.SpriteMaterial}>} */
     const materials = new Map();
@@ -185,9 +190,7 @@ export function createMatrixScene(
         own(
           new THREE.SpriteMaterial({
             map: texture,
-            color: new THREE.Color(
-              MATRIX_CONFIG.regionColors[id] ?? VISUAL_CONFIG.defaultStarColor
-            ).multiplyScalar(brightness),
+            color: new THREE.Color(colorOf(id)).multiplyScalar(brightness),
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -252,21 +255,30 @@ export function createMatrixScene(
     const laneShape = own(
       new THREE.CylinderGeometry(1, 1, 1, MATRIX_CONFIG.laneSides, 1, true)
     );
-    /** @param {number} color */
-    const laneMaterial = (color) =>
-      own(
-        new THREE.MeshBasicMaterial({
-          color,
-          transparent: true,
-          opacity: MATRIX_CONFIG.laneOpacity,
-          depthWrite: false,
-        })
-      );
     const laneMaterials = {
-      regions: laneMaterial(MATRIX_CONFIG.laneColors.regions),
-      uses: laneMaterial(MATRIX_CONFIG.laneColors.uses),
-      usedBy: laneMaterial(MATRIX_CONFIG.laneColors.usedBy),
+      uses: own(createBeamMaterial(MATRIX_CONFIG.laneColors.uses)),
+      usedBy: own(createBeamMaterial(MATRIX_CONFIG.laneColors.usedBy)),
     };
+
+    const links = regionLinks(map.files);
+    const most = Math.max(...links.map(({ count }) => count));
+    // Regions never move, so these are shaped once
+    const regionBeams = links.flatMap(({ from, to, count }) => {
+      const start = middles.get(from);
+      const end = middles.get(to);
+      if (!start || !end) return [];
+      const radius = THREE.MathUtils.lerp(
+        MATRIX_CONFIG.laneMinRadius,
+        MATRIX_CONFIG.laneMaxRadius,
+        count / most
+      );
+      const mesh = new THREE.Mesh(
+        own(createArc(start.position, end.position, radius)),
+        own(createBeamMaterial(colorOf(from), colorOf(to)))
+      );
+      mesh.userData = { kind: 'lane' };
+      return [mesh];
+    });
 
     // Reused so that placing a lane doesn't allocate
     const direction = new THREE.Vector3();
@@ -299,6 +311,8 @@ export function createMatrixScene(
       if (!star.label) {
         star.label = createLabel(star.text);
         star.label.userData = { kind: 'label', text: star.text };
+        // A region's name carries its colour, as its beams do
+        if (!star.path) star.label.material.color.setHex(colorOf(star.region));
         own(star.label.material);
         if (star.label.material.map) own(star.label.material.map);
         scene.add(star.label);
@@ -428,6 +442,7 @@ export function createMatrixScene(
       // Opening the source changes nothing out here
       if (sameLevel) return;
       for (const { mesh } of lanes.splice(0)) scene.remove(mesh);
+      for (const mesh of regionBeams) scene.remove(mesh);
       for (const { label } of labelled) if (label) label.visible = false;
       labelled.length = 0;
       pinned.length = 0;
@@ -473,21 +488,11 @@ export function createMatrixScene(
         }
         lightStars(new Set(paths));
       } else {
-        const links = regionLinks(map.files);
-        const most = Math.max(...links.map(({ count }) => count));
-        for (const { from, to, count } of links) {
-          addLane(
-            middles.get(from),
-            middles.get(to),
-            laneMaterials.regions,
-            THREE.MathUtils.lerp(
-              MATRIX_CONFIG.laneMinRadius,
-              MATRIX_CONFIG.laneMaxRadius,
-              count / most
-            )
-          );
+        for (const mesh of regionBeams) scene.add(mesh);
+        for (const middle of middles.values()) {
+          addLabel(middle);
+          pinned.push(middle);
         }
-        for (const middle of middles.values()) addLabel(middle);
         pickable.push(...stars.values());
         lightStars(null);
       }

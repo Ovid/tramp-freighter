@@ -143,6 +143,35 @@ describe('the code sphere at each level', () => {
     expect(labels()).toEqual(['region people', 'region state', 'region trade']);
   });
 
+  it('fades each beam from the colour of one region to that of the other', () => {
+    const { trade, state, people } = MATRIX_CONFIG.regionColors;
+    const ends = drawn()
+      .of('lane')
+      .map(({ material: { uniforms } }) =>
+        [uniforms.from.value.getHex(), uniforms.to.value.getHex()].sort()
+      );
+    expect(ends).toHaveLength(2);
+    expect(ends).toContainEqual([trade, state].sort());
+    expect(ends).toContainEqual([trade, people].sort());
+  });
+
+  it('keeps the names of regions on the far side readable', () => {
+    const names = drawn()
+      .of('label')
+      .filter((o) => o.visible);
+    expect(names.map((o) => o.material.opacity)).toEqual([1, 1, 1]);
+  });
+
+  it('uses only shader parts that this version of Three.js has', () => {
+    const [{ material }] = drawn().of('lane');
+    const source = material.vertexShader + material.fragmentShader;
+    const parts = [...source.matchAll(/#include <(\w+)>/g)].map(([, n]) => n);
+    expect(parts).not.toHaveLength(0);
+    expect(Object.keys(THREE.ShaderChunk)).toEqual(
+      expect.arrayContaining(parts)
+    );
+  });
+
   it("opens a star's region from the top", () => {
     clickOn('c');
     expect(onPick).toHaveBeenCalledWith({ type: 'open', region: 'state' });
@@ -262,16 +291,19 @@ describe("the code sphere's size and end", () => {
   });
 
   it('frees everything it made, and its WebGL context', () => {
+    // The top level's beams are not on the scene once a file is open
+    const top = [...drawn().root.children];
     scene.show({ ...TOP, region: 'trade', file: 'a' });
     refresh();
     const { root } = drawn();
     const leaked = new Set();
-    for (const { material, geometry, userData } of root.children) {
+    for (const { material, geometry, userData } of [...top, ...root.children]) {
       leaked.add(material).add(material.map);
       // Three.js shares one geometry between all sprites
       if (userData.kind === 'lane') leaked.add(geometry);
     }
     leaked.delete(null);
+    leaked.delete(undefined); // a beam's material has no map
     for (const thing of leaked) {
       thing.addEventListener('dispose', () => leaked.delete(thing));
     }

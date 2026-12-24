@@ -3,7 +3,7 @@
 .panel {
   box-sizing: border-box;
   height: 100%;
-  padding: var(--panel-padding);
+  padding: 24px;
   overflow-y: auto;
   overflow-wrap: anywhere;
   line-height: 1.5;
@@ -12,6 +12,7 @@
 .heading {
   margin: 0 0 var(--grid-gap-medium);
   font-size: var(--font-size-title);
+  line-height: 1.2;
 }
 
 /* It takes focus only so that the move is announced, not to be operated */
@@ -20,7 +21,7 @@
 }
 
 .section-title {
-  margin: var(--section-gap) 0 var(--grid-gap-small);
+  margin: 36px 0 var(--grid-gap-medium);
   font-size: var(--font-size-xlarge);
 }
 
@@ -52,23 +53,39 @@
   background-color: var(--fill-hover);
 }
 
+.panel > p + p {
+  margin-top: var(--grid-gap-medium);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.7em;
+  border-radius: 50%;
+}
+
 .figures {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--grid-gap-large);
+  margin: 0 0 20px;
 }
 
-.figure {
-  display: flex;
-  gap: var(--grid-gap-large);
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border-primary);
+/* A note needs the full width to be readable */
+.figure:has(.note) {
+  grid-column: 1 / -1;
 }
 
-.figure > * {
-  flex: 1;
+.figure dt {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
 }
 
 .figure-value {
   margin: 0;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
 }
 
 .note {
@@ -78,6 +95,7 @@
 
 .figure-value .note {
   display: block;
+  font-weight: normal;
 }
 
 .list {

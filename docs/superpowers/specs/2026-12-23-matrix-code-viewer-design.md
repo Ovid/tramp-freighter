@@ -65,7 +65,7 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 | Level | Sphere | Panel |
 |---|---|---|
-| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One lane per linked pair of regions, thicker for more links | Headline figures, weak spots, design decisions, and the list of regions |
+| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
 | Region | That region's files spread over the sphere; the rest recede | What the region does, and its files, largest first |
 | File | Lanes to the files it uses and the files that use it, wherever they are | Overview, figures, both lists of links, and the tests that import it |
 | Source | As for the file | The whole file, as text |

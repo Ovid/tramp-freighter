@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import codeMap from 'virtual:code-map';
 
 import { MatrixDialog } from '../../src/features/matrix/MatrixDialog.jsx';
+import { MATRIX_CONFIG } from '../../src/game/render-config.js';
 import { TOP } from '../../src/features/matrix/matrix-navigation.js';
 import { MatrixPanel } from '../../src/features/matrix/MatrixPanel.jsx';
 
@@ -57,15 +58,26 @@ const itemsUnder = (heading, role = 'button') =>
   within(screen.getByRole('region', { name: heading }))
     .queryAllByRole(role)
     .map((item) => item.textContent);
+const rgb = (hex) => `rgb(${hex >> 16}, ${(hex >> 8) & 255}, ${hex & 255})`;
 const figure = (term) => screen.getByText(term).nextElementSibling;
 
 describe('the figures for the whole codebase', () => {
+  it('explains the beams, and gives each region the colour it has on the sphere', () => {
+    show(mapOf([file('a.js'), file('b.js', { region: 'state' })]));
+    expect(screen.getByText(/beams aren't wormholes/)).toBeInTheDocument();
+    const regions = screen.getByRole('region', { name: 'Regions' });
+    const swatches = [...regions.querySelectorAll('[data-swatch]')];
+    expect(swatches.map((s) => s.style.backgroundColor)).toEqual(
+      ['trade', 'state'].map((id) => rgb(MATRIX_CONFIG.regionColors[id]))
+    );
+  });
+
   it('says coverage was not measured, rather than showing a number', () => {
     show(mapOf([file('a.js')]));
     expect(figure('Statement coverage')).toHaveTextContent(/^Not measured/);
     expect(
       screen.getByRole('region', { name: 'Least covered files' })
-    ).toHaveTextContent('Coverage was not measured');
+    ).toHaveTextContent("Coverage wasn't measured");
   });
 
   it('says how many files a partly measured figure leaves out', () => {
@@ -86,7 +98,7 @@ describe('the figures for the whole codebase', () => {
   it('says that a file no test imports may still be tested', () => {
     show(mapOf([file('a.js')]));
     expect(figure('Files no test imports directly')).toHaveTextContent(
-      /^1.*does not mean untested/
+      /^1.*doesn't mean they're untested/
     );
   });
 
@@ -129,7 +141,7 @@ describe('the figures for the whole codebase', () => {
         .getAllByRole('link')
         .map((a) => a.getAttribute('href'))
     ).toEqual(['https://example.com/backlog', 'https://example.com/reviews']);
-    expect(issues).toHaveTextContent(/unchecked and may be out of date/);
+    expect(issues).toHaveTextContent(/Nobody has checked these.*out of date/);
     expect(screen.getByText(/make cover/)).toBeInTheDocument();
   });
 });
@@ -179,7 +191,9 @@ describe('a file', () => {
     );
     expect(
       screen.getByRole('region', { name: 'Tests that import it' })
-    ).toHaveTextContent(/No test imports it directly.*not mean untested/);
+    ).toHaveTextContent(
+      /No test imports this file directly.*doesn't mean it's untested/
+    );
   });
 });
 

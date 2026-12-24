@@ -1540,15 +1540,16 @@
       "screens": 7327984
     },
     "laneColors": {
-      "regions": 15525331,
       "uses": 9417983,
       "usedBy": 15311419
     },
-    "laneOpacity": 0.4,
-    "laneSides": 6,
-    "laneMinRadius": 0.5,
-    "laneMaxRadius": 4,
-    "fileLaneRadius": 0.7,
+    "laneOpacity": 0.6,
+    "laneSides": 8,
+    "laneMinRadius": 0.6,
+    "laneMaxRadius": 3.5,
+    "fileLaneRadius": 1,
+    "arcPull": 0.35,
+    "arcSegments": 48,
     "ringSizePx": 144,
     "ringColor": 15311419,
     "ringSeconds": 4,

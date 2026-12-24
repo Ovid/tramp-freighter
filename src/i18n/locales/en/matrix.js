@@ -20,9 +20,11 @@ export default {
   'matrix.region.screens.name': 'Screens and controls',
   'matrix.top.heading': "This game's own code",
   'matrix.top.intro':
-    'Everything you are playing, as a map. Pick a region to see its files, and a file to see what it does, what it links to, and how well it is tested.',
+    "This is the code behind the game you're playing. Every star is a file, and the longer the file, the bigger the star. Pick a region to see its files, then pick a file to see what it does, what it depends on, and how well it's tested. Or how badly.",
+  'matrix.top.beams':
+    "The beams aren't wormholes. They show which regions rely on each other, and the thicker the beam, the more links there are between their files.",
   'matrix.top.source':
-    "These are the project's own figures, measured when this version was built. Run “make cover” in a copy of the code to reproduce the coverage and the test results.",
+    "These are the project's own figures, so you shouldn't have to take them on faith. They were measured when this version was built. Run “make cover” in a copy of the code and you can check the coverage and the test results yourself.",
   'matrix.figures': 'Figures',
   'matrix.figure.files': 'Code files',
   'matrix.figure.testFiles': 'Test files',
@@ -30,7 +32,7 @@ export default {
   'matrix.figure.decisions': 'Recorded design decisions',
   'matrix.figure.untested': 'Files no test imports directly',
   'matrix.figure.untestedNote':
-    'This does not mean untested: many are tested through the files that use them.',
+    "That doesn't mean they're untested. Many are tested through the files that use them.",
   'matrix.figure.lines': 'Lines',
   'matrix.figure.notMeasured': 'Not measured',
   'matrix.figure.notMeasuredBuild': 'Not measured in this build',
@@ -40,37 +42,39 @@ export default {
   'matrix.lines': '{count, plural, one {# line} other {# lines}}',
   'matrix.fileCount': '{count, plural, one {# file} other {# files}}',
   'matrix.weak.leastCovered': 'Least covered files',
-  'matrix.weak.notMeasured': 'Coverage was not measured in this build.',
+  'matrix.weak.notMeasured':
+    "Coverage wasn't measured in this build, so there's nothing honest to show here.",
   'matrix.weak.largest': 'Largest files',
   'matrix.regions': 'Regions',
   'matrix.decisions': 'Design decisions',
   'matrix.issues': 'Known issues',
   'matrix.issues.backlog': 'Main backlog',
   'matrix.issues.reviews': 'Findings left by code reviews',
-  'matrix.issues.reviewsNote': 'These are unchecked and may be out of date.',
+  'matrix.issues.reviewsNote':
+    'Nobody has checked these. Some may be wrong, and others may be out of date.',
   'matrix.region.files': 'Files',
   'matrix.file.uses': 'Uses',
   'matrix.file.usedBy': 'Used by',
   'matrix.file.noLinks': 'No files in the game.',
   'matrix.file.tests': 'Tests that import it',
   'matrix.file.noTests':
-    'No test imports it directly. That does not mean untested: tests can reach it through the files that use it.',
+    "No test imports this file directly. That doesn't mean it's untested, because tests can still reach it through the files that use it.",
   'matrix.region.encounters.about':
-    'Pirates, customs inspections, breakdowns, and distress calls: when they happen, what you can do, and what it costs.',
+    'Pirates, customs inspections, breakdowns, and distress calls. This code decides when they happen, what you can do about them, and what it costs you.',
   'matrix.region.people.about':
-    'The people you meet, what they say and offer, the jobs you take, and the stories that run through the game.',
+    'The people you meet, what they say and offer, and the jobs you take. The stories that run through the game are here, too.',
   'matrix.region.travel.about':
-    'The stars, the wormholes between them, the 3D map, and the jumps you make on it.',
+    'The stars, the wormholes between them, the 3D map, and what happens when you jump.',
   'matrix.region.trade.about':
-    'Buying and selling, cargo, money and debt, and everything about your ship: fuel, repairs, and upgrades.',
+    "Buying, selling, cargo, and that debt you're trying to pay off. Your ship is here, too: fuel, repairs, and upgrades.",
   'matrix.region.language.about':
-    'Showing the game in English, French, or Spanish, and making its sounds.',
+    'This is how the game speaks English, French, and Spanish. It also makes all of the sounds.',
   'matrix.region.state.about':
-    'What the game remembers about you, and how it saves, loads, and repairs that.',
+    'Everything the game remembers about you, along with the code that saves it, loads it, and repairs it when something goes wrong.',
   'matrix.region.rules.about':
-    'Small tools and rules that the rest of the game shares, such as repeatable randomness and the calendar.',
+    'Small tools and rules that the rest of the game leans on, such as the calendar and randomness that can be repeated exactly.',
   'matrix.region.screens.about':
-    'The title screen, the panels and buttons, and the code that puts the right screen in front of you.',
+    'The title screen, the panels, and the buttons, along with the code that decides which screen you should be looking at.',
   'matrix.source.open': 'Read the source',
   'matrix.source.loading': 'Loading the file...',
   'matrix.source.failed':

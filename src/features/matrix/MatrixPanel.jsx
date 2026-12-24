@@ -5,7 +5,9 @@
  */
 
 import { useId, useLayoutEffect, useRef } from 'react';
+import { Color } from 'three';
 
+import { MATRIX_CONFIG } from '@game/render-config.js';
 import { useT } from '@hooks/useLocale.js';
 
 import { WEAK_SPOT_COUNT } from '@components/ui-config.js';
@@ -19,12 +21,29 @@ import styles from './MatrixPanel.module.css';
 /** @typedef {(move: import('./matrix-navigation.js').Move) => void} OnMove */
 /** @typedef {(paths: string[]) => CodeFile[]} FilesAt */
 
-/** @param {{title: string, children: React.ReactNode}} props */
-function Section({ title, children }) {
+/**
+ * The colour something has on the sphere. Decoration: the words beside it say
+ * what it is.
+ * @param {{color: number | undefined}} props
+ */
+function Swatch({ color }) {
+  if (color === undefined) return null;
+  return (
+    <span
+      className={styles.swatch}
+      data-swatch
+      style={{ backgroundColor: new Color(color).getStyle() }}
+    />
+  );
+}
+
+/** @param {{title: string, color?: number, children: React.ReactNode}} props */
+function Section({ title, color, children }) {
   const id = useId();
   return (
     <section aria-labelledby={id}>
       <h3 id={id} className={styles.sectionTitle}>
+        <Swatch color={color} />
         {title}
       </h3>
       {children}
@@ -115,6 +134,7 @@ function Overall({ map, onMove }) {
   return (
     <>
       <p>{t('matrix.top.intro')}</p>
+      <p>{t('matrix.top.beams')}</p>
       <Section title={t('matrix.figures')}>
         <dl className={styles.figures}>
           <Figure term={t('matrix.figure.files')}>
@@ -155,7 +175,10 @@ function Overall({ map, onMove }) {
                 className={styles.item}
                 onClick={() => onMove({ type: 'open', region: id })}
               >
-                <span>{t(regionKey(id))}</span>{' '}
+                <span>
+                  <Swatch color={MATRIX_CONFIG.regionColors[id]} />
+                  {t(regionKey(id))}
+                </span>{' '}
                 <span className={styles.detail}>
                   {t('matrix.fileCount', { count: files.length })}
                 </span>
@@ -269,8 +292,18 @@ function File({ file, map, filesAt, onMove }) {
             : t('common.percent', { value: file.coverage })}
         </Figure>
       </dl>
-      <Section title={t('matrix.file.uses')}>{linked(file.uses)}</Section>
-      <Section title={t('matrix.file.usedBy')}>{linked(file.usedBy)}</Section>
+      <Section
+        title={t('matrix.file.uses')}
+        color={MATRIX_CONFIG.laneColors.uses}
+      >
+        {linked(file.uses)}
+      </Section>
+      <Section
+        title={t('matrix.file.usedBy')}
+        color={MATRIX_CONFIG.laneColors.usedBy}
+      >
+        {linked(file.usedBy)}
+      </Section>
       <Section title={t('matrix.file.tests')}>
         {file.tests.length === 0 ? (
           <p>{t('matrix.file.noTests')}</p>
