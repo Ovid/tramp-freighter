@@ -1,6 +1,7 @@
 /**
  * @fileoverview Works out what the inspection panel previews: the restricted
- * goods aboard, and the reputation and debt each choice could cost.
+ * goods aboard, how cooperating would change reputation, and the debt each
+ * choice could add. The panel works out the other reputation changes itself.
  */
 
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
