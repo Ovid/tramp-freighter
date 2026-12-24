@@ -164,10 +164,14 @@ export class DebtManager extends BaseManager {
   applyInterest() {
     const finance = this.getFinance();
     const debt = this.getDebt();
-
-    if (debt === 0) return;
-
     const daysElapsed = this.capabilities.getDaysElapsed();
+
+    // Otherwise debt taken on later is charged a full period on its first day
+    if (debt === 0) {
+      finance.lastInterestDay = daysElapsed;
+      return;
+    }
+
     const daysSinceLast = daysElapsed - finance.lastInterestDay;
     if (daysSinceLast < COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS) return;
 

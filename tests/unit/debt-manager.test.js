@@ -453,6 +453,22 @@ describe('Cole Debt System', () => {
         expect(gsm.state.player.debt).toBe(0);
       });
 
+      it('gives new debt a full period after a time without debt', () => {
+        gsm.state.player.debt = 0;
+        gsm.state.player.finance.lastInterestDay = 0;
+        gsm.state.player.daysElapsed = 100;
+        debtManager.applyInterest();
+
+        debtManager.updateDebt(2000);
+        gsm.state.player.daysElapsed = 129;
+        debtManager.applyInterest();
+        expect(gsm.state.player.debt).toBe(2000);
+
+        gsm.state.player.daysElapsed = 130;
+        debtManager.applyInterest();
+        expect(gsm.state.player.debt).toBe(2060);
+      });
+
       it('rounds interest up with Math.ceil', () => {
         gsm.state.player.debt = 150;
         gsm.state.player.finance.lastInterestDay = 0;
