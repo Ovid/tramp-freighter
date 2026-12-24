@@ -89,6 +89,7 @@ describe('the selectors', () => {
     ['a re-export', "export { a } from './Panel.jsx';"],
     ['an import', "import a from './Panel.jsx';"],
     ['a dynamic import', "const a = () => import('./locales/es/index.js');"],
+    ['a file pattern', "const a = import.meta.glob('/src/**/*.{js,jsx}');"],
     ['a CSS width', 'const a = (p) => <i style={{ width: `${p}%` }} />;'],
     ['an asset path', "const a = { art: 'keyart/epilogue_good' };"],
     ['an asset path in a template', 'const a = (id) => `npc/${id}`;'],

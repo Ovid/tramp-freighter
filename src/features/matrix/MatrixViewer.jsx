@@ -5,6 +5,7 @@
 import codeMap from 'virtual:code-map';
 
 import { MatrixPanel } from './MatrixPanel.jsx';
+import { SourceView } from './SourceView.jsx';
 
 const byPath = new Map(codeMap.files.map((file) => [file.path, file]));
 
@@ -17,6 +18,8 @@ export const labelOf = (path) => byPath.get(path)?.label ?? path;
  * @param {(move: import('./matrix-navigation.js').Move) => void} props.onMove
  */
 export function MatrixViewer({ place, onMove }) {
+  const file = place.file ? byPath.get(place.file) : undefined;
+  if (place.source && file) return <SourceView file={file} />;
   return (
     <MatrixPanel
       key={place.file ?? place.region ?? 'top'}

@@ -74,5 +74,9 @@ const FR = {
     'De petits outils et des règles que partage le reste du jeu, comme le hasard reproductible et le calendrier.',
   'matrix.region.screens.about':
     'L’écran-titre, les panneaux et les boutons, et le code qui vous présente le bon écran.',
+  'matrix.source.open': 'Lire le code source',
+  'matrix.source.loading': 'Chargement du fichier…',
+  'matrix.source.failed':
+    'Impossible de télécharger ce fichier. Vérifiez votre connexion, remontez d’un niveau et rouvrez-le.',
 };
 export default FR;

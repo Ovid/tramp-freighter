@@ -73,5 +73,9 @@ const ES = {
     'Pequeñas herramientas y reglas que comparte el resto del juego, como el azar repetible y el calendario.',
   'matrix.region.screens.about':
     'La pantalla de título, los paneles y botones, y el código que te muestra la pantalla correcta.',
+  'matrix.source.open': 'Leer el código fuente',
+  'matrix.source.loading': 'Cargando el archivo…',
+  'matrix.source.failed':
+    'No se pudo descargar este archivo. Revisa tu conexión, sube un nivel y ábrelo otra vez.',
 };
 export default ES;

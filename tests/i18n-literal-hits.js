@@ -59,6 +59,8 @@ const NOT_SHOWN =
     'Property[key.name="transform"]',
     'ImportDeclaration',
     'ImportExpression',
+    // import.meta.glob takes file patterns
+    'CallExpression[callee.property.name="glob"]',
     'JSXAttribute[name.name="style"]',
   ].join(', ') +
   ') *)' +

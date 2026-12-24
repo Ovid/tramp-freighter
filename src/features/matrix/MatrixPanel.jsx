@@ -261,6 +261,12 @@ function File({ file, map, filesAt, onMove }) {
       <p lang="en" className={styles.overview}>
         {file.overview}
       </p>
+      <button
+        className={styles.openSource}
+        onClick={() => onMove({ type: 'openSource' })}
+      >
+        {t('matrix.source.open')}
+      </button>
       <dl className={styles.figures}>
         <Figure term={t('matrix.figure.lines')}>
           {t('matrix.number', { value: file.lines })}

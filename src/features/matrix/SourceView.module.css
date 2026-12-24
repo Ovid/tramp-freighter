@@ -1,0 +1,40 @@
+/** @fileoverview Look of the code viewer's source text. */
+
+.source {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--panel-padding);
+}
+
+.heading {
+  margin: 0 0 var(--grid-gap-medium);
+  font-size: var(--font-size-title);
+  overflow-wrap: anywhere;
+}
+
+/* It takes focus only so that the move is announced, not to be operated */
+.heading:focus {
+  outline: none;
+}
+
+.text {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--section-padding);
+  overflow: auto;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--section-border-radius);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.text:focus-visible {
+  outline: 2px solid var(--border-emphasis);
+  outline-offset: 2px;
+}

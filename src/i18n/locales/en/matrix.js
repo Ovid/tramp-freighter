@@ -71,4 +71,8 @@ export default {
     'Small tools and rules that the rest of the game shares, such as repeatable randomness and the calendar.',
   'matrix.region.screens.about':
     'The title screen, the panels and buttons, and the code that puts the right screen in front of you.',
+  'matrix.source.open': 'Read the source',
+  'matrix.source.loading': 'Loading the file...',
+  'matrix.source.failed':
+    'This file could not be downloaded. Check your connection, then go up and open it again.',
 };

@@ -34,6 +34,22 @@
   white-space: pre-wrap;
 }
 
+.open-source {
+  min-height: 44px;
+  padding: 0 var(--grid-gap-large);
+  background-color: var(--fill-primary);
+  border: none;
+  border-radius: var(--button-border-radius);
+  color: var(--bg-page);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.open-source:hover {
+  background-color: var(--fill-hover);
+}
+
 .figures {
   margin: 0;
 }
