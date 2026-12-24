@@ -17,12 +17,14 @@ import {
 } from '@game/engine/starmap-math.js';
 import {
   createLabel,
+  createLabelTexture,
   createStarTexture,
   createTargetingReticleTexture,
   updateLabels,
   updateStarSizes,
 } from '@game/engine/stars.js';
 import {
+  LABEL_CONFIG,
   MATRIX_CONFIG,
   STAR_TEXTURE_CONFIG,
   STARMAP_CONFIG,
@@ -484,6 +486,20 @@ export function createMatrixScene(
       labelled.push(star);
     };
 
+    /** Only regions have names that are translated. */
+    const relabel = () => {
+      for (const [id, middle] of middles) {
+        const text = regionName(id);
+        if (text === middle.text) continue;
+        middle.text = text;
+        if (!middle.label) continue;
+        const { material, userData } = middle.label;
+        material.map?.dispose();
+        material.map = own(createLabelTexture(text, LABEL_CONFIG.maxFontSize));
+        userData.text = text;
+      }
+    };
+
     /** Sends every file where this level wants it. @param {string | null} region */
     const placeStars = (region) => {
       const open = layoutSphere(
@@ -707,7 +723,12 @@ export function createMatrixScene(
       move(seconds);
       controls?.update();
       camera.updateMatrixWorld();
-      updateStarSizes(allStars, camera, unitsPerPx);
+      updateStarSizes(
+        allStars,
+        camera,
+        unitsPerPx,
+        MATRIX_CONFIG.minStarSizePx
+      );
       updateLabels(
         asMapStars(labelled),
         camera,
@@ -764,6 +785,7 @@ export function createMatrixScene(
           giveUp(error);
         }
       },
+      relabel,
       // Left for the next frame: a new size blanks the canvas, which would
       // flicker if the page were shown before the sphere is drawn again
       resize: () => {

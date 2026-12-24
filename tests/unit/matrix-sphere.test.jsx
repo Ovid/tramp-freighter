@@ -2,6 +2,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { setLocale } from '@i18n/index.js';
+
 import { TOP } from '../../src/features/matrix/matrix-navigation.js';
 import { MatrixSphere } from '../../src/features/matrix/MatrixSphere.jsx';
 
@@ -69,6 +71,20 @@ describe('the sphere in the page', () => {
     unmount();
     expect(forceContextLoss).toHaveBeenCalledOnce();
     expect(resized).toBeNull();
+  });
+
+  it('names the regions again when a language arrives late', async () => {
+    show();
+    const { forceContextLoss, render: draw } = renderer();
+    const names = () =>
+      draw.mock.lastCall?.[0].children
+        .filter(({ userData }) => userData.kind === 'label')
+        .map(({ userData }) => userData.text);
+    await waitFor(() => expect(names()).toEqual(['Trade and ship']));
+    await act(async () => setLocale('es'));
+    expect(names()).toEqual(['Comercio y nave']);
+    expect(THREE.WebGLRenderer).toHaveBeenCalledOnce();
+    expect(forceContextLoss).not.toHaveBeenCalled();
   });
 
   it('follows the size of its box', async () => {

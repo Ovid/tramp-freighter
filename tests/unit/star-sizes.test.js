@@ -28,6 +28,15 @@ describe('updateStarSizes', () => {
     expect(star.sprite.scale.y).toBe(star.sprite.scale.x);
   });
 
+  it('takes a smaller limit from a caller that has one', () => {
+    const z = 1500;
+    const star = starAt('T8', -z);
+    updateStarSizes([star], camera, unitsPerPx, 5);
+    const px = star.sprite.scale.x / (unitsPerPx * z);
+    expect(px).toBeLessThan(STARMAP_CONFIG.MIN_STAR_SIZE_PX);
+    expect(px).toBeGreaterThanOrEqual(5);
+  });
+
   it('leaves a star that is big enough at its own size, after a zoom too', () => {
     const star = starAt('M5', -1900);
     updateStarSizes([star], camera, unitsPerPx);

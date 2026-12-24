@@ -383,6 +383,9 @@ export const MATRIX_CONFIG = {
   linesOfSunSize: 500,
   minStarRadius: 0.4,
   maxStarRadius: 1.8,
+  // Glow included. Smaller than the star map's, which on a phone would draw
+  // most files at one size, and size is how a star shows a file's length.
+  minStarSizePx: 5,
   dimmed: 0.22, // brightness of a star that isn't part of the current level
   /** @type {Record<string, number>} */
   regionColors: {

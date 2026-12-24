@@ -69,6 +69,11 @@ export function MatrixSphere({ map, place, onMove }) {
     sceneRef.current?.show(place);
   }, [place]);
 
+  // A language chosen in settings can finish downloading after this opens
+  useEffect(() => {
+    sceneRef.current?.relabel();
+  }, [t]);
+
   return failed ? (
     <p className={styles.message} data-sphere-failed>
       {t('matrix.sphere.failed')}

@@ -61,6 +61,7 @@ let onPick;
 let onLost;
 let scene;
 let reducedMotion;
+let language;
 let now;
 
 const renderer = () => THREE.WebGLRenderer.mock.results.at(-1).value;
@@ -131,7 +132,7 @@ const clickOnName = (text) => {
 const create = (shownMap = map) => {
   scene = createMatrixScene(container, {
     map: shownMap,
-    regionName: (id) => `region ${id}`,
+    regionName: (id) => `${language} ${id}`,
     isReducedMotion: () => reducedMotion,
     onPick,
     onLost,
@@ -141,7 +142,9 @@ const create = (shownMap = map) => {
 };
 
 beforeEach(() => {
+  THREE.WebGLRenderer.mockClear();
   reducedMotion = true;
+  language = 'region';
   now = 0;
   frames = [];
   size = { width: 800, height: 600 };
@@ -367,6 +370,25 @@ describe('the code sphere at each level', () => {
     expect(onPick).toHaveBeenCalledOnce();
   });
 
+  it('names the regions again after a switch of language, wherever it happens', () => {
+    const old = drawn().of('label');
+    const freed = old.map(({ material }) => {
+      const onDispose = vi.fn();
+      material.map.addEventListener('dispose', onDispose);
+      return onDispose;
+    });
+    language = 'región';
+    scene.show({ ...TOP, region: 'trade' });
+    scene.relabel();
+    refresh();
+    expect(labels()).toEqual(['a', 'b']);
+    scene.show(TOP);
+    refresh();
+    expect(labels()).toEqual(['región people', 'región state', 'región trade']);
+    for (const onDispose of freed) expect(onDispose).toHaveBeenCalledOnce();
+    expect(THREE.WebGLRenderer).toHaveBeenCalledOnce();
+  });
+
   it('makes nothing new from one frame to the next', () => {
     const before = drawn().root.children.length;
     const labelTexture = drawn().of('label')[0].material.map;
@@ -409,6 +431,26 @@ describe("the code sphere's size and end", () => {
       refresh();
       expect(farthest()).toBeLessThan(1);
     }
+  });
+
+  it('shows on a phone which files are longer', () => {
+    scene.dispose();
+    create({
+      files: [100, 400].map((lines) => ({
+        ...file(`${lines}`, 'trade'),
+        lines,
+      })),
+      regions: [{ id: 'trade', files: ['100', '400'] }],
+    });
+    size = { width: 390, height: 300 };
+    scene.resize();
+    refresh();
+    const widthOf = (path) =>
+      drawn()
+        .of('star')
+        .find((o) => o.userData.path === path).scale.x;
+    // Area follows length, so four times the lines is twice the width
+    expect(widthOf('400') / widthOf('100')).toBeCloseTo(2);
   });
 
   it('changes size only as it draws, so that dragging never shows a blank', () => {
