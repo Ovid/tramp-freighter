@@ -713,3 +713,9 @@ Possible fix: dispose the clone in `deselectStar` before restoring the original.
 ## ADR 0015 says the source maps publish the dev-admin panel, but they don't
 
 Found during the same rethink (2026-12-23). Production builds drop `DevAdminPanel.jsx` and `panelPreviewData.js`, because `App.jsx` renders the panel only in development, so neither file is in the maps. The decision still stands; only the statement in its Context section is wrong.
+
+## A held Enter on New Game skips the ship-naming dialog
+
+Found during the second review of `ovid/matrix` (2026-12-24; id `8ef1a0b5` in `paad/code-reviews/backlog.md`), and reproduced on `main`. The name field in `ShipNamingDialog.jsx` submits on any Enter, including the repeats of a held key. If Enter is still down after New Game, or after OK on the confirmation, the first repeat submits the empty name. The player misses the story and gets the ship name "Serendipity", which can't be changed later.
+
+Possible fix: ignore Enter when `e.repeat` is true in the dialog's `handleKeyDown`.

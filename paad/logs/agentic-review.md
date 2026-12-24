@@ -818,3 +818,19 @@ Changed or merged:
 - **Split and merged:** Spec Compliance B F5 (88) went into OOSA1 and OOSA2, with Spec Compliance A F1 (88) and F2 (82).
 - **Fix corrected:** I1 (hold on a real drag or the wheel; ignoring presses just after a move would also ignore real drags), I2 (compare only with a star directly under the pointer), S1 (add a test, don't delete the row), S2 (correct the spec, don't split the download), S10 (catch inside `show`), S11 (keep the wait after a click that opens something), and S13 (don't rebuild the scene).
 - **Fix extended:** S9 (mock `console.error` in the test), S15 (update the panel test), and S18 (add a glossary row).
+
+## ovid/matrix @ 1c316980 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-matrix-2026-12-24-10-46-30-1c316980.md`
+
+Rejected:
+
+- **Language (es) F2 (60)**, `matrix.up`, `src/i18n/locales/es/matrix.js:7`. Claim: "Subir" on a button reads as "Upload", so it should be "Subir un nivel". Rejected because the current translation is also correct: "subir" means to go up, there is nothing to upload in the viewer, and `matrix.source.failed` uses the same verb. The longer label is a preference.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (76) and Concurrency A F1 (66) gave S1.
+- **Merged:** Error Handling B F1 (82) and Contract B F1 (85) gave OOSS1.
+- **Moved out of scope:** OOSS1. Both specialists anchored it to `src/hooks/useFocusTrap.js:18-22`, which this branch wrote. The fault is in `ShipNamingDialog.jsx:47`, which it didn't touch, and `main` behaves the same.
+- **Fix corrected:** S2 (scale both zoom limits, don't store a ratio), S3 (clear the fade only for names that leave), S8 (a separate test, because the Escape test asserts that the viewer stays open), and OOSS1 (fix the dialog, not the shared guard).
+- **Fix narrowed:** S6 (a lower radius helps only in part on a phone).
