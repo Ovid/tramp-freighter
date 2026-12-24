@@ -626,8 +626,8 @@ export interface IntelligenceListing {
 }
 
 /**
- * Save data as read from storage: any field may be missing, and the validator
- * treats a null section the same as a missing one.
+ * Save data as read from storage: any field may be missing or null. The validator
+ * accepts null for some sections and refuses it for others (save-structure.js).
  */
 export type DeepPartial<T> = T extends (infer U)[]
   ? DeepPartial<U>[]

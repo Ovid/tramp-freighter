@@ -80,24 +80,6 @@ Compute the preview from the condition NavigationSystem.applyJumpDegradation wou
 - **Last seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
 - **Severity:** Suggestion
 
-## `528e6668` — The DeepPartial doc says the validator treats a null section as missing
-- **File (at first sighting):** `src/game/state/game-state.d.ts:629`
-- **Symbol:** `DeepPartial`
-- **Bug class:** Contract
-- **Description:**
-```text
-The comment says the validator treats a null section the same as a missing one. findStructureProblem refuses null for npcs, player.factions, world.dangerFlags, ship.quirks, ship.upgrades, ship.hiddenCargo, and world.activeEvents. The comment at the top of save-migrations.js says the opposite and is right. A migration that leaves one of these null gets the whole save refused.
-```
-- **Suggested fix:**
-```text
-Say: "Save data as read from storage: any field may be missing or null. The validator accepts null for some sections and refuses it for others (save-structure.js)."
-```
-- **Confidence:** Medium
-- **Found by:** Security (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Severity:** Suggestion
-
 ## `b9f8880a` — ADR 0013 says only abandoning a job costs a fee, but a missed deadline does too
 - **File (at first sighting):** `paad/adrs/0013-failed-job-bans-the-giving-board.md:1`
 - **Symbol:** `<file-scope>`

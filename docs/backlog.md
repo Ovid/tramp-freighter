@@ -836,12 +836,6 @@ Found by the agentic review of ovid/comments (2026-12-24), backlog id `d86a97ca`
 
 Possible fix: work out the preview from the condition `applyJumpDegradation` would leave.
 
-## The `DeepPartial` comment says a null save section counts as missing
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `528e6668`, by reading. The comment in `src/game/state/game-state.d.ts` is wrong for `npcs`, `player.factions`, `world.dangerFlags`, `ship.quirks`, `ship.upgrades`, `ship.hiddenCargo`, and `world.activeEvents`: `findStructureProblem` refuses the whole save if one of them is null. The comment in `save-migrations.js` is right.
-
-Possible fix: say that the validator accepts null for some sections and refuses it for others, and point to `save-structure.js`.
-
 ## ADR 0013 says only abandoning a job costs a fee, but a missed deadline does too
 
 Found by the agentic review of ovid/comments (2026-12-24), backlog id `b9f8880a`. Commit 2600e2d5 made `checkMissionDeadlines` charge the fee on purpose, and `docs/plans/2026-12-05-job-abandon-penalty-design.md` records it, but the ADR still says otherwise.
