@@ -793,3 +793,28 @@ Changed or merged:
 - **Kept in scope:** S2, S3, S5, and S6 repeat text already on main. They stay in scope because the branch made each one the file's official overview.
 - **Fix corrected:** S3 (two other endgame screens use plain buttons) and S4 (cooperating can also raise standing).
 - **Fix reworded:** S1, S2, S5, S6, and S7. S1 also corrects the older comment in the same file.
+
+## ovid/matrix @ 4ae690ae — 2026-12-24
+
+Report: `paad/code-reviews/ovid-matrix-2026-12-24-10-09-22-4ae690ae.md`
+
+Rejected:
+
+- **Contract & Integration B F3 (62)**, `tests/unit/i18n-catalogs.test.js:51`. Claim: `matrix.region.` skips the unused-key check on the strength of a test that doesn't exist. Rejected because all 8 region ids match the catalogs today, and a missing test is not a bug. It is also partly wrong: "moving through the real map" in `matrix-panel.test.jsx` draws every region's name through `t()`, which throws on a missing key. Only the `about` texts of regions it doesn't open are unchecked.
+- **Spec Compliance B F6 (65)**, `src/features/matrix/load-viewer.js:8-48`. Claim: replacing dead stylesheet links is an addition nobody asked for. Rejected because the plan promises that reopening after a failed download starts a new attempt, and Vite never asks again for a stylesheet that failed. It touches only same-origin links with no readable rules.
+- **Language (fr) F2 (62)**, `matrix.region.screens.about`, `src/i18n/locales/fr/matrix.js:78`. Claim: "L’écran-titre" should be "L’écran titre", as in `endgame.js:120`. Rejected because both spellings are correct French for the same term.
+
+Rejected in part (the rest of the finding is in the report):
+
+- **Error Handling & Edge Cases B F2** and **Logic & Correctness B F2**, `scripts/code-map-regions.js`. Claim: a new manager landing in "Game state and saves" is a misfiling. Rejected because the spec wants each folder to have a default region. Only a new top-level folder is a problem. See S1.
+
+Changed or merged:
+
+- **Merged:** Logic B F2 (85), Error Handling B F2 (80), Contract B F1 (88), and Spec Compliance B F3 (78) gave S1.
+- **Merged:** Error Handling A F3 (62), Error Handling B F1 (70), and Concurrency A F2 (72) gave S6.
+- **Merged:** Logic B F4 (62) and Contract B F2 (68) gave S11.
+- **Merged:** Logic A F3 (60) and Contract A F2 (60) gave S17.
+- **Merged:** Spec Compliance A F3 (72) and Spec Compliance B F4 (66) gave S8.
+- **Split and merged:** Spec Compliance B F5 (88) went into OOSA1 and OOSA2, with Spec Compliance A F1 (88) and F2 (82).
+- **Fix corrected:** I1 (hold on a real drag or the wheel; ignoring presses just after a move would also ignore real drags), I2 (compare only with a star directly under the pointer), S1 (add a test, don't delete the row), S2 (correct the spec, don't split the download), S10 (catch inside `show`), S11 (keep the wait after a click that opens something), and S13 (don't rebuild the scene).
+- **Fix extended:** S9 (mock `console.error` in the test), S15 (update the panel test), and S18 (add a glossary row).
