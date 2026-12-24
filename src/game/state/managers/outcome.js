@@ -310,7 +310,8 @@ export class OutcomeManager extends BaseManager {
       const coleJob = caps.failKidnappedPassengerJob(
         costs.kidnappedPassengerId
       );
-      if (coleJob) failedJobs.push(coleJob);
+      // Copied, because the list a cargo loss returned is read-only
+      if (coleJob) failedJobs = [...failedJobs, coleJob];
 
       const { KIDNAP_FACTION_PENALTY, KIDNAP_KARMA_PENALTY } =
         PIRATE_CREDIT_DEMAND_CONFIG;

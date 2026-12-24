@@ -141,6 +141,24 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     );
   });
 
+  it('reports a kidnapped Cole passenger when the same outcome takes the cargo', () => {
+    const template = COLE_FAVOR_MISSIONS.find((m) => m.passenger);
+    game.state.missions.active.push({
+      ...template,
+      id: 'cole_job',
+      templateId: template.id,
+      requirements: { destination: 1, deadline: 999 },
+    });
+
+    const { failedJobs } = game.applyEncounterOutcome({
+      costs: { cargoLoss: true, kidnappedPassengerId: 'cole_job' },
+    });
+
+    expect(failedJobs).toEqual([
+      expect.objectContaining({ templateId: template.id, kidnapped: true }),
+    ]);
+  });
+
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {
     game.updateCargo([
       {
