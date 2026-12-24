@@ -697,7 +697,8 @@ export class MissionManager extends BaseManager {
 
   /**
    * Fails the job of a passenger pirates took, without the contract fee, or
-   * does nothing if no active job has this id.
+   * does nothing if no active job has this id. Queues a failure notice only
+   * when a job board closed, because the encounter's outcome tells the rest.
    *
    * @param {string} missionId
    * @returns {import('@game/state/game-state').FailedJob|null} A favor of
@@ -718,7 +719,15 @@ export class MissionManager extends BaseManager {
             ),
           }
         : null;
-    this.failMission(mission, 'passenger_kidnapped');
+    const bannedFrom = this.failMission(mission, 'passenger_kidnapped');
+    if (bannedFrom !== null) {
+      missions.pendingFailureNotices.push({
+        id: mission.id,
+        ...missionTextFields(mission),
+        bannedFrom,
+        kidnapped: true,
+      });
+    }
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
     return coleJob;

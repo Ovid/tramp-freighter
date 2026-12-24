@@ -132,3 +132,38 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     expect(gsm.state.missions.pendingFailureNotices[0].bannedFrom).toBe(1);
   });
 });
+
+describe('failKidnappedPassengerJob: pendingFailureNotices', () => {
+  const kidnap = (overrides) => {
+    const gsm = createTestGame();
+    acceptJob(gsm, {
+      id: 'taken_mission',
+      type: 'passenger',
+      passenger: { type: 'wealthy', name: 'Ada', satisfaction: 50 },
+      giverSystem: 1,
+      requirements: { destination: 4, deadline: 20 },
+      rewards: { credits: 200 },
+      penalties: {},
+      ...overrides,
+    });
+    gsm.failKidnappedPassengerJob('taken_mission');
+    return gsm.state.missions.pendingFailureNotices;
+  };
+
+  it('names the giving station whose board the kidnapping closed', () => {
+    expect(kidnap()).toEqual([
+      expect.objectContaining({
+        id: 'taken_mission',
+        bannedFrom: 1,
+        kidnapped: true,
+      }),
+    ]);
+  });
+
+  // The encounter's outcome already said the passenger was taken
+  it('queues nothing when no board closed', () => {
+    expect(kidnap({ source: 'cole', templateId: 'cole_passenger' })).toEqual(
+      []
+    );
+  });
+});

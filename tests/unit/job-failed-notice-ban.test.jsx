@@ -88,3 +88,32 @@ describe('Job Failed notice for lost cargo', () => {
     expect(screen.queryByText(/in time|deadline/)).toBeNull();
   });
 });
+
+describe('Job Failed notice for a kidnapped passenger', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('says pirates took the passenger, and which board closed', () => {
+    const game = createRealGame();
+    game.state.missions.pendingFailureNotices.push({
+      id: 'taken_001',
+      type: 'passenger',
+      passenger: { type: 'wealthy', name: 'Ada' },
+      requirements: { destination: 7 },
+      bannedFrom: 1,
+      kidnapped: true,
+    });
+    render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(
+      screen.getByText(/ — pirates took your passenger\.$/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Alpha Centauri won't offer you work for 30 days.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/in time|cargo was lost/)).toBeNull();
+  });
+});

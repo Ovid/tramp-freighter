@@ -338,6 +338,8 @@ export interface MissionState {
       fee?: number;
       /** The job failed because its cargo was lost, not because time ran out */
       cargoLost?: boolean;
+      /** The job failed because pirates took its passenger */
+      kidnapped?: boolean;
     }
   >;
   /** System ID -> day its job board opens again after a failed job */

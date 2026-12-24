@@ -83,6 +83,8 @@ export class OutcomeManager extends BaseManager {
    * - cargoUnitsLost leaves out confiscated cargo.
    * - failedJobs are the jobs that failed because their cargo was lost, and a
    *   favor of Cole's whose passenger was kidnapped.
+   * - a job board that a failure closed is not returned; a queued failure
+   *   notice reports it.
    * - favorRefusal is why taking Cole's favor was refused, null when it wasn't.
    * - salvageMessages covers salvage that did not fit in the hold.
    *

@@ -812,9 +812,3 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
-
-## A kidnapping closes a job board without telling the player
-
-Found by the second agentic review of ovid/comments (2026-12-24), backlog id `d0a11d47`, at `src/game/state/managers/mission.js`. The method drops the `bannedFrom` that `failMission` returns and queues no `pendingFailureNotices` entry; the missed-deadline and lost-cargo paths both queue one. Reproduced: `boardBans` was `{0: 30}` and the notices were empty. The player loses the board for 30 days and learns it only by opening it. ADR 0013 makes the ban deliberate, but says nothing about keeping it silent.
-
-Possible fix: Queue `{id, ...missionTextFields(mission), bannedFrom, kidnapped: true}`, add `kidnapped` to the notice type in `game-state.d.ts`, and give `StationMenu.jsx:166` its own message in en, es, and fr. The two existing messages, late and cargo lost, would both be wrong. Decide it together with the entry "A job lost with its cargo is reported twice".

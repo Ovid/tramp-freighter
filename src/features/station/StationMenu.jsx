@@ -63,6 +63,20 @@ const SERVICES = [
 ];
 
 /**
+ * @param {ReturnType<typeof useT>} t
+ * @param {import('@game/state/game-state').MissionState['pendingFailureNotices'][number]} notice
+ */
+function jobFailedText(t, notice) {
+  const { title } = missionText(notice);
+  if (notice.cargoLost) return t('station.jobFailed.cargoLost', { title });
+  if (notice.kidnapped) return t('station.jobFailed.kidnapped', { title });
+  return t('station.jobFailed.late', {
+    title,
+    destination: starName(notice.requirements.destination),
+  });
+}
+
+/**
  * Throws if the current system isn't in the star data. Also shows the notices of
  * failed jobs, one at a time, and closing one dismisses it from the game.
  *
@@ -161,22 +175,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
             src={getPortraitUrl('icon', 'job_failed')}
             className={portraitStyles.portraitThumb}
           />
-          <p>
-            {currentNotice &&
-              (currentNotice.cargoLost
-                ? t('station.jobFailed.cargoLost', {
-                    title: missionText(currentNotice).title,
-                  })
-                : t('station.jobFailed.late', {
-                    title: missionText(currentNotice).title,
-                    destination: starName(
-                      currentNotice.requirements.destination
-                    ),
-                  }))}
-          </p>
+          <p>{currentNotice && jobFailedText(t, currentNotice)}</p>
         </div>
-        {/* A notice of lost cargo, or from an older save, carries no fee, and
-            a zero fee isn't worth a line */}
+        {/* Only a missed deadline's notice carries a fee, though not in an
+            older save, and a zero fee isn't worth a line */}
         {currentNotice?.fee ? (
           <p>
             {t('station.jobFailed.fee', {
