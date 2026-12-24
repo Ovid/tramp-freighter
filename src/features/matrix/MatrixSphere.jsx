@@ -49,8 +49,9 @@ export function MatrixSphere({ map, place, onMove }) {
         onPick: (move) => latest.current.onMove(move),
         onLost: giveUp,
       });
-    } catch {
-      // Three.js has logged why
+    } catch (error) {
+      // Three.js logs a missing WebGL, but nothing would log a bug of ours
+      console.error('The code sphere could not start:', error);
       giveUp();
       return;
     }

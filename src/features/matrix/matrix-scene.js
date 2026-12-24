@@ -126,6 +126,12 @@ export function createMatrixScene(
     };
   };
 
+  /** @param {unknown} error */
+  const giveUp = (error) => {
+    console.error('The code sphere stopped:', error);
+    onLost();
+  };
+
   const clearLanes = () => {
     for (const { mesh, code } of lanes.splice(0)) {
       scene.remove(mesh);
@@ -729,8 +735,7 @@ export function createMatrixScene(
       try {
         draw(seconds);
       } catch (error) {
-        console.error('The code sphere stopped:', error);
-        onLost();
+        giveUp(error);
         return;
       }
       frame = requestAnimationFrame(animate);
@@ -750,7 +755,15 @@ export function createMatrixScene(
     frame = requestAnimationFrame(animate);
 
     return {
-      show,
+      /** @param {Place} place */
+      show: (place) => {
+        // Thrown into React, it would take the panel down as well
+        try {
+          show(place);
+        } catch (error) {
+          giveUp(error);
+        }
+      },
       // Left for the next frame: a new size blanks the canvas, which would
       // flicker if the page were shown before the sphere is drawn again
       resize: () => {

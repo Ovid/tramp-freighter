@@ -80,12 +80,15 @@ describe('the sphere in the page', () => {
     );
   });
 
-  it('shows a message when there is no WebGL', () => {
+  it('shows a message when there is no WebGL, and logs why', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reason = new Error('Error creating WebGL context.');
     THREE.WebGLRenderer.mockImplementationOnce(() => {
-      throw new Error('Error creating WebGL context.');
+      throw reason;
     });
     show();
     expect(screen.getByText(/can't be drawn/)).toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledWith(expect.any(String), reason);
   });
 
   it('shows the message, and lets go, when the context is dropped', () => {

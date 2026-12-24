@@ -446,6 +446,14 @@ describe("the code sphere's size and end", () => {
     expect(frames).toHaveLength(0);
   });
 
+  it('gives way, rather than taking the viewer down, when a level fails', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    scene.show({ ...TOP, region: 'trade' }); // its names can't be drawn
+    expect(onLost).toHaveBeenCalledOnce();
+    expect(console.error).toHaveBeenCalledOnce();
+  });
+
   it('frees everything it made, and its WebGL context', () => {
     // The top level's beams are not on the scene once a file is open
     const everything = () =>
