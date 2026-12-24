@@ -1,7 +1,7 @@
 /**
- * @fileoverview Every NPC's dialogue tree by NPC id, and the start-up check
- * that the trees are well formed. How a conversation runs is in
- * game-dialogue.js.
+ * @fileoverview Every NPC's dialogue tree by NPC id, and the check, run when a
+ * new game is created, that the trees are well formed. How a conversation runs
+ * is in game-dialogue.js.
  */
 
 /** @internal */
@@ -58,8 +58,9 @@ export const ALL_DIALOGUE_TREES = {
 };
 
 /**
- * Checks the constants the trees need, then every tree. Run it at start-up, so
- * a malformed tree stops the game rather than a conversation.
+ * Checks the constants the trees need, then every tree. Run when a new game is
+ * created, so a malformed tree stops that rather than a conversation; loading a
+ * save doesn't run it.
  *
  * @throws {Error} On the first one that is invalid, naming its NPC
  */

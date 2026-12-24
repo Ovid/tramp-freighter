@@ -214,7 +214,8 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
-   * Throws for a choice not in ENGINE_FAILURE_CHOICES.
+   * Throws for any choice but 'emergency_restart', 'call_for_help', or
+   * 'jury_rig'; resolveMechanicalFailure has already handled 'lucky'.
    *
    * @param {string|null} choice
    * @param {number} rng - From 0 to 1
