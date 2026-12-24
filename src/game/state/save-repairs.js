@@ -352,24 +352,14 @@ export function addStateDefaults(state, systemData, repairs) {
     state.preferences.tutorialStep = null;
   }
 
-  state.player.finance ??= createDefaultFinance(state.player.daysElapsed);
-
-  if (
-    state.player.finance &&
-    state.player.finance.lastBorrowDay === undefined
-  ) {
-    state.player.finance.lastBorrowDay = null;
-  }
-
-  // A save that had already cleared its debt was paid the bonus then, so it
-  // must not get it again
-  if (
-    state.player.finance &&
-    typeof state.player.finance.debtClearedBonusGiven !== 'boolean'
-  ) {
-    state.player.finance.debtClearedBonusGiven =
-      state.player.debt === 0 && (state.player.finance.totalRepaid ?? 0) > 0;
-  }
+  state.player.finance = {
+    ...createDefaultFinance(state.player.daysElapsed),
+    // A save that had already cleared its debt was paid the bonus then, so it
+    // must not get it again
+    debtClearedBonusGiven:
+      state.player.debt === 0 && (state.player.finance?.totalRepaid ?? 0) > 0,
+    ...state.player.finance,
+  };
 
   return /** @type {GameState} */ (state);
 }

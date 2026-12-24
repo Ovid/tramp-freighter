@@ -5,6 +5,7 @@ import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { SAVE_KEY } from '@game/save-format.js';
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 // Pins what a current-version save that lacks one defaulted field loads as,
@@ -54,6 +55,7 @@ const FIELD_DEFAULTS = [
   ['player.karma', 0],
   ['player.factions', ALL_FACTIONS_INITIAL],
   ['player.finance.lastBorrowDay', null],
+  ['player.finance.lienRate', COLE_DEBT_CONFIG.STARTING_LIEN_RATE],
   ['player.pendingArrival', false],
 ];
 
