@@ -5,11 +5,6 @@
  * speech style, and is located at a specific station in a specific star system.
  * This data drives the relationship and dialogue systems.
  *
- * Usage:
- * - Import individual NPCs: `import { WEI_CHEN } from './npc-data.js'`
- * - Import all NPCs: `import { ALL_NPCS } from './npc-data.js'`
- * - Validate NPC definitions: `validateNPCDefinition(npcObject)`
- *
  * @module NPCData
  */
 

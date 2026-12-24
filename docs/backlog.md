@@ -703,9 +703,3 @@ Possible fix: focus the text on the first step too, and wrap the panel in the en
 Found during the same rethink (2026-12-23). `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
 
 Possible fix: focus the new panel's title whenever the encounter's phase changes or an outcome appears, as is done when an encounter opens.
-
-## The dialogue engine's overview documents calls that would throw
-
-Found in a review of the file overviews (2026-12-24; `9b72cf89` in `paad/code-reviews/backlog.md`). The `@fileoverview` of `src/game/game-dialogue.js` gives `showDialogue(npcId, nodeId)` and `selectChoice(npcId, choice)`. Both also need `game` as their third argument and read it at once. The overview also lists the file's contents over 27 lines, which `CLAUDE.md` now forbids, and the planned code viewer would show it to players.
-
-Possible fix: "Runs NPC conversations: works out what an NPC says and which replies the player may choose, and applies the reply chosen. DialogueManager holds the current conversation."

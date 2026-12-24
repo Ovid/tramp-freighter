@@ -1,13 +1,6 @@
 /**
  * @fileoverview Holds the current conversation, and passes the player's
  * choices to the dialogue engine.
- *
- * Responsibilities:
- * - Maintain current dialogue state (NPC, node, active status)
- * - Start and manage dialogue sessions
- * - Process dialogue choice selections
- * - Emit dialogue state change events
- * - Coordinate with dialogue engine for conversation flow
  */
 
 import { EVENT_NAMES } from '@game/event-names.js';
