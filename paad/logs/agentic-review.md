@@ -885,3 +885,26 @@ Changed or merged:
 - **Merged, then split:** Logic A F1 (82), Logic B F2 (80), Contract A F1 (88), Spec Compliance A F1 (80), and Spec Compliance B F1 (76) gave S1, OOSS1, and OOSS2. Cole's jobs never close a board, so the two losses hit different jobs and can be fixed separately.
 - **Split:** Logic B F1 into S3 and OOSS4, Concurrency B F1 into S4 and OOSS5, and Spec Compliance A F3 into S7 and OOSS6. The part this branch wrote is in scope; the older part is not.
 - **Fix corrected:** S3 (goes by the entry's age, not a visit), S4 (reworded), S5 (last clause dropped), OOSS1 (its own field and message), OOSS2 (names the flag and message the notice needs), OOSS3 (says what the change does to a debt re-borrowed inside a period), and OOSS6 (adds systems with no entry or only orbited).
+
+## ovid/comments @ d2d8504d — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-34-52-d2d8504d.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Error Handling & Edge Cases A F1 (75)**, `src/game/state/managers/debt.js:169-173`. Claim: resetting the interest day in `borrow` when debt was 0 would also fix it. Rejected because clearing the debt and borrowing again on the same day would restart the period with no day passing, and debt from fines and station fees would be missed.
+- **Contract & Integration A F1 (64)**, `src/game/state/managers/debt.js:169-173`, and **Concurrency & State A F1 (72)**, `:170-173`. Claim: starting the period in `updateDebt` when debt goes from 0 to above 0 would also work. Rejected for the same same-day loophole.
+- **Logic & Correctness B F2 (64)**, `src/game/state/managers/debt.js:171-174`, and **Spec Compliance A F1 (70)**, `:169-173`. Claim: accepting the one-time charge is also reasonable. Not adopted, because the repair is one statement and broke no related test.
+- **Logic & Correctness A F2 (72) and Contract & Integration A F2 (80)**, `src/game/state/managers/outcome.js:21-22`. Claim: reword the sentence to list the three exceptions. Rejected because the comment beside the wiring already says it, and the comment rules want a fact in one place.
+- **Concurrency & State B F1 (72)**, `src/features/station/StationMenu.jsx:164-170`. Claim: probably out of scope. Rejected because the branch adds a kind of notice to the queue, so a kidnapping plus a missed deadline now loses one where `main` queued only one.
+- **Spec Compliance A F2 (64)**, `docs/plans/2026-12-01-npc-services.md:1394`. Claim: date the whole change 2026-12-24. Rejected because the checkpoint half changed on 2026-12-14.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (80), Logic B F2 (64), Error Handling A F1 (75), Contract A F1 (64), Concurrency A F1 (72), Security A F1 (78), and Spec Compliance A F1 (70) gave S1.
+- **Merged:** Logic B F1 (78) and Concurrency A F2 (66) gave S2.
+- **Merged:** Logic A F2 (72) and Contract A F2 (80) gave OOSS1.
+- **Disagreement settled:** Spec Compliance B called the plan line a dated plan and not a finding; Spec Compliance A reported it. Kept as S6, because the repo amends such documents and the line records a decision the branch reversed.
+- **Moved in scope:** S4 and S6. The branch touched neither line, but it made both worse.
+- **Fix corrected:** S2 (adds the field's doc in `game-state.d.ts`), S5 (reworded), S6 (gives both dates), and OOSS1 (delete, don't reword).
+- **Class kept:** S1 also came from the Security lens. It gives an attacker nothing, so it stays Logic.

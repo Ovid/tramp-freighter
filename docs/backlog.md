@@ -812,3 +812,15 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## `OutcomeCapabilities` says every mutator goes through the coordinator facade, but three don't
+
+Found in the review of ovid/comments at d2d8504d (2026-12-24; `aefd929b` in `paad/code-reviews/backlog.md`). The typedef's doc in `src/game/state/managers/outcome.js` says every mutator routes through the `GameCoordinator` facade. `updateFuel`, `updateCredits`, and `updateDebt` don't: the facade's copies throw outside a dev build, as the comment beside the wiring in `game-coordinator.js` says. Changing the wiring to match the typedef would make outcomes throw partway through in production.
+
+Possible fix: delete the sentence from the typedef, because the comment beside the wiring already states the rule and its exception.
+
+## Two entries in this file are already fixed
+
+Found in the review of ovid/comments at d2d8504d (2026-12-24; `1e03d60d` in `paad/code-reviews/backlog.md`). 636bec1a prefixed both keys named in "Numeric React keys can collide in App's `<main>`". The entry on the event bus skipping a subscriber says the text in `event-system.js` points to `constants.js`, but its warning names `event-names.js`.
+
+Possible fix: delete the keys entry, and the paragraph of the event bus entry that begins "The same file's comment and warning text".
