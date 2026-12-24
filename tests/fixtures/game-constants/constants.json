@@ -1532,7 +1532,7 @@
     "goldenRoot": 5,
     "recededRadius": 0.45,
     "linesOfSunSize": 500,
-    "minStarRadius": 0.4,
+    "minStarRadius": 0.15,
     "minStarSizePx": 5,
     "maxStarRadius": 1.8,
     "dimmed": 0.22,

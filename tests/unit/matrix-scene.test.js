@@ -488,16 +488,17 @@ describe("the code sphere's size and end", () => {
     }
   );
 
-  it('shows on a phone which files are longer', () => {
+  it.each([
+    ['on a phone', [100, 400], { width: 390, height: 300 }],
+    ['among short ones', [20, 80], { width: 1600, height: 1200 }],
+  ])('shows %s which files are longer', (_, lengths, view) => {
     scene.dispose();
+    const [short, long] = lengths.map(String);
     create({
-      files: [100, 400].map((lines) => ({
-        ...file(`${lines}`, 'trade'),
-        lines,
-      })),
-      regions: [{ id: 'trade', files: ['100', '400'] }],
+      files: lengths.map((lines) => ({ ...file(`${lines}`, 'trade'), lines })),
+      regions: [{ id: 'trade', files: [short, long] }],
     });
-    size = { width: 390, height: 300 };
+    size = view;
     scene.resize();
     refresh();
     const widthOf = (path) =>
@@ -505,7 +506,7 @@ describe("the code sphere's size and end", () => {
         .of('star')
         .find((o) => o.userData.path === path).scale.x;
     // Area follows length, so four times the lines is twice the width
-    expect(widthOf('400') / widthOf('100')).toBeCloseTo(2);
+    expect(widthOf(long) / widthOf(short)).toBeCloseTo(2);
   });
 
   it('changes size only as it draws, so that dragging never shows a blank', () => {

@@ -381,7 +381,7 @@ export const MATRIX_CONFIG = {
   // A file of this many lines is drawn as large as Sol is on the star map;
   // others by the square root, so area follows length
   linesOfSunSize: 500,
-  minStarRadius: 0.4,
+  minStarRadius: 0.15, // about 11 lines, which is shorter than any file here
   maxStarRadius: 1.8,
   // Glow included. Smaller than the star map's, which on a phone would draw
   // most files at one size, and size is how a star shows a file's length.
