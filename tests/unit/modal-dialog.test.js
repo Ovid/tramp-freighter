@@ -32,6 +32,7 @@ describe('Modal Dialog', () => {
     document = dom.window.document;
     global.document = document;
 
+    // XXX: a copy defined here, so nothing in this file tests the game's Modal
     showModal = function (message) {
       return new Promise((resolve) => {
         const modalOverlay = document.getElementById('modal-overlay');

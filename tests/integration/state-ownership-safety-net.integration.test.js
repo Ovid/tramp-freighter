@@ -11,7 +11,8 @@ import { createRealGame, acceptJob } from '../test-utils.js';
 const FIXED_NOW = 1_800_000_000_000;
 
 // XXX: twin games start identical because beforeEach fixes the clock, which
-// seeds every roll. No game code calls Math.random, so this mock can go.
+// seeds every roll. Only scene.js calls Math.random, and nothing here builds a
+// scene, so this mock can go.
 function seededRandom(seed) {
   let s = seed;
   return () => {

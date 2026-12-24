@@ -81,8 +81,8 @@ describe('Panel Animation Hide Integration (React)', () => {
       });
 
       // XXX: never reached, since nothing sets window.StarmapBridge and so no
-      // system panel opens; the other jumps in this file are skipped the same
-      // way
+      // system panel opens; the other jumps made through the system panel are
+      // skipped the same way
       await waitFor(
         () => {
           expect(screen.queryByText('Refuel')).not.toBeInTheDocument();

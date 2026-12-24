@@ -402,7 +402,8 @@ describe('CombatManager coverage', () => {
       });
 
     // A failed flee proves the roll was at or above the evasive chance, the
-    // highest of any option, so reusing it would fail every follow-up
+    // highest of any option that rolls, so reusing it would fail every follow-up
+    // that rolls
     it('return fire can succeed after a failed flee', () => {
       let followUpSuccesses = 0;
       for (let day = 0; day < 200; day++) {

@@ -39,6 +39,7 @@ describe('Property: Notification animations preserved', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
+        // XXX: checks an element made here, so no game change can fail it
         const div = document.createElement('div');
         div.className = 'notification-area';
         document.body.appendChild(div);
@@ -71,6 +72,7 @@ describe('Property: Animation class names preserved', () => {
       fc.property(fc.constantFrom(...animationClasses), (className) => {
         cleanup();
 
+        // XXX: checks an element made here, so no game change can fail it
         const div = document.createElement('div');
         div.className = className;
         document.body.appendChild(div);
@@ -118,6 +120,7 @@ describe('Property: Animation structure preserved', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
+        // XXX: checks an element made here, so no game change can fail it
         const testDiv = document.createElement('div');
         testDiv.className = 'modal-dialog';
         document.body.appendChild(testDiv);
