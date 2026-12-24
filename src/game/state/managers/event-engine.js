@@ -46,8 +46,8 @@ export const CURRENT_NARRATIVE_EVENTS = /** @type {const} */ ([
 
 /**
  * Handles every event type alike up to choosing a winner. It also resolves
- * narrative choices, since every write they make lands in this manager's slice,
- * but not danger encounters, which their own managers resolve.
+ * narrative choices, whose costs and rewards go through OutcomeManager and so can
+ * change other slices. Danger encounters are resolved by their own managers.
  *
  * @extends {BaseManager<EventEngineCapabilities>}
  */
