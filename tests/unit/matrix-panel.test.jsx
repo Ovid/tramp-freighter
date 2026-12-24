@@ -274,6 +274,15 @@ describe('moving through the real map', () => {
     expect(heading()).toHaveTextContent(start.label);
     expect(heading()).toHaveFocus();
 
+    press(screen.getByRole('button', { name: 'Read the source' }));
+    expect(screen.getByText('Source')).toHaveAttribute('aria-current');
+    expect(heading()).toHaveTextContent(start.label);
+    expect(heading()).toHaveFocus();
+
+    press(screen.getByRole('button', { name: 'Up' }));
+    expect(heading()).toHaveTextContent(start.label);
+    expect(heading()).toHaveFocus();
+
     press(screen.getByRole('button', { name: 'Up' }));
     expect(heading()).toHaveTextContent('Encounters');
     expect(heading()).toHaveFocus();

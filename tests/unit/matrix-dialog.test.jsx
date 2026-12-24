@@ -178,6 +178,18 @@ describe('the code viewer dialog', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['a region', ['open region']],
+    ['a file', ['open file']],
+    ['the source', ['open file', 'open source']],
+  ])('goes straight back to the game from %s', async (_, path) => {
+    await open();
+    for (const name of path) fireEvent.click(button(name));
+    expect(button('Up')).toBeInTheDocument();
+    fireEvent.click(button('Back to game'));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('takes one step for a held Escape', async () => {
     await open();
     fireEvent.click(button('open file'));
