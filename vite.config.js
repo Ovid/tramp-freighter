@@ -5,6 +5,7 @@
 
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { codeMap } from './scripts/code-map-plugin.js';
 import { aliases, css, define } from './shared-config.js';
 
 /**
@@ -33,7 +34,7 @@ const contentSecurityPolicy = {
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
-  plugins: [react(), contentSecurityPolicy],
+  plugins: [react(), codeMap(), contentSecurityPolicy],
   define,
   css,
   resolve: {

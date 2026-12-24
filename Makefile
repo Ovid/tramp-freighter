@@ -47,14 +47,16 @@ typecheck: ## Type-check JS via tsc (jsconfig.json)
 dup: ## Fail on duplicated code above the jscpd threshold
 	npm run dup
 
-deploy: ## Build and deploy to a static site directory
+deploy: ## Test, build and deploy to a static site directory; the commit must be on GitHub
 ifndef DEPLOY_DIR
 	$(error DEPLOY_DIR is required. Usage: make deploy DEPLOY_DIR=/path/to/site BASE_PATH=/url/prefix/)
 endif
 ifndef BASE_PATH
 	$(error BASE_PATH is required. Usage: make deploy DEPLOY_DIR=/path/to/site BASE_PATH=/url/prefix/)
 endif
-	$(MAKE) build BASE_PATH=$(BASE_PATH)
+	@bash scripts/check-deployable.sh
+	$(MAKE) cover
+	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH)
 	@mkdir -p $(DEPLOY_DIR)
 	cp -r dist/* $(DEPLOY_DIR)/
 	@echo "Deployed to $(DEPLOY_DIR) with base path $(BASE_PATH)"
