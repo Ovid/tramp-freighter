@@ -8,14 +8,47 @@
 }
 
 .reading {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) var(--source-width);
 }
 
 .text {
+  position: relative;
   min-width: 0;
   min-height: 0;
   background-color: var(--bg-panel);
   border-left: 1px solid var(--border-primary);
+}
+
+/* Wider than the line it moves, so that it is easy to take hold of */
+.separator {
+  position: absolute;
+  inset: 0 auto 0 -12px;
+  width: 24px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+/* The grip */
+.separator::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 24px);
+  left: 9px;
+  width: 6px;
+  height: 48px;
+  background-color: var(--color-muted);
+  border-radius: 3px;
+}
+
+.separator:hover::before,
+.separator:active::before {
+  background-color: var(--color-accent);
+}
+
+.separator:focus-visible {
+  outline: 2px solid var(--border-emphasis);
+  outline-offset: -2px;
 }
 
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
@@ -32,6 +65,10 @@
   /* Source needs the whole screen. The sphere stays, for the way back. */
   .viewer.reading {
     grid-template-rows: 0 minmax(0, 1fr);
+  }
+
+  .separator {
+    display: none;
   }
 
   .text {

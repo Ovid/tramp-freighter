@@ -38,3 +38,23 @@
   outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
 }
+
+.text [data-kind='comment'] {
+  color: var(--color-muted);
+}
+
+.text [data-kind='keyword'] {
+  color: var(--color-accent);
+}
+
+.text [data-kind='number'] {
+  color: var(--color-danger);
+}
+
+.text [data-kind='string'] {
+  color: var(--color-success);
+}
+
+.text [data-kind='tag'] {
+  color: var(--color-info-accent);
+}

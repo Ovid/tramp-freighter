@@ -80,6 +80,7 @@ const ES = {
   'matrix.source.loading': 'Cargando el archivo…',
   'matrix.source.failed':
     'No se pudo descargar este archivo. Revisa tu conexión, sube un nivel y ábrelo otra vez.',
+  'matrix.source.width': 'Ancho del código fuente',
   'matrix.sphere.failed':
     'Este navegador no puede dibujar la vista en 3D. Todo lo que muestra está también aquí, en el texto.',
 };

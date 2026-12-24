@@ -617,8 +617,13 @@ export function createMatrixScene(
       fitDistance = fit;
     };
 
+    let resized = false;
     /** @param {number} seconds - Since the last frame */
     const draw = (seconds) => {
+      if (resized) {
+        resized = false;
+        resize();
+      }
       if (viewport.width === 0 || viewport.height === 0) return;
       move(seconds);
       controls?.update();
@@ -666,7 +671,15 @@ export function createMatrixScene(
     container.appendChild(canvas);
     frame = requestAnimationFrame(animate);
 
-    return { show, resize, dispose };
+    return {
+      show,
+      // Left for the next frame: a new size blanks the canvas, which would
+      // flicker if the page were shown before the sphere is drawn again
+      resize: () => {
+        resized = true;
+      },
+      dispose,
+    };
   } catch (error) {
     // The caller gets nothing back from a throw, so nothing could free this
     dispose();

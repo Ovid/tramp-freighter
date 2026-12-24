@@ -278,6 +278,17 @@ describe("the code sphere's size and end", () => {
     }
   });
 
+  it('changes size only as it draws, so that dragging never shows a blank', () => {
+    const { setSize } = renderer();
+    const calls = setSize.mock.calls.length;
+    size = { width: 300, height: 600 };
+    scene.resize();
+    expect(setSize.mock.calls).toHaveLength(calls);
+    refresh();
+    refresh();
+    expect(setSize.mock.calls).toHaveLength(calls + 1);
+  });
+
   it('waits, rather than drawing, while it has no size', () => {
     const calls = renderer().render.mock.calls.length;
     size = { width: 0, height: 0 };

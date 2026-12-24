@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -71,11 +71,13 @@ describe('the sphere in the page', () => {
     expect(resized).toBeNull();
   });
 
-  it('follows the size of its box', () => {
+  it('follows the size of its box', async () => {
     show();
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
     resized();
-    expect(renderer().setSize).toHaveBeenLastCalledWith(200, 300);
+    await waitFor(() =>
+      expect(renderer().setSize).toHaveBeenLastCalledWith(200, 300)
+    );
   });
 
   it('shows a message when there is no WebGL', () => {

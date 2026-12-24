@@ -1,9 +1,10 @@
-/** @fileoverview One file's source in the code viewer, as plain text. */
+/** @fileoverview One file's source in the code viewer. */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useT } from '@hooks/useLocale.js';
 
+import { highlight } from './highlight.js';
 import { loadSource } from './source-files.js';
 
 import styles from './SourceView.module.css';
@@ -19,7 +20,9 @@ export function SourceView({ file, load = loadSource }) {
   const { path, label } = file;
   // Kept with its path, so one file's text never shows under another's name
   const [result, setResult] = useState(
-    /** @type {{path: string, text: string | null} | null} */ (null)
+    /** @type {{path: string, parts: import('./highlight.js').Part[] | null} | null} */ (
+      null
+    )
   );
   const arrived = result?.path === path ? result : null;
 
@@ -30,8 +33,8 @@ export function SourceView({ file, load = loadSource }) {
   useEffect(() => {
     let current = true;
     load(path).then(
-      (text) => current && setResult({ path, text }),
-      () => current && setResult({ path, text: null })
+      (text) => current && setResult({ path, parts: highlight(text) }),
+      () => current && setResult({ path, parts: null })
     );
     return () => {
       current = false;
@@ -45,7 +48,7 @@ export function SourceView({ file, load = loadSource }) {
       </h2>
       {!arrived ? (
         <p role="status">{t('matrix.source.loading')}</p>
-      ) : arrived.text === null ? (
+      ) : arrived.parts === null ? (
         <p role="alert">{t('matrix.source.failed')}</p>
       ) : (
         <pre
@@ -57,7 +60,15 @@ export function SourceView({ file, load = loadSource }) {
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
         >
-          {arrived.text}
+          {arrived.parts.map(({ text, kind }, index) =>
+            kind ? (
+              <span key={index} data-kind={kind}>
+                {text}
+              </span>
+            ) : (
+              text
+            )
+          )}
         </pre>
       )}
     </div>

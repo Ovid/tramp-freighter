@@ -1261,6 +1261,12 @@
     }
   },
   "SOL_SYSTEM_ID": 0,
+  "SOURCE_WIDTH": {
+    "INITIAL": 67,
+    "MIN": 20,
+    "MAX": 80,
+    "STEP": 5
+  },
   "SPECTRAL_COLORS": {
     "O": 10203391,
     "B": 11190271,

@@ -80,6 +80,7 @@ const FR = {
   'matrix.source.loading': 'Chargement du fichier…',
   'matrix.source.failed':
     'Impossible de télécharger ce fichier. Vérifiez votre connexion, remontez d’un niveau et rouvrez-le.',
+  'matrix.source.width': 'Largeur du code source',
   'matrix.sphere.failed':
     'Ce navigateur ne peut pas dessiner la vue en 3D. Tout ce qu’elle montre se trouve aussi ici, dans le texte.',
 };

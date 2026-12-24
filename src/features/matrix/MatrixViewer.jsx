@@ -7,8 +7,7 @@ import codeMap from 'virtual:code-map';
 import { MatrixPanel } from './MatrixPanel.jsx';
 import { MatrixSphere } from './MatrixSphere.jsx';
 import { SourceView } from './SourceView.jsx';
-
-import styles from './MatrixViewer.module.css';
+import { SplitView } from './SplitView.jsx';
 
 const byPath = new Map(codeMap.files.map((file) => [file.path, file]));
 
@@ -24,10 +23,11 @@ export function MatrixViewer({ place, onMove }) {
   const file = place.file ? byPath.get(place.file) : undefined;
   const reading = place.source && file;
   return (
-    <div className={`${styles.viewer} ${reading ? styles.reading : ''}`}>
-      <MatrixSphere map={codeMap} place={place} onMove={onMove} />
-      <div className={styles.text}>
-        {reading ? (
+    <SplitView
+      reading={Boolean(reading)}
+      sphere={<MatrixSphere map={codeMap} place={place} onMove={onMove} />}
+      text={
+        reading ? (
           <SourceView file={file} />
         ) : (
           <MatrixPanel
@@ -36,8 +36,8 @@ export function MatrixViewer({ place, onMove }) {
             place={place}
             onMove={onMove}
           />
-        )}
-      </div>
-    </div>
+        )
+      }
+    />
   );
 }
