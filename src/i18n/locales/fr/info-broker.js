@@ -42,6 +42,8 @@ const FR = {
   'infoBroker.visit.noData': 'Aucun prix connu',
   'infoBroker.visit.lastVisited':
     '{days, plural, =0 {Prix actuels} one {Dernière visite il y a # jour} other {Dernière visite il y a # jours}}',
+  'infoBroker.visit.reportBought':
+    '{days, plural, =0 {Prix actuels} one {Renseignements achetés il y a # jour} other {Renseignements achetés il y a # jours}}',
 };
 
 export default FR;

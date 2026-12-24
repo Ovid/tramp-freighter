@@ -8,24 +8,6 @@
 
 ---
 
-## `50bf8a5a` — The information broker says "Last visited N days ago" for a system never visited
-- **File (at first sighting):** `src/features/info-broker/infoBrokerUtils.js:79`
-- **Symbol:** `formatVisitInfo`
-- **Bug class:** Contract
-- **Description:**
-```text
-Buying intelligence stores lastVisit: 0 with source INTELLIGENCE_BROKER. formatVisitInfo special-cases only the ORBIT source, so days later the listing reads "Last visited 10 days ago" for a system the player has never been to. Reproduced through the normal purchase path.
-```
-- **Suggested fix:**
-```text
-Give the INTELLIGENCE_BROKER source its own line, such as "Report bought N days ago", with a new key in the en, es, and fr catalogs.
-```
-- **Confidence:** Medium
-- **Found by:** Contract & Integration (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Severity:** Suggestion
-
 ## `43d0149d` — The encounter outcome screen hides a kidnapping's karma and reputation cost
 - **File (at first sighting):** `src/game/state/managers/outcome.js:296`
 - **Symbol:** `applyCosts`

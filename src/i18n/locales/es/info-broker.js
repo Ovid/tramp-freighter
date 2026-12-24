@@ -40,5 +40,7 @@ const ES = {
   'infoBroker.visit.noData': 'Sin datos de precios',
   'infoBroker.visit.lastVisited':
     '{days, plural, =0 {Precios al día} one {Última visita hace # día} other {Última visita hace # días}}',
+  'infoBroker.visit.reportBought':
+    '{days, plural, =0 {Precios al día} one {Informe comprado hace # día} other {Informe comprado hace # días}}',
 };
 export default ES;

@@ -63,10 +63,10 @@ export function formatStaleness(lastVisit) {
 }
 
 /**
- * Returns what the intelligence list says about the player's last visit.
+ * Returns what the intelligence list says about how the player knows a system.
  *
- * @param {number|null} lastVisit - Days since last visit (0 = current; null =
- *   no price data, either never docked or expired after MAX_AGE days)
+ * @param {number|null} lastVisit - As in PriceKnowledgeEntry (0 = current; null
+ *   = no price data, either never docked or expired after MAX_AGE days)
  * @param {string|null} source - How the prices were learned. ORBIT reads as
  *   never docked, whatever `lastVisit` is.
  * @returns {string}
@@ -76,6 +76,9 @@ export function formatVisitInfo(lastVisit, source) {
     return t('infoBroker.visit.neverDocked');
   }
   if (lastVisit === null) return t('infoBroker.visit.noData');
+  if (source === INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER) {
+    return t('infoBroker.visit.reportBought', { days: lastVisit });
+  }
   return t('infoBroker.visit.lastVisited', { days: lastVisit });
 }
 

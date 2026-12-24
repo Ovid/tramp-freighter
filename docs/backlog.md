@@ -813,12 +813,6 @@ Found while checking the source comments (2026-12-24):
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
 
-## The broker says "Last visited N days ago" for a system never visited
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `50bf8a5a`, and reproduced. Buying intelligence stores `lastVisit: 0`, and `formatVisitInfo` (`src/features/info-broker/infoBrokerUtils.js`) treats only the orbit source differently, so ten days later the list says the player last visited ten days ago.
-
-Possible fix: give bought reports their own line, such as "Report bought N days ago", in each catalog.
-
 ## The outcome screen hides what a kidnapping costs in karma and reputation
 
 Found by the agentic review of ovid/comments (2026-12-24), backlog id `43d0149d`, and reproduced. When pirates seize a passenger, `applyCosts` (`src/game/state/managers/outcome.js`) takes 2 karma and 8 civilian standing but discards the amounts, so the outcome screen doesn't list them.
