@@ -4,6 +4,8 @@
 
 import codeMap from 'virtual:code-map';
 
+import { MatrixPanel } from './MatrixPanel.jsx';
+
 const byPath = new Map(codeMap.files.map((file) => [file.path, file]));
 
 /** @param {string} path */
@@ -14,6 +16,13 @@ export const labelOf = (path) => byPath.get(path)?.label ?? path;
  * @param {import('./matrix-navigation.js').Place} props.place
  * @param {(move: import('./matrix-navigation.js').Move) => void} props.onMove
  */
-export function MatrixViewer({ place }) {
-  return <h2>{place.file ?? place.region ?? codeMap.totals.files}</h2>;
+export function MatrixViewer({ place, onMove }) {
+  return (
+    <MatrixPanel
+      key={place.file ?? place.region ?? 'top'}
+      map={codeMap}
+      place={place}
+      onMove={onMove}
+    />
+  );
 }

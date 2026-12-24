@@ -1,0 +1,104 @@
+/** @fileoverview Look of the code viewer's evidence panel. */
+
+.panel {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--panel-padding);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.heading {
+  margin: 0 0 var(--grid-gap-medium);
+  font-size: var(--font-size-title);
+}
+
+/* It takes focus only so that the move is announced, not to be operated */
+.heading:focus {
+  outline: none;
+}
+
+.section-title {
+  margin: var(--section-gap) 0 var(--grid-gap-small);
+  font-size: var(--font-size-xlarge);
+}
+
+.path {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.overview {
+  white-space: pre-wrap;
+}
+
+.figures {
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  gap: var(--grid-gap-large);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.figure > * {
+  flex: 1;
+}
+
+.figure-value {
+  margin: 0;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.figure-value .note {
+  display: block;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--grid-gap-large);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--border-light);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.item:hover {
+  background-color: rgba(var(--chrome-rgb), 0.1);
+  color: var(--color-accent);
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.item > .detail:nth-child(2) {
+  margin-left: auto;
+}

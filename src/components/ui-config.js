@@ -98,3 +98,6 @@ export const KARMA_DISPLAY_THRESHOLDS = {
 
 // Milliseconds an achievement toast stays on screen
 export const ACHIEVEMENT_TOAST_DURATION = 4000;
+
+// How many files each of the code viewer's "weak spots" lists shows
+export const WEAK_SPOT_COUNT = 5;
