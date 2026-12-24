@@ -128,9 +128,9 @@ const clickOnName = (text) => {
   send('click', point);
 };
 
-const create = () => {
+const create = (shownMap = map) => {
   scene = createMatrixScene(container, {
-    map,
+    map: shownMap,
     regionName: (id) => `region ${id}`,
     isReducedMotion: () => reducedMotion,
     onPick,
@@ -166,7 +166,7 @@ afterEach(() => {
 });
 
 describe('the code sphere at each level', () => {
-  beforeEach(create);
+  beforeEach(() => create());
 
   it('starts with every file, the region names, and a lane per linked pair', () => {
     expect(drawn().of('star')).toHaveLength(map.files.length);
@@ -277,6 +277,53 @@ describe('the code sphere at each level', () => {
     );
   });
 
+  it('gives a click on a nearer star to the star, not to a name behind it', () => {
+    scene.dispose();
+    const crowd = Array.from({ length: 80 }, (_, i) => `file ${i}`);
+    create({
+      files: crowd.map((path) => file(path, 'trade')),
+      regions: [{ id: 'trade', files: crowd }],
+    });
+    scene.show({ ...TOP, region: 'trade' });
+    refresh();
+    const { camera, of } = drawn();
+    const names = of('label').filter((o) => o.visible);
+    const distance = ({ position }) => position.distanceTo(camera.position);
+    const onScreen = ({ position }) => {
+      const at = position.clone().project(camera);
+      return [((at.x + 1) / 2) * size.width, ((1 - at.y) / 2) * size.height];
+    };
+    let onStars = 0;
+    let onNames = 0;
+    for (const name of names) {
+      const { text } = name.userData;
+      const point = middleOfName(text);
+      // Moved to the middle of a nearer star, if this name is drawn over one
+      const near = of('star').find((star) => {
+        const [x, y] = onScreen(star);
+        return (
+          distance(star) < distance(name) &&
+          Math.abs(x - point.clientX) < 5 &&
+          Math.abs(y - point.clientY) < 5
+        );
+      });
+      if (near) {
+        const [clientX, clientY] = onScreen(near);
+        Object.assign(point, { clientX, clientY });
+      }
+      send('pointerdown', point);
+      send('click', point);
+      const { file: opened } = onPick.mock.lastCall[0];
+      if (near) {
+        expect(opened).toBe(near.userData.path);
+        onStars += 1;
+      } else if (opened === text) onNames += 1;
+    }
+    expect(onStars).toBeGreaterThan(0);
+    // With no nearer star there, the name still wins
+    expect(onNames).toBeGreaterThan(0);
+  });
+
   it('shows a pointer over what a click would open, and only there', () => {
     const { style } = renderer().domElement;
     send('pointermove', middleOfName('region state'));
@@ -330,7 +377,7 @@ describe('the code sphere at each level', () => {
 });
 
 describe("the code sphere's size and end", () => {
-  beforeEach(create);
+  beforeEach(() => create());
 
   it('keeps the whole sphere in view when the phone is turned', () => {
     const wide = drawn().camera.position.length();

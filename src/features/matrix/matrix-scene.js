@@ -202,7 +202,23 @@ export function createMatrixScene(
   };
 
   /**
-   * What a click would open. Names are drawn over the stars, so they win.
+   * The star at the pointer, or near enough to it.
+   * @param {number} minRadiusPx
+   */
+  const starAtAim = (minRadiusPx) => {
+    aim.minRadiusPx = minRadiusPx;
+    return /** @type {CodeStar | null} */ (
+      /** @type {unknown} */ (pickStar(aim))
+    );
+  };
+
+  /** @param {CodeStar} star */
+  const distanceTo = (star) => camera.position.distanceTo(star.position);
+
+  /**
+   * What a click would open. Names are drawn over the stars, so they win,
+   * except that a file's name fades with distance and must not take a click
+   * from a nearer star right under the pointer. Pinned names never fade.
    * @param {string | undefined} pointerType
    * @returns {CodeStar | null}
    */
@@ -218,13 +234,11 @@ export function createMatrixScene(
         // Not the open file's own name, which leads nowhere new
         (!star.path || pickable.includes(star))
       ) {
-        return star;
+        const under = pinned.includes(star) ? null : starAtAim(0);
+        return under && distanceTo(under) < distanceTo(star) ? under : star;
       }
     }
-    aim.minRadiusPx = minPickRadiusFor(pointerType);
-    return /** @type {CodeStar | null} */ (
-      /** @type {unknown} */ (pickStar(aim))
-    );
+    return starAtAim(minPickRadiusFor(pointerType));
   };
 
   /** @param {PointerEvent} event */
