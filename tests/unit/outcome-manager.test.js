@@ -92,6 +92,23 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     expect(result.factionRepApplied).toEqual({ authorities: -5, civilians: 3 });
   });
 
+  it('reports all the karma and reputation a kidnapping cost, the failed job included', () => {
+    addPassenger(game, 'wealthy');
+    game.state.missions.active[0].penalties = {
+      failure: { faction: { civilians: -3 } },
+    };
+    const { karma, factions } = structuredClone(game.state.player);
+
+    const result = game.applyEncounterOutcome({
+      costs: { kidnappedPassengerId: 'p_wealthy' },
+    });
+
+    expect(result.karmaApplied).toBe(-2);
+    expect(result.factionRepApplied).toEqual({ civilians: -11 });
+    expect(game.state.player.karma).toBe(karma - 2);
+    expect(game.state.player.factions.civilians).toBe(factions.civilians - 11);
+  });
+
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {
     game.updateCargo([
       {

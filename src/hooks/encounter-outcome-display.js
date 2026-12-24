@@ -67,7 +67,8 @@ export function counterProposalFailureText(threatLevel) {
  *   cost when the player had less; fineAddedToDebt is the part of a fine that
  *   went onto the debt; failedJobs lost their cargo; cargoUnitsLost is 0 when
  *   the hold had nothing to lose, so no cargo line shows; karmaApplied and
- *   factionRepApplied fall short of the rewards at a standing's bound.
+ *   factionRepApplied fall short of the rewards at a standing's bound, and
+ *   include what a kidnapping cost.
  *   threatLevel is the crew's tier before an escalation, so the outcome
  *   repeats the cost the counter-proposal's Failure line promised.
  * @returns {DisplayOutcome}

@@ -813,12 +813,6 @@ Found while checking the source comments (2026-12-24):
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
 
-## The outcome screen hides what a kidnapping costs in karma and reputation
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `43d0149d`, and reproduced. When pirates seize a passenger, `applyCosts` (`src/game/state/managers/outcome.js`) takes 2 karma and 8 civilian standing but discards the amounts, so the outcome screen doesn't list them.
-
-Possible fix: return the applied amounts from `applyCosts` and add them to `karmaApplied` and `factionRepApplied`. The doc comment on `apply` changes with it.
-
 ## The danger warning leaves out the jump's own engine wear
 
 Found by the agentic review of ovid/comments (2026-12-24), backlog id `d86a97ca`, and reproduced: 5% shown, 5.5% rolled. `previewEncounterChances` (`src/game/state/game-coordinator.js`) reads the engine before the jump, but the jump rolls after one point of wear. From 50% up to just under 51%, only the roll applies the poor-engine multiplier.

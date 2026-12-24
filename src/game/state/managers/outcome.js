@@ -74,9 +74,11 @@ export const TAKEN_COSTS_EVENTS = Object.freeze([
 export class OutcomeManager extends BaseManager {
   /**
    * Returns what the player needs told beyond the costs and rewards asked for:
-   * - creditsPaid, resourcesTaken, karmaApplied, and factionRepApplied are the
-   *   changes made, smaller than asked when the player had less or a standing
-   *   hit its bound.
+   * - creditsPaid and resourcesTaken are what was taken, less than asked when
+   *   the player had less.
+   * - karmaApplied and factionRepApplied are the changes the rewards and a
+   *   kidnapping made, smaller than asked at a standing's bound. A job failed
+   *   for lost cargo carries its own in failedJobs.
    * - fineAddedToDebt is the part of a fine the player couldn't pay.
    * - cargoUnitsLost leaves out confiscated cargo.
    * - failedJobs are the jobs that failed because their cargo was lost.
@@ -96,15 +98,14 @@ export class OutcomeManager extends BaseManager {
     /** @type {string[]} */
     const salvageMessages = [];
     let favorRefusal = null;
-    let karmaApplied = 0;
-    /** @type {Record<string, number>} */
-    const factionRepApplied = {};
     const {
       creditsPaid,
       fineAddedToDebt,
       failedJobs,
       cargoUnitsLost,
       resourcesTaken,
+      kidnapKarma,
+      kidnapFactionRep,
     } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
       : {
@@ -113,7 +114,11 @@ export class OutcomeManager extends BaseManager {
           failedJobs: [],
           cargoUnitsLost: 0,
           resourcesTaken: { fuel: 0, hull: 0, engine: 0, lifeSupport: 0 },
+          kidnapKarma: 0,
+          kidnapFactionRep: {},
         };
+    let karmaApplied = kidnapKarma;
+    const factionRepApplied = { ...kidnapFactionRep };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -131,16 +136,14 @@ export class OutcomeManager extends BaseManager {
       }
 
       if (rewards.karma) {
-        karmaApplied = caps.modifyKarma(rewards.karma, 'encounter_resolution');
+        karmaApplied += caps.modifyKarma(rewards.karma, 'encounter_resolution');
       }
 
       if (rewards.factionRep) {
         Object.entries(rewards.factionRep).forEach(([faction, change]) => {
-          factionRepApplied[faction] = caps.modifyFactionRep(
-            faction,
-            change,
-            'encounter_resolution'
-          );
+          factionRepApplied[faction] =
+            (factionRepApplied[faction] ?? 0) +
+            caps.modifyFactionRep(faction, change, 'encounter_resolution');
         });
       }
 
@@ -210,7 +213,7 @@ export class OutcomeManager extends BaseManager {
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
    * @param {PlayerAndShip} state
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken}}
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken, kidnapKarma: number, kidnapFactionRep: Record<string, number>}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
@@ -218,6 +221,9 @@ export class OutcomeManager extends BaseManager {
     let fineAddedToDebt = 0;
     /** @type {import('@game/state/game-state').FailedJob[]} */
     let failedJobs = [];
+    let kidnapKarma = 0;
+    /** @type {Record<string, number>} */
+    let kidnapFactionRep = {};
     const { credits, ...resourcesTaken } = takenCosts(
       costs,
       this.resourcesHeld(state)
@@ -294,6 +300,10 @@ export class OutcomeManager extends BaseManager {
     }
 
     if (costs.kidnappedPassengerId) {
+      // Compared before and after, because failing the passenger's job costs
+      // standing too and doesn't report it
+      const karmaBefore = state.player.karma;
+      const factionsBefore = { ...state.player.factions };
       caps.failMissionById(costs.kidnappedPassengerId, 'passenger_kidnapped');
 
       const { KIDNAP_FACTION_PENALTY, KIDNAP_KARMA_PENALTY } =
@@ -302,6 +312,18 @@ export class OutcomeManager extends BaseManager {
         caps.modifyFactionRep(faction, change, 'passenger_kidnapped');
       });
       caps.modifyKarma(KIDNAP_KARMA_PENALTY, 'passenger_kidnapped');
+
+      kidnapKarma = state.player.karma - karmaBefore;
+      kidnapFactionRep = Object.fromEntries(
+        Object.entries(factionsBefore)
+          .map(([faction, before]) => [
+            faction,
+            state.player.factions[
+              /** @type {keyof typeof factionsBefore} */ (faction)
+            ] - before,
+          ])
+          .filter(([, change]) => change !== 0)
+      );
     }
 
     if (costs.passengerSatisfaction) {
@@ -314,6 +336,8 @@ export class OutcomeManager extends BaseManager {
       failedJobs,
       cargoUnitsLost,
       resourcesTaken,
+      kidnapKarma,
+      kidnapFactionRep,
     };
   }
 
