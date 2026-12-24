@@ -90,6 +90,10 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
     source: () => t('matrix.trail.source'),
   };
 
+  // A file's name is quoted from the project, so it stays in English
+  /** @param {Level} step */
+  const stepLang = (step) => (step === 'file' ? 'en' : undefined);
+
   return createPortal(
     <div
       ref={dialogRef}
@@ -111,10 +115,13 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
               {LEVELS.slice(0, LEVELS.indexOf(level) + 1).map((step) => (
                 <li key={step} className={styles.step}>
                   {step === level ? (
-                    <span aria-current="page">{stepText[step]()}</span>
+                    <span aria-current="page" lang={stepLang(step)}>
+                      {stepText[step]()}
+                    </span>
                   ) : (
                     <button
                       className={styles.stepButton}
+                      lang={stepLang(step)}
                       onClick={() => move({ type: 'goTo', level: step })}
                     >
                       {stepText[step]()}

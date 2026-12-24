@@ -123,6 +123,11 @@ describe('the code viewer dialog', () => {
       'Source',
     ]);
     expect(screen.getByText('Source')).toHaveAttribute('aria-current');
+    // A file's name stays in English, whatever the language around it
+    expect(button('label of src/a.js')).toHaveAttribute('lang', 'en');
+    expect(button('Trade and ship')).not.toHaveAttribute('lang');
+    fireEvent.click(button('Up'));
+    expect(screen.getByText('label of src/a.js')).toHaveAttribute('lang', 'en');
 
     fireEvent.click(button('Trade and ship'));
     expect(steps()).toEqual(['Code', 'Trade and ship']);
