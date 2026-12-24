@@ -118,14 +118,21 @@ export function createMatrixScene(
   let frame = null;
   /** @type {{x: number, y: number, pointerType: string} | null} */
   let pointerDownAt = null;
+  // Apart from pointerDownAt, which the click after the release still needs
+  let pressed = false;
 
   /** @param {PointerEvent} event */
   const handlePointerDown = (event) => {
+    pressed = true;
     pointerDownAt = {
       x: event.clientX,
       y: event.clientY,
       pointerType: event.pointerType,
     };
+  };
+
+  const handlePointerEnd = () => {
+    pressed = false;
   };
 
   /** @param {unknown} error */
@@ -145,6 +152,8 @@ export function createMatrixScene(
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     canvas.removeEventListener('pointerdown', handlePointerDown);
+    canvas.removeEventListener('pointerup', handlePointerEnd);
+    canvas.removeEventListener('pointercancel', handlePointerEnd);
     canvas.removeEventListener('pointermove', handlePointerMove);
     canvas.removeEventListener('pointerleave', handlePointerLeave);
     canvas.removeEventListener('click', handleClick);
@@ -251,9 +260,11 @@ export function createMatrixScene(
 
   /** @param {PointerEvent} event */
   const handlePointerMove = (event) => {
-    // With a button down, the visitor is turning the sphere
+    // With a button down, the visitor is turning the sphere, or dragging
+    // something that began outside it, such as a selection in the panel
     hovering = event.buttons === 0;
     if (
+      pressed &&
       !hovering &&
       isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })
     ) {
@@ -772,6 +783,8 @@ export function createMatrixScene(
     camera.position.set(1, 1 / 2, 1);
     resize();
     canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointerup', handlePointerEnd);
+    canvas.addEventListener('pointercancel', handlePointerEnd);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('click', handleClick);

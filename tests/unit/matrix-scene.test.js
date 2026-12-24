@@ -676,6 +676,19 @@ describe('movement on the code sphere', () => {
     expect(eye().angleTo(starAt('a'))).toBeLessThan(1);
   });
 
+  it.each(['pointerup', 'pointercancel'])(
+    'keeps travelling when a drag from elsewhere crosses it after a %s',
+    (end) => {
+      setOutForA();
+      send('pointerdown', { clientX: 400, clientY: 300 });
+      send(end, { clientX: 400, clientY: 300 });
+      // Such as selecting text in the panel
+      send('pointermove', { clientX: 100, clientY: 300, buttons: 1 });
+      refresh(travelFrames);
+      expect(eye().angleTo(starAt('a'))).toBeLessThan(1);
+    }
+  );
+
   it('leaves the view alone when the source opens and closes', () => {
     create();
     scene.show(fileA);
