@@ -908,3 +908,21 @@ Changed or merged:
 - **Moved in scope:** S4 and S6. The branch touched neither line, but it made both worse.
 - **Fix corrected:** S2 (adds the field's doc in `game-state.d.ts`), S5 (reworded), S6 (gives both dates), and OOSS1 (delete, don't reword).
 - **Class kept:** S1 also came from the Security lens. It gives an attacker nothing, so it stays Logic.
+
+## ovid/comments @ e1846185 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-54-19-e1846185.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Logic & Correctness A F1 (72)**, **Error Handling & Edge Cases A F1 (80)**, and **Spec Compliance A F2 (64)**, `src/game/state/game-coordinator.js:819-821`. Claim: accepting the reset on load and correcting only the comment is also a fix. Not adopted, because the repair is one condition, and accepting it leaves open the loophole for which the review at d2d8504d rejected two other fixes.
+- **Spec Compliance A F2 (64)**, same lines. Claim: test only whether `lastInterestDay` is a full period behind. Changed to test either date, because a checkpoint already due at zero debt also proves that a day passed without debt.
+- **Logic & Correctness A F1 (72)** and **Contract & Integration A F1 (80)**, same lines. Claim: move only the dates that are overdue. Changed to reset both dates and `borrowedThisPeriod` when either is overdue, because one overdue date proves the others are stale.
+- **Spec Compliance A F1 (76)**, `docs/plans/2026-12-01-npc-services.md:1395`. Claim: the note should also mention the reset on load. Dropped, because S1's fix narrows that reset to older saves. "Still keeps the old dates" became "can still meet the old dates", which is also true while a reload can reset them.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (72), Error Handling A F1 (80), Contract A F1 (80), Concurrency A F1 (86), and Spec Compliance A F2 (64) gave S1.
+- **Kept separate:** S2 shares its cause with S1, but the line stays false after S1 is fixed.
+- **Kept in scope:** S3. `main` had the same false clause, but the branch rewrote the comment and corrected its twin in the panel.
+- **Fix corrected:** S1 (written out as a method, with a test), S3 (matches the panel's comment), and OOSS1 (matches the doc in `debt.js`).

@@ -803,3 +803,9 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## The trading manager's doc says `applyTradeWithholding` takes Cole's lien, but the caller does
+
+Found in the review of ovid/comments at e1846185 (2026-12-24; `df075cb9` in `paad/code-reviews/backlog.md`). The `TradingCapabilities` typedef in `src/game/state/managers/trading.js` says it "Takes Cole's lien from the credits it is charged on". `DebtManager.applyWithholding` only returns the amount and adds it to a stat; `_completeSale` and the job payout in `mission.js` subtract it. Someone trusting the doc could credit the full revenue on a new kind of sale, or remove the subtraction as a double charge.
+
+Possible fix: "Returns Cole's cut of `liened` and counts it in the stats; the caller takes the money".
