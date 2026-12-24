@@ -32,8 +32,9 @@ export class InformationBroker {
   }
 
   /**
-   * Returns the undiscounted intelligence price, set by how stale the
-   * player's prices for `systemId` are.
+   * Returns the undiscounted intelligence price, set by how long ago the
+   * player's entry for `systemId` was last set. A system with no entry, or only
+   * orbited, costs the most.
    *
    * @param {number} systemId
    * @param {import('@game/state/game-state').WorldState['priceKnowledge']} priceKnowledge

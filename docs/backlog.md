@@ -842,9 +842,3 @@ Possible fix: Return `PRIORITY.NEVER_VISITED` when `option.source === INTELLIGEN
 Found by the second agentic review of ovid/comments (2026-12-24), backlog id `5222ddfc`, at `src/features/narrative/NarrativeEventPanel.jsx`. If a choice both chains and shows a notice, `App` re-renders in the same batch and passes the new step as `event`. The two then match, the effect skips the focus, and it stays on a reused button, so a repeated Enter could pick a choice the player never read. No shipped event reaches this: it needs a chain whose first choice gives cargo that doesn't fit, or a Cole favor that is refused.
 
 Possible fix: `const [firstEvent] = useState(event)`, then compare `currentEvent !== firstEvent`. This also makes the `event` prop's comment true. The entry "A narrative event can take a choice the player never read" proposes focusing the text on every step, which would fix this too.
-
-## `getBaseIntelligenceCost`'s doc says the price follows how stale the prices are
-
-Found by the second agentic review of ovid/comments (2026-12-24), backlog id `4ad1f5d2`, at `src/game/game-information-broker.js`. The review found the same false claim in `formatStaleness`, but this sentence is older than that branch. Known systems are repriced every day; the cost depends on `lastVisit`. A comment-only change, so it could be made with the `formatStaleness` one.
-
-Possible fix: "Returns the undiscounted intelligence price, set by how long ago the player's entry for `systemId` was last set. A system with no entry, or only orbited, costs the most."
