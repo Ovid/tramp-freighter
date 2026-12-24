@@ -1,6 +1,9 @@
 .PHONY: all build test balance cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
 
-all: lint format typecheck build cover knip dup ## Lint, format, typecheck, build, test with coverage floors, knip, and dup check
+all: lint format typecheck knip dup ## Lint, format, typecheck, knip, dup check, test with coverage floors, and build
+	@# In this order, so the code viewer shows the figures the tests just measured
+	$(MAKE) cover
+	CODE_MAP_COVERAGE=1 $(MAKE) build
 
 build: ## Build production bundle to dist/
 	VITE_BASE_PATH=$(or $(BASE_PATH),/) npm run build
