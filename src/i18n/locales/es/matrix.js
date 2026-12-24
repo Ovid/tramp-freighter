@@ -42,6 +42,7 @@ const ES = {
   'matrix.number': '{value, number}',
   'matrix.lines': '{count, plural, one {# línea} other {# líneas}}',
   'matrix.fileCount': '{count, plural, one {# archivo} other {# archivos}}',
+  'matrix.linkCount': '{count, plural, one {# enlace} other {# enlaces}}',
   'matrix.weak.leastCovered': 'Archivos con menos cobertura',
   'matrix.weak.notMeasured':
     'La cobertura no se midió en esta versión, así que aquí no hay nada honesto que mostrar.',
@@ -54,6 +55,8 @@ const ES = {
   'matrix.issues.reviewsNote':
     'Nadie los ha comprobado. Algunos pueden ser erróneos, y otros pueden estar desactualizados.',
   'matrix.region.files': 'Archivos',
+  'matrix.region.links': 'Regiones enlazadas',
+  'matrix.region.noLinks': 'Ninguna otra región.',
   'matrix.file.uses': 'Usa',
   'matrix.file.usedBy': 'Lo usan',
   'matrix.file.noLinks': 'Ningún archivo de este mapa.',

@@ -12,6 +12,7 @@ import { useT } from '@hooks/useLocale.js';
 
 import { WEAK_SPOT_COUNT } from '@components/ui-config.js';
 
+import { regionLinks } from './matrix-layout.js';
 import { levelOf, regionKey } from './matrix-navigation.js';
 
 import styles from './MatrixPanel.module.css';
@@ -95,6 +96,29 @@ function FileList({ files, details, onMove }) {
   );
 }
 
+/** @param {{regions: Array<{id: string, detail: string}>, onMove: OnMove}} props */
+function RegionList({ regions, onMove }) {
+  const t = useT();
+  return (
+    <ul role="list" className={styles.list}>
+      {regions.map(({ id, detail }) => (
+        <li key={id}>
+          <button
+            className={styles.item}
+            onClick={() => onMove({ type: 'open', region: id })}
+          >
+            <span>
+              <Swatch color={MATRIX_CONFIG.regionColors[id]} />
+              {t(regionKey(id))}
+            </span>{' '}
+            <span className={styles.detail}>{detail}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** @param {{links: Array<{url: string, text: string, lang?: string}>}} props */
 function LinkList({ links }) {
   return (
@@ -168,24 +192,13 @@ function Overall({ map, onMove }) {
         <p className={styles.note}>{t('matrix.top.source')}</p>
       </Section>
       <Section title={t('matrix.regions')}>
-        <ul role="list" className={styles.list}>
-          {map.regions.map(({ id, files }) => (
-            <li key={id}>
-              <button
-                className={styles.item}
-                onClick={() => onMove({ type: 'open', region: id })}
-              >
-                <span>
-                  <Swatch color={MATRIX_CONFIG.regionColors[id]} />
-                  {t(regionKey(id))}
-                </span>{' '}
-                <span className={styles.detail}>
-                  {t('matrix.fileCount', { count: files.length })}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <RegionList
+          regions={map.regions.map(({ id, files }) => ({
+            id,
+            detail: t('matrix.fileCount', { count: files.length }),
+          }))}
+          onMove={onMove}
+        />
       </Section>
       <Section title={t('matrix.weak.leastCovered')}>
         {leastCovered.length === 0 ? (
@@ -229,9 +242,17 @@ function Overall({ map, onMove }) {
   );
 }
 
-/** @param {{region: string, files: CodeFile[], onMove: OnMove}} props */
-function Region({ region, files, onMove }) {
+/** @param {{region: string, map: CodeMap, files: CodeFile[], onMove: OnMove}} props */
+function Region({ region, map, files, onMove }) {
   const t = useT();
+  // What the beams show, for anyone who can't see them
+  const linked = regionLinks(map.files)
+    .filter(({ from, to }) => from === region || to === region)
+    .sort((a, b) => b.count - a.count)
+    .map(({ from, to, count }) => ({
+      id: from === region ? to : from,
+      detail: t('matrix.linkCount', { count }),
+    }));
   return (
     <>
       <p>{t(regionKey(region, 'about'))}</p>
@@ -246,6 +267,13 @@ function Region({ region, files, onMove }) {
           ]}
           onMove={onMove}
         />
+      </Section>
+      <Section title={t('matrix.region.links')}>
+        {linked.length === 0 ? (
+          <p>{t('matrix.region.noLinks')}</p>
+        ) : (
+          <RegionList regions={linked} onMove={onMove} />
+        )}
       </Section>
     </>
   );
@@ -360,6 +388,7 @@ export function MatrixPanel({ map, place, onMove }) {
       ) : region ? (
         <Region
           region={region.id}
+          map={map}
           files={filesAt(region.files)}
           onMove={onMove}
         />

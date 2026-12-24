@@ -146,6 +146,33 @@ describe('the figures for the whole codebase', () => {
   });
 });
 
+describe('a region', () => {
+  const map = mapOf([
+    file('a.js', { uses: ['src/b.js', 'src/c.js', 'src/d.js'] }),
+    file('b.js', { region: 'state', uses: ['src/a.js'] }),
+    file('c.js', { region: 'people' }),
+    file('d.js', { region: 'state', uses: ['src/b.js'] }),
+    file('e.js', { region: 'rules' }),
+  ]);
+
+  it('lists the regions its beams lead to, the thickest first', () => {
+    const onMove = show(map, { region: 'trade' });
+    expect(itemsUnder('Linked regions')).toEqual([
+      'Game state and saves 3 links',
+      'People and stories 1 link',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /People/ }));
+    expect(onMove).toHaveBeenCalledWith({ type: 'open', region: 'people' });
+  });
+
+  it('says so when no beam leads to it', () => {
+    show(map, { region: 'rules' });
+    expect(
+      screen.getByRole('region', { name: 'Linked regions' })
+    ).toHaveTextContent('No other regions.');
+  });
+});
+
 describe('a file', () => {
   const map = mapOf([
     file('a.js', {

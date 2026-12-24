@@ -42,6 +42,7 @@ const FR = {
   'matrix.number': '{value, number}',
   'matrix.lines': '{count, plural, one {# ligne} other {# lignes}}',
   'matrix.fileCount': '{count, plural, one {# fichier} other {# fichiers}}',
+  'matrix.linkCount': '{count, plural, one {# lien} other {# liens}}',
   'matrix.weak.leastCovered': 'Fichiers les moins couverts',
   'matrix.weak.notMeasured':
     'La couverture n’a pas été mesurée dans cette version : il n’y a donc rien d’honnête à montrer ici.',
@@ -54,6 +55,8 @@ const FR = {
   'matrix.issues.reviewsNote':
     'Personne ne les a vérifiées. Certaines sont peut-être fausses, d’autres périmées.',
   'matrix.region.files': 'Fichiers',
+  'matrix.region.links': 'Régions liées',
+  'matrix.region.noLinks': 'Aucune autre région.',
   'matrix.file.uses': 'Utilise',
   'matrix.file.usedBy': 'Utilisé par',
   'matrix.file.noLinks': 'Aucun fichier sur cette carte.',

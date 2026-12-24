@@ -41,6 +41,7 @@ export default {
   'matrix.number': '{value, number}',
   'matrix.lines': '{count, plural, one {# line} other {# lines}}',
   'matrix.fileCount': '{count, plural, one {# file} other {# files}}',
+  'matrix.linkCount': '{count, plural, one {# link} other {# links}}',
   'matrix.weak.leastCovered': 'Least covered files',
   'matrix.weak.notMeasured':
     "Coverage wasn't measured in this build, so there's nothing honest to show here.",
@@ -53,6 +54,8 @@ export default {
   'matrix.issues.reviewsNote':
     'Nobody has checked these. Some may be wrong, and others may be out of date.',
   'matrix.region.files': 'Files',
+  'matrix.region.links': 'Linked regions',
+  'matrix.region.noLinks': 'No other regions.',
   'matrix.file.uses': 'Uses',
   'matrix.file.usedBy': 'Used by',
   'matrix.file.noLinks': 'No files on this map.',
