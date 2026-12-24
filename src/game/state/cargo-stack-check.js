@@ -1,6 +1,6 @@
 /**
- * @fileoverview The rule a saved cargo stack must meet, shared by the loader
- * and by every cargo write.
+ * @fileoverview The rule a saved cargo stack must meet, shared by the loader and
+ * by every write to the ship's holds. Writes to an NPC's storage are not checked.
  */
 
 import { keyOf } from '@i18n/index.js';

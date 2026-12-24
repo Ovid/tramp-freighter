@@ -1,6 +1,7 @@
 /**
  * @fileoverview Checks that dialogue trees and the constants they rely on are
- * well formed, so a mistake in the data fails when the game starts.
+ * well formed, so a mistake in the data fails when a new game is created. Loading
+ * a save doesn't run them.
  */
 
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';

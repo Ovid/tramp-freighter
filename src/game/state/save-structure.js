@@ -683,8 +683,9 @@ function isValidPreferences(preferences) {
 }
 
 // The dock offer reads these fields, and a throw there costs the player that
-// dock's narrative every time the offer comes up. Its reward names, text, and
-// cargo are checked as an active job's are, since taking the favor makes it one.
+// dock's narrative every time the offer comes up. Its reward names and text are
+// checked as an active job's are, since taking the favor makes it one. Its cargo
+// is checked only here.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
@@ -702,8 +703,8 @@ function isValidFavorMission(mission) {
 }
 
 /**
- * Returns whether a job's cargo can go in the hold: taking the job makes it a
- * stack, and a bad stack gets the save refused at the next load.
+ * Returns whether a job's cargo can go in the hold. Taking the job makes it a
+ * stack, and the hold throws on a bad one, so the job could never be taken.
  * @param {unknown} cargo
  */
 function isStowable(cargo) {

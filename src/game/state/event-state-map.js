@@ -1,6 +1,7 @@
 /**
  * @fileoverview Says which piece of state each state event stands for. An event
- * that carries its data in its payload, such as a failed save, is not here.
+ * that only announces something (a failed save), or that carries its data in its
+ * payload (a failed load), is not here.
  */
 
 import { EVENT_NAMES } from '@game/event-names.js';
