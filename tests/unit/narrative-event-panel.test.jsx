@@ -7,7 +7,11 @@ import {
 } from '@testing-library/react';
 import { Modal } from '@components/Modal.jsx';
 import { NotificationContainer } from '@components/NotificationContainer.jsx';
-import { NotificationProvider } from '@context/NotificationContext.jsx';
+import { useGame } from '@context/GameContext.jsx';
+import {
+  NotificationProvider,
+  useNotificationContext,
+} from '@context/NotificationContext.jsx';
 import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx';
 import { t } from '@i18n/index.js';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -466,6 +470,52 @@ describe('NarrativeEventPanel', () => {
     expect(
       screen.getByRole('button', { name: 'Switch it off.' })
     ).not.toHaveFocus();
+    expect(screen.getByText('Second snippet.').parentElement).toHaveFocus();
+  });
+
+  // As App does: a notice re-renders it, and it passes the game's current step
+  it('moves focus to the new text when the choice also shows a notice', () => {
+    const Host = () => {
+      useNotificationContext();
+      return (
+        <NarrativeEventPanel
+          event={useGame().getCurrentNarrative()}
+          onClose={onClose}
+        />
+      );
+    };
+    const capacity = game.getCargoRemaining();
+    showNarrative(
+      game,
+      makeEvent({
+        content: {
+          speaker: null,
+          text: ['First snippet.'],
+          choices: [
+            {
+              text: 'Take it all.',
+              effects: {
+                rewards: {
+                  cargo: [{ good: 'grain', qty: capacity + 1, buyPrice: 0 }],
+                },
+              },
+              nextEvent: {
+                id: 'test-event-1',
+                content: {
+                  text: ['Second snippet.'],
+                  choices: [{ text: 'Leave.' }],
+                },
+              },
+            },
+          ],
+        },
+      })
+    );
+
+    render(<Host />);
+    fireEvent.click(screen.getByText('Take it all.'));
+
+    expect(screen.getByText(/Could only fit/)).toBeInTheDocument();
     expect(screen.getByText('Second snippet.').parentElement).toHaveFocus();
   });
 

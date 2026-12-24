@@ -31,7 +31,8 @@ export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
   const t = useT();
   const notificationCtx = useNotificationContext();
-  const [currentEvent, setCurrentEvent] = useState(event);
+  const [firstEvent] = useState(event);
+  const [currentEvent, setCurrentEvent] = useState(firstEvent);
   const panelRef = useRef(null);
   const textRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(panelRef);
@@ -40,8 +41,8 @@ export function NarrativeEventPanel({ event, onClose }) {
   // and a repeated Enter could pick a choice the player never read. Focusing
   // the text also has screen readers announce it.
   useEffect(() => {
-    if (currentEvent !== event) textRef.current?.focus();
-  }, [currentEvent, event]);
+    if (currentEvent !== firstEvent) textRef.current?.focus();
+  }, [currentEvent, firstEvent]);
 
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
