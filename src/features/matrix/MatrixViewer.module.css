@@ -3,7 +3,7 @@
 .viewer {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr) minmax(min(320px, 50%), 32rem);
+  grid-template-columns: minmax(0, 1fr) min(32rem, 45%);
   height: 100%;
 }
 

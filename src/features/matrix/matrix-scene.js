@@ -507,7 +507,6 @@ export function createMatrixScene(
     controls.enablePan = false;
     controls.addEventListener('start', handleHold);
     controls.minDistance = MATRIX_CONFIG.minDistance;
-    controls.maxDistance = MATRIX_CONFIG.maxDistance;
 
     const resize = () => {
       viewport.width = container.clientWidth;
@@ -524,6 +523,10 @@ export function createMatrixScene(
       const fit =
         (MATRIX_CONFIG.radius * MATRIX_CONFIG.fitMargin) /
         Math.sin(Math.min(halfHeight, halfWidth));
+      // A very narrow view has to stand further back than the usual limit
+      if (controls) {
+        controls.maxDistance = Math.max(MATRIX_CONFIG.maxDistance, fit);
+      }
       // The visitor's own zoom is kept, relative to that
       if (fitDistance === 0) camera.position.setLength(fit);
       else camera.position.multiplyScalar(fit / fitDistance);

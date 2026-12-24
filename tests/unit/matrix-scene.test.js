@@ -215,6 +215,28 @@ describe("the code sphere's size and end", () => {
     expect(drawn().camera.position.length()).toBeGreaterThan(wide);
   });
 
+  it('shows the whole sphere in a very narrow view, and after it widens', () => {
+    const farthest = () => {
+      const { camera, of } = drawn();
+      camera.updateMatrixWorld();
+      const reach = camera.position.length();
+      const half = Math.asin(MATRIX_CONFIG.radius / reach);
+      const up = (camera.fov * Math.PI) / 360;
+      const across = Math.atan(Math.tan(up) * camera.aspect);
+      expect(of('star')).toHaveLength(map.files.length);
+      return half / Math.min(up, across);
+    };
+    for (const [width, height] of [
+      [256, 960],
+      [512, 700],
+    ]) {
+      size = { width, height };
+      scene.resize();
+      refresh();
+      expect(farthest()).toBeLessThan(1);
+    }
+  });
+
   it('waits, rather than drawing, while it has no size', () => {
     const calls = renderer().render.mock.calls.length;
     size = { width: 0, height: 0 };

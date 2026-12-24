@@ -27,8 +27,8 @@ function commit(name) {
   );
 }
 
-const check = () =>
-  spawnSync('bash', [resolve('scripts/check-deployable.sh')], {
+const check = (...args) =>
+  spawnSync('bash', [resolve('scripts/check-deployable.sh'), ...args], {
     cwd: work,
     encoding: 'utf-8',
   });
@@ -88,6 +88,16 @@ describe('check-deployable.sh', () => {
     expect(check().status).not.toBe(0);
   });
 
+  it('stops when the code moved to another pushed commit meanwhile', () => {
+    const started = git(work, 'rev-parse', 'HEAD').toString().trim();
+    expect(check(started).status).toBe(0);
+    commit('second');
+    git(work, 'push', '-q', 'origin', 'main');
+    const { status, stderr } = check(started);
+    expect(status).not.toBe(0);
+    expect(stderr).toMatch(/changed/);
+  });
+
   it('stops when GitHub cannot be reached', () => {
     git(work, 'remote', 'set-url', 'origin', join(base, 'nowhere'));
     expect(check().status).not.toBe(0);
@@ -102,6 +112,8 @@ describe('make deploy', () => {
       'scripts/check-deployable.sh',
       '$(MAKE) cover',
       'CODE_MAP_COVERAGE=1 $(MAKE) build',
+      // Again, in case the code changed while the tests ran
+      'scripts/check-deployable.sh "$$commit"',
       'cp -r dist/*',
     ].map((step) => recipe.indexOf(step));
     expect(steps).not.toContain(-1);

@@ -33,6 +33,7 @@ const LEVELS = ['top', 'region', 'file', 'source'];
 export function MatrixDialog({ onClose, load = loadViewer }) {
   const t = useT();
   const dialogRef = useRef(null);
+  const backRef = useRef(/** @type {HTMLButtonElement | null} */ (null));
   const [place, move] = useReducer(navigate, TOP);
   const [viewer, setViewer] = useState(
     /** @type {ViewerModule | null} */ (null)
@@ -55,6 +56,11 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
       current = false;
     };
   }, [load]);
+
+  // Whatever had focus went down with the viewer
+  useEffect(() => {
+    if (crashed) backRef.current?.focus();
+  }, [crashed]);
 
   useEffect(() => {
     /** @param {KeyboardEvent} event */
@@ -126,7 +132,11 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
               {t('matrix.up')}
             </button>
           )}
-          <button className={styles.headerButton} onClick={() => onClose()}>
+          <button
+            ref={backRef}
+            className={styles.headerButton}
+            onClick={() => onClose()}
+          >
             {t('matrix.back')}
           </button>
         </header>

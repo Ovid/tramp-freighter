@@ -54,9 +54,13 @@ endif
 ifndef BASE_PATH
 	$(error BASE_PATH is required. Usage: make deploy DEPLOY_DIR=/path/to/site BASE_PATH=/url/prefix/)
 endif
-	@bash scripts/check-deployable.sh
-	$(MAKE) cover
-	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH)
+	@# Checked again at the end: an edit made while the tests ran would be
+	@# published with the old figures and a link to the wrong commit
+	@commit=$$(git rev-parse HEAD) && \
+	bash scripts/check-deployable.sh && \
+	$(MAKE) cover && \
+	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH) && \
+	bash scripts/check-deployable.sh "$$commit"
 	@mkdir -p $(DEPLOY_DIR)
 	cp -r dist/* $(DEPLOY_DIR)/
 	@echo "Deployed to $(DEPLOY_DIR) with base path $(BASE_PATH)"

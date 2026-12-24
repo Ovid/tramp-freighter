@@ -3,9 +3,15 @@
 # links to the commit the site was built from, so that commit has to be there,
 # and the build has to match it.
 #
-# Usage: check-deployable.sh   (from inside the repository)
+# Usage: check-deployable.sh [COMMIT]   (from inside the repository)
+# With COMMIT, it also stops if that is no longer the commit checked out.
 
 set -euo pipefail
+
+if [ $# -gt 0 ] && [ "$(git rev-parse HEAD)" != "$1" ]; then
+  echo "check-deployable: the code changed during the deploy; start again" >&2
+  exit 1
+fi
 
 changes=$(git status --porcelain --untracked-files=normal)
 if [ -n "$changes" ]; then

@@ -25,6 +25,8 @@ const viewer = {
           open source
         </button>
         <button onClick={() => open('crash')}>crash</button>
+        <a href="#test">a test</a>
+        <canvas data-testid="sphere" onClick={() => open()} />
       </>
     );
   },
@@ -94,10 +96,13 @@ describe('the code viewer dialog', () => {
   it('survives a crash inside, and one step then leads out', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await open();
+    act(() => button('crash').focus());
     fireEvent.click(button('crash'), { detail: 0 });
     expect(screen.getByRole('dialog')).toHaveTextContent('drawing failed');
     expect(button('Back to game')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Up' })).toBeNull();
+    // The button that had focus went down with the viewer
+    expect(button('Back to game')).toHaveFocus();
     escape();
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -172,6 +177,33 @@ describe('the code viewer dialog', () => {
     expect(onClose).not.toHaveBeenCalled();
     clickAt(DOUBLE_CLICK_MS);
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('ignores it on a link and on the sphere, too', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    await open();
+    const clickAt = (element, timeStamp) => {
+      const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        detail: 2,
+      });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      fireEvent(element, event);
+      return event;
+    };
+    const link = screen.getByRole('link', { name: 'a test' });
+    const sphere = screen.getByTestId('sphere');
+    const early = DOUBLE_CLICK_MS - 1;
+    expect(clickAt(link, early).defaultPrevented).toBe(true);
+    clickAt(sphere, early);
+    expect(screen.queryByRole('button', { name: 'Up' })).toBeNull();
+
+    clickAt(sphere, DOUBLE_CLICK_MS);
+    expect(button('Up')).toBeInTheDocument();
+    // The star's own double-click must not open something in the new panel
+    expect(clickAt(link, DOUBLE_CLICK_MS + 1).defaultPrevented).toBe(true);
+    expect(clickAt(link, 2 * DOUBLE_CLICK_MS).defaultPrevented).toBe(false);
   });
 
   it('ignores an Enter still held from the opening button', async () => {
