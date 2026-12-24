@@ -48,6 +48,7 @@ const SAME_FOR_ONE = {
 // Families whose keys are built from an id with keyOf, so no file names
 // each key in full; the tests that walk each family's ids cover them
 const DYNAMIC = [
+  'matrix.region.',
   'achievement.',
   'achievements.factionStanding.',
   'achievements.karma.',

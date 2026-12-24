@@ -10,10 +10,11 @@ import { useMobile } from '@context/MobileContext';
 import { useStarmap } from '@context/StarmapContext';
 import { resolveAutoRotationSpeed } from '@game/engine/starmap-math';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';
 import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems';
 import { useClickOutside } from '@hooks/useClickOutside';
-import { useInGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
@@ -45,6 +46,7 @@ import styles from './CameraControls.module.css';
  * @param {() => void} [props.onToggleBoundary]
  * @param {() => void} [props.onToggleRegions]
  * @param {() => void} [props.onTutorialReplayed]
+ * @param {() => void} [props.onOpenMatrix] - Opens the code viewer
  * @param {boolean} [props.overStation] - The docked screen covers the map
  */
 export function CameraControls({
@@ -54,6 +56,7 @@ export function CameraControls({
   onToggleBoundary,
   onToggleRegions,
   onTutorialReplayed,
+  onOpenMatrix,
   overStation = false,
 }) {
   const game = useGame();
@@ -63,6 +66,11 @@ export function CameraControls({
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const currentLocation = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+
+  // The jump would carry on under the code viewer, and end in an encounter
+  // the player can't see
+  useGameEvents(JUMPING_EVENTS);
+  const isJumping = game.isJumping();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [antimatter, setAntimatter] = useState(false);
@@ -177,6 +185,8 @@ export function CameraControls({
             onReplayTutorial={canReplayTutorial ? replayTutorial : undefined}
             onShowSound={() => setShowSound(true)}
             onShowAchievements={() => setShowAchievements(true)}
+            onOpenMatrix={onOpenMatrix}
+            matrixDisabled={isJumping}
           />
         )}
         <InstructionsModal
@@ -352,6 +362,20 @@ export function CameraControls({
             >
               {t('sound.open')}
             </button>
+            {onOpenMatrix && (
+              <button
+                className={styles.settingsActionBtn}
+                disabled={isJumping}
+                onClick={(event) => {
+                  // Safari doesn't focus a clicked button, and focus comes
+                  // back to whatever had it
+                  event.currentTarget.focus();
+                  onOpenMatrix();
+                }}
+              >
+                {t('matrix.open')}
+              </button>
+            )}
             <a
               className={styles.settingsActionBtn}
               href="https://github.com/Ovid/tramp-freighter/"

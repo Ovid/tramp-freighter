@@ -114,7 +114,12 @@
   box-sizing: border-box;
 }
 
-.settings-action-btn:hover {
+.settings-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-action-btn:hover:not(:disabled) {
   background-color: rgba(var(--chrome-rgb), 0.1);
   color: var(--color-accent);
 }

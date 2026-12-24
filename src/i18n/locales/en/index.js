@@ -24,6 +24,7 @@ import hud from './hud.js';
 import infoBroker from './info-broker.js';
 import instructions from './instructions.js';
 import jobs from './jobs.js';
+import matrix from './matrix.js';
 import missions from './missions.js';
 import narrative from './narrative.js';
 import navigation from './navigation.js';
@@ -64,6 +65,7 @@ const EN = {
   ...instructions,
   ...tutorial,
   ...sound,
+  ...matrix,
   ...danger,
   ...dangerText,
   ...endgame,

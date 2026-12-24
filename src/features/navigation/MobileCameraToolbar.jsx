@@ -41,6 +41,8 @@ const TOGGLE_LABELS = {
  * @param {() => void} [props.onReplayTutorial]
  * @param {() => void} [props.onShowSound]
  * @param {() => void} [props.onShowAchievements]
+ * @param {() => void} [props.onOpenMatrix]
+ * @param {boolean} [props.matrixDisabled]
  */
 export function MobileCameraToolbar({
   onZoomIn,
@@ -55,6 +57,8 @@ export function MobileCameraToolbar({
   onReplayTutorial,
   onShowSound,
   onShowAchievements,
+  onOpenMatrix,
+  matrixDisabled = false,
 }) {
   const t = useT();
   const [showSettings, setShowSettings] = useState(false);
@@ -178,6 +182,18 @@ export function MobileCameraToolbar({
               }}
             >
               {t('sound.open')}
+            </button>
+          )}
+          {onOpenMatrix && (
+            <button
+              className={styles.mobileToolbarAction}
+              disabled={matrixDisabled}
+              onClick={() => {
+                setShowSettings(false);
+                onOpenMatrix();
+              }}
+            >
+              {t('matrix.open')}
             </button>
           )}
           <LanguageSelect />

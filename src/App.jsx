@@ -37,6 +37,7 @@ import { PavonisRun } from './features/endgame/PavonisRun.jsx';
 import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
 import { HUD } from './features/hud/HUD';
 import { RumorAlert } from './features/hud/RumorAlert';
+import { MatrixDialog } from './features/matrix/MatrixDialog.jsx';
 import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
 import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
 import { CameraControls } from './features/navigation/CameraControls';
@@ -139,6 +140,7 @@ export default function App({ devMode = false }) {
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
   );
+  const [matrixOpen, setMatrixOpen] = useState(false);
   const [narrativeCount, setNarrativeCount] = useState(0);
   const [tutorialReplays, setTutorialReplays] = useState(0);
   const [tutorialAnnouncer, setTutorialAnnouncer] = useState(
@@ -411,6 +413,12 @@ export default function App({ devMode = false }) {
     setShowDevAdmin(false);
   };
 
+  const handleOpenMatrix = () => {
+    if (!game.isJumping()) setMatrixOpen(true);
+  };
+
+  const handleCloseMatrix = useCallback(() => setMatrixOpen(false), []);
+
   const handleShowMap = () => {
     handleClosePanel();
     setMapOpen(true);
@@ -590,9 +598,11 @@ export default function App({ devMode = false }) {
                     <StarMapCanvas
                       ref={starmapRef}
                       hidden={mapCovered}
+                      paused={matrixOpen}
                       onSystemSelected={handleSystemSelected}
                       onSystemDeselected={handleSystemDeselected}
                       onTutorialReplayed={handleTutorialReplayed}
+                      onOpenMatrix={handleOpenMatrix}
                       onStarmapMethodsReady={(methods) => {
                         setStarmapMethods(methods);
                       }}
@@ -605,6 +615,7 @@ export default function App({ devMode = false }) {
                   <CameraControls
                     overStation={mapCovered}
                     onTutorialReplayed={handleTutorialReplayed}
+                    onOpenMatrix={handleOpenMatrix}
                   />
                 )}
 
@@ -803,6 +814,8 @@ export default function App({ devMode = false }) {
                   )}
                 </main>
               </StarmapProvider>
+
+              {matrixOpen && <MatrixDialog onClose={handleCloseMatrix} />}
 
               {/* Pavonis Run endgame sequence */}
               {viewMode === VIEW_MODES.PAVONIS_RUN && (

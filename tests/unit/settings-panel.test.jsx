@@ -1,8 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
+import {
+  act,
+  render as rtlRender,
+  screen,
+  fireEvent,
+} from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, holdJump } from '../test-utils.js';
 
 let game;
 const render = (ui) => {
@@ -159,6 +164,48 @@ describe('Settings Panel', () => {
       expect(screen.getByText('Instructions')).toBeTruthy();
       expect(replay()).toBeNull();
     });
+  });
+
+  describe.each([
+    ['desktop', false, 'Toggle settings'],
+    ['a phone', true, 'Settings'],
+  ])('Enter the Matrix on %s', (_name, isMobile, gear) => {
+    const onOpenMatrix = vi.fn();
+    const openSettings = () => {
+      rtlRender(
+        <CameraControls {...defaultProps} onOpenMatrix={onOpenMatrix} />,
+        { wrapper: createWrapper(game, { isMobile, starmap: noopStarmap }) }
+      );
+      fireEvent.click(screen.getByRole('button', { name: gear }));
+      return screen.getByRole('button', { name: 'Enter the Matrix' });
+    };
+
+    it('opens the viewer, and only a phone closes its menu', () => {
+      fireEvent.click(openSettings());
+      expect(onOpenMatrix).toHaveBeenCalledOnce();
+      expect(Boolean(screen.queryByText('Antimatter'))).toBe(!isMobile);
+    });
+
+    it('is disabled while a jump plays', async () => {
+      const button = openSettings();
+      let finish;
+      act(() => {
+        finish = holdJump(game);
+      });
+      expect(button).toBeDisabled();
+      await act(finish);
+      expect(button).toBeEnabled();
+    });
+  });
+
+  it('puts Enter the Matrix just above the GitHub link, and focuses it', () => {
+    render(<CameraControls {...defaultProps} onOpenMatrix={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Toggle settings'));
+    const button = screen.getByText('Enter the Matrix');
+    expect(button.nextElementSibling).toHaveTextContent('GitHub');
+    // Safari doesn't focus a clicked button, and focus has to come back here
+    fireEvent.click(button);
+    expect(button).toHaveFocus();
   });
 
   it('a phone with no working map keeps only what needs none', () => {
