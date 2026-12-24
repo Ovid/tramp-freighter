@@ -166,9 +166,11 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
     const daysElapsed = this.capabilities.getDaysElapsed();
 
-    // Otherwise debt taken on later is charged a full period on its first day
+    // Otherwise debt taken on later is charged a full period on its first day,
+    // and a loan already repaid keeps heat from cooling
     if (debt === 0) {
       finance.lastInterestDay = daysElapsed;
+      finance.borrowedThisPeriod = false;
       return;
     }
 

@@ -47,7 +47,7 @@ export interface Finance {
   totalRepaid: number;
   /** totalRepaid as it stood at the last checkpoint */
   lastCheckpointRepaid: number;
-  /** Since interest was last charged; stops heat from cooling that period */
+  /** In the current interest period; stops heat from cooling when it ends */
   borrowedThisPeriod: boolean;
   lastBorrowDay: number | null;
   debtClearedBonusGiven: boolean;
