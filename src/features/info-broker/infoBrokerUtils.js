@@ -48,7 +48,7 @@ export function formatSource(source) {
  * Returns how old the prices are, and the InfoBrokerPanel.module.css class
  * that marks it, empty while they are recent.
  *
- * @param {number} lastVisit - Days since last visit (0 = current)
+ * @param {number} lastVisit - As in PriceKnowledgeEntry (0 = current)
  * @returns {{ text: string, cssClass: string }}
  */
 export function formatStaleness(lastVisit) {

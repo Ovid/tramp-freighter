@@ -34,9 +34,9 @@ export const BASE_PRICES = {
 };
 
 /**
- * The information broker's rules. The broker charges by how recently the player
- * visited a system, and sometimes sells false prices that promise a profit
- * (RELIABILITY).
+ * The information broker's rules. The broker charges by how long ago the player
+ * last docked at a system or bought intelligence on it, and sometimes sells
+ * false prices that promise a profit (RELIABILITY).
  */
 export const INTELLIGENCE_CONFIG = {
   PRICES: {
@@ -45,7 +45,7 @@ export const INTELLIGENCE_CONFIG = {
     STALE_VISIT: 750,
     RUMOR: 250,
   },
-  RECENT_THRESHOLD: 30, // Days since a visit up to which RECENT_VISIT is charged
+  RECENT_THRESHOLD: 30, // Days since that, up to which RECENT_VISIT is charged
   MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
   // Sort order for intel options; lower is shown first
   PRIORITY: { NEVER_VISITED: 0, STALE: 1, RECENT: 2, CURRENT: 3 },

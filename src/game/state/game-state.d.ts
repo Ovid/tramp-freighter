@@ -113,7 +113,7 @@ export interface ShipState {
 }
 
 export interface PriceKnowledgeEntry {
-  /** Days since the visit, not the day of it */
+  /** Days since a visit or a broker's report last set the entry, not a day number */
   lastVisit: number;
   /** Null for a system only seen from orbit */
   prices: Record<string, number> | null;

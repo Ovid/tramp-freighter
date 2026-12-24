@@ -553,7 +553,7 @@ export class TradingManager extends BaseManager {
    * @param {number} systemId
    * @param {Record<string, number>|null} prices - Price per commodity; null
    *   for a system only seen from orbit
-   * @param {number} lastVisit - Days since the last visit, not the day of it
+   * @param {number} lastVisit - As in PriceKnowledgeEntry
    * @param {string} source - An INTELLIGENCE_CONFIG.SOURCES value
    */
   updatePriceKnowledge(
