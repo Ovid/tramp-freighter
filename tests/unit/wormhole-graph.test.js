@@ -2,14 +2,10 @@ import { describe, it, expect } from 'vitest';
 
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 
-// A small, predictable graph, passed in as the game passes its map.
-//
-// Test graph topology:
+// Passed in as the game passes its map:
 //   0 -- 1 -- 3
 //   |         |
 //   2 ------- 4
-//
-// Wormhole pairs: [0,1], [0,2], [1,3], [2,4], [3,4]
 
 const TEST_WORMHOLES = [
   [0, 1],
@@ -45,7 +41,6 @@ describe('Wormhole Graph Cache', () => {
     });
 
     it('should handle bidirectional connections', () => {
-      // Connection [0,1] means 1 connects to 0
       const connected = getConnectedSystems(1);
       expect(connected).toContain(0);
       expect(connected).toContain(3);
@@ -57,7 +52,6 @@ describe('Wormhole Graph Cache', () => {
     });
 
     it('should find all neighbors for a well-connected node', () => {
-      // System 3 connects to 1 and 4
       const connected = getConnectedSystems(3);
       expect(connected).toEqual(expect.arrayContaining([1, 4]));
       expect(connected).toHaveLength(2);
@@ -72,14 +66,12 @@ describe('Wormhole Graph Cache', () => {
     });
 
     it('should return the shortest path for multi-hop routes', () => {
-      // 0 -> 1 -> 3 is 2 hops, 0 -> 2 -> 4 -> 3 is 3 hops
       const result = getShortestPath(0, 3);
       expect(result.hops).toBe(2);
       expect(result.path).toEqual([0, 1, 3]);
     });
 
     it('should find alternative shortest paths', () => {
-      // 0 -> 2 -> 4 is 2 hops (same as 0 -> 1 -> 3 -> 4 which is 3)
       const result = getShortestPath(0, 4);
       expect(result.hops).toBe(2);
       expect(result.path).toEqual([0, 2, 4]);
@@ -115,7 +107,6 @@ describe('Wormhole Graph Cache', () => {
     it('should return systems up to maxHops away', () => {
       const result = getReachableSystems(0, 2);
       const ids = result.map((r) => r.systemId);
-      // Hop 1: 1, 2. Hop 2: 3 (via 1), 4 (via 2)
       expect(ids).toEqual(expect.arrayContaining([1, 2, 3, 4]));
       expect(ids).toHaveLength(4);
     });
@@ -148,8 +139,6 @@ describe('Wormhole Graph Cache', () => {
     });
 
     it('should not duplicate systems reachable by multiple paths', () => {
-      // System 4 is reachable from 0 via both 0->2->4 and 0->1->3->4
-      // At maxHops=3, 4 should appear once with hopCount=2 (shortest)
       const result = getReachableSystems(0, 3);
       const fours = result.filter((r) => r.systemId === 4);
       expect(fours).toHaveLength(1);

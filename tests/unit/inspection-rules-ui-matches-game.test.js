@@ -16,7 +16,7 @@ const GOODS = [
   ...MISSION_CARGO_TYPES.legal,
   ...MISSION_CARGO_TYPES.illegal,
 ];
-// The old UI helper's signature, mapped onto the shared game rules
+// Adapts the shared game rules to one call for any cargo item
 const isGoodRestrictedInZone = (good, zone, systemId, item) =>
   item
     ? isRestrictedStack({ ...item, good }, zone, systemId)

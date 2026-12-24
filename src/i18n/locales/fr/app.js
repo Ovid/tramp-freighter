@@ -1,5 +1,5 @@
 /**
- * @fileoverview French messages for the app shell, hooks, narrative and
+ * @fileoverview French messages for the app shell, hooks, narrative, and
  * dialogue chrome.
  */
 
@@ -53,6 +53,8 @@ const FR = {
     'Cargaison cachée découverte et confisquée',
   'app.encounterOutcome.jobFailed':
     'Mission échouée, sa cargaison perdue : {job}',
+  'app.encounterOutcome.jobKidnapped':
+    'Mission échouée, son passager enlevé : {job}',
 };
 
 export default FR;

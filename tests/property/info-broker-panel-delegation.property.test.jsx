@@ -25,10 +25,6 @@ afterEach(() => {
 
 /**
  * Feature: react-migration, Property 5: State updates through GameStateManager
- *
- * Validates that the InfoBrokerPanel component delegates all operations to GameCoordinator
- * and does not duplicate logic.
- *
  * Validates: Requirements 3.1
  */
 describe('Property: Info broker panel delegates to GameCoordinator', () => {
@@ -39,15 +35,12 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player credits
         game.state.player.credits = 10000;
 
-        // Move to a system with connections
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Track purchaseIntelligence calls
         let purchaseIntelligenceCalled = false;
         let purchaseIntelligenceArgs = null;
         const originalPurchaseIntelligence =
@@ -58,16 +51,13 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
           return originalPurchaseIntelligence(systemId);
         };
 
-        // Render InfoBrokerPanel
         render(<InfoBrokerPanel onClose={() => {}} />, { wrapper });
 
-        // Find and click a "Purchase" button
         const purchaseButtons = screen.queryAllByText('Purchase');
 
         if (purchaseButtons.length > 0) {
           fireEvent.click(purchaseButtons[0]);
 
-          // Verify purchaseIntelligence was called
           expect(purchaseIntelligenceCalled).toBe(true);
           expect(purchaseIntelligenceArgs).toBeTruthy();
           expect(typeof purchaseIntelligenceArgs.systemId).toBe('number');
@@ -118,19 +108,15 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render InfoBrokerPanel
         render(<InfoBrokerPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Initial credits should be displayed
         const buyRumorButton = screen.getByText(/Buy Rumor/);
         expect(buyRumorButton).not.toBeDisabled();
 
-        // Update credits to insufficient amount
         game.updateCredits(1);
 
-        // Button should become disabled after re-render
         await waitFor(() => {
           expect(buyRumorButton).toBeDisabled();
         });
@@ -155,19 +141,15 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
           const wrapper = createWrapper(game);
 
-          // Render InfoBrokerPanel
           const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
             wrapper,
           });
 
-          // Get initial system name
           const initialSystemName = starName(0);
           expect(container.textContent).toContain(initialSystemName);
 
-          // Update location
           game.updateLocation(newSystemId);
 
-          // New system name should be displayed after re-render
           const newSystemName = starName(newSystemId);
           await waitFor(() => {
             expect(container.textContent).toContain(newSystemName);
@@ -192,25 +174,20 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render InfoBrokerPanel
         const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Clear price knowledge to test empty state
         game.state.world.priceKnowledge = {};
         game.emit('priceKnowledgeChanged', {});
 
-        // Switch to Market Data tab
         const marketDataTab = screen.getByText('Market Data');
         fireEvent.click(marketDataTab);
 
-        // Initially should show "No market data available"
         await waitFor(() => {
           expect(container.textContent).toContain('No market data available');
         });
 
-        // Add price knowledge
         game.state.world.priceKnowledge = {
           0: {
             lastVisit: 0,
@@ -224,7 +201,6 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         };
         game.emit('priceKnowledgeChanged', game.state.world.priceKnowledge);
 
-        // Market data should now be displayed after re-render
         await waitFor(() => {
           expect(container.textContent).not.toContain(
             'No market data available'
@@ -244,17 +220,15 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        game.state.player.credits = 1; // Very low credits
+        game.state.player.credits = 1;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render InfoBrokerPanel
         render(<InfoBrokerPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Find purchase buttons (should be disabled due to insufficient credits)
         const purchaseButtons = screen.queryAllByText('Purchase');
 
         if (purchaseButtons.length > 0) {
@@ -277,20 +251,17 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        game.state.player.credits = 10; // Low credits (less than rumor cost of 25)
+        game.state.player.credits = 10; // Less than a rumor costs
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render InfoBrokerPanel
         render(<InfoBrokerPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Try to buy rumor (should fail with insufficient credits)
         const buyRumorButton = screen.getByText(/Buy Rumor/);
 
-        // Button should be disabled due to insufficient credits
         expect(buyRumorButton).toBeDisabled();
 
         return true;
@@ -311,28 +282,22 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render InfoBrokerPanel
         const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Initially on Purchase Intelligence tab
         expect(container.textContent).toContain('Market Rumors');
         expect(container.textContent).toContain('System Intelligence');
 
-        // Switch to Market Data tab
         const marketDataTab = screen.getByText('Market Data');
         fireEvent.click(marketDataTab);
 
-        // Should show Market Data content
         expect(container.textContent).toContain('Known Market Prices');
         expect(container.textContent).not.toContain('Market Rumors');
 
-        // Switch back to Purchase Intelligence tab
         const purchaseTab = screen.getByText('Purchase Intelligence');
         fireEvent.click(purchaseTab);
 
-        // Should show Purchase Intelligence content
         expect(container.textContent).toContain('Market Rumors');
         expect(container.textContent).toContain('System Intelligence');
 

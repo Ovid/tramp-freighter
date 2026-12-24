@@ -1,6 +1,4 @@
 /**
- * Property-based tests for encounter probability modifiers
- *
  * Feature: danger-system, Property 3: Encounter Probability Modifiers
  * Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8
  */
@@ -19,15 +17,12 @@ describe('Encounter Probability Modifiers Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: 20000 }), // Cargo value range
+        fc.integer({ min: 0, max: 20000 }),
         (systemId, cargoValue) => {
-          // Set up game state with specific cargo value
           const gameState = game.state;
 
-          // Create cargo that totals to the specified value
           gameState.ship.cargo = [];
           if (cargoValue > 0) {
-            // Add cargo worth the specified value (using grain at base price 10)
             const quantity = Math.floor(cargoValue / 10);
             if (quantity > 0) {
               gameState.ship.cargo.push({
@@ -50,12 +45,10 @@ describe('Encounter Probability Modifiers Properties', () => {
           const zone = game.getDangerZone(systemId);
           const expectedBaseRate = DANGER_CONFIG.ZONES[zone].pirateChance;
 
-          // Test cargo value modifiers (Requirements 2.7, 2.8)
           if (
             actualCargoValue >=
             DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD
           ) {
-            // Should be multiplied by 1.5x for cargo > ₡10,000
             expect(baseRate).toBeCloseTo(
               expectedBaseRate *
                 DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_MULTIPLIER,
@@ -65,14 +58,12 @@ describe('Encounter Probability Modifiers Properties', () => {
             actualCargoValue >=
             DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD
           ) {
-            // Should be multiplied by 1.2x for cargo > ₡5,000
             expect(baseRate).toBeCloseTo(
               expectedBaseRate *
                 DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_MULTIPLIER,
               5
             );
           } else {
-            // Should be base rate for cargo < ₡5,000
             expect(baseRate).toBeCloseTo(expectedBaseRate, 5);
           }
 
@@ -89,9 +80,8 @@ describe('Encounter Probability Modifiers Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: 100 }), // Engine condition percentage
+        fc.integer({ min: 0, max: 100 }),
         (systemId, engineCondition) => {
-          // Set up game state with specific engine condition
           const gameState = game.state;
           gameState.ship.engine = engineCondition;
           gameState.ship.cargo = []; // No cargo to isolate engine modifier
@@ -103,12 +93,10 @@ describe('Encounter Probability Modifiers Properties', () => {
           const zone = game.getDangerZone(systemId);
           const expectedBaseRate = DANGER_CONFIG.ZONES[zone].pirateChance;
 
-          // Test engine condition modifier (Requirement 2.9)
           if (
             engineCondition <
             DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD
           ) {
-            // Should be multiplied by 1.1x for engine < 50%
             expect(baseRate).toBeCloseTo(
               expectedBaseRate *
                 DANGER_CONFIG.ENGINE_CONDITION_MODIFIER
@@ -116,7 +104,6 @@ describe('Encounter Probability Modifiers Properties', () => {
               5
             );
           } else {
-            // Should be base rate for engine >= 50%
             expect(baseRate).toBeCloseTo(expectedBaseRate, 5);
           }
 
@@ -133,9 +120,8 @@ describe('Encounter Probability Modifiers Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.boolean(), // Has advanced sensors or not
+        fc.boolean(),
         (systemId, hasAdvancedSensors) => {
-          // Set up game state with or without advanced sensors
           const gameState = game.state;
           gameState.ship.cargo = []; // No cargo to isolate sensors modifier
           gameState.ship.engine = 100; // Perfect engine to isolate sensors modifier
@@ -153,9 +139,7 @@ describe('Encounter Probability Modifiers Properties', () => {
           const zone = game.getDangerZone(systemId);
           const expectedBaseRate = DANGER_CONFIG.ZONES[zone].pirateChance;
 
-          // Test advanced sensors modifier (Requirement 2.10)
           if (hasAdvancedSensors) {
-            // Should be multiplied by 0.8x with advanced sensors
             expect(baseRate).toBeCloseTo(
               expectedBaseRate *
                 SHIP_CONFIG.UPGRADES.advanced_sensors.effects
@@ -163,7 +147,6 @@ describe('Encounter Probability Modifiers Properties', () => {
               5
             );
           } else {
-            // Should be base rate without advanced sensors
             expect(baseRate).toBeCloseTo(expectedBaseRate, 5);
           }
 
@@ -180,10 +163,9 @@ describe('Encounter Probability Modifiers Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: -100, max: 100 }), // Outlaw reputation
-        fc.integer({ min: -100, max: 100 }), // Authority reputation
+        fc.integer({ min: -100, max: 100 }),
+        fc.integer({ min: -100, max: 100 }),
         (systemId, outlawRep, authorityRep) => {
-          // Set up game state with specific faction reputations
           const gameState = game.state;
           gameState.player.factions.outlaws = outlawRep;
           gameState.player.factions.authorities = authorityRep;
@@ -198,7 +180,6 @@ describe('Encounter Probability Modifiers Properties', () => {
           const zone = game.getDangerZone(systemId);
           const expectedBaseRate = DANGER_CONFIG.ZONES[zone].pirateChance;
 
-          // Calculate expected modifiers (Requirement 8.8)
           const outlawModifier =
             1 +
             (outlawRep / 100) *
@@ -230,18 +211,16 @@ describe('Encounter Probability Modifiers Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: 50000 }), // Large cargo value
-        fc.integer({ min: 0, max: 100 }), // Engine condition
-        fc.integer({ min: -100, max: 100 }), // Outlaw reputation
-        fc.integer({ min: -100, max: 100 }), // Authority reputation
+        fc.integer({ min: 0, max: 50000 }),
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: -100, max: 100 }),
+        fc.integer({ min: -100, max: 100 }),
         (systemId, cargoValue, engineCondition, outlawRep, authorityRep) => {
-          // Set up game state with extreme values that might push probability outside [0,1]
           const gameState = game.state;
           gameState.player.factions.outlaws = outlawRep;
           gameState.player.factions.authorities = authorityRep;
           gameState.ship.engine = engineCondition;
 
-          // Create high-value cargo
           gameState.ship.cargo = [];
           if (cargoValue > 0) {
             const quantity = Math.floor(cargoValue / 10);
@@ -260,7 +239,6 @@ describe('Encounter Probability Modifiers Properties', () => {
             gameState
           );
 
-          // Probability must always be clamped to [0, 1]
           expect(probability).toBeGreaterThanOrEqual(0);
           expect(probability).toBeLessThanOrEqual(1);
 

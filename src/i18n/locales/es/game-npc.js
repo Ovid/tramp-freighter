@@ -1,5 +1,5 @@
 /**
- * @fileoverview Spanish messages for missions, quests, NPCs, debt and
+ * @fileoverview Spanish messages for missions, quests, NPCs, debt, and
  * negotiation.
  */
 

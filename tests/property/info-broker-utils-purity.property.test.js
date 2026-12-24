@@ -10,9 +10,6 @@ import {
 
 /**
  * Feature: react-migration, Property 36: Utility functions are pure
- *
- * Validates that info broker utility functions are pure (no side effects, same inputs produce same outputs).
- *
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Info broker utility functions are pure', () => {
@@ -27,14 +24,11 @@ describe('Property: Info broker utility functions are pure', () => {
         (lastVisit) => {
           const option = { lastVisit };
 
-          // Call function twice with same inputs
           const result1 = getIntelligencePriority(option);
           const result2 = getIntelligencePriority(option);
 
-          // Results should be identical
           expect(result1).toBe(result2);
 
-          // Verify priority ordering
           if (lastVisit === null) {
             expect(result1).toBe(0); // Never visited - highest priority
           } else if (lastVisit === 0) {
@@ -51,14 +45,11 @@ describe('Property: Info broker utility functions are pure', () => {
   it('formatStaleness should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 100 }), (lastVisit) => {
-        // Call function twice with same inputs
         const result1 = formatStaleness(lastVisit);
         const result2 = formatStaleness(lastVisit);
 
-        // Results should be identical
         expect(result1).toEqual(result2);
 
-        // Verify result structure
         expect(result1).toHaveProperty('text');
         expect(result1).toHaveProperty('cssClass');
         expect(typeof result1.text).toBe('string');
@@ -79,14 +70,11 @@ describe('Property: Info broker utility functions are pure', () => {
           fc.integer({ min: 1, max: 100 })
         ),
         (lastVisit) => {
-          // Call function twice with same inputs
           const result1 = formatVisitInfo(lastVisit);
           const result2 = formatVisitInfo(lastVisit);
 
-          // Results should be identical
           expect(result1).toBe(result2);
 
-          // Verify result is a string
           expect(typeof result1).toBe('string');
 
           return true;
@@ -111,14 +99,11 @@ describe('Property: Info broker utility functions are pure', () => {
           { minLength: 0, maxLength: 20 }
         ),
         (options) => {
-          // Call function twice with same inputs
           const result1 = sortIntelligenceByPriority(options);
           const result2 = sortIntelligenceByPriority(options);
 
-          // Results should be identical
           expect(result1).toEqual(result2);
 
-          // Original array should not be modified
           expect(options.length).toBe(options.length);
 
           return true;
@@ -143,13 +128,10 @@ describe('Property: Info broker utility functions are pure', () => {
           { minLength: 1, maxLength: 20 }
         ),
         (options) => {
-          // Create deep copy of input
           const optionsCopy = JSON.parse(JSON.stringify(options));
 
-          // Call function
           sortIntelligenceByPriority(options);
 
-          // Original array should be unchanged
           expect(options).toEqual(optionsCopy);
 
           return true;
@@ -180,7 +162,6 @@ describe('Property: Info broker utility functions are pure', () => {
           { minLength: 11, maxLength: 11 }
         ),
         (priceKnowledge, starData) => {
-          // Call function twice with same inputs
           const result1 = getKnownSystemsSortedByStaleness(
             priceKnowledge,
             starData
@@ -190,10 +171,8 @@ describe('Property: Info broker utility functions are pure', () => {
             starData
           );
 
-          // Results should be identical
           expect(result1).toEqual(result2);
 
-          // Inputs should not be modified
           expect(Object.keys(priceKnowledge).length).toBeGreaterThanOrEqual(0);
           expect(starData.length).toBe(11);
 
@@ -205,21 +184,17 @@ describe('Property: Info broker utility functions are pure', () => {
   });
 
   it('formatStaleness should return correct CSS class for staleness levels', () => {
-    // Current
     expect(formatStaleness(0).cssClass).toBe('');
     expect(formatStaleness(0).text).toBe('Current');
 
-    // Recent (1-10 days)
     expect(formatStaleness(1).cssClass).toBe('');
     expect(formatStaleness(5).cssClass).toBe('');
     expect(formatStaleness(10).cssClass).toBe('');
 
-    // Stale (11-30 days)
     expect(formatStaleness(11).cssClass).toBe('stale');
     expect(formatStaleness(20).cssClass).toBe('stale');
     expect(formatStaleness(30).cssClass).toBe('stale');
 
-    // Very stale (31+ days)
     expect(formatStaleness(31).cssClass).toBe('very-stale');
     expect(formatStaleness(50).cssClass).toBe('very-stale');
     expect(formatStaleness(100).cssClass).toBe('very-stale');
@@ -243,11 +218,21 @@ describe('Property: Info broker utility functions are pure', () => {
 
     const sorted = sortIntelligenceByPriority(options);
 
-    // Should be sorted: never visited, stale, recent, current
-    expect(sorted[0].systemId).toBe(2); // Never visited
-    expect(sorted[1].systemId).toBe(4); // Stale
-    expect(sorted[2].systemId).toBe(3); // Recent
-    expect(sorted[3].systemId).toBe(1); // Current
+    expect(sorted[0].systemId).toBe(2);
+    expect(sorted[1].systemId).toBe(4);
+    expect(sorted[2].systemId).toBe(3);
+    expect(sorted[3].systemId).toBe(1);
+  });
+
+  it('sorts a system only orbited with the never visited, as it has no prices', () => {
+    const options = [
+      { systemId: 1, lastVisit: 31, source: 'visited' },
+      { systemId: 2, lastVisit: 5, source: 'orbit' },
+    ];
+
+    const sorted = sortIntelligenceByPriority(options);
+
+    expect(sorted.map((option) => option.systemId)).toEqual([2, 1]);
   });
 
   it('getKnownSystemsSortedByStaleness should sort by staleness correctly', () => {
@@ -265,9 +250,8 @@ describe('Property: Info broker utility functions are pure', () => {
 
     const sorted = getKnownSystemsSortedByStaleness(priceKnowledge, starData);
 
-    // Should be sorted by lastVisit ascending (current first)
-    expect(sorted[0].system.id).toBe(1); // lastVisit: 0
-    expect(sorted[1].system.id).toBe(2); // lastVisit: 5
-    expect(sorted[2].system.id).toBe(0); // lastVisit: 10
+    expect(sorted[0].system.id).toBe(1);
+    expect(sorted[1].system.id).toBe(2);
+    expect(sorted[2].system.id).toBe(0);
   });
 });

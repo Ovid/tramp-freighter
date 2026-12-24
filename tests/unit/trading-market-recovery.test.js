@@ -8,16 +8,6 @@ import {
 } from '../../src/game/constants/economy.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
-/**
- * Unit Tests for TradingManager market recovery, price recalculation,
- * and price knowledge staleness methods.
- *
- * Tests three methods accessed via GameCoordinator delegation:
- * - applyMarketRecovery(daysPassed)
- * - recalculatePricesForKnownSystems()
- * - incrementPriceKnowledgeStaleness(days)
- */
-
 describe('TradingManager market recovery and price knowledge', () => {
   let gsm;
 
@@ -31,10 +21,6 @@ describe('TradingManager market recovery and price knowledge', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // ==========================================================================
-  // applyMarketRecovery
-  // ==========================================================================
 
   describe('applyMarketRecovery', () => {
     it('should decay surplus values by recovery factor for 1 day', () => {
@@ -68,14 +54,11 @@ describe('TradingManager market recovery and price knowledge', () => {
     it('should prune entries below threshold after decay', () => {
       const state = gsm.state;
       const systemId = state.player.currentSystem;
-      // A value small enough that after 1 day of decay it falls below threshold
-      // threshold = 1.0, so value * 0.9 < 1.0 means value < 1.0/0.9 ≈ 1.11
-      // Use a value that after decay will be below 1.0
+      // Below the pruning threshold even before decay
       state.world.marketConditions[systemId] = { grain: 0.5 };
 
       gsm.applyMarketRecovery(1);
 
-      // 0.5 * 0.9 = 0.45 which is < 1.0 threshold, should be pruned
       expect(state.world.marketConditions[systemId]).toBeUndefined();
     });
 
@@ -85,7 +68,6 @@ describe('TradingManager market recovery and price knowledge', () => {
 
       gsm.applyMarketRecovery(1);
 
-      // Both values after decay (0.45 and 0.72) are below threshold 1.0
       expect(state.world.marketConditions[999]).toBeUndefined();
     });
 
@@ -124,14 +106,9 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
   });
 
-  // ==========================================================================
-  // incrementPriceKnowledgeStaleness
-  // ==========================================================================
-
   describe('incrementPriceKnowledgeStaleness', () => {
     it('should increment lastVisit for all systems by default 1 day', () => {
       const state = gsm.state;
-      // Set up price knowledge for two systems
       state.world.priceKnowledge = {
         0: { lastVisit: 0, prices: {}, source: 'visited' },
         1: { lastVisit: 5, prices: {}, source: 'intelligence_broker' },
@@ -183,19 +160,13 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
   });
 
-  // ==========================================================================
-  // recalculatePricesForKnownSystems
-  // ==========================================================================
-
   describe('recalculatePricesForKnownSystems', () => {
     it('should update prices for known systems using TradingSystem.calculatePrice', () => {
       const state = gsm.state;
-      // Record initial prices at Sol
       gsm.recordVisitedPrices();
 
       const solId = state.player.currentSystem;
 
-      // Set stale placeholder prices that differ from any real calculation
       for (const goodType of COMMODITY_TYPES) {
         state.world.priceKnowledge[solId].prices[goodType] = 9999;
       }
@@ -204,7 +175,6 @@ describe('TradingManager market recovery and price knowledge', () => {
 
       const newPrices = state.world.priceKnowledge[solId].prices;
 
-      // All prices should have been recalculated away from the placeholder
       for (const goodType of COMMODITY_TYPES) {
         expect(newPrices[goodType]).toBeDefined();
         expect(typeof newPrices[goodType]).toBe('number');
@@ -246,7 +216,6 @@ describe('TradingManager market recovery and price knowledge', () => {
       const state = gsm.state;
       state.world.priceKnowledge = null;
 
-      // Should not throw
       expect(() => gsm.recalculatePricesForKnownSystems()).not.toThrow();
     });
 
@@ -287,7 +256,6 @@ describe('TradingManager market recovery and price knowledge', () => {
 
       gsm.recalculatePricesForKnownSystems();
 
-      // Prices should remain unchanged for unknown system
       expect(state.world.priceKnowledge[unknownSystemId].prices.grain).toBe(42);
       expect(state.world.priceKnowledge[unknownSystemId].lastVisit).toBe(3);
     });

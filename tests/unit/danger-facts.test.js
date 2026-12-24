@@ -4,7 +4,7 @@ import { setLocale } from '@i18n/index.js';
 
 describe('safeSystemNames', () => {
   it('lists the safe-zone systems by name, as an English list', () => {
-    // From DANGER_CONFIG.ZONES.safe.systems [0, 1, 4]; update this if that list changes
+    // From DANGER_CONFIG.ZONES.safe.systems; update this if that list changes
     expect(safeSystemNames()).toBe("Sol, Alpha Centauri, and Barnard's Star");
   });
 

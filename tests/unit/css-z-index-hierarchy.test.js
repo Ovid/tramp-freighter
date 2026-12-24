@@ -2,13 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-/**
- * CSS z-index hierarchy validation.
- *
- * The modal overlay must always have a higher z-index than the title screen,
- * otherwise the confirmation dialog (e.g. "Start new game?") renders behind
- * the title screen and is invisible to the player.
- */
+// Otherwise a confirmation dialog renders behind the title screen, where the
+// player can't see it
 describe('CSS z-index hierarchy', () => {
   it('modal overlay z-index should be higher than title screen z-index', () => {
     const variablesCss = readFileSync(resolve('css/variables.css'), 'utf-8');

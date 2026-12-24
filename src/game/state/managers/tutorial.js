@@ -34,8 +34,8 @@ import { BaseManager } from './base-manager.js';
  */
 export class TutorialManager extends BaseManager {
   /**
-   * Subscribe to the actions that complete steps. Called by the coordinator
-   * once every manager exists, so no capability runs during construction.
+   * Subscribes to the actions that complete steps. Call once every manager
+   * exists, so that no capability runs during construction.
    */
   start() {
     // Not DOCKED_CHANGED, which a load also announces
@@ -56,8 +56,9 @@ export class TutorialManager extends BaseManager {
   }
 
   /**
-   * Starts the tutorial, or starts it over. Refused after the credits, where
-   * there is nothing to trade.
+   * Starts the tutorial, or starts it over, skipping the dock step when the
+   * player is docked. Refused after the credits, where there is nothing to
+   * trade.
    *
    * @returns {{success: boolean}}
    */
@@ -69,14 +70,14 @@ export class TutorialManager extends BaseManager {
     return { success: true };
   }
 
-  /** The interface opened the Finance panel. */
   reportFinanceOpened() {
     this._complete('finance');
   }
 
   /**
-   * The interface opened a system's panel. Checked here, because the panel
-   * opens for any star.
+   * The interface opened a system's panel, which completes the pick step only
+   * when the system is one jump away. Checked here, because the panel opens
+   * for any star.
    *
    * @param {number} systemId
    */
@@ -92,7 +93,10 @@ export class TutorialManager extends BaseManager {
     this.capabilities.setStep(null);
   }
 
-  /** Moves to the next step, or ends the tutorial after the last. */
+  /**
+   * Moves to the next step, or ends the tutorial after the last. Does nothing
+   * when no tutorial is running.
+   */
   advance() {
     const step = this.capabilities.getStep();
     if (step === null) return;

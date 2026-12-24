@@ -12,7 +12,7 @@ import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 import { createRealGame } from '../test-utils.js';
 
-// New games, defaulted saves and migrated saves must agree on the state
+// New games, defaulted saves, and migrated saves must agree on the state
 // shape, so a field added to one source cannot be forgotten in the others.
 
 describe('default state sources agree', () => {

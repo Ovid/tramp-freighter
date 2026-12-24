@@ -92,7 +92,6 @@ describe('faction-karma-conditions with context object', () => {
     expect(typeof result).toBe('string');
   });
 
-  // getKarmaFirstImpression is already pure — no change needed
   it('getKarmaFirstImpression remains pure (takes karma value, not context)', () => {
     const result = getKarmaFirstImpression(30, 'neutral');
     expect(typeof result).toBe('string');

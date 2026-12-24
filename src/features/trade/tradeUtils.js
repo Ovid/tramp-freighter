@@ -1,12 +1,7 @@
 /**
- * @fileoverview Trade utility functions - pure display calculations for the
- * trade panel.
- *
- * Not for trade rules: whether a buy, sale or transfer is allowed is the
- * game's decision (TradingManager and ShipManager).
- *
- * Architecture: react-migration
- * Validates: Requirements 15.1, 15.5, 26.4
+ * @fileoverview Pure display calculations for the trade panel. Not for trade
+ * rules: whether a buy, sale, or transfer is allowed is the game's decision
+ * (TradingManager and ShipManager).
  */
 
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
@@ -20,10 +15,11 @@ import { t } from '@i18n/index.js';
 /**
  * Returns the per-unit margin of selling a cargo stack at `currentPrice`.
  * A missing buyPrice counts as 0, as in cargoValue, and a zero buyPrice
- * (salvage) gives a null percentage.
+ * (salvage) gives a null percentage. With no price, the profit is zero and
+ * neutral, not a loss.
  *
  * @param {import('@game/state/game-state').CargoStack} stack
- * @param {number|undefined} currentPrice - The current sell price
+ * @param {number|undefined} currentPrice
  * @returns {Profit}
  */
 export function calculateProfit(stack, currentPrice) {
@@ -47,14 +43,13 @@ export function calculateProfit(stack, currentPrice) {
 }
 
 /**
- * Describe a cargo stack's sale price and profit for display
+ * Returns a cargo stack's sale price and profit as display text, or a
+ * "no market" message for a good with no price, such as untagged mission
+ * cargo from old saves.
  *
- * Unpriced goods (e.g. untagged mission cargo from old saves) get a
- * "no market" message instead of "Sell at: undefined".
- *
- * @param {number|undefined} currentPrice - Local market price for the good
+ * @param {number|undefined} currentPrice
  * @param {Profit} profit
- * @returns {string} Display text
+ * @returns {string}
  */
 export function formatProfitText(currentPrice, profit) {
   if (typeof currentPrice !== 'number' || !Number.isFinite(currentPrice))
@@ -80,12 +75,4 @@ export function formatProfitText(currentPrice, profit) {
   return t('trade.profit.breakEven', { price });
 }
 
-/**
- * Formats the age of a cargo stack purchase
- *
- * @param {number} currentDay - The current game day
- * @param {number} buyDate - The day the cargo was purchased
- * @returns {string} Formatted age string
- */
-// Re-export from canonical location to avoid breaking existing imports
 export { formatCargoAge } from '@features/cargo/cargoUtils';

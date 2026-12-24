@@ -25,7 +25,6 @@ describe('RumorAlert', () => {
 
   it('should display rumor alert when arriving with illegal cargo', () => {
     render(<RumorAlert />);
-    // Simulate a jump to a new system
     act(() => game.updateLocation(4));
     expect(screen.getByText(/illicit cargo/i)).toBeInTheDocument();
   });

@@ -7,8 +7,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * A load-time repair changes the player's data, so it is logged in
  * production builds too, not only when DEV_MODE is on.
- *
- * Feature: save-load
  */
 
 function savedState() {

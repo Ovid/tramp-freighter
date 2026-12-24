@@ -1,4 +1,4 @@
-/** @fileoverview Spanish messages for achievements, quests and the epilogue. */
+/** @fileoverview Spanish messages for achievements, quests, and the epilogue. */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {

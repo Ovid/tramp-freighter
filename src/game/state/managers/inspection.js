@@ -35,9 +35,8 @@ import { BaseManager } from './base-manager.js';
 
 /**
  * Events that change what validateInspectionChoice,
- * getHiddenCargoDiscoveryChance and getInspectionFleeChance read: credits,
- * quirks, upgrades and the engine. A new read there needs its event here, or
- * the shown choice goes stale.
+ * getHiddenCargoDiscoveryChance, and getInspectionFleeChance read. A new read
+ * there needs its event here, or the shown choice goes stale.
  */
 export const INSPECTION_CHOICE_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
@@ -48,23 +47,13 @@ export const INSPECTION_CHOICE_EVENTS = Object.freeze([
 
 const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
 
-/**
- * InspectionManager - Handles customs inspection resolution
- *
- * Extracted from DangerManager. Resolves inspection choices:
- * cooperate, bribe, flee.
- *
- * Feature: danger-system, Property 7: Inspection Outcomes
- * Validates: Requirements 5.3-5.11, 8.4, 8.5, 8.7, 11.8
- *
- * @extends {BaseManager<InspectionCapabilities>}
- */
+/** @extends {BaseManager<InspectionCapabilities>} */
 export class InspectionManager extends BaseManager {
   /**
-   * Returns whether the player can take `choice`, and why not. Only the
-   * bribe has a cost the player must be able to pay up front.
+   * Returns whether the player can take `choice`, and why not. Only the bribe
+   * has a cost the player must be able to pay up front.
    *
-   * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
+   * @param {string} choice
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateInspectionChoice(choice) {
@@ -101,7 +90,7 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * Returns the chance this ship outruns customs. The same engine, quirks and
+   * Returns the chance this ship outruns customs. The same engine, quirks, and
    * upgrades count as against pirates.
    *
    * @returns {number}
@@ -119,12 +108,11 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * Resolve an inspection choice and return the outcome
+   * Returns the outcome of `choice`, or { refused: true, reason } with nothing
+   * changed when validateInspectionChoice refuses it. Each choice is counted in
+   * the danger flags, whatever its outcome.
    *
-   * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
-   * @returns Inspection outcome with success, costs, rewards, and
-   *   description; or { refused: true, reason } when the check refuses
-   *   `choice`, with nothing changed
+   * @param {string} choice
    */
   resolveInspection(choice) {
     const validation = this.validateInspectionChoice(choice);
@@ -165,15 +153,12 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * Resolve cooperate inspection choice
+   * Returns the outcome of a full inspection: a fine and confiscation for
+   * restricted goods, and for hidden cargo if `rng` finds it.
    *
-   * Cooperate complies with the inspection, confiscating restricted goods
-   * and imposing fines. Hidden cargo may be discovered based on security level.
-   *
-   * @param {number} rng - Random number (0-1) for hidden cargo discovery
+   * @param {number} rng - From 0 to 1
    * @param {{cooperated?: boolean}} [options] - cooperated is false when the
    *   inspection follows a failed bribe or escape, which earns no goodwill
-   * @returns Inspection outcome
    */
   resolveInspectionCooperate(rng, { cooperated = true } = {}) {
     let totalFine = 0;
@@ -248,18 +233,14 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * Resolve bribery inspection choice
+   * Returns the outcome of a bribe, which is paid whether or not it works. A
+   * refused one adds a fine, then the full inspection with its own fines and
+   * confiscation.
    *
-   * Success rate: 60% base chance
-   * Success: Pay bribe cost, avoid the inspection
-   * Failure: Pay bribe cost + additional fine, then the full inspection
-   *   proceeds, with its own fines and confiscation
-   *
-   * @param {number} rng - Random number (0-1) for bribery success
-   * @param {number} inspectionRoll - Random number (0-1) for hidden cargo
-   *   discovery when the bribe fails; a separate draw, since `rng` is
-   *   already known to be high
-   * @returns Inspection outcome
+   * @param {number} rng - From 0 to 1, for the bribe
+   * @param {number} inspectionRoll - From 0 to 1, for hidden cargo discovery
+   *   when the bribe fails; a separate draw, since `rng` is already known to
+   *   be high
    */
   resolveInspectionBribe(rng, inspectionRoll) {
     const success = rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE;
@@ -290,10 +271,11 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * The inspection that follows a failed bribe or escape: Cooperate's fines
-   * and confiscation without its goodwill, plus what the attempt cost.
+   * Returns the outcome of the inspection that follows a failed bribe or
+   * escape: Cooperate's fines and confiscation without its goodwill, plus what
+   * the attempt cost.
    *
-   * @param {number} rng - Random number (0-1) for hidden cargo discovery
+   * @param {number} rng - From 0 to 1, for hidden cargo discovery
    * @param {{fine: number, authorityRep: number}} attempt - Credits and
    *   authority standing the failed attempt costs
    */
@@ -317,17 +299,12 @@ export class InspectionManager extends BaseManager {
   }
 
   /**
-   * Resolve flee inspection choice
+   * Returns the outcome of running from customs, which costs the emergency
+   * burn's fuel and hull, and authority standing, either way. A failed escape
+   * adds a fine, then the full inspection with its own fines and confiscation.
    *
-   * Success: the emergency burn's fuel and hull, plus authority standing
-   * Failure: all of that and a fine, then the full inspection proceeds, with
-   *   its own fines and confiscation
-   *
-   * @param {number} rng - Random number (0-1) for the escape
-   * @param {number} inspectionRoll - Random number (0-1) for hidden cargo
-   *   discovery when the escape fails; a separate draw, since `rng` is
-   *   already known to be high
-   * @returns Inspection outcome
+   * @param {number} rng - From 0 to 1, for the escape
+   * @param {number} inspectionRoll - As for resolveInspectionBribe
    */
   resolveInspectionFlee(rng, inspectionRoll) {
     const { FUEL_COST, HULL_COST, FAILURE_FINE, AUTHORITY_REP_PENALTY } =
@@ -360,8 +337,9 @@ export class InspectionManager extends BaseManager {
 }
 
 /**
- * What an inspection turned up, which picks its line; hidden cargo outranks
- * restricted goods
+ * Returns what an inspection turned up, which picks its line; hidden cargo
+ * outranks restricted goods.
+ *
  * @param {boolean | undefined} hidden
  * @param {boolean | undefined} restricted
  */

@@ -34,6 +34,7 @@ function currentCommit(root) {
  *   CODE_MAP_COVERAGE=1 vouches that the coverage report belongs to this code.
  *   Only `make all` and `make deploy` set it, right after running the tests:
  *   nothing in the report itself tells a fresh one from a stale or partial one.
+ *   Loading the module then throws if the report is missing.
  * @returns {import('vite').Plugin}
  */
 export function codeMap({ root = process.cwd(), env = process.env } = {}) {

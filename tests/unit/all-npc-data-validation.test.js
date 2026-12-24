@@ -17,17 +17,7 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 
-/**
- * Cross-NPC validation tests for the NPC benefits system
- * Feature: npc-benefits
- *
- * **Validates: Requirements 4.1-4.15, 5.1-5.11, 6.1-6.10, 7.1-7.10, 8.1-8.10, 9.1-9.10, 10.1-10.10**
- *
- * Tests system-wide concerns like uniqueness and consistency across all NPCs.
- * Individual NPC validation is handled in separate test files.
- */
 describe('Cross-NPC Data Validation', () => {
-  // Array of all new NPCs for cross-validation testing
   const NEW_NPCS = [
     WHISPER,
     CAPTAIN_VASQUEZ,
@@ -39,21 +29,18 @@ describe('Cross-NPC Data Validation', () => {
   ];
 
   it('should have unique IDs across all new NPCs', () => {
-    // This validates uniqueness constraint across all NPCs
     const ids = NEW_NPCS.map((npc) => npc.id);
     const uniqueIds = new Set(ids);
     expect(uniqueIds.size).toBe(ids.length);
   });
 
   it('should have unique system/station combinations across all new NPCs', () => {
-    // Validates that no two NPCs are at the same station in the same system
     const locations = NEW_NPCS.map((npc) => `${npc.system}-${npc.station}`);
     const uniqueLocations = new Set(locations);
     expect(uniqueLocations.size).toBe(locations.length);
   });
 
   it('should have consistent discount service types across NPCs', () => {
-    // Validates that discount services use consistent naming
     const discountServices = NEW_NPCS.map((npc) => npc.discountService).filter(
       (service) => service !== null
     );
@@ -74,7 +61,6 @@ describe('Cross-NPC Data Validation', () => {
   });
 
   it('should validate NPC structure correctly with generated data', () => {
-    // Property-based test for NPC validation function itself
     const validNPCArb = fc.record({
       id: fc.string({ minLength: 1 }),
       name: fc.string({ minLength: 1 }),
@@ -102,7 +88,6 @@ describe('Cross-NPC Data Validation', () => {
 
     fc.assert(
       fc.property(validNPCArb, (npc) => {
-        // For all valid NPC objects, validation should pass
         expect(() => validateNPCDefinition(npc)).not.toThrow();
       }),
       { numRuns: 100 }
@@ -110,19 +95,15 @@ describe('Cross-NPC Data Validation', () => {
   });
 
   it('should reject invalid NPC objects with missing required fields', () => {
-    // Property-based test for validation rejection
     const invalidNPCArb = fc.record({
-      // Randomly omit some required fields
       id: fc.option(fc.string({ minLength: 1 }), { nil: undefined }),
       name: fc.option(fc.string({ minLength: 1 }), { nil: undefined }),
-      // Always include some fields to make object partially valid
       role: fc.string({ minLength: 1 }),
       system: fc.nat(),
     });
 
     fc.assert(
       fc.property(invalidNPCArb, (npc) => {
-        // For all invalid NPC objects, validation should throw
         if (!npc.id) {
           expect(() => validateNPCDefinition(npc)).toThrow(
             /Invalid NPC definition/
@@ -137,7 +118,6 @@ describe('Cross-NPC Data Validation', () => {
 describe('NPC System Reachability', () => {
   const starById = new Map(STAR_DATA.map((s) => [s.id, s]));
 
-  // BFS from Sol to find all systems reachable via wormhole network
   function computeReachableFromSol() {
     const adj = new Map();
     for (const [a, b] of WORMHOLE_DATA) {
@@ -164,7 +144,7 @@ describe('NPC System Reachability', () => {
   const reachableFromSol = computeReachableFromSol();
 
   it('should place all NPCs in systems marked reachable (r: 1)', () => {
-    // Hidden NPCs at special endgame locations (e.g., post-credits) are exempt
+    // Hidden NPCs are exempt: Yumi is at Delta Pavonis, which no lane reaches
     const problems = ALL_NPCS.filter((npc) => {
       if (npc.hidden) return false;
       const star = starById.get(npc.system);
@@ -179,7 +159,6 @@ describe('NPC System Reachability', () => {
   });
 
   it('should place all NPCs in systems reachable from Sol via wormhole traversal', () => {
-    // Hidden NPCs at special endgame locations (e.g., post-credits) are exempt
     const problems = ALL_NPCS.filter((npc) => {
       if (npc.hidden) return false;
       const star = starById.get(npc.system);
@@ -204,8 +183,7 @@ describe('NPC System Reachability', () => {
   });
 
   it('should have NPC id star-name suffix matching their assigned system', () => {
-    // NPC ids follow the pattern "surname_starname" (e.g. "chen_barnards", "cole_sol")
-    // Normalize to comparable form: lowercase, strip punctuation/spaces/underscores
+    // Ids read "name_star", with the star sometimes cut short: "chen_barnards"
     function normalize(str) {
       return str.toLowerCase().replace(/[^a-z0-9]/g, '');
     }

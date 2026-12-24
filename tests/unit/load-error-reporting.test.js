@@ -9,8 +9,6 @@ import { setLocale } from '@i18n/index.js';
 /**
  * A rejected save must leave a reason the title screen can show, so the
  * player is told before anything replaces it.
- *
- * Feature: save-load, load failure reporting
  */
 describe('Load error reporting', () => {
   let store;

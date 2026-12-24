@@ -4,13 +4,6 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Every hold's stacks are checked when a save is restored, and a bad one is
- * refused with a reason naming it.
- *
- * Feature: save-load
- */
-
 const STACK = {
   good: 'grain',
   qty: 3,

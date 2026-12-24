@@ -1,6 +1,4 @@
 /**
- * Property-based tests for inspection resolution outcomes
- *
  * Feature: danger-system, Property 7: Inspection Outcomes
  * Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.11, 11.8
  */
@@ -24,29 +22,31 @@ import {
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Create test game state with specified overrides.
- * Also patches the actual internal game state so that the seeded RNG
- * inside the manager reads consistent daysElapsed and currentSystem.
+ * Returns `baseState` with an empty hold, plenty of credits, and neutral
+ * factions. A `ship` or `player` in `overrides` replaces that whole section,
+ * these defaults included. Given `game`, also writes the overridden location
+ * and day to its real state, which the manager reads too, and sets both its
+ * holds, emptying any not overridden.
  *
- * @param {Object} baseState - Base game state from GameCoordinator
- * @param {Object} overrides - Properties to override
- * @param {Object} [game] - Optional GameCoordinator to patch internal state
- * @returns {Object} Modified game state for testing
+ * @param {Object} baseState
+ * @param {Object} overrides
+ * @param {Object} [game]
+ * @returns {Object}
  */
 function createTestGameState(baseState, overrides = {}, game) {
   const result = {
     ...baseState,
     ship: {
       ...baseState.ship,
-      cargo: [], // Default to empty cargo
-      hiddenCargo: [], // Default to empty hidden cargo
+      cargo: [],
+      hiddenCargo: [],
       ...overrides.ship,
     },
     player: {
       ...baseState.player,
-      credits: 10000, // Default to sufficient credits
+      credits: 10000,
       factions: {
-        authorities: 0, // Default to neutral reputation
+        authorities: 0,
         traders: 0,
         outlaws: 0,
         civilians: 0,
@@ -57,7 +57,6 @@ function createTestGameState(baseState, overrides = {}, game) {
     ...overrides,
   };
 
-  // Sync internal state so capabilities read consistent values
   if (game) {
     const internalState = game.state;
     if (overrides.player?.currentSystem !== undefined) {
@@ -66,7 +65,6 @@ function createTestGameState(baseState, overrides = {}, game) {
     if (overrides.player?.daysElapsed !== undefined) {
       internalState.player.daysElapsed = overrides.player.daysElapsed;
     }
-    // Sync ship state for capability-injected managers
     if (overrides.ship?.cargo !== undefined) {
       internalState.ship.cargo = overrides.ship.cargo;
     } else {
@@ -83,12 +81,11 @@ function createTestGameState(baseState, overrides = {}, game) {
 }
 
 /**
- * Compute the seeded RNG value that the inspection manager will produce
- * for a given game state.
+ * Returns the seeded roll (0-1) the inspection manager will use.
  *
- * @param {number} daysElapsed - Current days elapsed
- * @param {number} currentSystem - Current system ID
- * @returns {number} The seeded RNG value (0-1)
+ * @param {number} daysElapsed
+ * @param {number} currentSystem
+ * @returns {number}
  */
 function computeInspectionRng(daysElapsed, currentSystem) {
   const seed = buildEncounterSeed(daysElapsed, currentSystem, 'inspection');
@@ -108,18 +105,17 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.integer({ min: 1, max: 5 }), // Number of restricted goods
+        fc.integer({ min: 1, max: 5 }), // units of restricted cargo
         (restrictedGoodsCount) => {
           const gameState = game.state;
 
-          // Use goods that are actually restricted at system 0 (Sol, safe zone)
-          // Safe zone restricts: electronics; core system restricts: parts
+          // Sol's safe zone restricts electronics, and its core status
+          // restricts parts
           const restrictedGoods = [
             ...RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.safe,
             ...RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED,
           ];
 
-          // Create cargo with restricted goods
           const cargo = [];
           for (let i = 0; i < restrictedGoodsCount; i++) {
             cargo.push({
@@ -139,8 +135,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.inspectionManager.resolveInspection('cooperate');
 
-          // Should confiscate restricted goods and impose fine (Requirement 5.4),
-          // which the outcome reports as a failure
+          // The outcome reports a confiscation as a failure
           expect(outcome).toHaveProperty('success', false);
           expect(outcome.costs).toHaveProperty(
             'credits',
@@ -151,7 +146,6 @@ describe('Inspection Resolution Outcomes Properties', () => {
             true
           );
 
-          // Authority rep should be cooperation bonus + restricted goods penalty
           const expectedAuthorityRep =
             INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
             INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS;
@@ -172,13 +166,12 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }), // System ID
-        fc.integer({ min: 1, max: 3 }), // Number of hidden cargo items
+        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
+        fc.integer({ min: 1, max: 3 }),
         (systemId, hiddenCargoCount) => {
           const gameState = game.state;
           const zone = game.getDangerZone(systemId);
 
-          // Create hidden cargo
           const hiddenCargo = [];
           for (let i = 0; i < hiddenCargoCount; i++) {
             hiddenCargo.push({
@@ -199,7 +192,6 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.inspectionManager.resolveInspection('cooperate');
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
             gameState.player.daysElapsed,
             systemId
@@ -208,7 +200,6 @@ describe('Inspection Resolution Outcomes Properties', () => {
           const discoveryChance = hiddenCargoDiscoveryChance(zone, systemId, 1);
 
           if (seededRng < discoveryChance) {
-            // Hidden cargo should be discovered (Requirement 5.5, 11.8)
             expect(outcome.costs).toHaveProperty(
               'credits',
               INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE
@@ -227,7 +218,6 @@ describe('Inspection Resolution Outcomes Properties', () => {
               INSPECTION_CONFIG.REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS
             );
           } else {
-            // Hidden cargo should remain undiscovered
             expect(outcome.costs).not.toHaveProperty('hiddenCargoConfiscated');
           }
 
@@ -243,7 +233,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 500 }), // Vary daysElapsed to get different seeded RNG values
+        fc.integer({ min: 0, max: 500 }), // varies the seeded roll
         (daysElapsed) => {
           const gameState = game.state;
           gameState.player.daysElapsed = daysElapsed;
@@ -251,30 +241,25 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.inspectionManager.resolveInspection('bribe');
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
             daysElapsed,
             gameState.player.currentSystem
           );
 
-          // Should always cost bribery attempt amount (Requirement 5.6)
           expect(outcome.costs).toHaveProperty('credits', expect.any(Number));
           expect(outcome.costs.credits).toBeGreaterThanOrEqual(
             INSPECTION_CONFIG.BRIBE.COST
           );
 
-          // Should apply authority reputation penalty for attempting bribe (Requirement 5.6)
           expect(outcome.rewards.factionRep).toHaveProperty(
             'authorities',
             INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY
           );
 
           if (seededRng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE) {
-            // Bribery succeeds (Requirement 5.7)
             expect(outcome).toHaveProperty('success', true);
             expect(outcome.costs.credits).toBe(INSPECTION_CONFIG.BRIBE.COST);
           } else {
-            // Bribery fails (Requirement 5.8)
             expect(outcome).toHaveProperty('success', false);
             expect(outcome.costs.credits).toBe(
               INSPECTION_CONFIG.BRIBE.COST +
@@ -325,7 +310,6 @@ describe('Inspection Resolution Outcomes Properties', () => {
           );
 
           expect(outcome.success).toBe(escapeRoll < fleeChance);
-          // Should apply fuel and hull costs (Requirement 5.9)
           expect(outcome.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
           expect(outcome.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
           expect(outcome).not.toHaveProperty('triggerPatrolCombat');
@@ -367,12 +351,11 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }), // System ID
+        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
         (systemId) => {
           const gameState = game.state;
           const zone = game.getDangerZone(systemId);
 
-          // Create hidden cargo
           const hiddenCargo = [
             {
               good: COMMODITY_TYPES[0],
@@ -392,40 +375,33 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.inspectionManager.resolveInspection('cooperate');
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
             gameState.player.daysElapsed,
             systemId
           );
 
-          // Expected discovery chance scales with security level (Requirement 11.8)
           const securityMultiplier = securityLevel(zone, systemId);
           const discoveryChance = hiddenCargoDiscoveryChance(zone, systemId, 1);
 
-          // Verify security level scaling is applied correctly
+          // Sol and Alpha Centauri are the core systems
           if (systemId === 0 || systemId === 1) {
-            // Core systems should use core multiplier (2x)
             expect(securityMultiplier).toBe(
               INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core
             );
           } else if (zone === 'safe') {
-            // Other safe systems should use safe multiplier (1.5x)
             expect(securityMultiplier).toBe(
               INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.safe
             );
           } else if (zone === 'contested') {
-            // Contested systems should use contested multiplier (1x)
             expect(securityMultiplier).toBe(
               INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.contested
             );
           } else if (zone === 'dangerous') {
-            // Dangerous systems should use dangerous multiplier (0.5x)
             expect(securityMultiplier).toBe(
               INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.dangerous
             );
           }
 
-          // Discovery should match expected probability using seeded RNG
           const shouldDiscover = seededRng < discoveryChance;
           const wasDiscovered = outcome.costs?.hiddenCargoConfiscated === true;
           expect(wasDiscovered).toBe(shouldDiscover);
@@ -442,12 +418,12 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.boolean(), // Has restricted goods
-        fc.boolean(), // Has hidden cargo
+        fc.boolean(),
+        fc.boolean(),
         (hasRestrictedGoods, hasHiddenCargo) => {
           const gameState = game.state;
 
-          // Use actually restricted goods for system 0 (Sol, safe zone)
+          // Sol's safe zone restricts electronics
           const cargo = hasRestrictedGoods
             ? [{ good: 'electronics', qty: 1, buyPrice: 10 }]
             : [];
@@ -465,22 +441,18 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.inspectionManager.resolveInspection('cooperate');
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
             gameState.player.daysElapsed,
             gameState.player.currentSystem
           );
 
-          // Check reputation penalties are applied correctly
           if (hasRestrictedGoods) {
-            // Should apply restricted goods penalty (Requirement 5.11)
             expect(outcome.rewards.factionRep.authorities).toBeLessThanOrEqual(
               INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
                 INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
             );
           }
 
-          // Hidden cargo discovery depends on seeded RNG and security level
           const systemId = gameState.player.currentSystem;
           const discoveryChance = hiddenCargoDiscoveryChance(
             game.getDangerZone(systemId),
@@ -489,7 +461,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
           );
 
           if (hasHiddenCargo && seededRng < discoveryChance) {
-            // Every penalty adds, as the Cooperate preview lists them (Requirement 5.11)
+            // Every penalty adds, as the Cooperate preview lists them
             expect(outcome.rewards.factionRep.authorities).toBe(
               INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
                 (hasRestrictedGoods

@@ -65,9 +65,10 @@ const NO_ROOM_BY_SYSTEM_PANEL = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)
 const focusMain = () => document.getElementById('main-content')?.focus();
 
 /**
- * The first-run tutorial's box. The game decides the step; this shows it. A
- * region, not a dialog: it never takes focus, and has no data-panel, which
- * would stop Escape from closing the other panels.
+ * Renders nothing without a tutorial step to show, or while a jump plays. Never
+ * takes focus. Shrinks when a short window or an open panel leaves it no room,
+ * and expands when the room comes back, whatever the player last chose. Sets
+ * `--tutorial-height` on the document root while it shows.
  *
  * @param {Object} props
  * @param {boolean} props.atStation - The docked screen is showing, not the
@@ -106,7 +107,6 @@ export function Tutorial({
     (stationPanelOpen && noRoomByStationPanel) ||
     (viewingSystemId !== null && noRoomBySystemPanel);
   const [shrunk, setShrunk] = useState(crowded);
-  // The player's own choice lasts until the room around the box changes
   const [prevCrowded, setPrevCrowded] = useState(crowded);
   if (crowded !== prevCrowded) {
     setPrevCrowded(crowded);
@@ -172,7 +172,7 @@ export function Tutorial({
     <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
   ));
 
-  // On a phone the docked screen and a system panel cover both buttons
+  // The same cases as tutorialMessages' wrap_up step
   const skippedNotice = () => {
     if (isMobile && atStation) {
       return t('tutorial.skippedAtStation', {
@@ -211,6 +211,7 @@ export function Tutorial({
         .filter(Boolean)
         .join(' ')}
       aria-label={t('tutorial.title')}
+      // Not data-panel, which would stop Escape from closing the other panels
       data-tutorial
     >
       <button

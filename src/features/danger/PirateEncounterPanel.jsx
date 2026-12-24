@@ -38,23 +38,15 @@ import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './PirateEncounterPanel.module.css';
 
-// Fight resolves as return fire and Flee as evasive maneuvers
+// Fight only opens combat, so its card previews return fire, one of the
+// choices there; Flee resolves as evasive maneuvers
 const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
 
 /**
- * PirateEncounterPanel - React component for pirate encounter resolution
- *
- * Displays pirate threat level and ship status, shows tactical options
- * (fight, flee, negotiate, surrender) with clear success probabilities
- * and consequences for each option.
- *
- * Architecture: danger-system
- * Validates: Requirements 2.2, 2.11, 2.12, 12.1, 12.2, 12.4, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
- * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
+ * @param {import('@game/state/game-state').PirateEncounter} props.encounter
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
+ * @param {boolean} [props.escalated] - True after a failed negotiation, which rules out another
  */
 export function PirateEncounterPanel({
   encounter,
@@ -62,7 +54,6 @@ export function PirateEncounterPanel({
   escalated = false,
 }) {
   const t = useT();
-  // Subscribe to relevant game events for ship status display
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
@@ -76,7 +67,6 @@ export function PirateEncounterPanel({
   useGameEvents(TAKEN_COSTS_EVENTS);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
-  // Determine if ship has trade cargo for pirate tribute
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
@@ -106,7 +96,6 @@ export function PirateEncounterPanel({
     engine: EVASIVE.SUCCESS_ENGINE_COST,
   });
 
-  // Determine threat level display
   const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
   const threatColor = getThreatLevelColor(threatLevel);
 
@@ -128,7 +117,6 @@ export function PirateEncounterPanel({
       <h2 id="pirate-encounter-title">{t('danger.pirate.title')}</h2>
 
       <div className={styles.encounterContent}>
-        {/* Threat Assessment Section */}
         <div
           className={`${styles.encounterSection} ${styles.threatAssessment}`}
         >
@@ -163,7 +151,6 @@ export function PirateEncounterPanel({
           </div>
         </div>
 
-        {/* Ship Status Section */}
         <div className={`${styles.encounterSection} ${styles.shipStatus}`}>
           <h3>{t('danger.failure.shipStatusHeading')}</h3>
           <div className={styles.statusGrid}>
@@ -194,7 +181,6 @@ export function PirateEncounterPanel({
             />
           </div>
 
-          {/* Active Modifiers Display */}
           {(upgrades.length > 0 || quirks.length > 0) && (
             <div className={styles.activeModifiers}>
               <h4>{t('danger.pirate.modifiersHeading')}</h4>
@@ -220,11 +206,9 @@ export function PirateEncounterPanel({
           )}
         </div>
 
-        {/* Tactical Options Section */}
         <div className={`${styles.encounterSection} ${styles.tacticalOptions}`}>
           <h3>{t('danger.pirate.optionsHeading')}</h3>
           <div className={styles.optionsList}>
-            {/* Fight Option */}
             <button
               className={styles.tacticalOption}
               onClick={() => onChoice('fight')}
@@ -269,7 +253,6 @@ export function PirateEncounterPanel({
               </div>
             </button>
 
-            {/* Flee Option */}
             <button
               className={styles.tacticalOption}
               onClick={() => onChoice('flee')}
@@ -309,7 +292,6 @@ export function PirateEncounterPanel({
               </div>
             </button>
 
-            {/* Negotiate Option */}
             <button
               className={[styles.tacticalOption, escalated && styles.disabled]
                 .filter(Boolean)
@@ -376,7 +358,6 @@ export function PirateEncounterPanel({
               )}
             </button>
 
-            {/* Surrender Option */}
             <button
               className={styles.tacticalOption}
               onClick={() => onChoice('surrender')}

@@ -3,8 +3,7 @@ import { createRealGame } from '../test-utils.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { formatCredits } from '../../src/game/utils/string-utils.js';
 
-// The HUD kept counting past the goal ("4/3 jumps · Ongoing") and never said
-// the next step was to go back to Tanaka.
+// Past the goal the HUD must say to go back to Tanaka, not keep counting.
 describe('Tanaka quest HUD progress', () => {
   function setTrust(game, rep) {
     game.state.npcs.tanaka_barnards = {
@@ -30,8 +29,8 @@ describe('Tanaka quest HUD progress', () => {
     );
   });
 
-  // Until the next stage is accepted, the stage stays the claimed one; the
-  // HUD showed its stale "3/3 jumps" counter.
+  // Until the next stage is accepted, the stage stays the claimed one, whose
+  // counter is stale.
   it('keeps pointing at Tanaka after the stage reward is claimed', () => {
     const game = gameAtStage(1, { jumpsCompleted: 3, _rewardsClaimedStage: 1 });
     setTrust(game, ENDGAME_CONFIG.STAGE_2_REP);
@@ -40,8 +39,8 @@ describe('Tanaka quest HUD progress', () => {
     );
   });
 
-  // After the Stage 4 claim the HUD still said "Return to Tanaka", but she
-  // only repeated that 150,000 credits were needed.
+  // "Return to Tanaka" would mislead here: she only repeats what the next stage
+  // needs.
   describe('when the next stage is blocked', () => {
     function claimedStage4() {
       const game = gameAtStage(4, {
@@ -82,8 +81,8 @@ describe('Tanaka quest HUD progress', () => {
     });
   });
 
-  // After the Stage 5 claim the quest left the HUD, with nothing pointing
-  // the player back to Tanaka for the Pavonis Run.
+  // The quest must stay on the HUD: nothing else points the player back to
+  // Tanaka for the Pavonis Run.
   it('points to the Pavonis Run after the final preparations are claimed', () => {
     const game = gameAtStage(5, {
       _rewardsClaimedStage: ENDGAME_CONFIG.VICTORY_STAGE - 1,

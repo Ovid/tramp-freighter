@@ -1,5 +1,6 @@
 /**
  * @fileoverview What pirates want from a ship, and how strong a crew it draws.
+ * The resolver and the panels that preview an encounter share these rules.
  */
 
 import {
@@ -9,11 +10,6 @@ import {
   THREAT_LEVEL_CONFIG,
 } from '@game/constants/danger.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
-
-/**
- * The rules of a pirate encounter: how strong the crew is and what they
- * take, shared by the resolver and the panels that preview it.
- */
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
@@ -36,7 +32,6 @@ export function pirateCargoValue(cargo, activeMissions) {
   const jobPay = activeMissions
     .filter((mission) => jobIds.has(mission.id))
     .reduce((sum, mission) => sum + (mission.rewards.credits ?? 0), 0);
-  // Job stacks have buyPrice 0, so cargoValue already counts them as nothing
   return cargoValue(cargo) + jobPay;
 }
 
@@ -54,9 +49,10 @@ export function counterProposalCredits() {
 }
 
 /**
- * Pirates go after a damaged ship: below HULL_CRITICAL the crew is Strong
- * unless the hold already makes it Strong or Dangerous. The encounter screen
- * names this cause, so the tier and the explanation come from one rule.
+ * Whether hull damage alone makes the crew Strong: the hull is below
+ * HULL_CRITICAL and the hold isn't worth a Strong or Dangerous crew. The
+ * encounter screen names this cause, so the tier and the explanation come from
+ * one rule.
  *
  * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
  * @returns {boolean}
@@ -70,7 +66,7 @@ export function hullDrawsCrew(gameState) {
 }
 
 /**
- * Determine pirate threat level from what the hold is worth and the hull.
+ * The crew's strength, from what the hold is worth and the hull.
  * Outlaw reputation changes how often pirates come, not how strong they are.
  *
  * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
@@ -93,11 +89,13 @@ export function determineThreatLevel(gameState) {
 }
 
 /**
- * Returns a copy of a pirate encounter one threat tier stronger. The tier
- * alone sets the combat odds. The original is not modified.
+ * Returns a copy of a pirate encounter one threat tier stronger; Dangerous
+ * stays Dangerous, and an encounter with no tier counts as
+ * THREAT_ESCALATION_DEFAULT. The combat odds read nothing else from the
+ * encounter.
  *
  * @template {{threatLevel?: string}} E
- * @param {E} encounter - Pirate encounter with optional threatLevel
+ * @param {E} encounter
  * @returns {E & {threatLevel: import('@game/state/game-state').ThreatTier}}
  */
 export function escalateEncounter(encounter) {

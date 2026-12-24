@@ -35,7 +35,6 @@ import { BaseManager } from './base-manager.js';
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCargoRemaining
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
- *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  * @property {function(string): number} getFactionRep
@@ -44,7 +43,7 @@ import { BaseManager } from './base-manager.js';
  *
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- * @property {(liened: number) => {withheld: number}} applyTradeWithholding - Takes Cole's lien from the credits it is charged on
+ * @property {(liened: number) => {withheld: number}} applyTradeWithholding - Returns Cole's cut of `liened` and counts it in the stats; the caller takes the money
  * @property {function(): void} checkAchievements
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
@@ -53,14 +52,12 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what the trade panel's getters read: the trade checks,
- * quotes and sale prices, the hold space and the hidden-hold moves. That is
- * credits, the hold and its capacity, the hidden hold and the upgrades that
- * size it, passenger space (jobs), location (and the prices set on arrival),
- * faction standing (the fence), NPC records (the trade discount), price
- * knowledge, and the day (the market recovers then). A new read there needs
- * its event here, or the trade panel goes stale;
- * event-lists-cover-reads.test.js checks.
+ * Events that change what the trade panel's getters read. The less obvious
+ * ones: upgrades size the hidden hold, jobs bring passengers who take hold
+ * space, faction standing sets the fence, NPC records set the trade discount,
+ * and the market recovers with the day. A new read there needs its event
+ * here, or the trade panel goes stale; event-lists-cover-reads.test.js
+ * checks.
  */
 export const TRADE_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
@@ -77,24 +74,14 @@ export const TRADE_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.TIME_CHANGED,
 ]);
 
-/**
- * Trading Manager - Handles all trading operations and market conditions
- *
- * Responsibilities:
- * - Buy/sell transactions
- * - Price knowledge management
- * - Market conditions tracking
- * - Price calculations and snapshots
- *
- * @extends {BaseManager<TradingCapabilities>}
- */
+/** @extends {BaseManager<TradingCapabilities>} */
 export class TradingManager extends BaseManager {
   /**
    * Returns whether buyGood would accept `quantity` units of `goodType`, and
    * why not.
    *
-   * @param {string} goodType - Commodity to buy
-   * @param {number} quantity - Units to buy
+   * @param {string} goodType
+   * @param {number} quantity
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateBuy(goodType, quantity) {
@@ -126,7 +113,7 @@ export class TradingManager extends BaseManager {
    * Returns the most units of `goodType` the player can afford and fit, or 0
    * when the good has no market price.
    *
-   * @param {string} goodType - Commodity to buy
+   * @param {string} goodType
    * @returns {number}
    */
   getMaxBuyQuantity(goodType) {
@@ -142,13 +129,12 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Execute a purchase transaction at the system's locked market price.
+   * Buys at the system's locked market price, or changes nothing and says why
+   * not. The price is read here rather than taken from the caller, so the
+   * charge is always the price the trade panel shows.
    *
-   * The price is read here rather than taken from the caller, so the charge
-   * is always the price the trade panel shows and never a caller's number.
-   *
-   * @param {import('@game/state/game-state').GoodId} goodType - Commodity to buy
-   * @param {number} quantity - Units to buy, a positive whole number
+   * @param {import('@game/state/game-state').GoodId} goodType
+   * @param {number} quantity
    * @returns {{success: boolean, reason?: string|null}}
    */
   buyGood(goodType, quantity) {
@@ -163,7 +149,6 @@ export class TradingManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     const totalCost = quantity * price;
 
-    // Pass current system and day for purchase metadata
     const currentSystemId = this.capabilities.getCurrentSystem();
     const currentSystemObj = this.capabilities.starData.find(
       (s) => s.id === currentSystemId
@@ -186,11 +171,8 @@ export class TradingManager extends BaseManager {
     this.capabilities.updateCargo(newCargo);
     this.capabilities.updateCredits(credits - totalCost);
 
-    // Update market conditions: negative quantity creates deficit (raises prices)
-    // Feature: deterministic-economy, Requirements 4.1, 4.2
     this.updateMarketConditions(currentSystemId, goodType, -quantity);
 
-    // Persist immediately - trade transactions modify credits and cargo
     this.capabilities.markDirty();
 
     this.capabilities.emit(EVENT_NAMES.GOOD_BOUGHT, {
@@ -203,8 +185,8 @@ export class TradingManager extends BaseManager {
   /**
    * Returns whether sellGood would accept these arguments, and why not.
    *
-   * @param {number} stackIndex - Index of the stack in the ship's cargo
-   * @param {number} quantity - Units to sell
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateSell(stackIndex, quantity) {
@@ -215,7 +197,6 @@ export class TradingManager extends BaseManager {
       return { valid: false, ...refusal('game.trade.invalidStack') };
     }
 
-    // Prevent players from selling cargo assigned to active missions
     if (stack.missionId) {
       return { valid: false, ...refusal('game.trade.jobCargo') };
     }
@@ -228,7 +209,6 @@ export class TradingManager extends BaseManager {
     }
 
     const salePrice = this.getCurrentSystemPrices()[stack.good];
-    // A missing price would write NaN into credits permanently
     if (!Number.isFinite(salePrice)) {
       return { valid: false, ...refusal('game.trade.noMarketPrice') };
     }
@@ -241,13 +221,12 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * The per-unit price sellGood pays for a stack here. A trade NPC's
-   * goodwill raises it for goods bought at another system. Goods bought
-   * here never qualify, so buy-and-resell can't loop.
+   * Returns the credits per unit, rounded down, that sellGood pays for a stack
+   * here. A trade NPC's goodwill raises it for imported goods only.
    *
    * @param {number} stackIndex - Index in the ship's regular cargo, of a
    *   stack validateSell accepts
-   * @returns {number} Credits per unit, rounded down
+   * @returns {number}
    */
   getSalePrice(stackIndex) {
     const price = this.getStackSalePrice(this._stackAt(stackIndex));
@@ -268,10 +247,10 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * getSalePrice for a stack held anywhere, so the hidden compartment can
-   * quote what its goods will earn once moved to the regular hold.
+   * Returns getSalePrice for a stack held anywhere, so the hidden compartment
+   * can quote what its goods will earn once moved to the regular hold.
    *
-   * @param {import('@game/state/game-state').CargoStack} stack - A cargo stack
+   * @param {import('@game/state/game-state').CargoStack} stack
    * @returns {number|undefined} Credits per unit, rounded down; undefined
    *   when the good has no market here
    */
@@ -289,8 +268,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Whether a stack was brought in from another system. Trade bonuses and
-   * fences pay only for these, so buying and reselling here can't loop.
+   * Returns whether a stack was brought in from another system. Trade bonuses
+   * and fences pay only for these, so buying and reselling here can't loop.
    *
    * @param {import('@game/state/game-state').CargoStack} stack
    * @returns {boolean}
@@ -304,16 +283,15 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Execute a sale from a cargo stack at the system's locked market price.
+   * Sells from a cargo stack at the system's locked market price, or changes
+   * nothing and says why not. The price is read here rather than taken from the
+   * caller, so the payout is always the price the trade panel shows.
    *
-   * The price is read here rather than taken from the caller, so the payout
-   * is always the price the trade panel shows and never a caller's number.
-   *
-   * @param {number} stackIndex - Index of the stack in the ship's cargo
-   * @param {number} quantity - Units to sell
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity
    * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
-   *   On success, withheld is the part of totalRevenue taken for debt and
-   *   playerReceives is the rest
+   *   On success, withheld is Cole's cut of the profit, which does not reduce
+   *   the debt, and playerReceives is the rest of totalRevenue
    */
   sellGood(stackIndex, quantity) {
     const validation = this.validateSell(stackIndex, quantity);
@@ -328,11 +306,12 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * What a fence here would pay for `quantity` units of a stack, and the
-   * authority standing it costs, or null when no fence will deal.
+   * Returns what a fence here would pay per unit for `quantity` units of a
+   * stack, and the authority standing it costs, or null when no fence will
+   * deal.
    *
    * @param {number} stackIndex - Index in the ship's regular cargo
-   * @param {number} quantity - Units to fence
+   * @param {number} quantity
    * @returns {{pricePerUnit: number, authorityCost: number} | null}
    */
   getFenceQuote(stackIndex, quantity) {
@@ -361,10 +340,11 @@ export class TradingManager extends BaseManager {
 
   /**
    * Sells to a fence at the quoted price and charges the quoted authority
-   * standing. The price is computed here, never taken from a caller.
+   * standing, or changes nothing and says why not. The price is computed here,
+   * never taken from a caller.
    *
-   * @param {number} stackIndex - Index of the stack in the ship's cargo
-   * @param {number} quantity - Units to fence
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity
    * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number, authorityCost: number}}
    */
   fenceGood(stackIndex, quantity) {
@@ -387,12 +367,12 @@ export class TradingManager extends BaseManager {
 
   /**
    * Pays `unitPrice` for `quantity` units of an already validated stack, with
-   * withholding, stats, achievements and market surplus applied the same way
+   * withholding, stats, achievements, and market surplus applied the same way
    * for every kind of sale.
    *
-   * @param {number} stackIndex - Index of the stack in the ship's cargo
-   * @param {number} quantity - Units to sell, already validated
-   * @param {number} unitPrice - Credits per unit, computed by this manager
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity
+   * @param {number} unitPrice
    * @returns {{success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
    */
   _completeSale(stackIndex, quantity, unitPrice) {
@@ -421,12 +401,9 @@ export class TradingManager extends BaseManager {
     this.capabilities.updateStats('creditsEarned', totalRevenue);
     this.capabilities.checkAchievements();
 
-    // Update market conditions: positive quantity creates surplus (lowers prices)
-    // Feature: deterministic-economy, Requirements 4.1, 4.2
     const currentSystemId = this.capabilities.getCurrentSystem();
     this.updateMarketConditions(currentSystemId, stack.good, quantity);
 
-    // Persist immediately - trade transactions modify credits and cargo
     this.capabilities.markDirty();
 
     this.capabilities.emit(EVENT_NAMES.GOOD_SOLD, { imported });
@@ -441,8 +418,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Returns the number of stale bought-intelligence entries it removed from
-   * price knowledge.
+   * Returns the number of entries it removed from price knowledge for being
+   * older than INTELLIGENCE_CONFIG.MAX_AGE. Entries seen from orbit are kept.
    *
    * @returns {number}
    */
@@ -453,7 +430,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Stores the price snapshot taken on arrival at the current system.
+   * Stores the price snapshot taken on arrival at the current system. Leaves
+   * scheduling the save to the caller.
    *
    * @param {Record<string, number>} prices - Price per commodity
    */
@@ -462,10 +440,9 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Get locked prices for current system
-   *
-   * Returns the price snapshot taken when player arrived at current system.
-   * These prices remain fixed until player leaves, preventing intra-system arbitrage.
+   * Returns the prices locked on arrival at the current system, which hold
+   * until the player leaves so that trading within a system can't move them.
+   * Throws when there is no snapshot.
    *
    * @returns {Record<string, number>} Price per commodity
    */
@@ -480,48 +457,34 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Update market conditions for a system and commodity
+   * Shifts a system's supply of a good, which moves its price the other way.
+   * Entries are created on first trade, so a save holds only what was traded.
    *
-   * Tracks player trading activity to create local supply/demand effects.
-   * Positive quantityDelta = surplus (player sold), negative = deficit (player bought).
-   *
-   * Uses sparse storage: system and commodity entries are created on-demand during first trade.
-   * This keeps save files small by only tracking systems/commodities with active trading history.
-   *
-   * Feature: deterministic-economy, Requirements 4.1, 4.2, 9.2
-   *
-   * @param {number} systemId - System ID
-   * @param {string} goodType - Commodity type
-   * @param {number} quantityDelta - Quantity change (positive for sell, negative for buy)
+   * @param {number} systemId
+   * @param {string} goodType
+   * @param {number} quantityDelta - Positive when the player sold, negative
+   *   when they bought
    */
   updateMarketConditions(systemId, goodType, quantityDelta) {
     const ownState = this.capabilities.getOwnState();
-    // marketConditions is guaranteed to exist after initialization
-    // Create system entry if first trade at that system
     if (!ownState.marketConditions[systemId]) {
       ownState.marketConditions[systemId] = {};
     }
 
-    // Create commodity entry if first trade of that commodity
     if (ownState.marketConditions[systemId][goodType] === undefined) {
       ownState.marketConditions[systemId][goodType] = 0;
     }
 
-    // Add quantityDelta to existing value
     ownState.marketConditions[systemId][goodType] += quantityDelta;
     this.capabilities.markDirty();
   }
 
   /**
-   * Apply market recovery to all market conditions
+   * Decays every surplus and deficit toward zero by DAILY_RECOVERY_FACTOR a
+   * day, and drops those under MARKET_CONDITION_PRUNE_THRESHOLD to keep saves
+   * small.
    *
-   * Markets naturally recover toward equilibrium over time. Each day, surplus and deficit
-   * values decay by 10% (multiply by 0.90). Insignificant values (abs < 1.0) are pruned
-   * to keep save files small.
-   *
-   * Feature: deterministic-economy, Requirements 5.1, 5.2, 5.3, 5.4, 5.5
-   *
-   * @param {number} daysPassed - Number of days elapsed
+   * @param {number} daysPassed
    */
   applyMarketRecovery(daysPassed) {
     const ownState = this.capabilities.getOwnState();
@@ -536,12 +499,10 @@ export class TradingManager extends BaseManager {
       daysPassed
     );
 
-    // Iterate over all systems
     for (const [systemId, systemConditions] of Object.entries(
       ownState.marketConditions
     )) {
       for (const [goodType, condition] of Object.entries(systemConditions)) {
-        // Exponential decay; insignificant entries are pruned
         const decayed = condition * recoveryFactor;
         if (
           Math.abs(decayed) < ECONOMY_CONFIG.MARKET_CONDITION_PRUNE_THRESHOLD
@@ -552,7 +513,6 @@ export class TradingManager extends BaseManager {
         }
       }
 
-      // Remove empty system entries
       if (Object.keys(systemConditions).length === 0) {
         delete ownState.marketConditions[Number(systemId)];
       }
@@ -561,15 +521,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Record visited prices for current system
-   *
-   * Called when Trade panel opens to update price knowledge with current,
-   * accurate prices. This overwrites any existing information broker data
-   * with "Visited" source data at the current day.
-   *
-   * The data ages naturally as time passes (lastVisit increments), so when
-   * viewing this system later from another location, it will show how old
-   * the visited data is.
+   * Records the current system's locked prices as seen today, replacing any
+   * information broker data for it.
    */
   recordVisitedPrices() {
     const currentSystemId = this.capabilities.getCurrentSystem();
@@ -582,10 +535,8 @@ export class TradingManager extends BaseManager {
       );
     }
 
-    // Get current prices from the locked snapshot (already calculated on arrival)
     const currentPrices = this.getCurrentSystemPrices();
 
-    // Update price knowledge with source "Visited" (lastVisit = 0 means current)
     this.updatePriceKnowledge(
       currentSystemId,
       currentPrices,
@@ -593,18 +544,17 @@ export class TradingManager extends BaseManager {
       INTELLIGENCE_CONFIG.SOURCES.VISITED
     );
 
-    // Persist immediately - price knowledge update should be saved
     this.capabilities.markDirty();
   }
 
   /**
-   * Update price knowledge for a system
+   * Replaces what the player knows of a system's prices.
    *
-   * @param {number} systemId - System ID
+   * @param {number} systemId
    * @param {Record<string, number>|null} prices - Price per commodity; null
    *   for a system only seen from orbit
-   * @param {number} lastVisit - Days since last visit (0 = current)
-   * @param {string} source - Source of data: 'visited' or 'intelligence_broker'
+   * @param {number} lastVisit - As in PriceKnowledgeEntry
+   * @param {string} source - An INTELLIGENCE_CONFIG.SOURCES value
    */
   updatePriceKnowledge(
     systemId,
@@ -613,7 +563,6 @@ export class TradingManager extends BaseManager {
     source = INTELLIGENCE_CONFIG.SOURCES.VISITED
   ) {
     const ownState = this.capabilities.getOwnState();
-    // priceKnowledge is guaranteed to exist after initialization
     ownState.priceKnowledge[systemId] = {
       lastVisit: lastVisit,
       prices: prices ? { ...prices } : null,
@@ -627,11 +576,9 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Increment lastVisit counter for all systems in price knowledge
+   * Adds `days` to the age of every system's price knowledge.
    *
-   * Called automatically when time advances
-   *
-   * @param {number} days - Number of days to increment (default 1)
+   * @param {number} days
    */
   incrementPriceKnowledgeStaleness(days = 1) {
     const ownState = this.capabilities.getOwnState();
@@ -650,10 +597,10 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Recalculate prices for all systems in price knowledge with current day's fluctuations
-   *
-   * Called automatically when day advances to update all known prices with new daily
-   * fluctuations and active event modifiers.
+   * Reprices every known system for the current day, events, and market
+   * conditions, leaving lastVisit alone. Throws if the world state lacks
+   * activeEvents or marketConditions. A system only seen from orbit has no
+   * prices and is skipped.
    */
   recalculatePricesForKnownSystems() {
     const ownState = this.capabilities.getOwnState();
@@ -673,7 +620,6 @@ export class TradingManager extends BaseManager {
 
     const starData = this.capabilities.starData;
 
-    // Recalculate prices for each system in price knowledge
     for (const [systemIdStr, knowledge] of Object.entries(
       ownState.priceKnowledge
     )) {
@@ -681,7 +627,6 @@ export class TradingManager extends BaseManager {
       const system = starData.find((s) => s.id === systemId);
 
       if (system && knowledge.prices !== null) {
-        // Update prices while preserving lastVisit
         knowledge.prices = TradingSystem.calculateSystemPrices(
           system,
           currentDay,
@@ -697,20 +642,15 @@ export class TradingManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /**
-   * Get price knowledge database
-   */
   getPriceKnowledge() {
     const ownState = this.capabilities.getOwnState();
     return ownState.priceKnowledge || {};
   }
 
   /**
-   * Check if a good is restricted in a specific system
-   *
-   * @param {string} goodType - The type of good to check
-   * @param {number} systemId - The system ID to check restrictions for
-   * @returns {boolean} True if the good is restricted in this system
+   * @param {string} goodType
+   * @param {number} systemId
+   * @returns {boolean}
    */
   isGoodRestricted(goodType, systemId) {
     return isRestrictedGood(

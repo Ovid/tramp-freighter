@@ -30,9 +30,12 @@ import styles from './MatrixDialog.module.css';
 const LEVELS = ['top', 'region', 'file', 'source'];
 
 /**
+ * Escape goes up one level, and closes the dialog only from the top.
+ *
  * @param {object} props
  * @param {() => void} props.onClose
- * @param {() => Promise<ViewerModule>} [props.load]
+ * @param {() => Promise<ViewerModule>} [props.load] - Called again whenever a
+ *   different function is passed, so keep it stable
  */
 export function MatrixDialog({ onClose, load = loadViewer }) {
   const t = useT();
@@ -113,8 +116,8 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
       aria-label={t('matrix.open')}
       data-modal-overlay
       onKeyDownCapture={(event) => {
-        // Still held from the button that led here: the browser would press
-        // whatever has focus now
+        // Still held from the button that led here, so the browser would press
+        // whatever has focus
         if (event.repeat && event.key === 'Enter') event.preventDefault();
       }}
     >

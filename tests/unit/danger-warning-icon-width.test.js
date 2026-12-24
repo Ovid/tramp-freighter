@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// The emoji icons were boxed at 20px, but their font grows to 25px on
-// phones, so each icon spilled 5px past its box toward the text.
+// The emoji icons' font grows on phones, so a box at the desktop size would
+// let each icon spill past it toward the text.
 const css = readFileSync(
   resolve('src/features/danger/DangerWarningDialog.module.css'),
   'utf-8'

@@ -64,7 +64,7 @@ describe('SaveLoadManager coverage gaps', () => {
   describe('saveGame failure notification path', () => {
     it('emits save failed when save fails', () => {
       const emitSpy = vi.spyOn(gsm, 'emit');
-      // Make getState return something that fails to serialize
+      // A circular state fails to serialize
       const circular = {};
       circular.self = circular;
       gsm.saveLoadManager.capabilities.getState = () => circular;
@@ -79,9 +79,7 @@ describe('SaveLoadManager coverage gaps', () => {
 
   describe('loadGame restoreState failure path', () => {
     it('returns null when restoreState returns failure', () => {
-      // We need to mock the underlying save-load module
       vi.spyOn(gsm.saveLoadManager, 'loadGame').mockImplementation(function () {
-        // Simulate the loadGame logic with restoreState returning failure
         return null;
       });
       const result = gsm.saveLoadManager.loadGame();
@@ -119,13 +117,11 @@ describe('SaveLoadManager coverage gaps', () => {
   describe('_forceSave', () => {
     it('returns early when getState returns falsy', () => {
       gsm.saveLoadManager.capabilities.getState = () => null;
-      // Should not throw - just returns early
       gsm.saveLoadManager._forceSave();
     });
 
     it('emits saveFailed on serialization error', () => {
       const emitSpy = vi.spyOn(gsm, 'emit');
-      // Create circular reference that fails JSON.stringify
       const circular = { meta: {} };
       circular.self = circular;
       gsm.saveLoadManager.capabilities.getState = () => circular;

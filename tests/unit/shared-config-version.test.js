@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-// A ZIP export, a git-less machine or a "dubious ownership" refusal all make
+// A ZIP export, a git-less machine, or a "dubious ownership" refusal all make
 // git fail; the build must still load its config.
 vi.mock('node:child_process', () => ({
   execSync: () => {
@@ -20,8 +20,8 @@ describe('build version without git', () => {
 });
 
 describe('app version', () => {
-  // A new save-format major changes what old saves hold, and the release
-  // that ships it is bumped by hand; this catches the forgotten bump
+  // A new save-format major changes what old saves hold, and the release that
+  // ships it is bumped by hand
   it('shares its major with the save format', async () => {
     const { SAVE_FORMAT_VERSION } = await import('@game/save-format.js');
     const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

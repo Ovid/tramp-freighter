@@ -1,10 +1,3 @@
-/**
- * Unit Tests for Save/Load Migration System
- * Feature: dynamic-economy
- *
- * Tests migration from v1.0.0 to v2.0.0 save format
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
@@ -25,14 +18,7 @@ describe('Save/Load Migration System', () => {
     localStorage.clear();
   });
 
-  /**
-   * Test: v1.0.0 save loads and migrates correctly
-   *
-   * Verifies that a v1.0.0 save file is successfully migrated to v2.0.0 format
-   * with all Phase 2 fields added with appropriate defaults.
-   */
   it('should migrate v1.0.0 save to v2.0.0 with Phase 2 defaults', () => {
-    // Create a v1.0.0 save state (without Phase 2 fields)
     const v1State = {
       player: {
         credits: 1000,
@@ -45,8 +31,8 @@ describe('Save/Load Migration System', () => {
         fuel: 75,
         cargoCapacity: 50,
         cargo: [
-          { good: 'grain', qty: 10, purchasePrice: 10 }, // Old field name
-          { good: 'ore', qty: 5, purchasePrice: 20 }, // Old field name
+          { good: 'grain', qty: 10, purchasePrice: 10 },
+          { good: 'ore', qty: 5, purchasePrice: 20 },
         ],
       },
       world: {
@@ -58,22 +44,17 @@ describe('Save/Load Migration System', () => {
       },
     };
 
-    // Save v1.0.0 state to localStorage
     localStorage.setItem('trampFreighterSave', JSON.stringify(v1State));
 
-    // Load the save (should trigger migration)
     const loadedState = manager.loadGame();
 
-    // Verify migration succeeded
     expect(loadedState).not.toBeNull();
     expect(loadedState.meta.version).toBe(SAVE_FORMAT_VERSION);
 
-    // Verify ship condition fields were added with max values
     expect(loadedState.ship.hull).toBe(SHIP_CONDITION_BOUNDS.MAX);
     expect(loadedState.ship.engine).toBe(SHIP_CONDITION_BOUNDS.MAX);
     expect(loadedState.ship.lifeSupport).toBe(SHIP_CONDITION_BOUNDS.MAX);
 
-    // Verify cargo purchase metadata was added (migrated to new field names)
     expect(loadedState.ship.cargo).toHaveLength(2);
     loadedState.ship.cargo.forEach((stack) => {
       expect(stack.buySystem).toBeDefined();
@@ -82,15 +63,12 @@ describe('Save/Load Migration System', () => {
       expect(typeof stack.buyDate).toBe('number');
     });
 
-    // Verify price knowledge was initialized
     expect(loadedState.world.priceKnowledge).toBeDefined();
     expect(typeof loadedState.world.priceKnowledge).toBe('object');
 
-    // Verify active events array was added
     expect(loadedState.world.activeEvents).toBeDefined();
     expect(Array.isArray(loadedState.world.activeEvents)).toBe(true);
 
-    // Verify original v1.0.0 data was preserved
     expect(loadedState.player.credits).toBe(10000);
     expect(loadedState.player.debt).toBe(50000);
     expect(loadedState.player.currentSystem).toBe(0);
@@ -101,14 +79,7 @@ describe('Save/Load Migration System', () => {
     expect(loadedState.world.visitedSystems).toEqual([0, 1, 4]);
   });
 
-  /**
-   * Test: v2.0.0 save loads without migration
-   *
-   * Verifies that a v2.0.0 save file loads directly without triggering
-   * migration logic.
-   */
   it('should load v2.0.0 save without migration', () => {
-    // Create a complete v2.0.0 save state
     const v2State = {
       player: {
         credits: 2000,
@@ -127,9 +98,9 @@ describe('Save/Load Migration System', () => {
           {
             good: 'grain',
             qty: 15,
-            purchasePrice: 12, // Old field name
-            purchaseSystem: 0, // Old field name
-            purchaseDay: 20, // Old field name
+            purchasePrice: 12,
+            purchaseSystem: 0,
+            purchaseDay: 20,
           },
         ],
       },
@@ -165,17 +136,13 @@ describe('Save/Load Migration System', () => {
       },
     };
 
-    // Save v2.0.0 state to localStorage
     localStorage.setItem('trampFreighterSave', JSON.stringify(v2State));
 
-    // Load the save (should NOT trigger migration)
     const loadedState = manager.loadGame();
 
-    // Verify load succeeded
     expect(loadedState).not.toBeNull();
     expect(loadedState.meta.version).toBe(SAVE_FORMAT_VERSION);
 
-    // Verify all Phase 2 fields are preserved exactly
     expect(loadedState.ship.hull).toBe(85);
     expect(loadedState.ship.engine).toBe(90);
     expect(loadedState.ship.lifeSupport).toBe(95);
@@ -189,19 +156,11 @@ describe('Save/Load Migration System', () => {
     expect(loadedState.world.activeEvents).toHaveLength(1);
     expect(loadedState.world.activeEvents[0].id).toBe('test_event_1');
 
-    // Verify original data preserved
     expect(loadedState.player.credits).toBe(20000);
     expect(loadedState.player.debt).toBe(80000);
   });
 
-  /**
-   * Test: Missing Phase 2 data gets defaults
-   *
-   * Verifies that if a v2.0.0 save is missing some Phase 2 fields
-   * (edge case), the migration logic adds appropriate defaults.
-   */
   it('should add defaults for missing Phase 2 data in v2.0.0 save', () => {
-    // Create a v2.0.0 save with some missing Phase 2 fields
     const partialV2State = {
       player: {
         credits: 1500,
@@ -212,23 +171,20 @@ describe('Save/Load Migration System', () => {
       ship: {
         name: 'Serendipity',
         fuel: 80,
-        hull: 70, // Has hull
-        // Missing engine and lifeSupport
+        hull: 70,
         cargoCapacity: 50,
         cargo: [
           {
             good: 'grain',
             qty: 10,
-            purchasePrice: 10, // Old field name
-            purchaseSystem: 0, // Old field name
-            // Missing purchaseDay (old field name)
+            purchasePrice: 10,
+            purchaseSystem: 0,
           },
         ],
       },
       world: {
         visitedSystems: [0, 1],
-        // Missing priceKnowledge
-        activeEvents: [], // Has activeEvents
+        activeEvents: [],
       },
       meta: {
         version: '2.0.0',
@@ -236,42 +192,28 @@ describe('Save/Load Migration System', () => {
       },
     };
 
-    // Save partial v2.0.0 state to localStorage
     localStorage.setItem('trampFreighterSave', JSON.stringify(partialV2State));
 
-    // Load the save
     const loadedState = manager.loadGame();
 
-    // Verify load succeeded
     expect(loadedState).not.toBeNull();
 
-    // Verify missing ship condition fields get defaults
-    expect(loadedState.ship.hull).toBe(70); // Preserved
-    expect(loadedState.ship.engine).toBe(SHIP_CONDITION_BOUNDS.MAX); // Default
-    expect(loadedState.ship.lifeSupport).toBe(SHIP_CONDITION_BOUNDS.MAX); // Default
+    expect(loadedState.ship.hull).toBe(70);
+    expect(loadedState.ship.engine).toBe(SHIP_CONDITION_BOUNDS.MAX);
+    expect(loadedState.ship.lifeSupport).toBe(SHIP_CONDITION_BOUNDS.MAX);
 
-    // Verify missing cargo metadata gets defaults
-    expect(loadedState.ship.cargo[0].buySystem).toBe(0); // Preserved
-    expect(loadedState.ship.cargo[0].buyDate).toBe(0); // Default
+    expect(loadedState.ship.cargo[0].buySystem).toBe(0);
+    expect(loadedState.ship.cargo[0].buyDate).toBe(0);
 
-    // Verify missing price knowledge gets initialized
     expect(loadedState.world.priceKnowledge).toBeDefined();
     expect(typeof loadedState.world.priceKnowledge).toBe('object');
 
-    // Verify activeEvents preserved
     expect(Array.isArray(loadedState.world.activeEvents)).toBe(true);
   });
 
-  /**
-   * Test: Corrupted Phase 2 data handled gracefully
-   *
-   * Verifies that if Phase 2 data is corrupted (wrong types), the save
-   * is rejected and returns null rather than crashing.
-   */
   it('should reject save with corrupted Phase 2 data', () => {
     // A rejected save is logged in every build
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    // Create a save with corrupted Phase 2 fields
     const corruptedState = {
       player: {
         credits: 1000,
@@ -282,7 +224,7 @@ describe('Save/Load Migration System', () => {
       ship: {
         name: 'Serendipity',
         fuel: 75,
-        hull: 'invalid', // Should be number
+        hull: 'invalid',
         engine: 90,
         lifeSupport: 95,
         cargoCapacity: 50,
@@ -290,9 +232,9 @@ describe('Save/Load Migration System', () => {
           {
             good: 'grain',
             qty: 10,
-            purchasePrice: 10, // Old field name
-            purchaseSystem: 0, // Old field name
-            purchaseDay: 5, // Old field name
+            purchasePrice: 10,
+            purchaseSystem: 0,
+            purchaseDay: 5,
           },
         ],
       },
@@ -314,21 +256,13 @@ describe('Save/Load Migration System', () => {
       },
     };
 
-    // Save corrupted state to localStorage
     localStorage.setItem('trampFreighterSave', JSON.stringify(corruptedState));
 
-    // Attempt to load (should fail validation)
     const loadedState = manager.loadGame();
 
-    // Verify load failed gracefully
     expect(loadedState).toBeNull();
   });
 
-  /**
-   * Test: Corrupted cargo metadata handled gracefully
-   *
-   * Verifies that corrupted cargo purchase metadata is detected and rejected.
-   */
   it('should reject save with corrupted cargo metadata', () => {
     // A rejected save is logged in every build
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -350,9 +284,9 @@ describe('Save/Load Migration System', () => {
           {
             good: 'grain',
             qty: 10,
-            purchasePrice: 10, // Old field name
-            purchaseSystem: 'invalid', // Should be number (old field name)
-            purchaseDay: 5, // Old field name
+            purchasePrice: 10,
+            purchaseSystem: 'invalid',
+            purchaseDay: 5,
           },
         ],
       },
@@ -377,11 +311,6 @@ describe('Save/Load Migration System', () => {
     expect(loadedState).toBeNull();
   });
 
-  /**
-   * Test: Corrupted price knowledge handled gracefully
-   *
-   * Verifies that corrupted price knowledge structure is detected and rejected.
-   */
   it('should reject save with corrupted price knowledge', () => {
     // A rejected save is logged in every build
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -405,7 +334,7 @@ describe('Save/Load Migration System', () => {
         visitedSystems: [0, 1],
         priceKnowledge: {
           0: {
-            lastVisit: 'invalid', // Should be number
+            lastVisit: 'invalid',
             prices: {
               grain: 10,
             },
@@ -429,11 +358,6 @@ describe('Save/Load Migration System', () => {
     expect(loadedState).toBeNull();
   });
 
-  /**
-   * Test: Corrupted active events handled gracefully
-   *
-   * Verifies that corrupted active events structure is detected and rejected.
-   */
   it('should reject save with corrupted active events', () => {
     // A rejected save is logged in every build
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -456,7 +380,7 @@ describe('Save/Load Migration System', () => {
       world: {
         visitedSystems: [0, 1],
         priceKnowledge: {},
-        activeEvents: 'invalid', // Should be array
+        activeEvents: 'invalid',
       },
       meta: {
         version: '2.0.0',
@@ -474,11 +398,6 @@ describe('Save/Load Migration System', () => {
     expect(loadedState).toBeNull();
   });
 
-  /**
-   * Test: Empty cargo array migrates correctly
-   *
-   * Verifies that v1.0.0 saves with empty cargo arrays migrate without issues.
-   */
   it('should migrate v1.0.0 save with empty cargo', () => {
     const v1StateEmptyCargo = {
       player: {
@@ -491,7 +410,7 @@ describe('Save/Load Migration System', () => {
         name: 'Serendipity',
         fuel: 100,
         cargoCapacity: 50,
-        cargo: [], // Empty cargo
+        cargo: [],
       },
       world: {
         visitedSystems: [0],
@@ -517,11 +436,6 @@ describe('Save/Load Migration System', () => {
     expect(loadedState.world.activeEvents).toEqual([]);
   });
 
-  /**
-   * Test: Migration preserves cargo stack order
-   *
-   * Verifies that cargo stack order is preserved during migration.
-   */
   it('should preserve cargo stack order during migration', () => {
     const v1StateMultiCargo = {
       player: {
@@ -535,9 +449,9 @@ describe('Save/Load Migration System', () => {
         fuel: 75,
         cargoCapacity: 50,
         cargo: [
-          { good: 'grain', qty: 10, purchasePrice: 10 }, // Old field name
-          { good: 'ore', qty: 5, purchasePrice: 20 }, // Old field name
-          { good: 'tritium', qty: 3, purchasePrice: 50 }, // Old field name
+          { good: 'grain', qty: 10, purchasePrice: 10 },
+          { good: 'ore', qty: 5, purchasePrice: 20 },
+          { good: 'tritium', qty: 3, purchasePrice: 50 },
         ],
       },
       world: {
@@ -562,7 +476,6 @@ describe('Save/Load Migration System', () => {
     expect(loadedState.ship.cargo[1].good).toBe('ore');
     expect(loadedState.ship.cargo[2].good).toBe('tritium');
 
-    // Verify all stacks have metadata (migrated to new field names)
     loadedState.ship.cargo.forEach((stack) => {
       expect(stack.buySystem).toBeDefined();
       expect(stack.buyDate).toBeDefined();

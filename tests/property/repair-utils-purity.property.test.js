@@ -5,8 +5,6 @@ import { getSystemCondition } from '../../src/features/repair/repairUtils.js';
 /**
  * Feature: react-migration, Property 36: Utility functions are pure
  *
- * Validates that repair utility functions are pure (no side effects, same inputs produce same outputs).
- *
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Repair utility functions are pure', () => {
@@ -20,14 +18,11 @@ describe('Property: Repair utility functions are pure', () => {
         (hull, engine, lifeSupport, systemType) => {
           const condition = { hull, engine, lifeSupport };
 
-          // Call function twice with same inputs
           const result1 = getSystemCondition(condition, systemType);
           const result2 = getSystemCondition(condition, systemType);
 
-          // Results should be identical
           expect(result1).toBe(result2);
 
-          // Condition should not be modified
           expect(condition.hull).toBe(hull);
           expect(condition.engine).toBe(engine);
           expect(condition.lifeSupport).toBe(lifeSupport);

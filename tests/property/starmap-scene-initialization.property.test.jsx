@@ -8,9 +8,6 @@ import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Mock Three.js for testing
- */
 function createMockSceneComponents(THREE) {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
@@ -29,7 +26,7 @@ function createMockSceneComponents(THREE) {
     fog: null,
     add: vi.fn(),
     traverse: vi.fn((_callback) => {
-      // Mock traverse for cleanup - callback not needed in mock
+      // The cleanup's disposal callback has nothing to visit
     }),
   };
 
@@ -42,7 +39,6 @@ function createMockSceneComponents(THREE) {
     },
   };
 
-  // Mock stars array with minimal data needed for updateCurrentSystemIndicator
   const mockStars = [
     {
       data: { id: 1 },
@@ -67,8 +63,6 @@ function createMockSceneComponents(THREE) {
   };
 }
 
-// Mock MobileContext
-// Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents(await import('three'));
   return {
@@ -82,7 +76,6 @@ describe('Property: Scene initialization', () => {
   let initSceneMock;
 
   beforeAll(async () => {
-    // Get the mocked initScene function
     const sceneModule = await import('../../src/game/engine/scene');
     initSceneMock = sceneModule.initScene;
   });
@@ -97,22 +90,18 @@ describe('Property: Scene initialization', () => {
   /**
    * Feature: react-migration, Property 16: Scene initialization once per mount
    * Validates: Requirements 4.3, 14.1
-   *
-   * For any StarMapCanvas mount, the Three.js scene should be initialized exactly once.
    */
   it('should initialize scene exactly once per mount', async () => {
     await fc.assert(
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Reset mock call count
         if (initSceneMock) {
           initSceneMock.mockClear();
         }
 
         const game = createRealGame();
 
-        // Render StarMapCanvas
         render(
           <GameProvider game={game}>
             <MobileProvider isMobile={false}>
@@ -123,10 +112,8 @@ describe('Property: Scene initialization', () => {
           </GameProvider>
         );
 
-        // Wait for useEffect to run
         await new Promise((resolve) => setTimeout(resolve, 10));
 
-        // Verify initScene was called exactly once
         expect(initSceneMock).toHaveBeenCalledTimes(1);
 
         return true;
@@ -138,8 +125,6 @@ describe('Property: Scene initialization', () => {
   /**
    * Feature: react-migration, Property 17: No scene re-initialization on re-render
    * Validates: Requirements 4.2, 14.5
-   *
-   * For any React component re-render, the Three.js scene should not be re-initialized.
    */
   it('should not re-initialize scene on component re-render', async () => {
     await fc.assert(
@@ -148,14 +133,12 @@ describe('Property: Scene initialization', () => {
         async (rerenderCount) => {
           cleanup();
 
-          // Reset mock call count
           if (initSceneMock) {
             initSceneMock.mockClear();
           }
 
           const game = createRealGame();
 
-          // Render StarMapCanvas
           const { rerender } = render(
             <GameProvider game={game}>
               <MobileProvider isMobile={false}>
@@ -166,12 +149,10 @@ describe('Property: Scene initialization', () => {
             </GameProvider>
           );
 
-          // Wait for initial useEffect
           await new Promise((resolve) => setTimeout(resolve, 10));
 
           const initialCallCount = initSceneMock.mock.calls.length;
 
-          // Force re-renders
           for (let i = 0; i < rerenderCount; i++) {
             rerender(
               <GameProvider game={game}>
@@ -185,7 +166,6 @@ describe('Property: Scene initialization', () => {
             await new Promise((resolve) => setTimeout(resolve, 5));
           }
 
-          // Verify initScene was not called again
           const finalCallCount = initSceneMock.mock.calls.length;
           expect(finalCallCount).toBe(initialCallCount);
 

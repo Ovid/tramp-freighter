@@ -1,5 +1,5 @@
 /**
- * @fileoverview Spanish messages for trading, ship, repair and navigation
+ * @fileoverview Spanish messages for trading, ship, repair, and navigation
  * results.
  */
 

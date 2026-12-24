@@ -51,27 +51,13 @@ import { readOnlyView } from '@game/state/read-only-view.js';
 // name paired with its own payload.
 /** @typedef {(data: unknown) => void} StoredCallback */
 
-/**
- * EventSystemManager - Bridges imperative game state with React's declarative rendering
- *
- * React components need to re-render when game state changes, but GameCoordinator
- * uses imperative mutations. This manager solves the impedance mismatch by providing
- * an event system that React components can subscribe to via useGameEvent hook.
- *
- * Without this bridge, components would either need to poll for changes (inefficient)
- * or GameCoordinator would need React-specific knowledge (coupling violation).
- * The event system maintains clean separation while enabling reactive UI updates.
- */
 export class EventSystemManager {
   /**
    * @param {{onSubscriberError?: () => void}} [options]
-   *   onSubscriberError runs after a subscriber's error is logged; the other
-   *   subscribers still run
+   *   onSubscriberError runs after a subscriber's error is logged
    */
   constructor({ onSubscriberError } = {}) {
     this.onSubscriberError = onSubscriberError;
-    // Supports multiple UI components subscribing to same state changes
-    // Built dynamically from EVENT_NAMES so new events only need to be added in event-names.js
     /** @type {Record<string, StoredCallback[]>} */
     this.subscribers = {};
     for (const eventName of Object.values(EVENT_NAMES)) {
@@ -80,30 +66,12 @@ export class EventSystemManager {
   }
 
   /**
-   * Subscribe to state change events for Bridge Pattern integration
+   * Calls `callback` with the payload each time `eventType` is emitted. An
+   * event missing from EVENT_NAMES is ignored with a warning.
    *
    * @template {string} K
-   * @param {K} eventType - Event type to subscribe to:
-   *   - creditsChanged: (number) - Player's current credits
-   *   - debtChanged: (number) - Player's current debt
-   *   - fuelChanged: (number) - Ship fuel in units
-   *   - cargoChanged: (Array<CargoStack>) - Ship cargo array with stacks
-   *   - cargoCapacityChanged: (number) - Ship cargo capacity in units
-   *   - hiddenCargoChanged: (Array<CargoStack>) - Ship hidden cargo array with stacks
-   *   - locationChanged: (number) - Current system ID
-   *   - timeChanged: (number) - Days elapsed since game start
-   *   - priceKnowledgeChanged: (Object) - Price knowledge database
-   *   - activeEventsChanged: (Array) - Active economic events
-   *   - shipConditionChanged: (Object) - {hull, engine, lifeSupport} percentages
-   *   - conditionWarning: (Array) - Warning objects for low condition systems
-   *   - shipNameChanged: (string) - Ship name
-   *   - upgradesChanged: (Array<string>) - Installed upgrade IDs
-   *   - quirksChanged: (Array<string>) - Ship quirk IDs
-   *   - dialogueChanged: (Object) - Current dialogue state
-   *   - factionRepChanged: (Object) - Faction reputation object with authorities, outlaws, etc.
-   *   - encounterTriggered: (Object) - Danger system encounter event with type and encounter data
-   *   - karmaChanged: (number) - Player karma value for reputation and encounter outcomes
-   * @param {EventCallback<K>} callback - Function to call when event occurs, receives event data as parameter
+   * @param {K} eventType
+   * @param {EventCallback<K>} callback
    */
   subscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
@@ -118,11 +86,11 @@ export class EventSystemManager {
   }
 
   /**
-   * Unsubscribe from state change events
+   * Ignores an unknown event, or a callback that was never subscribed.
    *
    * @template {string} K
-   * @param {K} eventType - Event type to unsubscribe from
-   * @param {EventCallback<K>} callback - Callback function to remove
+   * @param {K} eventType
+   * @param {EventCallback<K>} callback
    */
   unsubscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
@@ -138,10 +106,12 @@ export class EventSystemManager {
   }
 
   /**
-   * Emit event to all registered subscribers. They get a read-only view of
-   * the payload, since many payloads hold live state below the top level:
-   * only the owning manager writes a slice. The same object gives the same
-   * view, so a re-sent unchanged payload still compares equal.
+   * Calls every subscriber with a read-only view of the payload, since many
+   * payloads hold live state below the top level and only the owning manager
+   * writes a slice. The same object gives the same view, so a re-sent unchanged
+   * payload still compares equal. A subscriber that throws is logged, and stops
+   * neither the others nor the caller. An event missing from EVENT_NAMES is
+   * ignored with a warning.
    *
    * @type {EmitFn}
    */
@@ -170,9 +140,9 @@ export class EventSystemManager {
   }
 
   /**
-   * Get subscribers object for testing purposes
+   * For tests only.
    *
-   * @returns {Record<string, StoredCallback[]>} The subscribers object
+   * @returns {Record<string, StoredCallback[]>}
    */
   getSubscribers() {
     return this.subscribers;

@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// Every other panel pins its × to the top-right corner (.close-btn). The
-// shared Modal rendered its × as a flex row of its own under the title.
+// The shared Modal pins its x to the top-right corner, as every other panel
+// does with .close-btn.
 describe('Modal close button placement', () => {
-  // The dialog rule is shared with other dialogs; the × and header are the
+  // The dialog rule is shared with other dialogs; the x and header are the
   // Modal component's own
   const css = [
     'src/components/styles/modal.module.css',
@@ -31,7 +31,7 @@ describe('Modal close button placement', () => {
     expect(rule('.modal-header')).toMatch(/justify-content:\s*center/);
   });
 
-  // "Achievements & Stats" ran underneath the pinned ×
+  // A title as long as "Achievements & Stats" would run under the pinned x
   it('keeps long titles clear of the ×', () => {
     expect(rule('.modal-header')).toMatch(
       /padding-inline:\s*calc\(\s*var\(--close-button-size\)/

@@ -18,7 +18,7 @@ describe('DistressManager', () => {
 
   describe('checkDistressCall', () => {
     it('returns null when RNG does not trigger an encounter', () => {
-      // day=0, sys=0 produces seeded value ~0.962 (well above 0.1 threshold)
+      // The roll for this day and system is above the trigger chance
       gsm.state.player.daysElapsed = 0;
       gsm.state.player.currentSystem = 0;
 
@@ -28,7 +28,7 @@ describe('DistressManager', () => {
     });
 
     it('returns a distress call object when RNG triggers an encounter', () => {
-      // day=2, sys=0 produces seeded value ~0.030 (below 0.1 threshold)
+      // The roll for this day and system is below the trigger chance
       gsm.state.player.daysElapsed = 2;
       gsm.state.player.currentSystem = 0;
 
@@ -81,7 +81,6 @@ describe('DistressManager', () => {
       const gsm1 = createTestGame();
       const gsm2 = createTestGame();
 
-      // Both at same daysElapsed and currentSystem
       gsm1.state.player.daysElapsed = 2;
       gsm1.state.player.currentSystem = 0;
       gsm2.state.player.daysElapsed = 2;
@@ -90,14 +89,12 @@ describe('DistressManager', () => {
       const result1 = gsm1.checkDistressCall();
       const result2 = gsm2.checkDistressCall();
 
-      // Both should trigger (or both not trigger)
       expect(result1).not.toBeNull();
       expect(result2).not.toBeNull();
       expect(result1).toEqual(result2);
     });
 
     it('produces different outcomes for different game states', () => {
-      // day=0 sys=0 does NOT trigger, day=2 sys=0 DOES trigger
       gsm.state.player.daysElapsed = 0;
       gsm.state.player.currentSystem = 0;
       const noTrigger = gsm.checkDistressCall();

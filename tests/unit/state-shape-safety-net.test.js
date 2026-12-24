@@ -12,9 +12,8 @@ import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 import { createRealGame } from '../test-utils.js';
 
-// Pins the behaviour that the default state shape, the load-time re-emit and
-// the save-version chain must keep while their hand-maintained copies are
-// consolidated.
+// Pins the behaviour that the default state shape, the load-time re-emit, and
+// the save-version chain must keep.
 
 const EMPTY_MISSIONS = {
   active: [],
@@ -25,8 +24,7 @@ const EMPTY_MISSIONS = {
   pendingFailureNotices: [],
 };
 
-// Every synced event, so an event added to EVENT_STATE_MAP gets its payload
-// checked without editing this list.
+// Every synced event, so one added to EVENT_STATE_MAP is checked unprompted
 const REEMITTED_EVENTS = Object.keys(EVENT_STATE_MAP);
 
 function recordEmits(game) {

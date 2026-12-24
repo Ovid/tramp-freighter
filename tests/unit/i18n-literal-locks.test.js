@@ -9,7 +9,6 @@ describe('no English shown to the player outside the catalogs', () => {
 });
 
 describe('the selectors', () => {
-  // Fixture cases: each must be caught, or must not
   const lint = (code, filePath = 'src/features/x/X.jsx') =>
     eslint
       .lintText(code, { filePath })

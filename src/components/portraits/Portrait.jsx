@@ -5,8 +5,8 @@ import { useState } from 'react';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 /**
- * Character portrait. Decorative (alt=""), because the character's name is the
- * adjacent heading. Missing art renders nothing rather than a broken icon;
+ * Decorative (alt=""), because the text beside it names what it shows. Missing
+ * art renders nothing rather than a broken icon;
  * tests/unit/portrait-assets.test.js is what catches missing files.
  *
  * @param {Object} props

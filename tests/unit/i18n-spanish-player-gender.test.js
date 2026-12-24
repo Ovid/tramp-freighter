@@ -7,7 +7,7 @@ import { playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no Spanish line may give them one:
- * "bienvenido", "¿estás listo?" and "amigo" all assume a man. Captain Vasquez
+ * "bienvenido", "estás listo", and "amigo" all assume a man. Captain Vasquez
  * has none either. Heuristic: it catches the common shapes, not every one; a
  * line that trips it but is fine goes in ALLOWED.
  */
@@ -43,7 +43,7 @@ const after = (verbs) =>
     'giu'
   );
 
-// "You are …": a word after it agrees with the player
+// "You are ...": a word after it agrees with the player
 const TO_PLAYER = after([
   'eres',
   'estás',
@@ -61,13 +61,13 @@ const TO_PLAYER = after([
 ]);
 
 // Formal Spanish usually drops usted, leaving a verb that fits anyone, so it
-// counts only where a sentence starts with it: "¿Está listo, comandante?"
+// counts only where a sentence starts with it: "Está listo, comandante"
 const TO_PLAYER_FORMAL = new RegExp(
   String.raw`(?<=^\s*|[.!?…¿¡“:—]\s*|\*\s+)(?:está|estaba|estará|será|parece|se ve|se siente|sigue|queda|quedó)${ADVERBS}\s+(?!buena gente)(\p{L}+)|(?<=¿\s*)es${ADVERBS}\s+(\p{L}+)`,
   'giu'
 );
 
-// "I am …", checked only in the player's own lines
+// "I am ...", checked only in the player's own lines
 const BY_PLAYER = after(['soy', 'estoy', 'estaba', 'seré', 'me siento']);
 
 // Words that can only describe the player when said to them. Le is the polite
@@ -129,7 +129,6 @@ describe('Spanish never gives the player a gender', () => {
     expect(
       npc('{register, select, tu {Hola, amigo} other {Buen día}}')
     ).toEqual([', amigo']);
-    // Formal speech usually drops usted
     expect(npc('¿Está listo, comandante?')).toEqual(['Está listo']);
     // After a stage direction or a dash, but not inside one
     expect(npc('*consulta los registros* Está listo, comandante.')).toEqual([

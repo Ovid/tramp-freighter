@@ -79,7 +79,6 @@ describe('ShipManager', () => {
     });
 
     it('assignShipQuirks respects provided RNG', () => {
-      // Cycle through different values so pickRandomFrom picks unique quirks
       let callCount = 0;
       const values = [0.1, 0.3, 0.5, 0.7, 0.9, 0.2, 0.4, 0.6, 0.8];
       const deterministicRng = () => {
@@ -88,14 +87,13 @@ describe('ShipManager', () => {
         return val;
       };
 
-      // First call (0.1 < 0.5) means count = 2
+      // The first roll is low enough to pick the minimum count
       const quirks = gsm.shipManager.assignShipQuirks(deterministicRng);
       expect(quirks).toHaveLength(2);
       expect(callCount).toBeGreaterThan(0);
     });
 
     it('applyQuirkModifiers applies multiplicatively', () => {
-      // fuel_sipper: fuelConsumption 0.85, hot_thruster: fuelConsumption 1.05
       const baseValue = 100;
       const result = gsm.shipManager.applyQuirkModifiers(
         baseValue,
@@ -107,7 +105,6 @@ describe('ShipManager', () => {
     });
 
     it('applyQuirkModifiers ignores quirks without matching attribute', () => {
-      // sticky_seal has no fuelConsumption effect
       const baseValue = 100;
       const result = gsm.shipManager.applyQuirkModifiers(
         baseValue,
@@ -145,7 +142,6 @@ describe('ShipManager', () => {
 
     it('addQuirk adds quirk and emits event', () => {
       const state = gsm.state;
-      // Clear existing quirks so we can add a known one
       state.ship.quirks = [];
 
       const events = [];
@@ -505,7 +501,6 @@ describe('ShipManager', () => {
 
       const capabilities = gsm.shipManager.calculateShipCapabilities();
 
-      // Base 50 + expanded_hold delta (+25) = 75
       expect(capabilities.cargoCapacity).toBe(75);
     });
 
@@ -524,7 +519,6 @@ describe('ShipManager', () => {
 
       state.ship.upgrades = ['extended_tank'];
 
-      // Base 100 + extended_tank delta (+50) = 150
       expect(gsm.shipManager.getFuelCapacity()).toBe(150);
     });
   });
@@ -534,7 +528,6 @@ describe('ShipManager', () => {
       const state = gsm.state;
       state.ship.upgrades = ['smuggler_panels'];
       state.ship.hiddenCargoCapacity = 10;
-      // Ensure cargo has grain
       state.ship.cargo = [
         {
           good: 'grain',
@@ -549,11 +542,9 @@ describe('ShipManager', () => {
       const result = gsm.shipManager.moveToHiddenCargo(0, 5);
       expect(result.success).toBe(true);
 
-      // 5 units moved out of regular cargo
       const grainInCargo = state.ship.cargo.find((s) => s.good === 'grain');
       expect(grainInCargo.qty).toBe(15);
 
-      // 5 units now in hidden cargo
       const grainInHidden = state.ship.hiddenCargo.find(
         (s) => s.good === 'grain'
       );
@@ -615,7 +606,6 @@ describe('ShipManager', () => {
         gsm.state.ship.upgrades = [smugglingUpgrade[0]];
       }
 
-      // Fill hidden cargo capacity
       const capabilities = gsm.shipManager.calculateShipCapabilities();
       gsm.state.ship.hiddenCargo = [
         { good: 'ore', qty: capabilities.hiddenCargoCapacity, buyPrice: 100 },
@@ -681,11 +671,9 @@ describe('ShipManager', () => {
       const result = gsm.shipManager.moveToRegularCargo(0, 3);
       expect(result.success).toBe(true);
 
-      // 3 units moved to regular cargo
       const oreInCargo = state.ship.cargo.find((s) => s.good === 'ore');
       expect(oreInCargo.qty).toBe(3);
 
-      // 2 units remain in hidden cargo
       const oreInHidden = state.ship.hiddenCargo.find((s) => s.good === 'ore');
       expect(oreInHidden.qty).toBe(2);
     });
@@ -694,7 +682,6 @@ describe('ShipManager', () => {
       const state = gsm.state;
       state.ship.upgrades = [];
       state.ship.cargoCapacity = 5;
-      // Fill regular cargo to capacity
       state.ship.cargo = [
         {
           good: 'grain',
@@ -839,8 +826,7 @@ describe('ShipManager', () => {
       expect(gsm.state.ship.cargo[0].qty).toBe(5);
     });
 
-    // Issue #50: lookup by good name moved units from the wrong stack when
-    // two stacks shared a good (e.g. two missions both carrying pouches).
+    // Two stacks can share a good, as when two missions both carry pouches
     it('moves the stack at the given index, not the first with that good', () => {
       gsm.state.ship.upgrades = ['smuggler_panels'];
       gsm.state.ship.hiddenCargo = [];
@@ -900,8 +886,6 @@ describe('ShipManager', () => {
       const result = gsm.shipManager.removeCargoForMission('grain', 5);
       expect(result.success).toBe(true);
 
-      // The second stack (index 1, buyPrice 12) should be fully consumed first
-      // since removeCargoForMission iterates from end
       expect(state.ship.cargo).toHaveLength(1);
       expect(state.ship.cargo[0].qty).toBe(10);
       expect(state.ship.cargo[0].buyPrice).toBe(8);

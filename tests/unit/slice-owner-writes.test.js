@@ -5,8 +5,8 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 
-// Writes go through the manager that owns the slice, so pure helpers must
-// leave state alone and hand back what to apply.
+// Only the manager that owns a slice writes it, so pure helpers must leave
+// state alone and hand back what to apply.
 
 describe('slice owner writes', () => {
   let game;

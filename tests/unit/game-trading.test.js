@@ -19,7 +19,7 @@ describe('calculateProfit', () => {
 
   it('percentage rounds to integer', () => {
     const { percentage } = calculateProfit({ buyPrice: 3 }, 4);
-    // (4-3)/3 * 100 = 33.333... → rounds to 33
+    // (4-3)/3 * 100 = 33.333... -> rounds to 33
     expect(percentage).toBe(33);
   });
 });
@@ -43,21 +43,19 @@ describe('sellGood emits new cargo array reference', () => {
     state.player.debt = 0;
     state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 15 }];
 
-    // Capture the cargo reference before the sell
     const cargoBefore = state.ship.cargo;
 
-    // Listen for CARGO_CHANGED
     let emittedCargo = null;
     gsm.subscribe(EVENT_NAMES.CARGO_CHANGED, (data) => {
       emittedCargo = data;
     });
 
-    // Set up prices so we can sell
     state.world.currentSystemPrices = { ore: 20 };
 
     gsm.sellGood(0, 5);
 
-    // The emitted cargo must be a different reference so React re-renders
+    // XXX: events carry a read-only view, never the array itself, so this passes
+    // even if the sale edits the array in place
     expect(emittedCargo).not.toBe(cargoBefore);
   });
 });
@@ -104,7 +102,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
     );
     expect(result).toHaveLength(1);
     expect(result[0].qty).toBe(8);
-    // Preserves original metadata
     expect(result[0].buySystem).toBe(3);
     expect(result[0].buyDate).toBe(10);
   });
@@ -289,14 +286,14 @@ describe('TradingSystem.calculatePrice', () => {
 
   it('prices vary by system location', () => {
     const system1 = { id: 0, x: 0, y: 0, z: 0 }; // Sol
-    const system2 = { id: 50, x: 15, y: 10, z: 5 }; // Frontier
+    const system2 = { id: 50, x: 15, y: 10, z: 5 };
     const price1 = TradingSystem.calculatePrice('electronics', system1, 10);
     const price2 = TradingSystem.calculatePrice('electronics', system2, 10);
     expect(price1).not.toBe(price2);
   });
 
   it('uses guaranteed event price when event affects the commodity', () => {
-    // Sol system — electronics normally cheap here due to tech bias
+    // Sol system -- electronics normally cheap here due to tech bias
     const solSystem = { id: 0, x: 0, y: 0, z: 0 };
     const events = [{ systemId: 0, modifiers: { electronics: 1.75 } }];
 
@@ -339,7 +336,6 @@ describe('TradingSystem.calculatePrice', () => {
 
   it('uses normal price for commodities NOT affected by the event', () => {
     const solSystem = { id: 0, x: 0, y: 0, z: 0 };
-    // Event only affects electronics
     const events = [{ systemId: 0, modifiers: { electronics: 1.75 } }];
 
     const eventPrice = TradingSystem.calculatePrice(
@@ -370,7 +366,7 @@ describe('TradingSystem.calculateTechLevel', () => {
   });
 
   it('clamps to minimum tech level for very distant systems', () => {
-    // LY_PER_UNIT ≈ 0.0716, so need ~293 units for 21 LY
+    // Past MAX_COORD_DISTANCE, whose units are light-years
     const veryFar = { id: 99, x: 500, y: 500, z: 500 };
     const techLevel = TradingSystem.calculateTechLevel(veryFar);
     expect(techLevel).toBeCloseTo(1.0, 1);
@@ -621,7 +617,6 @@ describe('TradingSystem.getTechModifier', () => {
   });
 
   it('returns modifier < 1.0 for positive-bias good at high tech level', () => {
-    // Electronics has positive bias, high tech should make it cheaper
     const modifier = TradingSystem.getTechModifier('electronics', 10.0);
     expect(modifier).toBeLessThan(1.0);
   });
@@ -632,7 +627,6 @@ describe('TradingSystem.getTechModifier', () => {
   });
 
   it('returns modifier > 1.0 for negative-bias good at high tech level', () => {
-    // Ore has negative bias, high tech should make it more expensive
     const modifier = TradingSystem.getTechModifier('ore', 10.0);
     expect(modifier).toBeGreaterThan(1.0);
   });
@@ -684,7 +678,6 @@ describe('TradingSystem.validatePurchase', () => {
   });
 
   it('checks credits before cargo space', () => {
-    // Both insufficient - should report credits first
     const result = TradingSystem.validatePurchase(10, 1, 5, 100);
     expect(result.valid).toBe(false);
     expect(result.reason).toBe('Insufficient credits');
@@ -800,7 +793,6 @@ describe('TradingSystem.removeFromCargoStack', () => {
       { good: 'grain', qty: 5, buyPrice: 50 },
     ];
     const result = TradingSystem.removeFromCargoStack(cargo, 0, 10);
-    // The original array still has 2 entries (splice operates on the copy)
     expect(cargo).toHaveLength(2);
     expect(result).toHaveLength(1);
   });

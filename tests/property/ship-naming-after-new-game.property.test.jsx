@@ -6,7 +6,6 @@ import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -19,10 +18,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 55: Ship naming after new game
  * Validates: Requirements 47.6
- *
- * For any confirmed new game start, the ship naming dialog should be displayed
- * before the game view. This ensures players can name their ship when starting
- * a new game.
  */
 describe('Property: Ship naming after new game', () => {
   it('should call onStartGame with true when new game is confirmed', async () => {
@@ -30,29 +25,23 @@ describe('Property: Ship naming after new game', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback to verify it's called with true (new game)
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -60,27 +49,22 @@ describe('Property: Ship naming after new game', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Find and click the confirm button
         const confirmButton = document.querySelector('.modal-confirm');
         expect(confirmButton).toBeTruthy();
 
         fireEvent.click(confirmButton);
 
-        // Verify onStartGame was called with true (new game)
-        // This indicates the app should transition to ship naming dialog
+        // true means a new game, which App sends to the ship naming dialog
         expect(onStartGame.mock.calls.length).toBe(1);
         expect(onStartGame.mock.calls[0][0]).toBe(true);
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
@@ -92,26 +76,21 @@ describe('Property: Ship naming after new game', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save to ensure no save exists
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Verify no save exists
         expect(game.hasSavedGame()).toBe(false);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -119,11 +98,8 @@ describe('Property: Ship naming after new game', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Verify onStartGame was called with true (new game)
-        // This indicates the app should transition to ship naming dialog
         expect(onStartGame.mock.calls.length).toBe(1);
         expect(onStartGame.mock.calls[0][0]).toBe(true);
       }),
@@ -136,29 +112,23 @@ describe('Property: Ship naming after new game', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -166,26 +136,20 @@ describe('Property: Ship naming after new game', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Find and click the cancel button
         const cancelButton = document.querySelector('.modal-cancel');
         expect(cancelButton).toBeTruthy();
 
         fireEvent.click(cancelButton);
 
-        // Verify onStartGame was NOT called
-        // Ship naming dialog should not be shown if new game is cancelled
         expect(onStartGame.mock.calls.length).toBe(0);
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }

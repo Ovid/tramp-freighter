@@ -98,7 +98,7 @@ describe('taskNumbers', () => {
 const JSDOC_TYPE_TAG =
   /@(?:type|param|arg|argument|returns?|typedef|callback|property|prop|satisfies|template|extends|augments|implements|this|enum)\s*\{/g;
 
-/** The text inside each JSDoc tag's {…}, braces balanced, with its line */
+/** The text inside each JSDoc tag's {...}, braces balanced, with its line */
 function jsdocTypes(text) {
   const found = [];
   for (const c of comments(text).filter((c) => c.text.startsWith('/**'))) {
@@ -246,12 +246,10 @@ const sameSet = (a, b) =>
   new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
 
 /**
- * How design.md defines Property <n>: each definition's title, and the
- * requirements on the first Validates line below it (null when there is
- * none before the next property). Its # heading is the definition when it
- * has one; summaries and Testing Strategy bullets repeat the title in looser
- * wording, so they count only for a spec with no heading, such as
- * react-migration's bare "Property N: Title" lines.
+ * Each definition of Property <n> in design.md: its title, and the
+ * requirements on the first Validates line before the next property, or null.
+ * Lines outside a # heading count only for a spec with no heading, because
+ * summaries and Testing Strategy bullets repeat the title in looser wording.
  */
 function propertyDefs(design, n) {
   const headings = [];
@@ -489,7 +487,7 @@ describe('source rule locks', () => {
   });
 });
 
-/** Lines that hard-code the old interface green, a hover shade of it, or a font family */
+/** Lines that hard-code the #00ff88 green, a hover shade of it, or Courier New */
 export function hardCodedTheme(text) {
   return text
     .split('\n')

@@ -25,8 +25,7 @@ beforeEach(() => {
 });
 
 // With an empty hold the pirates demand credits, and a won counter-proposal
-// costs a flat credit sum. The panel still described a 20% cargo demand cut
-// to 10%, contradicting the pirate panel the player had just read.
+// costs a flat credit sum, so neither panel may mention a cargo cut.
 describe('NegotiationPanel with an empty hold', () => {
   it('describes the credit demand, not a cargo demand', () => {
     const { container } = render(
@@ -54,8 +53,6 @@ describe('NegotiationPanel with an empty hold', () => {
   });
 });
 
-// The pirate panel's opening line said the pirates wanted cargo even with
-// an empty hold, while its own options already offered a credit demand.
 describe('PirateEncounterPanel with an empty hold', () => {
   it('says the pirates are demanding credits, not cargo', () => {
     const { container } = render(

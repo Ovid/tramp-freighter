@@ -17,7 +17,7 @@ const LANGUAGE_CODE = [
   /locales\/(?!en\/)[\w-]+\//,
   // Picks a form of address
   /'(?:tu|vous)'|\b(?:formsOfAddress|withParams)\(/,
-  // Formats, sorts or changes case by language
+  // Formats, sorts, or changes case by language
   /\bIntl\.\w+\(|\.toLocale\w+\(|\.localeCompare\(/,
   /\bcapitalizeFirst\(/,
   // Chooses the letters a language can be drawn with

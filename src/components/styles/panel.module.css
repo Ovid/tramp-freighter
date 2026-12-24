@@ -36,7 +36,7 @@
   transition: var(--transition-fast);
 }
 
-/* Panels put the pinned × just before their title; mirrored padding keeps
+/* Panels put the pinned x just before their title; mirrored padding keeps
    a long title clear of it and still centered */
 :where(.close-btn + h2) {
   padding-inline: calc(
@@ -46,7 +46,7 @@
   overflow-wrap: break-word;
 }
 
-/* Touch-friendly close buttons on mobile (44px minimum per WCAG 2.5.5) */
+/* 44px is WCAG 2.5.5's minimum touch target. --breakpoint-mobile */
 @media (max-width: 600px) {
   :where(.close-btn) {
     min-width: 44px;
@@ -62,8 +62,8 @@
 }
 
 /* Not :where() and doubled on purpose: on phones this must beat each
-   panel's own desktop and tablet size, which is a single class. */
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+   panel's own desktop and tablet size, which is a single class.
+   --breakpoint-mobile */
 @media (max-width: 600px) {
   .fullscreen-mobile.fullscreen-mobile {
     position: fixed;

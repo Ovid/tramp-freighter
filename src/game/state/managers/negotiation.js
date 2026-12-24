@@ -35,8 +35,8 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what getNegotiationOdds reads: karma. A new read there
- * needs its event here, or the shown odds go stale.
+ * Events that change what getNegotiationOdds reads. A new read there needs its
+ * event here, or the shown odds go stale.
  */
 export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
   EVENT_NAMES.KARMA_CHANGED,
@@ -55,21 +55,12 @@ export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
  * }} NegotiationStateView
  */
 
-/**
- * NegotiationManager - Handles pirate negotiation resolution
- *
- * Extracted from DangerManager. Resolves dialogue-based pirate encounter options:
- * counter-proposal, medicine claim, accept demand.
- *
- * Feature: danger-system, Property 6: Negotiation Outcomes
- * Validates: Requirements 4.1-4.7, 4.10, 4.11, 8.7, 9.4, 9.10
- *
- * @extends {BaseManager<NegotiationCapabilities>}
- */
+/** @extends {BaseManager<NegotiationCapabilities>} */
 export class NegotiationManager extends BaseManager {
   /**
-   * Success chances the negotiation resolvers roll against, with the
-   * modifiers to list beside them.
+   * Returns the success chances the negotiation resolvers roll against, with
+   * the modifiers to list beside them.
+   *
    * @returns {{counterProposal: Odds, medicineClaim: Odds}}
    */
   getNegotiationOdds() {
@@ -88,10 +79,13 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Resolve a negotiation choice and return the outcome
+   * Returns the outcome of `choice`, for the caller to apply, and adds one to
+   * the piratesNegotiated danger flag however it ends. Throws if `choice` is
+   * not a negotiation choice.
    *
    * @param {PirateEncounter} encounter
-   * @param {string} choice - Negotiation choice ('counter_proposal', 'medicine_claim', 'accept_demand')
+   * @param {string} choice - 'counter_proposal', 'medicine_claim', or
+   *   'accept_demand'
    * @returns {ResolvedOutcome}
    */
   resolveNegotiation(encounter, choice) {
@@ -104,7 +98,6 @@ export class NegotiationManager extends BaseManager {
     const seededRng = new SeededRandom(seed);
     const rngValue = seededRng.next();
 
-    // Build stateView for internal methods that check karma and cargo
     /** @type {NegotiationStateView} */
     const stateView = {
       player: { karma: this.capabilities.getKarma() },
@@ -132,17 +125,14 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Resolve counter-proposal negotiation choice
-   *
-   * Success rate: 60% base chance + karma modifier
-   * Success: 10% cargo payment instead of full demand, or reduced credits
-   *   when there is no trade cargo; a player who can't pay those gets the
-   *   kidnap/damage resolution
-   * Failure: +10% enemy strength increase, forces combat
+   * Returns the outcome of haggling. Success costs a smaller share of the trade
+   * cargo, or reduced credits when that share is not worth taking; a player who
+   * can't pay those gets the kidnap or damage resolution. Failure escalates the
+   * encounter.
    *
    * @param {PirateEncounter} encounter
    * @param {NegotiationStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
+   * @param {number} rng - From 0 to 1
    * @returns {ResolvedOutcome}
    */
   resolveCounterProposal(encounter, gameState, rng) {
@@ -165,8 +155,6 @@ export class NegotiationManager extends BaseManager {
       }
 
       const reducedCredits = counterProposalCredits();
-      // As with the full demand, a purse that can't cover it gets the
-      // kidnap/damage resolution
       if (this.capabilities.getCredits() < reducedCredits) {
         return this.resolveCannotPayPirates();
       }
@@ -200,15 +188,13 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Resolve medicine claim negotiation choice
-   *
-   * Success rate: 40% sympathy chance if medicine present
-   * Success: Free passage
-   * Failure: Forces combat or other consequence
+   * Returns the outcome of claiming to carry medicine. Sympathy gives free
+   * passage; without it the claim fails at resolveAcceptDemand's costs. With no
+   * medicine aboard it fails at no cost.
    *
    * @param {PirateEncounter} encounter
    * @param {NegotiationStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
+   * @param {number} rng - From 0 to 1
    * @returns {ResolvedOutcome}
    */
   resolveMedicineClaim(encounter, gameState, rng) {
@@ -265,11 +251,9 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Resolve accept demand negotiation choice
-   *
-   * Takes the demanded share of trade cargo when that share comes to at
-   * least one unit; otherwise demands flat credits. A player who can't pay
-   * the credits gets the kidnap/damage resolution.
+   * Returns the outcome of paying up: the demanded share of trade cargo when
+   * that share comes to at least one unit, otherwise flat credits. A player who
+   * can't pay the credits gets the kidnap or damage resolution.
    *
    * @param {PirateEncounter} [encounter] - Carries the cargo share demanded
    * @returns {ResolvedOutcome}
@@ -319,13 +303,12 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Resolve situation when player can't pay pirate credit demand
+   * Returns what pirates do to a player who can't pay: they may seize the
+   * passenger whose type has the highest kidnap weight, which is also the
+   * chance they do. Otherwise they damage one ship system.
    *
-   * If active passenger missions exist, pirates may kidnap the highest-value
-   * passenger (weighted by type). Otherwise, pirates damage the ship.
-   *
-   * @param {SeededRandom} [rng] - Seeded RNG instance (created internally if not provided)
-   * @returns {ResolvedOutcome} Kidnap or damage costs
+   * @param {SeededRandom} [rng] - Defaults to one seeded for this payment
+   * @returns {ResolvedOutcome}
    */
   resolveCannotPayPirates(
     rng = new SeededRandom(

@@ -95,8 +95,7 @@ export const TANAKA_QUEST = {
 export const ALL_QUESTS = [TANAKA_QUEST];
 
 /**
- * A quest stage's name in the active language; the definitions hold only
- * stage numbers.
+ * Returns the stage's name in the active language.
  * @param {string} questId
  * @param {number} stage
  * @returns {string}

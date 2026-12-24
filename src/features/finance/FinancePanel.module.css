@@ -87,16 +87,16 @@
 .finance-btn {
   composes: station-btn from '../../components/styles/button.module.css';
   flex: 1;
-  /* A pixel minimum let a button shrink below "(₡2,116)", spilling the label
+  /* A pixel minimum would let a button shrink until a long amount spilled
      past its border; min-content wraps the row instead */
   min-width: min-content;
-  /* Long labels such as "Pay All (₡1,374)" wrap to two lines */
+  /* Long labels wrap to two lines */
   height: auto;
   min-height: 40px;
   padding: 1px 8px;
 }
 
-/* "(+₡1,000 fee)" may break after the + or inside the amount; keep it whole */
+/* Otherwise a line can break after the fee's + or inside its amount */
 .finance-fee {
   white-space: nowrap;
 }

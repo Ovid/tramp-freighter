@@ -1,11 +1,12 @@
 /** @fileoverview When a job is due, and when it is late. */
 
 /**
- * Partition active missions into expired and remaining.
+ * Active missions split by whether their deadline day has passed. One without a
+ * deadline never expires.
  *
  * @template {{deadlineDay?: number}} M
- * @param {M[]} activeMissions - Active mission objects
- * @param {number} currentDay - Current game day
+ * @param {M[]} activeMissions
+ * @param {number} currentDay
  * @returns {{ expired: M[], remaining: M[] }}
  */
 export function partitionExpiredMissions(activeMissions, currentDay) {
@@ -29,8 +30,8 @@ export function partitionExpiredMissions(activeMissions, currentDay) {
  * Whole days left before a mission's deadline. The mission is valid through
  * its deadline day, so 0 means due today and only a negative value is late.
  *
- * @param {{id: string, deadlineDay?: number}} mission - Active mission
- * @param {number} currentDay - Current game day
+ * @param {{id: string, deadlineDay?: number}} mission
+ * @param {number} currentDay
  * @returns {number}
  * @throws {Error} If the mission has no deadline day
  */

@@ -53,35 +53,27 @@ describe('Star Selection Integration', () => {
     it('should select star and create reticle when clicking star', () => {
       const star = stars[0];
 
-      // Simulate clicking on star
       selectStar(star, scene, camera);
 
-      // Verify star is selected
       expect(getSelectedStar()).toBe(star);
 
-      // Verify reticle is created with expected properties and visible
       expect(star.selectionRing).toEqual(
         expect.objectContaining({ visible: true })
       );
 
-      // Verify reticle is in scene
       expect(scene.children).toContain(star.selectionRing);
     });
 
     it('should deselect star when clicking empty space', () => {
       const star = stars[0];
 
-      // Select star first
       selectStar(star, scene, camera);
       expect(getSelectedStar()).toBe(star);
 
-      // Simulate clicking empty space
       deselectStar();
 
-      // Verify star is deselected
       expect(getSelectedStar()).toBeNull();
 
-      // Verify reticle is hidden
       expect(star.selectionRing.visible).toBe(false);
     });
 
@@ -89,19 +81,15 @@ describe('Star Selection Integration', () => {
       const star1 = stars[0];
       const star2 = stars[1];
 
-      // Select first star
       selectStar(star1, scene, camera);
       expect(getSelectedStar()).toBe(star1);
       expect(star1.selectionRing.visible).toBe(true);
 
-      // Select second star
       selectStar(star2, scene, camera);
       expect(getSelectedStar()).toBe(star2);
 
-      // Verify first star is deselected
       expect(star1.selectionRing.visible).toBe(false);
 
-      // Verify second star is selected
       expect(star2.selectionRing.visible).toBe(true);
     });
   });
@@ -110,10 +98,8 @@ describe('Star Selection Integration', () => {
     it('should select star when system info panel opens', () => {
       const star = stars[0];
 
-      // Simulate opening system info panel
       selectStar(star, scene, camera);
 
-      // Verify star is selected with reticle
       expect(getSelectedStar()).toBe(star);
       expect(star.selectionRing).toEqual(
         expect.objectContaining({ visible: true })
@@ -123,14 +109,11 @@ describe('Star Selection Integration', () => {
     it('should deselect star when system panel closes', () => {
       const star = stars[0];
 
-      // Select star
       selectStar(star, scene, camera);
       expect(getSelectedStar()).toBe(star);
 
-      // Simulate closing system panel
       deselectStar();
 
-      // Verify star is deselected
       expect(getSelectedStar()).toBeNull();
       expect(star.selectionRing.visible).toBe(false);
     });
@@ -140,7 +123,6 @@ describe('Star Selection Integration', () => {
     it('should handle multiple select/deselect cycles', () => {
       const star = stars[0];
 
-      // Cycle 1
       selectStar(star, scene, camera);
       expect(getSelectedStar()).toBe(star);
       expect(star.selectionRing.visible).toBe(true);
@@ -149,7 +131,6 @@ describe('Star Selection Integration', () => {
       expect(getSelectedStar()).toBeNull();
       expect(star.selectionRing.visible).toBe(false);
 
-      // Cycle 2
       selectStar(star, scene, camera);
       expect(getSelectedStar()).toBe(star);
       expect(star.selectionRing.visible).toBe(true);
@@ -158,7 +139,6 @@ describe('Star Selection Integration', () => {
       expect(getSelectedStar()).toBeNull();
       expect(star.selectionRing.visible).toBe(false);
 
-      // Cycle 3
       selectStar(star, scene, camera);
       expect(getSelectedStar()).toBe(star);
       expect(star.selectionRing.visible).toBe(true);
@@ -167,17 +147,14 @@ describe('Star Selection Integration', () => {
     it('should reuse same reticle across cycles', () => {
       const star = stars[0];
 
-      // First selection
       selectStar(star, scene, camera);
       const firstReticle = star.selectionRing;
 
       deselectStar();
 
-      // Second selection
       selectStar(star, scene, camera);
       const secondReticle = star.selectionRing;
 
-      // Should be same reticle instance
       expect(secondReticle).toBe(firstReticle);
     });
   });
@@ -186,12 +163,11 @@ describe('Star Selection Integration', () => {
     it('should deselect star after jump completes', () => {
       const destinationStar = stars[1];
 
-      // Simulate selecting destination for jump
       selectStar(destinationStar, scene, camera);
       expect(getSelectedStar()).toBe(destinationStar);
       expect(destinationStar.selectionRing.visible).toBe(true);
 
-      // Simulate jump completion - selection should be cleared
+      // Jump completion clears the selection
       deselectStar();
       expect(getSelectedStar()).toBeNull();
       expect(destinationStar.selectionRing.visible).toBe(false);
@@ -201,15 +177,12 @@ describe('Star Selection Integration', () => {
       const star1 = stars[0];
       const star2 = stars[1];
 
-      // Select first star (simulate jump destination)
       selectStar(star1, scene, camera);
       expect(getSelectedStar()).toBe(star1);
 
-      // Simulate jump completion
       deselectStar();
       expect(getSelectedStar()).toBeNull();
 
-      // Select second star (simulate selecting next jump target)
       selectStar(star2, scene, camera);
       expect(getSelectedStar()).toBe(star2);
       expect(star2.selectionRing.visible).toBe(true);
@@ -219,7 +192,6 @@ describe('Star Selection Integration', () => {
       const currentStar = stars[0];
       const destinationStar = stars[1];
 
-      // Create current system indicator
       const currentIndicator = updateCurrentSystemIndicator(
         scene,
         camera,
@@ -227,10 +199,8 @@ describe('Star Selection Integration', () => {
         currentStar.data.id
       );
 
-      // Select destination star
       selectStar(destinationStar, scene, camera);
 
-      // During jump, both should be visible
       expect(currentIndicator.visible).toBe(true);
       expect(destinationStar.selectionRing.visible).toBe(true);
       expect(getCurrentSystemIndicator()).toBe(currentIndicator);

@@ -8,11 +8,9 @@ import { createRealGame } from '../test-utils.js';
 
 /**
  * Pins the observable behaviour of the encounter/event trigger pipeline
- * from the game's side: a real jump, dock or passage of time produces the
+ * from the game's side: a real jump, dock, or passage of time produces the
  * same encounterTriggered / narrativeEventTriggered emissions, whichever
  * layer ends up owning the trigger rules.
- *
- * Feature: event-engine, danger encounters
  */
 
 const SOL = 0;

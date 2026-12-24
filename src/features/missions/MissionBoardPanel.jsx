@@ -59,6 +59,8 @@ function requirePassengerJob(mission) {
 }
 
 /**
+ * Opening it refreshes the station's job board in the game.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  */
@@ -76,7 +78,6 @@ export function MissionBoardPanel({ onClose }) {
     game.refreshMissionBoard();
   }, [game]);
 
-  // Pre-compute route indicators for all board missions
   const routeIndicators = useMemo(() => {
     /** @type {Record<string, ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getRouteIndicator']>>} */
     const indicators = {};

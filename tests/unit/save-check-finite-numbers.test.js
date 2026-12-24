@@ -6,8 +6,7 @@ import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { createRealGame } from '../test-utils.js';
 
 // JSON reads 1e999 as Infinity but writes Infinity as null, so a number like
-// that would load, then turn the save unloadable on the next write. The load
-// refuses it instead and leaves the stored text as it was.
+// that would load, then turn the save unloadable on the next write.
 
 let store;
 

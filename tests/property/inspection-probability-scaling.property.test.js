@@ -1,6 +1,4 @@
 /**
- * Property-based tests for inspection probability scaling
- *
  * Feature: danger-system, Property 8: Inspection Probability Scaling
  * Validates: Requirements 5.2, 5.12, 8.8
  */
@@ -16,24 +14,25 @@ import {
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Create test game state with specified overrides
+ * Returns `baseState` with an empty hold and neutral factions. A `ship` or
+ * `player` in `overrides` replaces that whole section, these defaults included.
  *
- * @param {Object} baseState - Base game state from GameCoordinator
- * @param {Object} overrides - Properties to override
- * @returns {Object} Modified game state for testing
+ * @param {Object} baseState
+ * @param {Object} overrides
+ * @returns {Object}
  */
 function createTestGameState(baseState, overrides = {}) {
   return {
     ...baseState,
     ship: {
       ...baseState.ship,
-      cargo: [], // Default to empty cargo
+      cargo: [],
       ...overrides.ship,
     },
     player: {
       ...baseState.player,
       factions: {
-        authorities: 0, // Default to neutral reputation
+        authorities: 0,
         traders: 0,
         outlaws: 0,
         civilians: 0,
@@ -56,7 +55,6 @@ describe('Inspection Probability Scaling Properties', () => {
           const zone = game.getDangerZone(systemId);
           const gameState = game.getState();
 
-          // Calculate inspection chance with no modifiers (empty cargo, neutral reputation)
           const baseGameState = createTestGameState(gameState);
 
           const inspectionChance = game.calculateInspectionChance(
@@ -64,14 +62,13 @@ describe('Inspection Probability Scaling Properties', () => {
             baseGameState
           );
 
-          // Should match zone-specific base rates (Requirement 5.2)
           const expectedBaseRate = DANGER_CONFIG.ZONES[zone].inspectionChance;
 
-          // For non-core systems, should match base rate exactly
+          // Sol and Alpha Centauri are core systems, which multiply the base
+          // rate
           if (systemId !== 0 && systemId !== 1) {
             expect(inspectionChance).toBeCloseTo(expectedBaseRate, 5);
           } else {
-            // For core systems (0, 1), should be doubled (Requirement 5.12)
             expect(inspectionChance).toBeCloseTo(
               expectedBaseRate *
                 DANGER_CONFIG.CORE_SYSTEMS_INSPECTION_MULTIPLIER,
@@ -92,12 +89,11 @@ describe('Inspection Probability Scaling Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: 5 }), // Number of cargo items (0-5)
+        fc.integer({ min: 0, max: 5 }),
         (systemId, cargoCount) => {
           const zone = game.getDangerZone(systemId);
           const gameState = game.getState();
 
-          // Create cargo using commodity names (the 'good' field)
           const cargo = [];
           for (let i = 0; i < cargoCount; i++) {
             cargo.push({
@@ -118,7 +114,6 @@ describe('Inspection Probability Scaling Properties', () => {
             testGameState
           );
 
-          // Calculate actual restricted count using zone-aware logic
           const zoneRestrictions =
             RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS[zone] || [];
           const coreRestrictions =
@@ -130,7 +125,6 @@ describe('Inspection Probability Scaling Properties', () => {
             allRestricted.includes(item.good)
           ).length;
 
-          // Calculate expected probability with restricted goods modifier (Requirement 5.2)
           const baseRate = DANGER_CONFIG.ZONES[zone].inspectionChance;
           const coreMultiplier =
             systemId === 0 || systemId === 1
@@ -155,7 +149,7 @@ describe('Inspection Probability Scaling Properties', () => {
   it('should apply core systems multiplier correctly', () => {
     const game = createRealGame();
 
-    // Test core systems (Sol = 0, Alpha Centauri = 1)
+    // Sol and Alpha Centauri
     const coreSystems = [0, 1];
 
     for (const systemId of coreSystems) {
@@ -169,7 +163,6 @@ describe('Inspection Probability Scaling Properties', () => {
         baseGameState
       );
 
-      // Should be doubled for core systems (Requirement 5.12)
       const expectedRate =
         DANGER_CONFIG.ZONES[zone].inspectionChance *
         DANGER_CONFIG.CORE_SYSTEMS_INSPECTION_MULTIPLIER;
@@ -184,7 +177,7 @@ describe('Inspection Probability Scaling Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: -100, max: 100 }), // Authority reputation
+        fc.integer({ min: -100, max: 100 }),
         (systemId, authorityRep) => {
           const zone = game.getDangerZone(systemId);
           const gameState = game.getState();
@@ -202,7 +195,6 @@ describe('Inspection Probability Scaling Properties', () => {
             testGameState
           );
 
-          // Calculate expected probability with faction modifier (Requirement 8.8)
           const baseRate = DANGER_CONFIG.ZONES[zone].inspectionChance;
           const coreMultiplier =
             systemId === 0 || systemId === 1
@@ -216,7 +208,6 @@ describe('Inspection Probability Scaling Properties', () => {
 
           const expectedRate = baseRate * coreMultiplier * factionModifier;
 
-          // Final probability should be clamped to [0, 1]
           const clampedExpectedRate = Math.max(0, Math.min(1, expectedRate));
 
           expect(inspectionChance).toBeCloseTo(clampedExpectedRate, 5);
@@ -234,12 +225,11 @@ describe('Inspection Probability Scaling Properties', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: 10 }), // Large number of restricted goods
-        fc.integer({ min: -100, max: 100 }), // Authority reputation
+        fc.integer({ min: 0, max: 10 }),
+        fc.integer({ min: -100, max: 100 }),
         (systemId, restrictedGoodsCount, authorityRep) => {
           const gameState = game.getState();
 
-          // Create cargo with many goods to potentially exceed 1.0
           const cargo = [];
           for (let i = 0; i < restrictedGoodsCount; i++) {
             cargo.push({
@@ -265,7 +255,6 @@ describe('Inspection Probability Scaling Properties', () => {
             testGameState
           );
 
-          // Probability should always be within [0, 1] range
           expect(inspectionChance).toBeGreaterThanOrEqual(0);
           expect(inspectionChance).toBeLessThanOrEqual(1);
 

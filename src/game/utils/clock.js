@@ -1,11 +1,11 @@
 /** @fileoverview Game code's only access to the wall clock. */
 
 /**
- * The one place game code reads the wall clock. Game rules must not depend
- * on it: it only seeds new games, stamps saves, busts the .dev cache and
- * spaces out the unexpected-error and save-failed notices.
+ * Milliseconds since the epoch. Game rules must not depend on it: it only seeds
+ * new games, stamps saves, busts the .dev cache, and spaces out the
+ * unexpected-error and save-failed notices.
  *
- * @returns {number} Milliseconds since the epoch
+ * @returns {number}
  */
 export function now() {
   return Date.now();
@@ -17,8 +17,8 @@ export function now() {
  * cooldown there beats silencing the notice until the clock catches up.
  *
  * @param {number} since - When the notice was last shown
- * @param {number} at - Now
- * @param {number} cooldownMs - The window
+ * @param {number} at - The time to check
+ * @param {number} cooldownMs
  * @returns {boolean}
  */
 export function inCooldown(since, at, cooldownMs) {

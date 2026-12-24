@@ -2,14 +2,8 @@
 
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
 
-/**
- * Mock data for the DevPanelPreview component.
- * Each key maps to a panel name and contains the props needed to render it.
- *
- * Each entry's props are checked by tsc against its panel's prop types; keep
- * them shaped like the encounters EncounterTriggerManager generates.
- */
-
+// Keep each entry's props like the encounters EncounterTriggerManager
+// generates; tsc checks them only against the panel's prop types
 export const PREVIEW_PANELS = {
   pirateEncounter: {
     label: 'Pirate Encounter',

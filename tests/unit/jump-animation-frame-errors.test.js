@@ -20,8 +20,8 @@ function makeSystem(onUnexpectedError = () => {}) {
   );
 }
 
-// A frame callback that throws used to leave its phase promise pending, so
-// playJumpAnimation's finally never ran and input stayed locked.
+// A frame callback that throws must reject its phase promise, or
+// playJumpAnimation's finally never runs and input stays locked.
 describe('JumpAnimationSystem frame errors', () => {
   beforeEach(() => {
     vi.stubGlobal('requestAnimationFrame', (cb) =>

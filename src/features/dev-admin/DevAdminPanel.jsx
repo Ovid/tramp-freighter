@@ -50,7 +50,7 @@ import styles from './DevAdminPanel.module.css';
  * @template V, I
  * @param {V} value - Game value to follow
  * @param {(value: V) => I | null | undefined} toInput - Input for a value;
- *   a falsy or undefined result leaves the input as it is
+ *   a falsy result leaves the input as it is
  * @param {I} initial - Input before the value first changes
  * @returns {[I, import('react').Dispatch<import('react').SetStateAction<I>>]}
  */
@@ -81,8 +81,8 @@ function metNpcRepInputs(allNpcs, npcStates) {
 }
 
 /**
- * Input values when the panel opens. getPlayer/getShip guard against an
- * uninitialized game; getKarma/getFactionReps always return safe defaults.
+ * Input values when the panel opens. Throws before a game is loaded, as
+ * getPlayer does, so the placeholder values are never reached.
  *
  * @param {GameCoordinator} game
  * @returns {{credits: string, debt: string, fuel: string, hull: string,
@@ -111,7 +111,6 @@ function readInitialInputs(game) {
     };
   }
   const factionReps = game.getFactionReps();
-  // Existing records only: getNPCState fills in NPCs the player hasn't met
   const npcStates = game.getNPCStates();
   /** @type {Record<string, string>} */
   const npcReps = {};
@@ -137,16 +136,11 @@ function readInitialInputs(game) {
 }
 
 /**
- * DevAdminPanel - Development admin panel for danger system testing
- *
- * Provides comprehensive controls to modify game state for testing purposes.
- * Includes ship condition, karma, faction reputation, quirks, upgrades,
- * cargo management, and encounter triggers.
- *
- * Only rendered when dev mode is enabled (a dev build with a .dev file; see initDevMode).
+ * Rendered only in dev mode; see initDevMode.
  *
  * @param {Object} props
- * @param {() => void} props.onClose
+ * @param {() => void} props.onClose - Also runs on Escape and on a click outside
+ *   the panel
  */
 export function DevAdminPanel({ onClose }) {
   const ref = useRef(null);
@@ -156,7 +150,6 @@ export function DevAdminPanel({ onClose }) {
   const starData = useStarData();
   const allNpcs = game.getAllNPCs();
 
-  // Subscribe to game state changes
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
@@ -173,7 +166,6 @@ export function DevAdminPanel({ onClose }) {
   // handler reaches no error boundary
   const encounterOpen = useInGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
 
-  // NPC reputation: selected NPC and input fields keyed by npcId
   const [selectedNpcId, setSelectedNpcId] = useState('');
   const [selectedTeleportSystem, setSelectedTeleportSystem] = useState('');
   const [initial] = useState(() => readInitialInputs(game));
@@ -183,7 +175,6 @@ export function DevAdminPanel({ onClose }) {
     initial.npcReps
   );
 
-  // Local state for input fields
   const [creditsInput, setCreditsInput] = useMirroredInput(
     credits,
     (v) => (v !== undefined ? String(v) : undefined),
@@ -243,7 +234,6 @@ export function DevAdminPanel({ onClose }) {
   const hiddenCargo = hiddenCargoEvent;
   const hasSmugglersPanel = currentUpgrades.includes('smuggler_panels');
 
-  // Available quirks and upgrades (excluding already installed)
   const availableQuirks = Object.entries(SHIP_CONFIG.QUIRKS).filter(
     ([id]) => !currentQuirks.includes(id)
   );
@@ -251,7 +241,6 @@ export function DevAdminPanel({ onClose }) {
     ([id]) => !currentUpgrades.includes(id)
   );
 
-  // Handlers for player resources
   const handleSetCredits = () => {
     const amount = parseInt(creditsInput);
     if (!isNaN(amount) && amount >= 0) {
@@ -273,7 +262,6 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
-  // Handlers for ship condition
   const handleSetHull = () => {
     const amount = parseInt(hullInput);
     if (!isNaN(amount) && amount >= 0 && amount <= 100) {
@@ -303,7 +291,6 @@ export function DevAdminPanel({ onClose }) {
     game.setFuel(fuelCapacity);
   };
 
-  // Handlers for karma
   const handleSetKarma = () => {
     const amount = parseInt(karmaInput);
     if (
@@ -321,10 +308,9 @@ export function DevAdminPanel({ onClose }) {
     setKarmaInput(String(value));
   };
 
-  // Handlers for faction reputation
   /** @param {string} faction */
   const handleSetFactionRep = (faction) => {
-    // A missing input parses as NaN, which the check below turns away
+    // A missing input parses as NaN, which the range check refuses
     const amount = parseInt(factionInputs[faction] ?? '');
     if (
       !isNaN(amount) &&
@@ -344,10 +330,8 @@ export function DevAdminPanel({ onClose }) {
     setFactionInputs((prev) => ({ ...prev, [faction]: String(value) }));
   };
 
-  // Handlers for NPC reputation
   /** @param {string} npcId */
   const handleSetNpcRep = (npcId) => {
-    // A missing input parses as NaN, which the check below turns away
     const amount = parseInt(npcRepInputs[npcId] ?? '');
     if (
       !isNaN(amount) &&
@@ -367,7 +351,6 @@ export function DevAdminPanel({ onClose }) {
     setNpcRepInputs((prev) => ({ ...prev, [npcId]: String(value) }));
   };
 
-  // Handlers for quirks
   const handleAddQuirk = () => {
     if (selectedQuirk) {
       game.addQuirk(selectedQuirk);
@@ -380,7 +363,6 @@ export function DevAdminPanel({ onClose }) {
     game.removeQuirk(quirkId);
   };
 
-  // Handlers for upgrades
   const handleAddUpgrade = () => {
     if (selectedUpgrade) {
       game.addUpgrade(selectedUpgrade);
@@ -393,7 +375,6 @@ export function DevAdminPanel({ onClose }) {
     game.removeUpgrade(upgradeId);
   };
 
-  // Handlers for cargo
   const handleAddCargo = () => {
     const qty = parseInt(cargoQuantity);
     if (!isNaN(qty) && qty > 0 && selectedCommodity) {
@@ -408,7 +389,7 @@ export function DevAdminPanel({ onClose }) {
         buyDate: daysElapsed,
       };
 
-      // The ship's own stacking rule, on a copy: the owners write the new hold
+      // Stacked on a copy: only updateCargo and updateHiddenCargo write a hold
       /** @param {readonly CargoStack[]} hold */
       const addTo = (hold) => {
         const next = hold.map((c) => ({ ...c }));
@@ -430,7 +411,6 @@ export function DevAdminPanel({ onClose }) {
     game.markDirty();
   };
 
-  // Calculate danger state display values
   const getDangerStateDisplay = () => {
     const currentSystem = game.getCurrentSystem();
     if (currentSystem == null) return null;
@@ -500,7 +480,6 @@ export function DevAdminPanel({ onClose }) {
         </button>
       </div>
 
-      {/* Player Resources Section */}
       <div className={styles.devAdminSection}>
         <h3>Player Resources</h3>
         <div className={styles.devAdminControl}>
@@ -527,7 +506,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Ship Condition Section */}
       <div className={styles.devAdminSection}>
         <h3>Ship Condition</h3>
         <div className={styles.devAdminControl}>
@@ -583,7 +561,6 @@ export function DevAdminPanel({ onClose }) {
         </button>
       </div>
 
-      {/* Karma Section */}
       <div className={styles.devAdminSection}>
         <h3>Karma</h3>
         <div className={styles.devAdminControl}>
@@ -609,7 +586,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Faction Reputation Section */}
       <div className={styles.devAdminSection}>
         <h3>Faction Reputation</h3>
         {FACTION_CONFIG.FACTIONS.map((faction) => (
@@ -653,7 +629,6 @@ export function DevAdminPanel({ onClose }) {
         ))}
       </div>
 
-      {/* NPC Reputation Section */}
       <div className={styles.devAdminSection}>
         <h3>NPC Reputation</h3>
         <div className={styles.devAdminControl}>
@@ -733,7 +708,6 @@ export function DevAdminPanel({ onClose }) {
           })()}
       </div>
 
-      {/* Teleport Section */}
       <div className={styles.devAdminSection}>
         <h3>Teleport</h3>
         <div className={styles.devAdminControl}>
@@ -769,7 +743,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Ship Quirks Section */}
       <div className={styles.devAdminSection}>
         <h3>Ship Quirks</h3>
         <div className={styles.devAdminList}>
@@ -815,7 +788,6 @@ export function DevAdminPanel({ onClose }) {
         )}
       </div>
 
-      {/* Ship Upgrades Section */}
       <div className={styles.devAdminSection}>
         <h3>Ship Upgrades</h3>
         <div className={styles.devAdminList}>
@@ -863,7 +835,6 @@ export function DevAdminPanel({ onClose }) {
         )}
       </div>
 
-      {/* Cargo Management Section */}
       <div className={styles.devAdminSection}>
         <h3>Cargo Management</h3>
         <div className={styles.devAdminCargoDisplay}>
@@ -945,7 +916,6 @@ export function DevAdminPanel({ onClose }) {
         </button>
       </div>
 
-      {/* Encounter Triggers Section */}
       <div className={styles.devAdminSection}>
         <h3>Trigger Encounters</h3>
         {encounterOpen && (
@@ -970,7 +940,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Danger State Display Section */}
       {dangerState && (
         <div className={styles.devAdminSection}>
           <h3>Danger State</h3>
@@ -1003,7 +972,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       )}
 
-      {/* Endgame Section */}
       <div className={styles.devAdminSection}>
         <h3>Endgame</h3>
         <div className={styles.devAdminEncounterButtons}>
@@ -1017,7 +985,6 @@ export function DevAdminPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Panel Preview Section */}
       <div className={styles.devAdminSection}>
         <h3>Panel Preview</h3>
         <div className={styles.devAdminEncounterButtons}>

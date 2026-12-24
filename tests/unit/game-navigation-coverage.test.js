@@ -31,7 +31,7 @@ describe('NavigationSystem coverage', () => {
     });
 
     it('returns invalid for unknown system IDs', () => {
-      // Create a nav with wormhole connection but no star data for one system
+      // A lane to a system with no star data
       const navMissing = new NavigationSystem(
         [{ id: 0, name: 'Sol', x: 0, y: 0, z: 0 }],
         [[0, 999]]

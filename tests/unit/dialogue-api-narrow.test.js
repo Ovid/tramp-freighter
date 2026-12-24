@@ -2,8 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
 // The dialogue engine gets the calls it makes, not the whole game: it has no
-// route to the coordinator or the state root. getPlayer, getShip and
-// getNPCState still return live records, so this does not stop a write to them.
+// route to the coordinator or the state root.
 describe('DialogueManager hands the dialogue engine a narrow API', () => {
   afterEach(() => {
     vi.restoreAllMocks();

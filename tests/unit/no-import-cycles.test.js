@@ -5,13 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { resolveTarget } from '../module-paths.js';
 
 // A module in an import cycle can be read before it has finished loading, so
-// a top-level use of an import becomes undefined depending only on which file
-// loaded first. Keeping src acyclic rules that out.
+// a top-level use of an import can fail, depending on load order.
 
 /**
- * Cycles in `graph`, each as the files on it, found by depth-first search: a
- * file reached again while still on the path closes a cycle. Empty only when
- * there are none, though tangled cycles may be reported as one.
+ * Cycles in `graph`, each as the files on it. Empty only when there are none,
+ * though tangled cycles may be reported as one.
  *
  * @param {Map<string, string[]>} graph - File to the files it imports
  * @returns {string[][]}

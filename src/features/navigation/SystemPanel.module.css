@@ -1,7 +1,5 @@
 /** @fileoverview Look of the star system panel. */
 
-/* System Event Info Styles */
-
 .system-event-info {
   margin: var(--section-padding) 0;
   padding: var(--grid-gap-medium);
@@ -38,8 +36,6 @@
   color: #ffcc66;
   margin-top: var(--grid-gap-small);
 }
-
-/* System Panel Styles - Unified panel for system info and jump info */
 
 .system-panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
@@ -108,7 +104,6 @@
   gap: 10px;
 }
 
-/* System Details */
 .system-details {
   display: flex;
   flex-direction: column;
@@ -138,7 +133,7 @@
   text-align: right;
 }
 
-/* A full sentence: in the right-aligned value column it wrapped into a
+/* A full sentence: in the right-aligned value column it would wrap into a
    strip a few words wide, so it takes its own line under the emblem */
 .region-property {
   flex-wrap: wrap;
@@ -152,7 +147,6 @@
   color: var(--color-text);
 }
 
-/* Right-aligned like the other property values */
 .system-stars ul {
   margin: 0;
   padding: 0;
@@ -160,14 +154,12 @@
   text-align: right;
 }
 
-/* Divider */
 .system-divider {
   height: 1px;
   background: rgba(var(--chrome-rgb), 0.5);
   margin: 10px 0;
 }
 
-/* Jump Information */
 .jump-information {
   display: flex;
   flex-direction: column;
@@ -193,7 +185,6 @@
   color: var(--color-secondary);
 }
 
-/* Economic Event Info */
 .system-event-info {
   background: rgba(var(--chrome-rgb), 0.1);
   border: 1px solid var(--border-primary);
@@ -221,7 +212,6 @@
   line-height: 1.4;
 }
 
-/* Connected Systems */
 .connected-systems {
   display: flex;
   flex-direction: column;
@@ -280,17 +270,16 @@
   font-size: var(--font-size-large);
 }
 
-/* Security Level Styling */
 .danger-safe {
-  color: var(--color-success); /* Green for safe */
+  color: var(--color-success);
 }
 
 .danger-contested {
-  color: #ffaa00; /* Orange for contested */
+  color: #ffaa00;
 }
 
 .danger-dangerous {
-  color: #ff4444; /* Red for dangerous */
+  color: #ff4444;
 }
 
 /* Why the jump can't happen: the shared error message, in this panel's
@@ -306,7 +295,6 @@
   color: #ff6666;
 }
 
-/* Jump Button */
 .jump-btn {
   width: 100%;
   padding: 12px;

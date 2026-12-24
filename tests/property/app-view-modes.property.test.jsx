@@ -37,7 +37,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     },
   };
 
-  // Mock stars array with minimal data needed for updateCurrentSystemIndicator
   const mockStars = [
     {
       data: { id: 1 },
@@ -69,7 +68,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -82,49 +80,36 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 26: ORBIT mode displays starmap and HUD
  * Validates: Requirements 9.2
- *
- * For any view mode set to ORBIT, only the starmap and HUD should be displayed.
- * Station menu and panels should not be visible.
  */
 describe('Property: ORBIT mode displays starmap and HUD', () => {
   it('should display starmap and HUD in ORBIT mode', () => {
-    // Clear localStorage to ensure no saved game exists
     localStorage.clear();
 
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    // Don't initialize game - let App handle it
+    // Not initialized: App starts the game
 
     const wrapper = createWrapper(game);
 
-    // Render App component
     const { container } = render(<App />, { wrapper });
 
-    // Start a new game from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name (uses default if empty)
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Dismiss the tutorial box
     const skipTutorial = screen.getByText('Skip tutorial');
     fireEvent.click(skipTutorial);
 
-    // Now we should be in ORBIT mode
-    // Verify starmap container is present (StarMapCanvas component)
     const starmapContainer = container.querySelector('.starmap-container');
     expect(starmapContainer).toBeTruthy();
 
-    // Verify HUD is present
     const hud = container.querySelector('#game-hud');
     expect(hud).toBeTruthy();
 
-    // Verify station menu is NOT present (initial state is ORBIT)
     const stationMenu = container.querySelector('#station-interface');
     expect(stationMenu).toBeFalsy();
 
-    // Verify panel container is NOT present
     const panelContainer = container.querySelector('#trade-panel');
     expect(panelContainer).toBeFalsy();
   });
@@ -133,50 +118,38 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
 /**
  * Feature: react-migration, Property 27: STATION mode displays station menu
  * Validates: Requirements 9.3
- *
- * For any view mode set to STATION, the station menu should be displayed.
  */
 describe('Property: STATION mode displays station menu', () => {
   it('should display station menu when docked', () => {
-    // Clear localStorage to ensure no saved game exists
     localStorage.clear();
 
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    // Don't initialize game - let App handle it
 
     const wrapper = createWrapper(game);
 
-    // Render App component
     const { container } = render(<App />, { wrapper });
 
-    // Start a new game from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name (uses default if empty)
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Dismiss the tutorial box
     const skipTutorial = screen.getByText('Skip tutorial');
     fireEvent.click(skipTutorial);
 
-    // Click dock button to transition to STATION mode
     const dockButton = screen.getByText('Dock');
     fireEvent.click(dockButton);
 
-    // Verify station menu is now present
     const stationMenu = container.querySelector('#station-interface');
     expect(stationMenu).toBeTruthy();
 
-    // Verify starmap and HUD are still present (they're always visible)
     const starmapContainer = container.querySelector('.starmap-container');
     expect(starmapContainer).toBeTruthy();
 
     const hud = container.querySelector('#game-hud');
     expect(hud).toBeTruthy();
 
-    // Verify panel container is NOT present
     const panelContainer = container.querySelector('#trade-panel');
     expect(panelContainer).toBeFalsy();
   });
@@ -185,58 +158,43 @@ describe('Property: STATION mode displays station menu', () => {
 /**
  * Feature: react-migration, Property 28: PANEL mode displays active panel
  * Validates: Requirements 9.4
- *
- * When a panel is opened from the station menu, both the station menu and
- * the panel are visible simultaneously (flattened view state).
  */
 describe('Property: Active panel displays alongside station menu', () => {
   it('should display active panel alongside station menu when opened', () => {
-    // Clear localStorage to ensure no saved game exists
     localStorage.clear();
 
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    // Don't initialize game - let App handle it
 
     const wrapper = createWrapper(game);
 
-    // Render App component
     const { container } = render(<App />, { wrapper });
 
-    // Start a new game from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name (uses default if empty)
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Dismiss the tutorial box
     const skipTutorial = screen.getByText('Skip tutorial');
     fireEvent.click(skipTutorial);
 
-    // Click dock button to transition to STATION mode
     const dockButton = screen.getByText('Dock');
     fireEvent.click(dockButton);
 
-    // Click open panel button
     const openPanelButton = screen.getByText('Trade');
     fireEvent.click(openPanelButton);
 
-    // Verify panel container is now present
     const panelContainer = container.querySelector('#trade-panel');
     expect(panelContainer).toBeTruthy();
 
-    // Verify panel displays the trade panel (check for trade-specific content)
     expect(panelContainer.textContent).toContain('Trade -');
 
-    // Verify starmap and HUD are still present
     const starmapContainer = container.querySelector('.starmap-container');
     expect(starmapContainer).toBeTruthy();
 
     const hud = container.querySelector('#game-hud');
     expect(hud).toBeTruthy();
 
-    // Station menu stays visible alongside panel (flattened state)
     const stationMenu = container.querySelector('#station-interface');
     expect(stationMenu).toBeTruthy();
   });
@@ -245,42 +203,31 @@ describe('Property: Active panel displays alongside station menu', () => {
 /**
  * Feature: react-migration, Property 29: View mode changes update visibility
  * Validates: Requirements 9.5, 25.1, 25.2, 25.3, 25.4
- *
- * For any view mode change, the visible components should update to match
- * the new view mode.
  */
 describe('Property: View mode changes update visibility', () => {
   it('should update visibility when transitioning between view modes', () => {
-    // Clear localStorage to ensure no saved game exists
     localStorage.clear();
 
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    // Don't initialize game - let App handle it
 
     const wrapper = createWrapper(game);
 
-    // Render App component
     const { container } = render(<App />, { wrapper });
 
-    // Start a new game from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name (uses default if empty)
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Dismiss the tutorial box
     const skipTutorial = screen.getByText('Skip tutorial');
     fireEvent.click(skipTutorial);
 
-    // Initial state: ORBIT mode
     let stationMenu = container.querySelector('#station-interface');
     let panelContainer = container.querySelector('#trade-panel');
     expect(stationMenu).toBeFalsy();
     expect(panelContainer).toBeFalsy();
 
-    // Transition to STATION mode
     const dockButton = screen.getByText('Dock');
     fireEvent.click(dockButton);
 
@@ -289,7 +236,6 @@ describe('Property: View mode changes update visibility', () => {
     expect(stationMenu).toBeTruthy();
     expect(panelContainer).toBeFalsy();
 
-    // Open a panel — station menu stays visible alongside it
     const openPanelButton = screen.getByText('Trade');
     fireEvent.click(openPanelButton);
 
@@ -298,9 +244,7 @@ describe('Property: View mode changes update visibility', () => {
     expect(stationMenu).toBeTruthy();
     expect(panelContainer).toBeTruthy();
 
-    // Close the panel — station menu stays, panel goes away
     const closePanelButtons = screen.getAllByText('×');
-    // Find the close button in the trade panel (not the station menu)
     const closePanelButton = closePanelButtons.find((btn) =>
       btn.closest('#trade-panel')
     );
@@ -311,7 +255,6 @@ describe('Property: View mode changes update visibility', () => {
     expect(stationMenu).toBeTruthy();
     expect(panelContainer).toBeFalsy();
 
-    // Transition back to ORBIT mode via the Undock button
     const stationCloseBtn = [
       ...container.querySelectorAll('#station-interface button'),
     ].find((b) => b.textContent === 'Undock');

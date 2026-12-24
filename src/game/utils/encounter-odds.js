@@ -6,15 +6,10 @@
 import { COMBAT_CONFIG, KARMA_CONFIG } from '@game/constants/danger.js';
 
 /**
- * Modifiers that change the odds in more than one kind of encounter.
- */
-
-/**
- * Calculate karma modifier for success rates.
- * Karma provides a hidden +-5% modifier at extreme values.
+ * The change karma makes to a success rate, to be added to it.
  *
- * @param {number} karma - Current karma value (-100 to +100)
- * @returns {number} Modifier to add to success rate (-0.05 to +0.05)
+ * @param {number} karma
+ * @returns {number}
  */
 export function calculateKarmaModifier(karma) {
   return karma * KARMA_CONFIG.SUCCESS_RATE_SCALE;

@@ -81,7 +81,6 @@ describe('game-dialogue coverage', () => {
     });
 
     it('handles tip node specially', () => {
-      // Set up NPC with warm rep so tip is available
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 20;
       const result = showDialogue('chen_barnards', 'ask_tip', gsm);
       expect(result.text).toBeDefined();
@@ -89,15 +88,12 @@ describe('game-dialogue coverage', () => {
 
     it('handles dialogue nodes with flags', () => {
       const result = showDialogue('chen_barnards', 'greeting', gsm);
-      // Just verify it doesn't throw - flags are node-specific
       expect(result).toBeDefined();
     });
 
     it('includes questProgress for NPCs with quests', () => {
-      // chen_barnards or other NPCs might have questId
-      // Test with a valid NPC and verify the structure
       const result = showDialogue('chen_barnards', 'greeting', gsm);
-      // questProgress can be null or an object
+      // XXX: Chen has no quest, so questProgress is null and nothing is checked
       if (result.questProgress) {
         expect(result.questProgress).toHaveProperty('currentRep');
         expect(result.questProgress).toHaveProperty('questStage');
@@ -105,7 +101,6 @@ describe('game-dialogue coverage', () => {
     });
 
     it('filters choices by condition functions', () => {
-      // Show dialogue and verify choices are filtered (some may have conditions)
       const result = showDialogue('chen_barnards', 'greeting', gsm);
       for (const choice of result.choices) {
         expect(choice).toHaveProperty('index');
@@ -159,7 +154,6 @@ describe('game-dialogue coverage', () => {
     });
 
     it('returns null when choice has no next node (dialogue ends)', () => {
-      // Show greeting, find a choice that ends dialogue (next=null)
       const dialogue = showDialogue('chen_barnards', 'greeting', gsm);
       const exitChoice = dialogue.choices.find((c) => !c.next);
       if (exitChoice) {
@@ -188,7 +182,6 @@ describe('game-dialogue coverage', () => {
       if (repChoice) {
         const repBefore = gsm.npcManager.ensureNPCState('chen_barnards').rep;
         selectChoice('chen_barnards', repChoice.index, gsm);
-        // Rep should change (without trust modifier)
         expect(gsm.npcManager.ensureNPCState('chen_barnards').rep).not.toBe(
           repBefore
         );
@@ -196,13 +189,12 @@ describe('game-dialogue coverage', () => {
     });
 
     it('applies dialogue repGain without trust personality modifier', () => {
-      // Tanaka has trust=0.2; a repGain of 3 with modifyRep would give
-      // 3*0.2=0.6 -> rounds to +1. With modifyRepRaw it should give +3.
+      // Tanaka's trust would shrink a small gain to 0, so dialogue has to bypass
+      // the modifier
       const npcId = 'tanaka_barnards';
       gsm.npcManager.ensureNPCState(npcId).rep = 50;
 
       const dialogue = showDialogue(npcId, 'about_work', gsm);
-      // "How much further?" has repGain: 1
       const repChoice = dialogue.choices.find((c) => c.repGain > 0);
       expect(repChoice).toBeDefined();
 
@@ -210,20 +202,16 @@ describe('game-dialogue coverage', () => {
       selectChoice(npcId, repChoice.index, gsm);
       const repAfter = gsm.npcManager.ensureNPCState(npcId).rep;
 
-      // Should apply full repGain (1), not trust-modified (1*0.2=0.2 -> 0)
       expect(repAfter).toBe(repBefore + repChoice.repGain);
     });
 
     it('defaults to greeting when no active dialogue state', () => {
       gsm.clearDialogueState();
-      // Should use greeting node as default
       const dialogue = showDialogue('chen_barnards', 'greeting', gsm);
       const choice = dialogue.choices[0];
       if (choice) {
-        // This should work using default greeting
         gsm.clearDialogueState();
         const result = selectChoice('chen_barnards', choice.index, gsm);
-        // Should not throw
         expect(result.success).toBe(true);
       }
     });

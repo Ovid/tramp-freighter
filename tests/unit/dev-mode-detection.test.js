@@ -13,7 +13,6 @@ describe('Dev Mode Detection', () => {
   });
 
   it('should enable dev mode when .dev file exists', async () => {
-    // Mock fetch to return success (file exists) with non-HTML content type
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       headers: {
@@ -27,7 +26,6 @@ describe('Dev Mode Detection', () => {
   });
 
   it('should disable dev mode when .dev file does not exist', async () => {
-    // Mock fetch to return 404 (file not found)
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       headers: {
@@ -41,7 +39,7 @@ describe('Dev Mode Detection', () => {
   });
 
   it('should disable dev mode when server returns HTML fallback (SPA 404)', async () => {
-    // Mock fetch to return 200 but with HTML content (Vite SPA fallback)
+    // Vite answers an unknown path with its index page and a 200
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       headers: {
@@ -71,7 +69,6 @@ describe('Dev Mode Detection', () => {
   });
 
   it('should disable dev mode when fetch fails', async () => {
-    // Mock fetch to throw error
     global.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
 
     const result = await initDevMode();

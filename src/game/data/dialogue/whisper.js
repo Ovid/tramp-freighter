@@ -1,11 +1,7 @@
 /**
- * @fileoverview Whisper Dialogue Tree
- *
- * Information Broker at Sirius - A mysterious information broker who deals in secrets
- * and intelligence. Uses formal speech with educated vocabulary and cryptic measured tones.
- * Provides intel discounts and trading tips based on relationship tier.
- *
- * @module dialogue/whisper
+ * @fileoverview The dialogue tree of Whisper, information broker at Sirius: a
+ * mysterious dealer in secrets. Formal, educated speech in cryptic, measured
+ * tones.
  */
 
 import { DANGER_CONFIG } from '@game/constants/danger.js';
@@ -37,27 +33,10 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.whisper_sirius.retrieve_cargo.decline',
 });
 
-/**
- * Whisper Dialogue Tree - Information Broker at Sirius
- *
- * Character Profile:
- * - Role: Information Broker at Sirius
- * - Personality: Mysterious, deals in secrets and intelligence
- * - Speech Style: Formal vocabulary, educated terms, cryptic measured tones
- * - Benefits: Intel discounts and trading tips based on relationship tier
- *
- * Dialogue Flow:
- * - greeting → intel_business → (intel_details | intel_prices) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const WHISPER_DIALOGUE = {
   greeting: {
     text: (rep, context) => {
-      // Validate required parameters
       if (typeof rep !== 'number') {
         throw new Error('Whisper dialogue: reputation must be a number');
       }
@@ -72,17 +51,14 @@ export const WHISPER_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
         baseText = t('dialogue.whisper_sirius.greeting.neutral');
       } else {
-        // Cold or Hostile
         baseText = t('dialogue.whisper_sirius.greeting.cold');
       }
 
-      // Add karma-based first impression for new encounters
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
         baseText += karmaModifier;
       }
 
-      // Add faction-specific commentary based on player's reputation
       if (context) {
         if (
           isWantedByAuthorities(context) &&
@@ -102,7 +78,6 @@ export const WHISPER_DIALOGUE = {
         }
       }
 
-      // Add loan status if there's an outstanding loan (when context is available)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -131,7 +106,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -140,7 +114,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -150,7 +123,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },
@@ -160,7 +132,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.patrols',
         next: 'authority_intel',
         condition: (rep, context) => {
-          // Available if player is wanted by authorities and has warm+ reputation
           return (
             rep >= REPUTATION_BOUNDS.WARM_MIN &&
             context &&
@@ -172,7 +143,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.outlawIntel',
         next: 'outlaw_intel',
         condition: (rep, context) => {
-          // Available if player is trusted by authorities and has friendly+ reputation
           return (
             rep >= REPUTATION_BOUNDS.FRIENDLY_MIN &&
             context &&
@@ -184,7 +154,6 @@ export const WHISPER_DIALOGUE = {
         textKey: 'dialogue.whisper_sirius.greeting.allKinds',
         next: 'mixed_reputation_comment',
         condition: (rep, context) => {
-          // Available if player has mixed reputation (high with one faction, low with opposing)
           return (
             rep >= REPUTATION_BOUNDS.WARM_MIN &&
             context &&

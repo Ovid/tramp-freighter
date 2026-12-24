@@ -11,7 +11,11 @@ import { SplitView } from './SplitView.jsx';
 
 const byPath = new Map(codeMap.files.map((file) => [file.path, file]));
 
-/** @param {string} path */
+/**
+ * Returns the file's label, or `path` itself if it isn't on the code map.
+ *
+ * @param {string} path
+ */
 export const labelOf = (path) => byPath.get(path)?.label ?? path;
 
 /**

@@ -17,7 +17,7 @@ import styles from './InstructionsModal.module.css';
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {() => void} props.onClose
- * @param {string|null} props.shipName - App reads it on the title screen too, so its type allows null
+ * @param {string|null} props.shipName - Null or empty shows the default name
  */
 export function InstructionsModal({ isOpen, onClose, shipName }) {
   const t = useT();

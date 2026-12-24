@@ -5,7 +5,6 @@
   width: var(--panel-width-large);
   border-color: var(--color-secondary);
   z-index: var(--z-modal);
-  /* Keeps the modal layer when full-screen on phones */
   --z-fullscreen-mobile: var(--z-modal);
 }
 
@@ -61,7 +60,6 @@
   padding: var(--section-padding);
 }
 
-/* Outcome Summary Section */
 .outcome-summary {
   background-color: rgba(255, 170, 0, 0.1);
   border-color: rgba(255, 170, 0, 0.4);
@@ -146,8 +144,6 @@
   line-height: 1.4;
 }
 
-/* Unscoped, so the pirate and combat panels pick these up too */
-/* Consequences Section */
 .consequences-section {
   background-color: rgba(255, 107, 107, 0.05);
   border-color: rgba(255, 107, 107, 0.2);
@@ -222,7 +218,6 @@
   border: 1px solid #ff6b6b;
 }
 
-/* Current Status Displays */
 .current-karma,
 .current-standings {
   margin-top: 12px;
@@ -259,7 +254,6 @@
   font-size: var(--font-size-normal);
 }
 
-/* Karma and Reputation Value Colors (scoped to outcome panel) */
 .very-good {
   color: var(--color-success);
   border: 1px solid var(--color-success);
@@ -285,7 +279,6 @@
   border: 1px solid #ff6b6b;
 }
 
-/* Reputation Tier Colors (scoped to outcome panel) */
 .trusted {
   color: var(--rep-trusted);
   border: 1px solid var(--rep-trusted);
@@ -311,7 +304,6 @@
   border: 1px solid var(--rep-hostile);
 }
 
-/* Additional Effects Section */
 .additional-effects {
   background-color: rgba(102, 204, 255, 0.05);
   border-color: rgba(102, 204, 255, 0.2);
@@ -346,7 +338,6 @@
   font-size: var(--font-size-medium);
 }
 
-/* Action Buttons */
 .outcome-actions {
   display: flex;
   justify-content: center;
@@ -391,7 +382,6 @@
   color: var(--color-accent);
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
   .panel {
     width: 90vw;
@@ -404,7 +394,7 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap so the full-screen size holds */
+  /* Undo the tablet query's cap so the full-screen size holds */
   .panel {
     width: 100%;
     max-width: none;

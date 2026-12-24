@@ -36,7 +36,6 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
 
   it('should fail if not enough cargo space for mission cargo', () => {
     const state = manager.state;
-    // Fill cargo to leave only 5 remaining
     state.ship.cargo = [
       { good: 'ore', qty: state.ship.cargoCapacity - 5, buyPrice: 15 },
     ];

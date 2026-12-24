@@ -7,18 +7,16 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'path';
 
-// Major.minor come from package.json and are bumped by hand for releases.
-// The patch is the git commit count, so it rises on every commit without
-// anyone remembering to bump it. A shallow clone undercounts it.
+// Releases bump major.minor by hand in package.json; the patch is the commit
+// count, so it rises by itself. A shallow clone undercounts it.
 function appVersion() {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
   const [major, minor] = version.split('.');
   return `${major}.${minor}.${commitCount()}`;
 }
 
-// Without git (a ZIP export, a container without .git, a "dubious ownership"
-// refusal) the build must still run; a cosmetic version is not worth failing
-// it over.
+// The build must still run without git: a ZIP export, a container without
+// .git, or a "dubious ownership" refusal.
 function commitCount() {
   try {
     return execSync('git rev-list --count HEAD', {
@@ -36,19 +34,13 @@ export const define = {
 };
 
 /**
- * CSS Modules config shared by Vite and Vitest: CSS keeps kebab-case class
- * names, JS reads them as camelCase keys (styles.statusItem). Kebab-case
- * keys stay too, because helpers build names like `tier-${x}` and look
- * them up as styles[name].
+ * JS reads kebab-case class names as camelCase keys (styles.statusItem). The
+ * kebab-case keys stay too, for code that builds names like `tier-${x}`.
  */
 export const css = {
   modules: { localsConvention: 'camelCase' },
 };
 
-/**
- * Shared configuration for Vite and Vitest.
- * Centralizes path aliases to avoid duplication between build and test configs.
- */
 export const aliases = [
   { find: '@', replacement: path.resolve(process.cwd(), './src') },
   {

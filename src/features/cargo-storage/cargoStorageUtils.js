@@ -12,7 +12,9 @@ export function totalUnits(stacks) {
 }
 
 /**
- * Older saves can hold more than the cap, and passengers can overfill a hold
+ * The room left, never negative: older saves can hold more than the cap, and
+ * passengers can overfill a hold.
+ *
  * @param {number} cap
  * @param {number} used
  */
@@ -26,7 +28,9 @@ export function selectedTotal(quantities) {
 }
 
 /**
- * Shared by + and Max, so the total can never pass the limit
+ * The most this row can hold beside the other rows. Shared by + and Max, so the
+ * total can never pass the limit.
+ *
  * @param {CargoStack} stack
  * @param {number} rowIndex
  * @param {Quantities} quantities
@@ -40,7 +44,7 @@ export function rowMax(stack, rowIndex, quantities, limit) {
 /**
  * @param {Quantities} quantities
  * @param {number} rowIndex
- * @param {number} qty
+ * @param {number} qty - Clamped to 0 through `max`
  * @param {number} max
  * @returns {Quantities}
  */
@@ -49,7 +53,9 @@ export function setRowQty(quantities, rowIndex, qty, max) {
 }
 
 /**
- * The manager rejects any qty that isn't a positive integer
+ * The rows with a quantity above zero, because the manager rejects a
+ * quantity that isn't a positive integer.
+ *
  * @param {Quantities} quantities
  */
 export function buildSelections(quantities) {

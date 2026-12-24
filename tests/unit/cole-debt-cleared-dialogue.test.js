@@ -6,14 +6,10 @@ const shown = (item) =>
   item.textKey ? translatorFor('en')(item.textKey) : item.text;
 
 /**
- * Tests for Marcus Cole debt-cleared dialogue branch.
- *
- * When the player pays off their debt (debt === 0) and has not yet
- * started the Tanaka quest (stage === 0), Cole should offer a new
- * dialogue path hinting at Tanaka's jump drive project.
+ * With the debt paid and the Tanaka quest not started, Cole offers a dialogue
+ * path hinting at Tanaka's jump drive project.
  */
 describe('Marcus Cole Debt-Cleared Dialogue', () => {
-  /** Mock context where debt is paid off and Tanaka quest not started */
   const debtClearedContext = {
     debt: 0,
     heat: 'low',
@@ -34,19 +30,16 @@ describe('Marcus Cole Debt-Cleared Dialogue', () => {
     shipEngine: 100,
   };
 
-  /** Mock context where debt is still outstanding */
   const debtOutstandingContext = {
     ...debtClearedContext,
     debt: 5000,
   };
 
-  /** Mock context where debt is cleared but Tanaka quest already started */
   const tanakaStartedContext = {
     ...debtClearedContext,
     getQuestStage: (questId) => (questId === 'tanaka' ? 1 : 0),
   };
 
-  /** Mock context where debt is cleared but Tanaka already met */
   const tanakaMetContext = {
     ...debtClearedContext,
     narrativeFlags: { tanaka_met: true },

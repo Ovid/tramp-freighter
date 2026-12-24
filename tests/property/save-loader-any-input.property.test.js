@@ -40,9 +40,9 @@ function setAt(root, path, replacement) {
 }
 
 /**
- * Loads raw text as the stored save. A load either refuses, leaving the
- * text as it was, or returns a state that passes the save checks and that
- * the game can play from.
+ * Returns true when raw text stored as the save is either refused and left as
+ * it was, or loads as a state that passes the save checks and that the game
+ * can play from.
  */
 function loadsSafely(raw) {
   store = { [SAVE_KEY]: raw };
@@ -110,7 +110,7 @@ describe('the save loader on any stored data', () => {
   });
 
   it('a valid save with one field replaced or removed, at any version, loads or is refused cleanly', () => {
-    // The version is set below, so neither it nor meta is replaced
+    // Each run sets the version itself, so neither it nor meta is replaced
     const paths = pathsOf(validSave).filter(
       (path) => !['meta', 'meta.version'].includes(path.join('.'))
     );

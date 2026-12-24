@@ -1,6 +1,4 @@
 /**
- * Property-based tests for danger zone classification consistency
- *
  * Feature: danger-system, Property 1: Danger Zone Classification Consistency
  * Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12
  */
@@ -24,7 +22,6 @@ describe('Danger Zone Classification Properties', () => {
         (systemId) => {
           const zone = game.getDangerZone(systemId);
 
-          // Zone must be one of the valid types
           return validZones.includes(zone);
         }
       ),
@@ -42,7 +39,6 @@ describe('Danger Zone Classification Properties', () => {
           const zone1 = game.getDangerZone(systemId);
           const zone2 = game.getDangerZone(systemId);
 
-          // Same system should always return same zone
           return zone1 === zone2;
         }
       ),
@@ -53,12 +49,10 @@ describe('Danger Zone Classification Properties', () => {
   it('should classify explicitly listed systems correctly', () => {
     const game = createRealGame();
 
-    // Safe systems from config
     for (const systemId of DANGER_CONFIG.ZONES.safe.systems) {
       expect(game.getDangerZone(systemId)).toBe('safe');
     }
 
-    // Contested systems from config
     for (const systemId of DANGER_CONFIG.ZONES.contested.systems) {
       expect(game.getDangerZone(systemId)).toBe('contested');
     }
@@ -69,7 +63,6 @@ describe('Danger Zone Classification Properties', () => {
 
     const threshold = DANGER_CONFIG.ZONES.dangerous.distanceThreshold;
 
-    // Find systems beyond the distance threshold that aren't explicitly listed
     const explicitSystems = [
       ...DANGER_CONFIG.ZONES.safe.systems,
       ...DANGER_CONFIG.ZONES.contested.systems,
@@ -78,7 +71,6 @@ describe('Danger Zone Classification Properties', () => {
     for (const system of STAR_DATA) {
       if (explicitSystems.includes(system.id)) continue;
 
-      // Use the canonical distance calculation from navigation-formulas.js
       const distance = calculateDistanceFromSol(system);
 
       if (distance > threshold) {

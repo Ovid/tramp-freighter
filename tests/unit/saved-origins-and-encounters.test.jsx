@@ -11,7 +11,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Where cargo came from, a distress call and a failed flee are saved as ids
+ * Where cargo came from, a distress call, and a failed flee are saved as ids
  * and numbers; their text is built when shown, in the player's language.
  */
 const PIRATE = {

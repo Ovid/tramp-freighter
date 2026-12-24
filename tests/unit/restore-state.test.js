@@ -31,8 +31,8 @@ describe('GameCoordinator.restoreState', () => {
 
     expect(() => manager.restoreState(incoming)).toThrow('boom');
     expect(manager.getState()).toBe(previous);
-    // Nothing was emitted, so no subscriber (including the time-based
-    // encounter trigger) ever acted on the rejected save
+    // Any emit would let a subscriber, such as the time-based encounter trigger,
+    // act on the rejected save
     expect(credits).toEqual([]);
     expect(days).toEqual([]);
   });
@@ -44,7 +44,8 @@ describe('GameCoordinator.restoreState', () => {
     incoming.player.credits = previous.player.credits + 1234;
     const realEmit = manager.emit.bind(manager);
     let thrown = false;
-    // Fails partway through the re-emit, after credits has gone out
+    // Fails partway through emitting the incoming state, after credits has
+    // gone out
     vi.spyOn(manager, 'emit').mockImplementation((name, ...rest) => {
       if (name === 'fuelChanged' && !thrown) {
         thrown = true;
@@ -62,7 +63,6 @@ describe('GameCoordinator.restoreState', () => {
   });
 
   it('restores valid current-version state and returns success', () => {
-    // Generate valid state from a separate manager to avoid direct .state mutation
     const sourceManager = new GameCoordinator(
       TEST_STAR_DATA,
       TEST_WORMHOLE_DATA
@@ -70,7 +70,6 @@ describe('GameCoordinator.restoreState', () => {
     sourceManager.initNewGame();
     const validState = structuredClone(sourceManager.state);
 
-    // manager starts with null state from constructor
     const result = manager.restoreState(validState);
 
     expect(result.success).toBe(true);
@@ -112,8 +111,8 @@ describe('GameCoordinator.restoreState', () => {
     expect(result.reason).toContain('structure validation');
   });
 
-  // Regression (issue #57): credits once became NaN, which JSON persists as
-  // null; such saves were rejected outright and the game was lost.
+  // JSON persists NaN as null, so rejecting null credits would lose the game of
+  // a player whose credits once became NaN.
   it('repairs null credits (persisted NaN) instead of rejecting the save', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sourceManager = new GameCoordinator(
@@ -133,7 +132,7 @@ describe('GameCoordinator.restoreState', () => {
     );
   });
 
-  // The same NaN sale also added NaN to the lifetime creditsEarned counter
+  // The same NaN reaches the lifetime creditsEarned counter
   it('repairs null stat counters (persisted NaN) instead of rejecting the save', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sourceManager = new GameCoordinator(
@@ -172,10 +171,8 @@ describe('GameCoordinator.restoreState', () => {
 
     expect(result.success).toBe(true);
     expect(result.state.meta.version).toBe(SAVE_FORMAT_VERSION);
-    // v1 migration adds ship condition
     expect(result.state.ship.hull).toBeDefined();
     expect(result.state.ship.engine).toBeDefined();
-    // v1 migration normalizes cargo field names
     expect(result.state.ship.cargo[0].buyPrice).toBe(150);
   });
 
@@ -194,7 +191,6 @@ describe('GameCoordinator.restoreState', () => {
       originalEmit(eventType, data);
     };
 
-    // manager starts with null state from constructor
     manager.restoreState(validState);
 
     expect(emittedEvents).toContain('creditsChanged');
@@ -202,5 +198,55 @@ describe('GameCoordinator.restoreState', () => {
     expect(emittedEvents).toContain('cargoChanged');
     expect(emittedEvents).toContain('locationChanged');
     expect(emittedEvents).toContain('shipConditionChanged');
+  });
+
+  it('keeps the interest and checkpoint dates of a debt cleared today', () => {
+    manager.initNewGame();
+    const save = structuredClone(manager.state);
+    save.player.docked = true;
+    save.player.debt = 0;
+    save.player.daysElapsed = 29;
+    Object.assign(save.player.finance, {
+      lastInterestDay: 0,
+      nextCheckpoint: 30,
+    });
+
+    expect(manager.restoreState(save).success).toBe(true);
+
+    expect(manager.state.player.finance).toMatchObject({
+      lastInterestDay: 0,
+      nextCheckpoint: 30,
+    });
+  });
+
+  describe('a debt-free save that holds the dates of its last debt', () => {
+    beforeEach(() => {
+      manager.initNewGame();
+      const save = structuredClone(manager.state);
+      save.player.docked = true;
+      save.player.debt = 0;
+      save.player.daysElapsed = 100;
+      Object.assign(save.player.finance, {
+        lastInterestDay: 1,
+        nextCheckpoint: 31,
+      });
+      expect(manager.restoreState(save).success).toBe(true);
+      expect(manager.borrowFromCole(1000)).toMatchObject({ success: true });
+    });
+
+    it('charges no interest the day after a new loan', () => {
+      manager.updateTime(101);
+
+      expect(manager.state.player.debt).toBe(1000);
+    });
+
+    it('holds no checkpoint the day after a new loan', () => {
+      const { heat } = manager.state.player.finance;
+
+      manager.updateTime(101);
+
+      expect(manager.state.player.finance.heat).toBe(heat);
+      expect(manager.state.player.finance.nextCheckpoint).toBeGreaterThan(101);
+    });
   });
 });

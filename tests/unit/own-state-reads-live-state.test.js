@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 
-// What a manager reads through getOwnState is the game state as it is at the
-// time of the read: its objects are the saved ones, so a nested write lands
-// in the save, and its values follow every change made since.
+// getOwnState returns the saved objects themselves, so a nested write lands in
+// the save, and its values follow every change made since.
 
 /** Each manager's own fields, by the state path each one comes from */
 const OWN_FIELDS = {

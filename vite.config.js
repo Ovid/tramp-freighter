@@ -31,7 +31,6 @@ const contentSecurityPolicy = {
   ],
 };
 
-// https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), codeMap(), contentSecurityPolicy],
@@ -50,7 +49,7 @@ export default defineConfig({
     port: 5173,
     open: false,
     fs: {
-      // Allow serving .dev file from project root
+      // dev-mode.js fetches the .dev marker from the project root
       allow: ['.'],
     },
   },
@@ -60,8 +59,8 @@ export default defineConfig({
     // Vite would inline a small asset as a data: URL, which the
     // content-security-policy plugin blocks in the build but not in dev
     assetsInlineLimit: 0,
-    // The app chunk loads once per session and is over the 500 kB default,
-    // which warned on every build; this still flags real growth
+    // The app chunk loads once per session and is over Vite's default limit;
+    // this one still flags real growth
     chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {

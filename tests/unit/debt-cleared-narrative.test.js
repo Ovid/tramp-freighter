@@ -29,7 +29,6 @@ describe('Debt-Cleared Narrative Event', () => {
       const spy = vi.fn();
       gsm.subscribe(EVENT_NAMES.DEBT_CLEARED, spy);
 
-      // Set debt to a small payable amount
       const smallDebt = 100;
       gsm.state.player.debt = smallDebt;
       gsm.state.player.credits = smallDebt;
@@ -57,7 +56,7 @@ describe('Debt-Cleared Narrative Event', () => {
       const spy = vi.fn();
       gsm.subscribe(EVENT_NAMES.DEBT_CLEARED, spy);
 
-      // Cole's cut no longer reduces debt, so DEBT_CLEARED never fires
+      // Cole's cut doesn't reduce debt, so DEBT_CLEARED never fires
       gsm.state.player.debt = 5;
       gsm.state.player.finance.heat = 0;
 
@@ -78,7 +77,6 @@ describe('Debt-Cleared Narrative Event', () => {
     it('fourth paragraph nudges player toward station opportunities', () => {
       const event = NARRATIVE_EVENTS.find((e) => e.id === 'cond_debt_free');
       const lastLine = event.content.text[3];
-      // Should mention stations/opportunities without naming specific locations
       expect(lastLine).toMatch(/station/i);
       expect(lastLine).toMatch(/opportunit/i);
     });
@@ -91,7 +89,6 @@ describe('Debt-Cleared Narrative Event', () => {
 
       expect(gsm.getEventById('cond_debt_free')).toBeDefined();
 
-      // Now trigger debt clearance via payment
       gsm.state.player.debt = 100;
       gsm.state.player.credits = 100;
       gsm.debtManager.makePayment(100);
@@ -107,15 +104,12 @@ describe('Debt-Cleared Narrative Event', () => {
       const narrativeSpy = vi.fn();
       gsm.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, narrativeSpy);
 
-      // Mark the event as already fired
       gsm.markEventFired('cond_debt_free');
 
-      // Now trigger debt clearance
       gsm.state.player.debt = 100;
       gsm.state.player.credits = 100;
       gsm.debtManager.makePayment(100);
 
-      // Should not emit narrative event since it was already fired
       expect(narrativeSpy).not.toHaveBeenCalled();
     });
   });

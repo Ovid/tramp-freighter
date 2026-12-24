@@ -14,14 +14,6 @@ import {
 } from './utils/navigation-formulas.js';
 import { getWormholeGraph } from './utils/wormhole-graph.js';
 
-/**
- * NavigationSystem - Handles distance calculations and jump mechanics
- *
- * Responsibilities:
- * - Calculate distances between star systems
- * - Calculate jump time and fuel costs
- * - Validate wormhole connections
- */
 export class NavigationSystem {
   /**
    * @param {import('@game/state/game-state').StarSystem[]} starData
@@ -32,65 +24,42 @@ export class NavigationSystem {
     this.graph = getWormholeGraph(starData, wormholeData);
   }
 
-  // ========================================================================
-  // DISTANCE CALCULATIONS
-  // ========================================================================
-
   /**
-   * Calculate distance between two star systems
-   * Formula: hypot(x₁-x₂, y₁-y₂, z₁-z₂) * LY_PER_UNIT
-   *
-   * @param {{x: number, y: number, z: number}} star1 - First star's coordinates
-   * @param {{x: number, y: number, z: number}} star2 - Second star's coordinates
-   * @returns {number} Distance in light years
+   * @param {{x: number, y: number, z: number}} star1
+   * @param {{x: number, y: number, z: number}} star2
+   * @returns {number} Light years
    */
   calculateDistanceBetween(star1, star2) {
     return calculateDistanceBetween(star1, star2);
   }
 
-  // ========================================================================
-  // JUMP CALCULATIONS
-  // ========================================================================
-
   /**
-   * Calculate jump time based on distance
-   * Formula: max(1, ceil(distance × 0.5))
-   *
-   * @param {number} distance - Distance in light years
-   * @returns {number} Jump time in days
+   * @param {number} distance - Light years
+   * @returns {number} Days, before engine wear
    */
   calculateJumpTime(distance) {
     return calculateBaseJumpTime(distance);
   }
 
   /**
-   * Calculate fuel cost for a jump
-   * Formula: 10 + (distance × 2)
-   *
-   * @param {number} distance - Distance in light years
-   * @returns {number} Fuel cost in units
+   * @param {number} distance - Light years
+   * @returns {number} Fuel units, unrounded, before engine wear, quirks, and
+   *   upgrades
    */
   calculateFuelCost(distance) {
     return calculateBaseFuelCost(distance);
   }
 
   /**
-   * Calculate fuel cost with engine condition penalty, quirk modifiers, and upgrade effects
+   * Returns the fuel a jump costs this ship, rounded up to a whole unit. A worn
+   * engine, quirks, and upgrades each multiply it.
    *
-   * When engine condition falls below SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.THRESHOLD,
-   * fuel consumption increases by SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.FUEL_PENALTY_MULTIPLIER
-   * due to reduced propulsion efficiency.
-   *
-   * Quirk modifiers and upgrade effects are applied multiplicatively after engine condition penalty.
-   * For example, with hot_thruster (+5%), fuel_sipper (-15%), and efficient_drive (-20%):
-   * finalCost = baseCost × enginePenalty × 1.05 × 0.85 × 0.8
-   *
-   * @param {number} distance - Distance in light years
-   * @param {number} engineCondition - Engine condition percentage (0-100)
-   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
-   * @param {string[]} quirks - Array of quirk IDs (optional)
-   * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
-   * @returns {number} Fuel cost in units, rounded up to a whole unit
+   * @param {number} distance - Light years
+   * @param {number} engineCondition - Percent
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Without it, `quirks` is ignored
+   * @param {string[]} quirks - Quirk ids
+   * @param {number} upgradeModifier - Multiplier from upgrades
+   * @returns {number}
    */
   calculateFuelCostWithCondition(
     distance,
@@ -101,36 +70,28 @@ export class NavigationSystem {
   ) {
     let cost = this.calculateFuelCost(distance);
 
-    // Apply engine condition penalty
     if (engineCondition < SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.THRESHOLD) {
       cost *= SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.FUEL_PENALTY_MULTIPLIER;
     }
 
-    // Apply quirk modifiers if provided
     if (applyQuirkModifiers && quirks.length > 0) {
       cost = applyQuirkModifiers(cost, 'fuelConsumption', quirks);
     }
 
-    // Apply upgrade modifier
     cost *= upgradeModifier;
 
-    // Rounded once, after every multiplier: rounding per step would compound.
-    // No near-whole snap as with ceilCredits: star distances are never whole,
-    // and no real jump times any fuel multiplier lands within float error of
-    // a whole number.
+    // Rounded once, after every multiplier, since rounding per step would
+    // compound. No near-whole snap as in ceilCredits: no real jump times any
+    // fuel multiplier lands within float error of a whole number.
     return Math.ceil(cost);
   }
 
   /**
-   * Calculate jump time with engine condition penalty
+   * Returns the days a jump takes this ship: a worn engine adds a fixed delay.
    *
-   * When engine condition falls below SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.THRESHOLD,
-   * jump time increases by SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.TIME_PENALTY_DAYS
-   * due to slower wormhole transit.
-   *
-   * @param {number} distance - Distance in light years
-   * @param {number} engineCondition - Engine condition percentage (0-100)
-   * @returns {number} Jump time in days
+   * @param {number} distance - Light years
+   * @param {number} engineCondition - Percent
+   * @returns {number}
    */
   calculateJumpTimeWithCondition(distance, engineCondition) {
     const baseTime = this.calculateJumpTime(distance);
@@ -144,35 +105,19 @@ export class NavigationSystem {
     return baseTime;
   }
 
-  // ========================================================================
-  // SHIP CONDITION DEGRADATION
-  // ========================================================================
-
   /**
-   * Apply ship degradation from a jump with quirk modifiers and upgrade effects
+   * Returns the ship's condition after a jump; the ship passed in is not
+   * changed. Hull and engine wear by the jump, and life support by the day.
+   * Quirks and upgrades multiply the hull and life support wear, but never the
+   * engine's.
    *
-   * Formula:
-   * - Hull: current - (SHIP_CONFIG.DEGRADATION.HULL_PER_JUMP × quirkModifiers × upgradeModifiers)
-   * - Engine: current - SHIP_CONFIG.DEGRADATION.ENGINE_PER_JUMP
-   * - Life Support: current - (SHIP_CONFIG.DEGRADATION.LIFE_SUPPORT_PER_DAY × jumpDays × quirkModifiers × upgradeModifiers)
-   * All values clamped to [SHIP_CONFIG.CONDITION_BOUNDS.MIN, SHIP_CONFIG.CONDITION_BOUNDS.MAX]
-   *
-   * Degradation rates reflect wear from wormhole transit:
-   * - Hull: Space debris and micro-meteorites
-   * - Engine: Stress from wormhole field interaction
-   * - Life Support: Consumables and filter degradation over time
-   *
-   * Quirk modifiers and upgrade effects are applied multiplicatively to base degradation rates.
-   * For example, leaky_seals (1.5×) and reinforced_hull (0.5×) combine to 0.75× hull degradation.
-   *
-   * @param {import('@game/state/game-state').ShipCondition} ship - Ship condition
-   * @param {number} jumpDays - Jump duration in days
-   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
-   * @param {string[]} quirks - Array of quirk IDs (optional)
-   * @param {number} hullUpgradeModifier - Upgrade hull degradation modifier (default 1.0)
-   * @param {number} lifeSupportUpgradeModifier - Upgrade life support drain modifier (default 1.0)
-   * @returns {{hull: number, engine: number, lifeSupport: number}} The worn
-   *   condition; the ship passed in is not changed
+   * @param {import('@game/state/game-state').ShipCondition} ship
+   * @param {number} jumpDays
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Without it, `quirks` is ignored
+   * @param {string[]} quirks - Quirk ids
+   * @param {number} hullUpgradeModifier - Multiplier from upgrades
+   * @param {number} lifeSupportUpgradeModifier - Multiplier from upgrades
+   * @returns {{hull: number, engine: number, lifeSupport: number}}
    */
   static applyJumpDegradation(
     ship,
@@ -182,13 +127,11 @@ export class NavigationSystem {
     hullUpgradeModifier = 1.0,
     lifeSupportUpgradeModifier = 1.0
   ) {
-    // Calculate base degradation amounts
     let hullDegradation = SHIP_CONFIG.DEGRADATION.HULL_PER_JUMP;
     const engineDegradation = SHIP_CONFIG.DEGRADATION.ENGINE_PER_JUMP;
     let lifeSupportDegradation =
       SHIP_CONFIG.DEGRADATION.LIFE_SUPPORT_PER_DAY * jumpDays;
 
-    // Apply quirk modifiers if provided
     if (applyQuirkModifiers && quirks.length > 0) {
       hullDegradation = applyQuirkModifiers(
         hullDegradation,
@@ -202,11 +145,9 @@ export class NavigationSystem {
       );
     }
 
-    // Apply upgrade modifiers
     hullDegradation *= hullUpgradeModifier;
     lifeSupportDegradation *= lifeSupportUpgradeModifier;
 
-    // Apply degradation and clamp to valid range
     const hull = Math.max(
       SHIP_CONFIG.CONDITION_BOUNDS.MIN,
       Math.min(SHIP_CONFIG.CONDITION_BOUNDS.MAX, ship.hull - hullDegradation)
@@ -231,46 +172,37 @@ export class NavigationSystem {
     return { hull, engine, lifeSupport };
   }
 
-  // ========================================================================
-  // CONNECTION VALIDATION
-  // ========================================================================
-
   /**
-   * Check if two systems are connected by a wormhole
-   *
-   * @param {number} systemId1 - First system ID
-   * @param {number} systemId2 - Second system ID
-   * @returns {boolean} True if systems are connected
+   * @param {number} systemId1
+   * @param {number} systemId2
+   * @returns {boolean} Whether one wormhole joins them
    */
   areSystemsConnected(systemId1, systemId2) {
     return this.graph.getConnectedSystems(systemId1).includes(systemId2);
   }
 
   /**
-   * Get all systems connected to a given system
-   *
-   * @param {number} systemId - System ID to check
-   * @returns {number[]} Array of connected system IDs
+   * @param {number} systemId
+   * @returns {number[]} The ids of the systems one jump away
    */
   getConnectedSystems(systemId) {
     return this.graph.getConnectedSystems(systemId);
   }
 
-  // ========================================================================
-  // JUMP VALIDATION AND EXECUTION
-  // ========================================================================
-
   /**
-   * Validate if a jump is possible
+   * Returns whether the ship can make the jump, with its cost. The fuel cost,
+   * distance, and time are all 0 when there is no lane or no such system. `code`
+   * is 'no_connection', 'invalid_system', 'insufficient_fuel', or
+   * 'critical_damage'.
    *
-   * @param {number} currentSystemId - Current system ID
-   * @param {number} targetSystemId - Target system ID
-   * @param {number} currentFuel - Current fuel in units
-   * @param {number} engineCondition - Engine condition percentage (0-100), optional for backward compatibility
-   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
-   * @param {string[]} quirks - Array of quirk IDs (optional)
-   * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
-   * @param {import('@game/state/game-state').ShipCondition|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
+   * @param {number} currentSystemId
+   * @param {number} targetSystemId
+   * @param {number} currentFuel
+   * @param {number} engineCondition - Percent
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Without it, `quirks` is ignored
+   * @param {string[]} quirks - Quirk ids
+   * @param {number} upgradeModifier - Fuel multiplier from upgrades
+   * @param {import('@game/state/game-state').ShipCondition|null} shipCondition - Without it, critical damage doesn't refuse the jump
    * @returns {{ valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }}
    */
   validateJump(
@@ -283,7 +215,6 @@ export class NavigationSystem {
     upgradeModifier = 1.0,
     shipCondition = null
   ) {
-    // Check wormhole connection
     if (!this.areSystemsConnected(currentSystemId, targetSystemId)) {
       return {
         valid: false,
@@ -295,7 +226,6 @@ export class NavigationSystem {
       };
     }
 
-    // Get star systems
     const currentStar = this.starData.find((s) => s.id === currentSystemId);
     const targetStar = this.starData.find((s) => s.id === targetSystemId);
 
@@ -310,7 +240,6 @@ export class NavigationSystem {
       };
     }
 
-    // Calculate jump parameters with engine condition, quirk modifiers, and upgrade effects
     const distance = this.calculateDistanceBetween(currentStar, targetStar);
     const fuelCost = this.calculateFuelCostWithCondition(
       distance,
@@ -324,7 +253,6 @@ export class NavigationSystem {
       engineCondition
     );
 
-    // Check fuel availability
     if (currentFuel < fuelCost) {
       return {
         valid: false,
@@ -336,7 +264,6 @@ export class NavigationSystem {
       };
     }
 
-    // Check for critically damaged systems
     if (shipCondition) {
       /** @param {string} system @param {number} condition */
       const critical = (system, condition) =>
@@ -381,14 +308,15 @@ export class NavigationSystem {
   }
 
   /**
-   * Hop count and total travel days along the shortest wormhole route.
+   * Returns the hops and total travel days along the wormhole route with the
+   * fewest jumps, or null if there is none or both systems are the same. The
+   * days are summed jump by jump, as a route can be far longer than the straight
+   * line, and leave out engine wear.
    *
-   * Sums actual per-hop jump times rather than estimating from straight-line
-   * distance, because wormhole routes can be indirect.
-   *
-   * @param {number} fromSystemId - Origin system ID
-   * @param {number} toSystemId - Destination system ID
-   * @returns {{ hops: number, totalDays: number } | null} Route data, or null if unreachable or same system
+   * @param {number} fromSystemId
+   * @param {number} toSystemId
+   * @returns {{ hops: number, totalDays: number } | null}
+   * @throws {Error} If the route passes a system not in the star data
    */
   getRouteIndicator(fromSystemId, toSystemId) {
     if (fromSystemId === toSystemId) return null;

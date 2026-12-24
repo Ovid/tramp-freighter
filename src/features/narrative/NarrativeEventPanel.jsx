@@ -22,31 +22,27 @@ import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
 import styles from './NarrativeEventPanel.module.css';
 
 /**
- * NarrativeEventPanel — displays narrative events with text and choices.
- *
- * Handles event chains: when a choice has `next`, fetches the chained
- * event and re-renders without leaving the panel. A choice may instead
- * carry the chained event inline as `nextEvent`.
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').NarrativeStep} props.event
- * @param {() => void} props.onClose - Called when event is dismissed
+ * @param {import('@game/state/game-state').NarrativeStep} props.event - Read
+ *   only on mount, so a new event needs a new key
+ * @param {() => void} props.onClose - Called once a choice leads to no further step
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
   const t = useT();
   const notificationCtx = useNotificationContext();
-  const [currentEvent, setCurrentEvent] = useState(event);
+  const [firstEvent] = useState(event);
+  const [currentEvent, setCurrentEvent] = useState(firstEvent);
   const panelRef = useRef(null);
   const textRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(panelRef);
 
-  // The buttons are reused across chained steps, so focus would stay on
-  // whatever is now first, and a repeated Enter could pick a choice the
-  // player never read. Focusing the text also has screen readers announce it.
+  // The buttons are reused across chained steps, so focus would stay on one,
+  // and a repeated Enter could pick a choice the player never read. Focusing
+  // the text also has screen readers announce it.
   useEffect(() => {
-    if (currentEvent !== event) textRef.current?.focus();
-  }, [currentEvent, event]);
+    if (currentEvent !== firstEvent) textRef.current?.focus();
+  }, [currentEvent, firstEvent]);
 
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
@@ -69,19 +65,17 @@ export function NarrativeEventPanel({ event, onClose }) {
   );
 
   const { content } = currentEvent;
-  // Keys are read now, so the words follow a language switch; content
+  // Keys are read at render, so the words follow a language switch; content
   // copied at emit holds text in the language of that moment.
   const paragraphs =
     content.textKeys?.map((key) => narrativeLine(key, content.params)) ??
     content.text;
-  // An NPC speaker is named by id, which also picks their portrait. Events
-  // without one name their art as 'category/key' instead.
   const art = content.art ?? (content.speaker && `npc/${content.speaker}`);
 
-  // Backdrop blocks the starmap and station: the player must choose before
-  // undocking or jumping. Deliberately not click-to-dismiss. Portalled like
-  // Modal: they share a z-index, so the later in the DOM paints on top, and
-  // that has to be the one whose focus trap (pushed last) takes the keys.
+  // A click on the backdrop deliberately doesn't dismiss: the player must
+  // choose before undocking or jumping. Portalled like Modal because they share
+  // a z-index: the later in the DOM paints on top, and that has to be the one
+  // whose focus trap (pushed last) takes the keys.
   return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div

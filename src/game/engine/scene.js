@@ -18,13 +18,13 @@ import { createStarSystems, createStarTexture } from './stars.js';
 import { createWormholeLines } from './wormholes.js';
 
 /**
- * Initialize Three.js scene, camera, renderer, and controls
+ * Returns the star map's scene and everything in it that the caller must
+ * animate or dispose.
  * @param {import('@game/state/game-state').StarSystem[]} starData - The game's map, never the built-in one
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData - The game's lanes
- * @returns Scene components: { scene, camera, renderer, controls, lights, starfield, sectorBoundary, stars, wormholes }
+ * @throws {Error} If WebGL is not supported
  */
 export function initScene(starData, wormholeData) {
-  // Check for WebGL support
   const canvas = document.createElement('canvas');
   const gl =
     canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -35,7 +35,6 @@ export function initScene(starData, wormholeData) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(VISUAL_CONFIG.sceneBackground);
 
-  // Exponential fog creates subtle volumetric depth without obscuring nearby stars
   scene.fog = new THREE.FogExp2(
     VISUAL_CONFIG.sceneBackground,
     VISUAL_CONFIG.fogDensity
@@ -48,8 +47,6 @@ export function initScene(starData, wormholeData) {
     VISUAL_CONFIG.cameraFar
   );
 
-  // Position camera at configured initial distance for better label visibility
-  // Using equal x, y, z values creates a diagonal view from corner
   const initialPos =
     VISUAL_CONFIG.initialCameraDistance / Math.sqrt(VECTOR3_COMPONENTS);
   camera.position.set(initialPos, initialPos, initialPos);
@@ -61,7 +58,6 @@ export function initScene(starData, wormholeData) {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
 
-    // Ambient + directional lighting provides depth without harsh shadows
     const ambientLight = new THREE.AmbientLight(
       VISUAL_CONFIG.ambientLightColor,
       VISUAL_CONFIG.ambientLightIntensity
@@ -79,7 +75,6 @@ export function initScene(starData, wormholeData) {
 
     devLog('Scene initialized successfully');
 
-    // Add visual content to scene
     const starfield = createStarfield(scene);
     const sectorBoundary = setupSectorBoundary(scene);
     const stars = createStarSystems(scene, starData);
@@ -103,52 +98,38 @@ export function initScene(starData, wormholeData) {
 }
 
 /**
- * Set up camera controls with OrbitControls.
+ * Left button orbits, middle button and wheel zoom, and right button pans.
  *
- * Configures mouse/trackpad controls for camera manipulation:
- * - Left mouse: Orbit (rotate around target)
- * - Middle mouse: Dolly (zoom in/out)
- * - Right mouse: Pan (move target)
- * - Scroll wheel: Dolly (zoom in/out)
- *
- * @param {THREE.PerspectiveCamera} camera - The camera to control
- * @param {THREE.WebGLRenderer} renderer - The renderer providing the DOM element for event listeners
- * @returns {OrbitControls} The configured controls
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {THREE.WebGLRenderer} renderer
+ * @returns {OrbitControls}
  */
 function setupCameraControls(camera, renderer) {
-  // Create OrbitControls
   const controls = new OrbitControls(camera, renderer.domElement);
 
-  // Configure left mouse button for rotation (orbit)
   controls.mouseButtons = {
     LEFT: THREE.MOUSE.ROTATE,
     MIDDLE: THREE.MOUSE.DOLLY,
     RIGHT: THREE.MOUSE.PAN,
   };
 
-  // Enable damping for smooth movement
   controls.enableDamping = true;
   controls.dampingFactor = VISUAL_CONFIG.dampingFactor;
 
-  // Configure control speeds
   controls.rotateSpeed = 1.0;
   controls.panSpeed = 1.0;
-  // Configure scroll wheel for dolly (zoom)
   controls.zoomSpeed = VISUAL_CONFIG.zoomSpeed;
 
-  // Set min/max distance limits
   controls.minDistance = 50;
   controls.maxDistance = 2000;
 
-  // Enable orbit, pan, and dolly
   controls.enableRotate = true;
   controls.enablePan = true;
   controls.enableZoom = true;
 
-  // Set the target to Sol (0, 0, 0)
+  // Sol
   controls.target.set(0, 0, 0);
 
-  // Update controls to apply initial settings
   controls.update();
 
   devLog('Camera controls initialized with OrbitControls');
@@ -157,9 +138,9 @@ function setupCameraControls(camera, renderer) {
 }
 
 /**
- * Handle window resize
- * @param {THREE.PerspectiveCamera} camera - The camera to update
- * @param {THREE.WebGLRenderer} renderer - The renderer to update
+ * Fits the camera and the renderer to the window's size.
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {THREE.WebGLRenderer} renderer
  */
 export function onWindowResize(camera, renderer) {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -168,22 +149,21 @@ export function onWindowResize(camera, renderer) {
 }
 
 /**
- * Create sector boundary sphere
- * @param {THREE.Scene} scene - The scene to add the boundary to
- * @returns {THREE.LineSegments} The sector boundary object
+ * Returns the sector boundary, a wireframe sphere around Sol, already in the
+ * scene.
+ * @param {THREE.Scene} scene
+ * @returns {THREE.LineSegments}
  */
 function setupSectorBoundary(scene) {
-  // Create sphere geometry
   const sphereGeometry = new THREE.SphereGeometry(
     VISUAL_CONFIG.sectorBoundaryRadius,
     VISUAL_CONFIG.sectorBoundarySegments,
     VISUAL_CONFIG.sectorBoundarySegments
   );
 
-  // Use EdgesGeometry for clean wireframe lines
   const edgesGeometry = new THREE.EdgesGeometry(sphereGeometry);
 
-  // Dispose source geometry immediately - no longer needed after EdgesGeometry extracts edges
+  // EdgesGeometry has its own copy of the edges
   sphereGeometry.dispose();
 
   const material = new THREE.LineBasicMaterial({
@@ -192,16 +172,12 @@ function setupSectorBoundary(scene) {
     opacity: 0.16,
   });
 
-  // Create line segments from edges geometry
   const sectorBoundary = new THREE.LineSegments(edgesGeometry, material);
 
-  // Position at origin (0, 0, 0) - centered on Sol
   sectorBoundary.position.set(0, 0, 0);
 
-  // Set initial visibility to true
   sectorBoundary.visible = true;
 
-  // Add to scene
   scene.add(sectorBoundary);
 
   devLog(
@@ -212,13 +188,9 @@ function setupSectorBoundary(scene) {
 }
 
 /**
- * Create starfield background.
- *
- * PERFORMANCE NOTE: This function allocates 1200 stars with Float32Arrays.
- * It should only be called once during scene initialization, never in animation loops.
- *
- * @param {THREE.Scene} scene - The scene to add the starfield to
- * @returns {THREE.Points} The starfield object
+ * Returns the background starfield, already in the scene.
+ * @param {THREE.Scene} scene
+ * @returns {THREE.Points}
  */
 function createStarfield(scene) {
   const starfieldGeometry = new THREE.BufferGeometry();
@@ -226,32 +198,28 @@ function createStarfield(scene) {
   const positions = new Float32Array(starCount * VECTOR3_COMPONENTS);
   const colors = new Float32Array(starCount * VECTOR3_COMPONENTS);
 
-  // Create stars at random positions in a spherical shell
   const minRadius = VISUAL_CONFIG.starfieldMinRadius;
   const maxRadius = VISUAL_CONFIG.starfieldMaxRadius;
 
   const spectralWeights = Object.entries(
     VISUAL_CONFIG.starfieldSpectralWeights
   );
-  // Reused per star; this runs once at setup, but there are many stars
+  // Reused per star, as there are many
   const point = new THREE.Vector3();
   const color = new THREE.Color();
 
-  // Generate starfield positions and colors
   for (let i = 0; i < starCount; i++) {
-    // Random spherical coordinates
+    // acos keeps the directions even; a uniform phi would crowd the poles
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     const radius = minRadius + Math.random() * (maxRadius - minRadius);
 
-    // Convert to cartesian coordinates
     const x = radius * Math.sin(phi) * Math.cos(theta);
     const y = radius * Math.sin(phi) * Math.sin(theta);
     const z = radius * Math.cos(phi);
 
     point.set(x, y, z).toArray(positions, i * VECTOR3_COMPONENTS);
 
-    // Select spectral type based on weighted distribution
     const roll = Math.random();
     let cumulativeWeight = 0;
     let spectralType = 'G';
@@ -264,7 +232,6 @@ function createStarfield(scene) {
       }
     }
 
-    // Get color from SPECTRAL_COLORS
     const baseColor = SPECTRAL_COLOR_BY_TYPE[spectralType];
     if (baseColor === undefined) {
       throw new Error(`No starfield colour for spectral type ${spectralType}`);
@@ -289,10 +256,8 @@ function createStarfield(scene) {
     new THREE.BufferAttribute(colors, VECTOR3_COMPONENTS)
   );
 
-  // Create glow texture for background starfield points
   const starTexture = createStarTexture();
 
-  // Create material for starfield
   const starfieldMaterial = new THREE.PointsMaterial({
     size: VISUAL_CONFIG.starfieldPointSize,
     map: starTexture,
@@ -304,10 +269,8 @@ function createStarfield(scene) {
     depthWrite: false,
   });
 
-  // Create points mesh
   const starfield = new THREE.Points(starfieldGeometry, starfieldMaterial);
 
-  // Add to scene
   scene.add(starfield);
 
   devLog(`Created starfield background with ${starCount} stars`);
@@ -319,25 +282,26 @@ function createStarfield(scene) {
 /** @type {Record<string, number|undefined>} */
 const SPECTRAL_COLOR_BY_TYPE = SPECTRAL_COLORS;
 
-// Temp vectors for camera control calculations (reused to avoid allocation during user interaction)
-// These are module-scoped because zoom functions are called from React event handlers,
-// and we want to avoid allocating new Vector3 objects on every button click.
+// Module-scoped so that a zoom click allocates nothing
 const _tempZoomDirection = new THREE.Vector3();
 const _tempZoomPosition = new THREE.Vector3();
 
 /**
- * Zoom In button handler - decreases camera distance
- * @param {THREE.PerspectiveCamera} camera - The camera
- * @param {OrbitControls} controls - The controls
+ * Does nothing if the step would take the camera within the controls'
+ * minDistance.
+ *
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {OrbitControls} controls
  */
 export function zoomIn(camera, controls) {
   zoomStep(camera, controls, 1);
 }
 
 /**
- * Zoom Out button handler - increases camera distance
- * @param {THREE.PerspectiveCamera} camera - The camera
- * @param {OrbitControls} controls - The controls
+ * Does nothing if the step would take the camera past the controls' maxDistance.
+ *
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {OrbitControls} controls
  */
 export function zoomOut(camera, controls) {
   zoomStep(camera, controls, -1);
@@ -359,7 +323,6 @@ function zoomStep(camera, controls, direction) {
     VISUAL_CONFIG.zoomMinStep
   );
 
-  // Reuse temp vectors to avoid allocation during user interaction
   _tempZoomDirection
     .subVectors(controls.target, camera.position)
     .normalize()
@@ -380,9 +343,9 @@ function zoomStep(camera, controls, direction) {
 }
 
 /**
- * Toggle boundary visibility
- * @param {THREE.LineSegments} sectorBoundary - The sector boundary object
- * @returns {boolean} New visibility state
+ * @param {THREE.LineSegments} sectorBoundary
+ * @returns {boolean} Whether the boundary ends up visible; false with no
+ *   boundary
  */
 export function toggleBoundary(sectorBoundary) {
   if (sectorBoundary) {

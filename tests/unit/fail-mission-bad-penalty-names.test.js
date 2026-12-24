@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame, acceptJob } from '../test-utils.js';
 
-// Failing is the only way a job leaves, so an unknown name in a stale save's
-// failure penalty is skipped rather than stopping the failure partway.
+// Failing is the only way an abandoned or expired job leaves the list, so an
+// unknown name in a stale save's failure penalty is skipped rather than stopping
+// the failure partway.
 describe('failing a job whose penalty names an unknown NPC or faction', () => {
   let game;
 

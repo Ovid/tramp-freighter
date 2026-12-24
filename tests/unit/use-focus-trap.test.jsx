@@ -13,8 +13,8 @@ function Dialog() {
   );
 }
 
-// The opener removes itself when it opens the dialog, as SystemPanel's Jump
-// button does when DangerWarningDialog's Proceed closes the panel.
+// The opener is gone by the time the dialog closes, as SystemPanel's Jump
+// button is when DangerWarningDialog's Proceed closes the panel.
 function Harness() {
   const [open, setOpen] = useState(false);
   return (
@@ -37,9 +37,9 @@ describe('useFocusTrap', () => {
   });
 });
 
-// NarrativeEventPanel focuses its text (tabIndex -1, so not in the tab
-// order) when an event chains. Nothing tabbable precedes it in the dialog,
-// so an unhandled Shift+Tab would leave for the HUD behind the overlay.
+// NarrativeEventPanel focuses its text, which is not in the tab order and has
+// nothing tabbable before it, so an unhandled Shift+Tab would leave for the HUD
+// behind the overlay.
 function TextFirstDialog() {
   const ref = useRef(null);
   useFocusTrap(ref);

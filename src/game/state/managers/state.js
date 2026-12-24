@@ -12,14 +12,9 @@ import { BaseManager } from './base-manager.js';
  *
  * @property {function(number): void} setPlayerCredits
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
- *   Returns: readOnlyView of state.player
  * @property {() => import('@game/state/game-state').ShipState} getShip
- *   Returns: readOnlyView of state.ship
  * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
- *   Returns: { stats: state.stats }, which updateStats writes through
  * @property {() => import('@game/state/game-state').GameState | null} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js); it backs
- *   the facade's getState
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
@@ -36,17 +31,8 @@ export const STATS_SNAPSHOT_EVENTS = Object.freeze([
   EVENT_NAMES.TIME_CHANGED,
 ]);
 
-/**
- * StateManager - the player's credits and lifetime stats, plus read-only
- * views of the whole state, the player and the ship.
- *
- * @extends {BaseManager<StateManagerCapabilities>}
- */
+/** @extends {BaseManager<StateManagerCapabilities>} */
 export class StateManager extends BaseManager {
-  // ========================================================================
-  // STATE QUERIES
-  // ========================================================================
-
   /**
    * Returns the whole game state as a read-only view (GameCoordinator.getState).
    * @returns {import('@game/state/game-state').GameState|null}
@@ -71,13 +57,9 @@ export class StateManager extends BaseManager {
     return this.capabilities.getShip();
   }
 
-  // ========================================================================
-  // STATE MUTATIONS
-  // ========================================================================
-
   /**
-   * Update player credits, emit the event and mark the save dirty
-   * @param {number} newCredits - New credit amount
+   * Sets the player's credits and announces them.
+   * @param {number} newCredits
    */
   updateCredits(newCredits) {
     this.capabilities.setPlayerCredits(newCredits);
@@ -86,8 +68,8 @@ export class StateManager extends BaseManager {
   }
 
   /**
-   * Lifetime stats with the counts the stats screen shows beside them.
-   * Absent fields read as zero, so older saves show a full table.
+   * Returns the lifetime stats with the counts the stats screen shows beside
+   * them. Absent fields read as zero.
    */
   getStatsSnapshot() {
     const state = this.getState();
@@ -108,9 +90,10 @@ export class StateManager extends BaseManager {
   }
 
   /**
-   * Add to a lifetime stat counter. Older saves without stats are left alone.
-   * @param {keyof import('@game/state/game-state').Stats} key - Stat name
-   * @param {number} delta - Amount to add
+   * Adds `delta` to a lifetime stat, or does nothing when the state has no
+   * stats.
+   * @param {keyof import('@game/state/game-state').Stats} key
+   * @param {number} delta
    */
   updateStats(key, delta) {
     const stats = this.capabilities.getOwnState().stats;
@@ -120,13 +103,9 @@ export class StateManager extends BaseManager {
     }
   }
 
-  // ========================================================================
-  // DIRECT SETTERS (DEV MODE)
-  // ========================================================================
-
   /**
-   * Set credits directly (dev mode only)
-   * @param {number} amount - New credit amount
+   * For dev mode only.
+   * @param {number} amount
    */
   setCredits(amount) {
     this.updateCredits(amount);

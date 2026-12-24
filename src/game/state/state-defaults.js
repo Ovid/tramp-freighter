@@ -1,23 +1,13 @@
 /**
- * @fileoverview Starting values for the sections that new games and loaded
- * saves both have to build, such as missions and faction standing. The rest of
- * a new game is in managers/initialization.js.
+ * @fileoverview Starting values for the sections that new games, migrated
+ * saves, and saves that lack a section all build here, so their shapes match.
+ * The rest of a new game is in managers/initialization.js.
  */
 
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 
-/**
- * The sections a new game starts with. A new game, a save that lacks a
- * section and a migrated save all build it here, so their shapes match.
- */
-
-/**
- * The mission state a new game starts with. New games, defaulted saves and
- * migrated saves all build missions from here so their shapes cannot drift.
- *
- * @returns {import('@game/state/game-state').MissionState} Fresh mission state
- */
+/** @returns {import('@game/state/game-state').MissionState} */
 export function createDefaultMissionState() {
   return {
     active: [],
@@ -35,7 +25,7 @@ export function createDefaultMissionState() {
  * Cole's finance record as a game starts it. A save from before finance
  * existed gets one at load, dated from the day it was loaded.
  *
- * @param {number} day - Day the record starts on; its first checkpoint
+ * @param {number} day - Day interest counts from; the first checkpoint
  *   falls STARTING_CHECKPOINT_DAY days later
  * @returns {import('@game/state/game-state').Finance}
  */
@@ -44,7 +34,7 @@ export function createDefaultFinance(day) {
     heat: COLE_DEBT_CONFIG.STARTING_HEAT,
     lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
     interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
-    lastInterestDay: 0,
+    lastInterestDay: day,
     nextCheckpoint: day + COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
     totalBorrowed: 0,
     totalRepaid: 0,
@@ -55,10 +45,6 @@ export function createDefaultFinance(day) {
   };
 }
 
-/**
- * Default shapes for the save subtrees below. New games and loaded saves both
- * build from these, so a key added here reaches old saves too.
- */
 export function createDefaultDialogueState() {
   return {
     currentNpcId: null,

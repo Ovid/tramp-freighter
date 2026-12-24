@@ -4,8 +4,8 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 
 // Gaia distances from the 10-parsec census (Reylé et al. 2021, 2023 update).
-// LP 944-20, L 674-15 and Wolf 1481 are deliberately left at the older
-// catalogue's distances; The Science section of the briefing explains why.
+// LP 944-20, L 674-15, and Wolf 1481 are deliberately left at the older
+// catalogue's distances; the Science section of the briefing explains why.
 const GAIA_DISTANCES_LY = {
   'L 143-23': 15.76,
   'L 722-22': 19.58,

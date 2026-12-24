@@ -35,14 +35,12 @@ describe('ShipManager.addToCargoArray is a public API', () => {
       },
     ]);
 
-    // Same good+price should stack
     manager.addToCargoArray(cargo, stack, 2);
     expect(cargo[0].qty).toBe(5);
     expect(cargo).toHaveLength(1);
   });
 
-  // Regression (issue #57): stripping missionId turned mission cargo into
-  // "sellable" goods with no market price, and selling them set credits to NaN.
+  // Without its missionId, job cargo looks sellable but has no market price
   it('addToCargoArray preserves missionId on mission cargo', async () => {
     const { ShipManager } =
       await import('../../src/game/state/managers/ship.js');

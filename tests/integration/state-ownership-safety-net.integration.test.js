@@ -4,14 +4,15 @@ import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
-// Pins what cargo writes, the dialogue engine and encounter outcomes do to a
+// Pins what cargo writes, the dialogue engine, and encounter outcomes do to a
 // real game, independent of which object owns the cargo array, what the
 // dialogue engine is handed, and whether getState() returns the live root.
 
 const FIXED_NOW = 1_800_000_000_000;
 
-// Twin games must start identical, and new games roll ship quirks with
-// Math.random; a fixed sequence per game makes two games the same game.
+// XXX: twin games start identical because beforeEach fixes the clock, which
+// seeds every roll. Only scene.js calls Math.random, and nothing here builds a
+// scene, so this mock can go.
 function seededRandom(seed) {
   let s = seed;
   return () => {
@@ -268,8 +269,8 @@ describe('State ownership safety net', () => {
               const b = await attempt(() => selectChoice(npcId, i, direct));
               const errorsB = errorSpy.mock.calls.map(String);
 
-              // The manager returns a narrower shape than the engine; compare
-              // what both report rather than the wrapper.
+              // The manager returns a narrower shape than the engine, so compare
+              // only what both report.
               const view = (r) =>
                 r.error
                   ? r

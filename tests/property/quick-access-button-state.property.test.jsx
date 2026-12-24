@@ -6,7 +6,7 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { GameProvider } from '../../src/context/GameContext';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress React act() warnings and "System info clicked" logs in property-based tests
+// Suppress React act() warnings in property-based tests
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -18,9 +18,6 @@ afterEach(() => {
 
 /**
  * Feature: react-migration, Property 48: Quick access button state updates
- *
- * For any player location change, quick access button enabled/disabled state
- * should update accordingly.
  *
  * Validates: Requirements 46.2
  */
@@ -35,26 +32,22 @@ describe('Property 48: Quick access button state updates', () => {
         async (systemIdWithStation) => {
           cleanup();
 
-          // Create game state manager
           const game = createRealGame();
 
-          // First move to a system without a station to ensure we're not at the target
+          // Start away from the target system
           const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
           if (systemWithoutStation) {
             game.updateLocation(systemWithoutStation.id);
           }
 
-          // Render QuickAccessButtons
           render(
             <GameProvider game={game}>
               <QuickAccessButtons onDock={() => {}} />
             </GameProvider>
           );
 
-          // Move to system with station
           game.updateLocation(systemIdWithStation);
 
-          // Verify dock button is enabled
           await waitFor(() => {
             const dockButton = screen.getByText('Dock');
             expect(dockButton).not.toBeDisabled();
@@ -77,20 +70,16 @@ describe('Property 48: Quick access button state updates', () => {
         async (systemIdWithoutStation) => {
           cleanup();
 
-          // Create game state manager
           const game = createRealGame();
 
-          // Render QuickAccessButtons
           render(
             <GameProvider game={game}>
               <QuickAccessButtons onDock={() => {}} />
             </GameProvider>
           );
 
-          // Move to system without station
           game.updateLocation(systemIdWithoutStation);
 
-          // Verify dock button is disabled
           await waitFor(() => {
             const dockButton = screen.getByText('Dock');
             expect(dockButton).toBeDisabled();

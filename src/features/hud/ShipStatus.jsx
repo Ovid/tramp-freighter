@@ -17,10 +17,6 @@ import hudStyles from '@components/styles/hud-section.module.css';
 import styles from './ShipStatus.module.css';
 
 /**
- * One HUD gauge: a label with its number, and a thin bar beneath that spans
- * the HUD. The bar is the text colour while healthy and takes a warning
- * colour only when worn.
- *
  * @param {Object} props
  * @param {string} props.label
  * @param {string} props.meterLabel - Accessible name of the meter
@@ -71,18 +67,6 @@ function Gauge({
   );
 }
 
-/**
- * ShipStatus component displays ship name, fuel, condition bars, and cargo.
- *
- * Uses the Bridge Pattern to subscribe to GameCoordinator events:
- * - shipNameChanged: Updates when ship name changes
- * - fuelChanged: Updates when ship fuel changes
- * - shipConditionChanged: Updates when ship condition changes
- * - cargoChanged: Updates when cargo changes
- * - cargoCapacityChanged: Updates when cargo capacity changes (upgrades)
- *
- * React Migration Spec: Requirements 7.4, 24.6
- */
 export function ShipStatus() {
   const t = useT();
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
@@ -95,8 +79,6 @@ export function ShipStatus() {
 
   const fuelBarPercent = toPercent(fuel / fuelCapacity);
 
-  // Bridge Pattern: Trust the events to provide correct data
-  // Component will re-render when events fire, consistent with other HUD components
   // Passengers take hold space too, so missions changing must re-render
   const cargoUsed = tradeCargoUsed(cargo) + passengerCargoUsed(missions.active);
 

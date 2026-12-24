@@ -21,6 +21,7 @@ export default {
   'station.menu.shipStatus': 'Ship Status',
   'station.jobFailed.title': 'Job Failed',
   'station.jobFailed.cargoLost': '{title} — its cargo was lost.',
+  'station.jobFailed.kidnapped': '{title} — pirates took your passenger.',
   'station.jobFailed.late':
     '{title} — delivery to {destination} was not completed in time.',
   'station.jobFailed.fee': 'You paid a {fee} contract-breaking fee.',

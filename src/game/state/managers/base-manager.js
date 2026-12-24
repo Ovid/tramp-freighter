@@ -7,8 +7,8 @@ import { readOnlyView } from '@game/state/read-only-view.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
 /**
- * An object made only of functions, such as dialogueApi, as opposed to data
- * such as starData.
+ * Returns whether `cap` is an object made only of functions, such as
+ * dialogueApi, as opposed to data such as starData.
  *
  * @param {unknown} cap
  * @returns {cap is Record<string, Function>}
@@ -21,16 +21,15 @@ const isApi = (cap) =>
 
 /**
  * Returns a copy of `capabilities` in which every function except getOwnState
- * hands back a read-only view of what it returns, so a manager can write only
- * its own slice, including the functions of an API object. Going by kind
- * rather than name, a reader called find* or check* is covered too.
+ * hands back a read-only view of what it returns, including the functions of an
+ * API object, so a manager can write only its own slice.
  *
  * @template {object} C
- * @param {C} capabilities - As passed to a manager
+ * @param {C} capabilities
  * @returns {C}
  */
 function readOnlyResults(capabilities) {
-  // Same keys, and each function returns a read-only view of the same type
+  // Object.fromEntries loses the type, but the keys and return types match C
   return /** @type {C} */ (
     Object.fromEntries(
       Object.entries(capabilities).map(([name, cap]) => [
@@ -46,23 +45,18 @@ function readOnlyResults(capabilities) {
 }
 
 /**
- * Base class for game state managers
- *
- * Provides capability storage and logging utilities.
- * All managers receive a capability object at construction.
- *
- * Subclasses name their capability typedef in an extends tag, so
- * this.capabilities is typed without a class field (a field declared in a
- * subclass would run after super() and reset it to undefined).
+ * Subclasses name their capability typedef in an extends tag, not a class
+ * field, which would run after super() and reset this.capabilities to
+ * undefined.
  *
  * @template {object} [C=Record<string, unknown>]
  */
 export class BaseManager {
   /**
-   * Initialize base manager with capability object
+   * Throws without `capabilities`.
    *
-   * @param {C} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
-   *   Its functions other than getOwnState return read-only views.
+   * @param {C} capabilities - Held so that every function but getOwnState
+   *   returns a read-only view
    */
   constructor(capabilities) {
     if (!capabilities) {
@@ -74,25 +68,25 @@ export class BaseManager {
   }
 
   /**
-   * Log debug information (suppressed unless DEV_MODE is active)
-   * @param {...unknown} args - Arguments to log
+   * Logs a debug note, only when DEV_MODE is active.
+   * @param {...unknown} args
    */
   log(...args) {
     devLog(`[${this.constructor.name}]`, ...args);
   }
 
   /**
-   * Report a fault the game recovered from, such as a save naming something
-   * that no longer exists. Always printed; a dev-only note goes to log.
-   * @param {...unknown} args - Arguments to log
+   * Reports a fault the game recovered from, such as a save naming something
+   * the game doesn't have. Always printed; a dev-only note goes to log.
+   * @param {...unknown} args
    */
   warn(...args) {
     console.warn(`[${this.constructor.name}]`, ...args);
   }
 
   /**
-   * Log error information (always logged, even in tests)
-   * @param {...unknown} args - Arguments to log
+   * Logs an error, always, even in tests.
+   * @param {...unknown} args
    */
   error(...args) {
     console.error(`[${this.constructor.name}]`, ...args);

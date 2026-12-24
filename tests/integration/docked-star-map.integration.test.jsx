@@ -49,8 +49,10 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// The docked screen covers the window, star map included. A jump is planned on the map, so the player can look at it without
-// undocking; "looking at the map" is interface state and ends with the dock.
+// The docked screen covers the window, star map included. A jump is planned on
+// the map, so the player can look at it without undocking; "looking at the
+// map" is interface state and ends with the dock.
+
 // Not role queries: each one computes styles across the whole App, which took
 // nearly all of these tests' time
 const BUTTON = { selector: 'button' };
@@ -147,8 +149,9 @@ describe('Star map while docked', () => {
     expect(screen.queryByText('Spectral Class:')).toBeNull();
   });
 
-  // The focused button leaves the page both ways, which would drop a
-  // keyboard or screen-reader user at the top of the document
+  // Back to station leaves the page when pressed, as Routes does on a narrow
+  // window, which would drop a keyboard or screen-reader user at the top of
+  // the document
   it('moves focus to the system panel, and back to the station name', async () => {
     await dock();
 

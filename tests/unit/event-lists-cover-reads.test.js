@@ -30,8 +30,7 @@ import { createRealGame, acceptJob } from '../test-utils.js';
  * Each *_EVENTS list must name an event for every piece of state its getters
  * read, or a panel showing the getter goes stale. The re-render test in
  * facade-getter-event-lists.test.jsx proves a listed event works; this one
- * finds a read no listed event covers. It records the state paths each getter
- * reads, and the paths each event's EVENT_STATE_MAP extractor reads.
+ * finds a read no listed event covers.
  */
 
 // State that changes with an event besides what its extractor reads, if it

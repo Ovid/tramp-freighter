@@ -18,7 +18,7 @@
     z-index: var(--z-hud-collapsed);
   }
 
-  /* An open settings menu raises them (below), and opening the bar doesn't
+  /* An open settings menu raises them, and opening the bar doesn't
      close it */
   :global(body:has([data-mobile-hud][aria-expanded='true'])) .over-station {
     z-index: var(--z-hud-collapsed);
@@ -89,14 +89,12 @@
   width: 6rem;
 }
 
-/* Divider between toggles and actions */
 .settings-divider {
   height: 1px;
   background-color: rgba(var(--chrome-rgb), 0.3);
   margin: 6px 0;
 }
 
-/* Compact action buttons */
 .settings-action-btn {
   display: block;
   width: 100%;

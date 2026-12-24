@@ -17,9 +17,6 @@
   padding-bottom: 4px;
 }
 
-/* endgame.css's .stat-row rules used to reach these rows too, and their
-   span:first-child and span:last-child colours outranked the label and value
-   colours here. These are the merged values, so the rows look the same. */
 .stat-row {
   display: flex;
   justify-content: space-between;

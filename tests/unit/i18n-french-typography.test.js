@@ -5,15 +5,15 @@ import FR from '@i18n/locales/fr/index.js';
 
 /**
  * French typography in every French message: typographic apostrophes and
- * « guillemets », a narrow no-break space before ; ! ?, a no-break space
- * before : and inside « ». Checked on the message's literal text, so ICU
+ * guillemets, a narrow no-break space before ; ! ?, and a no-break space
+ * before : and inside guillemets. Checked on the message's literal text, so ICU
  * syntax such as {d, number, ::.0} is not mistaken for punctuation.
  */
 
 // The parser's element type for literal text
 const LITERAL = 0;
 
-// Written as escapes: the characters themselves are invisible
+// U+202F, then U+00A0: both look like a plain space here
 const NNBSP = ' ';
 const NBSP = ' ';
 // Stands for a placeholder: not a space, so a value right before ; ! ? :

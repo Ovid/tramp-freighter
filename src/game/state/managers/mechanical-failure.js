@@ -38,25 +38,14 @@ const ENGINE_FAILURE_CHOICES = Object.freeze([
   'lucky',
 ]);
 
-/**
- * MechanicalFailureManager - Handles ship system failure checks and repairs
- *
- * Extracted from DangerManager. Checks for and resolves mechanical failures:
- * hull breach, engine failure, life support emergency.
- *
- * Feature: danger-system, Property 9: Mechanical Failure Thresholds
- * Feature: danger-system, Property 10: Engine Failure Repair Options
- * Validates: Requirements 6.1-6.11
- *
- * @extends {BaseManager<MechanicalFailureCapabilities>}
- */
+/** @extends {BaseManager<MechanicalFailureCapabilities>} */
 export class MechanicalFailureManager extends BaseManager {
   /**
-   * Check for mechanical failures based on ship condition. A failure the
-   * ship's luck undoes is still returned, marked luckyNegated, so the player
-   * sees the near miss.
+   * Returns today's breakdown in the current system, or null if none. A failure
+   * the ship's luck undoes is still returned, marked luckyNegated, so the
+   * player sees the near miss.
    *
-   * @returns {MechanicalFailure|null} The failure, or null if none
+   * @returns {MechanicalFailure|null}
    */
   checkMechanicalFailure() {
     const rng = new SeededRandom(
@@ -71,9 +60,9 @@ export class MechanicalFailureManager extends BaseManager {
     if (!failure) return null;
 
     // A second draw, not a second seed: two seeds whose types have the same
-    // length give rolls a fixed offset apart, so luck would never pass on a
-    // day that failed. The first draw is unchanged, so luck never shifts
-    // which failure was rolled.
+    // length give correlated rolls, which could keep luck from ever passing on a
+    // day that failed. Drawn after the failure, so luck never shifts which failure
+    // was rolled.
     const luck = rng.next();
     const chance = getLuckyNegateChance(
       this.capabilities.getShipQuirks(),
@@ -85,7 +74,7 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * @param {number} seededRng - The failure check's roll
-   * @returns {MechanicalFailure|null} The failure, or null if none
+   * @returns {MechanicalFailure|null}
    */
   _rollFailure(seededRng) {
     const ship = this.capabilities.getShipCondition();
@@ -122,20 +111,15 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * Returns whether the player can take `choice` for `failureType`, and why
-   * not. Calling for help has a cost the player must be able to pay up
-   * front, and 'lucky' needs a failure the ship's luck actually undid.
+   * not. Calling for help has a cost the player must be able to pay up front,
+   * and 'lucky' needs a failure the ship's luck actually undid.
    *
-   * @param {string} failureType - Type of failure
-   * @param {string|null} choice - Repair choice
+   * @param {string} failureType
+   * @param {string|null} choice
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
-    // The check is seeded by day and system, and nothing it reads moves
-    // while the failure is open, so re-rolling it gives the failure the
-    // panel was shown. Matching the type stops a caller passing 'lucky' for
-    // a failure other than the one luck undid.
-    // Only an engine failure reads the choice; the others resolve the same
-    // whatever is passed
+    // The other failures ignore every choice but 'lucky', which is checked next
     if (
       failureType === 'engine_failure' &&
       (choice === null || !ENGINE_FAILURE_CHOICES.includes(choice))
@@ -146,6 +130,9 @@ export class MechanicalFailureManager extends BaseManager {
       };
     }
     if (choice === 'lucky') {
+      // The check is seeded by day and system, and nothing it reads moves
+      // while the failure is open, so re-rolling gives the failure shown.
+      // Matching the type stops 'lucky' passing for any other failure.
       const rolled = this.checkMechanicalFailure();
       if (!rolled?.luckyNegated || rolled.type !== failureType) {
         return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
@@ -166,15 +153,14 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
-   * Resolve a mechanical failure with the chosen repair option
+   * Returns the outcome of `choice`, or { refused: true, reason } with nothing
+   * changed when validateMechanicalFailureChoice refuses it. Throws for an
+   * unknown failure type.
    *
-   * @param {string} failureType - Type of failure ('hull_breach', 'engine_failure', 'life_support')
-   * @param {string|null} choice - Repair choice (null for immediate
-   *   consequences, 'lucky' for a failure checkMechanicalFailure marked
-   *   luckyNegated)
-   * @returns Failure resolution outcome with success, costs, and
-   *   description; or { refused: true, reason } when the check refuses
-   *   `choice`, with nothing changed
+   * @param {string} failureType - 'hull_breach', 'engine_failure', or
+   *   'life_support'
+   * @param {string|null} choice - Read only for an engine failure, or when it
+   *   is 'lucky'
    */
   resolveMechanicalFailure(failureType, choice) {
     const validation = this.validateMechanicalFailureChoice(
@@ -215,11 +201,6 @@ export class MechanicalFailureManager extends BaseManager {
     }
   }
 
-  /**
-   * Resolve hull breach failure
-   *
-   * @returns Hull breach outcome
-   */
   resolveHullBreach() {
     return {
       success: false,
@@ -233,11 +214,11 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
-   * Resolve engine failure with repair choice
+   * Throws for any choice but 'emergency_restart', 'call_for_help', or
+   * 'jury_rig'; resolveMechanicalFailure has already handled 'lucky'.
    *
-   * @param {string|null} choice - Repair choice ('emergency_restart', 'call_for_help', 'jury_rig')
-   * @param {number} rng - Random number (0-1) for success determination
-   * @returns Engine failure resolution outcome
+   * @param {string|null} choice
+   * @param {number} rng - From 0 to 1
    */
   resolveEngineFailure(choice, rng) {
     switch (choice) {
@@ -252,12 +233,7 @@ export class MechanicalFailureManager extends BaseManager {
     }
   }
 
-  /**
-   * Resolve emergency restart repair option
-   *
-   * @param {number} rng - Random number (0-1) for success determination
-   * @returns Emergency restart outcome
-   */
+  /** @param {number} rng - From 0 to 1 */
   resolveEmergencyRestart(rng) {
     const success =
       rng < FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE;
@@ -283,11 +259,6 @@ export class MechanicalFailureManager extends BaseManager {
     }
   }
 
-  /**
-   * Resolve call for help repair option
-   *
-   * @returns Call for help outcome
-   */
   resolveCallForHelp() {
     return {
       success: true,
@@ -300,12 +271,7 @@ export class MechanicalFailureManager extends BaseManager {
     };
   }
 
-  /**
-   * Resolve jury-rig repair option
-   *
-   * @param {number} rng - Random number (0-1) for success determination
-   * @returns Jury-rig outcome
-   */
+  /** @param {number} rng - From 0 to 1 */
   resolveJuryRig(rng) {
     const success = rng < FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE;
 
@@ -330,11 +296,6 @@ export class MechanicalFailureManager extends BaseManager {
     }
   }
 
-  /**
-   * Resolve life support emergency
-   *
-   * @returns Life support emergency outcome
-   */
   resolveLifeSupportEmergency() {
     return {
       success: false,

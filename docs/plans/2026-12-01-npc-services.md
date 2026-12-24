@@ -1392,4 +1392,5 @@ git commit -m "docs(npc): tier benefit text matches the implemented services" -m
 ## Known edges, deliberately left alone
 
 - A fee that reopens a cleared debt keeps the old `lastInterestDay` and `nextCheckpoint`, so interest or a checkpoint may land on the next tick. Borrowing after payoff already behaves this way. The design says a fee doesn't move the checkpoint.
+  Changed since: each day that passes without debt restarts both periods (`nextCheckpoint` from 2026-12-14, `lastInterestDay` from 2026-12-24). Debt reopened on the day the old one was cleared can still meet the old dates, on purpose: otherwise paying off and borrowing again would restart both periods with no day passing.
 - Old saves give every cargo stack a `buySystem` (the current system) during migration in `normalizeCargoStack`. Those stacks qualify for Zara's bonus everywhere except the system the save was made in. This is harmless, and the design's "no `buySystem`" rule still covers stacks that really lack one.

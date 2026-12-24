@@ -1,6 +1,4 @@
 /**
- * Property-based tests for karma clamping invariant
- *
  * Feature: danger-system, Property 12: Karma Clamping
  * Validates: Requirements 9.1, 9.2, 9.3, 9.8
  */
@@ -14,7 +12,6 @@ describe('Karma Clamping Properties', () => {
   it('should initialize karma to 0 within valid bounds', () => {
     const game = createRealGame();
 
-    // Karma should be initialized to KARMA_CONFIG.INITIAL (0)
     const karma = game.state.player.karma;
 
     expect(karma).toBe(KARMA_CONFIG.INITIAL);
@@ -30,7 +27,6 @@ describe('Karma Clamping Properties', () => {
         game.modifyKarma(amount, 'test');
         const karma = game.getKarma();
 
-        // Karma must always be within bounds
         return karma >= KARMA_CONFIG.MIN && karma <= KARMA_CONFIG.MAX;
       }),
       { numRuns: 100 }
@@ -53,7 +49,6 @@ describe('Karma Clamping Properties', () => {
 
           const karma = game.getKarma();
 
-          // Karma must always be within bounds after any sequence of modifications
           return karma >= KARMA_CONFIG.MIN && karma <= KARMA_CONFIG.MAX;
         }
       ),

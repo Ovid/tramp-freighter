@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// .station-btn is a fixed 40px tall. "Pay All (₡1,374)" wraps to two lines
-// in a quarter-width finance button and spilled out of the bottom.
+// "Pay All" with its amount wraps to two lines in a narrow finance button, and
+// would spill out of a fixed height.
 describe('finance payment buttons', () => {
   it('grow to fit a wrapped label', () => {
     const css = readFileSync(

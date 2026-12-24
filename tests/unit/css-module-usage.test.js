@@ -217,7 +217,8 @@ export function componentsGivenStyles(file, src, name) {
 
 /**
  * Returns the `styles.key` names that component `comp` reads in `src`, its
- * file. Reads up to the first unindented closing brace, as Prettier formats.
+ * file. Throws if `src` doesn't define `comp`. Reads up to the first unindented
+ * closing brace, as Prettier formats.
  *
  * @param {string} src
  * @param {string} comp
@@ -231,7 +232,11 @@ export function stylesKeysIn(src, comp) {
   return [...body.matchAll(/\bstyles\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
 }
 
-/** @param {string} css */
+/**
+ * Returns the class names `css` styles, leaving out those in `:global()`.
+ *
+ * @param {string} css
+ */
 export function classesIn(css) {
   const out = new Set();
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '');

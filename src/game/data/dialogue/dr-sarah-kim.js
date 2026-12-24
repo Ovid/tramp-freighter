@@ -1,11 +1,7 @@
 /**
- * @fileoverview Dr. Sarah Kim Dialogue Tree
- *
- * Station Administrator at Tau Ceti - An efficient administrator who values professionalism
- * and proper procedures. Uses formal speech with technical vocabulary and frequently cites
- * regulations. Provides operational tips and docking-related benefits based on relationship tier.
- *
- * @module dialogue/dr-sarah-kim
+ * @fileoverview Dr. Sarah Kim's dialogue tree. The station administrator at
+ * Tau Ceti: efficient and formal, with technical words and a habit of citing
+ * regulations.
  */
 
 import {
@@ -28,27 +24,10 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.kim_tau_ceti.retrieve_cargo.decline',
 });
 
-/**
- * Dr. Sarah Kim Dialogue Tree - Station Administrator at Tau Ceti
- *
- * Character Profile:
- * - Role: Station Administrator at Tau Ceti
- * - Personality: Efficient, values professionalism and proper procedures
- * - Speech Style: Formal vocabulary, technical terms, frequently cites regulations
- * - Benefits: Operational tips and docking-related services based on relationship tier
- *
- * Dialogue Flow:
- * - greeting → station_operations → (procedures_important | efficiency_matters) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const DR_SARAH_KIM_DIALOGUE = {
   greeting: {
     text: (rep, context) => {
-      // Validate required parameters
       if (typeof rep !== 'number') {
         throw new Error('Dr. Sarah Kim dialogue: reputation must be a number');
       }
@@ -63,11 +42,9 @@ export const DR_SARAH_KIM_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText = t('dialogue.kim_tau_ceti.greeting.warm');
       } else {
-        // Neutral, Cold, or Hostile
         baseText = t('dialogue.kim_tau_ceti.greeting.neutral');
       }
 
-      // Add loan status if there's an outstanding loan (when context is available)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -97,7 +74,6 @@ export const DR_SARAH_KIM_DIALOGUE = {
         textKey: 'dialogue.kim_tau_ceti.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -106,7 +82,6 @@ export const DR_SARAH_KIM_DIALOGUE = {
         textKey: 'dialogue.kim_tau_ceti.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -116,7 +91,6 @@ export const DR_SARAH_KIM_DIALOGUE = {
         textKey: 'dialogue.kim_tau_ceti.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },

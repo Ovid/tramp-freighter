@@ -76,7 +76,7 @@ describe('InspectionPanel wording', () => {
   });
 
   it('says how much of a failed bribe goes onto the debt', () => {
-    // ₡20,000 for the failed bribe plus ₡10,000 for the restricted goods
+    // 20,000 credits for the failed bribe plus 10,000 for the restricted goods
     renderAtSol([{ good: 'parts', qty: 5, buyPrice: 10 }], [], 26000);
 
     const bribe = within(
@@ -88,7 +88,7 @@ describe('InspectionPanel wording', () => {
   });
 
   it('says how much found hidden cargo adds to the debt', () => {
-    // The ₡20,000 hidden-cargo fine comes on top of the ₡10,000 one
+    // The 20,000-credit hidden-cargo fine comes on top of the 10,000 one
     renderAtSol(
       [{ good: 'parts', qty: 5, buyPrice: 10 }],
       [{ good: 'grain', qty: 5, buyPrice: 10 }],

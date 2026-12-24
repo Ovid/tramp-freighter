@@ -115,8 +115,8 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges).toEqual({ fuel: -8, hull: -4, engine: -5 });
   });
 
-  // Losing a job's cargo fails the job on the spot; without a line here it
-  // just vanished from the HUD with no word to the player.
+  // Losing a job's cargo fails the job on the spot; without a line here it would
+  // vanish from the HUD with no word to the player.
   it('lists jobs that failed because their cargo was taken', () => {
     const raw = {
       success: true,
@@ -172,6 +172,37 @@ describe('transformOutcomeForDisplay', () => {
     );
   });
 
+  it('says a kidnapped Cole passenger was taken, not that cargo was lost', () => {
+    const raw = {
+      success: false,
+      costs: { kidnappedPassengerId: 'cole_job' },
+      rewards: {},
+      description: 'Taken.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'accept_demand', {
+      failedJobs: [
+        {
+          type: 'passenger',
+          source: 'cole',
+          templateId: 'cole_passenger',
+          requirements: { destination: 4 },
+          factionRep: {},
+          cole: { rep: -5, heat: 15 },
+          kidnapped: true,
+        },
+      ],
+    });
+
+    expect(result.consequences.additionalEffects).toEqual([
+      expect.stringMatching(
+        /^Job failed, its passenger taken: .+ \(-5 Cole reputation, \+15 heat\)$/
+      ),
+    ]);
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,
@@ -199,7 +230,6 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
-    // -200 cost + 500 reward = net +300
     expect(result.resourceChanges.credits).toBe(300);
   });
 
@@ -339,8 +369,6 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.days).toBe(2);
   });
 
-  // The outcome must repeat what the counter-proposal's Failure line
-  // promised, so it is worked out from the crew's tier
   it('states the escalation the counter-proposal promised', () => {
     const raw = {
       success: false,
@@ -447,9 +475,8 @@ describe('transformOutcomeForDisplay', () => {
   });
 });
 
-// The key names the result scene; it has to come from the raw outcome,
-// because the button the player clicked isn't always what the game resolved
-// and some results differ only in their costs.
+// The choice alone can't name the result scene: some buttons resolve as another
+// choice, and some results differ only in their costs.
 describe('transformOutcomeForDisplay outcomeKey', () => {
   const raw = (success, costs = {}) => ({
     success,

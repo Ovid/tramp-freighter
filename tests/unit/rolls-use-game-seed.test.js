@@ -6,8 +6,7 @@ import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { missionText } from '../../src/game/mission-text.js';
 import { createTestGame, setQuestStage } from '../test-utils.js';
 
-// Each game rolls its own: the same station on the same day must not give
-// every game the same result
+// The same station on the same day must not give every game the same result
 const SEEDS = Array.from({ length: 20 }, (_, i) => `seed-${i}`);
 const DISTANT_STAR = 99;
 const WHISPER = 'whisper_sirius';

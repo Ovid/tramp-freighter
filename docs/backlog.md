@@ -44,9 +44,10 @@ In `EconomicEventsSystem.updateEvents` (`src/game/game-events.js`), the
 `break` after `activeEvents.push(newEvent)` exits the inner loop over
 systems, not just the current system. So each event type starts at most one
 new event per day, and systems earlier in `starData` (low ids) always get
-the first roll. The comment says "Only one event per system", and the
-config says "5% per day per eligible system", so this probably isn't what
-was intended. Systems late in the list rarely get events.
+the first roll. The design (`docs/specs/dynamic-economy/design.md`) says
+"Only one event per system at a time" and "5% per day per eligible system",
+so this probably isn't what was intended. Systems late in the list rarely
+get events.
 
 Possible fix: loop over systems on the outside and event types on the
 inside, so the `break` means one event per system. Check the effect on
@@ -474,9 +475,6 @@ Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
 dispatch makes the next subscriber be skipped for that emit. Every current
 unsubscribe is in an effect cleanup, so nothing triggers it today.
 
-The same file's comment and warning text (~line 60 and ~line 132) still say
-new events go in `constants.js`; they live in `event-names.js` now.
-
 Found during the 2026-12-18 architecture review.
 
 ## A failed load re-runs the time trigger on the previous state
@@ -650,12 +648,6 @@ Found while fixing architecture flaw F-23 (2026-12-20). An encounter that opens 
 
 Possible fix: in `reveal()`, switch to `ENCOUNTER` only if `game.getOpenEncounter()` is non-null; otherwise just clear the flag.
 
-## Numeric React keys can collide in App's `<main>`
-
-Found while fixing architecture flaw F-23 (2026-12-20). The system panel's `ErrorBoundary` is keyed by `viewingSystemId` (`src/App.jsx:576-577`) and the narrative overlay's by `narrativeCount` (`:653`); both are bare numbers under the same parent, so whenever they're equal React warns "Encountered two children with the same key" and may drop or duplicate one. Seen once in a test run with no visible effect.
-
-Possible fix: prefix the keys, e.g. `` key={`system-${viewingSystemId}`} `` and `` key={`narrative-${narrativeCount}`} ``.
-
 ## The pirate credit demand range joins its amounts with a hard-coded `-`
 
 Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
@@ -713,3 +705,101 @@ Possible fix: dispose the clone in `deselectStar` before restoring the original.
 ## ADR 0015 says the source maps publish the dev-admin panel, but they don't
 
 Found during the same rethink (2026-12-23). Production builds drop `DevAdminPanel.jsx` and `panelPreviewData.js`, because `App.jsx` renders the panel only in development, so neither file is in the maps. The decision still stands; only the statement in its Context section is wrong.
+
+## Life support can't fail while the hull or engine is also failing
+
+Found while checking the source comments (2026-12-24), and reproduced. `_rollFailure` (`src/game/state/managers/mechanical-failure.js`) makes one roll per jump and checks it against the hull, then the engine, then life support. Any roll low enough for life support (5%) is already low enough for a hull breach (10%) or an engine failure (15%), so whichever of those is below its threshold takes it. With the hull below 50% the engine also fails 5% of the time instead of 15%. A badly damaged ship is therefore safer than the odds in `FAILURE_CONFIG` suggest, and the player who neglects everything never sees a life support emergency.
+
+Possible fix: draw a separate roll for each failing system. That makes failures more common on a neglected ship, so check the balance. The comment on `FAILURE_CONFIG` describes the shared roll and changes with it.
+
+## The job board calls an on-time trip "impossible"
+
+Found while checking the source comments (2026-12-24), and reproduced. `getFeasibilityWarning` (`src/features/missions/missionRouteUtils.js`) shows "Deadline likely impossible" when the trip takes exactly as many days as the deadline allows. Arriving on the deadline day is on time: `partitionExpiredMissions` fails a job only after that day, and `isOnTime` pays the passenger bonus on it. A player can turn down a job they could finish.
+
+Possible fix: use `>` instead of `>=`, so an exact fit shows as tight. `tests/unit/mission-feasibility-warning.test.js` pins the current answer and changes with it. The estimate leaves out engine wear, which can add a day to a jump, so "tight" is still a fair warning.
+
+## Father Okonkwo's tips and discount never reach the player
+
+Found while checking the source comments (2026-12-24). He has three tips in every catalog, and the game would give them, but `father-okonkwo.js` has no `ask_tip` node, so no conversation offers one. His `discountService` is `'medical'`, and no service asks for a medical discount, so raising his reputation lowers no price.
+
+Possible fix: add the tip choice and node the other tip-giving NPCs have, with its lines in each catalog. For the discount, either pick a service that exists or set it to null.
+
+## An NPC's tip can be taken from another system
+
+Found while checking the source comments (2026-12-24), and reproduced: docked at Sol, `takeTip('whisper_sirius')` gives a tip, while `requestLoan` for the same NPC refuses with `game.npc.notHere`. Players can't reach it, because tips come only through a conversation at the NPC's station.
+
+Possible fix: check `notHereReason` in `canGetTip`, as loans, cargo storage, and free repairs do.
+
+## A free repair of `NaN` percent destroys the hull value
+
+Found while checking the source comments (2026-12-24), and reproduced. `applyFreeRepair` (`src/game/state/managers/repair.js`) checks that the percentage is a number from 0 to 100, but `NaN` passes all three comparisons. The repair reports success and sets the hull to `NaN`. `RepairPanel` always passes a real number, so players can't reach it.
+
+Possible fix: refuse unless `Number.isFinite(hullDamagePercent)`.
+
+## Escape doesn't close the dev panel preview over the danger warning
+
+Found while checking the source comments (2026-12-24), by reading. While `DevPanelPreview` shows `DangerWarningDialog`, that dialog handles Escape itself and stops the event, and the preview gives it an `onCancel` that does nothing. Development builds only; Close Preview still works.
+
+## Tests that can't fail, or that check a copy of the code
+
+Found while checking the source comments (2026-12-24), by reading:
+
+- `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
+- `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
+- `tests/property/info-broker-utils-purity.property.test.js` mostly compares two calls with the same input, so a wrong but steady answer passes.
+- `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
+- `tests/unit/info-broker-purchase-feedback.test.jsx`: three tests assert only if a Purchase button is found.
+- `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
+- `tests/unit/game-events.test.js`, "only triggers one mining_strike even when multiple mining systems qualify": system 30 has no lanes, so only system 15 can qualify, and the one-per-type `break` goes untested. System 94 has lanes and also rolls under the chance on day 2. The spot is marked `XXX`.
+- `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
+- `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
+
+`service-panel-discounts` belongs here too, but "Refuel discount tests always skip" above covers it.
+
+More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
+
+- `tests/integration/game-flow.integration.test.jsx`: "should update HUD when state changes" never looks at the HUD, the auto-save test calls `saveGame()` itself, and the profitable-route test passes at a loss.
+- `tests/unit/mission-generator.test.js`: the legal-cargo and illegal-cargo tests each roll the other kind, so neither checks anything.
+- `tests/unit/save-validation.test.js`: the unknown quirk and upgrade tests pass even if nothing is filtered, and the missing-deadline test is refused for another reason.
+- `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
+- `tests/unit/passenger-cargo-pirate.test.js`: an `if` would hide a broken kidnapping.
+
+Not marked, but also weak:
+
+- `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
+- `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
+- `trade-restricted-hint-preference` spies on `Storage.prototype`, which the tests' own `localStorage` never uses.
+
+## The Ship Damaged warning reopens for every system picked
+
+Found while checking the source comments (2026-12-24), by reading. `SystemPanel` is meant to show the critical-damage modal once and then rely on the inline error, so that a player planning a route isn't interrupted. `App.jsx` gives the panel's error boundary the key `system:${viewingSystemId}`, so each system picked mounts a new panel that has forgotten the modal was shown. The key came in with 9b87582a and undid 8282a405. The tests rerender the panel without `App`'s key, so they still pass.
+
+The same remount may also send focus to the map instead of the new system's heading when a connection is picked by keyboard; check that too.
+
+Possible fix: keep the panel mounted between systems, and clear only a crashed boundary when the system changes.
+
+## Wei Chen's story can pay its reputation twice
+
+Found while checking the source comments (2026-12-24), by reading. The two ways through Wei Chen's story (`backstory_2` and `bad_deal`) share `AFTER_THE_STORY_CHOICES`, and the comment there said sharing the texts meant each choice's +2 reputation was paid once. The claim key in `game-dialogue.js` includes the node as well as the text, so each way pays separately.
+
+Possible fix: decide whether that is intended. If not, end both ways on one shared node.
+
+## Closing the cargo picker moves focus to the close button
+
+Found while checking the source comments (2026-12-24), by reading. `DialoguePanel` turns its focus trap off while the picker is open. Turning it back on focuses the panel's first control, the x button, instead of the choice that opened the picker, so a keyboard player's next Enter ends the conversation.
+
+Possible fix: leave the panel's trap on. `useFocusTrap` already lets only the top trap handle Tab.
+
+## Two encounter panels can sit under other panels
+
+Found while checking the source comments (2026-12-24), from the CSS, not seen in a browser. `CombatPanel.module.css` and `MechanicalFailurePanel.module.css` don't set `z-index` and `--z-fullscreen-mobile` to `--z-modal`, as the other encounter panels do. An open settings menu, or a phone's expanded HUD, would cover them.
+
+Possible fix: add the two declarations, and add both files to `MODAL_PANELS` in `tests/unit/danger-warning-mobile-zindex.test.js`.
+
+## Small leftovers found with the comments
+
+Found while checking the source comments (2026-12-24):
+
+- `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
+- The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
+- `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.

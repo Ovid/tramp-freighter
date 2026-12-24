@@ -27,9 +27,6 @@ const FACTION_KEYS = {
   civilians: 'achievements.stats.civilians',
 };
 
-/**
- * Human-readable labels for danger flag keys.
- */
 /** @type {Array<[keyof import('@game/state/game-state').DangerFlags, MessageKey]>} */
 const DANGER_FLAG_LABELS = [
   ['piratesFought', 'achievements.stats.piratesFought'],
@@ -41,14 +38,6 @@ const DANGER_FLAG_LABELS = [
   ['inspectionsFled', 'achievements.stats.inspectionsFled'],
 ];
 
-/**
- * StatsSection displays the player's reputation, gameplay counters,
- * and danger encounter history.
- *
- * Subscribes to karmaChanged, factionRepChanged, jumpCompleted,
- * and timeChanged events via the Bridge Pattern. Reads additional
- * stats from GameCoordinator on each render.
- */
 export function StatsSection() {
   const t = useT();
   const game = useGame();

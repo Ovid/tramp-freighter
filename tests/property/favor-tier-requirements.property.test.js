@@ -5,15 +5,12 @@ import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
- * Property-based tests for favor tier requirements
- *
  * Feature: npc-benefits, Property 5: Favor Tier Requirements
  * Validates: Requirements 3.1, 3.2, 3.9, 3.10
  */
 
 describe('Favor Tier Requirements Property Tests', () => {
   beforeEach(() => {
-    // Mock localStorage with Vitest
     const localStorageMock = {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -29,30 +26,23 @@ describe('Favor Tier Requirements Property Tests', () => {
     vi.restoreAllMocks();
   });
 
-  // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-  // Generator for reputation values
   const arbReputation = () => fc.integer({ min: -100, max: 100 });
 
-  // Generator for favor types
   const arbFavorType = () => fc.constantFrom('loan', 'storage');
 
   it('should require Trusted tier (rep >= 60) for loan requests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
         placeAtNPC(testGameCoordinator, npcId);
 
-        // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Test loan request
         const result = testGameCoordinator.canRequestFavor(npcId, 'loan');
 
-        // Should be available only if reputation >= TRUSTED_MIN (60)
         const expectedAvailable = reputation >= REPUTATION_BOUNDS.TRUSTED_MIN;
 
         expect(result.available).toBe(expectedAvailable);
@@ -62,11 +52,9 @@ describe('Favor Tier Requirements Property Tests', () => {
           expect(typeof result.reason).toBe('string');
           expect(result.reason).toContain('Trusted relationship');
         } else {
-          // When available, reason should be null or empty
           expect(result.reason === null || result.reason === '').toBe(true);
         }
 
-        // Verify result structure
         expect(typeof result.available).toBe('boolean');
         expect(
           result.reason === null || typeof result.reason === 'string'
@@ -79,18 +67,14 @@ describe('Favor Tier Requirements Property Tests', () => {
   it('should require Friendly tier (rep >= 30) for storage requests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
         placeAtNPC(testGameCoordinator, npcId);
 
-        // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Test storage request
         const result = testGameCoordinator.canRequestFavor(npcId, 'storage');
 
-        // Should be available only if reputation >= FRIENDLY_MIN (30)
         const expectedAvailable = reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN;
 
         expect(result.available).toBe(expectedAvailable);
@@ -100,11 +84,9 @@ describe('Favor Tier Requirements Property Tests', () => {
           expect(typeof result.reason).toBe('string');
           expect(result.reason).toContain('Friendly relationship');
         } else {
-          // When available, reason should be null or empty
           expect(result.reason === null || result.reason === '').toBe(true);
         }
 
-        // Verify result structure
         expect(typeof result.available).toBe('boolean');
         expect(
           result.reason === null || typeof result.reason === 'string'
@@ -117,14 +99,11 @@ describe('Favor Tier Requirements Property Tests', () => {
   it('should return unavailable with reason when tier is too low', () => {
     fc.assert(
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
         placeAtNPC(testGameCoordinator, npcId);
 
-        // Get NPC state
         const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-        // Test with reputation below required tier
         const requiredRep =
           favorType === 'loan'
             ? REPUTATION_BOUNDS.TRUSTED_MIN
@@ -135,12 +114,10 @@ describe('Favor Tier Requirements Property Tests', () => {
 
         const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-        // Should not be available
         expect(result.available).toBe(false);
         expect(result.reason).toBeTruthy();
         expect(typeof result.reason).toBe('string');
 
-        // Should contain appropriate tier requirement message
         if (favorType === 'loan') {
           expect(result.reason).toContain('Trusted relationship');
         } else {
@@ -154,14 +131,11 @@ describe('Favor Tier Requirements Property Tests', () => {
   it('should handle boundary reputation values correctly', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
         placeAtNPC(testGameCoordinator, npcId);
 
-        // Get NPC state
         const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-        // Test boundary cases for loan (Trusted tier)
         const loanBoundaryTests = [
           { rep: REPUTATION_BOUNDS.TRUSTED_MIN - 1, expectedAvailable: false },
           { rep: REPUTATION_BOUNDS.TRUSTED_MIN, expectedAvailable: true },
@@ -175,7 +149,6 @@ describe('Favor Tier Requirements Property Tests', () => {
           expect(result.available).toBe(test.expectedAvailable);
         }
 
-        // Test boundary cases for storage (Friendly tier)
         const storageBoundaryTests = [
           { rep: REPUTATION_BOUNDS.FRIENDLY_MIN - 1, expectedAvailable: false },
           { rep: REPUTATION_BOUNDS.FRIENDLY_MIN, expectedAvailable: true },
@@ -203,24 +176,20 @@ describe('Favor Tier Requirements Property Tests', () => {
           .string({ minLength: 1, maxLength: 20 })
           .filter((s) => s !== 'loan' && s !== 'storage'),
         (npcId, reputation, invalidFavorType) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Get NPC state and set reputation
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
-          // Test with invalid favor type - should throw or return unavailable
           expect(() => {
             const result = testGameCoordinator.canRequestFavor(
               npcId,
               invalidFavorType
             );
-            // If it doesn't throw, it should return unavailable
             expect(result.available).toBe(false);
             expect(result.reason).toBeTruthy();
-          }).not.toThrow(); // We expect graceful handling, not throwing
+          }).not.toThrow();
         }
       ),
       { numRuns: 100 }
@@ -235,10 +204,8 @@ describe('Favor Tier Requirements Property Tests', () => {
           .filter((id) => !ALL_NPCS.some((npc) => npc.id === id)),
         arbFavorType(),
         (unknownNpcId, favorType) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
 
-          // Test with unknown NPC ID - should throw (fail fast for data integrity)
           expect(() => {
             testGameCoordinator.canRequestFavor(unknownNpcId, favorType);
           }).toThrow('Unknown NPC ID');

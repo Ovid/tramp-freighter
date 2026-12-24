@@ -2,7 +2,6 @@
  * @fileoverview Look of the upgrades panel, on top of the shared panel look.
  */
 
-/* Panel-specific overrides only — base from .panel-base */
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
@@ -231,9 +230,6 @@
   padding: 12px;
 }
 
-/* The cost rows used to pick up Refuel's cost-row, cost-label and
-   cost-value rules too; their surviving declarations are copied in, so the
-   rows look the same. */
 .upgrade-cost-display .cost-row {
   display: flex;
   justify-content: space-between;

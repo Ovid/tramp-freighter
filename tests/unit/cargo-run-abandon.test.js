@@ -40,7 +40,7 @@ describe('MissionManager.abandonMission – cargo run cargo removal', () => {
     expect(state.ship.cargo[0].good).toBe('ore');
   });
 
-  // Issue #50: otherwise abandoned cargo sits in the hidden hold forever
+  // Otherwise abandoned cargo sits in the hidden hold forever
   it('should remove mission cargo from the hidden compartment when abandoning', () => {
     state.ship.hiddenCargo = [
       { good: 'registered_freight', qty: 10, missionId: 'cargo_run_123' },

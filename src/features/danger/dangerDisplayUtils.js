@@ -27,10 +27,9 @@ export function previewStandingChange(current, amount, bounds) {
 }
 
 /**
- * The jobs a choice would fail, each with the faction reputation its failure
- * penalty would actually cost, worked out job after job from the standings
- * now as failing them does, and for one of Cole's favors what failing it
- * costs with him.
+ * One line per job a choice would fail, with the faction reputation its
+ * failure would actually cost, and for one of Cole's favors the cost with him.
+ * The order of `jobs` matters: see failureFactionChanges.
  *
  * @param {readonly import('@game/state/game-state').Mission[]} jobs
  * @param {Record<string, number>|undefined} factions - Faction standings now
@@ -52,17 +51,17 @@ export function failedJobsPreview(jobs, factions, previewColeFavorFailure) {
 
 /**
  * @param {number} change - A standing change already worked out
- * @returns {string} "+2", "-10" or "0"
+ * @returns {string} "+2", "-10", or "0"
  */
 export function formatStandingChange(change) {
   return change > 0 ? `+${change}` : `${change}`;
 }
 
 /**
- * Get CSS class for karma value display.
+ * The CSS class a karma value is shown in.
  *
- * @param {number} karma - Current karma value
- * @returns {string} CSS class name
+ * @param {number} karma
+ * @returns {string}
  */
 export function getKarmaClass(karma = 0) {
   if (karma >= KARMA_DISPLAY_THRESHOLDS.SAINT) return 'very-good';
@@ -77,12 +76,12 @@ const TIERS_HIGH_TO_LOW = Object.values(REPUTATION_TIERS).sort(
 );
 
 /**
- * Get reputation tier label for a faction reputation value. Outlaws and
- * civilians use the NPC tier names; the authorities have their own.
+ * The tier name shown for a faction reputation. Outlaws and civilians use the
+ * NPC tier names; the authorities have their own.
  *
- * @param {number} reputation - Reputation value
- * @param {'outlaw'|'authority'} factionType - Faction type determines label set
- * @returns {string} Tier label
+ * @param {number} reputation
+ * @param {'outlaw'|'authority'} factionType
+ * @returns {string}
  */
 export function getReputationTier(reputation = 0, factionType = 'outlaw') {
   const tier =
@@ -94,8 +93,8 @@ export function getReputationTier(reputation = 0, factionType = 'outlaw') {
 }
 
 /**
- * CSS class for a faction reputation value. Six steps only: the panels'
- * stylesheets have no .family rule, so 90+ shows in the trusted colour.
+ * The CSS class a faction reputation is shown in. The panels' stylesheets
+ * have no .family rule, so that tier shows in the trusted colour.
  *
  * @param {number} reputation
  * @returns {string}
@@ -110,24 +109,23 @@ export function getReputationClass(reputation = 0) {
 }
 
 /**
- * Get color for threat level display based on pirate encounter strength.
- * Colors follow the game's danger hierarchy to provide immediate visual feedback.
+ * The CSS colour a pirate threat level is shown in.
  *
- * @param {string} threatLevel - The threat level (weak, moderate, strong, dangerous)
- * @returns {string} CSS color value for the threat level
+ * @param {string} threatLevel
+ * @returns {string}
  */
 export function getThreatLevelColor(threatLevel) {
   switch (threatLevel) {
     case 'weak':
-      return 'var(--color-success)'; // Green - easy encounter
+      return 'var(--color-success)';
     case 'moderate':
-      return '#ffaa00'; // Orange - standard threat
+      return '#ffaa00';
     case 'strong':
-      return '#ff6b6b'; // Red - serious danger
+      return '#ff6b6b';
     case 'dangerous':
-      return '#ff0000'; // Bright red - extreme threat
+      return '#ff0000';
     default:
-      return '#ffffff'; // White - unknown threat
+      return '#ffffff';
   }
 }
 

@@ -57,7 +57,7 @@ describe('buildDialogueContext', () => {
     expect(ctx.canGetTip).toEqual({ available: true });
   });
 
-  // hasFactionRep('traders', ...) read 0 because the list was hand-written
+  // A faction missing from the list makes hasFactionRep() read 0 for it
   it('includes every faction in factionReps', () => {
     const ctx = buildDialogueContext(mockGSM, 'test_npc');
     expect(ctx.factionReps.traders).toBe(7);

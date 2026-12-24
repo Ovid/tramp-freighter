@@ -19,7 +19,6 @@ const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
 /** @param {string} key */
 const scene = (key) => getPortraitUrl('scene', key);
 
-// Each text is a message key, translated when the beat shows.
 // Tanaka is on the comm, so the beat shows her face rather than the cockpit
 /** @type {{text: import('@i18n/index.js').MessageKey, art: string, className?: string}[]} */
 const JUMP_SEQUENCE = [
@@ -47,7 +46,7 @@ const JUMP_SEQUENCE = [
 /**
  * @param {Object} props
  * @param {() => void} props.onComplete
- * @param {() => void} props.onCancel
+ * @param {() => void} props.onCancel - Offered only before the jump starts
  */
 export function PavonisRun({ onComplete, onCancel }) {
   const t = useT();

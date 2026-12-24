@@ -16,7 +16,6 @@ describe('Passenger Mission Lifecycle', () => {
   });
 
   it('should complete full passenger lifecycle with satisfaction tracking', () => {
-    // Generate a passenger mission from Sol
     const mission = generatePassengerMission(
       0,
       TEST_STAR_DATA,
@@ -24,35 +23,29 @@ describe('Passenger Mission Lifecycle', () => {
       () => 0.5
     );
 
-    // Accept the mission
     const acceptResult = acceptJob(manager, mission);
     expect(acceptResult.success).toBe(true);
 
-    // Verify passenger is on the active mission
     const active = manager.getActiveMissions();
     expect(active).toHaveLength(1);
     expect(active[0].passenger).toBeDefined();
     const initialSatisfaction = active[0].passenger.satisfaction;
     expect(initialSatisfaction).toBe(PASSENGER_CONFIG.INITIAL_SATISFACTION);
 
-    // Simulate a delay event — wealthy passenger has speed weight 0.3
+    // A wealthy passenger weighs speed, so a delay costs satisfaction
     manager.updatePassengerSatisfaction('delay');
     expect(active[0].passenger.satisfaction).toBeLessThan(initialSatisfaction);
 
-    // Move player to destination
     manager.updateLocation(mission.requirements.destination);
 
-    // Complete the mission
     const state = manager.state;
     const creditsBefore = state.player.credits;
     const completeResult = manager.completeMission(mission.id);
     expect(completeResult.success).toBe(true);
 
-    // Verify payment was applied
     const creditsEarned = state.player.credits - creditsBefore;
     expect(creditsEarned).toBeGreaterThan(0);
 
-    // Verify mission is in completed list
     expect(state.missions.completed).toContain(mission.id);
     expect(state.missions.active).toHaveLength(0);
   });
@@ -65,7 +58,7 @@ describe('Passenger Mission Lifecycle', () => {
       () => 0.5
     );
 
-    // Fill cargo to capacity so no space remains for the passenger
+    // A full hold leaves no berth for the passenger
     const state = manager.state;
     state.ship.cargo = [
       {
@@ -83,8 +76,8 @@ describe('Passenger Mission Lifecycle', () => {
   });
 
   it('should track multiple satisfaction events and affect final payment', () => {
-    // Use rng=0.7 to generate a scientist passenger who has safety weight
-    // so combat events actually reduce satisfaction
+    // This roll draws a scientist, whose safety weight makes combat cost
+    // satisfaction
     const mission = generatePassengerMission(
       0,
       TEST_STAR_DATA,
@@ -95,7 +88,6 @@ describe('Passenger Mission Lifecycle', () => {
     acceptJob(manager, mission);
     const state = manager.state;
 
-    // Multiple negative events — scientist has speed:0.5, comfort:0.3, safety:0.2
     manager.updatePassengerSatisfaction('delay');
     manager.updatePassengerSatisfaction('delay');
     manager.updatePassengerSatisfaction('combat');
@@ -103,13 +95,12 @@ describe('Passenger Mission Lifecycle', () => {
     const satisfaction = state.missions.active[0].passenger.satisfaction;
     expect(satisfaction).toBeLessThan(PASSENGER_CONFIG.INITIAL_SATISFACTION);
 
-    // Complete at destination
     manager.updateLocation(mission.requirements.destination);
     const creditsBefore = state.player.credits;
     manager.completeMission(mission.id);
 
     const creditsEarned = state.player.credits - creditsBefore;
-    // With reduced satisfaction, payment should be less than base * 1.4 (max multiplier + on-time)
+    // Below the pay for top satisfaction delivered on time
     expect(creditsEarned).toBeLessThan(
       Math.round(mission.rewards.credits * 1.4)
     );

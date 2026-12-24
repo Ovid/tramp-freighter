@@ -1,12 +1,8 @@
-// Test setup file for Vitest
-// This file runs before all tests
-
-// Import testing library matchers
 import '@testing-library/jest-dom/vitest';
 
 import { LOCALES, setLocale } from '@i18n/index.js';
 
-// Create a proper localStorage mock that actually stores data
+// Keeps what it is given, so a test can load what it saved
 class LocalStorageMock {
   constructor() {
     this.store = {};
@@ -31,31 +27,26 @@ class LocalStorageMock {
 
 global.localStorage = new LocalStorageMock();
 
-// Every test starts in English, so existing English text queries hold. The
-// switch writes the stored language, so it goes first and the clear removes it.
-// The first switch runs before the test file loads: the game's first language
-// follows the OS, and a test file can call t() at load time.
-// Every language is loaded before that, so a test can switch without waiting.
-// One at a time: a switch asked for during another cancels it.
+// All languages load, so a test can switch without waiting
 for (const code of Object.keys(LOCALES)) await setLocale(code);
+// Tests query English text, but the loop leaves its last language active
 setLocale('en');
+// Last, because switching writes the stored language
 global.localStorage.clear();
 beforeEach(() => {
   setLocale('en');
   global.localStorage.clear();
 });
 
-// Safety net: clear mock call history after each test
-// Uses clearAllMocks (not restoreAllMocks) to avoid undoing module-level vi.mock() calls
+// Not restoreAllMocks, which would also undo spies and mock behaviour a file
+// sets up once, outside beforeEach
 afterEach(() => {
   vi.clearAllMocks();
 });
 
-// Unexpected warnings and errors fail the test, so test output stays clean.
-// A test that expects one mocks it (vi.spyOn(console, 'error')
-// .mockImplementation(...)), which replaces this wrapper for that test.
-// clearAllMocks keeps mock implementations, so afterEach puts the wrappers
-// back; otherwise one test's mock would silence every later test in the file.
+// Unexpected warnings and errors fail the test. A test that expects one mocks
+// the console method, which replaces this wrapper; clearAllMocks keeps mock
+// implementations, so afterEach puts the wrappers back.
 const unexpectedConsole = [];
 const wrappers = {};
 for (const method of ['warn', 'error']) {
@@ -82,7 +73,7 @@ afterEach(() => {
 // inside a describe but not one at the top of a test file.
 afterAll(failOnUnexpectedConsole);
 
-// Mock window.matchMedia for components using useMobileLayout
+// jsdom has no matchMedia, which useMobileLayout reads
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = () => ({
     matches: false,
@@ -91,7 +82,7 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
   });
 }
 
-// Mock canvas for tests that create textures
+// jsdom has no canvas context, which texture code draws on
 class CanvasRenderingContext2DMock {
   constructor() {
     this.fillStyle = '';
@@ -127,7 +118,6 @@ class CanvasRenderingContext2DMock {
   }
 }
 
-// Override HTMLCanvasElement.prototype.getContext
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = function (contextType) {
     if (contextType === '2d') {

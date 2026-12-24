@@ -1,6 +1,4 @@
 /**
- * Property-based tests for story flag setting timing in dialogue
- *
  * Feature: npc-foundation, Property 13: Flag Setting Before Navigation
  * Validates: Requirements 10.3
  */
@@ -16,50 +14,40 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   it('should set story flags before displaying dialogue node content', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes that have story flags
         const nodesWithFlags = Object.entries(dialogueTree).filter(
           ([, node]) => node.flags && node.flags.length > 0
         );
 
         if (nodesWithFlags.length === 0) {
-          return true; // Skip if no nodes with flags
+          return true;
         }
 
-        // Test each node with flags
         for (const [nodeId, node] of nodesWithFlags) {
-          // Clear any existing flags for this test
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.flags = [];
 
-          // Show dialogue for this specific node
           const dialogueResult = showDialogue(npcId, nodeId, game);
 
-          // Verify that flags were set when the node was displayed
           const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
           for (const expectedFlag of node.flags) {
             expect(currentFlags).toContain(expectedFlag);
           }
 
-          // Verify that the dialogue was still displayed correctly
           expect(dialogueResult).toBeDefined();
           expect(typeof dialogueResult.text).toBe('string');
         }
@@ -73,29 +61,25 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   it('should set flags when navigating to nodes through choice selection', () => {
     const game = createRealGame();
 
-    // Test specifically with Wei Chen who has nodes with flags (backstory nodes)
+    // Wei Chen's backstory nodes set flags
     const npcId = 'chen_barnards';
 
     fc.assert(
       fc.property(fc.integer({ min: 30, max: 100 }), (reputation) => {
-        // Set up NPC state with high reputation to access backstory
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
-        npcState.flags = []; // Clear existing flags
+        npcState.flags = [];
 
-        // Show initial dialogue
         const initialDialogue = showDialogue(npcId, 'greeting', game);
 
-        // Find the backstory choice
         const backstoryChoice = initialDialogue.choices.find((choice) =>
           choice.text.includes('Tell me about yourself')
         );
 
         if (!backstoryChoice) {
-          return true; // Skip if backstory choice not available
+          return true;
         }
 
-        // Select the backstory choice
         const backstoryDialogue = selectChoice(
           npcId,
           backstoryChoice.index,
@@ -104,11 +88,9 @@ describe('Dialogue Flag Setting Timing Properties', () => {
 
         expect(backstoryDialogue).toBeDefined();
 
-        // Check that the backstory flag was set
         const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
         expect(currentFlags).toContain('chen_backstory_1');
 
-        // Continue to backstory_2 if available
         const continueChoice = backstoryDialogue.choices.find(
           (choice) => choice.next === 'backstory_2'
         );
@@ -121,7 +103,6 @@ describe('Dialogue Flag Setting Timing Properties', () => {
           ).display;
 
           if (backstory2Dialogue) {
-            // Check that the second backstory flag was set
             const updatedFlags = game.npcManager.ensureNPCState(npcId).flags;
             expect(updatedFlags).toContain('chen_backstory_2');
           }
@@ -136,21 +117,17 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   it('should not duplicate flags when the same node is visited multiple times', () => {
     const game = createRealGame();
 
-    // Test with Wei Chen backstory nodes
     const npcId = 'chen_barnards';
 
     fc.assert(
       fc.property(fc.integer({ min: 30, max: 100 }), (reputation) => {
-        // Set up NPC state with high reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
-        npcState.flags = []; // Clear existing flags
+        npcState.flags = [];
 
-        // Visit backstory node multiple times
         for (let i = 0; i < 3; i++) {
           showDialogue(npcId, 'backstory', game);
 
-          // Check that flag is present but not duplicated
           const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
           const flagCount = currentFlags.filter(
             (flag) => flag === 'chen_backstory_1'
@@ -168,20 +145,16 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   it('should preserve existing flags when setting new ones', () => {
     const game = createRealGame();
 
-    // Test with Wei Chen
     const npcId = 'chen_barnards';
 
     fc.assert(
       fc.property(fc.integer({ min: 30, max: 100 }), (reputation) => {
-        // Set up NPC state with high reputation and some existing flags
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
-        npcState.flags = ['existing_flag_1', 'existing_flag_2']; // Pre-existing flags
+        npcState.flags = ['existing_flag_1', 'existing_flag_2'];
 
-        // Show a dialogue node that sets flags
         showDialogue(npcId, 'backstory', game);
 
-        // Check that both existing and new flags are present
         const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
         expect(currentFlags).toContain('existing_flag_1');

@@ -44,7 +44,7 @@ describe('PanelContainer Escape key', () => {
   });
 
   it('leaves Escape to an open aria-modal dialog without a modal overlay', () => {
-    // e.g. the Upgrades purchase confirmation
+    // e.g. the dev panel preview
     const onClose = vi.fn();
     render(
       <>
@@ -103,7 +103,6 @@ describe('PanelContainer Escape key', () => {
         <PanelContainer activePanel={EMPTY_PANEL} onClose={onClose} />
       </>
     );
-    // Focus stays on the menu button after clicking it to open the panel
     getByText('Trade').focus();
 
     fireEvent.keyDown(document.activeElement, { key: 'Escape' });

@@ -11,8 +11,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Pins every rejection path of validateStateStructure, so a rework of how
  * the validator reports which check failed cannot drop or loosen one.
- *
- * Feature: save-load
  */
 
 function validSave() {

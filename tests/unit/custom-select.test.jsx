@@ -89,9 +89,8 @@ describe('CustomSelect', () => {
     );
     fireEvent.click(screen.getByText('-- Select --'));
     fireEvent.click(screen.getByText('Sol'));
-    // Dropdown should be closed; options should no longer be in the list
     const solElements = screen.queryAllByText('Sol');
-    // Only the trigger text should remain (if value was updated by parent)
+    // Only the trigger may still show it
     expect(solElements.length).toBeLessThanOrEqual(1);
   });
 
@@ -228,7 +227,8 @@ describe('CustomSelect', () => {
       ]);
     });
 
-    // A keyboard types ' where French text has ’, and players skip accents
+    // A keyboard types ' where French text has a curly apostrophe, and players
+    // skip accents
     it.each([
       ["l'éridan", ['Omicron² de l’Éridan']],
       ['l’eridan', ['Omicron² de l’Éridan']],

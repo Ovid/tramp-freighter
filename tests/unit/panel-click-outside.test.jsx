@@ -8,7 +8,6 @@ import {
 } from '../../src/context/NotificationContext.jsx';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 
-// Test harness component that uses the hook
 function TestPanel({ onClose, enabled = true }) {
   const ref = useRef(null);
   useClickOutside(ref, onClose, enabled);
@@ -165,7 +164,8 @@ describe('useClickOutside hook', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  // A held Escape that closed a dialog must not go on to undock
+  // A held Escape that closed a dialog must not go on to close the panel under
+  // it
   it('ignores a held Escape repeating', () => {
     const onClose = vi.fn();
     render(
@@ -192,7 +192,7 @@ describe('useClickOutside hook', () => {
   });
 
   it('does not call onClose on Escape when an aria-modal dialog is open', () => {
-    // e.g. the Upgrades purchase confirmation, which has no modal overlay
+    // e.g. the dev panel preview, which has no modal overlay
     const onClose = vi.fn();
     const { getByTestId } = render(
       <div>
@@ -248,10 +248,8 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // Regression: issue #49 — pressing Proceed on the Jump Warning while docked
-  // undocked the player on mousedown, unmounting the dialog before click fired.
-  // The jump warning now sits in a modal overlay; this covers the aria-modal
-  // dialogs that still have no overlay (encounter panels, dev panel preview).
+  // Closing the dev panel on mousedown would unmount its preview before the
+  // button's click fires, and the preview has no modal overlay to stop it.
   it('does not call onClose when mousedown fires inside an aria-modal dialog', () => {
     const onClose = vi.fn();
     render(
@@ -273,7 +271,7 @@ describe('useClickOutside and notification toasts', () => {
     cleanup();
   });
 
-  // Dismissing a "Save failed" toast while docked closed the whole station
+  // Dismissing a toast must not close the panel it floats over
   function ShowError() {
     const ctx = useNotificationContext();
     return (

@@ -69,9 +69,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Feature: open encounter, Decisions 1 and 6 (reload returns to the screen, no toast)
- */
 const PIRATE = {
   type: 'pirate',
   encounter: {

@@ -2,9 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Feature: open encounter, Decision 2 (at most one open; no jump while open)
- */
 describe('jump while an encounter is open', () => {
   it('is refused and changes nothing', async () => {
     const game = createRealGame({ seed: 'jump-refusal' });

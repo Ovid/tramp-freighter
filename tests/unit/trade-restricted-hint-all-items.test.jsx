@@ -6,9 +6,8 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Verifies that the restricted hint (explanation text) appears only once
- * (on the first restricted item) to avoid spamming the UI when multiple
- * goods are restricted in the same zone.
+ * The hint shows only on the first restricted good, so it isn't repeated down
+ * the list.
  */
 describe('TradePanel restricted hint on all items', () => {
   afterEach(() => {
@@ -25,11 +24,9 @@ describe('TradePanel restricted hint on all items', () => {
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
 
-    // Sol has 2 restricted goods — both get RESTRICTED badges
     const badges = screen.getAllByText('RESTRICTED');
     expect(badges.length).toBe(2);
 
-    // Only the first restricted item shows the dismiss hint
     const dismissButtons = screen.getAllByText('Got it');
     expect(dismissButtons.length).toBe(1);
   });

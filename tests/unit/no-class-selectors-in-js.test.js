@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 // ponytail: only string literals; a selector held in a constant slips past
 const CALL =
   /\b(?:querySelector|querySelectorAll|closest|matches)\(\s*(['"`])((?:(?!\1)[\s\S])*)\1/g;
-// Takes a bare class name, so any call is a class lookup
 const BY_CLASS = /\bgetElementsByClassName\(\s*(['"`]?)([^)'"`]*)\1/g;
 
 /** @param {string} source */

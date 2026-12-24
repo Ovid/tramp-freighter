@@ -1,8 +1,6 @@
 /**
  * @fileoverview The dialog where a new game's ship gets its name. It suggests
  * names, and sanitizes what the player types.
- *
- * React Migration Spec: Requirements 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 48.7
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -19,11 +17,10 @@ import modalStyles from '@components/styles/modal.module.css';
 import styles from './ShipNamingDialog.module.css';
 
 /**
- * ShipNamingDialog component that allows the player to name their ship.
- *
- * @param {Object} props - Component props
- * @param {(sanitizedName: string) => void} props.onSubmit - Callback when ship name is submitted
- * @returns {JSX.Element} Ship naming dialog component
+ * @param {Object} props
+ * @param {(sanitizedName: string) => void} props.onSubmit - Given
+ *   SHIP_CONFIG.DEFAULT_NAME when the player enters no name
+ * @returns {JSX.Element}
  */
 export function ShipNamingDialog({ onSubmit }) {
   const t = useT();
@@ -31,8 +28,8 @@ export function ShipNamingDialog({ onSubmit }) {
   const dialogRef = useRef(null);
   const contentRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(dialogRef);
-  // On a small screen, focusing the name field scrolled past the story.
-  // After the trap, which focuses it again.
+  // Focusing the name field scrolls a small screen past the story. This must
+  // run after the trap, which focuses the field again.
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, []);

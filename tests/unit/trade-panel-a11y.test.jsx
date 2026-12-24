@@ -20,18 +20,15 @@ describe('TradePanel accessibility', () => {
     render(<TradePanel onClose={() => {}} />);
 
     const toggleButton = screen.getByRole('button', { name: /show|hide/i });
-    // Initially not collapsed, so aria-expanded should be true
     expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
     expect(toggleButton).toHaveAttribute(
       'aria-controls',
       'hidden-cargo-content'
     );
 
-    // Click to collapse
     fireEvent.click(toggleButton);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
 
-    // Click again to expand
     fireEvent.click(toggleButton);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
   });

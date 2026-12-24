@@ -1,24 +1,23 @@
 /**
- * @fileoverview Starmap rendering configuration: colors, sizes, textures and
- * animation timing. Only the engine, the star utilities and the UI that draws
- * the map read these; game rules live in constants/.
+ * @fileoverview Rendering configuration for the star map, the jump animation,
+ * and the code viewer's sphere; game rules live in constants/.
  */
 
 /**
- * Spectral class color mapping for star visualization
- * Colors represent actual stellar temperatures (blue = hot, red = cool)
+ * The background starfield's colors, by spectral class; the map's own stars use
+ * STAR_SEQUENCE.
  */
 export const SPECTRAL_COLORS = {
-  O: 0x9bb0ff, // Blue (hottest)
-  B: 0xaabfff, // Blue-white
-  A: 0xcad7ff, // White
-  F: 0xf8f7ff, // Yellow-white
-  G: 0xfff4ea, // Yellow (like Sol)
-  K: 0xffd2a1, // Orange
-  M: 0xffcc6f, // Red-orange (coolest)
-  L: 0xff6b6b, // Brown dwarf (red)
-  T: 0xcc5555, // Brown dwarf (darker red)
-  D: 0xffffff, // White dwarf (white)
+  O: 0x9bb0ff, // Hottest
+  B: 0xaabfff,
+  A: 0xcad7ff,
+  F: 0xf8f7ff,
+  G: 0xfff4ea, // Sol's class
+  K: 0xffd2a1,
+  M: 0xffcc6f, // Coolest that is not a brown dwarf
+  L: 0xff6b6b, // Brown dwarf
+  T: 0xcc5555, // Brown dwarf
+  D: 0xffffff, // White dwarf
 };
 
 export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
@@ -28,9 +27,9 @@ export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
  * entry is subclass 0 of its class; a subclass is mixed from its own class and
  * the next, so an M8 is redder and smaller than an M1.
  *
- * Radius is relative to Sol. The order is true to life but the range is
- * squeezed: at true scale an M9 would be a tenth of Sol, and too small to see.
- * Colours are stronger than the eye would see, or most stars would look alike.
+ * Radius is relative to Sol, in true order but a squeezed range: at true scale
+ * an M9 would be a tenth of Sol, and too small to see. Colours are stronger than
+ * the eye would see, or most stars would look alike.
  * @type {ReadonlyArray<{cls: string, color: number, radius: number}>}
  */
 export const STAR_SEQUENCE = Object.freeze([
@@ -69,17 +68,11 @@ export const STAR_VISUALS_FALLBACK = Object.freeze({
   spikes: false,
 });
 
-/**
- * Visual configuration for starmap rendering
- *
- * Centralized visual constants ensure consistent appearance across the starmap.
- * Connection colors provide player feedback for jump feasibility.
- */
 export const VISUAL_CONFIG = {
-  starSize: 40,
+  starSize: 40, // map units, glow included, for a star of Sol's radius
   // Star colours are multiplied by this, so the middle of the glow burns out as
-  // in a photograph: to near white on a hot star, and to a paler version of its
-  // own colour on a cool one. The full colour shows in the halo
+  // in a photograph, near white on a hot star and paler on a cool one, and the
+  // full colour shows in the halo
   starGlowGain: 1.6,
   pulseAmplitude: 0.15,
   pulseSpeed: 2.0,
@@ -91,18 +84,16 @@ export const VISUAL_CONFIG = {
   sceneBackground: 0x0a0e0b,
   ambientLightColor: 0x404040,
   directionalLightColor: 0xffffff,
-  // Selection ring animation parameters
-  selectionRingScaleAmplitude: 0.08, // Scale variation for pulse effect (8%)
-  selectionRingBaseOpacity: 0.75, // Base opacity for selection ring
-  selectionRingOpacityAmplitude: 0.25, // Opacity variation for scanning effect
-  selectionRingOpacityFrequency: 1.5, // Frequency multiplier for opacity pulse
-  selectionRingRotationSpeed: 0.2, // Rotation speed in radians per second
-  // Current system indicator animation parameters
-  currentSystemScaleAmplitude: 0.1, // Scale variation for pulse effect (10%)
-  currentSystemScaleFrequency: 0.8, // Frequency multiplier for scale pulse
-  currentSystemBaseOpacity: 0.7, // Base opacity for current system indicator
-  currentSystemOpacityAmplitude: 0.3, // Opacity variation for pulse effect
-  currentSystemRotationSpeed: 0.15, // Rotation speed in radians per second (opposite direction)
+  selectionRingScaleAmplitude: 0.08,
+  selectionRingBaseOpacity: 0.75,
+  selectionRingOpacityAmplitude: 0.25,
+  selectionRingOpacityFrequency: 1.5, // multiple of selectionRingPulseSpeed
+  selectionRingRotationSpeed: 0.2, // radians per second
+  currentSystemScaleAmplitude: 0.1,
+  currentSystemScaleFrequency: 0.8, // multiple of selectionRingPulseSpeed
+  currentSystemBaseOpacity: 0.7,
+  currentSystemOpacityAmplitude: 0.3,
+  currentSystemRotationSpeed: 0.15, // radians per second, against the selection ring
   connectionColors: {
     default: 0x00ccff,
     sufficient: 0x00ff00,
@@ -114,9 +105,8 @@ export const VISUAL_CONFIG = {
     active: 0.8,
   },
   // Chosen to stay apart from each other and from the fuel colours for
-  // red-green colour-blind players too, both as labels at full opacity and as
-  // see-through lanes; region-tint.test.js measures it. Labels fade with
-  // distance, and no palette stays apart at LABEL_CONFIG.minOpacity.
+  // red-green colour-blind players too, as labels at full opacity and as
+  // see-through lanes; no palette stays apart at LABEL_CONFIG.minOpacity
   /** @type {Readonly<Partial<Record<import('@game/state/game-state').RegionId, number>>>} */
   regionTints: {
     sol_sphere: 0x80b1f8,
@@ -124,31 +114,26 @@ export const VISUAL_CONFIG = {
     sirius_compact: 0x9d68fb,
     eridani_federation: 0xcd784b,
   },
-  // Regions view: lanes between regions, or touching a star with no tint
+  // For lanes between regions, or touching a star with no tint
   regionNeutralLane: { color: 0x8a8676, opacity: 0.45 },
-  // Scene atmosphere
   fogDensity: 0.0003,
   ambientLightIntensity: 1.5,
   directionalLightIntensity: 0.8,
-  // Camera controls
   dampingFactor: 0.05,
   zoomSpeed: 1.5,
   autoRotationDefaultSpeed: 3, // degrees per second
-  autoRotationMaxSpeed: 12, // degrees per second (old 0.2°/frame at 60Hz)
+  autoRotationMaxSpeed: 12, // degrees per second
   autoRotationStep: 0.5,
-  keyboardRotationStep: 5, // Degrees per key press for camera orbit
-  keyboardPolarMargin: 0.1, // Radians kept from each pole so the camera never flips
-  // Initial camera position (slightly closer view for better label visibility)
-  initialCameraDistance: 700, // Distance from origin (0,0,0) - equivalent to ~2 zoom clicks from default
+  keyboardRotationStep: 5, // degrees per key press
+  keyboardPolarMargin: 0.1, // radians kept from each pole so the camera never flips
+  initialCameraDistance: 700, // from the origin; close enough to read the labels
   cameraFov: 60, // degrees
   cameraNear: 1,
   cameraFar: 10000, // beyond the starfield shell, so nothing clips
   zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
   zoomMinStep: 10, // but never less than this, so close-in zoom still moves
-  // Sector boundary
   sectorBoundaryRadius: 300,
   sectorBoundarySegments: 32,
-  // Background starfield
   starfieldCount: 1200,
   starfieldMinRadius: 700,
   starfieldMaxRadius: 1400,
@@ -168,16 +153,14 @@ export const VISUAL_CONFIG = {
 };
 
 /**
- * Label configuration for star system names
- *
- * Labels are a fixed size on screen (STARMAP_CONFIG.LABEL_HEIGHT_PX); distance
- * only fades them, which gives depth without cluttering the view.
+ * Star names. A label is a fixed size on screen (STARMAP_CONFIG.LABEL_HEIGHT_PX);
+ * distance only fades it, which gives depth without cluttering the view.
  */
 export const LABEL_CONFIG = {
-  maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
+  maxFontSize: 18, // canvas font size, not screen size
   fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-  // Text and its glow. White, because the material colour multiplies it: a
-  // cream text would shift every region tint
+  // White, because the material colour multiplies it: a cream text would shift
+  // every region tint
   color: '#ffffff',
   // Keeps a name readable over a bright star. Black, so region tints don't
   // colour it
@@ -187,8 +170,8 @@ export const LABEL_CONFIG = {
   untinted: 0xece5d3, // material colour of a label with no region tint
   maxOpacity: 1.0,
   minOpacity: 0.15,
-  // The fade band spans the overview (initialCameraDistance ± the ~280-unit
-  // star sphere), so front labels read bright and back labels recede
+  // The fade band covers most of the overview (initialCameraDistance +/- the star sphere's
+  // radius), so front labels read bright and back labels recede
   nearDistance: 450,
   farDistance: 950,
   // A name going out clears faster than its rival comes in, so the two are
@@ -202,14 +185,12 @@ export const LABEL_CONFIG = {
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
   anchorCenterX: 0.5, // sprite.center.x: centered over its star
   lineHeight: 1.4, // canvas text height as a multiple of font size
-  paddingX: 20, // canvas px around the text, so the glow isn't clipped
+  paddingX: 20, // canvas px around the text, so the outline isn't clipped
   paddingY: 10,
   glowBlur: 0,
 };
 
-/**
- * Canvas textures drawn once at scene setup, in canvas px.
- */
+/** Canvas textures drawn once at scene setup, in canvas px. */
 export const STAR_TEXTURE_CONFIG = {
   size: 128,
   // Radial glow from the center out. Brightness lives in RGB, not alpha,
@@ -257,10 +238,8 @@ export const RETICLE_TEXTURE_CONFIG = {
 };
 
 /**
- * Star map screen-space configuration.
- *
- * Sizes are CSS pixels so labels, reticles and click targets look the same
- * on every screen. starmap-math.js converts px to sprite scale.
+ * Sizes on the star map in CSS pixels, so labels, reticles, and click targets
+ * look the same on every screen. starmap-math.js converts them to sprite scale.
  */
 export const STARMAP_CONFIG = Object.freeze({
   CLICK_DRAG_THRESHOLD_PX: 5,
@@ -270,7 +249,7 @@ export const STARMAP_CONFIG = Object.freeze({
   MIN_PICK_RADIUS_PX: 12,
   MIN_PICK_RADIUS_TOUCH_PX: 22,
   LABEL_HEIGHT_PX: 28,
-  // Label sprites carry transparent padding and glow around the text; overlap
+  // Label sprites carry transparent padding around the text; overlap
   // there shouldn't hide a label, so the declutter box is inset this much
   LABEL_DECLUTTER_INSET_PX: 6,
   // A hidden label returns only once it is this far clear of shown ones;
@@ -286,45 +265,36 @@ export const STARMAP_CONFIG = Object.freeze({
   MAX_FRAME_DT_SEC: 0.1,
 });
 
-/**
- * Jump animation configuration
- *
- * Controls timing and visual properties for the jump animation sequence.
- * Durations are calibrated to provide excitement without tedium.
- */
 export const ANIMATION_CONFIG = {
-  // Zoom transition durations
-  ZOOM_DURATION: 1.0, // seconds - fixed duration for camera transitions
+  ZOOM_DURATION: 1.0, // seconds
 
-  // Travel duration range
-  MIN_TRAVEL_DURATION: 1.0, // seconds - minimum for short jumps to ensure visibility
-  MAX_TRAVEL_DURATION: 3.0, // seconds - maximum for long jumps to prevent tedium
+  MIN_TRAVEL_DURATION: 1.0, // seconds, so a short jump can still be seen
+  MAX_TRAVEL_DURATION: 3.0, // seconds, so a long jump isn't tedious
 
-  // Distance scaling for travel duration
-  MIN_DISTANCE: 0, // light years - minimum jump distance
-  MAX_DISTANCE: 20, // light years - anything longer also takes the maximum
+  // Light years; a jump between them takes a travel duration in proportion, and
+  // a longer one takes the maximum
+  MIN_DISTANCE: 0,
+  MAX_DISTANCE: 20,
 
-  // Camera positioning for side view
-  SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // Distance from midpoint as multiple of star separation
-  MIN_SIDE_VIEW_DISTANCE: 100, // Minimum camera distance to prevent clipping
+  SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // of star separation, from the midpoint
+  MIN_SIDE_VIEW_DISTANCE: 100, // keeps the camera back from a short lane
   // The most of the screen's width the lane may span. Only a screen narrower
   // than it is tall reaches this, and the camera backs off to keep to it.
   SIDE_VIEW_MAX_LANE_WIDTH: 0.7,
 
   // How far the camera swings round the lane toward the destination in flight,
   // so near stars slide past far ones
-  TRAVEL_DRIFT_ANGLE: 0.14, // radians, about 8 degrees
+  TRAVEL_DRIFT_ANGLE: 0.14, // radians
 
-  // Floating-point comparison epsilon
-  VECTOR_EPSILON: 0.0001, // Threshold for detecting parallel vectors in cross product
+  // A cross product with a smaller squared length means parallel vectors
+  VECTOR_EPSILON: 0.0001,
 
-  // Encounter reveal timing during jump animation
-  ENCOUNTER_REVEAL_PROGRESS: 0.75, // fraction of ship travel before encounter panel appears
+  ENCOUNTER_REVEAL_PROGRESS: 0.75, // share of the travel before an encounter shows
 };
 
 /**
  * What a jump draws along the lane: the ship, its trail, the lit wormhole, the
- * flash as it leaves and the ring as it arrives. Sizes are map units seen from
+ * flash as it leaves, and the ring as it arrives. Sizes are map units seen from
  * REFERENCE_DISTANCE; a wider view scales them up, so a long jump's ship looks
  * no smaller than a short one's. Lengths are fractions of the lane.
  */
@@ -341,10 +311,11 @@ export const JUMP_EFFECTS_CONFIG = {
   TRAIL_HALF_WIDTH: 1,
   TRAIL_COLOR: 0xffb454,
 
-  // Cool against the ship's amber, and unlike any lane colour
   LANE_AHEAD_LENGTH: 0.25,
   LANE_BEHIND_LENGTH: 0.6,
   LANE_LIGHT_HALF_WIDTH: 0.9,
+  // Cool against the ship's amber, and unlike the fuel colours of the lane
+  // under it
   LANE_LIGHT_COLOR: 0xa9d4ff,
 
   // Shorter than the shortest travel (ANIMATION_CONFIG.MIN_TRAVEL_DURATION)
@@ -375,18 +346,21 @@ export const JUMP_EFFECTS_CONFIG = {
  */
 export const MATRIX_CONFIG = {
   radius: 280,
-  goldenRoot: 5, // the golden ratio is (1 + √5) / 2
-  // Stars of regions that aren't open shrink toward the centre by this much
+  goldenRoot: 5, // the golden ratio is (1 + sqrt(5)) / 2
+  // While a region is open, the other regions' stars shrink toward the centre
+  // to this share of the radius
   recededRadius: 0.45,
   // A file of this many lines is drawn as large as Sol is on the star map;
   // others by the square root, so area follows length
   linesOfSunSize: 500,
-  minStarRadius: 0.15, // about 11 lines, which is shorter than any file here
+  minStarRadius: 0.15, // a length shorter than any file here
   maxStarRadius: 1.8,
   // Glow included. Smaller than the star map's, which on a phone would draw
   // most files at one size, and size is how a star shows a file's length.
   minStarSizePx: 5,
   dimmed: 0.22, // brightness of a star that isn't part of the current level
+  // By region id from scripts/code-map-regions.js; a region missing here gets
+  // VISUAL_CONFIG.defaultStarColor
   /** @type {Record<string, number>} */
   regionColors: {
     encounters: 0xff6a4a,
@@ -416,7 +390,7 @@ export const MATRIX_CONFIG = {
     maxSize: 20, // and on the thickest
     fileSize: 13,
     spacing: 0.72, // from one glyph to the next, as a share of its height
-    // Glyphs are drawn once onto a square sheet
+    // The sheet the glyphs are drawn on once is square
     sheetColumns: 8,
     cellPx: 64,
     fontPx: 46,
@@ -425,7 +399,7 @@ export const MATRIX_CONFIG = {
     // don't pulse together
     stagger: 105,
   },
-  ringSizePx: 144, // wider than the glow of the largest star
+  ringSizePx: 144, // wide enough to clear the core of the largest star
   ringColor: 0xe9a23b,
   ringSeconds: 4,
   travelSeconds: 1.2, // from one level to the next
@@ -433,7 +407,7 @@ export const MATRIX_CONFIG = {
   turnDegPerSec: 2,
   minDistance: 120,
   maxDistance: 1600,
-  fitMargin: 1.2, // room kept around the sphere, as a multiple of its radius
+  fitMargin: 1.2, // the radius the view fits, as a multiple of the sphere's
   // More pixels than this cost frames and can't be seen
   maxPixelRatio: 2,
   rain: {

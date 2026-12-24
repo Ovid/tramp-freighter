@@ -1,10 +1,3 @@
-/**
- * Unit tests for InspectionManager edge cases and error paths
- *
- * Property-based coverage exists in tests/property/inspection-outcomes.property.test.js.
- * These unit tests focus on specific edge cases, error paths, and danger flag tracking.
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, outcomeText } from '../test-utils.js';
 import { INSPECTION_CONFIG } from '@game/constants/danger.js';
@@ -14,12 +7,11 @@ import {
 } from '../../src/game/utils/seeded-random.js';
 
 /**
- * Compute the seeded RNG value that the inspection manager will produce
- * for a given game state, matching the internal implementation.
+ * Returns the roll the inspection manager will make in a game with no seed.
  *
- * @param {number} daysElapsed - Current days elapsed
- * @param {number} currentSystem - Current system ID
- * @returns {number} The seeded RNG value (0-1)
+ * @param {number} daysElapsed
+ * @param {number} currentSystem
+ * @returns {number}
  */
 function computeInspectionRng(daysElapsed, currentSystem) {
   const seed = buildEncounterSeed(daysElapsed, currentSystem, 'inspection');
@@ -27,9 +19,8 @@ function computeInspectionRng(daysElapsed, currentSystem) {
 }
 
 /**
- * Search up to 1000 days for a daysElapsed value whose seeded RNG satisfies
- * the given predicate.  Throws if no match is found so tests fail explicitly
- * rather than silently using an invalid day.
+ * Returns the first day whose inspection roll satisfies `predicate`. Throws if
+ * no day in the search range does, so a test never runs on the wrong roll.
  */
 function findDayForRng(systemId, predicate) {
   for (let d = 0; d < 1000; d++) {
@@ -109,7 +100,7 @@ describe('InspectionManager', () => {
 
     it('returns success: false when goods are fined and confiscated', () => {
       const state = gsm.state;
-      // System 0 (Sol) is safe zone; 'electronics' is restricted in safe zones
+      // Electronics are restricted in safe zones, such as Sol's
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
@@ -120,7 +111,7 @@ describe('InspectionManager', () => {
 
     it('charges no fine when no restricted goods and no hidden cargo', () => {
       const state = gsm.state;
-      // 'water' is not restricted in any zone
+      // Water is not restricted in any zone
       state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 50 }];
       state.ship.hiddenCargo = [];
 
@@ -133,8 +124,8 @@ describe('InspectionManager', () => {
 
     it('charges RESTRICTED_FINE when restricted goods present', () => {
       const state = gsm.state;
-      // System 0 (Sol) is safe zone + core system
-      // 'electronics' is restricted in safe zones, 'parts' in core systems
+      // Sol is both a safe zone, which restricts electronics, and a core system,
+      // which restricts parts
       state.ship.cargo = [{ good: 'electronics', qty: 2, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
@@ -185,8 +176,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      // System 0 (Sol) is a core system with multiplier 2.0
-      // discoveryChance = 0.1 * 2.0 = 0.2
+      // Sol's core multiplier makes the discovery chance 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
@@ -209,7 +199,6 @@ describe('InspectionManager', () => {
       const state = gsm.state;
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
-      // Sol's core multiplier makes the discovery chance 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
@@ -227,8 +216,6 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      // System 0 (Sol) is a core system with multiplier 2.0
-      // discoveryChance = 0.1 * 2.0 = 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng >= 0.2);
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
@@ -252,7 +239,6 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      // Find a daysElapsed where hidden cargo is discovered at Sol (core, multiplier 2.0)
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
@@ -271,17 +257,14 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      // Core multiplier is 2.0, so discoveryChance = 0.1 * 2.0 = 0.2
-      // Find daysElapsed where RNG is between 0.15 (safe multiplier threshold) and 0.2 (core threshold)
-      // This proves core multiplier (2.0) is used instead of safe (1.5)
+      // A roll the core multiplier's chance catches and the safe zone's, 0.15,
+      // would miss
       state.player.daysElapsed = findDayForRng(
         0,
         (rng) => rng >= 0.15 && rng < 0.2
       );
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
-      // With core multiplier (2.0): discoveryChance = 0.2, rng < 0.2 => discovered
-      // With safe multiplier (1.5): discoveryChance = 0.15, rng >= 0.15 => not discovered
       expect(outcome.costs.hiddenCargoConfiscated).toBe(true);
     });
 
@@ -291,7 +274,6 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      // Find daysElapsed where hidden cargo is discovered at system 1
       state.player.daysElapsed = findDayForRng(1, (rng) => rng < 0.2);
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
@@ -426,7 +408,6 @@ describe('InspectionManager', () => {
     it('always penalizes authority rep by -10', () => {
       const state = gsm.state;
 
-      // Test with a successful bribe
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
         (rng) => rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE
@@ -436,7 +417,6 @@ describe('InspectionManager', () => {
         INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY
       );
 
-      // Test with a failed bribe
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE

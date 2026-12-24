@@ -30,14 +30,13 @@ import styles from './CargoStoragePicker.module.css';
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 
 /**
- * Lets the player choose which cargo to store with, or retrieve from, an NPC.
  * Only collects selections: DialoguePanel passes them to the dialogue engine,
  * which runs the store or retrieve.
  *
  * @param {Object} props
  * @param {'store'|'retrieve'} props.mode
  * @param {string} props.npcId
- * @param {string} props.npcName - Display name from npc-data
+ * @param {string} props.npcName
  * @param {(selections: { stackIndex: number, qty: number }[]) => void} props.onConfirm
  * @param {() => void} props.onCancel
  */

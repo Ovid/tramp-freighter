@@ -1,7 +1,6 @@
 /**
- * @fileoverview Shared modal looks. Zero specificity (:where) so a component's
- * own module always overrides them: Vite emits a composes: dependency after
- * the module that composes it, so source order can't be relied on.
+ * @fileoverview Shared modal looks, wrapped in :where() for the reason
+ * panel.module.css gives.
  */
 
 :where(.modal-overlay) {
@@ -107,7 +106,7 @@
   outline-offset: 2px;
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   :where(.modal-dialog) {
     padding: 16px;

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Spanish messages for the app shell, hooks, narrative and
+ * @fileoverview Spanish messages for the app shell, hooks, narrative, and
  * dialogue chrome.
  */
 
@@ -54,5 +54,7 @@ const ES = {
     'Carga oculta descubierta y confiscada',
   'app.encounterOutcome.jobFailed':
     'Trabajo fallido, su carga se perdió: {job}',
+  'app.encounterOutcome.jobKidnapped':
+    'Trabajo fallido, los piratas se llevaron al pasajero: {job}',
 };
 export default ES;

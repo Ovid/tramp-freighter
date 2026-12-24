@@ -3,16 +3,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BaseManager } from '../../src/game/state/managers/base-manager.js';
 import { setDevMode } from '../test-utils.js';
 
-// ── SeededRandom: direct import (no mocking needed) ──
 import {
   SeededRandom,
   buildEncounterSeed,
   pickRandomFrom,
 } from '../../src/game/utils/seeded-random.js';
-
-// ────────────────────────────────────────────────────────
-// BaseManager gap coverage
-// ────────────────────────────────────────────────────────
 
 describe('BaseManager log/warn gap coverage', () => {
   let spyLog;
@@ -27,8 +22,6 @@ describe('BaseManager log/warn gap coverage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // ── log() ──
 
   describe('log()', () => {
     it('calls console.log with class name prefix when DEV_MODE is true', async () => {
@@ -53,8 +46,6 @@ describe('BaseManager log/warn gap coverage', () => {
       expect(spyLog).not.toHaveBeenCalled();
     });
   });
-
-  // ── warn() ──
 
   describe('warn()', () => {
     it('calls console.warn with class name prefix when DEV_MODE is true', async () => {
@@ -82,8 +73,6 @@ describe('BaseManager log/warn gap coverage', () => {
     });
   });
 
-  // ── Capabilities stored through subclass ──
-
   describe('capability storage through subclass', () => {
     class SubManager extends BaseManager {}
 
@@ -95,15 +84,7 @@ describe('BaseManager log/warn gap coverage', () => {
   });
 });
 
-// ────────────────────────────────────────────────────────
-// SeededRandom gap coverage
-// ────────────────────────────────────────────────────────
-
 describe('SeededRandom gap coverage', () => {
-  // These tests exercise nextInt, nextFloat, and pickRandom through fresh
-  // SeededRandom instances to ensure V8 coverage marks the method bodies
-  // as covered (lines 42-45, 52-55, 62-65).
-
   describe('nextInt method body (lines 42-45)', () => {
     it('returns deterministic integer for a given seed', () => {
       const rng = new SeededRandom('gap_nextInt');

@@ -4,9 +4,9 @@ import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
 /**
- * The notices for an arrival at a station. The gift gets its own notice, so
- * the money message stays short and Father Okonkwo's line has time to be
- * read.
+ * Returns the notices for an arrival at a station, each null when there is
+ * nothing to say. The gift gets its own notice, so the money message stays
+ * short and Father Okonkwo's line has time to be read.
  *
  * @param {import('@game/state/managers/navigation.js').Arrival|null} arrival
  * @returns {{fee: string|null, gift: string|null}}

@@ -10,7 +10,6 @@ import { saveGame, loadGame } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings and logs during tests
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -22,16 +21,12 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  // Clear localStorage before each test
   localStorage.clear();
 });
 
 /**
  * Feature: react-migration, Property 60: Ship name persists after submission
  * Validates: Requirements 48.7
- *
- * For any ship name submission, the game state should be updated and saved
- * with the new ship name. This ensures the ship name persists across sessions.
  */
 describe('Property: Ship name persists after submission', () => {
   it('should update game state with submitted ship name', () => {
@@ -49,11 +44,10 @@ describe('Property: Ship name persists after submission', () => {
           const wrapper = createWrapper(game);
 
           const onSubmit = (name) => {
-            // Simulate what App.jsx should do: update game state
+            // Stands in for App.jsx
             game.updateShipName(name);
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -61,20 +55,16 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the game state was updated with the sanitized name
           const expectedName = sanitizeShipName(shipNameInput);
           const actualName = game.getState().ship.name;
 
@@ -100,12 +90,10 @@ describe('Property: Ship name persists after submission', () => {
           const wrapper = createWrapper(game);
 
           const onSubmit = (name) => {
-            // Simulate what App.jsx should do: update game state and save
             game.updateShipName(name);
             saveGame(game.getState());
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -113,20 +101,16 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the ship name was saved to localStorage
           const savedState = loadGame();
           expect(savedState).toBeTruthy();
 
@@ -155,12 +139,10 @@ describe('Property: Ship name persists after submission', () => {
           const wrapper = createWrapper(game);
 
           const onSubmit = (name) => {
-            // Simulate what App.jsx should do: update game state and save
             game.updateShipName(name);
             saveGame(game.getState());
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -168,17 +150,13 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Press Enter key
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          // Verify the ship name was saved to localStorage
           const savedState = loadGame();
           expect(savedState).toBeTruthy();
 
@@ -205,12 +183,10 @@ describe('Property: Ship name persists after submission', () => {
           const wrapper = createWrapper(game);
 
           const onSubmit = (name) => {
-            // Simulate what App.jsx should do: update game state and save
             game.updateShipName(name);
             saveGame(game.getState());
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -218,20 +194,16 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value to empty/whitespace
           fireEvent.change(input, { target: { value: emptyInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the default ship name was saved to localStorage
           const savedState = loadGame();
           expect(savedState).toBeTruthy();
 
@@ -249,7 +221,6 @@ describe('Property: Ship name persists after submission', () => {
     fc.assert(
       fc.property(
         fc.string({ minLength: 1, maxLength: 50 }).filter((s) => {
-          // Filter out strings that would become empty after sanitization
           const sanitized = sanitizeShipName(s);
           return sanitized.trim().length > 0;
         }),
@@ -257,7 +228,6 @@ describe('Property: Ship name persists after submission', () => {
           cleanup();
           localStorage.clear();
 
-          // Create first game state manager and set ship name
           const game1 = createRealGame();
 
           const wrapper1 = createWrapper(game1);
@@ -282,7 +252,6 @@ describe('Property: Ship name persists after submission', () => {
 
           cleanup();
 
-          // Create second game state manager and load saved game
           const game2 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
           const loadedState = game2.loadGame();
@@ -338,7 +307,6 @@ describe('Property: Ship name persists after submission', () => {
       const confirmButton = container.querySelector('.modal-confirm');
       fireEvent.click(confirmButton);
 
-      // Verify persistence
       const savedState = loadGame();
       const expectedName = expected || sanitizeShipName(input);
       expect(savedState.ship.name).toBe(expectedName);

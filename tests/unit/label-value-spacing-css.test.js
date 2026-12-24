@@ -9,15 +9,16 @@ function rule(file, selector) {
 }
 
 describe('labels keep their distance from their values', () => {
-  // "NPCs at Trusted or higher:" fills the row, and space-between alone left
-  // its value pressed against the colon.
+  // "NPCs at Trusted or higher:" fills the row, and space-between alone would
+  // leave its value pressed against the colon.
   it('epilogue stat rows have a gap', () => {
     expect(
       rule('src/features/endgame/Epilogue.module.css', '.stat-row')
     ).toMatch(/gap:\s*\S+;/);
   });
 
-  // As a shrinking flex item, "Authorities:" collapsed under its "+3" badge.
+  // XXX: .change-item wraps, so the badge moves to its own line before the label
+  // would shrink, and this rule prevents nothing
   it('outcome change labels do not shrink', () => {
     expect(
       rule('src/features/danger/OutcomePanel.module.css', '.change-label')

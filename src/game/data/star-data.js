@@ -1,11 +1,7 @@
 /**
- * @fileoverview The star catalog.
- *
- * Each star has: id, x/y/z coordinates, spectral type, wormhole count (wh),
- * station count (st), reachable flag (r). A companion star also has `primary`:
- * the id of the star its system is drawn at. Names live in the message catalog
- * (`star.<id>`, and `star.<id>.own` for a primary named for its group): see
- * starName/ownStarName.
+ * @fileoverview The star catalog; StarSystem in game-state.d.ts explains the
+ * fields. Names live in the message catalog (`star.<id>`, and `star.<id>.own`
+ * for a primary named for its group): see starName/ownStarName.
  */
 
 export const STAR_DATA = [

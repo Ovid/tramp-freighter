@@ -17,21 +17,20 @@ const rule = (selector) => {
 };
 
 describe('desktop HUD layout', () => {
-  // The camera settings gear sits 20px from the bottom-left and is 40px
-  // tall. A HUD allowed to reach 20px from the bottom grew over it once the
-  // Active Jobs list filled up.
+  // The camera settings gear sits 20px from the bottom-left and is 40px tall,
+  // so a HUD with a full Active Jobs list must stop short of it.
   it('stops above the camera settings gear', () => {
     expect(rule('.hud')).toMatch(/max-height:\s*calc\(100vh - 100px\)/);
   });
 
-  // "Distance from Sol:10.9 LY" ran together: the row spreads label and
-  // value apart but had nothing to keep them apart once they filled it.
+  // The row spreads label and value apart, but once they fill it nothing else
+  // keeps them from running together.
   it('keeps a gap between a row label and its value', () => {
     expect(rule(':where(.hud-row)')).toMatch(/gap:\s*\S+/);
   });
 
-  // The expanded HUD covers the phone screen; at 50% black the star labels
-  // and the camera toolbar showed through its text.
+  // The expanded HUD covers the phone screen, so the star labels and the
+  // camera toolbar would show through a translucent one.
   it('expanded mobile HUD is opaque', () => {
     expect(rule('.mobile-hud-expanded')).toMatch(
       /background-color:\s*var\(--bg-panel\)/

@@ -8,11 +8,14 @@ import { t } from '@i18n/index.js';
 
 /**
  * Every field set must hold for a variant to apply; null always applies.
+ * karmaAbove and karmaBelow leave out the value itself, but npcRep includes it.
  * @typedef {{npcRep?: [string, number], karmaAbove?: number, karmaBelow?: number, trustedNPCs?: number}} EpilogueCondition
  */
 /** @typedef {{condition: EpilogueCondition|null, textKey: import('@i18n/index.js').MessageKey, art?: string}} EpilogueVariant */
 
 /**
+ * A section shows its first variant that applies, so order them strictest first.
+ *
  * @type {{sections: Array<{id: string, variants: EpilogueVariant[]}>}}
  * @internal
  */
@@ -87,7 +90,8 @@ export const EPILOGUE_CONFIG = {
 };
 
 /**
- * The epilogue in the active language: call it again after a language switch.
+ * Returns the epilogue in the active language: call it again after a language
+ * switch. A section none of whose variants apply is left out.
  * @param {import('@game/state/game-state').GameState} gameState
  * @returns {Array<{id: string, text: string, art: string|undefined}>}
  */

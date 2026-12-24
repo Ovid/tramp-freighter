@@ -28,7 +28,6 @@ describe('Property: Wormhole Color Updates', () => {
   let consoleLogSpy;
 
   beforeEach(() => {
-    // Mock console.log to suppress output
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     scene = new THREE.Scene();
@@ -56,7 +55,6 @@ describe('Property: Wormhole Color Updates', () => {
   });
 
   afterEach(() => {
-    // Restore console.log
     consoleLogSpy.mockRestore();
   });
 
@@ -128,7 +126,6 @@ describe('Property: Wormhole Color Updates', () => {
 
         updateConnectionColors(mockGameCoordinator);
 
-        // All connections should have their colors updated
         wormholes.forEach((conn) => {
           expect(conn.line.material.color).toBeDefined();
           expect(conn.line.material.opacity).toBeGreaterThan(0);
@@ -153,7 +150,6 @@ describe('Property: Wormhole Color Updates', () => {
 
           updateConnectionColors(mockGameCoordinator);
 
-          // Connections from current system should have higher opacity
           const currentSystemConnections = wormholes.filter(
             (conn) =>
               conn.systemId1 === currentSystem ||
@@ -197,11 +193,9 @@ describe('Property: Wormhole Color Updates', () => {
 
           updateConnectionColors(mockGameCoordinator);
 
-          // Change system
           mockGameCoordinator.currentSystem = system2;
           updateConnectionColors(mockGameCoordinator);
 
-          // Should not throw and all connections should still be valid
           wormholes.forEach((conn) => {
             expect(conn.line.material.color).toBeDefined();
             expect(conn.line.material.opacity).toBeGreaterThan(0);

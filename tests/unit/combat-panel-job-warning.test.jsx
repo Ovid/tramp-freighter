@@ -96,8 +96,8 @@ describe('CombatPanel Dump Cargo job warning', () => {
 describe('CombatPanel Return Fire job warning', () => {
   afterEach(cleanup);
 
-  // A failed Return Fire takes the whole hold, so even a job one unit
-  // could not fail through Dump Cargo fails here
+  // A failed Return Fire takes the whole hold, so it fails even a one-unit job,
+  // which Dump Cargo would spare
   it('names the jobs a failed Return Fire would fail', () => {
     renderPanel({
       cargo: [

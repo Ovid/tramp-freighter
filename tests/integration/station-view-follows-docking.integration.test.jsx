@@ -11,8 +11,8 @@ import App from '@/App.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// The station is shown exactly while the game has the ship docked, whoever
-// docks or undocks it.
+// The station opens and closes with the game's own docked flag, whoever docks
+// or undocks the ship.
 
 async function startInOrbit(game) {
   render(

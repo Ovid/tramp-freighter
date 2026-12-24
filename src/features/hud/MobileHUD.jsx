@@ -26,7 +26,7 @@ import styles from './MobileHUD.module.css';
  * Returns the lowest resource, or the two lowest when both are below the
  * poor threshold. Fuel is ranked by units, the rest by percent.
  *
- * @param {number} fuel - Fuel in units
+ * @param {number} fuel
  * @param {import('@game/state/game-state').ShipCondition} condition
  * @returns {{ key: import('@i18n/index.js').MessageKey, value: number }[]}
  */
@@ -47,10 +47,13 @@ function getWorstResources(fuel, condition) {
 }
 
 /**
+ * Collapses itself before it calls `onDock` or `onSystemInfo`.
+ *
  * @param {Object} props
  * @param {() => void} props.onDock
  * @param {() => void} props.onSystemInfo
- * @param {boolean} props.panelActive
+ * @param {boolean} props.panelActive - Turning true collapses the HUD, which
+ *   can't be opened until this is false, and doesn't reopen by itself
  */
 export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const t = useT();
@@ -60,7 +63,6 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const condition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
 
-  // Opening a panel collapses the HUD; closing it leaves the HUD collapsed
   const [prevPanelActive, setPrevPanelActive] = useState(panelActive);
   if (panelActive !== prevPanelActive) {
     setPrevPanelActive(panelActive);

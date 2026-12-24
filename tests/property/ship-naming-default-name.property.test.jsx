@@ -7,7 +7,6 @@ import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -20,10 +19,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 58: Default ship name on empty input
  * Validates: Requirements 48.5
- *
- * For any empty ship name submission, the default ship name from SHIP_CONFIG
- * should be used. This ensures players always have a valid ship name even if
- * they don't provide one.
  */
 describe('Property: Default ship name on empty input', () => {
   it('should use default ship name when submitting empty string', () => {
@@ -46,13 +41,11 @@ describe('Property: Default ship name on empty input', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -60,20 +53,16 @@ describe('Property: Default ship name on empty input', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value to empty/whitespace
           fireEvent.change(input, { target: { value: emptyInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the submitted name is the default ship name
           expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
@@ -92,13 +81,11 @@ describe('Property: Default ship name on empty input', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -106,17 +93,13 @@ describe('Property: Default ship name on empty input', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value to empty/whitespace
           fireEvent.change(input, { target: { value: emptyInput } });
 
-          // Press Enter key
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          // Verify the submitted name is the default ship name
           expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
@@ -144,13 +127,11 @@ describe('Property: Default ship name on empty input', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -158,21 +139,16 @@ describe('Property: Default ship name on empty input', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value to HTML-only content
           fireEvent.change(input, { target: { value: htmlOnlyInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the submitted name is the default ship name
-          // (HTML tags are removed, leaving empty string, which defaults)
           expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
@@ -223,7 +199,6 @@ describe('Property: Default ship name on empty input', () => {
     fc.assert(
       fc.property(
         fc.string({ minLength: 1, maxLength: 50 }).filter((s) => {
-          // Filter out strings that would become empty after sanitization
           const sanitized = sanitizeShipName(s);
           return sanitized !== SHIP_CONFIG.DEFAULT_NAME;
         }),
@@ -234,13 +209,11 @@ describe('Property: Default ship name on empty input', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -248,25 +221,19 @@ describe('Property: Default ship name on empty input', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value to valid content
           fireEvent.change(input, { target: { value: validInput } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the submitted name is NOT the default
-          // The submitted name should be the sanitized input
           const expectedName = sanitizeShipName(validInput);
           expect(submittedName).toBe(expectedName);
 
-          // Verify it's not the default name (filter should have excluded those)
           expect(submittedName).not.toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),

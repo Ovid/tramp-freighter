@@ -102,7 +102,6 @@
   cursor: not-allowed;
 }
 
-/* Quick buttons for karma and faction rep */
 .dev-admin-quick-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -125,7 +124,6 @@
   background: rgba(100, 100, 255, 0.9);
 }
 
-/* Faction row styling */
 .dev-admin-faction-row {
   margin-bottom: 10px;
   padding-bottom: 8px;
@@ -138,7 +136,6 @@
   border-bottom: none;
 }
 
-/* NPC reputation row styling */
 .dev-admin-npc-label {
   font-size: var(--font-size-medium);
   margin-bottom: 6px;
@@ -153,7 +150,6 @@
   margin-left: 0;
 }
 
-/* List styling for quirks and upgrades */
 .dev-admin-list {
   margin-bottom: 10px;
   max-height: 120px;
@@ -200,7 +196,6 @@
   padding: 4px 8px;
 }
 
-/* Cargo display */
 .dev-admin-cargo-display {
   margin-bottom: 10px;
   max-height: 150px;
@@ -231,7 +226,6 @@
   border: 1px solid #a0a;
 }
 
-/* Checkbox styling */
 .dev-admin-checkbox {
   margin: 8px 0;
   font-size: var(--font-size-normal);
@@ -249,7 +243,6 @@
   height: 14px;
 }
 
-/* Action buttons */
 .dev-admin-action-btn {
   width: 100%;
   padding: 8px;
@@ -275,7 +268,6 @@
   background: rgba(200, 50, 50, 1);
 }
 
-/* Encounter trigger buttons */
 .dev-admin-encounter-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -302,7 +294,6 @@
   cursor: not-allowed;
 }
 
-/* Danger state display */
 .dev-admin-state-display {
   font-size: var(--font-size-normal);
 }
@@ -338,7 +329,6 @@
   color: var(--color-muted);
 }
 
-/* Warning banner */
 .dev-admin-warning {
   margin-top: 16px;
   padding: 8px;

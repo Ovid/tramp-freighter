@@ -4,13 +4,8 @@ import { DISTRESS_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
- * Property-Based Tests for Distress Call Outcomes
- *
  * Feature: danger-system, Property 11: Distress Call Outcomes
  * Validates: Requirements 7.7, 7.8, 7.9, 7.10
- *
- * Tests that distress call choices (respond, ignore, loot) produce valid outcomes
- * with correct resource costs, karma changes, and reputation effects.
  */
 describe('Distress Call Outcomes Property Tests', () => {
   let game;
@@ -19,33 +14,24 @@ describe('Distress Call Outcomes Property Tests', () => {
     game = createRealGame();
   });
 
-  /**
-   * Property 11: Distress Call Outcomes
-   *
-   * For any distress call choice, the outcomes should match: help costs 2 days,
-   * 15 fuel, 5% life support and rewards ₡500, +10 reputation, +1 karma;
-   * ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
-   */
   it('should produce valid distress call outcomes for all choices', () => {
     fc.assert(
       fc.property(
-        // Generate random distress call choices
+        // Every choice the game offers
         fc.constantFrom('respond', 'ignore', 'loot'),
         (choice) => {
-          // Create a simple distress call object (only used for method signature)
+          // resolveDistressCallEncounter reads only the choice
           const distressCall = {
             id: 'test_distress',
             type: 'civilian_distress',
             description: 'Test distress call',
           };
 
-          // Resolve the distress call choice using the current game state
           const outcome = game.distressManager.resolveDistressCallEncounter(
             distressCall,
             choice
           );
 
-          // Verify outcome structure is valid
           expect(outcome).toBeDefined();
           expect(outcome).toHaveProperty('success');
           expect(typeof outcome.success).toBe('boolean');
@@ -54,10 +40,8 @@ describe('Distress Call Outcomes Property Tests', () => {
           expect(outcome).toHaveProperty('descriptionKey');
           expect(typeof outcomeText(outcome)).toBe('string');
 
-          // Verify choice-specific outcome properties
           switch (choice) {
             case 'respond':
-              // Respond: 2 days, 15 fuel, 5% life support, +₡500, +10 civilian rep, +1 karma
               expect(outcome.success).toBe(true);
               expect(outcome.costs).toHaveProperty(
                 'days',
@@ -87,7 +71,6 @@ describe('Distress Call Outcomes Property Tests', () => {
               break;
 
             case 'ignore':
-              // Ignore: -1 karma
               expect(outcome.success).toBe(false);
               expect(outcome.rewards).toHaveProperty(
                 'karma',
@@ -96,7 +79,6 @@ describe('Distress Call Outcomes Property Tests', () => {
               break;
 
             case 'loot':
-              // Loot: 1 day, -3 karma, -15 civilian rep, +5 outlaw rep, cargo reward
               expect(outcome.success).toBe(true);
               expect(outcome.costs).toHaveProperty(
                 'days',
@@ -115,7 +97,6 @@ describe('Distress Call Outcomes Property Tests', () => {
                 'outlaws',
                 DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN
               );
-              // Should have some cargo reward
               expect(outcome.rewards).toHaveProperty('cargo');
               outcome.rewards.cargo.forEach((item) => {
                 expect(item).toHaveProperty('good');
@@ -132,25 +113,21 @@ describe('Distress Call Outcomes Property Tests', () => {
               throw new Error(`Unknown distress call choice: ${choice}`);
           }
 
-          // Verify costs and rewards are valid objects
           expect(typeof outcome.costs).toBe('object');
           expect(typeof outcome.rewards).toBe('object');
 
-          // Verify numeric values are reasonable
           Object.values(outcome.costs).forEach((cost) => {
             if (typeof cost === 'number') {
               expect(cost).toBeGreaterThanOrEqual(0);
-              expect(cost).toBeLessThanOrEqual(1000); // Reasonable upper bound
+              expect(cost).toBeLessThanOrEqual(1000);
             }
           });
 
-          // Verify karma values are within bounds
           if (outcome.rewards.karma !== undefined) {
             expect(outcome.rewards.karma).toBeGreaterThanOrEqual(-10);
             expect(outcome.rewards.karma).toBeLessThanOrEqual(10);
           }
 
-          // Verify reputation values are within bounds
           if (outcome.rewards.factionRep) {
             Object.values(outcome.rewards.factionRep).forEach((rep) => {
               if (typeof rep === 'number') {

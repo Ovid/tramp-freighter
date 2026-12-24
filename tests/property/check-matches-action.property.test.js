@@ -2,8 +2,7 @@
  * Property: a panel's "can I do this?" check agrees with the action
  *
  * Panels turn buttons on and off with the game's check, so the action must
- * succeed exactly when its check says yes. If not, a button is on for a
- * click the game refuses, or off for one it would allow.
+ * succeed exactly when its check says yes.
  *
  * Validates: docs/plans/2026-12-13-rules-into-code-design.md#rule-a-check-agrees-with-its-action
  */
@@ -258,8 +257,9 @@ describe('Property: check matches action', () => {
       }
     );
   });
-  // Each generator includes another encounter type's choice: the check
-  // must refuse it, as the action does, rather than let the action throw
+  // Each generator includes a choice from another encounter or failure type:
+  // the check must refuse it, as the action does, rather than let the action
+  // throw
   it('validateInspectionChoice agrees with chooseEncounterOption', () => {
     assertAgreement(
       [
@@ -497,7 +497,7 @@ describe('Property: check matches action', () => {
 
   // Weighted toward real stacks and small quantities so most cases reach
   // the later checks; the rest cover bad indices, bad quantities, mission
-  // cargo and a good with no market price (job goods are never traded)
+  // cargo, and a good with no market price (job goods are never traded)
   const arbGood = fc.oneof(
     { weight: 9, arbitrary: fc.constantFrom(...COMMODITY_TYPES) },
     { weight: 1, arbitrary: fc.constant('registered_freight') }
@@ -679,8 +679,8 @@ describe('Property: check matches action', () => {
     });
   });
 
-  // The check is about the NPC; an undamaged hull, including 0%, is refused
-  // by the action alone, so only real damage is drawn here
+  // The check is about the NPC; the action alone refuses an undamaged hull or
+  // a 0% repair, so only real damage is drawn here
   it('canGetFreeRepair agrees with applyFreeRepair', () => {
     assertAgreement(
       [arbFavor, fc.boolean(), fc.integer({ min: 1, max: 100 })],
@@ -760,10 +760,9 @@ describe('Property: check matches action', () => {
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_CREDITS * 2 }),
         fc.constantFrom(0, 1000),
-        // Old saves can carry a completedDay, which advanceQuest refuses.
-        // Only a null one can be allowed, and few inputs pass every
-        // requirement, so null comes up half the time or some seeds
-        // never reach an allowed case
+        // advanceQuest refuses a completedDay, which old saves can carry.
+        // Only a null one can be allowed, so null comes up half the time or
+        // some seeds never reach an allowed case
         fc.option(fc.integer({ min: 1, max: 100 }), { freq: 2 }),
       ],
       (stage, claimed, rep, hull, engine, credits, debt, completedDay) => {

@@ -12,15 +12,6 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Unit tests for QuickAccessButtons React component
- *
- * Tests the React QuickAccessButtons component functionality including:
- * - Button initialization and rendering
- * - Button state based on current system
- * - Click handlers
- * - Animation lock integration
- */
 describe('QuickAccessButtons Component', () => {
   let game;
 
@@ -64,7 +55,6 @@ describe('QuickAccessButtons Component', () => {
   });
 
   it('should enable Dock button when at system with station', () => {
-    // Sol has a station (st: 1)
     const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
     game.updateLocation(sol.id);
 
@@ -79,7 +69,6 @@ describe('QuickAccessButtons Component', () => {
   });
 
   it('should disable Dock button when at system without station', () => {
-    // Find a system without a station
     const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
 
     if (systemWithoutStation) {
@@ -160,7 +149,6 @@ describe('QuickAccessButtons Component', () => {
       const dockBtn = screen.getByText('Dock');
       fireEvent.click(dockBtn);
 
-      // onDock should not be called because button is disabled
       expect(onDock).not.toHaveBeenCalled();
     }
   });
@@ -172,13 +160,11 @@ describe('QuickAccessButtons Component', () => {
       </GameProvider>
     );
 
-    // Start at Sol (has station)
     const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
     act(() => {
       game.updateLocation(sol.id);
     });
 
-    // Force re-render to pick up location change
     rerender(
       <GameProvider game={game}>
         <QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />
@@ -188,7 +174,6 @@ describe('QuickAccessButtons Component', () => {
     const dockBtn = screen.getByText('Dock');
     expect(dockBtn.disabled).toBe(false);
 
-    // Move to system without station
     const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
     if (systemWithoutStation) {
       act(() => {
@@ -232,7 +217,6 @@ describe('QuickAccessButtons Component', () => {
     const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
-    // Should not throw when clicking without callbacks
     expect(() => {
       fireEvent.click(systemInfoBtn);
       fireEvent.click(dockBtn);

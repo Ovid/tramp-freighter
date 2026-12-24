@@ -7,15 +7,6 @@ import { useT } from '@hooks/useLocale.js';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
-/**
- * ResourceBar component displays player credits and debt.
- *
- * Uses the Bridge Pattern to subscribe to GameCoordinator events:
- * - creditsChanged: Updates when player credits change
- * - debtChanged: Updates when player debt changes
- *
- * React Migration Spec: Requirements 7.1, 7.2, 24.4
- */
 export function ResourceBar() {
   const t = useT();
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);

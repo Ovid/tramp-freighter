@@ -1,6 +1,6 @@
 /**
- * @fileoverview French messages for trading, ship, repair and navigation
- * results. Keys are permanent.
+ * @fileoverview French messages for trading, ship, repair, and navigation
+ * results.
  */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */

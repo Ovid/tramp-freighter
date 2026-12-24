@@ -6,13 +6,10 @@ import { LOCALES, setLocale } from '@i18n/index.js';
 
 import { createRealGame, acceptJob } from '../test-utils.js';
 
-/**
- * A save holds ids and parameters, never text meant for the player: text is
- * built when shown, in the language the player has then. This lock finds
- * saved text even where it never went through t().
- */
+// A save holds ids and parameters, never text meant for the player: text is
+// built when shown, in the language the player has then.
 
-/** String fields a save may hold: ids, types and names, never prose */
+/** String fields a save may hold: ids, types, and names, never prose */
 const ALLOWED = [
   /^meta\.(version|seed)$/,
   /^ship\.name$/,
@@ -22,19 +19,14 @@ const ALLOWED = [
   /\.source$/,
   /\.giver$/,
   /\.passenger\.name$/,
-  // Good ids, on cargo and on a mission's cargo
   /\.good$/,
-  // The job a mission cargo stack belongs to
   /\.missionId$/,
-  // Quirk ids
   /^ship\.quirks\[\]$/,
-  // Ids of failed missions
   /^missions\.failed\[\]$/,
-  // An open encounter's step, threat and option ids
   /^world\.openEncounter\.phase$/,
   /^world\.openEncounter\.encounter\.encounter\.threatLevel$/,
   /^world\.openEncounter\.encounter\.encounter\.options\[\]$/,
-  // extend only with an id- or name-shaped field, never text. Never
+  // Extend only with an id- or name-shaped field, never text. Never
   // buySystemName: it holds English star names and 'Salvaged'
 ];
 

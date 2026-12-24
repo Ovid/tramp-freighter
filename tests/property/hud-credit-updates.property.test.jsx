@@ -17,10 +17,6 @@ afterEach(() => {
 
 /**
  * Feature: react-migration, Property 19: HUD updates on credit changes
- *
- * For any change to player credits, the HUD credits display should update
- * to reflect the new value.
- *
  * Validates: Requirements 7.1
  */
 describe('Property 19: HUD credit updates', () => {
@@ -31,25 +27,20 @@ describe('Property 19: HUD credit updates', () => {
         async (newCredits) => {
           cleanup();
 
-          // Create game state manager
           const game = createRealGame();
 
-          // Render ResourceBar
           render(
             <GameProvider game={game}>
               <ResourceBar />
             </GameProvider>
           );
 
-          // Verify initial credits display (new game starts with 5000)
           await waitFor(() => {
             expect(screen.getByText(creditText(5000))).toBeInTheDocument();
           });
 
-          // Update credits
           game.updateCredits(newCredits);
 
-          // Verify credits display updated
           await waitFor(() => {
             expect(
               screen.getByText(creditText(newCredits))

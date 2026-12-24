@@ -11,8 +11,7 @@ describe('Critical Damage Delegation', () => {
 
     gsm = createTestGame();
 
-    // Set up a critically damaged hull (at or below threshold) with 0 credits
-    // so emergency patch is available
+    // Critical hull and no credits, so the emergency patch is available
     gsm.state.ship.hull = 5;
     gsm.state.ship.engine = 80;
     gsm.state.ship.lifeSupport = 90;

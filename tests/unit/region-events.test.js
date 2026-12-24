@@ -4,7 +4,10 @@ import { createRealGame } from '../test-utils.js';
 const SOL = 0;
 const ALPHA_CENTAURI = 1;
 
-/** Docks at `system` and resolves whatever narrative shows, choosing `pick`. */
+/**
+ * Docks at `system`, resolves whatever narrative shows, choosing `pick`, and
+ * undocks. Returns the narrative's id, or undefined when none showed.
+ */
 function dockAt(game, system, pick = 0) {
   game.state.player.currentSystem = system;
   game.dock();

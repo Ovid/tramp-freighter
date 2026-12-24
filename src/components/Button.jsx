@@ -1,8 +1,6 @@
 /**
  * @fileoverview The button on the Pavonis run and epilogue screens. Other
  * screens style a plain <button>, often with styles/button.module.css.
- *
- * React Migration Spec: Requirements 33.1, 33.4, 33.5
  */
 
 import React from 'react';
@@ -10,15 +8,13 @@ import React from 'react';
 import styles from './Button.module.css';
 
 /**
- * Button component with consistent styling and behavior.
- *
- * @param {Object} props - Component props
- * @param {React.ReactNode} props.children - Button content
- * @param {React.MouseEventHandler<HTMLButtonElement>} [props.onClick] - Click handler
- * @param {boolean} [props.disabled] - Whether button is disabled
- * @param {'button' | 'submit' | 'reset'} [props.type] - Button type
+ * @param {Object} props
+ * @param {React.ReactNode} props.children
+ * @param {React.MouseEventHandler<HTMLButtonElement>} [props.onClick]
+ * @param {boolean} [props.disabled]
+ * @param {'button' | 'submit' | 'reset'} [props.type]
  * @param {boolean} [props.compact] - Size to the label instead of filling the row
- * @returns {JSX.Element} Button component
+ * @returns {JSX.Element}
  */
 export function Button({
   children,

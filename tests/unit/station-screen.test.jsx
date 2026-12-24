@@ -5,8 +5,8 @@ import { StationMenu } from '@features/station/StationMenu.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Docking shows a place, not a dialog: leaving it is a named action, and a
-// stray click beside the menu must not throw the player back into orbit.
+// Leaving the station is a named action, so a stray click beside the menu must
+// not throw the player back into orbit.
 describe('Station screen', () => {
   afterEach(() => {
     cleanup();
@@ -59,8 +59,8 @@ describe('Station screen', () => {
     expect(screen.queryByLabelText('Regions')).toBeNull();
   });
 
-  // Routes opens the map from the dock, so a second button beside Undock
-  // only looked like another way to leave
+  // Routes opens the map from the dock, so a second button beside Undock would
+  // only look like another way to leave
   it('offers Undock as the only way out', () => {
     renderStation();
 
@@ -103,7 +103,7 @@ describe('Station screen', () => {
     expect(screen.getByRole('heading', { name: 'Services' })).toBeTruthy();
   });
 
-  // The banner crop cut the station to a strip; the art is the place
+  // A banner crop would cut the station to a strip
   it('shows the station art whole, not as a banner', () => {
     const { container } = renderStation();
     const art = container.querySelector('img.station-art');

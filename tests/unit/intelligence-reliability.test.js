@@ -5,11 +5,8 @@ import { InformationBroker } from '../../src/game/game-information-broker.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 
 /**
- * Unit tests for unreliable intelligence data
- *
- * The information broker sometimes provides manipulated prices that
- * show false profit opportunities, reflecting the unreliable nature
- * of black market intelligence.
+ * The broker lowers some of the prices it sells, which shows the player a
+ * false buying opportunity.
  */
 describe('Intelligence Reliability', () => {
   const starData = [
@@ -18,7 +15,7 @@ describe('Intelligence Reliability', () => {
   ];
 
   it('should sometimes provide manipulated prices different from actual prices', () => {
-    // Purchase intelligence multiple times with different days to get different seeds
+    // Each day is a different seed
     const purchasedPrices = [];
     const actualPrices = [];
 
@@ -35,14 +32,12 @@ describe('Intelligence Reliability', () => {
         },
       };
 
-      // Purchase intelligence
       const purchasedData = InformationBroker.buildIntelligencePriceEntry(
         testGameState,
         1,
         starData
       );
 
-      // Calculate actual prices
       const system = starData[1];
       const actualData = {};
       for (const goodType of Object.keys(purchasedData.prices)) {
@@ -58,7 +53,6 @@ describe('Intelligence Reliability', () => {
       actualPrices.push(actualData);
     }
 
-    // Count how many times prices were manipulated
     let manipulatedCount = 0;
     for (let i = 0; i < purchasedPrices.length; i++) {
       for (const goodType of Object.keys(purchasedPrices[i])) {
@@ -68,13 +62,11 @@ describe('Intelligence Reliability', () => {
       }
     }
 
-    // With 100 purchases and 6 goods each (600 total), we expect roughly 10% manipulation
-    // Allow ±50% variance for smaller sample size (5-15% range)
     const totalPrices =
       purchasedPrices.length * Object.keys(purchasedPrices[0]).length;
     const manipulationRate = manipulatedCount / totalPrices;
-    const expectedRate = 0.1; // INTELLIGENCE_RELIABILITY.MANIPULATION_CHANCE
-    const varianceTolerance = 0.5; // 50% variance for smaller sample
+    const expectedRate = 0.1; // INTELLIGENCE_CONFIG.RELIABILITY.MANIPULATION_CHANCE
+    const varianceTolerance = 0.5; // Wide, as the sample is small
 
     expect(manipulationRate).toBeGreaterThan(
       expectedRate * (1 - varianceTolerance)
@@ -85,7 +77,6 @@ describe('Intelligence Reliability', () => {
   });
 
   it('should manipulate prices to be lower than actual (false buying opportunity)', () => {
-    // Find a case where manipulation occurs
     let foundManipulation = false;
     const manipulationRatios = [];
 
@@ -123,7 +114,6 @@ describe('Intelligence Reliability', () => {
           const ratio = purchasedPrice / actualPrice;
           manipulationRatios.push(ratio);
 
-          // Manipulated prices should be noticeably lower (at least 10% discount)
           expect(ratio).toBeLessThan(0.95);
         }
       }
@@ -131,18 +121,16 @@ describe('Intelligence Reliability', () => {
 
     expect(foundManipulation).toBe(true);
 
-    // Average manipulation should be around the expected range (0.7 to 0.85)
-    // Allow some variance due to rounding (±15% from midpoint of 0.775)
+    // Rounding shifts the ratio of a cheap good, so the range is loose
     const avgRatio =
       manipulationRatios.reduce((a, b) => a + b, 0) / manipulationRatios.length;
-    const expectedMidpoint = 0.775; // (0.7 + 0.85) / 2
+    const expectedMidpoint = 0.775; // Middle of the manipulation multipliers' range
     const rangeVariance = 0.15;
     expect(avgRatio).toBeGreaterThan(expectedMidpoint - rangeVariance);
     expect(avgRatio).toBeLessThan(expectedMidpoint + rangeVariance);
   });
 
   it('should be deterministic for same system and day', () => {
-    // Purchase intelligence twice for same system and day
     const gameState1 = {
       player: { credits: 1000, currentSystem: 0, daysElapsed: 42 },
       world: { priceKnowledge: {}, activeEvents: [] },
@@ -164,7 +152,6 @@ describe('Intelligence Reliability', () => {
       starData
     ).prices;
 
-    // Prices should be identical
     for (const goodType of Object.keys(prices1)) {
       expect(prices1[goodType]).toBe(prices2[goodType]);
     }
@@ -192,7 +179,6 @@ describe('Intelligence Reliability', () => {
       starData
     ).prices;
 
-    // At least some prices should be different due to different manipulation seeds
     let hasDifference = false;
     for (const goodType of Object.keys(prices1)) {
       if (prices1[goodType] !== prices2[goodType]) {
@@ -227,13 +213,11 @@ describe('Intelligence Reliability', () => {
       starData2
     ).prices;
 
-    // Systems should have different manipulation patterns
-    // (though actual prices may differ anyway due to different spectral types)
+    // The actual prices differ too, since a system's id shifts its price cycle
     expect(prices1).not.toEqual(prices2);
   });
 
   it('should not manipulate all prices for a system', () => {
-    // Find a purchase where some prices are accurate
     let foundAccuratePrices = false;
 
     for (let day = 0; day < 100; day++) {
@@ -263,7 +247,6 @@ describe('Intelligence Reliability', () => {
         }
       }
 
-      // If at least one price is accurate, we found what we're looking for
       if (accurateCount > 0) {
         foundAccuratePrices = true;
         break;

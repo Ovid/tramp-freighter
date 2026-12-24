@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 // Confirm dialogs and the Job Complete notice put their buttons straight
-// after the message, so "You receive: ₡160" sat flush on the buttons.
+// after the message, so without a gap its last line sits flush on them.
 describe('modal action buttons', () => {
   it('keep a gap from the content above them', () => {
     const css = readFileSync(

@@ -15,16 +15,6 @@ import {
 } from '../../src/game/render-config.js';
 import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
 
-/**
- * Unit tests for configuration object structure
- * Feature: architecture-refactor
- *
- * **Example 2: Config Objects Exist**
- * **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8**
- *
- * Verifies that all configuration objects exist with expected properties
- * after reorganizing constants into grouped configuration objects.
- */
 describe('Configuration Object Structure', () => {
   describe('Existing Config Objects (Preserved)', () => {
     it('should have ECONOMY_CONFIG with expected properties', () => {

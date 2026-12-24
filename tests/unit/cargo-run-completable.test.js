@@ -41,7 +41,6 @@ describe('getCompletableMissions – new cargo runs', () => {
     expect(completable[0].id).toBe('cargo_run_123');
   });
 
-  // Issue #50: smuggled mission cargo still counts as delivered
   it('should include delivery mission when mission cargo is in the hidden compartment', () => {
     state.player.currentSystem = 5;
     state.ship.hiddenCargo = [

@@ -11,8 +11,6 @@ import { REJECTED_SAVE_KEY, SAVE_KEY } from '../../src/game/save-format.js';
 /**
  * A save the game refuses is copied aside before anything can overwrite it,
  * so a check that wrongly refuses a good save costs the player nothing.
- *
- * Feature: save-load, load failure reporting
  */
 describe('Rejected save copy', () => {
   /** @type {Record<string, string>} */

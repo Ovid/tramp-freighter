@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'fs';
 
-// A stylesheet is checked at its module path once its component is converted
+// A missing module falls back to css/panel/, which does not exist, so reading
+// it fails the test
 const sheet = (name, module) =>
   existsSync(module) ? module : `css/panel/${name}.css`;
 

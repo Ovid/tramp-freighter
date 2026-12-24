@@ -20,12 +20,10 @@ describe('Star Selection Reticles', () => {
   let scene, camera, stars;
 
   beforeEach(() => {
-    // Create mock scene and camera
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
     camera.position.set(0, 0, 100);
 
-    // Create mock stars
     stars = [
       {
         data: { id: 1, name: 'Sol', x: 0, y: 0, z: 0 },
@@ -45,7 +43,6 @@ describe('Star Selection Reticles', () => {
       },
     ];
 
-    // Add sprites to scene
     stars.forEach((star) => {
       scene.add(star.sprite);
       scene.add(star.label);
@@ -53,7 +50,6 @@ describe('Star Selection Reticles', () => {
   });
 
   afterEach(() => {
-    // Clean up
     deselectStar();
     startNewSelection();
     scene.clear();
@@ -92,7 +88,6 @@ describe('Star Selection Reticles', () => {
       const ring1 = createSelectionRing();
       const ring2 = createSelectionRing();
 
-      // Materials should be the same instance (shared)
       expect(ring1.material).toBe(ring2.material);
     });
   });
@@ -166,7 +161,6 @@ describe('Star Selection Reticles', () => {
     });
 
     it('should not affect other stars with shared material', () => {
-      // Create two stars that share the same material (same spectral class)
       const sharedMaterial = new THREE.SpriteMaterial({ color: 0xff0000 });
       const star1 = {
         data: { id: 3, name: 'Star A', x: 0, y: 0, z: 0 },
@@ -185,29 +179,22 @@ describe('Star Selection Reticles', () => {
         selectionRing: null,
       };
 
-      // Verify they share the same material initially
       expect(star1.sprite.material).toBe(star2.sprite.material);
 
-      // Select star1
       selectStar(star1, scene, camera);
 
-      // star1 should have selection color
       expect(star1.sprite.material.color.getHex()).toBe(
         VISUAL_CONFIG.selectionColor
       );
 
-      // star2 should still have original color (not affected by star1's selection)
       expect(star2.sprite.material.color.getHex()).toBe(0xff0000);
 
-      // star1 should now have a different material instance (cloned)
       expect(star1.sprite.material).not.toBe(star2.sprite.material);
 
-      // star1 should have originalMaterial stored
       expect(star1.originalMaterial).toBe(sharedMaterial);
     });
 
     it('should restore shared material on deselect', () => {
-      // Create star with a specific material
       const sharedMaterial = new THREE.SpriteMaterial({ color: 0x00ff00 });
       const star = {
         data: { id: 5, name: 'Star C', x: 0, y: 0, z: 0 },
@@ -218,18 +205,14 @@ describe('Star Selection Reticles', () => {
         selectionRing: null,
       };
 
-      // Select the star (should clone material)
       selectStar(star, scene, camera);
       const clonedMaterial = star.sprite.material;
 
-      // Verify material was cloned
       expect(clonedMaterial).not.toBe(sharedMaterial);
       expect(star.originalMaterial).toBe(sharedMaterial);
 
-      // Deselect the star (should restore shared material)
       deselectStar();
 
-      // Verify shared material is restored
       expect(star.sprite.material).toBe(sharedMaterial);
       expect(star.sprite.material.color.getHex()).toBe(0x00ff00);
     });

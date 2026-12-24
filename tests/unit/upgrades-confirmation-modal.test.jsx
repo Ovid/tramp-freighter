@@ -4,8 +4,8 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// The confirmation once rendered inline at the bottom of the scrolling panel,
-// unstyled and out of sight, so Purchase looked like it did nothing
+// Rendered inline at the bottom of the scrolling panel the confirmation is out
+// of sight, so Purchase looks like it did nothing
 describe('UpgradesPanel purchase confirmation', () => {
   afterEach(cleanup);
 

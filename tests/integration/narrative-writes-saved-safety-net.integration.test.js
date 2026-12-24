@@ -6,8 +6,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Pins what reaches the save after each path that writes the narrative-event
  * slice, and the order of docking work, from the game's side.
- *
- * Feature: event-engine, save-load
  */
 
 // Far enough from Sol for the Stage 2 exotic-matter scan

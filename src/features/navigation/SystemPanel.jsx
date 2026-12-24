@@ -68,16 +68,15 @@ function SystemStars({ star, starData }) {
 }
 
 /**
- * SystemPanel displays information about a system.
- *
- * When viewing current system: Shows system info with connected systems
- * When viewing different system: Shows jump information with jump button
+ * Renders nothing if the viewed or the current system isn't in the star data.
  *
  * @param {Object} props
- * @param {number} props.viewingSystemId - ID of the system being viewed
- * @param {(keepSelection?: boolean) => void} props.onClose - Callback to close the panel
- * @param {() => void} props.onJumpStart - Callback when jump starts (before animation)
- * @param {() => void} props.onJumpComplete - Callback after successful jump
+ * @param {number} props.viewingSystemId
+ * @param {(keepSelection?: boolean) => void} props.onClose - Called with
+ *   true when a jump starts, before onJumpStart
+ * @param {() => void} props.onJumpStart - Called before the animation
+ * @param {() => void} props.onJumpComplete - Called after the jump, even a failed one,
+ *   but not when another jump was already running
  */
 export function SystemPanel({
   viewingSystemId,
@@ -110,17 +109,14 @@ export function SystemPanel({
 
   const validation = useJumpValidation(viewingSystemId);
 
-  // State for danger warning dialog
   const [showDangerWarning, setShowDangerWarning] = useState(false);
 
-  // State for critical damage modal
   const [showCriticalDamageModal, setShowCriticalDamageModal] = useState(false);
   const isCriticalDamageError =
     validation && !validation.valid && validation.code === 'critical_damage';
 
-  // Auto-show critical damage modal on the first target selected. After that
-  // the inline error is enough; reopening it on every pick interrupts route
-  // planning.
+  // The modal opens once per mount: after that the inline error is enough, and
+  // reopening it would interrupt route planning
   const [criticalDamageShown, setCriticalDamageShown] = useState(false);
   const modalKey = `${viewingSystemId}:${currentSystemId}:${isCriticalDamageError}`;
   const [prevModalKey, setPrevModalKey] = useState(
@@ -137,21 +133,19 @@ export function SystemPanel({
     }
   }
 
-  // Runs before the heading-focus effect below, so it records the opener.
+  // Must come before the effect that focuses the heading, to record the opener
   useEffect(() => {
     const opener = document.activeElement;
     return () => restoreFocus(opener);
   }, []);
 
-  // Picking a connected system replaces the button that had focus, which would
-  // drop keyboard users to <body>. Leave canvas focus alone so arrow-key
+  // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
   // rotation keeps working after a mouse pick.
   useEffect(() => {
     if (document.activeElement?.closest('[data-starmap]')) return;
     headingRef.current?.focus();
   }, [viewingSystemId]);
 
-  // Get system data
   const viewingSystem = starData.find((s) => s.id === viewingSystemId);
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
@@ -164,23 +158,20 @@ export function SystemPanel({
   const handleJump = async () => {
     if (!validation.valid) return;
 
-    // Check if this is a dangerous system that requires warning
     const isDangerous =
       dangerZone === 'contested' || dangerZone === 'dangerous';
 
     if (isDangerous && jumpWarningsEnabled) {
       setShowDangerWarning(true);
-      return; // Stop here and wait for user decision
+      return;
     }
 
-    // If not dangerous, proceed directly
     await executeJumpAfterConfirmation();
   };
 
   const executeJumpAfterConfirmation = async () => {
-    // Close panel immediately so user can see the jump animation
-    // Pass true to indicate we're jumping (don't deselect star)
-    onClose(true); // true = keep selection ring visible
+    // Closed first, so the panel doesn't cover the jump animation
+    onClose(true);
 
     if (onJumpStart) {
       onJumpStart();
@@ -213,8 +204,6 @@ export function SystemPanel({
     setShowDangerWarning(false);
   };
 
-  // The root keeps the same shape in both views so React updates it in place
-  // rather than remounting it when the player switches systems.
   return (
     <>
       {!isCurrentSystem && showDangerWarning && (
@@ -249,9 +238,8 @@ export function SystemPanel({
         data-panel
         aria-labelledby={headingId}
         onKeyDown={(e) => {
-          // Other panels and dialogs close on Escape; match them. Dialogs
-          // render beside this section, so their Escape never reaches here,
-          // but a held key repeats here once a dialog returns focus.
+          // Dialogs render beside this section, so their Escape never reaches
+          // here, but a held key repeats here once a dialog returns focus
           if (e.key === 'Escape' && !e.repeat) onClose();
         }}
       >

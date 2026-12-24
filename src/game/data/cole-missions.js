@@ -67,6 +67,8 @@ export const COLE_FAVOR_MISSIONS = [
  *
  * @param {{mission: import('@game/state/game-state').Mission, mandatory: boolean}} pendingFavor
  * @param {'tu' | 'vous'} register - How Cole addresses the captain
+ * @throws {Error} If the mission's template is unknown, or it has no destination
+ *   or deadline
  */
 export function buildColeFavorOffer({ mission, mandatory }, register) {
   const template = COLE_FAVOR_MISSIONS.find(

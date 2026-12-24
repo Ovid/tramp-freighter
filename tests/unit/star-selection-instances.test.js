@@ -12,8 +12,6 @@ function star(id) {
   };
 }
 
-// Each star map owns its selection, so one map's selection or teardown can't
-// reach into another's
 describe('createStarSelection', () => {
   it('keeps each selection to itself', () => {
     const a = createStarSelection();

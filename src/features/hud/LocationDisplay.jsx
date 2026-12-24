@@ -9,19 +9,11 @@ import { useStarData } from '@hooks/useStarData';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
-/**
- * LocationDisplay component displays current system and distance from Sol.
- *
- * Uses the Bridge Pattern to subscribe to GameCoordinator events:
- * - locationChanged: Updates when player location changes
- *
- * React Migration Spec: Requirements 7.1, 7.2, 24.4
- */
+/** Throws if the current system isn't in the star data. */
 export function LocationDisplay() {
   const t = useT();
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
-  // Get current system data
   const system = useStarData().find((s) => s.id === currentSystemId);
 
   if (!system) {
@@ -30,7 +22,6 @@ export function LocationDisplay() {
     );
   }
 
-  // Calculate distance from Sol
   const distance = calculateDistanceFromSol(system);
 
   return (

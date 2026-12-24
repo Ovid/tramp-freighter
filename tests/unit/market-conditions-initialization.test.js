@@ -4,11 +4,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 
 /**
- * Unit Tests for Market Conditions Initialization
- * Feature: deterministic-economy, marketConditions in game state
- *
- * Verifies that marketConditions is initialized as an empty object (sparse storage)
- * when a new game is created, as required by the deterministic economy system.
+ * marketConditions holds only the goods the player has traded, so a new
+ * game's is empty.
  */
 
 const TEST_STAR_DATA = [
@@ -27,20 +24,16 @@ describe('Market Conditions Initialization', () => {
   it('should initialize marketConditions as empty object in new game', () => {
     const state = game.initNewGame();
 
-    // Verify marketConditions exists
     expect(state.world.marketConditions).toBeDefined();
 
-    // Verify it's an object
     expect(typeof state.world.marketConditions).toBe('object');
 
-    // Verify it's empty (sparse storage)
     expect(Object.keys(state.world.marketConditions)).toHaveLength(0);
   });
 
   it('should have correct structure for marketConditions', () => {
     const state = game.initNewGame();
 
-    // Verify structure: { [systemId]: { [goodType]: netQuantity } }
     expect(state.world.marketConditions).toEqual({});
   });
 
@@ -48,7 +41,6 @@ describe('Market Conditions Initialization', () => {
     game.initNewGame();
     const state = game.getState();
 
-    // Verify marketConditions is accessible via getState
     expect(state.world.marketConditions).toBeDefined();
     expect(state.world.marketConditions).toEqual({});
   });

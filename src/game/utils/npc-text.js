@@ -1,14 +1,9 @@
 /**
- * @fileoverview The displayed names, roles, stations, and tips of NPCs, from
- * their ids.
+ * @fileoverview The names, roles, stations, and tips of NPCs in the active
+ * language. NPC data and saves hold only their ids.
  */
 
 import { hasMessage, keyOf, t } from '@i18n/index.js';
-
-/**
- * An NPC's name, role, station and tips in the active language. NPC data
- * and saves hold only the NPC's id; the words are built when shown.
- */
 
 /** @param {string} id */
 export const npcName = (id) => t(keyOf('npc', `${id}.name`));
@@ -20,7 +15,9 @@ export const npcRole = (id) => t(keyOf('npc', `${id}.role`));
 export const npcStation = (id) => t(keyOf('npc', `${id}.station`));
 
 /**
- * The NPC's tips, in catalog order: a tip is chosen by its place in this list
+ * The NPC's tips, in catalog order: a tip is chosen by its place in this list.
+ * Call it only in a conversation (withParams), as a French tip may need the
+ * conversation's form of address.
  * @param {string} id
  * @returns {string[]}
  */
@@ -31,8 +28,8 @@ export function npcTips(id) {
 }
 
 /**
- * How many tips the NPC has. Counted without formatting them: a French tip
- * may need the conversation's form of address, which only a conversation has.
+ * How many tips the NPC has. Counted without formatting them, so it can be
+ * called outside a conversation, unlike npcTips.
  * @param {string} id
  */
 export function npcTipCount(id) {
@@ -41,10 +38,7 @@ export function npcTipCount(id) {
   return count;
 }
 
-/**
- * A reputation tier's name in the active language
- * @param {{ id: string }} tier - One of REPUTATION_TIERS, or a copy of one
- */
+/** @param {{ id: string }} tier - One of REPUTATION_TIERS, or a copy of one */
 export function tierName(tier) {
   return t(keyOf('game.npc.tier', tier.id));
 }

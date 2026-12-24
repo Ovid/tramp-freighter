@@ -42,7 +42,7 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
     expect(state.missions.failed).toContain('cargo_run_expired');
   });
 
-  // Issue #50: otherwise expired cargo sits in the hidden hold forever
+  // Otherwise expired cargo sits in the hidden hold forever
   it('should remove mission cargo from the hidden compartment when deadline expires', () => {
     state.player.daysElapsed = 25;
     state.ship.hiddenCargo = [
@@ -104,8 +104,6 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
 
     manager.checkMissionDeadlines();
 
-    // The existing deadline check already handles faction penalties
-    // Just verify the mission was failed
     expect(state.missions.failed).toContain('cargo_run_expired');
   });
 });

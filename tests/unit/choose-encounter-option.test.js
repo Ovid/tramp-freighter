@@ -1,9 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
-/**
- * Feature: open encounter, chooseEncounterOption (design §2)
- */
 const PIRATE = {
   type: 'pirate',
   encounter: {
@@ -262,8 +259,7 @@ describe('chooseEncounterOption', () => {
     expect(game.getOpenEncounter()).toBeNull();
   });
 
-  // Another type's choice once threw, and the throw closed the encounter
-  // at no cost
+  // A throw on another type's choice would close the encounter at no cost
   it.each([
     ['an inspection', INSPECTION, 'loot'],
     ['an engine failure', FAILURE, 'acknowledge'],

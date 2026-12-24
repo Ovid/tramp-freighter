@@ -24,28 +24,20 @@ import { isWormholeConnected } from './utils/wormhole-graph.js';
  * @property {'any'|'core'|'mining'} targetSystems
  */
 
-/**
- * EconomicEventsSystem - Manages random economic events that affect commodity prices
- *
- * Events are temporary market conditions that create trading opportunities and challenges.
- * Each event type has specific triggers, duration, and price modifiers.
- */
 export class EconomicEventsSystem {
-  /**
-   * Event type definitions, from data/economic-events.js
-   *
-   * @type {Record<string, EconomicEventType>}
-   */
   static EVENT_TYPES = ECONOMIC_EVENTS;
 
   /**
-   * Update events for new day - trigger new events and remove expired ones
+   * Returns the events active today: those still running, plus any that start.
+   * Each type starts at most one event a day, and a system holds only one event
+   * at a time. Changes no state, so the caller stores the result. Call it once a
+   * day: a second call can start more events.
    *
    * @param {{player: {daysElapsed: number}, world: {activeEvents: EconomicEvent[]}}|null|undefined} gameState
-   * @param {StarSystem[]|null|undefined} starData - Star system data
+   * @param {StarSystem[]|null|undefined} starData
    * @param {import('@game/state/game-state').Wormhole[]} wormholeData
    * @param {string} gameSeed - state.meta.seed
-   * @returns {EconomicEvent[]} Updated active events array
+   * @returns {EconomicEvent[]}
    */
   static updateEvents(gameState, starData, wormholeData, gameSeed) {
     if (!gameState || !starData) {
@@ -55,32 +47,26 @@ export class EconomicEventsSystem {
     const currentDay = gameState.player.daysElapsed;
     let activeEvents = gameState.world.activeEvents;
 
-    // Remove expired events
     activeEvents = EconomicEventsSystem.removeExpiredEvents(
       activeEvents,
       currentDay
     );
 
-    // Try to trigger new events
     for (const [eventTypeKey, eventType] of Object.entries(
       EconomicEventsSystem.EVENT_TYPES
     )) {
-      // Check each system for potential event trigger
       for (const system of starData) {
         // Events only matter where the player can trade (ADR 0002)
         if (!isWormholeConnected(system.id, starData, wormholeData)) continue;
 
-        // Skip if system already has an active event
         if (activeEvents.some((event) => event.systemId === system.id)) {
           continue;
         }
 
-        // Check if system is eligible for this event type
         if (!EconomicEventsSystem.isSystemEligible(system, eventType)) {
           continue;
         }
 
-        // Roll for event trigger using seeded random
         const seed = withGameSeed(
           gameSeed,
           `event_${eventTypeKey}_${system.id}_${currentDay}`
@@ -89,7 +75,6 @@ export class EconomicEventsSystem {
         const roll = rng.next();
 
         if (roll < eventType.chance) {
-          // Event triggered!
           const newEvent = EconomicEventsSystem.createEvent(
             eventTypeKey,
             system.id,
@@ -98,7 +83,6 @@ export class EconomicEventsSystem {
           );
           activeEvents.push(newEvent);
 
-          // Only one event per system, so break after creating one
           break;
         }
       }
@@ -108,11 +92,9 @@ export class EconomicEventsSystem {
   }
 
   /**
-   * Check if system is eligible for event type based on target criteria
-   *
-   * @param {StarSystem|null|undefined} system - Star system data
-   * @param {EconomicEventType|null|undefined} eventType - Event type definition
-   * @returns {boolean} True if eligible
+   * @param {StarSystem|null|undefined} system
+   * @param {EconomicEventType|null|undefined} eventType
+   * @returns {boolean}
    */
   static isSystemEligible(system, eventType) {
     if (!system || !eventType) {
@@ -138,13 +120,14 @@ export class EconomicEventsSystem {
   }
 
   /**
-   * Create new event instance with unique ID and randomized duration
+   * Returns a new event. Its length is seeded, so a reload can't re-roll it.
    *
-   * @param {string} eventTypeKey - Event type identifier
-   * @param {number} systemId - Target system ID
-   * @param {number} currentDay - Current game day
+   * @param {string} eventTypeKey
+   * @param {number} systemId
+   * @param {number} currentDay - The event's first day
    * @param {string} gameSeed - state.meta.seed
-   * @returns {EconomicEvent} Event instance
+   * @returns {EconomicEvent}
+   * @throws {Error} If the event type is unknown
    */
   static createEvent(eventTypeKey, systemId, currentDay, gameSeed) {
     const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
@@ -153,17 +136,14 @@ export class EconomicEventsSystem {
       throw new Error(`Unknown event type: ${eventTypeKey}`);
     }
 
-    // Generate unique event ID
     const id = `${eventTypeKey}_${systemId}_${currentDay}`;
 
-    // Randomize duration within range using seeded random
     const seed = withGameSeed(gameSeed, `duration_${id}`);
     const rng = new SeededRandom(seed);
     const [minDuration, maxDuration] = eventType.duration;
     const duration =
       minDuration + Math.floor(rng.next() * (maxDuration - minDuration + 1));
 
-    // Calculate end day
     const endDay = currentDay + duration;
 
     const modifiers = { ...eventType.modifiers };
@@ -179,11 +159,12 @@ export class EconomicEventsSystem {
   }
 
   /**
-   * Remove expired events where currentDay > endDay
+   * Returns the events still running, repaired to match the current event
+   * types. An event runs through its `endDay`.
    *
-   * @param {EconomicEvent[]} activeEvents - Current active events
-   * @param {number} currentDay - Current game day
-   * @returns {EconomicEvent[]} Filtered active events
+   * @param {EconomicEvent[]} activeEvents
+   * @param {number} currentDay
+   * @returns {EconomicEvent[]}
    */
   static removeExpiredEvents(activeEvents, currentDay) {
     if (!Array.isArray(activeEvents)) {
@@ -192,17 +173,14 @@ export class EconomicEventsSystem {
 
     return activeEvents
       .filter((event) => {
-        // Remove expired events
         if (event.endDay < currentDay) return false;
-        // Remove events whose type no longer exists (e.g. supply_glut from old saves)
+        // Old saves may hold a retired event type, such as supply_glut
         if (!Object.hasOwn(EconomicEventsSystem.EVENT_TYPES, event.type))
           return false;
         return true;
       })
       .map((event) => {
-        // Sanitize modifiers to match current EVENT_TYPES definition (old saves
-        // may carry stale modifier keys from previous versions)
-        // The filter above dropped events whose type no longer exists
+        // Known, because the filter dropped every other type
         const typeDef = /** @type {EconomicEventType} */ (
           EconomicEventsSystem.EVENT_TYPES[event.type]
         );
@@ -214,9 +192,8 @@ export class EconomicEventsSystem {
             sanitized[key] = modifier;
           }
         }
-        // If all stored modifiers were stale, fall back to canonical modifiers
-        // so the event still affects trading instead of becoming a zombie that
-        // blocks the system from getting new events
+        // Old saves may hold only retired modifiers; an event with none would
+        // move no prices, yet still block new events in its system
         const modifiers =
           Object.keys(sanitized).length > 0 ? sanitized : { ...validModifiers };
         return { ...event, modifiers };
@@ -224,11 +201,9 @@ export class EconomicEventsSystem {
   }
 
   /**
-   * Get active event for a specific system
-   *
-   * @param {number} systemId - System identifier
-   * @param {EconomicEvent[]} activeEvents - Active events list
-   * @returns {EconomicEvent|null} Active event or null
+   * @param {number} systemId
+   * @param {EconomicEvent[]} activeEvents
+   * @returns {EconomicEvent|null}
    */
   static getActiveEventForSystem(systemId, activeEvents) {
     if (!Array.isArray(activeEvents)) {

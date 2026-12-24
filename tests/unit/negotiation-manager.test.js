@@ -40,7 +40,6 @@ describe('NegotiationManager', () => {
       const state = gsm.state;
       const before = state.world.dangerFlags.piratesNegotiated;
 
-      // accept_demand with cargo is the simplest path to exercise
       state.ship.cargo = [
         {
           good: 'grain',
@@ -87,7 +86,6 @@ describe('NegotiationManager', () => {
       expect(spy).toHaveBeenCalledOnce();
     });
 
-    // Nothing ever gave the player intel to offer, so the option was removed
     it('has no intel offer', () => {
       expect(() =>
         gsm.negotiationManager.resolveNegotiation(mockEncounter, 'intel_offer')
@@ -115,7 +113,6 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      // Force success by passing rng=0 (always below BASE_CHANCE of 0.6)
       const result = gsm.negotiationManager.resolveCounterProposal(
         mockEncounter,
         state,
@@ -175,7 +172,6 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      // Force failure by passing rng=0.99 (above BASE_CHANCE of 0.6)
       const result = gsm.negotiationManager.resolveCounterProposal(
         mockEncounter,
         state,
@@ -249,7 +245,6 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      // Force sympathy: rng=0 is below SYMPATHY_CHANCE of 0.4
       const result = gsm.negotiationManager.resolveMedicineClaim(
         mockEncounter,
         state,
@@ -273,7 +268,6 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      // Force no sympathy: rng=0.99 is above SYMPATHY_CHANCE of 0.4
       const result = gsm.negotiationManager.resolveMedicineClaim(
         mockEncounter,
         state,
@@ -462,11 +456,10 @@ describe('NegotiationManager', () => {
         completed: [],
       };
 
-      // Wealthy has 0.8 weight, so with many seed attempts one will kidnap.
-      // We call resolveCannotPayPirates directly and check the structure.
       const result = gsm.negotiationManager.resolveCannotPayPirates();
 
-      // Result is either kidnap or damage - both are valid
+      // XXX: the roll is seeded by day and system, so every run takes the same one
+      // of these branches
       expect(result.success).toBe(false);
       expect(result.rewards).toEqual({});
 
@@ -474,7 +467,6 @@ describe('NegotiationManager', () => {
         expect(result.costs.kidnappedPassengerId).toBe('p1');
         expect(outcomeText(result)).toContain('Rich Traveler');
       } else {
-        // Damage path - one of hull, engine, lifeSupport should have a value
         const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
           (sys) => typeof result.costs[sys] === 'number'
         );
@@ -509,7 +501,6 @@ describe('NegotiationManager', () => {
 
       const result = gsm.negotiationManager.resolveCannotPayPirates();
 
-      // If kidnap occurred, it should target the wealthy passenger (highest weight)
       if (result.costs.kidnappedPassengerId) {
         expect(result.costs.kidnappedPassengerId).toBe('p_wealthy');
       }
@@ -525,7 +516,6 @@ describe('NegotiationManager', () => {
 
       expect(result.success).toBe(false);
 
-      // Should have exactly one damaged system
       const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
         (sys) => typeof result.costs[sys] === 'number'
       );
@@ -572,7 +562,6 @@ describe('NegotiationManager', () => {
       const result = gsm.negotiationManager.resolveCannotPayPirates();
 
       expect(result.success).toBe(false);
-      // No kidnap possible, so must be ship damage
       expect(result.costs.kidnappedPassengerId).toBeUndefined();
       const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
         (sys) => typeof result.costs[sys] === 'number'
@@ -584,7 +573,6 @@ describe('NegotiationManager', () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
-      // Refugee has lowest kidnap weight (0.15)
       state.missions = {
         active: [
           {
@@ -596,13 +584,11 @@ describe('NegotiationManager', () => {
         completed: [],
       };
 
-      // Run multiple times to observe both outcomes are structurally valid
       const result = gsm.negotiationManager.resolveCannotPayPirates();
 
       expect(result.success).toBe(false);
       expect(result.rewards).toEqual({});
 
-      // Either kidnap or damage
       const hasKidnap = result.costs.kidnappedPassengerId !== undefined;
       const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
         (sys) => typeof result.costs[sys] === 'number'

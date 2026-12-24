@@ -46,9 +46,8 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what previewFavorFailure reads: Cole's standing, heat
- * and the debt. A new read there needs its event here, or an open encounter
- * panel shows a stale Cole cost.
+ * Events that change what previewFavorFailure reads. A new read there needs its
+ * event here, or an open encounter panel shows a stale Cole cost.
  */
 export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
   EVENT_NAMES.NPCS_CHANGED,
@@ -68,8 +67,9 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Store the debt amount, announce it and mark the save dirty
-   * @param {number} newDebt - New debt amount
+   * Sets the debt, announces it, and schedules a save.
+   *
+   * @param {number} newDebt
    */
   updateDebt(newDebt) {
     this.capabilities.getOwnState().debt = newDebt;
@@ -78,8 +78,9 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Set debt directly (dev mode only)
-   * @param {number} amount - New debt amount
+   * For the dev panel only.
+   *
+   * @param {number} amount
    */
   setDebt(amount) {
     this.updateDebt(amount);
@@ -138,7 +139,12 @@ export class DebtManager extends BaseManager {
     );
   }
 
-  /** @param {number} delta */
+  /**
+   * Adds `delta` to heat, within its bounds, and resets the lien and interest
+   * rates to match. The caller announces and saves the change.
+   *
+   * @param {number} delta
+   */
   updateHeat(delta) {
     const finance = this.getFinance();
     finance.heat = this.clampHeat(finance.heat + delta);
@@ -158,10 +164,16 @@ export class DebtManager extends BaseManager {
   applyInterest() {
     const finance = this.getFinance();
     const debt = this.getDebt();
-
-    if (debt === 0) return;
-
     const daysElapsed = this.capabilities.getDaysElapsed();
+
+    // Otherwise debt taken on later is charged a full period on its first day,
+    // and a loan already repaid keeps heat from cooling
+    if (debt === 0) {
+      finance.lastInterestDay = daysElapsed;
+      finance.borrowedThisPeriod = false;
+      return;
+    }
+
     const daysSinceLast = daysElapsed - finance.lastInterestDay;
     if (daysSinceLast < COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS) return;
 
@@ -171,7 +183,6 @@ export class DebtManager extends BaseManager {
     this.updateDebt(debt + interest);
     finance.lastInterestDay = daysElapsed;
 
-    // Natural heat decay if player hasn't borrowed this period
     if (!finance.borrowedThisPeriod) {
       this.updateHeat(COLE_DEBT_CONFIG.HEAT_NATURAL_DECAY);
     }
@@ -184,7 +195,6 @@ export class DebtManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     const debt = this.getDebt();
 
-    // Estimate cargo liquidation value
     const netWorth =
       credits + cargoValue(this.capabilities.getShipCargo()) - debt;
     const calculated = Math.round(
@@ -205,6 +215,10 @@ export class DebtManager extends BaseManager {
   }
 
   /**
+   * Refuses an amount that is not whole, is below COLE_DEBT_CONFIG.MIN_DRAW, or
+   * is above getMaxDraw(). A loan also raises heat and can bring Cole's next
+   * checkpoint closer.
+   *
    * @param {number} amount
    * @returns {{success: false, reason: string} | {success: true, amount: number}}
    */
@@ -227,25 +241,20 @@ export class DebtManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     const daysElapsed = this.capabilities.getDaysElapsed();
 
-    // Increase debt
     this.updateDebt(this.getDebt() + amount);
 
-    // Give credits
     this.capabilities.updateCredits(credits + amount);
 
-    // Increase heat
     const heatIncrease =
       COLE_DEBT_CONFIG.HEAT_BORROW_BASE +
       Math.floor(amount / COLE_DEBT_CONFIG.HEAT_BORROW_STEP) *
         COLE_DEBT_CONFIG.HEAT_BORROW_PER_STEP;
     this.updateHeat(heatIncrease);
 
-    // Accelerate next checkpoint
     const accelerated =
       daysElapsed + COLE_DEBT_CONFIG.BORROW_CHECKPOINT_ACCELERATION_DAYS;
     finance.nextCheckpoint = Math.min(finance.nextCheckpoint, accelerated);
 
-    // Track
     finance.totalBorrowed += amount;
     finance.borrowedThisPeriod = true;
     finance.lastBorrowDay = daysElapsed;
@@ -266,9 +275,11 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Early-repayment fee for paying `amount` now (0 outside the window).
-   * @param {number} amount - Payment amount
-   * @returns {number} Fee in credits, rounded up
+   * Returns the early-repayment fee on a payment of `amount`, rounded up; 0
+   * outside the early-repayment window.
+   *
+   * @param {number} amount
+   * @returns {number}
    */
   getPaymentFee(amount) {
     return this.isEarlyRepayment()
@@ -277,8 +288,9 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * What makePayment(amount) would pay and charge right now, without paying.
-   * When a fee applies and credits fall short, the payment is reduced to fit.
+   * Returns what makePayment(amount) would pay and charge, without paying. The
+   * payment is capped at the debt, and when a fee applies and credits fall
+   * short, it is reduced to fit.
    *
    * @param {number} amount - Requested payment
    * @returns {{success: true, amount: number, fee: number} |
@@ -300,10 +312,9 @@ export class DebtManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     let fee = this.getPaymentFee(actualPayment);
 
-    // If can't afford payment + fee, reduce payment to fit
     if (credits < actualPayment + fee) {
       if (fee > 0) {
-        // Snapped so 3300 / 1.1 = 2999.99… still offers 3000
+        // Snapped so 3300 / 1.1 = 2999.99... still offers 3000
         actualPayment = Math.min(
           floorCredits(
             credits / (1 + COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)
@@ -349,6 +360,10 @@ export class DebtManager extends BaseManager {
   }
 
   /**
+   * Returns what was paid, which can be less than `amount`, or a refusal, both
+   * as quotePayment gives them. A payment also lowers heat and can raise Cole's
+   * standing. Clearing the debt drops his pending favor and emits DEBT_CLEARED.
+   *
    * @param {number} amount
    * @returns {{success: false, reason: string} | {success: true, amount: number, fee: number}}
    */
@@ -388,7 +403,6 @@ export class DebtManager extends BaseManager {
       this.modifyColeRep(repGain);
     }
 
-    // If debt is now 0, reset heat and notify for immediate narrative trigger
     if (this.getDebt() === 0) {
       finance.heat = 0;
       finance.pendingFavor = null;
@@ -431,14 +445,16 @@ export class DebtManager extends BaseManager {
     };
   }
 
-  /** @param {number} liened - As for calculateWithholding */
+  /**
+   * Returns Cole's cut of `liened` and counts it in the stats; the caller takes
+   * the money. The cut is a penalty, so it never reduces the debt.
+   *
+   * @param {number} liened - As for calculateWithholding
+   */
   applyWithholding(liened) {
     const { withheld } = this.calculateWithholding(liened);
     if (withheld === 0) return { withheld: 0 };
     this.capabilities.updateStats('creditsWithheld', withheld);
-
-    // Cole's cut is a pure penalty — money taken, debt unchanged.
-    // Only voluntary payments through the Finance panel reduce debt.
 
     return { withheld };
   }
@@ -459,6 +475,36 @@ export class DebtManager extends BaseManager {
     }
   }
 
+  /**
+   * Charges any interest due, then returns the checkpoint held today, or null.
+   * Without debt it only restarts the interest and checkpoint periods from
+   * today.
+   */
+  processTick() {
+    this.applyInterest();
+    return this.checkCheckpoint();
+  }
+
+  /**
+   * For a save being loaded: restarts the interest and checkpoint periods if
+   * there is no debt but one of them is already due. The daily tick never
+   * leaves one due, so only an older save, which kept the dates of a debt
+   * cleared on an earlier day, holds one. A debt cleared today keeps its dates,
+   * or paying off, reloading, and borrowing again would restart both periods
+   * with no day passing.
+   */
+  repairStalePeriods() {
+    if (this.getDebt() !== 0) return;
+    const { lastInterestDay, nextCheckpoint } = this.getFinance();
+    const today = this.capabilities.getDaysElapsed();
+    if (
+      today - lastInterestDay >= COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS ||
+      today >= nextCheckpoint
+    ) {
+      this.processTick();
+    }
+  }
+
   checkCheckpoint() {
     const finance = this.getFinance();
     const debt = this.getDebt();
@@ -472,7 +518,7 @@ export class DebtManager extends BaseManager {
     }
     if (daysElapsed < finance.nextCheckpoint) return null;
 
-    // Before the missed-payment check, so its heat counts toward this tier
+    // Before the heat tier is read, so an ignored favor's heat counts toward it
     this.settlePendingFavor();
 
     const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;
@@ -482,13 +528,12 @@ export class DebtManager extends BaseManager {
       this.modifyColeRep(COLE_DEBT_CONFIG.REP_MISSED_CHECKPOINT);
     }
 
-    // Record repayment level at this checkpoint
     finance.lastCheckpointRepaid = finance.totalRepaid;
 
-    // Counted from the due day, not the arrival day, so a late arrival
-    // doesn't push every later check-in back; a long absence skips the
-    // missed ones rather than firing them back to back. A late arrival
-    // leaves less than a full interval to pay before the next; that's its cost.
+    // Counted from the due day and skipping missed ones, so a late arrival
+    // neither pushes every later check-in back nor fires several in a row. It
+    // does leave less than a full interval to pay before the next; that's its
+    // cost.
     const interval = this.getCheckpointInterval();
     let next = finance.nextCheckpoint + interval;
     while (next <= daysElapsed) next += interval;
@@ -508,8 +553,8 @@ export class DebtManager extends BaseManager {
       heat: finance.heat,
     };
 
-    // Critical checkpoints come every 7 days and favors run 14–21, so a new
-    // one while the last is running would stack unpaid jobs in every slot
+    // A favor can outlast a critical checkpoint interval, so a new one while
+    // the last is running would stack unpaid jobs in every slot
     const coleJobActive = this.capabilities
       .getActiveMissions()
       .some((m) => m.source === 'cole');
@@ -531,8 +576,8 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Why taking the pending favor would fail before the mission board is
-   * asked, or null. canOfferColeFavor and acceptFavor both start here.
+   * Returns why the pending favor can't be taken, or null, leaving out the job
+   * limit and hold checks that startOfferedJob makes.
    *
    * @returns {import('@game/utils/refusal.js').RefusalReason|null}
    */
@@ -551,9 +596,10 @@ export class DebtManager extends BaseManager {
 
   /**
    * Gives the pending favor a new destination when the current one is this
-   * system, or can't be reached from here before its deadline. Cole picks at
-   * the checkpoint, which can fall due mid-jump, and the player may jump any
-   * number of times before docking to hear the offer.
+   * system, or can't be reached from here before its deadline: Cole picks at
+   * the checkpoint, and the player may jump any number of times before docking
+   * to hear the offer. Throws if the favor has no deadline, or if no system
+   * can be reached before it.
    */
   retargetPendingFavor() {
     const pending = this.getPendingFavor();
@@ -606,7 +652,7 @@ export class DebtManager extends BaseManager {
     return result;
   }
 
-  /** The player turned Cole down, by button or by ignoring him. */
+  /** Drops the pending favor, if any, at a cost in heat and Cole's standing. */
   declineFavor() {
     const finance = this.getFinance();
     if (!finance.pendingFavor) return;
@@ -631,8 +677,9 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * The one place Cole's favor-failure penalties live, so a failed job and
-   * an ignored mandatory offer can't drift apart (ADR 0007).
+   * Applies Cole's penalties for a failed favor; heat only when it was
+   * mandatory. They live only here, so a failed job and an ignored mandatory
+   * offer can't drift apart (ADR 0007).
    *
    * @param {boolean} mandatory
    */
@@ -642,8 +689,8 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * What applyFavorFailure would change now. Both stop at their bounds, and
-   * heat doesn't rise with no debt, so this is the change, not the penalty.
+   * Returns what applyFavorFailure would change, not the full penalty: both
+   * changes stop at their bounds, and heat doesn't rise with no debt.
    *
    * @param {boolean} mandatory
    * @param {number} [addedDebt] - Debt the same outcome adds first, such as
@@ -740,7 +787,6 @@ export class DebtManager extends BaseManager {
     );
     const rng = new SeededRandom(seed);
 
-    // Pick a random template
     const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
     const { deadline } = template.requirements;
     const destination = this.pickFavorDestination(deadline, rng);
@@ -758,7 +804,7 @@ export class DebtManager extends BaseManager {
       },
       destination: { systemId: destination },
       missionCargo: template.missionCargo || null,
-      // Copied so satisfaction changes on one job never touch the template
+      // Copied so a write to the saved offer could not reach the shared template
       ...(template.passenger && {
         passenger: {
           ...template.passenger,
@@ -772,10 +818,14 @@ export class DebtManager extends BaseManager {
     };
   }
 
-  /** Heat from outside the debt itself, such as a failed mandatory favor. */
-  /** @param {number} delta */
+  /**
+   * Changes heat for something outside the debt itself, such as a failed
+   * mandatory favor. Does nothing with no debt, since paying off resets heat to
+   * 0.
+   *
+   * @param {number} delta
+   */
   addHeat(delta) {
-    // With no debt there is no heat to raise; paying off resets it to 0
     if (this.getDebt() === 0) return;
     this.updateHeat(delta);
     this.emitFinanceChanged();
@@ -792,9 +842,9 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Charge a station fee. Credits cover what they can and the rest is added
-   * to the debt, so docking never fails. This is a charge, not a loan: no
-   * heat, no checkpoint change, and it doesn't count as borrowing.
+   * Returns how much of the fee credits covered and how much was added to the
+   * debt, so docking never fails. This is a charge, not a loan: no heat, no
+   * checkpoint change, and it doesn't count as borrowing.
    *
    * @param {number} fee - Whole credits
    * @returns {{paid: number, addedToDebt: number}}

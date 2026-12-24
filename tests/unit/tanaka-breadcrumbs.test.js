@@ -4,14 +4,6 @@ import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 
-/**
- * Unit tests for Tanaka quest narrative breadcrumbs.
- * Feature: tanaka-breadcrumbs
- *
- * Validates that Wei Chen and Captain Vasquez dialogue trees provide
- * narrative guidance for discovering and progressing through the Tanaka quest.
- */
-
 function makeContext(overrides = {}) {
   return {
     karma: 0,
@@ -33,7 +25,7 @@ function makeContext(overrides = {}) {
 
 describe('Wei Chen Tanaka Breadcrumbs', () => {
   const greeting = WEI_CHEN_DIALOGUE.greeting;
-  // The English a node or choice shows, from its message key or its text function
+  /** The English a node or choice shows, from its message key or its text function */
   const shownText = (item) =>
     item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
@@ -99,7 +91,6 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
         narrativeFlags: { tanaka_met: true },
         getQuestStage: () => 1,
       });
-      // Should not match the tanaka_gossip choice (stage 0 only)
       const choices = greeting.choices.filter((c) => {
         if (!shownText(c).includes('Tanaka') || !shownText(c).includes('know'))
           return false;
@@ -135,7 +126,6 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
         getQuestStage: () => 1,
         canStartQuestStage: () => true,
       });
-      // The mid-quest hint should hide when the player CAN advance
       const choices = greeting.choices.filter((c) => {
         if (!c.next || c.next !== 'tanaka_progress') return false;
         if (c.condition) return c.condition(0, ctx);

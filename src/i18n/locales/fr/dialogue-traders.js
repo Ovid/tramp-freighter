@@ -1,7 +1,7 @@
 /**
- * @fileoverview French dialogue for Rusty, Wei Chen and Whisper, and the
+ * @fileoverview French dialogue for Rusty, Wei Chen, and Whisper, and the
  * storage lines every storage NPC shares. Rusty and Wei Chen say tu; Whisper
- * says vous.
+ * says vous, but tu to family.
  */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
@@ -10,7 +10,6 @@ const FR = {
   'dialogue.storage.retrieveAsk': 'Je viens récupérer ma cargaison entreposée.',
   'dialogue.storage.retrieveConfirm': 'Je vais choisir ce que je reprends.',
 
-  // Rusty Rodriguez
   'dialogue.rodriguez_procyon.request_storage':
     'Du stockage ? Bien sûr, j’ai de la place au fond de l’atelier, et ça ferme à clé. Jusqu’à {limit, number} unités, à l’abri des intempéries et des curieux. Vois ça comme un service entre pros : nous autres mécanos, on se serre les coudes, même avec ceux qui sont de l’autre côté de la clé à molette.',
   'dialogue.rodriguez_procyon.request_storage.confirm':
@@ -102,7 +101,6 @@ const FR = {
   'dialogue.rodriguez_procyon.region_talk':
     'La Sphère de Sol, capitaine. Des systèmes centraux bondés, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
 
-  // Wei Chen
   'dialogue.chen_barnards.greeting.friendly':
     'Hé, salut ! Contente de te revoir. Vaisseau te traite bien ?',
   'dialogue.chen_barnards.greeting.warm':
@@ -217,7 +215,6 @@ const FR = {
   'dialogue.chen_barnards.region_talk':
     'Sphère de Sol. Du monde partout, règlements partout, contrôleurs partout. Gros labos, par contre, donc médicaments pas chers ici. Céréales ? Ça coûte. Trop de bouches, pas assez de terre.',
 
-  // Whisper
   'dialogue.whisper_sirius.request_storage':
     '{register, select, tu {Un entreposage… J’entretiens des installations sécurisées pour mes clients de valeur. Jusqu’à {limit, number} unités, gardées en lieu sûr jusqu’à ton retour. Considère cela comme un service entre associés.} other {Un entreposage… J’entretiens des installations sécurisées pour mes clients de valeur. Jusqu’à {limit, number} unités, gardées en lieu sûr jusqu’à votre retour. Considérez cela comme un service entre associés.}}',
   'dialogue.whisper_sirius.request_storage.confirm': 'Ce serait très utile.',

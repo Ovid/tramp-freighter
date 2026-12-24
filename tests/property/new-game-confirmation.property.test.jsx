@@ -6,7 +6,6 @@ import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -19,10 +18,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 53: New game confirmation
  * Validates: Requirements 47.5
- *
- * For any New Game button click when a saved game exists, a confirmation
- * dialog should be displayed. This ensures players don't accidentally
- * overwrite their existing save without confirmation.
  */
 describe('Property: New game confirmation', () => {
   it('should display confirmation modal when New Game clicked with existing save', async () => {
@@ -30,33 +25,26 @@ describe('Property: New game confirmation', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Verify no modal is displayed initially
         const initialModal = document.querySelector('.modal-overlay');
         expect(initialModal).toBeFalsy();
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -64,16 +52,13 @@ describe('Property: New game confirmation', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Verify modal contains confirmation message
         const modalMessage = document.querySelector('.modal-message');
         expect(modalMessage).toBeTruthy();
 
@@ -81,17 +66,14 @@ describe('Property: New game confirmation', () => {
         expect(messageText).toContain('overwrite');
         expect(messageText).toContain('save');
 
-        // Verify modal has confirm and cancel buttons
         const confirmButton = document.querySelector('.modal-confirm');
         const cancelButton = document.querySelector('.modal-cancel');
 
         expect(confirmButton).toBeTruthy();
         expect(cancelButton).toBeTruthy();
 
-        // Verify onStartGame was NOT called yet (waiting for confirmation)
         expect(onStartGame.mock.calls.length).toBe(0);
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
@@ -103,26 +85,21 @@ describe('Property: New game confirmation', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save to ensure no save exists
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Verify no save exists
         expect(game.hasSavedGame()).toBe(false);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -130,14 +107,12 @@ describe('Property: New game confirmation', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Verify confirmation modal is NOT displayed (check document, not container)
+        // The modal is portaled, so it would be in the document, not the container
         const modal = document.querySelector('.modal-overlay');
         expect(modal).toBeFalsy();
 
-        // Verify onStartGame was called with true (new game)
         expect(onStartGame.mock.calls.length).toBe(1);
         expect(onStartGame.mock.calls[0][0]).toBe(true);
       }),
@@ -150,29 +125,23 @@ describe('Property: New game confirmation', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -180,26 +149,21 @@ describe('Property: New game confirmation', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Find and click the confirm button
         const confirmButton = document.querySelector('.modal-confirm');
         expect(confirmButton).toBeTruthy();
 
         fireEvent.click(confirmButton);
 
-        // Verify onStartGame was called with true (new game)
         expect(onStartGame.mock.calls.length).toBe(1);
         expect(onStartGame.mock.calls[0][0]).toBe(true);
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
@@ -211,29 +175,23 @@ describe('Property: New game confirmation', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -241,31 +199,25 @@ describe('Property: New game confirmation', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Find and click the cancel button
         const cancelButton = document.querySelector('.modal-cancel');
         expect(cancelButton).toBeTruthy();
 
         fireEvent.click(cancelButton);
 
-        // Verify onStartGame was NOT called
         expect(onStartGame.mock.calls.length).toBe(0);
 
-        // Wait for modal to close
         await waitFor(() => {
           const modalAfterCancel = document.querySelector('.modal-overlay');
           expect(modalAfterCancel).toBeFalsy();
         });
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
@@ -277,29 +229,23 @@ describe('Property: New game confirmation', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find and click the New Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const newGameButton = buttons.find(
           (btn) => btn.textContent === 'New Game'
@@ -307,28 +253,22 @@ describe('Property: New game confirmation', () => {
 
         expect(newGameButton).toBeTruthy();
 
-        // Click New Game button
         fireEvent.click(newGameButton);
 
-        // Wait for modal to appear
         await waitFor(() => {
           const modal = document.querySelector('.modal-overlay');
           expect(modal).toBeTruthy();
         });
 
-        // Press Escape key
         fireEvent.keyDown(document, { key: 'Escape' });
 
-        // Verify onStartGame was NOT called
         expect(onStartGame.mock.calls.length).toBe(0);
 
-        // Wait for modal to close
         await waitFor(() => {
           const modalAfterEscape = document.querySelector('.modal-overlay');
           expect(modalAfterEscape).toBeFalsy();
         });
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }

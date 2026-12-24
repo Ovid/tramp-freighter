@@ -1,7 +1,4 @@
-/**
- * @fileoverview Custom Select Component - replaces native <select> for
- * consistent dark-themed dropdown styling across macOS/Windows/Linux
- */
+/** @fileoverview Look of CustomSelect and its variants. */
 
 .custom-select {
   position: relative;
@@ -116,7 +113,6 @@
   color: var(--color-primary);
 }
 
-/* Scrollbar styling for the dropdown */
 .custom-select-list::-webkit-scrollbar {
   width: 6px;
 }
@@ -135,8 +131,7 @@
   background: rgba(255, 255, 255, 0.35);
 }
 
-/* Dev admin panel variant - slightly different trigger style to fit
-   alongside input+button rows */
+/* Matches the inputs and buttons it shares a row with */
 .dev-admin {
   flex: 1;
 }
@@ -148,8 +143,6 @@
   color: white;
 }
 
-/* The mobile toolbar sits at the bottom of the screen, so its list opens
-   upward instead of below the viewport. */
 .toolbar .custom-select-trigger {
   min-height: 44px;
   background-color: transparent;
@@ -161,6 +154,8 @@
   padding: 0 8px;
 }
 
+/* The mobile toolbar sits at the bottom of the screen, so its list opens
+   upward instead of below the viewport. */
 .toolbar .custom-select-dropdown {
   top: auto;
   bottom: 100%;

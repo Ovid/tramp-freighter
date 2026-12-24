@@ -59,7 +59,8 @@ function drawOutcome({
  * Shows the game's open encounter. The game owns the encounter, its phase
  * and its routing (chooseEncounterOption); this hook owns only what is on
  * screen: the outcome, the flee-failed line, and when the encounter view
- * appears during a jump.
+ * appears during a jump. The caller must pass its setViewMode to the returned
+ * registerSetViewMode, or the view never moves to or from ENCOUNTER.
  *
  * @param {GameCoordinator} game
  * @param {ReturnType<typeof import('@hooks/useNotification').useNotification>|null} notificationCtx
@@ -78,8 +79,6 @@ export function useEncounterOrchestration(game, notificationCtx) {
     : null;
 
   const revealPendingRef = useRef(false);
-  // App.jsx registers its setViewMode here, so the hook can request
-  // ENCOUNTER/ORBIT transitions without owning viewMode state
   const setViewModeRef = useRef(
     /** @type {((mode: string) => void)|null} */ (null)
   );
@@ -97,7 +96,7 @@ export function useEncounterOrchestration(game, notificationCtx) {
 
   const reveal = useCallback(() => {
     revealPendingRef.current = false;
-    // The last outcome can still be up: the player may jump or dock from it
+    // The last outcome can still be up when the dev panel starts an encounter
     setOutcomeScreen(null);
     setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
     playSound('alert');

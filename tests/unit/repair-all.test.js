@@ -92,7 +92,8 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     });
 
     it('rounds a discounted Repair All total up, not to nearest', () => {
-      // 1.4% missing * 50 = 70; 70 * 0.85 = 59.5
+      // 1.4% missing * 50 = 70; 70 * 0.85 = 59.5. XXX: that rounds to 60 to
+      // nearest too, so this can't tell the two apart
       Object.assign(state, { hull: 99.3, engine: 99.3, lifeSupport: 100 });
       state.discount = 0.15;
       expect(manager.getRepairAllCost()).toBe(60);
@@ -100,14 +101,14 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
   });
 
   it('treats a standard repair as unaffordable when no offered repair amount fits the budget', () => {
-    // 1 point would cost ₡50, but the smallest repair the panel sells is +10 (₡500)
+    // One point is affordable, but not the smallest repair the panel sells
     state.hull = 20;
     state.credits = 300;
     expect(manager.canAffordStandardRepair('hull')).toBe(false);
   });
 
   it('reports whether a standard repair to the patch target is affordable', () => {
-    // +10 only reaches 20%, so the cheapest way out of the red is +25 (₡1,250)
+    // +10 doesn't leave the red, so the cheapest way out is +25 (1,250 credits)
     state.hull = 10;
     state.credits = 1250;
     expect(manager.canAffordStandardRepair('hull')).toBe(true);
@@ -115,7 +116,7 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     state.credits = 1249;
     expect(manager.canAffordStandardRepair('hull')).toBe(false);
 
-    // The discount the buttons apply lowers the bar too: 1250 * 0.8 = 1000
+    // The discount the buttons apply lowers the bar too
     state.credits = 1000;
     state.discount = 0.2;
     expect(manager.canAffordStandardRepair('hull')).toBe(true);

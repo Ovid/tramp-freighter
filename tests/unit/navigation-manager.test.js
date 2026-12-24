@@ -3,23 +3,6 @@ import { starName } from '@game/utils/display-names.js';
 import { createTestGame } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
-/**
- * Test: NavigationManager
- *
- * Validates location updates, docking/undocking, system visitation tracking,
- * and price snapshot management. NavigationManager is tested through the
- * GameCoordinator delegation layer using createTestGame.
- *
- * Test data systems (from tests/test-data.js):
- * - id:0 Sol (starting system)
- * - id:1 Alpha Centauri A
- * - id:4 Barnard's Star
- * - id:5 Wolf 359
- * - id:7 Sirius A
- * - id:13 Epsilon Eridani
- *
- * Wormhole connections: [0,1], [0,4], [0,7], [1,13], [4,5]
- */
 describe('NavigationManager', () => {
   let gsm;
 

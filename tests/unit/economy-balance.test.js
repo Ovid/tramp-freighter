@@ -6,15 +6,18 @@ import { createRealGame } from '../test-utils.js';
 import { sweep, worstCaseMargin } from '../balance/sweep.js';
 
 // Tuned values are in docs/balance-log.md
-/** Tuned at 0.32, about 20% below; above this, noise drowns the spread */
+/** Above this, noise drowns the spread */
 const DRIFT_SHARE_MAX = 0.4;
-/** Tuned at +7.5 a day: one job alone covers fuel and docking, not interest.
- * Mission net is a small difference of large sums, so these limits are
- * measured in markup: the floor fails below about 0.68 (tuned 0.7)... */
+/**
+ * One job alone must cover fuel and docking, though not interest. Mission net
+ * is a small difference of large sums, so its limits are best read in markup
+ * (CARGO_RUN_MARKUP): this one fails below about 0.68.
+ */
 const MISSION_FLOOR = 0;
-/** ...and the ceiling above about 0.77, just past 0.75, which the log
- * records as still meeting the courier's day-150 debt band (it was +126 a
- * day before the retune) */
+/**
+ * Fails above a markup of about 0.77, just past the highest that
+ * docs/balance-log.md records as meeting the courier's day-150 debt band.
+ */
 const MISSION_CEILING = 30;
 
 describe('economy balance', () => {
@@ -41,17 +44,9 @@ describe('economy balance', () => {
 /**
  * Worst-case per-unit margin of each good on each ordered jump between
  * safe-zone stations (0 Sol, 1 Alpha Centauri, 4 Barnard's Star), as
- * "from->to good". These lock today's worst case per starting route: a change
- * to any entry means a price change reached a starting route. Changing an
- * entry is Ovid's decision (ADR 0020). Sol to Barnard's and Sol to Alpha
- * Centauri electronics and medicine were already guaranteed before regions;
- * regions changed ten entries (before f3d69cd5 → after):
- * 0->1 medicine 20→50, 0->1 electronics 69→92, 0->4 medicine 45→38,
- * 1->0 grain −23→18 (the only loss turned guaranteed), 0->1 grain −60→−102,
- * 0->4 grain −65→−75, 4->0 grain −16→−18, 1->0 medicine −150→−173,
- * 1->0 electronics −142→−172, 4->0 medicine −184→−157.
- * Ore, tritium and parts are unchanged; 0->4 electronics +101 is pre-existing.
- * Medicine is not restricted in the safe zone (only electronics is).
+ * "from->to good". A changed entry means a price change reached a starting
+ * route, and accepting one is Ovid's decision (ADR 0020). Medicine is not
+ * restricted in the safe zone (only electronics is).
  */
 const STARTING_ROUTE_MARGINS = {
   '0->1 grain': -102,

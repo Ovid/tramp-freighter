@@ -844,3 +844,85 @@ Rejected: none. The agents raised one finding, and the verifier kept it.
 Changed or merged:
 
 - **Kept in scope:** S1. The branch didn't touch the backlog entry, but its fix in 1c316980 made the entry false.
+
+## ovid/comments @ 13939585 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-13-34-53-13939585.md`
+
+Rejected: no whole finding. These parts of Spec Compliance B's two findings were dropped:
+
+- **Spec Compliance B F2 (68)**, `tests/unit/narrative-event-cooldown.test.js:77`. Claim: the test can't fail and lacks an `XXX`. Rejected because it can fail: if the cooldown broke, `checkEvents` would return `dock_generic_rumor` and the assertion would run.
+- **Spec Compliance B F2 (68)**, `info-broker-utils-purity.property.test.js`, `info-broker-purchase-feedback.test.jsx`, `inspection-outcomes.property.test.js`, and `inspection-probability-scaling.property.test.js`. Claim: the same. Rejected because they are weak or conditional, but not shown to be unable to fail, and `docs/backlog.md` describes each one.
+- **Spec Compliance B F1 (88)**, `src/game/game-events.js:86`. Claim: the `break` needs a comment. Rejected because a missing comment isn't a bug, and the deleted one was false.
+
+Changed or merged:
+
+- **Merged:** Contract B F4 (62) and Concurrency B F1 (85) gave I2.
+- **Merged:** Logic A F2 (72), Error Handling A F3 (68), and Spec Compliance A F1 (70) gave S1.
+- **Merged:** Logic A F1 (72), the comment half of Contract A F3 (72), and Spec Compliance A F2 (68) gave S2.
+- **Merged:** Error Handling A F2 (74), Contract A F4 (72), and Concurrency A F1 (78) gave S3.
+- **Merged:** Logic B F1 (75), Error Handling B F1 (80), Contract B F1 (72), and Concurrency B F2 (80) gave S4.
+- **Merged:** Contract B F3 (65) and Concurrency B F3 (68) gave S12.
+- **Split:** Contract A F2 into S6 and OOSS4, F3 into S2 and OOSS2, and F5 into S7 and OOSS3. The comment is in scope; the runtime bug is on `main` too.
+- **Fix corrected:** S1 (don't guard `updateCargo` or `updateShipCondition`, which the game itself calls), S2 (not "how old the prices are": known prices are recalculated without changing `lastVisit`), I1, S5, S6, S7, S8, and S13 (reworded), S14 (narrowed to two files), and OOSS1 (names the test that pins the current value).
+- **Severity:** S13 lowered from Important to Suggestion, because following it causes no defect.
+- **Moved in scope:** S13. The branch didn't touch the backlog entry, but deleting the comments made it false.
+- **Class changed:** S9, S10, and OOSS5 came from the Security lens. They are false comments in a game with no server or accounts, so they are Contract.
+
+## ovid/comments @ e14af53c — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-08-47-e14af53c.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Logic & Correctness A F1 (82), Spec Compliance A F1 (80), and Spec Compliance B F1 (76)**, `src/game/state/managers/outcome.js:302-327`. Claim: report the kidnapped job as a `failedJobs` entry, so the existing "job failed" line shows its cost. Rejected because that line says the job's cargo is gone, and `failedJobs` is documented as jobs that lost their cargo.
+- **Logic & Correctness A F1 (82), Spec Compliance A F1 (80), and Spec Compliance B F1 (76)**, `src/game/state/managers/outcome.js:317`. Claim: move the job's faction loss out of `kidnapFactionRep`. Rejected because it isn't needed if the new record leaves `factionRep` empty, and it would break the `civilians: -11` assertion at `tests/unit/outcome-manager.test.js:107`.
+- **Contract & Integration A F1 (88)**, `src/game/state/managers/outcome.js:303-304`. Claim: the new inline comment covers only karma and factions. Rejected because the sentence is true; the test name and `apply`'s doc are what overclaim.
+- **Error Handling & Edge Cases B F1 (64)**, `src/main.jsx:26`. Claim: the doc should end "the title screen then says why". Rejected because unreadable browser storage shows no message, as `docs/backlog.md` records.
+
+Changed or merged:
+
+- **Merged, then split:** Logic A F1 (82), Logic B F2 (80), Contract A F1 (88), Spec Compliance A F1 (80), and Spec Compliance B F1 (76) gave S1, OOSS1, and OOSS2. Cole's jobs never close a board, so the two losses hit different jobs and can be fixed separately.
+- **Split:** Logic B F1 into S3 and OOSS4, Concurrency B F1 into S4 and OOSS5, and Spec Compliance A F3 into S7 and OOSS6. The part this branch wrote is in scope; the older part is not.
+- **Fix corrected:** S3 (goes by the entry's age, not a visit), S4 (reworded), S5 (last clause dropped), OOSS1 (its own field and message), OOSS2 (names the flag and message the notice needs), OOSS3 (says what the change does to a debt re-borrowed inside a period), and OOSS6 (adds systems with no entry or only orbited).
+
+## ovid/comments @ d2d8504d — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-34-52-d2d8504d.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Error Handling & Edge Cases A F1 (75)**, `src/game/state/managers/debt.js:169-173`. Claim: resetting the interest day in `borrow` when debt was 0 would also fix it. Rejected because clearing the debt and borrowing again on the same day would restart the period with no day passing, and debt from fines and station fees would be missed.
+- **Contract & Integration A F1 (64)**, `src/game/state/managers/debt.js:169-173`, and **Concurrency & State A F1 (72)**, `:170-173`. Claim: starting the period in `updateDebt` when debt goes from 0 to above 0 would also work. Rejected for the same same-day loophole.
+- **Logic & Correctness B F2 (64)**, `src/game/state/managers/debt.js:171-174`, and **Spec Compliance A F1 (70)**, `:169-173`. Claim: accepting the one-time charge is also reasonable. Not adopted, because the repair is one statement and broke no related test.
+- **Logic & Correctness A F2 (72) and Contract & Integration A F2 (80)**, `src/game/state/managers/outcome.js:21-22`. Claim: reword the sentence to list the three exceptions. Rejected because the comment beside the wiring already says it, and the comment rules want a fact in one place.
+- **Concurrency & State B F1 (72)**, `src/features/station/StationMenu.jsx:164-170`. Claim: probably out of scope. Rejected because the branch adds a kind of notice to the queue, so a kidnapping plus a missed deadline now loses one where `main` queued only one.
+- **Spec Compliance A F2 (64)**, `docs/plans/2026-12-01-npc-services.md:1394`. Claim: date the whole change 2026-12-24. Rejected because the checkpoint half changed on 2026-12-14.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (80), Logic B F2 (64), Error Handling A F1 (75), Contract A F1 (64), Concurrency A F1 (72), Security A F1 (78), and Spec Compliance A F1 (70) gave S1.
+- **Merged:** Logic B F1 (78) and Concurrency A F2 (66) gave S2.
+- **Merged:** Logic A F2 (72) and Contract A F2 (80) gave OOSS1.
+- **Disagreement settled:** Spec Compliance B called the plan line a dated plan and not a finding; Spec Compliance A reported it. Kept as S6, because the repo amends such documents and the line records a decision the branch reversed.
+- **Moved in scope:** S4 and S6. The branch touched neither line, but it made both worse.
+- **Fix corrected:** S2 (adds the field's doc in `game-state.d.ts`), S5 (reworded), S6 (gives both dates), and OOSS1 (delete, don't reword).
+- **Class kept:** S1 also came from the Security lens. It gives an attacker nothing, so it stays Logic.
+
+## ovid/comments @ e1846185 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-54-19-e1846185.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Logic & Correctness A F1 (72)**, **Error Handling & Edge Cases A F1 (80)**, and **Spec Compliance A F2 (64)**, `src/game/state/game-coordinator.js:819-821`. Claim: accepting the reset on load and correcting only the comment is also a fix. Not adopted, because the repair is one condition, and accepting it leaves open the loophole for which the review at d2d8504d rejected two other fixes.
+- **Spec Compliance A F2 (64)**, same lines. Claim: test only whether `lastInterestDay` is a full period behind. Changed to test either date, because a checkpoint already due at zero debt also proves that a day passed without debt.
+- **Logic & Correctness A F1 (72)** and **Contract & Integration A F1 (80)**, same lines. Claim: move only the dates that are overdue. Changed to reset both dates and `borrowedThisPeriod` when either is overdue, because one overdue date proves the others are stale.
+- **Spec Compliance A F1 (76)**, `docs/plans/2026-12-01-npc-services.md:1395`. Claim: the note should also mention the reset on load. Dropped, because S1's fix narrows that reset to older saves. "Still keeps the old dates" became "can still meet the old dates", which is also true while a reload can reset them.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (72), Error Handling A F1 (80), Contract A F1 (80), Concurrency A F1 (86), and Spec Compliance A F2 (64) gave S1.
+- **Kept separate:** S2 shares its cause with S1, but the line stays false after S1 is fixed.
+- **Kept in scope:** S3. `main` had the same false clause, but the branch rewrote the comment and corrected its twin in the panel.
+- **Fix corrected:** S1 (written out as a method, with a test), S3 (matches the panel's comment), and OOSS1 (matches the doc in `debt.js`).

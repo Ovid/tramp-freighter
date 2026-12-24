@@ -5,16 +5,7 @@ import { translatorFor } from '../../src/i18n/index.js';
 const shown = (item) =>
   item.textKey ? translatorFor('en')(item.textKey) : item.text;
 
-/**
- * Tests for Captain Vasquez debt-cleared Tanaka hint dialogue branch.
- *
- * When the player pays off their debt (debt === 0) and has not yet
- * started the Tanaka quest (stage === 0) and has not met Tanaka,
- * Vasquez should offer a warm, encouraging dialogue path that
- * explicitly names Tanaka and directs the player to Barnard's Star.
- */
 describe('Captain Vasquez Debt-Cleared Tanaka Hint', () => {
-  /** Mock context where debt is paid off and Tanaka quest not started */
   const debtClearedContext = {
     debt: 0,
     canGetTip: { available: false },
@@ -34,19 +25,16 @@ describe('Captain Vasquez Debt-Cleared Tanaka Hint', () => {
     shipEngine: 100,
   };
 
-  /** Mock context where debt is still outstanding */
   const debtOutstandingContext = {
     ...debtClearedContext,
     debt: 5000,
   };
 
-  /** Mock context where debt is cleared but Tanaka quest already started */
   const tanakaStartedContext = {
     ...debtClearedContext,
     getQuestStage: (questId) => (questId === 'tanaka' ? 1 : 0),
   };
 
-  /** Mock context where debt is cleared but tanaka_met flag is set */
   const tanakaMetContext = {
     ...debtClearedContext,
     narrativeFlags: { tanaka_met: true },

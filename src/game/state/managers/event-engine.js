@@ -45,12 +45,9 @@ export const CURRENT_NARRATIVE_EVENTS = /** @type {const} */ ([
 ]);
 
 /**
- * EventEngineManager — generic event trigger/eligibility/priority engine.
- *
- * Handles registration, eligibility checking, and priority sorting for
- * all event types (narrative, danger, future types), and resolves a
- * narrative choice, since every write it makes lands in this manager's
- * slice. Danger encounters are resolved by their own managers.
+ * Handles every event type alike up to choosing a winner. It also resolves
+ * narrative choices, whose costs and rewards go through OutcomeManager and so can
+ * change other slices. Danger encounters are resolved by their own managers.
  *
  * @extends {BaseManager<EventEngineCapabilities>}
  */
@@ -74,8 +71,8 @@ export class EventEngineManager extends BaseManager {
   }
 
   /**
-   * Remove all registered events, and the steps built from them.
-   * Call before re-registering to prevent duplicate accumulation.
+   * Removes all registered events, and the steps built from them. Registering
+   * the same events again without this duplicates them.
    */
   clearEvents() {
     this.events = [];
@@ -83,55 +80,44 @@ export class EventEngineManager extends BaseManager {
     this.shown = null;
   }
 
-  /**
-   * Register a single event definition.
-   * @param {EventDefinition} event
-   */
+  /** @param {EventDefinition} event */
   registerEvent(event) {
     this.events.push(event);
   }
 
-  /**
-   * Register an array of event definitions.
-   * @param {EventDefinition[]} events
-   */
+  /** @param {EventDefinition[]} events */
   registerEvents(events) {
     events.forEach((e) => this.registerEvent(e));
   }
 
   /**
-   * Look up an event by ID (used for chain resolution).
-   * @param {string} id - Event ID
-   * @returns {EventDefinition|null} Event definition or null
+   * @param {string} id
+   * @returns {EventDefinition|null}
    */
   getEventById(id) {
     return this.events.find((e) => e.id === id) || null;
   }
 
   /**
-   * Check for eligible events of the given type.
-   *
-   * Filters by type, evaluates conditions, checks once/cooldown,
-   * rolls chance, sorts by priority, and returns the winner.
+   * Returns the highest-priority event of `eventType` that may fire, or null.
+   * Records nothing: markFired and setCooldown do.
    *
    * @param {string} eventType - 'dock' | 'jump' | 'time' | 'condition'
    * @param {import('@game/state/game-state').EventContext} context
-   * @param {(() => number)|number} rngFn - RNG source: a function returning 0-1 (called per event),
-   *   or a single number for backwards compat (applied to all events). Defaults to a fixed seed.
-   * @returns {EventDefinition|null} Winning event or null
+   * @param {(() => number)|number} rngFn - Returns 0-1, and is called once for
+   *   each event that passes its other checks; a number is used for every roll.
+   *   Defaults to a fixed seed.
+   * @returns {EventDefinition|null}
    */
   checkEvents(eventType, context = {}, rngFn = seededFallback('event-engine')) {
-    // Backwards compat: if a number is passed, convert to a function
     const rollFn = typeof rngFn === 'function' ? rngFn : () => rngFn;
 
     const state = this.capabilities.getState();
     const { narrativeEvents } = state.world;
 
     const eligible = this.events.filter((event) => {
-      // Type match
       if (event.type !== eventType) return false;
 
-      // System match (if specified)
       if (
         event.trigger.system != null &&
         event.trigger.system !== context.system
@@ -139,10 +125,8 @@ export class EventEngineManager extends BaseManager {
         return false;
       }
 
-      // Once-only check
       if (event.once && narrativeEvents.fired.includes(event.id)) return false;
 
-      // Cooldown check
       const cooldownEnd = narrativeEvents.cooldowns[event.id];
       if (event.cooldown && cooldownEnd != null) {
         if (state.player.daysElapsed < cooldownEnd) {
@@ -150,14 +134,12 @@ export class EventEngineManager extends BaseManager {
         }
       }
 
-      // Condition check
       if (event.trigger.condition) {
         if (!evaluateCondition(event.trigger.condition, state, context)) {
           return false;
         }
       }
 
-      // Chance roll — each event gets its own independent roll
       let chance = event.trigger.chance;
       if (typeof chance === 'string') {
         chance = context.chances?.[chance] ?? 0;
@@ -169,14 +151,14 @@ export class EventEngineManager extends BaseManager {
       return true;
     });
 
-    // Sort by priority (descending) — highest priority wins
     eligible.sort((a, b) => (b.priority || 0) - (a.priority || 0));
 
     return eligible[0] ?? null;
   }
 
   /**
-   * Mark an event as fired (for once-only tracking).
+   * Records that an event fired, so it never fires again if it is once-only.
+   *
    * @param {string} eventId
    */
   markFired(eventId) {
@@ -201,9 +183,8 @@ export class EventEngineManager extends BaseManager {
   }
 
   /**
-   * Set cooldown for an event.
    * @param {string} eventId
-   * @param {number} cooldownDays
+   * @param {number} cooldownDays - Counted from today
    */
   setCooldown(eventId, cooldownDays) {
     this.capabilities.getOwnState().cooldowns[eventId] =
@@ -211,37 +192,29 @@ export class EventEngineManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /**
-   * Set a narrative flag (for condition checks).
-   * @param {string} flagName
-   */
+  /** @param {string} flagName */
   setFlag(flagName) {
     this.capabilities.getOwnState().flags[flagName] = true;
     this.capabilities.markDirty();
   }
 
-  /**
-   * Get all narrative flags.
-   * @returns {Record<string, boolean>} Current narrative flags object
-   */
+  /** @returns {Record<string, boolean>} */
   getFlags() {
     return this.capabilities.getOwnState()?.flags ?? {};
   }
 
   /**
-   * Applies a narrative choice: its effects and flags, then marks `event`
-   * fired and starts its cooldown. Returns the notices to show and the step
-   * to chain to, or null to close.
-   * Throws, before changing anything, if the choice chains by id to an event
-   * that is not narrative.
+   * Returns the notices to show and the step to chain to (null to close), after
+   * applying the choice's effects and flags, marking `event` fired, and
+   * starting its cooldown. Throws, before changing anything, if the choice was
+   * not on screen, or if it chains by id to an event that is not narrative.
    *
    * @param {import('@game/state/game-state').NarrativeStep} event
    * @param {import('@game/state/game-state').NarrativeChoice} choice
    * @returns {{ salvageMessages: string[], favorRefusal: string|null, nextEvent: import('@game/state/game-state').NarrativeStep|null }}
    */
   resolveChoice(event, choice) {
-    // Only the step on screen, with one of its own choices: anything else
-    // would apply effects the player was never offered
+    // Any other step or choice would apply effects the player was never offered
     if (event !== this.shown || !event.content.choices?.includes(choice)) {
       throw new Error(`Narrative choice for ${event.id}, which is not showing`);
     }
@@ -301,7 +274,8 @@ export class EventEngineManager extends BaseManager {
   queueNarrative(event) {
     const { pending } = this.capabilities.getOwnState();
     if (pending.includes(event.id)) return;
-    // Built now, so it shows the game as it was when it fired
+    // Built here rather than when shown, so it shows the game as it was when it
+    // fired
     this.steps.set(event.id, this.buildStep(event));
     pending.push(event.id);
     this.capabilities.markDirty();
@@ -339,7 +313,10 @@ export class EventEngineManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, this.shown);
   }
 
-  /** The head's chain is over: drop it and show the next one */
+  /**
+   * Drops the queue's head and announces the next one. Call once the head's
+   * chain has ended.
+   */
   finishHead() {
     const { pending } = this.capabilities.getOwnState();
     const id = pending.shift();
@@ -349,8 +326,8 @@ export class EventEngineManager extends BaseManager {
   }
 
   /**
-   * The step a narrative event shows: its authored content, or what its
-   * generator builds from the game as it is now.
+   * Returns the step a narrative event shows: its authored content, or what its
+   * generator builds from the current game.
    *
    * @param {NarrativeEventDefinition} event
    * @returns {NarrativeStep}

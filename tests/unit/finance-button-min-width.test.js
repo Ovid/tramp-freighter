@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// A fixed pixel min-width let flex shrink "Pay All (₡2,116)" below its
-// longest word, so the label spilled past the button border on mobile.
-// min-content makes the row wrap instead.
+// A fixed pixel min-width lets flex shrink a "Pay All" button below its
+// longest word, so the label spills past the border on mobile; min-content
+// makes the row wrap instead.
 const css = readFileSync(
   resolve('src/features/finance/FinancePanel.module.css'),
   'utf-8'

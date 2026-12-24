@@ -6,7 +6,7 @@ import { FACTION_CONFIG } from '@game/constants/danger.js';
  * How far a bounded standing (karma or a faction's reputation) actually moves
  * when `amount` is applied, since it stops at its bounds.
  *
- * @param {number} current - Standing now
+ * @param {number} current
  * @param {number} amount - Requested change
  * @param {{MIN: number, MAX: number}} bounds - KARMA_CONFIG or FACTION_CONFIG
  * @returns {number}
@@ -46,7 +46,7 @@ export function assertFaction(faction) {
  * Names that aren't factions are skipped, as failMission skips them.
  *
  * @param {readonly import('@game/state/game-state').Mission[]} jobs
- * @param {Readonly<Record<string, number>>|undefined} factions - Standings now
+ * @param {Readonly<Record<string, number>>|undefined} factions - Standings before the first failure
  * @returns {Record<string, number>[]} One entry per job
  */
 export function failureFactionChanges(jobs, factions) {

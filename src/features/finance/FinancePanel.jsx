@@ -35,14 +35,10 @@ const HEAT_TIER_KEYS = {
 };
 
 /**
- * FinancePanel - React component for Cole's credit line
- *
- * Displays current debt overview, allows voluntary payments,
- * and provides emergency borrowing. Uses the Bridge Pattern to
- * subscribe to debt, credit, finance, and time changes.
+ * Showing it completes the tutorial's finance step, if the tutorial is on it.
  *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function FinancePanel({ onClose }) {
   const t = useT();
@@ -64,7 +60,7 @@ export function FinancePanel({ onClose }) {
     game.reportFinanceOpened();
   }, [game, tutorialStep]);
 
-  // Finance is optional in the save shape; debt and credits never are
+  // Null only in FINANCE_CHANGED's type: a new or loaded game always has it
   const debtInfo = finance ? game.getDebtInfo() : null;
 
   if (!debtInfo) return null;

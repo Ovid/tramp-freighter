@@ -1,7 +1,7 @@
 /** @fileoverview Look of the docked screen. */
 
-/* The docked screen: opaque and full-window, so the station is a place and
-   not a dialog over the star map. The HUD floats above its left edge. */
+/* Opaque and full-window, so the station is a place and not a dialog over
+   the star map */
 .station-interface {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: fixed;
@@ -156,8 +156,7 @@
   }
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile. Full-screen comes from
-   fullscreen-mobile. */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .station-interface {
     /* fullscreen-mobile paints this; the rows are --bg-surface */

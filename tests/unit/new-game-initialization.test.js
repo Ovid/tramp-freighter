@@ -1,51 +1,30 @@
-/**
- * Unit Tests for New Game Initialization
- * Feature: tramp-freighter-core-loop, Property 0: New game initialization creates correct default state
- */
-
 import { describe, it, expect } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
 describe('Property 0: New Game Initialization', () => {
-  /**
-   * Property: For any new game initialization, the game state should contain exactly:
-   * - Player: 5000 credits, 100000 debt, at system 0 (Sol), 0 days elapsed
-   * - Ship: 100 fuel, 50 cargo capacity, one cargo stack of 20 grain units at Sol's grain price
-   * - World: visitedSystems contains [0]
-   * - Meta: version and timestamp
-   */
   it('should initialize with correct default values', () => {
     const manager = createTestGame();
     const state = manager.getState();
 
-    // Verify player state
     expect(state.player.credits).toBe(5000);
     expect(state.player.debt).toBe(100000);
-    expect(state.player.currentSystem).toBe(0); // Sol
+    expect(state.player.currentSystem).toBe(0);
     expect(state.player.daysElapsed).toBe(0);
 
-    // Verify ship state
     expect(state.ship.name).toBe('Serendipity');
     expect(state.ship.fuel).toBe(100);
     expect(state.ship.cargoCapacity).toBe(50);
 
-    // Verify cargo
     expect(state.ship.cargo).toHaveLength(1);
     expect(state.ship.cargo[0].good).toBe('grain');
     expect(state.ship.cargo[0].qty).toBe(20);
 
-    // Verify cargo price is Sol's grain price with dynamic pricing
-    // Sol is G2 with 6 stations at day 0
-    // Price = base × production × stationCount × dailyFluctuation × event
-    // Price = 10 × 0.8 × 1.3 × dailyFluctuation × 1.0
-    // We just verify it's a positive number since daily fluctuation varies
+    // The price follows the trading formula, so only its sign and type are pinned
     expect(state.ship.cargo[0].buyPrice).toBeGreaterThan(0);
     expect(state.ship.cargo[0].buyPrice).toBeTypeOf('number');
 
-    // Verify world state
     expect(state.world.visitedSystems).toEqual([0]);
 
-    // Verify meta
     expect(state.meta.version).toBe('7.0.0');
     expect(state.meta.timestamp).toBeTypeOf('number');
     expect(state.meta.timestamp).toBeGreaterThan(0);
@@ -60,7 +39,6 @@ describe('Property 0: New Game Initialization', () => {
       states.push(state);
     }
 
-    // All states should have identical values (except timestamp)
     for (let i = 1; i < states.length; i++) {
       expect(states[i].player.credits).toBe(states[0].player.credits);
       expect(states[i].player.debt).toBe(states[0].player.debt);
@@ -96,6 +74,6 @@ describe('Property 0: New Game Initialization', () => {
     );
 
     expect(totalCargo).toBeLessThanOrEqual(state.ship.cargoCapacity);
-    expect(totalCargo).toBe(20); // Should be exactly 20 for initial state
+    expect(totalCargo).toBe(20);
   });
 });

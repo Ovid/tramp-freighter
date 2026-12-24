@@ -1,5 +1,5 @@
 /**
- * @fileoverview English messages for trading, ship, repair and navigation
+ * @fileoverview English messages for trading, ship, repair, and navigation
  * results. Keys are permanent.
  */
 

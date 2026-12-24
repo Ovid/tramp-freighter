@@ -18,7 +18,7 @@ describe('dock_generic_rumor', () => {
   });
 
   it('should generate text referencing an active economic event at a reachable system', () => {
-    // System 3 is reachable from system 0 within 3 hops
+    // One lane away, so within RUMOR_MAX_HOPS
     const wormholes = [[0, 3]];
 
     const state = {
@@ -46,7 +46,6 @@ describe('dock_generic_rumor', () => {
   });
 
   it('should generate vague text when active events are only at unreachable systems', () => {
-    // No systems reachable
     const wormholes = [];
 
     const state = {

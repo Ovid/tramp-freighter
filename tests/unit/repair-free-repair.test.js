@@ -22,17 +22,11 @@ describe('RepairManager free repair', () => {
     vi.restoreAllMocks();
   });
 
-  /**
-   * Helper: set NPC rep directly via npcManager state object
-   */
   function setNpcRep(npcId, rep) {
     const npcState = gsm.npcManager.ensureNPCState(npcId);
     npcState.rep = rep;
   }
 
-  /**
-   * Helper: get NPC state for assertions
-   */
   function getNpcState(npcId) {
     return gsm.npcManager.ensureNPCState(npcId);
   }

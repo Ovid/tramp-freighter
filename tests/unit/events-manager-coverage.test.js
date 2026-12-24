@@ -167,7 +167,6 @@ describe('EventsManager coverage', () => {
       );
       gsm.timeManager.updateTime(5);
       expect(spy).not.toHaveBeenCalled();
-      // But daysElapsed is still updated
       expect(gsm.state.player.daysElapsed).toBe(5);
     });
   });

@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# @fileoverview Lint: forbid hardcoded pixel font-sizes in CSS.
-# All font-size declarations must use var(--font-size-*) variables so that
-# mobile overrides in variables.css apply consistently.
-#
-# Allowed exceptions:
-#   - 24px and above (large display/title sizes already readable on mobile)
-#   - css/variables.css (where the variables themselves are defined)
+# @fileoverview Lint: forbid pixel font-sizes in CSS, because they miss the
+# mobile overrides that css/variables.css gives the --font-size-* variables.
+# Sizes from 24px up are allowed: they are already readable on a phone.
 #
 # Usage: lint-css-font-sizes.sh [dir...]   (default: css src)
 
 set -euo pipefail
 
-# Paths are relative to the repo root; from anywhere else the scan would
-# find nothing and pass.
+# Every path here, including those passed in, is relative to the repo root
 cd "$(dirname "$0")/.."
 
 dirs=("$@")

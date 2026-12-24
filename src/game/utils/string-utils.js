@@ -7,20 +7,18 @@ import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Sanitize ship name input
+ * Returns the name the player typed without HTML tags, cut to MAX_NAME_LENGTH
+ * and trimmed, or the default name if nothing is left.
  *
- * Removes HTML tags, trims whitespace, and limits length to prevent display issues.
- * Returns default ship name if input is empty after sanitization.
- *
- * @param {string} name - User input for ship name
- * @returns {string} Sanitized name or default
+ * @param {string} name
+ * @returns {string}
  */
 export function sanitizeShipName(name) {
   if (!name || name.trim().length === 0) {
     return SHIP_CONFIG.DEFAULT_NAME;
   }
 
-  // Remove HTML tags, limit length, then trim (order matters for edge cases)
+  // Trimmed last, because a removed tag or the cut can leave a space at an end
   const sanitized = name
     .replace(/<[^>]*>/g, '')
     .substring(0, SHIP_CONFIG.MAX_NAME_LENGTH)
@@ -30,13 +28,11 @@ export function sanitizeShipName(name) {
 }
 
 /**
- * Capitalize first letter of a string for display purposes
+ * Returns `str` with its first letter in upper case; null and undefined become
+ * ''.
  *
- * Used consistently across UI for commodity names, system types, and labels
- * to ensure uniform presentation.
- *
- * @param {string} str - String to capitalize
- * @returns {string} String with first letter capitalized
+ * @param {string} str
+ * @returns {string}
  */
 export function capitalizeFirst(str) {
   if (!str || typeof str !== 'string') return String(str ?? '');
@@ -68,10 +64,10 @@ export function eventTimeLeft(event, currentDay) {
 }
 
 /**
- * A credit amount as the player sees it, grouped and placed as the active
- * language writes it: "₡1,234", "1 234 ₡". A signed display puts its + or -
+ * Returns a credit amount grouped as the active language writes it, with the
+ * credit symbol on that language's side. A signed display puts its + or -
  * before the call and passes the absolute amount, so the sign never lands
- * between ₡ and the digits.
+ * between the symbol and the digits.
  *
  * @param {number} amount
  * @returns {string}

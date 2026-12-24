@@ -38,12 +38,10 @@ describe('GameCoordinator', () => {
   });
 
   it('exposes expected public API', () => {
-    // Verify key manager references are accessible
     expect(coordinator.tradingManager).toBeDefined();
     expect(coordinator.shipManager).toBeDefined();
     expect(coordinator.npcManager).toBeDefined();
 
-    // Verify key methods exist
     expect(typeof coordinator.getState).toBe('function');
     expect(typeof coordinator.updateCredits).toBe('function');
     expect(typeof coordinator.subscribe).toBe('function');

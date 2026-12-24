@@ -16,24 +16,11 @@ import { ShipStatus } from './ShipStatus';
 import styles from './HUD.module.css';
 
 /**
- * HUD component composes all HUD sub-components.
- *
- * On mobile devices, delegates to MobileHUD for a compact layout.
- * On desktop, renders the full HUD with all sub-components.
- *
- * Displays (desktop):
- * - ResourceBar: Credits and debt
- * - DateDisplay: Current game day
- * - ShipStatus: Ship name, fuel, hull, engine, life support, and cargo
- * - LocationDisplay: Current system and distance from Sol
- * - QuickAccessButtons: System info and dock buttons
- *
- * React Migration Spec: Requirements 7.5, 24.1, 24.2, 24.3
- *
  * @param {Object} props
- * @param {() => void} props.onDock - Callback to trigger docking at a station
- * @param {() => void} props.onSystemInfo - Callback to open system info panel
- * @param {boolean} props.panelActive - Whether a panel or encounter is currently active
+ * @param {() => void} props.onDock
+ * @param {() => void} props.onSystemInfo
+ * @param {boolean} props.panelActive - True for an encounter too. Only
+ *   MobileHUD reads it.
  * @param {boolean} [props.compact] - Use the phone's bar on a wider window too
  */
 export function HUD({ onDock, onSystemInfo, panelActive, compact = false }) {

@@ -26,28 +26,20 @@ import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import styles from './MechanicalFailurePanel.module.css';
 
 /**
- * MechanicalFailurePanel - React component for mechanical failure resolution
- *
- * Displays failure type and severity, shows repair options with success rates
- * and costs. Provides clear feedback on potential outcomes and resource costs.
- *
- * Architecture: danger-system
- * Validates: Requirements 6.6, 6.11, 12.1, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes a repair choice
+ * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure
+ * @param {(choice: string) => void} props.onChoice - Gets 'acknowledge' for a
+ *   failure with no repair options, or 'lucky' for one the ship's luck undid
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   const t = useT();
   const list = unitList(useLocale());
-  // Subscribe to relevant game events for repair context
   const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
   );
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // The delay lowers passenger satisfaction, and with it their fare
+  // Waiting for help lowers passenger satisfaction, and with it their fare
   const passengersAboard = missions.active.some(
     (job) => job.type === 'passenger'
   );
@@ -82,7 +74,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     'call_for_help'
   );
 
-  // Determine failure severity for display
   const severity = getFailureSeverity(failure.type);
   const severityColor = getFailureSeverityColor(severity);
 
@@ -97,7 +88,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
       <h2 id="mechanical-failure-title">{t('danger.failure.title')}</h2>
 
       <div className={styles.failureContent}>
-        {/* Failure Status Section */}
         <div className={`${styles.failureSection} ${styles.failureStatus}`}>
           <h3>{t('danger.failure.systemHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
@@ -142,7 +132,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
           </div>
         </div>
 
-        {/* Ship Status Section */}
         <div className={`${styles.failureSection} ${styles.shipStatus}`}>
           <h3>{t('danger.failure.shipStatusHeading')}</h3>
           <div className={styles.statusGrid}>
@@ -191,15 +180,12 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
           </div>
         </div>
 
-        {/* Repair Options Section */}
         {!failure.luckyNegated && (
           <div className={`${styles.failureSection} ${styles.repairOptions}`}>
             <h3>{t('danger.failure.optionsHeading')}</h3>
             <div className={styles.optionsList}>
-              {/* Engine Failure Specific Options */}
               {failure.type === 'engine_failure' && (
                 <>
-                  {/* Emergency Restart Option */}
                   <button
                     className={styles.repairOption}
                     onClick={() => onChoice('emergency_restart')}
@@ -257,7 +243,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     </div>
                   </button>
 
-                  {/* Call for Help Option */}
                   <button
                     className={[
                       styles.repairOption,
@@ -346,7 +331,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     </div>
                   </button>
 
-                  {/* Jury-Rig Repair Option */}
                   <button
                     className={styles.repairOption}
                     onClick={() => onChoice('jury_rig')}
@@ -405,7 +389,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                 </>
               )}
 
-              {/* Hull Breach - No repair options, just consequences */}
               {failure.type === 'hull_breach' && (
                 <div
                   className={`${styles.repairOption} ${styles.hullBreachInfo}`}
@@ -448,7 +431,6 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                 </div>
               )}
 
-              {/* Life Support Emergency - No repair options, just consequences */}
               {failure.type === 'life_support' && (
                 <div
                   className={`${styles.repairOption} ${styles.lifeSupportInfo}`}
@@ -504,10 +486,11 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
 }
 
 /**
- * Get failure severity based on type
+ * The severity shown for a failure, which is fixed by its type and is not
+ * the encounter's own `severity`, a condition percentage.
  *
- * @param {string} failureType - Type of failure
- * @returns {string} Severity level
+ * @param {string} failureType
+ * @returns {string}
  */
 function getFailureSeverity(failureType) {
   switch (failureType) {
@@ -523,24 +506,24 @@ function getFailureSeverity(failureType) {
 }
 
 /**
- * Get color for failure severity display
+ * The CSS colour a failure's severity is shown in.
  *
- * @param {string} severity - The failure severity level
- * @returns {string} CSS color value
+ * @param {string} severity
+ * @returns {string}
  */
 function getFailureSeverityColor(severity) {
   switch (severity) {
     case 'minor':
-      return '#ffaa00'; // Orange - manageable issue
+      return '#ffaa00';
     case 'moderate':
-      return '#ff6b6b'; // Red - significant problem
+      return '#ff6b6b';
     case 'serious':
-      return '#ff4444'; // Bright red - major concern
+      return '#ff4444';
     case 'critical':
-      return '#ff0000'; // Bright red - system failure
+      return '#ff0000';
     case 'emergency':
-      return '#ff0000'; // Bright red - life threatening
+      return '#ff0000';
     default:
-      return '#ffffff'; // White - unknown
+      return '#ffffff';
   }
 }

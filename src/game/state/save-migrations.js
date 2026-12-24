@@ -11,22 +11,15 @@ import { keyOf, translatorFor } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
 /**
- * Upgrades a save from an older format version to the current one, and
- * says why a save can't be upgraded. Reasons are English, for the log and
- * bug reports.
- */
-
-/**
  * @typedef {import('@game/state/game-state').RawSave} RawSave
  * @typedef {import('@game/state/game-state').VersionedSave} VersionedSave
  * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
  * @typedef {import('@game/state/game-state').NPCState} NPCState
  */
 
-// Saves before 4.0.0 differ from it only by missing sections, which
-// addStateDefaults fills on every load. Their old steps also replaced an
-// empty (null) section before validation ran, and validation refuses a null
-// one, so the step drops it for addStateDefaults to fill.
+// Saves before 4.0.0 lack sections and use older cargo field names, and
+// addStateDefaults fixes both on every load, but validation refuses a section
+// saved as null, so the step drops it
 /** @type {Array<['player' | 'ship' | 'world' | null, string]>} */
 const PRE_V4_EMPTY_SECTIONS = [
   ['player', 'factions'],
@@ -48,11 +41,9 @@ function migratePreV4(state) {
   return state;
 }
 
-// Each step upgrades a save from the version on its left and stamps the
-// literal version it produces. Stamping SAVE_FORMAT_VERSION instead would make
-// a later step keyed on that version never run. A new save version needs a
-// new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
-// from this table, and applyMigrations throws if the chain falls short.
+// Each step stamps the literal version it produces: one that stamped
+// SAVE_FORMAT_VERSION would skip every step added after it. A new save version
+// needs a step here and the SAVE_FORMAT_VERSION bump.
 /** @type {Array<[string, function(VersionedSave, readonly {id: number}[]): VersionedSave]>} */
 const MIGRATIONS = [
   ['1.0.0', migratePreV4],
@@ -68,11 +59,11 @@ const MIGRATIONS = [
 export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
 
 /**
- * Check if a save can be loaded: it is the current version or one the
+ * Returns whether a save can be loaded: it is the current version or one the
  * migration chain upgrades.
  *
- * @param {string} saveVersion - Version from save file
- * @returns {boolean} True if compatible
+ * @param {string} saveVersion
+ * @returns {boolean}
  * @internal
  */
 export function isVersionCompatible(saveVersion) {
@@ -83,12 +74,13 @@ export function isVersionCompatible(saveVersion) {
 }
 
 /**
- * Run every migration step from the save's version up to the current one.
+ * Returns the save upgraded, in place, to the current version. Throws if the
+ * migration chain stops short of it.
  *
- * @param {VersionedSave} state - Raw saved state
+ * @param {VersionedSave} state
  * @param {readonly {id: number}[]} starData - The game's map, which old
  *   saves' star names resolve against
- * @returns {VersionedSave} Migrated state
+ * @returns {VersionedSave}
  */
 export function applyMigrations(state, starData) {
   let migrated = state;
@@ -97,8 +89,8 @@ export function applyMigrations(state, starData) {
       migrated = migrateFn(migrated, starData);
     }
   }
-  // A version bump without its migration step would otherwise load an old
-  // save as current, missing the new fields.
+  // A version bump without its migration step would otherwise load an old save
+  // as current, missing the new fields
   if (migrated.meta.version !== SAVE_FORMAT_VERSION) {
     throw new Error(
       `Migration chain stopped at ${migrated.meta.version}, expected ${SAVE_FORMAT_VERSION}`
@@ -107,14 +99,13 @@ export function applyMigrations(state, starData) {
   return migrated;
 }
 
-// Load failure reasons for the log and bug reports. The title screen shows
-// its own translated line instead.
+// Load failure reasons are English, for the log and bug reports: the title
+// screen shows its own translated line
 export const SAVE_CORRUPTED = 'Save data is corrupted and could not be read';
 export const SAVE_UNREADABLE = 'Save data could not be loaded';
 
 /**
- * Why a save can't be migrated, or null. The reason goes to the log; the
- * player sees a translated message.
+ * Returns why a save can't be migrated, or null.
  *
  * @param {RawSave|null|undefined} rawState
  * @returns {string|null}
@@ -132,28 +123,23 @@ export function findUnreadableSave(rawState) {
 }
 
 /**
- * Migrate save data from v4.0.0 to v4.1.0
+ * Fills the NPC benefit fields that v4.0.0 records lack.
  *
- * Adds NPC benefits system features:
- * - NPC benefits tracking (lastTipDay, lastFavorDay, loanAmount, loanDay, storedCargo, lastFreeRepairDay)
- *
- * @param {VersionedSave} state - v4.0.0 state
- * @returns {VersionedSave} Migrated v4.1.0 state
+ * @param {VersionedSave} state
+ * @returns {VersionedSave}
  */
 function migrateFromV4ToV4_1(state) {
   devLog('Migrating save from v4.0.0 to v4.1.0');
 
-  // Add NPC benefits fields to existing NPC state entries
   if (state.npcs && typeof state.npcs === 'object') {
     for (const npcId in state.npcs) {
       const npcState =
         /** @type {import('@game/state/game-state').DeepPartial<NPCState>} */ (
           state.npcs[npcId]
         );
-      // Validation, which runs next, refuses the record by name
+      // Validation, which runs after the migrations, refuses the record by name
       if (typeof npcState !== 'object' || npcState === null) continue;
 
-      // Add default values for new NPC benefits fields if they don't exist
       if (npcState.lastTipDay === undefined) {
         npcState.lastTipDay = null;
       }
@@ -175,7 +161,6 @@ function migrateFromV4ToV4_1(state) {
     }
   }
 
-  // Step to v4.1.0 (next migration will bring to v5.0.0)
   state.meta.version = '4.1.0';
 
   devLog('Migration to v4.1.0 complete');
@@ -184,13 +169,10 @@ function migrateFromV4ToV4_1(state) {
 }
 
 /**
- * Migrate save data from v4.1.0 to v5.0.0
+ * Adds the missions section.
  *
- * Adds mission system:
- * - missions state (active, completed, failed, board, boardLastRefresh)
- *
- * @param {VersionedSave} state - v4.1.0 state
- * @returns {VersionedSave} Migrated v5.0.0 state
+ * @param {VersionedSave} state
+ * @returns {VersionedSave}
  * @internal
  */
 export function migrateFromV4_1ToV5(state) {
@@ -208,7 +190,7 @@ export function migrateFromV4_1ToV5(state) {
 }
 
 /**
- * Multiply the named numeric fields of a raw save section by the v6 credit
+ * Multiplies the named fields of a raw save section by the v6 credit
  * multiplier. Absent sections and non-numeric fields are skipped, so the
  * migration never invents data the validator would later trust.
  *
@@ -226,7 +208,7 @@ function scaleCreditFields(section, keys) {
   }
 }
 
-// A wrong type is skipped here; validation, which runs next, refuses it by name
+// A wrong type is skipped here, as validation refuses it after the migrations
 /**
  * @template T
  * @param {T[] | null | undefined} value - Typed as a list, but saved data
@@ -235,15 +217,12 @@ function scaleCreditFields(section, keys) {
 const listOrEmpty = (value) => (Array.isArray(value) ? value : []);
 
 /**
- * Migrate save data from v5.0.0 to v6.0.0
+ * Scales up every saved credit amount. Version 6 raised all amounts by
+ * SAVE_V6_CREDIT_MULTIPLIER; prices are recomputed from constants, but the
+ * player's cash, debt, cost bases, and price intel are saved at the old scale.
  *
- * Every credit amount in the game grew tenfold. Prices are recomputed from
- * constants, but a save holds amounts set at the old scale: left alone, the
- * player's cash would buy a tenth as much, their debt would shrink to a tenth,
- * and cost bases and price intel would be off by the same factor.
- *
- * @param {VersionedSave} state - v5.0.0 state
- * @returns {VersionedSave} Migrated v6.0.0 state
+ * @param {VersionedSave} state
+ * @returns {VersionedSave}
  * @internal
  */
 export function migrateFromV5ToV6(state) {
@@ -293,17 +272,15 @@ export function migrateFromV5ToV6(state) {
 }
 
 /**
- * Migrate save data from v6.0.0 to v7.0.0
+ * Replaces saved display text with ids, so a game saved in one language reads
+ * in another. A passenger's line becomes an index into its type's lines; other
+ * mission text is rebuilt from the mission's ids when shown. Old text is
+ * matched against the English catalog, never the active language, since 6.x
+ * saves were only ever written in English.
  *
- * Saves hold ids, not display text, so a game saved in one language reads in
- * another. Mission text is rebuilt from the mission's ids when shown; a
- * passenger's line becomes an index into its type's lines, found by its
- * English text. Old text is matched against the English catalog, never the
- * active language, since 6.x saves were only ever written in English.
- *
- * @param {VersionedSave} state - v6.0.0 state
+ * @param {VersionedSave} state
  * @param {readonly {id: number}[]} starData - The game's map
- * @returns {VersionedSave} Migrated v7.0.0 state
+ * @returns {VersionedSave}
  * @internal
  */
 export function migrateFromV6ToV7(state, starData) {
@@ -320,7 +297,7 @@ export function migrateFromV6ToV7(state, starData) {
     dropMissionText(/** @type {Record<string, unknown>} */ (job));
     if (job.missionCargo) renameFreight(job.missionCargo);
   }
-  // A 6.x notice kept only its text, not the good, passenger or template
+  // A 6.x notice kept only its text, not the good, passenger, or template
   // that would rebuild it; its fee and ban were already applied.
   if (missions?.pendingFailureNotices) missions.pendingFailureNotices = [];
 
@@ -363,8 +340,8 @@ function renameFreight(holder) {
 
 /** @param {Record<string, unknown>} job - A 6.x mission */
 function dropMissionText(job) {
-  // Favors kept their template only from 6.x's later releases, but their id
-  // has always begun with it, and the text is now rebuilt from it
+  // A favor made before 6.0.0 can lack its template, which its text is rebuilt
+  // from, but its id always begins with it
   if (job.source === 'cole' && job.templateId === undefined) {
     const id = String(job.id);
     const template = COLE_FAVOR_MISSIONS.find((t) => id.startsWith(`${t.id}_`));
@@ -392,7 +369,7 @@ function dropMissionText(job) {
 /**
  * @param {unknown} type - Passenger type
  * @param {unknown} dialogue - The English line a 6.x save holds
- * @returns {number} Its index among the type's lines, or the first line
+ * @returns {number} Its index among the type's lines, or 0 when none match
  */
 function englishLineIndex(type, dialogue) {
   for (let line = 0; ; line++) {

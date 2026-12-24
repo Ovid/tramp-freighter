@@ -18,9 +18,6 @@ import { createRealGame } from '../test-utils.js';
 import * as starmapMath from '../../src/game/engine/starmap-math';
 import * as wormholes from '../../src/game/engine/wormholes';
 
-/**
- * Mock Three.js for testing
- */
 function createMockSceneComponents(THREE) {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
@@ -38,9 +35,7 @@ function createMockSceneComponents(THREE) {
     background: null,
     fog: null,
     add: vi.fn(),
-    traverse: vi.fn((_callback) => {
-      // Mock traverse for cleanup - callback not needed in mock
-    }),
+    traverse: vi.fn((_callback) => {}),
   };
 
   // Real, so the real pickStar can project through it
@@ -53,7 +48,7 @@ function createMockSceneComponents(THREE) {
     },
   };
 
-  // Mock stars array with minimal data needed for updateCurrentSystemIndicator
+  // The minimum updateCurrentSystemIndicator reads
   const mockStars = [
     {
       data: { id: 1 },
@@ -78,8 +73,6 @@ function createMockSceneComponents(THREE) {
   };
 }
 
-// Mock MobileContext
-// Mock the scene module before tests run
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents(await import('three'));
   return {
@@ -197,8 +190,8 @@ describe('StarMapCanvas drag versus click', () => {
 });
 
 // The colour effect runs before the scene exists on mount, so without a
-// colouring pass at scene creation a freshly loaded game showed every line
-// uncoloured until fuel or ship condition next changed.
+// colouring pass at scene creation a freshly loaded game shows every line
+// uncoloured.
 describe('StarMapCanvas wormhole colours', () => {
   afterEach(cleanup);
 

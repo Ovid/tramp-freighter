@@ -38,22 +38,12 @@ import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import styles from './NegotiationPanel.module.css';
 
 /**
- * NegotiationPanel - React component for pirate negotiation resolution
- *
- * Displays contextual dialogue options with a conditional medicine claim.
- * Shows success probabilities and consequences for each negotiation choice.
- * Provides clear feedback on potential outcomes and karma/reputation effects.
- *
- * Architecture: danger-system
- * Validates: Requirements 4.1, 4.5, 4.11, 12.1, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes a negotiation choice
+ * @param {import('@game/state/game-state').PirateEncounter} props.encounter
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   const t = useT();
-  // Subscribe to relevant game events for negotiation context
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
@@ -64,7 +54,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
   // Read each render, so the odds follow every karma change
   const negotiationAnalysis = game.getNegotiationOdds();
 
-  // Check for conditional options availability
   const hasMedicine = game.hasMedicineAboard();
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
@@ -74,7 +63,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
   );
 
-  // Determine negotiation context for display
   const demandText = hasTradeCargo
     ? t('danger.negotiation.cargoDemand', { percent: demandPercent })
     : creditDemandRangeText();
@@ -108,7 +96,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
       <h2 id="negotiation-panel-title">{t('danger.negotiation.title')}</h2>
 
       <div className={styles.negotiationContent}>
-        {/* Negotiation Context Section */}
         <div
           className={`${styles.negotiationSection} ${styles.contextSection}`}
         >
@@ -132,7 +119,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
           </div>
         </div>
 
-        {/* Player Status Section */}
         <div className={`${styles.negotiationSection} ${styles.statusSection}`}>
           <h3>{t('danger.negotiation.positionHeading')}</h3>
           <div className={styles.statusGrid}>
@@ -168,13 +154,11 @@ export function NegotiationPanel({ encounter, onChoice }) {
           </div>
         </div>
 
-        {/* Negotiation Options Section */}
         <div
           className={`${styles.negotiationSection} ${styles.optionsSection}`}
         >
           <h3>{t('danger.negotiation.optionsHeading')}</h3>
           <div className={styles.optionsList}>
-            {/* Counter-Proposal Option */}
             <button
               className={styles.negotiationOption}
               onClick={() => onChoice('counter_proposal')}
@@ -243,7 +227,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
               </div>
             </button>
 
-            {/* Medicine Claim Option - Only if player has medicine */}
             {hasMedicine && (
               <button
                 className={`${styles.negotiationOption} ${styles.conditional}`}
@@ -296,7 +279,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
               </button>
             )}
 
-            {/* Accept Demand Option */}
             <button
               className={styles.negotiationOption}
               onClick={() => onChoice('accept_demand')}

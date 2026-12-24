@@ -15,7 +15,6 @@ const STARS = [
   { id: 5, name: 'Wolf 359', x: 0, y: 0, z: 10, type: 'M6V', st: 0 },
 ];
 
-// One all-pairs path table per star map, whoever asks for it.
 describe('shared wormhole graph', () => {
   it('gives NavigationSystem the same graph as the rest of the game', () => {
     const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
@@ -29,8 +28,6 @@ describe('shared wormhole graph', () => {
   });
 });
 
-// Custom maps must take the same path as the game's map: reachable systems
-// in hop then id order, and duplicate wormhole pairs counted once.
 describe('mission generator on a custom map', () => {
   it('orders reachable systems by hop count, then id', () => {
     const wormholes = [

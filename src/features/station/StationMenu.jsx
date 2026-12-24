@@ -3,6 +3,8 @@
  * and the way out.
  */
 
+import { useEffect, useRef } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -25,7 +27,8 @@ import { StationPeople } from '@features/station/StationPeople.jsx';
 import styles from './StationMenu.module.css';
 
 /**
- * The station's services, each shown with a thumbnail of its scene.
+ * The station's services, each shown with a thumbnail of its scene. `panel` is
+ * an id PanelContainer renders.
  *
  * @type {{panel: string, label: import('@i18n/index.js').MessageKey, art: string}[]}
  */
@@ -62,17 +65,26 @@ const SERVICES = [
 ];
 
 /**
- * Station menu component.
- *
- * The docked screen: the station's name and art, then the people here,
- * the services, and Undock.
- *
- * React Migration Spec: Requirements 9.3
- * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
+ * @param {ReturnType<typeof useT>} t
+ * @param {import('@game/state/game-state').MissionState['pendingFailureNotices'][number]} notice
+ */
+function jobFailedText(t, notice) {
+  const { title } = missionText(notice);
+  if (notice.cargoLost) return t('station.jobFailed.cargoLost', { title });
+  if (notice.kidnapped) return t('station.jobFailed.kidnapped', { title });
+  return t('station.jobFailed.late', {
+    title,
+    destination: starName(notice.requirements.destination),
+  });
+}
+
+/**
+ * Throws if the current system isn't in the star data. Also shows the notices of
+ * failed jobs, one at a time, and closing one dismisses it from the game.
  *
  * @param {Object} props
- * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
- * @param {() => void} props.onUndock - Callback to undock from station
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
+ * @param {() => void} props.onUndock
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const t = useT();
@@ -88,7 +100,14 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
   const bannedStation = bannedSystem && starName(bannedSystem.id);
 
-  // Get current system data
+  const noticeRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
+  // Runs after the Modal's focus trap has focused the close button, where a
+  // held Enter would dismiss the next notice unread
+  const noticeId = currentNotice?.id;
+  useEffect(() => {
+    if (noticeId !== undefined) noticeRef.current?.focus();
+  }, [noticeId]);
+
   const system = starData.find((s) => s.id === currentSystemId);
 
   if (!system) {
@@ -97,10 +116,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
     );
   }
 
-  // Calculate distance from Sol
   const distance = calculateDistanceFromSol(system);
 
-  // Get NPCs at current system (pass narrative flags to resolve quest-revealed NPCs)
   const npcsAtSystem = game.getNPCsHere();
 
   return (
@@ -168,21 +185,12 @@ export function StationMenu({ onOpenPanel, onUndock }) {
             src={getPortraitUrl('icon', 'job_failed')}
             className={portraitStyles.portraitThumb}
           />
-          <p>
-            {currentNotice &&
-              (currentNotice.cargoLost
-                ? t('station.jobFailed.cargoLost', {
-                    title: missionText(currentNotice).title,
-                  })
-                : t('station.jobFailed.late', {
-                    title: missionText(currentNotice).title,
-                    destination: starName(
-                      currentNotice.requirements.destination
-                    ),
-                  }))}
+          <p ref={noticeRef} tabIndex={-1}>
+            {currentNotice && jobFailedText(t, currentNotice)}
           </p>
         </div>
-        {/* Older saves' notices carry no fee; a ₡0 fee isn't worth a line */}
+        {/* Only a missed deadline's notice carries a fee, though not in an
+            older save, and a zero fee isn't worth a line */}
         {currentNotice?.fee ? (
           <p>
             {t('station.jobFailed.fee', {

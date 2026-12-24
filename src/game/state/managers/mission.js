@@ -40,7 +40,7 @@ import { BaseManager } from './base-manager.js';
  * @property {() => Record<string, number>} getFactions
  * @property {function(): number} getKarma
  * @property {(npcId: string, amount: number) => number} previewRepChange
- *   The change modifyRep would make now, trust and bounds included
+ *   The change modifyRep would make, trust and bounds included
  *
  * @property {function(number): void} updateCredits
  * @property {(liened: number) => {withheld: number}} applyTradeWithholding
@@ -55,9 +55,9 @@ import { BaseManager } from './base-manager.js';
  * @property {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
  * @property {function(string, number): void} removeCargoForMission
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
+ *   Replaces the regular hold; pass a new array
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateHiddenCargo
- *   Replaces the hidden hold; pass a new array (see STATE OWNERSHIP MODEL)
+ *   Replaces the hidden hold; pass a new array
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
@@ -67,8 +67,8 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * The station whose board failing this job bans. Cole's jobs carry a
- * giverSystem too, but missing his deadline is his business, not the
+ * Returns the station whose board failing this job bans, or null. Cole's jobs
+ * carry a giverSystem too, but missing his deadline is his business, not the
  * station's.
  *
  * @param {Mission} mission
@@ -82,9 +82,8 @@ function boardBannedBy(mission) {
 
 /**
  * Events that change what validateAcceptMission and getBoardBanDaysRemaining
- * read: jobs, the Tanaka quest (it takes a job slot), the hold and its
- * capacity, location and the day. A new read there needs its event here, or
- * the board goes stale.
+ * read. A new read there needs its event here, or the board goes stale. The
+ * Tanaka quest is one because it takes a job slot.
  */
 export const MISSION_BOARD_EVENTS = Object.freeze([
   EVENT_NAMES.MISSIONS_CHANGED,
@@ -97,10 +96,9 @@ export const MISSION_BOARD_EVENTS = Object.freeze([
 ]);
 
 /**
- * Events that change what previewAbandonMission reads: the job itself,
- * credits for the fee, faction and karma standing, and NPC records plus the
- * ship's quirks, which scale a rep rise. A new read there needs its event
- * here, or the open abandon dialog goes stale.
+ * Events that change what previewAbandonMission reads. A new read there needs
+ * its event here, or the open abandon dialog goes stale. Quirks scale a rep
+ * rise.
  */
 export const ABANDON_PREVIEW_EVENTS = Object.freeze([
   EVENT_NAMES.MISSIONS_CHANGED,
@@ -126,8 +124,9 @@ const SATISFACTION_DROPS = {
 /** @extends {BaseManager<MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   /**
-   * Why no job with this id can be taken now: the job limit, or the job is
-   * already active. Needs only the id, so it runs before the board lookup.
+   * Returns why no job with this id can be taken, or null: the job limit, or
+   * the job is already active. An active Tanaka quest counts toward the limit.
+   * Needs only the id, so it runs before the board lookup.
    *
    * @param {string} missionId
    * @returns {import('@game/utils/refusal.js').RefusalReason|null}
@@ -150,7 +149,7 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Why `mission` does not fit the hold now, or null if it does.
+   * Returns why `mission` does not fit the hold, or null if it does.
    *
    * @param {Mission} mission
    * @returns {import('@game/utils/refusal.js').RefusalReason|null}
@@ -180,7 +179,7 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Why a job the game itself offers (not a board job) cannot be taken now,
+   * Returns why a job the game itself offers (not a board job) cannot be taken,
    * or null if it can.
    *
    * @param {Mission} mission
@@ -253,16 +252,21 @@ export class MissionManager extends BaseManager {
     return { success: true };
   }
 
-  /** @param {Mission} mission - A job that has passed its checks */
+  /**
+   * Throws, recording nothing, if the job has no deadline or its cargo cannot
+   * be written to the hold.
+   *
+   * @param {Mission} mission - A job that has passed its checks
+   */
   #startJob(mission) {
     const { deadline } = mission.requirements;
     if (deadline === undefined) {
       throw new Error(`Job ${mission.id} has no deadline`);
     }
 
-    // Storing nested read-only views in the live state would make later
-    // passenger writes throw, so keep a plain copy. Missions are JSON-safe;
-    // structuredClone rejects Proxies.
+    // A plain copy, since a read-only view stored in the live state would make
+    // later passenger writes throw. Missions are JSON-safe, and structuredClone
+    // rejects Proxies.
     const activeMission = {
       ...JSON.parse(JSON.stringify(mission)),
       acceptedDay: this.capabilities.getDaysElapsed(),
@@ -294,7 +298,7 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Why an active mission cannot be completed here and now, or null if it
+   * Returns why an active mission cannot be completed here today, or null if it
    * can. Both completeMission and the completion notifier ask this, so a
    * mission is offered exactly when completing it would succeed.
    *
@@ -315,14 +319,13 @@ export class MissionManager extends BaseManager {
     if (mission.requirements.destination !== currentSystem) {
       return refusal('game.mission.notAtDestination');
     }
-    // New-style cargo runs: check missionId-tagged cargo
     if (mission.missionCargo) {
       return this.hasMissionCargo(mission)
         ? null
         : refusal('game.mission.cargoMissing');
     }
-    // Legacy: old-style cargo runs (backwards compat for existing saves).
-    // Another job's tagged cargo can't fill this one.
+    // Older saves hold cargo runs with no tagged cargo; another job's tagged
+    // cargo can't fill one.
     if (mission.requirements.cargo) {
       const totalCargo = this.capabilities
         .getShipCargo()
@@ -339,8 +342,15 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Pays out an active job and removes its cargo, or changes nothing and says
+   * why not. Throws, leaving the job active, if its rewards name an unknown NPC
+   * or faction, or if a passenger job lacks credits or a passenger.
+   *
    * @param {string} missionId
    * @returns {{success: false, reason: string} | {success: true, rewards: Mission['rewards'], withheld: number}}
+   *   rewards are as the job lists them, so a passenger job's credits are the
+   *   base fare, not calculatePassengerPayment's. withheld is Cole's cut of the
+   *   credits earned
    */
   completeMission(missionId) {
     const missions = this.capabilities.getOwnState();
@@ -358,8 +368,7 @@ export class MissionManager extends BaseManager {
     if (blocker) return { success: false, ...blocker };
 
     // Before the splice: the pay calculation and the reward names throw on a
-    // corrupt job (a save does not check the names), and the job must still
-    // be active when they do
+    // corrupt job, and the job must still be active when they do
     Object.keys(mission.rewards.faction ?? {}).forEach(assertFaction);
     Object.keys(mission.rewards.rep ?? {}).forEach(getNPCData);
     let grossCredits = 0;
@@ -372,7 +381,6 @@ export class MissionManager extends BaseManager {
     missions.active.splice(missionIndex, 1);
     missions.completed.push(missionId);
 
-    // Record completion for route saturation
     if (
       mission.requirements &&
       mission.requirements.destination !== undefined
@@ -411,7 +419,6 @@ export class MissionManager extends BaseManager {
       }
     }
 
-    // Cole favor missions: apply direct rep bypassing trust modifier
     if (mission.source === 'cole' && mission.coleRepReward) {
       this.capabilities.modifyColeRep(mission.coleRepReward);
     }
@@ -420,7 +427,6 @@ export class MissionManager extends BaseManager {
       this.capabilities.modifyKarma(mission.rewards.karma, 'mission');
     }
 
-    // Remove delivered cargo for delivery missions
     if (mission.type === 'delivery' && mission.missionCargo) {
       this.removeMissionCargo(mission.id);
     } else if (
@@ -428,7 +434,7 @@ export class MissionManager extends BaseManager {
       mission.requirements.cargo &&
       mission.requirements.quantity
     ) {
-      // Legacy: remove by good type and quantity
+      // An older save's cargo run, whose cargo is not tagged
       this.capabilities.removeCargoForMission(
         mission.requirements.cargo,
         mission.requirements.quantity
@@ -444,13 +450,13 @@ export class MissionManager extends BaseManager {
   /**
    * Lowers every passenger's satisfaction for something that happened on
    * the trip: 'delay', 'combat' or 'low_life_support'. Each passenger cares
-   * by their type's weight, so some don't care at all.
+   * by their type's weight, so some don't care at all. Throws for any other
+   * event.
    *
    * @param {import('@game/state/game-state').PassengerSatisfactionEvent} event
    */
   updatePassengerSatisfaction(event) {
     const drop = SATISFACTION_DROPS[event];
-    // Fail loudly: a misspelled event would otherwise be a silent no-op.
     if (!drop) {
       throw new Error(`Unknown passenger satisfaction event: ${event}`);
     }
@@ -473,6 +479,9 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Stops each passenger's satisfaction at 0 and 100. Emits and saves only if
+   * one changed.
+   *
    * @param {(passenger: Passenger) => number} deltaFor
    * @param {import('@game/state/game-state').PassengerSatisfactionEvent | 'happier' | 'less_happy'} reason
    */
@@ -500,6 +509,10 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Returns the fare as the passenger's satisfaction and the on-time bonus
+   * scale it, before Cole's cut. Throws if the job lacks credits or a
+   * passenger.
+   *
    * @param {Mission} mission - A passenger job
    * @returns {number}
    */
@@ -534,7 +547,7 @@ export class MissionManager extends BaseManager {
 
   /**
    * @param {Mission} mission
-   * @returns {boolean} Whether delivering now earns the on-time bonus
+   * @returns {boolean} Whether delivering today earns the on-time bonus
    */
   isOnTime(mission) {
     return (
@@ -544,6 +557,9 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Fails the job with failMission's penalties and charges the contract fee, or
+   * changes nothing and says why not. Refuses a job whose abandonable is false.
+   *
    * @param {string} missionId
    * @returns {{success: boolean, reason?: string}}
    */
@@ -572,13 +588,12 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * What abandonMission would change now, for the confirm dialog: each
-   * standing change stops at its bound, and a change of 0 is still listed.
-   * Names failMission skips are left out.
+   * Returns what abandonMission would change, for the confirm dialog, or null
+   * when the job isn't active. Each standing change stops at its bound, and a
+   * change of 0 is still listed. Names failMission skips are left out.
    *
    * @param {string} missionId
-   * @returns {import('@game/state/game-state').AbandonPreview|null} null when
-   *   the job isn't active
+   * @returns {import('@game/state/game-state').AbandonPreview|null}
    */
   previewAbandonMission(missionId) {
     const mission = this.capabilities
@@ -613,13 +628,13 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Charges the contract-breaking fee for a job the player walked out on or
-   * let run out. Waiting out a doomed job must cost what abandoning it does;
-   * seized cargo and kidnapped passengers aren't the player's breach, so
-   * failMission leaves the fee to these two callers.
+   * Charges the contract-breaking fee for a job the player walked out on or let
+   * run out, and returns it. Waiting out a doomed job must cost what abandoning
+   * it does; seized cargo and kidnapped passengers aren't the player's breach,
+   * so failMission leaves the fee to its callers.
    *
    * @param {Mission} mission
-   * @returns {number} The fee charged
+   * @returns {number}
    */
   chargeContractFee(mission) {
     const credits = this.capabilities.getCredits();
@@ -632,15 +647,15 @@ export class MissionManager extends BaseManager {
    * Fails an active job: removes it and its cargo, applies every failure
    * penalty, and bans the giving station's board. A penalty naming an
    * unknown NPC or faction, as from a stale save, is skipped with a warning
-   * rather than thrown: failing is the only way a job leaves.
+   * rather than thrown, or a job past its deadline could never leave.
    *
    * Every way a job fails comes here, abandoning included, so a penalty added
    * once applies to all of them (ADR 0007). The caller emits
-   * MISSIONS_CHANGED, so a batch emits once.
+   * MISSIONS_CHANGED and calls markDirty, so a batch does each once.
    *
    * @param {Mission} mission - Active mission
    * @param {string} reason - Logged with each reputation change
-   * @returns {number|null} The system whose board is now banned, if any
+   * @returns {number|null} The system whose board this bans, if any
    */
   failMission(mission, reason) {
     const missions = this.capabilities.getOwnState();
@@ -681,16 +696,41 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Fails the job of a passenger pirates took, without the contract fee, or
+   * does nothing if no active job has this id. Queues a failure notice only
+   * when a job board closed, because the encounter's outcome tells the rest.
+   *
    * @param {string} missionId
-   * @param {string} reason
+   * @returns {import('@game/state/game-state').FailedJob|null} A favor of
+   *   Cole's, with what failing it cost; null for any other job
    */
-  failMissionById(missionId, reason) {
+  failKidnappedPassengerJob(missionId) {
     const missions = this.capabilities.getOwnState();
     const mission = missions.active.find((m) => m.id === missionId);
-    if (!mission) return;
-    this.failMission(mission, reason);
+    if (!mission) return null;
+    const coleJob =
+      mission.source === 'cole'
+        ? {
+            ...missionTextFields(mission),
+            kidnapped: true,
+            factionRep: {},
+            cole: this.capabilities.previewColeFavorFailure(
+              Boolean(mission.mandatory)
+            ),
+          }
+        : null;
+    const bannedFrom = this.failMission(mission, 'passenger_kidnapped');
+    if (bannedFrom !== null) {
+      missions.pendingFailureNotices.push({
+        id: mission.id,
+        ...missionTextFields(mission),
+        bannedFrom,
+        kidnapped: true,
+      });
+    }
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
+    return coleJob;
   }
 
   checkMissionDeadlines() {
@@ -708,7 +748,6 @@ export class MissionManager extends BaseManager {
     for (const mission of expired) {
       const bannedFrom = this.failMission(mission, 'mission_fail');
       const fee = this.chargeContractFee(mission);
-      // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
         ...missionTextFields(mission),
@@ -753,7 +792,6 @@ export class MissionManager extends BaseManager {
       return missions.board;
     }
 
-    // Prune stale completion history
     const windowStart = currentDay - MISSION_CONFIG.SATURATION_WINDOW_DAYS;
     missions.completionHistory = missions.completionHistory
       .filter((entry) => entry.day > windowStart)
@@ -799,9 +837,12 @@ export class MissionManager extends BaseManager {
     return missions.board;
   }
 
-  // Smuggled mission cargo in the hidden compartment still counts, and a
-  // job split between the hold and the compartment counts as one
-  /** @param {Mission} mission */
+  /**
+   * Returns whether all of the job's cargo is aboard, in the hold, the hidden
+   * compartment, or split between the two. False for a job that has no cargo.
+   *
+   * @param {Mission} mission
+   */
   hasMissionCargo(mission) {
     const aboard = [
       ...this.capabilities.getShipCargo(),
@@ -844,6 +885,9 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * Fails each job whose cargo is not all aboard, without the contract fee, and
+   * queues a failure notice for it. Call after a write that can take cargo.
+   *
    * @returns {import('@game/state/game-state').FailedJob[]} The jobs failed
    *   because their cargo is gone, with the faction reputation each cost
    */

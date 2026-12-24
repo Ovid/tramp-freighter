@@ -14,9 +14,6 @@ import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
 import { npcName, npcRole, npcStation, npcTips } from './utils/npc-text.js';
 
-// Dialogue state is now managed by GameCoordinator
-
-// Special dialogue node identifiers
 const TIP_NODE_ID = 'ask_tip';
 
 /** @typedef {import('@game/state/managers/dialogue.js').DialogueApi} DialogueApi */
@@ -25,7 +22,7 @@ const TIP_NODE_ID = 'ask_tip';
 /**
  * @typedef {object} DialogueChoice
  * @property {import('@i18n/index.js').MessageKey} textKey - Its message
- * @property {string|null} next
+ * @property {string|null} next - A node id; null ends the conversation
  * @property {number} [repGain]
  * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
  * @property {(rep: number, context: DialogueContext) => boolean} [condition]
@@ -37,10 +34,10 @@ const TIP_NODE_ID = 'ask_tip';
  *   - Builds text that inserts values, calling t() inside
  * @property {import('@i18n/index.js').MessageKey} [textKey] - Text with no values
  * @property {DialogueChoice[]} choices
- * @property {string[]} [flags]
+ * @property {string[]} [flags] - Added to the NPC's own flags when shown
  */
 
-// Looked up by NPC and node ids from callers and saves: a miss is undefined.
+// Looked up by NPC and node ids from callers: a miss is undefined.
 /** @type {Record<string, Record<string, DialogueNode|undefined>|undefined>} */
 const DIALOGUE_TREES_BY_NPC = ALL_DIALOGUE_TREES;
 
@@ -52,12 +49,11 @@ const PICKER_OPERATIONS = {
 };
 
 /**
- * Build a flat context object for dialogue text/condition/action functions.
- * Dialogue data files read the game through this, never directly.
+ * Returns the flat context that dialogue text, condition, and action functions
+ * read the game through, never directly.
  *
- * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
- * @param {string} npcId - NPC identifier for NPC-specific data
- * @returns Context object with data properties and action callbacks
+ * @param {DialogueApi} game - The dialogue API or the game itself
+ * @param {string} npcId
  * @internal
  */
 export function buildDialogueContext(game, npcId) {
@@ -73,11 +69,11 @@ export function buildDialogueContext(game, npcId) {
       ? dialogue.interactionsAtOpen
       : npcState.interactions;
   return {
-    // Read-only data
     karma: game.getKarma(),
     heat: game.getHeatTier(),
     npcState,
-    // Talked before this conversation; fixed for the whole conversation
+    // A chat that changed nothing doesn't count, and the answer holds for the
+    // whole conversation
     metBefore: interactionsAtOpen > 0,
     daysElapsed: player.daysElapsed,
     gameSeed: game.getGameSeed(),
@@ -95,7 +91,7 @@ export function buildDialogueContext(game, npcId) {
       FACTION_CONFIG.FACTIONS.map((f) => [f, game.getFactionRep(f)])
     ),
 
-    // Quest accessors (kept as functions since they take parameters)
+    // Functions, since they take parameters
     getQuestStage: (/** @type {string} */ questId) =>
       game.getQuestStage(questId),
     getQuestState: (/** @type {string} */ questId) =>
@@ -115,7 +111,6 @@ export function buildDialogueContext(game, npcId) {
       /** @type {number} */ stage
     ) => game.getUnmetRequirements(questId, stage),
 
-    // Action callbacks (bound to npcId where appropriate)
     requestLoan: () => game.requestLoan(npcId),
     repayLoan: () => game.repayLoan(npcId),
     recordInteraction: () => game.recordNPCInteraction(npcId),
@@ -135,30 +130,18 @@ export function buildDialogueContext(game, npcId) {
 }
 
 /**
- * Display dialogue node with filtered choices
+ * Returns what the dialogue panel shows for a node, with only the choices whose
+ * conditions hold. Records the node as the current one, and adds its story
+ * flags to the NPC. The tip node also takes a tip, which uses up the NPC's tip
+ * for the time being. `questProgress` is null for an NPC without a quest. A
+ * choice whose condition throws is left out, and the player is told of the error.
  *
- * Shows NPC dialogue text and available player response choices. Text functions
- * are evaluated with current reputation. Choices are filtered based on condition
- * functions. Uses initialRep for uninitialized NPCs.
- *
- * Special handling for tip nodes: When nodeId is 'ask_tip', retrieves actual tip
- * content using takeTip() and displays it in the dialogue text.
- *
- * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
- * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
- * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
+ * @param {string} npcId
+ * @param {string} nodeId
+ * @param {DialogueApi} game - The dialogue API or the game itself
  * @param {{tipIndex?: number|null}} [retold] - The node's display, when it is
  *   shown again in another language: its tip is repeated, not taken again
- * @returns Dialogue display object with the following properties:
- *   - npcId: string - The NPC identifier
- *   - npcName: string - Display name of the NPC
- *   - npcRole: string - Role/title of the NPC
- *   - npcStation: string - Station where NPC is located
- *   - reputationTier: Object - Current reputation tier { id: string, min: number, max: number }
- *   - text: string - Dialogue text to display (may include dynamic content)
- *   - choices: Array<Object> - Available dialogue choices with index, text, next, and repGain
- *   - questProgress: Object|null - Quest progress info for quest NPCs { currentRep, questStage, nextRepThreshold, stageName, allRequirementsMet }
- * @throws {Error} If NPC ID or dialogue node is invalid
+ * @throws {Error} If the NPC, its dialogue tree, or the node is unknown
  */
 export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
   const npcData = getNPCData(npcId);
@@ -169,7 +152,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
 }
 
 /**
- * showDialogue's work, with the conversation's form of address in place
+ * showDialogue's work, with the conversation's form of address in place.
  * @param {string} npcId
  * @param {string} nodeId
  * @param {DialogueApi} game
@@ -177,34 +160,27 @@ export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
  * @param {{tipIndex?: number|null}} [retold]
  */
 function displayNode(npcId, nodeId, game, npcData, retold) {
-  // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
     throw new Error(`No dialogue tree found for NPC: ${npcId}`);
   }
 
-  // Validate dialogue node exists
   const dialogueNode = dialogueTree[nodeId];
   if (!dialogueNode) {
     throw new Error(`Unknown dialogue node: ${nodeId} for NPC: ${npcId}`);
   }
 
-  // Store current dialogue state in GameCoordinator
   game.setDialogueState(npcId, nodeId);
 
-  // Get current reputation (getNPCState handles initialization with initialRep)
   const npcState = game.getNPCState(npcId);
   const currentRep = npcState.rep;
 
-  // Build context for dialogue data file functions
   const context = buildDialogueContext(game, npcId);
 
-  // Generate dialogue text (evaluate function if needed)
   let dialogueText = dialogueNode.textKey
     ? t(dialogueNode.textKey)
     : (dialogueNode.text?.(currentRep, context) ?? '');
 
-  // Special handling for tip nodes - append actual tip content
   /** @type {number|null|undefined} */
   let tipIndex;
   if (nodeId === TIP_NODE_ID) {
@@ -214,25 +190,21 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
       tipIndex = game.takeTip(npcId);
     }
     const tip = tipIndex === null ? undefined : npcTips(npcId)[tipIndex];
-    // This shouldn't happen if dialogue conditions are correct, but handle gracefully
+    // ask_tip's condition should rule out a missing tip
     const line = tip ? t('dialogue.tip', { tip }) : t('dialogue.noTip');
     dialogueText += `\n\n${line}`;
   }
 
-  // Filter choices based on condition functions
   /** @type {Array<{index: number, text: string, next: string|null, repGain: number, picker?: DialogueChoice['picker']}>} */
   const availableChoices = [];
   for (const [i, choice] of dialogueNode.choices.entries()) {
     let isVisible;
 
-    // Check condition function if present
     if (choice.condition) {
       try {
-        // Pass both reputation and context for more complex conditions
         isVisible = choice.condition(currentRep, context);
       } catch (error) {
-        // Hide the choice, and tell the player, who would otherwise just
-        // see an option missing
+        // Untold, the player would just see an option missing
         console.error(
           `Error in condition function for choice ${i} in node ${nodeId} for NPC ${npcId}:`,
           error
@@ -255,12 +227,10 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
     }
   }
 
-  // Add story flags to NPC state before displaying (if node has flags)
   if (dialogueNode.flags?.length) {
     game.addNPCFlags(npcId, dialogueNode.flags);
   }
 
-  // Build quest progress info for NPCs with quests
   let questProgress = null;
   if (npcData.questId) {
     const questStage = game.getQuestStage(npcData.questId);
@@ -298,24 +268,26 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
 }
 
 /**
- * Process player choice and advance dialogue
+ * Returns the display of the node the choice leads to, or a null `display` when
+ * the choice ends the conversation. Runs the choice's action and pays its
+ * reputation first. If the action fails, the conversation still moves on, but
+ * pays no reputation, and `warning` says why. A choice with no action or picker
+ * pays a reputation gain only the first time it is picked. If no conversation
+ * with the NPC is open, the choice is one of the greeting's.
  *
- * Applies reputation gains before advancing to next node. Adds story flags
- * to NPC state before navigation. Closes dialogue when choice has no next node.
- * Executes any action functions associated with the choice (e.g., loan requests).
+ * A picker choice runs the matching NPC storage operation. If that fails, or
+ * there are no selections, the result is { success: false, reason, display:
+ * null }, and the conversation stays where it is. Otherwise `message` is the
+ * manager's.
  *
- * A picker choice ('store' or 'retrieve') runs the matching NPC storage
- * operation with options.selections. If there are no selections or the
- * operation fails, it returns { success: false, reason, display: null }
- * without granting repGain or advancing; on success the manager's message is
- * included in the result.
- *
- * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
- * @param {number} choiceIndex - Index of selected choice from the current dialogue node's choices array
- * @param {DialogueApi} game - The dialogue API (see DialogueApi in managers/dialogue.js) or the game itself
+ * @param {string} npcId
+ * @param {number} choiceIndex - Position in the node's own `choices`, hidden ones included:
+ *   the choice's condition is not checked
+ * @param {DialogueApi} game - The dialogue API or the game itself
  * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
  * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
- * @throws {Error} If NPC ID is invalid or choice index is out of bounds
+ * @throws {Error} If the NPC, the current node, the choice, or its picker is
+ *   unknown
  */
 export function selectChoice(npcId, choiceIndex, game, options = {}) {
   const address = formsOfAddress(
@@ -328,7 +300,7 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
 }
 
 /**
- * selectChoice's work, with the conversation's form of address in place
+ * selectChoice's work, with the conversation's form of address in place.
  * @param {string} npcId
  * @param {number} choiceIndex
  * @param {DialogueApi} game
@@ -336,22 +308,19 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
  * @returns {ReturnType<typeof selectChoice>}
  */
 function applyChoice(npcId, choiceIndex, game, options) {
-  // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
     throw new Error(`No dialogue tree found for NPC: ${npcId}`);
   }
 
-  // Use current dialogue state if available, otherwise default to greeting
   const dialogueState = game.getDialogueState();
   let currentNodeId;
   if (dialogueState.isActive && dialogueState.currentNpcId === npcId) {
     currentNodeId = dialogueState.currentNodeId;
   } else {
-    currentNodeId = 'greeting'; // Default to greeting if no current state
+    currentNodeId = 'greeting';
   }
 
-  // Get current dialogue node
   // An active dialogue with no node falls through to the unknown-node throw
   const currentNode =
     currentNodeId === null ? undefined : dialogueTree[currentNodeId];
@@ -368,10 +337,8 @@ function applyChoice(npcId, choiceIndex, game, options) {
     );
   }
 
-  // Free conversation rep is paid once per choice, or repeating a chain
-  // farms every rep gate. Penalties, picker choices (which cost cargo) and
-  // action choices (loans, quest steps) still apply each time; an action
-  // that fails pays nothing.
+  // Paid every time, free conversation would let a repeated chain farm every
+  // rep gate. Picker choices cost cargo, and actions are loans or quest steps.
   const shouldAwardRepGain = (
     /** @type {DialogueChoice} */ choice,
     /** @type {string} */ id
@@ -383,9 +350,8 @@ function applyChoice(npcId, choiceIndex, game, options) {
       choice.action
     )
       return true;
-    // Keyed on text, not position, so reordering choices can't misattribute
-    // claims in existing saves; rewording a choice just pays it once more.
-    // The English text, so a claim holds across languages and 6.x saves
+    // Keyed on the English text, so a claim survives reordered choices, a
+    // language switch, and 6.x saves; rewording a choice pays it once more
     const english = translatorFor('en')(choice.textKey);
     return game.claimNPCRepGain(id, `${currentNodeId}:${english}`);
   };
@@ -412,10 +378,8 @@ function applyChoice(npcId, choiceIndex, game, options) {
     message = outcome.message;
   }
 
-  // Build context for dialogue data file functions
   const context = buildDialogueContext(game, npcId);
 
-  // Execute action if present
   let actionFailed = false;
   /** @type {string|undefined} */
   let warning;
@@ -423,7 +387,6 @@ function applyChoice(npcId, choiceIndex, game, options) {
     try {
       const actionResult = selectedChoice.action(context);
 
-      // Handle action results that indicate failure
       if (
         actionResult &&
         typeof actionResult === 'object' &&
@@ -450,21 +413,18 @@ function applyChoice(npcId, choiceIndex, game, options) {
       }
     } catch (error) {
       actionFailed = true;
-      // Unexpected error in action execution
       console.error(
         `Error executing dialogue action for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
         error
       );
-      // The conversation carries on, so the panel shows this to the player.
-      // Not reportUnexpectedError, as a throwing condition uses: that would
-      // tell the player twice. A hidden choice has nowhere inline to say so.
+      // Not reportUnexpectedError, as a throwing condition uses: the panel
+      // shows this warning, so that would tell the player twice
       warning = t('dialogue.actionFailed');
     }
   }
 
-  // Apply reputation gain before advancing to next node
-  // Use modifyRepRaw to bypass trust personality modifier — dialogue repGain
-  // values are intentional design choices that should apply at face value
+  // Raw, because dialogue repGain is set by design and the NPC's trust must not
+  // scale it
   if (selectedChoice.repGain && shouldAwardRepGain(selectedChoice, npcId)) {
     game.modifyRepRaw(npcId, selectedChoice.repGain, 'dialogue_choice');
   }
@@ -478,7 +438,6 @@ function applyChoice(npcId, choiceIndex, game, options) {
     ...(warning !== undefined && { warning }),
   });
 
-  // Close dialogue if choice has no next node
   if (!selectedChoice.next) {
     game.clearDialogueState();
     return withMessage(null);

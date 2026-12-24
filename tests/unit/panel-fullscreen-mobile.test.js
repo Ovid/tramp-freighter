@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// On phones every station, encounter and narrative panel fills the screen
-// below the HUD bar. They all compose one shared rule instead of each
-// being listed by id in a global stylesheet.
+// On phones every station, encounter, and narrative panel fills the screen
+// below the HUD bar, all through one shared rule.
 const shared = readFileSync(
   resolve('src/components/styles/panel.module.css'),
   'utf-8'
@@ -31,8 +30,6 @@ const PANEL_MODULES = {
   mechanicalFailure: 'src/features/danger/MechanicalFailurePanel.module.css',
   negotiation: 'src/features/danger/NegotiationPanel.module.css',
   pirateEncounter: 'src/features/danger/PirateEncounterPanel.module.css',
-  // #station-interface's phone rule lived in hud.css, not variables.css,
-  // but it now composes the same rule
   stationMenu: 'src/features/station/StationMenu.module.css',
   postCreditsStation: 'src/features/endgame/PostCreditsStation.module.css',
 };
@@ -52,9 +49,8 @@ describe('panels go full-screen on phones', () => {
     expect(phoneRule).toContain('z-index: var(--z-fullscreen-mobile)');
   });
 
-  // Doubled because a panel's own desktop size (800px for Upgrades, 700px
-  // for Cargo Manifest) is a single class and would otherwise win, running
-  // the panel off-screen with its × out of reach
+  // Doubled because a panel's own desktop size is a single class and would
+  // otherwise win, running the panel off-screen with its x out of reach
   it('outranks a panel class and sets full width', () => {
     expect(shared).toMatch(/\.fullscreen-mobile\.fullscreen-mobile\s*\{/);
     expect(phoneRule).toMatch(/width:\s*100%/);

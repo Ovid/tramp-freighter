@@ -16,7 +16,7 @@ describe('NPCManager.modifyRepRaw', () => {
   });
 
   it('applies the exact amount without trust modifier', () => {
-    // chen_barnards has trust: 0.3 — modifyRep would reduce +10 to +3
+    // chen_barnards has low trust, so modifyRep would shrink the gain
     const startRep = manager.getNPCState('chen_barnards').rep;
     manager.modifyRepRaw('chen_barnards', 10, 'test');
     expect(manager.getNPCState('chen_barnards').rep).toBe(startRep + 10);
@@ -26,8 +26,6 @@ describe('NPCManager.modifyRepRaw', () => {
     manager.state.ship.quirks.push('smooth_talker');
     const startRep = manager.getNPCState('chen_barnards').rep;
     manager.modifyRepRaw('chen_barnards', 10, 'test');
-    // With smooth_talker, modifyRep would give 10 * 0.3 * 1.05 = 3.15 → 3
-    // modifyRepRaw should give exactly 10
     expect(manager.getNPCState('chen_barnards').rep).toBe(startRep + 10);
   });
 
@@ -101,7 +99,6 @@ describe('modifyRep delegates to modifyRepRaw', () => {
   });
 
   it('modifyRep applies trust modifier and updates interaction tracking', () => {
-    // chen_barnards trust is 0.3, so 10 * 0.3 = 3
     const startRep = manager.getNPCState('chen_barnards').rep;
     const startInteractions = manager.getNPCState('chen_barnards').interactions;
     manager.modifyRep('chen_barnards', 10, 'test');

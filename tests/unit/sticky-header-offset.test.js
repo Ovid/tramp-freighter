@@ -2,10 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// A sticky header pulled into its panel's padding with a negative margin
-// must also stick at that negative offset. With `top: 0` Chrome holds it
-// at the content edge, a padding's width below the panel's top, so the
-// header drops over the first section and leaves a gap above the title.
+// A sticky header pulled into its panel's padding with a negative margin must
+// also stick at that offset: with `top: 0` Chrome drops it over the first
+// section and leaves a gap above the title.
 const rule = (file, selector) => {
   const css = readFileSync(resolve(file), 'utf-8');
   const escaped = selector.replace(/[.#]/g, '\\$&');

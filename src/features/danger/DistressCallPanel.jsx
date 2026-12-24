@@ -33,22 +33,12 @@ import {
 import styles from './DistressCallPanel.module.css';
 
 /**
- * DistressCallPanel - React component for distress call moral choice resolution
- *
- * Displays distress call description and shows moral choice options (respond, ignore, loot)
- * with clear costs and consequences for each choice. Provides feedback on karma and
- * reputation effects to help players make informed moral decisions.
- *
- * Architecture: danger-system
- * Validates: Requirements 7.2, 7.6, 12.1, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').DistressCall} props.distressCall - The distress call encounter object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes a moral choice
+ * @param {import('@game/state/game-state').DistressCall} props.distressCall
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'ignore'
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
   const t = useT();
-  // Subscribe to relevant game events for moral choice context
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const { lifeSupport } = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
@@ -70,7 +60,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
     </div>
   );
 
-  // Fuel and life support above drive the re-render these checks need
+  // The fuel and life support subscriptions drive the re-render these checks need
   const game = useGame();
   const respondCheck = game.validateDistressChoice('respond');
   const salvageQty = game.previewSalvageFit(
@@ -84,7 +74,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
         ? t('danger.distress.salvageOnePart')
         : t('danger.distress.salvageParts', { qty: salvageQty });
 
-  // Determine distress call severity for display
   const severity = 'moderate';
   const severityColor = getDistressSeverityColor(severity);
 
@@ -106,7 +95,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
       <h2 id="distress-call-title">{t('danger.distress.title')}</h2>
 
       <div className={styles.distressContent}>
-        {/* Distress Call Information Section */}
         <div className={`${styles.distressSection} ${styles.callInfo}`}>
           <h3>{t('danger.distress.signalHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
@@ -171,7 +159,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
           </div>
         </div>
 
-        {/* Player Resources Section */}
         <div className={`${styles.distressSection} ${styles.playerResources}`}>
           <h3>{t('danger.distress.resourcesHeading')}</h3>
           <div className={styles.resourcesGrid}>
@@ -238,7 +225,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             </div>
           </div>
 
-          {/* Moral Standing Display */}
           <div className={styles.moralStanding}>
             <h4>{t('danger.distress.reputationHeading')}</h4>
             <div className={styles.reputationGrid}>
@@ -266,11 +252,9 @@ export function DistressCallPanel({ distressCall, onChoice }) {
           </div>
         </div>
 
-        {/* Moral Choice Options Section */}
         <div className={`${styles.distressSection} ${styles.choiceOptions}`}>
           <h3>{t('danger.distress.responseHeading')}</h3>
           <div className={styles.choicesList}>
-            {/* Respond Option */}
             <button
               className={[
                 styles.moralChoice,
@@ -382,7 +366,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               )}
             </button>
 
-            {/* Ignore Option */}
             <button
               className={`${styles.moralChoice} ${styles.available}`}
               onClick={() => onChoice('ignore')}
@@ -436,7 +419,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               </div>
             </button>
 
-            {/* Loot Option */}
             <button
               className={`${styles.moralChoice} ${styles.available}`}
               onClick={() => onChoice('loot')}
@@ -533,11 +515,10 @@ export function DistressCallPanel({ distressCall, onChoice }) {
 }
 
 /**
- * Get color for distress call severity display based on urgency level.
- * Colors follow the game's visual hierarchy: green (routine) to red (critical).
+ * The CSS colour a distress call's severity is shown in.
  *
- * @param {keyof typeof DISTRESS_CONFIG.SEVERITY_COLORS} severity - The distress call severity level
- * @returns {string} CSS color value for the severity level
+ * @param {keyof typeof DISTRESS_CONFIG.SEVERITY_COLORS} severity
+ * @returns {string}
  */
 function getDistressSeverityColor(severity) {
   return (
@@ -554,11 +535,11 @@ const RESOURCE_CLASS = {
 };
 
 /**
- * Get CSS class for resource display based on percentage value.
- * Thresholds reflect resource availability for distress response operations.
+ * The CSS class a fuel or life support reading is shown in, using the ship
+ * condition thresholds for both.
  *
- * @param {number} resource - The resource value (0-100 percentage)
- * @returns {string} CSS class name for styling the resource display
+ * @param {number} resource - Units of fuel, or a condition percentage
+ * @returns {string}
  */
 function getResourceClass(resource) {
   return RESOURCE_CLASS[getConditionClass(resource)];
@@ -567,7 +548,7 @@ function getResourceClass(resource) {
 /**
  * The player's moral standing, as the tier its description is chosen by.
  *
- * @param {number} karma - Current karma value
+ * @param {number} karma
  * @returns {'saint' | 'good' | 'neutral' | 'selfish' | 'villain'}
  */
 function getKarmaTier(karma) {

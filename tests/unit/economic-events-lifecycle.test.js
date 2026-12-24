@@ -12,7 +12,6 @@ describe('EconomicEventsSystem Lifecycle', () => {
     vi.restoreAllMocks();
   });
 
-  // Test star data
   const sol = {
     id: 0,
     x: 0,
@@ -91,7 +90,7 @@ describe('EconomicEventsSystem Lifecycle', () => {
         const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
         const [minDuration, maxDuration] = eventType.duration;
 
-        // Try several system/day combos to exercise different seeds
+        // Each system and day pair is a different seed
         for (let systemId = 0; systemId < 5; systemId++) {
           for (let day = 1; day < 5; day++) {
             const event = EconomicEventsSystem.createEvent(
@@ -124,7 +123,6 @@ describe('EconomicEventsSystem Lifecycle', () => {
         EconomicEventsSystem.EVENT_TYPES.mining_strike.modifiers;
       expect(event.modifiers).toEqual(expectedModifiers);
 
-      // Verify it is a copy, not a reference
       expect(event.modifiers).not.toBe(expectedModifiers);
     });
 
@@ -176,7 +174,7 @@ describe('EconomicEventsSystem Lifecycle', () => {
         type: 'mining_strike',
         systemId: 4,
         startDay: 5,
-        endDay: 15, // Expired: 15 < 20
+        endDay: 15,
         modifiers: { ore: 1.5 },
       };
       const gameState = makeGameState({
@@ -200,7 +198,7 @@ describe('EconomicEventsSystem Lifecycle', () => {
         type: 'festival',
         systemId: 1,
         startDay: 18,
-        endDay: 25, // Still active: 25 >= 20
+        endDay: 25,
         modifiers: { electronics: 1.75, grain: 1.2 },
       };
       const gameState = makeGameState({
@@ -239,16 +237,13 @@ describe('EconomicEventsSystem Lifecycle', () => {
         WORMHOLE_DATA
       );
 
-      // The existing event for system 4 should still be there
       const system4Events = result.filter((e) => e.systemId === 4);
       expect(system4Events).toHaveLength(1);
       expect(system4Events[0].id).toBe(existingEvent.id);
     });
 
     it('skips systems not eligible for the event type', () => {
-      // Sol (G2) is NOT a mining system, so mining_strike should not trigger there
-      // Use only Sol in starData to isolate the eligibility check
-      // Run many days to give RNG a chance — mining_strike should never appear on Sol
+      // Sol (G2) is not a mining system, so no day's roll may give it one
       for (let day = 1; day <= 100; day++) {
         const gs = makeGameState({ daysElapsed: day, activeEvents: [] });
         const result = EconomicEventsSystem.updateEvents(
@@ -279,7 +274,7 @@ describe('EconomicEventsSystem Lifecycle', () => {
     });
 
     it('can trigger new events when RNG roll is below chance threshold', () => {
-      // Brute-force many days until at least one event triggers on a non-trivial star set
+      // Rolls are seeded by day, and some day in this range triggers an event
       let foundNewEvent = false;
       for (let day = 1; day <= 500; day++) {
         const gameState = makeGameState({ daysElapsed: day, activeEvents: [] });
@@ -290,7 +285,6 @@ describe('EconomicEventsSystem Lifecycle', () => {
         );
         if (result.length > 0) {
           foundNewEvent = true;
-          // Verify the triggered event is well-formed
           const event = result[0];
           expect(event.id).toBeTruthy();
           expect(event.type).toBeTruthy();

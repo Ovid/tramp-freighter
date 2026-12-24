@@ -44,4 +44,6 @@ export default {
   'infoBroker.visit.noData': 'No price data',
   'infoBroker.visit.lastVisited':
     '{days, plural, =0 {Current prices} one {Last visited # day ago} other {Last visited # days ago}}',
+  'infoBroker.visit.reportBought':
+    '{days, plural, =0 {Current prices} one {Report bought # day ago} other {Report bought # days ago}}',
 };

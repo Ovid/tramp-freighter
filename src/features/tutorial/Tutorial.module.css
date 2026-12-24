@@ -31,10 +31,10 @@
   bottom: 20px;
 }
 
-/* A station panel fills the centre, and the services are down the right.
-   This covers the HUD's lower rows, Routes included, so the text has the
-   player close the panel before it names Routes. It stays above the
-   achievements and settings buttons. */
+/* A station panel fills the centre and the services the right, so this covers
+   the HUD's lower rows, clear of the achievements and settings buttons. Those
+   rows include Routes, so the text has the player close the panel before it
+   names Routes. */
 .beside-panel {
   bottom: 70px;
   left: 20px;
@@ -170,7 +170,7 @@
   }
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .tutorial,
   .tutorial:not(.at-station),
@@ -189,7 +189,7 @@
     z-index: var(--z-tutorial-under-bar);
   }
 
-  /* Over the map's toolbar, and under what the toolbar opens */
+  /* Higher up than the map's toolbar, and layered under what it opens */
   .on-map:not(.at-station) {
     bottom: calc(62px + var(--safe-bottom, 0px));
     padding-bottom: 12px;

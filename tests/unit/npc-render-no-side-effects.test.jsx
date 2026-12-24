@@ -37,9 +37,8 @@ describe('NPC tier display', () => {
     expect(markDirty).not.toHaveBeenCalled();
   });
 
-  // Refuel, Repair and Info Broker panels call this during render. Chen's
-  // service is docking, so 'refuel' covers the early mismatch return and
-  // 'docking' covers the rep read.
+  // Panels call this during render. Chen's service is docking, so 'refuel'
+  // covers the early mismatch return and 'docking' covers the rep read.
   it.each(['refuel', 'docking'])(
     'getServiceDiscount(%s) leaves NPC state untouched',
     (service) => {

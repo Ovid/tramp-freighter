@@ -1,6 +1,6 @@
 /**
  * @fileoverview French messages for the endgame: Pavonis run, epilogue,
- * credits.
+ * and credits.
  */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */

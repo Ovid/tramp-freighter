@@ -1,6 +1,4 @@
 /**
- * Property-based tests for dialogue trees export equivalence
- *
  * Feature: dialogue-trees-refactor, Property 1: Export Equivalence
  * Validates: Requirements 3.1, 3.2, 3.3, 3.5, 5.1, 5.2, 5.3
  */
@@ -11,7 +9,6 @@ import * as DialogueTrees from '../../src/game/data/dialogue-trees.js';
 
 describe('Dialogue Export Equivalence Properties', () => {
   it('should export all required validation functions', () => {
-    // Verify all validation functions are exported and callable
     expect(typeof DialogueTrees.validateRequiredConstants).toBe('function');
     expect(typeof DialogueTrees.validateDialogueTree).toBe('function');
     expect(typeof DialogueTrees.validateAllDialogueTrees).toBe('function');
@@ -59,14 +56,12 @@ describe('Dialogue Export Equivalence Properties', () => {
     expect(typeof DialogueTrees.ALL_DIALOGUE_TREES).toBe('object');
     expect(DialogueTrees.ALL_DIALOGUE_TREES).not.toBeNull();
 
-    // Verify all expected NPC IDs are present
     expectedNPCIds.forEach((npcId) => {
       expect(DialogueTrees.ALL_DIALOGUE_TREES[npcId]).toBeDefined();
       expect(typeof DialogueTrees.ALL_DIALOGUE_TREES[npcId]).toBe('object');
       expect(DialogueTrees.ALL_DIALOGUE_TREES[npcId]).not.toBeNull();
     });
 
-    // Verify no extra NPC IDs are present
     const actualNPCIds = Object.keys(DialogueTrees.ALL_DIALOGUE_TREES);
     expect(actualNPCIds).toHaveLength(expectedNPCIds.length);
     actualNPCIds.forEach((npcId) => {
@@ -81,15 +76,12 @@ describe('Dialogue Export Equivalence Properties', () => {
         (npcId) => {
           const dialogueTree = DialogueTrees.ALL_DIALOGUE_TREES[npcId];
 
-          // Every dialogue tree must have a greeting node
           expect(dialogueTree.greeting).toBeDefined();
           expect(typeof dialogueTree.greeting).toBe('object');
 
-          // Every greeting node must have text and choices
           expect(dialogueTree.greeting.text).toBeDefined();
           expect(Array.isArray(dialogueTree.greeting.choices)).toBe(true);
 
-          // Every choice has a message key or text
           dialogueTree.greeting.choices.forEach((choice) => {
             expect(typeof (choice.textKey ?? choice.text)).toBe('string');
           });
@@ -100,7 +92,6 @@ describe('Dialogue Export Equivalence Properties', () => {
   });
 
   it('should ensure ALL_DIALOGUE_TREES references match individual exports', () => {
-    // Verify that ALL_DIALOGUE_TREES contains the same objects as individual exports
     expect(DialogueTrees.ALL_DIALOGUE_TREES.chen_barnards).toBe(
       DialogueTrees.WEI_CHEN_DIALOGUE
     );
@@ -143,7 +134,6 @@ describe('Dialogue Export Equivalence Properties', () => {
         (npcId) => {
           const dialogueTree = DialogueTrees.ALL_DIALOGUE_TREES[npcId];
 
-          // Validation functions should not throw for valid dialogue trees
           expect(() => {
             DialogueTrees.validateDialogueTree(dialogueTree);
           }).not.toThrow();
@@ -152,12 +142,10 @@ describe('Dialogue Export Equivalence Properties', () => {
       { numRuns: 100 }
     );
 
-    // validateAllDialogueTrees should not throw
     expect(() => {
       DialogueTrees.validateAllDialogueTrees();
     }).not.toThrow();
 
-    // validateRequiredConstants should not throw
     expect(() => {
       DialogueTrees.validateRequiredConstants();
     }).not.toThrow();

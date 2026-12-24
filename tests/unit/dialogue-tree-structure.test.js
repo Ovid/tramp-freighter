@@ -25,15 +25,6 @@ import { LOCALES, translatorFor } from '../../src/i18n/index.js';
 const shownText = (item) =>
   item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
-/**
- * Unit tests for dialogue tree structure validation
- * Feature: npc-benefits
- *
- * **Validates: Requirements 12.1-12.6**
- *
- * Verifies that dialogue trees have the correct structure, greeting nodes exist,
- * and reputation-gated choices have proper condition functions.
- */
 describe('Dialogue Tree Structure', () => {
   describe('Wei Chen Dialogue Tree', () => {
     it('should have greeting node with expected behavior', () => {
@@ -43,7 +34,6 @@ describe('Dialogue Tree Structure', () => {
       expect(Array.isArray(WEI_CHEN_DIALOGUE.greeting.choices)).toBe(true);
       expect(WEI_CHEN_DIALOGUE.greeting.choices.length).toBeGreaterThan(0);
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -63,7 +53,6 @@ describe('Dialogue Tree Structure', () => {
         debt: 0,
       };
 
-      // Test behavior: verify choices appear/disappear based on reputation
       const lowRepChoices = WEI_CHEN_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition || choice.condition(0, mockContext)
       );
@@ -71,12 +60,10 @@ describe('Dialogue Tree Structure', () => {
         (choice) => !choice.condition || choice.condition(50, mockContext)
       );
 
-      // High reputation should have more choices available
       expect(highRepChoices.length).toBeGreaterThanOrEqual(
         lowRepChoices.length
       );
 
-      // Should have at least one unconditional choice (exit option)
       const unconditionalChoices = WEI_CHEN_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition
       );
@@ -92,10 +79,10 @@ describe('Dialogue Tree Structure', () => {
       expect(backstoryChoice.next).toBe('backstory');
       expect(typeof backstoryChoice.condition).toBe('function');
 
-      // Test the condition function
-      expect(backstoryChoice.condition(29)).toBe(false); // Below threshold
-      expect(backstoryChoice.condition(30)).toBe(true); // At threshold
-      expect(backstoryChoice.condition(50)).toBe(true); // Above threshold
+      // The gate is FRIENDLY_MIN
+      expect(backstoryChoice.condition(29)).toBe(false);
+      expect(backstoryChoice.condition(30)).toBe(true);
+      expect(backstoryChoice.condition(50)).toBe(true);
     });
 
     it('tells the story behind honest work once the player is Friendly', () => {
@@ -126,8 +113,8 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('answers "What kind of bad deal?" before carrying on the story', () => {
-      // Sharing a node with "I'm sorry that happened to you." meant the
-      // question got "Appreciate that." and no answer
+      // Sharing a node with "I'm sorry that happened to you." would answer the
+      // question with "Appreciate that."
       const ask = WEI_CHEN_DIALOGUE.backstory.choices.find(
         (c) => shownText(c) === 'What kind of bad deal?'
       );
@@ -160,7 +147,6 @@ describe('Dialogue Tree Structure', () => {
     it('should have function-based text for greeting node', () => {
       expect(typeof WEI_CHEN_DIALOGUE.greeting.text).toBe('function');
 
-      // Test different reputation levels generate different text
       const hostileGreeting = WEI_CHEN_DIALOGUE.greeting.text(-60);
       const neutralGreeting = WEI_CHEN_DIALOGUE.greeting.text(0);
       const friendlyGreeting = WEI_CHEN_DIALOGUE.greeting.text(40);
@@ -194,14 +180,12 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have expected choice behavior in greeting', () => {
-      // Test behavior: verify business choice appears based on reputation
       const businessChoice = MARCUS_COLE_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'business'
       );
       expect(businessChoice).toBeDefined();
       expect(typeof businessChoice.condition).toBe('function');
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -212,7 +196,6 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Low reputation should not have business option available
       const lowRepChoices = MARCUS_COLE_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition || choice.condition(-20, mockContext)
       );
@@ -222,7 +205,6 @@ describe('Dialogue Tree Structure', () => {
 
       expect(highRepChoices.length).toBeGreaterThan(lowRepChoices.length);
 
-      // Should always have exit option regardless of reputation
       const unconditionalChoices = MARCUS_COLE_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition
       );
@@ -239,10 +221,10 @@ describe('Dialogue Tree Structure', () => {
       expect(businessChoice.next).toBe('business');
       expect(typeof businessChoice.condition).toBe('function');
 
-      // Test the condition function (rep >= NEUTRAL_MIN which is -9)
-      expect(businessChoice.condition(-10)).toBe(false); // Below threshold
-      expect(businessChoice.condition(-9)).toBe(true); // At threshold
-      expect(businessChoice.condition(0)).toBe(true); // Above threshold
+      // The gate is NEUTRAL_MIN
+      expect(businessChoice.condition(-10)).toBe(false);
+      expect(businessChoice.condition(-9)).toBe(true);
+      expect(businessChoice.condition(0)).toBe(true);
     });
 
     it('should have all required dialogue nodes', () => {
@@ -278,14 +260,12 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have expected choice behavior in greeting', () => {
-      // Test behavior: verify help choice appears based on reputation
       const helpChoice = FATHER_OKONKWO_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'help'
       );
       expect(helpChoice).toBeDefined();
       expect(typeof helpChoice.condition).toBe('function');
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -296,7 +276,6 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Low reputation should not have help option available
       const lowRepChoices = FATHER_OKONKWO_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition || choice.condition(5, mockContext)
       );
@@ -306,7 +285,6 @@ describe('Dialogue Tree Structure', () => {
 
       expect(highRepChoices.length).toBeGreaterThan(lowRepChoices.length);
 
-      // Should always have faith and exit options regardless of reputation
       const unconditionalChoices =
         FATHER_OKONKWO_DIALOGUE.greeting.choices.filter(
           (choice) => !choice.condition
@@ -323,10 +301,10 @@ describe('Dialogue Tree Structure', () => {
       expect(helpChoice.next).toBe('help');
       expect(typeof helpChoice.condition).toBe('function');
 
-      // Test the condition function (rep >= 10)
-      expect(helpChoice.condition(9)).toBe(false); // Below threshold
-      expect(helpChoice.condition(10)).toBe(true); // At threshold
-      expect(helpChoice.condition(20)).toBe(true); // Above threshold
+      // The gate is WARM_MIN
+      expect(helpChoice.condition(9)).toBe(false);
+      expect(helpChoice.condition(10)).toBe(true);
+      expect(helpChoice.condition(20)).toBe(true);
     });
 
     it('should have all required dialogue nodes', () => {
@@ -370,7 +348,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have expected choice behavior in greeting', () => {
-      // Test behavior: verify reputation-gated choices appear based on reputation levels
       const tipChoice = WHISPER_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'ask_tip'
       );
@@ -385,7 +362,6 @@ describe('Dialogue Tree Structure', () => {
       expect(loanChoice).toBeDefined();
       expect(storageChoice).toBeDefined();
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -410,14 +386,12 @@ describe('Dialogue Tree Structure', () => {
         );
       };
 
-      // Test different reputation levels unlock different options
       const hostileRepChoices = choicesAt(-50);
       const neutralRepChoices = choicesAt(0);
       const warmRepChoices = choicesAt(15);
       const friendlyRepChoices = choicesAt(35);
       const trustedRepChoices = choicesAt(65);
 
-      // Higher reputation should unlock more options
       expect(trustedRepChoices.length).toBeGreaterThan(
         friendlyRepChoices.length
       );
@@ -427,7 +401,6 @@ describe('Dialogue Tree Structure', () => {
         hostileRepChoices.length
       );
 
-      // Should always have basic info and exit options
       const unconditionalChoices = WHISPER_DIALOGUE.greeting.choices.filter(
         (choice) => !choice.condition
       );
@@ -443,7 +416,6 @@ describe('Dialogue Tree Structure', () => {
       expect(tipChoice.next).toBe('ask_tip');
       expect(typeof tipChoice.condition).toBe('function');
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -454,10 +426,10 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Test the condition function (rep >= WARM_MIN which is 10)
-      expect(tipChoice.condition(9, mockContext)).toBe(false); // Below threshold
-      expect(tipChoice.condition(10, mockContext)).toBe(true); // At threshold
-      expect(tipChoice.condition(20, mockContext)).toBe(true); // Above threshold
+      // The gate is WARM_MIN
+      expect(tipChoice.condition(9, mockContext)).toBe(false);
+      expect(tipChoice.condition(10, mockContext)).toBe(true);
+      expect(tipChoice.condition(20, mockContext)).toBe(true);
     });
 
     it('should have loan choice with reputation condition', () => {
@@ -469,7 +441,6 @@ describe('Dialogue Tree Structure', () => {
       expect(loanChoice.next).toBe('request_loan');
       expect(typeof loanChoice.condition).toBe('function');
 
-      // Create mock context for condition function
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -480,10 +451,10 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Test the condition function (rep >= TRUSTED_MIN which is 60)
-      expect(loanChoice.condition(59, mockContext)).toBe(false); // Below threshold
-      expect(loanChoice.condition(60, mockContext)).toBe(true); // At threshold
-      expect(loanChoice.condition(70, mockContext)).toBe(true); // Above threshold
+      // The gate is TRUSTED_MIN
+      expect(loanChoice.condition(59, mockContext)).toBe(false);
+      expect(loanChoice.condition(60, mockContext)).toBe(true);
+      expect(loanChoice.condition(70, mockContext)).toBe(true);
     });
 
     it('should have storage choice gated on canRequestStorage', () => {
@@ -495,7 +466,6 @@ describe('Dialogue Tree Structure', () => {
       expect(storageChoice.next).toBe('request_storage');
       expect(typeof storageChoice.condition).toBe('function');
 
-      // canRequestFavor owns the tier gate; the choice follows availability
       const ctx = { canRequestStorage: { available: true } };
       expect(storageChoice.condition(30, ctx)).toBe(true);
       expect(
@@ -524,7 +494,6 @@ describe('Dialogue Tree Structure', () => {
     it('should have tier-based greeting text matching requirements', () => {
       const greetingText = WHISPER_DIALOGUE.greeting.text;
 
-      // Test specific greeting text from requirements
       expect(greetingText(REPUTATION_BOUNDS.NEUTRAL_MIN)).toBe(
         'Welcome. I deal in information. What do you need?'
       );
@@ -581,12 +550,11 @@ describe('Dialogue Tree Structure', () => {
     it('should have tier-based greeting text matching requirements', () => {
       const greetingText = CAPTAIN_VASQUEZ_DIALOGUE.greeting.text;
 
-      // Test different reputation levels generate different text
-      const neutralGreeting = greetingText(0); // Neutral
-      const warmGreeting = greetingText(REPUTATION_BOUNDS.WARM_MIN); // Warm
-      const friendlyGreeting = greetingText(REPUTATION_BOUNDS.FRIENDLY_MIN); // Friendly
-      const trustedGreeting = greetingText(REPUTATION_BOUNDS.TRUSTED_MIN); // Trusted
-      const familyGreeting = greetingText(REPUTATION_BOUNDS.FAMILY_MIN); // Family
+      const neutralGreeting = greetingText(0);
+      const warmGreeting = greetingText(REPUTATION_BOUNDS.WARM_MIN);
+      const friendlyGreeting = greetingText(REPUTATION_BOUNDS.FRIENDLY_MIN);
+      const trustedGreeting = greetingText(REPUTATION_BOUNDS.TRUSTED_MIN);
+      const familyGreeting = greetingText(REPUTATION_BOUNDS.FAMILY_MIN);
 
       expect(typeof neutralGreeting).toBe('string');
       expect(typeof warmGreeting).toBe('string');
@@ -594,7 +562,6 @@ describe('Dialogue Tree Structure', () => {
       expect(typeof trustedGreeting).toBe('string');
       expect(typeof familyGreeting).toBe('string');
 
-      // Each tier should have different text
       expect(neutralGreeting).not.toBe(warmGreeting);
       expect(warmGreeting).not.toBe(friendlyGreeting);
       expect(friendlyGreeting).not.toBe(trustedGreeting);
@@ -602,7 +569,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have expected choice behavior in greeting', () => {
-      // Test behavior: verify reputation-gated choices appear based on reputation levels
       const tipChoice = CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'ask_tip'
       );
@@ -621,7 +587,6 @@ describe('Dialogue Tree Structure', () => {
       expect(loanChoice).toBeDefined();
       expect(storageChoice).toBeDefined();
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -641,7 +606,6 @@ describe('Dialogue Tree Structure', () => {
         debt: 0,
       };
 
-      // Test different reputation levels unlock different options
       const neutralRepChoices =
         CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
           (choice) => !choice.condition || choice.condition(0, mockContext)
@@ -658,14 +622,12 @@ describe('Dialogue Tree Structure', () => {
           (choice) => !choice.condition || choice.condition(65, mockContext)
         );
 
-      // Higher reputation should unlock more options
       expect(trustedRepChoices.length).toBeGreaterThan(
         friendlyRepChoices.length
       );
       expect(friendlyRepChoices.length).toBeGreaterThan(warmRepChoices.length);
       expect(warmRepChoices.length).toBeGreaterThan(neutralRepChoices.length);
 
-      // Should always have basic trading talk and exit options
       const unconditionalChoices =
         CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
           (choice) => !choice.condition
@@ -698,7 +660,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have Pavonis route hints in backstory', () => {
-      // Test that backstory has function-based text for different reputation levels
       expect(typeof CAPTAIN_VASQUEZ_DIALOGUE.backstory.text).toBe('function');
 
       const friendlyBackstory = CAPTAIN_VASQUEZ_DIALOGUE.backstory.text(
@@ -712,7 +673,6 @@ describe('Dialogue Tree Structure', () => {
       expect(typeof trustedBackstory).toBe('string');
       expect(friendlyBackstory).not.toBe(trustedBackstory);
 
-      // Trusted level should mention Pavonis
       expect(trustedBackstory.toLowerCase()).toContain('pavonis');
     });
 
@@ -754,20 +714,17 @@ describe('Dialogue Tree Structure', () => {
       const greetingText = DR_SARAH_KIM_DIALOGUE.greeting.text;
       expect(typeof greetingText).toBe('function');
 
-      // Test different reputation tiers
       const neutralGreeting = greetingText(REPUTATION_BOUNDS.NEUTRAL_MIN);
       const warmGreeting = greetingText(REPUTATION_BOUNDS.WARM_MIN);
       const friendlyGreeting = greetingText(REPUTATION_BOUNDS.FRIENDLY_MIN);
       const trustedGreeting = greetingText(REPUTATION_BOUNDS.TRUSTED_MIN);
       const familyGreeting = greetingText(REPUTATION_BOUNDS.FAMILY_MIN);
 
-      // All greetings should be different
       expect(neutralGreeting).not.toBe(warmGreeting);
       expect(warmGreeting).not.toBe(friendlyGreeting);
       expect(friendlyGreeting).not.toBe(trustedGreeting);
       expect(trustedGreeting).not.toBe(familyGreeting);
 
-      // Should reflect professional/formal tone
       expect(neutralGreeting).toContain('documentation');
       expect(warmGreeting).toContain('procedures');
       expect(friendlyGreeting).toContain('professional');
@@ -779,7 +736,6 @@ describe('Dialogue Tree Structure', () => {
       const choices = DR_SARAH_KIM_DIALOGUE.greeting.choices;
       expect(choices.length).toBeGreaterThan(3);
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -790,7 +746,6 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Should have tip choice with reputation condition
       const tipChoice = choices.find((choice) =>
         shownText(choice).includes('operational tips')
       );
@@ -804,7 +759,6 @@ describe('Dialogue Tree Structure', () => {
         tipChoice.condition(REPUTATION_BOUNDS.NEUTRAL_MIN, mockContext)
       ).toBe(false);
 
-      // Should have loan choice with Trusted tier condition
       const loanChoice = choices.find((choice) =>
         shownText(choice).includes('emergency loan')
       );
@@ -818,7 +772,6 @@ describe('Dialogue Tree Structure', () => {
         loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, mockContext)
       ).toBe(false);
 
-      // Should have storage choice gated on canRequestStorage
       const storageChoice = choices.find((choice) =>
         shownText(choice).includes('store some cargo')
       );
@@ -850,7 +803,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should have story flags in dialogue nodes', () => {
-      // Check that tip and favor nodes have flags
       expect(DR_SARAH_KIM_DIALOGUE.ask_tip.flags).toBeDefined();
       expect(DR_SARAH_KIM_DIALOGUE.ask_tip.flags).toContain(
         'kim_tip_requested'
@@ -868,7 +820,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should reflect professional administrator personality', () => {
-      // Check that dialogue reflects formal, technical vocabulary and regulation citations
       const stationOpsText = shownText(
         DR_SARAH_KIM_DIALOGUE.station_operations
       );
@@ -903,7 +854,6 @@ describe('Dialogue Tree Structure', () => {
       const greetingText = ZARA_OSMAN_DIALOGUE.greeting.text;
       expect(typeof greetingText).toBe('function');
 
-      // Test different reputation tiers
       const familyGreeting = greetingText(REPUTATION_BOUNDS.FAMILY_MIN);
       expect(familyGreeting).toContain('partner');
       expect(familyGreeting).toContain('family');
@@ -925,7 +875,6 @@ describe('Dialogue Tree Structure', () => {
       const choices = ZARA_OSMAN_DIALOGUE.greeting.choices;
       expect(choices.length).toBeGreaterThanOrEqual(4);
 
-      // Create mock context for condition functions that need it
       const mockContext = {
         canGetTip: { available: true },
         canRequestLoan: { available: true },
@@ -936,7 +885,6 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // Check for tip choice with reputation condition
       const tipChoice = choices.find((choice) =>
         shownText(choice).includes('market tips')
       );
@@ -950,7 +898,6 @@ describe('Dialogue Tree Structure', () => {
         tipChoice.condition(REPUTATION_BOUNDS.NEUTRAL_MIN, mockContext)
       ).toBe(false);
 
-      // Check for loan choice with reputation condition
       const loanChoice = choices.find((choice) =>
         shownText(choice).includes('emergency loan')
       );
@@ -964,7 +911,6 @@ describe('Dialogue Tree Structure', () => {
         loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, mockContext)
       ).toBe(false);
 
-      // Check for storage choice with reputation condition
       const storageChoice = choices.find((choice) =>
         shownText(choice).includes('store some cargo')
       );
@@ -1013,7 +959,6 @@ describe('Dialogue Tree Structure', () => {
     });
 
     it('should reflect trader personality with casual speech and trading jargon', () => {
-      // Check that dialogue reflects casual greeting style and trading jargon
       const tradingText = shownText(ZARA_OSMAN_DIALOGUE.trading_business);
       expect(tradingText).toContain('flow');
       expect(tradingText).toContain('Markets');
@@ -1097,7 +1042,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should throw error for dialogue node with invalid text type', () => {
       const invalidNode = {
-        text: 'Plain text', // Should be a function, or a textKey
+        text: 'Plain text',
         choices: [],
       };
 
@@ -1129,7 +1074,7 @@ describe('Dialogue Tree Structure', () => {
     it('should throw error for dialogue choice with invalid next type', () => {
       const invalidChoice = {
         textKey: 'common.ok',
-        next: 123, // Should be string or null
+        next: 123,
       };
 
       expect(() =>
@@ -1141,7 +1086,7 @@ describe('Dialogue Tree Structure', () => {
       const invalidChoice = {
         textKey: 'common.ok',
         next: null,
-        repGain: 'invalid', // Should be number
+        repGain: 'invalid',
       };
 
       expect(() =>
@@ -1153,7 +1098,7 @@ describe('Dialogue Tree Structure', () => {
       const invalidChoice = {
         textKey: 'common.ok',
         next: null,
-        condition: 'invalid', // Should be function
+        condition: 'invalid',
       };
 
       expect(() =>
@@ -1164,7 +1109,6 @@ describe('Dialogue Tree Structure', () => {
 
   describe('Reputation-Based Text Generation', () => {
     it('should generate different greeting text for different reputation levels', () => {
-      // Test Wei Chen's greeting function
       const weiChenGreeting = WEI_CHEN_DIALOGUE.greeting.text;
       const hostileWeiGreeting = weiChenGreeting(REPUTATION_BOUNDS.MIN);
       const neutralWeiGreeting = weiChenGreeting(0);
@@ -1176,7 +1120,6 @@ describe('Dialogue Tree Structure', () => {
       expect(neutralWeiGreeting).not.toBe(friendlyWeiGreeting);
       expect(hostileWeiGreeting).not.toBe(friendlyWeiGreeting);
 
-      // Test Marcus Cole's greeting function
       const marcusGreeting = MARCUS_COLE_DIALOGUE.greeting.text;
       const marcusHostileGreeting = marcusGreeting(REPUTATION_BOUNDS.MIN);
       const marcusNeutralGreeting = marcusGreeting(0);
@@ -1185,7 +1128,6 @@ describe('Dialogue Tree Structure', () => {
       expect(marcusHostileGreeting).not.toBe(marcusNeutralGreeting);
       expect(marcusNeutralGreeting).not.toBe(marcusWarmGreeting);
 
-      // Test Father Okonkwo's greeting function
       const okonkwoGreeting = FATHER_OKONKWO_DIALOGUE.greeting.text;
       const okonkwoHostileGreeting = okonkwoGreeting(REPUTATION_BOUNDS.MIN);
       const okonkwoNeutralGreeting = okonkwoGreeting(0);
@@ -1196,7 +1138,6 @@ describe('Dialogue Tree Structure', () => {
       expect(okonkwoHostileGreeting).not.toBe(okonkwoNeutralGreeting);
       expect(okonkwoNeutralGreeting).not.toBe(okonkwoFriendlyGreeting);
 
-      // Test Whisper's greeting function
       const whisperGreeting = WHISPER_DIALOGUE.greeting.text;
       const whisperHostileGreeting = whisperGreeting(REPUTATION_BOUNDS.MIN);
       const whisperNeutralGreeting = whisperGreeting(0);
@@ -1207,7 +1148,6 @@ describe('Dialogue Tree Structure', () => {
       expect(whisperHostileGreeting).not.toBe(whisperNeutralGreeting);
       expect(whisperNeutralGreeting).not.toBe(whisperFriendlyGreeting);
 
-      // Test Captain Vasquez's greeting function
       const vasquezGreeting = CAPTAIN_VASQUEZ_DIALOGUE.greeting.text;
       const vasquezNeutralGreeting = vasquezGreeting(0);
       const vasquezWarmGreeting = vasquezGreeting(REPUTATION_BOUNDS.WARM_MIN);
@@ -1237,7 +1177,6 @@ describe('Dialogue Tree Structure', () => {
 
   describe('Reputation Conditions', () => {
     it('should have correct reputation thresholds for gated choices', () => {
-      // Wei Chen backstory requires rep >= 30 (FRIENDLY_MIN)
       const weiChenBackstoryChoice = WEI_CHEN_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'backstory'
       );
@@ -1248,7 +1187,6 @@ describe('Dialogue Tree Structure', () => {
         weiChenBackstoryChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN)
       ).toBe(true);
 
-      // Marcus Cole business requires rep >= NEUTRAL_MIN (-9)
       const marcusBusinessChoice = MARCUS_COLE_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'business'
       );
@@ -1259,7 +1197,6 @@ describe('Dialogue Tree Structure', () => {
         marcusBusinessChoice.condition(REPUTATION_BOUNDS.NEUTRAL_MIN)
       ).toBe(true);
 
-      // Father Okonkwo help requires rep >= 10 (WARM_MIN)
       const okonkwoHelpChoice = FATHER_OKONKWO_DIALOGUE.greeting.choices.find(
         (choice) => choice.next === 'help'
       );
@@ -1274,7 +1211,6 @@ describe('Dialogue Tree Structure', () => {
 
   describe('Reputation Gains and Losses', () => {
     it('should have appropriate reputation changes for dialogue choices', () => {
-      // Wei Chen small_talk choices
       const boringChoice = WEI_CHEN_DIALOGUE.small_talk.choices.find(
         (choice) => shownText(choice) === 'Sounds boring.'
       );
@@ -1285,14 +1221,12 @@ describe('Dialogue Tree Structure', () => {
       );
       expect(honestWorkChoice.repGain).toBe(3);
 
-      // Marcus Cole debt_talk choices
       const defiantChoice = MARCUS_COLE_DIALOGUE.debt_talk.choices.find(
         (choice) =>
           shownText(choice) === "I'll pay when I can. Don't threaten me."
       );
       expect(defiantChoice.repGain).toBe(-5);
 
-      // Father Okonkwo faith_talk choices
       const agreeChoice = FATHER_OKONKWO_DIALOGUE.faith_talk.choices.find(
         (choice) => shownText(choice) === "That's a beautiful way to put it."
       );
@@ -1345,14 +1279,13 @@ describe('Dialogue dead ends', () => {
     expect(broken).toEqual([]);
   });
 
-  // A reply longer than the longest one that already fit pushes the choices
-  // below the fold, and the player has to scroll to find a way out
+  // A longer reply pushes the choices below the fold, and the player has to
+  // scroll to find a way out
   it('keeps every static reply short enough to show its choices', () => {
     const MAX_REPLY_CHARS = 400;
     const tooLong = [];
     for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
       for (const [nodeId, node] of Object.entries(tree)) {
-        // Static replies, held as a message key
         // Some languages have a reply for each form of address; all must fit
         const replies = node.textKey
           ? Object.keys(LOCALES).flatMap((lang) =>

@@ -7,8 +7,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Pins what the load-time repairs do to the data, so a change to how they
  * are reported cannot change what they repair.
- *
- * Feature: save-load
  */
 
 // Not Sol (0), so a filled-in system cannot pass by being a hardcoded 0

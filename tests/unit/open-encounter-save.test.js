@@ -4,9 +4,6 @@ import { validateStateStructure } from '../../src/game/state/save-structure.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createTestGame } from '../test-utils.js';
 
-/**
- * Feature: open encounter, save round-trip
- */
 const PIRATE = {
   type: 'pirate',
   encounter: { id: 'p1', type: 'pirate', systemId: 0, threatLevel: 'moderate' },

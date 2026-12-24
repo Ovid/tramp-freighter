@@ -11,7 +11,7 @@ describe('Negotiation Escalation (#68/73)', () => {
 
   it('should return escalate: true when counter-proposal fails', () => {
     const encounter = { demandPercent: 20, threatLevel: 0.5 };
-    // rng=0.99 is well above the 0.6 base chance, so negotiation fails
+    // Above the base chance, so negotiation fails
     const result = gsm.negotiationManager.resolveCounterProposal(
       encounter,
       gsm.state,
@@ -25,7 +25,7 @@ describe('Negotiation Escalation (#68/73)', () => {
     const state = gsm.state;
     state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 10 }];
     const encounter = { demandPercent: 20, threatLevel: 0.5 };
-    // rng=0.01 is well below the 0.6 base chance, so negotiation succeeds
+    // Below the base chance, so negotiation succeeds
     const result = gsm.negotiationManager.resolveCounterProposal(
       encounter,
       gsm.state,
@@ -36,7 +36,6 @@ describe('Negotiation Escalation (#68/73)', () => {
   });
 
   it('an escalated crew lowers the combat chance', () => {
-    // Clear quirks/upgrades to isolate the tier's effect
     const state = gsm.state;
     state.ship.quirks = [];
     state.ship.upgrades = [];
@@ -48,8 +47,7 @@ describe('Negotiation Escalation (#68/73)', () => {
       threatLevel: 'strong',
     };
 
-    // Use an rng value between escalated chance and base chance
-    // Base: 0.7, escalated: 0.6 — pick 0.65 which is between them
+    // Between the escalated chance and the base chance
     const rngNearBoundary = COMBAT_CONFIG.EVASIVE.BASE_CHANCE - 0.05;
 
     const baseResult = gsm.combatManager.resolveEvasiveManeuvers(
@@ -63,7 +61,6 @@ describe('Negotiation Escalation (#68/73)', () => {
       rngNearBoundary
     );
 
-    // Normal encounter succeeds, escalated fails (chance reduced by 0.1)
     expect(baseResult.success).toBe(true);
     expect(escalatedResult.success).toBe(false);
   });

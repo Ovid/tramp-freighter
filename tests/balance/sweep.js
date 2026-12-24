@@ -142,8 +142,8 @@ function bestSpread(jump, day) {
 
 /**
  * Credits per day from the best cargo for this jump, sold at the same day's
- * destination price after Cole's lien on the margin, less fuel and docking. Nothing that
- * profits means an empty hold: the trip cost alone.
+ * destination price after Cole's lien on the margin, less fuel and docking.
+ * Nothing that profits means an empty hold: the trip cost alone.
  *
  * @param {Game} game
  * @param {Jump} jump
@@ -243,13 +243,16 @@ function driftShare(game) {
 }
 
 /**
+ * Returns median credits per day: for trading, of the best neighbour from each
+ * station each day, with a small and a large purse; for missions, of one cargo
+ * run on every jump. `driftShare` is a ratio, not credits.
+ *
  * @param {Game} game
  * @param {{ hold?: number }} [opts] - Cargo hold; the game's ship by default
  */
 export function sweep(game, { hold = game.getShip().cargoCapacity } = {}) {
   const jumps = neighbourJumps(game);
   const origins = Map.groupBy(jumps, (jump) => jump.from);
-  // A captain picks the best neighbour from each station, each day
   /** @param {number} credits */
   const tradeMedian = (credits) =>
     median(

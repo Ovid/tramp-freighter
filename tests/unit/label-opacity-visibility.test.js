@@ -8,7 +8,7 @@ describe('Label Opacity Visibility', () => {
   });
 
   it('should set minOpacity higher than 0.1 for better visibility', () => {
-    // Original value was 0.1, which made distant labels too faint
+    // At 0.1, distant labels are too faint
     expect(LABEL_CONFIG.minOpacity).toBeGreaterThan(0.1);
   });
 
@@ -17,8 +17,8 @@ describe('Label Opacity Visibility', () => {
   });
 
   it('should fade across the overview, so near and far labels differ', () => {
-    // When the whole fade band was nearer than the overview camera, every
-    // label clamped to minOpacity and front and back labels blurred together
+    // If the fade band ended nearer than the centre of the map, every label in
+    // the far half would clamp to minOpacity
     expect(VISUAL_CONFIG.initialCameraDistance).toBeGreaterThan(
       LABEL_CONFIG.nearDistance
     );
@@ -73,20 +73,16 @@ describe('Label Opacity Visibility', () => {
   );
 
   it('should provide better visibility at far distance compared to old minOpacity', () => {
-    // New minOpacity should be significantly higher than the original 0.1
-    // to improve visibility of distant labels
     expect(LABEL_CONFIG.minOpacity).toBeGreaterThan(0.1);
   });
 
   it('should maintain sufficient opacity gradient for depth perception', () => {
-    // The difference between min and max opacity should be significant
-    // enough to provide depth cues
     const opacityRange = LABEL_CONFIG.maxOpacity - LABEL_CONFIG.minOpacity;
 
-    // Range should be at least 0.5 for noticeable depth effect
+    // Less than this gives no noticeable depth effect
     expect(opacityRange).toBeGreaterThanOrEqual(0.5);
 
-    // But not too large that distant labels disappear
+    // More than this makes distant labels disappear
     expect(opacityRange).toBeLessThanOrEqual(0.9);
   });
 });

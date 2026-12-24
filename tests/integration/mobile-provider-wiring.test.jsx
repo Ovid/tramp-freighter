@@ -65,20 +65,11 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for MobileProvider wiring in App.jsx
- *
- * Verifies that MobileProvider wraps the game component tree and
- * provides mobile context to descendant components.
- *
- * Feature: mobile-layout
- */
 describe('MobileProvider wiring in App', () => {
   let game;
   let savedState;
 
   beforeEach(() => {
-    // Mock matchMedia for useMobileLayout hook
     window.matchMedia = vi.fn(() => ({
       matches: false,
       addEventListener: vi.fn(),
@@ -119,10 +110,8 @@ describe('MobileProvider wiring in App', () => {
   });
 
   it('should provide MobileProvider context after transitioning to game view', async () => {
-    // Use a spy on useMobile to verify context is available
     const { useMobile } = await import('../../src/context/MobileContext');
 
-    // Create a test component that consumes the mobile context
     let mobileValue = null;
     const MobileProbe = () => {
       const value = useMobile();
@@ -132,7 +121,6 @@ describe('MobileProvider wiring in App', () => {
       return null;
     };
 
-    // Mock the HUD to include our probe component
     const originalModule = await import('../../src/features/hud/HUD');
     const OriginalHUD = originalModule.HUD;
     vi.spyOn(originalModule, 'HUD').mockImplementation((props) => {
@@ -150,18 +138,15 @@ describe('MobileProvider wiring in App', () => {
       </GameProvider>
     );
 
-    // Click Continue Game to transition past title screen
     await waitFor(() => {
       expect(screen.getByText('Continue Game')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByText('Continue Game'));
 
-    // After transition, MobileProvider should be wrapping game components
     await waitFor(() => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
 
-    // The probe should have received a valid mobile context
     expect(mobileValue).not.toBeNull();
     expect(typeof mobileValue.isMobile).toBe('boolean');
   });

@@ -16,7 +16,7 @@ describe('Architecture report fixes', () => {
   describe('Flaw #7: research_supply dialogue determinism', () => {
     it('returns the same line for the same rep and daysElapsed', () => {
       const textFn = YUKI_TANAKA_DIALOGUE.research_supply.text;
-      const rep = 0; // Below NEUTRAL_MID, hits the else branch
+      const rep = 0; // Below NEUTRAL_MID
       const context = { daysElapsed: 42 };
 
       const result1 = textFn(rep, context);
@@ -29,13 +29,11 @@ describe('Architecture report fixes', () => {
       const textFn = YUKI_TANAKA_DIALOGUE.research_supply.text;
       const rep = 0;
 
-      // Try many different days to find at least one that differs
       const results = new Set();
       for (let day = 0; day < 50; day++) {
         results.add(textFn(rep, { daysElapsed: day }));
       }
 
-      // With 50 different seeds, we should see more than one variant
       expect(results.size).toBeGreaterThan(1);
     });
   });
@@ -45,7 +43,6 @@ describe('Architecture report fixes', () => {
       const gsm = createTestGame();
       const spy = vi.spyOn(gsm, 'markDirty');
 
-      // First access creates the state
       gsm.npcManager.ensureNPCState('chen_barnards');
 
       expect(spy).toHaveBeenCalled();
@@ -54,12 +51,10 @@ describe('Architecture report fixes', () => {
     it('does not call markDirty when NPC state already exists', () => {
       const gsm = createTestGame();
 
-      // First access creates the state
       gsm.npcManager.ensureNPCState('chen_barnards');
 
       const spy = vi.spyOn(gsm, 'markDirty');
 
-      // Second access should not mark dirty
       gsm.npcManager.ensureNPCState('chen_barnards');
 
       expect(spy).not.toHaveBeenCalled();

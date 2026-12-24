@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// Before CSS Modules this box borrowed its red panel and normal-size text from
-// the Inspection panel's stylesheet; the module must keep that look on its own.
+// The red panel and normal-size text must come from this module, not from
+// another panel's stylesheet.
 describe('Mechanical Failure insufficient funds CSS', () => {
   const css = readFileSync(
     resolve('src/features/danger/MechanicalFailurePanel.module.css'),

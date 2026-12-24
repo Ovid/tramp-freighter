@@ -17,7 +17,8 @@ export function createPriceMemory() {
   /** @type {Map<number, { day: number, prices: Prices }>} */
   const seen = new Map();
   return {
-    // Copied: the game hands out live views that would follow the market
+    // Copied, so a later change to the caller's prices can't rewrite what was
+    // seen
     record: (systemId, day, prices) =>
       seen.set(systemId, { day, prices: { ...prices } }),
     get: (systemId) => seen.get(systemId),

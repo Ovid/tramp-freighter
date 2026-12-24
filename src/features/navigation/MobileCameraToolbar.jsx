@@ -27,13 +27,16 @@ const TOGGLE_LABELS = {
 };
 
 /**
+ * Leaves out the control for any optional handler that is absent.
+ *
  * @param {object} props
  * @param {() => void} [props.onZoomIn] - Absent, with onZoomOut, when there
  *   is no map to zoom
  * @param {() => void} [props.onZoomOut]
  * @param {(value: string) => void} props.onFindStar
  * @param {Array<{value: string, label: string}>} [props.starOptions]
- * @param {Record<string, boolean>} [props.toggles] - Toggle key to whether it is on
+ * @param {Record<string, boolean>} [props.toggles] - Toggle key to whether it is on.
+ *   Throws on a key that isn't in TOGGLE_LABELS.
  * @param {(key: string) => void} props.onToggle
  * @param {number} props.rotationSpeed - Degrees per second; 0 is off
  * @param {(speed: number) => void} [props.onRotationSpeedChange]

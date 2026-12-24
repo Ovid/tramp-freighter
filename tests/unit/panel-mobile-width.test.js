@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
-// Panels go full-width on phones, but a panel's own tablet width (90vw,
-// set by id) beat the shared phone rule, so encounter panels sat flush left
-// with the starmap or Routes showing in a strip beside them.
+// A panel's own tablet width, set by id, beats the shared full-width phone
+// rule and leaves a strip of starmap beside the panel.
 const stylesheets = [
   ...readdirSync('src', { recursive: true })
     .map((f) => join('src', String(f)))

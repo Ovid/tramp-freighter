@@ -199,8 +199,8 @@ describe('determineInspectionSeverity', () => {
   });
 
   it('returns "thorough" when no cargo but authority rep is below threshold', () => {
-    // The user might expect 'routine' because cargo.length is 0,
-    // but the authority rep check is independent of cargo
+    // The authority rep check is independent of cargo, so an empty hold does not
+    // make the inspection routine
     const state = makeGameState({
       cargo: [],
       authorityRep: INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH - 1,

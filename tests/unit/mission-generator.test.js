@@ -25,13 +25,11 @@ describe('Mission Generator', () => {
 
   const wormholeWithUnknownDest = [[0, 2]];
 
-  // Local test data with destination present
   const starDataWithDest = [
     { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
     { id: 2, name: 'Proxima', x: 10, y: 5, z: 0, type: 'M5V', st: 1 },
   ];
 
-  // Coverage file's local star/wormhole data
   const coverageStarData = [
     { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
     { id: 1, name: 'Alpha Centauri', x: 10, y: 0, z: 0, type: 'G2V', st: 1 },
@@ -96,8 +94,6 @@ describe('Mission Generator', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // ─── getReachableSystems ───────────────────────────────────────────────
 
   describe('getReachableSystems', () => {
     it('should return direct neighbors at hop 1', () => {
@@ -209,8 +205,6 @@ describe('Mission Generator', () => {
     });
   });
 
-  // ─── generateCargoRun ─────────────────────────────────────────────────
-
   describe('generateCargoRun', () => {
     it('should generate a valid delivery mission with mission-only cargo', () => {
       const mission = generateCargoRun(
@@ -263,7 +257,9 @@ describe('Mission Generator', () => {
     });
 
     it('should use legal quantity range for legal cargo', () => {
-      const rng = () => 0.01; // low rng forces legal + low quantity
+      // XXX: 0.01 is under the safe zone's illegal chance, so the cargo is illegal
+      // and nothing below runs
+      const rng = () => 0.01;
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -282,7 +278,9 @@ describe('Mission Generator', () => {
     });
 
     it('should use illegal quantity range for illegal cargo', () => {
-      const rng = () => 0.99; // high rng forces illegal
+      // XXX: 0.99 is over the dangerous zone's illegal chance, so the cargo is
+      // legal and nothing below runs
+      const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -326,7 +324,6 @@ describe('Mission Generator', () => {
     });
 
     it('should include outlaws faction reward for illegal cargo', () => {
-      // Force illegal cargo
       const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
@@ -383,7 +380,7 @@ describe('Mission Generator', () => {
         );
         if (isIllegalMissionGood(mission.missionCargo.good)) illegalCount++;
       }
-      // dangerous zone = 75% illegal chance, expect at least 50% to account for randomness
+      // The dangerous zone's illegal chance is well above half
       expect(illegalCount).toBeGreaterThan(runs * 0.5);
     });
 
@@ -408,10 +405,7 @@ describe('Mission Generator', () => {
   });
 
   describe('generateCargoRun (risk-scaled)', () => {
-    // Counter-based rng for controlling destination and legality independently
-    // Call 1: destination selection (0.01 picks first/closest 1-hop neighbor)
-    // Call 2: illegal chance (0.99 forces legal in safe zone)
-    // Remaining calls: 0.99
+    // The first roll picks the nearest destination and the second legal cargo
     function makeLegalCargoRng() {
       let calls = 0;
       return () => {
@@ -433,7 +427,7 @@ describe('Mission Generator', () => {
         );
         destinations.add(mission.requirements.destination);
       }
-      // System 7 is a dead-end; should reach beyond just system 0
+      // System 7 has one neighbor, so a second destination is further away
       expect(destinations.size).toBeGreaterThan(1);
     });
 
@@ -551,7 +545,6 @@ describe('Mission Generator', () => {
         TEST_WORMHOLE_DATA,
         'safe'
       );
-      // Find the travelDays for the chosen destination
       const reachable = getReachableSystems(
         0,
         TEST_WORMHOLE_DATA,
@@ -645,7 +638,7 @@ describe('Mission Generator', () => {
       expect(mission.missionCargo.quantity).toBeLessThanOrEqual(
         MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MAX
       );
-      // The card is the player's only warning before customs finds it
+      // The card is the player's only warning before taking the job
       expect(missionText(mission).description).toMatch(/illegal/i);
       expect(missionText(mission).description).toMatch(/customs/i);
     });
@@ -821,8 +814,6 @@ describe('Mission Generator', () => {
     });
   });
 
-  // ─── generatePassengerMission ─────────────────────────────────────────
-
   describe('generatePassengerMission (multi-hop)', () => {
     it('should pick destinations from reachable systems', () => {
       const destinations = new Set();
@@ -873,7 +864,7 @@ describe('Mission Generator', () => {
         { from: 0, to: 1, day: 5 },
         { from: 0, to: 1, day: 10 },
       ];
-      // Force destination to system 1 (first neighbor)
+      // Picks system 1, the first neighbor
       const rng = () => 0.01;
       const mission = generatePassengerMission(
         0,
@@ -1039,8 +1030,6 @@ describe('Mission Generator', () => {
     });
   });
 
-  // ─── generateMissionBoard ─────────────────────────────────────────────
-
   describe('generateMissionBoard', () => {
     it('should generate the configured number of missions', () => {
       const board = generateMissionBoard(
@@ -1093,7 +1082,7 @@ describe('Mission Generator', () => {
 
   describe('generateMissionBoard (scaled)', () => {
     it('should generate fewer missions for dead-end systems', () => {
-      // System 7 has 1 connection, so board size = min(max(1+1, 1), 3) = 2
+      // System 7 has one lane, and a board holds at most one job more than that
       const board = generateMissionBoard(
         7,
         TEST_STAR_DATA,
@@ -1104,7 +1093,7 @@ describe('Mission Generator', () => {
     });
 
     it('should generate full board for well-connected systems', () => {
-      // System 0 has 3 connections, board size = min(max(3+1, 1), 6) = 4
+      // System 0 has three lanes
       const boards = [];
       for (let i = 0; i < 20; i++) {
         boards.push(
@@ -1118,7 +1107,7 @@ describe('Mission Generator', () => {
 
     it('should pass completionHistory and mark saturated missions', () => {
       const history = [{ from: 0, to: 1, day: 5 }];
-      // Low rng forces all missions to target system 1 (nearest neighbor)
+      // A low roll sends every mission to system 1, the nearest neighbor
       const rng = () => 0.01;
       const board = generateMissionBoard(
         0,
@@ -1142,7 +1131,7 @@ describe('Mission Generator', () => {
     const { PRIORITY_MISSION } = MISSION_CONFIG;
 
     it('should mark missions as priority when rep meets threshold and RNG passes', () => {
-      // rng=0.1: isPassenger (0.1 < 0.3 -> passenger), BOARD_CHANCE (0.1 < 0.3 -> passes)
+      // A roll of 0.1 gives passenger jobs and passes BOARD_CHANCE
       const rng = () => 0.1;
       const factionReps = {
         traders: PRIORITY_MISSION.TRADER_REP_THRESHOLD,
@@ -1173,7 +1162,6 @@ describe('Mission Generator', () => {
         civilians: PRIORITY_MISSION.CIVILIAN_REP_THRESHOLD,
       };
 
-      // Generate a baseline board without priority
       const baseBoard = generateMissionBoard(
         0,
         TEST_STAR_DATA,
@@ -1198,7 +1186,7 @@ describe('Mission Generator', () => {
         factionReps
       );
 
-      // Same rng means same base missions; priority ones should have doubled rewards
+      // The same rng gives both boards the same base missions
       for (
         let i = 0;
         i < Math.min(baseBoard.length, priorityBoard.length);
@@ -1236,7 +1224,7 @@ describe('Mission Generator', () => {
     });
 
     it('should not set priority when BOARD_CHANCE roll fails', () => {
-      const rng = () => 0.99; // 0.99 >= 0.3 -> BOARD_CHANCE fails
+      const rng = () => 0.99; // BOARD_CHANCE roll fails
       const factionReps = {
         traders: PRIORITY_MISSION.TRADER_REP_THRESHOLD + 10,
         civilians: PRIORITY_MISSION.CIVILIAN_REP_THRESHOLD + 10,
@@ -1280,7 +1268,7 @@ describe('Mission Generator', () => {
     });
 
     it('should use civilian rep threshold for passenger missions', () => {
-      // rng=0.1 -> isPassenger check: 0.1 < 0.3 -> true (passenger)
+      // A roll of 0.1 gives passenger jobs
       const rng = () => 0.1;
       const factionReps = {
         traders: 0,
@@ -1299,7 +1287,6 @@ describe('Mission Generator', () => {
       );
 
       expect(board.length).toBeGreaterThan(0);
-      // With rng=0.1, isPassenger is true (0.1 < 0.3), civilian rep meets threshold
       const passengerMissions = board.filter((m) => m.passenger);
       passengerMissions.forEach((m) => {
         expect(m.priority).toBe(true);
@@ -1341,7 +1328,7 @@ describe('Mission Generator', () => {
   // Cargo runs and passenger jobs share one saturation rule
   it('cuts a cargo run reward on a recently run route', () => {
     const from = 0;
-    const rng = () => 0.0001; // first reachable system, legal cargo
+    const rng = () => 0.0001; // first reachable system, illegal cargo
     const fresh = generateCargoRun(
       from,
       TEST_STAR_DATA,

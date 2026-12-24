@@ -12,12 +12,10 @@ describe('Star Rendering with Visual Properties', () => {
 
   beforeEach(() => {
     scene = new THREE.Scene();
-    // Suppress console.log output during tests
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    // Clean up scene
     while (scene.children.length > 0) {
       const child = scene.children[0];
       if (child.geometry) child.geometry.dispose();
@@ -27,7 +25,6 @@ describe('Star Rendering with Visual Properties', () => {
       }
       scene.remove(child);
     }
-    // Restore console.log
     consoleLogSpy.mockRestore();
   });
 
@@ -251,7 +248,6 @@ describe('Star Rendering with Visual Properties', () => {
         stars.find((s) => s.data.type === 'M5').sprite.scale.x,
       ];
 
-      // Verify descending order (hot stars are larger)
       for (let i = 0; i < sizes.length - 1; i++) {
         expect(sizes[i]).toBeGreaterThanOrEqual(sizes[i + 1]);
       }
@@ -298,7 +294,6 @@ describe('Star Rendering with Visual Properties', () => {
       const initialChildCount = scene.children.length;
       createStarSystems(scene, starData);
 
-      // Each star adds 2 children: sprite + label
       expect(scene.children.length).toBe(
         initialChildCount + starData.length * 2
       );
@@ -340,7 +335,6 @@ describe('Star Rendering with Visual Properties', () => {
 
       const stars = createStarSystems(scene, starData);
 
-      // Both G-type stars should share the same material instance
       expect(stars[0].sprite.material).toBe(stars[1].sprite.material);
     });
 
@@ -352,7 +346,6 @@ describe('Star Rendering with Visual Properties', () => {
 
       const stars = createStarSystems(scene, starData);
 
-      // Different spectral classes should have different materials
       expect(stars[0].sprite.material).not.toBe(stars[1].sprite.material);
     });
   });
@@ -433,7 +426,6 @@ describe('Star Rendering with Visual Properties', () => {
 
       expect(stars).toHaveLength(4);
 
-      // Verify each star has correct properties
       stars.forEach((star) => {
         expect(star.visualProperties).toBeDefined();
         expect(star.sprite.scale.x).toBeGreaterThan(0);
@@ -450,12 +442,10 @@ describe('Star Rendering with Visual Properties', () => {
 
       const stars = createStarSystems(scene, starData);
 
-      // All stars should have different colors
       const colors = stars.map((s) => s.originalColor);
       const uniqueColors = new Set(colors);
       expect(uniqueColors.size).toBe(3);
 
-      // All stars should have different sizes
       const sizes = stars.map((s) => s.sprite.scale.x);
       const uniqueSizes = new Set(sizes);
       expect(uniqueSizes.size).toBe(3);

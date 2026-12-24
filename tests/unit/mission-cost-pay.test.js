@@ -21,7 +21,7 @@ const ILLEGAL = MISSION_CARGO_TYPES.illegal;
 
 /**
  * Cargo runs from Sol to safe systems with no route history, over many
- * seeds, with the travel days of their routes
+ * seeds, each with its route's hop count and cost floor
  *
  * @param {number} count
  */

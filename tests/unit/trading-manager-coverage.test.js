@@ -79,7 +79,6 @@ describe('TradingManager coverage', () => {
 
       gsm.tradingManager.recalculatePricesForKnownSystems();
 
-      // Unknown system should still exist but prices unchanged
       expect(gsm.state.world.priceKnowledge[9999].prices).toEqual({
         grain: 100,
       });
@@ -242,7 +241,6 @@ describe('TradingManager coverage', () => {
 
     it('returns failure when insufficient cargo space', () => {
       gsm.state.player.credits = 100000;
-      // Set cargo capacity to something small via capability mock
       gsm.tradingManager.capabilities.getCargoRemaining = () => 2;
       gsm.state.world.currentSystemPrices.ore = 10;
       const result = gsm.tradingManager.buyGood('ore', 5);
@@ -390,7 +388,6 @@ describe('TradingManager coverage', () => {
         0: { ore: 100, grain: -50 },
       };
       gsm.tradingManager.applyMarketRecovery(1);
-      // After 1 day, values should be multiplied by DAILY_RECOVERY_FACTOR (0.95)
       expect(gsm.state.world.marketConditions[0].ore).toBeCloseTo(95, 0);
       expect(gsm.state.world.marketConditions[0].grain).toBeCloseTo(-47.5, 0);
     });
@@ -400,9 +397,8 @@ describe('TradingManager coverage', () => {
         0: { ore: 0.5, grain: 100 },
       };
       gsm.tradingManager.applyMarketRecovery(1);
-      // ore: 0.5 * 0.95 = 0.475, below threshold 1.0, pruned
+      // Below the pruning threshold even before decay
       expect(gsm.state.world.marketConditions[0].ore).toBeUndefined();
-      // grain: 100 * 0.95 = 95, still significant
       expect(gsm.state.world.marketConditions[0].grain).toBeCloseTo(95, 0);
     });
 
@@ -411,7 +407,6 @@ describe('TradingManager coverage', () => {
         0: { ore: 0.5 },
       };
       gsm.tradingManager.applyMarketRecovery(1);
-      // System entry should be removed after all commodities pruned
       expect(gsm.state.world.marketConditions[0]).toBeUndefined();
     });
 
@@ -420,7 +415,7 @@ describe('TradingManager coverage', () => {
         0: { ore: 100 },
       };
       gsm.tradingManager.applyMarketRecovery(10);
-      // 100 * 0.95^10 ≈ 59.87
+      // 100 * 0.95^10, about 59.87
       expect(gsm.state.world.marketConditions[0].ore).toBeCloseTo(59.87, 0);
     });
 
@@ -463,7 +458,6 @@ describe('TradingManager coverage', () => {
 
   describe('isGoodRestricted', () => {
     it('returns true for electronics in a safe zone system', () => {
-      // Mock getDangerZone to return 'safe' via capability
       gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
       expect(gsm.tradingManager.isGoodRestricted('electronics', 5)).toBe(true);
     });

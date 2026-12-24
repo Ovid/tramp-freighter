@@ -47,7 +47,6 @@ describe('Negotiation outcome schema', () => {
       ship: { cargo: [] },
     };
 
-    // Force failure with high rng
     const result = manager.resolveCounterProposal(encounter, gameState, 0.99);
 
     expect(result.success).toBe(false);

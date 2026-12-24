@@ -6,44 +6,31 @@
 
 import { REPUTATION_TIERS } from '@game/constants/npcs.js';
 
-/**
- * Trade Configuration
- *
- * Configuration for trading UI and mechanics.
- */
 export const TRADE_CONFIG = {
-  // Quick buy button quantity for convenience
   QUICK_BUY_QUANTITY: 10,
 };
 
-/**
- * UI notification configuration
- *
- * Controls timing for notification display and animations.
- * Fade duration must match CSS animation timing for smooth transitions.
- */
+/** All in milliseconds. */
 export const NOTIFICATION_CONFIG = {
-  FADE_DURATION: 300, // milliseconds - must match CSS animation
-  DEFAULT_ERROR_DURATION: 3000, // milliseconds
-  DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
-  RUMOR_ALERT_DURATION: 3000, // milliseconds
-  TUTORIAL_SKIPPED_DURATION: 8000, // milliseconds: two sentences, and the only time they show
-  LANGUAGE_FAILED_DURATION: 8000, // milliseconds: three sentences, two of them instructions
-  ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
+  // Must match the fade-out animations in NotificationContainer.module.css and
+  // AchievementToast.module.css
+  FADE_DURATION: 300,
+  DEFAULT_ERROR_DURATION: 3000,
+  DEFAULT_SUCCESS_DURATION: 2000,
+  RUMOR_ALERT_DURATION: 3000,
+  TUTORIAL_SKIPPED_DURATION: 8000, // the only time this text shows
+  LANGUAGE_FAILED_DURATION: 8000, // it holds instructions to follow
+  ARRIVAL_GIFT_DURATION: 8000, // long enough to read one of Father Okonkwo's lines
 };
 
-// A language download that takes longer than this counts as failed: the first
-// screen shows in English, and the picker says so. Long enough for a slow
-// connection, short enough not to look broken
+// A language download that takes longer than this counts as failed: long enough
+// for a slow connection, short enough not to look broken
 export const LANGUAGE_TIMEOUT_MS = 5000;
 
 // Two pointer clicks closer together than this count as one double-click
 export const DOUBLE_CLICK_MS = 500;
 
-/**
- * Tier midpoints for dev admin quick-set buttons.
- * Each value falls at the midpoint of the corresponding tier range.
- */
+/** Each tier's midpoint, for the dev admin panel's quick-set buttons. */
 export const REPUTATION_TIER_PRESETS = Object.fromEntries(
   Object.entries(REPUTATION_TIERS).map(([key, tier]) => [
     key,
@@ -53,13 +40,14 @@ export const REPUTATION_TIER_PRESETS = Object.fromEntries(
 
 export const CREDITS_CONFIG = Object.freeze({
   SCROLL_SPEED_PX_PER_SEC: 25,
+  // FADE_OUT_MS and FADE_IN_MS must match the blackout animations in
+  // Epilogue.module.css; FADE_HOLD_MS is the black between them
   FADE_OUT_MS: 2000,
   FADE_HOLD_MS: 800,
   FADE_IN_MS: 2000,
 });
 
-// Condition percentages at which the UI switches status color: at or above
-// EXCELLENT shows as 'good', FAIR as 'fair', POOR as 'poor', below as 'critical'
+// The lowest condition percentage for each status color
 export const CONDITION_DISPLAY_THRESHOLDS = {
   EXCELLENT: 75,
   FAIR: 50,
@@ -68,8 +56,8 @@ export const CONDITION_DISPLAY_THRESHOLDS = {
 
 // Must match --breakpoint-mobile in CSS and @media queries
 export const MOBILE_BREAKPOINT_PX = 600;
-// Below this the docked screen has no room for the HUD's column; matches
-// the 1050px query in StationMenu.module.css
+// Up to this width the docked screen has no room for the HUD's column. Must
+// match the queries in the StationMenu, CameraControls, and Tutorial modules
 export const STATION_COMPACT_BREAKPOINT_PX = 1050;
 
 // Narrower than this, the widest station panel leaves no room beside it for
@@ -80,8 +68,7 @@ export const TUTORIAL_PANEL_ROOM_BREAKPOINT_PX = 1440;
 // leaves no room to scroll the buttons it names into view
 export const TUTORIAL_SHORT_WINDOW_PX = 500;
 
-// Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
-// below LOW_LIFE_SUPPORT life support reads "emergency protocols"
+// Below these, the combat panel's status lines turn to warnings
 export const COMBAT_DISPLAY_THRESHOLDS = {
   LOW_FUEL: 25,
   LOW_LIFE_SUPPORT: 30,
@@ -99,7 +86,7 @@ export const KARMA_DISPLAY_THRESHOLDS = {
 // Milliseconds an achievement toast stays on screen
 export const ACHIEVEMENT_TOAST_DURATION = 4000;
 
-// How many files each of the code viewer's "weak spots" lists shows
+// Files in each of the code viewer's "weak spots" lists
 export const WEAK_SPOT_COUNT = 5;
 
 // Percent of the code viewer's width that a file's source takes: at first, how

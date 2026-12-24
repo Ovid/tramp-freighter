@@ -12,18 +12,6 @@ import { EVENT_NAMES } from '../../src/game/event-names.js';
 import App from '../../src/App';
 import { createRealGame, holdJump } from '../test-utils.js';
 
-/**
- * Integration tests for encounter buffering during jump animations.
- *
- * Validates that:
- * - Encounters show immediately when no jump is in progress
- * - Encounters are buffered during jump and revealed on JUMP_ANIMATION_NEAR_END
- * - JUMP_ANIMATION_NEAR_END subscription is wired up and cleaned up
- * - Near-end event with no pending encounter is a safe no-op
- *
- * Feature: encounter-animation-timing
- */
-
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const THREE = await import('three');
@@ -155,12 +143,10 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Emit encounter event directly (no jump in progress)
     act(() => {
       game.startEncounter(pirateEncounterData);
     });
 
-    // Encounter should appear immediately
     await waitFor(() => {
       expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();
     });
@@ -175,7 +161,6 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Open SystemPanel via Routes button
     const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
@@ -185,14 +170,12 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     startHeldJump();
 
-    // Emit encounter while jump is in progress — should be buffered, not shown
     act(() => {
       game.startEncounter(pirateEncounterData);
     });
 
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
 
-    // Emit near-end event — buffered encounter should now be revealed
     act(() => {
       game.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);
     });
@@ -211,12 +194,10 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Emit near-end event with no pending encounter — should be a safe no-op
     act(() => {
       game.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);
     });
 
-    // No encounter should appear
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
     expect(screen.queryByText('Customs Inspection')).not.toBeInTheDocument();
   });
@@ -230,7 +211,6 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Trigger and fully resolve an encounter
     act(() => {
       game.startEncounter(pirateEncounterData);
     });
@@ -251,7 +231,6 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
     });
 
-    // Emit near-end after encounter is fully resolved — no ghost encounter
     act(() => {
       game.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);
     });
@@ -269,18 +248,15 @@ describe('Encounter Buffering During Jump Animations', () => {
       </GameProvider>
     );
 
-    // Should have subscribed to JUMP_ANIMATION_NEAR_END
     const nearEndSubscriptions = subscribeSpy.mock.calls.filter(
       ([eventName]) => eventName === EVENT_NAMES.JUMP_ANIMATION_NEAR_END
     );
     expect(nearEndSubscriptions.length).toBeGreaterThanOrEqual(1);
 
-    // Capture the handler that was subscribed
     const handler = nearEndSubscriptions[0][1];
 
     unmount();
 
-    // Should have unsubscribed the same handler
     const nearEndUnsubscriptions = unsubscribeSpy.mock.calls.filter(
       ([eventName, fn]) =>
         eventName === EVENT_NAMES.JUMP_ANIMATION_NEAR_END && fn === handler
@@ -289,7 +265,7 @@ describe('Encounter Buffering During Jump Animations', () => {
   });
 
   // Role queries over the real SystemPanel are slow (jsdom styles each element
-  // against every CSS module), so this test runs past the 5 s default when
+  // against every CSS module), so this test outruns the default timeout when
   // the full suite shares the CPU
   it('should clear viewingSystemId and deselect star on jump complete', async () => {
     render(
@@ -301,7 +277,6 @@ describe('Encounter Buffering During Jump Animations', () => {
     // A seed whose jump to Alpha Centauri rolls no encounter
     await navigateToOrbit(QUIET_JUMP_SEED);
 
-    // Open SystemPanel via Routes button
     const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
@@ -309,7 +284,6 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
     });
 
-    // Pick a connected system and jump to it, holding the animation
     fireEvent.click(screen.getByRole('button', { name: 'Alpha Centauri' }));
     let finishAnimation = () => {};
     game.setJumpAnimator(
@@ -332,8 +306,6 @@ describe('Encounter Buffering During Jump Animations', () => {
       ).toBeInTheDocument();
     });
 
-    // Completing the jump clears viewingSystemId and deselects the star,
-    // which closes the panel opened mid-jump
     await act(async () => finishAnimation());
 
     await waitFor(() => {
@@ -352,7 +324,6 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Open SystemPanel via Routes button
     const systemInfoBtn = screen.getByText('Routes');
     fireEvent.click(systemInfoBtn);
 
@@ -362,14 +333,13 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     const finishJump = startHeldJump();
 
-    // Emit encounter while jump is in progress — should be buffered
     act(() => {
       game.startEncounter(pirateEncounterData);
     });
 
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
 
-    // Complete the jump without near-end event — safety fallback should reveal encounter
+    // With no near-end event, completing the jump reveals the encounter
     await act(finishJump);
 
     await waitFor(() => {
@@ -388,14 +358,13 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     await navigateToOrbit();
 
-    // Fill the cargo hold to near capacity so salvage messages are triggered
+    // Near capacity, so part of the salvage doesn't fit
     const state = game.getState();
     const nearFullCargo = [
       { good: 'grain', qty: state.ship.cargoCapacity - 1, buyPrice: 10 },
     ];
     game.updateCargo(nearFullCargo);
 
-    // Emit a distress call encounter
     const distressCallData = {
       type: 'distress_call',
       encounter: {
@@ -414,10 +383,8 @@ describe('Encounter Buffering During Jump Animations', () => {
       expect(screen.getByText('Distress Call')).toBeInTheDocument();
     });
 
-    // Select "Salvage the Wreck" (loot choice)
     fireEvent.click(screen.getByText('Salvage the Wreck'));
 
-    // Salvage notification should appear — only 1 of 2 parts fit
     await waitFor(() => {
       expect(
         screen.getByText(/Could only fit 1 of 2 units/)

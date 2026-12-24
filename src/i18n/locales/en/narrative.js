@@ -1,5 +1,5 @@
 /**
- * @fileoverview English narrative events, newsfeed and economic events.
+ * @fileoverview English narrative events, newsfeed, and economic events.
  * Numbered keys are an event's lines, in order.
  */
 
@@ -34,7 +34,8 @@ export default {
     '"Markets are shifting out there. Keep your eyes open."',
   'narrative.dock_generic_rumor.choice.thanks': '"Thanks for the tip."',
 
-  // The same words, but a woman says them: French agrees the noun
+  // The words of narrative.dockworker.approach, but this dockworker is a woman,
+  // which French and Spanish show
   'narrative.dock_beyond_the_lanes_rumor.0':
     'A dockworker sidles up while you wait for clearance.',
   'narrative.dock_beyond_the_lanes_rumor.1':

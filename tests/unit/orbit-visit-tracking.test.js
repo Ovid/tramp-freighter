@@ -99,6 +99,16 @@ describe('Info Broker display for orbit-only entries', () => {
     expect(formatVisitInfo(1)).toBe('Last visited 1 day ago');
   });
 
+  it('formatVisitInfo calls a bought report a report, not a visit', () => {
+    expect(formatVisitInfo(0, 'intelligence_broker')).toBe('Current prices');
+    expect(formatVisitInfo(1, 'intelligence_broker')).toBe(
+      'Report bought 1 day ago'
+    );
+    expect(formatVisitInfo(10, 'intelligence_broker')).toBe(
+      'Report bought 10 days ago'
+    );
+  });
+
   it('formatSource should handle orbit source', () => {
     expect(formatSource('orbit')).toBe('Orbit only');
   });

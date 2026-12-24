@@ -17,11 +17,11 @@ const VARIANT_CLASS = {
 
 /**
  * Text as the filter compares it. Players leave out accents, and keyboards
- * type ' where French labels have ’.
+ * type a straight apostrophe where French labels have a curly one.
  * @param {string} text
  */
 function foldForSearch(text) {
-  // NFD, not NFKD, which would turn Omicron² into Omicron2
+  // NFD, not NFKD, which would turn Omicron's superscript 2 into a plain 2
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -30,15 +30,10 @@ function foldForSearch(text) {
 }
 
 /**
- * Custom styled select dropdown that replaces the native <select> element.
- * Native selects on macOS render an OS-level frosted glass dropdown that
- * cannot be styled with CSS. This component renders a fully styled dropdown
- * matching the game's dark sci-fi theme.
+ * Its keys follow the ARIA listbox pattern. Shows `placeholder` while no option
+ * has `value`. `onChange` also runs when the player picks the option already
+ * selected.
  *
- * Implements standard ARIA listbox keyboard pattern:
- * ArrowDown/ArrowUp to navigate, Enter/Space to select, Escape/Tab to close.
- */
-/**
  * @param {{
  *   options: Array<{value: string, label: string, lang?: string}>,
  *   value: string,
@@ -47,7 +42,7 @@ function foldForSearch(text) {
  *   variant?: 'toolbar' | 'dev-admin',
  *   'aria-label'?: string,
  *   filterable?: boolean,
- * }} props - onChange receives the chosen option value
+ * }} props
  */
 export function CustomSelect({
   options,
@@ -116,7 +111,6 @@ export function CustomSelect({
     }
   }, [isOpen]);
 
-  // Scroll focused option into view
   useEffect(() => {
     if (!isOpen || focusedIndex < 0 || !listRef.current) return;
     const items = listRef.current.querySelectorAll('[role="option"]');
@@ -197,7 +191,7 @@ export function CustomSelect({
         ref={triggerRef}
         className={styles.customSelectTrigger}
         onClick={() => setIsOpen(!isOpen)}
-        // Focus stays here while the list is open (aria-activedescendant)
+        // Unless the filter box takes it, focus stays here while the list is open
         onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
@@ -226,7 +220,7 @@ export function CustomSelect({
                 setMovedIndex(null);
               }}
               onKeyDown={(e) => {
-                // Space, Home and End edit the filter text
+                // Space, Home, and End edit the filter text
                 if ([' ', 'Home', 'End'].includes(e.key)) return;
                 handleKeyDown(e);
                 // The box unmounts when the list closes; Enter with no
@@ -245,7 +239,8 @@ export function CustomSelect({
             aria-label={ariaLabel}
           >
             {shown.map((opt, idx) => (
-              // Keyboard selection runs through the trigger's onKeyDown
+              // Keyboard selection runs through handleKeyDown, because focus stays on
+              // the trigger or the filter box
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={opt.value}

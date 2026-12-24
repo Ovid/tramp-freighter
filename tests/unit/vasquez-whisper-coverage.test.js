@@ -40,11 +40,7 @@ describe('Captain Vasquez dialogue coverage', () => {
   describe('loan reminder near deadline (line 103)', () => {
     it('shows friendly reminder when loan is due within LOAN_REMINDER_DAYS', () => {
       const loanDay = 10;
-      // Set daysElapsed so that daysRemaining is exactly within LOAN_REMINDER_DAYS
-      // daysRemaining = LOAN_REPAYMENT_DEADLINE - (daysElapsed - loanDay)
-      // We want 0 < daysRemaining <= LOAN_REMINDER_DAYS (5)
-      // So daysElapsed - loanDay = LOAN_REPAYMENT_DEADLINE - daysRemaining
-      // For daysRemaining = 3: daysElapsed = loanDay + 30 - 3 = 37
+      // Three days remaining, within LOAN_REMINDER_DAYS
       const daysElapsed =
         loanDay + NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - 3;
       const context = {
@@ -176,8 +172,7 @@ describe('Whisper dialogue coverage', () => {
 
     it('shows reminder when loan is due within LOAN_REMINDER_DAYS', () => {
       const loanDay = 10;
-      // daysRemaining = LOAN_REPAYMENT_DEADLINE - (daysElapsed - loanDay)
-      // Want daysRemaining = 4 (within LOAN_REMINDER_DAYS of 5)
+      // Four days remaining, within LOAN_REMINDER_DAYS
       const daysElapsed =
         loanDay + NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - 4;
       const context = {
@@ -196,7 +191,7 @@ describe('Whisper dialogue coverage', () => {
 
     it('shows standard loan message when not near deadline', () => {
       const loanDay = 10;
-      // daysRemaining = 30 - (15 - 10) = 25 (well above LOAN_REMINDER_DAYS of 5)
+      // More days remaining than LOAN_REMINDER_DAYS
       const daysElapsed = 15;
       const context = {
         karma: 0,

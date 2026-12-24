@@ -16,12 +16,12 @@ describe('Credit rounding', () => {
   });
 
   it('ceils a whole-number product that floats just above it', () => {
-    // 0.1 × 3 × 10 is 3.0000000000000004 in floating point
+    // 0.1 x 3 x 10 is 3.0000000000000004 in floating point
     expect(ceilCredits(0.1 * 3 * 10)).toBe(3);
   });
 
   it('prices every fence sale exactly as the design formula says', () => {
-    // Exact in integers: markup = (MIN×100·MAX + standing×100·(MAX−MIN)) / (100·MAX)
+    // Exact in integers: (MIN*100*MAX + standing*100*(MAX-MIN)) / (100*MAX)
     const { FENCE_MIN_MULTIPLIER, FENCE_MAX_MULTIPLIER } = BLACK_MARKET_CONFIG;
     const min = Math.round(FENCE_MIN_MULTIPLIER * 100);
     const spread = Math.round(FENCE_MAX_MULTIPLIER * 100) - min;

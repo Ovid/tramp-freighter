@@ -4,10 +4,9 @@ import { GAME_START_DATE } from '@game/constants/game.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Converts a game day offset into a calendar date as the active language
- * writes it, such as "2167-06-20" in English and "20/06/2167" in French.
- * Day 0 = GAME_START_DATE. Handles month/year boundaries correctly.
- * @param {number} daysElapsed - Days since game start (may be fractional)
+ * A game day's calendar date as the active language writes it, such as
+ * "2167-06-20" in English and "20/06/2167" in French.
+ * @param {number} daysElapsed - Days since GAME_START_DATE; may be fractional
  * @returns {string}
  */
 export function gameDayToDate(daysElapsed) {

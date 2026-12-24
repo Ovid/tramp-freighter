@@ -13,8 +13,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * A load-time repair that drops or resets the player's data is reported to
  * the player, not only to the console.
- *
- * Feature: save-load
  */
 
 /** @param {(state: any) => void} damage */

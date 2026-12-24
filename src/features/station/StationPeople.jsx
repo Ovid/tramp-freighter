@@ -15,8 +15,7 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import styles from './StationPeople.module.css';
 
 /**
- * The PEOPLE section of a station: one button per NPC present, opening
- * their dialogue. Shared by the regular station and the post-credits colony.
+ * Renders nothing when `npcs` is empty.
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').NPCDefinition[]} props.npcs

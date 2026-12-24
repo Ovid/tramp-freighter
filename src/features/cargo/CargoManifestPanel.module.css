@@ -2,7 +2,6 @@
  * @fileoverview Look of the cargo manifest, on top of the shared panel look.
  */
 
-/* Panel-specific overrides only — base from .panel-base */
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-medium);
@@ -41,8 +40,6 @@
   margin-bottom: 20px;
 }
 
-/* This line used to pick up Trade's capacity rules as well, which won on
-   equal specificity. These are the merged values, so it looks the same. */
 .cargo-capacity-display {
   display: flex;
   align-items: center;

@@ -37,7 +37,7 @@ describe('Mission Abandonment', () => {
     expect(manager.getKarma()).toBe(-1);
   });
 
-  // The confirm dialog promises "any penalties", faction ones included
+  // The confirm dialog lists the faction penalty
   it('applies faction failure penalties', () => {
     acceptJob(manager, {
       ...testMission,
@@ -154,7 +154,7 @@ describe('Mission Abandonment', () => {
 
   it('a kidnapped passenger bans the board', () => {
     acceptJob(manager, testMission);
-    manager.failMissionById(testMission.id, 'passenger_kidnapped');
+    manager.failKidnappedPassengerJob(testMission.id);
 
     expect(manager.getState().missions.boardBans[0]).toBe(30);
   });

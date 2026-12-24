@@ -9,7 +9,6 @@ import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -22,10 +21,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 54: Game initialization on continue
  * Validates: Requirements 47.4
- *
- * For any Continue Game button click, the saved game should be loaded
- * and the game view should be displayed. This ensures players can
- * resume their existing game without data loss.
  */
 describe('Property: Game initialization on continue', () => {
   it('should call onStartGame with false when Continue Game button is clicked', () => {
@@ -33,34 +28,27 @@ describe('Property: Game initialization on continue', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Modify game state to create a unique save
         const state = game.state;
-        state.player.credits = 5000; // Set specific credits value
-        state.player.daysElapsed = 10; // Set specific days elapsed
+        state.player.credits = 5000;
+        state.player.daysElapsed = 10;
 
-        // Save the game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Find the Continue Game button
         const buttons = Array.from(container.querySelectorAll('.menu-btn'));
         const continueButton = buttons.find(
           (btn) => btn.textContent === 'Continue Game'
@@ -68,14 +56,11 @@ describe('Property: Game initialization on continue', () => {
 
         expect(continueButton).toBeTruthy();
 
-        // Click Continue Game button
         fireEvent.click(continueButton);
 
-        // Verify onStartGame was called with false (load existing game)
         expect(onStartGame.mock.calls.length).toBe(1);
         expect(onStartGame.mock.calls[0][0]).toBe(false);
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
@@ -85,53 +70,43 @@ describe('Property: Game initialization on continue', () => {
   it('should preserve game state when continuing from saved game', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 1000, max: 100000 }), // Random credits
-        fc.integer({ min: 1, max: 365 }), // Random days elapsed
-        fc.integer({ min: 0, max: 100 }), // Random fuel percentage
+        fc.integer({ min: 1000, max: 100000 }),
+        fc.integer({ min: 1, max: 365 }),
+        fc.integer({ min: 0, max: 100 }),
         (credits, daysElapsed, fuel) => {
           cleanup();
 
-          // Clear any existing save first
           localStorage.removeItem(SAVE_KEY);
 
-          // Create first game state manager and save a game
           const game1 = createRealGame();
 
-          // Modify game state with random values
           const state1 = game1.state;
           state1.player.credits = credits;
           state1.player.daysElapsed = daysElapsed;
           state1.ship.fuel = fuel;
 
-          // Save the game
           game1.saveGame();
 
-          // Verify save exists
           expect(game1.hasSavedGame()).toBe(true);
 
-          // Create a new game state manager (simulating app reload)
+          // A second coordinator stands in for an app reload
           const game2 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
-          // Verify the new manager can detect the save
           expect(game2.hasSavedGame()).toBe(true);
 
           const wrapper = createWrapper(game2);
 
-          // Mock onStartGame callback that simulates loading the game
           const onStartGame = vi.fn((isNewGame) => {
             if (!isNewGame) {
-              // Simulate loading the saved game
               game2.loadGame();
             }
           });
 
-          // Render TitleScreen component
           const { container } = render(
             <TitleScreen onStartGame={onStartGame} />,
             { wrapper }
           );
 
-          // Find the Continue Game button
           const buttons = Array.from(container.querySelectorAll('.menu-btn'));
           const continueButton = buttons.find(
             (btn) => btn.textContent === 'Continue Game'
@@ -139,20 +114,16 @@ describe('Property: Game initialization on continue', () => {
 
           expect(continueButton).toBeTruthy();
 
-          // Click Continue Game button
           fireEvent.click(continueButton);
 
-          // Verify onStartGame was called
           expect(onStartGame.mock.calls.length).toBe(1);
 
-          // Verify the loaded state matches the saved state
           const loadedState = game2.state;
 
           expect(loadedState.player.credits).toBe(credits);
           expect(loadedState.player.daysElapsed).toBe(daysElapsed);
           expect(loadedState.ship.fuel).toBe(fuel);
 
-          // Clean up
           localStorage.removeItem(SAVE_KEY);
         }
       ),
@@ -181,45 +152,35 @@ describe('Property: Game initialization on continue', () => {
         (cargo, shipCondition) => {
           cleanup();
 
-          // Clear any existing save first
           localStorage.removeItem(SAVE_KEY);
 
-          // Create first game state manager and save a game
           const game1 = createRealGame();
 
-          // Modify game state with random cargo and ship condition
           const state1 = game1.state;
           state1.ship.cargo = cargo;
           state1.ship.hull = shipCondition.hull;
           state1.ship.engine = shipCondition.engine;
           state1.ship.lifeSupport = shipCondition.lifeSupport;
 
-          // Save the game
           game1.saveGame();
 
-          // Verify save exists
           expect(game1.hasSavedGame()).toBe(true);
 
-          // Create a new game state manager (simulating app reload)
           const game2 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
           const wrapper = createWrapper(game2);
 
-          // Mock onStartGame callback that simulates loading the game
           const onStartGame = vi.fn((isNewGame) => {
             if (!isNewGame) {
-              // Simulate loading the saved game
               game2.loadGame();
             }
           });
 
-          // Render TitleScreen component
           const { container } = render(
             <TitleScreen onStartGame={onStartGame} />,
             { wrapper }
           );
 
-          // Find the Continue Game button
           const buttons = Array.from(container.querySelectorAll('.menu-btn'));
           const continueButton = buttons.find(
             (btn) => btn.textContent === 'Continue Game'
@@ -227,15 +188,12 @@ describe('Property: Game initialization on continue', () => {
 
           expect(continueButton).toBeTruthy();
 
-          // Click Continue Game button
           fireEvent.click(continueButton);
 
-          // Verify the loaded state matches the saved state
           const loadedState = game2.state;
 
           expect(loadedState).toBeTruthy();
 
-          // Verify cargo is preserved
           expect(loadedState.ship.cargo.length).toBe(cargo.length);
 
           for (let i = 0; i < cargo.length; i++) {
@@ -249,12 +207,10 @@ describe('Property: Game initialization on continue', () => {
             expect(loadedItem.buyDate).toBe(expectedItem.buyDate);
           }
 
-          // Verify ship condition is preserved
           expect(loadedState.ship.hull).toBe(shipCondition.hull);
           expect(loadedState.ship.engine).toBe(shipCondition.engine);
           expect(loadedState.ship.lifeSupport).toBe(shipCondition.lifeSupport);
 
-          // Clean up
           localStorage.removeItem(SAVE_KEY);
         }
       ),

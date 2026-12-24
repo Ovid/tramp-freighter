@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 
-// Each slice is written by the manager whose domain it is.
 describe('domain slice owners', () => {
   it('the debt manager writes the debt amount', () => {
     const game = createRealGame();

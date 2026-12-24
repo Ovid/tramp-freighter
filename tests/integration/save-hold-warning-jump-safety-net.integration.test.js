@@ -5,7 +5,7 @@ import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
 // Pins behaviour that structural changes to finance defaults, the save
-// check's encounter list, hold writes, manager warnings and the jump's
+// check's encounter list, hold writes, manager warnings, and the jump's
 // time-check hold must keep.
 
 const LOADED_DAY = 50;
@@ -54,6 +54,7 @@ describe('save and play safety net', () => {
 
       expect(game.debtManager.getFinance()).toEqual({
         ...newGameFinance,
+        lastInterestDay: LOADED_DAY,
         nextCheckpoint: LOADED_DAY + newGameFinance.nextCheckpoint,
       });
     });

@@ -5,15 +5,6 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
-/**
- * Unit tests for ShipStatus React component
- *
- * Tests the React ShipStatus component functionality including:
- * - Displaying ship name, fuel, condition bars, and cargo
- * - Updating display when ship condition changes
- * - Correct percentage formatting
- * - Bar width reflects condition percentage
- */
 describe('ShipStatus Component', () => {
   let game;
 
@@ -100,12 +91,10 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Update hull condition to 90%
     act(() => {
       game.updateShipCondition(90, 100, 100);
     });
 
-    // Force re-render to pick up condition change
     rerender(
       <GameProvider game={game}>
         <ShipStatus />
@@ -124,12 +113,10 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Update engine condition to 95%
     act(() => {
       game.updateShipCondition(100, 95, 100);
     });
 
-    // Force re-render to pick up condition change
     rerender(
       <GameProvider game={game}>
         <ShipStatus />
@@ -148,12 +135,10 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Update life support condition to 89%
     act(() => {
       game.updateShipCondition(100, 100, 89);
     });
 
-    // Force re-render to pick up condition change
     rerender(
       <GameProvider game={game}>
         <ShipStatus />
@@ -172,12 +157,10 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Update all conditions
     act(() => {
       game.updateShipCondition(75, 82, 68);
     });
 
-    // Force re-render to pick up condition changes
     rerender(
       <GameProvider game={game}>
         <ShipStatus />
@@ -204,12 +187,10 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Update engine to 0%
     act(() => {
       game.updateShipCondition(100, 0, 100);
     });
 
-    // Force re-render
     rerender(
       <GameProvider game={game}>
         <ShipStatus />
@@ -228,7 +209,6 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Initial state should be 100%
     const lifeSupportBar = document.querySelector('.life-support-bar');
     const lifeSupportText = document.querySelector(
       '.life-support-bar-container .condition-text'
@@ -262,7 +242,6 @@ describe('ShipStatus Component', () => {
       </GameProvider>
     );
 
-    // Buy some goods to change cargo
     const state = game.getState();
     const currentSystem = STAR_DATA.find(
       (s) => s.id === state.player.currentSystem
@@ -273,7 +252,6 @@ describe('ShipStatus Component', () => {
         game.buyGood('electronics', 10);
       });
 
-      // Force re-render
       rerender(
         <GameProvider game={game}>
           <ShipStatus />

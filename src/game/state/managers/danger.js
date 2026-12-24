@@ -32,69 +32,38 @@ import { BaseManager } from './base-manager.js';
  * @typedef {Object} DangerCapabilities
  *
  * @property {function(): number} getKarma
- *   Returns: state.player.karma (read only — use setKarma to write)
  * @property {function(number): void} setKarma
- *   Sets state.player.karma to exact value
+ *   Writes the value as given, unclamped
  * @property {() => {factions: import('@game/state/game-state').Factions, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
- *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
- *   Returns: state.world.openEncounter
  * @property {(value: import('@game/state/game-state').OpenEncounter|null) => void} setOpenEncounter
- *   Sets state.world.openEncounter
  * @property {import('@game/state/managers/combat.js').CombatManager['resolveCombatChoice']} resolveCombatChoice
- *   Delegates to CombatManager
  * @property {import('@game/state/managers/negotiation.js').NegotiationManager['resolveNegotiation']} resolveNegotiation
- *   Delegates to NegotiationManager
  * @property {import('@game/state/managers/inspection.js').InspectionManager['resolveInspection']} resolveInspection
- *   Delegates to InspectionManager
  * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
- *   Delegates to DistressManager
  * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
- *   Delegates to MechanicalFailureManager
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
- *   Delegates to OutcomeManager
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- *   For removeRestrictedCargo
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
-/**
- * DangerManager - Handles danger zone classification and shared encounter state
- *
- * Danger zones classify star systems based on pirate activity and law enforcement:
- * - Safe: Core systems with strong law enforcement presence
- * - Contested: Systems with mixed control and moderate risk
- * - Dangerous: Frontier systems with high pirate activity
- *
- * This manager retains shared state (karma, faction reputation, danger zones)
- * used by the focused encounter managers: CombatManager, NegotiationManager,
- * InspectionManager, DistressManager, MechanicalFailureManager.
- *
- * Feature: danger-system
- * Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12, 8.3, 9.1, 9.2, 9.3
- *
- * @extends {BaseManager<DangerCapabilities>}
- */
+/** @extends {BaseManager<DangerCapabilities>} */
 export class DangerManager extends BaseManager {
   /**
-   * Get the danger zone classification for a star system
+   * Returns a system's danger zone. A system listed in DANGER_CONFIG.ZONES keeps
+   * its zone at any distance; an unlisted or unknown one is contested unless it
+   * lies beyond the dangerous threshold.
    *
-   * Classification priority:
-   * 1. Check if system is explicitly listed as safe
-   * 2. Check if system is explicitly listed as contested
-   * 3. Check if system is beyond distance threshold (dangerous)
-   * 4. Default to contested for unlisted systems within threshold
-   *
-   * @param {number} systemId - The star system ID to classify
-   * @returns {import('@game/state/game-state').DangerZone} Zone type
+   * @param {number} systemId
+   * @returns {import('@game/state/game-state').DangerZone}
    */
   getDangerZone(systemId) {
     const { ZONES } = DANGER_CONFIG;
@@ -118,24 +87,12 @@ export class DangerManager extends BaseManager {
     return 'contested';
   }
 
-  // ========================================================================
-  // KARMA SYSTEM
-  // ========================================================================
-
-  /**
-   * Get the current karma value
-   *
-   * @returns {number} Current karma value, clamped to range [-100, 100]
-   */
+  /** @returns {number} Within KARMA_CONFIG's bounds */
   getKarma() {
     return this.capabilities.getKarma();
   }
 
-  /**
-   * Set karma to a specific value with automatic clamping
-   *
-   * @param {number} value - Target karma value
-   */
+  /** @param {number} value - Clamped to KARMA_CONFIG's bounds */
   setKarma(value) {
     const newKarma = Math.max(
       KARMA_CONFIG.MIN,
@@ -148,11 +105,12 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Modify karma by a given amount with automatic clamping
+   * Returns the change applied, smaller than `amount` at a bound. A positive
+   * `amount` counts as a charitable act, even at the bound.
    *
-   * @param {number} amount - Amount to add (positive) or subtract (negative)
-   * @param {string} reason - Description of why karma changed
-   * @returns {number} The change applied, smaller than `amount` at a bound
+   * @param {number} amount
+   * @param {string} reason - For the log
+   * @returns {number}
    */
   modifyKarma(amount, reason) {
     const currentKarma = this.capabilities.getKarma();
@@ -171,27 +129,22 @@ export class DangerManager extends BaseManager {
     return applied;
   }
 
-  // ========================================================================
-  // PIRATE ENCOUNTER SYSTEM
-  // ========================================================================
-
   /**
-   * Calculate the probability of a pirate encounter for a given system
-   *
-   * @param {number} systemId - The destination system ID
-   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
-   * @returns {number} Probability of pirate encounter (0.0 to 1.0)
+   * @param {number} systemId - The destination
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState
+   * @returns {number} 0 to 1
    */
   calculatePirateEncounterChance(systemId, gameState) {
     return this.pirateEncounterOdds(systemId, gameState).chance;
   }
 
   /**
-   * The pirate encounter probability and the multipliers that produced it,
-   * from one pass, so a preview naming the factors can't disagree with the odds.
+   * Returns the pirate encounter probability and the multipliers that produced
+   * it, from one pass, so a preview naming the factors can't disagree with the
+   * odds.
    *
-   * @param {number} systemId - The destination system ID
-   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
+   * @param {number} systemId - The destination
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState
    * @returns {{chance: number, factors: import('@game/state/game-state').PirateOddsFactor[]}}
    */
   pirateEncounterOdds(systemId, gameState) {
@@ -244,7 +197,7 @@ export class DangerManager extends BaseManager {
       gameState.ship.upgrades
     );
     probability *= shipEffect;
-    // No ship effect raises these odds today, so 'ship' names only one that lowers them
+    // The panel words 'ship' as lowering the odds, and no ship effect raises them
     if (shipEffect < 1) factors.push('ship');
 
     const outlawRep = gameState.player.factions.outlaws;
@@ -270,16 +223,10 @@ export class DangerManager extends BaseManager {
     return { chance: Math.max(0, Math.min(1, probability)), factors };
   }
 
-  // ========================================================================
-  // INSPECTION SYSTEM
-  // ========================================================================
-
   /**
-   * Calculate the probability of a customs inspection for a given system
-   *
-   * @param {number} systemId - The destination system ID
-   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
-   * @returns {number} Probability of customs inspection (0.0 to 1.0)
+   * @param {number} systemId - The destination
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState
+   * @returns {number} 0 to 1
    */
   calculateInspectionChance(systemId, gameState) {
     const zone = this.getDangerZone(systemId);
@@ -317,10 +264,9 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Check if cargo contains illegal mission cargo
-   *
-   * @param {import('@game/state/game-state').CargoStack[]} [cargo] - Cargo to check; defaults to the ship's cargo
-   * @returns {boolean} True if illegal mission cargo is present
+   * @param {import('@game/state/game-state').CargoStack[]} [cargo] - Defaults to
+   *   the ship's cargo
+   * @returns {boolean}
    */
   hasIllegalMissionCargo(cargo = this.capabilities.getShipCargo()) {
     return cargo.some(isIllegalMissionCargo);
@@ -340,12 +286,8 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Remove all restricted goods from the ship's cargo at the current system.
-   *
-   * Reads zone and systemId from state rather than accepting them as arguments
-   * because this method is always called at the moment of confiscation, never
-   * speculatively — so the current state is always the right source of truth.
-   * Called after customs confiscation.
+   * Removes from the hold every stack customs seizes at the current system. It
+   * takes no system or zone because it runs only at the moment of confiscation.
    */
   removeRestrictedCargo() {
     const systemId = this.capabilities.getCurrentSystem();
@@ -357,7 +299,8 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Increment a specific danger flag counter
+   * Adds one to the count `flagName`, ignoring an unknown one, and checks
+   * achievements.
    *
    * @param {keyof import('@game/state/game-state').DangerFlags} flagName
    */
@@ -370,16 +313,10 @@ export class DangerManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  // ========================================================================
-  // FACTION REPUTATION SYSTEM
-  // ========================================================================
-
   /**
-   * Get the reputation value for a specific faction
-   *
-   * @param {string} faction - Faction name (authorities, traders, outlaws, civilians)
-   * @returns {number} Current faction reputation, clamped to range [-100, 100]
-   * @throws {Error} If faction name is not valid
+   * @param {string} faction
+   * @returns {number} Within FACTION_CONFIG's bounds
+   * @throws {Error} If `faction` names none
    */
   getFactionRep(faction) {
     assertFaction(faction);
@@ -388,11 +325,9 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Set faction reputation to a specific value with automatic clamping
-   *
-   * @param {string} faction - Faction name (authorities, traders, outlaws, civilians)
-   * @param {number} value - Target reputation value
-   * @throws {Error} If faction name is not valid
+   * @param {string} faction
+   * @param {number} value - Clamped to FACTION_CONFIG's bounds
+   * @throws {Error} If `faction` names none
    */
   setFactionRep(faction, value) {
     assertFaction(faction);
@@ -412,13 +347,13 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Modify faction reputation by a given amount with automatic clamping
+   * Returns the change applied, smaller than `amount` at a bound.
    *
-   * @param {string} faction - Faction name (authorities, traders, outlaws, civilians)
-   * @param {number} amount - Amount to add (positive) or subtract (negative)
-   * @param {string} reason - Description of why reputation changed
-   * @returns {number} The change applied, smaller than `amount` at a bound
-   * @throws {Error} If faction name is not valid
+   * @param {string} faction
+   * @param {number} amount
+   * @param {string} reason - For the log
+   * @returns {number}
+   * @throws {Error} If `faction` names none
    */
   modifyFactionRep(faction, amount, reason) {
     assertFaction(faction);
@@ -440,17 +375,14 @@ export class DangerManager extends BaseManager {
     return applied;
   }
 
-  // ========================================================================
-  // OPEN ENCOUNTER
-  // ========================================================================
-
   /** @returns {import('@game/state/game-state').OpenEncounter|null} */
   getOpenEncounter() {
     return this.capabilities.getOpenEncounter();
   }
 
   /**
-   * At most one encounter is open: a second would replace the first unseen.
+   * Opens an encounter in its initial phase. Throws if one is already open, as
+   * the second would replace it unseen.
    *
    * @param {import('@game/state/game-state').EncounterData} data
    */
@@ -469,15 +401,20 @@ export class DangerManager extends BaseManager {
     this._writeOpenEncounter(null);
   }
 
-  /** @param {import('@game/state/game-state').EncounterPhase} phase */
+  /**
+   * Throws if no encounter is open.
+   *
+   * @param {import('@game/state/game-state').EncounterPhase} phase
+   */
   setEncounterPhase(phase) {
     const open = this._requireOpenEncounter();
     this._writeOpenEncounter({ ...open, phase });
   }
 
   /**
-   * A failed counter-proposal: the crew strengthens, talking is over and
-   * the player chooses again from the first screen.
+   * After a failed counter-proposal, strengthens the crew, ends talking, and
+   * returns the player to the first screen. Throws unless a pirate encounter is
+   * open.
    */
   escalateOpenEncounter() {
     const open = this._requireOpenEncounter();
@@ -495,10 +432,9 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * The one way a choice reaches the game: routes it by the open
-   * encounter's type and phase, applies the outcome and moves the phase.
-   * An encounter whose resolution throws is closed before the error goes
-   * on, or it would come back broken on every reload.
+   * Returns what the choice did, or a refusal, after applying its outcome and
+   * moving the phase. If resolving it throws, the encounter is closed before the
+   * error goes on, or it would come back broken on every reload.
    *
    * @param {string} choice
    * @returns {import('@game/state/game-state').EncounterChoiceResult}
@@ -538,7 +474,7 @@ export class DangerManager extends BaseManager {
       case 'pirate':
         return this._routePirate(open, data, choice);
       default:
-        // Payloads from tests and the dev panel are not type-checked
+        // tsc rules this out in the game, but tests are not type-checked
         throw new Error(
           `Unknown encounter type: ${/** @type {{type: unknown}} */ (data).type}`
         );
@@ -576,7 +512,7 @@ export class DangerManager extends BaseManager {
           caps.resolveNegotiation(pirate, 'accept_demand')
         );
       }
-      // flee: a failed escape leaves the player in combat, still facing them
+      // The one choice left is flee
       const outcome = caps.resolveCombatChoice(pirate, 'evasive', phase);
       if ('refused' in outcome) return outcome;
       if (outcome.success) return this._finish(data, outcome);
@@ -612,7 +548,7 @@ export class DangerManager extends BaseManager {
   }
 
   /**
-   * Apply a final outcome and close the encounter; a refusal changes nothing.
+   * Applies a final outcome and closes the encounter; a refusal changes nothing.
    *
    * @param {import('@game/state/game-state').EncounterData} data
    * @param {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome} outcome
@@ -644,9 +580,8 @@ export class DangerManager extends BaseManager {
    * @param {import('@game/state/game-state').OpenEncounter|null} value
    */
   _writeOpenEncounter(value) {
-    // Callers build the record from read-only views (the open encounter, a
-    // capability's result); stored as is, they would make later writes throw.
-    // Encounters are saved as JSON, so a JSON copy loses nothing.
+    // Callers build the record from read-only views, which would make later
+    // writes throw. Encounters are saved as JSON, so a JSON copy loses nothing.
     const plain = value && JSON.parse(JSON.stringify(value));
     this.capabilities.setOpenEncounter(plain);
     this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, plain);

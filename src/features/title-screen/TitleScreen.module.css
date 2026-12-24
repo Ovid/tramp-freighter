@@ -156,7 +156,7 @@
   font-family: var(--font-family-mono);
 }
 
-/* Mobile title screen — breakpoint: 600px matches --breakpoint-mobile */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .menu-content {
     min-width: 0;

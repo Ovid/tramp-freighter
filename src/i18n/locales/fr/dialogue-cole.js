@@ -1,13 +1,12 @@
 /**
- * @fileoverview French dialogue of Marcus Cole, Father Okonkwo and Captain
- * Vasquez. Keys are permanent. Cole says vous with cold politeness, Okonkwo a
- * warm vous; Vasquez, an old spacer, says tu. Vasquez is they/them in English:
- * the French names them rather than use il or elle.
+ * @fileoverview French dialogue of Marcus Cole, Father Okonkwo, and Captain
+ * Vasquez. Cole says vous with cold politeness and Okonkwo a warm vous, but both
+ * say tu to family; Vasquez, an old spacer, always says tu. Vasquez is they/them
+ * in English: the French names them rather than use il or elle.
  */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
-  // Marcus Cole
   'dialogue.cole_sol.greeting.debtCleared':
     '{register, select, tu {Tu m’as surpris. La plupart n’arrivent jamais jusque-là. Ton compte affiche zéro. Je ne t’en croyais pas capable.} other {Vous m’avez surpris. La plupart n’arrivent jamais jusque-là. Votre compte affiche zéro. Je ne vous en croyais pas capable.}}',
   'dialogue.cole_sol.greeting.heatCritical':
@@ -138,7 +137,6 @@ const FR = {
   'dialogue.cole_sol.region_talk':
     'La Sphère de Sol. Dense, réglementée, et fort bien financée. Les grands laboratoires y produisent des médicaments par caisses entières, qui se vendent donc à bas prix. Les céréales, c’est une autre affaire : chaque bouche des systèmes centraux doit être nourrie par d’autres, et un marché affamé paie. Cela mérite d’être noté. Je l’ai noté.',
 
-  // Father Okonkwo
   'dialogue.okonkwo_ross154.greeting.friendly':
     '{register, select, tu {Quelle joie de te revoir ! Ta présence illumine cette station. Comment puis-je te servir aujourd’hui ? Ton corps et ton esprit se portent-ils bien ?} other {Quelle joie de vous revoir ! Votre présence illumine cette station. Comment puis-je vous servir aujourd’hui ? Votre corps et votre esprit se portent-ils bien ?}}',
   'dialogue.okonkwo_ross154.greeting.warm':
@@ -186,7 +184,6 @@ const FR = {
   'dialogue.okonkwo_ross154.region_talk':
     'L’Amas du Centaure est une terre de fermes, mon enfant. Ses gens sèment et récoltent sous une lumière empruntée, et la moisson est généreuse, ce qui allège un peu le prix des céréales. Mais les champs ne font pas pousser de circuits, ce qui alourdit un peu celui de l’électronique. Chaque lieu reçoit une bénédiction et doit se passer d’une autre.',
 
-  // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':
     'Tiens, voilà la famille ! Viens, assieds-toi avec moi. Je repensais justement au bon vieux temps, quand les marchands se serraient les coudes. Comment se porte ton vaisseau ?',
   'dialogue.vasquez_epsilon.greeting.trusted':

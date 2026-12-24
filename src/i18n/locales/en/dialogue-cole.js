@@ -1,11 +1,10 @@
 /**
- * @fileoverview English dialogue of Marcus Cole, Father Okonkwo and Captain
+ * @fileoverview English dialogue of Marcus Cole, Father Okonkwo, and Captain
  * Vasquez. Keys are permanent: the rep-gain claim of a choice is its English
  * text.
  */
 
 export default {
-  // Marcus Cole
   'dialogue.cole_sol.greeting.debtCleared':
     "You surprised me. Most don't make it this far. Your account reads zero. I wasn't sure you had it in you.",
   'dialogue.cole_sol.greeting.heatCritical':
@@ -127,7 +126,6 @@ export default {
   'dialogue.cole_sol.region_talk':
     'The Sol Sphere. Crowded, regulated, and very well funded. The big labs here turn out medicine by the crate, so it sells cheap. Grain is another matter: every mouth in the core must be fed by someone else, and hungry markets pay. That is worth noting. I noted it.',
 
-  // Father Okonkwo
   'dialogue.okonkwo_ross154.greeting.friendly':
     'My dear friend! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?',
   'dialogue.okonkwo_ross154.greeting.warm':
@@ -171,7 +169,6 @@ export default {
   'dialogue.okonkwo_ross154.region_talk':
     'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous, so grain has a little taken off its price. But fields cannot grow circuitry, so electronics have a little added. Every place is given one blessing and asked to go without another.',
 
-  // Captain Vasquez
   'dialogue.vasquez_epsilon.greeting.family':
     "Well hello there, family! Come, sit with me. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?",
   'dialogue.vasquez_epsilon.greeting.trusted':

@@ -1,11 +1,7 @@
 /**
- * @fileoverview Station Master Kowalski Dialogue Tree
- *
- * A veteran station master who has seen everything and respects competence above all.
- * Uses gruff speech with simple vocabulary and no-nonsense direct communication.
- * Provides station operation tips and docking-related benefits based on relationship tier.
- *
- * @module dialogue/station-master-kowalski
+ * @fileoverview Station Master Kowalski's dialogue tree. A veteran at Alpha
+ * Centauri who has seen everything and respects competence above all: gruff,
+ * simple, and direct.
  */
 
 import {
@@ -28,23 +24,6 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline',
 });
 
-/**
- * Station Master Kowalski Dialogue Tree - Station Master at Alpha Centauri
- *
- * A veteran station master who has seen everything and respects competence above all.
- * Uses gruff speech with simple vocabulary and no-nonsense direct communication.
- * Provides station operation tips and docking-related benefits based on relationship tier.
- *
- * Personality: Low trust (0.3), low-moderate greed (0.4), high loyalty (0.7), high morality (0.7)
- * Speech: Gruff greeting style, simple vocabulary, no-nonsense direct quirk
- *
- * Dialogue Flow:
- * - greeting → station_business → (competence_matters | standards_important) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   greeting: {
@@ -59,11 +38,9 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText = t('dialogue.kowalski_alpha_centauri.greeting.warm');
       } else {
-        // Neutral, Cold, or Hostile
         baseText = t('dialogue.kowalski_alpha_centauri.greeting.neutral');
       }
 
-      // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -102,7 +79,6 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         textKey: 'dialogue.kowalski_alpha_centauri.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -111,7 +87,6 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         textKey: 'dialogue.kowalski_alpha_centauri.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -121,7 +96,6 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         textKey: 'dialogue.kowalski_alpha_centauri.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },

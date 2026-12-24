@@ -23,7 +23,7 @@ describe('Event emission reference equality', () => {
     gsm.modifyFactionRep('authorities', 5, 'test');
 
     expect(received.length).toBe(2);
-    expect(received[0]).not.toBe(received[1]); // Must be distinct references
+    expect(received[0]).not.toBe(received[1]);
   });
 
   it('MISSIONS_CHANGED emits a new object reference from _emitAllStateEvents', () => {

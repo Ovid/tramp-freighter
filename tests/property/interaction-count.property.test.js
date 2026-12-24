@@ -1,6 +1,4 @@
 /**
- * Property-based tests for interaction count monotonicity
- *
  * Feature: npc-foundation, Property 8: Interaction Count Monotonicity
  * Validates: Requirements 5.3
  */
@@ -16,22 +14,19 @@ describe('Interaction Count Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)), // Valid NPC ID
-        fc.integer({ min: 1, max: 10 }), // Number of modifications
+        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)),
+        fc.integer({ min: 1, max: 10 }),
         (npcId, numModifications) => {
-          // Set up NPC state with known initial interaction count
           const initialCount = 0;
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
           npcState.interactions = initialCount;
 
-          // Apply multiple reputation modifications
           for (let i = 0; i < numModifications; i++) {
             game.modifyRep(npcId, 1, 'test');
           }
 
-          // Check that interaction count increased by exactly the number of modifications
           const finalCount = game.state.npcs[npcId].interactions;
           expect(finalCount).toBe(initialCount + numModifications);
         }
@@ -45,25 +40,22 @@ describe('Interaction Count Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)), // Valid NPC ID
+        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)),
         fc.array(fc.integer({ min: -10, max: 10 }), {
           minLength: 1,
           maxLength: 5,
-        }), // Array of reputation changes
+        }),
         (npcId, reputationChanges) => {
-          // Set up NPC state with known initial interaction count
           const initialCount = 0;
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
           npcState.interactions = initialCount;
 
-          // Apply all reputation changes
           for (const change of reputationChanges) {
             game.modifyRep(npcId, change, 'test');
           }
 
-          // Check that interaction count increased by exactly the number of changes
           const finalCount = game.state.npcs[npcId].interactions;
           expect(finalCount).toBe(initialCount + reputationChanges.length);
         }
@@ -75,16 +67,14 @@ describe('Interaction Count Properties', () => {
   it('should maintain separate interaction counts for different NPCs', () => {
     const game = createRealGame();
 
-    // Use first two NPCs for testing
     const npc1Id = ALL_NPCS[0].id;
     const npc2Id = ALL_NPCS[1].id;
 
     fc.assert(
       fc.property(
-        fc.integer({ min: 1, max: 5 }), // Modifications for NPC 1
-        fc.integer({ min: 1, max: 5 }), // Modifications for NPC 2
+        fc.integer({ min: 1, max: 5 }),
+        fc.integer({ min: 1, max: 5 }),
         (npc1Mods, npc2Mods) => {
-          // Set up both NPCs with initial interaction counts
           const npc1State = game.npcManager.ensureNPCState(npc1Id);
           npc1State.rep = 0;
           npc1State.lastInteraction = 0;
@@ -95,17 +85,14 @@ describe('Interaction Count Properties', () => {
           npc2State.lastInteraction = 0;
           npc2State.interactions = 0;
 
-          // Apply modifications to NPC 1
           for (let i = 0; i < npc1Mods; i++) {
             game.modifyRep(npc1Id, 1, 'test');
           }
 
-          // Apply modifications to NPC 2
           for (let i = 0; i < npc2Mods; i++) {
             game.modifyRep(npc2Id, 1, 'test');
           }
 
-          // Check that each NPC has the correct interaction count
           const npc1Count = game.state.npcs[npc1Id].interactions;
           const npc2Count = game.state.npcs[npc2Id].interactions;
 
@@ -122,14 +109,13 @@ describe('Interaction Count Properties', () => {
 
     fc.assert(
       fc.property(
-        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)), // Valid NPC ID
-        fc.integer({ min: 0, max: 10 }), // Initial interaction count
+        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)),
+        fc.integer({ min: 0, max: 10 }),
         fc.array(fc.integer({ min: -20, max: 20 }), {
           minLength: 1,
           maxLength: 10,
-        }), // Reputation changes
+        }),
         (npcId, initialCount, reputationChanges) => {
-          // Set up NPC state with initial interaction count
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
@@ -137,12 +123,10 @@ describe('Interaction Count Properties', () => {
 
           let previousCount = initialCount;
 
-          // Apply reputation changes one by one and check monotonicity
           for (const change of reputationChanges) {
             game.modifyRep(npcId, change, 'test');
             const currentCount = game.state.npcs[npcId].interactions;
 
-            // Count should never decrease and should increase by exactly 1
             expect(currentCount).toBeGreaterThanOrEqual(previousCount);
             expect(currentCount).toBe(previousCount + 1);
 

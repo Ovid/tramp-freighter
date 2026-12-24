@@ -5,8 +5,6 @@ import { createTestGame } from '../test-utils.js';
  * A failed flee is saved in the combat phase. If a reload handed the next
  * attempt the roll that just failed, that attempt would be sure to fail, and
  * reloading would show the player the rolls ahead.
- *
- * Feature: open encounter, Decision 1 (a reload returns to the same screen)
  */
 const PIRATE = {
   type: 'pirate',

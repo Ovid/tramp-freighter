@@ -19,12 +19,6 @@ function addPassenger(game, type, satisfaction = 50) {
   });
 }
 
-/**
- * Encounter and narrative outcomes are applied by the game layer, through
- * the coordinator.
- *
- * Feature: danger encounters, narrative events
- */
 describe('GameCoordinator.applyEncounterOutcome', () => {
   let game;
 
@@ -96,6 +90,73 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
 
     expect(result.karmaApplied).toBe(2);
     expect(result.factionRepApplied).toEqual({ authorities: -5, civilians: 3 });
+  });
+
+  it('reports the karma and faction standing a kidnapping cost, the failed job included', () => {
+    addPassenger(game, 'wealthy');
+    game.state.missions.active[0].penalties = {
+      failure: { faction: { civilians: -3 } },
+    };
+    const { karma, factions } = structuredClone(game.state.player);
+
+    const result = game.applyEncounterOutcome({
+      costs: { kidnappedPassengerId: 'p_wealthy' },
+    });
+
+    expect(result.karmaApplied).toBe(-2);
+    expect(result.factionRepApplied).toEqual({ civilians: -11 });
+    expect(game.state.player.karma).toBe(karma - 2);
+    expect(game.state.player.factions.civilians).toBe(factions.civilians - 11);
+  });
+
+  it("reports what a kidnapped Cole passenger's job cost in his reputation and heat", () => {
+    const template = COLE_FAVOR_MISSIONS.find((m) => m.passenger);
+    game.state.player.debt = 10000;
+    game.state.player.finance.heat = 0;
+    game.state.missions.active.push({
+      ...template,
+      id: 'cole_job',
+      templateId: template.id,
+      requirements: { destination: 1, deadline: 999 },
+      mandatory: true,
+    });
+
+    const { failedJobs } = game.applyEncounterOutcome({
+      costs: { kidnappedPassengerId: 'cole_job' },
+    });
+
+    expect(failedJobs).toEqual([
+      expect.objectContaining({
+        templateId: template.id,
+        kidnapped: true,
+        factionRep: {},
+        cole: {
+          rep: COLE_DEBT_CONFIG.REP_FAVOR_FAIL,
+          heat: COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY,
+        },
+      }),
+    ]);
+    expect(game.state.player.finance.heat).toBe(
+      COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY
+    );
+  });
+
+  it('reports a kidnapped Cole passenger when the same outcome takes the cargo', () => {
+    const template = COLE_FAVOR_MISSIONS.find((m) => m.passenger);
+    game.state.missions.active.push({
+      ...template,
+      id: 'cole_job',
+      templateId: template.id,
+      requirements: { destination: 1, deadline: 999 },
+    });
+
+    const { failedJobs } = game.applyEncounterOutcome({
+      costs: { cargoLoss: true, kidnappedPassengerId: 'cole_job' },
+    });
+
+    expect(failedJobs).toEqual([
+      expect.objectContaining({ templateId: template.id, kidnapped: true }),
+    ]);
   });
 
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {

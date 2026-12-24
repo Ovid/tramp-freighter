@@ -74,16 +74,8 @@ const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
 const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
 
 /**
- * Root application orchestrator.
- *
- * Manages the UI state machine and coordinates between React's declarative
- * rendering and the imperative GameCoordinator. Acts as the bridge between
- * the game engine and the user interface.
- *
- * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 25.1, 25.2, 25.3, 25.4, 25.5, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 48.1, 48.7
- *
  * @param {Object} props
- * @param {boolean} [props.devMode] - Whether dev mode is enabled (a dev build with a .dev file; see initDevMode)
+ * @param {boolean} [props.devMode] - From initDevMode
  */
 export default function App({ devMode = false }) {
   const game = useGame();
@@ -126,8 +118,8 @@ export default function App({ devMode = false }) {
       ? VIEW_MODES.STATION
       : baseViewMode;
   useGameSound(game, viewMode);
-  // Looking at the star map from the dock. Interface state: it is not
-  // saved, and it ends with the dock, whichever path undocked the ship.
+  // Looking at the star map from the dock. It isn't saved, and it ends with
+  // the dock, whichever path undocked the ship.
   const [mapOpen, setMapOpen] = useState(false);
   if (mapOpen && !docked) setMapOpen(false);
   const [activePanel, setActivePanel] = useState(
@@ -147,9 +139,7 @@ export default function App({ devMode = false }) {
     /** @type {HTMLElement|null} */ (null)
   );
 
-  // Starmap methods that will be provided to context.
-  // Uses state (not ref) so that updating methods triggers a re-render,
-  // propagating the real functions to context consumers.
+  // State, not a ref, so context consumers re-render with the real functions
   const [starmapMethods, setStarmapMethods] = useState(
     /** @type {import('@context/StarmapContext.jsx').StarmapApi} */ ({
       selectStarById: () => {},
@@ -163,14 +153,12 @@ export default function App({ devMode = false }) {
   // From the crash on, whether or not the message is closed
   const [mapFailed, setMapFailed] = useState(false);
 
-  // Register setViewMode with the encounter orchestration hook
   useEffect(() => {
     registerSetViewMode(setViewMode);
   }, [registerSetViewMode]);
 
   // The context object is rebuilt on every toast change, but its methods are
-  // stable; depending on the whole object would re-show a stale event's
-  // notice each time one appears or fades
+  // stable, so effects that depend on these don't resubscribe each time
   const showError = notificationCtx?.showError;
   const showInfo = notificationCtx?.showInfo;
 
@@ -188,8 +176,7 @@ export default function App({ devMode = false }) {
     };
   }, [game, showError, t]);
 
-  // Move focus to the appropriate element when the view mode changes.
-  // This ensures keyboard users maintain context across transitions.
+  // Otherwise a view change drops keyboard focus to the page body
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       switch (viewMode) {
@@ -254,18 +241,15 @@ export default function App({ devMode = false }) {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  // Update page title when view mode or language changes (a11y: WCAG 2.4.2)
   useEffect(() => {
     document.title = getPageTitle(viewMode, t);
   }, [viewMode, t]);
 
-  // Exotic matter scanner feedback during docking
   useEffect(() => {
     if (!game || !showInfo) return;
 
     /** @param {unknown} data */
     const handleCollected = (data) => {
-      // QuestManager emits {count, total}
       const { count, total } = /** @type {{count: number, total: number}} */ (
         data
       );
@@ -298,7 +282,7 @@ export default function App({ devMode = false }) {
     if (!game || !showInfo) return;
     /** @param {unknown} data */
     const handleSatisfaction = (data) => {
-      // MissionManager emits a reason from PASSENGER_MOOD_MESSAGES' keys
+      // MissionManager emits only reasons PASSENGER_MOOD_MESSAGES has
       const { reason } =
         /** @type {{reason: keyof typeof PASSENGER_MOOD_MESSAGES}} */ (data);
       showInfo(t(PASSENGER_MOOD_MESSAGES[reason]));
@@ -314,12 +298,11 @@ export default function App({ devMode = false }) {
       );
   }, [game, showInfo, t]);
 
-  // The docked screen fills the window; the colony keeps the old floating
-  // panel, with the map behind it
   // Asked only once docked: before a game exists there are no flags to read
   const postCredits =
     viewMode === VIEW_MODES.STATION &&
     Boolean(game.getNarrativeFlags().post_credits);
+  // The docked screen fills the window; the colony's panel floats over the map
   const stationCovers =
     viewMode === VIEW_MODES.STATION && !mapOpen && !postCredits;
   // On a phone the colony fills the screen as well
@@ -328,8 +311,8 @@ export default function App({ devMode = false }) {
   // window, so the HUD becomes the phone's bar
   const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
 
-  // Shown when a system is selected, even over other panels, but not beside
-  // an encounter: a star clicked on the map would offer a jump the game refuses
+  // Shown even while another panel is open, but not beside an encounter: a star
+  // clicked on the map would offer a jump the game refuses
   const showSystemPanel =
     viewingSystemId !== null &&
     viewMode !== VIEW_MODES.ENCOUNTER &&
@@ -338,9 +321,7 @@ export default function App({ devMode = false }) {
   /** @param {boolean} isNewGame */
   const handleStartGame = (isNewGame) => {
     if (isNewGame) {
-      // Initialize new game
       game.initNewGame();
-      // Show ship naming dialog
       setViewMode(VIEW_MODES.SHIP_NAMING);
     } else {
       // TitleScreen has already reloaded the save
@@ -356,9 +337,7 @@ export default function App({ devMode = false }) {
 
   /** @param {string} newName */
   const handleShipNamed = (newName) => {
-    // Update ship name in game state
     game.updateShipName(newName);
-    // Transition to game
     setViewMode(VIEW_MODES.ORBIT);
     game.startTutorial();
   };
@@ -370,7 +349,6 @@ export default function App({ devMode = false }) {
     } else if (viewMode === VIEW_MODES.STATION) {
       handleUndock();
     } else {
-      // If in orbit mode, go to station
       const { success, arrival } = game.dock();
       if (!success) return;
       const notices = describeArrival(arrival);
@@ -378,9 +356,8 @@ export default function App({ devMode = false }) {
       if (showInfo && notices.gift) {
         showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
       }
-      // On mobile, drop the selected star. Desktop keeps it for the colony,
-      // which still shows its panel. The docked screen hides it, and Routes
-      // drops it.
+      // Desktop keeps the selected star, because the colony still shows its
+      // panel
       if (isMobile) handleCloseSystemPanel();
     }
   };
@@ -428,8 +405,7 @@ export default function App({ devMode = false }) {
     // A second press closes the panel, unless the docked screen covers it
     const closes = !stationCovers && viewingSystemId === currentSystemId;
     if (stationCovers) handleShowMap();
-    // The ring would stay on a star the panel no longer shows. During a jump
-    // it marks the destination.
+    // The ring would stay on a star the panel no longer shows
     handleCloseSystemPanel(game.isJumping());
     if (!closes) setViewingSystemId(currentSystemId);
   };
@@ -453,23 +429,22 @@ export default function App({ devMode = false }) {
   };
 
   /**
-   * @param {boolean} keepSelection - If true, don't deselect star (used during jump)
+   * @param {boolean} keepSelection - Keeps the star's ring, which marks the
+   *   destination during a jump
    */
   const handleCloseSystemPanel = (keepSelection = false) => {
     setViewingSystemId(null);
-    // Deselect star in scene unless we're keeping it for jump animation
     if (!keepSelection && starmapRef.current) {
       starmapRef.current.deselectStar();
     }
   };
 
-  // The jump undocks the ship, which closes the station menu before the
-  // animation. Keep selection ring visible during animation to show destination.
+  // The jump undocks the ship, which only hides an open panel: it would come
+  // back at the next dock
   const handleJumpStart = () => {
     setActivePanel(null);
   };
 
-  // After jump, deselect star so only current system indicator is visible.
   const handleJumpComplete = () => {
     setViewingSystemId(null);
     if (starmapRef.current) {
@@ -536,8 +511,8 @@ export default function App({ devMode = false }) {
       resetPanels();
       // The credits leave the ship docked, where an open map hides the colony
       setMapOpen(false);
-      // Same path as the real ending, so the jump to Delta Pavonis can't
-      // trigger a random encounter over the Epilogue
+      // Moves the ship to Delta Pavonis as the real ending does, not by a jump,
+      // which could trigger a random encounter over the Epilogue
       game.markVictory();
       setViewMode(VIEW_MODES.EPILOGUE);
     };
@@ -572,24 +547,20 @@ export default function App({ devMode = false }) {
           data-tutorial-announcer
         />
 
-        {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
           <TitleScreen onStartGame={handleStartGame} />
         )}
 
-        {/* Ship naming dialog displayed when starting a new game */}
         {viewMode === VIEW_MODES.SHIP_NAMING && (
           <ShipNamingDialog onSubmit={handleShipNamed} />
         )}
 
-        {/* Game components only rendered after title screen flow completes */}
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <MobileProvider isMobile={isMobile}>
               <StarmapProvider
                 value={mapFailed ? mapFreeMethods : starmapMethods}
               >
-                {/* Starmap is always rendered (z-index 0), unless it crashed */}
                 {!mapClosed && (
                   <ErrorBoundary
                     onError={() => setMapFailed(true)}
@@ -619,7 +590,6 @@ export default function App({ devMode = false }) {
                   />
                 )}
 
-                {/* HUD is always rendered */}
                 <nav aria-label={t('app.hudLabel')}>
                   <HUD
                     compact={compactHud}
@@ -635,7 +605,6 @@ export default function App({ devMode = false }) {
                 <RumorAlert />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
-                  {/* Station menu displayed when docked */}
                   {viewMode === VIEW_MODES.STATION && (
                     <>
                       <MissionCompleteNotifier />
@@ -657,7 +626,6 @@ export default function App({ devMode = false }) {
                           onUndock={handleUndock}
                         />
                       )}
-                      {/* Panel container displayed alongside station menu */}
                       {/* Keyed so a crash doesn't follow the player to the next panel */}
                       {activePanel && (
                         <ErrorBoundary
@@ -691,14 +659,12 @@ export default function App({ devMode = false }) {
                       </button>
                     )}
 
-                  {/* Dev admin panel (only rendered in dev mode when open) */}
                   {import.meta.env.DEV && devMode && showDevAdmin && (
                     <ErrorBoundary onClose={handleCloseDevAdmin}>
                       <DevAdminPanel onClose={handleCloseDevAdmin} />
                     </ErrorBoundary>
                   )}
 
-                  {/* System panel (rendered when viewing a system) */}
                   {showSystemPanel && (
                     <ErrorBoundary
                       key={`system:${viewingSystemId}`}
@@ -713,7 +679,6 @@ export default function App({ devMode = false }) {
                     </ErrorBoundary>
                   )}
 
-                  {/* Encounter and outcome panels */}
                   {viewMode === VIEW_MODES.ENCOUNTER && (
                     <EncounterErrorBoundary onError={handleEncounterCrash}>
                       <DoubleClickGuard>
@@ -774,11 +739,10 @@ export default function App({ devMode = false }) {
                     </EncounterErrorBoundary>
                   )}
 
-                  {/* Narrative event overlay (renders on top of any view mode) */}
                   {/* No Close: the event stays pending in the game and in the
                       save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
-                    // Remount per event: the panel copies its event into state
+                    // A new key per event: see NarrativeEventPanel
                     <ErrorBoundary key={`narrative:${narrativeCount}`}>
                       <NarrativeEventPanel
                         event={activeNarrativeEvent}
@@ -817,7 +781,6 @@ export default function App({ devMode = false }) {
 
               {matrixOpen && <MatrixDialog onClose={handleCloseMatrix} />}
 
-              {/* Pavonis Run endgame sequence */}
               {viewMode === VIEW_MODES.PAVONIS_RUN && (
                 <PavonisRun
                   onComplete={handlePavonisComplete}
@@ -825,14 +788,13 @@ export default function App({ devMode = false }) {
                 />
               )}
 
-              {/* Epilogue after Pavonis Run */}
               {viewMode === VIEW_MODES.EPILOGUE && (
                 <Epilogue onCreditsComplete={handleCreditsComplete} />
               )}
             </MobileProvider>
           )}
 
-        {/* Another tab owns the save now; writing on would overwrite it */}
+        {/* Another tab owns the save, and writing on would overwrite it */}
         <Modal
           isOpen={savesSuspended === true}
           onClose={() => {}}

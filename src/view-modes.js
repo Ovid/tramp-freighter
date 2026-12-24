@@ -3,13 +3,14 @@
 import { t } from '@i18n/index.js';
 
 /**
- * Application state machine modes. App.jsx switches between them to decide
- * which screen renders; panels and overlays are not view modes.
+ * App.jsx switches between these to decide which screen renders; panels and
+ * overlays are not view modes.
  */
 export const VIEW_MODES = {
   TITLE: 'TITLE',
   SHIP_NAMING: 'SHIP_NAMING',
   ORBIT: 'ORBIT',
+  // Never set: App.jsx derives it from ORBIT and the game's docked state
   STATION: 'STATION',
   ENCOUNTER: 'ENCOUNTER',
   PAVONIS_RUN: 'PAVONIS_RUN',
@@ -27,6 +28,8 @@ const VIEW_MODE_TITLE_KEYS = /** @type {const} */ ({
 });
 
 /**
+ * Returns the game's title alone for a view mode with no title of its own.
+ *
  * @param {string} viewMode
  * @param {import('@i18n/index.js').Translator} [translate] the caller's
  *   translator, so an effect that titles the page re-runs on a switch

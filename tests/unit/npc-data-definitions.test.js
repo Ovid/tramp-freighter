@@ -28,15 +28,6 @@ import {
 } from '../../src/game/constants/npcs.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 
-/**
- * Unit tests for NPC data definitions
- * Feature: npc-foundation
- *
- * **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.1, 7.2, 7.3**
- *
- * Verifies that all three NPCs have correct personality traits, initial reputation,
- * system/station assignments, and speech styles as specified in requirements.
- */
 describe('NPC Data Definitions', () => {
   const FOUNDATION_NPC_CASES = [
     {
@@ -178,7 +169,6 @@ describe('NPC Data Definitions', () => {
       const invalidNPC = {
         id: 'test_npc',
         name: 'Test NPC',
-        // Missing other required fields including personality, speechStyle, discountService
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -195,7 +185,6 @@ describe('NPC Data Definitions', () => {
         station: 'Test Station',
         personality: {
           trust: 0.5,
-          // Missing other personality traits
         },
         speechStyle: {
           greeting: 'casual',
@@ -227,7 +216,6 @@ describe('NPC Data Definitions', () => {
         },
         speechStyle: {
           greeting: 'casual',
-          // Missing other speech style properties
         },
         initialRep: 0,
         tips: [],
@@ -290,7 +278,6 @@ describe('NPC Data Definitions', () => {
     it('should have personality traits within valid range [0, 1]', () => {
       fc.assert(
         fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
-          // All personality traits must be between 0 and 1 inclusive
           expect(npc.personality.trust).toBeGreaterThanOrEqual(0);
           expect(npc.personality.trust).toBeLessThanOrEqual(1);
           expect(npc.personality.greed).toBeGreaterThanOrEqual(0);
@@ -326,7 +313,6 @@ describe('NPC Data Definitions', () => {
     it('should have non-empty string fields for identification', () => {
       fc.assert(
         fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
-          // ID, name, role and station must be non-empty strings
           expect(typeof npc.id).toBe('string');
           expect(npc.id.length).toBeGreaterThan(0);
           for (const text of [
@@ -344,7 +330,6 @@ describe('NPC Data Definitions', () => {
     it('should have valid speech style properties', () => {
       fc.assert(
         fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
-          // Speech style properties must be non-empty strings
           expect(typeof npc.speechStyle.greeting).toBe('string');
           expect(npc.speechStyle.greeting.length).toBeGreaterThan(0);
           expect(typeof npc.speechStyle.vocabulary).toBe('string');

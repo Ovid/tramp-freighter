@@ -1,13 +1,7 @@
 /**
  * @fileoverview The general error boundary: shows a fallback screen in place of
- * the components it wraps when one of them crashes. React does the logging.
- *
- * Usage:
- *   <ErrorBoundary>
- *     <YourComponent />
- *   </ErrorBoundary>
- *
- * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
+ * the components it wraps when one of them crashes. It doesn't log, because
+ * React logs every error a boundary catches, in every build.
  */
 
 import React from 'react';
@@ -69,19 +63,12 @@ function ErrorFallback({ error, errorInfo, onReload, onClose }) {
   );
 }
 
-/**
- * Error Boundary component to catch and handle React errors gracefully.
- *
- * Catches errors in child components and displays a fallback UI instead of
- * crashing the entire application.
- *
- * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
- */
 export class ErrorBoundary extends React.Component {
   /**
    * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void}} props
    *   onClose: offered in place of Reload, for an overlay the player can
-   *   close and keep playing without
+   *   close and keep playing without. It must unmount the boundary, which never
+   *   clears its own error.
    */
   constructor(props) {
     super(props);
@@ -94,12 +81,8 @@ export class ErrorBoundary extends React.Component {
   }
 
   /**
-   * Update state when an error is caught.
-   *
-   * React Migration Spec: Requirements 36.1, 36.2
-   *
-   * @param {Error} error - The error that was thrown
-   * @returns {{hasError: true, error: Error}} New state with error information
+   * @param {Error} error
+   * @returns {{hasError: true, error: Error}}
    */
   static getDerivedStateFromError(error) {
     return {
@@ -109,22 +92,14 @@ export class ErrorBoundary extends React.Component {
   }
 
   /**
-   * Keep the component stack for the fallback, and tell the parent.
-   *
-   * React Migration Spec: Requirements 36.3
-   *
-   * @param {Error} error - The error that was thrown
-   * @param {import('react').ErrorInfo} errorInfo - React error info with component stack
+   * @param {Error} error
+   * @param {import('react').ErrorInfo} errorInfo
    */
   componentDidCatch(error, errorInfo) {
-    // React already logs every error a boundary catches, in every build
     this.setState({ errorInfo });
     this.props.onError?.();
   }
 
-  /**
-   * Handle reload button click.
-   */
   handleReload = () => {
     window.location.reload();
   };

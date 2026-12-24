@@ -25,12 +25,6 @@ import {
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
- * Fills and repairs a save that passed the structure check, on every load,
- * so it becomes a GameState. Not for reshaping old data: that is a
- * migration step.
- */
-
-/**
  * @typedef {import('@game/state/game-state').GameState} GameState
  * @typedef {import('@game/state/game-state').ValidatedSave} ValidatedSave
  * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
@@ -44,25 +38,24 @@ const MISSION_GOODS = [
   ...MISSION_CARGO_TYPES.illegal,
 ];
 
-// Older saves stripped missionId from mission goods. Without it they can't
-// be sold, delivered or jettisoned, so they would hold cargo space forever.
+// Older saves stripped missionId from mission goods, which then can't be sold
+// or delivered and only take up hold space
 /** @param {RawCargoStack} stack */
 const isOrphanedMissionGood = (stack) =>
   !stack.missionId &&
   typeof stack.good === 'string' &&
   MISSION_GOODS.includes(stack.good);
 
-// Quest rewards live outside the shop list but are still real installed upgrades.
+// Quest rewards live outside the shop list but are still installed upgrades
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
 
 /**
- * Validate and filter ship configuration IDs (quirks or upgrades).
- * Removes unknown IDs and warns about them.
+ * Returns the ids that `validConfigs` knows, warning about each one dropped.
  *
- * @param {string[]} configIds - Array of configuration IDs to validate
- * @param {Record<string, unknown>} validConfigs - Map of valid IDs (e.g., SHIP_CONFIG.QUIRKS)
- * @param {string} configType - Type of config for warning messages ('quirk' or 'upgrade')
- * @returns {string[]} Filtered array containing only valid IDs
+ * @param {string[]} configIds
+ * @param {Record<string, unknown>} validConfigs
+ * @param {string} configType - For the warnings: 'quirk' or 'upgrade'
+ * @returns {string[]}
  */
 function validateShipConfigIds(configIds, validConfigs, configType) {
   /** @type {string[]} */
@@ -80,10 +73,9 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
 }
 
 /**
- * Rename a cargo stack's fields from old versions to the current schema:
- * purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
+ * Renames a stack's old fields in place. A current field already present wins.
  *
- * @param {RawCargoStack} cargoStack - Cargo stack to rename in place
+ * @param {RawCargoStack} cargoStack
  */
 function renameOldCargoFields(cargoStack) {
   if (
@@ -110,17 +102,15 @@ function renameOldCargoFields(cargoStack) {
 }
 
 /**
- * Normalize a saved cargo stack from any hold: rename old fields and add
- * defaults for missing metadata. Validation has already checked every field
- * that is present.
+ * Renames a stack's old fields and fills its missing metadata, in place.
+ * Validation has already checked every field that is present.
  *
- * @param {RawCargoStack} cargoStack - Cargo stack to normalize
- * @param {number} currentSystemId - System ID to use if buySystem is missing
+ * @param {RawCargoStack} cargoStack
+ * @param {number} currentSystemId - Stands in for a missing buySystem
  */
 function normalizeCargoStack(cargoStack, currentSystemId) {
   renameOldCargoFields(cargoStack);
 
-  // Add defaults for missing fields
   if (cargoStack.buySystem === undefined) {
     cargoStack.buySystem = currentSystemId;
   }
@@ -130,12 +120,16 @@ function normalizeCargoStack(cargoStack, currentSystemId) {
 }
 
 /**
- * Add defaults for missing fields in loaded state
- * @param {ValidatedSave} state - State to normalize
- * @param {StarSystem[]} systemData - Star system data for lookups
+ * Returns `state`, repaired in place and with its missing fields filled.
+ * Throws when prices must be calculated and the current system is not in
+ * `systemData`.
+ *
+ * @param {ValidatedSave} state
+ * @param {StarSystem[]} systemData
  * @param {Set<import('@game/state/game-state').LoadRepair>} [repairs] - Gets
- *   the kind of each repair that drops player data
- * @returns {GameState} Normalized state
+ *   'quirks' or 'upgrades' when an unknown one is dropped; dropped cargo is not
+ *   reported
+ * @returns {GameState}
  */
 export function addStateDefaults(state, systemData, repairs) {
   fillOptionalFields(state);
@@ -157,7 +151,6 @@ export function addStateDefaults(state, systemData, repairs) {
     }
   }
 
-  // Validate quirk IDs and remove unknown ones
   if (Array.isArray(state.ship.quirks)) {
     const known = validateShipConfigIds(
       state.ship.quirks,
@@ -168,7 +161,6 @@ export function addStateDefaults(state, systemData, repairs) {
     state.ship.quirks = known;
   }
 
-  // Validate upgrade IDs and remove unknown ones
   if (Array.isArray(state.ship.upgrades)) {
     const known = validateShipConfigIds(
       state.ship.upgrades,
@@ -179,9 +171,8 @@ export function addStateDefaults(state, systemData, repairs) {
     state.ship.upgrades = known;
   }
 
-  // Recompute capacities from validated upgrades so stale cached values
-  // (from older saves or corrected upgrade deltas) are replaced with the
-  // authoritative base + upgrade-delta sum.
+  // Saved capacities can be stale, from older saves or from upgrades whose
+  // effects were corrected since
   {
     // fillOptionalFields gave a save without upgrades an empty list
     const caps = computeShipCapabilities(
@@ -194,17 +185,14 @@ export function addStateDefaults(state, systemData, repairs) {
     if (typeof state.ship.fuel === 'number') {
       state.ship.fuel = Math.round(state.ship.fuel);
     }
-    // Clamp fuel to the recalculated max so we never persist fuel > capacity
     if (state.ship.fuel > caps.fuelCapacity) {
       state.ship.fuel = caps.fuelCapacity;
     }
   }
 
-  // Initialize price knowledge if missing
   if (!state.world.priceKnowledge) {
     state.world.priceKnowledge = {};
 
-    // Initialize with current system's prices
     const currentSystemId = state.player.currentSystem;
     const currentSystem = systemData.find((s) => s.id === currentSystemId);
 
@@ -216,7 +204,7 @@ export function addStateDefaults(state, systemData, repairs) {
 
     const currentDay = state.player.daysElapsed;
     /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
-    const marketConditions = {}; // No market conditions if missing
+    const marketConditions = {};
     /** @type {Record<string, number>} */
     const currentPrices = {};
 
@@ -225,7 +213,7 @@ export function addStateDefaults(state, systemData, repairs) {
         goodType,
         currentSystem,
         currentDay,
-        [], // No events if missing
+        [],
         marketConditions
       );
     }
@@ -237,19 +225,15 @@ export function addStateDefaults(state, systemData, repairs) {
     };
   }
 
-  // Add source field to existing price knowledge entries if missing (backward compatibility)
   if (state.world.priceKnowledge) {
-    // validateStateStructure has already refused a null entry
     for (const knowledge of Object.values(state.world.priceKnowledge)) {
       if (knowledge && !knowledge.source) {
-        // Default to 'visited' for old saves
         knowledge.source = INTELLIGENCE_CONFIG.SOURCES.VISITED;
       }
     }
   }
 
-  // Price any commodity the snapshot lacks: the trade panel and the buy and
-  // sell paths read a price for every one.
+  // The trade panel and the buy and sell paths read a price for every commodity
   const savedPrices = state.world.currentSystemPrices ?? {};
   if (COMMODITY_TYPES.some((good) => !Number.isFinite(savedPrices[good]))) {
     const currentSystemId = state.player.currentSystem;
@@ -262,8 +246,8 @@ export function addStateDefaults(state, systemData, repairs) {
     }
 
     const currentDay = state.player.daysElapsed;
-    // validateStateStructure checks neither events nor market conditions.
-    // The game wrote both, so they are trusted to be complete.
+    // Validation doesn't check the contents of either, but the game wrote both,
+    // so they are trusted to be complete
     const activeEvents = /** @type {EconomicEvent[]} */ (
       state.world.activeEvents || []
     );
@@ -291,8 +275,9 @@ export function addStateDefaults(state, systemData, repairs) {
     state.world.currentSystemPrices = currentPrices;
   }
 
-  // NPC storage never holds mission cargo. Older saves could store it, so
-  // drop it whether or not its mission is still active, tagged or not.
+  // Storage never holds mission cargo, but older saves could put it there, so
+  // it is dropped even when its mission is active.
+  //
   // fillOptionalFields gave a save without NPCs an empty record
   for (const npcState of Object.values(
     /** @type {NonNullable<ValidatedSave['npcs']>} */ (state.npcs)
@@ -308,23 +293,21 @@ export function addStateDefaults(state, systemData, repairs) {
   // No panel is open after a load, so a conversation saved mid-way is over
   state.dialogue = createDefaultDialogueState();
 
+  // Merged per key, here and in the sections that follow, so a field added
+  // after the save was written is still filled
   state.player.factions = {
     ...createDefaultFactions(),
     ...state.player.factions,
   };
-  // Merged per key so a counter added after the save was written still counts
   state.world.dangerFlags = {
     ...createDefaultDangerFlags(),
     ...state.world.dangerFlags,
   };
 
-  // Merging fills any mission field added after the save was written, so
-  // readers never need their own missing-field guards.
   state.missions = { ...createDefaultMissionState(), ...state.missions };
 
-  // Saves from before a job needed its full cargo aboard can hold jobs that
-  // tribute or Dump Cargo already left short. Those jobs used to pay in full,
-  // so lowering them to what is aboard keeps them deliverable.
+  // Saves from before a job needed its full cargo aboard can hold jobs already
+  // left short, so lowering them to what is aboard keeps them deliverable
   const holds = [
     ...(state.ship.cargo ?? []),
     ...(state.ship.hiddenCargo ?? []),
@@ -343,11 +326,9 @@ export function addStateDefaults(state, systemData, repairs) {
     }
   }
 
-  // Initialize stats tracking if missing (pre-endgame saves)
   state.stats = { ...createDefaultStats(), ...state.stats };
 
-  // Initialize quest state if missing (pre-endgame saves). The validator
-  // accepts a quest with only a stage, so fill each record per field.
+  // The validator accepts a quest with only a stage
   state.quests = Object.fromEntries(
     Object.entries(state.quests ?? {}).map(([id, quest]) => [
       id,
@@ -355,43 +336,30 @@ export function addStateDefaults(state, systemData, repairs) {
     ])
   );
 
-  // Initialize narrative events tracking if missing (pre-narrative-events saves)
   state.world.narrativeEvents = {
     ...createDefaultNarrativeEvents(),
     ...state.world.narrativeEvents,
   };
-  // Unknown ids in these lists are harmless, but a list that isn't one breaks
-  // the load (pending) or the next narrative choice (fired)
+  // Unknown ids in these lists are harmless, but a value that isn't a list can
+  // throw during the load (pending) or at the next event check (fired)
   const narrative = state.world.narrativeEvents;
   if (!Array.isArray(narrative.pending)) narrative.pending = [];
   if (!Array.isArray(narrative.fired)) narrative.fired = [];
 
-  // The validator accepts a partial record, so fill per key
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
-  // A hint isn't worth refusing a save over
+  // A tutorial step this game doesn't know isn't worth refusing a save over
   if (!TUTORIAL_STEPS.some((id) => id === state.preferences?.tutorialStep)) {
     state.preferences.tutorialStep = null;
   }
 
-  state.player.finance ??= createDefaultFinance(state.player.daysElapsed);
-
-  // Add lastBorrowDay to finance if missing (pre-early-repayment-fee saves)
-  if (
-    state.player.finance &&
-    state.player.finance.lastBorrowDay === undefined
-  ) {
-    state.player.finance.lastBorrowDay = null;
-  }
-
-  // Pre-once-only-bonus saves: a save that already cleared its debt got the
-  // bonus then, so it must not get it again
-  if (
-    state.player.finance &&
-    typeof state.player.finance.debtClearedBonusGiven !== 'boolean'
-  ) {
-    state.player.finance.debtClearedBonusGiven =
-      state.player.debt === 0 && (state.player.finance.totalRepaid ?? 0) > 0;
-  }
+  state.player.finance = {
+    ...createDefaultFinance(state.player.daysElapsed),
+    // A save that had already cleared its debt was paid the bonus then, so it
+    // must not get it again
+    debtClearedBonusGiven:
+      state.player.debt === 0 && (state.player.finance?.totalRepaid ?? 0) > 0,
+    ...state.player.finance,
+  };
 
   return /** @type {GameState} */ (state);
 }

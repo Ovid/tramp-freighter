@@ -10,7 +10,6 @@ describe('Salvage Cargo Cap (#55/56)', () => {
 
   it('should cap salvage cargo to available space with partial-fit message', () => {
     const state = gsm.state;
-    // Fill cargo to 48/50
     state.ship.cargo = [{ good: 'grain', qty: 48, buyPrice: 10 }];
 
     const outcome = {
@@ -29,7 +28,6 @@ describe('Salvage Cargo Cap (#55/56)', () => {
       0
     );
     expect(totalCargo).toBeLessThanOrEqual(state.ship.cargoCapacity);
-    // Should only fit 2 of 5
     const parts = state.ship.cargo.find((item) => item.good === 'parts');
     expect(parts.qty).toBe(2);
     expect(result.salvageMessages).toContain('Could only fit 2 of 5 units.');

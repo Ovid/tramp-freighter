@@ -6,7 +6,6 @@ import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -19,10 +18,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 52: Continue button visibility
  * Validates: Requirements 47.2, 47.3
- *
- * For any title screen display, the Continue Game button should be visible
- * if and only if a saved game exists. This ensures players can only continue
- * when they have a saved game to load.
  */
 describe('Property: Continue button visibility', () => {
   it('should display Continue Game button when saved game exists', () => {
@@ -30,34 +25,27 @@ describe('Property: Continue button visibility', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Save the game to create a saved game
         game.saveGame();
 
-        // Verify save exists
         expect(game.hasSavedGame()).toBe(true);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Get all menu buttons
         const buttons = Array.from(container.querySelectorAll('.menu-btn')).map(
           (btn) => btn.textContent
         );
 
-        // Verify Continue Game button is present
         const hasContinueButton = buttons.includes('Continue Game');
         if (!hasContinueButton) {
           console.error(
@@ -66,7 +54,6 @@ describe('Property: Continue button visibility', () => {
           );
         }
 
-        // Verify New Game button is also present
         const hasNewGameButton = buttons.includes('New Game');
         if (!hasNewGameButton) {
           console.error(
@@ -75,7 +62,6 @@ describe('Property: Continue button visibility', () => {
           );
         }
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
 
         return hasContinueButton && hasNewGameButton;
@@ -89,31 +75,25 @@ describe('Property: Continue button visibility', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save to ensure no save exists
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Verify no save exists
         expect(game.hasSavedGame()).toBe(false);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component
         const { container } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Get all menu buttons
         const buttons = Array.from(container.querySelectorAll('.menu-btn')).map(
           (btn) => btn.textContent
         );
 
-        // Verify Continue Game button is NOT present
         const hasContinueButton = buttons.includes('Continue Game');
         if (hasContinueButton) {
           console.error(
@@ -122,7 +102,6 @@ describe('Property: Continue button visibility', () => {
           );
         }
 
-        // Verify New Game button is present
         const hasNewGameButton = buttons.includes('New Game');
         if (!hasNewGameButton) {
           console.error(
@@ -142,26 +121,21 @@ describe('Property: Continue button visibility', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        // Clear any existing save first
         localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
-        // Initially no save
         expect(game.hasSavedGame()).toBe(false);
 
         const wrapper = createWrapper(game);
 
-        // Mock onStartGame callback
         const onStartGame = vi.fn();
 
-        // Render TitleScreen component without save
         const { container: container1, unmount: unmount1 } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Verify Continue Game button is NOT present
         const buttons1 = Array.from(
           container1.querySelectorAll('.menu-btn')
         ).map((btn) => btn.textContent);
@@ -174,21 +148,17 @@ describe('Property: Continue button visibility', () => {
           );
         }
 
-        // Unmount first render
         unmount1();
         cleanup();
 
-        // Now save the game
         game.saveGame();
         expect(game.hasSavedGame()).toBe(true);
 
-        // Render TitleScreen component again with save
         const { container: container2 } = render(
           <TitleScreen onStartGame={onStartGame} />,
           { wrapper }
         );
 
-        // Verify Continue Game button IS present now
         const buttons2 = Array.from(
           container2.querySelectorAll('.menu-btn')
         ).map((btn) => btn.textContent);
@@ -201,7 +171,6 @@ describe('Property: Continue button visibility', () => {
           );
         }
 
-        // Clean up
         localStorage.removeItem(SAVE_KEY);
 
         return !hasContinueButton1 && hasContinueButton2;

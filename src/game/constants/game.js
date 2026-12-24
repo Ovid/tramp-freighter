@@ -1,5 +1,5 @@
 /**
- * @fileoverview Ids, start and defaults that belong to no one domain.
+ * @fileoverview Ids, start, and defaults that belong to no one domain.
  *
  * Each domain's rules live in its own file in this folder; settings other
  * layers own live beside them: rendering in render-config.js, the save
@@ -11,18 +11,12 @@
 
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 
-/**
- * System IDs for key locations
- */
 export const MS_PER_SECOND = 1000;
 
 export const SOL_SYSTEM_ID = 0;
 
 export const ALPHA_CENTAURI_SYSTEM_ID = 1;
 
-/**
- * New game initialization values
- */
 export const NEW_GAME_DEFAULTS = {
   STARTING_CREDITS: 5000,
   STARTING_DEBT: 100000,
@@ -32,7 +26,7 @@ export const NEW_GAME_DEFAULTS = {
 };
 
 /**
- * Default player preferences (saved with game state)
+ * Preferences are saved with the game, so each game has its own.
  */
 export const DEFAULT_PREFERENCES = Object.freeze({
   jumpWarningsEnabled: true,

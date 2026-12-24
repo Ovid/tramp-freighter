@@ -48,22 +48,16 @@ import styles from './TradePanel.module.css';
 const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
 
 /**
- * TradePanel - React component for trading goods at stations
- *
- * Displays market goods with current prices and cargo stacks with profit calculations.
- * Handles buy/sell transactions through GameCoordinator.
- *
- * Architecture: react-migration
- * Validates: Requirements 8.1, 26.1, 26.2, 26.3, 26.5
+ * Throws if the current system isn't in the star data. Opening it records the
+ * system's prices as seen today.
  *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function TradePanel({ onClose }) {
   const t = useT();
   const starData = useStarData();
 
-  // Subscribe to relevant game events
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   useGameEvents(TRADE_DISPLAY_EVENTS);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
@@ -74,18 +68,12 @@ export function TradePanel({ onClose }) {
   useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const game = useGame();
 
-  // Get trade actions from domain hook
-
   const tradeBonus = game.getBestServiceDiscount('trade');
 
-  // Get ship actions for hidden cargo transfers
-
-  // Update price knowledge when panel opens (records "Visited" data)
   useEffect(() => {
     game.recordVisitedPrices();
   }, [game]);
 
-  // Get current system
   const system = starData.find((s) => s.id === currentSystemId);
 
   const dangerZone = useDangerZone(currentSystemId);
@@ -101,11 +89,9 @@ export function TradePanel({ onClose }) {
     );
   }
 
-  // Passenger space counts against the hold
   const cargoUsed = game.getCargoUsed();
   const cargoRemaining = game.getCargoRemaining();
 
-  // Check for Smuggler's Panels upgrade
   const hasSmugglersPanel = upgrades.includes('smuggler_panels');
   const hiddenCargoUsed = hiddenCargo.reduce(
     (sum, stack) => sum + stack.qty,
@@ -114,17 +100,14 @@ export function TradePanel({ onClose }) {
   const hiddenCargoCapacity = game.getHiddenCargoCapacity();
   const hiddenCargoRemaining = game.getHiddenCargoRemaining();
 
-  // Local state for hidden cargo section toggle
   const [hiddenCargoCollapsed, setHiddenCargoCollapsed] = useState(false);
 
-  // Whether the player has dismissed the RESTRICTED explanation
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const restrictedExplained = Boolean(preferences.restrictedExplained);
 
-  // The last trade's message: the game's reason for a refusal, or Cole's
-  // withholding receipt. Persists until the next trade or panel close, with
-  // no auto-dismiss timer. A refusal here means a button was on for a click
-  // the game refused, so it has to show rather than pass silently.
+  // The last trade's message, a refusal or a receipt, kept until the next
+  // trade or panel close. A refusal means the game turned down an enabled
+  // button, so it must not pass silently or time out.
   const [tradeFeedback, setTradeFeedback] = useState(
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
@@ -140,7 +123,6 @@ export function TradePanel({ onClose }) {
     )
   ) => setTradeFeedback(outcome.success ? successMessage : outcome);
 
-  // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = game.getCurrentSystemPrices();
 
   /**
@@ -223,7 +205,6 @@ export function TradePanel({ onClose }) {
       )}
 
       <div className={styles.tradeContent}>
-        {/* Market Goods Section */}
         <div className={styles.tradeSection}>
           <h3>{t('trade.panel.marketGoods')}</h3>
           <div id="market-goods" className={styles.goodsList}>
@@ -339,7 +320,6 @@ export function TradePanel({ onClose }) {
           </div>
         </div>
 
-        {/* Cargo Section */}
         <div className={styles.tradeSection}>
           <h3>{t('trade.panel.yourCargo')}</h3>
           <div className={styles.cargoCapacityDisplay}>
@@ -419,9 +399,8 @@ export function TradePanel({ onClose }) {
                               {t('trade.panel.sellAll', { count: stack.qty })}
                             </button>
                             {[
-                              // One authority point buys this many units, so a
-                              // partial fence pays the same rate as a full one;
-                              // a 1-unit button would cost five times as much
+                              // One authority point covers this many units, so
+                              // fencing fewer would cost more standing per unit
                               ...(stack.qty > FENCE_UNITS_PER_AUTHORITY_POINT
                                 ? [
                                     {
@@ -488,7 +467,6 @@ export function TradePanel({ onClose }) {
           </div>
         </div>
 
-        {/* Hidden Cargo Section */}
         {hasSmugglersPanel && (
           <div
             id="hidden-cargo-section"
@@ -574,7 +552,7 @@ export function TradePanel({ onClose }) {
 }
 
 /**
- * A cargo stack's name, purchase details and sale outlook. The regular and
+ * A cargo stack's name, purchase details, and sale outlook. The regular and
  * hidden holds both render it, so the two lists cannot describe a stack
  * differently.
  *
@@ -587,7 +565,7 @@ export function TradePanel({ onClose }) {
 function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
   const t = useT();
   let detailsText = formatStackQtyAndPrice(stack);
-  // Job cargo was never bought, so it has no price, place or date
+  // Job cargo was never bought, so it has no price, place, or date
   if (
     !stack.missionId &&
     stack.buySystem !== undefined &&
@@ -635,8 +613,8 @@ function withholdingParams({ withheld, playerReceives }) {
 }
 
 /**
- * At -100 there is no standing left to lose, so a fence sale costs nothing and
- * a "−0 Authorities" would only confuse: the messages show no loss for 0.
+ * Returns the standing loss to show: 0, never "-0", when standing is already
+ * at its minimum and a fence sale costs nothing.
  *
  * @param {number} authorityCost
  */
@@ -648,7 +626,7 @@ function authorityLoss(authorityCost) {
  * A fence sale button that names what the player earns and what it costs.
  *
  * @param {Object} props
- * @param {string} props.label - "Fence 5" or "Fence All (n)"
+ * @param {string} props.label
  * @param {number} props.total - Credits the fence pays in all
  * @param {number} props.authorityCost - Authority standing lost
  * @param {() => void} props.onFence

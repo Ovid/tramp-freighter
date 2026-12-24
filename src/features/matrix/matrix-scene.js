@@ -77,6 +77,9 @@ const asMapStars = (stars) =>
   /** @type {StarObject[]} */ (/** @type {unknown} */ (stars));
 
 /**
+ * Returns the running scene. Its stars have no places until `show` is called,
+ * and the caller must call `resize` when the container changes size.
+ *
  * @param {HTMLElement} container
  * @param {object} options
  * @param {Pick<CodeMap, 'files' | 'regions'>} options.map
@@ -85,7 +88,7 @@ const asMapStars = (stars) =>
  * @param {(move: import('./matrix-navigation.js').Move) => void} options.onPick
  * @param {() => void} options.onLost - The sphere can't draw any more. The
  *   caller still disposes it.
- * @throws When there is no WebGL
+ * @throws When there is no WebGL, or the sphere can't be built
  */
 export function createMatrixScene(
   container,
@@ -288,10 +291,9 @@ export function createMatrixScene(
     hovering = false;
   };
 
-  // Dragging or zooming stops the turning until the next level. It is also
-  // how to stop it for good while reading. Not the controls' own start event:
-  // that comes on any press, so the second half of a double-click would stop
-  // the camera on its way to what the first half opened.
+  // Dragging or zooming stops the turning until the next level. Not the
+  // controls' own start event: that comes on any press, so the second half of
+  // a double-click would stop the camera on its way to what the first opened.
   const handleHold = () => {
     turning = false;
     cameraTravels = false;
@@ -733,13 +735,13 @@ export function createMatrixScene(
       const halfWidth = Math.atan(Math.tan(halfHeight) * camera.aspect);
       const narrower = Math.sin(Math.min(halfHeight, halfWidth));
       const fit = (MATRIX_CONFIG.radius * MATRIX_CONFIG.fitMargin) / narrower;
-      // The limits move with it, or they would cut off the zoom kept below
+      // The limits move with it, or they would cut off the visitor's zoom
       if (controls) {
         const further = Math.sin(halfHeight) / narrower;
         controls.minDistance = MATRIX_CONFIG.minDistance * further;
         controls.maxDistance = MATRIX_CONFIG.maxDistance * further;
       }
-      // The visitor's own zoom is kept, relative to that
+      // The visitor's own zoom is kept, relative to the fit
       if (fitDistance === 0) camera.position.setLength(fit);
       else camera.position.multiplyScalar(fit / fitDistance);
       fitDistance = fit;

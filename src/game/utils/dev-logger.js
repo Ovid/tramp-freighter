@@ -3,14 +3,11 @@
 import { DEV_MODE } from '@game/utils/dev-mode.js';
 
 /**
- * Log to console only when DEV_MODE is enabled (a dev build with a .dev file).
- * Drop-in replacement for console.log in production-facing code.
+ * Prints only when DEV_MODE is on, so real problems go to console.warn or
+ * console.error instead. Managers use BaseManager's log, which is dev-only too,
+ * and its warn and error, which always print.
  *
- * Managers use BaseManager instead: its log is dev-only, and its warn and
- * error always print, for faults. Outside managers, devLog is for optional
- * debug output and console.warn/error for real problems.
- *
- * @param {...unknown} args - Arguments forwarded to console.log
+ * @param {...unknown} args
  */
 export function devLog(...args) {
   if (DEV_MODE) {
@@ -19,11 +16,9 @@ export function devLog(...args) {
 }
 
 /**
- * Warn to console only when DEV_MODE is enabled (a dev build with a .dev file).
- * For informational warnings only — use console.warn directly for
- * genuine error conditions that should always be visible.
+ * Warns only when DEV_MODE is on, so real problems go to console.warn instead.
  *
- * @param {...unknown} args - Arguments forwarded to console.warn
+ * @param {...unknown} args
  */
 export function devWarn(...args) {
   if (DEV_MODE) {

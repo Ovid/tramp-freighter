@@ -28,25 +28,12 @@ import { BaseManager } from './base-manager.js';
  * @typedef {Object} SaveLoadManagerCapabilities
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
- *   Returns: readOnlyView of the whole state (read-only-view.js); the save
- *   is the whole state
  * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}} restoreState
- *   Delegates to coordinator
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
-/**
- * SaveLoadManager - Handles game state persistence and loading
- *
- * Responsibilities:
- * - Save game state to localStorage, debounced through markDirty()
- * - Load game state from localStorage with validation
- * - Handle save/load errors gracefully
- * - Support version migration
- *
- * @extends {BaseManager<SaveLoadManagerCapabilities>}
- */
+/** @extends {BaseManager<SaveLoadManagerCapabilities>} */
 export class SaveLoadManager extends BaseManager {
   /** @param {SaveLoadManagerCapabilities} capabilities */
   constructor(capabilities) {
@@ -67,8 +54,9 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Stop all writes for the rest of this page's life, dropping any pending
-   * one: another tab has written the save, and it now holds the newer game.
+   * Stops all writes for the rest of this page's life, dropping any pending
+   * one, and emits SAVES_SUSPENDED. For when another tab has written the save,
+   * which then holds the newer game.
    */
   suspendSaves() {
     if (this._suspended) return;
@@ -131,8 +119,8 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Mark state as dirty and schedule a debounced save.
-   * Resets the timer on each call — saves 500ms after the last mutation.
+   * Schedules a save MARK_DIRTY_DEBOUNCE_MS after the last call. Once saves are
+   * suspended, announces that instead.
    */
   markDirty() {
     if (this._suspended) {
@@ -155,8 +143,7 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Immediately save if dirty. Used for browser unload.
-   * Cancels any pending debounced save.
+   * Writes any unsaved change at once, for when the page is about to close.
    */
   flushSave() {
     if (!this._isDirty) return;
@@ -171,10 +158,12 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Write now and report the result. Shared by the debounced path and
-   * saveGame so there is one write routine.
+   * Writes at once and returns whether it succeeded. A failed write leaves the
+   * state dirty, and tells the player unless it did so within
+   * SAVE_FAILED_NOTICE_COOLDOWN_MS.
+   *
    * @private
-   * @returns {boolean} True if the write succeeded
+   * @returns {boolean}
    */
   _forceSave() {
     if (this._suspended) return false;
@@ -204,11 +193,11 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Write the current state now, replacing any pending debounced write.
-   * Managers should call markDirty() instead; this is for callers that
-   * need the write to have happened before they continue.
+   * Writes the current state at once, replacing any pending debounced write,
+   * and returns whether it succeeded. For callers that need the write done
+   * before they continue; managers call markDirty() instead.
    *
-   * @returns {boolean} True if the write succeeded, false if it failed
+   * @returns {boolean}
    */
   saveGame() {
     if (this._dirtyTimer) {
@@ -220,12 +209,11 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Load game state from localStorage
+   * Returns the stored save, restored as the current game, or null when there
+   * is none or it can't be restored; getLoadError then says why. Emits
+   * LOAD_FAILED whenever it returns null, even when there was no save.
    *
-   * Delegates to GameCoordinator.restoreState() for version checking,
-   * migrations, validation, defaults, state assignment, and event emission.
-   *
-   * @returns {import("@game/state/game-state").GameState|null} Loaded and validated game state, or null if load failed
+   * @returns {import("@game/state/game-state").GameState|null}
    */
   loadGame() {
     try {
@@ -257,7 +245,7 @@ export class SaveLoadManager extends BaseManager {
       return null;
     } catch (error) {
       this.error('Failed to load game:', error);
-      // The raw engine error goes to the log above, not into the reason
+      // The raw engine error goes to the log, not into the reason
       this._failLoad(SAVE_UNREADABLE, 'unreadable');
       return null;
     }
@@ -271,18 +259,14 @@ export class SaveLoadManager extends BaseManager {
    *   same failure as an id the title screen words; null with message
    */
   _failLoad(message, kind) {
-    // Copied before anything can write over it; null means there was no save
+    // Copied before anything can write over it
     if (message !== null) keepRejectedSave();
     this._loadError = message;
     this._loadErrorKind = kind;
     this.capabilities.emit(EVENT_NAMES.LOAD_FAILED, { message });
   }
 
-  /**
-   * Check if saved game exists
-   *
-   * @returns {boolean} True if save data exists in localStorage
-   */
+  /** @returns {boolean} True even for a save loadGame can't restore */
   hasSavedGame() {
     return checkSavedGame();
   }

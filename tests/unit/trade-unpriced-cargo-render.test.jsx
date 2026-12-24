@@ -4,8 +4,8 @@ import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Regression (issue #57): old saves hold mission cargo stripped of its
-// missionId. No market prices it, so it must not offer a sale at "undefined".
+// Some old saves hold mission cargo stripped of its missionId. No market
+// prices it, so it must not offer a sale at "undefined".
 describe('TradePanel unpriced cargo', () => {
   afterEach(() => {
     vi.restoreAllMocks();

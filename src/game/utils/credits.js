@@ -1,12 +1,12 @@
 /**
- * @fileoverview Credit arithmetic: rounding, the fee for abandoning a job, and
- * the part of a cost the player can't pay.
+ * @fileoverview Arithmetic on whole credits. Showing an amount to the player is
+ * string-utils.js.
  */
 
 import { ECONOMY_CONFIG } from '@game/constants/economy.js';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 
-// Float products like 25 × 1.3199999999999998 land a hair off a whole number,
+// Float products like 25 x 1.3199999999999998 land a hair off a whole number,
 // and floor or ceil then moves them a full credit the wrong way
 /** @param {number} amount */
 const snapToWhole = (amount) => {
@@ -38,7 +38,7 @@ export const ceilCredits = (amount) => Math.ceil(snapToWhole(amount));
  * (OutcomeManager), so walking out never adds to debt.
  *
  * @param {number} pay - The job's `rewards.credits`
- * @param {number} credits - What the player holds now
+ * @param {number} credits - What the player holds
  * @returns {number}
  */
 export const calculateAbandonFee = (pay, credits) =>

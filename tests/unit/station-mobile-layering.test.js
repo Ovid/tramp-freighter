@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 // The station menu's phone layer and background come from the shared
-// full-screen rule it composes
+// full-screen rule it composes.
 describe('Station menu mobile layering', () => {
   const panelCss = readFileSync(
     resolve('src/components/styles/panel.module.css'),

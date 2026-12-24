@@ -47,7 +47,8 @@ import styles from './CameraControls.module.css';
  * @param {() => void} [props.onToggleRegions]
  * @param {() => void} [props.onTutorialReplayed]
  * @param {() => void} [props.onOpenMatrix] - Opens the code viewer
- * @param {boolean} [props.overStation] - The docked screen covers the map
+ * @param {boolean} [props.overStation] - The docked screen covers the map,
+ *   which on a phone hides these controls too
  */
 export function CameraControls({
   cameraState,
@@ -90,7 +91,7 @@ export function CameraControls({
   const setAutoRotationSpeed = (value) =>
     game.setPreference('autoRotationSpeed', value);
 
-  // Invalidate when location changes — visited set only grows on jump
+  // Invalidate when location changes -- visited set only grows on jump
   const visitedSet = useMemo(() => {
     void currentLocation;
     return new Set(game.getVisitedSystems());
@@ -328,7 +329,6 @@ export function CameraControls({
 
             <div className={styles.settingsDivider} />
 
-            {/* Action buttons */}
             {cameraState && (
               <>
                 <button className={styles.settingsActionBtn} onClick={onZoomIn}>

@@ -13,7 +13,7 @@ describe('Integration: App StarmapProvider Integration', () => {
   beforeEach(() => {
     game = createRealGame();
 
-    // Mock Three.js to avoid WebGL context issues in tests
+    // jsdom has no WebGL
     vi.mock('three', async (importOriginal) => ({
       MathUtils: (await importOriginal()).MathUtils,
       Scene: vi.fn(() => ({
@@ -45,7 +45,6 @@ describe('Integration: App StarmapProvider Integration', () => {
       })),
     }));
 
-    // Mock scene initialization to avoid Three.js setup
     vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
       ...(await importOriginal()),
       initScene: vi.fn(() => ({
@@ -76,14 +75,10 @@ describe('Integration: App StarmapProvider Integration', () => {
       </GameProvider>
     );
 
-    // App should render without errors
-    // The StarmapProvider should be available to all components within the game UI
-    // This test verifies that the context hierarchy is correct
     expect(screen.getByText(/Tramp Freighter Blues/i)).toBeInTheDocument();
   });
 
   it('should not provide StarmapProvider context during title screen', () => {
-    // Create a fresh game state manager that hasn't been initialized
     const freshGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
     render(
@@ -92,10 +87,8 @@ describe('Integration: App StarmapProvider Integration', () => {
       </GameProvider>
     );
 
-    // Should show title screen, which doesn't need StarmapProvider
     expect(screen.getByText(/Tramp Freighter Blues/i)).toBeInTheDocument();
 
-    // StarmapProvider should not be in the DOM yet
     expect(
       document.querySelector('.starmap-container')
     ).not.toBeInTheDocument();

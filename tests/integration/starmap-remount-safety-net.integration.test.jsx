@@ -12,7 +12,7 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
-// jsdom has no WebGL, so the renderer is a stub; the scene, camera and
+// jsdom has no WebGL, so the renderer is a stub; the scene, camera, and
 // sprites are real Three.js objects so selection state lands on them
 vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -192,9 +192,9 @@ describe('Star map remount safety net', () => {
     expect(secondOther.sprite.material).toBe(secondOtherMaterial);
   });
 
-  // The docked screen covers the map: drawing it would be wasted frames.
-  // The corner controls stay, because settings, achievements and the
-  // language choice live there and are not about the map.
+  // The docked screen covers the map: drawing it would be wasted frames. The
+  // corner controls stay, because settings, achievements, and the language
+  // choice live there and are not about the map.
   it('a hidden map is not shown and draws nothing, but keeps its corner controls', async () => {
     const game = createRealGame();
     const built = sceneFor([game.getPlayer().currentSystem]);

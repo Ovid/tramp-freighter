@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createRealGame, holdJump } from '../test-utils.js';
 
-// The UI gates star picks, but executeJump commits fuel, location and day
+// The UI gates star picks, but executeJump commits fuel, location, and day
 // before the animation starts, so it must refuse on its own.
 describe('executeJump while a jump animation plays', () => {
   it('refuses and commits nothing', async () => {

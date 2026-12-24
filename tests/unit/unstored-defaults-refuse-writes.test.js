@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
-// The manager getters hand back an unstored default for a record that does
-// not exist yet. A write to it would be lost without a sound, so it throws.
 describe('Unstored defaults refuse writes', () => {
   it('getNPCState for an unmet NPC refuses a write; ensureNPCState accepts it', () => {
     const game = createTestGame();

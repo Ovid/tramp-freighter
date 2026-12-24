@@ -17,9 +17,8 @@ const OPTIONS = Object.entries(LOCALES).map(([value, label]) => ({
 }));
 
 /**
- * Picks the game's language. A globe marks it rather than a word: a player
- * who can't read the current language still recognizes it, and flags would
- * name countries, not languages.
+ * A globe marks it rather than a word, so a player who can't read the current
+ * language still recognizes it. Flags would name countries, not languages.
  */
 export function LanguageSelect() {
   const locale = useLocale();

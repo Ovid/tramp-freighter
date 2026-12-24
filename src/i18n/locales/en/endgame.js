@@ -1,6 +1,6 @@
 /**
  * @fileoverview English messages for the endgame: Pavonis run, epilogue,
- * credits. Keys are permanent.
+ * and credits. Keys are permanent.
  */
 
 export default {

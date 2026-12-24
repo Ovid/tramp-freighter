@@ -17,10 +17,8 @@ const { getShortestPath } = getWormholeGraph(STAR_DATA, WORMHOLE_DATA);
 // The rules are about the words, so check them in English
 const NEWS_SNIPPETS = NEWS_SNIPPET_KEYS.map((key) => t(key));
 
-/**
- * Feature: news feed. The newsfeed is flavor only, so it must not leak the
- * endgame or point at characters.
- */
+// The newsfeed is flavor only, so it must not leak the endgame or point at
+// characters.
 describe('NEWS_SNIPPETS', () => {
   it('holds at least 30 distinct snippets', () => {
     expect(new Set(NEWS_SNIPPETS).size).toBe(NEWS_SNIPPETS.length);

@@ -101,7 +101,6 @@
   composes: condition-bar from '../../components/styles/condition-bar.module.css';
 }
 
-/* Named so each bar can be found; the colour comes from its condition */
 .hull-bar {
   composes: hull-bar from '../../components/styles/condition-bar.module.css';
 }
@@ -196,7 +195,6 @@
   border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
-/* Free Repair Section Styling */
 .free-repair-options {
   display: flex;
   flex-direction: column;
@@ -275,7 +273,6 @@
   border-color: rgba(var(--success-rgb), 0.3);
 }
 
-/* Free Repair Unavailable Section */
 .free-repair-unavailable {
   padding: 15px;
   background-color: rgba(255, 170, 0, 0.1);
@@ -345,7 +342,6 @@
   margin: 0;
 }
 
-/* Emergency Patch Section */
 .emergency-section .emergency-warning {
   color: var(--color-warning);
   font-size: var(--font-size-medium);
@@ -363,7 +359,6 @@
   color: var(--color-black) !important;
 }
 
-/* Cannibalize Section */
 .cannibalize-warning {
   color: var(--color-warning);
   font-size: var(--font-size-medium);
@@ -430,7 +425,7 @@
   color: var(--color-black) !important;
 }
 
-/* Mobile responsive adjustments */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .panel h2 {
     word-break: break-word;

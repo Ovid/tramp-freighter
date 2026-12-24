@@ -9,12 +9,6 @@ import { createRealGame } from '../test-utils.js';
 
 const SIRIUS_SYSTEM_ID = STAR_DATA.find((s) => starName(s.id) === 'Sirius').id;
 
-/**
- * Render test for the RESTRICTED badge in TradePanel.
- *
- * Verifies TradePanel actually renders (or omits) the badge based on
- * the current system's danger zone, not just that the constants are correct.
- */
 describe('TradePanel restricted badge rendering', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -25,7 +19,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — safe zone
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -33,7 +27,6 @@ describe('TradePanel restricted badge rendering', () => {
     const badges = screen.getAllByText('RESTRICTED');
     expect(badges.length).toBeGreaterThan(0);
 
-    // The badge should have an aria-label containing the tooltip
     expect(badges[0].getAttribute('aria-label')).toContain('Restricted');
   });
 
@@ -41,12 +34,11 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — safe zone, medicine is NOT restricted
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
 
-    // Only electronics should be restricted in safe zone, not medicine
     const badges = screen.getAllByText('RESTRICTED');
     const badgeParents = badges.map((b) => b.closest('.good-item'));
     const restrictedGoodNames = badgeParents.map(
@@ -60,7 +52,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // Sirius — contested zone
+    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -78,7 +70,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — core system
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -96,7 +88,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // Sirius — not a core system
+    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // not a core system
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });

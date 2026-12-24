@@ -23,17 +23,14 @@ import { registerPersistenceLifecycle } from './persistence-lifecycle';
 import '@css/base.css';
 
 /**
- * Initialize GameCoordinator with either saved game or new game.
+ * The saved game, or a new one if there is no save or it can't be loaded.
  *
- * React Migration Spec: Requirements 32.1, 32.2, 32.3, 32.4, 32.5
- *
- * @returns {GameCoordinator} Initialized game coordinator
+ * @returns {GameCoordinator}
  * @throws {Error} If initialization fails
  */
 function initializeGame() {
   const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
-  // Try to load saved game through the manager's canonical restore path
   const loaded = game.loadGame();
 
   if (loaded) {
@@ -51,13 +48,7 @@ function initializeGame() {
   return game;
 }
 
-/**
- * Render error UI when initialization fails.
- *
- * React Migration Spec: Requirements 23.5, 32.5, 36.4
- *
- * @param {unknown} error - The value initialization threw
- */
+/** @param {unknown} error - The value initialization threw */
 function renderErrorUI(error) {
   console.error('Failed to initialize game:', error);
 
@@ -66,19 +57,11 @@ function renderErrorUI(error) {
   ).render(<BootFailure error={error} />);
 }
 
-/**
- * Initialize the application.
- * Detects dev mode and loads the player's language, then initializes
- * GameCoordinator, then renders the app.
- *
- * React Migration Spec: Requirements 45.1, 45.2, 45.3
- */
 async function initializeApp() {
-  // Both before rendering: React evaluates App with DEV_MODE set, and the
-  // first screen, the failure screen included, is in the player's language
+  // Both before rendering: App gets the dev flag once, as a prop, and the first
+  // screen, the failure screen included, is in the player's language
   const [isDevMode] = await Promise.all([initDevMode(), initLocale()]);
 
-  // Initialize GameCoordinator
   let game;
   try {
     game = initializeGame();
@@ -89,8 +72,6 @@ async function initializeApp() {
     return;
   }
 
-  // Render application
-  // Pass devMode as a prop to ensure React knows about it
   ReactDOM.createRoot(
     /** @type {HTMLElement} */ (document.getElementById('root'))
   ).render(
@@ -104,5 +85,4 @@ async function initializeApp() {
   );
 }
 
-// Start the application
 initializeApp();

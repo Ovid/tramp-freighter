@@ -44,7 +44,7 @@ describe('docked screen and its map: nothing covers anything', () => {
     );
   });
 
-  // A phone on its side is this wide
+  // A small phone on its side is this wide
   it('the tutorial has the width of the stacked layout', () => {
     expect(
       rule(
@@ -63,7 +63,8 @@ describe('docked screen and its map: nothing covers anything', () => {
     ).toMatch(/z-index:\s*var\(--z-hud-collapsed\)/);
   });
 
-  // Open settings raise the buttons, by a rule that beats the one above
+  // Open settings raise the buttons, by a rule that beats the plain
+  // .over-station one
   it('and stay under it with the settings menu open', () => {
     expect(
       rule(

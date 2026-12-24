@@ -36,15 +36,14 @@ export function MissionCompleteNotifier() {
   const game = useGame();
   const t = useT();
   const notificationCtx = useNotificationContext();
-  // Re-render trigger only — game.getCompletableMissions() returns the derived view
+  // Only its identity is used: every MISSIONS_CHANGED brings a new reference
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState(
     /** @type {ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getCompletableMissions']>} */ ([])
   );
   const [currentIndex, setCurrentIndex] = useState(0);
-  // Re-read the completable set once per MISSIONS_CHANGED (a new missions
-  // reference). Done during render rather than in an effect, so the modal
-  // never shows a stale mission for a frame.
+  // The completable set is re-read during render rather than in an effect, so
+  // the modal never shows a stale mission for a frame
   const [seenMissions, setSeenMissions] = useState(
     /** @type {import('@game/state/game-state').MissionState | typeof NOT_SEEN} */ (
       NOT_SEEN
@@ -56,8 +55,8 @@ export function MissionCompleteNotifier() {
     const ids = found.map((m) => m.id).join(',');
     setSeenMissions(missions);
     setCompletable(found);
-    // Only restart at the first mission when the set itself changed; our own
-    // completeMission call also fires MISSIONS_CHANGED
+    // MISSIONS_CHANGED can leave the set as it was, and a restart then would
+    // bring back a job whose claim was refused
     if (ids !== seenIds) {
       setSeenIds(ids);
       setCurrentIndex(0);
@@ -66,8 +65,8 @@ export function MissionCompleteNotifier() {
 
   const current = completable[currentIndex];
   const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
-  // Runs after the Modal's focus trap has focused Collect. An Enter
-  // repeating from Dock, or held on Collect, would pay a job unread.
+  // Runs after the Modal's focus trap has focused Collect, where a held Enter
+  // would pay the next job unread
   const currentId = current?.id;
   useEffect(() => {
     if (currentId !== undefined) titleRef.current?.focus();

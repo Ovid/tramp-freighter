@@ -5,8 +5,8 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { MARK_DIRTY_DEBOUNCE_MS } from '../../src/game/save-format.js';
 
 // Pins what a later session sees, whichever lifecycle event triggers the
-// flush and however the save is keyed. main.jsx boots the whole app on
-// import, so the unload wiring is pinned at flushSave, which it calls.
+// flush and however the save is keyed. The events themselves are tested in
+// persistence-lifecycle.test.jsx.
 describe('Persistence lifecycle safety net', () => {
   let storage;
 

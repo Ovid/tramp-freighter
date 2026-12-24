@@ -16,17 +16,12 @@ describe('EconomicEventsSystem', () => {
     vi.restoreAllMocks();
   });
 
-  /**
-   * Helper to build a minimal gameState for updateEvents.
-   */
   function makeGameState(day, activeEvents = []) {
     return {
       player: { daysElapsed: day },
       world: { activeEvents },
     };
   }
-
-  // ─── System Eligibility ────────────────────────────────────────────
 
   describe('isSystemEligible', () => {
     it('returns false for null system', () => {
@@ -113,8 +108,6 @@ describe('EconomicEventsSystem', () => {
       );
     });
   });
-
-  // ─── Event Creation ────────────────────────────────────────────────
 
   describe('createEvent', () => {
     it('creates event with correct structure', () => {
@@ -204,8 +197,6 @@ describe('EconomicEventsSystem', () => {
     });
   });
 
-  // ─── Event Expiry ──────────────────────────────────────────────────
-
   describe('removeExpiredEvents', () => {
     it('returns empty array for non-array input', () => {
       expect(EconomicEventsSystem.removeExpiredEvents(null, 100)).toEqual([]);
@@ -270,8 +261,6 @@ describe('EconomicEventsSystem', () => {
     });
   });
 
-  // ─── Active Event Lookup ───────────────────────────────────────────
-
   describe('getActiveEventForSystem', () => {
     it('returns null for non-array input', () => {
       expect(EconomicEventsSystem.getActiveEventForSystem(0, null)).toBeNull();
@@ -315,8 +304,6 @@ describe('EconomicEventsSystem', () => {
       expect(EconomicEventsSystem.getActiveEventForSystem(0, [])).toBeNull();
     });
   });
-
-  // ─── Event Triggering ─────────────────────────────────────────────
 
   describe('updateEvents - basic behavior', () => {
     it('returns empty array for null gameState', () => {
@@ -412,18 +399,15 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('skips ineligible systems', () => {
-      // G-class system is not eligible for mining_strike
-      // Non-core system is not eligible for festival
+      // A G-class system outside the core can only get events that target any system
       const starData = [{ id: 50, type: 'G2V' }];
       const state = makeGameState(10);
-      // Run once - even if events trigger, they should only be for 'any' type events
       const result = EconomicEventsSystem.updateEvents(
         state,
         starData,
         WORMHOLE_DATA
       );
       for (const event of result) {
-        // System 50 G-class can only get 'any' target events
         const eventDef = EconomicEventsSystem.EVENT_TYPES[event.type];
         expect(['any'].includes(eventDef.targetSystems)).toBe(true);
       }
@@ -452,8 +436,7 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - triggering new events', () => {
     it('triggers a mining_strike event on an eligible mining system', () => {
-      // Pre-computed: seed "event_mining_strike_15_1" produces roll 0.040475 < 0.05
-      // System 15 must have a mining spectral class (M, L, or T)
+      // On day 1 this system's seeded mining_strike roll is under its chance
       const starData = [{ id: 15, type: 'M3V' }];
       const state = makeGameState(1);
 
@@ -471,7 +454,7 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('does not trigger mining_strike on a non-mining system even with low roll', () => {
-      // System 15 with G2V is not a mining system, so mining_strike should not fire
+      // The id and day of a roll that triggers, so only the star's class stops it
       const starData = [{ id: 15, type: 'G2V' }];
       const state = makeGameState(1);
 
@@ -486,9 +469,8 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('triggers a medical_emergency event on an eligible system', () => {
-      // Pre-computed: seed "event_medical_emergency_56_5" produces roll 0.011073 < 0.03
-      // medical_emergency targets 'any', so any system type works.
-      // Events only start on wormhole-connected systems, so the id must have lanes.
+      // On day 5 this system's seeded medical_emergency roll is under its chance.
+      // Events start only on wormhole-connected systems, so the id must have lanes.
       const starData = [{ id: 56, type: 'G2V' }];
       const state = makeGameState(5);
 
@@ -505,11 +487,7 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('triggers a festival event on a core system', () => {
-      // Pre-computed rolls for system 0 (SOL), day 4:
-      //   mining_strike: 0.345 (no trigger, also ineligible - G2V not mining)
-      //   medical_emergency: 0.675 (no trigger)
-      //   festival: 0.005007 < 0.04 (triggers!)
-      // So only festival fires on this system/day combination.
+      // On day 4 only the festival's seeded roll for Sol is under its chance
       const starData = [{ id: SOL_SYSTEM_ID, type: 'G2V' }];
       const state = makeGameState(4);
 
@@ -545,8 +523,7 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('does not trigger festival on non-core system regardless of roll', () => {
-      // Festival targets 'core' only (SOL_SYSTEM_ID=0, ALPHA_CENTAURI_SYSTEM_ID=1)
-      // System 13 day 2 has roll=0.035065 < 0.04 for festival, but system 13 is not core
+      // System 13 rolls under the festival's chance on day 2, but is not core
       const starData = [{ id: 13, type: 'G2V' }];
       const state = makeGameState(2);
 
@@ -563,9 +540,8 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - break behavior (one event per type per update)', () => {
     it('only triggers one mining_strike even when multiple mining systems qualify', () => {
-      // Day 2: both system 15 and system 30 would roll below 0.05 for mining_strike
-      // Pre-computed: system 15 day 2 roll=0.000604, system 30 day 2 roll=0.011934
-      // Both are mining systems, but the break should stop after the first one triggers.
+      // XXX: on day 2 both ids roll under mining_strike's chance, but system 30
+      // has no lanes, so it never qualifies. System 94 has lanes and rolls under.
       const starData = [
         { id: 15, type: 'M3V' },
         { id: 30, type: 'M4V' },
@@ -579,14 +555,12 @@ describe('EconomicEventsSystem', () => {
       );
 
       const miningStrikes = result.filter((e) => e.type === 'mining_strike');
-      // The break ensures at most one mining_strike per updateEvents call
       expect(miningStrikes).toHaveLength(1);
-      // First eligible system in iteration order wins
+      // The first eligible system in iteration order wins
       expect(miningStrikes[0].systemId).toBe(15);
     });
 
     it('can trigger different event types on different systems in same update', () => {
-      // Multiple systems can each get different event types in the same update
       const starData = [
         { id: 0, type: 'G2V' },
         { id: 15, type: 'M3V' },
@@ -599,7 +573,6 @@ describe('EconomicEventsSystem', () => {
         WORMHOLE_DATA
       );
 
-      // mining_strike should trigger on system 15 (M-class, eligible)
       const miningStrike = result.find((e) => e.type === 'mining_strike');
       expect(miningStrike).toBeDefined();
       expect(miningStrike.systemId).toBe(15);
@@ -608,8 +581,7 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - system with existing event skip behavior', () => {
     it('skips system with existing event even if roll would trigger', () => {
-      // System 15 day 1 would trigger mining_strike, but if it already
-      // has an active event, it should be skipped
+      // System 15 rolls a mining_strike on day 1
       const starData = [{ id: 15, type: 'M3V' }];
       const existingEvent = {
         id: 'existing_15',
@@ -625,15 +597,12 @@ describe('EconomicEventsSystem', () => {
         WORMHOLE_DATA
       );
 
-      // Should only have the existing event, no new mining_strike
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('existing_15');
     });
 
     it('triggers event on second system when first system already has event', () => {
-      // Day 2: systems 15 (roll 0.000604) and 94 (roll 0.049700) both would
-      // trigger mining_strike (chance 0.05). Both are wormhole-connected.
-      // If system 15 already has an event, system 94 should get the mining_strike
+      // On day 2 both systems roll under mining_strike's chance, and both have lanes
       const starData = [
         { id: 15, type: 'M3V' },
         { id: 94, type: 'M4V' },
@@ -657,8 +626,6 @@ describe('EconomicEventsSystem', () => {
       expect(miningStrikes[0].systemId).toBe(94);
     });
   });
-
-  // ─── Event Lifecycle ──────────────────────────────────────────────
 
   describe('updateEvents - deterministic behavior', () => {
     it('produces identical results for same inputs across multiple calls', () => {
@@ -701,8 +668,7 @@ describe('EconomicEventsSystem', () => {
         WORMHOLE_DATA
       );
 
-      // Different days will likely produce different event sets
-      // At minimum the IDs should differ since day is part of the ID
+      // An event's id includes its day
       const ids1 = result1.map((e) => e.id).sort();
       const ids2 = result2.map((e) => e.id).sort();
       expect(ids1).not.toEqual(ids2);
@@ -716,9 +682,9 @@ describe('EconomicEventsSystem', () => {
         id: 'old_event',
         type: 'festival',
         systemId: 99,
-        endDay: 0, // Expired on day 0
+        endDay: 0,
       };
-      // Day 1, system 15 triggers mining_strike
+      // System 15 rolls a mining_strike on day 1
       const state = makeGameState(1, [expiredEvent]);
 
       const result = EconomicEventsSystem.updateEvents(
@@ -727,9 +693,7 @@ describe('EconomicEventsSystem', () => {
         WORMHOLE_DATA
       );
 
-      // Expired event should be gone
       expect(result.find((e) => e.id === 'old_event')).toBeUndefined();
-      // New mining_strike should be present
       const miningStrike = result.find((e) => e.type === 'mining_strike');
       expect(miningStrike).toBeDefined();
       expect(miningStrike.systemId).toBe(15);
@@ -751,13 +715,9 @@ describe('EconomicEventsSystem', () => {
         WORMHOLE_DATA
       );
 
-      // Old event gone
       expect(result.find((e) => e.id === 'old_event')).toBeUndefined();
-      // System 0 is now eligible for new events since the old one expired
     });
   });
-
-  // ─── EVENT_TYPES Constant ─────────────────────────────────────────
 
   describe('EVENT_TYPES constant', () => {
     it('has all expected event types', () => {

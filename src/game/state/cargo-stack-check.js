@@ -1,26 +1,21 @@
 /**
- * @fileoverview Checks one cargo stack against what the loader accepts. Both
- * loading and the code that writes a hold use it.
+ * @fileoverview The rule a saved cargo stack must meet, shared by the loader and
+ * by every write to the ship's holds. Writes to an NPC's storage are not checked.
  */
 
 import { keyOf } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
-/**
- * The rule a saved cargo stack must meet, shared by the loader and by every
- * cargo write. Reasons are English, for the log and bug reports.
- */
+/** @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack */
 
 /**
- * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
- */
-
-/**
- * Name what is wrong with one saved cargo stack, wherever it is held.
+ * Returns what is wrong with one saved cargo stack, or null if it is valid.
+ * The reason is in English, for the log and bug reports. A valid stack may
+ * still use the older purchase* names, which loading renames after this check.
  *
- * @param {unknown} value - The stack as saved
- * @param {string} at - Its path in the save, for the reason
- * @returns {string|null} What is wrong, or null if the stack is valid
+ * @param {unknown} value
+ * @param {string} at - The stack's path in the save, for the reason
+ * @returns {string|null}
  */
 export function findStackProblem(value, at) {
   if (typeof value !== 'object' || value === null) {
@@ -39,7 +34,6 @@ export function findStackProblem(value, at) {
     return `${at}.qty is not a whole number of units`;
   }
 
-  // Accept both old and new field names for price
   const hasPrice =
     Number.isFinite(stack.buyPrice) || Number.isFinite(stack.purchasePrice);
   if (!hasPrice) return `${at} has no numeric buyPrice`;
@@ -49,8 +43,7 @@ export function findStackProblem(value, at) {
     return `${at}.buyPrice is not a number`;
   }
 
-  // Purchase metadata is optional - will be initialized if missing
-  // Accept both old and new field names
+  // Loading fills in purchase metadata that is missing
   if (stack.buySystem !== undefined && !Number.isFinite(stack.buySystem)) {
     return `${at}.buySystem is not a number`;
   }
@@ -85,10 +78,10 @@ export function findStackProblem(value, at) {
 export function refuseUnloadableStacks(hold, holdName) {
   hold.forEach((stack, i) => {
     const at = `${holdName}[${i}]`;
-    // The loader also accepts the old purchasePrice name because it renames
-    // it; a write skips that rename, and screens read buyPrice
     const problem = findStackProblem(stack, at);
     if (problem) throw new Error(`Refused cargo write: ${problem}`);
+    // findStackProblem accepts the old purchasePrice name, but a write skips
+    // the loader's rename and screens read buyPrice
     if (!Number.isFinite(stack.buyPrice)) {
       throw new Error(`Refused cargo write: ${at} has no numeric buyPrice`);
     }

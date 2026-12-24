@@ -1,13 +1,11 @@
 /**
  * @fileoverview Region membership by primary star id (companions follow their
- * primary).
+ * primary). The lists are edited by hand; the names beside the ids are only a
+ * reading aid.
  *
- * Star names are in the comments; the catalog is the source of truth.
- * Generated once by the spec's B' rule; these lists are now the source of
- * truth. A star with no lane path to Sol is in no list: a region describes
- * trade, and the player can never trade there. Delta Pavonis is the exception:
- * the endgame takes the player to it, and Yumi Tanaka says it is the Outer
- * Reach.
+ * A star with no lane path to Sol is in no list: a region describes trade, and
+ * the player can never trade there. Delta Pavonis is the exception: the endgame
+ * takes the player to it, and Yumi Tanaka says it is the Outer Reach.
  */
 
 /** @type {readonly import('@game/state/game-state').RegionId[]} */
@@ -52,8 +50,8 @@ export const REGION_MEMBERS = Object.freeze({
   eridani_federation: Object.freeze([
     9, // L 726-8
     13, // Epsilon Eridani
-    // Ties with Sol on jumps, but links only to Eridani stars (9, 48), so it
-    // would be cut off from Sol if it sat there.
+    // Ties with Sol on jumps, but links only to Eridani stars, so it would be
+    // cut off from Sol if it sat there.
     14, // Lacaille 9352
     31, // Tau Ceti
     33, // L 725-32

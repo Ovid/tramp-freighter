@@ -9,12 +9,10 @@ import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
 /**
- * Write game state to localStorage now, stamping meta.timestamp.
+ * Writes `state` to localStorage at once, stamping meta.timestamp on the
+ * written copy only. Managers call markDirty() instead, which debounces.
  *
- * Does not mutate the input. Callers own scheduling: managers call
- * markDirty(), which debounces before writing through here.
- *
- * @param {import('@game/state/game-state').GameState|null} state - Complete game state to save
+ * @param {import('@game/state/game-state').GameState|null} state
  * @returns {{success: true} | {success: false, error?: unknown}}
  */
 export function saveGame(state) {
@@ -45,16 +43,13 @@ export function saveGame(state) {
 }
 
 /**
- * Load game state from localStorage
+ * Returns the stored save parsed, but not validated or migrated, or null when
+ * there is none or it can't be read.
  *
- * Returns the raw loaded state without validation or migration.
- * Validation and migration should be handled by the caller.
- *
- * @returns {import("@game/state/game-state").RawSave|null} Parsed but unvalidated save, or null if no save exists or load fails
+ * @returns {import("@game/state/game-state").RawSave|null}
  */
 export function loadGame() {
   try {
-    // Retrieve save data from localStorage
     const saveData = localStorage.getItem(SAVE_KEY);
 
     if (!saveData) {
@@ -74,9 +69,10 @@ export function loadGame() {
 }
 
 /**
- * Check if saved game exists in localStorage
+ * Returns whether a save is stored, even one loadGame can't parse, or false if
+ * storage can't be read.
  *
- * @returns {boolean} True if save data exists
+ * @returns {boolean}
  */
 export function hasSavedGame() {
   try {
@@ -89,8 +85,9 @@ export function hasSavedGame() {
 }
 
 /**
- * Copy the save, exactly as stored, to the rejected-save key. A failed copy
- * (storage full) is logged, and the load error is still reported.
+ * Copies the save, exactly as stored, to the rejected-save key. A failed copy
+ * (storage full) is logged, not thrown, so the load error is still reported,
+ * and deletes any older copy.
  */
 export function keepRejectedSave() {
   try {
@@ -119,7 +116,7 @@ export function readRejectedSave() {
   }
 }
 
-/** Delete the kept copy of a refused save, once the player no longer wants it */
+/** Never throws: a failed delete is logged. */
 export function discardRejectedSave() {
   try {
     localStorage.removeItem(REJECTED_SAVE_KEY);

@@ -271,12 +271,10 @@ describe('EventEngineManager', () => {
         content: {},
       });
 
-      // System 4 not visited yet
       expect(engine.checkEvents('dock', { system: 4 })).toEqual(
         expect.objectContaining({ id: 'first_visit_event' })
       );
 
-      // Mark as visited
       mockGSM._state.world.visitedSystems.push(4);
       expect(engine.checkEvents('dock', { system: 4 })).toBeNull();
     });
@@ -293,11 +291,9 @@ describe('EventEngineManager', () => {
         content: {},
       });
 
-      // rng = 0.05 < 0.1 → should fire
       expect(engine.checkEvents('dock', { system: 0 }, 0.05)).toEqual(
         expect.objectContaining({ id: 'rare_event' })
       );
-      // rng = 0.5 > 0.1 → should not fire
       expect(engine.checkEvents('dock', { system: 0 }, 0.5)).toBeNull();
     });
 
@@ -314,11 +310,9 @@ describe('EventEngineManager', () => {
       });
 
       const context = { system: 4, chances: { pirate_chance: 0.3 } };
-      // rng = 0.1 < 0.3 → fire
       expect(engine.checkEvents('jump', context, 0.1)).toEqual(
         expect.objectContaining({ id: 'dynamic_event' })
       );
-      // rng = 0.5 > 0.3 → skip
       expect(engine.checkEvents('jump', context, 0.5)).toBeNull();
     });
   });
@@ -376,7 +370,6 @@ describe('EventEngineManager', () => {
 
   describe('per-event RNG independence', () => {
     it('should allow lower-priority event to fire when higher-priority fails its own roll', () => {
-      // Pirate: priority 100, chance 0.15
       engine.registerEvent({
         id: 'pirate',
         type: 'jump',
@@ -388,7 +381,6 @@ describe('EventEngineManager', () => {
         encounter: { generator: 'pirate' },
       });
 
-      // Inspection: priority 80, chance 0.10
       engine.registerEvent({
         id: 'inspection',
         type: 'jump',
@@ -405,7 +397,7 @@ describe('EventEngineManager', () => {
         chances: { pirate_chance: 0.15, inspection_chance: 0.1 },
       };
 
-      // Provide per-event rolls: pirate gets 0.9 (fails), inspection gets 0.05 (passes)
+      // The pirate's roll fails and the inspection's passes
       const rolls = [0.9, 0.05];
       let rollIndex = 0;
       const rngFn = () => rolls[rollIndex++];
@@ -437,7 +429,7 @@ describe('EventEngineManager', () => {
         content: {},
       });
 
-      // high_pri rolls 0.8 (fails), low_pri rolls 0.2 (passes)
+      // high_pri's roll fails and low_pri's passes
       const rolls = [0.8, 0.2];
       let rollIndex = 0;
       const rngFn = () => rolls[rollIndex++];
@@ -488,12 +480,9 @@ describe('EventEngineManager', () => {
       engine.registerEvents(events);
       engine.registerEvents(events);
 
-      // Without clearing, two copies exist
-      // After clearing + re-registering, only one copy should exist
       engine.clearEvents();
       engine.registerEvents(events);
 
-      // Verify exactly one event registered
       const result = engine.checkEvents('dock', { system: 0 });
       expect(result).toEqual(expect.objectContaining({ id: 'e1' }));
     });

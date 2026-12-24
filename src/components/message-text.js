@@ -35,7 +35,8 @@ const isKeyed = (value) =>
 /**
  * The text of a stored message in the active language. A refusal is drawn
  * from its key, so it follows a language switch; one without a key falls
- * back to its text.
+ * back to its text. A param that is itself a refusal or a keyed message is
+ * translated too.
  *
  * @param {Translator} t - From useT(), so the caller re-renders on a switch
  * @param {StoredMessage} message

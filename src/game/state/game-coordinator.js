@@ -60,24 +60,17 @@ import { checkSave } from './save-structure.js';
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
 /**
- * GameCoordinator - Full game state coordination with event-driven reactivity
+ * Each manager receives a capabilities object built here, never the coordinator
+ * itself, so it reaches only the state and operations it is given. A method that
+ * only passes its call on is documented on its manager.
  *
- * This class is the composition root that owns all domain managers and provides
- * the unified API for game state management. Each manager receives a
- * capabilities object built here (typed by the `*Capabilities` typedef in the
- * manager's own file), never the coordinator itself, so it reaches only the
- * state and operations it is given.
- *
- * DOCUMENTATION: Method documentation is maintained in the individual manager classes
- * to avoid duplication. See the respective manager files for detailed parameter and
- * return value documentation.
- *
- * Responsibilities:
- * - Initialize new game with default values
- * - Maintain single source of truth for game state
- * - Provide unified API through delegation to specialized managers
- * - Emit events on state mutations for UI reactivity
- * - Support multiple subscribers per event type
+ * Two checks are made here, not in the managers. While the ship is not docked,
+ * station actions and their validators are refused, startDialogue throws, and a
+ * few reads, such as getMaxRefuel, come back as 0, null, or []. Other reads, such
+ * as price quotes and getNPCsHere, are not checked, nor are quest steps,
+ * emergency repairs, and a job board refresh. Methods that call requireDevBuild,
+ * such as setCredits, throw outside a development build; other writes, such as
+ * updateCargo and updateTime, do not, because the game's own code calls them.
  */
 export class GameCoordinator {
   /**
@@ -96,21 +89,21 @@ export class GameCoordinator {
     this.jumpAnimator = null;
     this.jumping = false;
 
-    // Initialize with null state (will be set by initNewGame or loadGame)
     /** @type {import('@game/state/game-state').GameState|null} */
     this.state = null;
 
     // Managers that read the whole state get this view, never the root, so a
     // write must go through the slice's owner, which emits and marks dirty.
     const readState = () => readOnlyView(this.state);
-    // For managers that only run during a game: no state there is a bug
+    // For reads made only during a game, where a missing state is a bug
     const requireView = () => readOnlyView(this.requireState());
     // The writable root, only for building a manager's own fields
     const root = () => this.requireState();
 
     this.lastUnexpectedErrorAt = -Infinity;
 
-    // Initialize managers
+    // Capabilities are arrows that look their manager up when called, because
+    // many are built later than the manager that uses them
     this.eventSystemManager = new EventSystemManager({
       onSubscriberError: () => this.reportUnexpectedError(),
     });
@@ -201,7 +194,6 @@ export class GameCoordinator {
           pendingArrival: 'player.pendingArrival',
           docked: 'player.docked',
         }),
-      // DangerManager is built later; the arrow reads it only once called
       hasOpenEncounter: () => this.dangerManager.getOpenEncounter() !== null,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getBestServiceDiscount: (serviceType) =>
@@ -356,10 +348,7 @@ export class GameCoordinator {
         this.tradingManager.recalculatePricesForKnownSystems(),
       checkLoanDefaults: () => this.npcManager.checkLoanDefaults(),
       checkMissionDeadlines: () => this.missionManager.checkMissionDeadlines(),
-      processDebtTick: () => {
-        this.debtManager.applyInterest();
-        return this.debtManager.checkCheckpoint();
-      },
+      processDebtTick: () => this.debtManager.processTick(),
       announceActiveEvents: () => this.eventsManager.announceActiveEvents(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
@@ -403,7 +392,6 @@ export class GameCoordinator {
       setOpenEncounter: (value) => {
         this.requireState().world.openEncounter = value;
       },
-      // The resolver managers are built later; each arrow reads them when called
       resolveCombatChoice: (encounter, choice, phase) =>
         this.combatManager.resolveCombatChoice(encounter, choice, phase),
       resolveNegotiation: (encounter, choice) =>
@@ -536,7 +524,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
-      // OutcomeManager is built later; the arrow reads it only once called
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
     });
     this.questManager = new QuestManager({
@@ -591,9 +578,9 @@ export class GameCoordinator {
       startEncounter: (data) => this.startEncounter(data),
       subscribe: this.subscribe.bind(this),
     });
-    // Routed through the facade, not the managers, so an outcome goes through
-    // the same entry points as every other caller. The raw fuel, credit and
-    // debt setters are the exception: the facade's copies are dev-build only.
+    // Writes go through the facade, not the managers, so an outcome uses the same
+    // entry points as every other caller. The raw fuel, credit, and debt setters
+    // are the exception: the facade's copies are dev-build only.
     this.outcomeManager = new OutcomeManager({
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
@@ -609,7 +596,8 @@ export class GameCoordinator {
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
       updateTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
-      failMissionById: (...args) => this.failMissionById(...args),
+      failKidnappedPassengerJob: (...args) =>
+        this.failKidnappedPassengerJob(...args),
       resolveColeFavor: (choice) => this.resolveColeFavor(choice),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
@@ -666,15 +654,13 @@ export class GameCoordinator {
       subscribe: this.subscribe.bind(this),
     });
 
-    // Every manager exists now, so capabilities may run. Quest docking work
-    // subscribes first, as it did when it subscribed during construction.
     this.questManager.start();
     this.encounterTriggerManager.start();
     this.tutorialManager.start();
   }
 
   /**
-   * Set the animation each jump waits for, or null when no star map can play
+   * Sets the animation each jump waits for, or null when no star map can play
    * one.
    *
    * @param {import('@game/state/game-state').JumpAnimator|null} animator
@@ -684,18 +670,14 @@ export class GameCoordinator {
   }
 
   /**
-   * Whether a jump is still playing out. The player's input waits for it, and
-   * a second jump is refused until it ends.
+   * Returns whether a jump is still playing out. The player's input waits for
+   * it, and a second jump is refused until it ends.
    *
    * @returns {boolean}
    */
   isJumping() {
     return this.jumping;
   }
-
-  // ========================================================================
-  // SHIP CONFIGURATION
-  // ========================================================================
 
   /** @type {ShipManager['assignShipQuirks']} */
   assignShipQuirks(rng) {
@@ -747,16 +729,12 @@ export class GameCoordinator {
     return this.shipManager.addToCargoArray(cargoArray, sourceStack, qty);
   }
 
-  // ========================================================================
-  // GAME LIFECYCLE
-  // ========================================================================
-
   /**
-   * Initialize a new game with default values
-   * Uses InitializationManager for state creation but maintains control over state assignment
+   * Returns a new game's state, having replaced any game in progress with it and
+   * emitted every state event.
    *
-   * @param {string} [gameSeed]
-   * @returns {GameState} Complete initial game state
+   * @param {string} [gameSeed] - Defaults to the wall clock, so games differ
+   * @returns {GameState}
    */
   initNewGame(gameSeed = now().toString()) {
     this.saveLoadManager.clearLoadRepairs();
@@ -777,26 +755,25 @@ export class GameCoordinator {
   }
 
   /**
-   * Restore game state from raw save data
+   * Returns the state restored from a save, with what had to be reset, or why
+   * the save was refused, with nothing changed. If installing the state throws,
+   * the previous game is put back before the error goes on.
    *
-   * Single canonical path for state restoration. Validates, migrates,
-   * adds defaults, assigns state, registers event engine, and emits
-   * UI events.
-   *
-   * @param {import("@game/state/game-state").RawSave} rawState - Raw state data (e.g., from localStorage parse)
+   * @param {import("@game/state/game-state").RawSave} rawState - Migrated in
+   *   place
    * @returns {{success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}}
    */
   restoreState(rawState) {
     const unreadable = findUnreadableSave(rawState);
     if (unreadable !== null) return { success: false, reason: unreadable };
 
-    // The checks above confirmed meta.version, which is all migration reads
+    // findUnreadableSave confirmed meta.version, which is all the type adds
     const migratedState = this._applyMigrations(
       /** @type {import('@game/state/game-state').VersionedSave} */ (rawState)
     );
 
-    // NaN credits persist as null (issue #57). The true balance is
-    // unrecoverable, but resetting it beats rejecting the whole save.
+    // NaN credits persist as null. The true balance is unrecoverable, but
+    // resetting it beats rejecting the whole save.
     /** @type {Set<import('@game/state/game-state').LoadRepair>} */
     const repairs = new Set();
     if (migratedState.player && migratedState.player.credits === null) {
@@ -805,8 +782,8 @@ export class GameCoordinator {
       repairs.add('credits');
     }
 
-    // The same NaN sale added NaN to the lifetime counters, persisted as null
-    // Any key, not only the known ones: the NaN reached whatever was saved
+    // The sale that made credits NaN did the same to the lifetime counters; any
+    // key is checked, as it reached whatever was saved
     const stats = /** @type {Record<string, unknown>|undefined} */ (
       migratedState.stats
     );
@@ -829,16 +806,19 @@ export class GameCoordinator {
       repairs
     );
 
-    // The steps below need this.state installed, so a throw must put the
-    // previous state back rather than leave a half-restored coordinator.
+    // Registering and emitting read this.state, so it is installed before them
     const previousState = this.state;
     this.state = restoredState;
     // Emits run gameplay subscribers (the time-based encounter trigger), so
-    // they go last: a throw before them leaves nothing to undo or re-emit.
+    // they go last: a throw before them leaves nothing to re-emit.
     let emitted = false;
 
     try {
       this._registerEventEngine();
+
+      // The daily tick would come too late: the player can borrow before a day
+      // passes
+      this.debtManager.repairStalePeriods();
 
       emitted = true;
       this._emitAllStateEvents(restoredState);
@@ -856,20 +836,15 @@ export class GameCoordinator {
   }
 
   /**
-   * Apply version migration chain to raw state
-   * @param {import("@game/state/game-state").VersionedSave} state - State to migrate
-   * @returns {import("@game/state/game-state").VersionedSave} Migrated state
+   * @param {import("@game/state/game-state").VersionedSave} state
+   * @returns {import("@game/state/game-state").VersionedSave}
    * @private
    */
   _applyMigrations(state) {
     return applyMigrations(state, this.starData);
   }
 
-  /**
-   * Register narrative events, danger events, and quests with the event engine.
-   * Shared by initNewGame() and restoreState().
-   * @private
-   */
+  /** @private */
   _registerEventEngine() {
     this.eventEngineManager.clearEvents();
     this.eventEngineManager.registerEvents(NARRATIVE_EVENTS);
@@ -878,18 +853,16 @@ export class GameCoordinator {
   }
 
   /**
-   * Emit every EVENT_STATE_MAP event with its current value, so the UI
-   * matches a newly installed state. Shared by initNewGame() and
-   * restoreState().
-   *
-   * Payloads are deep copies, so no subscriber holds live state. JSON, not
-   * structuredClone, which can't copy a read-only view's Proxy.
-   * @param {GameState} state - Complete game state
+   * Emits every EVENT_STATE_MAP event with its value in `state`, so the UI
+   * matches a newly installed one. Payloads are deep copies, so no subscriber
+   * holds live state.
+   * @param {GameState} state
    * @private
    */
   _emitAllStateEvents(state) {
     for (const [name, extract] of Object.entries(EVENT_STATE_MAP)) {
       const value = extract(state);
+      // JSON, not structuredClone, which can't copy a read-only view's Proxy
       this.emit(
         name,
         value !== null && typeof value === 'object'
@@ -898,10 +871,6 @@ export class GameCoordinator {
       );
     }
   }
-
-  // ========================================================================
-  // EVENT SYSTEM
-  // ========================================================================
 
   /** @type {EventSystemManager['subscribe']} */
   subscribe(eventType, callback) {
@@ -943,10 +912,6 @@ export class GameCoordinator {
     this.lastUnexpectedErrorAt = at;
     this.emit(EVENT_NAMES.UNEXPECTED_ERROR);
   }
-
-  // ========================================================================
-  // STATE QUERIES
-  // ========================================================================
 
   /**
    * Returns the whole game state as a read-only view; any write through it
@@ -993,10 +958,6 @@ export class GameCoordinator {
     return readOnlyView(this.tradingManager.getCurrentSystemPrices());
   }
 
-  // ========================================================================
-  // STATE MUTATIONS
-  // ========================================================================
-
   /** @type {StateManager['updateCredits']} */
   updateCredits(newCredits) {
     requireDevBuild('updateCredits');
@@ -1026,9 +987,10 @@ export class GameCoordinator {
     return this.navigationManager.updateLocation(newSystemId);
   }
 
-  // Nothing is loaded until initNewGame or loadGame runs, so a call before
-  // then is a sequencing bug worth naming
-  /** @returns {import('@game/state/game-state').GameState} */
+  /**
+   * Returns the writable state. Throws until initNewGame or loadGame has run.
+   * @returns {import('@game/state/game-state').GameState}
+   */
   requireState() {
     if (!this.state) {
       throw new Error(
@@ -1038,7 +1000,7 @@ export class GameCoordinator {
     return this.state;
   }
 
-  // For UI, which must not hold the writable root requireState returns
+  /** Throws as requireState does, for UI, which must not hold the writable state. */
   assertGameLoaded() {
     this.requireState();
   }
@@ -1062,14 +1024,13 @@ export class GameCoordinator {
   }
 
   /**
-   * Jump to a connected system, then wait for the jump animation if one is
-   * set. State is committed before the animation starts. Refuses while
-   * another jump is in progress.
+   * Resolves to the jump's result once its animation, if one is set, has ended;
+   * state is committed before the animation starts. Refuses while another jump
+   * is in progress, marked by the game.nav.alreadyJumping key and by
+   * alreadyJumping, so the caller doesn't finish the jump.
    *
-   * @param {number} targetSystemId - Destination system ID
+   * @param {number} targetSystemId
    * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
-   *   The game.nav.alreadyJumping key marks the refusal, so the caller doesn't
-   *   finish the jump; alreadyJumping says the same
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
@@ -1099,7 +1060,8 @@ export class GameCoordinator {
       return result;
     } finally {
       this.jumping = false;
-      // An encounter held back during the commit is released on this
+      // Releases an encounter still held back, as when the animation threw
+      // before its near-end point
       if (animator) this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
     }
   }
@@ -1174,10 +1136,6 @@ export class GameCoordinator {
     return this.tradingManager.recalculatePricesForKnownSystems();
   }
 
-  // ========================================================================
-  // ECONOMIC EVENTS SYSTEM
-  // ========================================================================
-
   getActiveEvents() {
     return readOnlyView(this.eventsManager.getActiveEvents());
   }
@@ -1196,10 +1154,6 @@ export class GameCoordinator {
   getEventType(eventTypeKey) {
     return this.eventsManager.getEventType(eventTypeKey);
   }
-
-  // ========================================================================
-  // INFORMATION BROKER SYSTEM
-  // ========================================================================
 
   /** @type {InfoBrokerManager['getIntelligenceCost']} */
   getIntelligenceCost(systemId) {
@@ -1240,10 +1194,6 @@ export class GameCoordinator {
     return this.infoBrokerManager.listAvailableIntelligence();
   }
 
-  // ========================================================================
-  // NPC REPUTATION SYSTEM
-  // ========================================================================
-
   /** @type {NPCManager['validateAndGetNPCData']} */
   validateAndGetNPCData(npcId) {
     return this.npcManager.validateAndGetNPCData(npcId);
@@ -1258,7 +1208,7 @@ export class GameCoordinator {
    * Returns the NPC's record as a read-only view, or their initial values
    * when the player has not met them. Writes nothing.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {import('@game/state/game-state').NPCState}
    */
   getNPCState(npcId) {
@@ -1266,9 +1216,9 @@ export class GameCoordinator {
   }
 
   /**
-   * Every NPC record that exists so far, keyed by NPC id; NPCs the player
-   * has not met are absent.
-   * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>} Read-only view
+   * Returns a read-only view of the NPC records, keyed by NPC id; NPCs the
+   * player has not met are absent.
+   * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>}
    */
   getNPCStates() {
     return readOnlyView(this.requireState().npcs);
@@ -1314,10 +1264,6 @@ export class GameCoordinator {
     requireDevBuild('setNpcRep');
     this.npcManager.setNpcRep(npcId, value);
   }
-
-  // ========================================================================
-  // QUEST MANAGEMENT
-  // ========================================================================
 
   /** @type {QuestManager['registerQuest']} */
   registerQuest(questDef) {
@@ -1397,15 +1343,11 @@ export class GameCoordinator {
   }
 
   startPavonisRun() {
-    // React's useGameEvent ignores a repeated identical value, so a constant
-    // payload would stop "Let's fly." from reopening the run after "NOT YET".
+    // App subscribes directly and ignores the count. A useGameEvent reader would
+    // need it, since that hook does not re-render on a repeated value.
     this.pavonisRunTriggerCount = (this.pavonisRunTriggerCount || 0) + 1;
     this.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, this.pavonisRunTriggerCount);
   }
-
-  // ========================================================================
-  // COLE DEBT SYSTEM
-  // ========================================================================
 
   getDebtInfo() {
     return this.debtManager.getDebtInfo();
@@ -1456,8 +1398,9 @@ export class GameCoordinator {
   }
 
   /**
+   * Returns why taking the job was refused, else null.
    * @param {string} choice - 'accept' takes the job; anything else declines it
-   * @returns {string|null} why taking the job was refused, else null
+   * @returns {string|null}
    */
   resolveColeFavor(choice) {
     if (choice === 'accept') {
@@ -1467,10 +1410,6 @@ export class GameCoordinator {
     this.debtManager.declineFavor();
     return null;
   }
-
-  // ========================================================================
-  // ACHIEVEMENTS SYSTEM
-  // ========================================================================
 
   checkAchievements() {
     this.achievementsManager.checkAchievements();
@@ -1485,11 +1424,9 @@ export class GameCoordinator {
     return this.stateManager.getStatsSnapshot();
   }
 
-  // ========================================================================
-  // PREFERENCES
-  // ========================================================================
-
   /**
+   * Returns the default when no game is loaded or the save lacks `key`.
+   *
    * @template {keyof import('@game/state/game-state').Preferences} K
    * @param {K} key
    */
@@ -1498,6 +1435,8 @@ export class GameCoordinator {
   }
 
   /**
+   * Throws when no game is loaded, though getPreference does not.
+   *
    * @template {keyof import('@game/state/game-state').Preferences} K
    * @param {K} key
    * @param {import('@game/state/game-state').Preferences[K]} value
@@ -1511,10 +1450,6 @@ export class GameCoordinator {
     this.emit(EVENT_NAMES.PREFERENCES_CHANGED, { ...state.preferences });
     this.markDirty();
   }
-
-  // ========================================================================
-  // FIRST-RUN TUTORIAL
-  // ========================================================================
 
   /** @type {TutorialManager['begin']} */
   startTutorial() {
@@ -1541,10 +1476,6 @@ export class GameCoordinator {
     this.tutorialManager.reportSystemViewed(systemId);
   }
 
-  // ========================================================================
-  // DIALOGUE STATE MANAGEMENT
-  // ========================================================================
-
   /** @type {DialogueManager['setDialogueState']} */
   setDialogueState(npcId, nodeId) {
     return this.dialogueManager.setDialogueState(npcId, nodeId);
@@ -1558,7 +1489,11 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
-  /** @type {DialogueManager['startDialogue']} */
+  /**
+   * Also throws when the ship is not docked.
+   *
+   * @type {DialogueManager['startDialogue']}
+   */
   startDialogue(npcId, nodeId = 'greeting') {
     // A conversation shows no refusal; the station view is the only way in
     if (!this.isDocked()) {
@@ -1579,10 +1514,6 @@ export class GameCoordinator {
       this.dialogueManager.selectDialogueChoice(npcId, choiceIndex, options)
     );
   }
-
-  // ========================================================================
-  // NPC BENEFITS SYSTEM - TIP SYSTEM
-  // ========================================================================
 
   /** @type {NPCManager['canGetTip']} */
   canGetTip(npcId) {
@@ -1609,10 +1540,6 @@ export class GameCoordinator {
     return this.npcManager.getPostCreditsNPCs();
   }
 
-  // ========================================================================
-  // NPC BENEFITS SYSTEM - DISCOUNT SYSTEM
-  // ========================================================================
-
   /** @type {NPCManager['getServiceDiscount']} */
   getServiceDiscount(npcId, serviceType) {
     return this.npcManager.getServiceDiscount(npcId, serviceType);
@@ -1626,10 +1553,6 @@ export class GameCoordinator {
       this.getNarrativeFlags()
     );
   }
-
-  // ========================================================================
-  // NPC BENEFITS SYSTEM - FAVOR SYSTEM
-  // ========================================================================
 
   /** @type {NPCManager['canRequestFavor']} */
   canRequestFavor(npcId, favorType) {
@@ -1666,10 +1589,6 @@ export class GameCoordinator {
     return this.npcManager.retrieveCargo(npcId, selections);
   }
 
-  // ========================================================================
-  // NPC BENEFITS SYSTEM - FREE REPAIR SYSTEM
-  // ========================================================================
-
   /** @type {RepairManager['canGetFreeRepair']} */
   canGetFreeRepair(npcId) {
     const undocked = this.#offerUndocked();
@@ -1683,10 +1602,6 @@ export class GameCoordinator {
     if (undocked) return { ...undocked, repairedPercent: 0 };
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
-
-  // ========================================================================
-  // TRADING OPERATIONS
-  // ========================================================================
 
   /** @type {TradingManager['validateBuy']} */
   validateBuy(goodType, quantity) {
@@ -1746,10 +1661,6 @@ export class GameCoordinator {
     return this.tradingManager.getStackSalePrice(stack);
   }
 
-  // ========================================================================
-  // REFUEL SYSTEM
-  // ========================================================================
-
   /** @type {RefuelManager['getFuelPrice']} */
   getFuelPrice(systemId) {
     return this.refuelManager.getFuelPrice(systemId);
@@ -1771,10 +1682,6 @@ export class GameCoordinator {
   refuel(amount) {
     return this.#actionUndocked() ?? this.refuelManager.refuel(amount);
   }
-
-  // ========================================================================
-  // SHIP REPAIR SYSTEM
-  // ========================================================================
 
   /** @type {RepairManager['getRepairCost']} */
   getRepairCost(systemType, amount, currentCondition) {
@@ -1838,10 +1745,6 @@ export class GameCoordinator {
     return this.repairManager.cannibalizeSystem(targetType, donations);
   }
 
-  // ========================================================================
-  // UPGRADE SYSTEM
-  // ========================================================================
-
   /** @type {ShipManager['validateUpgradePurchase']} */
   validateUpgradePurchase(upgradeId) {
     return (
@@ -1860,10 +1763,6 @@ export class GameCoordinator {
   calculateShipCapabilities() {
     return this.shipManager.calculateShipCapabilities();
   }
-
-  // ========================================================================
-  // HIDDEN CARGO SYSTEM
-  // ========================================================================
 
   getHiddenCargoCapacity() {
     return this.shipManager.getHiddenCargoCapacity();
@@ -1912,10 +1811,6 @@ export class GameCoordinator {
     return this.shipManager.updateHiddenCargo(newHiddenCargo);
   }
 
-  // ========================================================================
-  // DOCK/UNDOCK OPERATIONS
-  // ========================================================================
-
   recordVisitedPrices() {
     return this.tradingManager.recordVisitedPrices();
   }
@@ -1941,7 +1836,7 @@ export class GameCoordinator {
   }
 
   // Station business is gated here, not only by the station view, so no
-  // caller can trade, refuel or talk from orbit
+  // caller can trade, refuel, or talk from orbit
 
   #actionUndocked() {
     return this.isDocked()
@@ -1963,10 +1858,6 @@ export class GameCoordinator {
       ? null
       : { available: false, ...refusal('game.nav.notDocked') };
   }
-
-  // ========================================================================
-  // SAVE/LOAD SYSTEM
-  // ========================================================================
 
   saveGame() {
     return this.saveLoadManager.saveGame();
@@ -2013,10 +1904,6 @@ export class GameCoordinator {
     return this.saveLoadManager.hasSavedGame();
   }
 
-  // ========================================================================
-  // DANGER SYSTEM
-  // ========================================================================
-
   /** @type {DangerManager['getDangerZone']} */
   getDangerZone(systemId) {
     return this.dangerManager.getDangerZone(systemId);
@@ -2042,17 +1929,22 @@ export class GameCoordinator {
   }
 
   /**
-   * The odds a jump to `systemId` would roll now, read from the real state so
-   * the preview can't miss a field the calculations read.
+   * Returns the odds a jump to `systemId` would roll, read from the real state
+   * so the preview can't miss a field the calculations read. A job whose deadline
+   * passes during the jump can still change them.
    *
    * @param {number} systemId
    * @returns {{pirateChance: number, pirateFactors: import('@game/state/game-state').PirateOddsFactor[], inspectionChance: number}}
    */
   previewEncounterChances(systemId) {
-    const pirate = this.dangerManager.pirateEncounterOdds(
-      systemId,
-      this.requireState()
-    );
+    const state = this.requireState();
+    // The odds are rolled after the jump's wear. The odds read only the engine,
+    // which wears the same however many days the jump takes, so 0 will do.
+    const { engine } = NavigationSystem.applyJumpDegradation(state.ship, 0);
+    const pirate = this.dangerManager.pirateEncounterOdds(systemId, {
+      ...state,
+      ship: { ...state.ship, engine },
+    });
     return {
       pirateChance: pirate.chance,
       pirateFactors: pirate.factors,
@@ -2064,7 +1956,7 @@ export class GameCoordinator {
     return this.dangerManager.getKarma();
   }
 
-  /** state.meta.seed: each game's rolls start from it */
+  /** Returns the seed each of this game's rolls starts from. */
   getGameSeed() {
     return this.requireState().meta.seed;
   }
@@ -2120,8 +2012,7 @@ export class GameCoordinator {
   }
 
   /**
-   * Open an encounter and announce it. Every encounter starts here: the
-   * jump trigger and the dev panel.
+   * Opens an encounter and announces it. Throws if one is already open.
    *
    * @param {import('@game/state/game-state').EncounterData} data
    */
@@ -2136,8 +2027,8 @@ export class GameCoordinator {
   }
 
   /**
-   * Close an encounter that cannot be shown, at no cost. Only for a panel
-   * that crashed: a saved encounter that crashes would crash on every reload.
+   * Closes the encounter at no cost. Only for a panel that crashed: a saved
+   * encounter that crashes would crash on every reload.
    */
   abandonEncounter() {
     this.dangerManager.closeEncounter();
@@ -2233,10 +2124,6 @@ export class GameCoordinator {
     return this.distressManager.checkDistressCall();
   }
 
-  // ========================================================================
-  // MISSION SYSTEM
-  // ========================================================================
-
   /** @type {MissionManager['validateAcceptMission']} */
   validateAcceptMission(missionId) {
     return (
@@ -2259,7 +2146,7 @@ export class GameCoordinator {
     );
   }
 
-  // A favor is offered only when acceptFavor would take it
+  /** Returns whether a favor is pending and acceptFavor would take it. */
   canOfferColeFavor() {
     const pending = this.debtManager.getPendingFavor();
     return (
@@ -2312,9 +2199,9 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
-  /** @type {MissionManager['failMissionById']} */
-  failMissionById(missionId, reason) {
-    return this.missionManager.failMissionById(missionId, reason);
+  /** @type {MissionManager['failKidnappedPassengerJob']} */
+  failKidnappedPassengerJob(missionId) {
+    return this.missionManager.failKidnappedPassengerJob(missionId);
   }
 
   /** @type {MissionManager['updatePassengerSatisfaction']} */
@@ -2331,10 +2218,6 @@ export class GameCoordinator {
   dismissMissionFailureNotice(missionId) {
     return this.missionManager.dismissMissionFailureNotice(missionId);
   }
-
-  // ========================================================================
-  // EVENT ENGINE
-  // ========================================================================
 
   /** @type {EventEngineManager['registerEvent']} */
   registerEvent(event) {
@@ -2353,9 +2236,8 @@ export class GameCoordinator {
 
   /**
    * Advances time while a panel is still open (an outcome's day cost, an
-   * emergency patch), so the time check is held back like a jump's; the next
-   * passage of time or jump arrival runs it. A dock does not: it runs only
-   * the dock and condition checks.
+   * emergency patch), holding the time check back until the next passage of time
+   * or jump arrival. A dock runs only the dock and condition checks.
    * @param {number} newDays
    */
   updateTimeWithChecksHeld(newDays) {
@@ -2433,37 +2315,37 @@ export class GameCoordinator {
   }
 
   /**
-   * Puts the game past the credits. Called when the credits finish and each
-   * time a post-credits save is continued, so Yumi's dialogue starts again
-   * from its first round.
+   * Puts the game past the credits, docked at the colony's station and with the
+   * tutorial skipped. Called when the credits finish and each time a
+   * post-credits save is continued, so Yumi's dialogue starts again from its
+   * first round.
    */
   enterPostCredits() {
     this.setNarrativeFlag('post_credits');
     // There is nothing left to trade, so no step could complete
     this.skipTutorial();
     this.resetNPCInteractions('yumi_delta_pavonis');
-    // The post-credits game is played at the colony's station
     this.navigationManager.setDocked(true);
   }
 
   /**
-   * Continue Game's work once the save is loaded. The boot-time load can't
-   * do it: nothing can show a toast yet, so an unlock would be saved unseen.
+   * Does Continue Game's work on a loaded save. The boot-time load can't do it:
+   * nothing can show a toast yet, so an unlock would be saved unseen. The ship
+   * resumes in orbit, even if saved while docked, or a won game past the
+   * credits.
    */
   resumeGame() {
     this.saveLoadManager.clearLoadRepairs();
-    // A save made during the epilogue or credits has won too; it resumes past
-    // them, as finishing the credits would leave it
+    // A save made during the epilogue or credits has won too
     if (
       this.getNarrativeFlags().post_credits ||
       this.requireState().meta?.victory
     ) {
       this.enterPostCredits();
     } else {
-      // A save made while docked resumes in orbit, where the view starts
       this.navigationManager.setDocked(false);
     }
-    // Catches up saves from before an achievement existed
+    // An older save can already meet an achievement added after it
     this.checkAchievements();
   }
 

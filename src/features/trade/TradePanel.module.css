@@ -339,7 +339,6 @@
   cursor: not-allowed;
 }
 
-/* Hidden Cargo Section Styling */
 .hidden-cargo-section {
   background-color: rgba(255, 170, 0, 0.05);
   border: 1px solid rgba(255, 170, 0, 0.3);
@@ -396,7 +395,7 @@
   color: #ffaa00;
 }
 
-/* Mobile responsive adjustments */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .panel h2 {
     word-break: break-word;

@@ -67,8 +67,8 @@ describe('System panel region line', () => {
     expect(container.textContent).toContain('frontier farms');
   });
 
-  // The tech gradient outweighs the regional factor near Sol: Alpha Centauri
-  // pays about half the average for electronics, so "sells high" was false
+  // "Sells high" would be false: near Sol the tech gradient outweighs the
+  // regional factor, so Alpha Centauri pays below average for electronics
   const GOODS = {
     en: 'Regional discount: Grain. Regional premium: Electronics.',
     es: 'Descuento regional: Grano. Recargo regional: Electrónica.',
@@ -85,8 +85,8 @@ describe('System panel region line', () => {
     }
   );
 
-  // A full sentence squeezed into the right-aligned value column wrapped
-  // into a ragged strip several words wide
+  // A full sentence in the right-aligned value column would wrap into a ragged
+  // strip several words wide
   it('left-aligns the region sentence', () => {
     const { container } = renderPanel(1);
     const sentence = [...container.querySelectorAll('span')].find((s) =>

@@ -13,7 +13,6 @@ describe('Repair NPC discount', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     gsm = createTestGame();
-    // Damage hull to allow repair
     const state = gsm.getState();
     gsm.updateShipCondition(50, state.ship.engine, state.ship.lifeSupport);
   });

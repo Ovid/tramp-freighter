@@ -65,8 +65,9 @@ describe('the words for each tutorial step', () => {
       'systemInfo',
       'pickPanel',
     ]);
-    // Medicine now, on a phone: the list of systems shrinks the box when it
-    // opens. A fourth paragraph would push it out of sight on a small one.
+    // Medicine is named before the list of systems opens, because opening it
+    // shrinks the box; a fourth paragraph would push it out of sight on a small
+    // phone
     expect(keysFor('pick', PHONE)).toEqual([
       'openBar',
       'systemInfo',

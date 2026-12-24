@@ -18,9 +18,8 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  *
  * @property {DialogueApi} dialogueApi
- *   The coordinator methods DialogueApi names (below), each
- *   looked up on the coordinator when called, passed to the dialogue engine
- *   (showDialogue, selectChoice) in place of the coordinator itself.
+ *   Passed to the dialogue engine (showDialogue, selectChoice) in place of the
+ *   coordinator; each method is looked up on the coordinator when called
  */
 
 /**
@@ -77,13 +76,11 @@ import { BaseManager } from './base-manager.js';
 /** @extends {BaseManager<DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
   /**
-   * Set current dialogue state
+   * Moves the conversation to `nodeId` and announces it, leaving the display as
+   * it was.
    *
-   * Updates the dialogue state with the current NPC and dialogue node.
-   * Used internally by the dialogue system to track conversation progress.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {string} nodeId - Dialogue node identifier
+   * @param {string} npcId
+   * @param {string} nodeId
    */
   setDialogueState(npcId, nodeId) {
     const dialogue = this.capabilities.getOwnState();
@@ -94,25 +91,13 @@ export class DialogueManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
   }
 
-  /**
-   * Get current dialogue state
-   *
-   * Returns a copy of the current dialogue state including active status,
-   * current NPC, node, and display information.
-   *
-   * @returns {import('@game/state/game-state').DialogueState} Current dialogue state
-   */
+  /** @returns {import('@game/state/game-state').DialogueState} A copy */
   getDialogueState() {
     const dialogue = this.capabilities.getOwnState();
     return { ...dialogue };
   }
 
-  /**
-   * Clear dialogue state
-   *
-   * Resets all dialogue state fields to their default values and marks
-   * dialogue as inactive. Called when conversations end or are interrupted.
-   */
+  /** Ends the conversation and announces it. */
   clearDialogueState() {
     const dialogue = this.capabilities.getOwnState();
     dialogue.currentNpcId = null;
@@ -125,14 +110,12 @@ export class DialogueManager extends BaseManager {
   }
 
   /**
-   * Start dialogue with an NPC
+   * Returns the display for `nodeId`, making it the open conversation. Throws,
+   * records story flags, and takes a tip as showDialogue does.
    *
-   * Initiates a conversation with the specified NPC at the given dialogue node.
-   * Updates dialogue state and returns the dialogue display object.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {import('@game/game-dialogue.js').DialogueDisplay} Dialogue display object with text, choices, and NPC info
+   * @param {string} npcId
+   * @param {string} nodeId
+   * @returns {import('@game/game-dialogue.js').DialogueDisplay}
    */
   startDialogue(npcId, nodeId = 'greeting') {
     const dialogue = this.capabilities.getOwnState();
@@ -158,7 +141,8 @@ export class DialogueManager extends BaseManager {
 
   /**
    * Shows the open conversation's node again, in the active language. Its
-   * tip, if any, is repeated rather than taken again.
+   * tip, if any, is repeated rather than taken again. Does nothing when no
+   * conversation is open.
    */
   retellDialogue() {
     const dialogue = this.capabilities.getOwnState();
@@ -176,13 +160,13 @@ export class DialogueManager extends BaseManager {
   }
 
   /**
-   * Select a dialogue choice and advance conversation
+   * Returns whether the choice was carried out, moving the conversation on if
+   * so. On failure nothing changes and nothing is emitted: a picker choice
+   * whose operation failed must leave the player on the same node. Throws as
+   * selectChoice does.
    *
-   * On failure nothing changes and nothing is emitted: a picker choice whose
-   * operation failed must leave the player on the same node.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} choiceIndex - Index of selected choice
+   * @param {string} npcId
+   * @param {number} choiceIndex - As for selectChoice
    * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
    * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */

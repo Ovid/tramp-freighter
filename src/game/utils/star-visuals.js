@@ -1,15 +1,8 @@
 /**
  * @fileoverview The star map's colour and size for each spectral type, so that
- * a star looks like what it is.
- *
- * Spectral classes represent stellar temperature and size:
- * - O, B, A: Hot, large, blue-white stars
- * - F, G: Medium temperature, yellow-white stars (like Sol)
- * - K, M: Cool, smaller, orange-red stars
- * - L, T, Y: Brown dwarfs (failed stars)
- * - D: White dwarfs (stellar remnants)
- *
- * The number after the class runs from 0 (hottest) to 9.
+ * a star looks like what it is. The class letters run from hottest to coolest,
+ * O B A F G K M L T Y, with D for a white dwarf; the number after the letter
+ * runs from 0 (hottest) to 9.
  */
 
 import { Color } from 'three';
@@ -25,13 +18,13 @@ import {
 } from '@game/render-config.js';
 
 /**
- * Returns visual properties for a star based on its spectral type.
+ * Returns how a star looks on the map, blended by its number between its class
+ * and the next. Throws if `type` is empty; an unknown class gets the fallback.
  *
- * @param {string} type - The spectral type string (e.g., "G2", "M5.5", "DA2")
- * @returns {{ color: string, radius: number, spikes: boolean }}
- *   - color: Hex color string (e.g., "#fff4e8")
- *   - radius: Relative size where 1.0 = Solar radius
- *   - spikes: Whether it is bright enough to throw diffraction spikes
+ * @param {string} type - Spectral type, such as "G2", "M5.5", or "DA2"
+ * @returns {{ color: string, radius: number, spikes: boolean }} `radius` is
+ *   relative to Sol's, and `spikes` is whether the star is bright enough to
+ *   throw diffraction spikes
  */
 export function getStarVisuals(type) {
   if (!type || typeof type !== 'string') {

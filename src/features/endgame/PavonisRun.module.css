@@ -14,7 +14,7 @@
   z-index: var(--z-modal);
 }
 
-/* The jump is the climax, so larger than a 160px portrait; the vh cap keeps
+/* The jump is the climax, so larger than a portrait; the vh cap keeps
    text and button on a short screen, as #pavonis-run does not scroll */
 .endgame-scene {
   display: block;
@@ -25,7 +25,6 @@
   border: 1px solid var(--border-primary);
 }
 
-/* Jump sequence text (PavonisRun) */
 .jump-text {
   font-size: var(--font-size-xlarge);
   line-height: 1.8;
@@ -33,7 +32,6 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* Endgame choice buttons (PavonisRun confirm/cancel) */
 .endgame-choices {
   display: flex;
   gap: 1rem;

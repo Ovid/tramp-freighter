@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Proceed and Cancel Jump stacked on desktop, where they fit side by side.
-// Phones keep the column, with full-width buttons.
+// Proceed and Cancel Jump fit side by side on desktop; phones keep a column
+// of full-width buttons.
 const css = readFileSync(
   'src/features/danger/DangerWarningDialog.module.css',
   'utf8'

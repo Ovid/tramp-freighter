@@ -7,7 +7,7 @@ import {
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 // Every favor an NPC grants, asked for while the player is at that NPC's
-// station: the case that must keep working once favors check location.
+// station.
 const NPC_ID = 'chen_barnards';
 const NPC_SYSTEM = ALL_NPCS.find((npc) => npc.id === NPC_ID).system;
 

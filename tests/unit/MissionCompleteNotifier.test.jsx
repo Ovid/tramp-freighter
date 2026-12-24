@@ -92,13 +92,11 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
   it('re-checks completable missions when MISSIONS_CHANGED fires', () => {
     render(<MissionCompleteNotifier />);
 
-    // Called once on mount
     const callsAfterMount = getCompletableMissions.mock.calls.length;
     expect(callsAfterMount).toBeGreaterThanOrEqual(1);
 
     emitMissionsChanged();
 
-    // Should have been called again after the missions reference changed
     expect(getCompletableMissions.mock.calls.length).toBeGreaterThan(
       callsAfterMount
     );

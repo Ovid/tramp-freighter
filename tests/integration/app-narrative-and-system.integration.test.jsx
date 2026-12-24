@@ -65,15 +65,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for narrative events and system panel handlers
- *
- * Tests:
- * - Narrative event overlay display and close
- * - Routes toggle via HUD button
- *
- * Feature: narrative-events, system-panel
- */
 describe('Narrative Events and System Panel Integration', () => {
   let game;
 
@@ -96,7 +87,7 @@ describe('Narrative Events and System Panel Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Helper: navigate past title screen to orbit mode and dismiss the tutorial */
+  /** Also dismisses the tutorial */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -110,7 +101,6 @@ describe('Narrative Events and System Panel Integration', () => {
     });
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
 
-    // Dismiss the tutorial box if it appeared
     const skipTutorial = screen.queryByText('Skip tutorial');
     if (skipTutorial) {
       fireEvent.click(skipTutorial);
@@ -144,12 +134,10 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Emit narrative event through the game coordinator
       act(() => {
         showNarrative(game, mockNarrativeEvent);
       });
 
-      // NarrativeEventPanel should appear with the event content
       await waitFor(() => {
         expect(
           screen.getByText('Welcome to the frontier, captain.')
@@ -165,7 +153,6 @@ describe('Narrative Events and System Panel Integration', () => {
     });
 
     it('should close NarrativeEventPanel when a choice is clicked', async () => {
-      // Stub manager methods the NarrativeEventPanel calls on choice
       game.markEventFired = vi.fn();
       game.setEventCooldown = vi.fn();
       game.setNarrativeFlag = vi.fn();
@@ -189,11 +176,9 @@ describe('Narrative Events and System Panel Integration', () => {
         ).toBeInTheDocument();
       });
 
-      // Click a choice to close the panel
       const choiceButton = screen.getByText('Understood, Commander.');
       fireEvent.click(choiceButton);
 
-      // NarrativeEventPanel should disappear
       await waitFor(() => {
         expect(
           screen.queryByText('Welcome to the frontier, captain.')
@@ -311,7 +296,6 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // HUD should be visible (orbit mode indicator)
       expect(document.querySelector('#game-hud')).toBeTruthy();
 
       act(() => {
@@ -324,10 +308,8 @@ describe('Narrative Events and System Panel Integration', () => {
         ).toBeInTheDocument();
       });
 
-      // HUD should still be visible — narrative event is an overlay, not a mode change
       expect(document.querySelector('#game-hud')).toBeTruthy();
 
-      // Dev admin button should still be present (orbit mode indicator)
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
   });
@@ -375,7 +357,7 @@ describe('Narrative Events and System Panel Integration', () => {
 
   describe('Routes Toggle', () => {
     // Sol's id and the first narrative's count are both 0; as equal React keys
-    // they left a panel that nothing could close
+    // they leave a panel that nothing can close
     it('closes the panel for Sol while the first narrative event is open', async () => {
       render(
         <GameProvider game={game}>
@@ -410,16 +392,13 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Click the Routes button in HUD
       const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
-      // SystemPanel should appear showing the current system
       await waitFor(() => {
         expect(document.querySelector('.system-panel')).toBeTruthy();
       });
 
-      // Should show system details like Spectral Class
       expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
     });
 
@@ -432,7 +411,6 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Click Routes to open
       const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
@@ -440,7 +418,6 @@ describe('Narrative Events and System Panel Integration', () => {
         expect(document.querySelector('.system-panel')).toBeTruthy();
       });
 
-      // Click Routes again to close (toggle behavior)
       fireEvent.click(systemInfoButton);
 
       await waitFor(() => {
@@ -457,7 +434,6 @@ describe('Narrative Events and System Panel Integration', () => {
 
       await navigateToOrbit();
 
-      // Open system panel
       const systemInfoButton = screen.getByText('Routes');
       fireEvent.click(systemInfoButton);
 
@@ -465,7 +441,6 @@ describe('Narrative Events and System Panel Integration', () => {
         expect(document.querySelector('.system-panel')).toBeTruthy();
       });
 
-      // Click the close button on the SystemPanel
       const closeButton = screen.getByLabelText(/^Close .* panel$/);
       fireEvent.click(closeButton);
 

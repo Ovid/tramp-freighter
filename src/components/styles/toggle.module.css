@@ -3,7 +3,6 @@
  * panel.module.css gives.
  */
 
-/* Toggle switch row */
 :where(.toggle-row) {
   display: flex;
   justify-content: space-between;
@@ -25,7 +24,7 @@
   font-size: var(--font-size-large);
 }
 
-/* Hidden checkbox */
+/* Not display: none, which would take the checkbox out of the tab order */
 :where(.toggle-input) {
   position: absolute;
   opacity: 0;
@@ -33,7 +32,6 @@
   height: 0;
 }
 
-/* Toggle slider track */
 :where(.toggle-slider) {
   position: relative;
   width: 36px;
@@ -44,7 +42,6 @@
   flex-shrink: 0;
 }
 
-/* Toggle slider knob */
 :where(.toggle-slider)::after {
   content: '';
   position: absolute;
@@ -57,7 +54,6 @@
   transition: var(--transition-fast);
 }
 
-/* Checked state */
 :where(.toggle-input):checked + :where(.toggle-slider) {
   background-color: rgba(var(--chrome-rgb), 0.3);
 }
@@ -67,7 +63,6 @@
   background-color: var(--fill-hover);
 }
 
-/* Focus visible for keyboard nav */
 :where(.toggle-input):focus-visible + :where(.toggle-slider) {
   outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;

@@ -12,9 +12,9 @@ import { useGameEvent } from '@hooks/useGameEvent.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
-// Slices with nested arrays or records. A change to how payloads are built
-// (copied, wrapped, frozen) must still hand subscribers a new value that
-// reads the same as state, or the panels showing them stop updating.
+// However payloads are built (copied, wrapped, frozen), subscribers to nested
+// slices must get a new value that reads the same as state, or their panels
+// stop updating.
 describe('useGameEvent sees changes to nested slices', () => {
   it.each([
     [

@@ -62,10 +62,9 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
- * read: NPC records and location. The narrative flags that reveal hidden
- * NPCs have no event; they are set on arrival or in dialogue, never while a
- * station panel is open.
+ * Events that change what getNPCRep, getNPCsHere, and getBestServiceDiscount
+ * read. The narrative flags that reveal hidden NPCs have no event; they are set
+ * on arrival or in dialogue, never while a station panel is open.
  */
 export const NPC_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.NPCS_CHANGED,
@@ -77,7 +76,7 @@ export const NPC_DISPLAY_EVENTS = Object.freeze([
 /** @typedef {import('@game/state/game-state').ReputationTier} ReputationTier */
 /** @typedef {{stackIndex: number, qty: number}} CargoSelection */
 
-// Looked up by tier name; tiers missing from a table give nothing
+// Looked up by tier id; tiers missing from a table give nothing
 /** @type {Record<string, number|undefined>} */
 const TIER_DISCOUNTS = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS;
 /** @type {Record<string, Array<{qty: number, chance: number}>|undefined>} */
@@ -99,40 +98,22 @@ function totalUnits(stacks) {
 const clampRep = (rep) =>
   Math.max(REPUTATION_BOUNDS.MIN, Math.min(REPUTATION_BOUNDS.MAX, rep));
 
-/**
- * NPCManager - Manages NPC reputation, benefits, loans, and storage
- *
- * Handles all NPC-related operations including:
- * - Reputation tracking and tier classification
- * - NPC benefits (tips, discounts, favors)
- * - Loan system with defaults and penalties
- * - Cargo storage with NPCs
- * - Free repair services
- *
- * @extends {BaseManager<NPCCapabilities>}
- */
+/** @extends {BaseManager<NPCCapabilities>} */
 export class NPCManager extends BaseManager {
   /**
-   * Validate NPC ID and get NPC data
-   *
-   * Public method for validating NPC IDs and retrieving NPC data.
-   * Used by other managers that need to work with NPC data.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {import('@game/state/game-state').NPCDefinition}
-   * @throws {Error} If NPC ID is not found
+   * @throws {Error} If no NPC has this id
    */
   validateAndGetNPCData(npcId) {
     return getNPCData(npcId);
   }
 
   /**
-   * Get reputation tier classification for a reputation value
+   * Returns the tier `rep` falls in. Throws if it is out of bounds, or a
+   * fraction that falls between two tiers.
    *
-   * Classifies reputation into named tiers based on numeric ranges.
-   * Each tier has a name and min/max bounds for display purposes.
-   *
-   * @param {number} rep - Reputation value (-100 to 100)
+   * @param {number} rep
    * @returns {ReputationTier}
    */
   getRepTier(rep) {
@@ -142,16 +123,15 @@ export class NPCManager extends BaseManager {
       }
     }
 
-    // This should never happen with valid reputation values
     throw new Error(`Invalid reputation value: ${rep}`);
   }
 
   /**
    * Returns the NPC's stored record, creating one with their initial values
    * (and scheduling a save) if the player has not met them. For callers about
-   * to write to it.
+   * to write to it. Throws for an unknown NPC.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {NPCState}
    */
   ensureNPCState(npcId) {
@@ -171,7 +151,7 @@ export class NPCManager extends BaseManager {
    * The unstored record is read-only: a write to it would be lost without a
    * sound, so it throws instead. Write through ensureNPCState.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {NPCState}
    */
   getNPCState(npcId) {
@@ -202,13 +182,12 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Read an NPC's reputation without creating their record.
+   * Returns the NPC's reputation, or their initial one when the player has not
+   * met them. Safe to call during render: it writes nothing, unlike
+   * ensureNPCState.
    *
-   * Safe to call during render, unlike ensureNPCState, which writes a default
-   * record and schedules a save.
-   *
-   * @param {string} npcId - NPC identifier
-   * @returns {number} Stored reputation, or the NPC's initial reputation
+   * @param {string} npcId
+   * @returns {number}
    */
   getNPCRep(npcId) {
     const npcData = this.validateAndGetNPCData(npcId);
@@ -217,9 +196,9 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Reset an NPC's interaction count so count-gated dialogue starts over.
+   * Resets the NPC's interaction count, so count-gated dialogue starts over.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    */
   resetInteractions(npcId) {
     this.ensureNPCState(npcId).interactions = 0;
@@ -229,7 +208,7 @@ export class NPCManager extends BaseManager {
   /**
    * Counts one interaction with the NPC, dated today.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    */
   recordInteraction(npcId) {
     const npcState = this.ensureNPCState(npcId);
@@ -241,7 +220,7 @@ export class NPCManager extends BaseManager {
   /**
    * Dates the NPC's free repair today and counts it as an interaction.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    */
   recordFreeRepair(npcId) {
     this.ensureNPCState(npcId).lastFreeRepairDay =
@@ -253,7 +232,7 @@ export class NPCManager extends BaseManager {
    * Adds each of `flags` the NPC does not already have. Reports a change
    * only when one was added.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @param {string[]} flags - Story flags
    */
   addFlags(npcId, flags) {
@@ -270,7 +249,7 @@ export class NPCManager extends BaseManager {
    * Returns true and records `key` if the NPC has not paid out the rep gain
    * it names; returns false if it already has.
    *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @param {string} key - Names one rep-gaining dialogue choice
    * @returns {boolean}
    */
@@ -292,36 +271,33 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Read an NPC's stored record without creating one.
+   * Returns the NPC's stored record, or null if they have none yet.
    *
-   * @param {string} npcId - NPC identifier
-   * @returns {NPCState|null} The stored record, or null if the NPC has none yet
+   * @param {string} npcId
+   * @returns {NPCState|null}
    */
   getStoredNPCState(npcId) {
     return this.capabilities.getOwnState()[npcId] ?? null;
   }
 
   /**
-   * Modify NPC reputation with trust modifier and quirk support
+   * Changes the NPC's reputation by `amount` as scaledRepAmount scales it, with
+   * modifyRepRaw's side effects.
    *
-   * Applies reputation change with NPC personality trust modifier and
-   * smooth_talker quirk bonus, then delegates to modifyRepRaw for
-   * clamping, interaction tracking, achievements, and UI updates.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} amount - Base reputation change amount
-   * @param {string} reason - Reason for reputation change (for logging)
+   * @param {string} npcId
+   * @param {number} amount
+   * @param {string} reason - Only logged
    */
   modifyRep(npcId, amount, reason) {
     this.modifyRepRaw(npcId, this.scaledRepAmount(npcId, amount), reason);
   }
 
   /**
-   * What modifyRep would change the NPC's reputation by now: the scaled
+   * Returns what modifyRep would change the NPC's reputation by: the scaled
    * amount, rounded and stopped at the bounds as modifyRepRaw does.
    *
-   * @param {string} npcId - NPC identifier
-   * @param {number} amount - Base reputation change amount
+   * @param {string} npcId
+   * @param {number} amount
    * @returns {number}
    */
   previewRepChange(npcId, amount) {
@@ -332,11 +308,11 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * A rise is scaled by the NPC's trust and the ship's npcRepGain; a drop is
-   * not.
+   * Returns `amount` scaled by the NPC's trust and the ship's npcRepGain if it
+   * is a rise; a drop is returned as it is.
    *
-   * @param {string} npcId - NPC identifier
-   * @param {number} amount - Base reputation change amount
+   * @param {string} npcId
+   * @param {number} amount
    * @returns {number}
    */
   scaledRepAmount(npcId, amount) {
@@ -354,16 +330,13 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Modify NPC reputation without trust/quirk modifiers
+   * Changes the NPC's reputation by exactly `amount`, rounded and stopped at
+   * the bounds, and counts as an interaction. For changes whose value must be
+   * fixed, such as quest rewards; modifyRep scales a rise.
    *
-   * Applies an exact reputation change with all gameplay side-effects
-   * (interaction tracking, achievements, UI updates) but no personality
-   * or quirk modifiers. Used for system-granted rewards (quests, missions)
-   * where the reward value should be deterministic.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} amount - Exact reputation change amount
-   * @param {string} reason - Reason for reputation change (for logging)
+   * @param {string} npcId
+   * @param {number} amount
+   * @param {string} reason - Only logged
    */
   modifyRepRaw(npcId, amount, reason) {
     this.validateAndGetNPCData(npcId);
@@ -393,13 +366,11 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Set NPC reputation to an exact value (dev tool)
+   * Sets the NPC's reputation, rounded and stopped at the bounds, without
+   * counting as an interaction. For the dev panel only.
    *
-   * Bypasses trust multiplier and does not update interaction tracking.
-   * Used by dev admin panel for testing tier-gated behaviors.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} value - Target reputation value (-100 to 100)
+   * @param {string} npcId
+   * @param {number} value
    */
   setNpcRep(npcId, value) {
     this.validateAndGetNPCData(npcId);
@@ -411,12 +382,10 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Check if NPC can provide a tip
+   * Returns whether the NPC has a tip to give, and why not. It takes Warm
+   * standing or better, and a cooldown since their last tip.
    *
-   * Validates reputation tier (>= Warm), tip availability, and cooldown period.
-   * Returns availability status and reason if unavailable.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {{ available: boolean, reason: string | null }}
    */
   canGetTip(npcId) {
@@ -424,7 +393,6 @@ export class NPCManager extends BaseManager {
 
     const npcState = this.getNPCState(npcId);
 
-    // Check reputation tier >= Warm (rep >= WARM_MIN)
     const repTier = this.getRepTier(npcState.rep);
     if (npcState.rep < REPUTATION_BOUNDS.WARM_MIN) {
       return {
@@ -433,7 +401,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Check NPC has non-empty tips array
     if (npcTipCount(npcId) === 0) {
       return {
         available: false,
@@ -441,7 +408,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Check tip cooldown (7 days since lastTipDay)
     if (npcState.lastTipDay !== null) {
       const daysSinceLastTip =
         this.capabilities.getDaysElapsed() - npcState.lastTipDay;
@@ -462,27 +428,22 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Get a random tip from NPC's tip pool
+   * Returns the index into npcTips(npcId) of a random tip, or null if canGetTip
+   * refuses, and starts the tip cooldown. An index, not its text: two tips may
+   * read alike in one language, and the retold dialogue keeps the index.
    *
-   * Returns null if canGetTip() returns false. Otherwise, selects a random tip
-   * from the NPC's tips array and updates lastTipDay to current game day.
-   * Returns the tip's index, not its text: two tips may read alike in one
-   * language, and the retold dialogue keeps the index.
-   *
-   * @param {string} npcId - NPC identifier
-   * @returns {number | null} Index into npcTips(npcId), or null if unavailable
+   * @param {string} npcId
+   * @returns {number | null}
    */
   takeTip(npcId) {
-    // Check if tip is available
     const availability = this.canGetTip(npcId);
     if (!availability.available) {
       return null;
     }
 
-    // Validation already done in canGetTip
     const npcState = this.ensureNPCState(npcId);
 
-    // Seeded by game, NPC and day, so the same day's tip doesn't change on
+    // Seeded by game, NPC, and day, so the same day's tip doesn't change on
     // reload but differs between games
     const daysElapsed = this.capabilities.getDaysElapsed();
     const rng = new SeededRandom(
@@ -493,7 +454,6 @@ export class NPCManager extends BaseManager {
     );
     const selectedTip = rng.nextInt(0, npcTipCount(npcId) - 1);
 
-    // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
 
     this.npcsChanged();
@@ -501,21 +461,16 @@ export class NPCManager extends BaseManager {
     return selectedTip;
   }
   /**
-   * Get service discount based on NPC relationship
+   * Returns the discount this NPC gives on a service, as a fraction, wherever
+   * they are. npcName is null when there is none.
    *
-   * Checks if any NPC at the current system provides a discount for the specified
-   * service type. Returns the discount percentage and source NPC name if available.
-   * Only NPCs whose discountService matches the serviceType can provide discounts.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {string} serviceType - Service type (e.g., 'repair', 'refuel', 'intel', 'docking', 'trade', 'debt', 'medical')
+   * @param {string} npcId
+   * @param {string} serviceType - Compared with the NPC's discountService
    * @returns {{ discount: number, npcName: string | null }}
    */
   getServiceDiscount(npcId, serviceType) {
-    // Validate NPC ID and get NPC data
     const npcData = this.validateAndGetNPCData(npcId);
 
-    // Check if NPC's discountService matches serviceType
     if (!npcData.discountService || npcData.discountService !== serviceType) {
       return {
         discount: 0,
@@ -526,7 +481,6 @@ export class NPCManager extends BaseManager {
     // Panels call this during render, so read without creating a record
     const repTier = this.getRepTier(this.getNPCRep(npcId));
 
-    // Get discount percentage based on tier
     const discountPercentage = TIER_DISCOUNTS[repTier.id] || 0;
 
     return {
@@ -536,8 +490,8 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * The NPCs at the player's station. A hidden NPC is listed only once their
-   * narrative flag reveals them.
+   * Returns the NPCs at the player's station. A hidden NPC is listed only once
+   * their narrative flag reveals them.
    *
    * @returns {import('@game/state/game-state').NPCDefinition[]}
    */
@@ -554,8 +508,9 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * The colony's NPCs as they stand once the credits have rolled, for the
-   * post-credits station, which shows them wherever the save left the player.
+   * Returns the colony's NPCs as they stand once the credits have rolled, for
+   * the post-credits station, which shows them wherever the save left the
+   * player.
    *
    * @returns {import('@game/state/game-state').NPCDefinition[]}
    */
@@ -569,11 +524,11 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Returns why the NPC can't serve the player, or null when they are at the
-   * player's station. A hidden NPC is there only once their flag reveals them.
+   * Returns why the NPC can't serve the player, or null when getNPCsHere lists
+   * them.
    *
-   * @param {string} npcId - NPC identifier
-   * @returns {import('@game/utils/refusal.js').RefusalReason|null} The refusal reason, or null when the NPC is here
+   * @param {string} npcId
+   * @returns {import('@game/utils/refusal.js').RefusalReason|null}
    */
   notHereReason(npcId) {
     const here = this.getNPCsHere().some((npc) => npc.id === npcId);
@@ -585,12 +540,13 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * The largest discount any NPC present at a station gives for a service.
-   * Hidden NPCs count only once their narrative flag has revealed them.
+   * Returns the largest discount any NPC present at a station gives for a
+   * service. Hidden NPCs count only once their narrative flag has revealed
+   * them.
    *
-   * @param {number} systemId - Station system
-   * @param {string} serviceType - 'refuel', 'repair' or 'intel'
-   * @param {Record<string, boolean>} narrativeFlags - Flags that reveal hidden NPCs
+   * @param {number} systemId
+   * @param {string} serviceType
+   * @param {Record<string, boolean>} narrativeFlags
    * @returns {{discount: number, npcName: string|null}}
    */
   getBestServiceDiscount(systemId, serviceType, narrativeFlags) {
@@ -603,12 +559,13 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Father Okonkwo's arrival gift of medicine. It's charity, so reputation
+   * Returns Father Okonkwo's arrival gift of medicine after stowing it, or null
+   * when he gives nothing and has nothing to say. It's charity, so reputation
    * doesn't change. Seeded by day and system, so reloading can't reroll it.
    *
    * @param {number} systemId - Arrival system
-   * @returns {{qty: number, line: string}|null} null when he gives nothing
-   *   and has nothing to say
+   * @returns {{qty: number, line: string}|null} qty is 0 when the hold has no
+   *   room for the gift
    */
   giveOkonkwoGift(systemId) {
     if (systemId !== FATHER_OKONKWO.system) return null;
@@ -675,28 +632,22 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Check if NPC can grant a specific favor
+   * Returns whether the NPC would grant a favor, and why not. They must be at
+   * the player's station and already met. A loan takes Trusted standing and no
+   * loan outstanding; storage takes Friendly standing and room left. Both share
+   * one cooldown.
    *
-   * Validates that the NPC meets all requirements for granting a favor:
-   * 1. NPC is at the player's station
-   * 2. NPC has been met (has state entry)
-   * 3. Reputation tier meets requirement (Trusted for loan, Friendly for storage)
-   * 4. Favor cooldown has passed (30 days since lastFavorDay)
-   * 5. No outstanding loan for loan requests
-   * 6. Storage is not full (storage requests)
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @param {string} favorType - 'loan' or 'storage'
    * @returns {{ available: boolean, reason: string, daysRemaining?: number }}
+   *   daysRemaining only when the cooldown is what refuses
    */
   canRequestFavor(npcId, favorType) {
-    // Validate NPC ID
     this.validateAndGetNPCData(npcId);
 
     const notHere = this.notHereReason(npcId);
     if (notHere) return { available: false, ...notHere };
 
-    // Check if NPC has been met (has state entry)
     const npcs = this.capabilities.getOwnState();
     if (!npcs[npcId]) {
       return {
@@ -707,9 +658,7 @@ export class NPCManager extends BaseManager {
 
     const npcState = this.getNPCState(npcId);
 
-    // Check reputation tier requirements
     if (favorType === 'loan') {
-      // Loan requires Trusted tier (rep >= 60)
       if (npcState.rep < REPUTATION_BOUNDS.TRUSTED_MIN) {
         const repTier = this.getRepTier(npcState.rep);
         return {
@@ -718,7 +667,6 @@ export class NPCManager extends BaseManager {
         };
       }
     } else if (favorType === 'storage') {
-      // Storage requires Friendly tier (rep >= 30)
       if (npcState.rep < REPUTATION_BOUNDS.FRIENDLY_MIN) {
         const repTier = this.getRepTier(npcState.rep);
         return {
@@ -740,7 +688,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Check favor cooldown (30 days since lastFavorDay)
     if (npcState.lastFavorDay !== null) {
       const daysSinceLastFavor =
         this.capabilities.getDaysElapsed() - npcState.lastFavorDay;
@@ -755,7 +702,6 @@ export class NPCManager extends BaseManager {
       }
     }
 
-    // Check no outstanding loan for loan requests
     if (favorType === 'loan' && npcState.loanAmount !== null) {
       return {
         available: false,
@@ -769,16 +715,13 @@ export class NPCManager extends BaseManager {
     };
   }
   /**
-   * Request emergency loan from NPC
+   * Lends the player EMERGENCY_LOAN_AMOUNT credits if canRequestFavor allows
+   * it. Raises the NPC's reputation and starts the shared favor cooldown.
    *
-   * Validates loan request with canRequestFavor, then grants EMERGENCY_LOAN_AMOUNT credits to player,
-   * records loan details, increases NPC reputation by 5, and sets favor cooldown.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {{ success: boolean, message?: string, reason?: string }}
    */
   requestLoan(npcId) {
-    // Validate with canRequestFavor
     const availability = this.canRequestFavor(npcId, 'loan');
     if (!availability.available) {
       return {
@@ -787,7 +730,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Get NPC state (validation already done in canRequestFavor)
     const npcState = this.ensureNPCState(npcId);
     const daysElapsed = this.capabilities.getDaysElapsed();
 
@@ -800,7 +742,7 @@ export class NPCManager extends BaseManager {
 
     npcState.lastFavorDay = daysElapsed;
 
-    // Raw: the bonus is fixed, so the trust personality modifier must not scale it
+    // Raw, since the bonus is fixed and must not be scaled by trust
     this.modifyRepRaw(
       npcId,
       NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS,
@@ -816,26 +758,20 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Repay outstanding loan to NPC
+   * Repays the NPC's loan in full; part payment is not taken. Refused unless
+   * the NPC is at the player's station.
    *
-   * Validates that the NPC is at the player's station, the player has
-   * sufficient credits and the NPC has an outstanding loan,
-   * then deducts EMERGENCY_LOAN_AMOUNT credits from player and clears the loan record.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {{ success: boolean, message?: string, reason?: string }}
    */
   repayLoan(npcId) {
-    // Validate NPC ID
     this.validateAndGetNPCData(npcId);
 
     const notHere = this.notHereReason(npcId);
     if (notHere) return { success: false, ...notHere };
 
-    // Get NPC state
     const npcState = this.ensureNPCState(npcId);
 
-    // Check if NPC has an outstanding loan
     if (npcState.loanAmount === null) {
       return {
         success: false,
@@ -843,7 +779,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Check player has sufficient credits
     if (
       this.capabilities.getCredits() < NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
     ) {
@@ -857,11 +792,9 @@ export class NPCManager extends BaseManager {
       this.capabilities.getCredits() - NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
     );
 
-    // Clear loanAmount and loanDay
     npcState.loanAmount = null;
     npcState.loanDay = null;
 
-    // Update interaction tracking
     npcState.lastInteraction = this.capabilities.getDaysElapsed();
     npcState.interactions += 1;
 
@@ -876,19 +809,14 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Check for loan defaults and apply penalties
-   *
-   * Called automatically on day advance in updateTime(). For each NPC with an
-   * outstanding loan where daysSinceLoan > 30, reduces reputation by one tier
-   * (approximately 20-30 points depending on current tier) and clears the loan record.
-   *
-   * Requirements: 3.16, 3.17
+   * Ends every loan past its deadline and drops the lender's reputation to the
+   * top of the next tier down. Hostile has no tier below, so it takes a flat
+   * penalty instead.
    */
   checkLoanDefaults() {
     const currentDay = this.capabilities.getDaysElapsed();
     const npcs = this.capabilities.getOwnState();
 
-    // Iterate through all NPCs with state
     for (const [npcId, npcState] of Object.entries(npcs)) {
       if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
       // Saves keep state for NPCs since removed from the game; modifyRepRaw
@@ -903,8 +831,6 @@ export class NPCManager extends BaseManager {
 
       const oldRep = npcState.rep;
       const tierIndex = TIERS_LOW_TO_HIGH.indexOf(this.getRepTier(oldRep));
-      // A default drops the NPC to the top of the next tier down; Hostile
-      // has no tier below, so it takes a flat penalty instead
       const lowerTier = tierIndex > 0 ? TIERS_LOW_TO_HIGH[tierIndex - 1] : null;
       const newRep = lowerTier
         ? lowerTier.max
@@ -922,8 +848,8 @@ export class NPCManager extends BaseManager {
     }
   }
   /**
-   * Check picker selections against the stacks they index into.
-   * Runs every check before anything changes, so nothing is half-applied.
+   * Returns the units selected in all, or why the selections are refused. Runs
+   * every check before anything changes, so nothing is half-applied.
    *
    * @param {CargoSelection[]} selections
    * @param {CargoStack[]} source - Stacks the selections index into
@@ -965,9 +891,9 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Build new source and target arrays from the original indices.
-   * Never splice while walking the selections: removing an earlier stack
-   * would shift the indices of later ones.
+   * Returns new source and target arrays, built from the original indices.
+   * Never splice while walking the selections: removing an earlier stack would
+   * shift the indices of later ones.
    *
    * @param {CargoSelection[]} selections - Already checked by _checkSelections
    * @param {CargoStack[]} source
@@ -991,12 +917,11 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Store player-selected cargo with an NPC
+   * Moves the selected ship cargo into the NPC's storage, and starts the shared
+   * favor cooldown. Mission cargo is refused, and so is anything past
+   * CARGO_STORAGE_LIMIT units in total. Throws if `npcId` is empty or unknown.
    *
-   * Mission cargo is refused, and the NPC never holds more than
-   * CARGO_STORAGE_LIMIT units in total. Sets the shared favor cooldown.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into ship cargo
    * @returns {{ success: boolean, stored: number, message?: string, reason?: string }}
    */
@@ -1058,12 +983,12 @@ export class NPCManager extends BaseManager {
   }
 
   /**
-   * Retrieve player-selected cargo from an NPC
+   * Moves the selected cargo from the NPC's storage to the hold. Refused unless
+   * the NPC is at the player's station, and limited by free hold space, which
+   * already counts passengers. Getting your own cargo back is not a favor, so
+   * no cooldown. Throws if `npcId` is empty.
    *
-   * Refused unless the NPC is at the player's station, and limited by free
-   * hold space, which already counts passengers. Getting your own cargo back is not a favor, so no cooldown.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into storedCargo
    * @returns {{ success: boolean, retrieved: number, message?: string, reason?: string }}
    */

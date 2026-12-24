@@ -17,12 +17,12 @@ const NEWS_SIGN_OFF = 'news.snippet.signOff';
  *
  * The feed is flavor: it shows a lived-in universe and must give no game
  * clues. When adding a snippet:
- * - A named system is never tied to prices, shortages, goods, piracy,
- *   inspections or danger; keep that news vague ("the outer colonies").
+ * - Never tie a named system to prices, shortages, goods, piracy,
+ *   inspections, or danger; keep that news vague ("the outer colonies"). No
+ *   test checks this one.
  * - Name only systems the player can reach from Sol; news of a place they
  *   can never visit is a tease.
  * - Never mention Tanaka, Delta Pavonis, wormholes, or named NPCs.
- * A test checks both rules.
  */
 /**
  * @type {MessageKey[]}
@@ -64,13 +64,12 @@ export const NEWS_SNIPPET_KEYS = [
 /** @typedef {import('@game/state/game-state').NarrativeStep} NewsStep */
 
 /**
- * Builds a broadcast of distinct snippets as a chain of steps. "Keep
+ * Returns the first step of a broadcast of distinct snippets. "Keep
  * listening." carries the next step inline as `nextEvent`, so the panel can
  * play a chain that exists only for this broadcast.
  *
  * @param {import('@game/utils/seeded-random.js').SeededRandom} rng
- * @returns {import('@game/state/game-state').NarrativeContent} Content for
- *   the first step
+ * @returns {import('@game/state/game-state').NarrativeContent}
  */
 export function buildNewsBroadcast(rng) {
   const pool = [...NEWS_SNIPPET_KEYS];
@@ -81,7 +80,8 @@ export function buildNewsBroadcast(rng) {
     }
     return pick;
   });
-  // "And finally" reads wrong anywhere but the end; a stable sort keeps the rest in order.
+  // "And finally" reads wrong anywhere but the end; a stable sort keeps the
+  // rest in order.
   picks.sort(
     (a, b) => Number(a === NEWS_SIGN_OFF) - Number(b === NEWS_SIGN_OFF)
   );

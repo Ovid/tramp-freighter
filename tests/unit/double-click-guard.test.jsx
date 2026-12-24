@@ -47,7 +47,7 @@ describe('DoubleClickGuard', () => {
   });
 
   it('drops a second pointer click that lands within a double-click', () => {
-    // Two different buttons: the second replaces the first, as combat does
+    // Two buttons, because combat can put a different choice where the first was
     clickAt(fight, 1000);
     clickAt(evasive, 1000 + DOUBLE_CLICK_MS - 1);
     expect(onFight).toHaveBeenCalledTimes(1);

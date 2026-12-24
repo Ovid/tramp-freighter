@@ -10,8 +10,6 @@ import { createRealGame } from '../test-utils.js';
  * The game has applied the choice by the time the outcome is built for
  * display; a failure there must still leave the encounter view, or the
  * player is stranded on an empty screen.
- *
- * Feature: open encounter, section 3 (hook, App and restore)
  */
 // A key the catalogs lack makes t() throw while the outcome is drawn
 const MISSING_KEY = 'app.encounterOutcome.noSuchMessage';

@@ -8,7 +8,6 @@ import { MAX_VOLUME, SOUND_DEFAULTS } from './recipes.js';
 /** @typedef {'click'|'jump'|'docking'|'alert'|'background'} SoundSwitch */
 /** @typedef {Record<SoundSwitch, boolean> & {volume: number}} SoundSettings */
 
-// Not part of the save: the sound choices belong to the browser, not the game
 const STORAGE_KEY = 'trampFreighterSound';
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
@@ -68,8 +67,10 @@ export function getSoundSettings() {
 }
 
 /**
+ * Applies the setting and stores it for the next visit.
+ *
  * @param {SoundSwitch | 'volume'} key
- * @param {boolean | number} value
+ * @param {boolean | number} value - One the setting can't hold gives its default
  */
 export function setSoundSetting(key, value) {
   const next = normalise({ ...current, [key]: value });

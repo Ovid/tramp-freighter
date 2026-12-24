@@ -11,10 +11,10 @@ import { SHIP_CONFIG } from '@game/constants/ship.js';
 const UPGRADES = SHIP_CONFIG.UPGRADES;
 
 /**
- * Gets available (unpurchased) upgrades.
+ * Returns the ids of the shop's upgrades that are not installed yet.
  *
  * @param {{ship: {upgrades?: readonly string[]}}} state
- * @returns {string[]} Array of available upgrade IDs
+ * @returns {string[]}
  */
 export function getAvailableUpgrades(state) {
   const installedUpgrades = state.ship.upgrades || [];
@@ -24,21 +24,20 @@ export function getAvailableUpgrades(state) {
 }
 
 /**
- * Gets installed upgrades.
- *
  * @param {{ship: {upgrades?: readonly string[]}}} state
- * @returns {readonly string[]} Array of installed upgrade IDs
+ * @returns {readonly string[]}
  */
 export function getInstalledUpgrades(state) {
   return state.ship.upgrades || [];
 }
 
 /**
- * Calculates credits after purchase.
+ * Returns the credits left after the purchase, all of them for an unknown
+ * upgrade.
  *
- * @param {string} upgradeId - Upgrade identifier
- * @param {number} currentCredits - Player's current credits
- * @returns {number} Credits after purchase
+ * @param {string} upgradeId
+ * @param {number} currentCredits
+ * @returns {number}
  */
 export function calculateCreditsAfterPurchase(upgradeId, currentCredits) {
   const upgrade = UPGRADES[upgradeId];

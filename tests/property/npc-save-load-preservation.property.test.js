@@ -6,8 +6,6 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property-based tests for NPC save/load preservation
- *
  * Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
  * Validates: Requirements 1.3, 5.5, 8.2, 8.4
  */
@@ -17,7 +15,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
   let originalLocalStorage;
 
   beforeEach(() => {
-    // Mock localStorage for testing
     originalLocalStorage = global.localStorage;
     global.localStorage = {
       getItem: () => null,
@@ -32,7 +29,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
     global.localStorage = originalLocalStorage;
   });
 
-  // Generator for NPC state objects
   const arbNPCState = () =>
     fc.record({
       rep: fc.integer({ min: -100, max: 100 }),
@@ -43,22 +39,17 @@ describe('NPC Save/Load Preservation Property Tests', () => {
       interactions: fc.nat({ max: 100 }),
     });
 
-  // Generator for NPC states map
   const arbNPCStates = () =>
-    fc.dictionary(
-      fc.string({ minLength: 1, maxLength: 20 }), // NPC IDs
-      arbNPCState(),
-      { maxKeys: 5 }
-    );
+    fc.dictionary(fc.string({ minLength: 1, maxLength: 20 }), arbNPCState(), {
+      maxKeys: 5,
+    });
 
   it('should preserve NPC state through save/load cycle', () => {
-    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(arbNPCStates(), (npcStates) => {
-        // Set up NPC states in game state
         game.state.npcs = npcStates;
 
-        // Create mock localStorage that actually stores data
+        // The shared mock stores nothing, and this test loads what it saved
         let storedData = null;
         global.localStorage = {
           getItem: () => storedData,
@@ -70,24 +61,19 @@ describe('NPC Save/Load Preservation Property Tests', () => {
           },
         };
 
-        // Save the game
         const saveResult = game.saveGame();
         expect(saveResult).toBe(true);
 
-        // Create new game state manager and load
         const newGameCoordinator = new GameCoordinator(
           STAR_DATA,
           WORMHOLE_DATA
         );
         const loadedState = newGameCoordinator.loadGame();
 
-        // Verify state was loaded
         expect(loadedState).not.toBeNull();
 
-        // Verify NPC states are preserved
         expect(newGameCoordinator.state.npcs).toEqual(npcStates);
 
-        // Verify each NPC state has all required fields
         for (const [npcId, expectedState] of Object.entries(npcStates)) {
           const actualState = newGameCoordinator.state.npcs[npcId];
           expect(actualState).toBeDefined();
@@ -104,13 +90,10 @@ describe('NPC Save/Load Preservation Property Tests', () => {
   });
 
   it('should handle empty NPC state preservation', () => {
-    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(fc.constant({}), (emptyNPCStates) => {
-        // Set up empty NPC states
         game.state.npcs = emptyNPCStates;
 
-        // Create mock localStorage that actually stores data
         let storedData = null;
         global.localStorage = {
           getItem: () => storedData,
@@ -122,21 +105,17 @@ describe('NPC Save/Load Preservation Property Tests', () => {
           },
         };
 
-        // Save the game
         const saveResult = game.saveGame();
         expect(saveResult).toBe(true);
 
-        // Create new game state manager and load
         const newGameCoordinator = new GameCoordinator(
           STAR_DATA,
           WORMHOLE_DATA
         );
         const loadedState = newGameCoordinator.loadGame();
 
-        // Verify state was loaded
         expect(loadedState).not.toBeNull();
 
-        // Verify empty NPC states are preserved
         expect(newGameCoordinator.state.npcs).toEqual({});
       }),
       { numRuns: 100 }
@@ -144,7 +123,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
   });
 
   it('should preserve NPC state with complex flag arrays', () => {
-    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(
         fc.record({
@@ -164,10 +142,8 @@ describe('NPC Save/Load Preservation Property Tests', () => {
           }),
         }),
         (npcStates) => {
-          // Set up NPC states
           game.state.npcs = npcStates;
 
-          // Create mock localStorage that actually stores data
           let storedData = null;
           global.localStorage = {
             getItem: () => storedData,
@@ -179,24 +155,19 @@ describe('NPC Save/Load Preservation Property Tests', () => {
             },
           };
 
-          // Save the game
           const saveResult = game.saveGame();
           expect(saveResult).toBe(true);
 
-          // Create new game state manager and load
           const newGameCoordinator = new GameCoordinator(
             STAR_DATA,
             WORMHOLE_DATA
           );
           const loadedState = newGameCoordinator.loadGame();
 
-          // Verify state was loaded
           expect(loadedState).not.toBeNull();
 
-          // Verify NPC states are preserved exactly
           expect(newGameCoordinator.state.npcs).toEqual(npcStates);
 
-          // Verify flag arrays are preserved as arrays (not converted to objects)
           const testNpcState = newGameCoordinator.state.npcs.testNpc;
           expect(Array.isArray(testNpcState.flags)).toBe(true);
           expect(testNpcState.flags).toEqual(npcStates.testNpc.flags);

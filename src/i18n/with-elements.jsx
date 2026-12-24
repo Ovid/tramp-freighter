@@ -5,15 +5,14 @@
 
 import { Fragment } from 'react';
 
-// t() returns plain text, so a sentence with a bold or italic part passes
-// each element as a marked parameter and puts it back after formatting. The
-// whole sentence stays one message, and a translation can move the element
-// anywhere in it. A private-use character can't occur in a message.
+// t() returns plain text, so each element goes in as a marked parameter and is
+// put back after formatting. A private-use character can't occur in a message.
 const MARK = '';
 const SLOT_PATTERN = /(\w+)/;
 
 /**
- * A message with elements in it, as React children
+ * A message with elements in it, as React children. The sentence stays one
+ * message, so a translation can move an element anywhere in it.
  * @param {import('@i18n/index.js').Translator} t
  * @param {import('@i18n/index.js').MessageKey} key
  * @param {Record<string, JSX.Element>} elements - By message parameter name

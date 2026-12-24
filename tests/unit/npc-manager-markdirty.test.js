@@ -54,7 +54,7 @@ describe('NPCManager markDirty contract', () => {
 
   it('takeTip does not call markDirty when tip is unavailable', () => {
     const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
-    npcState.rep = 0; // Too low for tips
+    npcState.rep = 0;
 
     const spy = vi.spyOn(gsm, 'markDirty');
     gsm.npcManager.takeTip(TEST_NPC_ID);
@@ -76,7 +76,7 @@ describe('NPCManager markDirty contract', () => {
     }
   });
 
-  // Tier badges re-render only on NPCS_CHANGED, and a loan raises rep
+  // Tier badges re-render on NPCS_CHANGED, and a loan raises rep
   it('requestLoan emits NPCS_CHANGED with the new rep', () => {
     const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
@@ -111,7 +111,7 @@ describe('NPCManager markDirty contract', () => {
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
-    gsm.state.player.daysElapsed = 50; // > 30 day deadline
+    gsm.state.player.daysElapsed = 50;
 
     const spy = vi.spyOn(gsm, 'markDirty');
     gsm.npcManager.checkLoanDefaults();
@@ -125,7 +125,7 @@ describe('NPCManager markDirty contract', () => {
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
-    gsm.state.player.daysElapsed = 50; // > 30 day deadline
+    gsm.state.player.daysElapsed = 50;
 
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));

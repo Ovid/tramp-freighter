@@ -8,9 +8,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 5: State updates through GameStateManager
  *
- * Validates that the RepairPanel component delegates all repair operations to GameCoordinator
- * and does not duplicate repair logic.
- *
  * Validates: Requirements 3.1
  */
 describe('Property: Repair panel delegates to GameCoordinator', () => {
@@ -32,7 +29,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
           const game = createRealGame();
 
-          // Give player credits and damage the system
           game.state.player.credits = 10000;
           game.state.ship[systemType] = 50;
           game.emit('shipConditionChanged', {
@@ -43,7 +39,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track repair calls
           let repairCalled = false;
           let repairArgs = null;
           const originalRepair = game.repairShipSystem.bind(game);
@@ -53,12 +48,10 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
             return originalRepair(system, repairAmount);
           };
 
-          // Render RepairPanel
           const { container } = render(<RepairPanel onClose={() => {}} />, {
             wrapper,
           });
 
-          // Find any repair button (not disabled)
           const repairButtons = container.querySelectorAll(
             '.repair-btn:not([disabled])'
           );
@@ -66,7 +59,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
           if (repairButtons.length > 0) {
             fireEvent.click(repairButtons[0]);
 
-            // Verify repair was called
             expect(repairCalled).toBe(true);
             expect(repairArgs).toBeTruthy();
             expect(repairArgs.repairAmount).toBeGreaterThan(0);
@@ -86,7 +78,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Damage all systems
         game.state.ship.hull = 50;
         game.state.ship.engine = 60;
         game.state.ship.lifeSupport = 70;
@@ -94,16 +85,13 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render RepairPanel
         const { container } = render(<RepairPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify initial condition display
         const conditionValues = container.querySelectorAll('.condition-value');
         expect(conditionValues.length).toBeGreaterThan(0);
 
-        // Update ship condition
         game.state.ship.hull = 80;
         game.emit('shipConditionChanged', {
           hull: 80,
@@ -111,8 +99,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
           lifeSupport: 70,
         });
 
-        // Component should re-render with new values
-        // (This is tested implicitly - if subscription doesn't work, buttons won't update)
+        // XXX: nothing here checks the re-render; assert the updated values
         return true;
       }),
       { numRuns: 100 }
@@ -126,26 +113,21 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Damage systems and set low credits
         game.state.ship.hull = 50;
         game.state.player.credits = 10;
 
         const wrapper = createWrapper(game);
 
-        // Render RepairPanel
         render(<RepairPanel onClose={() => {}} />, { wrapper });
 
-        // Find repair buttons - should be disabled due to low credits
         const repairButtons = screen.getAllByText(/\+10%/);
         expect(repairButtons.length).toBeGreaterThan(0);
         expect(repairButtons[0].disabled).toBe(true);
 
-        // Update credits
         game.state.player.credits = 10000;
         game.emit('creditsChanged', 10000);
 
-        // Buttons should now be enabled
-        // (This is tested implicitly - if subscription doesn't work, buttons won't update)
+        // XXX: nothing here checks the re-render; assert the enabled buttons
         return true;
       }),
       { numRuns: 100 }
@@ -159,7 +141,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Damage systems
         game.state.ship.hull = 50;
         game.state.ship.engine = 60;
         game.state.ship.lifeSupport = 70;
@@ -167,12 +148,10 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render RepairPanel
         const { container } = render(<RepairPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify that costs are displayed (should be numbers followed by "₡")
         const repairButtons = container.querySelectorAll('.repair-btn');
         expect(repairButtons.length).toBeGreaterThan(0);
 
@@ -193,22 +172,18 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Set low credits and damage systems
         game.state.player.credits = 10;
         game.state.ship.hull = 50;
 
         const wrapper = createWrapper(game);
 
-        // Render RepairPanel
         const { container } = render(<RepairPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Find repair buttons - should be disabled due to insufficient credits
         const repairButtons = container.querySelectorAll('.repair-btn');
         expect(repairButtons.length).toBeGreaterThan(0);
 
-        // At least some buttons should be disabled
         const disabledButtons = Array.from(repairButtons).filter(
           (btn) => btn.disabled
         );
@@ -227,7 +202,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Damage all systems and give credits
         game.state.ship.hull = 50;
         game.state.ship.engine = 60;
         game.state.ship.lifeSupport = 70;
@@ -235,7 +209,6 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Track Repair All calls
         let repairAllCallCount = 0;
         const originalRepairAll = game.repairAll.bind(game);
         game.repairAll = () => {
@@ -243,10 +216,8 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
           return originalRepairAll();
         };
 
-        // Render RepairPanel
         render(<RepairPanel onClose={() => {}} />, { wrapper });
 
-        // Find and click "Repair All" button
         const repairAllButton = screen.getByText(/Repair All to Full/);
         expect(repairAllButton).toBeTruthy();
 

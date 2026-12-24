@@ -55,7 +55,7 @@ function importedNames(path, text) {
   return names;
 }
 
-/** The file an import reaches, relative to `root`, or null for a package. */
+/** The file an import reaches, relative to `root`, or null for a package or a missing file. */
 function resolveImport(root, fromPath, name) {
   let base;
   if (name.startsWith('.')) {

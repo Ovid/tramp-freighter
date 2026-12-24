@@ -3,7 +3,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
 // A job taken from the board, or from Cole's offer, keeps the terms it was
-// listed with: the same pay, penalties and requirements, with its deadline
+// listed with: the same pay, penalties, and requirements, with its deadline
 // counted from the day it was taken.
 
 /** @param {{id: string}} listed */

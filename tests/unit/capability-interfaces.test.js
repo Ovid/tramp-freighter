@@ -1,16 +1,9 @@
-// tests/unit/capability-interfaces.test.js
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-/**
- * Validates that the manager files declare the expected capability typedefs
- * and that DEVELOPMENT.md documents the state ownership model. Checks for
- * typedef presence, required infrastructure properties (emit, markDirty),
- * and the ownership table.
- *
- * This is a design validation test, not a runtime test.
- */
+// The typedefs are a design contract, so this reads the manager sources and
+// DEVELOPMENT.md's ownership table instead of running the game.
 describe('Capability interface completeness', () => {
   let capabilitiesSource;
   let ownershipSource;
@@ -66,7 +59,7 @@ describe('Capability interface completeness', () => {
   });
 
   // The manager files are joined into one string, so a block that ran to the
-  // next @typedef took in class bodies whose calls satisfied the checks below
+  // next @typedef would take in class bodies whose calls satisfy these checks
   it('reads each typedef block only up to the end of its comment', () => {
     for (const name of ['TradingCapabilities', 'RefuelCapabilities']) {
       expect(typedefBlock(name)).not.toContain('this.capabilities');
@@ -81,7 +74,7 @@ describe('Capability interface completeness', () => {
     expect(ownershipSource).toContain('Coordinator');
   });
 
-  // Combat, Negotiation, Inspection, Distress and MechanicalFailure only
+  // Combat, Negotiation, Inspection, Distress, and MechanicalFailure only
   // resolve an encounter; OutcomeManager applies the result, so they get neither
   it('capability typedefs of managers that emit and save include both', () => {
     const typedefNames = [
@@ -108,6 +101,7 @@ describe('Capability interface completeness', () => {
   });
 
   // These change state only through other managers' updaters, which emit
+  // whatever needs announcing
   it.each([
     'RepairCapabilities',
     'RefuelCapabilities',
@@ -116,7 +110,8 @@ describe('Capability interface completeness', () => {
     expect(typedefBlock(name)).toContain('markDirty');
   });
 
-  // Dialogue writes no state of its own, so it has no use for markDirty
+  // Dialogue writes only state.dialogue, which is never saved, so it has no use
+  // for markDirty
   it('DialogueCapabilities has emit but not necessarily markDirty', () => {
     expect(typedefBlock('DialogueCapabilities')).toContain('emit');
   });

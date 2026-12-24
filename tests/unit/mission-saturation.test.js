@@ -68,7 +68,7 @@ describe('Mission Route Saturation', () => {
   it('should cap completionHistory at SATURATION_MAX_HISTORY', () => {
     const state = gsm.state;
     state.player.daysElapsed = 100;
-    // All 55 entries on the current day so none are pruned by the window filter
+    // Every entry is on the current day, so the window filter prunes none
     state.missions.completionHistory = Array.from({ length: 55 }, () => ({
       from: 0,
       to: 1,

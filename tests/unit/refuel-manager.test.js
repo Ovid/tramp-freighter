@@ -48,7 +48,6 @@ describe('RefuelManager', () => {
   });
 
   describe('validateRefuel', () => {
-    // Sets the fuel, credits and price validateRefuel reads, then checks
     function check(fuel, amount, credits, price) {
       gsm.state.ship.fuel = fuel;
       gsm.state.player.credits = credits;
@@ -121,14 +120,12 @@ describe('RefuelManager', () => {
     });
 
     it('rejects when cost exactly exceeds credits by 1', () => {
-      // 10 * 5 = 50 cost, but only 49 credits
       const result = check(50, 10, 49, 5);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/insufficient credits/i);
     });
 
     it('accepts when cost exactly equals credits', () => {
-      // 10 * 5 = 50 cost, exactly 50 credits
       const result = check(50, 10, 50, 5);
       expect(result.valid).toBe(true);
       expect(result.cost).toBe(50);
@@ -136,7 +133,8 @@ describe('RefuelManager', () => {
   });
 
   describe('getMaxRefuel', () => {
-    // The largest amount validateRefuel accepts, so the slider's Max refuels
+    // The amount getMaxRefuel offers, checked against validateRefuel along with
+    // the next one up
     function maxAndNext(fuel, credits, price, discount) {
       gsm.state.ship.fuel = fuel;
       gsm.state.player.credits = credits;
@@ -164,7 +162,7 @@ describe('RefuelManager', () => {
 
   describe('refuel', () => {
     it('deducts credits and increases fuel on successful refuel', () => {
-      // Start at Sol (id 0), price = 20 credits/unit
+      // Fuel costs 20 credits a unit at Sol
       const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 5000;
@@ -175,7 +173,6 @@ describe('RefuelManager', () => {
       expect(result.success).toBe(true);
       expect(result.reason).toBeNull();
       expect(state.ship.fuel).toBe(70);
-      // Cost: 20 * 20 = 400
       expect(state.player.credits).toBe(4600);
     });
 
@@ -202,7 +199,6 @@ describe('RefuelManager', () => {
 
       expect(result.success).toBe(false);
       expect(result.reason).toBeTruthy();
-      // Credits and fuel should be unchanged
       expect(state.player.credits).toBe(1);
       expect(state.ship.fuel).toBe(50);
     });
@@ -237,41 +233,30 @@ describe('RefuelManager', () => {
       const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 10000;
-      // Epsilon Eridani, outer system, price = 50
+      // Epsilon Eridani, where fuel costs 50 credits a unit
       state.player.currentSystem = 13;
 
       gsm.refuel(10);
 
-      // Cost: 10 * 50 = 500
       expect(state.player.credits).toBe(9500);
     });
 
     it('throws Error if refuel would somehow reduce fuel (safety check)', () => {
-      // This tests the safety check for a non-reproducible bug.
-      // We need to make newFuel < currentFuel, which requires manipulating
-      // the clamping logic. Since Math.min(currentFuel + amount, maxFuel)
-      // would only be less than currentFuel if maxFuel < currentFuel,
-      // we can simulate this by setting fuel above capacity.
       const state = gsm.state;
       state.ship.fuel = 150;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
 
-      // 150 + 1 > 100, so validation will reject. We need to bypass validation.
-      // Instead, directly test refuelManager with a scenario where
-      // maxFuel < currentFuel by temporarily altering fuel capacity.
+      // Fuel above capacity makes the clamped new value lower than the current one
       vi.spyOn(gsm, 'getFuelCapacity').mockReturnValue(50);
 
-      // With maxFuel=50, fuel=150, amount=1:
-      // validation: 150 + 1 > 50, so rejected
-      // We need to also mock validateRefuel to force it through
+      // Validation would reject this state before the safety check is reached
       vi.spyOn(gsm.refuelManager, 'validateRefuel').mockReturnValue({
         valid: true,
         reason: null,
         cost: 2,
       });
 
-      // Now newFuel = Math.min(150 + 1, 50) = 50, which is < 150
       expect(() => gsm.refuel(1)).toThrow(/CRITICAL BUG/);
 
       gsm.getFuelCapacity.mockRestore();

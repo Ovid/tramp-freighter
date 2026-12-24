@@ -290,7 +290,6 @@ function File({ file, map, filesAt, onMove }) {
     ) : (
       <FileList
         files={filesAt(paths)}
-        // Said only when following the link leaves this region
         details={({ region }) =>
           region === file.region ? [] : [t(regionKey(region))]
         }

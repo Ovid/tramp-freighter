@@ -10,9 +10,12 @@ import { loadSource } from './source-files.js';
 import styles from './SourceView.module.css';
 
 /**
+ * Takes focus when it opens, and again for each new file.
+ *
  * @param {object} props
  * @param {import('virtual:code-map').CodeFile} props.file
- * @param {(path: string) => Promise<string>} [props.load]
+ * @param {(path: string) => Promise<string>} [props.load] - Called again
+ *   whenever a different function is passed, so keep it stable
  */
 export function SourceView({ file, load = loadSource }) {
   const t = useT();

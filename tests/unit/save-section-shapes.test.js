@@ -89,7 +89,7 @@ describe('Save section shapes on load', () => {
     expect(game.state.dialogue).toEqual(createDefaultDialogueState());
   });
 
-  // Stands in for a dialogue key added after the save was written
+  // Stands in for a dialogue key the save predates
   it('loads a save missing a dialogue key and fills its default', () => {
     const game = createRealGame();
     const save = JSON.parse(JSON.stringify(game.state));

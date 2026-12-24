@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 
-// Matches only focusable controls, so the casts below to HTMLElement hold
+// Matches only focusable controls, so casts to HTMLElement hold
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -27,10 +27,10 @@ function stopDroppingHeldEnter() {
 }
 
 /**
- * A browser presses the focused button again for every repeat of a held
- * Enter. So when focus moves by itself, the key that moved it would press
- * whatever has focus now, and a dialog and its opener would take turns. This
- * drops the repeats until the key comes up or is pressed afresh.
+ * Drops the repeats of a held Enter until the key comes up or is pressed
+ * afresh. A browser presses the focused button for every repeat, so when focus
+ * moves by itself, the key that moved it would press the newly focused button,
+ * and a dialog and its opener would take turns.
  */
 function startDroppingHeldEnter() {
   document.addEventListener('keydown', dropHeldEnter, true);

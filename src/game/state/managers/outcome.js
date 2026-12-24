@@ -18,13 +18,8 @@ import { BaseManager } from './base-manager.js';
 /**
  * @typedef {Object} OutcomeCapabilities
  *
- * Every mutator routes through the GameCoordinator facade, so an outcome
- * uses the same entry points as every other caller.
- *
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
- *   Returns: readOnlyView of state.player
  * @property {() => import('@game/state/game-state').ShipState} getShip
- *   Returns: readOnlyView of state.ship
  * @property {function(number): void} updateFuel
  * @property {function(): number} getFuelCapacity
  * @property {function(number, number, number): void} updateShipCondition
@@ -37,7 +32,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
- * @property {function(string, string): void} failMissionById
+ * @property {(missionId: string) => import('@game/state/game-state').FailedJob|null} failKidnappedPassengerJob
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): number} modifyFactionRep
  * @property {function(number, string): number} modifyKarma
@@ -53,9 +48,8 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what previewTaken reads: the fuel, condition and
- * credits a cost can take. A new read there needs its event here, or a
- * shown cost goes stale.
+ * Events that change what previewTaken reads. A new read there needs its
+ * event here, or a shown cost goes stale.
  */
 export const TAKEN_COSTS_EVENTS = Object.freeze([
   EVENT_NAMES.FUEL_CHANGED,
@@ -64,29 +58,34 @@ export const TAKEN_COSTS_EVENTS = Object.freeze([
 ]);
 
 /**
- * Applies the costs and rewards of a resolved encounter or narrative choice.
+ * The writes run in a fixed order that later ones depend on: hidden and
+ * restricted cargo go before jobs fail for lost cargo, and rewards come after
+ * the time cost, whose tick can remove expired mission cargo.
  *
- * The writes run in a fixed order that later writes depend on: hidden and
- * restricted cargo are removed before missions are failed for lost cargo,
- * and rewards are applied after the time cost, whose tick can remove expired
- * mission cargo in place. The writes are not atomic, so apply checks first
- * the names and bounds a write would throw on; a write that throws anyway
- * leaves the earlier ones applied.
+ * The writes are not atomic. apply first checks the names and bounds a write
+ * would throw on, but a write that throws anyway leaves the earlier ones
+ * applied.
  *
  * @extends {BaseManager<OutcomeCapabilities>}
  */
 export class OutcomeManager extends BaseManager {
   /**
-   * Returns what the player needs told beyond the costs and rewards:
-   * salvage that did not fit in the hold, the credits a cost actually took
-   * (less than asked when they couldn't cover it), the part of a fine they couldn't
-   * pay (it went onto the debt), and the titles of jobs that failed
-   * because their cargo was lost, and why taking Cole's favor was refused
-   * (null when it wasn't). karmaApplied and factionRepApplied are the
-   * changes actually made, smaller than asked when a standing hit its bound.
-   * cargoUnitsLost counts the units a cargo loss removed, 0 when the hold
-   * had none to lose. resourcesTaken is the fuel and condition the costs
-   * took, less than asked when there was less left.
+   * Returns what the player needs told beyond the costs and rewards asked for:
+   * - creditsPaid and resourcesTaken are what was taken, less than asked when
+   *   the player had less.
+   * - karmaApplied and factionRepApplied are the changes the rewards and a
+   *   kidnapping made, smaller than asked at a standing's bound. A job failed
+   *   for lost cargo carries its own in failedJobs.
+   * - fineAddedToDebt is the part of a fine the player couldn't pay.
+   * - cargoUnitsLost leaves out confiscated cargo.
+   * - failedJobs are the jobs that failed because their cargo was lost, and a
+   *   favor of Cole's whose passenger was kidnapped.
+   * - a job board that a failure closed is not returned; a queued failure
+   *   notice reports it.
+   * - favorRefusal is why taking Cole's favor was refused, null when it wasn't.
+   * - salvageMessages covers salvage that did not fit in the hold.
+   *
+   * Throws, changing nothing, on an outcome assertAppliable rejects.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
@@ -99,15 +98,14 @@ export class OutcomeManager extends BaseManager {
     /** @type {string[]} */
     const salvageMessages = [];
     let favorRefusal = null;
-    let karmaApplied = 0;
-    /** @type {Record<string, number>} */
-    const factionRepApplied = {};
     const {
       creditsPaid,
       fineAddedToDebt,
       failedJobs,
       cargoUnitsLost,
       resourcesTaken,
+      kidnapKarma,
+      kidnapFactionRep,
     } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
       : {
@@ -116,7 +114,11 @@ export class OutcomeManager extends BaseManager {
           failedJobs: [],
           cargoUnitsLost: 0,
           resourcesTaken: { fuel: 0, hull: 0, engine: 0, lifeSupport: 0 },
+          kidnapKarma: 0,
+          kidnapFactionRep: {},
         };
+    let karmaApplied = kidnapKarma;
+    const factionRepApplied = { ...kidnapFactionRep };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -134,16 +136,14 @@ export class OutcomeManager extends BaseManager {
       }
 
       if (rewards.karma) {
-        karmaApplied = caps.modifyKarma(rewards.karma, 'encounter_resolution');
+        karmaApplied += caps.modifyKarma(rewards.karma, 'encounter_resolution');
       }
 
       if (rewards.factionRep) {
         Object.entries(rewards.factionRep).forEach(([faction, change]) => {
-          factionRepApplied[faction] = caps.modifyFactionRep(
-            faction,
-            change,
-            'encounter_resolution'
-          );
+          factionRepApplied[faction] =
+            (factionRepApplied[faction] ?? 0) +
+            caps.modifyFactionRep(faction, change, 'encounter_resolution');
         });
       }
 
@@ -178,15 +178,13 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * Throws on what a write below would reject, so a bad outcome changes
-   * nothing instead of leaving the writes before it applied.
+   * Throws on what a later write would reject, so a bad outcome changes nothing
+   * instead of leaving the earlier writes applied.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome
    */
   assertAppliable(outcome) {
     Object.keys(outcome.rewards?.factionRep ?? {}).forEach(assertFaction);
-    // Salvage lands in the hold as these stacks, after the credits and the
-    // standing changes are already paid
     refuseUnloadableStacks(outcome.rewards?.cargo ?? [], 'rewards.cargo');
     const fuelMinimum = outcome.rewards?.fuelMinimum;
     if (fuelMinimum) {
@@ -197,8 +195,8 @@ export class OutcomeManager extends BaseManager {
         );
       }
     }
-    // The days tick before the favor is answered, and a checkpoint in them
-    // can replace the favor checked here with one nobody checked
+    // The days tick before the favor is answered, and a checkpoint in them could
+    // replace the favor checked here with an unchecked one
     if (outcome.rewards?.coleFavor && outcome.costs?.days) {
       throw new Error('A Cole favor answer cannot also cost days');
     }
@@ -214,8 +212,8 @@ export class OutcomeManager extends BaseManager {
 
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
-   * @param {PlayerAndShip} state - The player and ship
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken}}
+   * @param {PlayerAndShip} state
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, resourcesTaken: ResourcesTaken, kidnapKarma: number, kidnapFactionRep: Record<string, number>}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
@@ -223,6 +221,9 @@ export class OutcomeManager extends BaseManager {
     let fineAddedToDebt = 0;
     /** @type {import('@game/state/game-state').FailedJob[]} */
     let failedJobs = [];
+    let kidnapKarma = 0;
+    /** @type {Record<string, number>} */
+    let kidnapFactionRep = {};
     const { credits, ...resourcesTaken } = takenCosts(
       costs,
       this.resourcesHeld(state)
@@ -247,8 +248,7 @@ export class OutcomeManager extends BaseManager {
 
     if (costs.credits) {
       const currentCredits = state.player.credits;
-      // A cost takes what the player has. A fine's unpaid rest goes onto
-      // the debt; any other cost's unpaid rest is waived.
+      // A fine's unpaid rest goes onto the debt; any other cost's is waived
       creditsPaid = credits ?? 0;
       const unpaid = costs.credits - creditsPaid;
       caps.updateCredits(currentCredits - creditsPaid);
@@ -294,13 +294,21 @@ export class OutcomeManager extends BaseManager {
 
     if (costs.days) {
       caps.updateTime(state.player.daysElapsed + costs.days);
-      // One flat drop however many days: the deadline already charges for
-      // the days themselves.
+      // One flat drop however many days, because the deadline already charges for
+      // the days themselves
       caps.updatePassengerSatisfaction('delay');
     }
 
     if (costs.kidnappedPassengerId) {
-      caps.failMissionById(costs.kidnappedPassengerId, 'passenger_kidnapped');
+      // Compared before and after, because failing the passenger's job costs
+      // standing too and doesn't report it
+      const karmaBefore = state.player.karma;
+      const factionsBefore = { ...state.player.factions };
+      const coleJob = caps.failKidnappedPassengerJob(
+        costs.kidnappedPassengerId
+      );
+      // Copied, because the list a cargo loss returned is read-only
+      if (coleJob) failedJobs = [...failedJobs, coleJob];
 
       const { KIDNAP_FACTION_PENALTY, KIDNAP_KARMA_PENALTY } =
         PIRATE_CREDIT_DEMAND_CONFIG;
@@ -308,6 +316,18 @@ export class OutcomeManager extends BaseManager {
         caps.modifyFactionRep(faction, change, 'passenger_kidnapped');
       });
       caps.modifyKarma(KIDNAP_KARMA_PENALTY, 'passenger_kidnapped');
+
+      kidnapKarma = state.player.karma - karmaBefore;
+      kidnapFactionRep = Object.fromEntries(
+        Object.entries(factionsBefore)
+          .map(([faction, before]) => [
+            faction,
+            state.player.factions[
+              /** @type {keyof typeof factionsBefore} */ (faction)
+            ] - before,
+          ])
+          .filter(([, change]) => change !== 0)
+      );
     }
 
     if (costs.passengerSatisfaction) {
@@ -320,12 +340,14 @@ export class OutcomeManager extends BaseManager {
       failedJobs,
       cargoUnitsLost,
       resourcesTaken,
+      kidnapKarma,
+      kidnapFactionRep,
     };
   }
 
   /**
-   * What `costs` would take if applied now, so a choice can show what it
-   * costs this player rather than its full price
+   * Returns what `costs` would take from this player if applied, so a choice
+   * can show that rather than its full price.
    *
    * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
    */
@@ -334,12 +356,12 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * How many of a salvage reward would fit once the outcome's days pass. A
-   * job whose deadline goes by in them fails before the reward is stowed,
-   * and the space its cargo and passengers took is free for the salvage.
+   * Returns how many units of a salvage reward would fit once the outcome's
+   * days pass. A job whose deadline goes by in them fails before the reward is
+   * stowed, freeing the space its cargo and passengers took.
    *
-   * @param {number} qty - Units the reward offers
-   * @param {number} days - Days the outcome costs before the reward
+   * @param {number} qty
+   * @param {number} days
    * @returns {number}
    */
   previewSalvageFit(qty, days) {
@@ -357,11 +379,7 @@ export class OutcomeManager extends BaseManager {
     return fittedQty(qty, this.capabilities.getCargoRemaining() + freed);
   }
 
-  /**
-   * The two slices outcomes read, as read-only views
-   *
-   * @returns {PlayerAndShip}
-   */
+  /** @returns {PlayerAndShip} */
   playerAndShip() {
     return {
       player: this.capabilities.getPlayer(),
@@ -370,9 +388,7 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * What costs can take from right now
-   *
-   * @param {PlayerAndShip} state - The player and ship
+   * @param {PlayerAndShip} state
    * @returns {Record<import('@game/utils/taken-costs.js').TakenResource, number>}
    */
   resourcesHeld(state) {
@@ -385,14 +401,13 @@ export class OutcomeManager extends BaseManager {
    * capacity. Stacks it does not change are the hold's own. Pushes a message
    * for each reward that did not fully fit.
    *
-   * @param {PlayerAndShip} state - The player and ship
+   * @param {PlayerAndShip} state
    * @param {import('@game/state/game-state').SalvageReward[]} rewardCargo
    * @param {string[]} salvageMessages - Receives player-facing notes
    * @returns {CargoStack[]}
    */
   mergeSalvage(state, rewardCargo, salvageMessages) {
     const cargo = [...state.ship.cargo];
-    // Passengers take hold space too; getCargoRemaining counts them
     let availableSpace = this.capabilities.getCargoRemaining();
 
     for (const reward of rewardCargo) {
@@ -439,9 +454,9 @@ export class OutcomeManager extends BaseManager {
 }
 
 /**
- * @param {number} qty - Units offered
+ * @param {number} qty
  * @param {number} availableSpace - Free hold space, which may be negative
- * @returns {number} The units that fit
+ * @returns {number}
  */
 function fittedQty(qty, availableSpace) {
   return Math.max(0, Math.min(qty, availableSpace));

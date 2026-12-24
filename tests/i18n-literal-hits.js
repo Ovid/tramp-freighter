@@ -5,18 +5,20 @@ import { ESLint } from 'eslint';
 /*
  * The literal lock: an ESLint config that finds English shown to the
  * player, and a per-file count of its hits. tests/unit/i18n-literal-locks
- * fails on any hit. To see where: node tests/i18n-literal-hits.js --detail
+ * fails on any hit. To see where:
+ * node tests/i18n-literal-hits.js --detail [path...]
  */
 
 // Not text: ids, keys and asset paths (cargo_run, title.newGame,
-// keyart/epilogue_good), CONSTANTS and codes (M3.5), colours and strings
-// with no letters. '/' is spelt \u002F: a selector regex ends at a '/'. Anything else with a letter is text until
-// NOT_DISPLAY says otherwise: the lock fails closed, so a shape nobody
-// predicted ("Goodbye.", "Wolf 359", "Passenger: ") is still caught.
+// keyart/epilogue_good), CONSTANTS and codes (M3.5), colours, and strings
+// with no letters. '/' is spelt \u002F: a selector regex ends at a '/'.
+// Anything else with a letter is text until NOT_DISPLAY says otherwise: the
+// lock fails closed, so an unforeseen shape ("Goodbye.", "Wolf 359",
+// "Passenger: ") is still caught.
 const NOT_TEXT =
   '/^([a-z][A-Za-z0-9_.\\u002F-]*|[A-Z0-9_]+([.][0-9]+)?|#[0-9a-fA-F]+|rgba?[(].*|var[(]--.*|[^A-Za-z]*)$/';
 // Punctuation joining pieces of text; it differs per language
-// (French ' :' and '45 %', German „…“, Chinese '：' '、', Arabic '،')
+// (French spaces, German low quotes, Chinese full-width marks, Arabic comma)
 const GLUE = '/^[\\s:;,·|"“”«»%→−()+-]*[:;,·"“”«»%→][\\s:;,·|"“”«»%→−()+-]*$/';
 // Formats in the browser's language or a fixed one, not the game's
 const LOCALE_BOUND = [
@@ -40,7 +42,8 @@ const NOT_SHOWN =
     'ThrowStatement',
     'NewExpression[callee.name=/Error$/]',
     'CallExpression[callee.name=/^(devLog|devWarn|devError|t|keyOf|Symbol|useMediaQuery)$/]',
-    // Reputation reasons and guard labels are logged, never shown
+    // Reputation reasons, claim keys, and guard labels are logged or stored,
+    // never shown
     'CallExpression[callee.property.name=/^(modifyRep|modifyRepRaw|modifyFactionRep|claimNPCRepGain|guarded)$/]',
     // Generated passenger names and the ship's default name are names, kept
     // in every language; the ship's name is also saved
@@ -85,8 +88,8 @@ const SELECTORS = [
   ...LOCALE_BOUND,
 ];
 
-// A selector regex ends at its first '/', so '/' as glue ('{fuel} / {capacity}')
-// needs a rule of its own
+// GLUE leaves out '/', which a selector regex can only spell as \u002F, so '/'
+// as glue ('{fuel} / {capacity}') has a rule of its own
 const SLASH_GLUE = /^[\s/:;,·|%→−()+-]*\/[\s/:;,·|%→−()+-]*$/;
 const isDevText = (node) =>
   node.type === 'ThrowStatement' ||
@@ -157,7 +160,10 @@ export const eslint = new ESLint({
   ],
 });
 
-/** Strings that read as words but are never shown, with why */
+/**
+ * Source text that reads as words but is never shown, with why. An entry excuses
+ * every hit on a line that contains it, so keep each one specific.
+ */
 const NOT_DISPLAY = new Set([
   // Asset paths, media queries, MIME types and canvas contexts
   '.webp`',
@@ -179,7 +185,8 @@ export const LOCK_RULES = new Set(['no-restricted-syntax', 'i18n/slash-glue']);
  * Lock hits per file
  *
  * @param {string[]} [paths] - Files or directories to lint; all of src by default
- * @param {boolean} [detail] - Also list each hit's line and message
+ * @param {boolean} [detail] - Also log each hit's place and source line to the
+ *   console
  */
 export async function hits(paths = ['src'], detail = false) {
   const results = await eslint.lintFiles(paths);
@@ -205,7 +212,6 @@ export async function hits(paths = ['src'], detail = false) {
   return counts;
 }
 
-// node tests/i18n-literal-hits.js [--detail] [path...]
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const detail = args.includes('--detail');

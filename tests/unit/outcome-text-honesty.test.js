@@ -22,7 +22,6 @@ describe('Outcome text honesty', () => {
         ship: { quirks: [], upgrades: [] },
       };
 
-      // Force success with low rng (well below BASE_CHANCE)
       const result = manager.resolveReturnFire(encounter, gameState, 0.01);
 
       expect(result.success).toBe(true);
@@ -56,7 +55,6 @@ describe('Outcome text honesty', () => {
         markDirty: vi.fn(),
       });
 
-      // Force bribe success (rng well below BRIBE.BASE_CHANCE)
       const result = manager.resolveInspectionBribe(0.01, 0.99);
 
       expect(result.success).toBe(true);

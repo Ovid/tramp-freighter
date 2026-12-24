@@ -13,13 +13,8 @@ import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 
 /**
- * Unit tests for InfoBrokerManager
- *
- * InfoBrokerManager is a thin wrapper around InformationBroker that handles
- * event emission and state persistence via the Bridge Pattern.
- *
- * Test data: Player starts at Sol (id:0). Connected systems via wormholes:
- * Alpha Centauri A (1), Barnard's Star (4), Sirius A (7).
+ * The player starts at Sol (0), whose lanes lead to Alpha Centauri A (1),
+ * Barnard's Star (4), and Sirius A (7).
  */
 describe('InfoBrokerManager', () => {
   let gsm;
@@ -347,12 +342,10 @@ describe('InfoBrokerManager', () => {
       const available = gsm.listAvailableIntelligence();
       const systemIds = available.map((item) => item.systemId);
 
-      // Sol (0) connects to Alpha Centauri A (1), Barnard's Star (4), Sirius A (7)
       expect(systemIds).toContain(1);
       expect(systemIds).toContain(4);
       expect(systemIds).toContain(7);
 
-      // Should not include Sol itself or unconnected systems
       expect(systemIds).not.toContain(0);
       expect(systemIds).not.toContain(13); // Epsilon Eridani connects to Alpha Centauri, not Sol
     });
@@ -361,7 +354,7 @@ describe('InfoBrokerManager', () => {
       const state = gsm.state;
       state.ship.upgrades.push('advanced_sensors');
 
-      // Add an active event on a connected system (real event shape from createEvent)
+      // The shape createEvent returns
       state.world.activeEvents = [
         {
           id: 'mining_strike_1_10',

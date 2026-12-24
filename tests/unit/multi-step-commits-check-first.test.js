@@ -61,9 +61,9 @@ describe('multi-step actions check before writing', () => {
   });
 });
 
-// A cargo write throws on a stack the next load would refuse. Each action
-// below writes cargo before anything else, so that throw leaves the game as
-// it was. The planted stack stands in for a producer bug.
+// A cargo write throws on a stack the next load would refuse, and each
+// action here writes cargo before anything else, so the throw leaves the game
+// as it was. The planted stack stands in for a producer bug.
 describe('a refused cargo write changes nothing else', () => {
   const BAD = { good: 'not_a_good', qty: 1, buyPrice: 5 };
   let game;

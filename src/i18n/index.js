@@ -132,7 +132,9 @@ export async function initLocale() {
 /**
  * Switches at once if the language is loaded, and returns nothing. Otherwise
  * switches once it arrives; the promise rejects if the download fails or
- * stalls.
+ * stalls. Throws if `next` is not one of the game's languages. A later call
+ * cancels a switch still waiting, whose promise then resolves without
+ * switching. The choice is stored for the next visit when the switch happens.
  * @param {string} next
  * @returns {Promise<void> | undefined}
  */
@@ -181,8 +183,8 @@ export function subscribe(listener) {
  * @param {Record<string, unknown>} [params]
  */
 function format(lang, key, params) {
-  // A test keeps every translation complete, so the English fallback is a safety net;
-  // English itself must have every key
+  // A test keeps every translation complete, so the English fallback is only a
+  // safety net
   const catalog = CATALOGS[lang];
   // Falling back here would cache the English as this language's message
   if (!catalog) throw new Error(`Language not loaded: ${lang}`);
@@ -233,7 +235,8 @@ export function hasMessage(key) {
 
 /**
  * Text in the active language. React components use useT() instead, so
- * they re-render on a switch.
+ * they re-render on a switch. Throws if English lacks the key, or if the
+ * message uses a parameter that neither `params` nor withParams gives.
  * @param {MessageKey} key
  * @param {Record<string, unknown>} [params]
  */

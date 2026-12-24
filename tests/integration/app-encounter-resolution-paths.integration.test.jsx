@@ -59,14 +59,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for combat and negotiation resolution paths in App.jsx
- *
- * Tests lines 340-413 (combat/negotiation sub-choice resolution,
- * escalation, error path) and lines 424-437 (handleOutcomeContinue).
- *
- * Feature: danger-system
- */
 describe('Combat and Negotiation Resolution Paths', () => {
   let game;
 
@@ -89,7 +81,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     vi.restoreAllMocks();
   });
 
-  /** Navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -104,7 +95,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
-  /** Open dev admin and trigger pirate encounter */
   async function triggerPirateEncounter() {
     const devAdminButton = document.querySelector('#dev-admin-btn');
     fireEvent.click(devAdminButton);
@@ -120,12 +110,10 @@ describe('Combat and Negotiation Resolution Paths', () => {
     });
   }
 
-  /** Navigate to CombatPanel: Fight */
   function navigateToCombat() {
     fireEvent.click(screen.getByText('Fight'));
   }
 
-  /** Navigate to NegotiationPanel: Negotiate */
   function navigateToNegotiation() {
     fireEvent.click(screen.getByText('Negotiate'));
   }
@@ -140,7 +128,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice to return a successful outcome
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You drove off the pirates!',
@@ -152,27 +139,22 @@ describe('Combat and Negotiation Resolution Paths', () => {
 
     navigateToCombat();
 
-    // CombatPanel should be visible
     await waitFor(() => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
 
-    // Choose Return Fire
     fireEvent.click(screen.getByText('Return Fire'));
 
-    // OutcomePanel should appear
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // resolveCombatChoice should have been called with 'return_fire'
     expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
       'return_fire',
       'combat'
     );
 
-    // Continue button should be present
     expect(screen.getByText('Continue')).toBeInTheDocument();
   });
 
@@ -186,7 +168,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice for the flee-from-negotiation path
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You broke off negotiations and escaped!',
@@ -198,21 +179,18 @@ describe('Combat and Negotiation Resolution Paths', () => {
 
     navigateToNegotiation();
 
-    // NegotiationPanel should be visible
     await waitFor(() => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
 
-    // Click the close button (x) which triggers onChoice('flee')
     const closeBtn = document.querySelector('#negotiation-panel .close-btn');
     fireEvent.click(closeBtn);
 
-    // OutcomePanel should appear
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // resolveCombatChoice should have been called with 'evasive' (mapped from 'flee')
+    // Combat has no 'flee', so the close button's choice maps to 'evasive'
     expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
       'evasive',
@@ -230,7 +208,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveNegotiation
     vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       success: true,
       description: 'The pirates accepted your counter-proposal.',
@@ -242,20 +219,16 @@ describe('Combat and Negotiation Resolution Paths', () => {
 
     navigateToNegotiation();
 
-    // NegotiationPanel should be visible
     await waitFor(() => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
 
-    // Choose Counter-Proposal
     fireEvent.click(screen.getByText('Counter-Proposal'));
 
-    // OutcomePanel should appear
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // resolveNegotiation should have been called with 'counter_proposal'
     expect(game.negotiationManager.resolveNegotiation).toHaveBeenCalledWith(
       expect.any(Object),
       'counter_proposal'
@@ -272,7 +245,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveNegotiation to return escalation
     vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       escalate: true,
       success: false,
@@ -289,7 +261,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
     });
 
-    // Choose Counter-Proposal
     fireEvent.click(screen.getByText('Counter-Proposal'));
 
     // The failed counter-proposal shows its outcome before the escalated pirate
@@ -297,21 +268,17 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // Click Continue on the outcome — should return to PirateEncounterPanel
-    // with negotiate disabled
     fireEvent.click(screen.getByText('Continue'));
 
     await waitFor(() => {
       expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();
     });
 
-    // Negotiate option should be disabled (native disabled attribute)
     const negotiateOption = screen
       .getByText('Negotiate')
       .closest('.tactical-option');
     expect(negotiateOption).toBeDisabled();
 
-    // The "They're done talking." message should be visible
     expect(screen.getByText("They're done talking.")).toBeInTheDocument();
   });
 
@@ -325,7 +292,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice to throw an error
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockImplementation(
       () => {
         throw new Error('Combat system failure');
@@ -338,10 +304,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
 
-    // Choose Return Fire
     fireEvent.click(screen.getByText('Return Fire'));
 
-    // Should return to orbit — encounter panels gone
     await waitFor(() => {
       expect(screen.queryByText('Combat Resolution')).not.toBeInTheDocument();
     });
@@ -349,7 +313,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
     expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
 
-    // Error was logged
     expect(console.error).toHaveBeenCalledWith(
       'Encounter resolution failed:',
       expect.any(Error)

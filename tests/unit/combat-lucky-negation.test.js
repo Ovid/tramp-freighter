@@ -67,7 +67,6 @@ describe('CombatManager lucky_ship negation paths', () => {
   describe('return fire lucky negation', () => {
     it('succeeds via lucky_ship when main return fire check fails', () => {
       const gameState = makeGameState();
-      // The roll fails; the separate luck roll is under the lucky_ship chance
       const encounter = { threatLevel: 'moderate' };
       const result = manager.resolveReturnFire(
         encounter,
@@ -88,7 +87,6 @@ describe('CombatManager lucky_ship negation paths', () => {
   describe('distress call lucky negation', () => {
     it('succeeds via lucky_ship when main distress call check fails', () => {
       const gameState = makeGameState();
-      // The roll fails; the separate luck roll is under the lucky_ship chance
       const encounter = { threatLevel: 'moderate' };
       const result = manager.resolveDistressCall(
         encounter,

@@ -5,24 +5,12 @@
 
 import { createContext, useContext } from 'react';
 
-/**
- * Context for starmap interaction methods.
- *
- * Provides methods for components to interact with the THREE.js starmap
- * without direct coupling or global window pollution.
- *
- * Methods:
- * - selectStarById(systemId): Select a star by system ID
- * - deselectStar(): Deselect the currently selected star
- */
 /** @typedef {{selectStarById: (systemId: number) => void, deselectStar: () => void}} StarmapApi */
 
 const StarmapContext = createContext(/** @type {StarmapApi|null} */ (null));
 
 /**
- * Hook to access starmap interaction methods.
- *
- * @returns {StarmapApi} Starmap interaction methods
+ * @returns {StarmapApi}
  * @throws {Error} If used outside of StarmapProvider
  */
 export function useStarmap() {
@@ -34,11 +22,9 @@ export function useStarmap() {
 }
 
 /**
- * Provider component for starmap interaction methods.
- *
  * @param {object} props
- * @param {StarmapApi} props.value - Starmap interaction methods
- * @param {import('react').ReactNode} props.children - Child components
+ * @param {StarmapApi} props.value
+ * @param {import('react').ReactNode} props.children
  */
 export function StarmapProvider({ value, children }) {
   return (

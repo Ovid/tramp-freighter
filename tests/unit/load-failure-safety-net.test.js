@@ -9,8 +9,6 @@ import { createRealGame } from '../test-utils.js';
  * Pins the load-path behaviour that must survive any rework of how load
  * failures are surfaced: a rejected save is never written over by the load
  * itself, and a good save still loads intact.
- *
- * Feature: save-load
  */
 describe('Load failure safety net', () => {
   let store;

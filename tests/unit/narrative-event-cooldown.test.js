@@ -52,7 +52,6 @@ describe('Narrative Event Deduplication (#52/78)', () => {
     it('should block event at station B after firing at station A within cooldown', () => {
       const event = NARRATIVE_EVENTS.find((e) => e.id === 'dock_generic_rumor');
 
-      // Register only this event for isolation
       engine.registerEvent({
         id: 'dock_generic_rumor',
         type: 'dock',
@@ -64,11 +63,10 @@ describe('Narrative Event Deduplication (#52/78)', () => {
         content: { text: ['Test rumor'], choices: [] },
       });
 
-      // Simulate event fired at day 5: cooldown expires at day 5 + cooldown
       mockGSM._state.player.daysElapsed = 5;
       engine.setCooldown('dock_generic_rumor', event.cooldown);
 
-      // At day 10 (within cooldown window), check at a DIFFERENT system
+      // Still within the cooldown, at a different system
       mockGSM._state.player.daysElapsed = 10;
       const result = engine.checkEvents(
         'dock',
@@ -76,14 +74,12 @@ describe('Narrative Event Deduplication (#52/78)', () => {
         () => 0 // guaranteed chance pass
       );
 
-      // Should NOT get dock_generic_rumor because cooldown is global
       if (result) {
         expect(result.id).not.toBe('dock_generic_rumor');
       }
     });
 
     it('should allow different events to fire during another events cooldown', () => {
-      // Register two events
       engine.registerEvent({
         id: 'dock_generic_rumor',
         type: 'dock',
@@ -105,7 +101,6 @@ describe('Narrative Event Deduplication (#52/78)', () => {
         content: { text: ['Other event'], choices: [] },
       });
 
-      // Set cooldown only for dock_generic_rumor
       mockGSM._state.world.narrativeEvents.cooldowns['dock_generic_rumor'] =
         100;
       mockGSM._state.player.daysElapsed = 5;
@@ -116,7 +111,6 @@ describe('Narrative Event Deduplication (#52/78)', () => {
         () => 0 // guaranteed chance pass
       );
 
-      // dock_other_event should still fire (cooldowns are per-event-ID)
       expect(result).not.toBeNull();
       expect(result.id).toBe('dock_other_event');
     });

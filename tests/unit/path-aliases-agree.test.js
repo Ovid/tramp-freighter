@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { aliases } from '../../shared-config.js';
 
-// tsc reads jsconfig.json, knip reads knip.json and Vite reads
-// shared-config.js; none of them can read another's aliases.
+// tsc reads jsconfig.json, knip reads knip.json, and Vite reads
+// shared-config.js; none of them reads another's aliases.
 
 /** @param {string} file @returns {Record<string, string>} */
 function fromPaths(file) {

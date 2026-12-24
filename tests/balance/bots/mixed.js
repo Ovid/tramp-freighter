@@ -31,6 +31,8 @@ import { payCole, POLICY } from '../policy.js';
 /**
  * The neighbour worth most per day: job pay brought a hop closer plus the
  * best known trade, net of the trip. A job short of spare days comes first.
+ * When no neighbour nets a profit, heads for the job due soonest or, with no
+ * job, picks as the trader does.
  *
  * @param {Game} game
  * @param {Ctx} ctx

@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// The panel used to borrow its centring from variables.css's .centered-panel.
-// Its module now holds the centring, and phones still get the full-screen
-// rule.
+// The panel's own module holds its centring, and phones still get the
+// full-screen rule.
 describe('Narrative event panel position', () => {
   const css = readFileSync(
     resolve('src/features/narrative/NarrativeEventPanel.module.css'),

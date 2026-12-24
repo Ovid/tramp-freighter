@@ -1,5 +1,5 @@
 /**
- * @fileoverview English messages for the app shell, hooks, narrative and
+ * @fileoverview English messages for the app shell, hooks, narrative, and
  * dialogue chrome. Keys are permanent.
  */
 
@@ -51,4 +51,5 @@ export default {
   'app.encounterOutcome.hiddenConfiscated':
     'Hidden cargo discovered and confiscated',
   'app.encounterOutcome.jobFailed': 'Job failed, its cargo gone: {job}',
+  'app.encounterOutcome.jobKidnapped': 'Job failed, its passenger taken: {job}',
 };

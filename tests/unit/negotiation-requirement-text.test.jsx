@@ -13,9 +13,8 @@ beforeEach(() => {
   game.state.player.karma = 0;
 });
 
-// The HUD styled .condition-text as an absolutely centred bar label, so a
-// "Requires:" note using that class escaped its option card and floated over
-// the Situation box.
+// The HUD's .condition-text never wraps, so a long "Requires:" note using that
+// class would run past its option card.
 describe('NegotiationPanel requirement notes', () => {
   it('do not use the HUD condition-text class', () => {
     render(

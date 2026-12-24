@@ -36,7 +36,7 @@ function pluralOptions(elements) {
   ]);
 }
 
-// "many" there is only for numbers like 1,000,000, which no message shows
+// In these, "many" is only for numbers like 1,000,000, which no message shows
 const NO_MANY = ['es', 'fr', 'it', 'pt'];
 // The wording is the same for one, so these leave the form out
 const SAME_FOR_ONE = {

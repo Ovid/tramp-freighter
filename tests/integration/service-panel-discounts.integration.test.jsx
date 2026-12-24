@@ -12,19 +12,10 @@ import {
 } from '../../src/game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Integration tests for service panel discounts
- *
- * Verifies that NPC discounts are correctly displayed in service panels
- * and that the discount source NPC is shown.
- *
- * Requirements: 11.1, 11.2
- */
 describe('Service Panel Discounts Integration', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -34,16 +25,15 @@ describe('Service Panel Discounts Integration', () => {
 
     game = createRealGame();
 
-    // Navigate to Alpha Centauri (system 1)
     game.updateLocation(1);
 
-    // Find an NPC with refuel discount (if any)
     const refuelNPC = ALL_NPCS.find(
       (npc) => npc.system === 1 && npc.discountService === 'refuel'
     );
 
     if (refuelNPC) {
-      // Set NPC to Friendly tier for 10% discount
+      // XXX: never reached, since no NPC discounts fuel, so the test of a fuel
+      // discount returns before checking anything
       game.setNpcRep(refuelNPC.id, 35);
     }
   });
@@ -58,29 +48,25 @@ describe('Service Panel Discounts Integration', () => {
 
   describe('RefuelPanel Discounts', () => {
     it('should display discount information in cost breakdown when available', () => {
-      // Find refuel NPC at Alpha Centauri
       const refuelNPC = ALL_NPCS.find(
         (npc) => npc.system === 1 && npc.discountService === 'refuel'
       );
 
       if (!refuelNPC) {
-        // Skip test if no refuel NPC at Alpha Centauri
         return;
       }
 
       renderWithGameContext(<RefuelPanel onClose={() => {}} />);
 
-      // Set refuel amount to trigger cost display
       const slider = screen.getByRole('slider');
       fireEvent.change(slider, { target: { value: '10' } });
 
-      // Check for discount information in cost display
       expect(screen.getByText(/Discount.*10%.*from/)).toBeTruthy();
       expect(screen.getByText(npcName(refuelNPC.id))).toBeTruthy();
     });
 
     it('should not display discount information when no discounts available', () => {
-      // Set NPC to Neutral tier (no discount)
+      // Neutral tier gives no discount
       const refuelNPC = ALL_NPCS.find(
         (npc) => npc.system === 1 && npc.discountService === 'refuel'
       );
@@ -91,11 +77,9 @@ describe('Service Panel Discounts Integration', () => {
 
       renderWithGameContext(<RefuelPanel onClose={() => {}} />);
 
-      // Set refuel amount to trigger cost display
       const slider = screen.getByRole('slider');
       fireEvent.change(slider, { target: { value: '10' } });
 
-      // Check that discount information is not shown
       const discountText = screen.queryByText(/Discount.*from/);
       expect(discountText).toBeFalsy();
     });
@@ -116,17 +100,14 @@ describe('Service Panel Discounts Integration', () => {
     it('should display NPC discount information when available', () => {
       renderWithGameContext(<InfoBrokerPanel onClose={() => {}} />);
 
-      // Check for discount section
       const discountSection = screen.queryByText('NPC Discount Applied');
       expect(discountSection).toBeTruthy();
 
-      // Check for NPC name and discount percentage
       expect(screen.getByText(npcName(intelNPC.id))).toBeTruthy();
       expect(discountSection.parentElement.textContent).toMatch(
         /10%\s*discount on intelligence services/
       );
 
-      // Check that discount note is shown
       expect(
         screen.getByText(/All prices shown above include this discount/)
       ).toBeTruthy();

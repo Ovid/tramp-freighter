@@ -13,25 +13,19 @@ import { BaseManager } from './base-manager.js';
  *   Returns: state.achievements
  *
  * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
- *   Returns: state.npcs (read-only, for counting trusted NPCs)
  * @property {() => import('@game/state/game-state').DangerFlags|undefined} getDangerFlags
- *   Returns: state.world.dangerFlags
  * @property {function(): number|undefined} getKarma
- *   Returns: state.player.karma
  * @property {function(): number} getDaysElapsed
  * @property {() => import('@game/state/game-state').Stats|undefined} getStats
- *   Returns: state.stats
  * @property {() => number[]|undefined} getVisitedSystems
- *   Returns: state.world.visitedSystems
  *
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
 /**
- * Events that change what getProgress reads: unlocks, jumps (jump count and
- * visited systems), NPC trust and karma. Credits earned and danger flags have
- * no event; the achievements modal cannot stay open across a trade or an
+ * Events that change what getProgress reads. Credits earned and danger flags
+ * have none: the achievements modal cannot stay open across a trade or an
  * encounter, so it reads them afresh when it next mounts.
  */
 export const ACHIEVEMENT_PROGRESS_EVENTS = Object.freeze([
@@ -43,7 +37,11 @@ export const ACHIEVEMENT_PROGRESS_EVENTS = Object.freeze([
 
 /** @extends {BaseManager<AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
-  /** @param {string} statPath - From an achievement definition */
+  /**
+   * Returns the stat's value, or 0 for a path that names none.
+   *
+   * @param {string} statPath - From an achievement definition
+   */
   resolveStatPath(statPath) {
     if (statPath.startsWith('computed.')) {
       return this._resolveComputed(statPath);
@@ -116,8 +114,6 @@ export class AchievementsManager extends BaseManager {
       }
     }
 
-    // Only emit on unlock — progress bars are computed live via getProgress()
-    // each time the modal opens, so stale mid-session values aren't visible.
     if (anyUnlocked) {
       this.capabilities.emit(EVENT_NAMES.ACHIEVEMENTS_CHANGED, {
         ...achievements,

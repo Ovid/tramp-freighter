@@ -9,7 +9,6 @@ let game;
 let mockJettison;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
-// Import component after mocks are defined
 import { CargoManifestPanel } from '../../src/features/cargo/CargoManifestPanel.jsx';
 
 describe('CargoManifestPanel', () => {
@@ -133,7 +132,7 @@ describe('CargoManifestPanel', () => {
     expect(screen.queryByRole('button', { name: 'Jettison Grain' })).toBeNull();
   });
 
-  // The player never bought job cargo, so a price, date or value would be fiction
+  // The player never bought job cargo, so a price, date, or value would be fiction
   it('shows no purchase details for mission cargo', () => {
     game.state.ship.cargo = [
       { good: 'sealed_package', qty: 1, buyPrice: 0, missionId: 'm1' },
@@ -341,7 +340,6 @@ describe('CargoManifestPanel', () => {
     expect(valueElements.length).toBe(2);
   });
 
-  // Matches cargoValue, which the game uses for the same total elsewhere
   it('counts a stack with no recorded buy price as worth 0', () => {
     game.state.ship.cargo = [
       { good: 'grain', qty: 10, buyPrice: 50, buyDate: 5 },
@@ -404,8 +402,8 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('82%')).toBeTruthy();
   });
 
-  // Cole's favor passenger has a cargoSpace but no passenger profile; the row
-  // must show the same space the hold total counts.
+  // The space is in the job's requirements, not its passenger record; the row
+  // must show the same space the hold total counts
   it('passenger row shows the cargo space the mission actually takes', () => {
     game.state.missions.active = [coleFavorMission(game, 'cole_passenger')];
 
@@ -483,7 +481,6 @@ describe('CargoManifestPanel', () => {
 
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    // Should show breakdown: "10 cargo + 1 passengers"
     expect(screen.getByText(/10 cargo \+ 1 passengers/)).toBeTruthy();
   });
 

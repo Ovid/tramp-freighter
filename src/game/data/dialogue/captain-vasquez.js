@@ -1,9 +1,7 @@
 /**
- * @fileoverview Captain Vasquez Dialogue Tree
- *
- * Retired Trader at Epsilon Eridani - mentor figure for new traders.
- *
- * @module dialogue/captain-vasquez
+ * @fileoverview Captain Vasquez's dialogue tree. A retired trader at Epsilon
+ * Eridani: a warm mentor to new traders, who speaks simply, tells trading
+ * stories, and hints at the route to Pavonis.
  */
 
 import { DANGER_CONFIG } from '@game/constants/danger.js';
@@ -36,28 +34,10 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.vasquez_epsilon.retrieve_cargo.decline',
 });
 
-/**
- * Captain Vasquez Dialogue Tree - Retired Trader at Epsilon Eridani
- *
- * Character Profile:
- * - Role: Retired Trader at Epsilon Eridani
- * - Personality: Mentor figure for new traders, warm and experienced
- * - Speech Style: Warm vocabulary, simple terms, shares trading stories
- * - Benefits: Valuable trading tips and hints about endgame content (Pavonis route)
- *
- * Dialogue Flow:
- * - greeting → trading_talk → (route_advice | fuel_costs) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → backstory (FRIENDLY_MIN tier) → pavonis_hints → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const CAPTAIN_VASQUEZ_DIALOGUE = {
   greeting: {
     text: (rep, context) => {
-      // Validate required parameters
       if (typeof rep !== 'number') {
         throw new Error(
           'Captain Vasquez dialogue: reputation must be a number'
@@ -65,7 +45,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       let baseText;
-      // Carrying Yuki's letter means they have already met, as does an
+      // Delivering Yuki's letter means they have already met, as does an
       // earlier conversation that changed Vasquez's opinion
       const deliveredLetter = Boolean(
         context?.getQuestState?.('tanaka')?.data?.messageDelivered
@@ -84,11 +64,9 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       } else if (metBefore) {
         baseText = t('dialogue.vasquez_epsilon.greeting.metBefore');
       } else {
-        // Neutral (starts at rep 5, so likely Neutral)
         baseText = t('dialogue.vasquez_epsilon.greeting.firstMeeting');
       }
 
-      // Add karma-based commentary for established relationships
       if (context && rep >= REPUTATION_BOUNDS.WARM_MIN) {
         if (hasGoodKarma(context)) {
           baseText = `${baseText} ${t('dialogue.vasquez_epsilon.greeting.goodKarma')}`;
@@ -97,13 +75,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         }
       }
 
-      // Add karma-based first impression for new encounters
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'lawful');
         baseText += karmaModifier;
       }
 
-      // Add civilian faction appreciation
       if (
         context &&
         isFriendToCivilians(context) &&
@@ -139,7 +115,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         textKey: 'dialogue.vasquez_epsilon.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -153,7 +128,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         textKey: 'dialogue.vasquez_epsilon.greeting.askLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -163,7 +137,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         textKey: 'dialogue.vasquez_epsilon.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },
@@ -257,7 +230,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         textKey: 'dialogue.vasquez_epsilon.greeting.goodKarmaTalk',
         next: 'good_karma_discussion',
         condition: (rep, context) => {
-          // Available if player has good karma and warm+ reputation
           return (
             rep >= REPUTATION_BOUNDS.WARM_MIN &&
             context &&
@@ -269,7 +241,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         textKey: 'dialogue.vasquez_epsilon.greeting.badKarmaTalk',
         next: 'bad_karma_discussion',
         condition: (rep, context) => {
-          // Available if player has bad karma and warm+ reputation
           return (
             rep >= REPUTATION_BOUNDS.WARM_MIN && context && hasBadKarma(context)
           );

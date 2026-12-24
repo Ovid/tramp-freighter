@@ -19,6 +19,8 @@ const FR = {
   'station.menu.shipStatus': 'État du vaisseau',
   'station.jobFailed.title': 'Mission échouée',
   'station.jobFailed.cargoLost': '{title} — sa cargaison a été perdue.',
+  'station.jobFailed.kidnapped':
+    '{title} — les pirates ont enlevé votre passager.',
   'station.jobFailed.late':
     '{title} — la livraison au système {destination} n’a pas été effectuée à temps.',
   'station.jobFailed.fee':

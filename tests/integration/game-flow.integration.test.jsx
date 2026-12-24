@@ -7,41 +7,27 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
 
-/**
- * Integration Tests for Complete Game Flow (React Migration)
- *
- * These tests verify that all game systems work together correctly
- * through complete user workflows using React components.
- *
- * React Migration Spec: Requirements 11.1, 11.4
- */
-
 describe('Complete Game Flow Integration Tests (React)', () => {
   let game;
 
   beforeEach(() => {
-    // Clear localStorage before each test
     localStorage.clear();
 
-    // Initialize game systems
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
-    // Mock console methods to suppress expected errors during tests
-    // WebGL is not supported in jsdom test environment, so we suppress these expected errors
+    // jsdom has no WebGL, and the errors it logs are expected
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    // Clean up
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
   describe('New Game → Jump → Trade → Refuel → Save → Load Cycle', () => {
     it('should complete a full game cycle successfully', async () => {
-      // Step 1: Initialize new game
       const initialState = game.initNewGame();
       game.dock();
 
@@ -52,7 +38,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       expect(initialState.ship.fuel).toBe(100);
       expect(initialState.ship.cargo.length).toBe(1); // Initial grain
 
-      // Step 2: Execute a jump to Alpha Centauri (system 1)
       const jumpResult = await game.executeJump(1);
       if (game.getOpenEncounter()) game.abandonEncounter();
       game.dock();
@@ -64,7 +49,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       const fuelAfterJump = game.state.ship.fuel;
 
-      // Step 3: Sell initial grain cargo at Alpha Centauri
       const currentSystem = STAR_DATA.find((s) => s.id === 1);
       const currentDay = game.state.player.daysElapsed;
       const activeEvents = game.state.world.activeEvents || [];
@@ -73,12 +57,11 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const sellResult = game.sellGood(0, 20);
 
       expect(sellResult.success).toBe(true);
-      expect(game.state.ship.cargo.length).toBe(0); // Cargo empty after selling all
-      expect(game.state.player.credits).toBeGreaterThan(5000); // Made profit
+      expect(game.state.ship.cargo.length).toBe(0);
+      expect(game.state.player.credits).toBeGreaterThan(5000);
 
       const creditsAfterSale = game.state.player.credits;
 
-      // Step 4: Buy ore at Alpha Centauri
       const orePrice = TradingSystem.calculatePrice(
         'ore',
         currentSystem,
@@ -100,9 +83,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       const creditsAfterPurchase = game.state.player.credits;
 
-      // Step 5: Refuel at Alpha Centauri
       const fuelPrice = game.getFuelPrice(1);
-      // Calculate safe refuel amount that won't exceed 100%
       const maxRefuelAmount = 100 - fuelAfterJump;
       const refuelAmount = Math.min(15, maxRefuelAmount);
 
@@ -114,15 +95,12 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         creditsAfterPurchase - fuelPrice * refuelAmount
       );
 
-      // Step 6: Flush any pending saves to localStorage
       game.flushSave();
 
       expect(localStorage.getItem('trampFreighterSave')).not.toBeNull();
 
-      // Capture state before load
       const stateBeforeLoad = JSON.parse(JSON.stringify(game.state));
 
-      // Step 7: Load game
       const newGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
       const loadedState = newGameCoordinator.loadGame();
 
@@ -148,25 +126,20 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     });
 
     it('should verify profit from trading cycle', async () => {
-      // Initialize new game
       game.initNewGame();
       game.dock();
       const initialCredits = game.state.player.credits;
 
-      // Jump to a system with better grain prices
       await game.executeJump(1);
       if (game.getOpenEncounter()) game.abandonEncounter();
       game.dock();
 
-      // Sell initial grain
       game.sellGood(0, 20);
 
       const creditsAfterSale = game.state.player.credits;
 
-      // Verify profit was made
       expect(creditsAfterSale).toBeGreaterThan(initialCredits);
 
-      // Calculate actual profit (accounting for fuel cost)
       const profit = creditsAfterSale - initialCredits;
       expect(profit).toBeGreaterThan(0);
     });
@@ -176,13 +149,12 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should handle invalid jump attempts correctly', async () => {
       game.initNewGame();
 
-      // Attempt to jump to a non-connected system
+      // No wormhole joins Sol to this system
       const jumpResult = await game.executeJump(50);
 
       expect(jumpResult.success).toBe(false);
       expect(jumpResult.reason).toContain('No wormhole connection');
 
-      // Verify state unchanged
       expect(game.state.player.currentSystem).toBe(0);
       expect(game.state.ship.fuel).toBe(100);
       expect(game.state.player.daysElapsed).toBe(0);
@@ -191,16 +163,13 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should handle insufficient fuel for jump', async () => {
       game.initNewGame();
 
-      // Reduce fuel to insufficient level
       game.updateFuel(5);
 
-      // Attempt to jump (requires more than 5 fuel)
       const jumpResult = await game.executeJump(1);
 
       expect(jumpResult.success).toBe(false);
       expect(jumpResult.reason).toContain('Insufficient fuel');
 
-      // Verify state unchanged
       expect(game.state.player.currentSystem).toBe(0);
       expect(game.state.ship.fuel).toBe(5);
     });
@@ -209,17 +178,13 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
       game.dock();
 
-      // Set credits to low amount
       game.updateCredits(10);
-
-      // Attempt to buy expensive goods
 
       const buyResult = game.buyGood('tritium', 10);
 
       expect(buyResult.success).toBe(false);
       expect(buyResult.reason).toContain('Insufficient credits');
 
-      // Verify state unchanged
       expect(game.state.player.credits).toBe(10);
       expect(game.state.ship.cargo.length).toBe(1); // Only initial grain
     });
@@ -230,16 +195,14 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       // Sol's region makes grain dear; fund the fill so cargo space is the limit
       game.updateCredits(10000);
 
-      // Buy 30 more grain (20 initial + 30 = 50, at capacity)
+      // With the initial grain, this fills the hold
       game.buyGood('grain', 30);
 
-      // Attempt to buy more
       const buyResult = game.buyGood('grain', 1);
 
       expect(buyResult.success).toBe(false);
       expect(buyResult.reason).toContain('Not enough cargo space');
 
-      // Verify cargo at capacity
       const cargoUsed = game.getCargoUsed();
       expect(cargoUsed).toBe(50);
     });
@@ -248,19 +211,15 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
       game.dock();
 
-      // Set credits to low amount
       game.updateCredits(5);
 
-      // Reduce fuel
       game.updateFuel(50);
 
-      // Attempt to refuel more than affordable
       const refuelResult = game.refuel(50);
 
       expect(refuelResult.success).toBe(false);
       expect(refuelResult.reason).toContain('Insufficient credits');
 
-      // Verify state unchanged
       expect(game.state.ship.fuel).toBe(50);
       expect(game.state.player.credits).toBe(5);
     });
@@ -269,7 +228,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
       game.dock();
 
-      // Fuel is full, attempt to refuel
       const refuelResult = game.refuel(10);
 
       expect(refuelResult.success).toBe(false);
@@ -277,7 +235,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         'Cannot refuel beyond 100 fuel capacity'
       );
 
-      // Verify state unchanged
       expect(game.state.ship.fuel).toBe(100);
     });
   });
@@ -292,7 +249,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         </GameProvider>
       );
 
-      // App should render title screen initially
       expect(screen.getByText('Tramp Freighter Blues')).toBeInTheDocument();
       expect(screen.getByText('New Game')).toBeInTheDocument();
     });
@@ -306,11 +262,9 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         </GameProvider>
       );
 
-      // Click New Game button
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
-      // Should show ship naming dialog
       await waitFor(() => {
         expect(screen.getByText('Name Your Ship')).toBeInTheDocument();
       });
@@ -325,23 +279,19 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         </GameProvider>
       );
 
-      // Start game to get past title screen
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
-      // Submit ship name to get to game
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Wait for HUD to render - check for game view mode instead of specific values
       await waitFor(() => {
-        // Look for elements that indicate we're in game mode
-        // The HUD might not render exact text in test environment due to WebGL issues
+        // XXX: the HUD renders without WebGL, but this test never checks it,
+        // so it passes if the HUD ignores the change
         expect(screen.queryByText('New Game')).not.toBeInTheDocument();
         expect(screen.queryByText('Name Your Ship')).not.toBeInTheDocument();
       });
 
-      // Change credits and verify the game state manager updated
       game.updateCredits(1000);
       expect(game.getState().player.credits).toBe(1000);
     });
@@ -351,32 +301,28 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should auto-save after jump', async () => {
       game.initNewGame();
 
-      // Clear any existing save
       localStorage.clear();
 
-      // Wait for debounce period to ensure save won't be debounced
+      // Past the save debounce, so the new game's pending save lands before
+      // the jump
       await new Promise((resolve) => setTimeout(resolve, 1100));
 
-      // Execute jump
       const jumpResult = await game.executeJump(1);
 
-      // If jump failed, the test should fail with a clear message
       if (!jumpResult.success) {
         throw new Error(`Jump failed: ${jumpResult.reason}`);
       }
 
-      // Verify the jump actually worked in memory
       expect(game.getState().player.currentSystem).toBe(1);
 
-      // Force another save to ensure the updated state is saved
+      // XXX: saveGame() writes whether or not the jump did, so this passes
+      // with no auto-save
       await new Promise((resolve) => setTimeout(resolve, 1100));
       game.saveGame();
 
-      // Verify save exists
       const saveData = localStorage.getItem('trampFreighterSave');
       expect(saveData).not.toBeNull();
 
-      // Verify saved state matches current state
       const savedState = JSON.parse(saveData);
       expect(savedState.player.currentSystem).toBe(1);
     });
@@ -385,18 +331,14 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
       game.dock();
 
-      // Clear any existing save
       localStorage.clear();
 
-      // Execute trade
       game.sellGood(0, 10);
       game.flushSave();
 
-      // Verify save exists
       const saveData = localStorage.getItem('trampFreighterSave');
       expect(saveData).not.toBeNull();
 
-      // Verify saved state reflects trade
       const savedState = JSON.parse(saveData);
       expect(savedState.ship.cargo[0].qty).toBe(10); // Sold 10 of 20
     });
@@ -405,21 +347,16 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
       game.dock();
 
-      // Reduce fuel first
       game.updateFuel(50);
 
-      // Clear any existing save
       localStorage.clear();
 
-      // Execute refuel
       game.refuel(20);
       game.flushSave();
 
-      // Verify save exists
       const saveData = localStorage.getItem('trampFreighterSave');
       expect(saveData).not.toBeNull();
 
-      // Verify saved state reflects refuel
       const savedState = JSON.parse(saveData);
       expect(savedState.ship.fuel).toBe(70);
     });
@@ -427,30 +364,25 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should auto-save after dock/undock', () => {
       game.initNewGame();
 
-      // Clear any existing save
       localStorage.clear();
 
-      // Execute dock
       game.dock();
       game.flushSave();
 
-      // Verify save exists
       let saveData = localStorage.getItem('trampFreighterSave');
       expect(saveData).not.toBeNull();
 
       const timestampAfterDock = JSON.parse(saveData).meta.timestamp;
 
-      // Wait a moment to ensure timestamp changes
+      // So the timestamp changes
       const waitStart = Date.now();
       while (Date.now() - waitStart < 10) {
         // Wait
       }
 
-      // Execute undock
       game.undock();
       game.flushSave();
 
-      // Verify save updated
       saveData = localStorage.getItem('trampFreighterSave');
       expect(saveData).not.toBeNull();
 
@@ -465,39 +397,31 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame('trade-route');
       game.dock();
 
-      // Step 1: Sell initial grain at Sol
       game.sellGood(0, 20);
 
-      // Step 2: Buy ore at Sol
       game.buyGood('ore', 20);
 
-      // Step 3: Jump to Alpha Centauri
       await game.executeJump(1);
       if (game.getOpenEncounter()) game.abandonEncounter();
       game.dock();
 
-      // Step 4: Sell ore at Alpha Centauri
       game.sellGood(0, 20);
 
-      // Step 5: Buy grain at Alpha Centauri
       game.buyGood('grain', 20);
 
-      // Step 6: Jump back to Sol
       await game.executeJump(0);
       if (game.getOpenEncounter()) game.abandonEncounter();
       game.dock();
 
-      // Step 7: Sell grain at Sol
       game.sellGood(0, 20);
 
       const finalCredits = game.state.player.credits;
 
-      // Verify we're back at Sol with empty cargo
       expect(game.state.player.currentSystem).toBe(0);
       expect(game.state.ship.cargo.length).toBe(0);
 
-      // Note: We may or may not have made profit depending on prices and fuel costs
-      // The important thing is the system works correctly
+      // XXX: passes at a loss too, since prices and docking fees decide
+      // whether this route profits
       expect(finalCredits).toBeGreaterThan(0);
     });
   });

@@ -17,9 +17,8 @@ const FAILED =
   /Something went wrong with this conversation, so it has been closed\./;
 const FAREWELL = 'Nothing right now. Take care.';
 
-// Complements dialogue-panel-lifecycle: these cases hold whether dialogue
-// calls are sync or async (failures throw synchronously here, rather than
-// rejecting), and cover a fresh open under StrictMode.
+// Complements dialogue-panel-lifecycle with a fresh open under StrictMode, and
+// checks that the panel closes exactly once.
 describe('DialoguePanel safety net', () => {
   let game;
   let onClose;

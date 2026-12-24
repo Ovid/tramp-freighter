@@ -4,10 +4,8 @@ import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame, holdJump } from '../test-utils.js';
 
-/**
- * The HUD renders before any jump starts, so it must still respect the lock
- * of a jump that starts later.
- */
+// The HUD renders before any jump starts, so it must still respect the lock
+// of a jump that starts later.
 
 describe('QuickAccessButtons with a late animation system', () => {
   it('disables Dock during a jump when the star map attached after the HUD rendered', async () => {
@@ -33,7 +31,7 @@ describe('QuickAccessButtons with a late animation system', () => {
     });
   });
 
-  // A star map that unmounts mid-jump no longer ends the lock; the jump's
+  // A star map that unmounts mid-jump doesn't end the lock; the jump's
   // animation does when it settles
   it('enables Dock after the star map detaches its animation system', async () => {
     const game = createRealGame();

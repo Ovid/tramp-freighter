@@ -5,11 +5,11 @@
  */
 
 /**
- * Calculate the maximum amount that can be refueled based on credits
+ * Units of fuel `credits` can buy, or 0 if the price is not positive.
  *
- * @param {number} credits - Player's current credits
- * @param {number} pricePerUnit - Fuel price per unit of fuel
- * @returns {number} Maximum affordable units of fuel
+ * @param {number} credits
+ * @param {number} pricePerUnit
+ * @returns {number}
  * @internal
  */
 export function calculateMaxAffordable(credits, pricePerUnit) {
@@ -20,12 +20,9 @@ export function calculateMaxAffordable(credits, pricePerUnit) {
 }
 
 /**
- * Returns the whole units of fuel that fit in the tank.
+ * Units of fuel that fit in the tank.
  *
- * Rounds down, so the amount never exceeds what the refuel validator, which
- * checks capacity exactly, accepts.
- *
- * @param {number} currentFuel - Current fuel in units
+ * @param {number} currentFuel
  * @param {number} maxFuel - The ship's fuel capacity, from the game
  * @returns {number}
  * @internal
@@ -35,13 +32,13 @@ export function calculateMaxCapacity(currentFuel, maxFuel) {
 }
 
 /**
- * Calculate the maximum amount that can be refueled (considering both credits and capacity)
+ * The most units of fuel the player can add, by credits and tank room.
  *
- * @param {number} currentFuel - Current fuel in units
- * @param {number} credits - Player's current credits
- * @param {number} pricePerUnit - Fuel price per unit of fuel
+ * @param {number} currentFuel
+ * @param {number} credits
+ * @param {number} pricePerUnit
  * @param {number} maxFuel - The ship's fuel capacity, from the game
- * @returns {number} Maximum units of fuel to add
+ * @returns {number}
  */
 export function calculateMaxRefuel(
   currentFuel,

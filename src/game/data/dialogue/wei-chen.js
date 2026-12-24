@@ -1,10 +1,7 @@
 /**
- * @fileoverview Wei Chen Dialogue Tree
- *
- * A former ship captain who lost her ship in a bad deal. Cautiously optimistic
- * but slow to trust. Uses casual speech with simple vocabulary and drops articles.
- *
- * @module dialogue/wei-chen
+ * @fileoverview The dialogue tree of Wei Chen, dock worker at Barnard's Star: a
+ * former ship captain who lost her ship in a bad deal. Cautiously optimistic,
+ * but slow to trust. Casual speech, simple words, and dropped articles.
  */
 
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
@@ -21,20 +18,8 @@ import {
   isWantedByAuthorities,
 } from './faction-karma-conditions.js';
 
-/**
- * Wei Chen Dialogue Tree - Dock Worker at Barnard's Star
- *
- * A former ship captain who lost her ship in a bad deal. Cautiously optimistic
- * but slow to trust. Uses casual speech with simple vocabulary and drops articles.
- *
- * Dialogue Flow:
- * - greeting → small_talk → (boring_response | honest_work) → greeting
- * - greeting → backstory (FRIENDLY_MIN tier) → (backstory_2 | bad_deal) → greeting
- * - honest_work → backstory at FRIENDLY_MIN tier, honest_work_story below it
- * - greeting → region_talk → greeting
- */
-// Both ways through the story end here. Sharing the texts means their
-// repGain is paid once, whichever way the player came
+// Both ways through the story end here. Each way pays the repGain once,
+// because a claim is keyed on the node as well as the text
 /** @type {import('@game/game-dialogue.js').DialogueChoice[]} */
 const AFTER_THE_STORY_CHOICES = [
   {
@@ -66,13 +51,11 @@ export const WEI_CHEN_DIALOGUE = {
         baseText = t('dialogue.chen_barnards.greeting.hostile');
       }
 
-      // Add karma-based first impression for new encounters
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
         baseText += karmaModifier;
       }
 
-      // Add faction attitude modifier if player has strong civilian reputation
       if (context && hasFactionRep('civilians', 50, context)) {
         baseText += getFactionAttitudeModifier('civilians', context);
       }
@@ -88,7 +71,6 @@ export const WEI_CHEN_DIALOGUE = {
         textKey: 'dialogue.chen_barnards.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -102,8 +84,6 @@ export const WEI_CHEN_DIALOGUE = {
         textKey: 'dialogue.chen_barnards.greeting.badDeals',
         next: 'bad_deal_sympathy',
         condition: (rep, context) => {
-          // Only available if player has bad karma (suggesting they've made questionable choices)
-          // and at least neutral reputation with Wei Chen
           return (
             rep >= REPUTATION_BOUNDS.NEUTRAL_MIN &&
             context &&
@@ -115,7 +95,6 @@ export const WEI_CHEN_DIALOGUE = {
         textKey: 'dialogue.chen_barnards.greeting.authorities',
         next: 'authority_advice',
         condition: (rep, context) => {
-          // Only available if player is wanted by authorities and has warm+ reputation
           return (
             rep >= REPUTATION_BOUNDS.WARM_MIN &&
             context &&
@@ -127,7 +106,6 @@ export const WEI_CHEN_DIALOGUE = {
         textKey: 'dialogue.chen_barnards.greeting.helpPeople',
         next: 'good_karma_response',
         condition: (rep, context) => {
-          // Only available if player has good karma and neutral+ reputation
           return (
             rep >= REPUTATION_BOUNDS.NEUTRAL_MIN &&
             context &&
@@ -214,7 +192,7 @@ export const WEI_CHEN_DIALOGUE = {
   honest_work: {
     textKey: 'dialogue.chen_barnards.honest_work',
     choices: [
-      // Same text twice, so the repGain (keyed on text) is paid once. At
+      // Same text twice, so the repGain (keyed on node and text) is paid once. At
       // Friendly her greeting already offers the backstory, so she tells it
       {
         textKey: 'dialogue.chen_barnards.honest_work.story',

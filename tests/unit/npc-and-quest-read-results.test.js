@@ -4,8 +4,6 @@ import { createTestGame } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
-// What the NPC and quest reads return to their callers, whatever they do to
-// state on the way.
 const NPC_ID = 'chen_barnards';
 const NPC = ALL_NPCS.find((npc) => npc.id === NPC_ID);
 

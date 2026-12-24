@@ -21,18 +21,15 @@ const BASE_PRICE_BY_GOOD = BASE_PRICES;
 /** @type {Record<string, number|undefined>} */
 const TECH_BIAS_BY_GOOD = ECONOMY_CONFIG.TECH_BIASES;
 
-/**
- * TradingSystem - Handles commodity trading, price calculations, and cargo management
- */
 export class TradingSystem {
   /**
-   * Calculate prices for all commodities at a given system.
+   * Returns today's price of every commodity at a system.
    *
-   * @param {import('@game/state/game-state').StarSystem} system - Star system object with id, x, y, z properties
-   * @param {number} currentDay - Current game day for temporal price modifiers
-   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents - Active economic events affecting prices
-   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market condition modifiers per system
-   * @returns {Record<string, number>} Map of commodity type to integer price
+   * @param {import('@game/state/game-state').StarSystem} system
+   * @param {number} currentDay
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions
+   * @returns {Record<string, number>}
    */
   static calculateSystemPrices(
     system,
@@ -55,19 +52,17 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate price with deterministic modifiers (tech, temporal, local, events)
+   * Returns the price in whole credits. It is the same for the same arguments:
+   * nothing here is random. An event on the good replaces the usual price with
+   * getEventPrice, which only the player's own sales can lower.
    *
-   * Applies the complete deterministic economy formula:
-   * P_final = round(P_base × M_tech × M_temporal × M_local × M_event)
-   *
-   * This replaces the old random-based system with predictable, simulation-based pricing.
-   *
-   * @param {string} goodType - Commodity type
-   * @param {import('@game/state/game-state').StarSystem} system - Star system with coordinates and ID
-   * @param {number} currentDay - Current game day for temporal modifier
-   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents - Active economic events
-   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market saturation data: { [systemId]: { [goodType]: netQuantity } }
-   * @returns {number} Final price in credits (rounded integer)
+   * @param {string} goodType
+   * @param {import('@game/state/game-state').StarSystem} system
+   * @param {number} currentDay
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions
+   * @returns {number}
+   * @throws {Error} If the good is unknown or there is no system
    */
   static calculatePrice(
     goodType,
@@ -85,10 +80,8 @@ export class TradingSystem {
       throw new Error('System object required for price calculation');
     }
 
-    // Check if an economic event overrides this commodity's price at this system.
-    // IMPORTANT: All event modifiers must be > 1.0. A sub-1.0 modifier (e.g. 0.6)
-    // would incorrectly trigger guaranteed-premium pricing instead of reducing prices.
-    // Supply Glut (the only sub-1.0 event) was removed for this reason.
+    // Any modifier but 1 brings the event price, whatever its size, so an event
+    // meant to lower a price (a modifier under 1) would raise it instead
     const eventMod = TradingSystem.getEventModifier(
       system.id,
       goodType,
@@ -104,7 +97,6 @@ export class TradingSystem {
       return Math.round(TradingSystem.getEventPrice(goodType) * surplusMod);
     }
 
-    // Calculate all modifiers (normal formula)
     const techLevel = TradingSystem.calculateTechLevel(system);
     const techMod = TradingSystem.getTechModifier(goodType, techLevel);
     const temporalMod = TradingSystem.getTemporalModifier(
@@ -119,7 +111,6 @@ export class TradingSystem {
 
     const regionMod = TradingSystem.getRegionModifier(goodType, system);
 
-    // Apply complete formula (no event modifier — it's been handled above)
     const price = basePrice * techMod * temporalMod * localMod * regionMod;
     return Math.round(price);
   }
@@ -161,21 +152,11 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate technology level for a system based on distance from Sol
+   * Returns the system's tech level: MAX_TECH_LEVEL at Sol, falling linearly to
+   * MIN_TECH_LEVEL at MAX_COORD_DISTANCE light years and beyond.
    *
-   * Technology level represents the technological advancement of a system,
-   * with Sol (distance 0) having the highest tech level (10.0) and frontier
-   * systems at 21+ light years having the lowest tech level (1.0).
-   *
-   * Formula: TL = 10.0 - (9.0 × min(distance, 21) / 21)
-   *
-   * This creates a linear gradient where:
-   * - Sol (0 LY): TL = 10.0
-   * - Barnard's Star (~6 LY): TL ≈ 7.4
-   * - Frontier (21+ LY): TL = 1.0
-   *
-   * @param {{x: number, y: number, z: number}} system - Star system with x, y, z coordinates
-   * @returns {number} Technology level between 1.0 and 10.0
+   * @param {{x: number, y: number, z: number}} system
+   * @returns {number}
    */
   static calculateTechLevel(system) {
     const distance = calculateDistanceFromSol(system);
@@ -192,31 +173,18 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate tech modifier for a commodity based on technology level
+   * Returns the price multiplier a tech level gives the good: 1 at
+   * TECH_LEVEL_MIDPOINT. A good with a positive tech bias (electronics,
+   * medicine) is cheaper at high-tech systems, and one with a negative bias
+   * (raw materials, farm goods) at low-tech ones.
    *
-   * Tech modifier creates price differentials based on a commodity's tech bias
-   * and the system's technology level. Commodities with negative bias (raw materials,
-   * agricultural goods) are cheaper at low-tech systems, while commodities with
-   * positive bias (electronics, medicine) are cheaper at high-tech systems.
+   * Nothing floors the result: a TECH_MODIFIER_INTENSITY of 0.2 or more prices
+   * electronics at Sol at or below zero.
    *
-   * Formula: modifier = 1.0 + (bias × (TECH_LEVEL_MIDPOINT - TL) × TECH_MODIFIER_INTENSITY)
-   *
-   * At TL midpoint (5.0), all modifiers are 1.0 (neutral).
-   * At TL 10.0 (Sol), negative bias commodities are expensive, positive bias are cheap.
-   * At TL 1.0 (frontier), negative bias commodities are cheap, positive bias are expensive.
-   *
-   * Examples, at intensity 0.16:
-   * - Electronics (bias +1.0) at Sol (TL 10.0): 1.0 + (1.0 × (5.0 - 10.0) × 0.16) = 0.2 (80% cheaper)
-   * - Electronics (bias +1.0) at frontier (TL 1.0): 1.0 + (1.0 × (5.0 - 1.0) × 0.16) = 1.64 (64% more expensive)
-   * - Ore (bias -0.8) at Sol (TL 10.0): 1.0 + (-0.8 × (5.0 - 10.0) × 0.16) = 1.64 (64% more expensive)
-   * - Ore (bias -0.8) at frontier (TL 1.0): 1.0 + (-0.8 × (5.0 - 1.0) × 0.16) = 0.488 (51.2% cheaper)
-   *
-   * Nothing floors the result: an intensity of 0.2 or more prices electronics
-   * at Sol at or below zero.
-   *
-   * @param {string} goodType - Commodity type (grain, ore, tritium, parts, medicine, electronics)
-   * @param {number} techLevel - Technology level between 1.0 and 10.0
-   * @returns {number} Tech modifier multiplier
+   * @param {string} goodType
+   * @param {number} techLevel
+   * @returns {number}
+   * @throws {Error} If the good is unknown or `techLevel` is not a number
    */
   static getTechModifier(goodType, techLevel) {
     if (typeof goodType !== 'string' || !goodType) {
@@ -244,30 +212,15 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate temporal modifier for price drift over time
+   * Returns the price multiplier for the day: a sine wave around 1, of height
+   * TEMPORAL_AMPLITUDE and a cycle of TEMPORAL_WAVE_PERIOD days. The system's id
+   * shifts the wave, so systems peak on different days.
    *
-   * Temporal modifier creates smooth, predictable price oscillations using a sine wave.
-   * Each system has a unique phase offset based on its ID, creating different price
-   * cycles across the sector. This allows players to observe trends and plan multi-day
-   * trading strategies.
-   *
-   * Formula: modifier = 1.0 + (amplitude × sin(2π × (day / period) + (systemId × 0.15)))
-   *
-   * The sine wave oscillates prices by ±15% (amplitude = 0.15) over a 30-day period.
-   * The 2π multiplier ensures the wave completes exactly one cycle every 30 days.
-   * System ID offset creates phase differences so systems reach peaks/troughs at different times.
-   *
-   * Examples:
-   * - System 0, Day 0: 1.0 + (0.15 × sin(0 + 0)) = 1.0 (neutral)
-   * - System 0, Day 7.5: 1.0 + (0.15 × sin(π/2)) = 1.15 (15% above baseline, peak)
-   * - System 0, Day 15: 1.0 + (0.15 × sin(π)) = 1.0 (neutral, halfway)
-   * - System 0, Day 22.5: 1.0 + (0.15 × sin(3π/2)) = 0.85 (15% below baseline, trough)
-   * - System 0, Day 30: 1.0 + (0.15 × sin(2π)) = 1.0 (neutral, cycle complete)
-   * - System 5, Day 0: 1.0 + (0.15 × sin(0 + 0.75)) ≈ 1.102 (different phase)
-   *
-   * @param {number} systemId - System identifier for phase offset
-   * @param {number} currentDay - Current game day
-   * @returns {number} Temporal modifier between 0.85 and 1.15
+   * @param {number} systemId
+   * @param {number} currentDay
+   * @returns {number}
+   * @throws {Error} If `systemId` is not a number, or `currentDay` is not a
+   *   number or is negative
    */
   static getTemporalModifier(systemId, currentDay) {
     if (typeof systemId !== 'number') {
@@ -289,36 +242,17 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate local modifier based on market saturation from player trading
+   * Returns the price multiplier left by the player's own trading, which stops
+   * one route being worked forever. Market conditions hold net units: positive
+   * is a surplus the player sold, which lowers the price, and negative is a
+   * deficit the player bought, which raises it. With no trades it is 1.
    *
-   * Local modifier creates dynamic price changes based on player buy/sell activity.
-   * When the player sells goods at a system, a surplus is created that lowers prices.
-   * When the player buys goods, a deficit is created that raises prices.
-   * This prevents infinite exploitation of a single trade route and encourages
-   * route rotation.
-   *
-   * Formula: modifier = clamp(1.0 - (surplus / MARKET_CAPACITY), LOCAL_MODIFIER_MIN, LOCAL_MODIFIER_MAX)
-   *
-   * Market conditions are stored as net quantity:
-   * - Positive value = surplus (player sold goods) → prices decrease
-   * - Negative value = deficit (player bought goods) → prices increase
-   * - Zero or missing = no trading history → neutral modifier (1.0)
-   *
-   * The modifier is clamped between 0.25 and 2.0 to prevent negative prices
-   * or infinite costs. At MARKET_CAPACITY (1000 units), the unclamped modifier
-   * would be 0.0 (surplus) or 2.0 (deficit), but clamping ensures reasonable bounds.
-   *
-   * Examples:
-   * - No trading history: modifier = 1.0 (neutral)
-   * - Surplus of 200: modifier = 1.0 - (200 / 1000) = 0.8 (20% cheaper)
-   * - Surplus of 1000: modifier = clamp(1.0 - 1.0, 0.25, 2.0) = 0.25 (75% cheaper, clamped)
-   * - Deficit of 200: modifier = 1.0 - (-200 / 1000) = 1.2 (20% more expensive)
-   * - Deficit of 1000: modifier = clamp(1.0 - (-1.0), 0.25, 2.0) = 2.0 (100% more expensive, clamped)
-   *
-   * @param {number} systemId - System identifier
-   * @param {string} goodType - Commodity type
-   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market conditions data structure: { [systemId]: { [goodType]: netQuantity } }
-   * @returns {number} Local modifier between 0.25 and 2.0
+   * @param {number} systemId
+   * @param {string} goodType
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions
+   * @returns {number} From LOCAL_MODIFIER_MIN to LOCAL_MODIFIER_MAX
+   * @throws {Error} If `systemId` is not a number or `goodType` is not a
+   *   non-empty string
    */
   static getLocalModifier(systemId, goodType, marketConditions) {
     if (typeof systemId !== 'number') {
@@ -342,14 +276,12 @@ export class TradingSystem {
   }
 
   /**
-   * Calculate the highest price a commodity could naturally reach at any system.
+   * Returns the most a good could cost at any system with no event, in whole
+   * credits. Leaves out getLocalModifier, since the player drives that.
    *
-   * Uses the worst-case tech modifier (the tech level that maximizes price
-   * for this commodity's bias) and peak temporal oscillation (1.15).
-   * Local modifier is excluded since it's player-driven.
-   *
-   * @param {string} goodType - Commodity type
-   * @returns {number} Galaxy max normal price (rounded integer)
+   * @param {string} goodType
+   * @returns {number}
+   * @throws {Error} If the good is unknown
    */
   static getGalaxyMaxNormalPrice(goodType) {
     const basePrice = BASE_PRICE_BY_GOOD[goodType];
@@ -361,7 +293,7 @@ export class TradingSystem {
     if (bias === undefined) {
       throw new Error(`Unknown good type: ${goodType}`);
     }
-    // Worst-case tech level: frontier (1.0) for positive bias, core (10.0) for negative bias
+    // The tech level that makes the good dearest
     const worstTechLevel =
       bias > 0 ? ECONOMY_CONFIG.MIN_TECH_LEVEL : ECONOMY_CONFIG.MAX_TECH_LEVEL;
     const techMod = TradingSystem.getTechModifier(goodType, worstTechLevel);
@@ -378,11 +310,11 @@ export class TradingSystem {
 
   /**
    * Returns the event price of `goodType` before the player's own sales
-   * lower it: galaxyMaxNormalPrice times EVENT_PREMIUM, above the highest
-   * price the good reaches anywhere without an event.
+   * lower it, in whole credits: above getGalaxyMaxNormalPrice.
    *
-   * @param {string} goodType - Commodity type
-   * @returns {number} Event price (rounded integer)
+   * @param {string} goodType
+   * @returns {number}
+   * @throws {Error} If the good is unknown
    */
   static getEventPrice(goodType) {
     const maxNormal = TradingSystem.getGalaxyMaxNormalPrice(goodType);
@@ -390,6 +322,8 @@ export class TradingSystem {
   }
 
   /**
+   * Doesn't refuse a zero, negative, or fractional quantity.
+   *
    * @param {number} credits
    * @param {number} cargoSpace
    * @param {number} quantity
@@ -417,6 +351,8 @@ export class TradingSystem {
   }
 
   /**
+   * Doesn't refuse mission cargo, or a zero, negative, or fractional quantity.
+   *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {number} stackIndex
    * @param {number} quantity
@@ -441,35 +377,21 @@ export class TradingSystem {
   }
 
   /**
-   * Records a cargo purchase with full metadata
+   * Returns a new hold with the purchase added. It joins a stack of the same
+   * good, price, and buy system, which keeps its first buy date; otherwise it
+   * is a new stack. The system must match so goods bought here never join a
+   * stack imported from elsewhere, which would earn them a trade NPC's import
+   * bonus.
    *
-   * Creates a new cargo entry with purchase details including:
-   * - good: Commodity type
-   * - qty: Quantity purchased
-   * - buyPrice: Price per unit
-   * - buySystem: System ID where purchased
-   * - buyDate: Game day when purchased
-   *
-   * Stack consolidation: Cargo with matching good type, price and buy system is
-   * consolidated into a single stack. The system must match so goods bought
-   * here never join a stack imported from elsewhere, which would earn them a
-   * trade NPC's import bonus. The date is preserved from the first purchase
-   * that created the stack.
-   *
-   * Feature: ship-personality, Property 6: Cargo Purchase Metadata Completeness
-   * Validates: Requirements 5.6
-   *
-   * @param {import('@game/state/game-state').CargoStack[]} cargo - Current cargo array
-   * @param {import('@game/state/game-state').GoodId} goodType - Commodity type
-   * @param {number} quantity - Quantity purchased
-   * @param {number} price - Price per unit
-   * @param {number} systemId - System ID where purchased
-   * @param {number} day - Game day when purchased
-   * @returns {import('@game/state/game-state').CargoStack[]} Updated cargo array
+   * @param {import('@game/state/game-state').CargoStack[]} cargo
+   * @param {import('@game/state/game-state').GoodId} goodType
+   * @param {number} quantity
+   * @param {number} price - Per unit
+   * @param {number} systemId - Where it was bought
+   * @param {number} day - When it was bought
+   * @returns {import('@game/state/game-state').CargoStack[]}
    */
   static recordCargoPurchase(cargo, goodType, quantity, price, systemId, day) {
-    // Stack consolidation: match on good type, price and buy system.
-    // The buy date is preserved from the first purchase that created the stack.
     const existingStackIndex = cargo.findIndex(
       (stack) =>
         stack.good === goodType &&
@@ -479,7 +401,6 @@ export class TradingSystem {
     const existing = cargo[existingStackIndex];
 
     if (existing) {
-      // Consolidate with existing stack - preserve original metadata
       const updatedCargo = [...cargo];
       updatedCargo[existingStackIndex] = {
         ...existing,
@@ -488,7 +409,6 @@ export class TradingSystem {
       return updatedCargo;
     }
 
-    // Create new stack with complete metadata
     const newStack = {
       good: goodType,
       qty: quantity,
@@ -501,13 +421,15 @@ export class TradingSystem {
   }
 
   /**
-   * Removes stack entirely if quantity reaches zero. Returns a new hold and a
-   * new stack: holds in state have been announced, and subscribers keep them.
+   * Returns a new hold without `quantity` units of the stack, which goes
+   * entirely if it holds no more than that. The stack is new too: holds in
+   * state have been announced, and subscribers keep them.
    *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {number} stackIndex
    * @param {number} quantity
    * @returns {import('@game/state/game-state').CargoStack[]}
+   * @throws {Error} If there is no such stack
    */
   static removeFromCargoStack(cargo, stackIndex, quantity) {
     const stack = cargo[stackIndex];

@@ -3,14 +3,11 @@
 import { useGame } from '@context/GameContext';
 
 /**
- * Custom hook for accessing danger zone information
+ * The system's danger zone. It never changes during a game, so the component
+ * subscribes to nothing.
  *
- * Provides access to danger zone classification through the Bridge Pattern.
- * Since danger zones are static based on system ID and don't change during
- * gameplay, this hook simply returns the classification without event subscriptions.
- *
- * @param {number} systemId - The system ID to get danger zone for
- * @returns {import('@game/state/game-state').DangerZone} Danger zone classification
+ * @param {number} systemId
+ * @returns {import('@game/state/game-state').DangerZone}
  */
 export function useDangerZone(systemId) {
   const game = useGame();

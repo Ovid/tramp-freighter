@@ -1,12 +1,11 @@
 /**
  * @fileoverview Vitest configuration for the balance bots, which `make
- * balance` runs apart from the main suite.
+ * balance` runs apart from the main suite because each plays whole careers.
  */
 
 import { defineConfig, mergeConfig } from 'vitest/config';
 import base from './vitest.config.js';
 
-// The balance bots play whole careers: slow, so kept out of `make all`
 const config = mergeConfig(
   base,
   defineConfig({ test: { coverage: { enabled: false }, testTimeout: 0 } })

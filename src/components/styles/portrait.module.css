@@ -1,11 +1,9 @@
 /**
- * @fileoverview Shared portrait and icon looks. Zero specificity (:where) so a
- * component's own module always overrides them: Vite emits a composes:
- * dependency after the module that composes it, so source order can't be
- * relied on. Fixed sizes reserve space so lazy loading doesn't shift layout.
+ * @fileoverview Shared portrait and icon looks, wrapped in :where() for the
+ * reason panel.module.css gives. Fixed sizes reserve space so lazy loading
+ * doesn't shift layout.
  */
 
-/* Portrait on the left, text on the right */
 :where(.portrait-row) {
   display: flex;
   gap: 16px;
@@ -54,8 +52,8 @@
   border: 1px solid var(--border-primary);
 }
 
-/* A wide crop of a square scene, under a panel's heading. The art is built
-   at 768px so the crop stays sharp in the widest panels. */
+/* A wide crop of a square scene, under a panel's heading.
+   build-portraits.sh makes this art larger, so the crop stays sharp. */
 :where(.scene-banner) {
   display: block;
   width: 100%;
@@ -71,7 +69,7 @@
   object-position: 50% 35%;
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   /* Only full portraits stack; a thumbnail is small enough to stay beside
      its text */

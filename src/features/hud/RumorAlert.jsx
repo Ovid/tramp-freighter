@@ -27,9 +27,8 @@ export function RumorAlert() {
   const location = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const [prevLocation, setPrevLocation] = useState(location);
-  // Each arrival with illegal cargo raises alertCount; the timer catches
-  // hiddenCount up to it. The timer depends only on alertCount, so a cargo
-  // change while the alert shows can't cancel it.
+  // Counts, not a visible flag, so that the timer depends on alertCount alone
+  // and a cargo change while the alert shows can't cancel it
   const [alertCount, setAlertCount] = useState(0);
   const [hiddenCount, setHiddenCount] = useState(0);
 

@@ -7,12 +7,6 @@ import { createContext, useContext } from 'react';
 
 import { useT } from '@hooks/useLocale.js';
 
-/**
- * React Context for providing the game coordinator instance to all components.
- *
- * This is the foundation of the Bridge Pattern that connects the imperative
- * game coordinator to React's declarative component model.
- */
 const GameContext = createContext(
   /** @type {import('@game/state/game-coordinator.js').GameCoordinator|null} */ (
     null
@@ -20,11 +14,10 @@ const GameContext = createContext(
 );
 
 /**
- * Provider component that makes the game coordinator available to all child components.
- *
  * @param {Object} props
- * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game - Game coordinator instance
- * @param {React.ReactNode} props.children - Child components
+ * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game -
+ *   While it is missing, a loading message replaces `children`
+ * @param {React.ReactNode} props.children
  */
 export function GameProvider({ game, children }) {
   const t = useT();
@@ -40,9 +33,7 @@ export function GameProvider({ game, children }) {
 }
 
 /**
- * Hook to access the game coordinator from context.
- *
- * @returns {import('@game/state/game-coordinator.js').GameCoordinator} The game coordinator instance
+ * @returns {import('@game/state/game-coordinator.js').GameCoordinator}
  * @throws {Error} If used outside GameProvider
  */
 export function useGame() {

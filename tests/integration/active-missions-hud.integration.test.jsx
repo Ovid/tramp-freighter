@@ -84,7 +84,7 @@ beforeEach(() => {
 describe('ActiveMissions HUD - Cargo Progress', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // A delivery of goods the player buys: no generator makes one any more
+    // A delivery of goods the player buys, which no generator makes
     game.state.missions.active.push({
       id: 'delivery_004',
       type: 'delivery',
@@ -103,16 +103,14 @@ describe('ActiveMissions HUD - Cargo Progress', () => {
 
   it('should display cargo progress for delivery missions with cargo requirements', () => {
     render(<ActiveMissions />);
-    // Mission with cargo requirement should show progress: 10/24 Parts
     expect(screen.getByText(/10\/24 Parts/)).toBeInTheDocument();
   });
 
   it('should not display cargo progress for missions without cargo requirements', () => {
     render(<ActiveMissions />);
-    // Passenger mission has no cargo requirement - no progress line
     const missionItems = screen.getAllByText(/remaining/);
     expect(missionItems).toHaveLength(4);
-    // Only one cargo progress line should exist
+    // A passenger mission has no cargo requirement, so no progress line
     const cargoProgress = screen.queryAllByText(/\/\d+/);
     expect(cargoProgress).toHaveLength(1);
   });
@@ -143,7 +141,6 @@ describe('ActiveMissions HUD - Abandon Mission', () => {
       screen.getByText(/Sol won't offer you work for 30 days\./)
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Keep Job' })).toBeTruthy();
-    // Modal message contains the mission title in quotes
     expect(
       screen.getByText(
         /Abandon "Cargo Run: Registered Freight to Barnard's Star"/

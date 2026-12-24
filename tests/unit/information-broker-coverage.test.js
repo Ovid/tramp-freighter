@@ -127,7 +127,7 @@ describe('InformationBroker coverage', () => {
     });
 
     it('can return event-based rumor when active events exist', () => {
-      // Try many days to find one where the RNG picks the event branch
+      // Rolls are seeded by day, and some day in this range picks the event branch
       let foundEventRumor = false;
       for (let day = 0; day < 200; day++) {
         const gameState = {

@@ -4,8 +4,6 @@ import { RepairManager } from '../../src/game/state/managers/repair.js';
 import { REPAIR_CONFIG } from '../../src/game/constants/ship.js';
 
 /**
- * Property: cannibalization invariants
- *
  * Validates: docs/plans/2026-02-18-critical-damage-confinement-design.md#system-cannibalization
  */
 describe('Property: Cannibalization invariants', () => {
@@ -37,16 +35,16 @@ describe('Property: Cannibalization invariants', () => {
   it('successful cannibalization always sets target to exactly 21%', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: THRESHOLD }), // target condition
-        fc.integer({ min: DONOR_MIN + 1, max: 100 }), // donor1 condition
-        fc.integer({ min: DONOR_MIN + 1, max: 100 }), // donor2 condition
+        fc.integer({ min: 0, max: THRESHOLD }),
+        fc.integer({ min: DONOR_MIN + 1, max: 100 }),
+        fc.integer({ min: DONOR_MIN + 1, max: 100 }),
         (targetCond, donor1Cond, donor2Cond) => {
           const amountNeeded = TARGET - targetCond;
           const requiredDonation = Math.ceil(amountNeeded * WASTE);
           const maxFromDonor1 = donor1Cond - DONOR_MIN;
           const maxFromDonor2 = donor2Cond - DONOR_MIN;
 
-          if (maxFromDonor1 + maxFromDonor2 < requiredDonation) return true; // skip infeasible
+          if (maxFromDonor1 + maxFromDonor2 < requiredDonation) return true;
 
           const fromDonor1 = Math.min(maxFromDonor1, requiredDonation);
           const fromDonor2 = Math.min(
@@ -67,10 +65,10 @@ describe('Property: Cannibalization invariants', () => {
             donations.push({ system: 'lifeSupport', amount: fromDonor2 });
 
           const result = mgr.cannibalizeSystem('hull', donations);
-          if (!result.success) return true; // skip edge cases
+          if (!result.success) return true;
 
           const call = capabilities.updateShipCondition.mock.calls[0];
-          expect(call[0]).toBe(TARGET); // hull always 21
+          expect(call[0]).toBe(TARGET); // hull
         }
       ),
       { numRuns: 200 }
@@ -130,7 +128,6 @@ describe('Property: Cannibalization invariants', () => {
           const amountNeeded = TARGET - targetCond;
           const requiredDonation = amountNeeded * WASTE;
 
-          // Only test cases where donation is definitely insufficient
           if (donationAmount >= requiredDonation) return true;
 
           const { mgr } = makeManager({

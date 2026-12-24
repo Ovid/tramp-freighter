@@ -1,10 +1,3 @@
-/**
- * Unit Tests for State Validators Module
- *
- * Tests the validation and migration helper functions extracted during refactoring.
- * These functions handle cargo normalization, config ID validation, and cargo repair.
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import {
@@ -127,7 +120,9 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
-    // The HUD computes days left from it on every render
+    // The HUD computes days left from it on every render. XXX: this job is
+    // refused for its missing requirements too, so this can't catch the
+    // deadline check going missing
     it('rejects an active job with no deadline day', () => {
       validState.missions = { active: [{ id: 'job_1', type: 'delivery' }] };
       expect(validateStateStructure(validState)).toBe(false);
@@ -290,7 +285,8 @@ describe('State Validators Module', () => {
 
       const migrated = loadOldSave(v1State);
 
-      // Should only keep valid quirks (none in this case since we don't have real quirk IDs)
+      // 'valid_quirk' isn't a real quirk ID either. XXX: this passes even if
+      // nothing is filtered
       expect(Array.isArray(migrated.ship.quirks)).toBe(true);
     });
 
@@ -301,7 +297,8 @@ describe('State Validators Module', () => {
 
       const migrated = loadOldSave(v1State);
 
-      // Should only keep valid upgrades (none in this case since we don't have real upgrade IDs)
+      // 'valid_upgrade' isn't a real upgrade ID either. XXX: this passes even
+      // if nothing is filtered
       expect(Array.isArray(migrated.ship.upgrades)).toBe(true);
     });
   });
@@ -455,8 +452,8 @@ describe('State Validators Module', () => {
       };
     });
 
-    // incrementDangerFlag skips keys that are not numbers, so a counter added
-    // after a save was written would never count on that save.
+    // incrementDangerFlag skips keys that are not numbers, so a counter an older
+    // save lacks would never count on it.
     it('fills danger counters missing from an older save', () => {
       partialState.world.dangerFlags = { piratesFought: 3 };
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
@@ -501,7 +498,7 @@ describe('State Validators Module', () => {
       });
     });
 
-    // Stands in for a dialogue key added after the save was written.
+    // Stands in for a dialogue key the save predates
     it("resets an older save's partial dialogue to the inactive defaults", () => {
       partialState.dialogue = {
         currentNpcId: 'chen',
@@ -558,7 +555,7 @@ describe('State Validators Module', () => {
     });
 
     it('drops untagged mission goods that older saves stripped of their missionId', () => {
-      // These can't be sold, delivered or jettisoned, so they block space forever
+      // These can't be sold or delivered, so they only take up space
       const grain = { good: 'grain', qty: 2, buyPrice: 10 };
       const tagged = {
         good: 'registered_freight',
@@ -711,7 +708,6 @@ describe('State Validators Module', () => {
     });
 
     it('should add narrativeEvents defaults when missing from world', () => {
-      // Simulate old save: no world.narrativeEvents at all
       expect(partialState.world.narrativeEvents).toBeUndefined();
 
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);

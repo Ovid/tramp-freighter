@@ -13,7 +13,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
   it('full flow: critical hull → jump blocked → emergency patch → jump succeeds', () => {
     const nav = new NavigationSystem(stars, wormholes);
 
-    // Step 1: Verify jump is blocked with critical hull
     const shipCondition = { hull: 5, engine: 80, lifeSupport: 90 };
     const blocked = nav.validateJump(
       0,
@@ -28,7 +27,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
     expect(blocked.valid).toBe(false);
     expect(blocked.reason).toContain('Hull');
 
-    // Step 2: Apply emergency patch
     const mockState = {
       player: { credits: 0, daysElapsed: 10 },
       ship: { ...shipCondition },
@@ -61,7 +59,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
     expect(mockState.ship.hull).toBe(REPAIR_CONFIG.EMERGENCY_PATCH_TARGET);
     expect(mockState.player.daysElapsed).toBe(13);
 
-    // Step 3: Verify jump now succeeds
     const updatedCondition = { ...mockState.ship };
     const unblocked = nav.validateJump(
       0,
@@ -92,7 +89,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
     );
     expect(blocked.valid).toBe(false);
 
-    // Cannibalize: need 16% gain, costs 24% from donors
     const mockState = {
       player: { credits: 0 },
       ship: { ...shipCondition },
@@ -125,7 +121,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
     expect(mockState.ship.engine).toBe(68);
     expect(mockState.ship.lifeSupport).toBe(78);
 
-    // Verify jump now succeeds
     const unblocked = nav.validateJump(
       0,
       1,

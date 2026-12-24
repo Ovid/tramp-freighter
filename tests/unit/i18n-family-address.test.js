@@ -27,7 +27,7 @@ const ADDRESS = {
   },
   es: {
     quotes: ['“', '”'],
-    // Su, le and a verb in the third person can be about someone else, so
+    // Su, le, and a verb in the third person can be about someone else, so
     // only forms that can't be are listed
     formal:
       /(?<!\p{L})(?:usted|(?:déje|háble|cuénte|díga|permíta|considére|instále|piénse)(?:me|l[oae])|deme|delo|cuídese|siéntese|niéguese)(?!\p{L})/iu,

@@ -14,16 +14,12 @@ import { createRealGame, holdJump } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 49: Animation lock disables quick access
  * Validates: Requirements 46.3
- *
- * When animations are running, the Dock button should be disabled
- * to prevent player actions during cinematic sequences.
- * Routes should remain accessible at all times.
  */
 describe('Property 49: Animation lock disables quick access', () => {
   it('should disable Dock button but not Routes when animation is running', () => {
     fc.assert(
       fc.property(fc.boolean(), (isAnimationRunning) => {
-        cleanup(); // Clean up between property test iterations
+        cleanup(); // Between property runs
 
         const game = createRealGame();
 
@@ -32,26 +28,20 @@ describe('Property 49: Animation lock disables quick access', () => {
         const wrapper = createWrapper(game);
         const mockOnDock = vi.fn();
 
-        // Render QuickAccessButtons
         render(<QuickAccessButtons onDock={mockOnDock} />, { wrapper });
 
-        // Find buttons
         const systemInfoBtn = screen.getByText('Routes');
         const dockBtn = screen.getByText('Dock');
 
-        // Routes should NEVER be disabled (always accessible)
         expect(systemInfoBtn).not.toBeDisabled();
 
-        // Verify Dock button is disabled when animation is running
         if (isAnimationRunning) {
           expect(dockBtn).toBeDisabled();
 
-          // Clicking disabled Dock button should not trigger callback
           fireEvent.click(dockBtn);
           expect(mockOnDock).not.toHaveBeenCalled();
         } else {
-          // Dock button state depends on whether current system has a station
-          // (tested separately in quick-access-button-state test)
+          // With no animation, Dock depends on the station alone
         }
       }),
       { numRuns: 100 }
@@ -61,7 +51,6 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should prevent dock callback when animation is running even if button is clicked', () => {
     const game = createRealGame();
 
-    // A jump whose animation has not finished
     holdJump(game);
 
     const wrapper = createWrapper(game);
@@ -79,17 +68,13 @@ describe('Property 49: Animation lock disables quick access', () => {
     const dockBtn = screen.getByText('Dock');
     const systemInfoBtn = screen.getByText('Routes');
 
-    // Dock button should be disabled
     expect(dockBtn).toBeDisabled();
 
-    // Routes button should NOT be disabled
     expect(systemInfoBtn).not.toBeDisabled();
 
-    // Try to click Dock (should not trigger callback)
     fireEvent.click(dockBtn);
     expect(mockOnDock).not.toHaveBeenCalled();
 
-    // Click Routes (should trigger callback)
     fireEvent.click(systemInfoBtn);
     expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
   });
@@ -104,10 +89,9 @@ describe('Property 49: Animation lock disables quick access', () => {
 
     const dockBtn = screen.getByText('Dock');
 
-    // Button should be enabled (Sol has a station)
+    // Sol has a station
     expect(dockBtn).not.toBeDisabled();
 
-    // Click should trigger callback
     fireEvent.click(dockBtn);
     expect(mockOnDock).toHaveBeenCalledTimes(1);
   });
@@ -115,7 +99,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should handle missing animation system gracefully', () => {
     const game = createRealGame();
 
-    // Don't set animation system (simulating before StarMapCanvas mounts)
+    // No animator set, as before StarMapCanvas mounts
     const wrapper = createWrapper(game);
     const mockOnDock = vi.fn();
     const mockOnSystemInfo = vi.fn();
@@ -131,11 +115,9 @@ describe('Property 49: Animation lock disables quick access', () => {
     const systemInfoBtn = screen.getByText('Routes');
     const dockBtn = screen.getByText('Dock');
 
-    // Both buttons should be enabled when animation system is not available
     expect(systemInfoBtn).not.toBeDisabled();
     expect(dockBtn).not.toBeDisabled();
 
-    // Clicking should work
     fireEvent.click(dockBtn);
     expect(mockOnDock).toHaveBeenCalledTimes(1);
 
@@ -147,7 +129,6 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should re-enable buttons when animation completes', async () => {
     const game = createRealGame();
 
-    // A jump whose animation has not finished
     const finish = holdJump(game);
 
     const wrapper = createWrapper(game);
@@ -157,16 +138,12 @@ describe('Property 49: Animation lock disables quick access', () => {
 
     const dockBtn = screen.getByText('Dock');
 
-    // Initially disabled
     expect(dockBtn).toBeDisabled();
 
-    // The animation completes
     await act(finish);
 
-    // Button should now be enabled
     expect(dockBtn).not.toBeDisabled();
 
-    // Clicking should work
     fireEvent.click(dockBtn);
     expect(mockOnDock).toHaveBeenCalledTimes(1);
   });
@@ -174,8 +151,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   it('should re-enable buttons after a location change during the animation', async () => {
     const game = createRealGame();
 
-    // A jump whose animation has not finished, to a station other than the
-    // one the location change below moves to
+    // To a station other than the one the location change moves to
     const finish = holdJump(game, 9);
 
     const wrapper = createWrapper(game);
@@ -185,23 +161,18 @@ describe('Property 49: Animation lock disables quick access', () => {
 
     const dockBtn = screen.getByText('Dock');
 
-    // Initially disabled because animation is running
     expect(dockBtn).toBeDisabled();
 
-    // A location change while the animation still plays
     await act(async () => {
-      game.updateLocation(1); // Jump to Alpha Centauri A
+      game.updateLocation(1); // Alpha Centauri
     });
 
-    // Animation is still running, button should still be disabled
     expect(dockBtn).toBeDisabled();
 
-    // The animation completes
     await act(finish);
 
     expect(dockBtn).not.toBeDisabled();
 
-    // Clicking should work
     fireEvent.click(dockBtn);
     expect(mockOnDock).toHaveBeenCalledTimes(1);
   });

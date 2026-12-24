@@ -71,7 +71,7 @@ describe('FinancePanel', () => {
     );
   });
 
-  // Beside the portrait, the note squeezed into a narrow column and made the
+  // Beside the portrait, the note squeezes into a narrow column and makes the
   // panel taller than a laptop screen
   it('puts the check-in note below the portrait, not beside it', () => {
     render(<FinancePanel onClose={vi.fn()} />);
@@ -118,7 +118,6 @@ describe('FinancePanel', () => {
     expect(screen.getByText('Make Payment')).toBeTruthy();
 
     const payButtons = screen.getAllByRole('button', { name: /^Pay ₡/ });
-    // 3 tier buttons + 1 Pay All = 4
     const tierButtons = payButtons.filter(
       (btn) => !btn.textContent.includes('Pay All')
     );
@@ -229,7 +228,7 @@ describe('FinancePanel', () => {
   });
 
   it('Pay All button works correctly', () => {
-    // credits=100000, debt=20000 => payAll pays min(100000,20000) = 20000
+    // Pay All pays the smaller of the credits and the debt
     mockMakeDebtPayment.mockReturnValue({ success: true, amount: 20000 });
 
     render(<FinancePanel onClose={vi.fn()} />);

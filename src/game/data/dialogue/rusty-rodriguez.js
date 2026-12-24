@@ -1,11 +1,7 @@
 /**
- * @fileoverview "Rusty" Rodriguez Dialogue Tree
- *
- * A gruff but skilled mechanic who loves ships more than people. Uses technical
- * vocabulary with ship personification quirks and provides repair-focused tips.
- * Offers repair service discounts based on relationship tier.
- *
- * @module dialogue/rusty-rodriguez
+ * @fileoverview "Rusty" Rodriguez's dialogue tree. A gruff, skilled mechanic at
+ * Procyon who loves ships more than people: technical words, and ships spoken
+ * of as if they were alive.
  */
 
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
@@ -28,23 +24,6 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.rodriguez_procyon.retrieve_cargo.decline',
 });
 
-/**
- * "Rusty" Rodriguez Dialogue Tree - Mechanic at Procyon
- *
- * A gruff but skilled mechanic who loves ships more than people. Uses technical
- * vocabulary with ship personification quirks and provides repair-focused tips.
- * Offers repair service discounts based on relationship tier.
- *
- * Personality: High trust (0.7), low-moderate greed (0.4), high loyalty (0.8), moderate morality (0.5)
- * Speech: Gruff greeting style, technical vocabulary, ship personification quirk
- *
- * Dialogue Flow:
- * - greeting → ship_talk → (ship_care | maintenance_matters) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const RUSTY_RODRIGUEZ_DIALOGUE = {
   greeting: {
@@ -59,11 +38,9 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText = t('dialogue.rodriguez_procyon.greeting.warm');
       } else {
-        // Neutral, Cold, or Hostile
         baseText = t('dialogue.rodriguez_procyon.greeting.neutral');
       }
 
-      // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -89,7 +66,6 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         textKey: 'dialogue.rodriguez_procyon.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -98,7 +74,6 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         textKey: 'dialogue.rodriguez_procyon.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -108,7 +83,6 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         textKey: 'dialogue.rodriguez_procyon.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },

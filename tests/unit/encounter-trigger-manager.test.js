@@ -10,8 +10,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * The encounter trigger rules live in the game layer, so they run with no
  * React tree mounted and see the ship as it is after a jump completes.
- *
- * Feature: event-engine, danger encounters
  */
 
 const SOL = 0;
@@ -175,8 +173,8 @@ describe('EncounterTriggerManager', () => {
     expect(ids).toEqual(['time_at_destination']);
   });
 
-  // Only one narrative reaches the screen, and time events are recorded
-  // only when resolved, so the time narrative waits for a later check.
+  // A jump shows one narrative at most, and time events are recorded only when
+  // resolved, so the time narrative waits for a later check.
   it('when a jump fires both a time and a jump narrative, only the jump narrative is emitted', async () => {
     const game = newGame();
     onlyEvents(game, [event('a_time', 'time'), event('a_jump', 'jump')]);
@@ -225,9 +223,9 @@ describe('EncounterTriggerManager', () => {
     ).toHaveLength(0);
   });
 
-  // Only the last narrative of a jump reaches the screen, so a condition
-  // warning emitted after a time narrative would hide it. Suppressed
-  // warnings keep their cooldown and fire again on the next dock or tick.
+  // The condition check is only a fallback for a jump that fired nothing else.
+  // A warning passed over starts no cooldown, so the next dock or tick can show
+  // it.
   it('a time narrative on arrival suppresses the condition fallback', async () => {
     const game = newGame();
     onlyEvents(game, [
@@ -267,9 +265,8 @@ describe('EncounterTriggerManager', () => {
     ).toHaveLength(0);
   });
 
-  // Same overlay problem as the condition fallback: a newsfeed arriving
-  // with pirates was drawn over the pirate encounter. Time events are
-  // recorded only when resolved, so a skipped one fires on a later check.
+  // A newsfeed would be drawn over the encounter. Time events are recorded
+  // only when resolved, so a skipped one fires on a later check.
   it('a jump encounter holds back the time narrative', async () => {
     const game = newGame();
     onlyEvents(game, [
