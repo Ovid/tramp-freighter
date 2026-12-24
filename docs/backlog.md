@@ -812,3 +812,39 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## A kidnapped Cole passenger's cost in Cole reputation and heat is never shown
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `364ecc67`, at `src/game/state/managers/outcome.js`. `failMissionById` leads to `applyColeFavorFailure`, but the kidnap branch returns only karma and faction changes. Reproduced with a mandatory favor: Cole's reputation went from -20 to -25 and heat from 0 to 15, while `failedJobs` was empty and no notice was queued. Heat sets Cole's lien, interest rate, and checkpoint interval. It can happen in play: `cole_passenger` is a business passenger with kidnap weight 0.6. Lost cargo does report the same cost. Commit 20dbb8c8 fixed only the karma and faction half.
+
+Possible fix: In `failMissionById`, read `previewColeFavorFailure(Boolean(mission.mandatory))` before failing a Cole job, and return the job with that cost. Return it from `apply` in its own optional field, worded by a new message in en, es, and fr: the existing `failedJobs` line says "its cargo gone". Leave the faction change in `kidnapFactionRep`, so nothing is counted twice, and leave the field undefined when there is nothing to report, or the full-shape `toEqual` at `outcome-manager.test.js:70` fails.
+
+## A kidnapping closes a job board without telling the player
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `d0a11d47`, at `src/game/state/managers/mission.js`. The method drops the `bannedFrom` that `failMission` returns and queues no `pendingFailureNotices` entry; the missed-deadline and lost-cargo paths both queue one. Reproduced: `boardBans` was `{0: 30}` and the notices were empty. The player loses the board for 30 days and learns it only by opening it. ADR 0013 makes the ban deliberate, but says nothing about keeping it silent.
+
+Possible fix: Queue `{id, ...missionTextFields(mission), bannedFrom, kidnapped: true}`, add `kidnapped` to the notice type in `game-state.d.ts`, and give `StationMenu.jsx:166` its own message in en, es, and fr. The two existing messages, late and cargo lost, would both be wrong. Decide it together with the entry "A job lost with its cargo is reported twice".
+
+## A full period's interest can be charged the day after new debt, if the player had been debt-free
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `9075b426`, at `src/game/state/managers/debt.js`. `if (debt === 0) return;` leaves `lastInterestDay` frozen, so once 30 days have passed, any new debt is charged on the next day tick. Reproduced: with the debt cleared on day 1, a 2,000 debt that began on day 100 became 2,060 at the first tick. `docs/plans/2026-12-01-npc-services.md:1394` lists this under "Known edges, deliberately left alone", for interest and checkpoints together; `checkCheckpoint` has since been changed to reset its own day at zero debt, so the two now disagree.
+
+Possible fix: At zero debt, set `finance.lastInterestDay = daysElapsed` before returning. This is a design decision: a debt cleared for one tick and borrowed again would then always get a full new period, so a player who can clear the whole debt once a period would never pay interest (each loan still adds heat, and repaying within 20 days costs 10%). No test pins the frozen day; the verifier ran 29 related test files with the change and none failed because of it.
+
+## The broker list ranks systems the player only orbited as recently visited
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `af473055`, at `src/features/info-broker/infoBrokerUtils.js`. The sort reads only `lastVisit`, never `source`. A system only orbited has no prices and costs the never-visited rate, but for 30 days it sorts below stale systems whose prices the player has. `getBaseIntelligenceCost` and `formatVisitInfo` both treat the orbit source separately. Reproduced.
+
+Possible fix: Return `PRIORITY.NEVER_VISITED` when `option.source === INTELLIGENCE_CONFIG.SOURCES.ORBIT`, before the `lastVisit` checks. This also makes the function's comment true.
+
+## A notice shown with a chained narrative step stops focus moving to the new text
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `5222ddfc`, at `src/features/narrative/NarrativeEventPanel.jsx`. If a choice both chains and shows a notice, `App` re-renders in the same batch and passes the new step as `event`. The two then match, the effect skips the focus, and it stays on a reused button, so a repeated Enter could pick a choice the player never read. No shipped event reaches this: it needs a chain whose first choice gives cargo that doesn't fit, or a Cole favor that is refused.
+
+Possible fix: `const [firstEvent] = useState(event)`, then compare `currentEvent !== firstEvent`. This also makes the `event` prop's comment true. The entry "A narrative event can take a choice the player never read" proposes focusing the text on every step, which would fix this too.
+
+## `getBaseIntelligenceCost`'s doc says the price follows how stale the prices are
+
+Found by the second agentic review of ovid/comments (2026-12-24), backlog id `4ad1f5d2`, at `src/game/game-information-broker.js`. The review found the same false claim in `formatStaleness`, but this sentence is older than that branch. Known systems are repriced every day; the cost depends on `lastVisit`. A comment-only change, so it could be made with the `formatStaleness` one.
+
+Possible fix: "Returns the undiscounted intelligence price, set by how long ago the player's entry for `systemId` was last set. A system with no entry, or only orbited, costs the most."

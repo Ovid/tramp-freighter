@@ -868,3 +868,20 @@ Changed or merged:
 - **Severity:** S13 lowered from Important to Suggestion, because following it causes no defect.
 - **Moved in scope:** S13. The branch didn't touch the backlog entry, but deleting the comments made it false.
 - **Class changed:** S9, S10, and OOSS5 came from the Security lens. They are false comments in a game with no server or accounts, so they are Contract.
+
+## ovid/comments @ e14af53c — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-14-08-47-e14af53c.md`
+
+Rejected: no whole finding. These parts were dropped:
+
+- **Logic & Correctness A F1 (82), Spec Compliance A F1 (80), and Spec Compliance B F1 (76)**, `src/game/state/managers/outcome.js:302-327`. Claim: report the kidnapped job as a `failedJobs` entry, so the existing "job failed" line shows its cost. Rejected because that line says the job's cargo is gone, and `failedJobs` is documented as jobs that lost their cargo.
+- **Logic & Correctness A F1 (82), Spec Compliance A F1 (80), and Spec Compliance B F1 (76)**, `src/game/state/managers/outcome.js:317`. Claim: move the job's faction loss out of `kidnapFactionRep`. Rejected because it isn't needed if the new record leaves `factionRep` empty, and it would break the `civilians: -11` assertion at `tests/unit/outcome-manager.test.js:107`.
+- **Contract & Integration A F1 (88)**, `src/game/state/managers/outcome.js:303-304`. Claim: the new inline comment covers only karma and factions. Rejected because the sentence is true; the test name and `apply`'s doc are what overclaim.
+- **Error Handling & Edge Cases B F1 (64)**, `src/main.jsx:26`. Claim: the doc should end "the title screen then says why". Rejected because unreadable browser storage shows no message, as `docs/backlog.md` records.
+
+Changed or merged:
+
+- **Merged, then split:** Logic A F1 (82), Logic B F2 (80), Contract A F1 (88), Spec Compliance A F1 (80), and Spec Compliance B F1 (76) gave S1, OOSS1, and OOSS2. Cole's jobs never close a board, so the two losses hit different jobs and can be fixed separately.
+- **Split:** Logic B F1 into S3 and OOSS4, Concurrency B F1 into S4 and OOSS5, and Spec Compliance A F3 into S7 and OOSS6. The part this branch wrote is in scope; the older part is not.
+- **Fix corrected:** S3 (goes by the entry's age, not a visit), S4 (reworded), S5 (last clause dropped), OOSS1 (its own field and message), OOSS2 (names the flag and message the notice needs), OOSS3 (says what the change does to a debt re-borrowed inside a period), and OOSS6 (adds systems with no entry or only orbited).
