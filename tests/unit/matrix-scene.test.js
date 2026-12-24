@@ -16,10 +16,11 @@ vi.mock('three', async (importOriginal) => {
   return {
     ...actual,
     WebGLRenderer: vi.fn(() => ({
-      // jsdom lacks pointer capture, which OrbitControls uses
-      domElement: Object.assign(document.createElement('canvas'), {
-        setPointerCapture: () => {},
-        releasePointerCapture: () => {},
+      // jsdom lacks pointer capture and layout, which OrbitControls uses
+      domElement: Object.defineProperties(document.createElement('canvas'), {
+        setPointerCapture: { value: () => {} },
+        releasePointerCapture: { value: () => {} },
+        clientHeight: { value: 600 },
       }),
       setSize: vi.fn(),
       setPixelRatio: vi.fn(),
@@ -304,10 +305,14 @@ describe('the code sphere at each level', () => {
   });
 
   it('does not take a drag for a click', () => {
-    const canvas = renderer().domElement;
-    canvas.dispatchEvent(new MouseEvent('pointerdown', { clientX: 0 }));
-    canvas.dispatchEvent(new MouseEvent('click', { clientX: 400 }));
+    const end = middleOfName('region state');
+    send('pointerdown', { ...end, clientX: end.clientX - 100 });
+    send('click', end);
     expect(onPick).not.toHaveBeenCalled();
+    // It would have opened something, had it been a click
+    send('pointerdown', end);
+    send('click', end);
+    expect(onPick).toHaveBeenCalledOnce();
   });
 
   it('makes nothing new from one frame to the next', () => {
