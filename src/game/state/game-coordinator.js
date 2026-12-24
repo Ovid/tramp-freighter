@@ -348,10 +348,7 @@ export class GameCoordinator {
         this.tradingManager.recalculatePricesForKnownSystems(),
       checkLoanDefaults: () => this.npcManager.checkLoanDefaults(),
       checkMissionDeadlines: () => this.missionManager.checkMissionDeadlines(),
-      processDebtTick: () => {
-        this.debtManager.applyInterest();
-        return this.debtManager.checkCheckpoint();
-      },
+      processDebtTick: () => this.debtManager.processTick(),
       announceActiveEvents: () => this.eventsManager.announceActiveEvents(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
@@ -818,6 +815,10 @@ export class GameCoordinator {
 
     try {
       this._registerEventEngine();
+
+      // An older save can hold the dates of a debt already cleared, and no day
+      // passes between loading it and borrowing again
+      if (this.debtManager.getDebt() === 0) this.debtManager.processTick();
 
       emitted = true;
       this._emitAllStateEvents(restoredState);

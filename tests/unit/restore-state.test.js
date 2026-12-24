@@ -199,4 +199,35 @@ describe('GameCoordinator.restoreState', () => {
     expect(emittedEvents).toContain('locationChanged');
     expect(emittedEvents).toContain('shipConditionChanged');
   });
+
+  describe('a debt-free save that holds the dates of its last debt', () => {
+    beforeEach(() => {
+      manager.initNewGame();
+      const save = structuredClone(manager.state);
+      save.player.docked = true;
+      save.player.debt = 0;
+      save.player.daysElapsed = 100;
+      Object.assign(save.player.finance, {
+        lastInterestDay: 1,
+        nextCheckpoint: 31,
+      });
+      expect(manager.restoreState(save).success).toBe(true);
+      expect(manager.borrowFromCole(1000)).toMatchObject({ success: true });
+    });
+
+    it('charges no interest the day after a new loan', () => {
+      manager.updateTime(101);
+
+      expect(manager.state.player.debt).toBe(1000);
+    });
+
+    it('holds no checkpoint the day after a new loan', () => {
+      const { heat } = manager.state.player.finance;
+
+      manager.updateTime(101);
+
+      expect(manager.state.player.finance.heat).toBe(heat);
+      expect(manager.state.player.finance.nextCheckpoint).toBeGreaterThan(101);
+    });
+  });
 });

@@ -475,6 +475,16 @@ export class DebtManager extends BaseManager {
     }
   }
 
+  /**
+   * Charges any interest due, then returns the checkpoint held today, or null.
+   * Without debt it only restarts the interest and checkpoint periods from
+   * today.
+   */
+  processTick() {
+    this.applyInterest();
+    return this.checkCheckpoint();
+  }
+
   checkCheckpoint() {
     const finance = this.getFinance();
     const debt = this.getDebt();
