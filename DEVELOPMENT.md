@@ -33,7 +33,7 @@ npm run preview          # Preview production build locally
 
 npm test                 # Run all tests once (vitest --run)
 npm run test:watch       # Watch mode
-npm run test:coverage    # Coverage report (v8, HTML); fails below the floors in vitest.config.js
+npm run test:coverage    # Coverage report (Istanbul, HTML); fails below the floors in vitest.config.js
 
 npm run lint             # ESLint (zero warnings)
 npm run lint:fix         # ESLint autofix

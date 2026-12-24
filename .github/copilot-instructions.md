@@ -394,7 +394,7 @@ npm run dev              # Vite dev server (port 5173, HMR)
 npm run build            # Production build to dist/
 npm test                 # Run all tests once (vitest --run)
 npm run test:watch       # Watch mode
-npm run test:coverage    # Coverage report (v8, HTML)
+npm run test:coverage    # Coverage report (Istanbul, HTML)
 npm run lint             # ESLint check
 npm run lint:fix         # ESLint autofix
 npm run format:check     # Prettier check

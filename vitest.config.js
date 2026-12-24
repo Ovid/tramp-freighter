@@ -36,7 +36,7 @@ export default defineConfig({
     },
     exclude: [...configDefaults.exclude, '**/.worktrees/**'],
     coverage: {
-      provider: 'v8',
+      provider: 'istanbul',
       reporter: ['text', 'json', 'html'],
       include: ['src/**'],
       exclude: [
@@ -53,15 +53,15 @@ export default defineConfig({
       // fails `make all`. Game state has its own floor, and Vitest leaves
       // files a glob matches out of the global figures
       thresholds: {
-        statements: 97.3,
-        branches: 93,
-        functions: 88.7,
-        lines: 97.3,
+        statements: 94.1,
+        branches: 89.7,
+        functions: 93,
+        lines: 94.9,
         'src/game/state/**': {
-          statements: 99,
-          branches: 96.5,
-          functions: 99,
-          lines: 99,
+          statements: 98.2,
+          branches: 94.2,
+          functions: 99.3,
+          lines: 98.7,
         },
       },
     },
