@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Resolves a fight with pirates and gives the odds the combat
+ * panel shows. Talking to them is NegotiationManager's job.
+ */
+
 import {
   COMBAT_CONFIG,
   THREAT_ESCALATION_DEFAULT,

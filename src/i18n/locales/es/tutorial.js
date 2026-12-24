@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the first-run tutorial. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'tutorial.title': 'Primer viaje',

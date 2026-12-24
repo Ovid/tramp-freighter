@@ -716,3 +716,80 @@ Changed or merged:
 - **Corrected:** Logic & Correctness A F1. Routes is clear of the box at 820 high only in English; in Spanish and French it is covered at 860. See I1.
 - **Raised:** Concurrency & State A F1, from 80 to 85, after the verifier reproduced it. See S1.
 - **Raised:** Contract & Integration B F1, from 70 to 72, after the verifier followed both paths in a browser. See S2.
+
+## ovid/fileoverview @ d6e1dc81 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-fileoverview-2026-12-24-00-43-19-d6e1dc81.md`
+
+Rejected:
+
+- **Error Handling & Edge Cases A F2 (65)**, `eslint.config.mjs:133-134`. Claim: an unclosed overview comment passes in CSS and HTML. Rejected because, although lint passes it, Prettier and the Vite build both fail on it, and `make all` runs both.
+- **Error Handling & Edge Cases A F3 (66)**, `eslint.config.mjs:134`. Claim: an overview whose text starts on the line after the tag is rejected with a misleading message. Rejected because the limit is deliberate, fails loudly, and the message shows the accepted form.
+- **Logic & Correctness A F5 (64)**, **Error Handling & Edge Cases A F4 (68)**, and **Contract & Integration A F6 (60)**, `src/game/utils/seeded-random.js:3`. Claim: "Game code uses this instead of Math.random" ignores `scene.js`. Rejected because the sentence states a convention about game outcomes, which holds. The exception is decorative, set in lint, and documented in CLAUDE.md.
+- **Logic & Correctness A F4 (68)**, `src/game/engine/wormholes.js:2-3`. Claim: only lanes from the current system are coloured by fuel, and critical damage turns them red too. Rejected as loose shorthand: a ship can jump only from where it is, and `updateConnectionColors` documents the rest.
+- **Logic & Correctness A F6 (62)** and **Spec Compliance A F5 (62)**, `src/game/state/managers/repair.js:2-3`. Claim: cannibalizing has no "can't pay" check. Rejected because the overview says who the emergency repairs are for, and isn't an eligibility rule.
+- **Logic & Correctness A F7 (60)**, `src/game/game-information-broker.js:2-4`. Claim: "calculations over state it is given" hides that `cleanupOldIntelligence` deletes entries. Rejected because it is an omission, not a false statement, and the method's name and doc say so.
+- **Contract & Integration A F7 (60)**, `src/game/game-information-broker.js:3-4`. Claim: TradingManager, not InfoBrokerManager, stores what the player learns. Rejected because InfoBrokerManager does cause the store, through its `updatePriceKnowledge` capability.
+- **Contract & Integration A F4 (63)**, `src/game/data/danger-events.js:2`. Claim: the module registers nothing; GameCoordinator does. Rejected as shorthand for the list that gets registered.
+- **Contract & Integration A F5 (62)**, `src/game/data/cole-missions.js:2-3`. Claim: the wording of Cole's offers is in the catalogs. Rejected because `buildColeFavorOffer` picks which lines make up the offer, and the catalog keys are plain to see.
+- **Error Handling & Edge Cases B F4 (65)**, `src/components/BootFailure.jsx:2-3` and `src/error-reporting.js:2-3`. Claim: encounter crashes go to EncounterErrorBoundary, not ErrorBoundary. Rejected because these only say "not this file", and EncounterErrorBoundary's own overview states the exception.
+- **Contract & Integration B F9 (64)** and **Spec Compliance B F9 (62)**, `src/features/danger/OutcomePanel.jsx:2-4`. Claim: "works nothing out for itself" is too strong. Rejected because what the panel does work out is presentation; it decides no results.
+
+Rejected in part (the rest of the finding is in the report):
+
+- **Concurrency & State A F2 (80)**, `src/game/state/managers/save-load.js:2-4`. Claim: this overview needs changing too. Rejected because it is true: the manager does turn a stored save into a playable state or a refusal, by delegating. See S6.
+- **Error Handling & Edge Cases B F2 (88)**, `src/components/ErrorBoundary.jsx:2-3`. Claim: someone could pass `onCaughtError` and lose the logging. Rejected because that is a React 19 option, and the project is on 18.3.1. See S4.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (96), Error Handling B F1 (95), Contract B F1 (95), Concurrency B F1 (93), Spec Compliance A F1 (95), and Spec Compliance B F1 (92) gave I1.
+- **Merged:** Logic B F2 (88), Contract B F3 (88), and Spec Compliance B F2 (90) gave S2.
+- **Merged:** Contract B F4 (88) and Spec Compliance B F4 (85) gave S3.
+- **Merged:** Error Handling B F2 (88), Contract B F5 (82), and Spec Compliance B F3 (85) gave S4.
+- **Merged:** Logic B F5 (85), Contract B F2 (88), and Spec Compliance B F6 (80) gave S5.
+- **Merged:** Logic A F1 (85), Contract A F2 (70), Concurrency A F2 (80) and F4 (62), and Spec Compliance A F3 (72) gave S6.
+- **Merged:** Logic B F3 (85), Concurrency B F2 (62), and Spec Compliance B F7 (72) gave S7.
+- **Merged:** Logic A F2 (82) and Contract A F1 (75) gave S8.
+- **Merged:** Logic B F4 (80) and Contract B F8 (74) gave S9.
+- **Merged:** Logic A F3 (70), Error Handling A F6 (64), Contract A F3 (68), Concurrency A F3 (70), and Spec Compliance A F2 (80) gave S10.
+- **Merged:** Logic B F7 (62) and Spec Compliance B F5 (80) gave S11.
+- **Merged:** Contract B F7 (75) and Spec Compliance B F8 (72) gave S12.
+- **Merged:** Logic B F6 (72), Error Handling B F3 (72), and Contract B F6 (72) gave S13.
+- **Merged:** Error Handling A F5 (66) and Spec Compliance A F4 (68) gave S14.
+- **Kept in scope:** S4, S5, and S7 repeat a claim main already made. They stay in scope because the branch made each one the file's official overview, which lint requires and the viewer will show to players.
+- **Fix corrected:** S6 (two proposals kept the false half about SaveLoadManager), S8 (the project's own ban on static `../` imports has no test case either), and S14 (`SAVE_FAILED` carries no data).
+- **Fix shortened:** S2, S7, S12, and S13, so that they don't list the file's contents. S5 no longer says "over the star map", because the colony fills the screen on a phone.
+- **Corrected:** Concurrency A F1, whose rule is at line 105 of the spec, not 91 (S15).
+
+## ovid/fileoverview @ 04cc2d3a — 2026-12-24
+
+Report: `paad/code-reviews/ovid-fileoverview-2026-12-24-01-03-20-04cc2d3a.md`
+
+Rejected:
+
+- **Logic & Correctness A F2 (70)** and **Contract & Integration A F3 (60)**, `src/game/engine/wormholes.js:2-3`. Claim: only lanes from the current system are coloured by fuel, the rest are plain or tinted by region, and critical damage turns lanes red too. Rejected again: a ship can jump only from where it is, so the wording is loose, not false, and the region tint is an omission.
+- **Logic & Correctness A F3 (60)** and **Contract & Integration A F2 (62)**, `src/game/utils/seeded-random.js:3`. Claim: "Game code uses this instead of Math.random" ignores `scene.js`. Rejected again: the convention holds for everything that affects play. The one exception is a decorative starfield, set in lint and documented in CLAUDE.md.
+- **Logic & Correctness B F4 (64)**, `src/features/tutorial/Tutorial.module.css:2-3`. Claim: beside a station panel the box covers the Routes button it names. Rejected because the overview states the purpose of the positioning, not a result for every layout. The file's own comment and `tutorialText.js` handle the exception.
+- **Error Handling & Edge Cases A F1 (68)**, `eslint.config.mjs:573-584`. Claim: the text-only block applies `no-irregular-whitespace` to CSS, HTML, and shell files, where inline disables don't work. Reproduced, but rejected: JSX text gets the same rule, the message is accurate, no tracked file triggers it, and CSS has `\00a0` and HTML has `&nbsp;`.
+- **Error Handling & Edge Cases A F2 (60)**, `eslint.config.mjs:136` and `:139`. Claim: a `#!` line with a Windows line ending makes the rule reject a correct overview. Reproduced, but rejected: Prettier rejects such files and bash can't run the scripts, so the project doesn't work on such a checkout anyway.
+- **Error Handling & Edge Cases B F1 (66)**, `src/components/BootFailure.jsx:2-3` and `src/error-reporting.js:3`. Claim: encounter crashes go to EncounterErrorBoundary, and crashes outside rendering go to `error-reporting.js`. Rejected again: both sentences only say "not this file", and the other files' overviews state the exceptions.
+- **Contract & Integration B F2 (66)**, `src/features/station/StationPeople.module.css:1`. Claim: the overview omits that StationMenu borrows its row styles and that the colony shows the list too. Rejected as an omission; the comment above `.station-row` says the shape is shared.
+- **Contract & Integration B F5 (60)**, **Concurrency & State B F1 (62)**, and **Spec Compliance B F3 (60)**, `src/hooks/useGameSound.js:2-3`. Claim: the hook doesn't trigger the encounter alert or jump sounds. Rejected because the overview doesn't say it does: "interface sounds and background sound" fits what the hook plays, and its JSDoc says where the others are played.
+- **Concurrency & State A F2 (63)**, `src/game/game-information-broker.js:2-4`. Claim: `cleanupOldIntelligence` deletes entries, and TradingManager owns the stored prices. Rejected again: the deletion is an omission, and InfoBrokerManager does cause the store.
+- **Concurrency & State A F3 (60)**, `docs/superpowers/specs/2026-12-23-matrix-code-viewer-design.md`. Claim: a jump could start between the click on Enter the Matrix and the end of the viewer's download. Rejected because no viewer code exists to confirm it, and the spec is silent on this rather than wrong. Worth settling when the viewer is built, for example by covering the game as soon as the button is pressed.
+- **Spec Compliance B F2 (66)**, `src/features/danger/ConditionStatus.jsx:2-3`. Claim: Combat and Distress Call draw their own readings. Rejected because the overview says "status grids", and both status grids that show ship condition use it.
+
+Rejected in part (the rest of the finding is in the report):
+
+- **Spec Compliance A F1 (74)**, `src/game/state/managers/dialogue.js:5-10`. Claim: the overview keeps a "Responsibilities" list, against the branch's own Style rule, as do `npc-data.js` and `dialogue-trees.js` more mildly. Rejected as style, because nothing in the list is false. See OOSS1.
+
+Changed or merged:
+
+- **Merged:** Logic A F1 (75), Contract A F1 (72), and Concurrency A F1 (72) gave S1.
+- **Merged:** Logic B F2 (70), Contract B F3 (68), and Spec Compliance B F1 (88) gave S3.
+- **Merged:** Logic B F3 (66) and Contract B F4 (64) gave S4.
+- **Merged:** Logic B F5 (61) and Contract B F1 (74) gave S5.
+- **Reversed:** S1 was rejected at d6e1dc81 as shorthand. It is never true of the file, and it gives the action to the wrong owner.
+- **Kept in scope:** S2, S3, S5, and S6 repeat text already on main. They stay in scope because the branch made each one the file's official overview.
+- **Fix corrected:** S3 (two other endgame screens use plain buttons) and S4 (cooperating can also raise standing).
+- **Fix reworded:** S1, S2, S5, S6, and S7. S1 also corrects the older comment in the same file.

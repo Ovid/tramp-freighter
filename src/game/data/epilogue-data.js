@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Chooses the epilogue's paragraphs and statistics from how the
+ * player lived.
+ */
+
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { t } from '@i18n/index.js';
 

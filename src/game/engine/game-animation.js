@@ -1,8 +1,6 @@
 /**
- * Game Animation System
- *
- * Provides animation infrastructure for jump sequences and other visual effects.
- * Includes timing calculations, easing functions, and input management.
+ * @fileoverview The jump animation: its timing, its camera moves, and the
+ * input lock that holds while it plays.
  */
 
 import * as THREE from 'three';

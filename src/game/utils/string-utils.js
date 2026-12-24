@@ -1,8 +1,6 @@
 /**
- * String utility functions for text formatting and display
- *
- * Centralizes common string operations used across UI components to ensure
- * consistent formatting and avoid duplication.
+ * @fileoverview Text formatting that many screens share, such as credits,
+ * percentages, and day counts.
  */
 
 import { SHIP_CONFIG } from '@game/constants/ship.js';

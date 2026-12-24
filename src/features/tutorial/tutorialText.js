@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Chooses the tutorial's words for a step and for where the
+ * player is.
+ */
+
 /** @typedef {import('@i18n/locales/en/index.js').MessageKey} MessageKey */
 
 /**

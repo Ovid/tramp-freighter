@@ -1,3 +1,8 @@
+/**
+ * @fileoverview What outlaw fences pay for goods, and what dealing with them
+ * costs in Authority standing.
+ */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { BLACK_MARKET_CONFIG } from '@game/constants/economy.js';
 

@@ -1,3 +1,5 @@
+/** @fileoverview Builds a new game's starting state. */
+
 import { KARMA_CONFIG } from '@game/constants/danger.js';
 import {
   COMMODITY_TYPES,

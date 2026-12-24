@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Words a job from its ids, for every screen and notice that
+ * names one.
+ */
+
 import { starName } from '@game/utils/display-names.js';
 import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { keyOf, t, unitList } from '@i18n/index.js';

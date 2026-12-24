@@ -1,4 +1,8 @@
-/** English messages for missions, quests, NPCs, debt and negotiation. Keys are permanent: tests use them. */
+/**
+ * @fileoverview English messages for missions, quests, NPCs, debt and
+ * negotiation. Keys are permanent: tests use them.
+ */
+
 export default {
   'game.mission.maxActiveWithTanaka':
     "You have the maximum number of active jobs (Yuki Tanaka's research counts as one).",

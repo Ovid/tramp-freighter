@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The panel for answering, ignoring, or looting a civilian ship
+ * in distress. DistressManager resolves the choice.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import {
   DISTRESS_CONFIG,

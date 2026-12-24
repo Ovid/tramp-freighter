@@ -1,6 +1,10 @@
-/* The encounter panels used to share global class names, so this panel
-   showed rules merged from several of their stylesheets. Those merged
-   values are copied here, so it looks the same without them. */
+/**
+ * @fileoverview Look of the combat panel.
+ *
+ * The encounter panels used to share global class names, so this panel
+ * showed rules merged from several of their stylesheets. Those merged
+ * values are copied here, so it looks the same without them.
+ */
 
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';

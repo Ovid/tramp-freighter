@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Runs multi-stage quests, including what blocks the next stage
+ * and what each stage pays.
+ */
+
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';

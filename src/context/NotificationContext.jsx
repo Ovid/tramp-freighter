@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Shares one notification queue across the app, so any component
+ * can add to it.
+ */
+
 import { createContext, useContext } from 'react';
 
 import { useNotification } from '@hooks/useNotification';

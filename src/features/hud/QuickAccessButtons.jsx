@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The HUD's buttons for docking and for reading about the
+ * current system.
+ */
+
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';

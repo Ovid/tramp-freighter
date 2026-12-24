@@ -1,4 +1,5 @@
-/** Messages français du tutoriel. */
+/** @fileoverview French messages for the first-run tutorial. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'tutorial.title': 'Premier voyage',

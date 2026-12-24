@@ -1,6 +1,8 @@
-/* Shared modal looks. Zero specificity (:where) so a component's own
-   module always overrides them: Vite emits a composes: dependency after the
-   module that composes it, so source order can't be relied on. */
+/**
+ * @fileoverview Shared modal looks. Zero specificity (:where) so a component's
+ * own module always overrides them: Vite emits a composes: dependency after
+ * the module that composes it, so source order can't be relied on.
+ */
 
 :where(.modal-overlay) {
   position: fixed;

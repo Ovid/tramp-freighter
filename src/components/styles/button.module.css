@@ -1,5 +1,7 @@
-/* Shared button looks, wrapped in :where() for the reason
-   panel.module.css gives. */
+/**
+ * @fileoverview Shared button looks, wrapped in :where() for the reason
+ * panel.module.css gives.
+ */
 
 :where(.station-btn) {
   width: 100%;

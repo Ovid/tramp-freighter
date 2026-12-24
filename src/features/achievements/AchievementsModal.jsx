@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The achievements dialog: the player's statistics, then the
+ * list of achievements.
+ */
+
 import { useT } from '@hooks/useLocale.js';
 
 import { Modal } from '@components/Modal';

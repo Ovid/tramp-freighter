@@ -1,4 +1,5 @@
-/* Trade Panel Styling */
+/** @fileoverview Look of the trade panel. */
+
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;

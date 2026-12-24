@@ -1,3 +1,5 @@
+/** @fileoverview French messages for missions. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'mission.cargo.title':

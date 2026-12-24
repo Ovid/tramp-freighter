@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The cargo manifest panel: what the ship carries, what it is
+ * worth, and the control that jettisons it.
+ */
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

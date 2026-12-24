@@ -1,3 +1,5 @@
+/** @fileoverview The light effects of a jump. */
+
 import * as THREE from 'three';
 
 import {

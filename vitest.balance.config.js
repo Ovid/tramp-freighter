@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Vitest configuration for the balance bots, which `make
+ * balance` runs apart from the main suite.
+ */
+
 import { defineConfig, mergeConfig } from 'vitest/config';
 import base from './vitest.config.js';
 

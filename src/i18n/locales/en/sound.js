@@ -1,4 +1,5 @@
-/** English messages for the Sound dialog. Keys are permanent. */
+/** @fileoverview English messages for the Sound dialog. Keys are permanent. */
+
 export default {
   'sound.open': 'Sound...',
   'sound.title': 'Sound',

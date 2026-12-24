@@ -1,4 +1,8 @@
-/** English messages for the app shell, hooks, narrative and dialogue chrome. Keys are permanent. */
+/**
+ * @fileoverview English messages for the app shell, hooks, narrative and
+ * dialogue chrome. Keys are permanent.
+ */
+
 export default {
   'app.gameTitle': 'Tramp Freighter Blues',
   'app.pageTitle': '{view} - Tramp Freighter Blues',

@@ -1,6 +1,6 @@
 /**
- * NPC rules: reputation bounds and tiers, personalities, starting
- * reputation, NPC benefits and Cole's debt.
+ * @fileoverview NPC rules: reputation bounds and tiers, personalities,
+ * starting reputation, NPC benefits and Cole's debt.
  */
 
 /**

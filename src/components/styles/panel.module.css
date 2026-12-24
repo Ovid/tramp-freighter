@@ -1,7 +1,11 @@
-/* Shared panel look. Zero specificity (:where) so a panel's own module
-   always overrides it: Vite emits a composes: dependency after the module
-   that composes it, so source order can't be relied on. Not @layer: jsdom
-   can't parse it, and every component test would fail. */
+/**
+ * @fileoverview Shared panel look. Zero specificity (:where) so a panel's own
+ * module overrides it: Vite emits a composes: dependency after the module that
+ * composes it, so source order can't be relied on. The exception is
+ * .fullscreen-mobile, which must beat the panel's own size on phones. Not
+ * @layer: jsdom can't parse it, and every component test would fail.
+ */
+
 :where(.panel-base) {
   position: absolute;
   top: 50%;

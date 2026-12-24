@@ -1,4 +1,5 @@
-/** English messages for the refuel panel. Keys are permanent. */
+/** @fileoverview English messages for the refuel panel. Keys are permanent. */
+
 export default {
   'refuel.panel.close': 'Close refuel panel',
   'refuel.panel.title': 'Refuel',

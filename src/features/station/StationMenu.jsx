@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The docked screen: the station's art, people, and services,
+ * and the way out.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';

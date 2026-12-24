@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Gives components the GameCoordinator. It carries the instance,
+ * not state: components read state through useGameEvent and getters.
+ */
+
 import { createContext, useContext } from 'react';
 
 import { useT } from '@hooks/useLocale.js';

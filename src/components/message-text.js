@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Turns a message held in component state, such as a refusal,
+ * into text when it is drawn.
+ */
+
 /** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
 /** @typedef {import('@i18n/index.js').Translator} Translator */
 

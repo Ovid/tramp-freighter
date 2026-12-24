@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Advances the calendar, and everything that happens each day.
+ */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 
 import { BaseManager } from './base-manager.js';

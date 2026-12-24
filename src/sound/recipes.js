@@ -1,3 +1,8 @@
+/**
+ * @fileoverview How each sound is made, and every number that tunes one. The
+ * game has no recorded sounds.
+ */
+
 export const SOUND_DEFAULTS = Object.freeze({
   click: true,
   jump: true,

@@ -1,6 +1,6 @@
 /**
- * Danger rules: encounter odds, threat levels, combat, negotiation,
- * inspection, failures, distress calls, karma and factions.
+ * @fileoverview Danger rules: encounter odds, threat levels, combat,
+ * negotiation, inspection, failures, distress calls, karma and factions.
  */
 
 /**

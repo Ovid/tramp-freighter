@@ -1,5 +1,7 @@
-/* Shared ship condition bar looks, wrapped in :where() for the reason
-   panel.module.css gives. The width of the fill is set inline. */
+/**
+ * @fileoverview Shared ship condition bar looks, wrapped in :where() for the
+ * reason panel.module.css gives. The width of the fill is set inline.
+ */
 
 :where(.condition-bar-container) {
   position: relative;

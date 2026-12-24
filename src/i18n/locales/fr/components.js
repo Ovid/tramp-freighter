@@ -1,3 +1,5 @@
+/** @fileoverview French messages for shared components. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'components.customSelect.placeholder': '-- Choisir --',

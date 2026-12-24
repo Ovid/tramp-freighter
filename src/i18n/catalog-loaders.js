@@ -1,3 +1,5 @@
+/** @fileoverview Downloads the translations. */
+
 /** @typedef {import('./index.js').Locale} Locale */
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
 

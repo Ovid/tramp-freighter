@@ -1,3 +1,5 @@
+/** @fileoverview French messages for the station menu and arrival notices. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'station.menu.undock': 'Quitter la station',

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Picks which registered event may fire next, and carries out
+ * story choices.
+ */
+
 import { evaluateCondition } from '@game/event-conditions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { seededFallback } from '@game/utils/seeded-random.js';

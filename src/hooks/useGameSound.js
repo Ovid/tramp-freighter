@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Decides when interface sounds and background sound play. What
+ * they sound like is in src/sound/.
+ */
+
 import { useEffect } from 'react';
 
 import {

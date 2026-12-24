@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish quirks and upgrades, and messages for the upgrades
+ * panel.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'quirk.sticky_seal.name': 'Cierre de carga pegajoso',

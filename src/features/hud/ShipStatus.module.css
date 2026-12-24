@@ -1,3 +1,5 @@
+/** @fileoverview Look of the HUD's ship name and gauges. */
+
 .hud-ship-name-row {
   composes: hud-row from '../../components/styles/hud-section.module.css';
   justify-content: center;

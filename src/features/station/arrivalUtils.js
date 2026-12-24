@@ -1,3 +1,5 @@
+/** @fileoverview Words the notices a player gets on docking. */
+
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 

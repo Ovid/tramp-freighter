@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Yuki Tanaka's dialogue tree, which carries the game's main
+ * quest. Her sister Yumi, met after the credits, is in yumi-tanaka.js.
+ */
+
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';

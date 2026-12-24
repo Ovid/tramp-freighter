@@ -1,30 +1,7 @@
 /**
- * @fileoverview Dialogue Engine
- *
- * Manages NPC dialogue interactions including dialogue display, choice filtering,
- * and conversation flow. Integrates with the reputation system to provide
- * dynamic dialogue content and conditional choices based on relationship levels.
- *
- * ## Core Functions
- *
- * - `showDialogue(npcId, nodeId)`: Display dialogue node with filtered choices
- * - `selectChoice(npcId, choice)`: Process player choice and advance dialogue
- *
- * ## Integration Points
- *
- * - **NPC Data**: Uses getNPCData for NPC definitions and validation
- * - **Dialogue Trees**: Uses ALL_DIALOGUE_TREES for conversation content
- * - **Reputation System**: Integrates with GameCoordinator for reputation queries and modifications
- * - **Story Flags**: Manages persistent story flags in NPC state
- *
- * ## Error Handling
- *
- * - Validates NPC IDs against NPC data definitions
- * - Validates dialogue node IDs against dialogue trees
- * - Gracefully handles condition function errors by hiding affected choices
- * - Logs errors for debugging while maintaining dialogue flow
- *
- * @module DialogueEngine
+ * @fileoverview Runs NPC conversations: works out what an NPC says and which
+ * replies the player may choose, and applies the reply chosen. DialogueManager
+ * holds the current conversation.
  */
 
 import { reasonOf } from '@game/utils/refusal.js';

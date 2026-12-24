@@ -1,4 +1,8 @@
-/** English messages for the cargo manifest and cargo storage. Keys are permanent. */
+/**
+ * @fileoverview English messages for the cargo manifest and cargo storage.
+ * Keys are permanent.
+ */
+
 export default {
   'cargo.units': '{count, plural, one {# unit} other {# units}}',
   'cargo.perUnit': '{price}/unit',

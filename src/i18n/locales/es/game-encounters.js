@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for encounter results, failed saves, and Father
+ * Okonkwo's gifts.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'game.combat.nothingToJettison': 'No hay nada en la bodega que soltar',

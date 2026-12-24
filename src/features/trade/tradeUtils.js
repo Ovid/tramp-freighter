@@ -1,5 +1,6 @@
 /**
- * Trade utility functions - pure display calculations for the trade panel.
+ * @fileoverview Trade utility functions - pure display calculations for the
+ * trade panel.
  *
  * Not for trade rules: whether a buy, sale or transfer is allowed is the
  * game's decision (TradingManager and ShipManager).

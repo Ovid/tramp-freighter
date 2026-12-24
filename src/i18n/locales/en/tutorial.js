@@ -1,4 +1,8 @@
-/** English messages for the first-run tutorial. Keys are permanent. */
+/**
+ * @fileoverview English messages for the first-run tutorial. Keys are
+ * permanent.
+ */
+
 export default {
   'tutorial.title': 'First run',
   'tutorial.progress': '{step, number} of {total, number}',

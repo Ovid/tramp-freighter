@@ -1,4 +1,5 @@
-/** English messages for the trade panel. Keys are permanent. */
+/** @fileoverview English messages for the trade panel. Keys are permanent. */
+
 export default {
   'trade.panel.close': 'Close trade panel',
   'trade.panel.title': 'Trade - {system}',

@@ -1,6 +1,6 @@
 /**
- * Pure helpers for the cargo storage picker. Quantities are kept as
- * { [stackIndex]: qty }, which is UI selection state, not game state.
+ * @fileoverview Pure helpers for the cargo storage picker. Quantities are kept
+ * as { [stackIndex]: qty }, which is UI selection state, not game state.
  */
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */

@@ -1,3 +1,5 @@
+/** @fileoverview Keeps the click guard's wrapper out of the layout. */
+
 /* The panels lay themselves out as if the guard weren't there */
 .guard {
   display: contents;

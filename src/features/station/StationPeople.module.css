@@ -1,3 +1,5 @@
+/** @fileoverview Look of the list of people at a station. */
+
 .station-people h3 {
   margin-bottom: 10px;
   color: var(--color-muted);

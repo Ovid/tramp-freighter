@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for achievements and stats. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'achievements.modal.title': 'Logros y estadísticas',

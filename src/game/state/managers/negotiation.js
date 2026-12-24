@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Resolves talking to pirates, and gives the odds the
+ * negotiation panel shows.
+ */
+
 import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,

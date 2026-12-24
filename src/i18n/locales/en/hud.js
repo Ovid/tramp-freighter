@@ -1,4 +1,5 @@
-/** English messages for the HUD. Keys are permanent. */
+/** @fileoverview English messages for the HUD. Keys are permanent. */
+
 export default {
   'hud.activeMissions.heading': 'Active Jobs',
   'hud.activeMissions.destination': '→ {destination}',

@@ -1,3 +1,5 @@
+/** @fileoverview Look of the key to the Regions view. */
+
 /* Drawn just above the map and under every panel. It never takes a click, so
    the stars behind it stay selectable. */
 .region-legend {

@@ -1,7 +1,7 @@
 /**
- * The repeated parts of an encounter option card. Each takes the panel's own
- * CSS Module as `styles`, so every panel keeps its own look; the encounter
- * panels don't share these styles.
+ * @fileoverview The repeated parts of an encounter option card. Each takes the
+ * panel's own CSS Module as `styles`, so every panel keeps its own look; the
+ * encounter panels don't share these styles.
  */
 
 /**

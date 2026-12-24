@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The HUD's list of jobs in progress and the Tanaka quest, where
+ * a job can be abandoned.
+ */
+
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';

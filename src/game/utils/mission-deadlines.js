@@ -1,3 +1,5 @@
+/** @fileoverview When a job is due, and when it is late. */
+
 /**
  * Partition active missions into expired and remaining.
  *

@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Works out what the inspection panel previews: the restricted
+ * goods aboard, how cooperating would change reputation, and the debt each
+ * choice could add. The panel works out the other reputation changes itself.
+ */
+
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { unpaidCredits } from '@game/utils/credits.js';
 import {

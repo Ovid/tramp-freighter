@@ -1,3 +1,5 @@
+/** @fileoverview The active language and its translator, for components. */
+
 import { useSyncExternalStore } from 'react';
 
 import { getLocale, subscribe, translatorFor } from '@i18n/index.js';

@@ -1,3 +1,5 @@
+/** @fileoverview Look of the captain's briefing. */
+
 .instructions-content {
   max-height: 60vh;
   overflow-y: auto;

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview When an NPC's emergency loan is due, and when it is in
+ * default. NPCManager lends and collects.
+ */
+
 import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 
 /**

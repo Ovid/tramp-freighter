@@ -1,6 +1,7 @@
 /**
- * The save format: what is written to localStorage, under which key, and
- * when. Changing a value here changes how existing saves load.
+ * @fileoverview The save format: what is written to localStorage, under which
+ * key, and when. Changing anything but the autosave delay can affect saves
+ * players already have.
  */
 
 /**

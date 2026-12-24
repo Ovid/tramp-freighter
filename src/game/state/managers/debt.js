@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Runs the player's debt to Marcus Cole: interest, payments, his
+ * cut of earnings, and the favors he demands.
+ */
+
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';

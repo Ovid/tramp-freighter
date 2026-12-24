@@ -1,12 +1,10 @@
 /**
- * Title Screen Component
- *
- * Displays the game title screen with options to continue an existing game
- * or start a new game. Shows a confirmation modal if starting a new game
- * would overwrite an existing save.
+ * @fileoverview The title screen: continue the saved game or start a new one,
+ * with a warning before a new game overwrites a save.
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
+
 import { useReducer, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

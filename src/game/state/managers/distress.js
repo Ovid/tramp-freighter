@@ -1,3 +1,5 @@
+/** @fileoverview Generates and resolves distress calls from civilian ships. */
+
 import { DISTRESS_CONFIG } from '@game/constants/danger.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';

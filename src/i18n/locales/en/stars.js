@@ -1,4 +1,9 @@
-/** English star names, by star id; `.own` is a primary's own name when its system is named for the group. Keys are permanent: saves and tests use them. */
+/**
+ * @fileoverview English star names, by star id; `.own` is a primary's own name
+ * when its system is named for the group. Keys are permanent: saves and tests
+ * use them.
+ */
+
 export default {
   'star.0': 'Sol',
   'star.1': 'Alpha Centauri',

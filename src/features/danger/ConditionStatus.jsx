@@ -1,3 +1,8 @@
+/**
+ * @fileoverview One ship-condition reading, shared by the encounter panels'
+ * status grids.
+ */
+
 import { useT } from '@hooks/useLocale.js';
 
 import {

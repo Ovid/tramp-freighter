@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Prices goods, and works out cargo stacks as they are bought
+ * and sold. TradingManager carries out the trades.
+ */
+
 import { ceilCredits } from '@game/utils/credits.js';
 import { refusal } from '@game/utils/refusal.js';
 import { getRegion } from '@game/utils/regions.js';

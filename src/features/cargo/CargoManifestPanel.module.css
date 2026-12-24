@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Look of the cargo manifest, on top of the shared panel look.
+ */
+
 /* Panel-specific overrides only — base from .panel-base */
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';

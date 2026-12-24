@@ -1,3 +1,8 @@
+/**
+ * @fileoverview French messages for the app shell, hooks, narrative and
+ * dialogue chrome.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'app.gameTitle': 'Tramp Freighter Blues',

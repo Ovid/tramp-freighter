@@ -1,3 +1,5 @@
+/** @fileoverview French region names and descriptions. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'region.sol_sphere.name': 'Sphère de Sol',

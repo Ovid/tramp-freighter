@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The publish and subscribe system that tells the UI, and other
+ * managers, that state changed.
+ */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview What App itself draws around the screens: the skip link, the
+ * screen reader announcer, and its own buttons.
+ */
+
 /* Skip link — visible only on focus for keyboard navigation */
 .skip-link {
   position: absolute;

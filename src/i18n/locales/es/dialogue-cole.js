@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish dialogue of Marcus Cole, Father Okonkwo, and Captain
+ * Vasquez.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.cole_sol.greeting.debtCleared':

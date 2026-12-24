@@ -1,3 +1,5 @@
+/** @fileoverview Companion stars, and what kind of star a spectral type is. */
+
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/state/game-state').StarSystem} StarSystem */

@@ -1,7 +1,9 @@
 /**
- * Colours for the star map's Regions view. The Outer Reach has no tint: with
- * the stars in no region, which have none either, it reads as "the rest".
+ * @fileoverview Colours for the star map's Regions view. The Outer Reach has
+ * no tint: with the stars in no region, which have none either, it reads as
+ * "the rest".
  */
+
 import * as THREE from 'three';
 
 import { REGION_IDS } from '@game/data/region-data.js';

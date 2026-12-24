@@ -1,9 +1,10 @@
 /**
- * French dialogue of Marcus Cole, Father Okonkwo and Captain Vasquez. Keys
- * are permanent. Cole says vous with cold politeness, Okonkwo a warm vous;
- * Vasquez, an old spacer, says tu. Vasquez is they/them in English: the
- * French names them rather than use il or elle.
+ * @fileoverview French dialogue of Marcus Cole, Father Okonkwo and Captain
+ * Vasquez. Keys are permanent. Cole says vous with cold politeness, Okonkwo a
+ * warm vous; Vasquez, an old spacer, says tu. Vasquez is they/them in English:
+ * the French names them rather than use il or elle.
  */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   // Marcus Cole

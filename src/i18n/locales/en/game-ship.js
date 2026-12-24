@@ -1,4 +1,8 @@
-/** English messages for trading, ship, repair and navigation results. Keys are permanent. */
+/**
+ * @fileoverview English messages for trading, ship, repair and navigation
+ * results. Keys are permanent.
+ */
+
 export default {
   'game.trade.invalidQuantity': 'Quantity must be a positive whole number',
   'game.trade.noMarketPrice': 'This good has no market price',

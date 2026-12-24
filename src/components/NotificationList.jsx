@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Draws notification toasts. The queue and its timing live in
+ * useNotification.
+ */
+
 import { useT } from '@hooks/useLocale.js';
 
 import styles from './NotificationContainer.module.css';

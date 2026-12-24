@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Owns the player's dealings with each NPC: reputation, tips,
+ * discounts, loans, gifts, and stored cargo.
+ */
+
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import {
   NPC_BENEFITS_CONFIG,

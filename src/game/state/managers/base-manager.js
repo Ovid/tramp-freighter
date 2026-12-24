@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The base class of the state managers. It keeps a manager from
+ * writing any state but its own.
+ */
+
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { devLog } from '@game/utils/dev-logger.js';
 

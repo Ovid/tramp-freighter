@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The catalog of effects a quirk or upgrade can have, and how
+ * several combine.
+ */
+
 import { KARMA_CONFIG } from '@game/constants/danger.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { toPercent } from '@game/utils/string-utils.js';

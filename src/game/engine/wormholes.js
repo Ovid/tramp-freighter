@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Draws the lanes between stars, coloured by whether the ship
+ * has the fuel to jump along them.
+ */
+
 import * as THREE from 'three';
 
 import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';

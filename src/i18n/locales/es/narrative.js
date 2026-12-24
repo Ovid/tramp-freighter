@@ -1,3 +1,5 @@
+/** @fileoverview Spanish narrative events, newsfeed, and economic events. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'narrative.dockworker.approach':

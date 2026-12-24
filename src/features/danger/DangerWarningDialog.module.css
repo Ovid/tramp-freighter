@@ -1,6 +1,10 @@
-/* The danger panels used to share global class names, so this dialog
-   showed Customs Inspection's .risk-label and .risk-value rules. Those
-   merged values are copied here, so it looks the same without them. */
+/**
+ * @fileoverview Look of the danger warning.
+ *
+ * The danger panels used to share global class names, so this dialog
+ * showed Customs Inspection's .risk-label and .risk-value rules. Those
+ * merged values are copied here, so it looks the same without them.
+ */
 
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';

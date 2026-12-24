@@ -1,3 +1,5 @@
+/** @fileoverview Decides whether developer tools are available. */
+
 import { now } from '@game/utils/clock.js';
 
 /**

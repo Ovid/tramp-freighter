@@ -1,4 +1,5 @@
-/** Messages français des succès et statistiques. */
+/** @fileoverview French messages for achievements and stats. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'achievements.modal.title': 'Succès et statistiques',

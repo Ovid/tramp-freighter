@@ -1,4 +1,5 @@
-/* Outcome Panel Styling */
+/** @fileoverview Look of the encounter result screen. */
+
 .panel {
   composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);

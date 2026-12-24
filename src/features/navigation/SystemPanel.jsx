@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The panel for one star system: its details, its wormhole
+ * connections, and the jump to it.
+ */
+
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

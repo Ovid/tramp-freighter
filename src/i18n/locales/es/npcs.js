@@ -1,3 +1,5 @@
+/** @fileoverview Spanish NPC names, roles, stations, and tips. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'npc.nameWithRole': '{name} ({role})',

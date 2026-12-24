@@ -1,3 +1,5 @@
+/** @fileoverview Names and reads the ship systems the repair panel lists. */
+
 import { keyOf, t } from '@i18n/index.js';
 
 /**

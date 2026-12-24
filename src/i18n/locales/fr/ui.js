@@ -1,3 +1,5 @@
+/** @fileoverview French messages for screens and controls. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'title.gameName': 'Tramp Freighter Blues',

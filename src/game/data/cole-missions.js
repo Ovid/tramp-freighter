@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The jobs Marcus Cole demands as favors from a captain in his
+ * debt, and the wording of his offers.
+ */
+
 import {
   PASSENGER_CONFIG,
   STORY_CARGO_TYPES,

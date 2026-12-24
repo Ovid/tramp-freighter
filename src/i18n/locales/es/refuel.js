@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the refuel panel. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'refuel.panel.close': 'Cerrar el panel de combustible',

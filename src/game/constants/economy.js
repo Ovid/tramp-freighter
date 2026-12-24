@@ -1,6 +1,7 @@
 /**
- * Economy rules: goods and their prices, market drift, intelligence, fuel
- * and docking prices, and the restricted-goods and black-market rules.
+ * @fileoverview Economy rules: goods and their prices, market drift,
+ * intelligence, fuel and docking prices, and the restricted-goods and
+ * black-market rules.
  */
 
 import {

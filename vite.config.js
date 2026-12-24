@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Vite configuration for the dev server and the production
+ * build. Anything tests need too goes in shared-config.js.
+ */
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { aliases, css, define } from './shared-config.js';

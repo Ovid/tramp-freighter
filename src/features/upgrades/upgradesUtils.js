@@ -1,11 +1,8 @@
 /**
- * Upgrades Utility Functions
- *
- * Pure functions for upgrade calculations. Effect lines come from
- * formatShipEffects in the ship effect catalogue. Whether a purchase
- * is allowed is the game's call (validateUpgradePurchase).
- * These functions are separated from React components for testability
- * and reusability.
+ * @fileoverview Which upgrades the upgrades panel can offer, and what a
+ * purchase leaves in credits. Effect lines come from formatShipEffects in the
+ * ship effect catalogue. Whether a purchase is allowed is the game's call
+ * (validateUpgradePurchase).
  */
 
 import { SHIP_CONFIG } from '@game/constants/ship.js';

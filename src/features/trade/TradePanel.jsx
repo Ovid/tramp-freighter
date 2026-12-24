@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The trade panel: buying, selling, hiding, and fencing goods.
+ * TradingManager decides what may be bought, sold, or fenced, and at what
+ * price; ShipManager decides what may be hidden.
+ */
+
 import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

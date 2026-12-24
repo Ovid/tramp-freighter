@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The shape of a refused action: a message key the UI can
+ * translate, with its text.
+ */
+
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@i18n/index.js').MessageKey} MessageKey */

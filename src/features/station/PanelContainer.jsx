@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Shows whichever station panel is open. A new station panel is
+ * registered here.
+ */
+
 import { useEffect, useRef } from 'react';
 
 import { CargoManifestPanel } from '@features/cargo/CargoManifestPanel';

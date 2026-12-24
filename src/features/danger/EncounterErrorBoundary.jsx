@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The error boundary for encounter panels, which must not offer
+ * ErrorBoundary's reload.
+ */
+
 import React from 'react';
 
 /**

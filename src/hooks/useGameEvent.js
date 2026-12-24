@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The reading half of the Bridge Pattern: re-renders a component
+ * when a game event changes the state it shows.
+ */
+
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

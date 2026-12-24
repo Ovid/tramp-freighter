@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Draws the star map's stars and their labels, and keeps both
+ * readable as the camera moves.
+ */
+
 import * as THREE from 'three';
 
 import {

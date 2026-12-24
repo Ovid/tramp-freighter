@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The achievements and what each one asks for. Their words are
+ * in the message catalogs, and AchievementsManager awards them.
+ */
+
 import { ACHIEVEMENTS_CONFIG } from '@game/constants/narrative.js';
 
 const T = ACHIEVEMENTS_CONFIG.THRESHOLDS;

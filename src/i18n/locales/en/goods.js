@@ -1,4 +1,8 @@
-/** English good names, by good id. Keys are permanent: saves and tests use them. */
+/**
+ * @fileoverview English good names, by good id. Keys are permanent: saves and
+ * tests use them.
+ */
+
 export default {
   'good.grain': 'Grain',
   'good.ore': 'Ore',

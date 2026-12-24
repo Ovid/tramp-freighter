@@ -1,3 +1,5 @@
+/** @fileoverview French messages for the HUD. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'hud.activeMissions.heading': 'Missions en cours',

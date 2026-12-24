@@ -1,3 +1,5 @@
+/** @fileoverview French messages for the Sound dialog. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'sound.open': 'Son…',

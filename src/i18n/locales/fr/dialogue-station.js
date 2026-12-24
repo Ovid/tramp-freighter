@@ -1,4 +1,8 @@
-/** French dialogue of the station NPCs Kim, Osman, Kowalski and Liu. Keys are permanent. */
+/**
+ * @fileoverview French dialogue of the station NPCs Kim, Osman, Kowalski and
+ * Liu. Keys are permanent.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.kim_tau_ceti.greeting.stationOperations':

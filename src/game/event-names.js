@@ -1,11 +1,12 @@
 /**
- * Event names for the Bridge Pattern event system.
- * Used by EventSystemManager, all managers with emit() calls,
- * and React hooks (useGameEvent).
+ * @fileoverview Event names for the Bridge Pattern event system. Used by
+ * EventSystemManager, all managers with emit() calls, and React hooks
+ * (useGameEvent).
  *
  * Keys are UPPER_SNAKE_CASE, values are the camelCase strings
  * that flow through the event system.
  */
+
 export const EVENT_NAMES = Object.freeze({
   // Player resources
   CREDITS_CHANGED: 'creditsChanged',

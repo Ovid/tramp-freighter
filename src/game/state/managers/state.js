@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Owns the player's credits and lifetime statistics, and hands
+ * out read-only views of the state.
+ */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 
 import { BaseManager } from './base-manager.js';

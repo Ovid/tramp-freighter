@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Starting values for the sections that new games and loaded
+ * saves both have to build, such as missions and faction standing. The rest of
+ * a new game is in managers/initialization.js.
+ */
+
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The dialog that pays the player for each job they can complete
+ * where they are.
+ */
+
 import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

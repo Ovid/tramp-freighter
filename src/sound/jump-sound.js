@@ -1,3 +1,5 @@
+/** @fileoverview Fits the jump sound to the jump animation. */
+
 import { playSound } from './index.js';
 import { JUMP_THUMP_AT } from './recipes.js';
 

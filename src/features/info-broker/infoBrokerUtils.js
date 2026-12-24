@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Sorts and describes price knowledge by how old it is, for the
+ * information broker's panel.
+ */
+
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { t } from '@i18n/index.js';
 

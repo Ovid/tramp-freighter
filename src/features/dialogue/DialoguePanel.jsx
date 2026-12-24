@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The conversation panel. It draws the current dialogue node;
+ * the dialogue engine decides what is said and which choices exist.
+ */
+
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';

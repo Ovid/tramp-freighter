@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Says which piece of state each state event stands for. Events
+ * that announce something happening, such as a failed save, are not here.
+ */
+
 import { EVENT_NAMES } from '@game/event-names.js';
 
 /**

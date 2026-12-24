@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The panel for Cole's credit line: what the player owes,
+ * repayment, and borrowing. DebtManager owns the terms.
+ */
+
 import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

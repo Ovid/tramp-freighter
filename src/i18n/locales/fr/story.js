@@ -1,4 +1,5 @@
-/** Messages français des succès, des quêtes et de l’épilogue. */
+/** @fileoverview French messages for achievements, quests and the epilogue. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'achievement.exploration_1.name': 'Premiers pas',

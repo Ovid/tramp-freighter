@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Marks the selected star and the player's current system on the
+ * star map. Which star a click hits is decided in starmap-math.js.
+ */
+
 import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/render-config.js';
 
 import { createSelectionRing } from './stars.js';

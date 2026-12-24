@@ -1,3 +1,5 @@
+/** @fileoverview Reads a system's danger zone. */
+
 import { useGame } from '@context/GameContext';
 
 /**

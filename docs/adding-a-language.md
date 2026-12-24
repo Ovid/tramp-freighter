@@ -86,10 +86,13 @@ it starts in it.
 ### Set up
 
 1. **Create the folder** `src/i18n/locales/<code>/`, with one file for each file
-   in `src/i18n/locales/fr/`, under the same names. Keep the type
-   comment at the top of each file, so `tsc` catches a misspelled key:
+   in `src/i18n/locales/fr/`, under the same names. Open each file with
+   an `@fileoverview` in English (lint), and keep the type comment below it, so
+   `tsc` catches a misspelled key:
 
    ```js
+   /** @fileoverview German messages for shared components. */
+
    /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
    const DE = {
      'common.ok': 'OK',

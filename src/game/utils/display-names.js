@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The displayed names of stars, goods, upgrades, and quirks,
+ * from their ids. NPCs are in npc-text.js.
+ */
+
 import { hasMessage, keyOf, t } from '@i18n/index.js';
 
 /**

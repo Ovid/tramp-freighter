@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The danger encounters as event definitions: when each may
+ * fire, and which goes first. GameCoordinator registers them with the event
+ * engine, and the encounters' own managers play them out.
+ */
+
 import { NARRATIVE_EVENT_CONFIG } from '@game/constants/narrative.js';
 
 const {
@@ -8,19 +14,13 @@ const {
 } = NARRATIVE_EVENT_CONFIG;
 
 /**
- * Danger encounter event definitions for the EventEngine.
+ * A string `chance` is a key that EncounterTriggerManager fills in on each
+ * jump. DangerManager works out the pirate and inspection odds. Mechanical
+ * failure and distress are rolled first by their own managers, so their
+ * chance is certain or impossible.
  *
- * These wrap existing DangerManager encounters in the event schema.
- * Resolution logic stays in DangerManager — the engine only handles
- * trigger eligibility and priority.
- *
- * Pirate and inspection events use string chance keys (e.g., 'pirate_chance')
- * which the trigger hook resolves dynamically via DangerManager probability methods.
- *
- * Mechanical failure and distress call use string chance keys too, resolved
- * in the hook from DangerManager's check methods.
+ * @type {import('@game/state/game-state').EventDefinition[]}
  */
-/** @type {import('@game/state/game-state').EventDefinition[]} */
 export const DANGER_EVENTS = [
   {
     id: 'danger_pirate',

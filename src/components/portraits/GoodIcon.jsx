@@ -1,3 +1,5 @@
+/** @fileoverview The small icon shown before a good's name. */
+
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { Portrait } from './Portrait.jsx';

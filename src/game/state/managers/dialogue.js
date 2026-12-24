@@ -1,16 +1,6 @@
 /**
- * DialogueManager - Manages dialogue state and interactions
- *
- * Handles dialogue state management including setting current dialogue context,
- * starting conversations with NPCs, and processing player choices. Integrates
- * with the dialogue engine for conversation flow and NPC interactions.
- *
- * Responsibilities:
- * - Maintain current dialogue state (NPC, node, active status)
- * - Start and manage dialogue sessions
- * - Process dialogue choice selections
- * - Emit dialogue state change events
- * - Coordinate with dialogue engine for conversation flow
+ * @fileoverview Holds the current conversation, and passes the player's
+ * choices to the dialogue engine.
  */
 
 import { EVENT_NAMES } from '@game/event-names.js';

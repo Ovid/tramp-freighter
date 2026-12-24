@@ -1,3 +1,8 @@
+/**
+ * @fileoverview English lines that any NPC's dialogue can use. Keys are
+ * permanent.
+ */
+
 export default {
   'dialogue.tip': '"{tip}"',
   'dialogue.actionFailed':

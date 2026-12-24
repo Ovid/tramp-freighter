@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look of the scrolling credits. EndCredits.jsx drives the
+ * scroll.
+ */
+
 .end-credits {
   position: fixed;
   top: 0;

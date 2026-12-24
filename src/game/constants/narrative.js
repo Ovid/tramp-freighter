@@ -1,5 +1,5 @@
 /**
- * Narrative rules: narrative event timing, event conditions,
+ * @fileoverview Narrative rules: narrative event timing, event conditions,
  * achievements and the endgame.
  */
 

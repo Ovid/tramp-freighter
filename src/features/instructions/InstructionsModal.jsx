@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The captain's briefing: the game's rules in one dialog. The
+ * step-by-step introduction is Tutorial.jsx.
+ */
+
 import { useT } from '@hooks/useLocale.js';
 import { withElements } from '@i18n/with-elements.jsx';
 

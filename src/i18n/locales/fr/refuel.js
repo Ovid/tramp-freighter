@@ -1,4 +1,5 @@
-/** French messages for the refuel panel. Keys are permanent. */
+/** @fileoverview French messages for the refuel panel. Keys are permanent. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'refuel.panel.close': 'Fermer le panneau de ravitaillement',

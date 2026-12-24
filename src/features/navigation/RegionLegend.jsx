@@ -1,3 +1,5 @@
+/** @fileoverview The key to the star map's Regions view. */
+
 import { regionLegend } from '@game/engine/region-tint.js';
 import { useT } from '@hooks/useLocale.js';
 

@@ -1,5 +1,8 @@
-/* Rows look like the Trade panel's cargo stacks. These rules used to come
-   from trade.css, which no longer reaches this component. */
+/**
+ * @fileoverview Look of the cargo storage picker. Its rows copy the Trade
+ * panel's cargo stacks, whose styles don't reach this component.
+ */
+
 .cargo-list {
   display: flex;
   flex-direction: column;

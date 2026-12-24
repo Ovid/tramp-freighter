@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Ties saving to the page's life: hiding, closing, and another
+ * tab taking over the save. When to save during play is SaveLoadManager's job.
+ */
+
 import { SAVE_KEY } from '@game/save-format.js';
 
 /**

@@ -1,4 +1,5 @@
-/** Messages français du courtier en informations. */
+/** @fileoverview French messages for the information broker. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'infoBroker.panel.close': 'Fermer le panneau du courtier',

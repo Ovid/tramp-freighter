@@ -1,4 +1,8 @@
-/** English messages for the captain's briefing. Keys are permanent. */
+/**
+ * @fileoverview English messages for the captain's briefing. Keys are
+ * permanent.
+ */
+
 export default {
   'instructions.modal.title': "Captain's Briefing",
   'instructions.goal.heading': 'Your Goal',

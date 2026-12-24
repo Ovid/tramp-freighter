@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The player's sound settings, stored apart from the save so
+ * every game shares them.
+ */
+
 import { MAX_VOLUME, SOUND_DEFAULTS } from './recipes.js';
 
 /** @typedef {'click'|'jump'|'docking'|'alert'|'background'} SoundSwitch */

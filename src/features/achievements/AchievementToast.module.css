@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look of the toast for an unlocked achievement. Notices from the
+ * notification queue use NotificationContainer.module.css.
+ */
+
 .achievement-toast {
   position: fixed;
   top: 80px;

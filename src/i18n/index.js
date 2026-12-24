@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The translation system: the active language, and t(), which
+ * gives a message in it. Components use useT() from @hooks/useLocale.js
+ * instead.
+ */
+
 import { IntlMessageFormat } from 'intl-messageformat';
 
 import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';

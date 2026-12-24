@@ -1,4 +1,8 @@
-/** English messages for the endgame: Pavonis run, epilogue, credits. Keys are permanent. */
+/**
+ * @fileoverview English messages for the endgame: Pavonis run, epilogue,
+ * credits. Keys are permanent.
+ */
+
 export default {
   'endgame.credits.title': 'TRAMP FREIGHTER BLUES',
   'endgame.credits.directedBy': 'Directed by',

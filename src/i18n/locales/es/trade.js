@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the trade panel. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'trade.panel.close': 'Cerrar el panel de comercio',

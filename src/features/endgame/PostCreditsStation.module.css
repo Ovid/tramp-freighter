@@ -1,4 +1,7 @@
-/* The colony reuses the station menu's look */
+/**
+ * @fileoverview Look of the post-credits colony's panel. The docked screen has
+ * its own look, in StationMenu.module.css.
+ */
 
 .station-interface {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';

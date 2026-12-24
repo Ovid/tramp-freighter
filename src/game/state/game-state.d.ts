@@ -1,7 +1,10 @@
-// The shape of the saved game state. JS files import these with
-// `import('@game/state/game-state').GameState`. Saves from older versions
-// reach this shape only after applyMigrations and addStateDefaults, so code
-// that reads raw save data must not assume it.
+/**
+ * @fileoverview The shape of the saved game state.
+ *
+ * JS files import these with `import('@game/state/game-state').GameState`.
+ * Saves from older versions reach this shape only after applyMigrations and
+ * addStateDefaults, so code that reads raw save data must not assume it.
+ */
 
 type EconomyLists = typeof import('@game/constants/economy.js');
 type MissionLists = typeof import('@game/constants/missions.js');

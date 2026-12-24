@@ -1,3 +1,5 @@
+/** @fileoverview Game code's only access to the wall clock. */
+
 /**
  * The one place game code reads the wall clock. Game rules must not depend
  * on it: it only seeds new games, stamps saves, busts the .dev cache and

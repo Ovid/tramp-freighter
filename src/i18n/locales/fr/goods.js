@@ -1,3 +1,5 @@
+/** @fileoverview French good names. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'good.grain': 'Céréales',

@@ -1,4 +1,5 @@
-/** Messages français de la ligne de crédit de Cole. */
+/** @fileoverview French messages for Cole's credit line. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'finance.panel.close': 'Fermer le panneau des finances',

@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The entry point: creates the GameCoordinator, loads or starts
+ * a game, and renders the app inside its providers, or the boot failure
+ * screen.
+ */
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 

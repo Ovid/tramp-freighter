@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The first panel of a pirate encounter, where the player picks
+ * between fighting, fleeing, negotiating, and surrendering.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,

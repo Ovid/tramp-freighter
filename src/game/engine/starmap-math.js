@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The star map's geometry: which star a click hits, which labels
+ * fit, and how far a frame turns the map. Nothing here draws.
+ */
+
 import * as THREE from 'three';
 
 import {

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The app's way to play sound. It respects the player's
+ * settings, and turns sound off if the browser fails.
+ */
+
 import { devLog } from '@game/utils/dev-logger.js';
 
 import { BACKGROUND_PREVIEW_MS, VOLUME_PREVIEW_DELAY } from './recipes.js';

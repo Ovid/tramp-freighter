@@ -1,5 +1,8 @@
-// Wormhole Connection Data
-// Each connection is a pair of star system IDs [fromId, toId]
+/**
+ * @fileoverview The wormholes, each a pair of star system ids. A wormhole can
+ * be jumped in either direction.
+ */
+
 /** @type {import('@game/state/game-state').Wormhole[]} */
 export const WORMHOLE_DATA = [
   [0, 1],

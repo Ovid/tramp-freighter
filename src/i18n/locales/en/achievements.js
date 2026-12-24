@@ -1,4 +1,8 @@
-/** English messages for achievements and stats. Keys are permanent. */
+/**
+ * @fileoverview English messages for achievements and stats. Keys are
+ * permanent.
+ */
+
 export default {
   'achievements.modal.title': 'Achievements & Stats',
   'achievements.toast.unlocked': 'Achievement Unlocked!',

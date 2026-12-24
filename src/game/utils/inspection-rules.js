@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The customs rules, kept in one place so that starting an
+ * inspection, resolving it, and previewing it in the panel all agree. What
+ * counts as restricted is restricted-goods.js.
+ */
+
 import {
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
@@ -6,11 +12,6 @@ import {
   isCoreSystem,
   isRestrictedStack,
 } from '@game/utils/restricted-goods.js';
-
-/**
- * The rules of a customs inspection, shared by the resolver and the panels
- * that preview it. What counts as restricted is restricted-goods.js.
- */
 
 /** @typedef {import('@game/state/game-state').DangerZone} DangerZone */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */

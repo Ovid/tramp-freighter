@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Reshapes what an encounter manager returns into what
+ * OutcomePanel draws.
+ */
+
 import {
   FAILURE_CONFIG,
   THREAT_ESCALATION_DEFAULT,
@@ -50,15 +55,15 @@ export function counterProposalFailureText(threatLevel) {
  */
 
 /**
- * Transform a raw DangerManager outcome into the shape OutcomePanel expects.
+ * Transform an encounter manager's outcome into the shape OutcomePanel expects.
  *
- * DangerManager returns: { success, costs, rewards, descriptionKey,
+ * The manager returns: { success, costs, rewards, descriptionKey,
  *   descriptionParams }
  * OutcomePanel expects: { success, encounterType, choiceMade, explanation,
  *   consequences, karmaChanges, reputationChanges, resourceChanges,
  *   outcomeKey }
  *
- * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
+ * @param {RawOutcome} rawOutcome - Raw outcome from the encounter's manager
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
  * @param {{creditsPaid?: number, resourcesTaken?: import('@game/state/game-state').AppliedOutcome['resourcesTaken'], fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -

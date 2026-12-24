@@ -1,3 +1,8 @@
+/**
+ * @fileoverview A developer gallery that opens any encounter panel with sample
+ * data, without having to meet the encounter.
+ */
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 

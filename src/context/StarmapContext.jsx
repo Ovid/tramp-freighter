@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Lets components outside the star map select and deselect stars
+ * on it.
+ */
+
 import { createContext, useContext } from 'react';
 
 /**

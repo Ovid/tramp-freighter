@@ -1,3 +1,5 @@
+/** @fileoverview Limits what an outcome takes to what the player has. */
+
 /** @typedef {'fuel' | 'hull' | 'engine' | 'lifeSupport' | 'credits'} TakenResource */
 
 /** @type {readonly TakenResource[]} */

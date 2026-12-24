@@ -1,3 +1,5 @@
+/** @fileoverview The image component for character, scene, and item art. */
+
 import { useState } from 'react';
 
 import portraitStyles from '@components/styles/portrait.module.css';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The colony the player can visit after the credits. It has
+ * people to talk to but none of a station's services.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { starName } from '@game/utils/display-names.js';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Tells components whether the phone layout is in use, so only
+ * App has to measure the window.
+ */
+
 import { createContext, useContext, useMemo } from 'react';
 
 const MobileContext = createContext(

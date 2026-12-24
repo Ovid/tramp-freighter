@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The developer panel for editing a running game. Production
+ * builds leave it out, and its text stays in English.
+ */
+
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';

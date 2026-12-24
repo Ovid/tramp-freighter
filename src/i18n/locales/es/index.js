@@ -1,3 +1,5 @@
+/** @fileoverview The Spanish catalog, assembled from its parts. */
+
 import achievements from './achievements.js';
 import app from './app.js';
 import cargo from './cargo.js';

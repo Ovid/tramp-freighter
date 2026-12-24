@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Distances, jump costs, and wormhole connections.
+ * NavigationManager moves the ship.
+ */
+
 import { refusal } from '@game/utils/refusal.js';
 import { t, unitList } from '@i18n/index.js';
 

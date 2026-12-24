@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Evaluates the trigger conditions that event definitions name
+ * by type.
+ */
+
 import { getRegion } from '@game/utils/regions.js';
 
 import { CONDITION_TYPES } from './constants/narrative.js';

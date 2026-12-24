@@ -1,3 +1,8 @@
+/**
+ * @fileoverview A brief alert each time the player arrives somewhere with
+ * illegal job cargo aboard.
+ */
+
 import { useEffect, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';

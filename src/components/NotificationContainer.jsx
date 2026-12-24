@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Connects the app's notification queue to the toasts that
+ * NotificationList draws.
+ */
+
 import { useNotificationContext } from '@context/NotificationContext';
 
 import { NotificationList } from '@components/NotificationList.jsx';

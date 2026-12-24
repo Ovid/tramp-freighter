@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Stretches the star map across the window, behind everything
+ * else.
+ */
+
 .starmap-container {
   position: absolute;
   top: 0;

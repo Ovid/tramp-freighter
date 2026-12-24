@@ -1,3 +1,5 @@
+/** @fileoverview Look of the HUD's buttons. */
+
 .hud-quick-access {
   composes: hud-section from '../../components/styles/hud-section.module.css';
   margin-top: 10px;

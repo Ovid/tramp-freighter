@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The result screen every kind of encounter ends on. It draws
+ * the shape encounter-outcome-display.js builds and works nothing out for
+ * itself.
+ */
+
 import { useMemo } from 'react';
 
 import { FACTION_CONFIG } from '@game/constants/danger.js';

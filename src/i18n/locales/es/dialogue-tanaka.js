@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Spanish messages for Yuki and Yumi Tanaka, and the karma and
+ * faction asides other NPCs add.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':

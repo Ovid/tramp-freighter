@@ -1,4 +1,8 @@
-/** English messages for missions. Keys are permanent: saves and tests use them. */
+/**
+ * @fileoverview English messages for missions. Keys are permanent: saves and
+ * tests use them.
+ */
+
 export default {
   'mission.cargo.title': 'Cargo Run: {good} to {destination}',
   'mission.cargo.description': 'Standard delivery contract.',

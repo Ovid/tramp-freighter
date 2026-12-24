@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The first-run tutorial's box. TutorialManager decides the
+ * step, and tutorialText.js chooses the words.
+ */
+
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 

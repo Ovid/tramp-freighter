@@ -1,6 +1,6 @@
 /**
- * Mission rules: mission and passenger tuning, mission and story cargo,
- * and Tanaka's supply quest.
+ * @fileoverview Mission rules: mission and passenger tuning, mission and story
+ * cargo, and Tanaka's supply quest.
  */
 
 /**

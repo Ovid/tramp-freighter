@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Lays out the sound settings. The switches come from
+ * toggle.module.css.
+ */
+
 .sound-settings {
   display: flex;
   flex-direction: column;

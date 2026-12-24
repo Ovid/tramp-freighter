@@ -1,3 +1,5 @@
+/** @fileoverview The app's screens, and the page title each one shows. */
+
 import { t } from '@i18n/index.js';
 
 /**

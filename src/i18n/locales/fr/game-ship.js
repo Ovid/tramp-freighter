@@ -1,4 +1,8 @@
-/** French messages for trading, ship, repair and navigation results. Keys are permanent. */
+/**
+ * @fileoverview French messages for trading, ship, repair and navigation
+ * results. Keys are permanent.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'game.trade.invalidQuantity':

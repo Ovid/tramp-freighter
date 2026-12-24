@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look of the developer panel, whose layout is separate from the
+ * game's own panels.
+ */
+
 .dev-admin-panel {
   position: fixed;
   top: 50%;

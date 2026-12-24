@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The dialogue panel's way to read the current conversation and
+ * act on it.
+ */
+
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

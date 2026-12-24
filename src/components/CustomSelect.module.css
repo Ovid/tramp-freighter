@@ -1,5 +1,7 @@
-/* Custom Select Component - replaces native <select> for consistent
-   dark-themed dropdown styling across macOS/Windows/Linux */
+/**
+ * @fileoverview Custom Select Component - replaces native <select> for
+ * consistent dark-themed dropdown styling across macOS/Windows/Linux
+ */
 
 .custom-select {
   position: relative;

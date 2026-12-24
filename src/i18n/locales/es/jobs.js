@@ -1,3 +1,5 @@
+/** @fileoverview Spanish messages for the job board and job completion. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'jobs.board.close': 'Cerrar el tablón de trabajos',

@@ -1,3 +1,5 @@
+/** @fileoverview The refueling panel. */
+
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';

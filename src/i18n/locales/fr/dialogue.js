@@ -1,3 +1,5 @@
+/** @fileoverview French lines that any NPC's dialogue can use. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.tip': '« {tip} »',

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview French messages for encounter results, failed saves, and Father
+ * Okonkwo's gifts.
+ */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'game.combat.nothingToJettison': 'Rien à larguer dans la soute',

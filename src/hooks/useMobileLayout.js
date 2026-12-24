@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Decides whether the window is narrow enough for the phone
+ * layout.
+ */
+
 import { MOBILE_BREAKPOINT_PX } from '@components/ui-config.js';
 
 import { useMediaQuery } from './useMediaQuery.js';

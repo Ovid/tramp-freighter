@@ -1,4 +1,5 @@
-/** English messages for shared components. Keys are permanent. */
+/** @fileoverview English messages for shared components. Keys are permanent. */
+
 export default {
   'components.customSelect.placeholder': '-- Select --',
   'components.customSelect.filter': 'Filter',

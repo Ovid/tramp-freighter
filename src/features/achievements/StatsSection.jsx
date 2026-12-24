@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The statistics half of the achievements dialog: karma, faction
+ * standing, and lifetime counters.
+ */
+
 import { useGame } from '@context/GameContext.jsx';
 import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { ACHIEVEMENTS_CONFIG } from '@game/constants/narrative.js';

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Look of the tutorial's box, and where it sits so that it
+ * doesn't cover the buttons it talks about.
+ */
+
 /* On the map: between the HUD's column and the system panel, above the
    region legend. The right side holds the buttons most steps ask for. */
 .tutorial {

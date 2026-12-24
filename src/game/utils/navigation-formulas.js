@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The formulas for distance, fuel, and travel time, before a
+ * ship's condition and upgrades change them.
+ */
+
 import { FUEL_PRICING_CONFIG } from '@game/constants/economy.js';
 import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 

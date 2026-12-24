@@ -1,3 +1,5 @@
+/** @fileoverview French messages for the cargo manifest and cargo storage. */
+
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'cargo.units': '{count, plural, one {# unité} other {# unités}}',

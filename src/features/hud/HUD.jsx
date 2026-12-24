@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Lays out the heads-up display, and picks the desktop or phone
+ * version.
+ */
+
 import { useMobile } from '@context/MobileContext';
 
 import { ActiveMissions } from './ActiveMissions.jsx';

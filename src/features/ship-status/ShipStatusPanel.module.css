@@ -1,4 +1,5 @@
-/* Ship Status Panel Styling */
+/** @fileoverview Look of the full ship report. */
+
 .panel {
   composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;

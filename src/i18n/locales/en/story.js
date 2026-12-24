@@ -1,4 +1,8 @@
-/** English messages for achievements, quests and the epilogue. Keys are permanent. */
+/**
+ * @fileoverview English messages for achievements, quests and the epilogue.
+ * Keys are permanent.
+ */
+
 export default {
   'achievement.exploration_1.name': 'First Steps',
   'achievement.exploration_1.description':

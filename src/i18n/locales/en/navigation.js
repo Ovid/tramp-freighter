@@ -1,4 +1,8 @@
-/** English messages for the starmap and system panel. Keys are permanent. */
+/**
+ * @fileoverview English messages for the starmap and system panel. Keys are
+ * permanent.
+ */
+
 export default {
   'navigation.starMap.label':
     '3D Star Map — use arrow keys to rotate, plus and minus to zoom',

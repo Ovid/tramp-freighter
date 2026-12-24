@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Closes a panel on Escape or on a click outside it, except a
+ * click on something that works beside the panel.
+ */
+
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
