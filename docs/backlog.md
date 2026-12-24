@@ -835,9 +835,3 @@ Possible fix: return the applied amounts from `applyCosts` and add them to `karm
 Found by the agentic review of ovid/comments (2026-12-24), backlog id `d86a97ca`, and reproduced: 5% shown, 5.5% rolled. `previewEncounterChances` (`src/game/state/game-coordinator.js`) reads the engine before the jump, but the jump rolls after one point of wear. From 50% up to just under 51%, only the roll applies the poor-engine multiplier.
 
 Possible fix: work out the preview from the condition `applyJumpDegradation` would leave.
-
-## ADR 0013 says only abandoning a job costs a fee, but a missed deadline does too
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `b9f8880a`. Commit 2600e2d5 made `checkMissionDeadlines` charge the fee on purpose, and `docs/plans/2026-12-05-job-abandon-penalty-design.md` records it, but the ADR still says otherwise.
-
-Possible fix: add a dated amendment to the ADR, as ADR 0004 has.

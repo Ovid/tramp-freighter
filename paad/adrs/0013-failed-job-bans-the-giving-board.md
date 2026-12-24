@@ -35,3 +35,10 @@ slot and the hold back early, and the fee is the price of that.
 - A new way to fail a job gets the ban through `failMission`.
 - A Cole job that misses its deadline must not ban the board where Cole gave
   it. The `source` check guards that.
+
+## Amendment (2026-12-14)
+
+A missed deadline charges the same fee as abandoning, in
+`checkMissionDeadlines`. Without it, waiting out a doomed job was cheaper than
+abandoning it. Seized cargo and a kidnapped passenger still charge no fee, so
+the title and the Decision's "in `abandonMission` only" no longer hold.
