@@ -1,9 +1,6 @@
 /**
- * @fileoverview Look of the mechanical failure panel.
- *
- * The encounter panels used to share global class names, so this panel
- * showed rules merged from several of their stylesheets. Those merged
- * values are copied here, so it looks the same without them.
+ * @fileoverview Look of the mechanical failure panel. Rules that match another
+ * encounter panel's are deliberate copies, so each keeps its own look.
  */
 
 .panel {
@@ -521,7 +518,7 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap so the full-screen size holds */
+  /* Undo the tablet query's cap so the full-screen size holds */
   .panel {
     width: 100%;
     max-width: none;

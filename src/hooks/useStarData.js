@@ -6,11 +6,7 @@
 import { useGame } from '@context/GameContext';
 
 /**
- * Custom hook for accessing star system data
- *
- * Provides access to the static star system data through the Bridge Pattern.
- * Since star data is static and doesn't change during gameplay, this hook
- * simply returns the data without event subscriptions.
+ * The star catalog. It never changes, so the component subscribes to nothing.
  *
  * @returns {import('@game/state/game-state').StarSystem[]}
  */

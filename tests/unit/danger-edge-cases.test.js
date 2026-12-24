@@ -1,11 +1,3 @@
-/**
- * Edge case tests for danger/encounter system managers.
- *
- * Covers critical boundary conditions in CombatManager, NegotiationManager,
- * InspectionManager, and DistressManager that are NOT exercised by the
- * existing unit or property test suites.
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, outcomeText } from '../test-utils.js';
 import {
@@ -19,10 +11,7 @@ import {
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
 
-/**
- * Compute the seeded RNG value the inspection manager will produce
- * for a given game state, matching its internal implementation.
- */
+/** Returns the roll the inspection manager will draw on that day there. */
 function computeInspectionRng(daysElapsed, currentSystem) {
   const seed = buildEncounterSeed(daysElapsed, currentSystem, 'inspection');
   return new SeededRandom(seed).next();
@@ -58,8 +47,6 @@ describe('Danger Edge Cases', () => {
     vi.restoreAllMocks();
   });
 
-  // ---------- Combat edge cases ----------
-
   describe('Combat edge cases', () => {
     it('dump cargo with an empty hold is refused, not a free escape', () => {
       const state = gsm.state;
@@ -94,8 +81,7 @@ describe('Danger Edge Cases', () => {
       const choices = ['evasive', 'return_fire', 'dump_cargo', 'distress_call'];
 
       for (const choice of choices) {
-        // Each call builds a new SeededRandom from the same state, so
-        // reset daysElapsed to avoid seed collisions being a concern.
+        // A different day gives each choice its own roll
         state.player.daysElapsed = choices.indexOf(choice) * 10;
 
         const result = gsm.combatManager.resolveCombatChoice(
@@ -112,15 +98,13 @@ describe('Danger Edge Cases', () => {
     });
   });
 
-  // ---------- Negotiation edge cases ----------
-
   describe('Negotiation edge cases', () => {
     it("counter-proposal with no cargo AND low credits gets the can't-pay resolution", () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 5;
 
-      // Force success with rng=0 (below BASE_CHANCE of 0.6)
+      // An rng of 0 always wins the roll
       const result = gsm.negotiationManager.resolveCounterProposal(
         mockPirateEncounter,
         state,
@@ -200,8 +184,6 @@ describe('Danger Edge Cases', () => {
     });
   });
 
-  // ---------- Inspection edge cases ----------
-
   describe('Inspection edge cases', () => {
     it('cooperate with both restricted goods AND hidden cargo discovered stacks both fines', () => {
       const state = gsm.state;
@@ -210,8 +192,7 @@ describe('Danger Edge Cases', () => {
       state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
       state.player.currentSystem = 0;
 
-      // Find a daysElapsed where hidden cargo IS discovered at Sol (core, multiplier 2.0)
-      // discoveryChance = 0.1 * 2.0 = 0.2
+      // Find a day whose roll discovers the hidden cargo at Sol
       let daysElapsed = 0;
       for (let d = 0; d < 1000; d++) {
         const rng = computeInspectionRng(d, 0);
@@ -224,7 +205,6 @@ describe('Danger Edge Cases', () => {
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
-      // Both fines should be stacked
       const expectedFine =
         INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE +
         INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;
@@ -234,7 +214,6 @@ describe('Danger Edge Cases', () => {
     });
 
     it('flee returns fuel and hull costs regardless of cargo state', () => {
-      // Test with empty cargo
       const state1 = gsm.state;
       state1.ship.cargo = [];
       state1.ship.hiddenCargo = [];
@@ -243,7 +222,6 @@ describe('Danger Edge Cases', () => {
       expect(outcome1.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome1).not.toHaveProperty('triggerPatrolCombat');
 
-      // Test with loaded cargo
       const state2 = gsm.state;
       state2.ship.cargo = [
         { good: 'electronics', qty: 10, buyPrice: 100 },
@@ -266,11 +244,8 @@ describe('Danger Edge Cases', () => {
     });
   });
 
-  // ---------- Distress edge cases ----------
-
   describe('Distress edge cases', () => {
     it('all three choices work with minimal/default initialized state', () => {
-      // Use the default state as-is from createTestGame
       const choices = ['respond', 'ignore', 'loot'];
 
       for (const choice of choices) {
@@ -351,21 +326,16 @@ describe('Danger Edge Cases', () => {
     });
   });
 
-  // ---------- Reputation boundary ----------
-
   describe('Reputation boundary', () => {
     it('inspection cooperate when authority rep is already at max (100) does not overflow', () => {
       const state = gsm.state;
-      // Set authority faction rep to max
       state.player.factions.authorities = FACTION_CONFIG.MAX;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
-      // The outcome itself reports a rep gain; the actual clamping happens
-      // when the outcome is applied. Verify the reported gain value is the
-      // standard positive constant (it should not be inflated or NaN).
+      // The outcome reports the full gain; applying it does the clamping
       expect(outcome.rewards.factionRep.authorities).toBe(
         INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN
       );
@@ -373,8 +343,7 @@ describe('Danger Edge Cases', () => {
         true
       );
 
-      // Verify the outcome value plus the current rep would exceed max,
-      // confirming this IS the boundary condition we are exercising.
+      // Proves the case is at the boundary
       const projectedRep =
         state.player.factions.authorities +
         outcome.rewards.factionRep.authorities;

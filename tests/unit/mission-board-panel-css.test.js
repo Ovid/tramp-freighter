@@ -3,10 +3,8 @@ import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 
 /**
- * Mission Board panel CSS validation.
- *
- * The Mission Board panel must have a CSS file with proper positioning
- * so it is visible when opened from the station menu.
+ * Without its positioning rules the panel would not be visible when opened
+ * from the station menu.
  */
 describe('Mission Board panel CSS', () => {
   it('should have a dedicated CSS file', () => {

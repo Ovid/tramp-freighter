@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 // Centred, the legend wraps upward on a window this narrow and slides behind
-// the HUD, which hid its first entries. It must start past the HUD's edge.
+// the HUD, so it must start past the HUD's edge.
 describe('Region legend beside the HUD', () => {
   const css = readFileSync(
     resolve('src/features/navigation/RegionLegend.module.css'),

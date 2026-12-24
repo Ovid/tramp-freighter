@@ -1,5 +1,5 @@
 /**
- * @fileoverview English dialogue for Rusty, Wei Chen and Whisper, and the
+ * @fileoverview English dialogue for Rusty, Wei Chen, and Whisper, and the
  * storage lines every storage NPC shares. Keys are permanent: a choice's
  * English is its rep-gain claim, so changing it pays the gain again.
  */
@@ -9,7 +9,6 @@ export default {
   'dialogue.storage.retrieveAsk': 'I want to retrieve my stored cargo.',
   'dialogue.storage.retrieveConfirm': 'Let me choose what to take.',
 
-  // "Rusty" Rodriguez
   'dialogue.rodriguez_procyon.request_storage':
     "Cargo storage? Sure, I got secure space in the back of the shop. Up to {limit, number} units, safe from the elements and prying eyes. Consider it a favor between professionals - we mechanics gotta stick together, even if you're on the other side of the wrench.",
   'dialogue.rodriguez_procyon.request_storage.confirm':
@@ -98,7 +97,6 @@ export default {
   'dialogue.rodriguez_procyon.region_talk':
     "Sol Sphere, kid. Crowded core, regulations thicker than hull plating. Upside is the big labs - medicine's cheap, so stock your med kit. Downside, grain costs plenty. Too many people, not a farm in sight. A ship that hauls grain in here leaves a whole lot lighter and a whole lot richer.",
 
-  // Wei Chen
   'dialogue.chen_barnards.greeting.friendly':
     'Hey there, friend! Good to see you again. Ship treating you well?',
   'dialogue.chen_barnards.greeting.warm':
@@ -211,7 +209,6 @@ export default {
   'dialogue.chen_barnards.region_talk':
     "Sol Sphere. Crowded, rules everywhere, inspectors everywhere. Big labs, though, so medicine's cheap here. Grain? Grain costs. Too many mouths, not enough dirt.",
 
-  // Whisper
   'dialogue.whisper_sirius.request_storage':
     'Cargo storage... I maintain secure facilities for valued clients. Up to {limit, number} units, held safely until you return. Consider it a service between associates.',
   'dialogue.whisper_sirius.request_storage.confirm':

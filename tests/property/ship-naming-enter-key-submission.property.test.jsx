@@ -6,7 +6,6 @@ import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -19,9 +18,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 59: Enter key submits ship name
  * Validates: Requirements 48.6
- *
- * For any Enter key press in the ship name input field, the ship name should
- * be submitted. This provides a convenient keyboard shortcut for players.
  */
 describe('Property: Enter key submits ship name', () => {
   it('should submit ship name when Enter key is pressed', () => {
@@ -37,13 +33,11 @@ describe('Property: Enter key submits ship name', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -51,17 +45,13 @@ describe('Property: Enter key submits ship name', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Press Enter key
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          // Verify the submitted name matches the sanitized input
           const expectedName = sanitizeShipName(shipNameInput);
           expect(submittedName).toBe(expectedName);
         }
@@ -89,13 +79,11 @@ describe('Property: Enter key submits ship name', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -103,17 +91,13 @@ describe('Property: Enter key submits ship name', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Press Enter key with various event properties
           fireEvent.keyDown(input, keyEventProps);
 
-          // Verify the submitted name matches the sanitized input
           const expectedName = sanitizeShipName(shipNameInput);
           expect(submittedName).toBe(expectedName);
         }
@@ -143,13 +127,11 @@ describe('Property: Enter key submits ship name', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -157,17 +139,13 @@ describe('Property: Enter key submits ship name', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Press a non-Enter key
           fireEvent.keyDown(input, keyEventProps);
 
-          // Verify the name was NOT submitted
           expect(submittedName).toBeNull();
         }
       ),
@@ -188,7 +166,6 @@ describe('Property: Enter key submits ship name', () => {
 
           const wrapper1 = createWrapper(game1);
 
-          // Test Enter key submission
           let submittedNameViaEnter = null;
           const onSubmitEnter = (name) => {
             submittedNameViaEnter = name;
@@ -207,7 +184,6 @@ describe('Property: Enter key submits ship name', () => {
 
           cleanup();
 
-          // Test confirm button submission
           const game2 = createRealGame();
 
           const wrapper2 = createWrapper(game2);
@@ -230,7 +206,6 @@ describe('Property: Enter key submits ship name', () => {
           const confirmButton = container2.querySelector('.modal-confirm');
           fireEvent.click(confirmButton);
 
-          // Verify both methods produce the same result
           expect(submittedNameViaEnter).toBe(submittedNameViaButton);
         }
       ),
@@ -259,13 +234,11 @@ describe('Property: Enter key submits ship name', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -273,17 +246,13 @@ describe('Property: Enter key submits ship name', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: shipNameInput } });
 
-          // Press Enter key
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          // Verify the submitted name matches the sanitized input
           const expectedName = sanitizeShipName(shipNameInput);
           expect(submittedName).toBe(expectedName);
         }

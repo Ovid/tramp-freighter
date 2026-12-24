@@ -7,7 +7,6 @@ describe('dismissMissionFailureNotice', () => {
 
   beforeEach(() => {
     gsm = createTestGame();
-    // Seed notices directly into state
     gsm.state.missions.pendingFailureNotices = [
       {
         id: 'mission_1',

@@ -6,8 +6,8 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { t } from '@i18n/index.js';
 
-// A refused action names its reason by catalog key, so callers can branch
-// on it and draw it in whatever language is active.
+// A refused action names its reason by catalog key, so callers can branch on
+// it and draw it in the active language.
 
 describe('refusal keys', () => {
   let game;
@@ -74,10 +74,9 @@ describe('refusal keys', () => {
 });
 
 /**
- * The argument of each `setX(...)` or `reportX(...)` call that calls t(): a
- * state setter, or a panel helper that feeds one, holding translated text,
- * which stays in the language it was made in. Text built into a variable
- * first and stored later is beyond a source scan; review catches that.
+ * The argument of each `setX(...)` or `reportX(...)` call that calls t(): held
+ * text, which stays in the language it was made in. Misses text built into a
+ * variable first and stored later.
  *
  * @param {string} source
  * @returns {string[]}

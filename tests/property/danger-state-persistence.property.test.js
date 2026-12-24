@@ -3,11 +3,6 @@ import fc from 'fast-check';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property-based tests for danger system state persistence
- *
- * Tests that karma, faction reputation, hidden cargo, and danger flags
- * survive save/load operations correctly.
- *
  * Feature: danger-system, Property 15: State Persistence Round-Trip
  * Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5
  */
@@ -15,7 +10,6 @@ describe('Danger System State Persistence', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage for testing
     const mockStorage = {};
     vi.stubGlobal('localStorage', {
       getItem: vi.fn((key) => mockStorage[key] || null),
@@ -40,17 +34,14 @@ describe('Danger System State Persistence', () => {
   it('should preserve karma through save/load round-trip', () => {
     fc.assert(
       fc.property(fc.integer({ min: -100, max: 100 }), (karmaValue) => {
-        // Set karma to test value
         game.state.player.karma = karmaValue;
 
-        // Save and load
         const saveResult = game.saveGame();
         expect(saveResult).toBe(true);
 
         const loadResult = game.loadGame();
         expect(loadResult).not.toBeNull();
 
-        // Verify karma is preserved
         const loadedKarma = game.state.player.karma;
         expect(loadedKarma).toBe(karmaValue);
       }),
@@ -68,17 +59,14 @@ describe('Danger System State Persistence', () => {
           civilians: fc.integer({ min: -100, max: 100 }),
         }),
         (factionReps) => {
-          // Set faction reputations to test values
           game.state.player.factions = { ...factionReps };
 
-          // Save and load
           const saveResult = game.saveGame();
           expect(saveResult).toBe(true);
 
           const loadResult = game.loadGame();
           expect(loadResult).not.toBeNull();
 
-          // Verify all faction reputations are preserved
           const loadedFactions = game.state.player.factions;
           expect(loadedFactions.authorities).toBe(factionReps.authorities);
           expect(loadedFactions.traders).toBe(factionReps.traders);
@@ -110,17 +98,14 @@ describe('Danger System State Persistence', () => {
           { maxLength: 5 }
         ),
         (hiddenCargoItems) => {
-          // Set hidden cargo to test values
           game.state.ship.hiddenCargo = [...hiddenCargoItems];
 
-          // Save and load
           const saveResult = game.saveGame();
           expect(saveResult).toBe(true);
 
           const loadResult = game.loadGame();
           expect(loadResult).not.toBeNull();
 
-          // Verify hidden cargo is preserved
           const loadedHiddenCargo = game.state.ship.hiddenCargo;
           expect(loadedHiddenCargo).toEqual(hiddenCargoItems);
         }
@@ -142,22 +127,18 @@ describe('Danger System State Persistence', () => {
           inspectionsFled: fc.integer({ min: 0, max: 50 }),
         }),
         (dangerFlags) => {
-          // Initialize world.dangerFlags if it doesn't exist
           if (!game.state.world.dangerFlags) {
             game.state.world.dangerFlags = {};
           }
 
-          // Set danger flags to test values
           game.state.world.dangerFlags = { ...dangerFlags };
 
-          // Save and load
           const saveResult = game.saveGame();
           expect(saveResult).toBe(true);
 
           const loadResult = game.loadGame();
           expect(loadResult).not.toBeNull();
 
-          // Verify danger flags are preserved
           const loadedDangerFlags = game.state.world.dangerFlags;
           expect(loadedDangerFlags).toEqual(dangerFlags);
         }
@@ -204,14 +185,12 @@ describe('Danger System State Persistence', () => {
           }),
         }),
         (dangerState) => {
-          // Set all danger system state to test values
           game.state.player.karma = dangerState.karma;
           game.state.player.factions = {
             ...dangerState.factions,
           };
           game.state.ship.hiddenCargo = [...dangerState.hiddenCargo];
 
-          // Initialize world.dangerFlags if it doesn't exist
           if (!game.state.world.dangerFlags) {
             game.state.world.dangerFlags = {};
           }
@@ -219,14 +198,12 @@ describe('Danger System State Persistence', () => {
             ...dangerState.dangerFlags,
           };
 
-          // Save and load
           const saveResult = game.saveGame();
           expect(saveResult).toBe(true);
 
           const loadResult = game.loadGame();
           expect(loadResult).not.toBeNull();
 
-          // Verify all danger system state is preserved
           const loadedState = game.state;
           expect(loadedState.player.karma).toBe(dangerState.karma);
           expect(loadedState.player.factions).toEqual(dangerState.factions);

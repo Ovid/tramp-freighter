@@ -1,5 +1,3 @@
-// Test data for unit and property tests
-
 export const TEST_STAR_DATA = [
   { id: 0, x: 0, y: 0, z: 0, name: 'Sol', type: 'G2', wh: 8, st: 6, r: 1 },
   {

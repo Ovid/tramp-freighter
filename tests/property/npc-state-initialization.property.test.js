@@ -4,8 +4,6 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property-based tests for NPC state initialization
- *
  * Feature: npc-benefits, Property 15: NPC State Initialization
  * Validates: Requirements 4.2, 5.2, 6.2, 7.2, 8.2, 9.2, 10.2
  */
@@ -14,7 +12,6 @@ describe('NPC State Initialization Property Tests', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage with Vitest
     const localStorageMock = {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -32,22 +29,18 @@ describe('NPC State Initialization Property Tests', () => {
     vi.restoreAllMocks();
   });
 
-  // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
   it('should initialize NPC state with all benefit tracking fields', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
-        // Get NPC state (this will initialize it if it doesn't exist)
         const npcState = game.npcManager.ensureNPCState(npcId);
 
-        // Verify all original NPC state fields exist
         expect(npcState).toHaveProperty('rep');
         expect(npcState).toHaveProperty('lastInteraction');
         expect(npcState).toHaveProperty('flags');
         expect(npcState).toHaveProperty('interactions');
 
-        // Verify all new benefit tracking fields exist
         expect(npcState).toHaveProperty('lastTipDay');
         expect(npcState).toHaveProperty('lastFavorDay');
         expect(npcState).toHaveProperty('loanAmount');
@@ -55,13 +48,11 @@ describe('NPC State Initialization Property Tests', () => {
         expect(npcState).toHaveProperty('storedCargo');
         expect(npcState).toHaveProperty('lastFreeRepairDay');
 
-        // Verify field types and initial values
         expect(typeof npcState.rep).toBe('number');
         expect(typeof npcState.lastInteraction).toBe('number');
         expect(Array.isArray(npcState.flags)).toBe(true);
         expect(typeof npcState.interactions).toBe('number');
 
-        // Verify benefit tracking fields have correct initial values
         expect(npcState.lastTipDay).toBeNull();
         expect(npcState.lastFavorDay).toBeNull();
         expect(npcState.loanAmount).toBeNull();
@@ -70,14 +61,11 @@ describe('NPC State Initialization Property Tests', () => {
         expect(npcState.storedCargo).toEqual([]);
         expect(npcState.lastFreeRepairDay).toBeNull();
 
-        // Verify reputation is set to NPC's initial reputation
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
         expect(npcState.rep).toBe(npcData.initialRep);
 
-        // Verify interaction count starts at 0
         expect(npcState.interactions).toBe(0);
 
-        // Verify flags array starts empty
         expect(npcState.flags).toEqual([]);
       }),
       { numRuns: 100 }
@@ -87,14 +75,11 @@ describe('NPC State Initialization Property Tests', () => {
   it('should preserve existing NPC state when accessing again', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
-        // Create a fresh GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
 
-        // Get NPC state for the first time (initializes it)
         const firstAccess =
           testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-        // Modify some values to test preservation
         firstAccess.rep = 50;
         firstAccess.interactions = 5;
         firstAccess.flags.push('test_flag');
@@ -105,14 +90,11 @@ describe('NPC State Initialization Property Tests', () => {
         firstAccess.storedCargo.push({ good: 'grain', qty: 5 });
         firstAccess.lastFreeRepairDay = 25;
 
-        // Get NPC state again
         const secondAccess =
           testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-        // Verify it's the same object (not re-initialized)
         expect(secondAccess).toBe(firstAccess);
 
-        // Verify all modified values are preserved
         expect(secondAccess.rep).toBe(50);
         expect(secondAccess.interactions).toBe(5);
         expect(secondAccess.flags).toEqual(['test_flag']);
@@ -132,32 +114,26 @@ describe('NPC State Initialization Property Tests', () => {
       fc.property(
         fc.tuple(arbNPCId(), arbNPCId()).filter(([id1, id2]) => id1 !== id2),
         ([npcId1, npcId2]) => {
-          // Create a fresh GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
 
-          // Get state for both NPCs
           const npcState1 =
             testGameCoordinator.npcManager.ensureNPCState(npcId1);
           const npcState2 =
             testGameCoordinator.npcManager.ensureNPCState(npcId2);
 
-          // Verify they are different objects
           expect(npcState1).not.toBe(npcState2);
 
-          // Modify first NPC's state
           npcState1.rep = 75;
           npcState1.lastTipDay = 30;
           npcState1.loanAmount = 1000;
           npcState1.storedCargo.push({ good: 'electronics', qty: 3 });
 
-          // Verify second NPC's state is unaffected
           const npcData2 = ALL_NPCS.find((npc) => npc.id === npcId2);
           expect(npcState2.rep).toBe(npcData2.initialRep);
           expect(npcState2.lastTipDay).toBeNull();
           expect(npcState2.loanAmount).toBeNull();
           expect(npcState2.storedCargo).toEqual([]);
 
-          // Verify first NPC's state retains modifications
           expect(npcState1.rep).toBe(75);
           expect(npcState1.lastTipDay).toBe(30);
           expect(npcState1.loanAmount).toBe(1000);

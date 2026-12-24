@@ -1,6 +1,4 @@
 /**
- * Property-based tests for zone-specific encounter rates
- *
  * Feature: danger-system, Property 2: Zone-Specific Encounter Rates
  * Validates: Requirements 1.4, 1.5, 1.6, 1.7, 1.8, 1.9
  */
@@ -25,21 +23,17 @@ describe('Zone-Specific Encounter Rates Properties', () => {
             game.getState()
           );
 
-          // Test zone-specific base rates according to requirements
           if (zone === 'safe') {
-            // Safe zones should have 5% base rate (Requirement 1.4)
             expect(baseRate).toBeCloseTo(
               DANGER_CONFIG.ZONES.safe.pirateChance,
               5
             );
           } else if (zone === 'contested') {
-            // Contested zones should have 20% base rate (Requirement 1.5)
             expect(baseRate).toBeCloseTo(
               DANGER_CONFIG.ZONES.contested.pirateChance,
               5
             );
           } else if (zone === 'dangerous') {
-            // Dangerous zones should have 35% base rate (Requirement 1.6)
             expect(baseRate).toBeCloseTo(
               DANGER_CONFIG.ZONES.dangerous.pirateChance,
               5
@@ -58,7 +52,6 @@ describe('Zone-Specific Encounter Rates Properties', () => {
     const contestedRate = DANGER_CONFIG.ZONES.contested.pirateChance;
     const dangerousRate = DANGER_CONFIG.ZONES.dangerous.pirateChance;
 
-    // Verify the ordering: dangerous > contested > safe
     expect(dangerousRate).toBeGreaterThan(contestedRate);
     expect(contestedRate).toBeGreaterThan(safeRate);
   });
@@ -72,15 +65,11 @@ describe('Zone-Specific Encounter Rates Properties', () => {
         (systemId) => {
           const zone = game.getDangerZone(systemId);
 
-          // Test zone-specific inspection rates according to requirements
           if (zone === 'safe') {
-            // Safe zones should have 10% inspection rate (Requirement 1.7)
             expect(DANGER_CONFIG.ZONES.safe.inspectionChance).toBe(0.1);
           } else if (zone === 'contested') {
-            // Contested zones should have 15% inspection rate (Requirement 1.8)
             expect(DANGER_CONFIG.ZONES.contested.inspectionChance).toBe(0.15);
           } else if (zone === 'dangerous') {
-            // Dangerous zones should have 5% inspection rate (Requirement 1.9)
             expect(DANGER_CONFIG.ZONES.dangerous.inspectionChance).toBe(0.05);
           }
 

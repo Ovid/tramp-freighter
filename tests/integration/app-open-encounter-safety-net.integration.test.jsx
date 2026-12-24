@@ -63,8 +63,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
 /**
  * Pins what the player sees across the encounter flow, through App only, so
  * it holds whichever layer owns the open encounter.
- *
- * Feature: danger-system, open encounter
  */
 describe('Open encounter safety net', () => {
   let game;

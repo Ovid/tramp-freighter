@@ -26,7 +26,7 @@ describe('Customs – illegal mission cargo detection', () => {
       { good: 'registered_freight', qty: 10, missionId: 'cargo_run_2' },
     ];
     const count = manager.countRestrictedGoods(cargo, 'safe', 0);
-    // registered_freight is legal, should not be counted
+    // registered_freight is legal
     expect(count).toBe(0);
   });
 

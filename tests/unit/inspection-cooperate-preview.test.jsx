@@ -6,7 +6,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // Cooperating with contraband aboard confiscates it and fails any job it
-// belonged to; the preview listed only the fine.
+// belonged to, so the preview must list those as well as the fine.
 describe('InspectionPanel cooperate option', () => {
   afterEach(() => {
     cleanup();

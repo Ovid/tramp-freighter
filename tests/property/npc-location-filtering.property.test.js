@@ -1,6 +1,4 @@
 /**
- * Property-based tests for NPC location filtering
- *
  * Feature: npc-foundation, Property 1: NPC Location Filtering
  * Validates: Requirements 1.1
  */
@@ -10,7 +8,6 @@ import fc from 'fast-check';
 import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
-// Extract system IDs once to avoid repeated computation in tests
 const systemIds = [...new Set(ALL_NPCS.map((npc) => npc.system))];
 const npcSystemIds = new Set(ALL_NPCS.map((npc) => npc.system));
 
@@ -20,18 +17,15 @@ describe('NPC Location Filtering Properties', () => {
       fc.property(fc.constantFrom(...systemIds), (systemId) => {
         const npcsAtSystem = getNPCsAtSystem(systemId);
 
-        // All returned NPCs should be at the specified system
         npcsAtSystem.forEach((npc) => {
           expect(npc.system).toBe(systemId);
         });
 
-        // No visible NPCs at the specified system should be omitted
         const expectedNPCs = ALL_NPCS.filter(
           (npc) => npc.system === systemId && !npc.hidden
         );
         expect(npcsAtSystem.length).toBe(expectedNPCs.length);
 
-        // Verify all expected visible NPCs are included
         const returnedIds = npcsAtSystem.map((npc) => npc.id);
         expectedNPCs.forEach((expectedNpc) => {
           expect(returnedIds).toContain(expectedNpc.id);
@@ -61,10 +55,8 @@ describe('NPC Location Filtering Properties', () => {
         const result1 = getNPCsAtSystem(systemId);
         const result2 = getNPCsAtSystem(systemId);
 
-        // Results should be identical
         expect(result1.length).toBe(result2.length);
 
-        // Check that all NPCs in result1 are in result2 and vice versa
         const result1Ids = result1.map((npc) => npc.id).sort();
         const result2Ids = result2.map((npc) => npc.id).sort();
 

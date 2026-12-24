@@ -17,27 +17,6 @@ import {
 } from '../../src/game/data/npc-data.js';
 import { NPC_INITIAL_REPUTATION } from '../../src/game/constants/npcs.js';
 
-/**
- * Parameterized NPC data validation tests
- * Feature: npc-benefits
- *
- * **Validates: Requirements 4.1-4.15, 5.1-5.11, 6.1-6.10, 7.1-7.10, 8.1-8.10, 9.1-9.10, 10.1-10.10**
- *
- * Consolidates per-NPC data validation into a single parameterized suite.
- * Each NPC is tested for required fields, basic information, personality traits,
- * speech style, initial reputation, tips, discount service, tier benefits, and
- * validation function compliance.
- *
- * Replaces:
- *   - captain-vasquez-npc-data.test.js
- *   - dr-sarah-kim-npc-data.test.js
- *   - lucky-liu-npc-data.test.js
- *   - rusty-rodriguez-npc-data.test.js
- *   - station-master-kowalski-npc-data.test.js
- *   - whisper-npc-data.test.js
- *   - zara-osman-npc-data.test.js
- */
-
 const NPC_TEST_CASES = [
   {
     npc: WHISPER,

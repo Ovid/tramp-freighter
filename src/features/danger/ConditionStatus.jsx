@@ -11,11 +11,10 @@ import {
 } from '@components/condition-class.js';
 
 /**
- * One ship condition in an encounter panel's status grid, as a rounded
- * percentage coloured by how worn it is.
+ * Shows `value` as a rounded percentage, coloured by how worn the system is.
  *
  * @param {Object} props
- * @param {CSSModuleClasses} props.styles - The panel's own module; needs `statusItem`, `statusLabel`, `statusValue` and the condition classes
+ * @param {CSSModuleClasses} props.styles - The panel's own module; needs `statusItem`, `statusLabel`, `statusValue`, and the condition classes
  * @param {string} props.label
  * @param {number} props.value - Condition percentage
  * @param {import('react').ReactNode} [props.children] - Rendered after the value, such as what the condition means for the ship

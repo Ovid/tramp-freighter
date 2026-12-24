@@ -36,8 +36,8 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
     expect(modifySpy).not.toHaveBeenCalled();
   });
 
-  // Issue #50: losing regular cargo must not fail a mission whose cargo
-  // is safely in the hidden compartment
+  // Losing regular cargo must not fail a mission whose cargo is safely in the
+  // hidden compartment
   it('keeps missions whose cargo is in the hidden compartment', () => {
     const state = gsm.state;
     state.missions.active = [
@@ -110,7 +110,6 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         penalties: { failure: { faction: { outlaws: -3 } } },
       },
     ];
-    // Cargo hold is empty — mission cargo is missing
     state.ship.cargo = [];
 
     gsm.failMissionsDueToCargoLoss();
@@ -206,7 +205,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         penalties: { failure: { faction: { traders: -1 } } },
       },
     ];
-    // Only cargo_run_6 has its cargo in the hold; cargo_run_5 does not
+    // cargo_run_5 has no cargo aboard
     state.ship.cargo = [
       {
         good: 'registered_freight',
@@ -220,16 +219,13 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
 
     gsm.failMissionsDueToCargoLoss();
 
-    // cargo_run_5 should be failed (missing cargo)
     expect(state.missions.failed).toContain('cargo_run_5');
-    // cargo_run_6 and intel_2 should remain active
     const activeIds = state.missions.active.map((m) => m.id);
     expect(activeIds).toContain('intel_2');
     expect(activeIds).toContain('cargo_run_6');
     expect(activeIds).not.toContain('cargo_run_5');
     expect(state.missions.active).toHaveLength(2);
 
-    // Only cargo_run_5's penalties should be applied
     expect(modifySpy).toHaveBeenCalledTimes(1);
     expect(modifySpy).toHaveBeenCalledWith(
       'outlaws',

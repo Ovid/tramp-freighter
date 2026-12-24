@@ -7,10 +7,11 @@ import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Format route indicator data into a human-readable string.
+ * Returns the board's line about a job's route, or '' when the route is
+ * unknown.
  *
  * @param {{ hops: number, totalDays: number } | null} routeData - From game.getRouteIndicator
- * @returns {string} Formatted route string, or empty string if no data
+ * @returns {string}
  */
 export function formatRouteIndicator(routeData) {
   if (!routeData) return '';
@@ -26,13 +27,12 @@ export function formatRouteIndicator(routeData) {
 }
 
 /**
- * Determine whether a mission's deadline is feasible given the estimated
- * travel time. Returns a warning object for display, or null when the
- * deadline is comfortably reachable.
+ * Returns null when the deadline is comfortably reachable, or when the travel
+ * time or the deadline is unknown.
  *
- * @param {number|undefined} totalDays - Estimated travel days from game.getRouteIndicator
- * @param {number|undefined} deadline - Mission deadline in days
- * @param {number} [threshold] - Ratio above which the deadline is considered tight
+ * @param {number|undefined} totalDays - From game.getRouteIndicator
+ * @param {number|undefined} deadline - In days
+ * @param {number} [threshold] - Share of the deadline a trip can take before it counts as tight
  * @returns {{ level: string, text: string } | null}
  */
 export function getFeasibilityWarning(

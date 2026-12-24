@@ -9,11 +9,6 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property-based tests for danger warning system
- *
- * Tests universal properties that must hold for all valid inputs
- * to the danger warning system.
- *
  * Property: Danger Warning Consistency
  * Validates: docs/plans/2026-03-02-settings-panel-redesign-design.md#when-the-jump-warning-shows
  */
@@ -28,7 +23,6 @@ describe('Danger Warning System Properties', () => {
       selectStarById: vi.fn(),
     };
 
-    // Mock console methods to avoid test noise
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
@@ -53,8 +47,7 @@ describe('Danger Warning System Properties', () => {
     );
   };
 
-  // Arbitraries for property-based testing
-  const arbSystemId = () => fc.integer({ min: 0, max: 116 }); // Valid system IDs
+  const arbSystemId = () => fc.integer({ min: 0, max: 116 });
   const arbFuelLevel = () => fc.integer({ min: 0, max: 100 });
   const arbShipCondition = () =>
     fc.record({
@@ -79,35 +72,27 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbFuelLevel(),
           (currentSystemId, destinationSystemId, fuelLevel) => {
-            // Skip if same system (no jump needed)
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up game state
             game.updateLocation(currentSystemId);
             game.updateFuel(fuelLevel);
 
-            // Get danger zone classification
             const dangerZone =
               game.dangerManager.getDangerZone(destinationSystemId);
             const isDangerous =
               dangerZone === 'contested' || dangerZone === 'dangerous';
 
-            // Render SystemPanel
             const { unmount } = renderSystemPanel(destinationSystemId);
 
             try {
-              // Check if jump button exists and is enabled
               const jumpButton = screen.queryByText('Jump to System');
 
               if (jumpButton && !jumpButton.disabled) {
-                // Click jump button
                 fireEvent.click(jumpButton);
 
-                // Check if danger warning appears
                 const dangerWarning = screen.queryByText('Jump Warning');
                 const hasWarning = dangerWarning !== null;
 
-                // Property: Warning appears if and only if system is dangerous
                 expect(hasWarning).toBe(isDangerous);
               }
             } finally {
@@ -125,11 +110,9 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbFuelLevel(),
           (currentSystemId, fuelLevel) => {
-            // Set up game state
             game.updateLocation(currentSystemId);
             game.updateFuel(fuelLevel);
 
-            // Test all safe systems
             const safeSystems = [0, 1, 4]; // Sol, Alpha Centauri, Barnard's Star
 
             for (const safeSystemId of safeSystems) {
@@ -142,7 +125,6 @@ describe('Danger Warning System Properties', () => {
                   if (jumpButton && !jumpButton.disabled) {
                     fireEvent.click(jumpButton);
 
-                    // Property: Safe systems never show danger warning
                     const dangerWarning = screen.queryByText('Jump Warning');
                     expect(dangerWarning).toBeNull();
                   }
@@ -163,18 +145,18 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbFuelLevel(),
           (currentSystemId, fuelLevel) => {
-            // Set up game state
             game.updateLocation(currentSystemId);
             game.updateFuel(fuelLevel);
 
-            // Find systems beyond 15 LY from Sol
             const distantSystems = STAR_DATA.filter((system) => {
+              // Overstates light years, whose real scale is
+              // NAVIGATION_CONFIG.LY_PER_UNIT
               const distance =
                 Math.sqrt(
                   system.x * system.x +
                     system.y * system.y +
                     system.z * system.z
-                ) / 10; // Convert to light years
+                ) / 10;
               return distance > 15 && system.id !== currentSystemId;
             });
 
@@ -188,7 +170,6 @@ describe('Danger Warning System Properties', () => {
                 if (jumpButton && !jumpButton.disabled) {
                   fireEvent.click(jumpButton);
 
-                  // Property: Distant systems always show danger warning
                   const dangerWarning = screen.queryByText('Jump Warning');
                   expect(dangerWarning).not.toBeNull();
                 }
@@ -219,23 +200,19 @@ describe('Danger Warning System Properties', () => {
             cargoValue,
             factionRep
           ) => {
-            // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up game state
             game.updateLocation(currentSystemId);
-            game.updateFuel(100); // Ensure sufficient fuel
+            game.updateFuel(100);
             game.updateShipCondition(
               shipCondition.hull,
               shipCondition.engine,
               shipCondition.lifeSupport
             );
 
-            // Set faction reputation
             const state = game.state;
             state.player.factions = factionRep;
 
-            // Add cargo if specified
             if (cargoValue > 0) {
               state.ship.cargo = [
                 {
@@ -264,7 +241,6 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    // Find all percentage displays
                     const percentageElements = screen.getAllByText(/%$/);
 
                     percentageElements.forEach((element) => {
@@ -273,7 +249,6 @@ describe('Danger Warning System Properties', () => {
                         percentText.replace('%', '')
                       );
 
-                      // Property: All percentages must be in valid range
                       expect(percentValue).toBeGreaterThanOrEqual(0);
                       expect(percentValue).toBeLessThanOrEqual(100);
                     });
@@ -298,7 +273,6 @@ describe('Danger Warning System Properties', () => {
             max: 50000,
           }), // Cargo valuable enough to change the pirate odds
           (currentSystemId, cargoValue) => {
-            // Set up game state with high-value cargo
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
@@ -307,7 +281,6 @@ describe('Danger Warning System Properties', () => {
               { good: 'electronics', qty: 1, buyPrice: cargoValue },
             ];
 
-            // Test with a known dangerous system
             const dangerousSystemId = 73; // 70 Ophiuchi A
             if (dangerousSystemId !== currentSystemId) {
               const { unmount } = renderSystemPanel(dangerousSystemId);
@@ -320,7 +293,6 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    // Property: High-value cargo should show risk modifier
                     const cargoRiskText = screen.queryByText(
                       'Cargo value affects pirate encounter chance'
                     );
@@ -341,14 +313,12 @@ describe('Danger Warning System Properties', () => {
       fc.assert(
         fc.property(
           arbSystemId(),
-          fc.integer({ min: 0, max: 49 }), // Damaged engine (< 50%)
+          fc.integer({ min: 0, max: 49 }), // Low enough to raise the pirate risk
           (currentSystemId, engineCondition) => {
-            // Set up game state with damaged engine
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
             game.updateShipCondition(100, engineCondition, 100);
 
-            // Test with a known dangerous system
             const dangerousSystemId = 73; // 70 Ophiuchi A
             if (dangerousSystemId !== currentSystemId) {
               const { unmount } = renderSystemPanel(dangerousSystemId);
@@ -361,7 +331,6 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    // Property: Damaged engine should show risk modifier
                     const engineRiskText = screen.queryByText(
                       'Poor engine condition increases pirate risk'
                     );
@@ -386,10 +355,8 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbSystemId(),
           (currentSystemId, destinationSystemId) => {
-            // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up game state
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
@@ -409,7 +376,6 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    // Property: Must always have proceed and cancel options
                     const proceedButton = screen.queryByText(/Proceed/);
                     const cancelButton = screen.queryByText('Cancel Jump');
 
@@ -433,10 +399,8 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbSystemId(),
           (currentSystemId, destinationSystemId) => {
-            // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up game state
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
@@ -456,7 +420,6 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    // Property: Must always have close button in the danger dialog
                     const dangerDialog = screen
                       .getByText('Jump Warning')
                       .closest('#danger-warning-dialog');
@@ -492,10 +455,8 @@ describe('Danger Warning System Properties', () => {
             fuelLevel,
             factionRep
           ) => {
-            // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up potentially problematic game state
             game.updateLocation(currentSystemId);
             game.updateFuel(fuelLevel);
             game.updateShipCondition(
@@ -507,7 +468,6 @@ describe('Danger Warning System Properties', () => {
             const state = game.state;
             state.player.factions = factionRep;
 
-            // Property: Should never crash regardless of input
             expect(() => {
               const { unmount } = renderSystemPanel(destinationSystemId);
 
@@ -534,7 +494,6 @@ describe('Danger Warning System Properties', () => {
           arbSystemId(),
           arbSystemId(),
           (currentSystemId, destinationSystemId) => {
-            // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
             game.updateLocation(currentSystemId);
@@ -549,7 +508,6 @@ describe('Danger Warning System Properties', () => {
               dangerZone === 'contested' || dangerZone === 'dangerous';
 
             if (isDangerous) {
-              // Property: Should not crash with corrupted faction data
               expect(() => {
                 const { unmount } = renderSystemPanel(destinationSystemId);
 

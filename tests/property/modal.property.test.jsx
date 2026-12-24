@@ -7,9 +7,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 42: Modals block underlying UI
  * Validates: Requirements 42.2
- *
- * For any modal being displayed, interaction with underlying UI elements
- * should be blocked.
  */
 describe('Property: Modals block underlying UI', () => {
   it('should block clicks on underlying elements when modal is open', () => {
@@ -23,7 +20,6 @@ describe('Property: Modals block underlying UI', () => {
 
           let modalClicked = false;
 
-          // Render modal with underlying button
           render(
             <div>
               <button data-testid="underlying-button" onClick={() => {}}>
@@ -42,16 +38,13 @@ describe('Property: Modals block underlying UI', () => {
             </div>
           );
 
-          // Click on modal button should work
           const modalButton = screen.getByTestId('modal-button');
           fireEvent.click(modalButton);
           expect(modalClicked).toBe(true);
 
-          // Underlying button should still be in DOM but interaction is blocked by overlay
           const underlyingButton = screen.getByTestId('underlying-button');
           expect(underlyingButton).toBeInTheDocument();
 
-          // The modal overlay should be present
           const overlay = document.querySelector('.modal-overlay');
           expect(overlay).toBeInTheDocument();
 
@@ -71,20 +64,16 @@ describe('Property: Modals block underlying UI', () => {
         (modalContent) => {
           cleanup();
 
-          // Render modal
           const { unmount } = render(
             <Modal isOpen={true} onClose={() => {}} title="Test">
               <div>{modalContent}</div>
             </Modal>
           );
 
-          // Body overflow should be hidden when modal is open
           expect(document.body.style.overflow).toBe('hidden');
 
-          // Unmount modal
           unmount();
 
-          // Body overflow should be restored
           expect(document.body.style.overflow).toBe('');
 
           return true;
@@ -105,7 +94,6 @@ describe('Property: Modals block underlying UI', () => {
 
           let closeCalled = false;
 
-          // Render modal
           render(
             <Modal
               isOpen={true}
@@ -118,10 +106,8 @@ describe('Property: Modals block underlying UI', () => {
             </Modal>
           );
 
-          // Press escape key
           fireEvent.keyDown(document, { key: 'Escape' });
 
-          // Close should be called
           expect(closeCalled).toBe(true);
 
           return true;
@@ -142,7 +128,6 @@ describe('Property: Modals block underlying UI', () => {
 
           let closeCalled = false;
 
-          // Render modal
           render(
             <Modal
               isOpen={true}
@@ -155,11 +140,9 @@ describe('Property: Modals block underlying UI', () => {
             </Modal>
           );
 
-          // Click on overlay
           const overlay = document.querySelector('.modal-overlay');
           fireEvent.click(overlay);
 
-          // Close should be called
           expect(closeCalled).toBe(true);
 
           return true;
@@ -180,7 +163,6 @@ describe('Property: Modals block underlying UI', () => {
 
           let closeCalled = false;
 
-          // Render modal
           render(
             <Modal
               isOpen={true}
@@ -193,11 +175,9 @@ describe('Property: Modals block underlying UI', () => {
             </Modal>
           );
 
-          // Click on modal content
           const modalContent = screen.getByTestId('modal-content');
           fireEvent.click(modalContent);
 
-          // Close should NOT be called
           expect(closeCalled).toBe(false);
 
           return true;
@@ -211,9 +191,6 @@ describe('Property: Modals block underlying UI', () => {
 /**
  * Feature: react-migration, Property 43: Modals don't block state updates
  * Validates: Requirements 42.5
- *
- * For any modal being open, GameCoordinator state updates should continue
- * to function normally.
  */
 describe("Property: Modals don't block state updates", () => {
   it('should allow GameCoordinator updates while modal is open', () => {
@@ -223,23 +200,19 @@ describe("Property: Modals don't block state updates", () => {
 
         const game = createRealGame();
 
-        // Track state updates
         let stateUpdated = false;
         game.subscribe('creditsChanged', () => {
           stateUpdated = true;
         });
 
-        // Render modal
         render(
           <Modal isOpen={true} onClose={() => {}} title="Test Modal">
             <div>Modal is open</div>
           </Modal>
         );
 
-        // Update game state while modal is open
         game.updateCredits(newCredits);
 
-        // Verify state was updated
         expect(stateUpdated).toBe(true);
         expect(game.getState().player.credits).toBe(newCredits);
 
@@ -258,14 +231,12 @@ describe("Property: Modals don't block state updates", () => {
         (modalTitle) => {
           cleanup();
 
-          // Render modal with isOpen=false
           render(
             <Modal isOpen={false} onClose={() => {}} title={modalTitle}>
               <div>Modal Content</div>
             </Modal>
           );
 
-          // Modal should not be in DOM
           const overlay = document.querySelector('.modal-overlay');
           expect(overlay).not.toBeInTheDocument();
 
@@ -277,9 +248,6 @@ describe("Property: Modals don't block state updates", () => {
   });
 });
 
-/**
- * Test ConfirmModal component
- */
 describe('ConfirmModal component', () => {
   it('should call onConfirm when confirm button is clicked', () => {
     fc.assert(
@@ -293,7 +261,6 @@ describe('ConfirmModal component', () => {
           let confirmCalled = false;
           let cancelCalled = false;
 
-          // Render confirm modal
           render(
             <ConfirmModal
               isOpen={true}
@@ -307,11 +274,9 @@ describe('ConfirmModal component', () => {
             />
           );
 
-          // Click confirm button
           const confirmButton = screen.getByText('OK');
           fireEvent.click(confirmButton);
 
-          // Confirm should be called, cancel should not
           expect(confirmCalled).toBe(true);
           expect(cancelCalled).toBe(false);
 
@@ -334,7 +299,6 @@ describe('ConfirmModal component', () => {
           let confirmCalled = false;
           let cancelCalled = false;
 
-          // Render confirm modal
           render(
             <ConfirmModal
               isOpen={true}
@@ -348,11 +312,9 @@ describe('ConfirmModal component', () => {
             />
           );
 
-          // Click cancel button
           const cancelButton = screen.getByText('Cancel');
           fireEvent.click(cancelButton);
 
-          // Cancel should be called, confirm should not
           expect(cancelCalled).toBe(true);
           expect(confirmCalled).toBe(false);
 

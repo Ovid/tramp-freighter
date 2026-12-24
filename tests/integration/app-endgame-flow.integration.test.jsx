@@ -68,14 +68,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for endgame flows
- *
- * Tests the complete Pavonis Run → Epilogue → PostCreditsStation → Title flow,
- * plus cancel and dev epilogue preview paths.
- *
- * Feature: endgame
- */
 // Not a role and name: finding by both computes styles across the whole App,
 // which took nearly all of these tests' time
 const BUTTON = { selector: 'button' };
@@ -111,7 +103,6 @@ describe('Endgame Flow Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Helper: navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -231,42 +222,34 @@ describe('Endgame Flow Integration', () => {
 
     await navigateToOrbit();
 
-    // Emit PAVONIS_RUN_TRIGGERED to start the endgame sequence
     game.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, true);
 
-    // PavonisRun should render
     await waitFor(() => {
       expect(pavonisRun()).toBeInTheDocument();
     });
 
-    // Complete the Pavonis Run → should transition to Epilogue
     await completeRun();
 
     await waitFor(() => {
       expect(epilogue()).toBeInTheDocument();
     });
 
-    // Verify markVictory was called
     expect(game.getState().meta.victory).toBe(true);
 
-    // Complete credits → should transition to STATION with postCredits=true
     await finishCredits();
 
     await waitFor(() => {
       expect(postCredits()).toBeInTheDocument();
     });
 
-    // Verify narrative flag was set
     expect(game.getNarrativeFlags()?.post_credits).toBe(true);
 
-    // Return to title
     fireEvent.click(screen.getByText('Return to Title'));
 
     await waitFor(() => {
       expect(screen.getByText('New Game')).toBeInTheDocument();
     });
 
-    // PostCreditsStation should be gone
     expect(postCredits()).not.toBeInTheDocument();
   });
 
@@ -279,25 +262,20 @@ describe('Endgame Flow Integration', () => {
 
     await navigateToOrbit();
 
-    // Dock first so we can verify station renders after cancel
     game.dock();
 
-    // Emit PAVONIS_RUN_TRIGGERED
     game.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, true);
 
     await waitFor(() => {
       expect(pavonisRun()).toBeInTheDocument();
     });
 
-    // Cancel the run → should go to STATION mode
     fireEvent.click(screen.getByText('NOT YET'));
 
-    // PavonisRun should be gone, and since postCredits is false, StationMenu shows
     await waitFor(() => {
       expect(pavonisRun()).not.toBeInTheDocument();
     });
 
-    // Should not show PostCreditsStation (postCredits is false)
     expect(postCredits()).not.toBeInTheDocument();
   });
 
@@ -346,8 +324,8 @@ describe('Endgame Flow Integration', () => {
     vi.unstubAllGlobals();
   });
 
-  // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
-  // it reappeared over the post-credits colony, offering the run again.
+  // A dialogue open when "Let's fly." starts the run must not reappear over
+  // the post-credits colony, offering the run again.
   it('does not carry a station or system panel open at launch into the post-credits station', async () => {
     render(
       <GameProvider game={game}>
@@ -446,10 +424,8 @@ describe('Endgame Flow Integration', () => {
 
     const markVictorySpy = vi.spyOn(game, 'markVictory');
 
-    // Emit EPILOGUE_PREVIEW_TRIGGERED (dev shortcut, skips Pavonis Run)
     game.emit(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, true);
 
-    // Epilogue should render directly (no PavonisRun)
     await waitFor(() => {
       expect(epilogue()).toBeInTheDocument();
     });

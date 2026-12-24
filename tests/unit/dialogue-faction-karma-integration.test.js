@@ -1,10 +1,3 @@
-/**
- * @fileoverview Tests for faction reputation and karma integration with dialogue system
- *
- * Tests that dialogue conditions properly check faction reputation and karma,
- * and that NPCs respond appropriately to player's moral alignment and faction standing.
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { showDialogue } from '../../src/game/game-dialogue.js';
 import {
@@ -20,7 +13,6 @@ describe('Dialogue Faction and Karma Integration', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -37,10 +29,8 @@ describe('Dialogue Faction and Karma Integration', () => {
 
   describe('Faction Reputation Conditions', () => {
     it('should check faction reputation correctly', () => {
-      // Set high civilian reputation
       game.modifyFactionRep('civilians', 60, 'test');
 
-      // Build context objects from current game state
       const context = {
         karma: game.getKarma(),
         factionReps: {
@@ -72,7 +62,6 @@ describe('Dialogue Faction and Karma Integration', () => {
     });
 
     it('should detect when player is wanted by authorities', () => {
-      // Set low authority reputation
       game.modifyFactionRep('authorities', -30, 'test');
 
       let context = {
@@ -86,8 +75,7 @@ describe('Dialogue Faction and Karma Integration', () => {
 
       expect(isWantedByAuthorities(context)).toBe(true);
 
-      // Set neutral authority reputation
-      game.modifyFactionRep('authorities', 30, 'test'); // Now at 0
+      game.modifyFactionRep('authorities', 30, 'test'); // Back to 0
       context = {
         karma: game.getKarma(),
         factionReps: {
@@ -102,7 +90,6 @@ describe('Dialogue Faction and Karma Integration', () => {
 
   describe('Karma Conditions', () => {
     it('should check karma levels correctly', () => {
-      // Set good karma
       game.modifyKarma(30, 'test');
 
       let context = {
@@ -117,8 +104,7 @@ describe('Dialogue Faction and Karma Integration', () => {
       expect(hasGoodKarma(context)).toBe(true);
       expect(hasBadKarma(context)).toBe(false);
 
-      // Set bad karma
-      game.modifyKarma(-60, 'test'); // Now at -30
+      game.modifyKarma(-60, 'test'); // From 30 to -30
 
       context = {
         karma: game.getKarma(),
@@ -154,12 +140,11 @@ describe('Dialogue Faction and Karma Integration', () => {
 
   describe('Dialogue Integration', () => {
     it('should show faction-specific dialogue options for Wei Chen', () => {
-      // Set bad karma to unlock bad deal sympathy option
+      // Bad karma unlocks the option
       game.modifyKarma(-30, 'test');
 
       const dialogue = showDialogue('chen_barnards', 'greeting', game);
 
-      // Should have the bad deal sympathy option available
       const badDealOption = dialogue.choices.find((choice) =>
         choice.text.includes('understand the risks of bad deals')
       );
@@ -167,13 +152,11 @@ describe('Dialogue Faction and Karma Integration', () => {
     });
 
     it('should show karma-based dialogue options for Captain Vasquez', () => {
-      // Set good karma and warm reputation
       game.modifyKarma(30, 'test');
       game.modifyRep('vasquez_epsilon', 15, 'test'); // Warm tier
 
       const dialogue = showDialogue('vasquez_epsilon', 'greeting', game);
 
-      // Should have the good karma discussion option available
       const goodKarmaOption = dialogue.choices.find((choice) =>
         choice.text.includes('try to help people')
       );
@@ -181,33 +164,27 @@ describe('Dialogue Faction and Karma Integration', () => {
     });
 
     it('should modify NPC text based on faction reputation', () => {
-      // Set high civilian reputation
       game.modifyFactionRep('civilians', 60, 'test');
 
       const dialogue = showDialogue('chen_barnards', 'greeting', game);
 
-      // Text should include faction attitude modifier
       expect(dialogue.text).toContain('appreciate your support');
     });
 
     it('should modify NPC text based on karma for new encounters', () => {
-      // Set bad karma for first impression
       game.modifyKarma(-60, 'test');
 
       const dialogue = showDialogue('chen_barnards', 'greeting', game);
 
-      // Text should include karma-based first impression
       expect(dialogue.text).toContain('dangerous look');
     });
 
     it('should show authority-specific options for Whisper when player is wanted', () => {
-      // Set player as wanted by authorities and warm reputation with Whisper
       game.modifyFactionRep('authorities', -30, 'test');
-      game.modifyRep('whisper_sirius', 25, 'test'); // Warm tier (need at least 20)
+      game.modifyRep('whisper_sirius', 25, 'test'); // Warm tier
 
       const dialogue = showDialogue('whisper_sirius', 'greeting', game);
 
-      // Should have authority intel option available
       const authorityIntelOption = dialogue.choices.find((choice) =>
         choice.text.includes('authority patrol patterns')
       );
@@ -215,25 +192,20 @@ describe('Dialogue Faction and Karma Integration', () => {
     });
 
     it('should show outlaw intel option when player is trusted by authorities', () => {
-      // Set high authority reputation and friendly reputation with Whisper
       game.modifyFactionRep('authorities', 60, 'test');
-      // Set reputation to reach Friendly tier - need to account for starting reputation
-      game.modifyRep('whisper_sirius', 30, 'test'); // Should reach 30+ total
+      game.modifyRep('whisper_sirius', 30, 'test'); // Friendly tier, on top of the starting reputation
 
       const dialogue = showDialogue('whisper_sirius', 'greeting', game);
 
-      // Check if we have the expected reputation levels
       const whisperRep = game.getNPCState('whisper_sirius').rep;
       const authorityRep = game.getFactionRep('authorities');
 
-      // If conditions are met, the option should be available
       if (whisperRep >= 30 && authorityRep >= 50) {
         const outlawIntelOption = dialogue.choices.find((choice) =>
           choice.text.includes('intel on outlaw activities')
         );
         expect(outlawIntelOption).toBeDefined();
       } else {
-        // If conditions aren't met, test that the option is not available
         const outlawIntelOption = dialogue.choices.find((choice) =>
           choice.text.includes('intel on outlaw activities')
         );
@@ -244,14 +216,12 @@ describe('Dialogue Faction and Karma Integration', () => {
 
   describe('Error Handling', () => {
     it('should handle missing context gracefully', () => {
-      // Null context will cause a TypeError since functions access context.karma / context.factionReps
+      // The conditions read their context with no null guard
       expect(() => hasGoodKarma(null)).toThrow(TypeError);
       expect(() => hasFactionRep('civilians', 50, null)).toThrow(TypeError);
     });
 
     it('should handle dialogue conditions with missing game', () => {
-      // The dialogue system requires game for state management
-      // This test verifies that the error is handled gracefully
       expect(() => {
         showDialogue('chen_barnards', 'greeting');
       }).toThrow(TypeError);

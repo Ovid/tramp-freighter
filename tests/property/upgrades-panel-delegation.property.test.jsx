@@ -10,9 +10,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 5: State updates through GameStateManager
  *
- * Validates that the UpgradesPanel component delegates all upgrade operations to GameCoordinator
- * and does not duplicate upgrade logic.
- *
  * Validates: Requirements 3.1
  */
 describe('Property: Upgrades panel delegates to GameCoordinator', () => {
@@ -32,19 +29,15 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player credits
         game.state.player.credits = 50000;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Verify panel renders
         expect(screen.getByText(/Ship Upgrades/)).toBeInTheDocument();
 
-        // Verify available upgrades section exists
         expect(screen.getByText('Available Upgrades')).toBeInTheDocument();
 
         return true;
@@ -60,20 +53,16 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Install an upgrade
         const upgradeId = Object.keys(SHIP_CONFIG.UPGRADES)[0];
         game.state.ship.upgrades = [upgradeId];
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Verify installed upgrades section exists
         expect(screen.getByText('Installed Upgrades')).toBeInTheDocument();
 
-        // Verify upgrade name is displayed
         expect(
           screen.getByText(upgradeText(upgradeId).name)
         ).toBeInTheDocument();
@@ -91,24 +80,20 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player insufficient credits
         game.state.player.credits = 10;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         const { container } = render(<UpgradesPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify validation message is displayed for at least one upgrade
         const validationMessages = container.querySelectorAll(
           '.validation-message.error'
         );
         expect(validationMessages.length).toBeGreaterThan(0);
 
-        // Verify message contains "Insufficient credits"
         const hasInsufficientCreditsMessage = Array.from(
           validationMessages
         ).some((msg) => msg.textContent.includes('Insufficient credits'));
@@ -127,19 +112,15 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player insufficient credits
         game.state.player.credits = 10;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Find all purchase buttons
         const purchaseButtons = screen.getAllByText('Purchase');
 
-        // All buttons should be disabled due to insufficient credits
         purchaseButtons.forEach((button) => {
           expect(button).toBeDisabled();
         });
@@ -157,19 +138,15 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player sufficient credits
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Find all purchase buttons
         const purchaseButtons = screen.getAllByText('Purchase');
 
-        // At least one button should be enabled
         const enabledButtons = purchaseButtons.filter(
           (button) => !button.disabled
         );
@@ -188,23 +165,19 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player sufficient credits
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Find and click first enabled purchase button
         const purchaseButtons = screen.getAllByText('Purchase');
         const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
 
         if (enabledButton) {
           fireEvent.click(enabledButton);
 
-          // Verify confirmation dialog appears
           expect(screen.getByText('Confirm Purchase')).toBeInTheDocument();
           expect(screen.getByText('Cancel')).toBeInTheDocument();
         }
@@ -227,12 +200,10 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         const { container } = render(<UpgradesPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify credits are displayed
         const creditsDisplay = container.querySelector(
           '#upgrades-credits-value'
         );
@@ -259,25 +230,20 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         const { container } = render(<UpgradesPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Get all upgrade cards in available section
         const availableSection = container.querySelector(
           '#available-upgrades-list'
         );
         const upgradeCards = availableSection.querySelectorAll('.upgrade-card');
 
-        // Extract costs from cards
         const costs = Array.from(upgradeCards).map((card) => {
           const costText = card.querySelector('.upgrade-cost').textContent;
-          // Remove currency symbol and commas, parse as number
           return parseInt(costText.replace(/[₡,]/g, ''), 10);
         });
 
-        // Verify costs are in ascending order
         for (let i = 1; i < costs.length; i++) {
           expect(costs[i]).toBeGreaterThanOrEqual(costs[i - 1]);
         }
@@ -300,18 +266,15 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         const { container } = render(<UpgradesPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify effects are displayed
         const effectsLabels = container.querySelectorAll(
           '.upgrade-effects-label'
         );
         expect(effectsLabels.length).toBeGreaterThan(0);
 
-        // Verify effects lists exist
         const effectsLists = container.querySelectorAll(
           '.upgrade-effects-list'
         );
@@ -335,18 +298,15 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render UpgradesPanel
         const { container } = render(<UpgradesPanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Find upgrades with tradeoffs
         const upgradesWithTradeoffs = Object.keys(SHIP_CONFIG.UPGRADES).filter(
           (id) => upgradeText(id).tradeoff !== null
         );
 
         if (upgradesWithTradeoffs.length > 0) {
-          // Verify warning symbols are displayed
           const warningSymbols = container.querySelectorAll(
             '.upgrade-warning-symbol'
           );
@@ -366,13 +326,11 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player sufficient credits
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Track purchaseUpgrade calls
         let purchaseUpgradeCalled = false;
         let purchaseUpgradeArgs = null;
         const originalPurchaseUpgrade = game.purchaseUpgrade.bind(game);
@@ -382,21 +340,17 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
           return originalPurchaseUpgrade(upgradeId);
         };
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Find and click first enabled purchase button
         const purchaseButtons = screen.getAllByText('Purchase');
         const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
 
         if (enabledButton) {
           fireEvent.click(enabledButton);
 
-          // Find and click confirm button
           const confirmButton = screen.getByText('Confirm Purchase');
           fireEvent.click(confirmButton);
 
-          // Verify purchaseUpgrade was called
           expect(purchaseUpgradeCalled).toBe(true);
           expect(purchaseUpgradeArgs).toBeTruthy();
           expect(purchaseUpgradeArgs.upgradeId).toBeTruthy();
@@ -415,13 +369,11 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
 
         const game = createRealGame();
 
-        // Give player sufficient credits
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
 
         const wrapper = createWrapper(game);
 
-        // Track purchaseUpgrade calls
         let purchaseUpgradeCalled = false;
         const originalPurchaseUpgrade = game.purchaseUpgrade.bind(game);
         game.purchaseUpgrade = (upgradeId) => {
@@ -429,21 +381,17 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
           return originalPurchaseUpgrade(upgradeId);
         };
 
-        // Render UpgradesPanel
         render(<UpgradesPanel onClose={() => {}} />, { wrapper });
 
-        // Find and click first enabled purchase button
         const purchaseButtons = screen.getAllByText('Purchase');
         const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
 
         if (enabledButton) {
           fireEvent.click(enabledButton);
 
-          // Find and click cancel button
           const cancelButton = screen.getByText('Cancel');
           fireEvent.click(cancelButton);
 
-          // Verify purchaseUpgrade was NOT called
           expect(purchaseUpgradeCalled).toBe(false);
         }
 

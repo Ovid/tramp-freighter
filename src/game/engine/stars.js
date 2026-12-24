@@ -36,7 +36,7 @@ import { declutterLabels } from './starmap-math.js';
  */
 /** @typedef {import('./starmap-math.js').LabelRect & {star: StarObject, opacity: number, fade: number}} LabelBox */
 
-// Shared texture and material caches to reduce GPU memory usage
+// Shared by every star map, to save GPU memory; resetStarCaches frees them
 /** @type {THREE.CanvasTexture|null} */
 let sharedStarTexture = null;
 /** @type {THREE.CanvasTexture|null} */
@@ -44,14 +44,13 @@ let sharedSpikedTexture = null;
 /** @type {Map<number, THREE.SpriteMaterial>} */
 const starMaterials = new Map();
 
-// Shared reticle texture and material for selection rings
 /** @type {THREE.CanvasTexture|null} */
 let sharedReticleTexture = null;
 /** @type {THREE.SpriteMaterial|null} */
 let sharedReticleMaterial = null;
 
 /**
- * Dispose and forget the shared star and reticle resources. The caches
+ * Disposes and forgets the shared star and reticle resources. The caches
  * outlive the star map, so its unmount calls this; otherwise the next map
  * would be handed the textures and materials that unmount disposed.
  */
@@ -69,7 +68,7 @@ export function resetStarCaches() {
 }
 
 /**
- * Create a round texture shaded from its centre out: a star's glow by default.
+ * Returns a round texture shaded from its centre out: a star's glow by default.
  * @param {Array<[number, string]>} [stops] - Gradient offsets and opaque colours
  * @param {boolean} [spikes] - Add a cross of diffraction spikes
  * @returns {THREE.CanvasTexture}
@@ -89,8 +88,8 @@ export function createStarTexture(
     throw new Error('Canvas 2D context not available');
   }
 
-  // Canvas 2D stores premultiplied data; AdditiveBlending applies SRC_ALPHA,
-  // which double-multiplies alpha on Safari but not Chrome.
+  // Stops must be opaque: a canvas stores premultiplied colour, and
+  // AdditiveBlending multiplies by alpha again on Safari but not Chrome
   /** @param {Array<[number, string]>} gradientStops */
   const radial = (gradientStops) => {
     const gradient = ctx.createRadialGradient(
@@ -122,33 +121,29 @@ export function createStarTexture(
 }
 
 /**
- * Draw label text on a canvas sized to fit it. The caller disposes it.
- * @param {string} text - The label text
- * @param {number} fontSize - The font size
- * @returns {THREE.CanvasTexture} The texture; its image is the canvas
+ * Returns the text drawn on a canvas sized to fit it. The caller disposes it.
+ * @param {string} text
+ * @param {number} fontSize - Canvas px
+ * @returns {THREE.CanvasTexture} Its image is the canvas
  */
 export function createLabelTexture(text, fontSize) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
-  // Canvas context must exist - fail loudly if not
   if (!ctx) {
     throw new Error('Canvas 2D context not available');
   }
 
-  // Set font for measuring text
   ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
 
-  // Measure text to size canvas appropriately
   const metrics = ctx.measureText(text);
   const textWidth = metrics.width;
   const textHeight = fontSize * LABEL_CONFIG.lineHeight;
 
-  // Set canvas size with padding
   canvas.width = textWidth + LABEL_CONFIG.paddingX;
   canvas.height = textHeight + LABEL_CONFIG.paddingY;
 
-  // Re-set font after canvas resize (canvas resize clears context)
+  // Resizing a canvas resets its context
   ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -158,7 +153,6 @@ export function createLabelTexture(text, fontSize) {
   ctx.strokeStyle = LABEL_CONFIG.outlineColor;
   ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
 
-  // Draw text with glow effect
   ctx.fillStyle = LABEL_CONFIG.color;
   ctx.shadowColor = LABEL_CONFIG.color;
   ctx.shadowBlur = LABEL_CONFIG.glowBlur;
@@ -168,11 +162,11 @@ export function createLabelTexture(text, fontSize) {
 }
 
 /**
- * Create a text sprite, for a star's label or the code viewer's. The caller
+ * Returns a text sprite, for a star's label or the code viewer's. The caller
  * disposes its material and texture.
- * @param {string} text - The label text
- * @param {number} fontSize - The font size
- * @returns {THREE.Sprite} The label sprite
+ * @param {string} text
+ * @param {number} fontSize - Canvas px, not size on screen
+ * @returns {THREE.Sprite}
  */
 export function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
@@ -194,7 +188,7 @@ export function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
 }
 
 /**
- * Redraw every label in the active language, after a language switch
+ * Redraws every label in the active language, after a language switch.
  * @param {StarObject[]} stars
  */
 export function relabelStars(stars) {
@@ -208,7 +202,7 @@ export function relabelStars(stars) {
 }
 
 /**
- * Colour every label for the Regions view, or clear the tints when it is off.
+ * Colours every label for the Regions view, or clears the tints when it is off.
  * The tint is on the material, so a redrawn label texture keeps it.
  * @param {StarObject[]} stars
  * @param {boolean} on
@@ -223,23 +217,16 @@ export function setLabelRegionTints(stars, on) {
 }
 
 /**
- * Create star systems with sprites and labels.
+ * Returns the map's stars, already in the scene. A companion star has no entry.
  *
- * PERFORMANCE NOTE: This function creates one sprite per system with shared textures
- * and materials. It should only be called once during scene initialization.
- *
- * Star colors and sizes are determined by spectral classification using
- * astronomically accurate properties from getStarVisuals().
- *
- * @param {THREE.Scene} scene - The scene to add stars to
- * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
- * @returns {StarObject[]} Array of star objects
+ * @param {THREE.Scene} scene
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @returns {StarObject[]}
  */
 export function createStarSystems(scene, starData) {
   /** @type {StarObject[]} */
   const stars = [];
 
-  // Texture creation is expensive; cache and reuse across all star sprites
   const { starStops } = STAR_TEXTURE_CONFIG;
   const plainTexture = (sharedStarTexture ??= createStarTexture(starStops));
   const spikedTexture = (sharedSpikedTexture ??= createStarTexture(
@@ -251,13 +238,10 @@ export function createStarSystems(scene, starData) {
     // A multi-star system is one point on the map, drawn at its primary
     if (isCompanion(data)) return;
 
-    // Get astronomically accurate color and size for this star's spectral type
     const visuals = getStarVisuals(data.type);
 
-    // Convert hex color string to THREE.js color number
     const color = parseInt(visuals.color.substring(1), 16);
 
-    // Calculate sprite size based on relative stellar radius
     const spriteSize = VISUAL_CONFIG.starSize * visuals.radius;
 
     // One material per colour, so per spectral type, not one per sprite
@@ -275,26 +259,20 @@ export function createStarSystems(scene, starData) {
       starMaterials.set(color, spriteMaterial);
     }
 
-    // Create sprite
     const sprite = new THREE.Sprite(spriteMaterial);
     sprite.scale.set(spriteSize, spriteSize, 1);
 
-    // Position sprite at x, y, z coordinates from data
     sprite.position.set(data.x, data.y, data.z);
 
-    // Add sprite to scene
     scene.add(sprite);
 
-    // Create label for star system
     const label = createLabel(starName(data.id), LABEL_CONFIG.maxFontSize);
 
     // At the star; the screen-space offset above it lives in sprite.center
     label.position.set(data.x, data.y, data.z);
 
-    // Add label to scene
     scene.add(label);
 
-    // Store runtime star object
     const starObject = {
       data: data,
       sprite: sprite,
@@ -314,9 +292,8 @@ export function createStarSystems(scene, starData) {
 }
 
 /**
- * Create a targeting reticle texture with sci-fi HUD aesthetic. Each call
- * makes a new one, which the caller disposes.
- * @returns {THREE.CanvasTexture} The reticle texture
+ * Returns a new targeting reticle texture, which the caller disposes.
+ * @returns {THREE.CanvasTexture}
  */
 export function createTargetingReticleTexture() {
   const canvas = document.createElement('canvas');
@@ -334,7 +311,6 @@ export function createTargetingReticleTexture() {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  // Canvas context must exist - fail loudly if not
   if (!ctx) {
     throw new Error('Canvas 2D context not available');
   }
@@ -342,76 +318,61 @@ export function createTargetingReticleTexture() {
   const centerX = size / 2;
   const centerY = size / 2;
 
-  // Clear canvas
   ctx.clearRect(0, 0, size, size);
 
-  // Set line style
   ctx.strokeStyle = RETICLE_TEXTURE_CONFIG.color;
   ctx.lineWidth = lineWidth;
   ctx.lineCap = 'round';
 
-  // Draw outer circle
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Draw inner circle
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius * innerRingRatio, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Draw corner brackets (targeting reticle style)
   const bracketOffset = radius + bracketGap;
 
-  // Top-left bracket
   ctx.beginPath();
   ctx.moveTo(centerX - bracketOffset, centerY - bracketOffset + bracketSize);
   ctx.lineTo(centerX - bracketOffset, centerY - bracketOffset);
   ctx.lineTo(centerX - bracketOffset + bracketSize, centerY - bracketOffset);
   ctx.stroke();
 
-  // Top-right bracket
   ctx.beginPath();
   ctx.moveTo(centerX + bracketOffset - bracketSize, centerY - bracketOffset);
   ctx.lineTo(centerX + bracketOffset, centerY - bracketOffset);
   ctx.lineTo(centerX + bracketOffset, centerY - bracketOffset + bracketSize);
   ctx.stroke();
 
-  // Bottom-left bracket
   ctx.beginPath();
   ctx.moveTo(centerX - bracketOffset, centerY + bracketOffset - bracketSize);
   ctx.lineTo(centerX - bracketOffset, centerY + bracketOffset);
   ctx.lineTo(centerX - bracketOffset + bracketSize, centerY + bracketOffset);
   ctx.stroke();
 
-  // Bottom-right bracket
   ctx.beginPath();
   ctx.moveTo(centerX + bracketOffset - bracketSize, centerY + bracketOffset);
   ctx.lineTo(centerX + bracketOffset, centerY + bracketOffset);
   ctx.lineTo(centerX + bracketOffset, centerY + bracketOffset - bracketSize);
   ctx.stroke();
 
-  // Draw crosshair lines
-
-  // Horizontal line (left)
   ctx.beginPath();
   ctx.moveTo(centerX - crosshairLength - crosshairGap, centerY);
   ctx.lineTo(centerX - crosshairGap, centerY);
   ctx.stroke();
 
-  // Horizontal line (right)
   ctx.beginPath();
   ctx.moveTo(centerX + crosshairGap, centerY);
   ctx.lineTo(centerX + crosshairLength + crosshairGap, centerY);
   ctx.stroke();
 
-  // Vertical line (top)
   ctx.beginPath();
   ctx.moveTo(centerX, centerY - crosshairLength - crosshairGap);
   ctx.lineTo(centerX, centerY - crosshairGap);
   ctx.stroke();
 
-  // Vertical line (bottom)
   ctx.beginPath();
   ctx.moveTo(centerX, centerY + crosshairGap);
   ctx.lineTo(centerX, centerY + crosshairLength + crosshairGap);
@@ -421,18 +382,16 @@ export function createTargetingReticleTexture() {
 }
 
 /**
- * Create selection ring for a star with targeting reticle.
- * A non-attenuated sprite: a fixed size on screen and always facing the
- * camera. updateSelectionRingAnimations sets its scale every frame.
- * @returns {THREE.Sprite} The selection ring sprite
+ * Returns a targeting reticle sprite: a fixed size on screen, and always facing
+ * the camera. Its material is shared, so clone it before recolouring it.
+ * updateSelectionRingAnimations sets its scale every frame.
+ * @returns {THREE.Sprite}
  */
 export function createSelectionRing() {
-  // Texture creation is expensive; cache and reuse across all selection rings
   if (!sharedReticleTexture) {
     sharedReticleTexture = createTargetingReticleTexture();
   }
 
-  // Material creation is expensive; cache and reuse across all selection rings
   if (!sharedReticleMaterial) {
     sharedReticleMaterial = new THREE.SpriteMaterial({
       map: sharedReticleTexture,
@@ -451,10 +410,10 @@ export function createSelectionRing() {
 const _starView = new THREE.Vector3();
 
 /**
- * Draw each star at its own size, held on screen between a smallest size and
+ * Draws each star at its own size, held on screen between a smallest size and
  * its share of MAX_SUN_SIZE_PX.
- * @param {StarObject[]} stars - Array of star objects
- * @param {THREE.PerspectiveCamera} camera - The camera
+ * @param {StarObject[]} stars
+ * @param {THREE.PerspectiveCamera} camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {number} [minSizePx]
  */
@@ -485,9 +444,8 @@ export function updateStarSizes(
 }
 
 /**
- * Label opacity by distance from camera: nearer labels are brighter.
- * @param {number} distance - Distance from camera
- * @returns {number} Opacity
+ * @param {number} distance - From the camera, in map units
+ * @returns {number} Opacity: nearer labels are brighter
  */
 function calculateLabelOpacity(distance) {
   const clampedDistance = Math.max(
@@ -513,7 +471,7 @@ const _labelNdc = new THREE.Vector3();
 const _labelBoxes = [];
 
 /**
- * Move a label toward shown or hidden. `fade` is how far in it is, 0 to 1.
+ * Moves a label toward shown or hidden. `fade` is how far in it is, 0 to 1.
  * @param {LabelBox} box
  * @param {number} dtSec - Infinity finishes the fade at once
  */
@@ -528,11 +486,11 @@ function stepLabelFade(box, dtSec) {
 }
 
 /**
- * Keep labels a fixed height on screen, fade them with distance, and hide
+ * Keeps labels a fixed height on screen, fades them with distance, and hides
  * those that would overlap a label with a better claim (see declutterLabels).
  * Labels fade in and out rather than switch.
- * @param {StarObject[]} stars - Array of star objects
- * @param {THREE.PerspectiveCamera} camera - The camera
+ * @param {StarObject[]} stars
+ * @param {THREE.PerspectiveCamera} camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {{width: number, height: number}} viewport - Canvas size in CSS px
  * @param {Array<StarObject|null>} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
@@ -555,7 +513,7 @@ export function updateLabels(
 
   for (const star of stars) {
     if (!star.label) continue;
-    // One box per star, created once
+    // Kept on the star, so its fade carries over from frame to frame
     const box = (star.labelBox ??= {
       star,
       x0: 0,
@@ -580,7 +538,6 @@ export function updateLabels(
       stepLabelFade(box, Infinity);
       continue;
     }
-    // The first star in the list ranks highest
     const pinIndex = pinnedStars.indexOf(star);
     const pinned = pinIndex < 0 ? 0 : pinnedStars.length - pinIndex;
     // The player is looking for a pinned label, so distance never dims it

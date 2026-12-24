@@ -17,7 +17,7 @@ function star(id, x, y, z, size = 0.001) {
 }
 
 describe('Property: pickStar', () => {
-  // Property: pickStar never returns a star outside the pick radius (#55).
+  // Property: pickStar never returns a star outside the pick radius.
   // Validates: docs/plans/2026-11-25-navigation-sphere-design.md#2-labels-reticle-and-picking-55-51
   it('never returns a star outside the pick radius', () => {
     const coord = fc.double({ min: -300, max: 300, noNaN: true });

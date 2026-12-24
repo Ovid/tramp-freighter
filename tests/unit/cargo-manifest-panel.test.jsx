@@ -9,7 +9,6 @@ let game;
 let mockJettison;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
-// Import component after mocks are defined
 import { CargoManifestPanel } from '../../src/features/cargo/CargoManifestPanel.jsx';
 
 describe('CargoManifestPanel', () => {
@@ -483,7 +482,6 @@ describe('CargoManifestPanel', () => {
 
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    // Should show breakdown: "10 cargo + 1 passengers"
     expect(screen.getByText(/10 cargo \+ 1 passengers/)).toBeTruthy();
   });
 

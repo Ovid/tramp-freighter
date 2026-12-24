@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// A descendant rule also reached the CustomSelect trigger inside each
-// control, giving it Dev Admin's padding and red hover (ADR 0011: no module
+// A descendant rule would also reach the CustomSelect trigger inside each
+// control and give it Dev Admin's padding and red hover (ADR 0011: no module
 // styles another component's markup)
 const css = readFileSync(
   resolve('src/features/dev-admin/DevAdminPanel.module.css'),

@@ -12,10 +12,8 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Trade receipt persistence test
- *
- * Cole's withholding receipt should persist until the next sale or panel close,
- * not auto-dismiss on a timer. Players need time to read financial details.
+ * Cole's withholding receipt stays until the next sale or panel close, not on
+ * a timer, because players need time to read financial details.
  */
 describe('Trade receipt persistence', () => {
   beforeEach(() => {
@@ -31,7 +29,6 @@ describe('Trade receipt persistence', () => {
 
     const gsm = createRealGame();
 
-    // Set up: player has debt and cargo to sell
     gsm.state.player.credits = 500;
     gsm.state.player.debt = 10000;
     gsm.state.player.currentSystem = 0; // Sol
@@ -42,22 +39,19 @@ describe('Trade receipt persistence', () => {
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
 
-    // Sell 1 unit — should trigger withholding receipt
     const sellButton = screen.getAllByText(/Sell 1/)[0];
     fireEvent.click(sellButton);
 
-    // Receipt should be visible immediately
     const receipt = screen.getByText(/Cole's cut/);
     expect(receipt).toBeTruthy();
 
-    // Advance past the old timeout duration
+    // Past the time a success notification would dismiss itself
     act(() => {
       vi.advanceTimersByTime(
         NOTIFICATION_CONFIG.DEFAULT_SUCCESS_DURATION + 1000
       );
     });
 
-    // Receipt should STILL be visible — it persists until next sale or panel close
     expect(screen.getByText(/Cole's cut/)).toBeTruthy();
 
     vi.useRealTimers();

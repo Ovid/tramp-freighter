@@ -24,7 +24,7 @@ describe('Magic constants are named in src/game/constants/', () => {
     const expectedCost = Math.round(
       MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT
     );
-    expect(expectedCost).toBe(750); // 1500 * 0.5 = 750
+    expect(expectedCost).toBe(750);
   });
 
   it('DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY is 2', () => {

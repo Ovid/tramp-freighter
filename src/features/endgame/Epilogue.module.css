@@ -22,7 +22,6 @@
   min-width: 0;
 }
 
-/* Epilogue narrative text */
 .epilogue-text {
   font-size: var(--font-size-large);
   line-height: 1.8;
@@ -32,7 +31,6 @@
   text-align: left;
 }
 
-/* Voyage statistics grid */
 .stats-grid {
   margin: 1.5rem 0;
   text-align: left;
@@ -66,7 +64,6 @@
   margin-left: auto;
 }
 
-/* Stats-to-credits fade transition: full-screen black overlay */
 .credits-blackout {
   position: fixed;
   top: 0;
@@ -87,7 +84,6 @@
   }
 }
 
-/* Black overlay that fades OUT to reveal credits underneath */
 .credits-blackout-out {
   position: fixed;
   top: 0;

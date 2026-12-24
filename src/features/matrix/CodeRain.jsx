@@ -16,10 +16,10 @@ const RAIN = MATRIX_CONFIG.rain;
 const FALL_STEPS = (RAIN.seconds - RAIN.fadeSeconds) / RAIN.stepSeconds;
 
 /**
- * Starts the rain.
+ * Returns a function that stops the rain early, without calling `onDone`.
  * @param {HTMLCanvasElement} canvas
  * @param {() => void} onDone
- * @returns {() => void} Stops it early
+ * @returns {() => void}
  */
 function startRain(canvas, onDone) {
   const ctx = canvas.getContext('2d');

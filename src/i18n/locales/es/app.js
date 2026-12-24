@@ -1,5 +1,5 @@
 /**
- * @fileoverview Spanish messages for the app shell, hooks, narrative and
+ * @fileoverview Spanish messages for the app shell, hooks, narrative, and
  * dialogue chrome.
  */
 

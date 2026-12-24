@@ -3,9 +3,9 @@ import fc from 'fast-check';
 import { declutterLabels } from '../../src/game/engine/starmap-math.js';
 import { STARMAP_CONFIG } from '../../src/game/render-config.js';
 
-// Label decluttering (#55): shown labels never overlap; a label is hidden
-// only when it overlaps a shown one, or was hidden and is not yet clear of one
-// by the return gap.
+// Property: shown labels never overlap, and a label is hidden only when it
+// overlaps a shown one, or was hidden and is not yet clear of one by the
+// return gap.
 // Validates: docs/plans/2026-11-25-navigation-sphere-design.md#changes-after-uat
 const boxArb = fc
   .record({

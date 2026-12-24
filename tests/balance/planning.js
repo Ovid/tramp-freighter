@@ -50,8 +50,8 @@ export function jobNet(game, job) {
 
 /**
  * Per-unit profit of each good carried from here to `toSystem`, at the
- * price last seen there, after Cole's lien on the margin. Goods restricted there are
- * skipped: an inspection would take them.
+ * price last seen there, after Cole's lien on the margin. Goods restricted
+ * there are skipped: an inspection would take them.
  *
  * @param {Game} game
  * @param {PriceMemory} memory

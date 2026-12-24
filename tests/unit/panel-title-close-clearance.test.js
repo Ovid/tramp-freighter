@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// Panels render <button class="close-btn"> just before their <h2>. Long
-// titles ("SHIP STATUS — <ship name>") ran up against the pinned ×, and on
-// mobile the × looked like part of the wrapped title. Trade and Repair had
-// each patched this with their own padding-right.
+// Panels render <button class="close-btn"> just before their <h2>, so a long
+// title would run up against the pinned x.
 describe('Panel titles keep clear of the close button', () => {
   const variables = readFileSync(
     resolve('src/components/styles/panel.module.css'),
@@ -23,8 +21,8 @@ describe('Panel titles keep clear of the close button', () => {
     ).toBe(true);
   });
 
-  // Media queries add no specificity, so the mobile rule must come after
-  // the base rule or the base 34px wins on phones too.
+  // Media queries add no specificity, so the mobile rule must come after the
+  // base rule or the base padding wins on phones too.
   it('widens the reserve to the 44px touch target on mobile', () => {
     const base = variables.search(
       /\.close-btn \+ h2\)\s*\{[^}]*padding-inline:\s*calc/
@@ -41,7 +39,7 @@ describe('Panel titles keep clear of the close button', () => {
   });
 
   // On a phone "Améliorations" is one word wider than the room between the
-  // reserves, so it ran under the ×; it breaks at a hyphen instead
+  // reserves, so without hyphenation it runs under the x
   it('hyphenates a title word too long for the room beside the ×', () => {
     const rules = [
       ...variables.matchAll(/\.close-btn \+ h2\)\s*\{([^}]*)\}/g),

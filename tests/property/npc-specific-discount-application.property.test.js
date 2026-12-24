@@ -5,8 +5,6 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property-based tests for NPC-specific discount application
- *
  * Feature: npc-benefits, Property 12: NPC-Specific Discount Application
  * Validates: Requirements 11.4
  */
@@ -15,7 +13,6 @@ describe('NPC-Specific Discount Application Property Tests', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage with Vitest
     const localStorageMock = {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -33,16 +30,13 @@ describe('NPC-Specific Discount Application Property Tests', () => {
     vi.restoreAllMocks();
   });
 
-  // Helper function to reset GameCoordinator for each property test iteration
   const resetGameState = () => {
     game.initNewGame();
     return game;
   };
 
-  // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-  // Generator for service types
   const arbServiceType = () =>
     fc.constantFrom(
       'repair',
@@ -54,7 +48,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
       'medical'
     );
 
-  // Generator for high reputation values (to ensure discount would be given if service matches)
+  // High enough that a matching service always earns a discount
   const arbHighReputation = () => fc.integer({ min: 60, max: 100 }); // Trusted to Family tier
 
   it('should only apply discounts from NPCs whose discountService matches the service type', () => {
@@ -64,29 +58,22 @@ describe('NPC-Specific Discount Application Property Tests', () => {
         arbServiceType(),
         arbHighReputation(),
         (npcId, serviceType, reputation) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = resetGameState();
 
-          // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-          // Set high reputation to ensure discount would be given if service matches
           npcState.rep = reputation;
 
-          // Get the result
           const result = testGameCoordinator.getServiceDiscount(
             npcId,
             serviceType
           );
 
-          // The discount should only be non-zero if the NPC's discountService matches the serviceType
           if (npcData.discountService === serviceType) {
-            // Should provide discount and NPC name
             expect(result.discount).toBeGreaterThan(0);
             expect(result.npcName).toBe(npcName(npcData.id));
           } else {
-            // Should not provide discount
             expect(result.discount).toBe(0);
             expect(result.npcName).toBeNull();
           }
@@ -101,26 +88,21 @@ describe('NPC-Specific Discount Application Property Tests', () => {
       fc.property(
         arbNPCId(),
         arbServiceType(),
-        fc.integer({ min: -100, max: 100 }), // Any reputation
+        fc.integer({ min: -100, max: 100 }),
         (npcId, serviceType, reputation) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = resetGameState();
 
-          // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-          // Set reputation
           npcState.rep = reputation;
 
-          // Only test when discountService doesn't match serviceType
           if (npcData.discountService !== serviceType) {
             const result = testGameCoordinator.getServiceDiscount(
               npcId,
               serviceType
             );
 
-            // Should never provide discount, regardless of reputation
             expect(result.discount).toBe(0);
             expect(result.npcName).toBeNull();
           }
@@ -135,25 +117,20 @@ describe('NPC-Specific Discount Application Property Tests', () => {
       fc.property(
         arbNPCId(),
         arbServiceType(),
-        fc.integer({ min: -100, max: 100 }), // Any reputation
+        fc.integer({ min: -100, max: 100 }),
         (npcId, serviceType, reputation) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = resetGameState();
 
-          // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-          // Set reputation
           npcState.rep = reputation;
 
-          // Get the result
           const result = testGameCoordinator.getServiceDiscount(
             npcId,
             serviceType
           );
 
-          // The NPC name should only be provided when a discount is actually applied
           if (result.discount > 0) {
             expect(result.npcName).toBe(npcName(npcData.id));
             expect(typeof result.npcName).toBe('string');
@@ -170,10 +147,8 @@ describe('NPC-Specific Discount Application Property Tests', () => {
   it('should maintain service type specificity across all NPCs', () => {
     fc.assert(
       fc.property(arbServiceType(), (serviceType) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = resetGameState();
 
-        // Test all NPCs for this service type
         const npcsWithMatchingService = [];
         const npcsWithNonMatchingService = [];
 
@@ -181,7 +156,6 @@ describe('NPC-Specific Discount Application Property Tests', () => {
           const npcState = testGameCoordinator.npcManager.ensureNPCState(
             npc.id
           );
-          // Set high reputation to ensure discount would be given if service matches
           npcState.rep = 75; // Trusted tier
 
           const result = testGameCoordinator.getServiceDiscount(
@@ -191,18 +165,15 @@ describe('NPC-Specific Discount Application Property Tests', () => {
 
           if (npc.discountService === serviceType) {
             npcsWithMatchingService.push({ npc, result });
-            // Should provide discount
             expect(result.discount).toBeGreaterThan(0);
             expect(result.npcName).toBe(npcName(npc.id));
           } else {
             npcsWithNonMatchingService.push({ npc, result });
-            // Should not provide discount
             expect(result.discount).toBe(0);
             expect(result.npcName).toBeNull();
           }
         }
 
-        // Verify that only NPCs with matching discountService provide discounts
         for (const { npc, result } of npcsWithMatchingService) {
           expect(npc.discountService).toBe(serviceType);
           expect(result.discount).toBeGreaterThan(0);
@@ -223,10 +194,8 @@ describe('NPC-Specific Discount Application Property Tests', () => {
         arbServiceType(),
         arbHighReputation(),
         (serviceType, reputation) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = resetGameState();
 
-          // Find NPCs with undefined or null discountService
           const npcsWithoutDiscountService = ALL_NPCS.filter(
             (npc) =>
               npc.discountService === null || npc.discountService === undefined
@@ -243,7 +212,6 @@ describe('NPC-Specific Discount Application Property Tests', () => {
               serviceType
             );
 
-            // Should never provide discount
             expect(result.discount).toBe(0);
             expect(result.npcName).toBeNull();
           }

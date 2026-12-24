@@ -36,15 +36,14 @@ export function MissionCompleteNotifier() {
   const game = useGame();
   const t = useT();
   const notificationCtx = useNotificationContext();
-  // Re-render trigger only — game.getCompletableMissions() returns the derived view
+  // Only its identity is used: every MISSIONS_CHANGED brings a new reference
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState(
     /** @type {ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getCompletableMissions']>} */ ([])
   );
   const [currentIndex, setCurrentIndex] = useState(0);
-  // Re-read the completable set once per MISSIONS_CHANGED (a new missions
-  // reference). Done during render rather than in an effect, so the modal
-  // never shows a stale mission for a frame.
+  // The completable set is re-read during render rather than in an effect, so
+  // the modal never shows a stale mission for a frame
   const [seenMissions, setSeenMissions] = useState(
     /** @type {import('@game/state/game-state').MissionState | typeof NOT_SEEN} */ (
       NOT_SEEN

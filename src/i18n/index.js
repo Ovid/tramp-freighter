@@ -181,8 +181,8 @@ export function subscribe(listener) {
  * @param {Record<string, unknown>} [params]
  */
 function format(lang, key, params) {
-  // A test keeps every translation complete, so the English fallback is a safety net;
-  // English itself must have every key
+  // A test keeps every translation complete, so the English fallback is only a
+  // safety net
   const catalog = CATALOGS[lang];
   // Falling back here would cache the English as this language's message
   if (!catalog) throw new Error(`Language not loaded: ${lang}`);

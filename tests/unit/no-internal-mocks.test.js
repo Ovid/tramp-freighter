@@ -16,20 +16,18 @@ export function callText(text, index) {
   return text.slice(index);
 }
 
-// The spread must open the object the factory returns: `=> ({ ...` or, in a
-// block body, `return { ...`. ponytail: any `return {` passes, so a nested
-// function that returns the spread would too; parse the factory if that bites
+// The spread must open the object the factory returns.
+// ponytail: any `return {` passes, so a nested function that returns the
+// spread would too; parse the factory if that bites
 export const spreadsOriginal = (call) =>
   /^vi\.(?:mock|doMock)\(\s*(['"])[^'"]+\1\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>\s*(?:\(\s*\{|\{[\s\S]*\breturn\s*\{)\s*\.\.\.\(\s*await\s+\2\s*\(\s*\)\s*\)/.test(
     call
   );
 
 // Strings are matched first and kept, so a // or /* inside one is not a
-// comment. ponytail: a quote inside a regex literal can still open a false
-// string: a ' or " to the end of its line, a backtick across lines, which can
-// put a later /* outside any string and blank real code. mockProblems flags a
-// blanked mock unless its line looks like a comment; a real tokenizer if that
-// bites
+// comment. ponytail: a quote inside a regex literal can open a false string
+// that blanks real code; mockProblems flags a blanked mock unless its line
+// looks like a comment; a real tokenizer if that bites
 const withoutComments = (text) =>
   text.replace(
     /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -58,7 +56,7 @@ export function mockProblems(text, file) {
   const calls = mockCalls(text);
   const kept = new Set(calls.map((c) => c.index));
   // A mock the stripping dropped is real code unless its own line shows the
-  // comment: a // before it, or a line that opens with /* or *
+  // comment
   for (const { index } of text.matchAll(/\bvi\.(?:mock|doMock)\(/g)) {
     const before = text.slice(text.lastIndexOf('\n', index) + 1, index);
     if (kept.has(index) || before.includes('//') || /^\s*\/?\*/.test(before))
@@ -87,9 +85,8 @@ export function mockProblems(text, file) {
 }
 
 // The fixtures from this file's first top-level describe up to SELF are mock
-// calls on purpose. Blanking only them keeps line numbers and still scans the
-// imports and helpers above them, where a hoisted vi.mock would usually sit.
-// A missing marker throws, so a rename cannot silently blank the whole file
+// calls on purpose; the imports and helpers above them must still be scanned.
+// Throws on a missing marker, so a rename cannot silently blank the whole file.
 function blankFixtures(text) {
   const start = text.indexOf('\ndescribe(');
   const end = text.indexOf('\nconst SELF');
@@ -360,8 +357,7 @@ const scanText = (f) => {
 const scanned = () =>
   Object.fromEntries(testFiles().map((f) => [f, mockProblems(scanText(f), f)]));
 
-// The mock that hid a dropped subscription in 440172a8: it hides exactly the
-// wiring a panel test exists to check
+// Mocking it hides exactly the wiring a panel test exists to check
 const FORBIDDEN = 'src/hooks/useGameEvent.js';
 
 /**

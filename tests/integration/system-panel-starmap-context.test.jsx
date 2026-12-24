@@ -19,7 +19,6 @@ describe('Integration: SystemPanel Starmap Context', () => {
   it('should throw when useStarmap is used outside StarmapProvider', () => {
     const currentSystemId = game.getState().player.currentSystem;
 
-    // Mock console.error to capture the error boundary error
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     expect(() => {
@@ -43,7 +42,6 @@ describe('Integration: SystemPanel Starmap Context', () => {
     const connectedIds = navigationSystem.getConnectedSystems(currentSystemId);
 
     if (connectedIds.length === 0) {
-      // Skip test if no connected systems
       return;
     }
 
@@ -67,11 +65,9 @@ describe('Integration: SystemPanel Starmap Context', () => {
       </GameProvider>
     );
 
-    // Should render without errors
     const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
     expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
-    // Should be able to click connected systems
     const firstConnectedSystem = STAR_DATA.find(
       (s) => s.id === connectedIds[0]
     );
@@ -79,7 +75,6 @@ describe('Integration: SystemPanel Starmap Context', () => {
 
     fireEvent.click(systemButton);
 
-    // Should call selectStarById from context
     expect(mockSelectStarById).toHaveBeenCalledWith(connectedIds[0]);
   });
 
@@ -88,11 +83,9 @@ describe('Integration: SystemPanel Starmap Context', () => {
     const connectedIds = navigationSystem.getConnectedSystems(currentSystemId);
 
     if (connectedIds.length === 0) {
-      // Skip test if no connected systems
       return;
     }
 
-    // Provide empty starmap methods
     const mockStarmapMethods = {
       selectStarById: undefined,
       deselectStar: undefined,
@@ -111,17 +104,14 @@ describe('Integration: SystemPanel Starmap Context', () => {
       </GameProvider>
     );
 
-    // Should render without errors
     const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
     expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
-    // Should handle missing methods gracefully
     const firstConnectedSystem = STAR_DATA.find(
       (s) => s.id === connectedIds[0]
     );
     const systemButton = screen.getByText(starName(firstConnectedSystem.id));
 
-    // Should not throw error when clicking with undefined methods
     expect(() => {
       fireEvent.click(systemButton);
     }).not.toThrow();

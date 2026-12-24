@@ -5,7 +5,6 @@ import { setLocale } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
 
-/** Each station NPC's greeting and its choices are shown in French */
 describe('station NPC dialogue in French', () => {
   const CASES = [
     [

@@ -9,7 +9,7 @@ const BARNARDS_STAR = 4;
 const SIRIUS_A = 7;
 const EPSILON_ERIDANI = 13;
 
-// The game's own star map, unmocked: these answers must not change however
+// The game's own star map: these answers must not depend on how
 // NavigationSystem looks up its wormholes.
 describe('NavigationSystem on the game star map', () => {
   const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);

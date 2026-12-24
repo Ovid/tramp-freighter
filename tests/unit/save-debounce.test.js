@@ -36,10 +36,8 @@ describe('SaveLoadManager debounced save', () => {
 
     manager.markDirty();
 
-    // Should not save immediately
     expect(saveSpy).not.toHaveBeenCalled();
 
-    // Advance past debounce window
     vi.advanceTimersByTime(600);
 
     expect(saveSpy).toHaveBeenCalledTimes(1);
@@ -65,15 +63,13 @@ describe('SaveLoadManager debounced save', () => {
 
     manager.markDirty();
     vi.advanceTimersByTime(300);
-    manager.markDirty(); // Reset timer
+    manager.markDirty();
     vi.advanceTimersByTime(300);
 
-    // Should not have saved yet (timer was reset)
     expect(saveSpy).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(300);
 
-    // Now it should have saved
     expect(saveSpy).toHaveBeenCalledTimes(1);
   });
 

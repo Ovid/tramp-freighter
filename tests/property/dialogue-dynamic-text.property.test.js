@@ -1,6 +1,4 @@
 /**
- * Property-based tests for dynamic dialogue text generation
- *
  * Feature: npc-foundation, Property 14: Dynamic Dialogue Text Generation
  * Validates: Requirements 2.6, 9.3
  */
@@ -26,28 +24,24 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
 
     fc.assert(
       fc.property(arbNPCId, (npcId) => {
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes with function-based text
         const nodesWithFunctionText = Object.entries(dialogueTree).filter(
           ([, node]) => typeof node.text === 'function'
         );
 
         if (nodesWithFunctionText.length === 0) {
-          return true; // Skip if no function-based text
+          return true;
         }
 
-        // Test each node with function-based text
-        // Some nodes vary on context (e.g., systemsVisited) rather than reputation,
-        // so we check that at least one function-text node varies by reputation.
+        // Some nodes vary on context (e.g., systemsVisited) rather than
+        // reputation, so one node that varies is enough
         let anyNodeVariesByRep = false;
 
         for (const [nodeId] of nodesWithFunctionText) {
-          // Test with different reputation values across different tiers
           const testReputations = [
             -75, // Hostile
             -25, // Cold
@@ -61,30 +55,26 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
           const generatedTexts = new Set();
 
           for (const reputation of testReputations) {
-            // Set up NPC state with specific reputation
             const npcState = game.npcManager.ensureNPCState(npcId);
             npcState.rep = reputation;
 
             try {
-              // Show dialogue for this node
               const dialogueResult = showDialogue(npcId, nodeId, game);
 
               if (dialogueResult && typeof dialogueResult.text === 'string') {
                 generatedTexts.add(dialogueResult.text);
               }
             } catch {
-              // Some nodes might not be accessible directly, skip them
+              // Some nodes might not be accessible directly
               continue;
             }
           }
 
-          // Track if this node varies by reputation
           if (generatedTexts.size >= 2) {
             anyNodeVariesByRep = true;
           }
         }
 
-        // At least one function-text node should vary by reputation
         expect(anyNodeVariesByRep).toBe(true);
       }),
       { numRuns: 100 }
@@ -94,46 +84,37 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   it('should generate consistent text for the same reputation value', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes with function-based text
         const nodesWithFunctionText = Object.entries(dialogueTree).filter(
           ([, node]) => typeof node.text === 'function'
         );
 
         if (nodesWithFunctionText.length === 0) {
-          return true; // Skip if no function-based text
+          return true;
         }
 
-        // Test each node with function-based text
         for (const [nodeId] of nodesWithFunctionText) {
           try {
-            // Show dialogue multiple times with same reputation
             const firstResult = showDialogue(npcId, nodeId, game);
             const secondResult = showDialogue(npcId, nodeId, game);
             const thirdResult = showDialogue(npcId, nodeId, game);
 
-            // Text should be consistent across multiple calls
             expect(firstResult.text).toBe(secondResult.text);
             expect(secondResult.text).toBe(thirdResult.text);
           } catch {
-            // Some nodes might not be accessible directly, skip them
             continue;
           }
         }
@@ -147,44 +128,35 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   it('should return valid string text for all reputation values when text is a function', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes with function-based text
         const nodesWithFunctionText = Object.entries(dialogueTree).filter(
           ([, node]) => typeof node.text === 'function'
         );
 
         if (nodesWithFunctionText.length === 0) {
-          return true; // Skip if no function-based text
+          return true;
         }
 
-        // Test each node with function-based text
         for (const [nodeId] of nodesWithFunctionText) {
           try {
-            // Show dialogue for this node
             const dialogueResult = showDialogue(npcId, nodeId, game);
 
-            // Verify text is a valid non-empty string
             expect(typeof dialogueResult.text).toBe('string');
             expect(dialogueResult.text.length).toBeGreaterThan(0);
           } catch {
-            // Some nodes might not be accessible directly, skip them
             continue;
           }
         }
@@ -198,48 +170,39 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   it('should use static text directly when text is a string', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes with static string text
         const nodesWithStaticText = Object.entries(dialogueTree).filter(
           ([, node]) => typeof node.text === 'string'
         );
 
         if (nodesWithStaticText.length === 0) {
-          return true; // Skip if no static text nodes
+          return true;
         }
 
-        // Test each node with static text
         for (const [nodeId, node] of nodesWithStaticText) {
           try {
-            // Skip ask_tip nodes as they have special handling that appends tip content
+            // showDialogue appends the tip to this node's text
             if (nodeId === 'ask_tip') {
               continue;
             }
 
-            // Show dialogue for this node
             const dialogueResult = showDialogue(npcId, nodeId, game);
 
-            // Text should match exactly the static text from the node
             expect(dialogueResult.text).toBe(node.text);
           } catch {
-            // Some nodes might not be accessible directly, skip them
             continue;
           }
         }
@@ -253,35 +216,30 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   it('should handle reputation boundary conditions correctly in function-based text', () => {
     const game = createRealGame();
 
-    // Test specifically with NPCs that have reputation-dependent greeting text
+    // NPCs whose greeting text depends on reputation
     const npcIds = ['chen_barnards', 'cole_sol', 'okonkwo_ross154'];
 
     fc.assert(
       fc.property(fc.constantFrom(...npcIds), (npcId) => {
-        // Test at reputation tier boundaries
+        // Both sides of every tier boundary, and the reputation limits
         const boundaryReputations = [
           -100, -50, -49, -10, -9, 9, 10, 29, 30, 59, 60, 89, 90, 100,
         ];
 
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree || !dialogueTree.greeting) {
-          return true; // Skip if no greeting
+          return true;
         }
 
-        // Test greeting text at each boundary
         for (const reputation of boundaryReputations) {
-          // Set up NPC state with boundary reputation
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
-          // Show greeting dialogue
           const dialogueResult = showDialogue(npcId, 'greeting', game);
 
-          // Verify text is valid
           expect(typeof dialogueResult.text).toBe('string');
           expect(dialogueResult.text.length).toBeGreaterThan(0);
 
-          // Verify reputation tier is correct
           const expectedTier = game.getRepTier(reputation);
           expect(dialogueResult.reputationTier.name).toBe(expectedTier.name);
         }

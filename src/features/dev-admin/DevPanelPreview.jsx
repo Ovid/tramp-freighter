@@ -43,8 +43,8 @@ const noop = () => {};
 /** @typedef {{panelName: string, children: import('react').ReactNode}} BoundaryProps */
 
 /**
- * Lightweight error boundary for individual panel previews.
- * Catches render errors so one broken panel does not crash the entire previewer.
+ * Keeps a panel that throws while rendering from taking the gallery down, and
+ * clears the error when `panelName` changes.
  *
  * @extends {React.Component<BoundaryProps, {hasError: boolean, error: Error|null}>}
  */
@@ -130,18 +130,16 @@ export function DevPanelPreview({ onClose }) {
     const panelConfig = PREVIEW_PANELS[selectedPanel];
 
     // panelPreviewData checks each entry's props against its panel with
-    // @satisfies; the no-op callbacks below complete them
+    // @satisfies; the no-op callbacks complete them
     const Component =
       /** @type {import('react').ComponentType<Record<string, unknown>> | undefined} */ (
         PANEL_COMPONENTS[panelConfig.component]
       );
     if (!Component) return null;
 
-    // Build props with no-op callbacks
     /** @type {Record<string, unknown>} */
     const props = { ...panelConfig.props };
 
-    // Add appropriate no-op callbacks based on panel type
     if (panelConfig.component === 'DangerWarningDialog') {
       props.onProceed = noop;
       props.onCancel = noop;
@@ -162,7 +160,7 @@ export function DevPanelPreview({ onClose }) {
 
   return createPortal(
     // The overlay is the dialog, so other panels' click-outside checks see
-    // aria-modal on its backdrop. Escape (above) matches the backdrop click.
+    // aria-modal on its backdrop; Escape is the keyboard's backdrop click.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <div
       className={styles.devPanelPreviewOverlay}

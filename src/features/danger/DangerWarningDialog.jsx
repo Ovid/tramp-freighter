@@ -76,19 +76,11 @@ const FACTOR_LINES = [
 ];
 
 /**
- * DangerWarningDialog - React component for danger zone warnings
- *
- * Displays danger zone classification, pirate and inspection probabilities,
- * and provides proceed/cancel options for dangerous system jumps.
- *
- * Architecture: danger-system
- * Validates: Requirements 1.3, 12.3
- *
  * @param {Object} props
- * @param {number} props.destinationSystemId - The destination system ID
- * @param {string} props.destinationSystemName - The destination system name
- * @param {() => void} props.onProceed - Callback when player chooses to proceed
- * @param {() => void} props.onCancel - Callback when player chooses to cancel
+ * @param {number} props.destinationSystemId
+ * @param {string} props.destinationSystemName
+ * @param {() => void} props.onProceed
+ * @param {() => void} props.onCancel
  */
 export function DangerWarningDialog({
   destinationSystemId,
@@ -126,7 +118,6 @@ export function DangerWarningDialog({
   useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
-  // Get danger zone classification using Bridge Pattern
   const dangerZone = useDangerZone(destinationSystemId);
 
   const { pirateChance, pirateFactors, inspectionChance } =
@@ -139,10 +130,9 @@ export function DangerWarningDialog({
 
   const zoneColor = getZoneColor(dangerZone);
 
-  // Backdrop blocks the starmap so stars can't be clicked mid-decision.
-  // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
-  // Portalled so DOM order (paint order at a shared z-index) matches the
-  // order focus traps stack in, as NarrativeEventPanel and Modal are.
+  // The backdrop keeps stars from being clicked mid-decision, and is
+  // deliberately not click-to-dismiss. Portalled so that dialogs sharing a
+  // z-index paint in the order their focus traps stack.
   return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
@@ -163,7 +153,6 @@ export function DangerWarningDialog({
         <h2 id="danger-warning-title">{t('danger.warning.title')}</h2>
 
         <div className={styles.warningContent}>
-          {/* Destination Info Section */}
           <div className={`${styles.warningSection} ${styles.destinationInfo}`}>
             <h3>{t('danger.warning.destinationHeading')}</h3>
             <div className={portraitStyles.portraitRow}>
@@ -192,7 +181,6 @@ export function DangerWarningDialog({
             </div>
           </div>
 
-          {/* Risk Assessment Section */}
           <div className={`${styles.warningSection} ${styles.riskAssessment}`}>
             <h3>{t('danger.warning.riskHeading')}</h3>
             <div className={styles.riskGrid}>
@@ -231,7 +219,6 @@ export function DangerWarningDialog({
               </div>
             </div>
 
-            {/* Risk Factors */}
             {pirateFactors.length > 0 && (
               <div className={styles.riskFactors}>
                 <h4>{t('danger.warning.modifiersHeading')}</h4>
@@ -284,7 +271,6 @@ export function DangerWarningDialog({
             </section>
           )}
 
-          {/* Safety Recommendations */}
           {dangerZone !== 'safe' && (
             <div
               className={`${styles.warningSection} ${styles.safetyRecommendations}`}
@@ -346,7 +332,6 @@ export function DangerWarningDialog({
           )}
         </div>
 
-        {/* Action Buttons */}
         <div className={styles.warningActions}>
           <button
             className={`${styles.warningBtn} ${styles.primary}`}
@@ -372,7 +357,7 @@ export function DangerWarningDialog({
 /**
  * The colour a danger zone's name is shown in.
  *
- * @param {string} dangerZone - The danger zone type (safe, contested, dangerous)
+ * @param {string} dangerZone
  * @returns {string}
  */
 function getZoneColor(dangerZone) {
@@ -389,12 +374,10 @@ function getZoneColor(dangerZone) {
 }
 
 /**
- * Get risk level classification for probability display.
- * Converts numeric probabilities to categorical risk levels for better UX.
- * Thresholds are tuned to provide meaningful risk assessment to players.
+ * The CSS class an encounter chance is shown in.
  *
- * @param {number} probability - The probability value (0-1 range)
- * @returns {string} Risk level class name for CSS styling
+ * @param {number} probability - 0 to 1
+ * @returns {string}
  */
 function getRiskLevel(probability) {
   const { HIGH, MODERATE, LOW } = DANGER_CONFIG.RISK_LEVEL_THRESHOLDS;

@@ -39,8 +39,8 @@ export function AchievementsList() {
         const categoryAchievements = progress
           .filter((a) => a.category === category)
           .sort((a, b) => a.tier - b.tier);
-        // Tier 0 means nothing unlocked yet; the CSS greys the badge out
         const categoryKey = CATEGORY_KEYS[category];
+        // 0 means nothing unlocked yet
         const topTier = Math.max(
           0,
           ...categoryAchievements.filter((a) => a.unlocked).map((a) => a.tier)

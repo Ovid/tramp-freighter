@@ -12,11 +12,11 @@ import {
 } from '@game/render-config.js';
 
 /**
- * OrbitControls still fires `click` after a drag. Comparing the click
- * position with the pointerdown position tells a drag from a click.
- * `down.pointerType` comes from pointerdown; Safari's click has none.
+ * Returns whether the pointer moved too far between press and release to be a
+ * click, since OrbitControls still fires `click` after a drag.
  *
- * @param {{x: number, y: number, pointerType?: string}|null|undefined} down
+ * @param {{x: number, y: number, pointerType?: string}|null|undefined} down -
+ *   From pointerdown, whose `pointerType` counts: Safari's click has none
  * @param {{x: number, y: number}} up
  * @returns {boolean}
  */
@@ -43,10 +43,11 @@ export function minPickRadiusFor(pointerType) {
 const DEG_TO_RAD = THREE.MathUtils.DEG2RAD;
 
 /**
- * Rotation for one frame. Frame time is capped so rotation stays smooth.
+ * Returns one frame's rotation in radians. Frame time is capped, so a slow
+ * frame doesn't make the map lurch.
  * @param {number} speedDegPerSec
  * @param {number} dtSec
- * @returns {number} Radians
+ * @returns {number}
  */
 export function rotationAngle(speedDegPerSec, dtSec) {
   const dt = Math.min(Math.max(dtSec, 0), STARMAP_CONFIG.MAX_FRAME_DT_SEC);
@@ -54,7 +55,8 @@ export function rotationAngle(speedDegPerSec, dtSec) {
 }
 
 /**
- * null/undefined means "player never chose": default, or 0 for reduced motion.
+ * Returns the player's preference; null/undefined means they never chose, and
+ * gives the default, or 0 for reduced motion.
  * @param {number|null|undefined} preference
  * @param {boolean} reducedMotion
  * @returns {number}
@@ -65,8 +67,8 @@ export function resolveAutoRotationSpeed(preference, reducedMotion) {
 }
 
 /**
- * A sizeAttenuation:false sprite's scale is a fraction of viewport height,
- * so a fixed pixel size needs the viewport height and field of view.
+ * Returns the scale that draws a sizeAttenuation:false sprite `px` CSS pixels
+ * high: such a sprite's scale is a fraction of the viewport's height.
  * @param {number} px
  * @param {number} fovDeg
  * @param {number} viewportHeightPx
@@ -121,12 +123,12 @@ function crowdsKept(b) {
 }
 
 /**
- * Fixed-size labels can't all fit in a dense view, so a label is hidden
- * when it overlaps one already shown, and returns only once it is clear by
+ * Sets `visible` on each box so that no two shown labels overlap, and sorts
+ * `boxes` in place. A hidden label returns only once it is clear by
  * LABEL_RETURN_GAP_PX. Pinned labels claim space first, in rank order, then
  * those of stars the player can reach (or Proxima would hide Alpha Centauri),
- * then nearer ones, with a head start for those already shown. `visible` is written on each box. Sorts `boxes` in place.
- * ponytail: O(n²) overlap scan; fine for ~100 labels, use a grid if that grows.
+ * then nearer ones, with a head start for those already shown.
+ * ponytail: O(n^2) overlap scan; fine for ~100 labels, use a grid if that grows.
  *
  * @param {LabelRect[]} boxes
  */
@@ -144,17 +146,18 @@ const _view = new THREE.Vector3();
 const _ndc = new THREE.Vector3();
 
 /**
- * Screen-space star picking. A star is hit within max(minRadiusPx, its
- * apparent radius); the closest hit on screen wins, so a big near star
- * can't block a distant one beside it. But a reachable star within
- * minRadiusPx beats any unreachable one, as its label does (declutterLabels).
+ * Returns the star at a point on the canvas, or null. A star is hit within
+ * max(minRadiusPx, its apparent radius); the closest hit on screen wins, so a
+ * big near star can't block a distant one beside it. But a reachable star
+ * within minRadiusPx beats any unreachable one, as its label does
+ * (declutterLabels).
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
  *
  * @template {{data: {r: number}, position: THREE.Vector3, sprite: THREE.Sprite}} S
  * @param {{x: number, y: number, width: number, height: number,
  *   camera: THREE.PerspectiveCamera, stars: S[], minRadiusPx?: number}} args
- * @returns {S|null} The star hit, or null
+ * @returns {S|null}
  */
 export function pickStar({
   x,

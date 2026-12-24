@@ -25,12 +25,10 @@ import { laneTint } from './region-tint.js';
 const wormholeConnections = [];
 
 /**
- * Determine connection color state based on fuel availability
- * Pure function for testability
- *
- * @param {number} currentFuel - Current fuel in units
- * @param {number} fuelCost - Fuel cost for the jump
- * @returns {'insufficient'|'warning'|'sufficient'} Color state
+ * @param {number} currentFuel
+ * @param {number} fuelCost
+ * @returns {'insufficient'|'warning'|'sufficient'} 'warning' when the jump would
+ *   leave FUEL_WARNING_REMAINING or less
  * @internal
  */
 export function determineConnectionColor(currentFuel, fuelCost) {
@@ -43,11 +41,13 @@ export function determineConnectionColor(currentFuel, fuelCost) {
 }
 
 /**
- * Create wormhole connection lines with dynamic fuel-based coloring
- * @param {THREE.Scene} scene - The scene to add lines to
- * @param {import('@game/state/game-state').Wormhole[]} connections - Array of wormhole connections
- * @param {import('./stars.js').StarObject[]} starObjects - Array of star objects
- * @returns {WormholeConnection[]} Array of wormhole connection data
+ * Returns the lanes between reachable stars, already in the scene. A malformed
+ * connection, or one naming an unknown star, is skipped with a warning.
+ * @param {THREE.Scene} scene
+ * @param {import('@game/state/game-state').Wormhole[]} connections
+ * @param {import('./stars.js').StarObject[]} starObjects
+ * @returns {WormholeConnection[]} The live array updateConnectionColors
+ *   recolours, which the next call empties
  */
 export function createWormholeLines(scene, connections, starObjects) {
   // Each star map mount builds a new scene; entries from an earlier one point
@@ -89,9 +89,7 @@ export function createWormholeLines(scene, connections, starObjects) {
       return;
     }
 
-    // Only create visual lines for reachable connections
     if (star1.data.r === 1 && star2.data.r === 1) {
-      // Create individual line geometry for each connection
       const positions = new Float32Array([
         star1.position.x,
         star1.position.y,
@@ -117,7 +115,6 @@ export function createWormholeLines(scene, connections, starObjects) {
       const line = new THREE.LineSegments(geometry, material);
       scene.add(line);
 
-      // Store connection data for fuel-based coloring
       wormholeConnections.push({
         systemId1: id1,
         systemId2: id2,
@@ -155,18 +152,12 @@ function regionLaneStyle(conn) {
 }
 
 /**
- * Update wormhole connection colors based on current fuel availability
+ * Colours the lanes from the current star by whether the ship could make the
+ * jump, and the rest in the default or region colour. The verdict is the game's
+ * own jump preview, so engine wear, quirks, upgrades, and damage count exactly
+ * as they will in the jump.
  *
- * Color coding provides visual feedback for jump feasibility:
- * - Green: sufficient fuel with comfortable margin
- * - Yellow: 20 fuel or less remaining after the jump (player should refuel soon)
- * - Red: the game would refuse the jump (not enough fuel, or a critically
- *   damaged ship)
- *
- * Colours come from the game's own jump preview, so engine wear, quirks,
- * upgrades and damage colour the line exactly as the jump will be judged.
- *
- * @param {Pick<import('@game/state/game-coordinator.js').GameCoordinator, 'previewJump'|'getCurrentSystem'|'getShip'>|null|undefined} game - The game coordinator
+ * @param {Pick<import('@game/state/game-coordinator.js').GameCoordinator, 'previewJump'|'getCurrentSystem'|'getShip'>|null|undefined} game
  * @param {boolean} [regionsView] - Tint the lanes away from the current star by region
  */
 export function updateConnectionColors(game, regionsView = false) {
@@ -193,9 +184,9 @@ export function updateConnectionColors(game, regionsView = false) {
     const otherId =
       conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
     const { fuelCost, valid, code } = game.previewJump(otherId);
-    // An open encounter blocks every jump only until it closes, and closing
-    // it doesn't recolour the lanes; previewJump sets this code only on a
-    // jump that is otherwise valid
+    // An open encounter blocks every jump only until it closes, and closing it
+    // doesn't recolour the lanes. previewJump sets this code only on a jump
+    // that is otherwise valid
     const colorState =
       valid || code === 'encounter_open'
         ? determineConnectionColor(currentFuel, fuelCost)

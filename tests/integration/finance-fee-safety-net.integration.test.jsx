@@ -10,7 +10,7 @@ import { createRealGame } from '../test-utils.js';
 const credits = (g) => g.getState().player.credits;
 const debt = (g) => g.getState().player.debt;
 
-// Reads "Pay ₡5,000 (+₡500 fee)" or "Pay All (₡10,000 +₡1,000 fee)" as numbers.
+// Reads a payment button's amount and fee, in either label form, as numbers.
 const parseLabel = (text) => {
   // The separator follows the locale: ',', '.' or a space (ADR 0009)
   const nums = [...text.matchAll(/₡(\d{1,3}(?:[.,\s]\d{3})*)/g)].map((m) =>

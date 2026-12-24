@@ -46,7 +46,6 @@ describe('dock_generic_rumor', () => {
   });
 
   it('should generate vague text when active events are only at unreachable systems', () => {
-    // No systems reachable
     const wormholes = [];
 
     const state = {

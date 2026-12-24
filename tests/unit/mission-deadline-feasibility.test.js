@@ -19,7 +19,6 @@ function jumpTime(dist) {
 describe('Mission deadline feasibility (production data)', () => {
   const starById = new Map(STAR_DATA.map((s) => [s.id, s]));
 
-  // Build adjacency for independent path reconstruction
   const adj = new Map();
   for (const s of STAR_DATA) adj.set(s.id, []);
   for (const [a, b] of WORMHOLE_DATA) {
@@ -27,7 +26,7 @@ describe('Mission deadline feasibility (production data)', () => {
     adj.get(b).push(a);
   }
 
-  // Independent BFS to compute travel days (verifies wormhole-graph calculation)
+  // Computed apart from wormhole-graph, so it can catch an error there
   function computeTravelDays(fromId, toId) {
     if (fromId === toId) return 0;
     const visited = new Map();

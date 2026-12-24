@@ -1,8 +1,3 @@
-/**
- * Unit Tests for Save/Load System
- * Feature: tramp-freighter-core-loop
- */
-
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
@@ -20,11 +15,7 @@ describe('Save/Load System', () => {
     localStorage.clear();
   });
 
-  /**
-   * Unit test: Multiple cargo stacks with different prices should be preserved separately
-   */
   it('should preserve multiple cargo stacks with different prices', () => {
-    // Create state with multiple stacks of the same good at different prices
     const multiStackState = {
       player: { credits: 1000, debt: 5000, currentSystem: 0, daysElapsed: 10 },
       ship: {
@@ -46,10 +37,8 @@ describe('Save/Load System', () => {
 
     const savedData = JSON.parse(localStorage.getItem('trampFreighterSave'));
 
-    // Verify all stacks are preserved
     expect(savedData.ship.cargo).toHaveLength(3);
 
-    // Verify each stack exists with correct price (order-independent)
     for (const originalStack of multiStackState.ship.cargo) {
       const matchingStack = savedData.ship.cargo.find(
         (s) =>
@@ -61,9 +50,6 @@ describe('Save/Load System', () => {
     }
   });
 
-  /**
-   * Unit test: Edge case values (empty state) should be preserved
-   */
   it('should handle edge case values (empty state)', () => {
     const edgeCaseState = {
       player: { credits: 0, debt: 0, currentSystem: 0, daysElapsed: 0 },
@@ -86,9 +72,6 @@ describe('Save/Load System', () => {
     expect(savedData.world.visitedSystems).toEqual([0]);
   });
 
-  /**
-   * Unit test: Maximum values should be preserved
-   */
   it('should handle maximum values', () => {
     const maxValueState = {
       player: {

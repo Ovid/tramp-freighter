@@ -8,9 +8,9 @@ import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { createTestGame } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
-// useGameEvent stores the payload with setState, and React skips the update
-// when the new value is Object.is-equal to the old one. A slice mutated in
-// place and emitted by reference would never re-render its subscribers.
+// React skips a setState whose value is Object.is-equal to the old one, so a
+// slice mutated in place and emitted by reference would never re-render its
+// subscribers.
 describe('useGameEvent sees each in-place slice change', () => {
   let game;
 

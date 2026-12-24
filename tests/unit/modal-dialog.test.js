@@ -7,7 +7,6 @@ describe('Modal Dialog', () => {
   let showModal;
 
   beforeEach(() => {
-    // Create a fresh DOM for each test
     dom = new JSDOM(
       `
             <!DOCTYPE html>
@@ -33,7 +32,6 @@ describe('Modal Dialog', () => {
     document = dom.window.document;
     global.document = document;
 
-    // Define showModal function
     showModal = function (message) {
       return new Promise((resolve) => {
         const modalOverlay = document.getElementById('modal-overlay');
@@ -91,7 +89,6 @@ describe('Modal Dialog', () => {
     expect(modalOverlay.classList).not.toContain('hidden');
     expect(modalMessage.textContent).toBe(message);
 
-    // Click cancel to resolve
     document.getElementById('modal-cancel').click();
     const result = await modalPromise;
     expect(result).toBe(false);

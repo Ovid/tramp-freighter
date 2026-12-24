@@ -17,7 +17,7 @@
  * @property {Record<SampleDay, Spread>} debt
  * @property {string[]} stalls - Seeds that stalled
  * @property {{ total: number, median: number|null }} coleDraws
- * @property {string[]} outliers - Seeds outside p10–p90 on payoff day or net worth at 150
+ * @property {string[]} outliers - Seeds outside p10-p90 on payoff day or net worth at 150
  */
 /** @typedef {Record<string, BotSummary>} Summary */
 
@@ -52,7 +52,7 @@ const present = (values) =>
 /**
  * @param {CareerResult[]} runs
  * @param {(run: CareerResult) => number|null} read
- * @returns {string[]} Seeds whose value lies outside p10–p90
+ * @returns {string[]} Seeds whose value lies outside p10-p90
  */
 function outside(runs, read) {
   const { p10, p90 } = spread(present(runs.map(read)));

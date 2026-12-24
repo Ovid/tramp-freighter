@@ -34,30 +34,24 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): number} getShipHull
  * @property {function(): number} getShipEngine
  * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
- *   Returns: state.npcs (read-only, for quest stage requirement checks)
  * @property {function(): number|undefined} getDebt
- *   Returns: state.player.debt
  * @property {() => Record<string, boolean>|undefined} getNarrativeFlags
  *   Returns: state.world.narrativeEvents.flags
  * @property {function(): boolean} isVictory
- *   Returns: whether the Pavonis Run has been won (state.meta.victory)
+ *   Whether the Pavonis Run has been won
  *
  * @property {function(number): void} updateCredits
- *   Sets player credits to exact value
  * @property {function(string, number, string): void} modifyRepRaw
- *   Modifies NPC reputation (bypasses trust modifier)
+ *   Bypasses the trust modifier
  * @property {function(number, string): number} modifyKarma
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(number): void} setShipEngine
- *   Sets ship engine condition to exact value (for engine restore rewards)
  * @property {function(string): void} addShipUpgrade
- *   Adds upgrade to ship if not already present
+ *   Does nothing if the ship already has it
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
- *   Increments a stats key by delta
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
- *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -67,8 +61,8 @@ import { BaseManager } from './base-manager.js';
 
 /**
  * Events that change what getTanakaMissionDisplay reads: the quest stage and
- * the ship, debt, credit and trust requirements of the next stage. A new
- * read there needs its event here, or the HUD line goes stale.
+ * the next stage's requirements. A new read there needs its event here, or
+ * the HUD line goes stale.
  */
 export const TANAKA_MISSION_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.QUEST_CHANGED,
@@ -94,7 +88,8 @@ function stageRequirement(value, key) {
 }
 
 /**
- * HUD text for each requirement key, given the blocked stage's requirements.
+ * Returns the HUD text for a requirement key, given the blocked stage's
+ * requirements.
  * @type {Record<TanakaRequirementKey, (reqs: StageRequirements) => string>}
  */
 const TANAKA_REQUIREMENT_PROGRESS = {
@@ -123,8 +118,8 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * Subscribe to the events this manager reacts to. Called by the coordinator
-   * once every manager exists, so no capability runs during construction.
+   * Subscribes to game events. Call once every manager exists, so that no
+   * capability runs during construction.
    */
   start() {
     this.capabilities.subscribe(EVENT_NAMES.JUMP_COMPLETED, () =>
@@ -152,11 +147,9 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * Returns the quest's record, or an unstored stage-0 record when it has
-   * none; null for an unregistered quest. Writes nothing.
-   *
-   * The stage-0 record is read-only: a write to it would be lost without a
-   * sound, so it throws instead. Write through ensureQuestState.
+   * Returns the quest's record, or an unstored stage-0 record when it has none;
+   * null for an unregistered quest. The unstored record throws on a write,
+   * which would otherwise be lost: write through ensureQuestState.
    *
    * @param {string} questId
    * @returns {import('@game/state/game-state').QuestState|null}
@@ -171,7 +164,7 @@ export class QuestManager extends BaseManager {
 
   /**
    * Returns the quest's stored record, creating a stage-0 one if it has none;
-   * null for an unregistered quest. For callers about to write to it.
+   * null for an unregistered quest.
    *
    * @param {string} questId
    * @returns {import('@game/state/game-state').QuestState|null}
@@ -329,10 +322,10 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * The advanceQuest gate: the current stage's rewards are claimed, which
-   * needs its objectives met, and the next stage's requirements are met.
-   * At stage 0 there is nothing to claim, and hasClaimedStageRewards is true.
-   * A completedDay, which only old saves carry, closes the quest.
+   * Returns whether advanceQuest would succeed: the current stage's rewards are
+   * claimed and the next stage's requirements are met. Stage 0 has nothing to
+   * claim, so it counts as claimed. A completedDay, which only old saves carry,
+   * closes the quest.
    *
    * @param {string} questId
    */
@@ -345,9 +338,9 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * Returns the requirement keys that block `stage`, in the order the quest giver raises them: the first
-   * is the one to fix next. Empty when nothing blocks it or the stage is
-   * unknown.
+   * Returns the requirement keys that block `stage`, in the order the quest
+   * giver raises them: the first is the one to fix next. Empty when nothing
+   * blocks it or the stage is unknown.
    *
    * @param {string} questId
    * @param {number} stage
@@ -398,7 +391,7 @@ export class QuestManager extends BaseManager {
     if (!stageDef?.objectives) return true;
 
     for (const [key, target] of Object.entries(stageDef.objectives)) {
-      // Number() is the conversion < applied before typing
+      // Number() because QuestData types a counter as possibly a list of stations
       if (Number(questState.data[key] || 0) < target) return false;
     }
     return true;
@@ -421,9 +414,8 @@ export class QuestManager extends BaseManager {
     return this.findSupplyGood() !== null;
   }
 
-  // The first Tanaka supply good the hold has enough of, or null. Both the
-  // eligibility check and the donation use it, so they always agree. Mission
-  // cargo isn't the player's to give, so it doesn't count.
+  // The first Tanaka supply good the hold has enough of, or null. Mission cargo
+  // isn't the player's to give, so it doesn't count.
   findSupplyGood() {
     const cargo = this.capabilities.getShipCargo();
     return (
@@ -479,8 +471,8 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * The Tanaka quest's HUD line: the stage title and the player's next step,
-   * or null when the quest is not on the HUD. Callers re-read it on
+   * Returns the Tanaka quest's HUD line, the stage title and the player's next
+   * step, or null when the quest is not on the HUD. Re-read it on
    * TANAKA_MISSION_DISPLAY_EVENTS.
    * @returns {{ title: string, progress: string|null, stage: number }|null}
    */
@@ -492,8 +484,8 @@ export class QuestManager extends BaseManager {
       (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
     );
 
-    // The quest stops taking a job slot once Stage 5 is claimed, but the
-    // player still has to go back to Tanaka to start the run.
+    // Claiming the last stage frees the quest's job slot, but the player still
+    // has to go back to Tanaka to start the run
     if (
       (questState.data._rewardsClaimedStage || 0) >=
         ENDGAME_CONFIG.VICTORY_STAGE - 1 &&
@@ -517,9 +509,8 @@ export class QuestManager extends BaseManager {
       ? questStageName('tanaka', stageDef.stage)
       : t('game.quest.tanaka.stageUnknown');
 
-    // Once a stage's objectives are met, the next step is Tanaka: to claim
-    // the reward, or to hear what she needs next. After the claim, a blocked
-    // next stage names what she would ask for, since visiting her won't help.
+    // With the objectives met the next step is a visit to Tanaka, except after
+    // the claim, when a visit won't help until the next stage's blocker is fixed
     let progress = null;
     if (this.checkObjectivesComplete('tanaka')) {
       const nextStage = questState.stage + 1;
@@ -593,7 +584,6 @@ export class QuestManager extends BaseManager {
     const tanakaState = this.ensureQuestState('tanaka');
     if (!tanakaState || tanakaState.stage !== 2) return;
 
-    // A DOCKED payload without a system can't match a station anyway
     if (systemId === undefined) return;
     const starData = this.capabilities.starData;
     const system = starData.find((s) => s.id === systemId);

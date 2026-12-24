@@ -63,7 +63,8 @@ describe('docked screen and its map: nothing covers anything', () => {
     ).toMatch(/z-index:\s*var\(--z-hud-collapsed\)/);
   });
 
-  // Open settings raise the buttons, by a rule that beats the one above
+  // Open settings raise the buttons, by a rule that beats the plain
+  // .over-station one
   it('and stay under it with the settings menu open', () => {
     expect(
       rule(

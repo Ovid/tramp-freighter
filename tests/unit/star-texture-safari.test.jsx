@@ -5,16 +5,9 @@ import {
 } from '../../src/game/render-config.js';
 
 /**
- * Safari WebGL premultiplied alpha compatibility test.
- *
- * Canvas 2D stores pixel data in premultiplied alpha format. When used with
- * THREE.AdditiveBlending (which applies SRC_ALPHA internally), alpha < 1.0
- * causes double-alpha multiplication: the glow fades faster than intended,
- * making the center pixel (alpha=1.0) appear as a visible bright dot.
- *
- * Chrome compensates internally; Safari does not.
- *
- * Fix: encode glow brightness in RGB channels with alpha=1.0 everywhere.
+ * Safari multiplies alpha twice when a canvas texture is drawn with
+ * THREE.AdditiveBlending, so any stop with alpha under 1.0 fades too fast and
+ * leaves a bright dot; the glow must live in the RGB channels.
  */
 describe('Star glow texture Safari compatibility', () => {
   let capturedStops;
@@ -24,7 +17,6 @@ describe('Star glow texture Safari compatibility', () => {
     capturedStops = [];
     originalGetContext = HTMLCanvasElement.prototype.getContext;
 
-    // Override the global canvas mock to capture gradient color stops
     HTMLCanvasElement.prototype.getContext = function (type) {
       if (type === '2d') {
         return {
@@ -78,7 +70,6 @@ describe('Star glow texture Safari compatibility', () => {
 
     expect(capturedStops.length).toBeGreaterThan(0);
 
-    // Parse each rgba color stop and verify alpha is 1.0
     for (const stop of capturedStops) {
       const match = stop.color.match(
         /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/

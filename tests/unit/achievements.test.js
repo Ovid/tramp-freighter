@@ -54,7 +54,6 @@ describe('Achievement Constants', () => {
   it('should define karma label thresholds', () => {
     expect(ACHIEVEMENTS_CONFIG.KARMA_LABELS).toBeDefined();
     expect(ACHIEVEMENTS_CONFIG.KARMA_LABELS.length).toBeGreaterThan(0);
-    // Labels should be sorted by threshold descending
     for (let i = 0; i < ACHIEVEMENTS_CONFIG.KARMA_LABELS.length - 1; i++) {
       expect(ACHIEVEMENTS_CONFIG.KARMA_LABELS[i].min).toBeGreaterThan(
         ACHIEVEMENTS_CONFIG.KARMA_LABELS[i + 1].min
@@ -65,7 +64,6 @@ describe('Achievement Constants', () => {
   it('should define faction standing labels', () => {
     expect(ACHIEVEMENTS_CONFIG.FACTION_LABELS).toBeDefined();
     expect(ACHIEVEMENTS_CONFIG.FACTION_LABELS.length).toBeGreaterThan(0);
-    // Labels should be sorted by threshold descending
     for (let i = 0; i < ACHIEVEMENTS_CONFIG.FACTION_LABELS.length - 1; i++) {
       expect(ACHIEVEMENTS_CONFIG.FACTION_LABELS[i].min).toBeGreaterThan(
         ACHIEVEMENTS_CONFIG.FACTION_LABELS[i + 1].min
@@ -146,7 +144,7 @@ describe('Achievement Target Validation', () => {
       }
     }
 
-    // 47 reachable via wormholes + 1 Delta Pavonis (endgame quest)
+    // The extra system is Delta Pavonis, reached only by the endgame quest
     expect(ACHIEVEMENTS_CONFIG.THRESHOLDS.EXPLORATION_TIER_4).toBe(
       reachable.size + 1
     );
@@ -287,11 +285,8 @@ describe('Achievement Event Integration', () => {
     const unlocked = [];
     manager.subscribe('achievementUnlocked', (data) => unlocked.push(data));
 
-    // Simulate enough jumps to trigger tier 1
     manager.state.stats.jumpsCompleted = 9;
-    // The next jump should trigger the check
     manager.state.world.visitedSystems = [0];
-    // Find a connected system to jump to
     const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
     const connected = nav.getConnectedSystems(0);
     manager.navigationManager.updateLocation(connected[0]);
@@ -348,7 +343,6 @@ describe('Save Compatibility', () => {
   it('leaves already-qualified achievements for checkAchievements after restoreState', () => {
     const manager = createRealGame();
 
-    // Build a save with stats that meet thresholds but no unlocked achievements
     const saveState = JSON.parse(JSON.stringify(manager.state));
     saveState.stats.jumpsCompleted = 10;
     saveState.achievements = {};

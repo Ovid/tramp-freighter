@@ -43,7 +43,6 @@ describe('DangerManager coverage', () => {
     });
 
     it('returns contested as default for unlisted system', () => {
-      // Use a system ID that exists in star data but is not explicitly listed
       const allSafe = DANGER_CONFIG.ZONES.safe.systems;
       const allContested = DANGER_CONFIG.ZONES.contested.systems;
       const starData = gsm.starData || [];
@@ -200,7 +199,6 @@ describe('DangerManager coverage', () => {
 
     it('does nothing when dangerFlags is missing', () => {
       gsm.state.world.dangerFlags = null;
-      // Should not throw
       gsm.dangerManager.incrementDangerFlag('piratesFought');
     });
   });
@@ -418,7 +416,6 @@ describe('DangerManager coverage', () => {
         },
       ];
       gsm.dangerManager.removeRestrictedCargo();
-      // Contraband should be removed
       const hasContraband = gsm.state.ship.cargo.some(
         (c) => c.good === 'unmarked_crates'
       );

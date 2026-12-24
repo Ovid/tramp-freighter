@@ -1,11 +1,3 @@
-/**
- * Unit tests for InspectionPanel utility functions
- *
- * Tests isGoodRestrictedInZone and calculateInspectionAnalysis to ensure
- * illegal mission cargo is properly detected, matching backend behavior
- * in DangerManager.countRestrictedGoods().
- */
-
 import { describe, it, expect } from 'vitest';
 import {
   calculateInspectionAnalysis,
@@ -17,18 +9,16 @@ import {
 } from '@game/utils/restricted-goods.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 
-// The old UI helper's signature, mapped onto the shared game rules
+// Adapts the shared game rules to one call for any cargo item
 const isGoodRestrictedInZone = (good, zone, systemId, item) =>
   item
     ? isRestrictedStack({ ...item, good }, zone, systemId)
     : isRestrictedGood(good, zone, systemId);
 
-// Danger zones are now passed in from DangerManager, not computed internally
-
 describe('isGoodRestrictedInZone', () => {
   describe('zone-based restrictions (existing behavior)', () => {
     it('flags goods restricted in their zone', () => {
-      // 'electronics' is restricted in 'safe' zone per ZONE_RESTRICTIONS
+      // Electronics are in ZONE_RESTRICTIONS for the safe zone
       const item = { good: 'electronics', qty: 5 };
       expect(isGoodRestrictedInZone('electronics', 'safe', 5, item)).toBe(true);
     });
@@ -39,7 +29,7 @@ describe('isGoodRestrictedInZone', () => {
     });
 
     it('flags core system restricted goods at Sol (systemId 0)', () => {
-      // 'parts' is in CORE_SYSTEM_RESTRICTED
+      // Parts are in CORE_SYSTEM_RESTRICTED
       const item = { good: 'parts', qty: 3 };
       expect(isGoodRestrictedInZone('parts', 'safe', 0, item)).toBe(true);
     });
@@ -73,10 +63,9 @@ describe('isGoodRestrictedInZone', () => {
     });
 
     it('does not flag illegal good types without a missionId', () => {
-      // Illegal mission cargo types without missionId are treated as normal cargo
       for (const illegalGood of MISSION_CARGO_TYPES.illegal) {
         const item = { good: illegalGood, qty: 1 };
-        // These goods are not in any zone restriction list, so should be false
+        // No zone restriction lists these goods
         expect(isGoodRestrictedInZone(illegalGood, 'safe', 5, item)).toBe(
           false
         );

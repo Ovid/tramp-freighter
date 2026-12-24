@@ -18,7 +18,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // A success message a panel keeps on screen is drawn from its key, so it
-// follows a language switch, as a refusal does.
+// follows a language switch.
 
 const fr = translatorFor('fr');
 const frCredits = (amount) => fr('common.credits', { amount });

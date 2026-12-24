@@ -31,11 +31,11 @@ function spreadPoints(count) {
 const byText = (a, b) => (a < b ? -1 : Number(a > b));
 
 /**
- * Spreads the files evenly over the sphere, each region in a patch of its
- * own. The files' order makes no difference.
+ * Returns each file's place by path, spread evenly over the sphere with every
+ * region in a patch of its own. The files' order makes no difference.
  *
  * @param {Array<Pick<CodeFile, 'path' | 'region'>>} files
- * @returns {Map<string, THREE.Vector3>} Path to position
+ * @returns {Map<string, THREE.Vector3>}
  */
 export function layoutSphere(files) {
   /** @type {Map<string, string[]>} */

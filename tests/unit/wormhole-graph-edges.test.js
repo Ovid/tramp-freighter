@@ -10,16 +10,6 @@ const { getShortestPath, getReachableSystems } = getWormholeGraph(
   WORMHOLE_DATA
 );
 
-/**
- * Edge-case tests for wormhole-graph.js using REAL star and wormhole data.
- *
- * These tests exercise uncovered branches in getShortestPath and
- * getReachableSystems against the production star graph.
- *
- * Real data references:
- *   Sol = 0, Alpha Centauri A = 1 (connected by wormhole [0,1])
- *   Sol direct neighbors: 1, 4, 7, 9, 11, 12, 16, 19
- */
 describe('Wormhole Graph Edge Cases (real data)', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -45,8 +35,6 @@ describe('Wormhole Graph Edge Cases (real data)', () => {
     });
 
     it('returns correct hops and path for a multi-hop route', () => {
-      // Sol(0) -> Alpha Centauri A(1) -> system 13 is 2 hops
-      // Wormhole [0,1] and [1,13] exist in real data
       const result = getShortestPath(0, 13);
 
       expect(result).not.toBeNull();
@@ -60,11 +48,9 @@ describe('Wormhole Graph Edge Cases (real data)', () => {
       const first = getShortestPath(0, 1);
       const originalPath = [...first.path];
 
-      // Mutate the returned path
       first.path.push(999);
       first.path[0] = -1;
 
-      // Fetch again — should be unaffected
       const second = getShortestPath(0, 1);
 
       expect(second.path).toEqual(originalPath);
@@ -93,7 +79,6 @@ describe('Wormhole Graph Edge Cases (real data)', () => {
     it('returns only direct neighbors for maxHops=1', () => {
       const result = getReachableSystems(0, 1);
 
-      // Sol has 8 direct neighbors: 1, 4, 7, 9, 11, 12, 16, 19
       expect(result.length).toBe(8);
       result.forEach((entry) => {
         expect(entry.hopCount).toBe(1);

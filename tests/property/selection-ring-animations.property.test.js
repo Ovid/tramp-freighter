@@ -56,7 +56,6 @@ describe('Selection Ring Animations - Property Tests', () => {
 
           const scale = star.selectionRing.scale.x;
 
-          // Scale stays within the base size ± the pulse amplitude
           expect(scale).toBeGreaterThanOrEqual(RING_MIN - 1e-12);
           expect(scale).toBeLessThanOrEqual(RING_MAX + 1e-12);
         })
@@ -84,7 +83,6 @@ describe('Selection Ring Animations - Property Tests', () => {
         fc.property(fc.double({ min: 0, max: 100, noNaN: true }), (time) => {
           selectStar(star, scene, camera);
 
-          // Calculate period based on pulse speed
           const period = (2 * Math.PI) / VISUAL_CONFIG.selectionRingPulseSpeed;
 
           updateSelectionRingAnimations(time, false, UNITS_PER_PX);
@@ -93,7 +91,6 @@ describe('Selection Ring Animations - Property Tests', () => {
           updateSelectionRingAnimations(time + period, false, UNITS_PER_PX);
           const scale2 = star.selectionRing.scale.x;
 
-          // Should be approximately equal (within floating point precision)
           expect(Math.abs(scale1 - scale2)).toBeLessThan(0.001);
         })
       );
@@ -109,7 +106,6 @@ describe('Selection Ring Animations - Property Tests', () => {
 
           const opacity = star.selectionRing.material.opacity;
 
-          // Opacity should be between 0.5 and 1.0 (0.75 ± 0.25)
           expect(opacity).toBeGreaterThanOrEqual(0.5);
           expect(opacity).toBeLessThanOrEqual(1.0);
         })
@@ -134,9 +130,9 @@ describe('Selection Ring Animations - Property Tests', () => {
   });
 
   describe('Selection Ring Rotation Animation', () => {
-    // material.rotation is a float32 shader uniform; the caller passes
-    // Date.now()/1000 (~1.8e9), and sin/cos of an unwrapped angle that large
-    // made the reticle and current-system marker vanish on the GPU
+    // material.rotation is a float32 uniform, so an unwrapped angle from
+    // wall-clock seconds makes the reticle and current-system marker vanish
+    // on the GPU
     it('should keep ring and marker rotation within [0, 2π) for wall-clock times', () => {
       fc.assert(
         fc.property(fc.double({ min: 0, max: 4e9, noNaN: true }), (time) => {
@@ -185,14 +181,13 @@ describe('Selection Ring Animations - Property Tests', () => {
             updateSelectionRingAnimations(time + delta, false, UNITS_PER_PX);
             const rotation2 = star.selectionRing.material.rotation;
 
-            // Rotation wraps at 2π, so compare angles modulo a full turn
+            // Rotation wraps at 2*pi, so compare angles modulo a full turn
             const TWO_PI = 2 * Math.PI;
             const turned =
               (((rotation2 - rotation1) % TWO_PI) + TWO_PI) % TWO_PI;
             const expected = (0.2 * delta) % TWO_PI;
             const diff = Math.abs(turned - expected);
 
-            // 0.2 radians per second
             expect(Math.min(diff, TWO_PI - diff)).toBeLessThan(0.001);
           }
         )
@@ -230,7 +225,6 @@ describe('Selection Ring Animations - Property Tests', () => {
                 updateSelectionRingAnimations(time, false, UNITS_PER_PX)
               ).not.toThrow();
 
-              // Verify values are still valid
               const scale = star.selectionRing.scale.x;
               const opacity = star.selectionRing.material.opacity;
 
@@ -258,7 +252,6 @@ describe('Selection Ring Animations - Property Tests', () => {
 
             selectStar(star, scene, camera);
 
-            // Use closeTo for floating point comparison
             expect(star.selectionRing.position.x).toBeCloseTo(x, 10);
             expect(star.selectionRing.position.y).toBeCloseTo(y, 10);
             expect(star.selectionRing.position.z).toBeCloseTo(z, 10);

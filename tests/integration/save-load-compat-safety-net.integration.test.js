@@ -363,8 +363,8 @@ describe('save loading compatibility', () => {
     }
   );
 
-  // The old pre-4.0.0 steps ran before validation and replaced an empty
-  // section with its default, so such a save loaded rather than being refused
+  // A null section in a pre-4.0.0 save is replaced with its default before
+  // validation, so such a save loads rather than being refused
   it.each(['1.0.0', '2.0.0', '2.1.0'])(
     'a %s save with null sections loads like one without them',
     (version) => {

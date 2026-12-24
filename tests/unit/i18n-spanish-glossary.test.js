@@ -78,7 +78,7 @@ const BARE_STAR_NAME =
 // Always Delta Pavonis, which takes no article
 const FIXED_STAR = ['endgame.postCredits.colony'];
 
-// "Jefe de estación Kowalski" takes an article too: "a Jefe de estación …"
+// "Jefe de estación Kowalski" takes an article too: "a Jefe de estación ..."
 const BARE_NPC_NAME =
   /(?<!\p{L})(?:a|de|en|para|con|por|sin) \{(?:npc|npcName|name)\}/iu;
 // A passenger's name

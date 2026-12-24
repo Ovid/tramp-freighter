@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// The cost rows used to wear the Refuel panel's large cost styles, which
-// leaked in through the shared global class names. They should match the
-// reward rows beside them.
+// The Refuel panel's large cost styles must not reach these rows, which match
+// the reward rows beside them.
 const css = readFileSync(
   'src/features/danger/DistressCallPanel.module.css',
   'utf8'

@@ -8,7 +8,6 @@ import {
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 
 /**
- * Property: Storage Conservation
  * Validates: docs/plans/2026-11-24-npc-cargo-storage-picker-design.md#section-3-manager-validation
  * Across any sequence of stores and retrieves (valid or not), total units in
  * hold plus storage never change, mission cargo never reaches storage, and
@@ -19,11 +18,11 @@ const NPC_ID = 'rodriguez_procyon';
 const LIMIT = NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT;
 const units = (stacks) => stacks.reduce((t, s) => t + s.qty, 0);
 
-// The generator is biased so that valid stores are common enough to push
-// storage past the cap within 100 runs: most stacks are not mission cargo,
-// most indexes hit a real stack, stacks hold at least 3 units, and each run
-// makes at least 8 moves, two thirds of them stores. Invalid selections
-// (index past a short hold, qty above the stack, mission cargo) still occur.
+// Biased so that valid stores are common enough to push storage past the cap
+// within the runs allowed: most stacks are not mission cargo, most indexes hit
+// a real stack, most moves are stores, and stack sizes and move counts have a
+// floor. Invalid selections (index past a short hold, qty above the stack,
+// mission cargo) still occur.
 const MAX_HOLD_STACKS = 5;
 
 const arbStack = fc

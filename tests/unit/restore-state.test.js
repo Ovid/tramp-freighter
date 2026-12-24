@@ -31,8 +31,8 @@ describe('GameCoordinator.restoreState', () => {
 
     expect(() => manager.restoreState(incoming)).toThrow('boom');
     expect(manager.getState()).toBe(previous);
-    // Nothing was emitted, so no subscriber (including the time-based
-    // encounter trigger) ever acted on the rejected save
+    // Any emit would let a subscriber, such as the time-based encounter trigger,
+    // act on the rejected save
     expect(credits).toEqual([]);
     expect(days).toEqual([]);
   });
@@ -62,7 +62,6 @@ describe('GameCoordinator.restoreState', () => {
   });
 
   it('restores valid current-version state and returns success', () => {
-    // Generate valid state from a separate manager to avoid direct .state mutation
     const sourceManager = new GameCoordinator(
       TEST_STAR_DATA,
       TEST_WORMHOLE_DATA
@@ -70,7 +69,6 @@ describe('GameCoordinator.restoreState', () => {
     sourceManager.initNewGame();
     const validState = structuredClone(sourceManager.state);
 
-    // manager starts with null state from constructor
     const result = manager.restoreState(validState);
 
     expect(result.success).toBe(true);
@@ -112,8 +110,8 @@ describe('GameCoordinator.restoreState', () => {
     expect(result.reason).toContain('structure validation');
   });
 
-  // Regression (issue #57): credits once became NaN, which JSON persists as
-  // null; such saves were rejected outright and the game was lost.
+  // JSON persists NaN as null, so rejecting null credits would lose the game of
+  // a player whose credits once became NaN.
   it('repairs null credits (persisted NaN) instead of rejecting the save', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sourceManager = new GameCoordinator(
@@ -133,7 +131,7 @@ describe('GameCoordinator.restoreState', () => {
     );
   });
 
-  // The same NaN sale also added NaN to the lifetime creditsEarned counter
+  // The same NaN reaches the lifetime creditsEarned counter
   it('repairs null stat counters (persisted NaN) instead of rejecting the save', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sourceManager = new GameCoordinator(
@@ -172,10 +170,8 @@ describe('GameCoordinator.restoreState', () => {
 
     expect(result.success).toBe(true);
     expect(result.state.meta.version).toBe(SAVE_FORMAT_VERSION);
-    // v1 migration adds ship condition
     expect(result.state.ship.hull).toBeDefined();
     expect(result.state.ship.engine).toBeDefined();
-    // v1 migration normalizes cargo field names
     expect(result.state.ship.cargo[0].buyPrice).toBe(150);
   });
 
@@ -194,7 +190,6 @@ describe('GameCoordinator.restoreState', () => {
       originalEmit(eventType, data);
     };
 
-    // manager starts with null state from constructor
     manager.restoreState(validState);
 
     expect(emittedEvents).toContain('creditsChanged');

@@ -8,20 +8,17 @@ import { getRegion } from '@game/utils/regions.js';
 import { CONDITION_TYPES } from './constants/narrative.js';
 
 /**
- * Evaluate a trigger condition against game state.
+ * Returns whether the condition holds: every one of an array, and always for
+ * none. An unknown type never holds.
  *
- * Uses enum+params pattern: each condition has a `type` string
- * and optional parameters. Returns true if the condition is met.
- *
- * @param {import('@game/state/game-state').TriggerCondition|import('@game/state/game-state').TriggerCondition[]|null|undefined} condition - { type, ...params }, array of conditions (AND), or null (always true)
- * @param {import('@game/state/game-state').GameState} gameState - Current game state
- * @param {import('@game/state/game-state').EventContext} [context] - Trigger context (e.g., { system: 4 })
- * @returns {boolean} Whether the condition is met
+ * @param {import('@game/state/game-state').TriggerCondition|import('@game/state/game-state').TriggerCondition[]|null|undefined} condition
+ * @param {import('@game/state/game-state').GameState} gameState
+ * @param {import('@game/state/game-state').EventContext} [context] - What the trigger knows, such as the system docked at
+ * @returns {boolean}
  */
 export function evaluateCondition(condition, gameState, context = {}) {
   if (!condition) return true;
 
-  // Array of conditions: all must pass (AND logic)
   if (Array.isArray(condition)) {
     return condition.every((c) => evaluateCondition(c, gameState, context));
   }

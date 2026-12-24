@@ -46,7 +46,7 @@ describe('System Cannibalization', () => {
   it('should apply 1.5x waste multiplier — donated amount must be 1.5x gain', () => {
     // Hull needs 16% gain. Donations must total at least 16 * 1.5 = 24
     const result = repairManager.cannibalizeSystem('hull', [
-      { system: 'engine', amount: 23 }, // Only 23, need 24
+      { system: 'engine', amount: 23 },
     ]);
 
     expect(result.success).toBe(false);

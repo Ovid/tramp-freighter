@@ -19,7 +19,6 @@ export const ACHIEVEMENT_CATEGORIES = [
 // Names and descriptions are catalog messages keyed by id:
 // achievement.<id>.name and achievement.<id>.description (given the target)
 export const ACHIEVEMENTS = [
-  // Exploration: systems visited
   {
     id: 'exploration_1',
     category: 'exploration',
@@ -49,7 +48,6 @@ export const ACHIEVEMENTS = [
     statPath: 'world.visitedSystems.length',
   },
 
-  // Trading: credits earned
   {
     id: 'trading_1',
     category: 'trading',
@@ -79,7 +77,6 @@ export const ACHIEVEMENTS = [
     statPath: 'stats.creditsEarned',
   },
 
-  // Social: trusted NPCs (rep >= TRUSTED_MIN)
   {
     id: 'social_1',
     category: 'social',
@@ -109,7 +106,6 @@ export const ACHIEVEMENTS = [
     statPath: 'computed.trustedNPCCount',
   },
 
-  // Survival: jumps completed
   {
     id: 'survival_1',
     category: 'survival',
@@ -139,7 +135,6 @@ export const ACHIEVEMENTS = [
     statPath: 'stats.jumpsCompleted',
   },
 
-  // Danger: total danger encounters resolved
   {
     id: 'danger_1',
     category: 'danger',
@@ -169,7 +164,6 @@ export const ACHIEVEMENTS = [
     statPath: 'computed.totalDangerEncounters',
   },
 
-  // Moral: karma absolute value (works for both saint and villain paths)
   {
     id: 'moral_1',
     category: 'moral',

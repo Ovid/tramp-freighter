@@ -14,12 +14,6 @@ import { goodName } from '@game/utils/display-names.js';
 import { isFaction } from '@game/utils/standing.js';
 
 /**
- * Checks that a migrated save has the shape the game can play. Save data is
- * typed as partial (RawSave) until validateStateStructure narrows it.
- * Reasons are English, for the log and bug reports.
- */
-
-/**
  * @typedef {import('@game/state/game-state').RawSave} RawSave
  * @typedef {import('@game/state/game-state').ValidatedSave} ValidatedSave
  * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
@@ -40,7 +34,7 @@ const ENCOUNTER_TYPES = Object.keys(ENCOUNTER_TYPE_SET);
 const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
 
 /**
- * Shape only. Per-type field checks belong to the save-validation work (S:F-1).
+ * Checks the shape only, not each encounter type's own fields.
  *
  * @param {unknown} value
  * @returns {boolean}
@@ -75,14 +69,11 @@ function isValidFleeFailed(value) {
 }
 
 /**
- * Validate that loaded state has required structure
+ * Returns whether findStructureProblem finds nothing wrong, narrowing the
+ * save's type.
  *
- * Checks that all required fields exist and have correct types.
- * Optional fields (like ship condition, price knowledge) are allowed to be missing
- * and will be initialized by addStateDefaults if needed.
- *
- * @param {RawSave} state - State to validate
- * @returns {state is ValidatedSave} True if valid
+ * @param {RawSave} state
+ * @returns {state is ValidatedSave}
  * @internal
  */
 export function validateStateStructure(state) {
@@ -90,12 +81,13 @@ export function validateStateStructure(state) {
 }
 
 /**
- * Name the first bad stack in a saved hold. A hold that is not an array is
- * left to the caller, which knows whether it may be absent.
+ * Returns what is wrong with the first bad stack in a saved hold, or null. A
+ * hold that is not an array also gives null: the caller knows whether it may
+ * be absent.
  *
- * @param {unknown} hold - The hold as saved
+ * @param {unknown} hold
  * @param {string} path - Its path in the save, for the reason
- * @returns {string|null} What is wrong, or null if every stack is valid
+ * @returns {string|null}
  */
 function findHoldProblem(hold, path) {
   if (!Array.isArray(hold)) return null;
@@ -107,8 +99,8 @@ function findHoldProblem(hold, path) {
 }
 
 /**
- * Checks a migrated save is playable. A rejection's reason names the check,
- * so a report of a rejected save can say why.
+ * Returns the save, or why it can't be played. The reason names the check that
+ * failed, in English, for the log and bug reports.
  *
  * @param {RawSave} state - Migrated state
  * @param {readonly {id: number}[]} starData
@@ -160,17 +152,16 @@ export function checkSave(state, starData) {
 }
 
 /**
- * Name the first structure check a loaded state fails, so a rejected save
- * says why. Same checks as validateStateStructure.
+ * Returns the first structure check a save fails, or null if it passes them
+ * all.
  *
- * @param {RawSave} state - State to validate
- * @returns {string|null} What is wrong, or null if the structure is valid
+ * @param {RawSave} state
+ * @returns {string|null}
  * @internal
  */
 export function findStructureProblem(state) {
   if (!state) return 'no state';
 
-  // Check player structure
   if (!state.player) return 'player is missing';
   if (!isNumber(state.player.credits)) {
     return 'player.credits is not a number';
@@ -194,7 +185,6 @@ export function findStructureProblem(state) {
     ) {
       return 'player.factions is not an object';
     }
-    // Validate faction reputation values
     for (const [faction, rep] of Object.entries(state.player.factions)) {
       if (!isNumber(rep)) {
         return `player.factions.${faction} is not a number`;
@@ -202,7 +192,6 @@ export function findStructureProblem(state) {
     }
   }
 
-  // Check ship structure
   if (!state.ship) return 'ship is missing';
   if (typeof state.ship.name !== 'string') {
     return 'ship.name is not a string';
@@ -218,7 +207,6 @@ export function findStructureProblem(state) {
   const shipFieldProblem = optionalFieldProblem(state, 'ship');
   if (shipFieldProblem) return shipFieldProblem;
 
-  // Check cargo stacks; an absent hidden hold is filled by addStateDefaults
   const holds = {
     'ship.cargo': state.ship.cargo,
     'ship.hiddenCargo': state.ship.hiddenCargo,
@@ -228,13 +216,11 @@ export function findStructureProblem(state) {
     if (problem) return problem;
   }
 
-  // Check world structure
   if (!state.world) return 'world is missing';
   if (!Array.isArray(state.world.visitedSystems)) {
     return 'world.visitedSystems is not an array';
   }
 
-  // Check danger flags (optional - will be initialized if missing)
   if (state.world.dangerFlags !== undefined) {
     if (
       typeof state.world.dangerFlags !== 'object' ||
@@ -242,7 +228,6 @@ export function findStructureProblem(state) {
     ) {
       return 'world.dangerFlags is not an object';
     }
-    // Validate danger flag values
     for (const [flag, count] of Object.entries(state.world.dangerFlags)) {
       if (!isNumber(count)) {
         return `world.dangerFlags.${flag} is not a number`;
@@ -253,13 +238,11 @@ export function findStructureProblem(state) {
   const worldFieldProblem = optionalFieldProblem(state, 'world');
   if (worldFieldProblem) return worldFieldProblem;
 
-  // priceKnowledge and activeEvents are optional - will be initialized if missing
   if (state.world.priceKnowledge !== undefined) {
     if (typeof state.world.priceKnowledge !== 'object') {
       return 'world.priceKnowledge is not an object';
     }
 
-    // Validate each price knowledge entry
     // A null priceKnowledge passes here; addStateDefaults replaces it
     for (const [systemId, knowledge] of Object.entries(
       state.world.priceKnowledge ?? {}
@@ -275,7 +258,6 @@ export function findStructureProblem(state) {
     }
   }
 
-  // Check meta structure
   if (!state.meta) return 'meta is missing';
   if (typeof state.meta.version !== 'string') {
     return 'meta.version is not a string';
@@ -286,13 +268,11 @@ export function findStructureProblem(state) {
   const metaFieldProblem = optionalFieldProblem(state, 'meta');
   if (metaFieldProblem) return metaFieldProblem;
 
-  // Check NPC state structure (optional - will be initialized if missing)
   if (state.npcs !== undefined) {
     if (typeof state.npcs !== 'object' || state.npcs === null) {
       return 'npcs is not an object';
     }
 
-    // Validate each NPC state entry
     for (const npcId in state.npcs) {
       const npcState = state.npcs[npcId];
       const at = `npcs.${npcId}`;
@@ -507,7 +487,8 @@ const readPath = (state, path) =>
     );
 
 /**
- * The first optional field under root whose present value fails its check
+ * Returns what is wrong with the first optional field under `root` whose
+ * present value fails its check, or null.
  *
  * @param {unknown} state
  * @param {string} root - Top-level section, such as 'ship'
@@ -524,7 +505,7 @@ function optionalFieldProblem(state, root) {
 }
 
 /**
- * Fill every optional field a save lacks
+ * Fills, in place, every optional field a save lacks.
  *
  * @param {ValidatedSave} state
  */
@@ -551,7 +532,7 @@ const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
 );
 
 /**
- * The first job whose text the game cannot build, and why
+ * Returns the first job whose text the game cannot build, and why, or null.
  * @param {unknown} missions
  * @returns {string|null}
  */
@@ -609,8 +590,8 @@ function hasMissionText(job) {
 }
 
 /**
- * Why the game cannot build a job's text, or null if it can. A save is
- * rejected for it, so the reason goes in the rejection.
+ * Returns why the game cannot build a job's text, or null if it can. A save
+ * is rejected for it, so the reason goes in the rejection.
  * @param {unknown} job
  * @returns {string|null}
  */
@@ -722,8 +703,8 @@ function isValidFavorMission(mission) {
 }
 
 /**
- * Whether a job's cargo can go in the hold: taking the job makes it a stack,
- * and a bad stack gets the save refused at the next load
+ * Returns whether a job's cargo can go in the hold: taking the job makes it a
+ * stack, and a bad stack gets the save refused at the next load.
  * @param {unknown} cargo
  */
 function isStowable(cargo) {

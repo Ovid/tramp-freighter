@@ -1,14 +1,9 @@
 /**
- * @fileoverview The displayed names, roles, stations, and tips of NPCs, from
- * their ids.
+ * @fileoverview The names, roles, stations, and tips of NPCs in the active
+ * language. NPC data and saves hold only their ids.
  */
 
 import { hasMessage, keyOf, t } from '@i18n/index.js';
-
-/**
- * An NPC's name, role, station and tips in the active language. NPC data
- * and saves hold only the NPC's id; the words are built when shown.
- */
 
 /** @param {string} id */
 export const npcName = (id) => t(keyOf('npc', `${id}.name`));
@@ -41,10 +36,7 @@ export function npcTipCount(id) {
   return count;
 }
 
-/**
- * A reputation tier's name in the active language
- * @param {{ id: string }} tier - One of REPUTATION_TIERS, or a copy of one
- */
+/** @param {{ id: string }} tier - One of REPUTATION_TIERS, or a copy of one */
 export function tierName(tier) {
   return t(keyOf('game.npc.tier', tier.id));
 }

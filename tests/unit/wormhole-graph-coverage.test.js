@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
 
-// Test graph with an isolated node (5) and a disconnected component (6-7)
 //   0 -- 1 -- 3
 //   |         |
 //   2 ------- 4
@@ -24,7 +23,7 @@ const TEST_STARS = [
   { id: 2, name: 'Barnard', x: 0, y: 1, z: 0 },
   { id: 3, name: 'Sirius', x: 1, y: 1, z: 0 },
   { id: 4, name: 'Procyon', x: 0, y: 2, z: 0 },
-  // Note: id 5 has no star data entry, id 6/7 have no name entries
+  // No entries for 5, 6, or 7
 ];
 
 const { getConnectedSystems, getShortestPath, getReachableSystems } =
@@ -60,11 +59,9 @@ describe('Wormhole Graph coverage', () => {
   describe('cache persistence', () => {
     it('returns same results without reset between calls', () => {
       const first = getConnectedSystems(0);
-      // Do NOT reset cache
       const second = getConnectedSystems(0);
       expect(first).toEqual(second);
 
-      // Different function still uses same cache
       const path = getShortestPath(0, 4);
       expect(path).not.toBeNull();
     });

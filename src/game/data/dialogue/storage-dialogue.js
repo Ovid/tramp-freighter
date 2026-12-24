@@ -1,13 +1,7 @@
 /**
- * @fileoverview Shared cargo storage dialogue
- *
- * Every NPC that offers storage uses the same mechanics. NPC files supply
- * only their own message keys and flag names; the choices, conditions,
- * picker markers and repGain are written once here.
- *
+ * @fileoverview The cargo storage dialogue shared by every NPC that offers
+ * storage. An NPC's own file supplies only its message keys and flag names.
  * The tier check lives in canRequestFavor, not here, so it can't drift.
- *
- * @module dialogue/storage-dialogue
  */
 
 import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';

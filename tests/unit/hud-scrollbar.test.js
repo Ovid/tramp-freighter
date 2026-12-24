@@ -3,10 +3,8 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 /**
- * HUD scrollbar validation.
- *
- * When the player accepts many missions, the HUD panel can overflow
- * the viewport. The panel must constrain its height and show a scrollbar.
+ * A long list of accepted jobs would overflow the viewport, so the panel
+ * constrains its height and shows a scrollbar.
  */
 describe('HUD scrollbar', () => {
   const hudCss = readFileSync(

@@ -3,8 +3,8 @@ import { createTestGame } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 
-// Pins the observable results of writes that currently bypass the slice
-// owners, so routing them through setters cannot change what the player sees.
+// Pins the observable results of writes that cross slice owners, so rerouting
+// them cannot change what the player sees.
 
 describe('slice ownership safety net', () => {
   let game;

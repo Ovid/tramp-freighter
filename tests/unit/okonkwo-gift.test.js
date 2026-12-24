@@ -6,7 +6,6 @@ import { createRealGame } from '../test-utils.js';
 
 const ROSS_154 = 11;
 const OKONKWO = 'okonkwo_ross154';
-// The lines in English, as the gift speaks them in the tests' language
 const LINES = Object.fromEntries(
   Object.entries(OKONKWO_GIFT_CONFIG.LINES).map(([kind, keys]) => [
     kind,

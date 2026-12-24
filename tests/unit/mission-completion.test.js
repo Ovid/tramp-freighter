@@ -186,10 +186,9 @@ describe('Mission Completion', () => {
       const creditsBefore = manager.state.player.credits;
       const result = manager.completeMission('test_withholding');
 
-      // 5% lien at low heat: ceil(500 * 0.05) = 25
       expect(result.withheld).toBe(25);
       expect(manager.state.player.credits).toBe(creditsBefore + 475);
-      // Cole's cut is a pure penalty — debt unchanged
+      // Cole's cut is a pure penalty -- debt unchanged
       expect(manager.state.player.debt).toBe(debtBefore);
     });
 
@@ -231,7 +230,6 @@ describe('Mission Completion', () => {
       const result = manager.completeMission('test_passenger_wh');
 
       expect(result.withheld).toBeGreaterThan(0);
-      // Cole's cut is a pure penalty — debt unchanged
       expect(manager.state.player.debt).toBe(debtBefore);
     });
   });

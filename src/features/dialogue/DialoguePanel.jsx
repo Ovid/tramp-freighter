@@ -22,26 +22,19 @@ import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.j
 import styles from './DialoguePanel.module.css';
 
 /**
- * DialoguePanel - React component for NPC dialogue interactions
- *
- * Displays NPC information, dialogue text, and the list of choices.
- * Handles choice selection and dialogue advancement through the Bridge Pattern.
- * Uses GameCoordinator as single source of truth for dialogue state.
- *
- * NPC Foundation Spec: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
+ * Starts the conversation with `npcId` on mount, and again if it changes.
+ * Calls `onClose` if the conversation can't start or when it ends.
  *
  * @param {Object} props
- * @param {string} props.npcId - NPC identifier to start dialogue with
- * @param {() => void} props.onClose - Callback to close the dialogue panel
+ * @param {string} props.npcId
+ * @param {() => void} props.onClose
  */
 export function DialoguePanel({ npcId, onClose }) {
   const t = useT();
-  // Bridge Pattern: Use dialogue hook for state and actions
   const { dialogueState, startDialogue, selectChoice, clearDialogue } =
     useDialogue();
   // Null-safe: tests and some trees render without NotificationProvider
   const notificationCtx = useNotificationContext();
-  // { mode, choiceIndex } while the storage picker is open
   const [picker, setPicker] = useState(
     /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
   );
@@ -56,12 +49,10 @@ export function DialoguePanel({ npcId, onClose }) {
     setPickerError(null);
   }
 
-  // Parents pass inline onClose callbacks that change on every render (App
-  // re-renders on each toast); depending on it would restart the dialogue
+  // Read through refs, since neither a language switch nor a toast, which
+  // re-renders App and gives onClose a new identity, may restart the dialogue
   const onCloseRef = useRef(onClose);
-  // Same reason: a toast re-renders App, which must not restart the dialogue
   const notificationRef = useRef(notificationCtx);
-  // And a language switch must not restart it either
   const tRef = useRef(t);
   useLayoutEffect(() => {
     onCloseRef.current = onClose;
@@ -69,8 +60,7 @@ export function DialoguePanel({ npcId, onClose }) {
     tRef.current = t;
   });
 
-  // Set only once this panel has rendered an active dialogue: the start
-  // emits during the first effect pass, while that pass still sees the first
+  // The first effect pass starts the dialogue but still sees the first
   // render's inactive state, which must not read as "ended"
   const wasActiveRef = useRef(false);
 
@@ -83,13 +73,11 @@ export function DialoguePanel({ npcId, onClose }) {
     dialogueState.isActive && dialogueState.display !== null && picker === null
   );
 
-  // Initialize dialogue when component mounts or npcId changes
   useEffect(() => {
     if (!npcId) {
       return;
     }
 
-    // useDialogue reports a failed start as false rather than throwing
     if (startDialogue(npcId, 'greeting')) {
       return;
     }
@@ -98,7 +86,7 @@ export function DialoguePanel({ npcId, onClose }) {
     onCloseRef.current();
   }, [npcId, startDialogue, clearDialogue]);
 
-  // Escape, undock, dock and jump unmount the panel without handleClose;
+  // Escape, undock, dock, and jump unmount the panel without handleClose;
   // stale active dialogue would be saved and flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
@@ -122,8 +110,8 @@ export function DialoguePanel({ npcId, onClose }) {
       return;
     }
 
-    // useDialogue reports a thrown choice as { success: false }. On success the
-    // dialogueChanged event re-renders the panel, or closes it if it ended.
+    // On success the dialogueChanged event re-renders the panel, or closes it
+    // if the dialogue ended
     const result = selectChoice(npcId, choice.index);
     if (!result.success) {
       notificationCtx?.showError(t('app.dialogue.failed'));
@@ -167,7 +155,6 @@ export function DialoguePanel({ npcId, onClose }) {
     setPickerError(null);
   };
 
-  // Auto-close panel when dialogue ends (was active, now inactive)
   useEffect(() => {
     if (dialogueState.isActive) {
       wasActiveRef.current = true;
@@ -178,14 +165,13 @@ export function DialoguePanel({ npcId, onClose }) {
       !dialogueState.isActive &&
       dialogueState.display === null
     ) {
-      wasActiveRef.current = false; // Reset for next time
+      wasActiveRef.current = false;
       onClose();
     }
   }, [dialogueState.isActive, dialogueState.display, onClose]);
 
-  // Render nothing until data arrives so the dialogueFadeIn animation fires
-  // on the full-content panel, avoiding a positional jump from small
-  // loading content to the taller dialogue.
+  // A loading state would play dialogueFadeIn early, then jump in position
+  // when the taller dialogue replaced it
   if (!dialogueState.isActive || !dialogueState.display) {
     return null;
   }
@@ -208,7 +194,6 @@ export function DialoguePanel({ npcId, onClose }) {
         ×
       </button>
 
-      {/* NPC Header with name, role, station, and reputation tier */}
       <div className={styles.dialogueHeader}>
         <h2 id={nameId} className={styles.npcName}>
           {dialogueDisplay.npcName}
@@ -226,7 +211,6 @@ export function DialoguePanel({ npcId, onClose }) {
         </div>
       </div>
 
-      {/* Quest Progress (Tanaka and other quest NPCs) */}
       {dialogueDisplay.questProgress && (
         <div className={styles.questProgress}>
           <div className={styles.questProgressLabel}>
@@ -272,9 +256,7 @@ export function DialoguePanel({ npcId, onClose }) {
         </div>
       )}
 
-      {/* Dialogue Content */}
       <div className={styles.dialogueContent}>
-        {/* NPC Dialogue Text */}
         <div className={portraitStyles.portraitRow}>
           <Portrait src={getPortraitUrl('npc', npcId)} />
           <div className={styles.dialogueText}>
@@ -282,7 +264,6 @@ export function DialoguePanel({ npcId, onClose }) {
           </div>
         </div>
 
-        {/* Player Response Choices */}
         <div className={styles.dialogueChoices}>
           <h3>{t('app.dialogue.yourResponse')}</h3>
           <div className={styles.choicesList}>

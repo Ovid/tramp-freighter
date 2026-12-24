@@ -1,20 +1,18 @@
 /**
  * @fileoverview Formats a cargo stack's age, quantity, and price for the panels
  * that list cargo.
- *
- * Architecture: react-migration
- * Validates: Requirements 15.5
  */
 
 import { formatCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Format the age of cargo purchase
+ * How long ago cargo was bought, as text such as "5 days ago", or '' when either
+ * day is missing.
  *
- * @param {number} currentDay - Current game day
- * @param {number} purchaseDay - Day when cargo was purchased
- * @returns {string} Formatted age text (e.g., "today", "1 day ago", "5 days ago")
+ * @param {number} currentDay
+ * @param {number} purchaseDay
+ * @returns {string}
  */
 export function formatCargoAge(currentDay, purchaseDay) {
   if (purchaseDay === undefined || currentDay === undefined) {
@@ -29,7 +27,7 @@ export function formatCargoAge(currentDay, purchaseDay) {
  * never bought, so showing its placeholder price of 0 would mislead.
  *
  * @param {{qty: number, buyPrice?: number, missionId?: string}} stack
- * @returns {string} e.g. "Qty: 3 | Bought at: ₡100/unit"
+ * @returns {string}
  */
 export function formatStackQtyAndPrice(stack) {
   if (stack.missionId) return t('cargo.stack.qty', { qty: stack.qty });

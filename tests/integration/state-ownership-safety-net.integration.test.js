@@ -10,8 +10,8 @@ import { createRealGame, acceptJob } from '../test-utils.js';
 
 const FIXED_NOW = 1_800_000_000_000;
 
-// Twin games must start identical, and new games roll ship quirks with
-// Math.random; a fixed sequence per game makes two games the same game.
+// Twin games must start identical, so each gets the same Math.random sequence.
+// The game's own rolls are seeded from the clock, which beforeEach fixes.
 function seededRandom(seed) {
   let s = seed;
   return () => {
@@ -268,8 +268,8 @@ describe('State ownership safety net', () => {
               const b = await attempt(() => selectChoice(npcId, i, direct));
               const errorsB = errorSpy.mock.calls.map(String);
 
-              // The manager returns a narrower shape than the engine; compare
-              // what both report rather than the wrapper.
+              // The manager returns a narrower shape than the engine, so compare
+              // only what both report.
               const view = (r) =>
                 r.error
                   ? r

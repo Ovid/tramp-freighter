@@ -87,7 +87,8 @@ export const EPILOGUE_CONFIG = {
 };
 
 /**
- * The epilogue in the active language: call it again after a language switch.
+ * Returns the epilogue in the active language: call it again after a language
+ * switch.
  * @param {import('@game/state/game-state').GameState} gameState
  * @returns {Array<{id: string, text: string, art: string|undefined}>}
  */

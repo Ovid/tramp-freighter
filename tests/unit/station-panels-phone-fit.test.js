@@ -6,9 +6,8 @@ const rule = (file, selector) =>
     new RegExp(`\\.${selector}\\s*\\{[^}]*\\}`, 's')
   )?.[0];
 
-// At 375px each panel's content box is about 314px wide. French labels are
-// longer than English ones, and several rows could not shrink below their
-// text, so they ran off the right edge.
+// At 375px each panel's content box is about 314px wide, and French labels are
+// longer than English ones, so a row that can't shrink runs off the right edge.
 describe('station panels fit a 375px phone', () => {
   it('Info Broker: tabs, rows and the rumour button give way', () => {
     const css = 'src/features/info-broker/InfoBrokerPanel.module.css';
@@ -30,7 +29,7 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'finance-btn')).toMatch(/padding:\s*\d+px [1-9]\d*px/);
   });
 
-  // Beside the Buy buttons the note ran a word or two per line on a desktop too
+  // Beside the Buy buttons the note runs a word or two per line, on a desktop too
   it('Trade: the restriction note gets its own row at every width', () => {
     const css = readFileSync(
       'src/features/trade/TradePanel.module.css',
@@ -73,8 +72,8 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
-  // On one line, a donor's name and slider or the free-repair button made the
-  // whole panel scroll sideways, in every language
+  // On one line, a donor's name and slider or the free-repair button would make
+  // the whole panel scroll sideways, in every language
   it('Repairs: donor rows, repair buttons and free repairs wrap', () => {
     const css = 'src/features/repair/RepairPanel.module.css';
     expect(rule(css, 'donor-row')).toMatch(/flex-wrap:\s*wrap/);
@@ -84,7 +83,7 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'free-repair-btn')).not.toMatch(/nowrap/);
   });
 
-  // Four across was wider than the panel even on a desktop, in every language
+  // Four across is wider than the panel even on a desktop, in every language
   it('Repairs: the four repair buttons sit two by two at every width', () => {
     const css = readFileSync(
       'src/features/repair/RepairPanel.module.css',
@@ -95,8 +94,7 @@ describe('station panels fit a 375px phone', () => {
     expect(grids[0]?.[1]).toMatch(/repeat\(2, 1fr\)/);
   });
 
-  // Encounter panels lay out "label … value" rows with space-between; on a
-  // phone a French label and its value did not fit side by side
+  // On a phone a French label and its value don't fit side by side
   it('encounter panels: every label-and-value row wraps', () => {
     const dir = 'src/features/danger';
     const stuck = readdirSync(dir)
@@ -119,8 +117,8 @@ describe('station panels fit a 375px phone', () => {
     expect(stuck).toEqual([]);
   });
 
-  // "Cargaison : -20 % de cargaison" could not shrink, and the phone layout's
-  // single 1fr column grew to fit it
+  // "Cargaison : -20 % de cargaison" would otherwise stretch the phone layout's
+  // single 1fr column to fit it
   it('Outcome: a consequence line wraps', () => {
     const css = 'src/features/danger/OutcomePanel.module.css';
     expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
@@ -168,15 +166,15 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
   });
 
-  // `gap` also spaces the wrapped lines, which left a blank line between a long
-  // Spanish label and its value
+  // `gap` would also space the wrapped lines, leaving a blank line between a
+  // long Spanish label and its value
   it('Epilogue: a wrapped value sits right under its label', () => {
     const css = 'src/features/endgame/Epilogue.module.css';
     expect(rule(css, 'stat-row')).toMatch(/column-gap:/);
     expect(rule(css, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
   });
 
-  // "Jefe de estación Kowalski … Jefe de estación" needs about 620px, inside
+  // "Jefe de estación Kowalski ... Jefe de estación" needs about 620px, inside
   // 40px of padding on each side
   it('End credits: the desktop column holds a long name and role', () => {
     const css = 'src/features/endgame/EndCredits.module.css';

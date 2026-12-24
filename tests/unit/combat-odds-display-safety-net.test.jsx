@@ -13,12 +13,9 @@ import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Pins the odds both encounter panels display in the conditions where the
- * panels and the resolvers already agree (healthy engine, unescalated
- * encounter, no distress-call quirk). Whatever owns the odds calculation,
- * these numbers must not move.
- *
- * Feature: danger-system, combat odds display
+ * Pins the odds both encounter panels display for a healthy engine, an
+ * unescalated encounter, and no distress-call quirk: whatever owns the odds
+ * calculation, these numbers must not move.
  */
 
 const pct = (chance) =>

@@ -3,7 +3,6 @@ import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 
-// Reads leave the save alone, and NPC writes tell subscribers.
 const NPC_ID = 'chen_barnards';
 
 describe('reads do not write', () => {

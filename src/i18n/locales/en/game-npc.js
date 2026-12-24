@@ -1,5 +1,5 @@
 /**
- * @fileoverview English messages for missions, quests, NPCs, debt and
+ * @fileoverview English messages for missions, quests, NPCs, debt, and
  * negotiation. Keys are permanent: tests use them.
  */
 

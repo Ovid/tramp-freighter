@@ -83,8 +83,9 @@ export function jobsFailedByPercentLoss(cargo, activeJobs, percent) {
 }
 
 /**
- * What the hold cost to fill: Σ qty × buyPrice. A stack with no recorded buy
- * price counts as 0, so one bad stack never turns the total into NaN.
+ * What the hold cost to fill: the sum of qty x buyPrice. A stack with no
+ * recorded buy price counts as 0, so one bad stack never turns the total into
+ * NaN.
  *
  * @param {ReadonlyArray<{qty?: number, buyPrice?: number}>|null|undefined} cargo
  * @returns {number}

@@ -34,38 +34,20 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
-/**
- * InitializationManager - Handles game initialization and setup
- *
- * Responsibilities:
- * - Initialize new game state with default values
- * - Set up initial player, ship, and world state
- * - Calculate initial prices and market conditions
- * - Emit initial state events for UI synchronization
- */
 export class InitializationManager {
-  /**
-   * @param {InitializationCapabilities} capabilities
-   */
+  /** @param {InitializationCapabilities} capabilities */
   constructor(capabilities) {
     this.capabilities = capabilities;
     this.starData = capabilities.starData;
   }
 
   /**
-   * Create complete initial game state
+   * Returns a new game's state. Throws if a dialogue tree, or a constant the
+   * trees need, is invalid.
    *
-   * Creates complete initial game state including:
-   * - Player state (credits, debt, location, time)
-   * - Ship state (name, quirks, upgrades, condition, cargo)
-   * - World state (visited systems, price knowledge, events)
-   * - NPC and dialogue state
-   * - Game metadata
-   *
-   * @returns {import('@game/state/game-state').GameState} Complete initial game state
+   * @returns {import('@game/state/game-state').GameState}
    */
   createInitialState(gameSeed = now().toString()) {
-    // Validate dialogue trees and constants during game initialization
     validateAllDialogueTrees();
 
     const playerState = this.initializePlayerState();
@@ -91,11 +73,7 @@ export class InitializationManager {
     };
   }
 
-  /**
-   * Initialize player state with default values
-   *
-   * @returns {import('@game/state/game-state').PlayerState}
-   */
+  /** @returns {import('@game/state/game-state').PlayerState} */
   initializePlayerState() {
     return {
       credits: NEW_GAME_DEFAULTS.STARTING_CREDITS,
@@ -110,27 +88,22 @@ export class InitializationManager {
     };
   }
 
-  /**
-   * Initialize ship state with default values and random quirks
-   *
-   * @returns {import('@game/state/game-state').ShipState}
-   */
+  /** @returns {import('@game/state/game-state').ShipState} */
   initializeShipState(gameSeed = now().toString()) {
-    // Assign quirks using a seeded RNG so the same seed always produces the same ship
+    // Seeded, so the same game seed always gives the same ship
     const rng = new SeededRandom(`quirks-${gameSeed}`);
     const shipQuirks = this.capabilities.assignShipQuirks(() => rng.next());
 
-    // Get Sol's grain price for initial cargo using dynamic pricing
     // Sol is in every star data set
     const solSystem =
       /** @type {import('@game/state/game-state').StarSystem} */ (
         this.starData.find((s) => s.id === SOL_SYSTEM_ID)
       );
-    const currentDay = 0; // Game starts at day 0
+    const currentDay = 0;
     /** @type {import('@game/state/game-state').EconomicEvent[]} */
-    const activeEvents = []; // No events at game start
+    const activeEvents = [];
     /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
-    const marketConditions = {}; // No market conditions at game start
+    const marketConditions = {};
     const solGrainPrice = TradingSystem.calculatePrice(
       'grain',
       solSystem,
@@ -163,14 +136,9 @@ export class InitializationManager {
     };
   }
 
-  /**
-   * Initialize world state with Sol system data
-   *
-   * @returns {import('@game/state/game-state').WorldState}
-   */
+  /** @returns {import('@game/state/game-state').WorldState} */
   initializeWorldState() {
-    // Calculate all Sol prices for price knowledge initialization
-    // Sol is in every star data set
+    // Never missing, as in initializeShipState
     const solSystem =
       /** @type {import('@game/state/game-state').StarSystem} */ (
         this.starData.find((s) => s.id === SOL_SYSTEM_ID)
@@ -211,36 +179,22 @@ export class InitializationManager {
     };
   }
 
-  /**
-   * Initialize NPC state (empty at game start)
-   *
-   * @returns {Record<string, import('@game/state/game-state').NPCState>}
-   */
+  /** @returns {Record<string, import('@game/state/game-state').NPCState>} */
   initializeNPCState() {
     return {};
   }
 
-  /**
-   * Initialize dialogue state (inactive at game start)
-   *
-   * @returns {import('@game/state/game-state').DialogueState}
-   */
+  /** @returns {import('@game/state/game-state').DialogueState} */
   initializeDialogueState() {
     return createDefaultDialogueState();
   }
 
-  /**
-   * Initialize mission state (empty at game start)
-   *
-   * @returns {import('@game/state/game-state').MissionState}
-   */
+  /** @returns {import('@game/state/game-state').MissionState} */
   initializeMissionState() {
     return createDefaultMissionState();
   }
 
   /**
-   * Initialize game metadata
-   *
    * @param {string} gameSeed
    * @returns {import('@game/state/game-state').GameState['meta']}
    */

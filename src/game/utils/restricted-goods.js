@@ -1,4 +1,7 @@
-/** @fileoverview Which goods and job cargo are illegal, and where. */
+/**
+ * @fileoverview Which goods and job cargo customs seize, and where. Trade, jobs,
+ * and inspections all ask here, so they agree.
+ */
 
 import { RESTRICTED_GOODS_CONFIG } from '@game/constants/economy.js';
 import {
@@ -6,11 +9,6 @@ import {
   SOL_SYSTEM_ID,
 } from '@game/constants/game.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
-
-/**
- * What customs seize: goods restricted in a zone or system, and illegal job
- * cargo. Trade, jobs and inspections all ask here, so they agree.
- */
 
 /** @typedef {import('@game/state/game-state').DangerZone} DangerZone */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */

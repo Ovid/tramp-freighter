@@ -15,16 +15,16 @@ const TWO_PI = 2 * Math.PI;
 // (~1e8 rad) breaks sin/cos on the GPU and the sprite disappears
 /**
  * @param {number} angle - Radians
- * @returns {number} The same angle in [0, 2π)
+ * @returns {number} The same angle, from 0 up to but not including 2*pi
  */
 function wrapAngle(angle) {
   return ((angle % TWO_PI) + TWO_PI) % TWO_PI;
 }
 
 /**
- * Selection state for one star map: the selected star and the marker on the
- * player's current system. Each map creates its own, so a torn-down map's
- * stars and disposed materials can't leak into the next one.
+ * Returns the selection state for one star map: the selected star and the
+ * marker on the player's current system. Each map creates its own, so a
+ * torn-down map's stars and disposed materials can't leak into the next one.
  */
 export function createStarSelection() {
   /** @type {StarObject|null} */
@@ -36,20 +36,15 @@ export function createStarSelection() {
   /** @type {import('three').SpriteMaterial|null} */
   let currentSystemMaterial = null;
 
-  /**
-   * Deselect the currently selected star
-   */
   function deselectStar() {
     if (!selectedStar) {
       return;
     }
 
-    // Restore original shared material
     if (selectedStar.originalMaterial) {
       selectedStar.sprite.material = selectedStar.originalMaterial;
     }
 
-    // Hide selection ring
     if (selectedStar.selectionRing) {
       selectedStar.selectionRing.visible = false;
     }
@@ -58,9 +53,9 @@ export function createStarSelection() {
   }
 
   /**
-   * Select a star and show targeting reticle
-   * @param {StarObject} star - The star to select
-   * @param {import('three').Scene} scene - The scene
+   * Returns `star`, having deselected any other and shown the reticle on it.
+   * @param {StarObject} star
+   * @param {import('three').Scene} scene
    * @param {import('three').PerspectiveCamera} [_camera] - Unused: the reticle is a sprite, so it always faces the camera
    */
   function selectStar(star, scene, _camera) {
@@ -70,8 +65,8 @@ export function createStarSelection() {
 
     selectedStar = star;
 
-    // Clone material to avoid affecting other stars that share the same material
-    // Stars share materials by spectral class for performance, so we need unique materials for selection
+    // Stars of one spectral type share a material, so tinting it would tint
+    // them all
     if (!star.originalMaterial) {
       star.originalMaterial = star.sprite.material;
     }
@@ -80,7 +75,6 @@ export function createStarSelection() {
       .setHex(VISUAL_CONFIG.selectionColor)
       .multiplyScalar(VISUAL_CONFIG.starGlowGain);
 
-    // Create or show selection ring
     if (!star.selectionRing) {
       star.selectionRing = createSelectionRing();
       star.selectionRing.position.set(
@@ -102,12 +96,13 @@ export function createStarSelection() {
   }
 
   /**
-   * Update the current system indicator to show player's location
-   * @param {import('three').Scene} scene - The scene
-   * @param {import('three').PerspectiveCamera} camera - The camera
-   * @param {StarObject[]} stars - Array of star objects
-   * @param {number} currentSystemId - The current system ID
-   * @returns {import('three').Sprite|null} The current system indicator
+   * Returns the marker, moved to the player's current system, or null (leaving
+   * the marker alone) if that system isn't among `stars`.
+   * @param {import('three').Scene} scene
+   * @param {import('three').PerspectiveCamera} camera - Unused, as in selectStar
+   * @param {StarObject[]} stars
+   * @param {number} currentSystemId
+   * @returns {import('three').Sprite|null}
    */
   function updateCurrentSystemIndicator(scene, camera, stars, currentSystemId) {
     const currentStar = stars.find((star) => star.data.id === currentSystemId);
@@ -117,13 +112,11 @@ export function createStarSelection() {
     }
     currentSystemStar = currentStar;
 
-    // Remove old indicator if it exists
     if (currentSystemIndicator) {
       // Sprites share one geometry and the material is shared, so nothing to dispose
       scene.remove(currentSystemIndicator);
     }
 
-    // Create new indicator at current system
     currentSystemIndicator = createSelectionRing();
     currentSystemIndicator.position.set(
       currentStar.position.x,
@@ -131,7 +124,7 @@ export function createStarSelection() {
       currentStar.position.z
     );
 
-    // Create shared material once to avoid repeated cloning
+    // One material for the map's life, rather than a clone per jump
     if (!currentSystemMaterial) {
       currentSystemMaterial = currentSystemIndicator.material.clone();
       currentSystemMaterial.color.setHex(VISUAL_CONFIG.currentSystemColor);
@@ -144,11 +137,11 @@ export function createStarSelection() {
   }
 
   /**
-   * Update selection ring animations.
-   * Sizes are fixed in screen px, so scale comes from unitsPerPx; rotation is
-   * the sprite material's screen-space rotation.
-   * @param {number} time - Current time in seconds
-   * @param {boolean} reducedMotion - When true, use static values instead of pulsing
+   * Pulses and turns the reticle and the current-system marker. Their sizes are
+   * fixed in screen px, so scale comes from unitsPerPx; rotation is the sprite
+   * material's screen-space rotation.
+   * @param {number} time - Seconds
+   * @param {boolean} reducedMotion - Hold both still
    * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
    */
   function updateSelectionRingAnimations(
@@ -166,14 +159,12 @@ export function createStarSelection() {
         ring.material.opacity = VISUAL_CONFIG.selectionRingBaseOpacity;
         ring.material.rotation = 0;
       } else {
-        // Subtle pulsing scale for targeting lock effect
         const pulse =
           1 +
           Math.sin(time * VISUAL_CONFIG.selectionRingPulseSpeed) *
             VISUAL_CONFIG.selectionRingScaleAmplitude;
         ring.scale.set(ringBase * pulse, ringBase * pulse, 1);
 
-        // Pulse the opacity for "scanning" effect
         ring.material.opacity =
           VISUAL_CONFIG.selectionRingBaseOpacity +
           Math.sin(
@@ -183,7 +174,6 @@ export function createStarSelection() {
           ) *
             VISUAL_CONFIG.selectionRingOpacityAmplitude;
 
-        // Slow rotation for targeting system effect
         ring.material.rotation = wrapAngle(
           time * VISUAL_CONFIG.selectionRingRotationSpeed
         );

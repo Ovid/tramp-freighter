@@ -3,21 +3,11 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 
-/**
- * Unit tests for NPC benefits save/load migration
- *
- * Tests migration from v4.0.0 to v4.1.0 with NPC benefits fields
- * Validates that old saves load with default benefit fields
- * Validates that new saves preserve all benefit state
- * Requirements: 2.2, 3.5, 3.6, 3.7
- */
-
 describe('NPC Benefits Migration Unit Tests', () => {
   let game;
   let originalLocalStorage;
 
   beforeEach(() => {
-    // Mock localStorage for testing
     originalLocalStorage = global.localStorage;
     global.localStorage = {
       getItem: () => null,
@@ -33,7 +23,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
   });
 
   it('should migrate v4.0.0 save to v4.1.0 with default NPC benefit fields', () => {
-    // Create a mock v4.0.0 save state (without NPC benefits fields)
     const v4_0_0State = {
       player: {
         credits: 1500,
@@ -67,14 +56,12 @@ describe('NPC Benefits Migration Unit Tests', () => {
           lastInteraction: 10,
           flags: ['met_before'],
           interactions: 3,
-          // Missing NPC benefits fields: lastTipDay, lastFavorDay, loanAmount, loanDay, storedCargo, lastFreeRepairDay
         },
         marcus_cole_sol: {
           rep: -15,
           lastInteraction: 8,
           flags: [],
           interactions: 2,
-          // Missing NPC benefits fields
         },
       },
       dialogue: {
@@ -89,7 +76,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
       },
     };
 
-    // Try to load the v4.0.0 state - should trigger migration to v4.1.0
     global.localStorage = {
       getItem: () => JSON.stringify(v4_0_0State),
       setItem: () => {},
@@ -98,17 +84,14 @@ describe('NPC Benefits Migration Unit Tests', () => {
 
     const loadedState = game.loadGame();
 
-    // Verify migration occurred
     expect(loadedState).not.toBeNull();
     expect(loadedState.meta.version).toBe('7.0.0');
 
-    // Verify existing NPC data is preserved
     expect(loadedState.npcs.wei_chen_sol.rep).toBe(25);
     expect(loadedState.npcs.wei_chen_sol.lastInteraction).toBe(10);
     expect(loadedState.npcs.wei_chen_sol.flags).toEqual(['met_before']);
     expect(loadedState.npcs.wei_chen_sol.interactions).toBe(3);
 
-    // Verify NPC benefits fields are added with defaults
     expect(loadedState.npcs.wei_chen_sol.lastTipDay).toBeNull();
     expect(loadedState.npcs.wei_chen_sol.lastFavorDay).toBeNull();
     expect(loadedState.npcs.wei_chen_sol.loanAmount).toBeNull();
@@ -116,7 +99,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
     expect(loadedState.npcs.wei_chen_sol.storedCargo).toEqual([]);
     expect(loadedState.npcs.wei_chen_sol.lastFreeRepairDay).toBeNull();
 
-    // Verify second NPC also has benefits fields
     expect(loadedState.npcs.marcus_cole_sol.lastTipDay).toBeNull();
     expect(loadedState.npcs.marcus_cole_sol.lastFavorDay).toBeNull();
     expect(loadedState.npcs.marcus_cole_sol.loanAmount).toBeNull();
@@ -126,7 +108,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
   });
 
   it('should preserve existing NPC benefit state in v4.1.0 saves', () => {
-    // Create a mock v4.1.0 save state (with NPC benefits fields)
     const v4_1_0State = {
       player: {
         credits: 2000,
@@ -169,7 +150,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
           lastInteraction: 28,
           flags: ['met_before', 'helped_with_cargo'],
           interactions: 8,
-          // NPC benefits fields with actual data
           lastTipDay: 25,
           lastFavorDay: 20,
           loanAmount: null,
@@ -191,7 +171,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
           lastInteraction: 29,
           flags: ['loan_granted'],
           interactions: 12,
-          // NPC benefits fields with loan data
           lastTipDay: 22,
           lastFavorDay: 15,
           loanAmount: 500,
@@ -212,21 +191,17 @@ describe('NPC Benefits Migration Unit Tests', () => {
       },
     };
 
-    // Mock localStorage to return the v4.1.0 save
     global.localStorage = {
       getItem: () => JSON.stringify(v4_1_0State),
       setItem: () => {},
       removeItem: () => {},
     };
 
-    // Load the game (should load without migration)
     const loadedState = game.loadGame();
 
-    // Verify state was loaded correctly
     expect(loadedState).not.toBeNull();
     expect(loadedState.meta.version).toBe('7.0.0');
 
-    // Verify NPC benefits state is preserved exactly
     const weiChen = loadedState.npcs.wei_chen_sol;
     expect(weiChen.lastTipDay).toBe(25);
     expect(weiChen.lastFavorDay).toBe(20);
@@ -245,14 +220,12 @@ describe('NPC Benefits Migration Unit Tests', () => {
     expect(marcusCole.storedCargo).toEqual([]);
     expect(marcusCole.lastFreeRepairDay).toBeNull();
 
-    // Verify other data is preserved
     expect(loadedState.player.credits).toBe(20000);
     expect(loadedState.ship.name).toBe('Benefits Complete');
     expect(loadedState.ship.cargo).toHaveLength(1);
   });
 
   it('should handle empty NPC state during migration', () => {
-    // Create a v4.0.0 save with empty NPCs object
     const v4_0_0StateEmpty = {
       player: {
         credits: 1000,
@@ -280,7 +253,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
         marketConditions: {},
         currentSystemPrices: {},
       },
-      npcs: {}, // Empty NPCs object
+      npcs: {},
       dialogue: {
         currentNpcId: null,
         currentNodeId: null,
@@ -293,7 +266,6 @@ describe('NPC Benefits Migration Unit Tests', () => {
       },
     };
 
-    // This should also fail initially (RED phase)
     global.localStorage = {
       getItem: () => JSON.stringify(v4_0_0StateEmpty),
       setItem: () => {},
@@ -302,11 +274,9 @@ describe('NPC Benefits Migration Unit Tests', () => {
 
     const loadedState = game.loadGame();
 
-    // Verify migration occurred
     expect(loadedState).not.toBeNull();
     expect(loadedState.meta.version).toBe('7.0.0');
 
-    // Verify empty NPCs object is preserved
     expect(loadedState.npcs).toEqual({});
   });
 });

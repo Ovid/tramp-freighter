@@ -20,39 +20,33 @@ import { BaseManager } from './base-manager.js';
  * @typedef {Object} RepairCapabilities
  *
  * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
- *   Returns: { hull, engine, lifeSupport }
  * @property {function(): number} getCredits
  * @property {function(): number} getDaysElapsed
  * @property {function(string): void} recordFreeRepair
- *   Dates the NPC's free repair and interaction today (NPCManager).
+ *   Dates the NPC's free repair and interaction today
  * @property {function(string): number} getNPCRep
- *   Returns stored rep, or the NPC's initialRep, without creating a record.
- *   Safe during render (canGetFreeRepair).
+ *   The stored rep, or the NPC's initialRep, without creating a record, so it
+ *   is safe during render
  * @property {(npcId: string) => import('@game/state/game-state').NPCState|null} getStoredNPCState
- *   Returns state.npcs[npcId], or null, without creating a record.
+ *   Null, without creating a record, when the NPC has none
  * @property {(npcId: string) => import('@game/state/game-state').NPCDefinition} validateAndGetNPCData
- *   Returns NPC static data (from ALL_NPCS)
+ *   Throws on an unknown NPC
  * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
- *   Returns reputation tier object for given rep value
  * @property {(npcId: string) => import('@game/utils/refusal.js').RefusalReason|null} notHereReason
  *   Why the NPC can't help because they are elsewhere, or null when present
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
- *   Best discount from an NPC at the current system
  *
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} advanceTime
- *   For emergency patch time penalty
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *   The patch moves time outside the outcome path, so it drops for delay itself
  * @property {function(): void} markDirty
  */
 
 /**
- * Events that change what the repair costs and checks read: ship condition,
- * credits, NPC records, location (who is here) and the day (one free repair
- * a day). A new read there needs its event here, or the repair panel goes
- * stale.
+ * Events that change what the repair costs and checks read. A new read there
+ * needs its event here, or the repair panel goes stale.
  */
 export const REPAIR_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.SHIP_CONDITION_CHANGED,
@@ -69,7 +63,7 @@ export const REPAIR_DISPLAY_EVENTS = Object.freeze([
  * Returns the whole points donors must give to lift a system at
  * `targetCondition` to the emergency patch target, rounded up.
  *
- * @param {number} targetCondition - Condition of the system being patched
+ * @param {number} targetCondition
  * @returns {number}
  */
 function requiredDonation(targetCondition) {
@@ -83,7 +77,7 @@ function requiredDonation(targetCondition) {
  * Returns the most whole points a donor at `donorCondition` can give without
  * falling below the donor floor.
  *
- * @param {number} donorCondition - Condition of the donor system
+ * @param {number} donorCondition
  * @returns {number}
  */
 function maxDonation(donorCondition) {
@@ -93,45 +87,32 @@ function maxDonation(donorCondition) {
   );
 }
 
-/**
- * RepairManager - Manages ship repair operations
- *
- * Handles all repair-related operations including:
- * - Repair cost calculations
- * - Repair transaction validation and execution
- * - NPC free repair benefits system
- *
- * @extends {BaseManager<RepairCapabilities>}
- */
+/** @extends {BaseManager<RepairCapabilities>} */
 export class RepairManager extends BaseManager {
   /**
-   * Discount from the best repair NPC here. Looked up rather than taken from
-   * the caller, so no caller can name its own price.
+   * Returns the discount, as a fraction, from the best repair NPC here. Looked
+   * up rather than taken from the caller, so no caller can name its own price.
    *
-   * @returns {number} Fraction (0-1)
+   * @returns {number}
    */
   #discount() {
     return this.capabilities.getBestServiceDiscount('repair').discount;
   }
 
   /**
-   * Calculate repair cost for a ship system
-   *
-   * Cost is ₡50 per 1% restored, rounded up. If system is already at maximum
-   * condition, cost is 0.
+   * Returns the credits charged to restore `amount` percentage points, after
+   * the NPC discount and rounded up; 0 for a system already at maximum.
    *
    * @param {ShipSystem} systemType
-   * @param {number} amount - Percentage points to restore
-   * @param {number} currentCondition - Current condition percentage
-   * @returns {number} Cost in credits (ceiled integer)
+   * @param {number} amount
+   * @param {number} currentCondition
+   * @returns {number}
    */
   getRepairCost(systemType, amount, currentCondition) {
-    // If already at max, no cost
     if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
       return 0;
     }
 
-    // Calculate cost at ₡50 per 1%
     const baseCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;
     return ceilCredits(baseCost * (1 - this.#discount()));
   }
@@ -152,14 +133,11 @@ export class RepairManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     const cost = this.getRepairCost(systemType, amount, currentCondition);
 
-    // Validation order matters for user experience:
-    // 1. Check for positive amount (basic input validation)
-    // 2. Check if system already at max (no repair needed)
-    // 3. Check credits (player can fix by earning money)
-    // 4. Check if would exceed max (player can fix by reducing amount)
-
-    // Fractional amounts are fine (conditions are fractional), but NaN
-    // passes every comparison below
+    // The first failure is the reason shown, so credits, which the player can
+    // earn, come before exceeding the maximum, which a smaller amount fixes.
+    //
+    // Conditions are fractional, so amounts may be too, but NaN passes every
+    // comparison that follows
     if (!Number.isFinite(amount) || amount <= 0) {
       return { valid: false, ...refusal('game.ship.repair.notPositive') };
     }
@@ -186,10 +164,11 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Execute repair transaction for a ship system
+   * Restores `amount` percentage points to a system and charges for them, or
+   * changes nothing and says why not.
    *
    * @param {ShipSystem} systemType
-   * @param {number} amount - Percentage points to restore
+   * @param {number} amount
    * @returns {{ success: boolean, reason: string|null }}
    */
   repairShipSystem(systemType, amount) {
@@ -219,12 +198,10 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Cost of restoring every system to maximum, charged as one purchase
+   * Returns the credits repairAll charges, rounded up once over the combined
+   * total rather than per system.
    *
-   * Rounded up once over the combined total, so the price shown for Repair
-   * All is exactly what repairAll() charges.
-   *
-   * @returns {number} Cost in credits (ceiled integer)
+   * @returns {number}
    */
   getRepairAllCost() {
     const condition = this.capabilities.getShipCondition();
@@ -261,7 +238,8 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Restore every system to maximum in a single charge
+   * Restores every system to maximum for one charge, or changes nothing and
+   * says why not.
    *
    * @returns {{ success: boolean, reason: string | null }}
    */
@@ -281,13 +259,11 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Whether the player can pay for a standard repair that lifts a system to
-   * the emergency patch target. Emergency patches exist only for players who
-   * cannot.
+   * Returns whether the player can pay for a standard repair that lifts a
+   * system to the emergency patch target.
    *
-   * Prices the cheapest repair the panel actually sells (a fixed step or
-   * Full), not the exact points needed. Pricing the exact points would call a
-   * player solvent when every button is out of reach.
+   * Prices the cheapest repair the panel sells, not the exact points needed,
+   * which would call a player solvent when every button is out of reach.
    *
    * @param {ShipSystem} systemType
    * @returns {boolean}
@@ -338,11 +314,9 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Apply emergency patch to a critically damaged system
-   *
-   * Available only when the system is at or below the critical threshold and
-   * the player cannot afford standard repair. Sets the system to exactly
-   * EMERGENCY_PATCH_TARGET and advances time as a penalty.
+   * Lifts a critical system to EMERGENCY_PATCH_TARGET at a cost in days, or
+   * changes nothing and says why not. Refused to a player who can afford a
+   * standard repair.
    *
    * @param {ShipSystem} systemType
    * @returns {{ success: boolean, reason: string | null }}
@@ -376,10 +350,9 @@ export class RepairManager extends BaseManager {
 
   /**
    * Returns how much donors must give to patch `targetType`, and the most each
-   * healthy donor can give, both in whole percentage points.
-   *
-   * Returns null when `targetType` is not critical, or when its donors
-   * together cannot cover the requirement.
+   * healthy donor can give, both in whole percentage points. Null when
+   * `targetType` is not critical, or when its donors together cannot cover the
+   * requirement.
    *
    * @param {ShipSystem} targetType
    * @returns {{required: number, donors: Array<{system: ShipSystem, max: number}>}|null}
@@ -493,14 +466,12 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Cannibalize healthy systems to patch a critically damaged one
+   * Lifts a critical system to EMERGENCY_PATCH_TARGET with condition taken from
+   * healthy ones, or changes nothing and says why not. Donors lose more than
+   * the target gains, and lose all they donate even past the requirement.
    *
-   * Sacrifices condition from donor systems to bring a critical system to
-   * EMERGENCY_PATCH_TARGET. A 1.5x waste multiplier means donors lose more
-   * than the target gains, reflecting improvised field repairs.
-   *
-   * @param {ShipSystem} targetType - Must be at or below 20%
-   * @param {Array<{system: ShipSystem, amount: number}>} donations - systems and amounts to take from each
+   * @param {ShipSystem} targetType
+   * @param {Array<{system: ShipSystem, amount: number}>} donations - At most one per system
    * @returns {{ success: boolean, reason: string | null }}
    */
   cannibalizeSystem(targetType, donations) {
@@ -529,19 +500,15 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Check if NPC can provide free repair
+   * Returns whether the NPC would repair the hull for free, and up to how many
+   * percentage points. The NPC must be here, be Trusted or Family, and not have
+   * done it already today. tier is the tier that grants the repair, null when
+   * none is available. Throws on an unknown NPC.
    *
-   * Checks that the NPC is at the player's station, that their reputation
-   * tier is Trusted or Family, and that the
-   * once-per-visit limitation is satisfied (lastFreeRepairDay is not current day).
-   * Returns availability status and tier-based repair limits.
-   *
-   * @param {string} npcId - NPC identifier
+   * @param {string} npcId
    * @returns {{ available: boolean, maxHullPercent: number, tier: 'family' | 'trusted' | null, reason: string | null }}
-   *   tier names the tier that grants the repair, null when none is available
    */
   canGetFreeRepair(npcId) {
-    // Validate NPC ID
     this.capabilities.validateAndGetNPCData(npcId);
 
     const notHere = this.capabilities.notHereReason(npcId);
@@ -554,10 +521,8 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    // RepairPanel calls this during render, so read rep without creating a record
     const rep = this.capabilities.getNPCRep(npcId);
 
-    // Check reputation tier is Trusted or Family
     const repTier = this.capabilities.getRepTier(rep);
     const isTrusted =
       rep >= REPUTATION_BOUNDS.TRUSTED_MIN &&
@@ -575,7 +540,6 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    // Check once-per-visit limitation (lastFreeRepairDay is not current day)
     const lastFreeRepairDay =
       this.capabilities.getStoredNPCState(npcId)?.lastFreeRepairDay ?? null;
     const currentDay = this.capabilities.getDaysElapsed();
@@ -588,8 +552,6 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    // Determine max hull percent based on tier
-    // The early return above leaves only Family or Trusted here
     const maxHullPercent = isFamily
       ? NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family
       : NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted;
@@ -603,18 +565,14 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Apply free repair from NPC
+   * Repairs hull damage for free, up to the NPC tier's limit, and uses up the
+   * NPC's free repair for the day; or changes nothing and says why not.
    *
-   * Validates free repair availability, then repairs up to the tier-appropriate
-   * hull damage limit. Sets lastFreeRepairDay to current day to enforce
-   * once-per-visit limitation.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} hullDamagePercent - Hull damage to repair (0-100); capped at the ship's real damage
+   * @param {string} npcId
+   * @param {number} hullDamagePercent
    * @returns {{ success: boolean, repairedPercent: number, message?: string, reason?: string|null }}
    */
   applyFreeRepair(npcId, hullDamagePercent) {
-    // Validate with canGetFreeRepair
     const availability = this.canGetFreeRepair(npcId);
     if (!availability.available) {
       return {
@@ -624,7 +582,6 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    // Validate hull damage parameter
     if (
       typeof hullDamagePercent !== 'number' ||
       hullDamagePercent < 0 ||
@@ -659,7 +616,6 @@ export class RepairManager extends BaseManager {
 
     const newHull = currentHull + actualRepairPercent;
 
-    // Update ship condition
     this.capabilities.updateShipCondition(
       newHull,
       condition.engine,

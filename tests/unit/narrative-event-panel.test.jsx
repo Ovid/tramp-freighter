@@ -401,8 +401,8 @@ describe('NarrativeEventPanel', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  // Without a backdrop, clicks fell through to the starmap: a dock event
-  // could be left on screen after undocking, or while starting a jump.
+  // Without a backdrop, clicks fall through to the starmap, so a dock event
+  // could stay on screen after undocking, or while a jump starts.
   it('blocks the world behind it with a backdrop that does not dismiss', () => {
     render(
       <NarrativeEventPanel
@@ -432,9 +432,9 @@ describe('NarrativeEventPanel', () => {
     ).toHaveFocus();
   });
 
-  // The buttons are reused across steps, so focus would stay on whatever is
-  // now first: on the newsfeed's last step, "Switch it off." A repeated Enter
-  // would close the panel before the player saw the new text.
+  // The buttons are reused across steps, so focus would stay on whatever comes
+  // first in the new step, and a repeated Enter could close the panel before
+  // the player saw the new text.
   it('moves focus to the new text when a choice chains to another step', () => {
     const event = makeEvent({
       content: {

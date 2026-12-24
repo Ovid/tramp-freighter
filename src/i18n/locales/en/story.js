@@ -1,5 +1,5 @@
 /**
- * @fileoverview English messages for achievements, quests and the epilogue.
+ * @fileoverview English messages for achievements, quests, and the epilogue.
  * Keys are permanent.
  */
 

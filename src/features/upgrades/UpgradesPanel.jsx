@@ -40,16 +40,9 @@ import styles from './UpgradesPanel.module.css';
 const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
 
 /**
- * UpgradesPanel component for purchasing ship upgrades.
- *
- * Displays available and installed upgrades with their effects, costs,
- * and tradeoffs. Provides confirmation dialog for permanent upgrades.
- *
- * React Migration Spec: Requirements 8.4
- *
- * @param {Object} props - Component props
- * @param {() => void} props.onClose - Callback to close the panel
- * @returns {JSX.Element} Upgrades panel component
+ * @param {Object} props
+ * @param {() => void} props.onClose
+ * @returns {JSX.Element}
  */
 export function UpgradesPanel({ onClose }) {
   const t = useT();
@@ -65,10 +58,8 @@ export function UpgradesPanel({ onClose }) {
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
 
-  // Subscribe to upgrades changes to get current upgrade state
   const installedUpgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
 
-  // Calculate available and installed upgrades from events
   const availableUpgradeIds = getAvailableUpgrades({
     ship: { upgrades: installedUpgrades },
   });
@@ -279,7 +270,6 @@ export function UpgradesPanel({ onClose }) {
     );
   };
 
-  // Sort available upgrades by cost (cheapest first)
   const sortedAvailableUpgrades = Object.entries(SHOP_UPGRADES)
     .filter(([id]) => availableUpgradeIds.includes(id))
     .sort(([, a], [, b]) => a.cost - b.cost)
@@ -311,13 +301,11 @@ export function UpgradesPanel({ onClose }) {
       />
 
       <div className={styles.upgradesContent}>
-        {/* Credits Display */}
         <div className={styles.upgradesCredits}>
           {t('upgrades.panel.credits')}{' '}
           <span id="upgrades-credits-value">{formatCredits(credits)}</span>
         </div>
 
-        {/* Available Upgrades Section */}
         <div className={styles.upgradesSection}>
           <h3>{t('upgrades.panel.available')}</h3>
           <div id="available-upgrades-list" className={styles.upgradesList}>
@@ -333,7 +321,6 @@ export function UpgradesPanel({ onClose }) {
           </div>
         </div>
 
-        {/* Installed Upgrades Section */}
         <div className={styles.upgradesSection}>
           <h3>{t('upgrades.panel.installed')}</h3>
           <div id="installed-upgrades-list" className={styles.upgradesList}>

@@ -55,7 +55,7 @@ describe('MechanicalFailureManager', () => {
 
     it('can return hull_breach when hull is below threshold', () => {
       mockState.ship.hull = FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD - 1;
-      // Try many days to find one where RNG triggers the breach
+      // Rolls are seeded by day, and some day in this range triggers the breach
       let found = false;
       for (let day = 0; day < 200; day++) {
         mockState.player.daysElapsed = day;

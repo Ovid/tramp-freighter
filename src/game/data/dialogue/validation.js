@@ -1,19 +1,11 @@
 /**
- * @fileoverview Dialogue Tree Validation Functions
- *
- * Provides validation utilities for dialogue tree structure integrity.
- * Used during game initialization to catch configuration errors early.
- *
- * @module dialogue/validation
+ * @fileoverview Checks that dialogue trees and the constants they rely on are
+ * well formed, so a mistake in the data fails when the game starts.
  */
 
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 
-/**
- * Validates that all required constants are properly defined
- * Call this during game initialization to catch configuration errors early
- * @throws {Error} If any required constants are missing or invalid
- */
+/** @throws {Error} If a REPUTATION_BOUNDS value is missing or out of order */
 export function validateRequiredConstants() {
   const requiredBounds = [
     'MIN',
@@ -53,7 +45,6 @@ export function validateRequiredConstants() {
     }
   }
 
-  // Validate bounds are in logical order for tier minimums
   const tierMins = [
     REPUTATION_BOUNDS.MIN,
     REPUTATION_BOUNDS.COLD_MIN,
@@ -73,7 +64,6 @@ export function validateRequiredConstants() {
     return min;
   });
 
-  // Validate that MAX is greater than all other bounds
   if (REPUTATION_BOUNDS.MAX <= REPUTATION_BOUNDS.FAMILY_MIN) {
     throw new Error(
       `REPUTATION_BOUNDS.MAX (${REPUTATION_BOUNDS.MAX}) must be greater than FAMILY_MIN (${REPUTATION_BOUNDS.FAMILY_MIN})`
@@ -82,9 +72,8 @@ export function validateRequiredConstants() {
 }
 
 /**
- * Validates that a dialogue tree has the required structure
- * @param {unknown} tree - Dialogue tree to validate
- * @throws {Error} If tree structure is invalid
+ * @param {unknown} tree
+ * @throws {Error} If the tree is malformed, or has no `greeting` node
  */
 export function validateDialogueTree(tree) {
   if (!tree || typeof tree !== 'object') {
@@ -96,17 +85,15 @@ export function validateDialogueTree(tree) {
     throw new Error('Dialogue tree must have a greeting node');
   }
 
-  // Validate each node in the tree
   for (const [nodeId, node] of Object.entries(nodes)) {
     validateDialogueNode(nodeId, node);
   }
 }
 
 /**
- * Validates that a dialogue node has the required structure
- * @param {string} nodeId - Node identifier for error messages
- * @param {unknown} node - Dialogue node to validate
- * @throws {Error} If node structure is invalid
+ * @param {string} nodeId - Named in the error
+ * @param {unknown} node
+ * @throws {Error} If the node is malformed
  * @internal
  */
 export function validateDialogueNode(nodeId, node) {
@@ -127,18 +114,16 @@ export function validateDialogueNode(nodeId, node) {
     throw new Error(`Dialogue node '${nodeId}' must have choices array`);
   }
 
-  // Validate each choice
   fields.choices.forEach((choice, index) => {
     validateDialogueChoice(nodeId, index, choice);
   });
 }
 
 /**
- * Validates that a dialogue choice has the required structure
- * @param {string} nodeId - Node identifier for error messages
- * @param {number} choiceIndex - Choice index for error messages
- * @param {unknown} choice - Dialogue choice to validate
- * @throws {Error} If choice structure is invalid
+ * @param {string} nodeId - Named in the error
+ * @param {number} choiceIndex - Named in the error
+ * @param {unknown} choice
+ * @throws {Error} If the choice is malformed
  * @internal
  */
 export function validateDialogueChoice(nodeId, choiceIndex, choice) {
@@ -155,21 +140,18 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
     );
   }
 
-  // next can be string or null
   if (fields.next !== null && typeof fields.next !== 'string') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' next must be string or null`
     );
   }
 
-  // repGain is optional but must be number if present
   if (fields.repGain !== undefined && typeof fields.repGain !== 'number') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' repGain must be number`
     );
   }
 
-  // condition is optional but must be function if present
   if (
     fields.condition !== undefined &&
     typeof fields.condition !== 'function'
@@ -179,7 +161,6 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
     );
   }
 
-  // action is optional but must be function if present
   if (fields.action !== undefined && typeof fields.action !== 'function') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' action must be function`

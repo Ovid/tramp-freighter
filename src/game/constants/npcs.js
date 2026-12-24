@@ -1,61 +1,53 @@
 /**
  * @fileoverview NPC rules: reputation bounds and tiers, personalities,
- * starting reputation, NPC benefits and Cole's debt.
+ * starting reputation, NPC benefits, and Cole's debt.
  */
 
-/**
- * Cole debt system configuration
- * All numeric values for the loan shark mechanics
- */
 export const COLE_DEBT_CONFIG = {
-  // Interest rates by heat tier
+  // _LOW to _CRITICAL are the heat tiers, which the HEAT_TIER_*_MAX values bound
   INTEREST_RATE: 0.03, // The rate a new finance record starts with
-  INTEREST_RATE_LOW: 0.03, // 0-20 heat: 3% (grace period)
-  INTEREST_RATE_MEDIUM: 0.04, // 21-45 heat: 4%
-  INTEREST_RATE_HIGH: 0.05, // 46-70 heat: 5%
-  INTEREST_RATE_CRITICAL: 0.05, // 71-100 heat: 5% (cap)
-  INTEREST_PERIOD_DAYS: 30, // Days between interest applications
+  INTEREST_RATE_LOW: 0.03,
+  INTEREST_RATE_MEDIUM: 0.04,
+  INTEREST_RATE_HIGH: 0.05,
+  INTEREST_RATE_CRITICAL: 0.05,
+  INTEREST_PERIOD_DAYS: 30,
 
-  // Lien rates by heat tier
-  LIEN_RATE_LOW: 0.05, // 0-20 heat: 5% withholding
-  LIEN_RATE_MEDIUM: 0.1, // 21-45 heat: 10%
-  LIEN_RATE_HIGH: 0.15, // 46-70 heat: 15%
-  LIEN_RATE_CRITICAL: 0.2, // 71-100 heat: 20% (cap)
+  // Share of the player's earnings withheld
+  LIEN_RATE_LOW: 0.05,
+  LIEN_RATE_MEDIUM: 0.1,
+  LIEN_RATE_HIGH: 0.15,
+  LIEN_RATE_CRITICAL: 0.2,
 
-  // Heat thresholds
   HEAT_MIN: 0,
   HEAT_MAX: 100,
   HEAT_TIER_LOW_MAX: 20,
   HEAT_TIER_MEDIUM_MAX: 45,
   HEAT_TIER_HIGH_MAX: 70,
 
-  // Heat changes
   HEAT_BORROW_BASE: 8,
   HEAT_BORROW_STEP: 5000,
   HEAT_BORROW_PER_STEP: 2,
   HEAT_MISSED_CHECKPOINT: 10,
-  HEAT_CREDITS_PER_POINT: 2500, // Each ₡2,500 repaid cools 1 heat; tiny payments cool none
+  HEAT_CREDITS_PER_POINT: 2500, // Rounded down per payment, so a small one cools none
   HEAT_NATURAL_DECAY: -1,
   HEAT_DECLINE_FAVOR: 5,
   HEAT_FAIL_MANDATORY: 15,
 
-  // Checkpoint intervals (days) by heat tier
+  // Days
   CHECKPOINT_INTERVAL_LOW: 30,
   CHECKPOINT_INTERVAL_MEDIUM: 21,
   CHECKPOINT_INTERVAL_HIGH: 14,
   CHECKPOINT_INTERVAL_CRITICAL: 7,
 
-  // Borrowing
   MIN_DRAW: 1000,
   DEFAULT_DRAW: 2000,
   NET_WORTH_DRAW_PERCENT: 0.08,
   DRAW_TIERS: [1000, 2500, 5000],
   BORROW_CHECKPOINT_ACCELERATION_DAYS: 7,
 
-  // Payment UI
   PAYMENT_TIERS: [1000, 5000, 10000],
 
-  // Cole NPC reputation from debt interactions
+  // REP_* are changes to Cole's reputation with the player
   COLE_NPC_ID: 'cole_sol',
   REP_PER_CREDIT_DIVISOR: 5000,
   REP_MISSED_CHECKPOINT: -3,
@@ -63,7 +55,6 @@ export const COLE_DEBT_CONFIG = {
   REP_DECLINE_FAVOR: -2,
   REP_DEBT_CLEARED_BONUS: 15,
 
-  // Starting values
   STARTING_LIEN_RATE: 0.05,
   STARTING_HEAT: 0,
   STARTING_CHECKPOINT_DAY: 30,
@@ -72,14 +63,6 @@ export const COLE_DEBT_CONFIG = {
   EARLY_REPAYMENT_WINDOW_DAYS: 20,
 };
 
-/**
- * NPC Reputation System Configuration
- *
- * Reputation tiers classify the relationship between player and NPCs.
- * Each tier has a name and numeric range (-100 to 100).
- */
-
-// Reputation boundary constants
 export const REPUTATION_BOUNDS = {
   MIN: -100,
   MAX: 100,
@@ -137,11 +120,6 @@ export const REPUTATION_TIERS = {
   },
 };
 
-/**
- * NPC Data Validation Configuration
- *
- * Required fields and properties for NPC definitions to ensure data integrity.
- */
 export const NPC_VALIDATION = {
   REQUIRED_FIELDS: [
     'id',
@@ -156,88 +134,69 @@ export const NPC_VALIDATION = {
 };
 
 /**
- * NPC Personality Trait Values
- *
- * Standardized personality trait values for NPCs to ensure consistency
- * and prevent magic numbers in NPC definitions.
+ * Trait levels that several NPCs share, each from 0 to 1. Trust scales how fast
+ * an NPC's reputation rises.
  */
 export const NPC_PERSONALITY_VALUES = {
-  // Trust levels (how easily they trust others)
-  TRUST_VERY_LOW: 0.1, // Marcus Cole - trusts no one
-  TRUST_LOW: 0.3, // Wei Chen - cautious after being burned
-  TRUST_HIGH: 0.7, // Father Okonkwo - trusts by default
+  TRUST_VERY_LOW: 0.1,
+  TRUST_LOW: 0.3,
+  TRUST_HIGH: 0.7,
 
-  // Greed levels (motivation by material gain)
-  GREED_NONE: 0.0, // Father Okonkwo - not motivated by material gain
-  GREED_LOW: 0.2, // Wei Chen - not motivated by money
-  GREED_VERY_HIGH: 0.9, // Marcus Cole - highly motivated by profit
+  GREED_NONE: 0.0,
+  GREED_LOW: 0.2,
+  GREED_VERY_HIGH: 0.9,
 
-  // Loyalty levels (commitment to relationships/causes)
-  LOYALTY_LOW: 0.3, // Marcus Cole - loyalty is transactional
-  LOYALTY_HIGH: 0.8, // Wei Chen - deeply loyal once trust is earned
-  LOYALTY_VERY_HIGH: 0.9, // Father Okonkwo - deeply committed
+  LOYALTY_LOW: 0.3,
+  LOYALTY_HIGH: 0.8,
+  LOYALTY_VERY_HIGH: 0.9,
 
-  // Morality levels (ethical standards)
-  MORALITY_LOW: 0.2, // Marcus Cole - flexible ethics when profit involved
-  MORALITY_MODERATE: 0.6, // Wei Chen - generally ethical but pragmatic
-  MORALITY_VERY_HIGH: 0.9, // Father Okonkwo - strong moral compass
+  MORALITY_LOW: 0.2,
+  MORALITY_MODERATE: 0.6,
+  MORALITY_VERY_HIGH: 0.9,
 };
 
-/**
- * NPC Initial Reputation Values
- *
- * Starting reputation values for NPCs to establish initial relationships.
- */
 export const NPC_INITIAL_REPUTATION = {
-  COLD: -20, // Marcus Cole - starts cold due to player debt
-  NEUTRAL: 0, // Wei Chen - neutral starting relationship
-  WARM: 10, // Father Okonkwo - starts warm and welcoming
+  COLD: -20,
+  NEUTRAL: 0,
+  WARM: 10,
 };
 
-/**
- * NPC Benefits System Configuration
- *
- * Configuration for tier-based benefits including trading tips, special favors,
- * service discounts, and free repairs. These benefits reward players for building
- * relationships with NPCs across the sector.
- */
 export const NPC_BENEFITS_CONFIG = {
-  // Cooldown periods for NPC benefits
-  TIP_COOLDOWN_DAYS: 7, // Days between tips from same NPC
-  FAVOR_COOLDOWN_DAYS: 30, // Days between favors from same NPC
+  // Per NPC
+  TIP_COOLDOWN_DAYS: 7,
+  FAVOR_COOLDOWN_DAYS: 30,
 
-  // Emergency loan configuration
-  EMERGENCY_LOAN_AMOUNT: 5000, // Credits for emergency loan
-  LOAN_REPAYMENT_DEADLINE: 30, // Days to repay loan
-  LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
-  LOAN_DEFAULT_TIER_PENALTY: 1, // Tiers lost on loan default
-  LOAN_DEFAULT_HOSTILE_MULTIPLIER: 20, // Extra penalty multiplier when already at Hostile tier
-  LOAN_ACCEPTANCE_REP_BONUS: 5, // Rep gained for accepting loan
+  EMERGENCY_LOAN_AMOUNT: 5000,
+  LOAN_REPAYMENT_DEADLINE: 30,
+  LOAN_REMINDER_DAYS: 5, // Days left when the reminder turns urgent
+  // A default drops the NPC one tier. Hostile has none lower, so there it
+  // costs the product of these two in reputation.
+  LOAN_DEFAULT_TIER_PENALTY: 1,
+  LOAN_DEFAULT_HOSTILE_MULTIPLIER: 20,
+  LOAN_ACCEPTANCE_REP_BONUS: 5,
 
-  // Cargo storage configuration
-  CARGO_STORAGE_LIMIT: 10, // Max cargo units stored per NPC
+  CARGO_STORAGE_LIMIT: 10, // Units per NPC
 
-  // Tier discount percentages (applied to service costs)
+  // Share taken off the price of the NPC's discountService
   TIER_DISCOUNTS: {
-    hostile: 0, // No discount
-    cold: 0, // No discount
-    neutral: 0, // No discount
-    warm: 0.05, // 5% discount
-    friendly: 0.1, // 10% discount
-    trusted: 0.15, // 15% discount
-    family: 0.2, // 20% discount
+    hostile: 0,
+    cold: 0,
+    neutral: 0,
+    warm: 0.05,
+    friendly: 0.1,
+    trusted: 0.15,
+    family: 0.2,
   },
 
-  // Free repair limits (hull percentage that can be repaired for free)
+  // Hull percentage
   FREE_REPAIR_LIMITS: {
-    trusted: 10, // Up to 10% hull damage
-    family: 25, // Up to 25% hull damage
+    trusted: 10,
+    family: 25,
   },
 };
 
-// Free medicine on arrival at Ross 154. Below Friendly there is no entry,
-// and so no gift. Each tier lists its larger gifts and their chances; any
-// other roll gives 1 unit.
+// Free medicine on arrival at Ross 154. A tier lists its larger gifts and
+// their chances, any other roll giving 1 unit; an unlisted tier gets none.
 export const OKONKWO_GIFT_CONFIG = {
   EXTRA_ODDS: {
     friendly: [],

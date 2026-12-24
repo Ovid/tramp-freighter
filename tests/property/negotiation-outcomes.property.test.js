@@ -8,13 +8,8 @@ import {
 import { createRealGame, outcomeText } from '../test-utils.js';
 
 /**
- * Property-Based Tests for Negotiation Outcomes
- *
  * Feature: danger-system, Property 6: Negotiation Outcomes
  * Validates: Requirements 4.2, 4.3, 4.4, 4.6, 4.7, 4.10
- *
- * Tests that each negotiation choice produces valid outcome structures with correct
- * success rates, cargo costs, and reputation changes according to the configuration.
  */
 describe('Negotiation Outcomes Property Tests', () => {
   let game;
@@ -23,17 +18,9 @@ describe('Negotiation Outcomes Property Tests', () => {
     game = createRealGame();
   });
 
-  /**
-   * Property 6: Negotiation Outcomes
-   *
-   * For any negotiation encounter and choice, the outcome should match the configured
-   * values: counter-proposal (60% base, 10% cargo on success), medicine claim (40% sympathy
-   * if medicine in cargo), accept demand (20% cargo).
-   */
   it('should produce valid negotiation outcomes for all choices', () => {
     fc.assert(
       fc.property(
-        // Generate random pirate encounters
         fc.record({
           id: fc.string({ minLength: 1, maxLength: 20 }),
           threatLevel: fc.constantFrom(
@@ -45,9 +32,7 @@ describe('Negotiation Outcomes Property Tests', () => {
           name: fc.string({ minLength: 1, maxLength: 30 }),
           demandPercent: fc.integer({ min: 10, max: 50 }),
         }),
-        // Generate random negotiation choices
         fc.constantFrom('counter_proposal', 'medicine_claim', 'accept_demand'),
-        // Generate random cargo (including medicine for medicine claim tests)
         fc.array(
           fc.record({
             good: fc.constantFrom(
@@ -63,21 +48,17 @@ describe('Negotiation Outcomes Property Tests', () => {
           }),
           { maxLength: 10 }
         ),
-        // Generate random karma values
         fc.integer({ min: -100, max: 100 }),
         (encounter, choice, cargo, karma) => {
-          // Set up the game state with specific cargo and karma
           const currentState = game.state;
           currentState.ship.cargo = [...cargo];
           currentState.player.karma = karma;
 
-          // Resolve the negotiation choice
           const outcome = game.negotiationManager.resolveNegotiation(
             encounter,
             choice
           );
 
-          // Verify outcome structure is valid
           expect(outcome).toBeDefined();
           expect(outcome).toHaveProperty('success');
           expect(typeof outcome.success).toBe('boolean');
@@ -86,10 +67,8 @@ describe('Negotiation Outcomes Property Tests', () => {
           expect(outcome).toHaveProperty('descriptionKey');
           expect(typeof outcomeText(outcome)).toBe('string');
 
-          // Verify choice-specific outcome properties
           switch (choice) {
             case 'counter_proposal': {
-              // Counter-proposal: 60% base chance + karma modifier
               const hasCounterCargo = cargo.some(
                 (item) =>
                   Math.floor(
@@ -114,28 +93,22 @@ describe('Negotiation Outcomes Property Tests', () => {
                   );
                 }
               } else {
-                // Failure: no costs (strengthIncrease was removed as dead field)
                 expect(outcome.costs).toEqual({});
               }
               break;
             }
 
             case 'medicine_claim': {
-              // Medicine claim: 40% sympathy chance if medicine in cargo
               const hasMedicine = cargo.some(
                 (item) => item.good === 'medicine'
               );
               if (hasMedicine) {
-                // Should have a chance for sympathy
                 if (outcome.success) {
-                  // Success: free passage
                   expect(Object.keys(outcome.costs)).toHaveLength(0);
                 } else {
-                  // Failure: should force combat or other consequence
                   expect(outcome.costs).toBeDefined();
                 }
               } else {
-                // No medicine: should fail or not be available
                 expect(outcome.success).toBe(false);
               }
               break;
@@ -155,7 +128,8 @@ describe('Negotiation Outcomes Property Tests', () => {
                   encounter.demandPercent
                 );
               } else {
-                // No trade cargo: demands credits or escalates
+                // Otherwise they take credits, or a passenger or ship damage
+                // from a player who can't pay
                 expect(outcome).toHaveProperty('costs');
               }
               break;
@@ -165,11 +139,9 @@ describe('Negotiation Outcomes Property Tests', () => {
               throw new Error(`Unknown negotiation choice: ${choice}`);
           }
 
-          // Verify costs and rewards are valid objects
           expect(typeof outcome.costs).toBe('object');
           expect(typeof outcome.rewards).toBe('object');
 
-          // Verify numeric values are reasonable
           Object.values(outcome.costs).forEach((cost) => {
             if (typeof cost === 'number') {
               expect(cost).toBeGreaterThanOrEqual(0);
@@ -181,7 +153,6 @@ describe('Negotiation Outcomes Property Tests', () => {
 
           Object.values(outcome.rewards).forEach((reward) => {
             if (typeof reward === 'object' && reward !== null) {
-              // Check faction reputation rewards
               Object.values(reward).forEach((repValue) => {
                 if (typeof repValue === 'number') {
                   expect(repValue).toBeGreaterThanOrEqual(-100);
@@ -191,7 +162,6 @@ describe('Negotiation Outcomes Property Tests', () => {
             }
           });
 
-          // Verify karma is within valid bounds
           expect(karma).toBeGreaterThanOrEqual(KARMA_CONFIG.MIN);
           expect(karma).toBeLessThanOrEqual(KARMA_CONFIG.MAX);
         }
@@ -200,13 +170,9 @@ describe('Negotiation Outcomes Property Tests', () => {
     );
   });
 
-  /**
-   * Test that karma affects negotiation success rates as a hidden modifier
-   */
   it('should apply karma as hidden modifier on negotiation success rates', () => {
     fc.assert(
       fc.property(
-        // Generate random pirate encounters
         fc.record({
           id: fc.string({ minLength: 1, maxLength: 20 }),
           threatLevel: fc.constantFrom(
@@ -218,18 +184,14 @@ describe('Negotiation Outcomes Property Tests', () => {
           name: fc.string({ minLength: 1, maxLength: 30 }),
           demandPercent: fc.integer({ min: 10, max: 50 }),
         }),
-        // Generate extreme karma values to test the effect
         fc.constantFrom(-100, -50, 0, 50, 100),
         (encounter, karma) => {
-          // Set up the game state with specific karma
           const currentState = game.state;
           currentState.player.karma = karma;
           currentState.ship.cargo = []; // Empty cargo to isolate karma effect
 
-          // Test counter-proposal which has a base success rate affected by karma
           const choice = 'counter_proposal';
 
-          // Resolve negotiation multiple times to test karma effect consistency
           const outcomes = [];
           for (let i = 0; i < 10; i++) {
             const outcome = game.negotiationManager.resolveNegotiation(
@@ -239,7 +201,6 @@ describe('Negotiation Outcomes Property Tests', () => {
             outcomes.push(outcome);
           }
 
-          // Verify that karma is being applied (structure test)
           outcomes.forEach((outcome) => {
             expect(outcome).toBeDefined();
             expect(outcome).toHaveProperty('success');
@@ -248,7 +209,6 @@ describe('Negotiation Outcomes Property Tests', () => {
             expect(typeof outcomeText(outcome)).toBe('string');
           });
 
-          // Verify karma is within valid bounds
           expect(karma).toBeGreaterThanOrEqual(KARMA_CONFIG.MIN);
           expect(karma).toBeLessThanOrEqual(KARMA_CONFIG.MAX);
         }

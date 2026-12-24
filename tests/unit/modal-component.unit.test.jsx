@@ -2,16 +2,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
 
-/**
- * Unit tests for Modal component
- *
- * Tests the React Modal component functionality including:
- * - Displaying modal with correct message
- * - Resolving to true/false based on user action
- * - Hiding modal after interaction
- * - Escape key handling
- * - Body scroll prevention
- */
 describe('Modal Component', () => {
   beforeEach(() => {
     cleanup();
@@ -226,16 +216,12 @@ describe('Modal Component', () => {
     const labelledByIds = [...dialogs].map((d) =>
       d.getAttribute('aria-labelledby')
     );
-    // Both should have aria-labelledby pointing to unique IDs
     expect(labelledByIds[0]).toBeTruthy();
     expect(labelledByIds[1]).toBeTruthy();
     expect(labelledByIds[0]).not.toBe(labelledByIds[1]);
   });
 });
 
-/**
- * Unit tests for ConfirmModal component
- */
 describe('ConfirmModal Component', () => {
   beforeEach(() => {
     cleanup();
@@ -338,7 +324,7 @@ describe('ConfirmModal Component', () => {
 
     expect(cancelCalled).toBe(true);
   });
-  // Pins focus behaviour before Modal moves onto the shared useFocusTrap hook
+  // Pins the focus behaviour Modal gets from useFocusTrap
   it('focuses the first control, wraps Tab, and restores focus on close', () => {
     const { rerender } = render(
       <>

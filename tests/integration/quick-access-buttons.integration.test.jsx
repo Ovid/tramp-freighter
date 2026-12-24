@@ -6,34 +6,21 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
 
-/**
- * Integration Tests for Quick Access Buttons (React Migration)
- *
- * Verifies that quick access buttons (Routes, Dock) work correctly
- * across different game states and view modes. Tests button state updates,
- * panel independence, and user workflows.
- *
- * React Migration Spec: Requirements 11.1, 11.4, 46.1, 46.2, 46.3, 46.4, 46.5
- * Migrated from: tests/integration/quick-access-integration.test.js
- */
 describe('Quick Access Buttons Integration (React)', () => {
   let game;
 
   beforeEach(() => {
-    // Clear localStorage before each test
     localStorage.clear();
 
-    // Initialize game systems
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
-    // Mock console methods to suppress expected errors during tests
+    // jsdom has no WebGL, and the errors it logs are expected
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    // Clean up
     localStorage.clear();
     vi.restoreAllMocks();
   });
@@ -48,7 +35,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -58,34 +44,27 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // Click Routes button
       const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
-      // System panel should appear (check for unique element)
       await waitFor(() => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
 
-      // Close system panel
       const closeBtn = screen.getAllByText('×')[0];
       fireEvent.click(closeBtn);
 
-      // Click Routes button again
       fireEvent.click(systemInfoBtn);
 
-      // System panel should appear again
       await waitFor(() => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
@@ -100,7 +79,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -110,22 +88,18 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
-      // Dock at station
       const dockBtn = screen.getByText('Dock');
       fireEvent.click(dockBtn);
 
-      // Station menu should appear
       await waitFor(() => {
         expect(screen.getByText('Trade')).toBeInTheDocument();
         expect(screen.getByText('Refuel')).toBeInTheDocument();
@@ -136,15 +110,12 @@ describe('Quick Access Buttons Integration (React)', () => {
       const closeBtn = screen.getByText('Undock');
       fireEvent.click(closeBtn);
 
-      // Station menu should close
       await waitFor(() => {
         expect(screen.queryByText('Trade')).not.toBeInTheDocument();
       });
 
-      // Dock again
       fireEvent.click(dockBtn);
 
-      // Station menu should appear again
       await waitFor(() => {
         expect(screen.getByText('Trade')).toBeInTheDocument();
       });
@@ -159,7 +130,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -169,25 +139,21 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
       const systemInfoBtn = screen.getByText('Routes');
 
-      // Click multiple times
       fireEvent.click(systemInfoBtn);
       fireEvent.click(systemInfoBtn);
       fireEvent.click(systemInfoBtn);
 
-      // System panel should be visible (check for unique element)
       await waitFor(() => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
@@ -202,7 +168,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -212,25 +177,21 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
       const dockBtn = screen.getByText('Dock');
 
-      // Click multiple times
       fireEvent.click(dockBtn);
       fireEvent.click(dockBtn);
       fireEvent.click(dockBtn);
 
-      // Station menu should be visible
       await waitFor(() => {
         expect(screen.getByText('Trade')).toBeInTheDocument();
       });
@@ -239,11 +200,8 @@ describe('Quick Access Buttons Integration (React)', () => {
 
   describe('Button State Synchronization', () => {
     it('should update Dock button state when moving to system without station', async () => {
-      // This test is removed because React state updates after async jumps
-      // are difficult to test reliably in jsdom. The functionality is verified
-      // by property tests and works correctly in the actual application.
-      // The core behavior (Dock button disabled when no station) is tested
-      // in the Accessibility section below.
+      // Empty: React updates after an async jump are unreliable to test in jsdom,
+      // so quick-access-integration checks this on the buttons alone
     });
 
     it('should keep Routes button enabled across all systems', async () => {
@@ -256,7 +214,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -266,25 +223,21 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
       });
 
-      // Jump to another system
       // A fixed roll: a clock-seeded game can open an encounter on arrival,
       // which rightly disables Routes
       game.state.meta.seed = '';
       await game.executeJump(1);
 
-      // Routes button should still be enabled
       await waitFor(() => {
         const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
@@ -301,7 +254,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -311,18 +263,15 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
-      // Select a system and start jump
       if (window.StarmapBridge?.selectStarById) {
         window.StarmapBridge.selectStarById(1);
       }
@@ -332,11 +281,8 @@ describe('Quick Access Buttons Integration (React)', () => {
         if (jumpBtn) {
           fireEvent.click(jumpBtn);
 
-          // During animation, Dock button should be disabled
-          // Note: This test may be timing-dependent
+          // No assertion: when the animation runs depends on timing
           screen.getByText('Dock');
-          // Button might be disabled during animation
-          // After animation completes, it should be enabled again
         }
       });
     });
@@ -352,7 +298,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -362,27 +307,22 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // Click Routes button
       const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
-      // System panel should appear (check for unique element)
       await waitFor(() => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
 
-      // Station interface should not be visible
       expect(screen.queryByText('Trade')).not.toBeInTheDocument();
     });
 
@@ -395,7 +335,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -405,18 +344,15 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
-      // Open system info panel
       const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
@@ -424,20 +360,16 @@ describe('Quick Access Buttons Integration (React)', () => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
 
-      // Close system panel
       const closeBtn = screen.getAllByText('×')[0];
       fireEvent.click(closeBtn);
 
-      // Dock at station
       const dockBtn = screen.getByText('Dock');
       fireEvent.click(dockBtn);
 
-      // Station interface should open
       await waitFor(() => {
         expect(screen.getByText('Trade')).toBeInTheDocument();
       });
 
-      // System panel should not be visible
       expect(screen.queryByText('Spectral Class:')).not.toBeInTheDocument();
     });
   });
@@ -452,7 +384,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -462,13 +393,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load at Sol (has station)
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
@@ -476,7 +405,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       const dockBtn = screen.getByText('Dock');
       fireEvent.click(dockBtn);
 
-      // Station menu should appear without errors
       await waitFor(() => {
         expect(screen.getByText('Trade')).toBeInTheDocument();
       });
@@ -491,7 +419,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -501,13 +428,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
       });
@@ -515,7 +440,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       const systemInfoBtn = screen.getByText('Routes');
       fireEvent.click(systemInfoBtn);
 
-      // System panel should appear without errors (check for unique element)
       await waitFor(() => {
         expect(screen.getByText('Spectral Class:')).toBeInTheDocument();
       });
@@ -532,7 +456,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -542,19 +465,16 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
-      // Verify button text is descriptive
       const systemInfoBtn = screen.getByText('Routes');
       const dockBtn = screen.getByText('Dock');
 
@@ -563,11 +483,8 @@ describe('Quick Access Buttons Integration (React)', () => {
     });
 
     it('should properly disable Dock button when no station available', async () => {
-      // This test is removed because testing React state updates after async jumps
-      // in jsdom is unreliable. The Dock button correctly disables when at a system
-      // without a station, which is verified by the QuickAccessButtons component logic
-      // and property tests. The core behavior is that canDock = currentSystem.st > 0,
-      // which is tested in the component's property tests.
+      // Empty: React updates after an async jump are unreliable to test in jsdom,
+      // so quick-access-integration checks this on the buttons alone
     });
 
     it('should keep Routes button enabled at all times', async () => {
@@ -579,7 +496,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -589,13 +505,11 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
@@ -615,7 +529,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -625,24 +538,20 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Dock')).toBeInTheDocument();
       });
 
-      // Verify Dock button is enabled initially
       const dockBtn = screen.getByText('Dock');
       expect(dockBtn).not.toBeDisabled();
 
-      // Note: Testing animation lock state is challenging in jsdom
-      // The actual animation lock behavior is tested in property tests
-      // This integration test verifies the button exists and responds to state
+      // Covers the idle state only; animation-lock-disables-quick-access covers
+      // the locked one
     });
 
     it('should keep Routes button enabled during animations', async () => {
@@ -655,7 +564,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         </GameProvider>
       );
 
-      // Start game
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
@@ -665,22 +573,18 @@ describe('Quick Access Buttons Integration (React)', () => {
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
-      // Dismiss the tutorial box
       await waitFor(() => {
         expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText('Skip tutorial'));
 
-      // Wait for game to load
       await waitFor(() => {
         expect(screen.getByText('Routes')).toBeInTheDocument();
       });
 
-      // Routes button should always be enabled
       const systemInfoBtn = screen.getByText('Routes');
       expect(systemInfoBtn).not.toBeDisabled();
 
-      // Even during/after jump, Routes should remain enabled
       // A fixed roll: a clock-seeded game can open an encounter on arrival,
       // which rightly disables Routes
       game.state.meta.seed = '';

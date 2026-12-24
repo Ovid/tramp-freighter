@@ -24,8 +24,8 @@ describe('StatsSection headings', () => {
   });
 });
 
-// The Epilogue shows the same stat as a credit amount; at the x10 scale a
-// bare seven-digit number is hard to read.
+// The Epilogue shows the same stat as a credit amount, and a bare
+// seven-digit number is hard to read.
 describe('StatsSection credits earned', () => {
   it('formats the amount as credits', () => {
     render(<StatsSection />);

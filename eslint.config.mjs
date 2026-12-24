@@ -122,17 +122,16 @@ const SRC_SYNTAX = [
     message: NUMERIC_HOME,
   },
   {
-    // `const X = -5` is a UnaryExpression, so the selector above misses it.
+    // `const X = -5` is a UnaryExpression, so the declarator selector misses it.
     // -1 stays allowed, matching no-magic-numbers.
     selector:
       "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
     message: NUMERIC_HOME,
   },
 ];
-// The tag must open the file, after a line that has to come first, in a
-// comment of the file's own language: any other style is stray text there,
-// and in a stylesheet it makes the browser drop the first rule. Reads the
-// text, not the syntax tree, so one rule serves every language here.
+// Only a line that has to come first may precede the tag, and the comment must
+// be in the file's own language: a stray one makes a browser drop a
+// stylesheet's first rule.
 const BLOCK_OVERVIEW = /^(?:#!.*\n)?\/\*\*[\s*]*@fileoverview[ \t]+[^\s*-]/;
 const OVERVIEW_BY_EXTENSION = {
   html: /^(?:<!doctype html>\s*)?<!--\s*@fileoverview[ \t]+[^\s-]/i,
@@ -183,7 +182,6 @@ const textOnlyParser = {
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
 export default [
-  // 1. Global Ignores
   {
     ignores: [
       'dist',
@@ -196,10 +194,8 @@ export default [
     ],
   },
 
-  // 2. Base Javascript Recommended Rules
   js.configs.recommended,
 
-  // 3b. Configuration for React source files
   {
     files: ['src/**/*.js', 'src/**/*.jsx'],
     plugins: {
@@ -237,11 +233,9 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      // React rules
       'react/jsx-uses-react': 'warn',
       'react/jsx-uses-vars': 'warn',
       'react/no-unknown-property': 'off',
-      // React Hooks rules
       ...reactHooksPlugin.configs.recommended.rules,
       'no-var': 'error',
       'prefer-const': 'error',
@@ -309,9 +303,7 @@ export default [
         'error',
         { nav: ['navigation'], ul: ['list'], ol: ['list'] },
       ],
-      // Bug-class locks: none of these has a violation in src/, so each
-      // only stops a new one. == stays allowed against null, which also
-      // matches undefined.
+      // == stays allowed against null, which also matches undefined
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'react/jsx-key': 'error',
       'array-callback-return': 'error',
@@ -337,7 +329,6 @@ export default [
     },
   },
 
-  // 3c. Configuration for build/config files
   {
     files: [
       '*.js',
@@ -511,7 +502,6 @@ export default [
     rules: { 'no-restricted-properties': ['error', MATH_RANDOM] },
   },
 
-  // 4. Test files configuration
   {
     files: ['tests/**/*.js', 'tests/**/*.jsx', 'vitest.config.js'],
     plugins: {
@@ -530,7 +520,6 @@ export default [
         ...globals.browser,
         ...globals.es2021,
         ...globals.node,
-        // Vitest globals
         describe: 'readonly',
         it: 'readonly',
         expect: 'readonly',
@@ -584,6 +573,6 @@ export default [
     rules: { 'local/fileoverview': 'error' },
   },
 
-  // 5. Prettier Config (MUST be last)
+  // Last, so it can turn off every formatting rule set before it
   eslintConfigPrettier,
 ];

@@ -4,7 +4,6 @@
  * Component styles live in each component's own CSS Module.
  */
 
-/* Import CSS Variables */
 @import './variables.css';
 
 @layer base {
@@ -17,7 +16,6 @@
   }
 }
 
-/* Webkit (Chrome/Safari) scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -57,7 +55,6 @@ canvas {
   height: 100%;
 }
 
-/* Replace default browser focus ring with game-themed outline */
 button:focus-visible {
   outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
@@ -67,7 +64,6 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* Respect OS-level reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -78,7 +74,6 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Antimatter Mode - inverts all colors */
 html.antimatter {
   filter: invert(1);
 }

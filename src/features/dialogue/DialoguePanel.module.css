@@ -18,7 +18,6 @@
   overflow-y: auto;
 }
 
-/* Close Button */
 .close-btn {
   composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
@@ -28,7 +27,6 @@
   color: var(--color-accent);
 }
 
-/* Dialogue Header - NPC Info and Reputation Tier */
 .dialogue-header {
   margin-bottom: 25px;
   padding-bottom: var(--section-padding);
@@ -63,7 +61,6 @@
   font-style: italic;
 }
 
-/* Reputation Tier Styling */
 .reputation-tier {
   padding: 4px 8px;
   border-radius: 3px;
@@ -115,7 +112,6 @@
   color: #ffd700;
 }
 
-/* Quest Progress Bar */
 .quest-progress {
   margin-bottom: 15px;
   padding: 10px 12px;
@@ -149,14 +145,12 @@
   transition: width 0.3s ease;
 }
 
-/* Dialogue Content */
 .dialogue-content {
   display: flex;
   flex-direction: column;
   gap: 25px;
 }
 
-/* Dialogue Text Area */
 .dialogue-text {
   background-color: rgba(var(--chrome-rgb), 0.05);
   border: 1px solid rgba(var(--chrome-rgb), 0.2);
@@ -174,7 +168,6 @@
   white-space: pre-line;
 }
 
-/* Dialogue Choices Section */
 .dialogue-choices h3 {
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -183,8 +176,6 @@
   padding-bottom: 5px;
 }
 
-/* Choice List. The gap is the one distress-call.css's
-   .choices-list used to give this list, which won over a 10px gap here. */
 .choices-list {
   display: flex;
   flex-direction: column;
@@ -224,7 +215,6 @@
   line-height: 1.4;
 }
 
-/* Responsive Design for Smaller Screens */
 @media (max-width: 900px) {
   .panel {
     width: 90vw;
@@ -248,7 +238,6 @@
   }
 }
 
-/* Accessibility Improvements */
 .choice-btn:focus {
   outline: 2px solid var(--border-emphasis);
   outline-offset: 2px;
@@ -259,7 +248,6 @@
   outline-offset: 2px;
 }
 
-/* Animation for Panel Appearance */
 .panel {
   animation: dialogueFadeIn 0.3s ease-out;
 }
@@ -275,11 +263,10 @@
   }
 }
 
-/* Mobile makes the panel full screen with transform: none; the centring
-   translate above would override that mid-animation and push the panel
-   half off screen, so fade only */
+/* Fade only: dialogueFadeIn's centring translate would override
+   fullscreen-mobile's transform: none and push the panel half off screen */
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  /* fullscreen-mobile does not lift the tablet max-width */
   .panel {
     width: 100%;
     max-width: none;

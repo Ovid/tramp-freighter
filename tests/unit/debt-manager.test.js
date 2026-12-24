@@ -228,7 +228,7 @@ describe('Cole Debt System', () => {
       });
 
       it('does not reduce heat for payments too small to matter', () => {
-        // Splitting a payment into many ₡100 clicks used to erase heat cheaply
+        // Otherwise splitting a payment into many small clicks erases heat cheaply
         gsm.state.player.credits = 5000;
         gsm.state.player.debt = 10000;
         gsm.state.player.finance.heat = 30;
@@ -305,7 +305,7 @@ describe('Cole Debt System', () => {
         debtManager.makePayment(5000); // total 5000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
 
-        debtManager.makePayment(1000); // total 6000: no new ₡5,000 step
+        debtManager.makePayment(1000); // total 6000: no new 5,000-credit step
         expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
 
         debtManager.makePayment(4000); // total 10000
@@ -752,7 +752,7 @@ describe('Cole Debt System', () => {
       gsm.state.player.credits = 5000;
       gsm.state.player.currentSystem = 0;
 
-      // Create a Cole mission at destination = current system (so it can complete)
+      // Bound for the current system, so it can complete
       const coleMission = {
         id: 'cole_courier_test',
         type: 'delivery',
@@ -830,13 +830,11 @@ describe('Cole Debt System', () => {
 
   describe('Save/Load Compatibility', () => {
     it('initializes finance state when loading old save without it', () => {
-      // Load an old save that lacks player.finance
       gsm.initNewGame();
       const oldSave = JSON.parse(JSON.stringify(gsm.state));
       delete oldSave.player.finance;
       expect(gsm.restoreState(oldSave).success).toBe(true);
 
-      // The load fills in the starting finance record
       const info = gsm.getDebtInfo();
       expect(info).toEqual(
         expect.objectContaining({ debt: gsm.state.player.debt })
@@ -846,7 +844,6 @@ describe('Cole Debt System', () => {
 
   describe('Trading Integration', () => {
     it('applies withholding when selling goods without reducing debt', () => {
-      // Set up trade scenario with debt and heat
       gsm.state.player.credits = 500;
       gsm.state.player.debt = 10000;
       gsm.state.player.finance.heat = 10; // low tier => 5% lien
@@ -861,7 +858,7 @@ describe('Cole Debt System', () => {
       // Withholding = ceil(500 * 0.05) = 25
       // Player gets 500 + 975 = 1475
       expect(gsm.state.player.credits).toBe(1475);
-      // Debt NOT reduced — Cole's cut is a penalty, not repayment
+      // Debt NOT reduced -- Cole's cut is a penalty, not repayment
       expect(gsm.state.player.debt).toBe(10000);
       expect(result.withheld).toBe(25);
     });
@@ -918,15 +915,13 @@ describe('Cole Debt System', () => {
 
       expect(gsm.getNPCState('cole_sol').rep).toBe(-20);
 
-      // Pay 10 x ₡10,000 payments
       for (let i = 0; i < 10; i++) {
         debtManager.makePayment(10000);
       }
 
       const coleRep = gsm.getNPCState('cole_sol').rep;
-      // Each ₡10,000 payment → floor(10000/5000) = +2 rep → 10 * 2 = +20
-      // Final payment clears debt → +15 bonus (REP_DEBT_CLEARED_BONUS)
-      // -20 + 20 + 15 = 15 (WARM)
+      // Each 10,000 credits earns +2, so +20 in all, and clearing the debt adds
+      // REP_DEBT_CLEARED_BONUS: -20 + 20 + 15 = 15 (WARM)
       expect(coleRep).toBe(15);
     });
 
@@ -944,7 +939,7 @@ describe('Cole Debt System', () => {
       gsm.state.player.finance.totalRepaid = 0;
       debtManager.makePayment(10000);
 
-      // ₡10,000 is two ₡5,000 steps either way
+      // 10,000 credits is two 5,000-credit steps either way
       expect(splitRep).toBe(2);
       expect(gsm.getNPCState('cole_sol').rep).toBe(2);
     });
@@ -979,7 +974,7 @@ describe('Cole Debt System', () => {
         debtManager.makePayment(1000);
       }
 
-      // ₡5,000 repaid in total → one step
+      // 5,000 credits repaid in total -> one step
       expect(gsm.getNPCState('cole_sol').rep).toBe(1);
     });
 
@@ -1100,7 +1095,7 @@ describe('Cole Debt System', () => {
       const result = debtManager.makePayment(2000);
       expect(result.success).toBe(true);
       // Max payment where payment + ceil(payment * 0.1) <= 2000
-      // payment=1818: 1818 + ceil(181.8) = 1818 + 182 = 2000 ✓
+      // payment=1818: 1818 + ceil(181.8) = 1818 + 182 = 2000
       expect(gsm.state.player.credits).toBe(0);
     });
   });

@@ -36,8 +36,8 @@
   animation: toast-fade-out 0.3s ease-out forwards;
 }
 
-/* Category badges are round patches; the border shows the highest tier
-   reached, and a category with nothing unlocked is greyed out. */
+/* The same badges as in AchievementsList.module.css; here the border shows the
+   unlocked achievement's tier */
 .badge {
   composes: portrait-thumb from '../../components/styles/portrait.module.css';
   border-radius: 50%;

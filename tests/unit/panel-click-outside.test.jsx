@@ -8,7 +8,6 @@ import {
 } from '../../src/context/NotificationContext.jsx';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 
-// Test harness component that uses the hook
 function TestPanel({ onClose, enabled = true }) {
   const ref = useRef(null);
   useClickOutside(ref, onClose, enabled);
@@ -248,10 +247,9 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // Regression: issue #49 — pressing Proceed on the Jump Warning while docked
-  // undocked the player on mousedown, unmounting the dialog before click fired.
-  // The jump warning now sits in a modal overlay; this covers the aria-modal
-  // dialogs that still have no overlay (encounter panels, dev panel preview).
+  // Closing on mousedown would undock the player and unmount the dialog before
+  // its click fires. Encounter panels and the dev panel preview have no modal
+  // overlay to stop it.
   it('does not call onClose when mousedown fires inside an aria-modal dialog', () => {
     const onClose = vi.fn();
     render(
@@ -273,7 +271,7 @@ describe('useClickOutside and notification toasts', () => {
     cleanup();
   });
 
-  // Dismissing a "Save failed" toast while docked closed the whole station
+  // Dismissing a toast while docked must not close the whole station
   function ShowError() {
     const ctx = useNotificationContext();
     return (

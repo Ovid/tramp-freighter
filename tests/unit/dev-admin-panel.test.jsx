@@ -30,7 +30,7 @@ describe('DevAdminPanel', () => {
       <DevAdminPanel onClose={() => {}} />,
       { wrapper }
     );
-    // A combobox is not named by its text, unlike the plain button it was
+    // A combobox is not named by its text, unlike a plain button
     expect(getAllByRole('combobox').length).toBeGreaterThan(0);
     expect(queryAllByRole('combobox', { name: '' })).toHaveLength(0);
   });
@@ -55,7 +55,6 @@ describe('DevAdminPanel', () => {
 
   describe('Repair All button', () => {
     it('should set fuel to 100 in addition to repairing all systems', () => {
-      // Set fuel to a low value first
       game.setFuel(30);
       game.updateShipCondition(50, 60, 70);
 
@@ -64,7 +63,6 @@ describe('DevAdminPanel', () => {
         wrapper,
       });
 
-      // Find and click the "Repair All" button
       const repairAllBtn = Array.from(
         container.querySelectorAll('.dev-admin-action-btn')
       ).find((btn) => btn.textContent.includes('Repair All'));
@@ -72,13 +70,11 @@ describe('DevAdminPanel', () => {
       expect(repairAllBtn).toBeTruthy();
       fireEvent.click(repairAllBtn);
 
-      // Verify all systems are at 100
       const condition = game.getShipCondition();
       expect(condition.hull).toBe(100);
       expect(condition.engine).toBe(100);
       expect(condition.lifeSupport).toBe(100);
 
-      // Verify fuel is also set to 100
       const ship = game.getShip();
       expect(ship.fuel).toBe(100);
     });
@@ -210,18 +206,15 @@ describe('DevAdminPanel', () => {
         wrapper,
       });
 
-      // Find the NPC section
       const npcSection = Array.from(
         container.querySelectorAll('.dev-admin-section')
       ).find((section) => section.textContent.includes('NPC Reputation'));
 
       expect(npcSection).toBeTruthy();
 
-      // Should have a custom select dropdown for NPC selection
       const customSelect = npcSection.querySelector('.custom-select');
       expect(customSelect).toBeTruthy();
 
-      // Open the dropdown to see options
       const trigger = customSelect.querySelector('.custom-select-trigger');
       fireEvent.click(trigger);
 
@@ -264,18 +257,15 @@ describe('DevAdminPanel', () => {
         container.querySelectorAll('.dev-admin-section')
       ).find((section) => section.textContent.includes('NPC Reputation'));
 
-      // Before selecting an NPC, no rep controls should be visible
       const repInputBefore = npcSection.querySelector('input[type="number"]');
       expect(repInputBefore).toBeFalsy();
 
-      // Open the dropdown and select an NPC
       const customSelect = npcSection.querySelector('.custom-select');
       const trigger = customSelect.querySelector('.custom-select-trigger');
       fireEvent.click(trigger);
       const firstOption = customSelect.querySelector('.custom-select-option');
       fireEvent.click(firstOption);
 
-      // Now rep controls should be visible
       const repInputAfter = npcSection.querySelector('input[type="number"]');
       expect(repInputAfter).toBeTruthy();
     });

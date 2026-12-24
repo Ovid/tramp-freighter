@@ -1,4 +1,4 @@
-/** @fileoverview Lays out the code viewer: the sphere beside the evidence. */
+/** @fileoverview Lays out the code viewer: the sphere beside the text. */
 
 .viewer {
   display: grid;
@@ -51,7 +51,7 @@
   outline-offset: -2px;
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .viewer {
     grid-template-rows: 40% minmax(0, 1fr);

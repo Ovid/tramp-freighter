@@ -54,22 +54,10 @@ import { RegionLegend } from './RegionLegend';
 
 import styles from './StarMapCanvas.module.css';
 
-// Reusable Three.js objects for keyboard rotation (avoid per-keypress allocation)
+// Reused, so a held key allocates nothing
 const _keyboardOffset = new THREE.Vector3();
 const _keyboardSpherical = new THREE.Spherical();
 
-/**
- * StarMapCanvas component wraps the Three.js starmap rendering.
- *
- * This component initializes the Three.js scene once on mount and properly
- * cleans up resources on unmount. The scene initialization happens in a
- * useEffect with an empty dependency array to ensure it only runs once.
- *
- * CRITICAL: The Three.js scene must initialize only once per mount.
- * Re-initialization on re-render would cause performance issues and memory leaks.
- *
- * React Migration Spec: Requirements 14.1, 14.2, 14.3, 14.4, 14.5, 31.1, 31.2, 31.3, 31.4, 31.5, 43.1, 43.2
- */
 /**
  * @typedef {Object} StarMapCanvasProps
  * @property {(systemId: number) => void} [onSystemSelected]
@@ -99,7 +87,8 @@ export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
     const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
     const sceneRef = useRef(/** @type {StarmapScene|null} */ (null));
-    // The scene is built once, so its handlers read callbacks through this
+    // The scene is built once per mount, not on re-render, so whatever it reads
+    // later comes through refs like this one
     const propsRef = useRef(props);
     useLayoutEffect(() => {
       propsRef.current = props;
@@ -112,27 +101,24 @@ export const StarMapCanvas = forwardRef(
     // Rethrows a frame's error during render so the ErrorBoundary catches it
     const [, setFrameError] = useState(null);
 
-    // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
     const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-    // The scene reads the location once at setup; later moves go through the
-    // indicator effect below, so a jump never rebuilds the scene
+    // The scene reads the location only at setup; later moves go through the
+    // indicator's effect, so a jump never rebuilds the scene
     const currentSystemRef = useRef(currentSystem);
     useLayoutEffect(() => {
       currentSystemRef.current = currentSystem;
     }, [currentSystem]);
-    // Engine wear, quirks and upgrades all change what a jump costs
+    // Engine wear, quirks, and upgrades all change what a jump costs
     const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
     const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
     const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
     const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     const { regionsVisible } = preferences;
-    // The scene is built once, so its first colouring reads this through a ref
     const regionsVisibleRef = useRef(regionsVisible);
     useLayoutEffect(() => {
       regionsVisibleRef.current = regionsVisible;
     }, [regionsVisible]);
-    // The animation loop is set up once, so it reads the latest preference via a ref
     const autoRotationPrefRef = useRef(preferences.autoRotationSpeed);
     useLayoutEffect(() => {
       autoRotationPrefRef.current = preferences.autoRotationSpeed;
@@ -144,7 +130,6 @@ export const StarMapCanvas = forwardRef(
       reducedMotionRef.current = reducedMotion;
     }, [reducedMotion]);
 
-    // Starmap interaction methods for context
     const starmapMethods = useRef(
       /** @type {{selectStarById: ((systemId: number) => void)|null, deselectStar: (() => void)|null}} */ ({
         selectStarById: null,
@@ -152,7 +137,6 @@ export const StarMapCanvas = forwardRef(
       })
     );
 
-    // Expose imperative methods to parent component
     useImperativeHandle(
       ref,
       () => ({
@@ -171,8 +155,6 @@ export const StarMapCanvas = forwardRef(
       []
     );
 
-    // Update wormhole connection colors whenever the jump cost, fuel, or the
-    // Regions view changes
     useEffect(() => {
       if (sceneRef.current) {
         updateConnectionColors(game, regionsVisible);
@@ -198,7 +180,6 @@ export const StarMapCanvas = forwardRef(
       if (sceneRef.current) relabelStars(sceneRef.current.stars);
     }, [locale]);
 
-    // Update current system indicator when system changes
     useEffect(() => {
       if (sceneRef.current && sceneRef.current.stars) {
         sceneRef.current.selection.updateCurrentSystemIndicator(
@@ -211,7 +192,6 @@ export const StarMapCanvas = forwardRef(
     }, [currentSystem]);
 
     useEffect(() => {
-      // Guard: Don't initialize if container not ready or already initialized
       if (!containerRef.current || sceneRef.current) {
         return;
       }
@@ -223,7 +203,7 @@ export const StarMapCanvas = forwardRef(
       // Dies with this mount, so a remount never sees the old scene's stars
       const selection = createStarSelection();
 
-      // Initialize Three.js scene once; a throw here reaches the ErrorBoundary
+      // A throw here reaches the ErrorBoundary
       const sceneComponents = initScene(game.starData, game.wormholeData);
       const { scene, camera, renderer, controls, lights, stars } =
         sceneComponents;
@@ -235,21 +215,18 @@ export const StarMapCanvas = forwardRef(
       let handlePointerDown = null;
       /** @type {(() => void)|null} */
       let handleResize = null;
-      // App keeps the star methods published below after the map is gone
+      // App keeps the published star methods after the map is gone
       let disposed = false;
 
       const teardown = () => {
         disposed = true;
 
-        // Cancel animation frame
         if (animationFrameId) {
           cancelAnimationFrame(animationFrameId);
         }
 
-        // Remove resize listener
         if (handleResize) window.removeEventListener('resize', handleResize);
 
-        // Remove click listeners
         if (
           renderer &&
           renderer.domElement &&
@@ -266,9 +243,7 @@ export const StarMapCanvas = forwardRef(
         // No scene left to play a jump in
         game.setJumpAnimator(null);
 
-        // Dispose of Three.js resources
         if (renderer) {
-          // Remove renderer DOM element
           if (
             container &&
             renderer.domElement &&
@@ -277,14 +252,12 @@ export const StarMapCanvas = forwardRef(
             container.removeChild(renderer.domElement);
           }
 
-          // Dispose renderer
           renderer.dispose();
         }
 
-        // Dispose scene children (geometries, materials, textures)
         if (scene) {
           scene.traverse((node) => {
-            // Meshes, lines, points and sprites carry these; other nodes have neither
+            // Meshes, lines, points, and sprites carry these; other nodes have neither
             const object =
               /** @type {import('three').Object3D & {geometry?: import('three').BufferGeometry, material?: DisposableMaterial|DisposableMaterial[]}} */ (
                 node
@@ -293,7 +266,6 @@ export const StarMapCanvas = forwardRef(
               object.geometry.dispose();
             }
             if (object.material) {
-              // Dispose material textures first
               if (Array.isArray(object.material)) {
                 object.material.forEach((material) => {
                   if (material.map) material.map.dispose();
@@ -310,7 +282,6 @@ export const StarMapCanvas = forwardRef(
         // next star map builds its own
         resetStarCaches();
 
-        // Clear scene reference
         sceneRef.current = null;
       };
 
@@ -318,7 +289,7 @@ export const StarMapCanvas = forwardRef(
       // whatever it had done before rethrowing to the ErrorBoundary
       try {
         // The renderer fills the window (scene.js onWindowResize), so its height is
-        // window.innerHeight. unitsPerPx turns CSS px into sprite scale.
+        // window.innerHeight
         let unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
         // Reused every frame for label decluttering
         const viewport = {
@@ -328,10 +299,8 @@ export const StarMapCanvas = forwardRef(
         /** @type {Array<import('@game/engine/stars.js').StarObject|null>} */
         const pinnedStars = [null, null];
 
-        // Append renderer to container
         container.appendChild(renderer.domElement);
 
-        // Set up star selection (only if stars exist)
         if (stars && stars.length > 0) {
           /** @type {{x: number, y: number, pointerType: string}|null} */
           let pointerDownAt = null;
@@ -343,7 +312,6 @@ export const StarMapCanvas = forwardRef(
             };
           };
 
-          // Handle star clicks
           handleCanvasClick = (event) => {
             if (isInputLocked(sceneRef.current)) return;
             if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
@@ -366,7 +334,6 @@ export const StarMapCanvas = forwardRef(
               selection.selectStar(clickedStar, scene, camera);
               propsRef.current.onSystemSelected?.(clickedStar.data.id);
             } else {
-              // Clicked empty space - deselect and close the system panel
               selection.deselectStar();
               propsRef.current.onSystemDeselected?.();
             }
@@ -379,7 +346,6 @@ export const StarMapCanvas = forwardRef(
           renderer.domElement.addEventListener('click', handleCanvasClick);
         }
 
-        // Initialize animation system
         const animationSystem = new JumpAnimationSystem(
           scene,
           camera,
@@ -402,7 +368,6 @@ export const StarMapCanvas = forwardRef(
           )
         );
 
-        // Store scene components for cleanup
         sceneRef.current = {
           scene,
           camera,
@@ -414,11 +379,10 @@ export const StarMapCanvas = forwardRef(
           stars,
           selection,
         };
-        // The colour effect ran before this scene existed, so colour now
+        // The colour effect ran before this scene existed, so colour here
         updateConnectionColors(game, regionsVisibleRef.current);
         setLabelRegionTints(stars, regionsVisibleRef.current);
 
-        // Set up starmap interaction methods for context
         /** @param {number} systemId */
         const selectStarById = (systemId) => {
           if (disposed || isInputLocked(sceneRef.current)) return;
@@ -439,13 +403,11 @@ export const StarMapCanvas = forwardRef(
           }
         };
 
-        // Update ref methods for imperative handle and context
         starmapMethods.current = {
           selectStarById,
           deselectStar: deselectStarMethod,
         };
 
-        // Notify parent that starmap methods are ready
         if (propsRef.current.onStarmapMethodsReady) {
           propsRef.current.onStarmapMethodsReady({
             selectStarById,
@@ -453,7 +415,6 @@ export const StarMapCanvas = forwardRef(
           });
         }
 
-        // Initialize current system indicator
         selection.updateCurrentSystemIndicator(
           scene,
           camera,
@@ -461,14 +422,14 @@ export const StarMapCanvas = forwardRef(
           currentSystemRef.current
         );
 
-        // Temp vector for auto-rotation (reused to avoid allocation)
+        // Reused, so a frame allocates nothing
         const _tempOffset = new THREE.Vector3();
 
         let lastFrameTime = Date.now() / MS_PER_SECOND;
 
-        // Animation loop - runs outside React render cycle. The next frame is
-        // scheduled only after this one succeeds: a throw would otherwise repeat
-        // every frame, and rAF errors never reach the ErrorBoundary on their own.
+        // The next frame is scheduled only after this one succeeds: a throw
+        // would otherwise repeat every frame, and rAF errors never reach the
+        // ErrorBoundary on their own
         function animate() {
           try {
             if (propsRef.current.hidden || propsRef.current.paused) {
@@ -488,7 +449,6 @@ export const StarMapCanvas = forwardRef(
         }
 
         function renderFrame() {
-          // Get current time for animations
           const currentTime = Date.now() / MS_PER_SECOND;
           const dt = currentTime - lastFrameTime;
           lastFrameTime = currentTime;
@@ -506,10 +466,8 @@ export const StarMapCanvas = forwardRef(
             // Degrees per second times frame time, so speed is the same at any frame rate
             const rotationSpeed = rotationAngle(speed, dt);
 
-            // Get current camera position relative to target
             _tempOffset.copy(camera.position).sub(controls.target);
 
-            // Apply rotation around Y-axis (vertical axis)
             const cosAngle = Math.cos(rotationSpeed);
             const sinAngle = Math.sin(rotationSpeed);
 
@@ -519,7 +477,6 @@ export const StarMapCanvas = forwardRef(
             _tempOffset.x = newX;
             _tempOffset.z = newZ;
 
-            // Update camera position
             camera.position.copy(controls.target).add(_tempOffset);
           }
 
@@ -530,32 +487,27 @@ export const StarMapCanvas = forwardRef(
           updateStarSizes(stars, camera, unitsPerPx);
           updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars, dt);
 
-          // Update selection ring animations (static in reduced-motion mode)
           selection.updateSelectionRingAnimations(
             currentTime,
             reducedMotionRef.current,
             unitsPerPx
           );
 
-          // Ensure current system indicator is always visible
           const currentIndicator = selection.getCurrentSystemIndicator();
           if (currentIndicator && !currentIndicator.visible) {
             currentIndicator.visible = true;
           }
 
-          // Update controls (damping)
+          // Damping needs an update on every frame
           if (controls) {
             controls.update();
           }
 
-          // Render scene
           renderer.render(scene, camera);
         }
 
-        // Start animation loop
         animate();
 
-        // Handle window resize
         handleResize = () => {
           onWindowResize(camera, renderer);
           unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
@@ -572,7 +524,6 @@ export const StarMapCanvas = forwardRef(
       // Both come from the one game instance, so the scene still builds once
     }, [game, starData]);
 
-    // Camera control handlers
     const handleZoomIn = () => {
       if (sceneRef.current && !isInputLocked(sceneRef.current)) {
         zoomIn(sceneRef.current.camera, sceneRef.current.controls);
@@ -596,7 +547,6 @@ export const StarMapCanvas = forwardRef(
       game.setPreference('regionsVisible', !regionsVisible);
     };
 
-    // Keyboard camera controls: arrow keys rotate, +/- zoom
     const handleKeyDown = useCallback(
       (/** @type {import('react').KeyboardEvent} */ event) => {
         if (!sceneRef.current) return;
@@ -671,11 +621,10 @@ export const StarMapCanvas = forwardRef(
           onKeyDown={handleKeyDown}
         />
         {regionsVisible && !props.hidden && <RegionLegend />}
-        {/* Kept while the map is hidden too: settings, achievements and the
+        {/* Kept while the map is hidden too: settings, achievements, and the
             language choice live here. A phone's docked screen has no room for
-            them, so there they are on the map, which Routes opens; Routes
-            doesn't uncover the map at the colony, so there a phone goes
-            without them. */}
+            them, so there they wait on the map that Routes uncovers, and at the
+            colony, where it uncovers none, a phone goes without. */}
         <CameraControls
           cameraState={{ boundaryVisible, regionsVisible }}
           onZoomIn={handleZoomIn}

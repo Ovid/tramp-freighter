@@ -19,26 +19,16 @@ import { TRADE_CONFIG } from '@components/ui-config.js';
 import styles from './RefuelPanel.module.css';
 
 /**
- * RefuelPanel - React component for refueling the ship
- *
- * Manages local state for the refuel amount slider and displays real-time
- * cost calculations and validation messages. Uses the Bridge Pattern to
- * subscribe to fuel and credit changes and trigger refuel actions.
- *
- * React Migration Spec - Requirements 8.2, 27.1, 27.2, 27.3, 27.4, 27.5
- *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function RefuelPanel({ onClose }) {
   const t = useT();
-  // Subscribe to game state changes
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   useGameEvents(REFUEL_DISPLAY_EVENTS);
 
-  // Get action methods
   const game = useGame();
   const fuelPrice = game.getFuelPrice(currentSystem);
 
@@ -47,44 +37,30 @@ export function RefuelPanel({ onClose }) {
 
   const maxRefuel = game.getMaxRefuel();
 
-  // Slider amount (UI-only state), starting at the quick-buy amount or the
-  // most the player can take, whichever is less
   const [amount, setAmount] = useState(() =>
     Math.max(0, Math.min(TRADE_CONFIG.QUICK_BUY_QUANTITY, maxRefuel))
   );
 
-  // The game prices the refuel, so the panel shows exactly what it charges
   const finalValidation = game.validateRefuel(amount);
   const finalTotalCost = finalValidation.cost;
   const totalCost = finalValidation.fullCost;
 
-  /**
-   * Handle slider value changes
-   * @param {import('react').ChangeEvent<HTMLInputElement>} e - Change event from range input
-   */
+  /** @param {import('react').ChangeEvent<HTMLInputElement>} e */
   const handleAmountChange = (e) => {
     setAmount(Number(e.target.value));
   };
 
-  /**
-   * Set slider to maximum refuelable amount
-   */
   const handleMaxClick = () => {
     setAmount(maxRefuel);
   };
 
-  /**
-   * Confirm refuel transaction and reset slider
-   */
   const handleConfirm = () => {
     if (finalValidation.valid && amount > 0) {
       game.refuel(amount);
-      // Reset amount after successful refuel
       setAmount(0);
     }
   };
 
-  // Determine validation message
   /** @type {string|null} */
   let validationMessage = '';
   let validationClass = validationStyles.validationMessage;

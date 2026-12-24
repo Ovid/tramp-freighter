@@ -4,8 +4,8 @@ import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// The game lets a ship with the Extended Tank fill past 100 fuel, so the
-// slider has to as well
+// The game lets a ship with the Extended Tank fill past the base capacity, so
+// the slider has to as well
 describe('RefuelPanel slider max with the Extended Tank', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

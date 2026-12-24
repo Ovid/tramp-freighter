@@ -10,8 +10,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * The odds a player is shown and the odds the resolver rolls against come
  * from one calculation, so they cannot drift apart.
- *
- * Feature: danger-system, combat odds
  */
 describe('Combat odds', () => {
   let game;

@@ -1,26 +1,11 @@
 /**
- * @fileoverview Father Okonkwo Dialogue Tree
- *
- * Station chaplain and medic who serves travelers' spiritual and physical needs.
- * Uses warm speech with educated vocabulary and religious metaphors.
- *
- * @module dialogue/father-okonkwo
+ * @fileoverview Father Okonkwo's dialogue tree. The chaplain and medic at
+ * Ross 154: warm and educated, with religious metaphors.
  */
 
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { t } from '@i18n/index.js';
 
-/**
- * Father Okonkwo Dialogue Tree - Chaplain at Ross 154
- *
- * Station chaplain and medic who serves travelers' spiritual and physical needs.
- * Uses warm speech with educated vocabulary and religious metaphors.
- *
- * Dialogue Flow:
- * - greeting → faith_talk → (agree | skeptical) → greeting
- * - greeting → help (WARM_MIN tier) → help_details → greeting
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const FATHER_OKONKWO_DIALOGUE = {
   greeting: {

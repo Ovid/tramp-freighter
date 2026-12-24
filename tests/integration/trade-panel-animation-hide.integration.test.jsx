@@ -13,24 +13,16 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
 import { holdJump } from '../test-utils.js';
 
-/**
- * Integration tests for panel hiding during jump animation
- *
- * Verifies that panels maintain their state during animations
- * and that the app handles view mode transitions correctly.
- */
 describe('Panel Animation Hide Integration', () => {
   let game;
   let consoleErrorSpy;
 
   beforeEach(() => {
-    // Clear localStorage to ensure clean state
     localStorage.clear();
 
-    // Mock console.error to suppress expected WebGL errors in test environment
+    // jsdom has no WebGL, and the errors it logs are expected
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    // Initialize game state
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
 
     // An animation that finishes at once
@@ -38,7 +30,6 @@ describe('Panel Animation Hide Integration', () => {
   });
 
   afterEach(() => {
-    // Restore console.error
     consoleErrorSpy.mockRestore();
   });
 
@@ -49,11 +40,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -61,19 +50,16 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Ensure player has enough fuel for jump and execute jump
     let result;
     await act(async () => {
       game.updateFuel(100);
-      result = await game.executeJump(1); // Alpha Centauri;
+      result = await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify jump was successful
     expect(result.success).toBe(true);
   });
 
@@ -84,14 +70,11 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Verify app is rendered
     expect(screen.getByText('New Game')).toBeInTheDocument();
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -99,18 +82,15 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Ensure player has enough fuel for jump and execute jump
     await act(async () => {
       game.updateFuel(100);
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify app is still rendered
     expect(container.querySelector('#game-hud')).toBeInTheDocument();
   });
 
@@ -121,11 +101,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -133,12 +111,10 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Ensure player has enough fuel for jump and execute jump
     let result;
     await act(async () => {
       game.updateFuel(100);
@@ -146,7 +122,6 @@ describe('Panel Animation Hide Integration', () => {
       result = await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify jump was successful
     expect(result.success).toBe(true);
   });
 
@@ -157,11 +132,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -169,7 +142,6 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
@@ -192,11 +164,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -204,7 +174,6 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
@@ -213,20 +182,18 @@ describe('Panel Animation Hide Integration', () => {
     // first stop would refuse the second jump
     game.state.meta.seed = '';
 
-    // Execute first jump
     let result1;
     await act(async () => {
       game.updateFuel(100);
-      result1 = await game.executeJump(1); // Alpha Centauri;
+      result1 = await game.executeJump(1); // Alpha Centauri
     });
 
     expect(result1.success).toBe(true);
 
-    // Execute second jump back to Sol
     let result2;
     await act(async () => {
       game.updateFuel(100);
-      result2 = await game.executeJump(0); // Sol;
+      result2 = await game.executeJump(0); // Sol
     });
 
     expect(result2.success).toBe(true);
@@ -239,11 +206,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -251,18 +216,15 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // Wait for game to load
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Execute jump with invalid system ID
     let result;
     await act(async () => {
-      result = await game.executeJump(999); // Invalid system ID;
+      result = await game.executeJump(999); // No such system
     });
 
-    // Verify jump failed
     expect(result.success).toBe(false);
   });
 
@@ -273,11 +235,9 @@ describe('Panel Animation Hide Integration', () => {
       </GameProvider>
     );
 
-    // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    // Submit ship name to enter game
     const shipNameInput =
       await screen.findByPlaceholderText(/enter ship name/i);
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
@@ -285,18 +245,15 @@ describe('Panel Animation Hide Integration', () => {
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
-    // HUD should be visible with Sol
     await waitFor(() => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
-    // Execute jump
     await act(async () => {
       game.updateFuel(100);
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // HUD should still be visible with updated location
     await waitFor(() => {
       expect(screen.getAllByText(/Alpha Centauri/i).length).toBeGreaterThan(0);
     });

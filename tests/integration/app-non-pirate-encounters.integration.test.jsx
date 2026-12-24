@@ -59,15 +59,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for non-pirate encounter panels in App.jsx
- *
- * Tests that InspectionPanel, MechanicalFailurePanel, and DistressCallPanel
- * render correctly when their encounter type is emitted, and that closing
- * the encounter returns the player to orbit view.
- *
- * Feature: danger-system
- */
 describe('Non-Pirate Encounter Integration', () => {
   let game;
 
@@ -90,7 +81,6 @@ describe('Non-Pirate Encounter Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -179,16 +169,13 @@ describe('Non-Pirate Encounter Integration', () => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
       });
 
-      // Cooperate option resolves through handleEncounterChoice -> chooseEncounterOption
       const cooperateOption = screen.getByText('Cooperate');
       fireEvent.click(cooperateOption);
 
-      // OutcomePanel should appear after resolution
       await waitFor(() => {
         expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
       });
 
-      // Click Continue to return to orbit
       const continueButton = screen.getByText('Continue');
       fireEvent.click(continueButton);
 
@@ -293,16 +280,13 @@ describe('Non-Pirate Encounter Integration', () => {
         expect(screen.getByText('Mechanical Failure')).toBeInTheDocument();
       });
 
-      // Hull breach Acknowledge button resolves through encounter resolution
       const acknowledgeButton = screen.getByText('Acknowledge');
       fireEvent.click(acknowledgeButton);
 
-      // OutcomePanel should appear after resolution
       await waitFor(() => {
         expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
       });
 
-      // Click Continue to return to orbit
       const continueButton = screen.getByText('Continue');
       fireEvent.click(continueButton);
 
@@ -364,12 +348,10 @@ describe('Non-Pirate Encounter Integration', () => {
       const ignoreOption = screen.getByText('Ignore the Call');
       fireEvent.click(ignoreOption);
 
-      // OutcomePanel should appear after resolution
       await waitFor(() => {
         expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
       });
 
-      // Click Continue to return to orbit
       const continueButton = screen.getByText('Continue');
       fireEvent.click(continueButton);
 

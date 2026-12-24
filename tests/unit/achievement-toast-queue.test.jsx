@@ -8,11 +8,8 @@ import {
 } from '../../src/components/ui-config.js';
 
 /**
- * Tests for AchievementToast queue behavior.
- *
- * When multiple achievements unlock simultaneously, the toast component
- * must display each one sequentially. Between toasts, the DOM element
- * must unmount (return null) so CSS entrance animations replay.
+ * The toast must unmount between achievements that unlock together, so its CSS
+ * entrance animation replays for each.
  */
 describe('AchievementToast queue', () => {
   let mockGSM;
@@ -89,21 +86,18 @@ describe('AchievementToast queue', () => {
       emitAchievement('Survivor');
     });
 
-    // Toast 1 visible
     expect(screen.getByText('First Steps')).toBeInTheDocument();
 
-    // Advance past fade timer
+    // The first timer fades the toast
     act(() => {
       vi.advanceTimersToNextTimer();
     });
 
-    // Advance past remove timer — toast should unmount before next appears
+    // The second removes it
     act(() => {
       vi.advanceTimersToNextTimer();
     });
 
-    // The component must return null here (DOM element removed)
-    // so the CSS slideIn animation replays when the next toast mounts
     expect(screen.queryByText('Achievement Unlocked!')).not.toBeInTheDocument();
   });
 
@@ -116,39 +110,32 @@ describe('AchievementToast queue', () => {
       emitAchievement('Merchant');
     });
 
-    // Toast 1 visible
     expect(screen.getByText('First Steps')).toBeInTheDocument();
 
-    // Advance past toast 1 fully (fade + remove + deferred showNext)
     act(() => {
       vi.advanceTimersByTime(
         ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
-    // Toast 2 should now be visible
     expect(screen.getByText('Survivor')).toBeInTheDocument();
     expect(screen.queryByText('First Steps')).not.toBeInTheDocument();
 
-    // Advance past toast 2
     act(() => {
       vi.advanceTimersByTime(
         ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
-    // Toast 3 should now be visible
     expect(screen.getByText('Merchant')).toBeInTheDocument();
     expect(screen.queryByText('Survivor')).not.toBeInTheDocument();
 
-    // Advance past toast 3
     act(() => {
       vi.advanceTimersByTime(
         ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
-    // No toast should be visible
     expect(screen.queryByText('Achievement Unlocked!')).not.toBeInTheDocument();
   });
 

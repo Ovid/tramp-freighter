@@ -142,8 +142,8 @@ function bestSpread(jump, day) {
 
 /**
  * Credits per day from the best cargo for this jump, sold at the same day's
- * destination price after Cole's lien on the margin, less fuel and docking. Nothing that
- * profits means an empty hold: the trip cost alone.
+ * destination price after Cole's lien on the margin, less fuel and docking.
+ * Nothing that profits means an empty hold: the trip cost alone.
  *
  * @param {Game} game
  * @param {Jump} jump

@@ -4,8 +4,8 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Tanaka's Range Extender is a quest upgrade, kept out of the shop's list.
-// Ship Status showed it, but Upgrades -> Installed Upgrades dropped it.
+// Tanaka's Range Extender is a quest upgrade, kept out of the shop's list, but
+// it must still show as installed.
 describe('UpgradesPanel installed list', () => {
   afterEach(cleanup);
 

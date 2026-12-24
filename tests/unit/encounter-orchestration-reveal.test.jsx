@@ -19,8 +19,6 @@ const inspection = (id) => ({
 /**
  * The encounter is closed while its outcome is on screen, so the player can
  * jump or dock from it without pressing Continue.
- *
- * Feature: open encounter, section 3 (hook, App and restore)
  */
 describe('a new encounter revealed while an old outcome is on screen', () => {
   it('shows the new encounter, not the old outcome', () => {

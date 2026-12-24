@@ -16,9 +16,9 @@ function TanakaListProbe() {
   return <p>{game.getTanakaMissionDisplay()?.progress}</p>;
 }
 
-// The Tanaka hint names a ship, debt, credit or trust requirement, but the
-// HUD only re-rendered on job, time, cargo and quest events. With a Repair
-// or Finance panel open, the hint stayed stale after the player met it.
+// The Tanaka hint names a ship, debt, credit, or trust requirement, which the
+// player can meet in the Repair or Finance panel with the hint on screen, so
+// it must refresh on those events too.
 describe('ActiveMissions Tanaka hint refresh', () => {
   afterEach(() => {
     cleanup();

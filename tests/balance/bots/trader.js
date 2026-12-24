@@ -51,7 +51,7 @@ export function pickDestination(game, ctx) {
   const best = scored[0]?.to;
   if (best !== undefined) return best;
 
-  // Cheapest first: lowest id led into long, dear jumps that broke the ship
+  // Cheapest first: by lowest id, long, dear jumps break the ship
   const unseen = stations
     .filter((to) => !ctx.memory.get(to))
     .sort((a, b) => tripCost(game, a) - tripCost(game, b) || a - b)[0];

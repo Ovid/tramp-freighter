@@ -23,9 +23,9 @@ import {
  * Returns the restricted goods in `cargo` (each good once) and their total
  * units and the security multiplier for an inspection at `currentSystem`.
  *
- * @param {import('@game/state/game-state').CargoStack[]} cargo - Current regular cargo
- * @param {number} currentSystem - Current system ID
- * @param {import('@game/state/game-state').DangerZone} dangerZone - Danger zone from DangerManager.getDangerZone()
+ * @param {import('@game/state/game-state').CargoStack[]} cargo - Not the hidden hold
+ * @param {number} currentSystem - System ID
+ * @param {import('@game/state/game-state').DangerZone} dangerZone
  */
 export function calculateInspectionAnalysis(
   cargo = [],
@@ -92,14 +92,13 @@ export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
 }
 
 /**
- * Credits each fine line would add to the debt, since the game takes what the
- * player has and puts the unpaid rest of a fine onto the debt. The Cooperate
- * fines add together like the reputation lines, so the hidden-cargo line
- * shows only what it adds to the restricted-goods line. A failed bribe or
- * escape is followed by the inspection, so its line counts the
- * restricted-goods fine that inspection is sure to bring.
+ * Returns the credits each fine line would add to the debt, which takes the
+ * part of a fine the player can't pay. The Cooperate fines add together, so
+ * the hidden-cargo line shows only what it adds to the restricted-goods line.
+ * A failed bribe or escape is followed by the inspection, so its line counts
+ * the restricted-goods fine that inspection is sure to bring.
  *
- * @param {number} credits - Credits the player has now
+ * @param {number} credits
  * @param {boolean} hasRestricted - Whether restricted goods will be found
  * @returns {{restricted: number, hidden: number, bribeFailure: number, fleeFailure: number}}
  */

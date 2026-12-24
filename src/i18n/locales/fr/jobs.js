@@ -1,7 +1,4 @@
-/**
- * @fileoverview French messages for the job board and job completion. Keys are
- * permanent.
- */
+/** @fileoverview French messages for the job board and job completion. */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {

@@ -24,28 +24,18 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 import styles from './OutcomePanel.module.css';
 
 /**
- * OutcomePanel - React component for displaying encounter outcomes
- *
- * Displays encounter outcome with explanation and karma/reputation changes.
- * Provides feedback on why specific outcomes occurred.
- *
- * Architecture: danger-system
- * Validates: Requirements 9.9, 12.6
- *
  * @param {Object} props
- * @param {import('@hooks/encounter-outcome-display.js').DisplayOutcome} props.outcome - The encounter outcome object
- * @param {() => void} props.onClose - Callback to close the panel
- * @param {() => void} props.onContinue - Callback to continue after reviewing outcome
- * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
- *   `{ type, encounter }`, so the result shows who the player just faced
+ * @param {import('@hooks/encounter-outcome-display.js').DisplayOutcome} props.outcome
+ * @param {() => void} props.onClose
+ * @param {() => void} props.onContinue
+ * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter,
+ *   pictured when the outcome has no scene of its own
  */
 export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   const t = useT();
-  // Subscribe to current karma and faction reputation for display
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
-  // Process outcome data for display
   const outcomeAnalysis = useMemo(() => {
     if (!outcome) return null;
 
@@ -95,7 +85,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
       <h2 id="outcome-panel-title">{t('danger.outcome.title')}</h2>
 
       <div className={styles.outcomeContent}>
-        {/* Outcome Summary Section */}
         <div className={`${styles.outcomeSection} ${styles.outcomeSummary}`}>
           <h3>{t('danger.outcome.resultHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
@@ -141,7 +130,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
           </div>
         </div>
 
-        {/* Consequences Section - only render when there's content */}
         {(Object.keys(outcomeAnalysis.resourceChanges).length > 0 ||
           outcomeAnalysis.karmaChanges.length > 0 ||
           outcomeAnalysis.reputationChanges.length > 0) && (
@@ -150,7 +138,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
           >
             <h3>{t('danger.outcome.consequencesHeading')}</h3>
             <div className={styles.consequencesGrid}>
-              {/* Resource Changes */}
               {Object.keys(outcomeAnalysis.resourceChanges).length > 0 && (
                 <div className={styles.consequenceCategory}>
                   <h4>{t('danger.outcome.resourcesHeading')}</h4>
@@ -175,7 +162,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                 </div>
               )}
 
-              {/* Karma Changes */}
               {outcomeAnalysis.karmaChanges.length > 0 && (
                 <div className={styles.consequenceCategory}>
                   <h4>{t('danger.outcome.moralHeading')}</h4>
@@ -202,7 +188,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                 </div>
               )}
 
-              {/* Reputation Changes */}
               {outcomeAnalysis.reputationChanges.length > 0 && (
                 <div className={styles.consequenceCategory}>
                   <h4>{t('danger.outcome.factionHeading')}</h4>
@@ -219,7 +204,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                         change={change}
                       />
                     ))}
-                    {/* Current Faction Standings */}
                     <div className={styles.currentStandings}>
                       <h5>{t('danger.outcome.currentStandingLabel')}</h5>
                       {FACTION_CONFIG.FACTIONS.map((faction) => (
@@ -246,7 +230,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
           </div>
         )}
 
-        {/* Additional Consequences */}
         {outcomeAnalysis.consequences.additionalEffects && (
           <div
             className={`${styles.outcomeSection} ${styles.additionalEffects}`}
@@ -267,7 +250,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
           </div>
         )}
 
-        {/* Action Buttons */}
         <div className={styles.outcomeActions}>
           <button
             className={`${styles.outcomeBtn} ${styles.primary}`}
@@ -295,7 +277,7 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
  *
  * @param {Object} props
  * @param {string | undefined} props.kind - This panel's class for the change,
- *   such as `styles.karma`; a CSS Module types every class as possibly missing
+ *   such as `styles.karma`
  * @param {string} props.label
  * @param {{amount: number}} props.change
  */
@@ -313,8 +295,10 @@ function ChangeRow({ kind, label, change }) {
   );
 }
 
-// More debt or a longer trip is a loss even though the number goes up
 /**
+ * Whether `change` is good for the player: more debt or a longer trip is a
+ * loss even though the number goes up.
+ *
  * @param {string} resource
  * @param {number} change
  */
@@ -323,12 +307,12 @@ function isGain(resource, change) {
 }
 
 /**
- * Format resource change for display
+ * The text a resource change is shown as, in that resource's own units.
  *
  * @param {import('@i18n/index.js').Translator} t
- * @param {string} resource - The resource type
- * @param {number} change - The change amount
- * @returns {string} Formatted change display
+ * @param {string} resource
+ * @param {number} change
+ * @returns {string}
  */
 function formatResourceChange(t, resource, change) {
   if (resource === 'credits' || resource === 'debt') {
@@ -352,12 +336,16 @@ function formatResourceChange(t, resource, change) {
     return t('danger.outcome.fuelChange', { change });
   }
 
-  // Percentages of a whole: hull, engine, life support
+  // Percentages of a whole: hull, engine, and life support
   return t('danger.outcome.percentChange', { change });
 }
 
-// The same faces the encounter panels show; a mechanical failure has none
-/** @param {import('@game/state/game-state').EncounterData|null|undefined} encounter */
+/**
+ * The face the encounter's own panel showed, or null for a mechanical
+ * failure, which has none.
+ *
+ * @param {import('@game/state/game-state').EncounterData|null|undefined} encounter
+ */
 function getEncounterPortraitUrl(encounter) {
   switch (encounter?.type) {
     case 'pirate':

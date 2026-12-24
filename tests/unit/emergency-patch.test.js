@@ -97,7 +97,7 @@ describe('Emergency Patch', () => {
   });
 
   it('should reject patch when the discount makes standard repair affordable', () => {
-    // Hull 5% needs +25 (₡1,250); with 20% off that is ₡1,000
+    // Hull 5% needs +25 (1,250 credits); with 20% off that is 1,000
     mockState.player.credits = 1000;
     mockState.repairDiscount = 0.2;
     const result = repairManager.applyEmergencyPatch('hull');

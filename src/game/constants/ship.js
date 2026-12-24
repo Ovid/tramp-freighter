@@ -1,18 +1,12 @@
 /**
- * @fileoverview Ship rules: hull, engine and life-support limits, upgrades,
- * quirks and repair pricing.
+ * @fileoverview Ship rules: hull, engine, and life-support limits, upgrades,
+ * quirks, and repair pricing.
  */
 
-/**
- * Ship Configuration
- *
- * Configuration for ship properties, degradation, condition management,
- * quirks, and upgrades.
- */
 export const SHIP_CONFIG = {
   DEFAULT_NAME: 'Serendipity',
-  MAX_NAME_LENGTH: 50, // Maximum characters allowed in ship name
-  // Names in the catalog: title.shipNaming.suggestion.<id>
+  MAX_NAME_LENGTH: 50,
+  // Ids; each name is the message title.shipNaming.suggestion.<id>
   NAME_SUGGESTIONS: [
     'serendipity',
     'lucky_break',
@@ -24,10 +18,11 @@ export const SHIP_CONFIG = {
     'cosmic_drifter',
   ],
   FUEL_CAPACITY: 100,
+  // Percentage points of condition lost
   DEGRADATION: {
-    HULL_PER_JUMP: 2, // Percentage points lost per jump
-    ENGINE_PER_JUMP: 1, // Percentage points lost per jump
-    LIFE_SUPPORT_PER_DAY: 0.5, // Percentage points lost per day traveled
+    HULL_PER_JUMP: 2,
+    ENGINE_PER_JUMP: 1,
+    LIFE_SUPPORT_PER_DAY: 0.5,
   },
   CONDITION_BOUNDS: {
     MIN: 0,
@@ -39,38 +34,39 @@ export const SHIP_CONFIG = {
     LIFE_SUPPORT: 30,
   },
   ENGINE_CONDITION_PENALTIES: {
-    THRESHOLD: 60, // Percentage below which penalties apply
-    FUEL_PENALTY_MULTIPLIER: 1.2, // 20% increase in fuel consumption
-    TIME_PENALTY_DAYS: 1, // Additional days added to jump time
+    THRESHOLD: 60, // Engine percentage; the penalties apply below it
+    FUEL_PENALTY_MULTIPLIER: 1.2,
+    TIME_PENALTY_DAYS: 1,
   },
-  // Quirk assignment configuration
   QUIRK_ASSIGNMENT: {
-    PROBABILITY_THRESHOLD: 0.5, // 50% chance of getting 2 vs 3 quirks
-    MIN_COUNT: 2, // Minimum quirks assigned to a new ship
-    MAX_COUNT: 3, // Maximum quirks assigned to a new ship
+    PROBABILITY_THRESHOLD: 0.5, // Chance of MIN_COUNT quirks rather than MAX_COUNT
+    MIN_COUNT: 2,
+    MAX_COUNT: 3,
   },
+  // Whether an effect multiplies or adds is set in the ship effect catalogue
+  // (ship-effects.js)
   QUIRKS: {
     sticky_seal: {
       effects: {
-        hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
+        hiddenCargoDiscovery: 0.7,
         dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
       },
     },
     hot_thruster: {
       effects: {
-        fuelConsumption: 1.05, // +5% fuel use
-        evasiveChance: 0.1, // +10% chance to outrun pirates or customs
+        fuelConsumption: 1.05,
+        evasiveChance: 0.1,
       },
     },
     sensitive_sensors: {
       effects: {
-        distressChance: 0.05, // +5% distress call chance
-        salvageChance: 1.5, // 1.5x jump salvage chance
+        distressChance: 0.05,
+        salvageChance: 1.5,
       },
     },
     cramped_quarters: {
       effects: {
-        lifeSupportDrain: 0.9, // -10% drain
+        lifeSupportDrain: 0.9,
       },
     },
     lucky_ship: {
@@ -80,26 +76,25 @@ export const SHIP_CONFIG = {
     },
     fuel_sipper: {
       effects: {
-        fuelConsumption: 0.85, // -15% fuel use
+        fuelConsumption: 0.85,
       },
     },
     leaky_seals: {
       effects: {
-        hullDegradation: 1.5, // +50% hull damage
-        combatHullDamage: 1.1, // +10% combat hull damage
+        hullDegradation: 1.5,
+        combatHullDamage: 1.1,
       },
     },
     smooth_talker: {
       effects: {
-        npcRepGain: 1.05, // +5% reputation gains
+        npcRepGain: 1.05,
       },
     },
   },
-  // A tradeoff (upgrade.<id>.tradeoff in the catalog, absent when there is
-  // none) describes an effect in the generated effect list, or a real rule
-  // outside the ship effect catalogue: Smuggler's Panels' discovery penalty
-  // lives in inspection.js, and the Range Extender's single use is the
-  // Pavonis run.
+  // An upgrade.<id>.tradeoff message, absent when there is none, must describe
+  // an effect listed here or a real rule elsewhere: Smuggler's Panels' is
+  // INSPECTION_CONFIG's penalty for hidden cargo, and the Range Extender's is
+  // the one-way Pavonis run.
   UPGRADES: {
     extended_tank: {
       cost: 30000,
@@ -111,15 +106,15 @@ export const SHIP_CONFIG = {
     reinforced_hull: {
       cost: 50000,
       effects: {
-        hullDegradation: 0.5, // Half degradation
-        cargoCapacity: -5, // Costs 5 cargo space
-        combatHullDamage: 0.75, // -25% combat hull damage
+        hullDegradation: 0.5,
+        cargoCapacity: -5,
+        combatHullDamage: 0.75,
       },
     },
     efficient_drive: {
       cost: 40000,
       effects: {
-        fuelConsumption: 0.8, // -20% fuel use
+        fuelConsumption: 0.8,
         evasiveChance: -0.1, // Tuned for economy, not bursts of speed
       },
     },
@@ -140,14 +135,14 @@ export const SHIP_CONFIG = {
       cost: 35000,
       effects: {
         eventVisibility: true, // Can see events in connected systems
-        pirateEncounterChance: 0.8, // 0.8x pirate chance
+        pirateEncounterChance: 0.8,
       },
     },
     medical_bay: {
       cost: 25000,
       effects: {
-        lifeSupportDrain: 0.7, // -30% drain
-        cargoCapacity: -5, // Costs 5 cargo space
+        lifeSupportDrain: 0.7,
+        cargoCapacity: -5,
       },
     },
   },
@@ -160,11 +155,6 @@ export const SHIP_CONFIG = {
   },
 };
 
-/**
- * Repair Configuration
- *
- * Configuration for ship repair costs.
- */
 export const REPAIR_CONFIG = {
   SYSTEMS: /** @type {import('@game/state/game-state').ShipSystem[]} */ ([
     'hull',
@@ -172,25 +162,23 @@ export const REPAIR_CONFIG = {
     'lifeSupport',
   ]),
 
-  // Repair costs are linear: ₡50 per 1% restored for any ship system
-  // Example: Repairing hull from 78% to 100% costs ₡1,100 (22% × ₡50)
+  // Credits, for any ship system
   COST_PER_PERCENT: 50,
 
-  // Critical damage confinement: systems at or below this % block jumping
+  // A system at or below this percentage blocks jumping
   CRITICAL_SYSTEM_THRESHOLD: 20,
 
-  // Emergency patch restores system to this exact percentage
+  // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched ship can jump
   EMERGENCY_PATCH_TARGET: 21,
 
-  // Days consumed per emergency patch (advances game time)
   EMERGENCY_PATCH_DAYS_PENALTY: 3,
 
-  // Cannibalization: donor loses 1.5x what target gains (50% waste)
+  // The donor loses this many times what the target gains
   CANNIBALIZE_WASTE_MULTIPLIER: 1.5,
 
-  // Cannibalization: donors cannot be drained below this percentage
+  // A donor cannot be drained below this percentage
   CANNIBALIZE_DONOR_MIN: 21,
 
-  // Repair percentage options offered per system
+  // Percentages offered for each system
   REPAIR_AMOUNTS: [10, 25, 50, 'full'],
 };

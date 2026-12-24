@@ -4,18 +4,9 @@ import * as fc from 'fast-check';
 import { Button } from '../../src/components/Button.jsx';
 
 /**
- * Property-based tests for Button component.
- *
- * Verifies universal properties that should hold for all button configurations.
- *
  * Validates: docs/plans/2026-12-04-css-modules-design.md#shared-button-contract
  */
 
-/**
- * Property: Disabled state prevents onClick from firing
- *
- * For any button with disabled=true, clicking should not trigger onClick handler.
- */
 describe('Property: Button disabled state', () => {
   it('should prevent onClick when disabled', () => {
     fc.assert(
@@ -35,13 +26,10 @@ describe('Property: Button disabled state', () => {
 
         const button = screen.getByRole('button');
 
-        // Verify disabled attribute is set
         expect(button.disabled).toBe(true);
 
-        // Try to click - should not fire
         fireEvent.click(button);
 
-        // onClick should not have been called
         expect(clickCount).toBe(0);
 
         return true;
@@ -68,13 +56,10 @@ describe('Property: Button disabled state', () => {
 
         const button = screen.getByRole('button');
 
-        // Verify disabled attribute is not set
         expect(button.disabled).toBe(false);
 
-        // Click should fire
         fireEvent.click(button);
 
-        // onClick should have been called
         expect(clickCount).toBe(1);
 
         return true;
@@ -84,11 +69,6 @@ describe('Property: Button disabled state', () => {
   });
 });
 
-/**
- * Property: All button types render correctly
- *
- * For any valid button type, the type attribute should be set correctly.
- */
 describe('Property: Button type attribute', () => {
   it('should set correct type attribute for all types', () => {
     fc.assert(
@@ -126,11 +106,6 @@ describe('Property: Button type attribute', () => {
   });
 });
 
-/**
- * Property: Rest props are spread correctly
- *
- * For any additional props, they should be passed through to the button element.
- */
 describe('Property: Button rest props spreading', () => {
   it('should spread additional props to button element', () => {
     fc.assert(
@@ -148,10 +123,8 @@ describe('Property: Button rest props spreading', () => {
 
           const button = screen.getByRole('button');
 
-          // Verify aria-label is set
           expect(button.getAttribute('aria-label')).toBe(ariaLabel);
 
-          // Verify data-testid is set
           expect(button.getAttribute('data-testid')).toBe(dataTestId);
 
           return true;
@@ -162,11 +135,6 @@ describe('Property: Button rest props spreading', () => {
   });
 });
 
-/**
- * Property: Button children render correctly
- *
- * For any children content, it should be rendered inside the button.
- */
 describe('Property: Button children rendering', () => {
   it('should render text children correctly', () => {
     fc.assert(
@@ -210,11 +178,6 @@ describe('Property: Button children rendering', () => {
   });
 });
 
-/**
- * Property: onClick handler is called with correct event
- *
- * For any button click, the onClick handler should receive a valid event object.
- */
 describe('Property: Button onClick event', () => {
   it('should call onClick with valid event object', () => {
     fc.assert(
@@ -231,10 +194,8 @@ describe('Property: Button onClick event', () => {
         const button = screen.getByRole('button');
         fireEvent.click(button);
 
-        // Verify event was received
         expect(receivedEvent).not.toBeNull();
 
-        // Verify event has expected properties
         expect(receivedEvent.type).toBe('click');
         expect(receivedEvent.target).toBe(button);
 

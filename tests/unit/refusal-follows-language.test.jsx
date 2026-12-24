@@ -13,7 +13,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // A refusal the panel keeps on screen is drawn from its key, so it follows a
-// language switch instead of staying in the language it arrived in.
+// language switch.
 
 const KEY = 'game.trade.insufficientCredits';
 

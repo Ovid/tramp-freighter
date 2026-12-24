@@ -8,7 +8,7 @@ let game;
 const Wrapper = (props) => createWrapper(game, { starmap: noopStarmap })(props);
 const render = (ui) => rtlRender(ui, { wrapper: Wrapper });
 
-// Hull at 5% is below the critical threshold, so every jump is refused
+// Below the critical threshold, so every jump is refused
 const damageHull = () => {
   game.state.ship.hull = 5;
 };
@@ -129,7 +129,6 @@ describe('Integration: Critical Damage Jump Feedback', () => {
     );
 
     expect(screen.queryByText('Ship Damaged')).toBeNull();
-    // The inline error should still show
     expect(
       screen.getByText('Insufficient fuel for this jump. Refuel at a station.')
     ).toBeTruthy();
@@ -147,10 +146,8 @@ describe('Integration: Critical Damage Jump Feedback', () => {
       />
     );
 
-    // Modal shows
     expect(screen.getByText('Ship Damaged')).toBeTruthy();
 
-    // Inline validation message also shows (in the panel behind the modal)
     const errorMessages = screen.getAllByText(/critically damaged/);
     expect(errorMessages.length).toBeGreaterThanOrEqual(2); // modal + inline
   });

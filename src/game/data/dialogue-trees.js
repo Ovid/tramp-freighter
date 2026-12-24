@@ -1,40 +1,15 @@
 /**
- * @fileoverview Dialogue Tree Data Structures - Aggregator Module
- *
- * This module re-exports all dialogue trees and the two validators callers
- * need from their individual modules. Node and choice validators are only
- * reached through validation.js. Existing imports continue to work
- * without modification.
- *
- * ## Why Function-Based Text Generation
- *
- * Text functions enable reputation-responsive dialogue without duplicating content.
- * NPCs can acknowledge relationship progression naturally, making interactions feel
- * personal and meaningful rather than static.
- *
- * ## Why Conditional Choice Visibility
- *
- * Reputation-gated choices create progression incentives - players must build
- * relationships to unlock deeper conversations and story content. This supports
- * the "You Know These People" design pillar.
- *
- * ## Why Immediate Reputation Application
- *
- * Reputation changes apply before navigation to ensure conditional content
- * becomes available immediately. This prevents confusing delays where players
- * must exit and re-enter dialogue to see new options.
- *
- * @module DialogueTrees
+ * @fileoverview Every NPC's dialogue tree by NPC id, and the start-up check
+ * that the trees are well formed. How a conversation runs is in
+ * game-dialogue.js.
  */
 
-// Re-export validation functions from dedicated validation module
 /** @internal */
 export {
   validateDialogueTree,
   validateRequiredConstants,
 } from './dialogue/validation.js';
 
-// Import validation functions for use in validateAllDialogueTrees
 import { CAPTAIN_VASQUEZ_DIALOGUE } from './dialogue/captain-vasquez.js';
 import { DR_SARAH_KIM_DIALOGUE } from './dialogue/dr-sarah-kim.js';
 import { FATHER_OKONKWO_DIALOGUE } from './dialogue/father-okonkwo.js';
@@ -47,13 +22,11 @@ import {
   validateDialogueTree,
   validateRequiredConstants,
 } from './dialogue/validation.js';
-// Import and re-export individual dialogue trees
 import { WEI_CHEN_DIALOGUE } from './dialogue/wei-chen.js';
 import { WHISPER_DIALOGUE } from './dialogue/whisper.js';
 import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from './dialogue/yumi-tanaka.js';
 import { ZARA_OSMAN_DIALOGUE } from './dialogue/zara-osman.js';
 
-// Re-export individual dialogue trees
 /** @internal */
 export {
   CAPTAIN_VASQUEZ_DIALOGUE,
@@ -69,10 +42,6 @@ export {
   ZARA_OSMAN_DIALOGUE,
 };
 
-/**
- * All dialogue trees in the game
- * Maps NPC IDs to their dialogue trees
- */
 export const ALL_DIALOGUE_TREES = {
   chen_barnards: WEI_CHEN_DIALOGUE,
   cole_sol: MARCUS_COLE_DIALOGUE,
@@ -89,15 +58,14 @@ export const ALL_DIALOGUE_TREES = {
 };
 
 /**
- * Validates all dialogue trees and required constants in the game
- * Call this during game initialization to ensure data integrity
- * @throws {Error} If any dialogue tree or constants are invalid
+ * Checks the constants the trees need, then every tree. Run it at start-up, so
+ * a malformed tree stops the game rather than a conversation.
+ *
+ * @throws {Error} On the first one that is invalid, naming its NPC
  */
 export function validateAllDialogueTrees() {
-  // Validate constants first
   validateRequiredConstants();
 
-  // Then validate all dialogue trees
   Object.entries(ALL_DIALOGUE_TREES).forEach(([npcId, tree]) => {
     try {
       validateDialogueTree(tree);

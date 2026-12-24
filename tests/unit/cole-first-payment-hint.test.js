@@ -41,7 +41,6 @@ describe('Cole first payment hint', () => {
   });
 
   it('does not set flag on subsequent payments', () => {
-    // Simulate totalRepaid already > 0
     const ownState = {
       debt: 9500,
       finance: {

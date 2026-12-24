@@ -115,8 +115,8 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges).toEqual({ fuel: -8, hull: -4, engine: -5 });
   });
 
-  // Losing a job's cargo fails the job on the spot; without a line here it
-  // just vanished from the HUD with no word to the player.
+  // Losing a job's cargo fails the job on the spot; without a line here it would
+  // vanish from the HUD with no word to the player.
   it('lists jobs that failed because their cargo was taken', () => {
     const raw = {
       success: true,
@@ -199,7 +199,6 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
-    // -200 cost + 500 reward = net +300
     expect(result.resourceChanges.credits).toBe(300);
   });
 

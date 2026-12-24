@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { escalateEncounter } from '@game/utils/pirate-rules.js';
 
-/**
- * Feature: danger-system, negotiation escalation
- */
 describe('escalateEncounter', () => {
   it('returns an escalated copy and leaves the original encounter untouched', () => {
     const original = { id: 'p', type: 'pirate', threatLevel: 'weak' };

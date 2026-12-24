@@ -85,7 +85,7 @@ describe('resolveAutoRotationSpeed', () => {
 
 describe('pxToSpriteScale', () => {
   it('converts CSS px to non-attenuated sprite scale', () => {
-    // 60° FOV: on-screen px = scale / tan(30°) × H/2
+    // At a 60 degree FOV, on-screen px = scale / tan(30 degrees) * H/2
     const scale = pxToSpriteScale(100, 60, 1000);
     expect(scale).toBeCloseTo((100 * 2 * Math.tan(Math.PI / 6)) / 1000);
     const backToPx = (scale / Math.tan(Math.PI / 6)) * (1000 / 2);

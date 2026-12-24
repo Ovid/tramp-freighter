@@ -82,7 +82,6 @@ describe('NPCManager coverage', () => {
       const spy = vi.spyOn(gsm.npcManager, 'modifyRepRaw');
       gsm.npcManager.modifyRep('chen_barnards', 10, 'test');
       const calledAmount = spy.mock.calls[0][1];
-      // Trust modifier should modify the amount
       expect(calledAmount).not.toBe(0);
     });
 
@@ -93,19 +92,16 @@ describe('NPCManager coverage', () => {
     });
 
     it('applies smooth_talker bonus for positive amounts', () => {
-      // First get the amount without smooth_talker
       const spy1 = vi.spyOn(gsm.npcManager, 'modifyRepRaw');
       gsm.state.ship.quirks = [];
       gsm.npcManager.modifyRep('chen_barnards', 10, 'test');
       const withoutSmoothTalker = spy1.mock.calls[0][1];
       spy1.mockRestore();
 
-      // Now with smooth_talker
       const spy2 = vi.spyOn(gsm.npcManager, 'modifyRepRaw');
       gsm.state.ship.quirks = ['smooth_talker'];
       gsm.npcManager.modifyRep('chen_barnards', 10, 'test');
       const withSmoothTalker = spy2.mock.calls[0][1];
-      // smooth_talker adds 5% on top of trust-modified amount
       expect(withSmoothTalker).toBeGreaterThan(withoutSmoothTalker);
     });
   });
@@ -205,7 +201,6 @@ describe('NPCManager coverage', () => {
   describe('getServiceDiscount', () => {
     it('returns no discount when service type does not match', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 50;
-      // chen_barnards has discountService: 'docking'
       const result = gsm.npcManager.getServiceDiscount(
         'chen_barnards',
         'repair'
@@ -372,7 +367,6 @@ describe('NPCManager coverage', () => {
   describe('checkLoanDefaults', () => {
     it('does nothing when no loans exist', () => {
       gsm.npcManager.checkLoanDefaults();
-      // No error thrown
     });
 
     it('does not penalize recent loan', () => {
@@ -387,7 +381,7 @@ describe('NPCManager coverage', () => {
 
     it('penalizes overdue loan by dropping tier', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
-      npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN; // 60 -> should drop to FRIENDLY_MAX (59)
+      npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       npcState.loanAmount = 500;
       npcState.loanDay =
         gsm.state.player.daysElapsed -

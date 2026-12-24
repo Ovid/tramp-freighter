@@ -6,8 +6,6 @@ import FR from '@i18n/locales/fr/index.js';
 /**
  * Pins the screen main.jsx shows when the game cannot start, so changes to
  * its buttons cannot lose the message, the Retry path, or the player's save.
- *
- * Feature: save-load
  */
 
 describe('Boot failure screen', () => {

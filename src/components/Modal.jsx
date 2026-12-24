@@ -1,10 +1,7 @@
 /**
- * @fileoverview Modal dialog component using React Portals.
- *
- * Renders modal content in a portal to ensure proper z-index stacking
- * and blocks interaction with underlying UI elements.
- *
- * React Migration Spec: Requirements 33.2, 33.4, 33.5, 42.1, 42.2, 42.3, 42.4, 42.5
+ * @fileoverview The general modal dialog, and a confirmation dialog built on
+ * it. It draws in a portal, so no ancestor's stacking context can hold it under
+ * the rest of the page.
  */
 
 import React, { useEffect, useId, useRef } from 'react';
@@ -18,18 +15,14 @@ import modalStyles from '@components/styles/modal.module.css';
 import styles from './Modal.module.css';
 
 /**
- * Modal component that renders content in a portal.
- *
- * Uses React Portals to render modal content at the document root level,
- * ensuring proper z-index stacking and blocking underlying UI interaction.
- *
- * @param {Object} props - Component props
- * @param {boolean} props.isOpen - Whether modal is visible
- * @param {() => void} props.onClose - Close handler
- * @param {React.ReactNode} props.children - Modal content
- * @param {string} [props.title] - Modal title
- * @param {boolean} [props.showCloseButton] - Whether to show close button
- * @returns {JSX.Element|null} Modal component or null if not open
+ * @param {Object} props
+ * @param {boolean} props.isOpen
+ * @param {() => void} props.onClose - Also runs on Escape and on a click on the
+ *   backdrop, with or without the close button
+ * @param {React.ReactNode} props.children
+ * @param {string} [props.title]
+ * @param {boolean} [props.showCloseButton]
+ * @returns {JSX.Element|null}
  */
 export function Modal({
   isOpen,
@@ -44,7 +37,7 @@ export function Modal({
 
   useFocusTrap(dialogRef, isOpen);
 
-  // Handle escape key to close modal (document-level so it works regardless of focus)
+  // On the document, so Escape works wherever the focus is
   useEffect(() => {
     if (!isOpen) return;
 
@@ -72,8 +65,8 @@ export function Modal({
     if (!isOpen) return;
     document.body.style.overflow = 'hidden';
     return () => {
-      // React has removed this overlay by now, so any left are other open
-      // modals still needing the page locked
+      // React removes this overlay before the cleanup runs, so any left are
+      // other open modals still needing the page locked
       if (!document.querySelector('[data-scroll-lock]')) {
         document.body.style.overflow = '';
       }
@@ -83,8 +76,7 @@ export function Modal({
   if (!isOpen) return null;
 
   const modalContent = (
-    // The backdrop is presentational: a click on it closes the modal, and
-    // Escape (above) gives keyboard users the same action
+    // Presentational, because Escape gives keyboard users the same action
     <div
       className={modalStyles.modalOverlay}
       data-modal-overlay
@@ -126,22 +118,20 @@ export function Modal({
     </div>
   );
 
-  // Render modal in a portal at document root
   return createPortal(modalContent, document.body);
 }
 
 /**
- * Confirmation modal with OK/Cancel buttons.
- *
- * @param {Object} props - Component props
- * @param {boolean} props.isOpen - Whether modal is visible
- * @param {() => void} props.onConfirm - Confirm handler
- * @param {() => void} props.onCancel - Cancel handler
- * @param {string} [props.title] - Modal title
- * @param {string} props.message - Confirmation message
- * @param {string} [props.confirmText] - Confirm button text
- * @param {string} [props.cancelText] - Cancel button text
- * @returns {JSX.Element} Confirmation modal
+ * @param {Object} props
+ * @param {boolean} props.isOpen
+ * @param {() => void} props.onConfirm
+ * @param {() => void} props.onCancel - Also runs on Escape and on a click on the
+ *   backdrop
+ * @param {string} [props.title]
+ * @param {string} props.message
+ * @param {string} [props.confirmText]
+ * @param {string} [props.cancelText]
+ * @returns {JSX.Element}
  */
 export function ConfirmModal({
   isOpen,

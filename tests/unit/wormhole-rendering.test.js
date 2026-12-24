@@ -27,13 +27,11 @@ describe('Wormhole Rendering', () => {
   let consoleWarnSpy;
 
   beforeEach(() => {
-    // Mock console methods to suppress output
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     scene = new THREE.Scene();
 
-    // Create mock star objects
     starObjects = [
       {
         data: { id: 0, x: 0, y: 0, z: 0, name: 'Sol', r: 1 },
@@ -56,7 +54,6 @@ describe('Wormhole Rendering', () => {
   });
 
   afterEach(() => {
-    // Restore console methods
     consoleLogSpy.mockRestore();
     consoleWarnSpy.mockRestore();
   });
@@ -89,7 +86,7 @@ describe('Wormhole Rendering', () => {
     it('should skip connections with non-existent star IDs', () => {
       const invalidConnections = [
         [0, 1],
-        [0, 999], // Invalid ID
+        [0, 999],
       ];
 
       const wormholes = createWormholeLines(
@@ -165,7 +162,6 @@ describe('Wormhole Rendering', () => {
 
       updateConnectionColors(mockGameCoordinator);
 
-      // Verify that materials were updated (colors should be set)
       wormholes.forEach((conn) => {
         expect(conn.line.material.color).toBeDefined();
         expect(conn.line.material.opacity).toBeDefined();
@@ -179,7 +175,6 @@ describe('Wormhole Rendering', () => {
 
       updateConnectionColors(mockGameCoordinator);
 
-      // All connections should have default color
       wormholes.forEach((conn) => {
         expect(conn.line.material.opacity).toBeLessThan(1);
       });
@@ -187,7 +182,7 @@ describe('Wormhole Rendering', () => {
 
     it('colours from the real jump cost, not the base formula', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
-      // A degraded engine makes the 0→1 hop cost more than the base formula
+      // A degraded engine makes the 0->1 hop cost more than the base formula
       const realCosts = { 1: 60, 2: 5 };
       const game = mockGame(0, 50);
       game.previewJump = (id) => ({ fuelCost: realCosts[id], valid: true });
@@ -227,7 +222,7 @@ describe('Wormhole Rendering', () => {
     });
 
     // Nothing recolours the lanes when the encounter closes, so a red drawn
-    // now would outlast it
+    // during it would outlast it
     it('colours by fuel while an encounter blocks the jump', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
       const game = mockGame(0, 100);
@@ -340,7 +335,7 @@ describe('Wormhole Rendering', () => {
     });
 
     it('dims a lane whose stars are in no region instead of throwing', () => {
-      // The file's original fixture: 2 is in no region list
+      // Star 2 is in no region list
       lanes = createWormholeLines(scene, connections, starObjects);
       updateConnectionColors(mockGame(1, 100), true);
       expect(lane(0, 2).color.getHex()).toBe(

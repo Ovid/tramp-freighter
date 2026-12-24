@@ -22,7 +22,6 @@ describe('LanguageSelect', () => {
     fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
     fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(getLocale()).toBe('fr');
-    // Once French, the picker is named in French and shows the new choice
     expect(screen.getByRole('combobox', { name: 'Langue' })).toHaveTextContent(
       'Français'
     );

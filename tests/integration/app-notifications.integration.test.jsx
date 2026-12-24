@@ -73,15 +73,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for App.jsx notification effects.
- *
- * Covers:
- * - Save-failed notification (lines 115-120)
- * - Exotic matter scanner feedback (lines 122-147)
- *
- * Feature: notifications
- */
 describe('App Notification Integration', () => {
   let game;
 
@@ -105,7 +96,6 @@ describe('App Notification Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Helper: render App with all required providers */
   function renderApp() {
     return render(
       <GameProvider game={game}>
@@ -116,7 +106,6 @@ describe('App Notification Integration', () => {
     );
   }
 
-  /** Helper: navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -136,14 +125,12 @@ describe('App Notification Integration', () => {
       renderApp();
       await navigateToOrbit();
 
-      // Emit save failed event
       game.emit(EVENT_NAMES.SAVE_FAILED);
 
       await waitFor(() => {
         expect(screen.getByText(noticeText)).toBeInTheDocument();
       });
 
-      // Verify it's rendered as an error notification
       const notification = screen.getByText(noticeText);
       expect(notification.closest('.notification')).toHaveClass(
         'notification-error'
@@ -176,7 +163,6 @@ describe('App Notification Integration', () => {
       renderApp();
       await navigateToOrbit();
 
-      // Emit exotic matter collected event
       game.emit(EVENT_NAMES.EXOTIC_MATTER_COLLECTED, {
         count: 1,
         total: 5,
@@ -190,7 +176,6 @@ describe('App Notification Integration', () => {
         ).toBeInTheDocument();
       });
 
-      // Verify it's rendered as an info notification
       const notification = screen.getByText(
         /Scanner: Exotic matter detected\. Sample collected\. \[1\/5\]/
       );
@@ -203,7 +188,6 @@ describe('App Notification Integration', () => {
       renderApp();
       await navigateToOrbit();
 
-      // Emit already sampled event
       game.emit(EVENT_NAMES.EXOTIC_MATTER_ALREADY_SAMPLED);
 
       await waitFor(() => {
@@ -241,7 +225,6 @@ describe('App Notification Integration', () => {
 
       unmount();
 
-      // Verify unsubscribe was called for both exotic matter events
       const unsubscribeCalls = unsubscribeSpy.mock.calls.map((call) => call[0]);
       expect(unsubscribeCalls).toContain(EVENT_NAMES.EXOTIC_MATTER_COLLECTED);
       expect(unsubscribeCalls).toContain(

@@ -5,7 +5,6 @@ import { setLocale } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
 
-/** Cole, Okonkwo and Vasquez speak French when the game is in French */
 describe('Cole, Okonkwo and Vasquez in French', () => {
   let game;
 

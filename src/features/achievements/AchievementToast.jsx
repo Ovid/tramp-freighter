@@ -18,15 +18,6 @@ import {
 
 import styles from './AchievementToast.module.css';
 
-/**
- * Toast notification that appears when an achievement is unlocked.
- *
- * Subscribes directly to the event manager (not useGameEvent) to
- * capture every ACHIEVEMENT_UNLOCKED emission in a queue. React 18
- * batches setState calls, so useGameEvent would only retain the last
- * payload when multiple achievements unlock in a single synchronous
- * pass (e.g. save migration).
- */
 export function AchievementToast() {
   const game = useGame();
   const t = useT();
@@ -39,8 +30,9 @@ export function AchievementToast() {
   );
   const showingRef = useRef(false);
 
+  // Subscribed directly: React batches state updates, so useGameEvent would keep
+  // only the last of several achievements unlocked in one pass
   useEffect(() => {
-    // Pending timer ids, cleared on unmount
     /** @type {ReturnType<typeof setTimeout>[]} */
     let timers = [];
 
@@ -63,10 +55,8 @@ export function AchievementToast() {
       const removeTimer = setTimeout(() => {
         setToast(null);
         setFadeOut(false);
-        // Defer showNext to a separate task so React flushes the null render
-        // before mounting the next toast. Without this, React 18 batches
-        // setToast(null) + setToast(next) into one render, the DOM element
-        // never unmounts, and CSS entrance animations don't replay.
+        // In its own task, or React would batch the two setToast calls, keep
+        // the element, and never replay its entrance animation
         const deferredTimer = setTimeout(showNext, 0);
         timers = [deferredTimer];
       }, ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);

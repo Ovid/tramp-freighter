@@ -1,5 +1,5 @@
 /**
- * @fileoverview The Modal component's own parts. The dialog, title and action
+ * @fileoverview The Modal component's own parts. The dialog, title, and action
  * buttons it shares with other dialogs live in styles/modal.module.css.
  */
 
@@ -12,7 +12,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  /* Room for the pinned ×, mirrored so the title stays centered */
+  /* Room for the pinned x, mirrored so the title stays centered */
   padding-inline: calc(
     var(--close-button-size) + 2 * var(--close-button-padding)
   );

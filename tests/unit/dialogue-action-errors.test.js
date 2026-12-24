@@ -18,11 +18,9 @@ describe('selectChoice action error handling', () => {
   });
 
   it('handles action returning {success: false} gracefully', () => {
-    // Find a real NPC and node, then inject a failing action
     const npcId = 'chen_barnards';
     showDialogue(npcId, 'greeting', gsm);
 
-    // Temporarily inject a failing action into the first choice
     const tree = ALL_DIALOGUE_TREES[npcId];
     const node = tree['greeting'];
     const originalAction = node.choices[0].action;
@@ -38,7 +36,6 @@ describe('selectChoice action error handling', () => {
     expect(result.warning).toBe('test failure');
     expect(console.warn).not.toHaveBeenCalled();
 
-    // Restore
     node.choices[0].action = originalAction;
   });
 
@@ -53,7 +50,6 @@ describe('selectChoice action error handling', () => {
       throw new Error('test action error');
     };
 
-    // Should not throw - error is caught internally
     selectChoice(npcId, 0, gsm);
 
     const errorCalls = console.error.mock.calls;
@@ -64,7 +60,6 @@ describe('selectChoice action error handling', () => {
     );
     expect(hasErrorLog).toBe(true);
 
-    // Restore
     node.choices[0].action = originalAction;
   });
 

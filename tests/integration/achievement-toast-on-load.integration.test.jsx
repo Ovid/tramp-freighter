@@ -49,8 +49,8 @@ describe('Achievement toast on load', () => {
     expect(await screen.findByText('Petty Cash')).toBeInTheDocument();
   });
 
-  // main.jsx loads the save before React renders; if that load unlocked the
-  // achievement and the autosave wrote it, Continue Game had nothing to show.
+  // main.jsx loads the save before React renders; if that load unlocks the
+  // achievement and the autosave writes it, Continue Game has nothing to show.
   it('shows the toast when the save was already loaded at boot', async () => {
     const writer = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     writer.initNewGame();

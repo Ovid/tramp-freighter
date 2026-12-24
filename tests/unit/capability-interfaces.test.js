@@ -1,16 +1,9 @@
-// tests/unit/capability-interfaces.test.js
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-/**
- * Validates that the manager files declare the expected capability typedefs
- * and that DEVELOPMENT.md documents the state ownership model. Checks for
- * typedef presence, required infrastructure properties (emit, markDirty),
- * and the ownership table.
- *
- * This is a design validation test, not a runtime test.
- */
+// The typedefs are a design contract, so this reads the manager sources and
+// DEVELOPMENT.md's ownership table instead of running the game.
 describe('Capability interface completeness', () => {
   let capabilitiesSource;
   let ownershipSource;
@@ -66,7 +59,7 @@ describe('Capability interface completeness', () => {
   });
 
   // The manager files are joined into one string, so a block that ran to the
-  // next @typedef took in class bodies whose calls satisfied the checks below
+  // next @typedef would take in class bodies whose calls satisfy these checks
   it('reads each typedef block only up to the end of its comment', () => {
     for (const name of ['TradingCapabilities', 'RefuelCapabilities']) {
       expect(typedefBlock(name)).not.toContain('this.capabilities');

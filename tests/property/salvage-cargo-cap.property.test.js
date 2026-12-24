@@ -8,8 +8,8 @@ describe('Salvage Cargo Cap Property Tests (#55/56)', () => {
   it('cargo should never exceed capacity after salvage for any qty/fill combo', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 50 }), // existing cargo qty
-        fc.integer({ min: 1, max: 20 }), // salvage qty
+        fc.integer({ min: 0, max: 50 }),
+        fc.integer({ min: 1, max: 20 }),
         (existingQty, salvageQty) => {
           const gsm = createRealGame();
           const state = gsm.state;

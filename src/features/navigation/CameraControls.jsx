@@ -90,7 +90,7 @@ export function CameraControls({
   const setAutoRotationSpeed = (value) =>
     game.setPreference('autoRotationSpeed', value);
 
-  // Invalidate when location changes — visited set only grows on jump
+  // Invalidate when location changes -- visited set only grows on jump
   const visitedSet = useMemo(() => {
     void currentLocation;
     return new Set(game.getVisitedSystems());
@@ -328,7 +328,6 @@ export function CameraControls({
 
             <div className={styles.settingsDivider} />
 
-            {/* Action buttons */}
             {cameraState && (
               <>
                 <button className={styles.settingsActionBtn} onClick={onZoomIn}>

@@ -18,7 +18,6 @@ beforeEach(() => {
   game.state.player.karma = 0;
 });
 
-// The choices a new game's player has when pirates demand a cut
 describe('NegotiationPanel options in a new game', () => {
   it('offers a counter-proposal and accepting the demand, nothing for intel', () => {
     game.state.ship.cargo = [{ good: 'grain', qty: 20, buyPrice: 10 }];

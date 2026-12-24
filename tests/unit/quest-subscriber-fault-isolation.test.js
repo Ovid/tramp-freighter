@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createRealGame } from '../test-utils.js';
 
-// Quest docking and jump logic run as bus subscribers. A fault in one must
-// not stop the rest of the dock or jump: the bus contains it.
+// Quest docking and jump logic run as bus subscribers, so a fault in one must
+// not stop the rest of the dock or jump.
 const SOL = 0;
 const NEIGHBOUR = WORMHOLE_DATA.find(([a, b]) => a === SOL || b === SOL).find(
   (id) => id !== SOL

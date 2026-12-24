@@ -55,27 +55,21 @@ export function counterProposalFailureText(threatLevel) {
  */
 
 /**
- * Transform an encounter manager's outcome into the shape OutcomePanel expects.
+ * What OutcomePanel shows for an encounter manager's outcome.
  *
- * The manager returns: { success, costs, rewards, descriptionKey,
- *   descriptionParams }
- * OutcomePanel expects: { success, encounterType, choiceMade, explanation,
- *   consequences, karmaChanges, reputationChanges, resourceChanges,
- *   outcomeKey }
- *
- * @param {RawOutcome} rawOutcome - Raw outcome from the encounter's manager
- * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
- * @param {string} choice - Player's choice string
+ * @param {RawOutcome} rawOutcome
+ * @param {string} encounterType
+ * @param {string} choice
  * @param {{creditsPaid?: number, resourcesTaken?: import('@game/state/game-state').AppliedOutcome['resourcesTaken'], fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
- *   What applying the outcome actually did. creditsPaid is less than the
- *   cost when the player couldn't cover it, and resourcesTaken the fuel and
- *   condition taken, less than the cost when there was less; fineAddedToDebt is the part of a
- *   fine that went onto the debt; failedJobs lost their cargo;
- *   cargoUnitsLost is 0 when the hold had nothing to lose; karmaApplied
- *   and factionRepApplied fall short of the rewards at a standing's bound.
+ *   What applying the outcome actually did; without it (a preview), costs and
+ *   rewards count in full. creditsPaid and resourcesTaken fall short of the
+ *   cost when the player had less; fineAddedToDebt is the part of a fine that
+ *   went onto the debt; failedJobs lost their cargo; cargoUnitsLost is 0 when
+ *   the hold had nothing to lose, so no cargo line shows; karmaApplied and
+ *   factionRepApplied fall short of the rewards at a standing's bound.
  *   threatLevel is the crew's tier before an escalation, so the outcome
  *   repeats the cost the counter-proposal's Failure line promised.
- * @returns {DisplayOutcome} Transformed outcome for OutcomePanel
+ * @returns {DisplayOutcome}
  */
 export function transformOutcomeForDisplay(
   rawOutcome,
@@ -95,9 +89,6 @@ export function transformOutcomeForDisplay(
   /** @type {Record<string, number>} */
   const resourceChanges = {};
 
-  // Convert costs to negative resource changes (days kept positive as a
-  // delay). Without an applied result (the outcome was only previewed),
-  // assume the full cost was taken.
   const costs = rawOutcome.costs || {};
   const taken = resourcesTaken ?? costs;
   if (taken.hull) resourceChanges.hull = -taken.hull;
@@ -106,7 +97,6 @@ export function transformOutcomeForDisplay(
   if (taken.lifeSupport) resourceChanges.lifeSupport = -taken.lifeSupport;
   if (costs.days) resourceChanges.days = costs.days;
 
-  // A hold with nothing to lose shows no cargo line
   if (cargoUnitsLost !== 0) {
     if (costs.cargoLoss === true) {
       resourceChanges.cargo =
@@ -116,8 +106,6 @@ export function transformOutcomeForDisplay(
     }
   }
 
-  // Credit costs (negative). Without an applied result (the outcome was
-  // only previewed), assume the full cost was paid.
   const paid = creditsPaid ?? (costs.credits ?? 0) - fineAddedToDebt;
   if (paid > 0) {
     resourceChanges.credits = -paid;
@@ -126,23 +114,18 @@ export function transformOutcomeForDisplay(
     resourceChanges.debt = fineAddedToDebt;
   }
 
-  // Credit rewards (positive)
   const rewards = rawOutcome.rewards || {};
   if (rewards.credits) {
     resourceChanges.credits = (resourceChanges.credits || 0) + rewards.credits;
   }
 
-  // Extract karma changes
   /** @type {DisplayOutcome['karmaChanges']} */
   const karmaChanges = [];
-  // Without an applied result (the outcome was only previewed), assume the
-  // full change was made
   const karma = karmaApplied ?? rewards.karma;
   if (karma) {
     karmaChanges.push({ amount: karma });
   }
 
-  // Extract faction reputation changes
   /** @type {DisplayOutcome['reputationChanges']} */
   const reputationChanges = [];
   Object.entries(factionRepApplied ?? rewards.factionRep ?? {}).forEach(
@@ -153,7 +136,6 @@ export function transformOutcomeForDisplay(
     }
   );
 
-  // Build consequences with additional effects
   /** @type {DisplayOutcome['consequences']} */
   const consequences = {};
   const additionalEffects = [];
@@ -203,7 +185,7 @@ export function transformOutcomeForDisplay(
   };
 }
 
-// The pirate buttons resolve as other choices (see GameCoordinator)
+// The pirate buttons resolve as other choices (see DangerManager)
 /** @type {Record<string, string>} */
 const PIRATE_CHOICE_ALIASES = { flee: 'evasive', surrender: 'accept_demand' };
 
@@ -215,7 +197,7 @@ const DISTRESS_KEYS = {
 };
 
 /**
- * Pick the result scene for an outcome, or null for the encounter's own
+ * The result scene for an outcome, or null for the encounter's own
  * portrait. Reads costs because some results share choice and success.
  *
  * @param {RawOutcome} rawOutcome

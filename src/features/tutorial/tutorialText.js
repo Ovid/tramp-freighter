@@ -6,17 +6,15 @@
 /** @typedef {import('@i18n/locales/en/index.js').MessageKey} MessageKey */
 
 /**
- * The tutorial's text for a step, one message key per paragraph. The step is
- * what the player has to do; the rest is where they are, so the text never
- * names a button they can't get to from there.
+ * Returns the tutorial's text for a step, one message key per paragraph. It
+ * never names a button the player can't get to from where they are. The
+ * arguments Tutorial also takes as props mean the same there.
  *
  * @param {Object} where
  * @param {import('@game/state/game-state').TutorialStepId} where.step
- * @param {boolean} where.atStation - The docked screen is showing, not the
- *   map opened from it
+ * @param {boolean} where.atStation
  * @param {boolean} where.isMobile
- * @param {boolean} where.compactHud - The HUD is the phone's bar on a wider
- *   window
+ * @param {boolean} where.compactHud
  * @param {boolean} where.stationPanelOpen
  * @param {'current'|'connected'|'other'|null} where.panel - The system panel
  *   on screen: this system's, one a wormhole leads to, or another's

@@ -3,12 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 
-/**
- * Unit tests for Information Broker filtering to connected systems only
- */
 describe('Information Broker - Connected Systems Filter', () => {
   it('should only list systems connected to current system', () => {
-    // Create test data with 4 systems
     const starData = [
       { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
       { id: 1, name: 'Alpha Centauri', x: 10, y: 0, z: 0, type: 'G2V', st: 1 },
@@ -16,7 +12,6 @@ describe('Information Broker - Connected Systems Filter', () => {
       { id: 3, name: 'Wolf 359', x: 0, y: 0, z: 10, type: 'M6V', st: 0 },
     ];
 
-    // Sol connects to Alpha Centauri and Barnard, but NOT Wolf 359
     const wormholeData = [
       [0, 1], // Sol <-> Alpha Centauri
       [0, 2], // Sol <-> Barnard
@@ -24,10 +19,8 @@ describe('Information Broker - Connected Systems Filter', () => {
     const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();
 
-    // Get available intelligence
     const available = game.listAvailableIntelligence();
 
-    // Should only show connected systems (Alpha Centauri and Barnard)
     expect(available.length).toBe(2);
 
     // Ids, not names: the listing names systems from the star catalog,
@@ -36,7 +29,7 @@ describe('Information Broker - Connected Systems Filter', () => {
     expect(systemIds).toContain(1);
     expect(systemIds).toContain(2);
     expect(systemIds).not.toContain(3);
-    expect(systemIds).not.toContain(0); // Current system should not be in list
+    expect(systemIds).not.toContain(0);
   });
 
   it('should update available systems when player moves to different system', () => {
@@ -47,8 +40,6 @@ describe('Information Broker - Connected Systems Filter', () => {
       { id: 3, name: 'Wolf 359', x: 0, y: 0, z: 10, type: 'M6V', st: 0 },
     ];
 
-    // Sol -> Alpha Centauri -> Wolf 359
-    // Sol -> Barnard
     const wormholeData = [
       [0, 1], // Sol <-> Alpha Centauri
       [0, 2], // Sol <-> Barnard
@@ -57,17 +48,14 @@ describe('Information Broker - Connected Systems Filter', () => {
     const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();
 
-    // At Sol: should see Alpha Centauri and Barnard
     let available = game.listAvailableIntelligence();
     expect(available.length).toBe(2);
     let systemIds = available.map((opt) => opt.systemId);
     expect(systemIds).toContain(1);
     expect(systemIds).toContain(2);
 
-    // Move to Alpha Centauri
     game.updateLocation(1);
 
-    // At Alpha Centauri: should see Sol and Wolf 359
     available = game.listAvailableIntelligence();
     expect(available.length).toBe(2);
     systemIds = available.map((opt) => opt.systemId);
@@ -82,7 +70,6 @@ describe('Information Broker - Connected Systems Filter', () => {
       { id: 1, name: 'Alpha Centauri', x: 10, y: 0, z: 0, type: 'G2V', st: 1 },
     ];
 
-    // No wormhole connections
     const wormholeData = [];
     const game = new GameCoordinator(starData, wormholeData);
     game.initNewGame();

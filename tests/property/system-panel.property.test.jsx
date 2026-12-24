@@ -40,17 +40,14 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // Should display system name
       const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
       expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
-      // Should display system properties
       expect(screen.getByText(/Spectral Class:/i)).toBeInTheDocument();
       expect(screen.getByText(/Wormholes:/i)).toBeInTheDocument();
       expect(screen.getByText(/Station:/i)).toBeInTheDocument();
       expect(screen.getByText(/Network:/i)).toBeInTheDocument();
 
-      // Should NOT display jump information
       expect(screen.queryByText(/Distance:/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/Fuel Cost:/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/Jump Time:/i)).not.toBeInTheDocument();
@@ -73,12 +70,10 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // Get connected systems
       const connectedIds =
         navigationSystem.getConnectedSystems(currentSystemId);
 
       if (connectedIds.length > 0) {
-        // Should display at least one connected system
         const firstConnectedSystem = STAR_DATA.find(
           (s) => s.id === connectedIds[0]
         );
@@ -86,7 +81,6 @@ describe('Property: System Panel', () => {
           screen.getByText(starName(firstConnectedSystem.id))
         ).toBeInTheDocument();
       } else {
-        // Should show "no connections" message
         expect(
           screen.getByText(/No wormhole connections/i)
         ).toBeInTheDocument();
@@ -118,7 +112,6 @@ describe('Property: System Panel', () => {
         navigationSystem.getConnectedSystems(currentSystemId);
 
       if (connectedIds.length === 0) {
-        // Skip test if no connected systems
         return;
       }
 
@@ -167,7 +160,7 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // Should not display event info section when Advanced Sensors not installed
+      // This icon marks the event info section, which needs Advanced Sensors
       expect(screen.queryByText(/📊/)).not.toBeInTheDocument();
     });
   });
@@ -179,7 +172,6 @@ describe('Property: System Panel', () => {
         navigationSystem.getConnectedSystems(currentSystemId);
 
       if (connectedIds.length === 0) {
-        // Skip test if no connected systems
         return;
       }
 
@@ -198,21 +190,17 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // Should display target system name
       const targetSystem = STAR_DATA.find((s) => s.id === targetSystemId);
       expect(
         screen.getByRole('heading', { name: starName(targetSystem.id) })
       ).toBeInTheDocument();
 
-      // Should display jump information
       expect(screen.getByText(/Distance:/i)).toBeInTheDocument();
       expect(screen.getByText(/Fuel Cost:/i)).toBeInTheDocument();
       expect(screen.getByText(/Jump Time:/i)).toBeInTheDocument();
 
-      // Should display jump button
       expect(screen.getByText(/Jump to System/i)).toBeInTheDocument();
 
-      // Should NOT display connected systems list
       expect(screen.queryByText(/Dock at Station/i)).not.toBeInTheDocument();
     });
 
@@ -227,7 +215,6 @@ describe('Property: System Panel', () => {
 
       const targetSystemId = connectedIds[0];
 
-      // Set fuel to 0
       game.updateFuel(0);
 
       render(
@@ -246,14 +233,12 @@ describe('Property: System Panel', () => {
       const jumpButton = screen.getByText(/Jump to System/i);
       expect(jumpButton).toBeDisabled();
 
-      // Should show error message
       expect(screen.getByText(/Insufficient fuel/i)).toBeInTheDocument();
     });
 
     it('should disable jump button when no wormhole connection exists', () => {
       const currentSystemId = game.getState().player.currentSystem;
 
-      // Find a system not connected to current system
       const unconnectedSystem = STAR_DATA.find((system) => {
         const isConnected = navigationSystem.areSystemsConnected(
           currentSystemId,
@@ -263,7 +248,6 @@ describe('Property: System Panel', () => {
       });
 
       if (!unconnectedSystem) {
-        // Skip test if all systems are connected
         return;
       }
 
@@ -283,7 +267,6 @@ describe('Property: System Panel', () => {
       const jumpButton = screen.getByText(/Jump to System/i);
       expect(jumpButton).toBeDisabled();
 
-      // Should show error message
       expect(screen.getByText(/No wormhole connection/i)).toBeInTheDocument();
     });
 
@@ -375,11 +358,9 @@ describe('Property: System Panel', () => {
       const jumpButton = screen.getByText(/Jump to System/i);
       fireEvent.click(jumpButton);
 
-      // Should call onClose and onJumpStart immediately
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(onJumpStart).toHaveBeenCalledTimes(1);
 
-      // Wait for jump to complete
       await waitFor(() => {
         expect(onJumpComplete).toHaveBeenCalled();
       });
@@ -409,7 +390,7 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // Get validation data with quirks and upgrades (matching useJumpValidation hook)
+      // The same inputs previewJump passes, which the panel shows
       const state = game.getState();
       const quirks = state.ship?.quirks || [];
       const capabilities = game.calculateShipCapabilities();
@@ -428,8 +409,7 @@ describe('Property: System Panel', () => {
         }
       );
 
-      // Check that displayed values match calculated values
-      // Look for jump distance specifically (not distance from Sol)
+      // The panel also shows the distance from Sol
       expect(screen.getByText('Jump Distance:')).toBeInTheDocument();
       const jumpDistanceElement =
         screen.getByText('Jump Distance:').parentElement;

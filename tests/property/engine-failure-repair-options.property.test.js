@@ -7,9 +7,7 @@ import {
 } from '../../src/game/utils/seeded-random.js';
 import { createRealGame, outcomeText } from '../test-utils.js';
 
-/**
- * Compute the seeded RNG value that resolveMechanicalFailure will produce.
- */
+/** Returns the seeded roll resolveMechanicalFailure will use. */
 function computeResolveMechanicalRng(daysElapsed, currentSystem) {
   const seed = buildEncounterSeed(
     daysElapsed,
@@ -20,21 +18,13 @@ function computeResolveMechanicalRng(daysElapsed, currentSystem) {
 }
 
 /**
- * Property-Based Tests for Engine Failure Repair Options
- *
  * Feature: danger-system, Property 10: Engine Failure Repair Options
  * Validates: Requirements 6.7, 6.8, 6.9
- *
- * Tests that engine failure repair options have correct mechanics:
- * - Emergency restart: 50% success with -10% engine cost
- * - Call for help: ₡1,000 cost and +2 days delay
- * - Jury-rig: 75% success with -5% engine cost
  */
 describe('Property 10: Engine Failure Repair Options', () => {
   let game;
 
   beforeEach(() => {
-    // Mock localStorage
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -42,7 +32,6 @@ describe('Property 10: Engine Failure Repair Options', () => {
       clear: vi.fn(),
     });
 
-    // Mock console methods to suppress output during tests
     vi.stubGlobal('console', {
       log: vi.fn(),
       warn: vi.fn(),
@@ -59,26 +48,22 @@ describe('Property 10: Engine Failure Repair Options', () => {
   it('should resolve emergency restart with correct success rate and engine cost', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 100 }), // initial engine condition
-        fc.integer({ min: 0, max: 10000 }), // initial credits
-        fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 10000 }),
+        fc.integer({ min: 0, max: 500 }), // varies the seeded roll
         (initialEngine, initialCredits, daysElapsed) => {
-          // Set up game state
           const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
           gameState.player.daysElapsed = daysElapsed;
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeResolveMechanicalRng(
             daysElapsed,
             gameState.player.currentSystem
           );
 
-          // Create engine failure
           const failure = { type: 'engine_failure', severity: initialEngine };
 
-          // Resolve emergency restart
           const result = game.mechanicalFailureManager.resolveMechanicalFailure(
             failure.type,
             'emergency_restart',
@@ -88,7 +73,6 @@ describe('Property 10: Engine Failure Repair Options', () => {
           if (
             seededRng < FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE
           ) {
-            // Success case
             expect(result.success).toBe(true);
             expect(result.costs.engine).toBe(
               FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST
@@ -96,7 +80,6 @@ describe('Property 10: Engine Failure Repair Options', () => {
             expect(result.costs.credits).toBeUndefined();
             expect(result.costs.days).toBeUndefined();
           } else {
-            // Failure case
             expect(result.success).toBe(false);
             expect(result.costs.engine).toBe(
               FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST
@@ -111,25 +94,21 @@ describe('Property 10: Engine Failure Repair Options', () => {
   it('should resolve call for help with guaranteed success and correct costs', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 100 }), // initial engine condition
-        fc.integer({ min: 10000, max: 100000 }), // initial credits (ensure enough for cost)
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 10000, max: 100000 }), // always enough to pay for help
         (initialEngine, initialCredits) => {
-          // Set up game state
           const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
 
-          // Create engine failure
           const failure = { type: 'engine_failure', severity: initialEngine };
 
-          // Resolve call for help
           const result = game.mechanicalFailureManager.resolveMechanicalFailure(
             failure.type,
             'call_for_help',
             gameState
           );
 
-          // Call for help should always succeed
           expect(result.success).toBe(true);
           expect(result.costs.credits).toBe(
             FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST
@@ -137,7 +116,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
           expect(result.costs.days).toBe(
             FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY
           );
-          expect(result.costs.engine).toBeUndefined(); // No engine condition cost
+          expect(result.costs.engine).toBeUndefined();
         }
       ),
       { numRuns: 100 }
@@ -147,26 +126,22 @@ describe('Property 10: Engine Failure Repair Options', () => {
   it('should resolve jury-rig with correct success rate and engine cost', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 100 }), // initial engine condition
-        fc.integer({ min: 0, max: 10000 }), // initial credits
-        fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 10000 }),
+        fc.integer({ min: 0, max: 500 }),
         (initialEngine, initialCredits, daysElapsed) => {
-          // Set up game state
           const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
           gameState.player.daysElapsed = daysElapsed;
 
-          // Compute the seeded RNG value the manager will use
           const seededRng = computeResolveMechanicalRng(
             daysElapsed,
             gameState.player.currentSystem
           );
 
-          // Create engine failure
           const failure = { type: 'engine_failure', severity: initialEngine };
 
-          // Resolve jury-rig
           const result = game.mechanicalFailureManager.resolveMechanicalFailure(
             failure.type,
             'jury_rig',
@@ -174,7 +149,6 @@ describe('Property 10: Engine Failure Repair Options', () => {
           );
 
           if (seededRng < FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE) {
-            // Success case
             expect(result.success).toBe(true);
             expect(result.costs.engine).toBe(
               FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST
@@ -182,7 +156,6 @@ describe('Property 10: Engine Failure Repair Options', () => {
             expect(result.costs.credits).toBeUndefined();
             expect(result.costs.days).toBeUndefined();
           } else {
-            // Failure case
             expect(result.success).toBe(false);
             expect(result.costs.engine).toBe(
               FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST
@@ -197,10 +170,9 @@ describe('Property 10: Engine Failure Repair Options', () => {
   it('should handle hull breach with immediate consequences', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 100 }), // initial hull condition
-        fc.integer({ min: 1, max: 10 }), // cargo count
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 1, max: 10 }),
         (initialHull, cargoCount) => {
-          // Set up game state with cargo
           const gameState = game.state;
           gameState.ship.hull = initialHull;
           gameState.ship.cargo = Array(cargoCount).fill({
@@ -208,22 +180,19 @@ describe('Property 10: Engine Failure Repair Options', () => {
             quantity: 1,
           });
 
-          // Create hull breach failure
           const failure = { type: 'hull_breach', severity: initialHull };
 
-          // Resolve hull breach (no choice needed, immediate consequence)
           const result = game.mechanicalFailureManager.resolveMechanicalFailure(
             failure.type,
             null, // Hull breach has no repair choices
             gameState
           );
 
-          // Hull breach should always cause immediate damage and cargo loss
-          expect(result.success).toBe(false); // Hull breach is always bad
+          expect(result.success).toBe(false);
           expect(result.costs.hull).toBe(
             FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE
           );
-          expect(result.costs.cargoLoss).toBe(true); // Some cargo should be lost
+          expect(result.costs.cargoLoss).toBe(true);
         }
       ),
       { numRuns: 100 }
@@ -233,27 +202,23 @@ describe('Property 10: Engine Failure Repair Options', () => {
   it('should handle life support emergency with immediate consequences', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 100 }), // initial life support condition
+        fc.integer({ min: 0, max: 100 }), // percent
         (initialLifeSupport) => {
-          // Set up game state
           const gameState = game.state;
           gameState.ship.lifeSupport = initialLifeSupport;
 
-          // Create life support failure
           const failure = {
             type: 'life_support',
             severity: initialLifeSupport,
           };
 
-          // Resolve life support emergency (no choice needed, immediate consequence)
           const result = game.mechanicalFailureManager.resolveMechanicalFailure(
             failure.type,
             null, // Life support emergency has no repair choices
             gameState
           );
 
-          // Life support emergency should always cause immediate consequences
-          expect(result.success).toBe(false); // Life support emergency is always bad
+          expect(result.success).toBe(false);
           expect(result.costs).toBeDefined();
           expect(outcomeText(result)).toBeDefined();
         }

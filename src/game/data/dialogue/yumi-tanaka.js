@@ -1,11 +1,7 @@
 /**
- * @fileoverview Yumi Tanaka Post-Credits Dialogue Tree
- *
- * Fourth-wall-breaking comedy dialogue for the post-credits scene.
- * Three rounds of escalating exasperation, then a loop.
- * Tracks rounds via context.npcState.interactions.
- *
- * @module dialogue/yumi-tanaka
+ * @fileoverview Yumi Tanaka's post-credits dialogue tree: fourth-wall-breaking
+ * comedy in three rounds of growing exasperation, then a loop. The NPC's
+ * interaction count says which round it is.
  */
 
 import { t } from '@i18n/index.js';
@@ -34,7 +30,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
       return t('dialogue.yumi_delta_pavonis.greeting.line.later');
     },
     choices: [
-      // Round 1 choices
       {
         textKey: 'dialogue.yumi_delta_pavonis.greeting.findYou',
         next: 'r1_find',
@@ -50,7 +45,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
         next: 'r1_colony',
         condition: (rep, context) => context.npcState.interactions === 0,
       },
-      // Round 2 choices
       {
         textKey: 'dialogue.yumi_delta_pavonis.greeting.sister',
         next: 'r2_sister',
@@ -66,7 +60,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
         next: 'r2_advice',
         condition: (rep, context) => context.npcState.interactions === 1,
       },
-      // Round 3 choices
       {
         textKey: 'dialogue.yumi_delta_pavonis.greeting.like',
         next: 'r3_like',
@@ -86,7 +79,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
         textKey: 'dialogue.region.ask',
         next: 'region_talk',
       },
-      // Goodbye (always available, no condition)
       {
         textKey: 'dialogue.yumi_delta_pavonis.goodbye',
         next: null,
@@ -100,7 +92,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
     choices: [{ textKey: 'dialogue.region.back', next: 'greeting' }],
   },
 
-  // Round 1 responses
   r1_find: {
     textKey: 'dialogue.yumi_delta_pavonis.r1_find',
     choices: [
@@ -132,7 +123,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
     ],
   },
 
-  // Round 2 responses
   r2_sister: {
     textKey: 'dialogue.yumi_delta_pavonis.r2_sister',
     choices: [
@@ -164,7 +154,6 @@ export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
     ],
   },
 
-  // Round 3 responses
   r3_like: {
     textKey: 'dialogue.yumi_delta_pavonis.r3_like',
     choices: [

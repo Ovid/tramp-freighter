@@ -1,14 +1,9 @@
 /**
- * @fileoverview The displayed names of stars, goods, upgrades, and quirks,
- * from their ids. NPCs are in npc-text.js.
+ * @fileoverview The names of stars, goods, upgrades, and quirks in the active
+ * language. A save holds only their ids. NPCs are in npc-text.js.
  */
 
 import { hasMessage, keyOf, t } from '@i18n/index.js';
-
-/**
- * Names of stars and goods in the active language. A save holds their ids;
- * the name is built when shown.
- */
 
 /** @param {number} id */
 export const starName = (id) => t(keyOf('star', id));
@@ -27,8 +22,7 @@ export const ownStarName = (id) => {
 export const goodName = (good) => t(keyOf('good', good));
 
 /**
- * An upgrade's name, description and tradeoff in the active language; an
- * upgrade with no downside has no tradeoff
+ * An upgrade's text; `tradeoff` is null for an upgrade with no downside.
  * @param {string} id
  */
 export const upgradeText = (id) => {
@@ -40,10 +34,7 @@ export const upgradeText = (id) => {
   };
 };
 
-/**
- * A quirk's name, description and flavor line in the active language
- * @param {string} id
- */
+/** @param {string} id */
 export const quirkText = (id) => ({
   name: t(keyOf('quirk', `${id}.name`)),
   description: t(keyOf('quirk', `${id}.description`)),

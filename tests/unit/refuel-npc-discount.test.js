@@ -8,7 +8,6 @@ describe('Refuel NPC discount', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     gsm = createTestGame();
-    // Reduce fuel so there's room to refuel
     gsm.updateFuel(50);
   });
 
@@ -16,7 +15,7 @@ describe('Refuel NPC discount', () => {
     vi.restoreAllMocks();
   });
 
-  // No NPC gives a refuel discount yet, so the lookup is stubbed
+  // No NPC gives a refuel discount, so the lookup is stubbed
   it('applies the best refuel discount at the station by itself', () => {
     const fuelPrice = gsm.getFuelPrice(gsm.getState().player.currentSystem);
     const initialCredits = gsm.getState().player.credits;

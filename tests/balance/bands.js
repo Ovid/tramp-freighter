@@ -1,6 +1,7 @@
 /**
- * The targets `make balance` checks, from the economy balance spec. They are
- * harness constants, not game constants.
+ * The targets `make balance` checks. They are harness constants, not game
+ * constants. The payoff medians are fitted to those measured in
+ * docs/balance-log.md.
  */
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { percentile } from './report.js';
@@ -11,8 +12,6 @@ export const SEEDS = Array.from({ length: 30 }, (_, i) => `balance-${i}`);
 
 export const BANDS = {
   mixed: {
-    // The spec aimed at 120–150 and let the light touch move it. Fitted to
-    // the measured median, 161 with regions in (docs/balance-log.md)
     payoffMedian: /** @type {[number, number]} */ ([145, 175]),
     minRate: 0.8,
     /** The rate is checked this long after the band's upper end */
@@ -25,8 +24,6 @@ export const BANDS = {
   },
   trader: {
     netWorth60AboveStart: true,
-    // The spec asked for 250. Fitted to the measured median, 171 with
-    // regions in (docs/balance-log.md)
     payoffMedianBy: 180,
   },
   all: { maxStallRate: 0.1 },

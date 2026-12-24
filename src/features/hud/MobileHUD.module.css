@@ -62,7 +62,6 @@
   color: var(--condition-critical);
 }
 
-/* Mobile HUD — expanded overlay */
 .mobile-hud-backdrop {
   position: fixed;
   top: 0;
@@ -75,7 +74,7 @@
 
 .mobile-hud-expanded {
   position: fixed;
-  /* 48px: the bar's own height where the phone variables are not set */
+  /* Falls back to the bar's own height where the phone variables are not set */
   top: var(--mobile-hud-height, 48px);
   left: 0;
   width: 100%;

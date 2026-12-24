@@ -6,15 +6,13 @@
 import { SAVE_KEY } from '@game/save-format.js';
 
 /**
- * Wire the browser's page lifecycle to the save.
+ * Flushes the pending save on pagehide and whenever the page is hidden, because
+ * mobile browsers often skip beforeunload and may kill a backgrounded tab
+ * without any further event.
  *
- * Mobile browsers often skip beforeunload, so the pending save is flushed on
- * pagehide and whenever the page is hidden (a backgrounded tab may be killed
- * without any further event).
- *
- * The storage event fires only in other tabs, so one arriving for the save
- * means another tab now owns it; writing on would overwrite its progress.
- * A page restored from the back/forward cache checks the save itself.
+ * Suspends saves once another tab writes the save, because writing on would
+ * overwrite its progress. The storage event fires only in other tabs, so one
+ * arriving for the save is always another tab's.
  *
  * @param {{flushSave: () => void, suspendSaves: () => void}} game
  * @param {Window} win

@@ -28,16 +28,13 @@ describe('Quick Access Buttons Integration', () => {
 
       const systemInfoBtn = screen.getByText('Routes');
 
-      // User clicks Routes button multiple times
       fireEvent.click(systemInfoBtn);
       fireEvent.click(systemInfoBtn);
 
-      // Should call callback each time
       expect(mockOnSystemInfo).toHaveBeenCalledTimes(2);
     });
 
     it('should allow reopening station interface after closing it', () => {
-      // User is at Sol (has station)
       const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
@@ -48,10 +45,8 @@ describe('Quick Access Buttons Integration', () => {
 
       const dockBtn = screen.getByText('Dock');
 
-      // User clicks Dock button
       fireEvent.click(dockBtn);
 
-      // Should call callback
       expect(mockOnDock).toHaveBeenCalledTimes(1);
     });
 
@@ -89,7 +84,6 @@ describe('Quick Access Buttons Integration', () => {
 
   describe('Button State Synchronization', () => {
     it('should keep buttons enabled across system changes', () => {
-      // Start at Sol (has station)
       const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
@@ -103,7 +97,6 @@ describe('Quick Access Buttons Integration', () => {
       expect(systemInfoBtn).not.toBeDisabled();
       expect(dockBtn).not.toBeDisabled();
 
-      // Jump to a system without station
       const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
       if (systemWithoutStation) {
         act(() => {
@@ -112,7 +105,7 @@ describe('Quick Access Buttons Integration', () => {
         rerender(<QuickAccessButtons />);
 
         expect(systemInfoBtn).not.toBeDisabled();
-        expect(dockBtn).toBeDisabled(); // Disabled because no station
+        expect(dockBtn).toBeDisabled();
       }
     });
 
@@ -123,7 +116,6 @@ describe('Quick Access Buttons Integration', () => {
 
       const systemInfoBtn = screen.getByText('Routes');
 
-      // Check at Sol
       const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       act(() => {
         game.updateLocation(sol.id);
@@ -131,7 +123,6 @@ describe('Quick Access Buttons Integration', () => {
       rerender(<QuickAccessButtons />);
       expect(systemInfoBtn).not.toBeDisabled();
 
-      // Check at Alpha Centauri
       const alphaCentauri = STAR_DATA.find(
         (s) => starName(s.id) === 'Alpha Centauri'
       );
@@ -143,7 +134,6 @@ describe('Quick Access Buttons Integration', () => {
         expect(systemInfoBtn).not.toBeDisabled();
       }
 
-      // Check at a system without station
       const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
       if (systemWithoutStation) {
         act(() => {
@@ -171,13 +161,10 @@ describe('Quick Access Buttons Integration', () => {
 
       const systemInfoBtn = screen.getByText('Routes');
 
-      // Click Routes button
       fireEvent.click(systemInfoBtn);
 
-      // Routes callback should be called
       expect(mockOnSystemInfo).toHaveBeenCalledTimes(1);
 
-      // Dock callback should not be called
       expect(mockOnDock).not.toHaveBeenCalled();
     });
 
@@ -196,20 +183,16 @@ describe('Quick Access Buttons Integration', () => {
 
       const dockBtn = screen.getByText('Dock');
 
-      // Click Dock button
       fireEvent.click(dockBtn);
 
-      // Dock callback should be called
       expect(mockOnDock).toHaveBeenCalledTimes(1);
 
-      // Routes callback should not be called
       expect(mockOnSystemInfo).not.toHaveBeenCalled();
     });
   });
 
   describe('User Feedback', () => {
     it('should disable Dock button at system without station', () => {
-      // Move to system without station
       const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);
       if (!systemWithoutStation) {
         throw new Error('Test requires a system without a station');

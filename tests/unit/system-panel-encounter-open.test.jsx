@@ -10,8 +10,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * The star map stays clickable around an encounter panel, so the Jump
  * button must reflect an encounter that opens while a route is shown.
- *
- * Feature: open encounter, Decision 2 (no jump while open)
  */
 describe('SystemPanel while an encounter opens', () => {
   afterEach(() => {

@@ -102,14 +102,11 @@ describe('PavonisRun', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText("YES, I'M READY"));
 
-    // First text visible
     expect(screen.getByText(/Range Extender hums/)).toBeDefined();
 
-    // Advance to second text
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText(/Tanaka's voice crackles/)).toBeDefined();
 
-    // Advance to third text
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText(/stars stretch/)).toBeDefined();
   });
@@ -118,8 +115,6 @@ describe('PavonisRun', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText("YES, I'M READY"));
 
-    // Click through all but the last text (6 items, indices 0-5)
-    // We start at index 0, need to click Continue 5 times to reach index 5
     for (let i = 0; i < 5; i++) {
       fireEvent.click(screen.getByText('Continue'));
     }
@@ -132,7 +127,6 @@ describe('PavonisRun', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText("YES, I'M READY"));
 
-    // Advance through all 6 texts (click Continue 5 times, then Arrive)
     for (let i = 0; i < 5; i++) {
       fireEvent.click(screen.getByText('Continue'));
     }

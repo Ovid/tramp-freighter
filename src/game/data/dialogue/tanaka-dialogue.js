@@ -11,6 +11,7 @@ import { t } from '@i18n/index.js';
 
 /**
  * Tanaka's line for each requirement the quest manager can report.
+ *
  * @type {Record<import('@game/state/game-state').TanakaRequirementKey, import('@i18n/index.js').MessageKey>}
  */
 const REQUIREMENT_HINTS = {
@@ -47,7 +48,6 @@ export const YUKI_TANAKA_DIALOGUE = {
 
       const stage = context.getQuestStage('tanaka');
 
-      // Hint when between stages: rewards claimed but can't start next
       if (stage >= 1 && stage < 5 && context.hasClaimedStageRewards('tanaka')) {
         const nextStage = stage + 1;
         if (!context.canStartQuestStage('tanaka', nextStage)) {
@@ -110,7 +110,6 @@ export const YUKI_TANAKA_DIALOGUE = {
         });
       }
 
-      // Stage 0 with requirements not met for stage 1
       if (stage === 0 && !context.canStartQuestStage('tanaka', 1)) {
         const hint = getRequirementHint(context, 1);
         if (hint) return hint;
@@ -175,7 +174,6 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 3 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
-        // Claimed here, so the payout is in hand when the payout text shows
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
@@ -194,7 +192,6 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 2 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
-        // Claimed here, so the payout is in hand when the payout text shows
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
@@ -213,7 +210,6 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 1 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
-        // Claimed here, so the payout is in hand when the payout text shows
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {

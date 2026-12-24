@@ -1,5 +1,5 @@
 /**
- * @fileoverview English messages for the app shell, hooks, narrative and
+ * @fileoverview English messages for the app shell, hooks, narrative, and
  * dialogue chrome. Keys are permanent.
  */
 

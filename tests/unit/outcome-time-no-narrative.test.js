@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
-// A rescue's "+2 days" ticked the clock while the Encounter Outcome panel
-// was open, and the low-fuel narrative it set off was drawn over the panel.
+// The low-fuel narrative a rescue's time cost can set off must not be drawn
+// over the open Encounter Outcome panel.
 describe('encounter outcome time cost', () => {
   let game;
   let narratives;

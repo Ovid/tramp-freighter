@@ -6,9 +6,8 @@ import { createRealGame } from '../test-utils.js';
 
 const SOL_SYSTEM_ID = 0;
 
-// The jump preview is read during render, so it is only as fresh as the
-// events that re-render the hook. Each case changes one thing the preview
-// reads, through the game's own API, and expects the hook to show it.
+// The jump preview is read during render, so it is only as fresh as the events
+// that re-render the hook.
 describe('useJumpValidation refreshes when what the preview reads changes', () => {
   afterEach(() => {
     cleanup();

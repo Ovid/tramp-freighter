@@ -7,8 +7,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * App moves focus into the title menu when the title screen opens; it finds
  * the menu by a data attribute because CSS Module class names are hashed.
- *
- * Feature: accessibility, title screen focus
  */
 describe('TitleScreen focus target', () => {
   afterEach(() => {

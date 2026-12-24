@@ -166,22 +166,12 @@ function happiestWealthyPassenger(state) {
 }
 
 /**
- * Narrative event definitions.
- *
- * Each event follows the EventEngine schema:
- * - type: dock | jump | time | condition | chain
- * - category: always 'narrative'
- * - trigger: { system, condition, chance }
- * - content: { text[], speaker, art, mood, choices[] }, built by
- *   keyedContent and keyedChoice so its words come from the catalog
- *   speaker is an NPC id, or null; art is a 'category/key' portrait path,
- *   for events without an NPC speaker
- * - choices[].effects: { costs: {}, rewards: {} }
+ * Each event's words come from the catalog, through keyedContent and
+ * keyedChoice. `speaker` is an NPC id, or null; `art` is a 'category/key'
+ * portrait path, for events without an NPC speaker.
  */
 /** @type {import('@game/state/game-state').EventDefinition[]} */
 export const NARRATIVE_EVENTS = [
-  // === DOCK EVENTS ===
-
   {
     id: 'dock_sol_first',
     type: 'dock',
@@ -410,8 +400,8 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    // A flat price overcharged near the trigger threshold, so price the actual
-    // top-up at half the local station rate to keep "half price" honest.
+    // A flat price would overcharge near the trigger threshold, so price the
+    // actual top-up at half the local station rate to keep "half price" honest
     generateContent(state, starData) {
       const price = Math.ceil(
         (CHEAP_FUEL_FILL_TO - state.ship.fuel) *
@@ -452,8 +442,6 @@ export const NARRATIVE_EVENTS = [
   },
 
   ...regionDockEvents(),
-
-  // === JUMP EVENTS ===
 
   {
     id: 'jump_salvage',
@@ -582,8 +570,6 @@ export const NARRATIVE_EVENTS = [
     ),
   },
 
-  // === TIME EVENTS ===
-
   {
     id: 'time_debt_warning',
     type: 'time',
@@ -706,7 +692,7 @@ export const NARRATIVE_EVENTS = [
         )
       );
     },
-    // Shown only if generation is skipped; the data tests require content.
+    // A fallback, as in cole_favor_offer
     content: keyedContent(['narrative.time_news_broadcast.0'], {
       speaker: null,
       art: 'narrative/news_anchor',
@@ -719,8 +705,6 @@ export const NARRATIVE_EVENTS = [
       ],
     }),
   },
-
-  // === CONDITION EVENTS ===
 
   {
     id: 'cond_low_fuel',
@@ -819,8 +803,6 @@ export const NARRATIVE_EVENTS = [
     ),
   },
 
-  // === PASSENGER EVENTS ===
-
   {
     id: 'passenger_complaint_comfort',
     type: 'jump',
@@ -884,7 +866,6 @@ export const NARRATIVE_EVENTS = [
         type: 'has_wealthy_passenger',
         value: PASSENGER_CONFIG.INITIAL_SATISFACTION,
       },
-      // Less likely the less pleased the passenger is.
       chance: (state) =>
         (PASSENGER_CONFIG.WEALTHY_TIP_MAX_CHANCE *
           happiestWealthyPassenger(state).passenger.satisfaction) /
@@ -893,7 +874,6 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    // The happiest wealthy passenger tips, in proportion to their fare.
     generateContent(state) {
       const tipper = happiestWealthyPassenger(state);
       const fare = tipper.rewards.credits;
@@ -919,7 +899,7 @@ export const NARRATIVE_EVENTS = [
         ],
       };
     },
-    // Shown only if generation is skipped; the data tests require content.
+    // A fallback, as in cole_favor_offer
     content: keyedContent(
       [
         'narrative.passenger_wealthy_tip.0',
@@ -980,8 +960,6 @@ export const NARRATIVE_EVENTS = [
       }
     ),
   },
-
-  // === QUEST EVENTS ===
 
   {
     id: 'dock_barnards_pre_tanaka',

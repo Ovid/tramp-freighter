@@ -1,5 +1,5 @@
 /**
- * @fileoverview French messages for the app shell, hooks, narrative and
+ * @fileoverview French messages for the app shell, hooks, narrative, and
  * dialogue chrome.
  */
 

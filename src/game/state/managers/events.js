@@ -24,34 +24,23 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  */
 
-/**
- * Events that change what getActiveEventForSystem reads: the active events.
- */
+/** Events that change what getActiveEventForSystem reads. */
 export const ACTIVE_EVENT_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.ACTIVE_EVENTS_CHANGED,
 ]);
 
-/**
- * Events Manager - owns the active economic events: rolls them each new
- * day and answers which event, if any, a system has.
- *
- * @extends {BaseManager<EventsCapabilities>}
- */
+/** @extends {BaseManager<EventsCapabilities>} */
 export class EventsManager extends BaseManager {
-  /**
-   * Get active events array
-   */
   getActiveEvents() {
     const ownState = this.capabilities.getOwnState();
     return ownState.activeEvents;
   }
 
   /**
-   * Update active events (typically called on day change)
+   * Replaces the active events and announces them. The daily roll goes through
+   * rollEvents instead.
    *
-   * This method should be called by external event system logic
-   *
-   * @param {import('@game/state/game-state').EconomicEvent[]} newEvents - Updated events array
+   * @param {import('@game/state/game-state').EconomicEvent[]} newEvents
    */
   updateActiveEvents(newEvents) {
     this.capabilities.getOwnState().activeEvents = newEvents;
@@ -59,22 +48,13 @@ export class EventsManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /**
-   * Get active event for a specific system
-   *
-   * @param {number} systemId - System identifier
-   * @returns Active event or null
-   */
+  /** @param {number} systemId */
   getActiveEventForSystem(systemId) {
     const activeEvents = this.getActiveEvents();
     return activeEvents.find((event) => event.systemId === systemId) || null;
   }
 
-  /**
-   * Get event type definition by event type key
-   * @param {string} eventTypeKey - Event type identifier
-   * @returns Event type definition or null
-   */
+  /** @param {string} eventTypeKey */
   getEventType(eventTypeKey) {
     return Object.hasOwn(EconomicEventsSystem.EVENT_TYPES, eventTypeKey)
       ? EconomicEventsSystem.EVENT_TYPES[
@@ -86,10 +66,10 @@ export class EventsManager extends BaseManager {
   }
 
   /**
-   * Roll the economic events for a new day: start new ones, drop expired
-   * ones. Stored now, announced by announceActiveEvents.
+   * Starts new economic events for `day` and drops expired ones, without
+   * announcing them; announceActiveEvents does that.
    *
-   * @param {number} day - The new day
+   * @param {number} day
    */
   rollEvents(day) {
     const stateForCalc = {
@@ -110,7 +90,6 @@ export class EventsManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /** Announce the current events */
   announceActiveEvents() {
     this.capabilities.emit(
       EVENT_NAMES.ACTIVE_EVENTS_CHANGED,

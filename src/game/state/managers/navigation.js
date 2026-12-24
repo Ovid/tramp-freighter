@@ -80,9 +80,9 @@ import { BaseManager } from './base-manager.js';
 export const JUMPING_EVENTS = Object.freeze([EVENT_NAMES.JUMPING_CHANGED]);
 
 /**
- * Events that change what previewJump reads: location, fuel, ship condition,
- * quirks, upgrades (fuel consumption) and the open encounter. A new read
- * there needs its event here, or a shown preview goes stale.
+ * Events that change what previewJump reads. A new read there needs its event
+ * here, or a shown preview goes stale. Quirks and upgrades change fuel
+ * consumption.
  */
 export const PREVIEW_JUMP_EVENTS = Object.freeze([
   EVENT_NAMES.LOCATION_CHANGED,
@@ -105,24 +105,14 @@ export function calculateDockingFee(zone, discount) {
 
 /** @typedef {ReturnType<NavigationManager['processArrival']>} Arrival */
 
-/**
- * NavigationManager - Manages player location, docking, and system exploration
- *
- * Handles all navigation-related operations including:
- * - Location updates and system tracking
- * - Docking and undocking operations
- * - System visitation tracking
- * - Price snapshot management on arrival
- *
- * @extends {BaseManager<NavigationCapabilities>}
- */
+/** @extends {BaseManager<NavigationCapabilities>} */
 export class NavigationManager extends BaseManager {
   /**
-   * Validate a jump from the current system against live ship state. The
-   * jump itself validates through this, so a preview shows exactly what
-   * the jump will charge. Callers re-read it on PREVIEW_JUMP_EVENTS.
+   * Returns whether the ship can jump to `targetSystemId`, and what the jump
+   * would cost. The jump itself validates through this, so a preview shows
+   * exactly what it will charge.
    *
-   * @param {number} targetSystemId - Destination system ID
+   * @param {number} targetSystemId
    * @returns {{valid: boolean, reason: string|null, code: string|null,
    *   fuelCost: number, distance: number, jumpTime: number}}
    */
@@ -153,13 +143,12 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
-   * Validate and commit a jump: fuel, time, location and ship wear.
+   * Returns whether the ship jumped. A jump's fuel, time, location, and wear
+   * are committed before any animation, so progress survives an interrupted
+   * one. Encounters are rolled here too; the UI buffers them until the
+   * animation nears its end.
    *
-   * State is committed before any animation so progress survives an
-   * interrupted animation. Encounters are rolled here too; the UI buffers
-   * them until the animation nears its end.
-   *
-   * @param {number} targetSystemId - Destination system ID
+   * @param {number} targetSystemId
    * @returns {{success: boolean, reason?: string|null}}
    */
   executeJump(targetSystemId) {
@@ -212,13 +201,12 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
-   * Update player location to a new system
+   * Puts the ship in a system and counts it as a completed jump. Prices are
+   * fixed there until the ship leaves, so trading back and forth within one
+   * system can't pay.
    *
-   * Tracks exploration progress and snapshots prices at arrival to prevent
-   * intra-system arbitrage. Prices are locked until player leaves the system.
-   *
-   * @param {number} newSystemId - ID of the destination system
-   * @throws {Error} If system ID is not found in star data
+   * @param {number} newSystemId
+   * @throws {Error} If the system is not in the star data
    */
   updateLocation(newSystemId) {
     const system = this.capabilities.starData.find((s) => s.id === newSystemId);
@@ -230,13 +218,11 @@ export class NavigationManager extends BaseManager {
 
     this.capabilities.getOwnState().currentSystem = newSystemId;
 
-    // Track exploration progress for future features (price discovery, missions)
     const { visitedSystems } = this.capabilities.getOwnState();
     if (!visitedSystems.includes(newSystemId)) {
       visitedSystems.push(newSystemId);
     }
 
-    // Create orbit-only priceKnowledge entry if none exists
     const priceKnowledge = this.capabilities.getPriceKnowledge();
     if (!priceKnowledge[newSystemId]) {
       this.capabilities.updatePriceKnowledge(
@@ -246,9 +232,6 @@ export class NavigationManager extends BaseManager {
         INTELLIGENCE_CONFIG.SOURCES.ORBIT
       );
     }
-
-    // Snapshot prices at arrival to prevent intra-system arbitrage
-    // Prices are locked until player leaves the system
 
     const currentDay = this.capabilities.getDaysElapsed();
     const activeEvents = this.capabilities.getActiveEvents();
@@ -261,7 +244,6 @@ export class NavigationManager extends BaseManager {
       marketConditions
     );
 
-    // Store price snapshot for this system
     this.capabilities.setCurrentSystemPrices(snapshotPrices);
 
     this.capabilities.updateStats('jumpsCompleted', 1);
@@ -273,18 +255,13 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
-   * Dock at current system's station to access trading and refueling
-   *
-   * Updates price knowledge on dock:
-   * - First visit: Records current prices with lastVisit = daysElapsed
-   * - Subsequent visits: Updates prices and resets lastVisit to 0
-   *
+   * Docks at the current system's station and records its prices as current.
    * The first dock after a jump is an arrival, which runs the per-arrival
    * charges and perks; a redock is not.
    *
    * @returns {{success: boolean, reason?: string, arrival: Arrival|null}}
    *   arrival is null unless this dock is the first since a jump
-   * @throws {Error} If called before game initialization or system not found
+   * @throws {Error} If the current system is not in the star data
    */
   dock() {
     // The station view hides the encounter panel, leaving nothing on screen
@@ -318,7 +295,6 @@ export class NavigationManager extends BaseManager {
       ? this.processArrival()
       : null;
 
-    // Calculate current prices for all commodities using dynamic pricing
     const currentDay = this.capabilities.getDaysElapsed();
     const activeEvents = this.capabilities.getActiveEvents();
     if (!activeEvents) {
@@ -337,7 +313,6 @@ export class NavigationManager extends BaseManager {
       marketConditions
     );
 
-    // Update price knowledge (resets lastVisit to 0)
     this.capabilities.updatePriceKnowledge(
       currentSystemId,
       currentPrices,
@@ -346,7 +321,6 @@ export class NavigationManager extends BaseManager {
     );
 
     this.#writeDocked(true);
-    // Persist state transition - prevents loss if player closes browser while docked
     this.capabilities.markDirty();
 
     this.capabilities.emit(EVENT_NAMES.DOCKED, {
@@ -355,8 +329,8 @@ export class NavigationManager extends BaseManager {
     // After DOCKED, so quest docking work is done before dock events fire
     this.capabilities.completeDock(currentSystemId);
 
-    // Track docked systems for first_dock condition (after the dock check so
-    // the event engine sees the system as not-yet-docked during it)
+    // After the dock check, so first_dock conditions see the system as not yet
+    // docked at
     this.capabilities.markDocked(currentSystemId);
 
     return { success: true, arrival };
@@ -377,17 +351,11 @@ export class NavigationManager extends BaseManager {
     return { fee, baseFee, discount, npcName, paid, addedToDebt, gift };
   }
 
-  /**
-   * Undock from current system's station to resume navigation
-   *
-   * @returns {{ success: boolean }}
-   * @throws {Error} If called before game initialization
-   */
+  /** @returns {{ success: boolean }} */
   undock() {
     this.#writeDocked(false);
     const { currentSystem } = this.capabilities.getOwnState();
 
-    // Persist state transition - prevents loss if player closes browser while undocked
     this.capabilities.markDirty();
 
     this.capabilities.emit(EVENT_NAMES.UNDOCKED, {
@@ -420,10 +388,8 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
-   * Get current system data
-   *
-   * @returns {import('@game/state/game-state').StarSystem} Current system
-   * @throws {Error} If called before game initialization or system not found
+   * @returns {import('@game/state/game-state').StarSystem}
+   * @throws {Error} If the current system is not in the star data
    */
   getCurrentSystem() {
     const { currentSystem: systemId } = this.capabilities.getOwnState();

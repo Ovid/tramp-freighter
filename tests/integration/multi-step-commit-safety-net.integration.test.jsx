@@ -9,8 +9,6 @@ import { createRealGame, showNarrative } from '../test-utils.js';
  * Pins the state a narrative choice and a sale leave behind, observed with a
  * real game, so moving their steps into one game-layer method can be checked
  * against the same outcome.
- *
- * Feature: narrative events, trading
  */
 
 function narrativeEvent(overrides = {}) {

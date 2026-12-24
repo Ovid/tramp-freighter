@@ -12,29 +12,17 @@ import { StarmapProvider } from '../../src/context/StarmapContext';
 import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Integration tests for SystemPanel danger warning functionality
- *
- * Tests the integration between SystemPanel and DangerWarningDialog
- * when jumping to dangerous systems.
- *
- * Feature: danger-system
- * Validates: Requirements 1.3, 12.3
- */
 describe('SystemPanel Danger Warning Integration', () => {
   let game;
   let mockStarmapContext;
 
   beforeEach(() => {
-    // Create NavigationSystem and GameCoordinator properly
     game = createRealGame();
 
-    // Mock starmap context
     mockStarmapContext = {
       selectStarById: vi.fn(),
     };
 
-    // Mock console.error to avoid noise in test output
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -60,23 +48,18 @@ describe('SystemPanel Danger Warning Integration', () => {
 
   describe('Danger Warning Dialog Display', () => {
     it('should show danger warning dialog when jumping to dangerous system', async () => {
-      // Arrange: Set up at Barnard's Star (safe system)
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
-      // Act: Render SystemPanel viewing 70 Ophiuchi (dangerous system)
       renderSystemPanel(73); // 70 Ophiuchi
 
-      // Get the jump button and click it
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
-      // Assert: Danger warning dialog should appear
       await waitFor(() => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Check for system name specifically in the danger dialog
       const dangerDialog = screen
         .getByText('Jump Warning')
         .closest('#danger-warning-dialog');
@@ -94,23 +77,18 @@ describe('SystemPanel Danger Warning Integration', () => {
     });
 
     it('should show danger warning dialog when jumping to contested system', async () => {
-      // Arrange: Set up at Sol (safe system)
       game.updateLocation(0); // Sol
       game.updateFuel(100);
 
-      // Act: Render SystemPanel viewing Sirius (contested system)
       renderSystemPanel(7); // Sirius
 
-      // Get the jump button and click it
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
-      // Assert: Danger warning dialog should appear
       await waitFor(() => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Check for system name specifically in the danger dialog
       const dangerDialog = screen
         .getByText('Jump Warning')
         .closest('#danger-warning-dialog');
@@ -125,25 +103,20 @@ describe('SystemPanel Danger Warning Integration', () => {
     });
 
     it('should NOT show danger warning dialog when jumping to safe system', async () => {
-      // Arrange: Set up at Sol (safe system)
       game.updateLocation(0); // Sol
       game.updateFuel(100);
 
       const mockOnClose = vi.fn();
       const mockOnJumpComplete = vi.fn();
 
-      // Act: Render SystemPanel viewing Alpha Centauri (safe system)
       renderSystemPanel(1, {
         onClose: mockOnClose,
         onJumpComplete: mockOnJumpComplete,
       }); // Alpha Centauri
 
-      // Get the jump button and click it
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
-      // Assert: No danger warning dialog should appear
-      // Instead, jump should proceed directly
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalled();
       });
@@ -214,7 +187,6 @@ describe('SystemPanel Danger Warning Integration', () => {
 
   describe('Danger Warning Dialog Interactions', () => {
     it('should proceed with jump when user clicks "Accept Risk & Proceed"', async () => {
-      // Arrange: Set up dangerous system jump
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
@@ -226,7 +198,6 @@ describe('SystemPanel Danger Warning Integration', () => {
         onJumpComplete: mockOnJumpComplete,
       }); // 70 Ophiuchi A
 
-      // Act: Click jump button to show dialog
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
@@ -234,11 +205,9 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Click proceed button
       const proceedButton = screen.getByText('Accept Risk & Proceed');
       fireEvent.click(proceedButton);
 
-      // Assert: Jump should execute
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalledWith(true); // true = keep selection ring
       });
@@ -247,12 +216,10 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(mockOnJumpComplete).toHaveBeenCalled();
       });
 
-      // Player should be at destination
       expect(game.getPlayer().currentSystem).toBe(73);
     });
 
     it('should cancel jump when user clicks "Cancel Jump"', async () => {
-      // Arrange: Set up dangerous system jump
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
@@ -264,7 +231,6 @@ describe('SystemPanel Danger Warning Integration', () => {
         onJumpComplete: mockOnJumpComplete,
       }); // 70 Ophiuchi A
 
-      // Act: Click jump button to show dialog
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
@@ -272,11 +238,9 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Click cancel button
       const cancelButton = screen.getByText('Cancel Jump');
       fireEvent.click(cancelButton);
 
-      // Assert: Jump should NOT execute
       await waitFor(() => {
         expect(screen.queryByText('Jump Warning')).not.toBeInTheDocument();
       });
@@ -284,18 +248,15 @@ describe('SystemPanel Danger Warning Integration', () => {
       expect(mockOnClose).not.toHaveBeenCalled();
       expect(mockOnJumpComplete).not.toHaveBeenCalled();
 
-      // Player should still be at origin
       expect(game.getPlayer().currentSystem).toBe(4);
     });
 
     it('should close dialog when user clicks close button', async () => {
-      // Arrange: Set up dangerous system jump
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
       renderSystemPanel(73); // 70 Ophiuchi A
 
-      // Act: Click jump button to show dialog
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
@@ -303,26 +264,22 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Click close button (×) in the danger warning dialog
       const dangerDialog = screen
         .getByText('Jump Warning')
         .closest('#danger-warning-dialog');
       const closeButton = dangerDialog.querySelector('.close-btn');
       fireEvent.click(closeButton);
 
-      // Assert: Dialog should close without jumping
       await waitFor(() => {
         expect(screen.queryByText('Jump Warning')).not.toBeInTheDocument();
       });
 
-      // Player should still be at origin
       expect(game.getPlayer().currentSystem).toBe(4);
     });
   });
 
   describe('Danger Zone Classification', () => {
     it('should correctly classify safe systems', async () => {
-      // Test Sol (system 0)
       game.updateLocation(1); // Alpha Centauri
       game.updateFuel(100);
 
@@ -331,7 +288,6 @@ describe('SystemPanel Danger Warning Integration', () => {
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
-      // Should not show danger warning for safe system
       expect(screen.queryByText('Jump Warning')).not.toBeInTheDocument();
     });
 
@@ -348,7 +304,6 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Look for "Contested" in the danger warning dialog specifically
       const dangerDialog = screen
         .getByText('Jump Warning')
         .closest('#danger-warning-dialog');
@@ -359,18 +314,15 @@ describe('SystemPanel Danger Warning Integration', () => {
     });
 
     it('should correctly classify dangerous systems', async () => {
-      // Use Barnard's Star as starting point (as per manual testing plan)
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
-      // Find a dangerous system that's actually connected to Barnard's Star
       const connectedSystems = game.navigationSystem.getConnectedSystems(4);
       const dangerousSystems = connectedSystems.filter((systemId) => {
         const dangerZone = game.dangerManager.getDangerZone(systemId);
         return dangerZone === 'dangerous';
       });
 
-      // Skip test if no dangerous systems are connected to Barnard's Star
       if (dangerousSystems.length === 0) {
         console.log(
           "No dangerous systems connected to Barnard's Star, skipping test"
@@ -388,7 +340,6 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Look for "Dangerous" in the danger warning dialog specifically
       const dangerDialog = screen
         .getByText('Jump Warning')
         .closest('#danger-warning-dialog');
@@ -413,18 +364,15 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Should show risk assessment section
       expect(screen.getByText('Risk Assessment')).toBeInTheDocument();
       expect(screen.getByText('Pirate Encounters')).toBeInTheDocument();
       expect(screen.getByText('Customs Inspections')).toBeInTheDocument();
 
-      // Should show percentage values
       const percentageElements = screen.getAllByText(/%$/);
       expect(percentageElements.length).toBeGreaterThan(0);
     });
 
     it('should show risk factors when applicable', async () => {
-      // Arrange: Add cargo to trigger risk factors
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
 
@@ -444,7 +392,6 @@ describe('SystemPanel Danger Warning Integration', () => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
 
-      // Should show risk modifiers section
       expect(screen.getByText('Risk Modifiers')).toBeInTheDocument();
       expect(
         screen.getByText('Cargo value affects pirate encounter chance')
@@ -502,24 +449,20 @@ describe('SystemPanel Danger Warning Integration', () => {
       const jumpButton = screen.getByText('Jump to System');
       fireEvent.click(jumpButton);
 
-      // Should not crash and should show dialog
       await waitFor(() => {
         expect(screen.getByText('Jump Warning')).toBeInTheDocument();
       });
     });
 
     it('should not show danger warning if jump validation fails', async () => {
-      // Arrange: Set up insufficient fuel
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(5); // Insufficient fuel
 
       renderSystemPanel(73); // 70 Ophiuchi A
 
-      // Jump button should be disabled
       const jumpButton = screen.getByText('Jump to System');
       expect(jumpButton).toBeDisabled();
 
-      // Clicking disabled button should not show danger warning
       fireEvent.click(jumpButton);
 
       expect(screen.queryByText('Jump Warning')).not.toBeInTheDocument();

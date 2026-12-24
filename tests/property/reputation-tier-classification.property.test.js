@@ -1,6 +1,4 @@
 /**
- * Property-based tests for reputation tier classification
- *
  * Feature: npc-foundation, Property 4: Reputation Tier Classification
  * Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7
  */
@@ -19,13 +17,11 @@ describe('Reputation Tier Classification Properties', () => {
       fc.property(fc.integer({ min: -100, max: 100 }), (reputation) => {
         const tier = game.getRepTier(reputation);
 
-        // Tier should exist and have required properties
         expect(tier).toBeDefined();
         expect(typeof tier.id).toBe('string');
         expect(typeof tier.min).toBe('number');
         expect(typeof tier.max).toBe('number');
 
-        // Reputation should be within tier bounds
         expect(reputation).toBeGreaterThanOrEqual(tier.min);
         expect(reputation).toBeLessThanOrEqual(tier.max);
       }),

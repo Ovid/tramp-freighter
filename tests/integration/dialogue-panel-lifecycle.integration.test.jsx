@@ -1,15 +1,3 @@
-/**
- * Integration tests for DialoguePanel lifecycle behavior
- *
- * Tests the panel's behavior during initialization, dialogue progression,
- * and dialogue ending. Ensures the panel doesn't prematurely close on mount
- * and properly closes when dialogue ends.
- *
- * These tests prevent regressions of:
- * - Panel showing "Loading dialogue..." indefinitely when dialogue ends
- * - Panel immediately closing on mount before dialogue initializes
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StrictMode } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -25,7 +13,6 @@ describe('DialoguePanel Lifecycle', () => {
   let mockOnClose;
 
   beforeEach(() => {
-    // Mock localStorage
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -33,7 +20,6 @@ describe('DialoguePanel Lifecycle', () => {
       clear: vi.fn(),
     });
 
-    // Mock console methods to suppress test output
     vi.stubGlobal('console', {
       log: vi.fn(),
       error: vi.fn(),
@@ -58,12 +44,10 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to fully initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Verify onClose was never called during initialization
       expect(mockOnClose).not.toHaveBeenCalled();
     });
 
@@ -114,7 +98,6 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Eventually should show dialogue content, not loading
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
         expect(
@@ -133,7 +116,6 @@ describe('DialoguePanel Lifecycle', () => {
       );
 
       await waitFor(() => {
-        // Should show Wei Chen's greeting
         expect(screen.getByText(/Another trader/)).toBeInTheDocument();
       });
     });
@@ -149,16 +131,13 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Find and click the farewell option
       const farewellButton = screen.getByText('Nothing right now. Take care.');
       fireEvent.click(farewellButton);
 
-      // Should call onClose when dialogue ends
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalledTimes(1);
       });
@@ -173,23 +152,16 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Click farewell option
       const farewellButton = screen.getByText('Nothing right now. Take care.');
       fireEvent.click(farewellButton);
 
-      // Wait for onClose to be called
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalled();
       });
-
-      // The panel should close via onClose, not show loading state
-      // If the component is still mounted, it shouldn't show "Loading dialogue..."
-      // because onClose should unmount it
     });
   });
 
@@ -203,26 +175,20 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Find and click a conversation option (not farewell)
       const conversationButton = screen.getByText(
         "Just making conversation. How's work?"
       );
       fireEvent.click(conversationButton);
 
-      // Should show next dialogue node, not close
       await waitFor(() => {
-        // Should still show Wei Chen (dialogue continues)
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
-        // Should show new dialogue text from small_talk node
         expect(screen.getByText(/Work's work/)).toBeInTheDocument();
       });
 
-      // onClose should not have been called
       expect(mockOnClose).not.toHaveBeenCalled();
     });
 
@@ -235,23 +201,19 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Click conversation option
       const conversationButton = screen.getByText(
         "Just making conversation. How's work?"
       );
       fireEvent.click(conversationButton);
 
-      // Should transition smoothly without showing loading
       await waitFor(() => {
         expect(screen.getByText(/Work's work/)).toBeInTheDocument();
       });
 
-      // Loading state should not appear during transition
       expect(screen.queryByText('Loading dialogue...')).not.toBeInTheDocument();
     });
   });
@@ -266,17 +228,14 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Click the close button
       const closeButton = screen.getByLabelText('Close dialogue');
       fireEvent.click(closeButton);
 
-      // Should call onClose (may be called multiple times due to manual close + auto-close effect)
-      // The important thing is that it gets called at least once
+      // At least once: the manual close and the auto-close effect may both call it
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalled();
       });
@@ -291,20 +250,16 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Verify dialogue is active
       const dialogueState = game.getDialogueState();
       expect(dialogueState.isActive).toBe(true);
 
-      // Click the close button
       const closeButton = screen.getByLabelText('Close dialogue');
       fireEvent.click(closeButton);
 
-      // Dialogue state should be cleared
       const clearedState = game.getDialogueState();
       expect(clearedState.isActive).toBe(false);
       expect(clearedState.currentNpcId).toBeNull();
@@ -342,12 +297,10 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Wait for first dialogue to initialize
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Close dialogue via farewell
       const farewellButton = screen.getByText('Nothing right now. Take care.');
       fireEvent.click(farewellButton);
 
@@ -355,10 +308,9 @@ describe('DialoguePanel Lifecycle', () => {
         expect(mockOnClose).toHaveBeenCalledTimes(1);
       });
 
-      // Reset mock and simulate reopening (parent would unmount/remount)
       mockOnClose.mockClear();
 
-      // Unmount and remount to simulate reopening
+      // Reopening unmounts and remounts the panel
       rerender(<div />);
 
       rerender(
@@ -367,12 +319,10 @@ describe('DialoguePanel Lifecycle', () => {
         </GameProvider>
       );
 
-      // Should initialize properly again
       await waitFor(() => {
         expect(screen.getByText('Wei Chen')).toBeInTheDocument();
       });
 
-      // Should not have called onClose during reinitialization
       expect(mockOnClose).not.toHaveBeenCalled();
     });
   });

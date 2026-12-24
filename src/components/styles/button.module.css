@@ -36,7 +36,7 @@
   color: var(--color-accent);
 }
 
-/* Without these a refused button looked and hovered like a live one */
+/* A refused button must not look or hover like a live one */
 :where(.station-btn):disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -53,14 +53,14 @@
   border-color: rgba(var(--chrome-rgb), 0.5);
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   :where(.station-btn) {
     min-height: 48px;
   }
 }
 
-/* Painted art in a square toolbar button: centred, filling most of it */
+/* Painted art in a square toolbar button */
 :where(.toolbar-icon) {
   display: block;
   width: 30px;
@@ -68,7 +68,7 @@
   object-fit: contain;
 }
 
-/* The title menu's large buttons; the crash screen's Reload uses one too */
+/* The title menu's large buttons; the other-tab dialog's Reload uses one too */
 :where(.menu-btn) {
   width: 100%;
   height: 60px;

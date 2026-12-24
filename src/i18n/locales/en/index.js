@@ -42,7 +42,6 @@ import tutorial from './tutorial.js';
 import ui from './ui.js';
 import upgrades from './upgrades.js';
 
-/** The source of truth: every key exists here. */
 const EN = {
   ...ui,
   ...stars,

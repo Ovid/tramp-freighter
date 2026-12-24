@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// dialogue.css loads after variables.css, so its 900px rule
-// (width: 90vw; max-width: 500px) beat the consolidated mobile full-screen
-// override and left the station panel and its × peeking out beside it.
+// The 900px rule caps the panel's width, which on a phone would leave the
+// station panel and its close button showing beside it.
 describe('Dialogue panel on mobile', () => {
   const css = readFileSync(
     resolve('src/features/dialogue/DialoguePanel.module.css'),

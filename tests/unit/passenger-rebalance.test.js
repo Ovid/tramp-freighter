@@ -60,7 +60,6 @@ describe('Passenger Payment Rebalance', () => {
   });
 
   describe('margin-based payment formula', () => {
-    // Use a fixed RNG that always returns 0.5 so we get deterministic type selection
     const fixedRng = () => 0.5;
 
     it('should compute reward based on best route margin', () => {
@@ -106,10 +105,7 @@ describe('Passenger Payment Rebalance', () => {
     });
 
     it('should use PASSENGER_MARGIN_FLOOR when no goods are profitable', () => {
-      // Mock calculateSystemPrices so all goods are cheaper at destination
-      // We do this by using systems where origin prices > dest prices for all goods
-      // Instead, we directly verify the floor logic by checking the formula
-      // with two identical systems (margin = 0 for all goods)
+      // Two identical systems, so every good's margin is 0
       const sameSystemStarData = [
         {
           id: 0,
@@ -145,7 +141,6 @@ describe('Passenger Payment Rebalance', () => {
         0
       );
 
-      // With identical systems, all margins are 0, so floor of 50 is used
       const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
       const expected = Math.ceil(
         routeFare(mission, sameSystemStarData, sameSystemWormholes) +
@@ -158,7 +153,6 @@ describe('Passenger Payment Rebalance', () => {
     });
 
     it('should scale reward by cargoSpace of passenger type', () => {
-      // Generate many missions and verify the ratio between reward and cargoSpace
       const missions = [];
       for (let i = 0; i < 50; i++) {
         const rng = () => ((i * 7 + 3) % 100) / 100;
@@ -173,7 +167,6 @@ describe('Passenger Payment Rebalance', () => {
         if (mission) missions.push(mission);
       }
 
-      // For each mission, reward should equal ceil(bestMargin * cargoSpace * PREMIUM * saturation)
       for (const mission of missions) {
         const fromSystem = TEST_STAR_DATA.find((s) => s.id === 0);
         const destSystem = TEST_STAR_DATA.find(
@@ -210,16 +203,14 @@ describe('Passenger Payment Rebalance', () => {
 
     it('should apply saturation multiplier to margin-based reward', () => {
       const fromSystem = 0;
-      const toSystem = 1; // Alpha Centauri, connected to Sol
+      const toSystem = 1; // Alpha Centauri
 
-      // Create history that saturates Sol->Alpha Centauri route
       const completionHistory = [
         { from: fromSystem, to: toSystem, day: 0 },
         { from: fromSystem, to: toSystem, day: 0 },
         { from: fromSystem, to: toSystem, day: 0 },
       ];
 
-      // RNG that always picks the first reachable system (Alpha Centauri = id 1)
       const rng = () => 0.0001;
 
       const unsaturated = generatePassengerMission(
@@ -240,13 +231,11 @@ describe('Passenger Payment Rebalance', () => {
         1
       );
 
-      // Both go to the same destination, same passenger type
       expect(unsaturated.requirements.destination).toBe(
         saturated.requirements.destination
       );
       expect(unsaturated.passenger.type).toBe(saturated.passenger.type);
 
-      // Saturated reward should be lower
       expect(saturated.rewards.credits).toBeLessThan(
         unsaturated.rewards.credits
       );
@@ -273,13 +262,11 @@ describe('Passenger Payment Rebalance', () => {
     it('should produce positive rewards for all passenger types', () => {
       const typeNames = Object.keys(PASSENGER_CONFIG.TYPES);
       for (let i = 0; i < typeNames.length; i++) {
-        // Craft RNG to select each passenger type
         const typeIndex = i;
         let callCount = 0;
         const rng = () => {
           callCount++;
-          // The pickWeightedDestination uses call 1, pickRandomFrom(typeNames) uses call 2
-          // pickRandomFrom(dialogue) uses call 3
+          // The first call picks the destination, the second the passenger type
           if (callCount === 2) {
             return typeIndex / typeNames.length;
           }
@@ -304,7 +291,6 @@ describe('Passenger Payment Rebalance', () => {
     it('should use currentDay for price calculations', () => {
       const rng = () => 0.5;
 
-      // Generate missions at different days - prices vary by temporal modifier
       const missionDay0 = generatePassengerMission(
         0,
         TEST_STAR_DATA,
@@ -323,8 +309,7 @@ describe('Passenger Payment Rebalance', () => {
         15
       );
 
-      // Same type, same destination, but prices can differ by day due to temporal modifiers
-      // At minimum, we verify both produce valid rewards
+      // Prices vary by day, so only a valid reward is pinned
       expect(missionDay0.rewards.credits).toBeGreaterThan(0);
       expect(missionDay15.rewards.credits).toBeGreaterThan(0);
     });

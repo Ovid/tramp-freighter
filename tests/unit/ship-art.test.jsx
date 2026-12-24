@@ -17,7 +17,7 @@ const srcs = (container) =>
 const renderWithGame = (ui) =>
   render(ui, { wrapper: createWrapper(createRealGame()) });
 
-// jsdom doesn't support Element.animate, which EndCredits scrolls with
+// jsdom has no Element.animate, which EndCredits scrolls with
 beforeAll(() => {
   Element.prototype.animate = vi.fn(() => ({
     onfinish: null,

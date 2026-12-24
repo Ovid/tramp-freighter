@@ -1,5 +1,5 @@
 /**
- * @fileoverview English dialogue of the station NPCs Kim, Osman, Kowalski and
+ * @fileoverview English dialogue of the station NPCs Kim, Osman, Kowalski, and
  * Liu. Keys are permanent.
  */
 

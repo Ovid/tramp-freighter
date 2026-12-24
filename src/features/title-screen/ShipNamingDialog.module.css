@@ -107,7 +107,7 @@
 }
 
 /* The story and the name field in sight together on a small screen.
-   Breakpoint: 600px matches --breakpoint-mobile */
+   --breakpoint-mobile */
 @media (max-width: 600px), (max-height: 700px) {
   .ship-naming-content {
     gap: 10px;

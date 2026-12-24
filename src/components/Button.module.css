@@ -6,7 +6,8 @@
 .btn {
   width: 100%;
   max-width: 300px;
-  /* "Arrive at Delta Pavonis" wraps; a fixed height pinned it to the border */
+  /* "Arrive at Delta Pavonis" wraps, and a fixed height would pin it to the
+     border */
   min-height: 50px;
   height: auto;
   padding: 6px 12px;

@@ -19,12 +19,6 @@ function addPassenger(game, type, satisfaction = 50) {
   });
 }
 
-/**
- * Encounter and narrative outcomes are applied by the game layer, through
- * the coordinator.
- *
- * Feature: danger encounters, narrative events
- */
 describe('GameCoordinator.applyEncounterOutcome', () => {
   let game;
 

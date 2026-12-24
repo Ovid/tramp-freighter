@@ -18,8 +18,6 @@ import { createRealGame, showNarrative } from '../test-utils.js';
  * narrative choice resolves, observed only through the hook and panel that
  * apply it. Whichever layer ends up applying outcomes, a resolved outcome
  * must leave the same state behind and schedule a save.
- *
- * Feature: danger encounters, narrative events
  */
 
 function resolveInspectionWith(game, outcome, notificationCtx) {

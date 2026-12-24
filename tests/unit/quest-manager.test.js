@@ -168,8 +168,8 @@ describe('QuestManager', () => {
     });
 
     it('refuses while the current stage is unclaimed, even if the next stage could start', () => {
-      // Stage 2 needs only rep. Advancing here would strand stage 1's
-      // rewards: claimStageRewards only pays the current stage.
+      // Stage 2 needs only rep, and claimStageRewards pays only the current stage,
+      // so advancing here would strand stage 1's rewards.
       const quest = manager.questManager.ensureQuestState('tanaka');
       quest.stage = 1;
       manager.npcManager.ensureNPCState('tanaka_barnards').rep = 100;
@@ -240,10 +240,8 @@ describe('QuestManager', () => {
     });
 
     it('applies rep rewards at full value bypassing trust modifier', () => {
-      // Tanaka has trust: 0.2 — modifyRep would reduce +15 to +3.
-      // Quest rewards should bypass this and grant the full amount.
+      // Tanaka has low trust, so modifyRep would shrink the reward
       setQuestStage(manager, 'tanaka', 1);
-      // Complete stage 1 objectives (3 jumps)
       manager.questManager.onJump();
       manager.questManager.onJump();
       manager.questManager.onJump();
@@ -439,7 +437,7 @@ describe('Exotic material collection', () => {
   });
 
   it('does not collect from nearby system (under 15 LY)', () => {
-    // Barnard's Star is ~5.95 LY from Sol, under the 15 LY threshold
+    // Barnard's Star is about 6 LY from Sol
     manager.questManager.onDock(4, () => 0);
     expect(
       manager.getQuestState('tanaka').data.exoticMaterials
@@ -447,7 +445,7 @@ describe('Exotic material collection', () => {
   });
 
   it('collects from distant system when roll succeeds', () => {
-    // Distant Star (id 99) is ~16.5 LY from Sol, over the 15 LY threshold
+    // Distant Star is about 16.5 LY from Sol
     manager.questManager.onDock(99, () => 0);
     expect(manager.getQuestState('tanaka').data.exoticMaterials).toBe(1);
   });
@@ -467,10 +465,10 @@ describe('Exotic material collection', () => {
   });
 
   it('raises the scan chance after each miss so bad luck cannot block the quest', () => {
-    manager.questManager.onDock(99, () => 0.99); // miss at 60%
+    manager.questManager.onDock(99, () => 0.99);
     expect(manager.getQuestState('tanaka').data.exoticMisses).toBe(1);
 
-    // After two misses the chance reaches 100%, so even the worst roll succeeds
+    // After two misses the scan is certain, so even the worst roll succeeds
     manager.updateQuestData('tanaka', 'exoticMisses', 2);
     manager.updateQuestData('tanaka', 'exoticFailedStations', []);
     manager.questManager.onDock(99, () => 0.99);
@@ -588,36 +586,31 @@ describe('Tanaka quest end-to-end', () => {
   it('progresses through all 5 stages and stops at the last', () => {
     meetAllRequirements();
 
-    // Stage 0 → 1
     expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(1);
 
-    // Stage 1 can't be left until its objectives are met and claimed
     expect(manager.advanceQuest('tanaka').success).toBe(false);
     manager.questManager.onJump();
     manager.questManager.onJump();
     manager.questManager.onJump();
     expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 1 → 2
     expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(2);
 
     manager.updateQuestData('tanaka', 'exoticMaterials', 5);
     expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 2 → 3; stage 3 has no objectives
+    // Stage 3 has no objectives
     expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(3);
     expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 3 → 4
     expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(4);
     manager.updateQuestData('tanaka', 'messageDelivered', 1);
     expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 4 → 5
     expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(5);
     expect(manager.claimStageRewards('tanaka').success).toBe(true);

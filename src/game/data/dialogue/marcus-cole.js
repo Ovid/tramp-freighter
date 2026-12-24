@@ -1,27 +1,17 @@
 /**
- * @fileoverview Marcus Cole Dialogue Tree
- *
- * The player's creditor - cold, calculating, and purely business-focused.
- * Uses formal speech with educated vocabulary and short clipped sentences.
- *
- * Greeting text varies by heat tier (debt pressure level):
- * - Low (0-20): Professional, brief. Financial tips available.
- * - Medium (21-45): Curt. Mentions patterns. Warns about terms.
- * - High (46-70): Threatening. References consequences. Offers a job.
- * - Critical (71-100): Cold fury. Mandatory mission delivery.
- *
- * @module dialogue/marcus-cole
+ * @fileoverview Marcus Cole's dialogue tree. The loan shark at Sol and the
+ * player's creditor: cold, calculating, and formal, in short clipped
+ * sentences.
  */
 
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Safely retrieves the heat tier from the context object.
- * Returns 'low' if the context is unavailable or lacks heat data.
+ * Returns the heat tier, 'low' when the context has none.
  *
- * @param {{heat?: string}|null|undefined} context - Dialogue context object
- * @returns {string} Heat tier: 'low', 'medium', 'high', or 'critical'
+ * @param {{heat?: string}|null|undefined} context
+ * @returns {string}
  */
 function safeGetHeatTier(context) {
   if (context && context.heat) {
@@ -31,12 +21,12 @@ function safeGetHeatTier(context) {
 }
 
 /**
- * Returns the heat-tier-appropriate greeting text.
- * Falls back to reputation-based variants within each tier.
+ * Returns the greeting for the heat tier, varied by reputation in every tier
+ * but critical. A cleared debt outranks both.
  *
- * @param {number} rep - Current reputation with Cole
- * @param {import('@game/game-dialogue.js').DialogueContext} context - Dialogue context object
- * @returns {string} Greeting text
+ * @param {number} rep
+ * @param {import('@game/game-dialogue.js').DialogueContext} context
+ * @returns {string}
  */
 function getGreetingText(rep, context) {
   if (context?.debt === 0) {
@@ -76,21 +66,6 @@ function getGreetingText(rep, context) {
   }
 }
 
-/**
- * Marcus Cole Dialogue Tree - Loan Shark at Sol
- *
- * The player's creditor - cold, calculating, and purely business-focused.
- * Uses formal speech with educated vocabulary and short clipped sentences.
- *
- * Dialogue Flow:
- * - greeting → debt_cleared (debt=0, tanaka stage=0) → tanaka_detail → tanaka_motive
- * - greeting → debt_cleared → future_business
- * - greeting → debt_talk → (payment_plan | defiant_response) → greeting
- * - greeting → business (NEUTRAL_MIN tier) → business_details → greeting
- * - greeting → cole_threat (high heat) → (comply | refuse_job) → greeting
- * - greeting → cole_demand (critical heat) → comply_demand → greeting
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const MARCUS_COLE_DIALOGUE = {
   greeting: {

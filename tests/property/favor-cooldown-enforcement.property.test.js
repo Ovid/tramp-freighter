@@ -8,15 +8,12 @@ import {
 import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
- * Property-based tests for favor cooldown enforcement
- *
  * Feature: npc-benefits, Property 6: Favor Cooldown Enforcement
  * Validates: Requirements 3.3, 3.7
  */
 
 describe('Favor Cooldown Enforcement Property Tests', () => {
   beforeEach(() => {
-    // Mock localStorage with Vitest
     const localStorageMock = {
       getItem: vi.fn(() => null),
       setItem: vi.fn(),
@@ -32,16 +29,12 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
     vi.restoreAllMocks();
   });
 
-  // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-  // Generator for favor types
   const arbFavorType = () => fc.constantFrom('loan', 'storage');
 
-  // Generator for days since last favor (0 to 60 days)
   const arbDaysSinceLastFavor = () => fc.integer({ min: 0, max: 60 });
 
-  // Generator for current game day
   const arbCurrentDay = () => fc.integer({ min: 1, max: 1000 });
 
   it('should enforce 30-day cooldown between favors', () => {
@@ -52,44 +45,35 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbCurrentDay(),
         arbDaysSinceLastFavor(),
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
-          // Get NPC state and set reputation to meet tier requirements
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
-          // Set reputation high enough for both loan and storage
-          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+          // Enough for both a loan and storage
+          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-          // Set lastFavorDay based on daysSinceLastFavor
           const lastFavorDay = currentDay - daysSinceLastFavor;
           npcState.lastFavorDay = lastFavorDay;
 
-          // Test favor request
           const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-          // Should be available only if daysSinceLastFavor >= FAVOR_COOLDOWN_DAYS (30)
           const expectedAvailable =
             daysSinceLastFavor >= NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS;
 
           expect(result.available).toBe(expectedAvailable);
 
-          // Verify result structure
           expect(typeof result.available).toBe('boolean');
           expect(
             result.reason === null || typeof result.reason === 'string'
           ).toBe(true);
 
           if (!expectedAvailable) {
-            // Should have a reason when unavailable due to cooldown
             expect(result.reason).toBeTruthy();
             expect(typeof result.reason).toBe('string');
 
-            // Should include daysRemaining when on cooldown
             if (result.daysRemaining !== undefined) {
               expect(typeof result.daysRemaining).toBe('number');
               expect(result.daysRemaining).toBeGreaterThan(0);
@@ -97,15 +81,12 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
                 NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS
               );
 
-              // daysRemaining should equal the remaining cooldown period
               const expectedDaysRemaining =
                 NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - daysSinceLastFavor;
               expect(result.daysRemaining).toBe(expectedDaysRemaining);
             }
           } else {
-            // When available, reason should be null or empty
             expect(result.reason === null || result.reason === '').toBe(true);
-            // daysRemaining should not be present when available
             expect(result.daysRemaining).toBeUndefined();
           }
         }
@@ -120,36 +101,28 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbNPCId(),
         arbFavorType(),
         arbCurrentDay(),
-        fc.integer({ min: 1, max: 29 }), // Days since last favor (within cooldown period)
+        fc.integer({ min: 1, max: 29 }), // Within the cooldown
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
-          // Get NPC state and set reputation to meet tier requirements
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-          // Set lastFavorDay to be within cooldown period
           const lastFavorDay = currentDay - daysSinceLastFavor;
           npcState.lastFavorDay = lastFavorDay;
 
-          // Test favor request
           const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-          // Should not be available due to cooldown
           expect(result.available).toBe(false);
           expect(result.reason).toBeTruthy();
 
-          // Should include daysRemaining
           expect(result.daysRemaining).toBeDefined();
           expect(typeof result.daysRemaining).toBe('number');
           expect(result.daysRemaining).toBeGreaterThan(0);
 
-          // daysRemaining should equal the remaining cooldown period
           const expectedDaysRemaining =
             NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - daysSinceLastFavor;
           expect(result.daysRemaining).toBe(expectedDaysRemaining);
@@ -162,21 +135,16 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
   it('should handle null lastFavorDay (never used favor before)', () => {
     fc.assert(
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
-        // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
         placeAtNPC(testGameCoordinator, npcId);
 
-        // Get NPC state and set reputation to meet tier requirements
         const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-        npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+        npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-        // Ensure lastFavorDay is null (never used favor before)
         npcState.lastFavorDay = null;
 
-        // Test favor request
         const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-        // Should be available since no previous favor was used
         expect(result.available).toBe(true);
         expect(result.reason === null || result.reason === '').toBe(true);
         expect(result.daysRemaining).toBeUndefined();
@@ -192,26 +160,20 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbFavorType(),
         arbCurrentDay(),
         (npcId, favorType, currentDay) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
-          // Get NPC state and set reputation to meet tier requirements
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-          // Set lastFavorDay to exactly 30 days ago
           const lastFavorDay =
             currentDay - NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS;
           npcState.lastFavorDay = lastFavorDay;
 
-          // Test favor request
           const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-          // Should be available at exactly 30 days
           expect(result.available).toBe(true);
           expect(result.reason === null || result.reason === '').toBe(true);
           expect(result.daysRemaining).toBeUndefined();
@@ -228,30 +190,24 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbFavorType(),
         arbCurrentDay(),
         (npcId, favorType, currentDay) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
-          // Get NPC state and set reputation to meet tier requirements
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-          // Set lastFavorDay to exactly 29 days ago (still on cooldown)
           const daysSinceLastFavor =
-            NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - 1; // 29 days
+            NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - 1;
           const lastFavorDay = currentDay - daysSinceLastFavor;
           npcState.lastFavorDay = lastFavorDay;
 
-          // Test favor request
           const result = testGameCoordinator.canRequestFavor(npcId, favorType);
 
-          // Should not be available at 29 days
           expect(result.available).toBe(false);
           expect(result.reason).toBeTruthy();
-          expect(result.daysRemaining).toBe(1); // 1 day remaining
+          expect(result.daysRemaining).toBe(1);
         }
       ),
       { numRuns: 100 }
@@ -265,30 +221,24 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbCurrentDay(),
         arbDaysSinceLastFavor(),
         (npcId, currentDay, daysSinceLastFavor) => {
-          // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
           placeAtNPC(testGameCoordinator, npcId);
 
-          // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
-          // Get NPC state and set reputation to meet tier requirements
           const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
+          npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10;
 
-          // Set lastFavorDay
           const lastFavorDay = currentDay - daysSinceLastFavor;
           npcState.lastFavorDay = lastFavorDay;
 
-          // Test both favor types - they should have the same cooldown behavior
-          // since cooldown is shared between favor types (per requirements)
+          // The cooldown is shared between favor types
           const loanResult = testGameCoordinator.canRequestFavor(npcId, 'loan');
           const storageResult = testGameCoordinator.canRequestFavor(
             npcId,
             'storage'
           );
 
-          // Both should have the same availability due to shared cooldown
           expect(loanResult.available).toBe(storageResult.available);
 
           if (!loanResult.available) {

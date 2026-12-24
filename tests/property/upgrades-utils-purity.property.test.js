@@ -11,8 +11,6 @@ import { formatShipEffects } from '../../src/game/utils/ship-effects.js';
 /**
  * Feature: react-migration, Property 36: Utility functions are pure
  *
- * Validates that upgrade utility functions are pure (no side effects, same inputs produce same outputs).
- *
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Upgrade utility functions are pure', () => {
@@ -24,11 +22,9 @@ describe('Property: Upgrade utility functions are pure', () => {
           const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
           const effects = upgrade.effects;
 
-          // Call function twice with same inputs
           const result1 = formatShipEffects(effects);
           const result2 = formatShipEffects(effects);
 
-          // Results should be identical
           expect(result1).toEqual(result2);
         }
       ),
@@ -65,14 +61,11 @@ describe('Property: Upgrade utility functions are pure', () => {
             ship: { upgrades: installedUpgrades },
           };
 
-          // Call function twice with same inputs
           const result1 = getAvailableUpgrades(state);
           const result2 = getAvailableUpgrades(state);
 
-          // Results should be identical
           expect(result1).toEqual(result2);
 
-          // State should not be modified
           expect(state.ship.upgrades).toEqual(installedUpgrades);
         }
       ),
@@ -94,7 +87,6 @@ describe('Property: Upgrade utility functions are pure', () => {
 
           const available = getAvailableUpgrades(state);
 
-          // No installed upgrade should be in available list
           installedUpgrades.forEach((upgradeId) => {
             expect(available).not.toContain(upgradeId);
           });
@@ -115,14 +107,11 @@ describe('Property: Upgrade utility functions are pure', () => {
             ship: { upgrades: installedUpgrades },
           };
 
-          // Call function twice with same inputs
           const result1 = getInstalledUpgrades(state);
           const result2 = getInstalledUpgrades(state);
 
-          // Results should be identical
           expect(result1).toEqual(result2);
 
-          // State should not be modified
           expect(state.ship.upgrades).toEqual(installedUpgrades);
         }
       ),
@@ -136,7 +125,6 @@ describe('Property: Upgrade utility functions are pure', () => {
         fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
         fc.integer({ min: 0, max: 100000 }),
         (upgradeId, currentCredits) => {
-          // Call function twice with same inputs
           const result1 = calculateCreditsAfterPurchase(
             upgradeId,
             currentCredits
@@ -146,7 +134,6 @@ describe('Property: Upgrade utility functions are pure', () => {
             currentCredits
           );
 
-          // Results should be identical
           expect(result1).toBe(result2);
         }
       ),
@@ -186,7 +173,6 @@ describe('Property: Upgrade utility functions are pure', () => {
             currentCredits
           );
 
-          // Should return unchanged credits for invalid ID
           expect(result).toBe(currentCredits);
         }
       ),

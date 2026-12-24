@@ -8,8 +8,8 @@ import { STATION_MASTER_KOWALSKI_DIALOGUE } from '../../src/game/data/dialogue/s
 import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
 import { ZARA_OSMAN_DIALOGUE } from '../../src/game/data/dialogue/zara-osman.js';
 
-// At the x10 credit scale the loan is a four-digit sum, and an ungrouped
-// "5000" reads differently from every other credit amount in the game.
+// An ungrouped "5000" reads differently from every other credit amount in the
+// game.
 const LENDERS = {
   'Captain Vasquez': CAPTAIN_VASQUEZ_DIALOGUE,
   'Dr. Sarah Kim': DR_SARAH_KIM_DIALOGUE,

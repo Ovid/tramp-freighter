@@ -8,8 +8,6 @@ import {
 /**
  * Feature: react-migration, Property 36: Utility functions are pure
  *
- * Validates that trade utility functions are pure (no side effects, same inputs produce same outputs).
- *
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property 36: Trade utility functions are pure', () => {
@@ -25,14 +23,11 @@ describe('Property 36: Trade utility functions are pure', () => {
             buyPrice,
           };
 
-          // Call function twice with same inputs
           const result1 = calculateProfit(stack, currentPrice);
           const result2 = calculateProfit(stack, currentPrice);
 
-          // Results should be identical
           expect(result1).toEqual(result2);
 
-          // Stack should not be modified
           expect(stack.buyPrice).toBe(buyPrice);
           expect(stack.qty).toBe(10);
         }
@@ -47,11 +42,9 @@ describe('Property 36: Trade utility functions are pure', () => {
         fc.integer({ min: 0, max: 1000 }),
         fc.integer({ min: 0, max: 1000 }),
         (currentDay, buyDate) => {
-          // Call function twice with same inputs
           const result1 = formatCargoAge(currentDay, buyDate);
           const result2 = formatCargoAge(currentDay, buyDate);
 
-          // Results should be identical
           expect(result1).toBe(result2);
         }
       ),

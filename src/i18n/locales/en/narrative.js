@@ -1,5 +1,5 @@
 /**
- * @fileoverview English narrative events, newsfeed and economic events.
+ * @fileoverview English narrative events, newsfeed, and economic events.
  * Numbered keys are an event's lines, in order.
  */
 

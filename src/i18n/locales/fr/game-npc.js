@@ -1,5 +1,5 @@
 /**
- * @fileoverview French messages for missions, quests, NPCs, debt and
+ * @fileoverview French messages for missions, quests, NPCs, debt, and
  * negotiation.
  */
 

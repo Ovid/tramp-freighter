@@ -44,8 +44,8 @@ describe('Refuel Capacity Calculations', () => {
     });
 
     it('should floor fractional results', () => {
-      expect(calculateMaxAffordable(100, 3)).toBe(33); // 33.33... -> 33
-      expect(calculateMaxAffordable(50, 7)).toBe(7); // 7.14... -> 7
+      expect(calculateMaxAffordable(100, 3)).toBe(33);
+      expect(calculateMaxAffordable(50, 7)).toBe(7);
     });
 
     it('should return 0 for insufficient credits', () => {
@@ -62,12 +62,12 @@ describe('Refuel Capacity Calculations', () => {
   describe('calculateMaxRefuel', () => {
     it('should be limited by capacity when credits are abundant', () => {
       const result = calculateMaxRefuel(50, 10000, 2, 100);
-      expect(result).toBe(50); // Limited by capacity, not credits
+      expect(result).toBe(50);
     });
 
     it('should be limited by credits when capacity is abundant', () => {
       const result = calculateMaxRefuel(10, 100, 5, 100);
-      expect(result).toBe(20); // 100 credits / 5 per unit = 20
+      expect(result).toBe(20);
     });
 
     it('should offer nothing when less than a whole unit fits', () => {
@@ -93,7 +93,7 @@ describe('Refuel Capacity Calculations', () => {
 
     it('should work with custom max fuel capacity', () => {
       const result = calculateMaxRefuel(100, 1000, 2, 150);
-      expect(result).toBe(50); // Can refuel 50 more units with extended tank
+      expect(result).toBe(50);
     });
   });
 

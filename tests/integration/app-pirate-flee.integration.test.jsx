@@ -59,17 +59,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for pirate flee path in App.jsx
- *
- * Tests handleEncounterChoice when the player chooses "Flee" from
- * the initial pirate encounter panel, covering:
- * - Successful flee → OutcomePanel
- * - Failed flee → CombatPanel with flee context
- * - Error during flee → return to orbit
- *
- * Feature: danger-system
- */
 describe('Pirate Flee Path Integration', () => {
   let game;
 
@@ -92,7 +81,6 @@ describe('Pirate Flee Path Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -107,7 +95,6 @@ describe('Pirate Flee Path Integration', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
-  /** Open dev admin and trigger pirate encounter */
   async function triggerPirateEncounter() {
     const devAdminButton = document.querySelector('#dev-admin-btn');
     fireEvent.click(devAdminButton);
@@ -124,7 +111,6 @@ describe('Pirate Flee Path Integration', () => {
     });
   }
 
-  /** Choose Flee */
   function chooseFlee() {
     const fleeOption = screen.getByText('Flee');
     fireEvent.click(fleeOption);
@@ -140,7 +126,6 @@ describe('Pirate Flee Path Integration', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice to return successful flee
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You escaped the pirates!',
@@ -152,12 +137,10 @@ describe('Pirate Flee Path Integration', () => {
 
     chooseFlee();
 
-    // OutcomePanel should appear with result
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // Should show Continue button
     expect(screen.getByText('Continue')).toBeInTheDocument();
   });
 
@@ -171,7 +154,6 @@ describe('Pirate Flee Path Integration', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice to return failed flee
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: false,
       description: 'The pirates caught up to you!',
@@ -183,12 +165,10 @@ describe('Pirate Flee Path Integration', () => {
 
     chooseFlee();
 
-    // CombatPanel should appear (it has heading "Combat Resolution")
     await waitFor(() => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
 
-    // Should show flee-failed alert
     expect(
       screen.getByText('EVASION FAILED — YOU COULD NOT FLEE')
     ).toBeInTheDocument();
@@ -212,7 +192,6 @@ describe('Pirate Flee Path Integration', () => {
     await navigateToOrbit();
     await triggerPirateEncounter();
 
-    // Mock resolveCombatChoice to throw
     vi.spyOn(game.combatManager, 'resolveCombatChoice').mockImplementation(
       () => {
         throw new Error('Combat system failure');
@@ -221,16 +200,13 @@ describe('Pirate Flee Path Integration', () => {
 
     chooseFlee();
 
-    // Should return to orbit — pirate encounter panel gone
     await waitFor(() => {
       expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
     });
 
-    // CombatPanel and OutcomePanel should not be present
     expect(screen.queryByText('Combat Resolution')).not.toBeInTheDocument();
     expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
 
-    // Error was logged
     expect(console.error).toHaveBeenCalledWith(
       'Encounter resolution failed:',
       expect.any(Error)

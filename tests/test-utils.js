@@ -11,39 +11,31 @@ import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from './test-data.js';
 
 export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
 
-/**
- * Test utility functions for setting up DOM environments and common test fixtures
- *
- * Centralizes test setup code to avoid duplication across test files and ensure
- * consistent test environments.
- */
+/** Game factories and shared fixtures for tests. */
 
 /**
- * Create a fully initialized GameCoordinator for testing
+ * Returns a new game on the small test starmap, docked, unlike a real new
+ * game: see createRealGame.
  *
- * Encapsulates the standard test setup pattern of creating a GameCoordinator
- * with TEST_STAR_DATA and TEST_WORMHOLE_DATA, then calling initNewGame().
- * Docked, unlike a real new game: see createRealGame.
- *
- * @returns {GameCoordinator} An initialized GameCoordinator instance
+ * @returns {GameCoordinator}
  */
 export function createTestGame() {
   const manager = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
   manager.initNewGame();
-  // See createRealGame
+  // An empty seed for the reason createRealGame gives
   manager.state.meta.seed = '';
   manager.state.player.docked = true;
   return manager;
 }
 
 /**
- * Queues a narrative event the way the game does when one fires, so it is on
- * screen. A fixture the game doesn't know is registered first, because the
- * queue drops ids it can't look up.
+ * Returns the step on screen after queuing a narrative event the way the game
+ * does when one fires. A fixture the game doesn't know is registered first,
+ * because the queue drops ids it can't look up.
  *
  * @param {GameCoordinator} game
  * @param {object} event - A narrative event definition
- * @returns {object} The step on screen, to pass to resolveNarrativeChoice
+ * @returns {object} To pass to resolveNarrativeChoice
  */
 export function showNarrative(game, event) {
   const engine = game.eventEngineManager;
@@ -71,8 +63,8 @@ export function placeAtNPC(game, npcId) {
  * @param {Object} [options]
  * @param {string} [options.seed] - Game seed; defaults to the wall clock, so
  *   pass one when the test needs the same quirks, events or IDs every run.
- *   Without one the encounter rolls are unsalted, as in a save from before
- *   games had a seed, so they are the same every run.
+ *   Without one the encounter rolls are unsalted, as in a save that has no
+ *   seed, so they are the same every run.
  * @returns {GameCoordinator} Docked, unlike a real new game, because most
  *   tests do station business; a test about orbit calls undock(). Set
  *   directly, as dock() would also update prices and fire the dock events.

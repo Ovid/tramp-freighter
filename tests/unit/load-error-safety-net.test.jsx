@@ -8,9 +8,8 @@ import { SAVE_KEY } from '../../src/game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Pins what the player is told when a save is rejected, so logging changes
-// in the load path cannot alter or swallow the reason.
-// The reason stays in getLoadError and the console; the player is told what to do
+// What the player is told when a save is rejected: what to do, not the reason,
+// which stays in getLoadError and the console
 const LOAD_ERROR_TEXT =
   'Your saved game could not be loaded. Starting a new game will replace it.';
 

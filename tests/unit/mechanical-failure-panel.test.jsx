@@ -7,7 +7,6 @@ import { creditText } from '../credit-text.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings/errors during tests
 let consoleSpy;
 beforeEach(() => {
   consoleSpy = {
@@ -56,7 +55,6 @@ describe('MechanicalFailurePanel', () => {
     );
   });
 
-  // 1. Renders engine failure with correct type and severity
   it('renders engine failure with correct type and severity', () => {
     render(
       <MechanicalFailurePanel
@@ -69,7 +67,6 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Critical')).toBeTruthy();
   });
 
-  // 2. Engine failure shows three repair options
   it('engine failure shows three repair options', () => {
     render(
       <MechanicalFailurePanel
@@ -83,7 +80,6 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Jury-Rig Repair')).toBeTruthy();
   });
 
-  // 4. Clicking an option calls onChoice with it
   it('clicking an option calls onChoice with it', () => {
     render(
       <MechanicalFailurePanel
@@ -97,7 +93,6 @@ describe('MechanicalFailurePanel', () => {
     expect(onChoice).toHaveBeenCalledWith('emergency_restart');
   });
 
-  // 6. Call for Help is disabled when the game refuses it
   it('Call for Help is disabled, with the reason, when the game refuses it', () => {
     vi.spyOn(game, 'validateMechanicalFailureChoice').mockImplementation(
       (_type, choice) =>
@@ -121,7 +116,6 @@ describe('MechanicalFailurePanel', () => {
     expect(onChoice).not.toHaveBeenCalled();
   });
 
-  // 7. Hull breach renders info panel with Acknowledge button
   it('hull breach renders info panel with Acknowledge button', () => {
     render(
       <MechanicalFailurePanel
@@ -134,7 +128,6 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Acknowledge')).toBeTruthy();
     expect(screen.getByText(/hull integrity/, { exact: false })).toBeTruthy();
 
-    // Should not show engine failure options
     expect(screen.queryByText('Emergency Restart')).toBeNull();
   });
 
@@ -178,7 +171,6 @@ describe('MechanicalFailurePanel', () => {
     expect(effects.textContent).toMatch(/the hold's cargo lost to space/);
   });
 
-  // 8. Hull breach Acknowledge calls onChoice to route through encounter resolution
   it('hull breach Acknowledge calls onChoice with acknowledge', () => {
     render(
       <MechanicalFailurePanel
@@ -191,7 +183,6 @@ describe('MechanicalFailurePanel', () => {
     expect(onChoice).toHaveBeenCalledWith('acknowledge');
   });
 
-  // 9. Life support renders info panel with Acknowledge button
   it('life support renders info panel with Acknowledge button', () => {
     render(
       <MechanicalFailurePanel
@@ -200,14 +191,13 @@ describe('MechanicalFailurePanel', () => {
       />
     );
 
-    // "Life Support Emergency" appears twice (type-value and option-name)
+    // It appears twice, as the type's value and as the option's name
     const matches = screen.getAllByText('Life Support Emergency');
     expect(matches.length).toBe(2);
     expect(screen.getByText('Acknowledge')).toBeTruthy();
     expect(screen.queryByText('Emergency Restart')).toBeNull();
   });
 
-  // 10. A failure is dealt with, not dismissed
   it('has no close button: a failure is dealt with, not dismissed', () => {
     render(
       <MechanicalFailurePanel
@@ -219,7 +209,6 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByLabelText(/^Close/)).not.toBeInTheDocument();
   });
 
-  // 11. Ship status displays hull/engine/lifeSupport/credits correctly
   it('ship status displays hull/engine/lifeSupport/credits correctly', () => {
     render(
       <MechanicalFailurePanel
@@ -233,18 +222,12 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('90%')).toBeTruthy();
     expect(screen.getByText(creditText(5000), { exact: false })).toBeTruthy();
 
-    // Check condition-based status messages
-    // Hull at 80 >= HULL threshold (50), so "Hull stable"
     expect(screen.getByText('Hull stable')).toBeTruthy();
-    // Engine at 60 >= ENGINE threshold (30), so "Engine operational"
     expect(screen.getByText('Engine operational')).toBeTruthy();
-    // Life support at 90 >= LIFE_SUPPORT threshold (20), so "Environment stable"
     expect(screen.getByText('Environment stable')).toBeTruthy();
   });
 
-  // 12. Severity color mapping works for each failure type
   it('severity color mapping works for each failure type', () => {
-    // Engine failure -> critical -> #ff0000
     const { unmount: u1 } = render(
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
@@ -255,7 +238,6 @@ describe('MechanicalFailurePanel', () => {
     expect(engineSeverity.style.color).toBe('rgb(255, 0, 0)');
     u1();
 
-    // Hull breach -> serious -> #ff4444
     const { unmount: u2 } = render(
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
@@ -266,7 +248,6 @@ describe('MechanicalFailurePanel', () => {
     expect(hullSeverity.style.color).toBe('rgb(255, 68, 68)');
     u2();
 
-    // Life support -> emergency -> #ff0000
     render(
       <MechanicalFailurePanel
         failure={makeFailure('life_support')}
@@ -277,7 +258,6 @@ describe('MechanicalFailurePanel', () => {
     expect(lifeSeverity.style.color).toBe('rgb(255, 0, 0)');
   });
 
-  // Additional: engine failure options display correct constants values
   it('engine failure options display correct cost and chance values from constants', () => {
     render(
       <MechanicalFailurePanel
@@ -298,7 +278,6 @@ describe('MechanicalFailurePanel', () => {
     const helpCost = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST;
     const helpDelay = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY;
 
-    // Verify emergency restart stats are shown
     expect(
       screen.getAllByText(new RegExp(`${emergencyChance}\\s*%`)).length
     ).toBeGreaterThan(0);
@@ -306,7 +285,6 @@ describe('MechanicalFailurePanel', () => {
       screen.getAllByText(new RegExp(`${emergencyCost}%`)).length
     ).toBeGreaterThan(0);
 
-    // Verify jury-rig stats are shown
     expect(
       screen.getAllByText(new RegExp(`${juryRigChance}\\s*%`)).length
     ).toBeGreaterThan(0);
@@ -314,7 +292,7 @@ describe('MechanicalFailurePanel', () => {
       screen.getAllByText(new RegExp(`${juryRigCost}%`)).length
     ).toBeGreaterThan(0);
 
-    // Verify call for help stats are shown (cost appears multiple times in outcomes)
+    // The cost appears in several outcomes
     expect(
       screen.getAllByText(creditText(helpCost), { exact: false }).length
     ).toBeGreaterThan(0);
@@ -336,11 +314,7 @@ describe('MechanicalFailurePanel', () => {
     expect(onChoice).toHaveBeenCalledWith('jury_rig');
   });
 
-  // Ship status uses CONDITION_DISPLAY_THRESHOLDS for condition classes
   it('ship status uses condition display thresholds for CSS classes', () => {
-    // Hull at 80 >= EXCELLENT (75) -> 'good'
-    // Engine at 60 >= FAIR (50) -> 'fair'
-    // Life support at 90 >= EXCELLENT (75) -> 'good'
     Object.assign(game.state.ship, {
       hull: CONDITION_DISPLAY_THRESHOLDS.EXCELLENT,
       engine: CONDITION_DISPLAY_THRESHOLDS.FAIR,
@@ -355,11 +329,8 @@ describe('MechanicalFailurePanel', () => {
     );
 
     const statusValues = container.querySelectorAll('.status-value');
-    // Hull -> good (at EXCELLENT threshold exactly)
     expect(statusValues[0].classList.contains('good')).toBe(true);
-    // Engine -> fair (at FAIR threshold exactly)
     expect(statusValues[1].classList.contains('fair')).toBe(true);
-    // Life support -> critical (below POOR threshold)
     expect(statusValues[2].classList.contains('critical')).toBe(true);
   });
 

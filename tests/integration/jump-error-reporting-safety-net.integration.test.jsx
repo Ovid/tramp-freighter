@@ -55,7 +55,7 @@ describe('Jump error reporting safety net', () => {
   // its buffered encounter before its animation ends
   it('a jump refused because another is animating does not complete that jump', async () => {
     holdJump(game);
-    // The ship is now at that system, so view one it can jump back to
+    // holdJump puts the ship at that system, so view one it can jump back to
     connectedId = game.getConnectedSystems(game.getPlayer().currentSystem)[0];
     const onJumpComplete = vi.fn();
     renderPanel(onJumpComplete);

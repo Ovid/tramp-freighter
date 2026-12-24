@@ -1,11 +1,11 @@
 /**
- * Rule: a GameCoordinator method that changes saved state marks the save dirty
+ * A GameCoordinator method that changes saved state marks the save dirty.
  *
  * The methods are found by reflection, so a new one can't slip past: each
- * must be called below (CALLS), exempted with a reason (EXEMPT), or be a
- * read (READ_PREFIX or READS), or the classification test fails. Methods
- * named with a leading underscore are private and left out. A call must
- * change saved state, or it proves nothing; reads must change nothing.
+ * must be in CALLS, exempted with a reason in EXEMPT, or be a read
+ * (READ_PREFIX or READS), or the classification test fails. Methods named
+ * with a leading underscore are private and left out. A call must change
+ * saved state, or it proves nothing; reads must change nothing.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALPHA_CENTAURI_SYSTEM_ID } from '@game/constants/game.js';
@@ -29,7 +29,7 @@ const READS = [
   'checkQuestObjectives',
 ];
 
-/** Method name → why it needn't mark the save dirty */
+/** Method name -> why it needn't mark the save dirty */
 const EXEMPT = {
   setJumpAnimator: 'wires the renderer; not saved state',
   subscribe: 'event bus, not saved state',
@@ -89,7 +89,7 @@ const TEST_QUEST = {
 };
 
 /**
- * Method name → how to call it so it changes saved state. `setup` runs
+ * Method name -> how to call it so it changes saved state. `setup` runs
  * before the snapshot, so only the call's own change is checked.
  *
  * @type {Record<string, {setup?: (game: GameCoordinator) => void, call: (game: GameCoordinator) => unknown}>}

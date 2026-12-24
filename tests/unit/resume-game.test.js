@@ -3,8 +3,7 @@ import { createRealGame } from '../test-utils.js';
 
 const YUMI = 'yumi_delta_pavonis';
 
-// What Continue does once the save is loaded. The boot-time load can't do
-// it: nothing can show a toast yet.
+// The boot-time load can't do this work: nothing can show a toast yet.
 describe('resumeGame', () => {
   afterEach(() => {
     vi.restoreAllMocks();

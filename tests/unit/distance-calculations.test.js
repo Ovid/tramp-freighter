@@ -1,16 +1,9 @@
-/**
- * Distance Calculation Tests
- *
- * Verifies that distance calculations use the correct NAVIGATION_CONFIG.LY_PER_UNIT scale factor
- * and that all stars in the catalog are within the expected 20 light-year radius.
- */
-
 import { describe, it, expect } from 'vitest';
 import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
 
-// Sample of known nearby stars with their real-world distances
+// Real-world distances from Sol, in light-years
 const KNOWN_DISTANCES = {
   Sol: 0,
   'Alpha Centauri A': 4.37,
@@ -28,7 +21,7 @@ const KNOWN_DISTANCES = {
   'Wolf 1481': 20.0, // Farthest star in catalog
 };
 
-// Import star data (simplified subset for testing)
+// A small subset of the star catalog
 const TEST_STAR_DATA = [
   { id: 0, x: 0, y: 0, z: 0, name: 'Sol', type: 'G2' },
   {
@@ -91,7 +84,7 @@ describe('Distance Calculations', () => {
         const expectedDistance = KNOWN_DISTANCES[star.name];
         if (expectedDistance !== undefined) {
           const calculatedDistance = calculateDistanceFromSol(star);
-          // Allow 0.2 LY tolerance for catalog precision variations
+          // To half a light-year, as catalogs differ on the exact figures
           expect(calculatedDistance).toBeCloseTo(expectedDistance, 0);
         }
       });
@@ -143,7 +136,6 @@ describe('Distance Calculations', () => {
       );
       const proxima = TEST_STAR_DATA.find((s) => s.name === 'Proxima Centauri');
       const distance = navSystem.calculateDistanceBetween(alphaCen, proxima);
-      // These two stars are very close to each other
       expect(distance).toBeLessThan(1);
     });
   });
@@ -179,7 +171,6 @@ describe('Distance Calculations', () => {
         (s) => s.name === 'Alpha Centauri A'
       );
 
-      // Old incorrect method
       const oldDistance =
         Math.sqrt(
           alphaCen.x * alphaCen.x +
@@ -187,10 +178,8 @@ describe('Distance Calculations', () => {
             alphaCen.z * alphaCen.z
         ) / 10;
 
-      // New correct method
       const newDistance = calculateDistanceFromSol(alphaCen);
 
-      // Old method should overestimate by a factor of ~1.4
       expect(oldDistance).toBeGreaterThan(newDistance);
       expect(oldDistance / newDistance).toBeCloseTo(1.398, 1);
     });

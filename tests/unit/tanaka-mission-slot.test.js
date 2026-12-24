@@ -90,7 +90,7 @@ describe('Tanaka quest mission slot', () => {
       completedDay: null,
     };
 
-    // Add 2 regular missions (fills remaining 2 of 3 slots)
+    // The quest takes the third slot
     state.missions.active = [
       {
         id: 'test1',

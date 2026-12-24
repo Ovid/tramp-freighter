@@ -9,7 +9,7 @@ import { useT } from '@hooks/useLocale.js';
 /**
  * @param {Object} props
  * @param {number} props.value - Degrees per second; 0 is off
- * @param {(degreesPerSecond: number) => void} props.onChange - Called with the new speed
+ * @param {(degreesPerSecond: number) => void} props.onChange
  * @param {string} [props.className]
  */
 export function RotationSpeedSlider({ value, onChange, className }) {

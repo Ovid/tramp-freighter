@@ -16,9 +16,8 @@ const NOTIFICATION_PREFIXES = {
 };
 
 /**
- * The toasts themselves, drawn from whatever list it is given. Kept apart
- * from NotificationContainer so tests can draw any list, including ones the
- * queue only reaches through timing.
+ * Kept apart from NotificationContainer so tests can draw any list, including
+ * ones the queue only reaches through timing.
  *
  * @param {Pick<ReturnType<typeof import('@hooks/useNotification').useNotification>, 'notifications' | 'pauseNotification' | 'resumeNotification' | 'dismissNotification'>} props
  */

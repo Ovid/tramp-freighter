@@ -12,8 +12,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
  */
 export function useClickOutside(ref, onClose, enabled = true) {
   const onCloseRef = useRef(onClose);
-  // Keep the latest onClose without re-subscribing when the caller passes
-  // a new function each render
+  // The caller may pass a new function each render, which must not re-subscribe
   useLayoutEffect(() => {
     onCloseRef.current = onClose;
   });
@@ -25,10 +24,8 @@ export function useClickOutside(ref, onClose, enabled = true) {
     const handleMouseDown = (e) => {
       // Mousedown on the document always lands on an element
       const target = /** @type {Element} */ (e.target);
-      // Click inside this panel — ignore
       if (ref.current?.contains(target)) return;
 
-      // Click inside any other interactive zone — ignore
       if (target.closest('[data-panel]')) return;
       if (target.closest('#game-hud')) return;
       if (target.closest('[data-mobile-hud]')) return;
@@ -39,11 +36,9 @@ export function useClickOutside(ref, onClose, enabled = true) {
       if (target.closest('[data-tutorial]')) return;
       // Dismissing a toast shouldn't close the panel it floats over
       if (target.closest('[data-notifications]')) return;
-      // aria-modal dialogs with no modal overlay or [data-panel] ancestor
-      // (encounter panels, dev panel preview) unmount if we close on
-      // mousedown, swallowing their button's click (issue #49). The jump
-      // warning now has an overlay, but keep this guard for those dialogs.
-      // Mirrors the Escape guard below.
+      // Closing on mousedown would unmount an aria-modal dialog that has no
+      // overlay or [data-panel] ancestor (encounter panels, dev panel preview),
+      // swallowing its button's click
       if (target.closest('[aria-modal="true"]')) return;
 
       onCloseRef.current();
@@ -56,12 +51,11 @@ export function useClickOutside(ref, onClose, enabled = true) {
         if (document.querySelector('[data-modal-overlay]')) return;
         // Dialogs without an overlay (encounter panels) also own Escape
         if (document.querySelector('[aria-modal="true"]')) return;
-        // If focus is inside this panel, always allow close
+        // With several panels open, Escape closes only the one holding focus
         if (ref.current?.contains(document.activeElement)) {
           onCloseRef.current();
           return;
         }
-        // Otherwise, only close if no other panels are in the DOM
         const panels = document.querySelectorAll(
           '[data-panel]:not(#camera-controls)'
         );

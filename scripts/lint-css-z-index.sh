@@ -9,8 +9,7 @@
 
 set -euo pipefail
 
-# Paths are relative to the repo root; from anywhere else the scan would
-# find nothing and pass.
+# Every path here, including those passed in, is relative to the repo root
 cd "$(dirname "$0")/.."
 
 dirs=("$@")

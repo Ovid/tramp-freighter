@@ -31,7 +31,7 @@ const cargoMission = {
   rewards: { credits: 200 },
 };
 
-// A delivery of goods the player buys: no generator makes one any more
+// A delivery of goods the player buys, which no generator makes
 const tradeDelivery = {
   id: 'trade_001',
   type: 'delivery',
@@ -50,8 +50,8 @@ describe('MissionBoardPanel passenger rendering', () => {
   beforeEach(() => {
     cleanup();
     game = createRealGame();
-    // The panel refreshes the board on mount. A board already refreshed
-    // today is kept, so the jobs each test posts stay
+    // The panel refreshes the board on mount unless it was refreshed today, which
+    // would replace the jobs each test posts
     game.state.missions.boardLastRefresh = Math.floor(
       game.state.player.daysElapsed
     );
@@ -119,7 +119,6 @@ describe('MissionBoardPanel passenger rendering', () => {
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Deliver:/)).toBeInTheDocument();
     expect(screen.getByText(/15/)).toBeInTheDocument();
-    // The good is named as the player sees it, not by its id
     expect(screen.getByText(/Deliver: 15 Grain/)).toBeInTheDocument();
   });
 
@@ -132,10 +131,8 @@ describe('MissionBoardPanel passenger rendering', () => {
   it('should render mixed board with both mission types', () => {
     game.state.missions.board = [passengerMission, cargoMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
-    // Passenger elements
     expect(screen.getByText('Scientist')).toBeInTheDocument();
     expect(screen.getByText(/Fascinating ship you have/)).toBeInTheDocument();
-    // Cargo elements present (appears in title and details)
     expect(screen.getAllByText(/Grain/).length).toBeGreaterThanOrEqual(1);
   });
 

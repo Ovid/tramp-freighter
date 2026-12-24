@@ -1,6 +1,6 @@
 /**
  * @fileoverview Narrative rules: narrative event timing, event conditions,
- * achievements and the endgame.
+ * achievements, and the endgame.
  */
 
 export const ENDGAME_CONFIG = {
@@ -16,7 +16,7 @@ export const ENDGAME_CONFIG = {
   STAGE_2_EXOTIC_NEEDED: 5,
   STAGE_2_EXOTIC_DISTANCE: 15,
   STAGE_2_EXOTIC_CHANCE: 0.6,
-  STAGE_2_EXOTIC_MISS_BONUS: 0.2, // Each miss adds this to the next scan: 60% → 80% → 100%
+  STAGE_2_EXOTIC_MISS_BONUS: 0.2, // Each miss adds this to the next scan's chance
   STAGE_2_REWARD_CREDITS: 30000,
   STAGE_2_REWARD_REP: 15,
   STAGE_3_REP: 50,
@@ -38,9 +38,6 @@ export const ENDGAME_CONFIG = {
   INFO_BROKER_TANAKA_CHANCE: 0.3,
 };
 
-/**
- * Narrative Event System Configuration
- */
 export const NARRATIVE_EVENT_CONFIG = {
   // Per-jump chance of the salvage narrative before ship effects
   JUMP_SALVAGE_BASE_CHANCE: 0.05,
@@ -51,7 +48,6 @@ export const NARRATIVE_EVENT_CONFIG = {
   DANGER_PRIORITY_MECHANICAL: 60,
   DANGER_PRIORITY_DISTRESS: 40,
 
-  // Narrative event priority range
   // A Cole favor may get only two or three docks before its checkpoint, and
   // only one dock narrative shows per dock, so it must not tie with anything
   NARRATIVE_PRIORITY_COLE_FAVOR: 30,
@@ -71,10 +67,6 @@ export const NARRATIVE_EVENT_CONFIG = {
   CHEAP_FUEL_PRICE_MULTIPLIER: 0.5,
 };
 
-/**
- * Condition types for the event engine's enum+params system.
- * Each key maps to a condition evaluator function.
- */
 // Const, so a switch on a condition's type narrows to its parameters
 export const CONDITION_TYPES = /** @type {const} */ ({
   FIRST_VISIT: 'first_visit',
@@ -105,52 +97,48 @@ export const CONDITION_TYPES = /** @type {const} */ ({
   COLE_FAVOR_OFFERABLE: 'cole_favor_offerable',
 });
 
-/**
- * Achievements System Configuration
- *
- * Defines achievement tier thresholds, karma/faction labels, and toast timing.
- * All numeric thresholds are centralized here — never hard-code in other files.
- */
 export const ACHIEVEMENTS_CONFIG = {
   THRESHOLDS: {
-    // Exploration: systems visited (max reachable = 47 via wormholes + 1 Delta Pavonis quest)
+    // Systems visited. The last tier is every reachable one: the wormhole
+    // network and Delta Pavonis.
     EXPLORATION_TIER_1: 5,
     EXPLORATION_TIER_2: 15,
     EXPLORATION_TIER_3: 30,
     EXPLORATION_TIER_4: 48,
 
-    // Trading: credits earned lifetime
+    // Lifetime credits earned
     TRADING_TIER_1: 50000,
     TRADING_TIER_2: 250000,
     TRADING_TIER_3: 1000000,
     TRADING_TIER_4: 5000000,
 
-    // Social: count of NPCs at Trusted tier or above
+    // NPCs at Trusted or a higher tier
     SOCIAL_TIER_1: 1,
     SOCIAL_TIER_2: 3,
     SOCIAL_TIER_3: 5,
     SOCIAL_TIER_4: 8,
 
-    // Survival: jumps completed
+    // Jumps completed
     SURVIVAL_TIER_1: 10,
     SURVIVAL_TIER_2: 50,
     SURVIVAL_TIER_3: 150,
     SURVIVAL_TIER_4: 300,
 
-    // Danger: total danger encounters resolved (sum of all dangerFlags)
+    // Danger encounters resolved: the sum of all dangerFlags
     DANGER_TIER_1: 3,
     DANGER_TIER_2: 10,
     DANGER_TIER_3: 25,
     DANGER_TIER_4: 50,
 
-    // Moral: karma thresholds (absolute value — works for both good and evil)
+    // Karma in either direction
     MORAL_TIER_1: 15,
     MORAL_TIER_2: 35,
     MORAL_TIER_3: 60,
     MORAL_TIER_4: 85,
   },
 
-  // Karma label ids, each an achievements.karma.* message (evaluated top-to-bottom, first match wins)
+  // Each label is an achievements.karma.* message. The first match wins, so
+  // the highest `min` comes first.
   KARMA_LABELS: [
     { min: 75, label: 'saint' },
     { min: 50, label: 'virtuous' },
@@ -161,8 +149,8 @@ export const ACHIEVEMENTS_CONFIG = {
     { min: -100, label: 'villain' },
   ],
 
-  // Faction standing label ids, each an achievements.factionStanding.*
-  // message (evaluated top-to-bottom, first match wins)
+  // Each label is an achievements.factionStanding.* message, matched as
+  // KARMA_LABELS are
   FACTION_LABELS: [
     { min: 75, label: 'allied' },
     { min: 50, label: 'respected' },

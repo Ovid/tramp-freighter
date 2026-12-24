@@ -5,8 +5,7 @@ import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress React act() warnings in property-based tests
-// These warnings are expected when testing hooks in isolation
+// React warns about act() when a hook runs in isolation
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -18,9 +17,6 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 11: useGameEvent subscription correctness
  * Validates: Requirements 34.1
- *
- * For any call to useGameEvent with an event name, the hook should call
- * game.subscribe with that event name.
  */
 describe('Property: useGameEvent subscription correctness', () => {
   it('should subscribe to the specified event name', () => {
@@ -38,15 +34,12 @@ describe('Property: useGameEvent subscription correctness', () => {
 
           const game = createRealGame();
 
-          // Spy on subscribe method
           const subscribeSpy = vi.spyOn(game, 'subscribe');
 
-          // Render hook
           renderHook(() => useGameEvent(eventName), {
             wrapper: createWrapper(game),
           });
 
-          // Verify subscribe was called with the event name
           expect(subscribeSpy).toHaveBeenCalledWith(
             eventName,
             expect.any(Function)
@@ -64,9 +57,6 @@ describe('Property: useGameEvent subscription correctness', () => {
 /**
  * Feature: react-migration, Property 12: useGameEvent state updates
  * Validates: Requirements 34.2, 34.5
- *
- * For any subscription callback firing, the useGameEvent hook should update
- * its local state and return the updated value to the component.
  */
 describe('Property: useGameEvent state updates', () => {
   it('should update state when event fires', { timeout: 15000 }, async () => {
@@ -78,19 +68,15 @@ describe('Property: useGameEvent state updates', () => {
 
           const game = createRealGame();
 
-          // Render hook
           const { result } = renderHook(() => useGameEvent('creditsChanged'), {
             wrapper: createWrapper(game),
           });
 
-          // Get initial value (should be 5000 from new game)
           const initialCredits = result.current;
           expect(initialCredits).toBe(5000);
 
-          // Trigger event by updating credits
           game.updateCredits(newCredits);
 
-          // Wait for state to update
           await waitFor(() => {
             expect(result.current).toBe(newCredits);
           });
@@ -106,9 +92,6 @@ describe('Property: useGameEvent state updates', () => {
 /**
  * Feature: react-migration, Property 9: Automatic unsubscription on unmount
  * Validates: Requirements 5.4, 34.4
- *
- * For any component using useGameEvent, unmounting the component should
- * automatically unsubscribe from GameCoordinator events.
  */
 describe('Property: Automatic unsubscription on unmount', () => {
   it('should unsubscribe when component unmounts', () => {
@@ -125,22 +108,17 @@ describe('Property: Automatic unsubscription on unmount', () => {
 
           const game = createRealGame();
 
-          // Get initial subscriber count
           const initialCount = game.subscribers[eventName]?.length || 0;
 
-          // Render hook
           const { unmount } = renderHook(() => useGameEvent(eventName), {
             wrapper: createWrapper(game),
           });
 
-          // Verify subscription was added
           const afterMountCount = game.subscribers[eventName]?.length || 0;
           expect(afterMountCount).toBe(initialCount + 1);
 
-          // Unmount
           unmount();
 
-          // Verify subscription was removed
           const afterUnmountCount = game.subscribers[eventName]?.length || 0;
           expect(afterUnmountCount).toBe(initialCount);
 
@@ -155,10 +133,6 @@ describe('Property: Automatic unsubscription on unmount', () => {
 /**
  * Feature: react-migration, Property 8: Selective re-rendering on events
  * Validates: Requirements 5.3, 34.3
- *
- * For any game event, only components subscribed to that event should re-render.
- * This test verifies that components subscribed to different events don't
- * re-render when an unrelated event fires.
  */
 describe('Property: Selective re-rendering on events', () => {
   it(
@@ -173,7 +147,6 @@ describe('Property: Selective re-rendering on events', () => {
 
             const game = createRealGame();
 
-            // Render two hooks subscribed to different events
             const creditsHook = renderHook(
               () => useGameEvent('creditsChanged'),
               {
@@ -185,19 +158,15 @@ describe('Property: Selective re-rendering on events', () => {
               wrapper: createWrapper(game),
             });
 
-            // Get initial values
             const initialFuel = fuelHook.result.current;
-            expect(initialFuel).toBe(100); // New game starts with 100 fuel
+            expect(initialFuel).toBe(100);
 
-            // Fire creditsChanged event
             game.updateCredits(newCredits);
 
-            // Wait for credits hook to update
             await waitFor(() => {
               expect(creditsHook.result.current).toBe(newCredits);
             });
 
-            // Verify fuel hook did NOT update (still has initial value)
             expect(fuelHook.result.current).toBe(initialFuel);
 
             return fuelHook.result.current === initialFuel;
@@ -212,9 +181,6 @@ describe('Property: Selective re-rendering on events', () => {
 /**
  * Feature: react-migration, Property 10: All subscribers notified
  * Validates: Requirements 5.5
- *
- * For any game event with multiple subscribers, all subscribers should
- * receive the event notification.
  */
 describe('Property: All subscribers notified', () => {
   it('should notify all subscribers when event fires', () => {
@@ -224,34 +190,26 @@ describe('Property: All subscribers notified', () => {
 
         const game = createRealGame();
 
-        // Create a shared wrapper
         const wrapper = createWrapper(game);
 
-        // Track how many times each callback is invoked
         const callCounts = [];
 
-        // Render multiple hooks subscribed to the same event
         for (let i = 0; i < subscriberCount; i++) {
           callCounts.push(0);
           const index = i;
 
-          // Create a custom callback that tracks invocations
           const trackingCallback = vi.fn();
           callCounts[index] = trackingCallback;
 
           renderHook(() => useGameEvent('creditsChanged'), { wrapper });
         }
 
-        // Get the actual subscriber count
         const actualSubscriberCount = game.subscribers.creditsChanged.length;
 
-        // Verify we have the expected number of subscribers
         expect(actualSubscriberCount).toBe(subscriberCount);
 
-        // Fire event
         game.updateCredits(12345);
 
-        // Verify all subscribers are still registered (they weren't removed during the event)
         const afterEventCount = game.subscribers.creditsChanged.length;
         expect(afterEventCount).toBe(subscriberCount);
 

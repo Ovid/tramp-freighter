@@ -1,8 +1,3 @@
-/**
- * Unit Tests for Save/Load Error Recovery Paths
- * Covers _forceSave error handling in SaveLoadManager.
- */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 

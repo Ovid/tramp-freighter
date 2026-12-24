@@ -114,7 +114,6 @@ describe('CombatPanel', () => {
 
   it('should show guaranteed success for dump cargo', () => {
     renderWithContext();
-    // Look for the guaranteed success rate specifically in the dump cargo section
     expect(screen.getByText('Success Rate:')).toBeInTheDocument();
     const guaranteedElements = screen.getAllByText('100%');
     expect(guaranteedElements.length).toBeGreaterThan(0);
@@ -143,9 +142,8 @@ describe('CombatPanel', () => {
   it('should display ship condition with appropriate classes', () => {
     renderWithContext();
 
-    // Check that all condition values have the 'good' class since they're all at 100%
     const conditionValues = screen.getAllByText('100%');
-    // Filter to only the condition values (not the guaranteed success rate)
+    // Dump Cargo's success rate also reads 100%
     const shipConditionValues = conditionValues.filter((el) =>
       el.classList.contains('condition-value')
     );
@@ -158,7 +156,6 @@ describe('CombatPanel', () => {
   it('should display outcome descriptions for each option', () => {
     renderWithContext();
 
-    // Check for success/failure outcomes
     expect(
       screen.getByText(/Escape combat, -15 fuel, -5% engine condition/)
     ).toBeInTheDocument();
@@ -170,8 +167,8 @@ describe('CombatPanel', () => {
     ).toHaveTextContent(creditText(5000));
   });
 
-  // A failed choice here ends the encounter with the damage applied; the
-  // old text promised more combat and a "morale" penalty that doesn't exist.
+  // A failed choice here ends the encounter with the damage applied, so the
+  // text must promise no further combat and no "morale" penalty
   it('describes failed evasion and distress calls as they resolve', () => {
     renderWithContext();
     expect(screen.queryByText(/combat continues/)).toBeNull();

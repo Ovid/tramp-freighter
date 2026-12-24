@@ -96,7 +96,6 @@ describe('Quest dialogue reward timing', () => {
           `choice "${text}" should have a condition`
         ).toBeTypeOf('function');
 
-        // Condition should return false when hasClaimedStageRewards returns true
         const mockGSM = {
           getQuestStage: () => {
             if (text.includes('data worked out')) return 1;

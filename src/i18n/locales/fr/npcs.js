@@ -1,8 +1,9 @@
 /**
- * @fileoverview French NPC names, roles, stations and tips. Titles translate,
+ * @fileoverview French NPC names, roles, stations, and tips. Titles translate,
  * personal names and nicknames stay. Each tip keeps its NPC's register: tu for
- * the spacers, dockhands and gamblers, vous for officials, Cole, Okonkwo,
- * Whisper and Tanaka. Vasquez is they/them: no gendered agreement.
+ * the spacers, dockhands, and gamblers; vous for officials, Cole, Okonkwo,
+ * Whisper, and Tanaka, who say tu to family. Vasquez is they/them: no gendered
+ * agreement.
  */
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */

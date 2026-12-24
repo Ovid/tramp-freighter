@@ -50,8 +50,8 @@ function sceneWithRender(renderFn) {
   };
 }
 
-// rAF callbacks run outside React, so a throw there never reached the boundary
-// and repeated every frame
+// rAF callbacks run outside React, so a throw there never reaches the boundary
+// by itself and would repeat every frame
 describe('Star map frame that throws', () => {
   let frames;
 

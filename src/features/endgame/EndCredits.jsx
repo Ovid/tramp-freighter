@@ -31,7 +31,7 @@ export function EndCredits({ onCreditsComplete }) {
   const scrollRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   const animationRef = useRef(/** @type {Animation|null} */ (null));
 
-  // Direct access acceptable: read-only mount-time value that never changes during credits
+  // Needs no subscription: the ship cannot be renamed during the credits
   const shipName = useMemo(
     () => game.getShip()?.name || t('endgame.endCredits.yourShip'),
     [game, t]
@@ -65,8 +65,7 @@ export function EndCredits({ onCreditsComplete }) {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') handleSkip();
-      // Only handle Space when focus is NOT on an interactive control,
-      // so that button activation via Space still works normally.
+      // Space must still activate a focused control
       const tag =
         e.target instanceof Element
           ? e.target.tagName.toLowerCase()

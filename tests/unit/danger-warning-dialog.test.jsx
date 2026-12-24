@@ -11,23 +11,12 @@ import ES from '../../src/i18n/locales/es/danger.js';
 import FR from '../../src/i18n/locales/fr/danger.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Unit tests for DangerWarningDialog component
- *
- * Tests the DangerWarningDialog component in isolation,
- * focusing on rendering, user interactions, and data display.
- *
- * Feature: danger-system
- * Validates: Requirements 1.3, 12.1, 12.2, 12.3, 12.4, 12.5
- */
 describe('DangerWarningDialog', () => {
   let game;
 
   beforeEach(() => {
-    // Create NavigationSystem and GameCoordinator properly
     game = createRealGame();
 
-    // Mock console.error to avoid noise in test output
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -119,7 +108,6 @@ describe('DangerWarningDialog', () => {
     it('should display zone description', () => {
       renderDangerWarningDialog();
 
-      // Should show description for dangerous zone
       expect(
         screen.getByText(/Frontier systems with high pirate activity/)
       ).toBeInTheDocument();
@@ -182,7 +170,6 @@ describe('DangerWarningDialog', () => {
     it('should display pirate encounter probability as percentage', () => {
       renderDangerWarningDialog();
 
-      // Should show percentage for pirate encounters
       const percentageElements = screen.getAllByText(/%$/);
       expect(percentageElements.length).toBeGreaterThanOrEqual(2); // At least pirate and inspection
     });
@@ -212,7 +199,6 @@ describe('DangerWarningDialog', () => {
     });
 
     it('should show engine condition risk factor when engine is damaged', () => {
-      // Damage engine to trigger risk factor
       game.updateShipCondition(100, 40, 100); // Engine at 40%
 
       renderDangerWarningDialog();
@@ -231,7 +217,7 @@ describe('DangerWarningDialog', () => {
       ).toBeInTheDocument();
     });
 
-    // The section-level guard once used a truthy check, so 0 hid everything
+    // 0% is falsy, so a truthy guard on the section would hide everything
     it('shows the engine risk factor at 0% engine with no other factors', () => {
       game.updateShipCondition(100, 0, 100);
       game.updateCargo([]);
@@ -250,7 +236,6 @@ describe('DangerWarningDialog', () => {
     });
 
     it('should show advanced sensors benefit when installed', () => {
-      // Add advanced sensors upgrade
       const state = game.state;
       state.ship.upgrades.push('advanced_sensors');
 
@@ -583,7 +568,6 @@ describe('DangerWarningDialog', () => {
       const proceedButton = screen.getByText('Proceed');
       fireEvent.click(proceedButton);
 
-      // Should call onProceed directly without confirmation
       expect(mockOnProceed).toHaveBeenCalledTimes(1);
     });
 
@@ -594,7 +578,6 @@ describe('DangerWarningDialog', () => {
         onProceed: mockOnProceed,
       });
 
-      // Click proceed button - should call onProceed directly
       const proceedButton = screen.getByText('Accept Risk & Proceed');
       fireEvent.click(proceedButton);
 
@@ -604,7 +587,6 @@ describe('DangerWarningDialog', () => {
 
   describe('Data Handling', () => {
     it('should handle missing ship condition data gracefully', () => {
-      // Should not crash with default ship condition
       expect(() => {
         renderDangerWarningDialog();
       }).not.toThrow();
@@ -613,26 +595,22 @@ describe('DangerWarningDialog', () => {
     });
 
     it('should handle empty cargo array', () => {
-      // Ensure cargo is empty
       const state = game.state;
       state.ship.cargo = [];
 
       renderDangerWarningDialog();
 
-      // Should not show cargo risk factor
       expect(
         screen.queryByText('Cargo value affects pirate encounter chance')
       ).not.toBeInTheDocument();
     });
 
     it('should handle missing upgrades array', () => {
-      // Remove upgrades
       const state = game.state;
       state.ship.upgrades = [];
 
       renderDangerWarningDialog();
 
-      // Should not show advanced sensors benefit
       expect(
         screen.queryByText('Your ship reduces pirate encounter chance')
       ).not.toBeInTheDocument();
@@ -643,7 +621,6 @@ describe('DangerWarningDialog', () => {
     it('should have proper dialog structure', () => {
       renderDangerWarningDialog();
 
-      // Should have dialog container with proper ID
       const dialog = document.getElementById('danger-warning-dialog');
       expect(dialog).toBeInTheDocument();
     });
@@ -651,11 +628,9 @@ describe('DangerWarningDialog', () => {
     it('should have proper heading hierarchy', () => {
       renderDangerWarningDialog();
 
-      // Should have h2 for main title
       const mainTitle = screen.getByRole('heading', { level: 2 });
       expect(mainTitle).toHaveTextContent('Jump Warning');
 
-      // Should have h3 for sections
       const sectionHeadings = screen.getAllByRole('heading', { level: 3 });
       expect(sectionHeadings.length).toBeGreaterThan(0);
     });
@@ -673,7 +648,7 @@ describe('DangerWarningDialog', () => {
     });
   });
 
-  // Without a backdrop, stars behind the warning stayed clickable mid-decision.
+  // Without a backdrop, stars behind the warning stay clickable mid-decision
   it('blocks the starmap behind it with a backdrop that does not dismiss', () => {
     const onProceed = vi.fn();
     const onCancel = vi.fn();

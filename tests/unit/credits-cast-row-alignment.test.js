@@ -5,7 +5,7 @@ import path from 'path';
 describe('End credits cast row alignment', () => {
   it('centres cast rows so text sits beside the portrait thumbnail', () => {
     // Baseline alignment lines text up with an <img>'s bottom edge, so the
-    // name and role hung off the bottom of the 48px thumbnail
+    // name and role would hang off the bottom of the thumbnail
     const css = fs.readFileSync(
       path.resolve('src/features/endgame/EndCredits.module.css'),
       'utf-8'

@@ -264,7 +264,6 @@ describe('CombatManager coverage', () => {
       const baseChance = SHIP_CONFIG.QUIRKS.lucky_ship.effects.luckyNegate;
       const karmaBonus = 100 * KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE;
       const totalChance = baseChance + karmaBonus;
-      // rng just below total chance should succeed
       expect(manager.checkLuckyShipNegate(gameState, totalChance - 0.001)).toBe(
         true
       );
@@ -319,7 +318,6 @@ describe('CombatManager coverage', () => {
       const gameState = makeGameState({
         ship: { quirks: [], upgrades: ['reinforced_hull'] },
       });
-      // Very small base damage
       const damage = manager.applyHullDamageModifiers(1, gameState);
       expect(damage).toBeGreaterThanOrEqual(1);
     });
@@ -403,9 +401,8 @@ describe('CombatManager coverage', () => {
         getShipQuirks: () => quirks,
       });
 
-    // A failed flee proves the roll was >= the evasive chance, which is
-    // higher than every other option's chance. Reusing that roll would make
-    // every follow-up option certain to fail.
+    // A failed flee proves the roll was at or above the evasive chance, the
+    // highest of any option, so reusing it would fail every follow-up
     it('return fire can succeed after a failed flee', () => {
       let followUpSuccesses = 0;
       for (let day = 0; day < 200; day++) {

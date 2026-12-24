@@ -1,6 +1,4 @@
 /**
- * Property-Based Tests for Hidden Cargo Separation
- *
  * Feature: danger-system, Property 14: Hidden Cargo Separation
  * Validates: Requirements 11.4, 11.5, 11.6, 11.7
  */
@@ -91,7 +89,7 @@ describe('Hidden Cargo Separation Property Tests', () => {
       { numRuns: 200 }
     );
 
-    // A game that refused every move would pass the checks above
+    // A game that refused every move would pass the other checks
     expect(moved.hide).toBeGreaterThan(0);
     expect(moved.unhide).toBeGreaterThan(0);
   });

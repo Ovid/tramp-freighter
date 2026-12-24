@@ -3,11 +3,12 @@ import path from 'node:path';
 import ts from 'typescript';
 
 /**
- * tsc checks src only, so an @ts-expect-error in a test proves nothing:
- * compile a snippet as a file in src against the project's own settings.
+ * Returns tsc's messages for a snippet compiled as a file in src against the
+ * project's own settings. tsc checks src only, so an @ts-expect-error in a
+ * test proves nothing.
  *
  * @param {string} code - Module source to check
- * @returns {string[]} tsc's messages for that snippet
+ * @returns {string[]}
  */
 export function typeDiagnosticsFor(code) {
   const root = process.cwd();

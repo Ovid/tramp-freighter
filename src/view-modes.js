@@ -3,8 +3,8 @@
 import { t } from '@i18n/index.js';
 
 /**
- * Application state machine modes. App.jsx switches between them to decide
- * which screen renders; panels and overlays are not view modes.
+ * App.jsx switches between these to decide which screen renders; panels and
+ * overlays are not view modes.
  */
 export const VIEW_MODES = {
   TITLE: 'TITLE',

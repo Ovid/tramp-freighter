@@ -1,15 +1,10 @@
 /**
- * Tests: Encounter panels are delayed until jump animation nears completion.
- *
- * When a jump triggers an encounter, the encounter panel should NOT appear
- * immediately. Instead, it should be buffered and revealed when the ship
- * travel animation reaches ~75% progress, creating a surprise effect.
+ * A jump's encounter panel waits until the ship's travel animation nears its
+ * end, so the encounter comes as a surprise.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-
-// ── Constants ────────────────────────────────────────────────────────
 
 describe('ANIMATION_CONFIG.ENCOUNTER_REVEAL_PROGRESS', () => {
   it('exists and is between 0 and 1', () => {
@@ -26,8 +21,6 @@ describe('EVENT_NAMES.JUMP_ANIMATION_NEAR_END', () => {
     expect(Object.isFrozen(EVENT_NAMES)).toBe(true);
   });
 });
-
-// ── executeJump emits JUMP_ANIMATION_NEAR_END ────────────────────────
 
 describe('executeJump near-end event', () => {
   let NavigationSystem;
@@ -57,7 +50,7 @@ describe('executeJump near-end event', () => {
   });
 
   // A real coordinator on a new game at Sol (id 0), with validation stubbed
-  // as before so the jump to id 1 always passes.
+  // so the jump to id 1 always passes.
   function buildMockGameCoordinator(onEmit = () => {}) {
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     stubNavValidation(game.navigationSystem, NavigationSystem);
@@ -80,7 +73,7 @@ describe('executeJump near-end event', () => {
     mockGSM.setJumpAnimator(mockAnimationSystem.playJumpAnimation);
     await mockGSM.executeJump(1);
 
-    // Third argument should be the near-end callback function
+    // The third argument is the near-end callback
     expect(mockAnimationSystem.playJumpAnimation).toHaveBeenCalledWith(
       0,
       1,
@@ -91,7 +84,6 @@ describe('executeJump near-end event', () => {
   it('emits JUMP_ANIMATION_NEAR_END when animation fires near-end callback', async () => {
     const mockAnimationSystem = {
       playJumpAnimation: vi.fn((_origin, _dest, onNearEnd) => {
-        // Simulate animation calling back at the near-end point
         if (onNearEnd) onNearEnd();
         return Promise.resolve();
       }),
@@ -114,15 +106,12 @@ describe('executeJump near-end event', () => {
       emittedEvents.push(event)
     );
 
-    // No animator — should not emit
     mockGSM.setJumpAnimator(null);
     await mockGSM.executeJump(1);
 
     expect(emittedEvents).not.toContain(EVENT_NAMES.JUMP_ANIMATION_NEAR_END);
   });
 });
-
-// ── Helpers ──────────────────────────────────────────────────────────
 
 function stubNavValidation(nav, NavigationSystem) {
   vi.spyOn(nav, 'validateJump').mockReturnValue({

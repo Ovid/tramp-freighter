@@ -78,7 +78,7 @@ describe('EndCredits', () => {
   });
 
   it('toggles pause/play when pause button is clicked', () => {
-    // Need a real animation mock that supports pause/play
+    // The shared mock has no pause or play
     Element.prototype.animate = vi.fn(() => ({
       onfinish: null,
       cancel: vi.fn(),
@@ -91,7 +91,6 @@ describe('EndCredits', () => {
     const pauseBtn = screen.getByRole('button', { name: /pause/i });
     fireEvent.click(pauseBtn);
 
-    // After clicking pause, button should say "Play" or "Resume"
     expect(
       screen.getByRole('button', { name: /play|resume/i })
     ).toBeInTheDocument();
@@ -108,13 +107,11 @@ describe('EndCredits', () => {
 
     render(<EndCredits onCreditsComplete={onCreditsComplete} />);
 
-    // Press Space to pause
     fireEvent.keyDown(window, { key: ' ' });
     expect(
       screen.getByRole('button', { name: /play|resume/i })
     ).toBeInTheDocument();
 
-    // Press Space to resume
     fireEvent.keyDown(window, { key: ' ' });
     expect(screen.getByRole('button', { name: /pause/i })).toBeInTheDocument();
   });

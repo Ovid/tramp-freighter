@@ -22,8 +22,10 @@ import { getWormholeGraph } from './utils/wormhole-graph.js';
 
 /** @typedef {{ systemId: number, hopCount: number, travelDays: number }} ReachableSystem */
 /** @typedef {import('@game/state/game-state').MissionState['completionHistory']} CompletionHistory */
-/** Generated jobs always carry a credit reward */
-/** @typedef {{ rewards: { credits: number } }} PaidReward */
+/**
+ * Generated jobs always carry a credit reward.
+ * @typedef {{ rewards: { credits: number } }} PaidReward
+ */
 
 // Lookups by a zone name the caller passes: a miss is undefined.
 /** @type {Record<string, number|undefined>} */
@@ -55,13 +57,14 @@ function pickWeightedDestination(reachable, rng) {
 }
 
 /**
- * Get all systems reachable from systemId within maxHops jumps.
+ * Returns the systems within `maxHops` jumps of `systemId`, sorted by hop
+ * count, then system ID.
  *
- * @param {number} systemId - Origin system ID
- * @param {import('@game/state/game-state').Wormhole[]} wormholeData - Wormhole connection pairs
- * @param {number} maxHops - Maximum number of jumps
- * @param {import('@game/state/game-state').StarSystem[]} starData - Star data, for travel times
- * @returns {ReachableSystem[]} Sorted by hop count, then system ID
+ * @param {number} systemId
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @param {number} maxHops
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @returns {ReachableSystem[]}
  * @internal
  */
 export function getReachableSystems(systemId, wormholeData, maxHops, starData) {
@@ -72,8 +75,8 @@ export function getReachableSystems(systemId, wormholeData, maxHops, starData) {
 }
 
 /**
- * Picks a job's destination, nearer systems more often, and its deadline.
- * Returns null when nothing is in range.
+ * Returns a job's destination, nearer systems more often, and its deadline, or
+ * null when nothing is in range.
  *
  * @param {number} fromSystem
  * @param {import('@game/state/game-state').StarSystem[]} starData
@@ -100,15 +103,15 @@ function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
 }
 
 /**
- * What a job's route costs a captain, before any markup: base fuel for each
- * jump at the destination's fuel price, docking at the destination, and
- * interest on the starting debt while in transit. Fixed by the route alone,
- * so pay doesn't follow the player's ship or how much they owe.
+ * Returns what a job's route costs a captain, before any markup: base fuel for
+ * each jump at the destination's fuel price, docking there, and interest on the
+ * starting debt while in transit. Throws if no route joins the two systems.
+ * Fixed by the route alone, so pay doesn't follow the player's ship or debt.
  *
  * @param {number} fromSystem
  * @param {number} toSystem
  * @param {number} travelDays
- * @param {string} destZone - Danger zone of the destination
+ * @param {string} destZone
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  * @returns {number} Credits, unrounded
@@ -154,8 +157,8 @@ export function routeCostFloor(
 const AFTER_LIEN = 1 - COLE_DEBT_CONFIG.STARTING_LIEN_RATE;
 
 /**
- * Reward multiplier for a route run recently: each run in the window takes
- * a cut, down to a floor, so farming one route pays less.
+ * Returns the reward multiplier for a route: each recent run of it takes a cut,
+ * down to a floor, so farming one route pays less.
  *
  * @param {CompletionHistory} completionHistory
  * @param {number} fromSystem
@@ -205,7 +208,6 @@ export function generateCargoRun(
   if (!route) return null;
   const { toSystem, hopCount, deadline, travelDays } = route;
 
-  // Determine legal vs illegal based on origin zone
   const illegalChance =
     ILLEGAL_CHANCE_BY_ZONE[dangerZone] ||
     MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE.safe;
@@ -251,7 +253,6 @@ export function generateCargoRun(
       AFTER_LIEN
   );
 
-  // Build faction rewards
   /** @type {Record<string, number>} */
   const faction = { traders: 2 };
   if (isIllegal) {
@@ -329,7 +330,7 @@ export function generatePassengerMission(
   const typeConfig = PASSENGER_CONFIG.TYPES[typeName];
 
   const name = generatePersonName(rng);
-  // Same draw as picking from the lines, so a seed's board is unchanged
+  // One pickRandomFrom draw, as any other would change every seed's board
   const line = pickRandomFrom([...Array(typeConfig.lineCount).keys()], rng);
 
   const saturationMultiplier = routeSaturation(
@@ -339,8 +340,8 @@ export function generatePassengerMission(
     currentDay
   );
 
-  // Use base prices without active events/market conditions so passenger
-  // payments reflect typical route profitability, not transient market swings
+  // Priced without events or market conditions, so a fare reflects the route's
+  // typical profit, not a passing market swing
   const fromStar = starData.find((s) => s.id === fromSystem);
   if (!fromStar) {
     throw new Error(`No star system with id ${fromSystem}`);
@@ -473,7 +474,6 @@ export function generateMissionBoard(
         );
     if (!mission) continue;
 
-    // Check if mission qualifies for priority tier
     if (factionReps && rng() < priorityConfig.BOARD_CHANCE) {
       const isEligible = isPassenger
         ? (factionReps.civilians || 0) >= priorityConfig.CIVILIAN_REP_THRESHOLD

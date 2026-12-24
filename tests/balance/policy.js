@@ -27,8 +27,8 @@ export function done(log, what, result) {
 export const POLICY = {
   /** Repair everything when any system falls below this percentage */
   REPAIR_BELOW: 60,
-  /** ...and only back to this: wear costs the same per point whenever it is
-   * mended, so mending to full only ties up trading money early */
+  /** Repairs stop here: wear costs the same per point whenever it is mended,
+   * so mending to full only ties up trading money early */
   REPAIR_TO: 70,
   /** A career with no sale and no completed mission this long has stalled */
   IDLE_STALL_DAYS: 60,

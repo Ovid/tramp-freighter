@@ -3,9 +3,6 @@
  * cargo, and Tanaka's supply quest.
  */
 
-/**
- * Mission System Configuration
- */
 export const MISSION_CONFIG = {
   MAX_ACTIVE: 3,
   BOARD_SIZE: 6,
@@ -32,15 +29,15 @@ export const MISSION_CONFIG = {
   SATURATION_PENALTY_PER_RUN: 0.25,
   SATURATION_FLOOR: 0.25,
   SATURATION_MAX_HISTORY: 50,
-  // A failed job keeps the giving station's board closed this long. Days pass
-  // only on jumps (4.6 on average), so a shorter ban would rarely be met.
+  // A failed job keeps the giving station's board closed this long. A jump
+  // takes several days on average, so a shorter ban would rarely be met.
   BOARD_BAN_DAYS: 30,
   // Share of a job's listed pay charged for abandoning it
   ABANDON_FEE_RATE: 0.1,
   PASSENGER_PREMIUM: 1.25,
   PASSENGER_MARGIN_FLOOR: 50,
   FEASIBILITY_WARNING_THRESHOLD: 0.7,
-  PASSENGER_BOARD_CHANCE: 0.3, // Share of board slots that are passenger missions
+  PASSENGER_BOARD_CHANCE: 0.3,
   // Mission IDs end in a seeded number below this, so same-day missions differ
   ID_SUFFIX_RANGE: 10000,
   PRIORITY_MISSION: {
@@ -51,9 +48,6 @@ export const MISSION_CONFIG = {
   },
 };
 
-/**
- * Tanaka Research Supply Run Configuration
- */
 export const TANAKA_SUPPLY_CONFIG = {
   QUANTITY: 5,
   REP_GAIN: 3,
@@ -69,9 +63,6 @@ export const MISSION_CARGO_TYPES = /** @type {const} */ ({
 // Goods that only a story job carries: Cole's courier favor
 export const STORY_CARGO_TYPES = /** @type {const} */ (['sealed_package']);
 
-/**
- * Passenger Mission Configuration
- */
 export const PASSENGER_CONFIG = {
   INITIAL_SATISFACTION: 50,
   // A wealthy tip is this share of the fare at 100% satisfaction, scaled down

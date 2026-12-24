@@ -8,9 +8,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 23: Panels rendered as React components
  *
- * Validates that UI panels are rendered as React components using declarative rendering
- * instead of manual DOM manipulation.
- *
  * Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7
  */
 describe('Property 23: Panels rendered as React components', () => {
@@ -34,15 +31,12 @@ describe('Property 23: Panels rendered as React components', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render TradePanel as a React component
         const { container } = render(<TradePanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify the component renders
         expect(container.querySelector('#trade-panel')).toBeTruthy();
 
-        // Verify it has React-rendered content (not manually created DOM)
         const tradePanel = container.querySelector('#trade-panel');
         expect(tradePanel.querySelector('h2')).toBeTruthy();
         expect(tradePanel.querySelector('.trade-content')).toBeTruthy();
@@ -64,20 +58,16 @@ describe('Property 23: Panels rendered as React components', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render TradePanel
         const { container } = render(<TradePanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify market goods are rendered declaratively
         const marketGoods = container.querySelector('#market-goods');
         expect(marketGoods).toBeTruthy();
 
-        // Should have multiple good items (one for each commodity)
         const goodItems = marketGoods.querySelectorAll('.good-item');
         expect(goodItems.length).toBeGreaterThan(0);
 
-        // Each good item should have React-rendered structure
         goodItems.forEach((item) => {
           expect(item.querySelector('.good-info')).toBeTruthy();
           expect(item.querySelector('.good-name')).toBeTruthy();
@@ -116,20 +106,16 @@ describe('Property 23: Panels rendered as React components', () => {
 
         const wrapper = createWrapper(game);
 
-        // Render TradePanel
         const { container } = render(<TradePanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Verify cargo stacks are rendered declaratively
         const cargoStacks = container.querySelector('#cargo-stacks');
         expect(cargoStacks).toBeTruthy();
 
-        // Should have cargo stack items
         const stackItems = cargoStacks.querySelectorAll('.cargo-stack');
         expect(stackItems.length).toBe(2);
 
-        // Each stack item should have React-rendered structure
         stackItems.forEach((item) => {
           expect(item.querySelector('.stack-info')).toBeTruthy();
           expect(item.querySelector('.stack-name')).toBeTruthy();
@@ -151,21 +137,17 @@ describe('Property 23: Panels rendered as React components', () => {
 
         game.state.player.currentSystem = 0; // Sol
         game.state.player.credits = 10000;
-        // Clear cargo to start with empty state
         game.state.ship.cargo = [];
 
         const wrapper = createWrapper(game);
 
-        // Render TradePanel
         const { container } = render(<TradePanel onClose={() => {}} />, {
           wrapper,
         });
 
-        // Initial state - no cargo
         let cargoStacks = container.querySelector('#cargo-stacks');
         expect(cargoStacks.textContent).toContain('No cargo');
 
-        // Manually add cargo to state and emit event
         game.state.ship.cargo = [
           {
             good: 'electronics',
@@ -177,7 +159,6 @@ describe('Property 23: Panels rendered as React components', () => {
         ];
         game.emit('cargoChanged', game.state.ship.cargo);
 
-        // Wait for component to re-render
         await waitFor(() => {
           cargoStacks = container.querySelector('#cargo-stacks');
           expect(cargoStacks.textContent).not.toContain('No cargo');

@@ -63,7 +63,7 @@
   composes: row-art;
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile. The name, role and standing
+/* --breakpoint-mobile. The name, role, and standing
    need the width more than the portrait does. */
 @media (max-width: 600px) {
   .npc-portrait {

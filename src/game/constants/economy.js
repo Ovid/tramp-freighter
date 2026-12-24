@@ -10,10 +10,7 @@ import {
 } from '@game/constants/game.js';
 
 /**
- * List of all tradeable commodity types
- *
- * Centralized list ensures consistency across trading, UI, and testing.
- * Order matters for display purposes (basic goods → advanced goods).
+ * In the order the player sees them: basic goods first, advanced goods last.
  */
 export const COMMODITY_TYPES = /** @type {const} */ ([
   'grain',
@@ -25,7 +22,7 @@ export const COMMODITY_TYPES = /** @type {const} */ ([
 ]);
 
 /**
- * Base commodity prices in credits (before spectral modifiers)
+ * Credits per unit, before any market modifier.
  */
 export const BASE_PRICES = {
   grain: 100,
@@ -37,34 +34,31 @@ export const BASE_PRICES = {
 };
 
 /**
- * Intelligence Broker Configuration
- *
- * The information broker sells market intelligence based on how recently
- * the player visited a system. Pricing reflects information freshness.
- * The broker's data is not always accurate - prices may be manipulated
- * to show false profit opportunities, reflecting the unreliable nature
- * of black market intelligence.
+ * The information broker's rules. The broker charges by how recently the player
+ * visited a system, and sometimes sells false prices that promise a profit
+ * (RELIABILITY).
  */
 export const INTELLIGENCE_CONFIG = {
   PRICES: {
-    RECENT_VISIT: 500, // System visited within RECENT_THRESHOLD days
-    NEVER_VISITED: 1000, // System never visited
-    STALE_VISIT: 750, // System visited more than RECENT_THRESHOLD days ago
-    RUMOR: 250, // Market rumor/hint
+    RECENT_VISIT: 500,
+    NEVER_VISITED: 1000,
+    STALE_VISIT: 750,
+    RUMOR: 250,
   },
-  RECENT_THRESHOLD: 30, // Days before price knowledge is considered stale
+  RECENT_THRESHOLD: 30, // Days since a visit up to which RECENT_VISIT is charged
   MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
   // Sort order for intel options; lower is shown first
   PRIORITY: { NEVER_VISITED: 0, STALE: 1, RECENT: 2, CURRENT: 3 },
-  MAX_AGE: 100, // Days before purchased intelligence is automatically deleted
+  MAX_AGE: 100, // Days before price knowledge is deleted, unless seen from orbit
   STALENESS_THRESHOLDS: {
     RECENT: 10, // Days old before staleness indicator appears
     STALE: 30, // Days old before data is considered very stale
   },
   RELIABILITY: {
-    MANIPULATION_CHANCE: 0.1, // Probability that a commodity price will be manipulated
-    MIN_MANIPULATION_MULTIPLIER: 0.7, // Lower multiplier = appears cheaper to buy
-    MAX_MANIPULATION_MULTIPLIER: 0.85, // Upper multiplier for manipulated prices
+    MANIPULATION_CHANCE: 0.1, // Rolled for each commodity
+    // Below 1, so a false price looks cheap to buy
+    MIN_MANIPULATION_MULTIPLIER: 0.7,
+    MAX_MANIPULATION_MULTIPLIER: 0.85,
   },
   SOURCES: {
     ORBIT: 'orbit',
@@ -74,13 +68,10 @@ export const INTELLIGENCE_CONFIG = {
 };
 
 /**
- * Fuel Pricing Configuration
- *
- * Pricing tiers reflect supply chain logistics:
- * - Core systems (Sol, Alpha Centauri): Abundant fuel infrastructure
- * - Inner systems (<4.5 LY, non-core): Close to Sol infrastructure
- * - Mid-range systems (4.5-10 LY): Moderate supply chains
- * - Outer systems (≥10 LY): Remote, expensive logistics
+ * Fuel costs more the farther its supply chain reaches from Sol. A
+ * DISTANCE_THRESHOLD is where a tier ends, in light years; a system exactly
+ * there is in the next tier. A core system is priced by its id, not its
+ * distance.
  */
 export const FUEL_PRICING_CONFIG = {
   CORE_SYSTEMS: {
@@ -88,11 +79,11 @@ export const FUEL_PRICING_CONFIG = {
     PRICE_PER_UNIT: 20,
   },
   INNER_SYSTEMS: {
-    DISTANCE_THRESHOLD: 4.5, // Systems < 4.5 LY (excluding core)
+    DISTANCE_THRESHOLD: 4.5,
     PRICE_PER_UNIT: 30,
   },
   MID_RANGE_SYSTEMS: {
-    DISTANCE_THRESHOLD: 10.0, // Systems >= 4.5 and < 10 LY
+    DISTANCE_THRESHOLD: 10.0,
     PRICE_PER_UNIT: 30,
   },
   OUTER_SYSTEMS: {
@@ -101,56 +92,55 @@ export const FUEL_PRICING_CONFIG = {
 };
 
 /**
- * Deterministic Economy Configuration
- *
- * Centralized configuration for the deterministic economy system.
- * Prices are determined by three factors:
- * 1. Technology Level Gradient: Static price differentials based on distance from Sol
- * 2. Temporal Drift: Smooth sine-wave price oscillations over time
- * 3. Local Market Saturation: Player-driven supply/demand impacts that decay over time
- *
- * This replaces the random price fluctuation model with a predictable, simulation-based economy.
+ * Prices involve no randomness. They follow a system's distance from Sol
+ * (TECH_*), its region's cheap and dear goods, a sine wave over time
+ * (TEMPORAL_*), any event there, and what the player has bought and sold there,
+ * which fades day by day (LOCAL_*).
  */
 export const ECONOMY_CONFIG = {
   // Far wider than float error on any credit amount, far narrower than 1 credit
   CREDIT_ROUNDING_EPSILON: 1e-6,
 
-  MAX_COORD_DISTANCE: 21, // Calibrated for Sol Sector map (<21 LY radius)
+  MAX_COORD_DISTANCE: 21, // Light years; just past the farthest star
 
-  MAX_TECH_LEVEL: 10.0, // Sol and core systems
-  MIN_TECH_LEVEL: 1.0, // Frontier systems at 21+ LY
+  MAX_TECH_LEVEL: 10.0, // At Sol
+  MIN_TECH_LEVEL: 1.0, // From MAX_COORD_DISTANCE out
 
   // Each region sells one good cheap and buys one dear (see REGION_TRADE)
   REGION_CHEAP_FACTOR: 0.85,
   REGION_DEAR_FACTOR: 1.15,
 
-  MARKET_CAPACITY: 200, // Units traded before extreme price impact
+  // Units sold that would bring a price to zero, but for LOCAL_MODIFIER_MIN
+  MARKET_CAPACITY: 200,
 
-  DAILY_RECOVERY_FACTOR: 0.95, // Market conditions decay 5% per day
+  // Share of a market's surplus or shortage left after a day
+  DAILY_RECOVERY_FACTOR: 0.95,
 
-  TEMPORAL_WAVE_PERIOD: 30, // Price oscillation cycle in days
-  TEMPORAL_AMPLITUDE: 0.15, // ±15% price variation (0.85 to 1.15 multiplier)
-  TEMPORAL_PHASE_OFFSET: 0.15, // System ID phase offset for temporal waves
+  TEMPORAL_WAVE_PERIOD: 30, // Days
+  TEMPORAL_AMPLITUDE: 0.15, // Share of the price, up or down
+  TEMPORAL_PHASE_OFFSET: 0.15, // Radians per system id, so systems drift apart
 
-  TECH_LEVEL_MIDPOINT: 5.0, // Neutral point where tech modifiers equal 1.0
-  TECH_MODIFIER_INTENSITY: 0.16, // Controls tech level price impact strength
+  TECH_LEVEL_MIDPOINT: 5.0, // Where the tech modifier is 1
+  TECH_MODIFIER_INTENSITY: 0.16,
 
-  LOCAL_MODIFIER_MIN: 0.25, // Prevents prices below 25% of baseline
-  LOCAL_MODIFIER_MAX: 2.0, // Prevents prices above 200% of baseline
+  LOCAL_MODIFIER_MIN: 0.25,
+  LOCAL_MODIFIER_MAX: 2.0,
 
-  MARKET_CONDITION_PRUNE_THRESHOLD: 1.0, // Remove insignificant market impacts
+  // Units; a smaller surplus or shortage is forgotten
+  MARKET_CONDITION_PRUNE_THRESHOLD: 1.0,
 
-  EVENT_PREMIUM: 1.1, // Multiplier above galaxy max normal price for event pricing
+  EVENT_PREMIUM: 1.1, // Times the galaxy's highest normal price
 
-  // Technology biases: negative = cheaper at low-tech, positive = cheaper at high-tech
-  // Creates intuitive trade routes (buy grain/ore at frontier, electronics/medicine at core)
+  // Negative is cheaper at low tech, positive cheaper at high tech, so grain
+  // and ore are bought at the frontier, and electronics and medicine at the
+  // core
   TECH_BIASES: {
-    grain: -0.6, // Agricultural product
-    ore: -0.8, // Raw material
-    tritium: -0.3, // Fuel
-    parts: 0.5, // Manufactured goods
-    medicine: 0.7, // Advanced medical supplies
-    electronics: 1.0, // High-tech goods
+    grain: -0.6,
+    ore: -0.8,
+    tritium: -0.3,
+    parts: 0.5,
+    medicine: 0.7,
+    electronics: 1.0,
   },
 };
 
@@ -161,23 +151,19 @@ export const DOCKING_CONFIG = {
 };
 
 /**
- * Restricted Goods Configuration
- *
- * Goods that are controlled in certain zones and core systems. They sell at
- * market price anywhere. Where restricted, customs inspections can fine the
- * player and confiscate them, and a fence pays a markup for them (see
- * BLACK_MARKET_CONFIG).
+ * Restricted goods still sell at market price anywhere. Where restricted,
+ * customs can fine the player and confiscate them, and a fence pays a markup
+ * for them (BLACK_MARKET_CONFIG).
  */
 export const RESTRICTED_GOODS_CONFIG = {
-  // Zone-based restrictions using existing commodities
   ZONE_RESTRICTIONS: {
-    safe: ['electronics'], // High-tech goods restricted in core systems (military tech concerns)
-    contested: ['medicine'], // Medical supplies restricted in contested zones (hoarding prevention)
-    dangerous: ['tritium'], // Fuel restricted in dangerous zones (pirate supply concerns)
+    safe: ['electronics'], // Military technology
+    contested: ['medicine'], // To prevent hoarding
+    dangerous: ['tritium'], // To starve pirates of fuel
   },
 
-  // Core systems (Sol, Alpha Centauri) have additional restrictions
-  CORE_SYSTEM_RESTRICTED: ['parts'], // Manufactured parts restricted to protect local industry
+  // On top of the zone's, to protect local industry
+  CORE_SYSTEM_RESTRICTED: ['parts'],
 };
 
 /**
@@ -187,9 +173,9 @@ export const RESTRICTED_GOODS_CONFIG = {
  * keeps customs and pirates away.
  */
 export const BLACK_MARKET_CONFIG = {
-  FENCE_MIN_MULTIPLIER: 1.2, // Markup just above neutral outlaw standing
-  FENCE_MAX_MULTIPLIER: 2.0, // Markup at +100 outlaw standing
-  FENCE_UNITS_PER_AUTHORITY_POINT: 5, // Units fenced per point of authority lost
+  FENCE_MIN_MULTIPLIER: 1.2, // Just above neutral outlaw standing; no fence deals below
+  FENCE_MAX_MULTIPLIER: 2.0, // At the highest outlaw standing
+  FENCE_UNITS_PER_AUTHORITY_POINT: 5, // Rounded up per sale
 };
 
 /**

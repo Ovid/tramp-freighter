@@ -33,7 +33,6 @@ describe('NPC dialogue greetings', () => {
     vi.restoreAllMocks();
   });
 
-  // Helper to create a loan context where the loan is overdue
   function makeLoanContext(loanDay, currentDay) {
     return {
       npcState: { loanAmount: 500, loanDay },
@@ -41,26 +40,20 @@ describe('NPC dialogue greetings', () => {
     };
   }
 
-  // Helper to create a context where the loan reminder triggers (<=5 days remaining)
   function makeLoanReminderContext() {
-    // LOAN_REPAYMENT_DEADLINE = 30, LOAN_REMINDER_DAYS = 5
-    // daysRemaining = 30 - (currentDay - loanDay) = 30 - 27 = 3
+    // Within LOAN_REMINDER_DAYS of the deadline
     return makeLoanContext(0, 27);
   }
 
-  // Helper for the deadline day; the day after, the game clears the loan
+  // On the deadline day itself; the day after, the game clears the loan
   function makeLoanDueTodayContext() {
     return makeLoanContext(0, NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE);
   }
 
-  // Helper to create a context where the loan is active but not urgent
   function makeLoanActiveContext() {
-    // daysRemaining = 30 - (currentDay - loanDay) = 30 - 5 = 25
     return makeLoanContext(0, 5);
   }
 
-  // The game defaults a loan only the day after its deadline, so on the
-  // deadline day itself every lender must say it is due, not overdue.
   describe('loan on its deadline day', () => {
     it.each([
       ['Kim', DR_SARAH_KIM_DIALOGUE],
@@ -749,8 +742,8 @@ describe('NPC dialogue greetings', () => {
       expect(result.text).not.toContain('honest look');
     });
 
-    // Rep below Warm doesn't mean a stranger: a captain who has talked
-    // with Vasquez before (each rep change counts an interaction) is known
+    // Rep below Warm doesn't mean a stranger: a captain who has talked with
+    // Vasquez before is known
     it('greets a returning captain without the introduction or first impression', () => {
       const npc = gsm.npcManager.ensureNPCState('vasquez_epsilon');
       npc.rep = 0;

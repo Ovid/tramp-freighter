@@ -49,8 +49,10 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-// The docked screen covers the window, star map included. A jump is planned on the map, so the player can look at it without
-// undocking; "looking at the map" is interface state and ends with the dock.
+// The docked screen covers the window, star map included. A jump is planned on
+// the map, so the player can look at it without undocking; "looking at the
+// map" is interface state and ends with the dock.
+
 // Not role queries: each one computes styles across the whole App, which took
 // nearly all of these tests' time
 const BUTTON = { selector: 'button' };

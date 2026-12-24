@@ -7,14 +7,10 @@ import { FUEL_PRICING_CONFIG } from '@game/constants/economy.js';
 import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 
 /**
- * Calculate distance from Sol to a star system
- * Uses the standard Euclidean distance formula with coordinate scaling
- *
- * Coordinates are stored in map units. Multiply by LY_PER_UNIT to get light-years.
- * This is a fundamental game mechanic used for fuel pricing, navigation, and future features.
+ * Straight-line distance from Sol, which is the map's origin, in light-years.
  *
  * @param {{x: number, y: number, z: number}} system - Star map coordinates
- * @returns {number} Distance in light years
+ * @returns {number}
  */
 export function calculateDistanceFromSol(system) {
   return calculateDistanceBetween(system, { x: 0, y: 0, z: 0 });
@@ -35,7 +31,8 @@ export function calculateDistanceBetween(a, b) {
 
 /**
  * Station fuel price per unit of fuel: core systems are cheapest, and
- * fuel gets dearer the further a system is from Sol.
+ * fuel gets dearer the further a system is from Sol. A system missing from
+ * `starData` gets the inner-system price.
  *
  * @param {number} systemId
  * @param {import('@game/state/game-state').StarSystem[]} starData
@@ -67,11 +64,11 @@ export function getFuelPricePerUnit(systemId, starData) {
 }
 
 /**
- * Fuel for a jump of `distanceLY` before engine wear, quirks and upgrades.
- * NavigationSystem and the mission board both price fuel from this.
+ * Units of fuel for a jump of `distanceLY` light-years, before engine wear,
+ * quirks, and upgrades.
  *
- * @param {number} distanceLY - Distance in light years
- * @returns {number} Fuel units
+ * @param {number} distanceLY
+ * @returns {number}
  */
 export function calculateBaseFuelCost(distanceLY) {
   return (
@@ -81,12 +78,10 @@ export function calculateBaseFuelCost(distanceLY) {
 }
 
 /**
- * Calculate base jump time from distance in light-years.
- * Single source of truth for the jump-time formula used by NavigationSystem,
- * wormhole-graph, and mission-generator.
+ * Whole days a jump of `distanceLY` light-years takes, at least MIN_JUMP_DAYS.
  *
- * @param {number} distanceLY - Distance in light years
- * @returns {number} Jump time in days (integer, minimum 1)
+ * @param {number} distanceLY
+ * @returns {number}
  */
 export function calculateBaseJumpTime(distanceLY) {
   return Math.max(

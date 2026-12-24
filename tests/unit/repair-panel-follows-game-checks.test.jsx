@@ -5,7 +5,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // The panel holds no repair rule of its own, so its buttons follow whatever
-// the game's checks answer, even an answer the panel could not predict.
+// the game's checks answer.
 describe('RepairPanel follows the game checks', () => {
   afterEach(() => {
     cleanup();

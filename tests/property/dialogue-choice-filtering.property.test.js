@@ -1,6 +1,4 @@
 /**
- * Property-based tests for dialogue choice filtering
- *
  * Feature: npc-foundation, Property 10: Dialogue Choice Filtering
  * Validates: Requirements 9.1, 9.2, 10.6
  */
@@ -19,32 +17,25 @@ describe('Dialogue Choice Filtering Properties', () => {
   it('should show only choices whose condition functions return true for the given reputation', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree || !dialogueTree.greeting) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Build context the same way showDialogue does
         const context = buildDialogueContext(game, npcId);
 
-        // Show dialogue and get filtered choices
         const dialogueResult = showDialogue(npcId, 'greeting', game);
         const availableChoices = dialogueResult.choices;
 
-        // Check each choice in the original dialogue node
         const originalChoices = dialogueTree.greeting.choices;
         for (let i = 0; i < originalChoices.length; i++) {
           const originalChoice = originalChoices[i];
@@ -53,18 +44,16 @@ describe('Dialogue Choice Filtering Properties', () => {
           );
 
           if (originalChoice.condition) {
-            // Choice has condition function - check if visibility matches condition result
             let conditionResult;
             try {
               conditionResult = originalChoice.condition(reputation, context);
             } catch {
-              // If condition throws, choice should be hidden
+              // showDialogue hides a choice whose condition throws
               conditionResult = false;
             }
 
             expect(isAvailable).toBe(conditionResult);
           } else {
-            // Choice has no condition - should always be available
             expect(isAvailable).toBe(true);
           }
         }
@@ -76,16 +65,13 @@ describe('Dialogue Choice Filtering Properties', () => {
   it('should hide choices when condition functions throw exceptions', () => {
     const game = createRealGame();
 
-    // Mock console.error to capture expected error messages
     const consoleErrorSpy = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
 
-    // Create a mock dialogue tree with a choice that has a throwing condition
     const mockNPCId = 'chen_barnards';
     const originalTree = ALL_DIALOGUE_TREES[mockNPCId];
 
-    // Temporarily modify the dialogue tree to include a throwing condition
     const originalGreeting = originalTree.greeting;
     const modifiedGreeting = {
       ...originalGreeting,
@@ -101,21 +87,17 @@ describe('Dialogue Choice Filtering Properties', () => {
       ],
     };
 
-    // Temporarily replace the greeting node
     originalTree.greeting = modifiedGreeting;
 
     try {
       fc.assert(
         fc.property(fc.integer({ min: -100, max: 100 }), (reputation) => {
-          // Set up NPC state with specific reputation
           const npcState = game.npcManager.ensureNPCState(mockNPCId);
           npcState.rep = reputation;
 
-          // Show dialogue and get filtered choices
           const dialogueResult = showDialogue(mockNPCId, 'greeting', game);
           const availableChoices = dialogueResult.choices;
 
-          // The choice with throwing condition should not be in available choices
           const throwingChoiceIndex = modifiedGreeting.choices.length - 1;
           const throwingChoiceAvailable = availableChoices.some(
             (choice) => choice.index === throwingChoiceIndex
@@ -126,13 +108,11 @@ describe('Dialogue Choice Filtering Properties', () => {
         { numRuns: 100 }
       );
 
-      // Verify that errors were logged as expected
       expect(consoleErrorSpy).toHaveBeenCalled();
       expect(consoleErrorSpy.mock.calls[0][0]).toContain(
         'Error in condition function'
       );
     } finally {
-      // Restore original greeting node and console.error
       originalTree.greeting = originalGreeting;
       consoleErrorSpy.mockRestore();
     }
@@ -141,35 +121,28 @@ describe('Dialogue Choice Filtering Properties', () => {
   it('should include all choices without condition functions in available choices', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for reputation values
     const arbReputation = fc.integer({ min: -100, max: 100 });
 
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        // Set up NPC state with specific reputation
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree || !dialogueTree.greeting) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Show dialogue and get filtered choices
         const dialogueResult = showDialogue(npcId, 'greeting', game);
         const availableChoices = dialogueResult.choices;
 
-        // Check that all choices without conditions are available
         const originalChoices = dialogueTree.greeting.choices;
         for (let i = 0; i < originalChoices.length; i++) {
           const originalChoice = originalChoices[i];
 
           if (!originalChoice.condition) {
-            // Choice has no condition - should be available
             const isAvailable = availableChoices.some(
               (choice) => choice.index === i
             );

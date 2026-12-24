@@ -5,14 +5,11 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Feature: react-migration, Property 14: Actions trigger events
  * Validates: Requirements 16.4
- *
- * For any game action completing, the appropriate GameCoordinator events
- * should be fired.
  */
 describe('Property: Actions trigger events', () => {
   /**
-   * Refuels `amount` from half a tank with credits to spare, and reports
-   * whether `eventName` fired. Null when the refuel was refused.
+   * Whether `eventName` fired when refuelling `amount` from half a tank with
+   * credits to spare, or null when the refuel was refused.
    */
   function refuelFires(eventName, amount) {
     const game = createRealGame();

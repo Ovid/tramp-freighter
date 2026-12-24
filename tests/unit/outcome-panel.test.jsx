@@ -145,7 +145,7 @@ describe('OutcomePanel', () => {
   it('should display reputation changes', () => {
     renderWithContext();
     expect(screen.getByText('Faction Standing')).toBeInTheDocument();
-    expect(screen.getAllByText('Outlaws:')).toHaveLength(2); // One in changes, one in current standings
+    expect(screen.getAllByText('Outlaws:')).toHaveLength(2);
     expect(screen.getByText('+5')).toBeInTheDocument();
   });
 
@@ -203,7 +203,6 @@ describe('OutcomePanel', () => {
 
   it('should handle empty outcome gracefully', () => {
     renderWithContext({ outcome: null });
-    // Component should not render anything when outcome is null
     expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
   });
 

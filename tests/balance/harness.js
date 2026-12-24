@@ -36,7 +36,7 @@ const SAMPLE_DAYS = [60, 150, 300];
 
 /**
  * @param {Game} game
- * @returns {number|null} The cheapest neighbour the ship can reach now
+ * @returns {number|null} The cheapest neighbour in reach, null when none is
  */
 function cheapestJump(game) {
   const reachable = game

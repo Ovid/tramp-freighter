@@ -53,7 +53,6 @@ export function hiddenCargoDiscoveryChance(
 /**
  * The standing a Cooperate inspection changes, before the bounds: goodwill
  * for cooperating, plus each penalty for what customs found, added together.
- * The resolver applies it and the Inspection panel previews it.
  *
  * @param {{cooperated: boolean, restrictedFound: boolean, hiddenFound: boolean}} found
  * @returns {{authorities: number, outlaws: number}}
@@ -86,12 +85,13 @@ export function bribeFailureCredits() {
 }
 
 /**
- * Determine inspection severity based on game state.
+ * 'thorough' when restricted goods and hidden cargo are both aboard, or when
+ * Authority standing is below AUTHORITY_REP_THOROUGH; otherwise 'routine'.
  *
  * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: import('@game/state/game-state').Factions}}} gameState
- * @param {DangerZone} zone - Zone of the system being inspected
- * @param {number} systemId - System being inspected
- * @returns {string} 'thorough' | 'routine'
+ * @param {DangerZone} zone
+ * @param {number} systemId
+ * @returns {string}
  */
 export function determineInspectionSeverity(gameState, zone, systemId) {
   const hasRestrictedGoods = gameState.ship.cargo.some((stack) =>

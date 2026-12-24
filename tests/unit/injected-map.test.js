@@ -17,8 +17,6 @@ import {
 /**
  * A game reads lanes only from the map it was built with, never from the
  * built-in one.
- *
- * Feature: navigation
  */
 
 // Every system the test map links to Sol: 0-1, 0-4, 0-7, 1-13, 4-5

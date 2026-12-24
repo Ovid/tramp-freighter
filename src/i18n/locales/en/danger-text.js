@@ -12,5 +12,4 @@ export default {
   'danger.text.tier.authority.neutral': 'Neutral',
   'danger.text.tier.authority.cold': 'Suspicious',
   'danger.text.tier.authority.hostile': 'Wanted',
-  // The leading space is part of the note: callers append it to a line.
 };

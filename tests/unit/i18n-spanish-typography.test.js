@@ -5,7 +5,8 @@ import ES from '@i18n/locales/es/index.js';
 import { shownTexts } from '../message-texts.js';
 
 /**
- * Spanish typography in every Spanish message: opening ¿ and ¡, “quotes” with
+ * Spanish typography in every Spanish message: opening question and
+ * exclamation marks, curly quotes with
  * the full stop after them, typographic apostrophes and ellipses, a decimal
  * comma, and a no-break space before %. Checked on the message's literal
  * text, so ICU syntax such as {d, number, ::.0} is not mistaken for text.
@@ -64,7 +65,7 @@ describe('Spanish typography', () => {
   });
 
   // {tip} and {line} are whole sentences, so their full stop would land inside
-  // the quotes, where the check above sees only a placeholder
+  // the quotes, where typographyProblems sees only a placeholder
   it('never quotes a whole inserted sentence', () => {
     const quoted = Object.keys(ES).filter((key) =>
       /“\{(?:tip|line)\}”/u.test(ES[key])

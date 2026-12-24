@@ -7,11 +7,7 @@ import { useLocale, useT } from '@hooks/useLocale.js';
 
 import styles from './BootFailure.module.css';
 
-/**
- * What the player sees when initialization fails
- *
- * @param {{error: unknown}} props
- */
+/** @param {{error: unknown}} props */
 export function BootFailure({ error }) {
   const t = useT();
   // App sets the page's lang, and it never mounts on this path

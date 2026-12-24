@@ -7,7 +7,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // Responding costs days, and a delay lowers every passenger's satisfaction
-// and so their fare; the preview listed only the days.
+// and so their fare, which the preview must show beside the days.
 describe('DistressCallPanel delay previews', () => {
   afterEach(() => {
     cleanup();

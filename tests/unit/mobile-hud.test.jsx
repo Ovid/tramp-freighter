@@ -82,7 +82,6 @@ describe('MobileHUD', () => {
       </MobileProvider>
     );
 
-    // Click the HUD bar — should NOT expand when panelActive is true
     fireEvent.click(screen.getByRole('button', { name: /expand hud/i }));
     expect(screen.queryByText('Debt:')).toBeNull();
   });

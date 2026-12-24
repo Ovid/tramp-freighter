@@ -9,17 +9,15 @@ describe('Mission Flow Integration', () => {
   });
 
   it('should complete full mission lifecycle: board → accept → travel → complete', () => {
-    // 1. Generate mission board at Sol
     const board = manager.refreshMissionBoard();
     expect(board.length).toBeGreaterThan(0);
 
-    // 2. Accept first non-passenger mission (passenger missions use satisfaction-based payment)
+    // Passenger missions pay by satisfaction, so their reward isn't fixed
     const mission = board.find((m) => m.type !== 'passenger') || board[0];
     const acceptResult = acceptJob(manager, mission);
     expect(acceptResult.success).toBe(true);
     expect(manager.getActiveMissions()).toHaveLength(1);
 
-    // 3. Move to destination and ensure cargo
     const activeMission = manager.getActiveMissions()[0];
     manager.updateLocation(activeMission.requirements.destination);
 
@@ -38,12 +36,11 @@ describe('Mission Flow Integration', () => {
       });
     }
 
-    // 4. Complete mission
     const creditsBefore = state.player.credits;
     const completeResult = manager.completeMission(activeMission.id);
     expect(completeResult.success).toBe(true);
 
-    // 5. Verify rewards applied (minus Cole's withholding)
+    // Cole withholds part of the pay
     const net = activeMission.rewards.credits - completeResult.withheld;
     expect(state.player.credits).toBe(creditsBefore + net);
     expect(manager.getActiveMissions()).toHaveLength(0);

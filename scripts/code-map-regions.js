@@ -18,7 +18,6 @@ export const REGION_PREFIXES = [
   ['src/i18n/', 'language'],
   ['src/sound/', 'language'],
 
-  // Encounters
   ['src/features/danger/', 'encounters'],
   ['src/game/constants/danger.js', 'encounters'],
   ['src/game/data/danger-events.js', 'encounters'],
@@ -37,7 +36,6 @@ export const REGION_PREFIXES = [
   ['src/hooks/useDangerZone.js', 'encounters'],
   ['src/hooks/useEncounterOrchestration.js', 'encounters'],
 
-  // People and stories
   ['src/features/dialogue/', 'people'],
   ['src/features/endgame/', 'people'],
   ['src/features/missions/', 'people'],
@@ -66,7 +64,6 @@ export const REGION_PREFIXES = [
   ['src/game/utils/standing.js', 'people'],
   ['src/hooks/useDialogue.js', 'people'],
 
-  // Starmap and travel
   ['src/context/StarmapContext.jsx', 'travel'],
   ['src/features/navigation/', 'travel'],
   ['src/game/constants/navigation.js', 'travel'],
@@ -84,7 +81,6 @@ export const REGION_PREFIXES = [
   ['src/hooks/useJumpValidation.js', 'travel'],
   ['src/hooks/useStarData.js', 'travel'],
 
-  // Trade and ship
   ['src/features/cargo', 'trade'],
   ['src/features/finance/', 'trade'],
   ['src/features/info-broker/', 'trade'],
@@ -114,7 +110,6 @@ export const REGION_PREFIXES = [
   ['src/game/utils/restricted-goods.js', 'trade'],
   ['src/game/utils/ship-', 'trade'],
 
-  // Language and sound
   ['src/components/LanguageSelect.jsx', 'language'],
   ['src/components/message-text.js', 'language'],
   ['src/features/sound/', 'language'],
@@ -122,7 +117,6 @@ export const REGION_PREFIXES = [
   ['src/hooks/useGameSound.js', 'language'],
   ['src/hooks/useLocale.js', 'language'],
 
-  // Game state and saves
   ['src/game/save-format.js', 'state'],
   ['src/game/state/', 'state'],
   ['src/persistence-lifecycle.js', 'state'],

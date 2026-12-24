@@ -157,7 +157,6 @@
   border-top: 1px solid rgba(var(--chrome-rgb), 0.3);
 }
 
-/* Info Broker Tabs */
 .info-broker-tabs {
   display: flex;
   gap: 10px;
@@ -191,8 +190,6 @@
   border-bottom-color: var(--border-emphasis);
   background-color: rgba(var(--chrome-rgb), 0.1);
 }
-
-/* Market Data Display */
 
 .market-data-list {
   display: flex;

@@ -35,29 +35,12 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  */
 
 /**
- * Custom hook for subscribing to GameCoordinator events.
- *
- * This hook implements the Bridge Pattern by connecting React's declarative
- * component model to the imperative GameCoordinator event system.
- *
- * The hook:
- * 1. Starts from a read-only top-level copy of the event's state value
- * 2. Subscribes on mount, then re-reads in case the value changed in between
- * 3. Replaces its value with each event's payload, which re-renders
- * 4. Automatically unsubscribes on unmount
- *
- * React Migration Spec: Requirements 5.2, 5.3, 5.4, 34.1, 34.2, 34.3, 34.4, 34.5
+ * The event's current value, read-only (see EventValue). Re-renders the caller
+ * on each emit. Inside a game, use useInGameEvent for a mapped event.
  *
  * @template {string} K
- * @param {K} eventName - Event name from GameCoordinator.subscribers
- * @returns {EventValue<K>} Current state value from the event
- *
- * @example
- * function ResourceBar() {
- *   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
- *   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
- *   return <div>Credits: {credits}, Fuel: {fuel}</div>;
- * }
+ * @param {K} eventName
+ * @returns {EventValue<K>}
  */
 export function useGameEvent(eventName) {
   const game = useGame();
@@ -65,8 +48,8 @@ export function useGameEvent(eventName) {
     () => createEventStore(game, eventName),
     [game, eventName]
   );
-  // tsc cannot check a value against a conditional type, so the per-event
-  // types above are asserted here, not inferred
+  // tsc cannot check a value against a conditional type, so EventValue is
+  // asserted, not inferred
   return /** @type {EventValue<K>} */ (
     /** @type {unknown} */ (
       useSyncExternalStore(store.subscribe, store.getSnapshot)
@@ -80,7 +63,7 @@ export function useGameEvent(eventName) {
  *
  * @template {keyof typeof EVENT_STATE_MAP} K
  * @param {K} eventName - An event with an EVENT_STATE_MAP entry
- * @returns {MappedEventValue<K>} Current state value from the event
+ * @returns {MappedEventValue<K>}
  * @throws {Error} If no game is loaded, since rendering then is a sequencing bug
  */
 export function useInGameEvent(eventName) {
@@ -139,16 +122,16 @@ function createVersionStore(game, eventNames) {
 }
 
 /**
- * One event's value as an external store for useSyncExternalStore.
+ * One event's value as a store for useSyncExternalStore: a copy of state until
+ * the first event, then each event's payload.
  *
- * The value starts as a copy of state. Events replace it with their payload.
  * Subscribing re-reads state, because an event emitted between render and
- * subscription is gone. That re-read uses a shallow comparison so an
- * unchanged value causes no re-render, which means a change made only below
- * the top level is not caught there.
+ * subscription is gone. The re-read compares shallowly so an unchanged value
+ * causes no re-render, which means it misses a change made only deeper than
+ * the top level.
  *
  * @param {GameCoordinator} game
- * @param {string} eventName - Event name
+ * @param {string} eventName
  * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): unknown}}
  */
 function createEventStore(game, eventName) {
@@ -176,13 +159,13 @@ function createEventStore(game, eventName) {
 }
 
 /**
- * Read an event's current value as a read-only top-level copy. The copy
- * never changes under a render, and the read-only view makes a write throw,
- * as it does on every emitted payload.
+ * An event's current value as a read-only top-level copy. The copy never
+ * changes under a render, and a write to it throws, as it does on every
+ * emitted payload.
  *
  * @param {GameCoordinator} game
- * @param {string} eventName - Event name
- * @returns {unknown} Copied value, or the value itself for primitives and null
+ * @param {string} eventName
+ * @returns {unknown}
  */
 function readCurrent(game, eventName) {
   const value = extractStateForEvent(eventName, game.getState());
@@ -196,7 +179,7 @@ function readCurrent(game, eventName) {
 /**
  * @param {unknown} a
  * @param {unknown} b
- * @returns {boolean} True if a and b are identical or hold identical top-level entries
+ * @returns {boolean}
  */
 function shallowEqual(a, b) {
   if (Object.is(a, b)) return true;
@@ -217,18 +200,13 @@ function shallowEqual(a, b) {
 }
 
 /**
- * Extract state value for a specific event from full game state.
+ * The part of `state` the event stands for, or null before a game is loaded
+ * and for a direct-data event.
  *
- * Maps event names to their corresponding state extraction logic.
- * This ensures components receive the correct data structure for each event.
- *
- * Returns null if state is not yet initialized (e.g., during title screen).
- * Once game is initialized, fails loudly if state is incomplete to expose bugs.
- *
- * @param {string} eventName - Event name
- * @param {GameState|null} state - Full game state
- * @returns {unknown} Extracted state value for the event, or null if not initialized
- * @throws {Error} If state is initialized but missing required properties
+ * @param {string} eventName
+ * @param {GameState|null} state
+ * @returns {unknown}
+ * @throws {Error} If a loaded state lacks one of its sections
  * @private
  */
 function extractStateForEvent(eventName, state) {
@@ -242,5 +220,5 @@ function extractStateForEvent(eventName, state) {
 
   const extractor = EXTRACTOR_BY_EVENT[eventName];
   if (extractor) return extractor(state);
-  return null; // Direct-data events (encounter, narrative, etc.)
+  return null;
 }

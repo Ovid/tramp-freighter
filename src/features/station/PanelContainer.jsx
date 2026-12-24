@@ -17,18 +17,13 @@ import { TradePanel } from '@features/trade/TradePanel';
 import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
 
 /**
- * Panel container component.
- *
- * Conditionally renders the active panel based on the activePanel prop.
- * Handles panel closing and provides a consistent container for all panels.
- *
- * React Migration Spec: Requirements 9.4
- * NPC Foundation Spec: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
+ * Throws if the dialogue panel is opened with no `npcId`. An unknown
+ * `activePanel` shows nothing.
  *
  * @param {Object} props
- * @param {string} props.activePanel - Name of the currently active panel
- * @param {string|null} [props.npcId] - NPC ID for dialogue panel (optional)
- * @param {() => void} props.onClose - Callback to close just this panel
+ * @param {string} props.activePanel
+ * @param {string|null} [props.npcId]
+ * @param {() => void} props.onClose
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));

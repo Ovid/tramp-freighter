@@ -1,11 +1,7 @@
 /**
- * @fileoverview Zara Osman Dialogue Tree
- *
- * A sharp trader with connections across the sector who is competitive but fair.
- * Uses casual speech with slang vocabulary and trading jargon quirks.
- * Provides market-focused tips and trading expertise based on relationship tier.
- *
- * @module dialogue/zara-osman
+ * @fileoverview The dialogue tree of Zara Osman, trader at Luyten's Star: sharp,
+ * well connected, and competitive but fair. Casual speech, slang, and trading
+ * jargon.
  */
 
 import {
@@ -32,23 +28,6 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.osman_luyten.retrieve_cargo.decline',
 });
 
-/**
- * Zara Osman Dialogue Tree - Trader at Luyten's Star
- *
- * A sharp trader with connections across the sector who is competitive but fair.
- * Uses casual speech with slang vocabulary and trading jargon quirks.
- * Provides market-focused tips and trading expertise based on relationship tier.
- *
- * Personality: Moderate trust (0.5), moderate-high greed (0.6), moderate loyalty (0.6), moderate morality (0.5)
- * Speech: Casual greeting style, slang vocabulary, trading jargon quirk
- *
- * Dialogue Flow:
- * - greeting → trading_business → (market_knowledge | competition_talk) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const ZARA_OSMAN_DIALOGUE = {
   greeting: {
@@ -63,11 +42,9 @@ export const ZARA_OSMAN_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText = t('dialogue.osman_luyten.greeting.warm');
       } else {
-        // Neutral, Cold, or Hostile
         baseText = t('dialogue.osman_luyten.greeting.neutral');
       }
 
-      // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -97,7 +74,6 @@ export const ZARA_OSMAN_DIALOGUE = {
         textKey: 'dialogue.osman_luyten.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -106,7 +82,6 @@ export const ZARA_OSMAN_DIALOGUE = {
         textKey: 'dialogue.osman_luyten.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -116,7 +91,6 @@ export const ZARA_OSMAN_DIALOGUE = {
         textKey: 'dialogue.osman_luyten.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },

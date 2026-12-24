@@ -2,11 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Verifies that refreshMissionBoard emits a new object reference
- * so React's useState detects the change and triggers a re-render.
- *
- * When the same object reference is emitted, React skips the re-render
- * because Object.is(oldState, newState) returns true.
+ * React skips the re-render when an event carries the same object reference,
+ * so each refresh must emit a new one.
  */
 describe('Mission board refresh event emission', () => {
   let gsm;

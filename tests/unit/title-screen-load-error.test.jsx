@@ -9,11 +9,8 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * When the boot-time load rejected the save, the title screen says so
- * instead of offering a Continue that would drop the player into a fresh
- * game and later overwrite the save.
- *
- * Feature: save-load, load failure reporting
+ * When the boot-time load rejected the save, a Continue button would drop the
+ * player into a fresh game and later overwrite the save.
  */
 describe('TitleScreen with an unreadable save', () => {
   let store;

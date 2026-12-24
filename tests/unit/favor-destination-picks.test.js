@@ -8,8 +8,6 @@ import { createRealGame } from '../test-utils.js';
  * Pins which systems Cole's favors pick on the game's map, in order. The pick
  * indexes the candidate list, so a change to where the map comes from or to
  * the order systems are listed would quietly move every seeded favor.
- *
- * Feature: cole-debt
  */
 
 // [system, day, destination] for seed 'favor-golden'

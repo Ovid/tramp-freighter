@@ -13,18 +13,9 @@ import { useStarData } from '@hooks/useStarData';
 import styles from './QuickAccessButtons.module.css';
 
 /**
- * QuickAccessButtons component displays quick access buttons for common actions.
- *
- * Uses the Bridge Pattern to subscribe to GameCoordinator events:
- * - locationChanged: Updates button state when player location changes
- *
- * Dock is disabled while the game reports a jump in progress.
- *
- * React Migration Spec: Requirements 46.1, 46.2, 46.3, 46.4, 46.5
- *
  * @param {Object} props
- * @param {() => void} props.onDock - Callback to trigger docking at a station
- * @param {() => void} props.onSystemInfo - Callback to open system info panel
+ * @param {() => void} props.onDock
+ * @param {() => void} props.onSystemInfo
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const t = useT();
@@ -37,7 +28,6 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   useGameEvents(JUMPING_EVENTS);
   const isAnimationRunning = game.isJumping();
 
-  // Get current system data
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
   if (!currentSystem) {
@@ -46,14 +36,13 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
     );
   }
 
-  // Determine if docking is available (system has a station)
   const canDock = currentSystem.st > 0 && !encounterOpen;
 
   /** @param {import('react').MouseEvent} event */
   const handleSystemInfo = (event) => {
     // A double-click's second click would close the panel the first one opened
     if (event.detail > 1) return;
-    // Accessible even during animations, but not over an encounter
+    // Unlike docking, reading about the system is allowed during a jump
     if (encounterOpen) return;
     if (onSystemInfo) {
       onSystemInfo();
@@ -65,7 +54,6 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
     // A double-click's second click would land on what the first one opened,
     // and undock
     if (event.detail > 1) return;
-    // Don't execute if animation is running
     if (isAnimationRunning) return;
 
     if (canDock && onDock) {

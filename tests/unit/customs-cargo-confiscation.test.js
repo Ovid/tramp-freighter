@@ -7,8 +7,7 @@ describe('removeRestrictedCargo', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     gsm = createTestGame();
-    // Default system is Sol (ID 0): 'safe' zone → restricts 'electronics'
-    // Core system restrictions → restricts 'parts'
+    // At Sol, the safe zone restricts electronics and core systems restrict parts
   });
 
   afterEach(() => {

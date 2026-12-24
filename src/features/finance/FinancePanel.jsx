@@ -35,14 +35,8 @@ const HEAT_TIER_KEYS = {
 };
 
 /**
- * FinancePanel - React component for Cole's credit line
- *
- * Displays current debt overview, allows voluntary payments,
- * and provides emergency borrowing. Uses the Bridge Pattern to
- * subscribe to debt, credit, finance, and time changes.
- *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function FinancePanel({ onClose }) {
   const t = useT();

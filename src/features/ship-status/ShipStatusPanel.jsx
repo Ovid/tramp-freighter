@@ -27,36 +27,24 @@ const renderEffects = (effects) =>
   ));
 
 /**
- * ShipStatusPanel - React component for displaying ship status
- *
- * Displays ship name, condition (hull, engine, life support), upgrades, and quirks.
- * Provides a comprehensive view of the ship's current state and personality.
- *
- * Architecture: react-migration
- * Validates: Requirements 8.7
- *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function ShipStatusPanel({ onClose }) {
   const t = useT();
-  // Access GameCoordinator
   const game = useGame();
 
-  // Subscribe to game events
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
 
   /**
-   * Render a single condition bar
-   *
-   * @param {string} label - Condition label (Hull, Engine, Life Support)
-   * @param {number} value - Condition value (0-100)
+   * @param {string} label
+   * @param {number} value - 0 to 100
    * @param {string | undefined} fillClass - A CSS Module class, which the
    *   module types as possibly missing
-   * @returns {JSX.Element} Condition bar element
+   * @returns {JSX.Element}
    */
   const renderConditionBar = (label, value, fillClass) => {
     return (
@@ -77,10 +65,8 @@ export function ShipStatusPanel({ onClose }) {
   };
 
   /**
-   * Render a single quirk item
-   *
-   * @param {string} quirkId - Quirk identifier
-   * @returns {JSX.Element|null} Quirk item element
+   * @param {string} quirkId
+   * @returns {JSX.Element|null}
    */
   const renderQuirk = (quirkId) => {
     const quirk = game.getQuirkDefinition(quirkId);
@@ -107,10 +93,8 @@ export function ShipStatusPanel({ onClose }) {
   };
 
   /**
-   * Render a single upgrade item
-   *
-   * @param {string} upgradeId - Upgrade identifier
-   * @returns {JSX.Element|null} Upgrade item element
+   * @param {string} upgradeId
+   * @returns {JSX.Element|null}
    */
   const renderUpgrade = (upgradeId) => {
     const upgrade = game.getUpgradeDefinition(upgradeId);
@@ -157,7 +141,6 @@ export function ShipStatusPanel({ onClose }) {
         {t('shipStatus.panel.title', { shipName })}
       </h2>
 
-      {/* Ship Condition Section */}
       <div className={styles.shipStatusSection}>
         <h3>{t('shipStatus.panel.condition')}</h3>
         <div className={styles.shipStatusConditions}>
@@ -179,7 +162,6 @@ export function ShipStatusPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Upgrades Section */}
       <div className={styles.shipStatusSection}>
         <h3>{t('shipStatus.panel.upgrades')}</h3>
         <div className={styles.shipQuirksList}>
@@ -193,7 +175,6 @@ export function ShipStatusPanel({ onClose }) {
         </div>
       </div>
 
-      {/* Quirks Section */}
       <div className={styles.shipStatusSection}>
         <h3>{t('shipStatus.panel.quirks')}</h3>
         <div className={styles.shipQuirksList}>

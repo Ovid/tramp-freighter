@@ -38,10 +38,10 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what the intelligence costs, checks and listing read:
- * price knowledge, credits, location, active events, the NPC records behind
- * the intel discount, and the quirks and upgrades that reveal events. A new read there needs its event here, or the
- * broker's offers go stale.
+ * Events that change what the intelligence costs, checks, and listing read. A
+ * new read there needs its event here, or the broker's offers go stale. The NPC
+ * records are behind the intel discount, and the quirks and upgrades reveal
+ * events.
  */
 export const INFO_BROKER_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED,
@@ -54,17 +54,7 @@ export const INFO_BROKER_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.UPGRADES_CHANGED,
 ]);
 
-/**
- * Information Broker Manager - Handles intelligence trading system
- *
- * Responsibilities:
- * - Manage intelligence cost calculations
- * - Handle intelligence purchases
- * - Generate market rumors
- * - List available intelligence for connected systems
- *
- * @extends {BaseManager<InfoBrokerCapabilities>}
- */
+/** @extends {BaseManager<InfoBrokerCapabilities>} */
 export class InfoBrokerManager extends BaseManager {
   /** @param {InfoBrokerCapabilities} capabilities */
   constructor(capabilities) {
@@ -73,20 +63,20 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Discount from the best intel NPC here. Looked up rather than taken from
-   * the caller, so no caller can name its own price.
+   * Returns the best intel discount an NPC here gives, from 0 to 1. Looked up
+   * rather than taken from the caller, so no caller can name its own price.
    *
-   * @returns {number} Fraction (0-1)
+   * @returns {number}
    */
   #discount() {
     return this.capabilities.getBestServiceDiscount('intel').discount;
   }
 
   /**
-   * Get intelligence cost for a system
+   * Returns the cost in credits after any NPC discount.
    *
-   * @param {number} systemId - Target system ID
-   * @returns {number} Cost in credits
+   * @param {number} systemId
+   * @returns {number}
    */
   getIntelligenceCost(systemId) {
     const priceKnowledge = this.capabilities.getPriceKnowledge();
@@ -98,10 +88,10 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Returns whether the player can buy intelligence for `systemId`. Refused for a system not on the star map, or whose prices
-   * are already current.
+   * Returns whether the player can buy intelligence for `systemId`. Refused for
+   * a system not on the star map, or whose prices are already current.
    *
-   * @param {number} systemId - Target system ID
+   * @param {number} systemId
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateIntelligencePurchase(systemId) {
@@ -121,9 +111,9 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Purchase market intelligence for a system
+   * Charges for intelligence on `systemId` and records its prices as known.
    *
-   * @param {number} systemId - Target system ID
+   * @param {number} systemId
    * @returns {{ success: boolean, reason: string|null }}
    */
   purchaseIntelligence(systemId) {
@@ -152,9 +142,9 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Returns the rumor price after any NPC discount, rounded up.
+   * Returns the rumor price in credits after any NPC discount, rounded up.
    *
-   * @returns {number} Cost in credits
+   * @returns {number}
    */
   getRumorCost() {
     return ceilCredits(
@@ -191,7 +181,7 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Generate a market rumor
+   * Returns a new rumor and counts it as purchased, without charging for it.
    *
    * @returns {import('@game/state/game-state').Rumor}
    */
@@ -211,10 +201,9 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Get list of systems connected to current system with intelligence costs
-   *
-   * When Advanced Sensor Array upgrade is installed, includes active economic
-   * events for connected systems.
+   * Returns the systems connected to this one, each with its cost before any
+   * NPC discount. Their active economic events are included only when the ship
+   * has an effect that reveals them.
    *
    * @returns {import('@game/state/game-state').IntelligenceListing[]}
    */

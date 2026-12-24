@@ -97,7 +97,7 @@
   opacity: 0.85;
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .cargo-stack {
     flex-direction: column;

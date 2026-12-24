@@ -7,8 +7,8 @@ const WHISPER = 'whisper_sirius';
 const WEI_CHEN = 'chen_barnards';
 
 /**
- * Walks a conversation by choosing, at each step, the choice that leads to the
- * named node; returns the text of the last node reached.
+ * Returns the text of the last node reached by starting a conversation and
+ * choosing, at each step, the choice that leads to the next node in `path`.
  */
 function walk(game, npcId, path) {
   let display = game.startDialogue(npcId);

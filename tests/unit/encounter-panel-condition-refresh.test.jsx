@@ -12,8 +12,6 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Encounter panels show the ship's current condition, so a condition change
  * while a panel is open must reach it.
- *
- * Feature: danger-system, encounter panel condition display
  */
 
 const HULL = 37;

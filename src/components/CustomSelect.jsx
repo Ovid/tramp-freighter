@@ -17,11 +17,11 @@ const VARIANT_CLASS = {
 
 /**
  * Text as the filter compares it. Players leave out accents, and keyboards
- * type ' where French labels have ’.
+ * type a straight apostrophe where French labels have a curly one.
  * @param {string} text
  */
 function foldForSearch(text) {
-  // NFD, not NFKD, which would turn Omicron² into Omicron2
+  // NFD, not NFKD, which would turn Omicron's superscript 2 into a plain 2
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -30,15 +30,8 @@ function foldForSearch(text) {
 }
 
 /**
- * Custom styled select dropdown that replaces the native <select> element.
- * Native selects on macOS render an OS-level frosted glass dropdown that
- * cannot be styled with CSS. This component renders a fully styled dropdown
- * matching the game's dark sci-fi theme.
+ * Its keys follow the ARIA listbox pattern.
  *
- * Implements standard ARIA listbox keyboard pattern:
- * ArrowDown/ArrowUp to navigate, Enter/Space to select, Escape/Tab to close.
- */
-/**
  * @param {{
  *   options: Array<{value: string, label: string, lang?: string}>,
  *   value: string,
@@ -47,7 +40,7 @@ function foldForSearch(text) {
  *   variant?: 'toolbar' | 'dev-admin',
  *   'aria-label'?: string,
  *   filterable?: boolean,
- * }} props - onChange receives the chosen option value
+ * }} props
  */
 export function CustomSelect({
   options,
@@ -116,7 +109,6 @@ export function CustomSelect({
     }
   }, [isOpen]);
 
-  // Scroll focused option into view
   useEffect(() => {
     if (!isOpen || focusedIndex < 0 || !listRef.current) return;
     const items = listRef.current.querySelectorAll('[role="option"]');
@@ -197,7 +189,7 @@ export function CustomSelect({
         ref={triggerRef}
         className={styles.customSelectTrigger}
         onClick={() => setIsOpen(!isOpen)}
-        // Focus stays here while the list is open (aria-activedescendant)
+        // Unless the filter box takes it, focus stays here while the list is open
         onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
         aria-haspopup="listbox"

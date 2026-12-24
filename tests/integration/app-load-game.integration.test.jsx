@@ -63,22 +63,11 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for the load game path in App.jsx
- *
- * Tests the handleStartGame flow when isNewGame is false:
- * 1. Continue Game button appears when a save exists
- * 2. Clicking Continue Game loads save and transitions to ORBIT
- * 3. Post-credits load resets Yumi interaction counter
- *
- * Feature: save-load
- */
 describe('App Load Game Integration', () => {
   let game;
   let savedState;
 
   beforeEach(() => {
-    // Create a game and initialize it to produce a valid state for saving
     const tempGame = createRealGame();
     savedState = JSON.stringify(tempGame.getState());
 
@@ -110,15 +99,13 @@ describe('App Load Game Integration', () => {
       </GameProvider>
     );
 
-    // Continue Game button should appear because localStorage has a save
     await waitFor(() => {
       expect(screen.getByText('Continue Game')).toBeInTheDocument();
     });
 
-    // Click Continue Game to load
     fireEvent.click(screen.getByText('Continue Game'));
 
-    // Should transition to ORBIT mode (dev admin button is a reliable indicator)
+    // The dev admin button is a reliable sign of ORBIT mode
     await waitFor(() => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
@@ -126,7 +113,6 @@ describe('App Load Game Integration', () => {
   });
 
   it('should not show Continue Game button when no save exists', async () => {
-    // Override localStorage to return null for save key
     localStorage.getItem.mockReturnValue(null);
 
     render(
@@ -135,7 +121,6 @@ describe('App Load Game Integration', () => {
       </GameProvider>
     );
 
-    // Should show New Game but not Continue Game
     await waitFor(() => {
       expect(screen.getByText('New Game')).toBeInTheDocument();
     });
@@ -227,16 +212,13 @@ describe('App Load Game Integration', () => {
   });
 
   it('should reset Yumi interaction counter on post-credits load', async () => {
-    // Initialize the game with a valid state, then set post-credits flags
     game.initNewGame();
 
-    // Set post-credits flag and Yumi interactions to a non-zero value
     game.setNarrativeFlag('post_credits');
     const yumiState = game.npcManager.ensureNPCState('yumi_delta_pavonis');
     yumiState.interactions = 5;
 
-    // Spy on loadGame to simulate loading without localStorage round-trip.
-    // The state is already set up, so loadGame only reports success.
+    // The state is already set up, so loadGame only reports success
     vi.spyOn(game, 'loadGame').mockImplementation(() => game.getState());
     vi.spyOn(game, 'markDirty');
 
@@ -246,23 +228,19 @@ describe('App Load Game Integration', () => {
       </GameProvider>
     );
 
-    // Wait for Continue Game button
     await waitFor(() => {
       expect(screen.getByText('Continue Game')).toBeInTheDocument();
     });
 
-    // Click Continue Game to trigger the load path
     fireEvent.click(screen.getByText('Continue Game'));
 
-    // Should transition to ORBIT
     await waitFor(() => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
 
-    // Verify Yumi interaction counter was reset to 0
     expect(yumiState.interactions).toBe(0);
 
-    // Verify loadGame and markDirty were both called (post-credits path persists the reset)
+    // The post-credits path persists the reset
     expect(game.loadGame).toHaveBeenCalledOnce();
     expect(game.markDirty).toHaveBeenCalled();
   });

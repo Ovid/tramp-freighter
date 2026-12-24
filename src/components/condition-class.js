@@ -7,11 +7,11 @@
 import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 /**
- * Map a ship condition percentage to a CSS class name. It judges the whole
- * percentage the player sees, so two gauges reading 75% never differ in colour.
+ * The CSS class for a ship condition. It judges the whole percentage the player
+ * sees, so two gauges with the same reading never differ in colour.
  *
- * @param {number} condition - Condition percentage (0-100)
- * @returns {'good'|'fair'|'poor'|'critical'} CSS class name
+ * @param {number} condition - Percentage, possibly fractional
+ * @returns {'good'|'fair'|'poor'|'critical'}
  */
 export function getConditionClass(condition) {
   const thresholds = CONDITION_DISPLAY_THRESHOLDS;
@@ -23,9 +23,7 @@ export function getConditionClass(condition) {
 }
 
 /**
- * A ship condition as the whole percentage the panels show
- *
- * @param {number} condition - Condition percentage, possibly fractional
+ * @param {number} condition - Percentage, possibly fractional
  * @returns {number}
  */
 export function conditionPercent(condition) {

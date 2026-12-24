@@ -26,8 +26,8 @@ function renderOrchestration(game) {
   return setViewMode;
 }
 
-// The game says whether a jump is in progress, so the reveal no longer
-// depends on a caller announcing the jump first
+// The game says whether a jump is in progress, so the reveal needs no caller
+// to announce the jump first
 describe('an encounter opened during a jump nobody announced', () => {
   it('waits for the jump to end', async () => {
     const game = createRealGame();

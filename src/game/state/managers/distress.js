@@ -21,23 +21,12 @@ import { BaseManager } from './base-manager.js';
 
 const DISTRESS_CHOICES = Object.freeze(['respond', 'ignore', 'loot']);
 
-/**
- * DistressManager - Handles civilian distress call encounters
- *
- * Extracted from DangerManager. Checks for and resolves distress call
- * encounters: respond, ignore, loot.
- *
- * Feature: danger-system, Property 11: Distress Call Outcomes
- * Validates: Requirements 7.1-7.10, 8.6, 8.7
- *
- * @extends {BaseManager<DistressCapabilities>}
- */
+/** @extends {BaseManager<DistressCapabilities>} */
 export class DistressManager extends BaseManager {
   /**
-   * Check for distress call encounters during jump
+   * Returns the distress call a jump today brings, or null if the roll misses.
    *
    * @returns {import('@game/state/game-state').DistressCall|null}
-   *   The distress call, or null if no encounter
    */
   checkDistressCall() {
     const seed = buildEncounterSeed(
@@ -52,7 +41,7 @@ export class DistressManager extends BaseManager {
   }
 
   /**
-   * Today's distress call in the current system, without the roll, so a
+   * Returns today's distress call in the current system, without the roll, so a
    * call opened outside a jump (the dev panel) is the one a jump would bring.
    *
    * @returns {import('@game/state/game-state').DistressCall}
@@ -66,10 +55,10 @@ export class DistressManager extends BaseManager {
   }
 
   /**
-   * Returns whether the player can take `choice`, and why not. Only
-   * responding has a cost: the fuel and life support the trip uses.
+   * Returns whether the player can take `choice`, and why not. Only responding
+   * has a cost to check: the fuel and life support the trip uses.
    *
-   * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
+   * @param {string} choice
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateDistressChoice(choice) {
@@ -102,13 +91,11 @@ export class DistressManager extends BaseManager {
   }
 
   /**
-   * Resolve a distress call encounter choice and return the outcome
+   * Returns the outcome of `choice`, or { refused: true, reason } with nothing
+   * changed when validateDistressChoice refuses it.
    *
-   * @param {import('@game/state/game-state').DistressCall} distressCall - The distress call encounter object
-   * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
-   * @returns Distress call outcome with success, costs, rewards, and
-   *   description; or { refused: true, reason } when the check refuses
-   *   `choice`, with nothing changed
+   * @param {import('@game/state/game-state').DistressCall} distressCall
+   * @param {string} choice
    */
   resolveDistressCallEncounter(distressCall, choice) {
     const validation = this.validateDistressChoice(choice);
@@ -138,14 +125,6 @@ export class DistressManager extends BaseManager {
     return result;
   }
 
-  /**
-   * Resolve respond distress call choice
-   *
-   * Costs: 2 days, 15 fuel, 5% life support
-   * Rewards: ₡1,500, +10 civilian reputation, +1 karma
-   *
-   * @returns Distress call outcome
-   */
   resolveDistressRespond() {
     return {
       success: true,
@@ -165,13 +144,6 @@ export class DistressManager extends BaseManager {
     };
   }
 
-  /**
-   * Resolve ignore distress call choice
-   *
-   * Costs: -1 karma
-   *
-   * @returns Distress call outcome
-   */
   resolveDistressIgnore() {
     return {
       success: false,
@@ -185,18 +157,11 @@ export class DistressManager extends BaseManager {
     };
   }
 
-  /**
-   * Resolve loot distress call choice
-   *
-   * Costs: 1 day, -3 karma, -15 civilian reputation
-   * Rewards: +5 outlaw reputation, cargo when the hold has room
-   *
-   * @returns {import('@game/state/game-state').ResolvedOutcome} Distress call outcome
-   */
+  /** @returns {import('@game/state/game-state').ResolvedOutcome} */
   resolveDistressLoot() {
-    // Always offered: the looting's day passes before the parts are stowed
-    // and can free space, so the salvage merge says what fit. The moral cost
-    // stands either way.
+    // Offered even with a full hold: the looting's day passes before the parts
+    // are stowed and can free space, so the salvage merge says what fit. The
+    // karma and standing costs stand either way.
     return {
       success: true,
       costs: {

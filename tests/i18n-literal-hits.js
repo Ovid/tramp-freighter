@@ -5,18 +5,20 @@ import { ESLint } from 'eslint';
 /*
  * The literal lock: an ESLint config that finds English shown to the
  * player, and a per-file count of its hits. tests/unit/i18n-literal-locks
- * fails on any hit. To see where: node tests/i18n-literal-hits.js --detail
+ * fails on any hit. To see where:
+ * node tests/i18n-literal-hits.js --detail [path...]
  */
 
 // Not text: ids, keys and asset paths (cargo_run, title.newGame,
-// keyart/epilogue_good), CONSTANTS and codes (M3.5), colours and strings
-// with no letters. '/' is spelt \u002F: a selector regex ends at a '/'. Anything else with a letter is text until
-// NOT_DISPLAY says otherwise: the lock fails closed, so a shape nobody
-// predicted ("Goodbye.", "Wolf 359", "Passenger: ") is still caught.
+// keyart/epilogue_good), CONSTANTS and codes (M3.5), colours, and strings
+// with no letters. '/' is spelt \u002F: a selector regex ends at a '/'.
+// Anything else with a letter is text until NOT_DISPLAY says otherwise: the
+// lock fails closed, so an unforeseen shape ("Goodbye.", "Wolf 359",
+// "Passenger: ") is still caught.
 const NOT_TEXT =
   '/^([a-z][A-Za-z0-9_.\\u002F-]*|[A-Z0-9_]+([.][0-9]+)?|#[0-9a-fA-F]+|rgba?[(].*|var[(]--.*|[^A-Za-z]*)$/';
 // Punctuation joining pieces of text; it differs per language
-// (French ' :' and '45 %', German „…“, Chinese '：' '、', Arabic '،')
+// (French spaces, German low quotes, Chinese full-width marks, Arabic comma)
 const GLUE = '/^[\\s:;,·|"“”«»%→−()+-]*[:;,·"“”«»%→][\\s:;,·|"“”«»%→−()+-]*$/';
 // Formats in the browser's language or a fixed one, not the game's
 const LOCALE_BOUND = [
@@ -205,7 +207,6 @@ export async function hits(paths = ['src'], detail = false) {
   return counts;
 }
 
-// node tests/i18n-literal-hits.js [--detail] [path...]
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const detail = args.includes('--detail');

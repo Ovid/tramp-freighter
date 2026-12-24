@@ -1,6 +1,6 @@
 /**
- * `make balance`: every bot over every seed, checked against the spec's
- * bands. Slow, so not part of `make all`.
+ * `make balance`: every bot over every seed, checked against BANDS. Slow, so
+ * not part of `make all`.
  */
 import { expect, it, vi } from 'vitest';
 import { BANDS, checkBands, SEEDS } from './bands.js';

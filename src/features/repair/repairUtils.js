@@ -4,7 +4,7 @@ import { keyOf, t } from '@i18n/index.js';
 
 /**
  * A system's name as keyed text, for a message translated when it is drawn
- * so the name follows a language switch
+ * so the name follows a language switch.
  *
  * @param {import('@game/state/game-state').ShipSystem} systemType
  * @returns {import('@i18n/keyed-text.js').KeyedText}
@@ -14,10 +14,11 @@ export function systemNameText(systemType) {
 }
 
 /**
- * Get display name for a system type
+ * Returns the system's name in the active language, or an unknown system's id
+ * with its first letter capitalized.
  *
- * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
- * @returns {string} Display name
+ * @param {string} systemType
+ * @returns {string}
  */
 export function getSystemName(systemType) {
   switch (systemType) {
@@ -33,11 +34,9 @@ export function getSystemName(systemType) {
 }
 
 /**
- * Get current condition value for a specific ship system
- *
  * @param {import('@game/state/game-state').ShipCondition} condition
  * @param {import('@game/state/game-state').ShipSystem} systemType
- * @returns {number} Current condition percentage
+ * @returns {number}
  */
 export function getSystemCondition(condition, systemType) {
   return condition[systemType];

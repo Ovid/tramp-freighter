@@ -54,23 +54,13 @@ function jobsCarriedIn(stacks, activeJobs) {
 }
 
 /**
- * InspectionPanel - React component for customs inspection resolution
- *
- * Displays cargo manifest with restricted items marked, shows inspection options
- * (cooperate, bribe, flee) with clear costs and consequences for each option.
- * Provides detailed feedback on potential outcomes and reputation effects.
- *
- * Architecture: danger-system
- * Validates: Requirements 5.3, 5.13, 12.1, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').InspectionEncounter} props.inspection - The inspection encounter object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes an inspection choice
+ * @param {import('@game/state/game-state').InspectionEncounter} props.inspection
+ * @param {(choice: string) => void} props.onChoice
  */
 export function InspectionPanel({ inspection, onChoice }) {
   const t = useT();
   const list = unitList(useLocale());
-  // Subscribe to relevant game events for inspection context
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
@@ -87,18 +77,15 @@ export function InspectionPanel({ inspection, onChoice }) {
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
-  // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);
   const bribeCheck = game.validateInspectionChoice('bribe');
   const hiddenCargoChance = game.getHiddenCargoDiscoveryChance(currentSystem);
 
-  // Calculate inspection analysis and restricted goods
   const inspectionAnalysis = useMemo(
     () => calculateInspectionAnalysis(cargo, currentSystem, dangerZone),
     [cargo, currentSystem, dangerZone]
   );
 
-  // Standing stops at ±100, so each line shows the change that would happen
   const authorityRep = factions.authorities;
   const cooperateRep = cooperateRepPreview(
     authorityRep,
@@ -120,8 +107,8 @@ export function InspectionPanel({ inspection, onChoice }) {
     FACTION_CONFIG
   );
 
-  // The fine lands before the jobs fail, so its unpaid rest is debt that
-  // lets a failed mandatory favor raise heat even from no debt
+  // The fine lands before the jobs fail, so its unpaid rest already counts
+  // as debt when they do
   const previewCole =
     (/** @type {number} */ addedDebt) => (/** @type {boolean} */ mandatory) =>
       game.previewColeFavorFailure(mandatory, addedDebt);
@@ -134,9 +121,8 @@ export function InspectionPanel({ inspection, onChoice }) {
     factions,
     previewCole(fineDebt.restricted)
   );
-  // Found hidden cargo fails both holds' jobs in one pass, so each hidden
-  // job's cost follows the restricted jobs before it. Those are listed
-  // above, so this line names only the rest.
+  // Found hidden cargo fails both holds' jobs in one pass, so the costs are
+  // worked out together before dropping the jobs the confiscation line names
   const jobsLostIfFound = jobsCarriedIn(
     [...restrictedStacks, ...hiddenCargo],
     missions.active
@@ -159,7 +145,6 @@ export function InspectionPanel({ inspection, onChoice }) {
     cooperateOutcome = 'hidden';
   }
 
-  // Determine inspection severity for display
   const severity = inspection.severity || 'routine';
   const severityColor = getInspectionSeverityColor(severity);
 
@@ -174,7 +159,6 @@ export function InspectionPanel({ inspection, onChoice }) {
       <h2 id="inspection-panel-title">{t('danger.inspection.title')}</h2>
 
       <div className={styles.inspectionContent}>
-        {/* Inspection Status Section */}
         <div
           className={`${styles.inspectionSection} ${styles.inspectionStatus}`}
         >
@@ -203,11 +187,9 @@ export function InspectionPanel({ inspection, onChoice }) {
           </div>
         </div>
 
-        {/* Cargo Manifest Section */}
         <div className={`${styles.inspectionSection} ${styles.cargoManifest}`}>
           <h3>{t('danger.inspection.manifestHeading')}</h3>
           <div className={styles.manifestContent}>
-            {/* Regular Cargo Display */}
             <div className={styles.regularCargo}>
               <h4>{t('danger.inspection.declaredHeading')}</h4>
               {cargo && cargo.length > 0 ? (
@@ -253,7 +235,7 @@ export function InspectionPanel({ inspection, onChoice }) {
               )}
             </div>
 
-            {/* Hidden Cargo Indicator (not shown to inspector) */}
+            {/* For the player only: the inspector does not see this */}
             {hiddenCargo && hiddenCargo.length > 0 && (
               <div className={styles.hiddenCargoIndicator}>
                 <div className={styles.hiddenStatus}>
@@ -280,7 +262,6 @@ export function InspectionPanel({ inspection, onChoice }) {
             )}
           </div>
 
-          {/* Inspection Summary */}
           <div className={styles.inspectionSummary}>
             <div className={styles.summaryItem}>
               <span className={styles.summaryLabel}>
@@ -315,13 +296,11 @@ export function InspectionPanel({ inspection, onChoice }) {
           </div>
         </div>
 
-        {/* Inspection Options Section */}
         <div
           className={`${styles.inspectionSection} ${styles.inspectionOptions}`}
         >
           <h3>{t('danger.inspection.optionsHeading')}</h3>
           <div className={styles.optionsList}>
-            {/* Cooperate Option */}
             <button
               className={styles.inspectionOption}
               onClick={() => onChoice('cooperate')}
@@ -427,7 +406,6 @@ export function InspectionPanel({ inspection, onChoice }) {
               </div>
             </button>
 
-            {/* Bribe Option */}
             <button
               className={`${styles.inspectionOption}${bribeCheck.valid ? '' : ` ${styles.disabled}`}`}
               disabled={!bribeCheck.valid}
@@ -491,7 +469,6 @@ export function InspectionPanel({ inspection, onChoice }) {
               </div>
             </button>
 
-            {/* Flee Option */}
             <button
               className={styles.inspectionOption}
               onClick={() => onChoice('flee')}
@@ -559,28 +536,28 @@ export function InspectionPanel({ inspection, onChoice }) {
 }
 
 /**
- * Get color for inspection severity display
+ * The CSS colour an inspection's severity is shown in.
  *
- * @param {string} severity - The inspection severity level
- * @returns {string} CSS color value
+ * @param {string} severity
+ * @returns {string}
  */
 function getInspectionSeverityColor(severity) {
   switch (severity) {
     case 'routine':
-      return 'var(--color-success)'; // Green - standard inspection
+      return 'var(--color-success)';
     case 'thorough':
-      return '#ffaa00'; // Orange - detailed inspection
+      return '#ffaa00';
     case 'intensive':
-      return '#ff6b6b'; // Red - comprehensive search
+      return '#ff6b6b';
     default:
-      return '#ffffff'; // White - unknown
+      return '#ffffff';
   }
 }
 
 /**
  * The security tier a security multiplier falls in
  *
- * @param {number} securityLevel - Security level multiplier
+ * @param {number} securityLevel
  * @returns {'maximum' | 'high' | 'standard' | 'minimal' | 'low'}
  */
 function getSecurityLevel(securityLevel) {

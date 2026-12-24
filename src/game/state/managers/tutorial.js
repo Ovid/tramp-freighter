@@ -34,8 +34,8 @@ import { BaseManager } from './base-manager.js';
  */
 export class TutorialManager extends BaseManager {
   /**
-   * Subscribe to the actions that complete steps. Called by the coordinator
-   * once every manager exists, so no capability runs during construction.
+   * Subscribes to the actions that complete steps. Call once every manager
+   * exists, so that no capability runs during construction.
    */
   start() {
     // Not DOCKED_CHANGED, which a load also announces
@@ -69,7 +69,6 @@ export class TutorialManager extends BaseManager {
     return { success: true };
   }
 
-  /** The interface opened the Finance panel. */
   reportFinanceOpened() {
     this._complete('finance');
   }

@@ -62,17 +62,9 @@ const SERVICES = [
 ];
 
 /**
- * Station menu component.
- *
- * The docked screen: the station's name and art, then the people here,
- * the services, and Undock.
- *
- * React Migration Spec: Requirements 9.3
- * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
- *
  * @param {Object} props
- * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
- * @param {() => void} props.onUndock - Callback to undock from station
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
+ * @param {() => void} props.onUndock
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const t = useT();
@@ -88,7 +80,6 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
   const bannedStation = bannedSystem && starName(bannedSystem.id);
 
-  // Get current system data
   const system = starData.find((s) => s.id === currentSystemId);
 
   if (!system) {
@@ -97,10 +88,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
     );
   }
 
-  // Calculate distance from Sol
   const distance = calculateDistanceFromSol(system);
 
-  // Get NPCs at current system (pass narrative flags to resolve quest-revealed NPCs)
   const npcsAtSystem = game.getNPCsHere();
 
   return (
@@ -182,7 +171,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
                   }))}
           </p>
         </div>
-        {/* Older saves' notices carry no fee; a ₡0 fee isn't worth a line */}
+        {/* Older saves' notices carry no fee; a zero fee isn't worth a line */}
         {currentNotice?.fee ? (
           <p>
             {t('station.jobFailed.fee', {

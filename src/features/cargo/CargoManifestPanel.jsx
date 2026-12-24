@@ -35,11 +35,8 @@ import { formatCargoAge } from './cargoUtils';
 
 import styles from './CargoManifestPanel.module.css';
 
-// A form, so Enter in the quantity field confirms. Each row's controls are
-// named after its good and hold, so a screen reader's button list can tell
-// rows apart.
 // The panel owns which form is open: rows are keyed by index, so a second
-// open form would slide onto another good when a stack above it is removed.
+// open form would slide onto another good when an earlier stack is removed.
 /**
  * @param {Object} props
  * @param {number} props.stackIndex
@@ -68,6 +65,7 @@ function JettisonControl({
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
+  // Names the good and hold, so a screen reader's button list can tell rows apart
   const label = t(
     hidden ? 'cargo.jettison.labelHidden' : 'cargo.jettison.label',
     {
@@ -76,9 +74,8 @@ function JettisonControl({
   );
 
   // Swapping the button for the form, or back, would drop keyboard focus to
-  // the page body. Only this row's own cancel or partial jettison refocuses
-  // its button: after a stack is removed, a different good can slide into
-  // this row, and focus there would point at the wrong cargo.
+  // the page body. A removed stack doesn't refocus the button, because a
+  // different good can slide into this row.
   useEffect(() => {
     if (open) inputRef.current?.focus();
     else if (refocusButton.current) buttonRef.current?.focus();
@@ -121,6 +118,7 @@ function JettisonControl({
     }
   };
 
+  // A form, so Enter in the quantity field confirms
   return (
     <form
       className={styles.jettisonConfirm}
@@ -154,20 +152,11 @@ function JettisonControl({
 }
 
 /**
- * CargoManifestPanel - React component for displaying cargo manifest
- *
- * Displays ship name, cargo capacity usage, all cargo stacks with purchase metadata,
- * passenger manifest with satisfaction and destination, and total cargo value.
- *
- * Architecture: react-migration
- * Validates: Requirements 8.6
- *
  * @param {Object} props
- * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose
  */
 export function CargoManifestPanel({ onClose }) {
   const t = useT();
-  // Subscribe to game events
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
@@ -188,10 +177,8 @@ export function CargoManifestPanel({ onClose }) {
     if (removedStack) headingRef.current?.focus();
   };
 
-  // Calculate cargo usage
   const tradeCargo = tradeCargoUsed(cargo);
 
-  // Get active passenger missions
   const passengerMissions = useMemo(() => {
     return missions.active.filter((m) => m.type === 'passenger');
   }, [missions]);
@@ -203,12 +190,10 @@ export function CargoManifestPanel({ onClose }) {
   const totalValue = cargoValue([...cargo, ...hiddenCargo]);
 
   /**
-   * Render a single cargo manifest item
-   *
    * @param {import('@game/state/game-state').CargoStack} cargoEntry
-   * @param {number} index - Index in cargo array
+   * @param {number} index
    * @param {boolean} [hidden] - Whether the stack is in the hidden compartment
-   * @returns {JSX.Element} Cargo manifest item
+   * @returns {JSX.Element}
    */
   const renderCargoItem = (cargoEntry, index, hidden = false) => {
     const stackValue = cargoValue([cargoEntry]);
@@ -250,7 +235,7 @@ export function CargoManifestPanel({ onClose }) {
               {t('cargo.units', { count: cargoEntry.qty })}
             </span>
           </div>
-          {/* Job cargo was never bought, so it has no price, date or value */}
+          {/* Job cargo was never bought, so it has no price, date, or value */}
           {!cargoEntry.missionId && (
             <>
               <div className={styles.cargoManifestDetail}>
@@ -327,7 +312,6 @@ export function CargoManifestPanel({ onClose }) {
       </h2>
 
       <div className={styles.cargoManifestContent}>
-        {/* Capacity Display */}
         <div className={styles.cargoManifestSection}>
           <div className={styles.cargoCapacityDisplay}>
             <span className={styles.capacityLabel}>{t('cargo.capacity')}</span>
@@ -348,7 +332,6 @@ export function CargoManifestPanel({ onClose }) {
           </div>
         </div>
 
-        {/* Passenger Manifest */}
         {passengerMissions.length > 0 && (
           <div className={styles.cargoManifestSection}>
             <h3>{t('cargo.manifest.passengers')}</h3>
@@ -417,7 +400,6 @@ export function CargoManifestPanel({ onClose }) {
           </div>
         )}
 
-        {/* Cargo List */}
         <div className={styles.cargoManifestSection}>
           <h3>{t('cargo.manifest.cargo')}</h3>
           <div id="cargo-manifest-list" className={styles.cargoManifestList}>
@@ -444,7 +426,6 @@ export function CargoManifestPanel({ onClose }) {
           </div>
         )}
 
-        {/* Total Value */}
         <div className={styles.cargoManifestSection}>
           <div className={styles.cargoManifestTotal}>
             <span className={styles.totalLabel}>

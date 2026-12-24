@@ -23,7 +23,6 @@ function createTestState() {
 
 describe('save-load module', () => {
   beforeEach(() => {
-    // Clear localStorage before each test
     localStorage.clear();
   });
 
@@ -66,10 +65,8 @@ describe('save-load module', () => {
     it('should load game state from localStorage', () => {
       const testState = createTestState();
 
-      // Save first
       saveGame(testState);
 
-      // Then load
       const loadedState = loadGame();
 
       expect(loadedState).not.toBeNull();

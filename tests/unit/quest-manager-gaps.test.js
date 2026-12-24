@@ -22,7 +22,6 @@ describe('QuestManager coverage gaps', () => {
     });
 
     it('returns failure for already completed quest', () => {
-      // Find a valid quest ID from the definitions
       const questIds = Object.keys(gsm.questManager.questDefinitions);
       if (questIds.length > 0) {
         const questId = questIds[0];
@@ -46,7 +45,7 @@ describe('QuestManager coverage gaps', () => {
       if (questIds.length > 0) {
         const questId = questIds[0];
         const questState = gsm.questManager.getQuestState(questId);
-        questState.stage = 999; // Invalid stage
+        questState.stage = 999;
         const result = gsm.questManager.claimStageRewards(questId);
         expect(result.success).toBe(false);
       }
@@ -61,7 +60,6 @@ describe('QuestManager coverage gaps', () => {
         const questDef = gsm.questManager.questDefinitions[questId];
         const questState = gsm.questManager.getQuestState(questId);
 
-        // Find a stage with rewards
         const stageWithRewards = questDef.stages.find(
           (s) => s.rewards && s.rewards.karma
         );

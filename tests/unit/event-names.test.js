@@ -64,11 +64,9 @@ describe('EventSystemManager integration with EVENT_NAMES', () => {
     const subscriberKeys = Object.keys(esm.getSubscribers());
     const eventValues = Object.values(EVENT_NAMES);
 
-    // Every subscriber key must be an EVENT_NAMES value
     for (const key of subscriberKeys) {
       expect(eventValues).toContain(key);
     }
-    // Every EVENT_NAMES value must have a subscriber
     for (const val of eventValues) {
       expect(subscriberKeys).toContain(val);
     }

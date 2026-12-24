@@ -6,8 +6,6 @@ import { useNotification } from '../../src/hooks/useNotification';
 /**
  * Feature: react-migration, Property 46: Notification queueing
  * Validates: Requirements 44.4
- *
- * For any multiple notifications triggered, they should be queued and displayed appropriately
  */
 describe('Property 46: Notification queueing', () => {
   beforeEach(() => {
@@ -33,7 +31,6 @@ describe('Property 46: Notification queueing', () => {
         (notificationData) => {
           const { result } = renderHook(() => useNotification());
 
-          // Trigger all notifications at once
           act(() => {
             notificationData.forEach((data) => {
               result.current.showNotification(
@@ -44,31 +41,24 @@ describe('Property 46: Notification queueing', () => {
             });
           });
 
-          // Initially, only one notification should be visible
           expect(result.current.notifications.length).toBeLessThanOrEqual(1);
 
-          // Process through all notifications
-          // We'll verify that notifications are displayed sequentially by checking
-          // that at no point are there more than one non-fading notification
           const totalTime = notificationData.reduce(
             (sum, d) => sum + d.duration + 350,
             0
           );
 
-          // Sample at multiple points in time
           for (let time = 0; time < totalTime; time += 50) {
             act(() => {
               vi.advanceTimersByTime(50);
             });
 
-            // Should never have more than one non-fading notification
             const nonFadingNotifications = result.current.notifications.filter(
               (n) => !n.fadeOut
             );
             expect(nonFadingNotifications.length).toBeLessThanOrEqual(1);
           }
 
-          // Queue should be empty at the end
           expect(result.current.notifications.length).toBe(0);
 
           return true;
@@ -91,21 +81,18 @@ describe('Property 46: Notification queueing', () => {
         (notificationData) => {
           const { result } = renderHook(() => useNotification());
 
-          // Trigger all notifications rapidly
           act(() => {
             notificationData.forEach((data) => {
               result.current.showError(data.message, data.duration);
             });
           });
 
-          // Check at multiple time points that only one notification is visible
           for (let i = 0; i < notificationData.length; i++) {
             const visibleCount = result.current.notifications.filter(
               (n) => !n.fadeOut
             ).length;
             expect(visibleCount).toBeLessThanOrEqual(1);
 
-            // Advance time
             act(() => {
               vi.advanceTimersByTime(50);
             });
@@ -121,7 +108,6 @@ describe('Property 46: Notification queueing', () => {
   it('should preserve notification order in the queue', () => {
     fc.assert(
       fc.property(
-        // Use unique messages to track order
         fc
           .array(fc.integer({ min: 0, max: 1000 }), {
             minLength: 3,
@@ -133,21 +119,18 @@ describe('Property 46: Notification queueing', () => {
           const displayedMessages = [];
           const seenIds = new Set();
 
-          // Queue all messages
           act(() => {
             messages.forEach((message) => {
               result.current.showInfo(message, 200);
             });
           });
 
-          // Process through all notifications and record order
           const totalTime = messages.length * 600; // 200ms duration + 300ms fade + buffer
           for (let time = 0; time < totalTime; time += 50) {
             act(() => {
               vi.advanceTimersByTime(50);
             });
 
-            // Check for new non-fading notifications
             const nonFadingNotifications = result.current.notifications.filter(
               (n) => !n.fadeOut && !seenIds.has(n.id)
             );
@@ -159,7 +142,6 @@ describe('Property 46: Notification queueing', () => {
             }
           }
 
-          // Messages should be displayed in the same order they were queued
           expect(displayedMessages).toEqual(messages);
 
           return true;
@@ -173,8 +155,6 @@ describe('Property 46: Notification queueing', () => {
 /**
  * Feature: react-migration, Property 47: Notification expiration
  * Validates: Requirements 44.5
- *
- * For any notification expiring, it should be removed with fade animations matching existing CSS
  */
 describe('Property 47: Notification expiration', () => {
   beforeEach(() => {
@@ -194,30 +174,24 @@ describe('Property 47: Notification expiration', () => {
         (message, duration) => {
           const { result } = renderHook(() => useNotification());
 
-          // Show notification
           act(() => {
             result.current.showError(message, duration);
           });
 
-          // Should be visible without fade-out initially
           expect(result.current.notifications.length).toBe(1);
           expect(result.current.notifications[0].fadeOut).toBe(false);
 
-          // Advance time to just before duration expires
           act(() => {
             vi.advanceTimersByTime(duration - 50);
           });
 
-          // Should still be visible without fade-out
           expect(result.current.notifications.length).toBe(1);
           expect(result.current.notifications[0].fadeOut).toBe(false);
 
-          // Advance time past duration
           act(() => {
             vi.advanceTimersByTime(100);
           });
 
-          // Should now be marked as fading out
           expect(result.current.notifications.length).toBe(1);
           expect(result.current.notifications[0].fadeOut).toBe(true);
 
@@ -236,20 +210,16 @@ describe('Property 47: Notification expiration', () => {
         (message, duration) => {
           const { result } = renderHook(() => useNotification());
 
-          // Show notification
           act(() => {
             result.current.showSuccess(message, duration);
           });
 
-          // Should be visible
           expect(result.current.notifications.length).toBe(1);
 
-          // Advance time through duration and fade
           act(() => {
             vi.advanceTimersByTime(duration + 350); // duration + fade duration + buffer
           });
 
-          // Should be removed
           expect(result.current.notifications.length).toBe(0);
 
           return true;
@@ -267,33 +237,26 @@ describe('Property 47: Notification expiration', () => {
         (message, duration) => {
           const { result } = renderHook(() => useNotification());
 
-          // Show notification
           act(() => {
             result.current.showInfo(message, duration);
           });
 
-          // Advance to fade-out state
           act(() => {
             vi.advanceTimersByTime(duration + 10);
           });
 
-          // Should be fading out
           expect(result.current.notifications[0].fadeOut).toBe(true);
 
-          // Advance time less than fade duration
           act(() => {
-            vi.advanceTimersByTime(250); // Less than 300ms fade duration
+            vi.advanceTimersByTime(250); // Less than the fade duration
           });
 
-          // Should still be in DOM (fading)
           expect(result.current.notifications.length).toBe(1);
 
-          // Advance past fade duration
           act(() => {
             vi.advanceTimersByTime(100);
           });
 
-          // Should be removed
           expect(result.current.notifications.length).toBe(0);
 
           return true;
@@ -313,25 +276,20 @@ describe('Property 47: Notification expiration', () => {
         (messages) => {
           const { result } = renderHook(() => useNotification());
 
-          // Queue multiple notifications
           act(() => {
             messages.forEach((message) => {
               result.current.showError(message, 1000);
             });
           });
 
-          // Should have at least one visible
           expect(result.current.notifications.length).toBeGreaterThan(0);
 
-          // Clear all notifications
           act(() => {
             result.current.clearNotifications();
           });
 
-          // Should be empty immediately
           expect(result.current.notifications.length).toBe(0);
 
-          // Advancing time should not show any more notifications
           act(() => {
             vi.advanceTimersByTime(5000);
           });

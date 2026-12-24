@@ -59,19 +59,6 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   };
 });
 
-/**
- * Integration tests for encounter resolution flow
- *
- * Tests the complete flow:
- * 1. DevAdminPanel triggers encounter
- * 2. App displays encounter panel
- * 3. User makes choice
- * 4. OutcomePanel shows result
- * 5. User clicks Continue
- * 6. Returns to orbit
- *
- * Feature: danger-system
- */
 describe('Encounter Resolution Integration', () => {
   let game;
 
@@ -94,7 +81,6 @@ describe('Encounter Resolution Integration', () => {
     vi.restoreAllMocks();
   });
 
-  /** Helper: navigate past title screen to orbit mode */
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
@@ -109,9 +95,6 @@ describe('Encounter Resolution Integration', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
-  /**
-   * Helper: open dev admin and trigger pirate encounter
-   */
   async function triggerPirateEncounter() {
     const devAdminButton = document.querySelector('#dev-admin-btn');
     fireEvent.click(devAdminButton);
@@ -139,16 +122,14 @@ describe('Encounter Resolution Integration', () => {
 
     await triggerPirateEncounter();
 
-    // Select surrender (guaranteed success)
+    // Surrender always succeeds
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
 
-    // OutcomePanel should appear with result
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // Should show Continue button
     expect(screen.getByText('Continue')).toBeInTheDocument();
   });
 
@@ -163,25 +144,20 @@ describe('Encounter Resolution Integration', () => {
 
     await triggerPirateEncounter();
 
-    // Surrender and resolve
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
 
-    // Wait for OutcomePanel
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // Click Continue
     const continueButton = screen.getByText('Continue');
     fireEvent.click(continueButton);
 
-    // OutcomePanel should disappear
     await waitFor(() => {
       expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
     });
 
-    // Pirate encounter panel should also be gone
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
   });
 
@@ -196,18 +172,14 @@ describe('Encounter Resolution Integration', () => {
 
     await triggerPirateEncounter();
 
-    // Surrender (guaranteed resolution, costs cargo percentage)
     const surrenderOption = screen.getByText('Surrender');
     fireEvent.click(surrenderOption);
 
-    // Wait for OutcomePanel
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    // Surrender always resolves - game state should reflect the resolution
     const state = game.getState();
-    // Surrender costs cargo percentage, so state was mutated
     expect(state).toBeDefined();
   });
 });

@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestGame, acceptJob } from '../test-utils.js';
 
-// Issue #57: claiming two diplomatic-pouch deliveries to the same system
-// left NaN credits and unremoved pouches in the hold.
+// Two diplomatic-pouch deliveries to the same system must neither leave NaN
+// credits nor strand pouches in the hold.
 describe('Claiming two delivery missions to the same destination', () => {
   let game;
   let destination;
@@ -67,8 +67,8 @@ describe('Claiming two delivery missions to the same destination', () => {
     game.addUpgrade('smuggler_panels');
     const { ship } = game.state;
 
-    // Hide both stacks, then bring them back out: the path that used to
-    // merge them into one stack with no missionId.
+    // Hide both stacks, then bring them back out: a merge there would leave
+    // one stack with no missionId.
     while (ship.cargo.some((c) => c.good === 'diplomatic_pouches')) {
       const i = ship.cargo.findIndex((c) => c.good === 'diplomatic_pouches');
       expect(game.moveToHiddenCargo(i, ship.cargo[i].qty).success).toBe(true);

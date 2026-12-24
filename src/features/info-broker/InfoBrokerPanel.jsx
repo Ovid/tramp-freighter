@@ -37,17 +37,9 @@ import {
 import styles from './InfoBrokerPanel.module.css';
 
 /**
- * InfoBrokerPanel component for purchasing market intelligence.
- *
- * Provides two tabs:
- * - Purchase Intelligence: Buy rumors and system price data
- * - Market Data: View known market prices sorted by staleness
- *
- * React Migration Spec: Requirements 8.5
- *
- * @param {Object} props - Component props
- * @param {() => void} props.onClose - Callback to close the panel
- * @returns {JSX.Element} Information broker panel component
+ * @param {Object} props
+ * @param {() => void} props.onClose
+ * @returns {JSX.Element}
  */
 export function InfoBrokerPanel({ onClose }) {
   const t = useT();
@@ -94,7 +86,6 @@ export function InfoBrokerPanel({ onClose }) {
       return;
     }
     setRumor(rumorOutcome.rumor);
-    // Persists until the next user action
     setValidationMessage({ key: 'infoBroker.panel.rumorPurchased' });
     setValidationClass(validationStyles.info);
   };
@@ -109,7 +100,6 @@ export function InfoBrokerPanel({ onClose }) {
       return;
     }
 
-    // Show success message — persists until next user action
     const systemName = starData.some((s) => s.id === systemId)
       ? { key: keyOf('star', systemId) }
       : { key: 'infoBroker.panel.unknownSystem' };
@@ -126,7 +116,6 @@ export function InfoBrokerPanel({ onClose }) {
    */
   const handleTabSwitch = (tabName, focusTab = false) => {
     setActiveTab(tabName);
-    // Clear validation message when switching tabs
     setValidationMessage('');
     setValidationClass('');
     if (focusTab) {
@@ -271,7 +260,6 @@ export function InfoBrokerPanel({ onClose }) {
         className={portraitStyles.sceneBanner}
       />
 
-      {/* Tab Navigation */}
       <div
         className={styles.infoBrokerTabs}
         role="tablist"
@@ -305,7 +293,6 @@ export function InfoBrokerPanel({ onClose }) {
         </button>
       </div>
 
-      {/* Purchase Intelligence Tab */}
       {activeTab === 'purchase' && (
         <div
           role="tabpanel"
@@ -313,7 +300,6 @@ export function InfoBrokerPanel({ onClose }) {
           aria-labelledby="tab-purchase"
           className={styles.infoBrokerContent}
         >
-          {/* Rumor Section */}
           <div>
             <h3>{t('infoBroker.panel.rumors')}</h3>
             <p className={styles.rumorDescription}>
@@ -338,7 +324,6 @@ export function InfoBrokerPanel({ onClose }) {
             )}
           </div>
 
-          {/* Intelligence List */}
           <div>
             <h3>{t('infoBroker.panel.intelligence')}</h3>
             <p className={styles.intelligenceDescription}>
@@ -353,7 +338,6 @@ export function InfoBrokerPanel({ onClose }) {
             </div>
           </div>
 
-          {/* NPC Discount Section */}
           {bestDiscount.discount > 0 && (
             <div>
               <h3>{t('infoBroker.panel.discountApplied')}</h3>
@@ -379,7 +363,6 @@ export function InfoBrokerPanel({ onClose }) {
             </div>
           )}
 
-          {/* Validation Message */}
           {validationMessage && (
             <div
               id="info-broker-validation-message"
@@ -391,7 +374,6 @@ export function InfoBrokerPanel({ onClose }) {
         </div>
       )}
 
-      {/* Market Data Tab */}
       {activeTab === 'marketData' && (
         <div
           role="tabpanel"

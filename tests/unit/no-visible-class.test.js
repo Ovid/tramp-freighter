@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
-// Panels unmount when closed, so a `visible` class was always on and the
-// `display: none` it undid never applied. Rules hung off `.visible` looked
-// conditional but weren't, and an element rendered without it vanished.
+// Panels unmount when closed, so a `visible` class is always on: rules hung
+// off it look conditional but aren't, and an element without it vanishes.
 const sources = readdirSync('src', { recursive: true })
   .map((f) => join('src', String(f)))
   .filter((f) => f.endsWith('.module.css') || f.endsWith('.jsx'));

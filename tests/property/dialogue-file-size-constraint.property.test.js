@@ -1,6 +1,4 @@
 /**
- * Property-based tests for dialogue file size constraint
- *
  * Feature: dialogue-trees-refactor, Property 2: File Size Constraint
  * Validates: Requirements 1.11
  */
@@ -12,7 +10,6 @@ import { join } from 'path';
 
 describe('Dialogue File Size Constraint Properties', () => {
   it('should ensure all individual NPC dialogue files are under 700 lines', () => {
-    // List of all individual NPC dialogue files
     const dialogueFiles = [
       'wei-chen.js',
       'marcus-cole.js',
@@ -24,7 +21,7 @@ describe('Dialogue File Size Constraint Properties', () => {
       'zara-osman.js',
       'station-master-kowalski.js',
       'lucky-liu.js',
-      'validation.js', // Include validation file as well
+      'validation.js',
     ];
 
     fc.assert(
@@ -41,7 +38,6 @@ describe('Dialogue File Size Constraint Properties', () => {
         const fileContent = readFileSync(filePath, 'utf-8');
         const lineCount = fileContent.split('\n').length;
 
-        // Property: For any individual NPC dialogue file, the file SHALL contain fewer than 700 lines
         expect(lineCount).toBeLessThan(700);
       }),
       { numRuns: 100 }
@@ -49,7 +45,6 @@ describe('Dialogue File Size Constraint Properties', () => {
   });
 
   it('should verify that dialogue files exist and are readable', () => {
-    // List of all expected individual NPC dialogue files
     const expectedFiles = [
       'wei-chen.js',
       'marcus-cole.js',
@@ -77,7 +72,6 @@ describe('Dialogue File Size Constraint Properties', () => {
 
         const fileContent = readFileSync(filePath, 'utf-8');
 
-        // Property: For any expected dialogue file, the file SHALL exist and be readable
         expect(fileContent).toBeDefined();
         expect(fileContent.length).toBeGreaterThan(0);
       }),
@@ -86,7 +80,6 @@ describe('Dialogue File Size Constraint Properties', () => {
   });
 
   it('should verify that dialogue files contain valid JavaScript syntax', () => {
-    // List of all individual NPC dialogue files
     const dialogueFiles = [
       'wei-chen.js',
       'marcus-cole.js',
@@ -114,12 +107,10 @@ describe('Dialogue File Size Constraint Properties', () => {
 
         const fileContent = readFileSync(filePath, 'utf-8');
 
-        // Property: For any dialogue file, the content SHALL be valid JavaScript
-        // We verify this by checking that the file contains expected patterns
-        expect(fileContent).toMatch(/^import\b/m); // Should have imports
-        expect(fileContent).toMatch(/export\s+(const|function)/); // Should have exports (const or function)
+        // Expected patterns stand in for a parse
+        expect(fileContent).toMatch(/^import\b/m);
+        expect(fileContent).toMatch(/export\s+(const|function)/);
 
-        // Should not contain syntax errors (basic check)
         expect(fileContent).not.toMatch(/\bexport\s+const\s+\w+\s*=\s*$/m); // Incomplete exports
       }),
       { numRuns: 100 }

@@ -44,10 +44,9 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Events that change what getCombatOdds, getCombatHullDamage and
- * validateCombatChoice read: karma, quirks, upgrades, engine condition and
- * the hold. A new read there needs its event here, or a shown choice goes
- * stale.
+ * Events that change what getCombatOdds, getCombatHullDamage, and
+ * validateCombatChoice read. A new read there needs its event here, or a shown
+ * choice goes stale.
  */
 export const COMBAT_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.KARMA_CHANGED,
@@ -57,15 +56,6 @@ export const COMBAT_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.CARGO_CHANGED,
 ]);
 
-/**
- * CombatManager - Handles pirate combat resolution
- *
- * Extracted from DangerManager. Resolves tactical combat choices:
- * evasive maneuvers, return fire, dump cargo, distress call.
- *
- * Feature: danger-system, Property 4: Combat Resolution Outcomes
- * Validates: Requirements 3.1-3.11, 8.7
- */
 /**
  * @typedef {{name: string, value: number, type: string}} OddsModifier
  * @typedef {{finalChance: number, modifiers: OddsModifier[]}} Odds
@@ -78,9 +68,9 @@ export const COMBAT_DISPLAY_EVENTS = Object.freeze([
 export class CombatManager extends BaseManager {
   /**
    * Returns whether the player can take `choice`, and why not. A dump that
-   * jettisons nothing would be a guaranteed escape that costs only fuel.
+   * jettisons nothing is refused, as a guaranteed escape that costs only fuel.
    *
-   * @param {string} choice - Combat choice
+   * @param {string} choice
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateCombatChoice(choice) {
@@ -95,15 +85,16 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Resolve a combat choice and return the outcome
+   * Returns the outcome of `choice`, or a refusal, with nothing changed, when
+   * validateCombatChoice turns it down. Throws on an unknown choice. A resolved
+   * choice counts as a pirate fight.
    *
    * @param {PirateEncounter} encounter
-   * @param {string} choice - Combat choice ('evasive', 'return_fire', 'dump_cargo', 'distress_call')
-   * @param {import('@game/state/game-state').EncounterPhase} [phase] - The
-   *   phase the choice is made in, which picks its rolls
+   * @param {string} choice - 'evasive', 'return_fire', 'dump_cargo', or
+   *   'distress_call'
+   * @param {import('@game/state/game-state').EncounterPhase} [phase] - Picks
+   *   the choice's rolls
    * @returns {ResolvedOutcome | import('@game/state/game-state').RefusedOutcome}
-   *   The outcome, or { refused: true, reason } when the check refuses
-   *   `choice`, with nothing changed
    */
   resolveCombatChoice(encounter, choice, phase = 'combat') {
     const validation = this.validateCombatChoice(choice);
@@ -115,11 +106,10 @@ export class CombatManager extends BaseManager {
     }
     const stateView = this._buildStateView();
 
-    // Day and system don't change within an encounter, so the phase keeps
-    // a failed flee's roll from coming back for the next choice. It is
-    // saved, so a reload rolls the same. This holds while each phase rolls
-    // at most once per encounter: a failed flee leaves the initial phase,
-    // and every other roll ends the encounter.
+    // Day and system don't change within an encounter, so the phase, which is
+    // saved, keeps a failed flee's roll from coming back for the next choice.
+    // Each phase must roll at most once: a failed flee leaves 'initial', and
+    // every other roll ends the encounter.
     const rolls = new SeededRandom(
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
@@ -129,8 +119,8 @@ export class CombatManager extends BaseManager {
       )
     );
     const rng = rolls.next();
-    // The lucky_ship rescue only runs after `rng` failed, so reusing it could
-    // never pass the rescue's much lower threshold.
+    // The lucky_ship rescue runs only after `rng` failed, and a roll that high
+    // could never pass the rescue's much lower threshold
     const luckRoll = rolls.next();
 
     /** @type {ResolvedOutcome} */
@@ -157,8 +147,7 @@ export class CombatManager extends BaseManager {
         throw new Error(`Unknown combat choice: ${choice}`);
     }
 
-    // Resolvers stay pure; OutcomeManager drops passenger satisfaction for
-    // outcomes carrying this marker.
+    // OutcomeManager lowers passenger satisfaction for a marked outcome
     if ((result.costs?.hull ?? 0) > 0) result.combat = true;
 
     this.capabilities.incrementDangerFlag('piratesFought');
@@ -166,10 +155,9 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Success chances for each rolled combat option, with the modifiers that
-   * produced them. The resolvers roll against these same numbers, so what
-   * the player is shown is what the game uses. The lucky_ship quirk's
-   * rescue of a failed roll is a separate hidden draw and is not included.
+   * Returns the success chance of each rolled combat option, with the modifiers
+   * that produced it. The resolvers roll against these same numbers, but the
+   * lucky_ship quirk's rescue of a failed roll is a hidden draw, not included.
    *
    * @param {PirateEncounter} encounter
    * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds, dumpCargo: {fuelCost: number}}}
@@ -184,7 +172,7 @@ export class CombatManager extends BaseManager {
     };
   }
 
-  /** Fuel Dump Cargo burns, after ship effects. */
+  /** Returns the fuel Dump Cargo burns, after ship effects. */
   getDumpCargoFuelCost() {
     return (
       COMBAT_CONFIG.DUMP_CARGO.FUEL_COST +
@@ -197,8 +185,8 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Hull damage each combat outcome deals to this ship, after the hull
-   * modifiers the resolvers apply, so the panels can show what will happen.
+   * Returns the hull damage each combat outcome deals to this ship, after the
+   * modifiers the resolvers apply.
    *
    * @returns {{evasive: {failure: number}, returnFire: {success: number, failure: number}, distressCall: {failure: number}}}
    */
@@ -290,16 +278,13 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Resolve evasive maneuvers combat choice
-   *
-   * Success rate: EVASIVE.BASE_CHANCE + modifiers
-   * Success: -SUCCESS_FUEL_COST fuel, -SUCCESS_ENGINE_COST% engine condition
-   * Failure: -FAILURE_HULL_DAMAGE% hull (modified by hull quirks/upgrades)
+   * Returns the outcome of evasive maneuvers. A lucky ship turns a failure into
+   * the success result, with its own line.
    *
    * @param {PirateEncounter} encounter
    * @param {CombatStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
-   * @param {number} [luckRoll] - Separate random number for the lucky_ship rescue
+   * @param {number} rng - 0 to 1
+   * @param {number} [luckRoll] - 0 to 1, for the lucky_ship rescue
    * @returns {ResolvedOutcome}
    */
   resolveEvasiveManeuvers(encounter, gameState, rng, luckRoll = rng) {
@@ -308,7 +293,6 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateEvasiveOdds(encounter, gameState).finalChance;
 
-    // A lucky ship turns a failure into the success result, with its own line
     if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
@@ -337,16 +321,14 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Resolve return fire combat choice
-   *
-   * Success rate: RETURN_FIRE.BASE_CHANCE + modifiers
-   * Success: -SUCCESS_HULL_DAMAGE% hull, +SUCCESS_OUTLAW_REP outlaw reputation
-   * Failure: -FAILURE_HULL_DAMAGE% hull, lose the hold's cargo (not hidden stacks) and FAILURE_CREDITS_LOSS credits
+   * Returns the outcome of returning fire, with luck as for evasive maneuvers.
+   * Winning still costs hull; losing takes the hold's cargo but not hidden
+   * stacks.
    *
    * @param {PirateEncounter} encounter
    * @param {CombatStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
-   * @param {number} [luckRoll] - Separate random number for the lucky_ship rescue
+   * @param {number} rng - 0 to 1
+   * @param {number} [luckRoll] - 0 to 1, for the lucky_ship rescue
    * @returns {ResolvedOutcome}
    */
   resolveReturnFire(encounter, gameState, rng, luckRoll = rng) {
@@ -355,7 +337,6 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateReturnFireOdds(encounter, gameState).finalChance;
 
-    // A lucky ship turns a failure into the success result, with its own line
     if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
@@ -394,10 +375,7 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Resolve dump cargo combat choice
-   *
-   * Success rate: 100% (guaranteed)
-   * Cost: CARGO_LOSS_PERCENT of cargo, and getDumpCargoFuelCost() fuel
+   * Returns the outcome of dumping cargo, which always succeeds.
    *
    * @returns {ResolvedOutcome}
    */
@@ -417,16 +395,13 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Resolve distress call combat choice
-   *
-   * Success rate: DISTRESS_CALL.BASE_CHANCE + modifiers
-   * Success: +SUCCESS_REP_GAIN authority reputation (patrol arrives)
-   * Failure: -FAILURE_HULL_DAMAGE% hull (pirates attack while waiting)
+   * Returns the outcome of calling for a patrol, with luck as for evasive
+   * maneuvers.
    *
    * @param {PirateEncounter} encounter
    * @param {CombatStateView} gameState
-   * @param {number} rng - Random number (0-1) for success determination
-   * @param {number} [luckRoll] - Separate random number for the lucky_ship rescue
+   * @param {number} rng - 0 to 1
+   * @param {number} [luckRoll] - 0 to 1, for the lucky_ship rescue
    * @returns {ResolvedOutcome}
    */
   resolveDistressCall(encounter, gameState, rng, luckRoll = rng) {
@@ -435,7 +410,6 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateDistressCallOdds(encounter, gameState).finalChance;
 
-    // A lucky ship turns a failure into the success result, with its own line
     if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
@@ -467,12 +441,12 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Check if the ship's luck negates a bad outcome. The chance comes from the
-   * ship effect catalogue's luckyNegate, shifted by karma.
+   * Returns whether the ship's luck negates a bad outcome. The chance comes from
+   * the ship effect catalogue's luckyNegate, shifted by karma.
    *
    * @param {CombatStateView} gameState
-   * @param {number} rng - Random number (0-1) for luck determination
-   * @returns {boolean} True if lucky ship negates the bad outcome
+   * @param {number} rng - 0 to 1
+   * @returns {boolean}
    */
   checkLuckyShipNegate(gameState, rng) {
     const { quirks, upgrades } = gameState.ship;
@@ -480,12 +454,12 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Apply the ship effect catalogue's combatHullDamage multiplier from every
-   * installed quirk and upgrade
+   * Returns the hull damage after every installed quirk's and upgrade's
+   * combatHullDamage multiplier, rounded and never less than 1.
    *
-   * @param {number} baseDamage - Base hull damage amount
+   * @param {number} baseDamage
    * @param {CombatStateView} gameState
-   * @returns {number} Modified hull damage amount
+   * @returns {number}
    */
   applyHullDamageModifiers(baseDamage, gameState) {
     const { quirks, upgrades } = gameState.ship;
@@ -499,7 +473,6 @@ export class CombatManager extends BaseManager {
 const bonus = (name, value) => ({ name, value, type: 'bonus' });
 /** @type {(name: string, value: number) => OddsModifier} */
 const penalty = (name, value) => ({ name, value, type: 'penalty' });
-// One breakdown line per item, named the way the odds panel always has
 /** @param {ReturnType<typeof getShipEffectSources>[number]} s */
 const sourceModifier = (s) => {
   // Combat odds keys are all add keys, so their values are numbers
@@ -514,8 +487,8 @@ const sourceModifier = (s) => {
 };
 
 /**
- * Apply the modifiers every combat option shares (karma, the crew's threat
- * tier) and clamp to a probability.
+ * Returns the odds after the modifiers every combat option shares (karma, the
+ * crew's threat tier), clamped to a probability.
  *
  * @param {number} baseChance
  * @param {OddsModifier[]} modifiers - Appended to in place
@@ -534,7 +507,6 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
     karmaModifier -
     crew;
 
-  // Karma always applies; it is only listed once it moves the odds visibly
   if (Math.abs(karmaModifier) > COMBAT_CONFIG.MIN_DISPLAYED_MODIFIER) {
     modifiers.push(
       karma > 0

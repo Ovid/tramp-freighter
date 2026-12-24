@@ -19,13 +19,9 @@ describe('Finance Boundary Tests', () => {
     vi.restoreAllMocks();
   });
 
-  // ==========================================================================
-  // TRADING BOUNDARIES
-  // ==========================================================================
-
   describe('Trading Boundaries', () => {
     beforeEach(() => {
-      // Dock at Sol so prices are available and state is valid for trading
+      // Trading needs the ship docked
       gsm.dock();
       // buyGood charges the locked market price, so pin it for exact sums
       gsm.state.world.currentSystemPrices.grain = 10;
@@ -43,7 +39,6 @@ describe('Finance Boundary Tests', () => {
 
     it('buy with cost exactly equal to credits should succeed', () => {
       const state = gsm.state;
-      // Set up enough cargo space by clearing starting cargo
       state.ship.cargo = [];
       state.player.credits = 50;
 
@@ -56,7 +51,6 @@ describe('Finance Boundary Tests', () => {
     it('buy with cargo at exact capacity should fail (no space)', () => {
       const state = gsm.state;
       state.player.credits = 10000;
-      // Fill cargo to exact capacity
       state.ship.cargo = [
         {
           good: 'grain',
@@ -74,16 +68,14 @@ describe('Finance Boundary Tests', () => {
     it('sell entire cargo stack (qty matches exactly) should remove the stack', () => {
       const state = gsm.state;
       state.player.credits = 100;
-      state.player.debt = 0; // No debt so no withholding complicates things
+      state.player.debt = 0; // No debt, so nothing is withheld
       state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
       gsm.state.world.currentSystemPrices.grain = 20;
       const result = gsm.sellGood(0, 5);
 
       expect(result.success).toBe(true);
-      // Stack should be completely removed, not left with qty 0
       expect(state.ship.cargo.length).toBe(0);
-      // Player should receive full revenue (no debt = no withholding)
       expect(state.player.credits).toBe(200);
     });
 
@@ -97,10 +89,6 @@ describe('Finance Boundary Tests', () => {
       expect(result.reason).toMatch(/positive/i);
     });
   });
-
-  // ==========================================================================
-  // REFUEL BOUNDARIES
-  // ==========================================================================
 
   describe('Refuel Boundaries', () => {
     it('refuel of 1 at max capacity fails', () => {
@@ -138,7 +126,6 @@ describe('Finance Boundary Tests', () => {
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/insufficient credits/i);
-      // State should be unchanged
       expect(state.ship.fuel).toBe(50);
       expect(state.player.credits).toBe(0);
     });
@@ -153,14 +140,9 @@ describe('Finance Boundary Tests', () => {
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/positive/i);
-      // State should be unchanged
       expect(state.ship.fuel).toBe(50);
     });
   });
-
-  // ==========================================================================
-  // REPAIR BOUNDARIES
-  // ==========================================================================
 
   describe('Repair Boundaries', () => {
     it('repair system already at 100% should fail', () => {
@@ -188,7 +170,6 @@ describe('Finance Boundary Tests', () => {
       const fullRepairAmount = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
       const cost = gsm.getRepairCost('hull', fullRepairAmount, 0);
 
-      // Full repair from 0% to 100% costs 100 * COST_PER_PERCENT
       expect(cost).toBe(fullRepairAmount * REPAIR_CONFIG.COST_PER_PERCENT);
     });
 
@@ -211,7 +192,6 @@ describe('Finance Boundary Tests', () => {
       state.ship.engine = 80;
       state.player.credits = 10000;
 
-      // Attempting to repair 25% when at 80% would go to 105%
       const result = gsm.repairShipSystem('engine', 25);
 
       expect(result.success).toBe(false);
@@ -223,7 +203,6 @@ describe('Finance Boundary Tests', () => {
       state.ship.engine = 80;
       state.player.credits = 10000;
 
-      // Repair exactly 20% to reach 100%
       const result = gsm.repairShipSystem('engine', 20);
 
       expect(result.success).toBe(true);
@@ -241,10 +220,6 @@ describe('Finance Boundary Tests', () => {
       expect(result.reason).toMatch(/positive/i);
     });
   });
-
-  // ==========================================================================
-  // DEBT BOUNDARIES
-  // ==========================================================================
 
   describe('Debt Boundaries', () => {
     let debtManager;
@@ -367,7 +342,6 @@ describe('Finance Boundary Tests', () => {
 
         expect(result.success).toBe(false);
         expect(result.reason).toMatch(/insufficient credits/i);
-        // State should be unchanged
         expect(state.player.credits).toBe(499);
         expect(state.player.debt).toBe(10000);
       });
@@ -379,7 +353,7 @@ describe('Finance Boundary Tests', () => {
         state.player.credits = 5000;
         state.player.debt = 10000;
 
-        // makePayment with 0 is rejected to prevent free rep/heat exploits
+        // Accepting 0 would give free reputation and heat relief
         const result = debtManager.makePayment(0);
 
         expect(result.success).toBe(false);
@@ -407,7 +381,6 @@ describe('Finance Boundary Tests', () => {
         expect(result.success).toBe(true);
         expect(result.amount).toBe(300);
         expect(state.player.debt).toBe(0);
-        // Only 300 deducted from credits, not 1000
         expect(state.player.credits).toBe(4700);
       });
     });

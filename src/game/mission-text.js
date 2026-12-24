@@ -8,15 +8,11 @@ import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { keyOf, t, unitList } from '@i18n/index.js';
 import { translateKeyed } from '@i18n/keyed-text.js';
 
-/**
- * A failure notice and a failed job copy these fields, so their text can be
- * rebuilt too.
- * @typedef {import('@game/state/game-state').MissionTextFields} MissionTextFields
- */
+/** @typedef {import('@game/state/game-state').MissionTextFields} MissionTextFields */
 
 /**
- * The fields missionText reads, copied from a mission into a record that
- * outlives it (a failure notice, a failed job).
+ * Returns the fields missionText reads, for a record that outlives the mission
+ * (a failure notice, a failed job).
  * @param {MissionTextFields} mission
  * @returns {MissionTextFields}
  */
@@ -34,8 +30,9 @@ export function missionTextFields(mission) {
 }
 
 /**
- * A mission's title and description in the active language, built from
- * its ids: a save never holds them.
+ * Returns a mission's title and description in the active language, built from
+ * its ids: a save never holds them. Throws on a mission that is not a Cole
+ * favor and has neither a passenger nor cargo.
  * @param {MissionTextFields} mission
  * @returns {{ title: string, description: string }}
  */
@@ -72,8 +69,9 @@ export function missionText(mission) {
 }
 
 /**
- * A mission's title as keyed text, for a message translated when it is drawn
- * (the Job Board's "Accepted: …"), so it follows a language switch.
+ * Returns a mission's title as keyed text, for a message translated when it is
+ * drawn (the Job Board's "Accepted: ..."), so it follows a language switch.
+ * Throws as missionText does.
  * @param {MissionTextFields} mission
  * @returns {import('@i18n/keyed-text.js').KeyedText}
  */
@@ -99,8 +97,8 @@ export function missionTitleText(mission) {
 }
 
 /**
- * A trade delivery (requirements.cargo) is no longer generated, but a save
- * from before missionCargo can still hold one
+ * Returns the good a mission carries. Only a save from before missionCargo
+ * holds a trade delivery, which names its good in requirements.cargo.
  * @param {MissionTextFields} mission
  */
 function cargoGood(mission) {
@@ -108,8 +106,8 @@ function cargoGood(mission) {
 }
 
 /**
- * The passenger's name: a generated one is saved, a Cole favor's is a
- * character from the template.
+ * Returns the passenger's name: a generated one is saved, a Cole favor's is a
+ * character from the template. Throws if a generated one is missing.
  * @param {MissionTextFields} mission
  */
 export function passengerName(mission) {
@@ -118,7 +116,7 @@ export function passengerName(mission) {
 }
 
 /**
- * The passenger's name as passengerName gives it, but a Cole favor's as its
+ * Returns the passenger's name as passengerName does, but a Cole favor's as its
  * catalog key, for text that is translated when it is drawn.
  * @param {MissionTextFields} mission
  * @returns {string | import('@i18n/keyed-text.js').KeyedText}
@@ -136,7 +134,8 @@ export function passengerNameText(mission) {
 }
 
 /**
- * The passenger's line on the board.
+ * Returns what the passenger says on the board. Throws if a generated passenger
+ * has no saved line.
  * @param {MissionTextFields} mission
  */
 export function passengerLine(mission) {
@@ -151,13 +150,12 @@ export function passengerLine(mission) {
 }
 
 /**
- * A failed job's title with what failing it costs, as the encounter previews
- * and outcomes show it: "Crates to Sol (-2 Traders reputation)", or for one
- * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
- * are left out.
+ * Returns a failed job's title with what failing it costs, such as "Crates to
+ * Sol (-2 Traders reputation)", or for one of Cole's favors "Package (-5 Cole
+ * reputation, +15 heat)". Changes of zero are left out.
  *
  * @param {import('@game/state/game-state').MissionTextFields} job
- * @param {Record<string, number>} factionChanges - Faction to applied change
+ * @param {Record<string, number>} factionChanges - Applied change per faction
  * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
  * @returns {string}
  */

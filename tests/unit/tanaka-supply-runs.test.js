@@ -60,9 +60,7 @@ describe('QuestManager.canContributeSupply', () => {
 
   beforeEach(() => {
     manager = createTestGame();
-    // Set tanaka_met flag in narrativeEvents (where the game actually stores it)
     setTanakaMet(manager);
-    // Dock at Barnard's Star
     manager.state.player.currentSystem = ENDGAME_CONFIG.TANAKA_SYSTEM;
   });
 
@@ -142,7 +140,7 @@ describe('QuestManager.canContributeSupply', () => {
 
   it('returns false when cooldown has not expired', () => {
     manager.state.player.daysElapsed = 10;
-    manager.state.quests.tanaka.data.lastSupplyDay = 5; // 5 days ago, cooldown is 7
+    manager.state.quests.tanaka.data.lastSupplyDay = 5;
     manager.state.ship.cargo = [
       {
         good: 'electronics',
@@ -157,7 +155,7 @@ describe('QuestManager.canContributeSupply', () => {
 
   it('returns true when cooldown has expired', () => {
     manager.state.player.daysElapsed = 15;
-    manager.state.quests.tanaka.data.lastSupplyDay = 5; // 10 days ago, cooldown is 7
+    manager.state.quests.tanaka.data.lastSupplyDay = 5;
     manager.state.ship.cargo = [
       {
         good: 'electronics',
@@ -216,13 +214,11 @@ describe('QuestManager.contributeSupply', () => {
     expect(result.success).toBe(true);
     expect(result.goodDonated).toBe('electronics');
 
-    // Cargo reduced
     const remaining = manager.state.ship.cargo
       .filter((c) => c.good === 'electronics')
       .reduce((sum, c) => sum + c.qty, 0);
     expect(remaining).toBe(3);
 
-    // Rep increased by TANAKA_SUPPLY_CONFIG.REP_GAIN (3)
     expect(manager.getNPCState('tanaka_barnards').rep).toBe(repBefore + 3);
   });
 
@@ -261,7 +257,6 @@ describe('QuestManager.contributeSupply', () => {
     const result = manager.contributeSupply();
     expect(result.goodDonated).toBe('electronics');
 
-    // Electronics deducted, medicine untouched
     const electronicsLeft = manager.state.ship.cargo
       .filter((c) => c.good === 'electronics')
       .reduce((sum, c) => sum + c.qty, 0);
@@ -337,7 +332,7 @@ describe('QuestManager.contributeSupply', () => {
   });
 
   it('fails when not eligible', () => {
-    manager.state.ship.cargo = []; // No cargo
+    manager.state.ship.cargo = [];
     const result = manager.contributeSupply();
     expect(result.success).toBe(false);
   });
@@ -436,8 +431,7 @@ describe('canContributeSupply checks narrativeEvents.flags for tanaka_met', () =
 
   beforeEach(() => {
     manager = createTestGame();
-    // Set tanaka_met in the CORRECT location (narrativeEvents.flags),
-    // NOT in npcState.flags — mirrors how the game actually sets this flag
+    // The game sets this flag in narrativeEvents.flags, not in npcState.flags
     manager.state.world.narrativeEvents = {
       fired: [],
       cooldowns: {},
@@ -457,10 +451,8 @@ describe('canContributeSupply checks narrativeEvents.flags for tanaka_met', () =
   });
 
   it('returns true when tanaka_met is set in narrativeEvents.flags (not npcState.flags)', () => {
-    // npcState.flags should be empty — the flag is NOT stored there
     const npcState = manager.getNPCState('tanaka_barnards');
     expect(npcState.flags).not.toContain('tanaka_met');
-    // But canContributeSupply should still return true
     expect(manager.canContributeSupply()).toBe(true);
   });
 });
@@ -485,28 +477,22 @@ describe('Full supply run flow (integration)', () => {
   });
 
   it('completes a supply run: eligible → donate → cooldown → ineligible → wait → eligible again', () => {
-    // 1. Eligible
     expect(manager.canContributeSupply()).toBe(true);
 
-    // 2. Donate
     const result = manager.contributeSupply();
     expect(result.success).toBe(true);
     expect(result.goodDonated).toBe('electronics');
 
-    // 3. Cargo reduced by 5
     const cargoLeft = manager.state.ship.cargo
       .filter((c) => c.good === 'electronics')
       .reduce((sum, c) => sum + c.qty, 0);
     expect(cargoLeft).toBe(5);
 
-    // 4. On cooldown — not eligible
     expect(manager.canContributeSupply()).toBe(false);
 
-    // 5. Advance time past cooldown
-    manager.state.player.daysElapsed = 28; // 8 days later, cooldown is 7
+    manager.state.player.daysElapsed = 28;
     expect(manager.canContributeSupply()).toBe(true);
 
-    // 6. Second donation works
     const result2 = manager.contributeSupply();
     expect(result2.success).toBe(true);
   });

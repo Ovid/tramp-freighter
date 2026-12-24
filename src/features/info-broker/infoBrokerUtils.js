@@ -7,19 +7,16 @@ import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import { t } from '@i18n/index.js';
 
 /**
- * Get intelligence priority for sorting
- *
- * Prioritizes systems where intelligence is most valuable:
- * never visited → stale → recent → current
+ * Returns the listing's place in the sort order: the more its prices would
+ * tell the player, the lower the number.
  *
  * @param {import('@game/state/game-state').IntelligenceListing} option
- * @returns {number} Priority value (lower = higher priority)
+ * @returns {number}
  * @internal
  */
 export function getIntelligencePriority(option) {
   const { PRIORITY } = INTELLIGENCE_CONFIG;
   if (option.lastVisit === null) return PRIORITY.NEVER_VISITED;
-  // Already have current data, so it matters least
   if (option.lastVisit === 0) return PRIORITY.CURRENT;
   if (option.lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD) {
     return PRIORITY.STALE;
@@ -28,12 +25,10 @@ export function getIntelligencePriority(option) {
 }
 
 /**
- * Format source information for price knowledge display
+ * Returns how the prices were learned, in the active language.
  *
- * Converts source identifier into human-readable text.
- *
- * @param {string} source - Source identifier ('visited' or 'intelligence_broker')
- * @returns {string} Human-readable source text
+ * @param {string} source - One of INTELLIGENCE_CONFIG.SOURCES
+ * @returns {string}
  */
 export function formatSource(source) {
   if (source === INTELLIGENCE_CONFIG.SOURCES.VISITED) {
@@ -43,16 +38,14 @@ export function formatSource(source) {
   } else if (source === INTELLIGENCE_CONFIG.SOURCES.ORBIT) {
     return t('infoBroker.source.orbit');
   } else {
-    // Fallback for old saves without source field
+    // A save can hold any string; loading only fills in a missing source
     return t('infoBroker.source.unknown');
   }
 }
 
 /**
- * Format staleness information for price knowledge display
- *
- * Converts lastVisit days into human-readable text with appropriate CSS class.
- * Centralizes staleness display logic to ensure consistency across UI.
+ * Returns how old the prices are, and the InfoBrokerPanel.module.css class
+ * that marks it, empty while they are recent.
  *
  * @param {number} lastVisit - Days since last visit (0 = current)
  * @returns {{ text: string, cssClass: string }}
@@ -69,12 +62,12 @@ export function formatStaleness(lastVisit) {
 }
 
 /**
- * Format visit information for intelligence list
+ * Returns what the intelligence list says about the player's last visit.
  *
  * @param {number|null} lastVisit - Days since last visit (0 = current; null =
  *   no price data, either never docked or expired after MAX_AGE days)
  * @param {string|null} source - How the prices were learned
- * @returns {string} Human-readable visit information
+ * @returns {string}
  */
 export function formatVisitInfo(lastVisit, source) {
   if (source === INTELLIGENCE_CONFIG.SOURCES.ORBIT) {
@@ -85,10 +78,10 @@ export function formatVisitInfo(lastVisit, source) {
 }
 
 /**
- * Sort intelligence options by priority
+ * Returns a sorted copy, the most useful purchase first.
  *
  * @param {readonly import('@game/state/game-state').IntelligenceListing[]} options
- * @returns {import('@game/state/game-state').IntelligenceListing[]} Highest priority first
+ * @returns {import('@game/state/game-state').IntelligenceListing[]}
  */
 export function sortIntelligenceByPriority(options) {
   return [...options].sort(
@@ -105,11 +98,11 @@ export function sortIntelligenceByPriority(options) {
 const hasPrices = (knowledge) => knowledge.prices !== null;
 
 /**
- * Get systems with known prices sorted by staleness
+ * Returns the systems with known prices, freshest first, each with its
+ * knowledge. Leaves out any system missing from `starData`.
  *
  * @param {Readonly<Record<number, PriceKnowledgeEntry>>} priceKnowledge
  * @param {readonly import('@game/state/game-state').StarSystem[]} starData
- * @returns Systems with their knowledge, current first
  */
 export function getKnownSystemsSortedByStaleness(priceKnowledge, starData) {
   return (
@@ -119,7 +112,7 @@ export function getKnownSystemsSortedByStaleness(priceKnowledge, starData) {
         const system = starData.find((s) => s.id === Number(systemId));
         return system ? [{ system, knowledge }] : [];
       })
-      // Sort by staleness (current first, then recent, then stale)
+      // lastVisit counts days since, so the smallest is the freshest
       .sort((a, b) => a.knowledge.lastVisit - b.knowledge.lastVisit)
   );
 }

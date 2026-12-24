@@ -108,11 +108,9 @@ describe('Settings Panel', () => {
         <CameraControls {...defaultProps} />
       </div>
     );
-    // Expand
     fireEvent.click(screen.getByLabelText('Toggle settings'));
     expect(screen.getByText('Settings')).toBeTruthy();
 
-    // Click outside
     fireEvent.mouseDown(screen.getByTestId('outside'));
     expect(screen.queryByText('Settings')).toBeNull();
   });
@@ -122,7 +120,6 @@ describe('Settings Panel', () => {
     fireEvent.click(screen.getByLabelText('Toggle settings'));
     expect(screen.getByText('Settings')).toBeTruthy();
 
-    // Click inside
     fireEvent.mouseDown(screen.getByText('Settings'));
     expect(screen.getByText('Settings')).toBeTruthy();
   });

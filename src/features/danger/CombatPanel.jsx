@@ -56,24 +56,14 @@ const COMBAT_EFFECT_KEYS = [
 ];
 
 /**
- * CombatPanel - React component for combat resolution
- *
- * Displays combat options (evasive, return fire, dump cargo, distress)
- * with current ship status affecting outcomes, success probabilities
- * with modifier breakdown, and potential outcomes for each choice.
- *
- * Architecture: danger-system
- * Validates: Requirements 3.1, 12.1, 12.2, 12.4, 12.5
- *
  * @param {Object} props
- * @param {import('@game/state/game-state').PirateEncounter} props.combat - The combat encounter object
- * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
+ * @param {import('@game/state/game-state').PirateEncounter} props.combat
+ * @param {(choice: string) => void} props.onChoice
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   const t = useT();
   const list = unitList(useLocale());
-  // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
@@ -161,7 +151,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
       <h2 id="combat-panel-title">{t('danger.combat.title')}</h2>
 
       <div className={styles.combatContent}>
-        {/* Flee failed alert — shown when evasion was attempted and failed */}
         {fleeContext?.fleeAttemptFailed && (
           <div className={styles.fleeFailedAlert} role="alert">
             <div className={styles.fleeFailedTitle}>
@@ -186,7 +175,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
           </div>
         )}
 
-        {/* Combat Status Section */}
         <div className={`${styles.combatSection} ${styles.combatStatus}`}>
           <h3>{t('danger.combat.statusHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
@@ -210,7 +198,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
           </div>
         </div>
 
-        {/* Ship Condition Section */}
         <div className={`${styles.combatSection} ${styles.shipCondition}`}>
           <h3>{t('danger.combat.conditionHeading')}</h3>
           <div className={styles.conditionGrid}>
@@ -276,7 +263,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
             </div>
           </div>
 
-          {/* Combat Modifiers Display */}
           {combatItems.length > 0 && (
             <div className={styles.combatModifiers}>
               <h4>{t('danger.combat.modifiersHeading')}</h4>
@@ -297,11 +283,9 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
           )}
         </div>
 
-        {/* Combat Options Section */}
         <div className={`${styles.combatSection} ${styles.combatOptions}`}>
           <h3>{t('danger.combat.optionsHeading')}</h3>
           <div className={styles.optionsList}>
-            {/* Evasive Maneuvers Option */}
             <button
               className={styles.combatOption}
               onClick={() => onChoice('evasive')}
@@ -341,7 +325,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               </div>
             </button>
 
-            {/* Return Fire Option */}
             <button
               className={styles.combatOption}
               onClick={() => onChoice('return_fire')}
@@ -398,7 +381,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               </div>
             </button>
 
-            {/* Dump Cargo Option */}
             <button
               className={styles.combatOption}
               disabled={!dumpCheck.valid}
@@ -466,7 +448,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               )}
             </button>
 
-            {/* Distress Call Option */}
             <button
               className={styles.combatOption}
               onClick={() => onChoice('distress_call')}
@@ -516,11 +497,9 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 }
 
 /**
- * Success odds for one combat option: base rate, each modifier, final rate.
- *
  * @param {Object} props
- * @param {number} props.baseChance - The option's unmodified success chance
- * @param {import('@game/state/managers/combat.js').Odds} props.odds - The option's entry from getCombatOdds
+ * @param {number} props.baseChance
+ * @param {import('@game/state/managers/combat.js').Odds} props.odds - One option's entry from getCombatOdds
  */
 function ProbabilityBreakdown({ baseChance, odds }) {
   const t = useT();

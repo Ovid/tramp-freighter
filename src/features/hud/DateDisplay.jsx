@@ -7,14 +7,6 @@ import { useT } from '@hooks/useLocale.js';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
-/**
- * DateDisplay component displays the current game time.
- *
- * Uses the Bridge Pattern to subscribe to GameCoordinator events:
- * - timeChanged: Updates when game time advances
- *
- * React Migration Spec: Requirements 7.3, 24.5
- */
 export function DateDisplay() {
   const t = useT();
   const daysElapsed = useInGameEvent(EVENT_NAMES.TIME_CHANGED);

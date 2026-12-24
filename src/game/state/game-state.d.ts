@@ -164,8 +164,10 @@ export interface NPCState {
 /** Values are numbers, except flag effects, which are booleans */
 export type ShipEffects = Record<string, number | boolean>;
 
-/** A shop or quest upgrade, as defined in SHIP_CONFIG */
-/** Its name, description and tradeoff come from upgradeText(id) */
+/**
+ * A shop or quest upgrade, as defined in SHIP_CONFIG. Its name, description, and
+ * tradeoff come from upgradeText(id).
+ */
 export interface UpgradeDefinition {
   effects: ShipEffects;
   /** Quest upgrades are not sold, so have no price */
@@ -212,7 +214,7 @@ export interface DialogueState {
 export interface Mission {
   id: string;
   type: string;
-  /** Who posted a generated job: 'station_master' or 'passenger' */
+  /** 'station_master' or 'passenger'; generated jobs only */
   giver?: string;
   giverSystem?: number;
   /** Wormhole jumps from the giver system to the destination */
@@ -301,13 +303,13 @@ export interface MissionState {
       cargoLost?: boolean;
     }
   >;
-  /** System ID → day its job board opens again after a failed job */
+  /** System ID -> day its job board opens again after a failed job */
   boardBans: Record<number, number>;
 }
 
 export interface Stats {
   creditsEarned: number;
-  /** Cole's lien cut of trade and mission income; added after release, so older saves lack it */
+  /** Cole's lien cut of trade and mission income; absent in older saves */
   creditsWithheld?: number;
   jumpsCompleted: number;
   cargoHauled: number;
@@ -317,7 +319,7 @@ export interface Stats {
 
 /**
  * A quest's progress. Objective counters are keyed by the names in its
- * stages' objectives (jumpsCompleted, exoticMaterials, messageDelivered).
+ * stages' objectives.
  */
 export interface QuestData {
   /** Highest stage whose rewards were paid */
@@ -372,7 +374,7 @@ export interface GameState {
     version: string;
     timestamp: number;
     victory?: boolean;
-    /** Salts the encounter rolls; empty in saves from before games had one */
+    /** Salts every seeded roll (withGameSeed); empty in saves from before games had one */
     seed: string;
   };
 }
@@ -794,7 +796,6 @@ export interface OpenEncounter {
   fleeFailed?: { hullDamage: number };
 }
 
-/** What OutcomeManager.apply reports */
 export type AppliedOutcome = ReturnType<
   import('@game/state/managers/outcome.js').OutcomeManager['apply']
 >;
@@ -859,7 +860,7 @@ export interface QuestDefinition {
   victoryStage: number;
 }
 
-/** What abandoning a job would change now; standing changes stop at bounds. */
+/** What abandoning a job would change; standing changes stop at bounds. */
 export interface AbandonPreview {
   fee: number;
   bannedFrom: number | null;

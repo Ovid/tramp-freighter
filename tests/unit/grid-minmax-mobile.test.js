@@ -10,9 +10,9 @@ function cssFiles(dir) {
   });
 }
 
-// A grid column of minmax(400px, 1fr) never shrinks below 400px, so on a
-// 375px phone the upgrade cards ran off the right edge. A fixed minimum is
-// written min(400px, 100%), so it gives way to a narrower container.
+// A grid column of minmax(400px, 1fr) never shrinks below 400px, so a card
+// runs off the right edge of a phone. A fixed minimum is written
+// min(400px, 100%), so it gives way to a narrower container.
 describe('grid columns fit a phone', () => {
   it('caps every fixed minmax() minimum at its container', () => {
     const fixed = [...cssFiles('src'), ...cssFiles('css')].flatMap((file) =>
@@ -23,7 +23,7 @@ describe('grid columns fit a phone', () => {
     expect(fixed).toEqual([]);
   });
 
-  // "Panneaux de contrebandier ⚠ 45 000 ₡" is wider than a phone's card, so
+  // A long French upgrade name with its price is wider than a phone's card, so
   // the price moves under the name instead of leaving the card
   it('lets an upgrade card header wrap its price under its name', () => {
     const css = readFileSync(

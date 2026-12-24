@@ -38,16 +38,9 @@ import styles from './RepairPanel.module.css';
 /** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
 
 /**
- * RepairPanel component for repairing ship systems.
- *
- * Displays current ship condition and provides options to repair hull,
- * engine, and life support systems individually or all at once.
- *
- * React Migration Spec: Requirements 8.3
- *
- * @param {Object} props - Component props
- * @param {() => void} props.onClose - Callback to close the panel
- * @returns {JSX.Element} Repair panel component
+ * @param {Object} props
+ * @param {() => void} props.onClose
+ * @returns {JSX.Element}
  */
 export function RepairPanel({ onClose }) {
   const t = useT();
@@ -69,13 +62,10 @@ export function RepairPanel({ onClose }) {
     /** @type {Partial<Record<ShipSystem, Partial<Record<ShipSystem, number>>>>} */ ({})
   );
 
-  // Use Bridge Pattern to get ship condition
   const condition = shipCondition;
 
-  // Get NPCs at current location for free repair checks
   const npcsAtSystem = game.getNPCsHere();
 
-  // Check for available free repairs from any NPC at this location
   const freeRepairOptions = npcsAtSystem
     .map((npc) => {
       const freeRepairAvailability = game.canGetFreeRepair(npc.id);
@@ -102,7 +92,6 @@ export function RepairPanel({ onClose }) {
       amount = Number(amountStr);
     }
 
-    // Execute repair
     const repairOutcome = game.repairShipSystem(systemType, amount);
 
     if (!repairOutcome.success) {
@@ -119,12 +108,10 @@ export function RepairPanel({ onClose }) {
 
   /** @param {string} npcId */
   const handleFreeRepair = (npcId) => {
-    // Calculate current hull damage percentage
     const currentHull = condition.hull;
     const maxHull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
     const hullDamagePercent = maxHull - currentHull;
 
-    // Apply free repair
     const repairOutcome = game.applyFreeRepair(npcId, hullDamagePercent);
 
     if (repairOutcome.success) {
@@ -204,8 +191,7 @@ export function RepairPanel({ onClose }) {
   /**
    * @param {ShipSystem} systemType
    * @param {string} label
-   * @param {string | undefined} barClass - A CSS Module class, which the
-   *   module types as possibly missing
+   * @param {string | undefined} barClass
    */
   const renderConditionItem = (systemType, label, barClass) => {
     const currentCondition = getSystemCondition(condition, systemType);
@@ -347,7 +333,6 @@ export function RepairPanel({ onClose }) {
       />
 
       <div className={styles.repairContent}>
-        {/* Ship Condition Status Section */}
         <div className={styles.repairSection}>
           <h3>{t('repair.panel.shipCondition')}</h3>
           <div className={styles.conditionStatus}>
@@ -369,7 +354,6 @@ export function RepairPanel({ onClose }) {
           </div>
         </div>
 
-        {/* Repair Options Section */}
         <div className={styles.repairSection}>
           <h3>{t('repair.panel.repairOptions')}</h3>
           <div className={styles.repairOptions}>
@@ -377,7 +361,6 @@ export function RepairPanel({ onClose }) {
             {renderSystemRepair('engine', getSystemName('engine'))}
             {renderSystemRepair('lifeSupport', getSystemName('lifeSupport'))}
 
-            {/* Repair All Option */}
             <div className={styles.repairAllSection}>
               <button
                 className={styles.repairAllBtn}
@@ -392,7 +375,6 @@ export function RepairPanel({ onClose }) {
           </div>
         </div>
 
-        {/* Emergency Patch Section */}
         {patchableSystems.length > 0 && (
           <div className={`${styles.repairSection} ${styles.emergencySection}`}>
             <h3>{t('repair.panel.emergencyPatch')}</h3>
@@ -422,7 +404,6 @@ export function RepairPanel({ onClose }) {
           </div>
         )}
 
-        {/* Cannibalize Section */}
         {cannibalizePlans.length > 0 && (
           <div className={styles.repairSection}>
             <h3>{t('repair.panel.cannibalizeHeading')}</h3>
@@ -510,7 +491,6 @@ export function RepairPanel({ onClose }) {
           </div>
         )}
 
-        {/* NPC Discount Section */}
         {bestDiscount.discount > 0 && (
           <div className={styles.repairSection}>
             <h3>{t('repair.panel.npcDiscountHeading')}</h3>
@@ -536,7 +516,6 @@ export function RepairPanel({ onClose }) {
           </div>
         )}
 
-        {/* Free Repair Section */}
         <div className={styles.repairSection}>
           <h3>{t('repair.panel.freeRepair')}</h3>
           {freeRepairOptions.length > 0 ? (
@@ -660,7 +639,6 @@ export function RepairPanel({ onClose }) {
           )}
         </div>
 
-        {/* Validation Message */}
         {validationMessage && (
           <div
             className={`${validationStyles.validationMessage} ${validationClass}`}

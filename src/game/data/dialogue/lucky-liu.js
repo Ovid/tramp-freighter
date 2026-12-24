@@ -1,11 +1,7 @@
 /**
- * @fileoverview Lucky Liu Dialogue Tree
- *
- * A professional gambler and risk-taker who loves long odds and respects bold moves.
- * Uses casual speech with slang vocabulary and gambling metaphors throughout conversation.
- * Provides risk-taking tips and high-stakes opportunities based on relationship tier.
- *
- * @module dialogue/lucky-liu
+ * @fileoverview "Lucky" Liu's dialogue tree. A professional gambler at Wolf
+ * 359 who loves long odds and respects bold moves: casual and slangy, with
+ * gambling metaphors.
  */
 
 import {
@@ -28,23 +24,6 @@ const STORAGE = buildStorageDialogue({
   retrieveDeclineKey: 'dialogue.liu_wolf359.retrieve_cargo.decline',
 });
 
-/**
- * "Lucky" Liu Dialogue Tree - Gambler at Wolf 359
- *
- * A professional gambler and risk-taker who loves long odds and respects bold moves.
- * Uses casual speech with slang vocabulary and gambling metaphors throughout conversation.
- * Provides risk-taking tips and high-stakes opportunities based on relationship tier.
- *
- * Personality: Moderate-high trust (0.6), very high greed (0.8), low loyalty (0.4), low morality (0.3)
- * Speech: Casual greeting style, slang vocabulary, gambling metaphors quirk
- *
- * Dialogue Flow:
- * - greeting → gambling_talk → (risk_philosophy | odds_discussion) → greeting
- * - greeting → ask_tip (conditional on canGetTip) → tip_response → greeting
- * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
- * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
- * - greeting → region_talk → greeting
- */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const LUCKY_LIU_DIALOGUE = {
   greeting: {
@@ -59,11 +38,9 @@ export const LUCKY_LIU_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText = t('dialogue.liu_wolf359.greeting.warm');
       } else {
-        // Neutral, Cold, or Hostile
         baseText = t('dialogue.liu_wolf359.greeting.neutral');
       }
 
-      // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
@@ -93,7 +70,6 @@ export const LUCKY_LIU_DIALOGUE = {
         textKey: 'dialogue.liu_wolf359.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
-          // Check both reputation requirement and tip availability
           if (rep < REPUTATION_BOUNDS.WARM_MIN) return false;
           return context.canGetTip.available;
         },
@@ -102,7 +78,6 @@ export const LUCKY_LIU_DIALOGUE = {
         textKey: 'dialogue.liu_wolf359.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
-          // Check both reputation requirement and favor availability
           if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
           return context.canRequestLoan.available;
         },
@@ -112,7 +87,6 @@ export const LUCKY_LIU_DIALOGUE = {
         textKey: 'dialogue.liu_wolf359.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
-          // Check if NPC has an outstanding loan
           const npcState = context.npcState;
           return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
         },

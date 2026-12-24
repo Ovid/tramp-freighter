@@ -5,7 +5,6 @@ import { GameProvider, useGame } from '../../src/context/GameContext.jsx';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress expected React error messages when testing error cases
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -17,12 +16,8 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 7: GameContext provides valid instance
  * Validates: Requirements 5.1, 13.5
- *
- * For any component accessing GameContext, the context should provide
- * a non-null GameCoordinator instance.
  */
 describe('Property: GameContext provides valid instance', () => {
-  // Test component that uses useGame hook
   function TestComponent() {
     const game = useGame();
     return <div data-testid="test-component">{game ? 'valid' : 'invalid'}</div>;
@@ -31,24 +26,19 @@ describe('Property: GameContext provides valid instance', () => {
   it('should provide non-null GameCoordinator instance to all components', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Clean up any previous renders
         cleanup();
 
-        // Create a new GameCoordinator instance
         const game = createRealGame();
 
-        // Render component wrapped in GameProvider
         render(
           <GameProvider game={game}>
             <TestComponent />
           </GameProvider>
         );
 
-        // Verify component received valid instance
         const element = screen.getByTestId('test-component');
         expect(element.textContent).toBe('valid');
 
-        // Verify the instance is actually a GameCoordinator
         return game instanceof GameCoordinator;
       }),
       { numRuns: 100 }
@@ -58,7 +48,6 @@ describe('Property: GameContext provides valid instance', () => {
   it('should throw error when useGame is used outside GameProvider', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Attempt to render component without GameProvider should throw
         expect(() => {
           render(<TestComponent />);
         }).toThrow('useGame must be used within GameProvider');
@@ -72,21 +61,17 @@ describe('Property: GameContext provides valid instance', () => {
   it('should show loading state when game is null', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Clean up any previous renders
         cleanup();
 
-        // Render GameProvider with null game
         render(
           <GameProvider game={null}>
             <TestComponent />
           </GameProvider>
         );
 
-        // Verify loading state is displayed
         const loadingElement = screen.getByText('Loading game...');
         expect(loadingElement).toBeTruthy();
 
-        // Verify TestComponent is not rendered
         const testElement = screen.queryByTestId('test-component');
         expect(testElement).toBeNull();
 

@@ -1,8 +1,6 @@
 /**
  * @fileoverview The title screen: continue the saved game or start a new one,
  * with a warning before a new game overwrites a save.
- *
- * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
 
 import { useReducer, useRef, useState } from 'react';
@@ -43,11 +41,9 @@ const REJECTED_SAVE_FILENAME = 'tramp-freighter-save.json';
 const LONE_SURROGATE = /[\uD800-\uDFFF]/gu;
 
 /**
- * TitleScreen component that displays the game title and menu options.
- *
- * @param {Object} props - Component props
- * @param {(isNewGame: boolean) => void} props.onStartGame - Callback when starting a game
- * @returns {JSX.Element} Title screen component
+ * @param {Object} props
+ * @param {(isNewGame: boolean) => void} props.onStartGame
+ * @returns {JSX.Element}
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
@@ -67,10 +63,10 @@ export function TitleScreen({ onStartGame }) {
   const [, refresh] = useReducer((n) => n + 1, 0);
   const menuRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 
-  // Reload here rather than trusting the boot-time load: the player may be
-  // back from the epilogue, or the save may have changed since boot. A
-  // rejected load keeps the player here, where the reason is shown. So does
-  // a repair not yet on screen, which the next Continue goes past.
+  // Reload rather than trust the boot-time load: the player may be back from
+  // the epilogue, or the save may have changed since boot. A rejected load
+  // stays here to show the reason, and so does a repair not yet on screen,
+  // which the next Continue goes past.
   const handleContinue = () => {
     if (!game.loadGame()) return;
     if (game.getLoadRepairs().some((repair) => !loadRepairs.includes(repair))) {
@@ -84,23 +80,22 @@ export function TitleScreen({ onStartGame }) {
     if (game.hasSavedGame()) {
       setShowConfirmation(true);
     } else {
-      // Start new game directly if no save exists
       onStartGame(true);
     }
   };
 
   const handleConfirmNewGame = () => {
     setShowConfirmation(false);
-    onStartGame(true); // Start new game
+    onStartGame(true);
   };
 
   const handleCancelNewGame = () => {
     setShowConfirmation(false);
   };
 
-  // The game emits nothing when the copy goes, so refresh to drop the notice.
-  // The Discard button goes with it, and the title screen has no
-  // #main-content for the dialog to fall back to, so focus the menu instead
+  // Discarding emits nothing, so refresh to drop the notice. The Discard
+  // button goes with it, and there is no #main-content here for the dialog to
+  // return focus to, so focus the menu.
   const handleDiscardRejectedSave = () => {
     setConfirmDiscard(false);
     game.discardRejectedSave();

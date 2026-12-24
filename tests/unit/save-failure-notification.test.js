@@ -38,7 +38,6 @@ describe('SaveLoadManager emits SAVE_FAILED on save failure', () => {
     };
     const manager = new SaveLoadManager(mockCaps);
 
-    // Suppress expected console.error from the error() call
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     manager.markDirty();

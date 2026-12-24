@@ -4,13 +4,12 @@
  */
 
 /**
- * An object whose fields read and write the given paths of the state as it is
- * at each access. A manager whose slice is spread across the state tree gets
- * one, so assigning a field through getOwnState lands exactly as it does for
- * a manager whose slice is a single object.
+ * Returns an object whose fields read and write the given paths of the state as
+ * it is at each access, so assigning a field through getOwnState lands as it
+ * does for a manager whose slice is a single object.
  *
  * @template T
- * @param {() => object} getRoot - Returns the current state root
+ * @param {() => object} getRoot
  * @param {Record<NoInfer<keyof T>, string>} paths - Each field's dotted state path
  * @returns {T}
  */

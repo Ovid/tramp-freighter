@@ -13,8 +13,8 @@ import { playerLineKeys } from '../player-lines.js';
  * every possible one; a line that trips it but is fine goes in ALLOWED.
  */
 
-// Words that change with the gender of who they describe; ending checks below
-// catch most participles, this list holds the irregular ones
+// Words that change with the gender of who they describe: the irregular
+// ones, since AGREEING_ENDING catches most participles
 const AGREEING = new Set([
   'prêt',
   'prête',
@@ -47,7 +47,7 @@ const after = (verbs) =>
     'giu'
   );
 
-// "You are …": a word after it agrees with the player
+// "You are ...": a word after it agrees with the player
 const TO_PLAYER = after([
   'tu es',
   't’es',
@@ -70,7 +70,7 @@ const TO_PLAYER = after([
   'soyez',
 ]);
 
-// "I am …", checked only in the player's own lines
+// "I am ...", checked only in the player's own lines
 const BY_PLAYER = after([
   'je suis',
   'suis-je',
@@ -81,7 +81,7 @@ const BY_PLAYER = after([
 ]);
 
 // "I saw you": the participle agrees with the player as direct object. Only
-// verbs whose object is direct: "je t’ai dit" never agrees
+// verbs whose object is direct: "je t'ai dit" never agrees
 const SEEN = String.raw`${ADVERBS}\s+(?:vue?|eue?|prise?|surprise?|connue?|entendue?|attendue?|rencontrée?|reconnue?)(?![\p{L}])`;
 const ABOUT_PLAYER = new RegExp(
   String.raw`(?<![\p{L}])(?:t’|vous )(?:ai|a|ont|avait|avais)${SEEN}`,
@@ -178,7 +178,6 @@ describe('French never gives the player a gender', () => {
         false
       )
     ).toEqual([', petit']);
-    // Words that do not agree pass
     expect(
       playerGenderProblems('Tu es fiable, et vous êtes là.', false)
     ).toEqual([]);

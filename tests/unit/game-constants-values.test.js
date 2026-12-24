@@ -18,8 +18,8 @@ import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { getConditionClass } from '../../src/components/condition-class.js';
 import enMissions from '../../src/i18n/locales/en/missions.js';
 
-// Frozen copy of every exported constant, taken before the constants were
-// reorganised; a value that moves module must keep its name and value.
+// Frozen copy of every exported constant: one that moves to another module
+// must keep its name and value.
 const frozen = JSON.parse(
   readFileSync(
     new URL('../fixtures/game-constants/constants.json', import.meta.url),
@@ -29,7 +29,7 @@ const frozen = JSON.parse(
 
 // Every value that left its frozen place, put back where it was frozen. A
 // moved value missing from this map, or one added without being listed,
-// fails the comparison below.
+// fails the comparison with the frozen copy.
 function reassembleFrozenShape() {
   const all = JSON.parse(
     JSON.stringify({
@@ -42,7 +42,7 @@ function reassembleFrozenShape() {
       ...narrativeConstants,
       ...gameConstants,
       ...renderConfig,
-      // Star kinds moved to the English catalog; the table keeps their ids
+      // Star kinds are in the English catalog; the table keeps their ids
       STAR_KINDS: Object.fromEntries(
         Object.keys(STAR_KINDS).map((letter) => [letter, starKind(letter)])
       ),
@@ -76,7 +76,7 @@ function reassembleFrozenShape() {
     ),
     MOBILE_BREAKPOINT_PX: take('MOBILE_BREAKPOINT_PX'),
   };
-  // Passenger lines moved to the English catalog; the config keeps their count
+  // Passenger lines are in the English catalog; the config keeps their count
   for (const [type, config] of Object.entries(all.PASSENGER_CONFIG.TYPES)) {
     config.dialogue = Array.from(
       { length: config.lineCount },

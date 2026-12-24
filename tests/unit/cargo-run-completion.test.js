@@ -72,14 +72,13 @@ describe('Cargo Run Mission Completion', () => {
   });
 
   it('should fail if mission cargo is not in hold', () => {
-    state.ship.cargo = []; // remove the mission cargo
+    state.ship.cargo = [];
 
     const result = manager.completeMission('cargo_run_123');
     expect(result.success).toBe(false);
     expect(result.reason).toMatch(/cargo/i);
   });
 
-  // Issue #50: smuggled mission cargo completes and leaves the hidden hold
   it('should complete and remove mission cargo from the hidden compartment', () => {
     state.ship.hiddenCargo = state.ship.cargo;
     state.ship.cargo = [];
@@ -91,11 +90,9 @@ describe('Cargo Run Mission Completion', () => {
   });
 
   it('should not require old-style cargo field for new cargo runs', () => {
-    // Ensure we don't check mission.requirements.cargo for new-style missions
     const removeByGood = vi.spyOn(game.shipManager, 'removeCargoForMission');
     const result = manager.completeMission('cargo_run_123');
     expect(result.success).toBe(true);
-    // removeCargoForMission should NOT be called for new-style missions
     expect(removeByGood).not.toHaveBeenCalled();
   });
 });

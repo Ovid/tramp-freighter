@@ -114,7 +114,6 @@
   font-size: var(--font-size-large);
 }
 
-/* The ship's cast photo, centred above its billing */
 .ship-portrait {
   composes: portrait from '../../components/styles/portrait.module.css';
   display: block;
@@ -173,7 +172,7 @@
   border-color: rgba(255, 255, 255, 0.6);
 }
 
-/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+/* --breakpoint-mobile */
 @media (max-width: 600px) {
   .credits-scroll {
     padding: 40px 16px;

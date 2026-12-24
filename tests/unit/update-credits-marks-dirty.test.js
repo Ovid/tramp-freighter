@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 
-// A caller that relies on updateCredits alone must not lose the change on reload
+// A caller that relies on updateCredits alone would lose the change on reload
 describe('updateCredits', () => {
   it('marks the save dirty', () => {
     const game = createTestGame();

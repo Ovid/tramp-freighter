@@ -4,8 +4,8 @@ import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { EVENT_STATE_MAP } from '../../src/game/state/event-state-map.js';
 
 describe('EVENT_STATE_MAP', () => {
-  // Events not in EVENT_STATE_MAP pass data directly (no state extraction).
-  // They are signal-only or carry data via the emit call itself.
+  // These carry their data in the emit call, or carry none, so they have no
+  // state extractor.
   const directDataEvents = [
     EVENT_NAMES.CONDITION_WARNING,
     EVENT_NAMES.ENCOUNTER_TRIGGERED,

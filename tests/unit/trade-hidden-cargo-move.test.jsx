@@ -17,7 +17,6 @@ function renderWithCargo(cargo) {
   return gsm;
 }
 
-// Issue #50: hidden-compartment moves
 describe('TradePanel hidden cargo moves', () => {
   afterEach(() => {
     vi.restoreAllMocks();

@@ -5,8 +5,6 @@ import { createRealGame } from '../test-utils.js';
  * Pins the threat escalation applied when a pirate negotiation escalates to
  * combat: the encounter the panels see afterwards carries the next threat
  * tier, whichever layer applies it.
- *
- * Feature: danger-system, negotiation escalation
  */
 
 const ESCALATION = [

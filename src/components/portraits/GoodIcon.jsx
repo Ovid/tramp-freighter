@@ -6,8 +6,8 @@ import { Portrait } from './Portrait.jsx';
 import { getGoodIconUrl } from './portrait-url.js';
 
 /**
- * A good's icon, drawn inline before its name. Decorative: the name is
- * always beside it.
+ * Draws nothing for an unknown good. Decorative, because the name is always
+ * beside it.
  *
  * @param {Object} props
  * @param {string} props.good

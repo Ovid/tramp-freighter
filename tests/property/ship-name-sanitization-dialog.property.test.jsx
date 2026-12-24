@@ -7,7 +7,6 @@ import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress console warnings during tests
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -20,29 +19,20 @@ afterEach(() => {
 /**
  * Feature: react-migration, Property 57: Ship name sanitization
  * Validates: Requirements 48.4
- *
- * For any ship name submission, the name should be sanitized using the existing
- * sanitizeShipName function. This ensures HTML tags are removed, length is limited
- * to 50 characters, and empty inputs default to the configured default name.
  */
 describe('Property: Ship name sanitization', () => {
   it('should sanitize ship names using sanitizeShipName function when submitted', () => {
     fc.assert(
       fc.property(
         fc.oneof(
-          // Empty strings and whitespace-only strings
           fc.constant(''),
           fc.constant('   '),
           fc.constant('\t\n'),
-          // Normal strings
           fc.string({ minLength: 1, maxLength: 100 }),
-          // Strings with HTML tags
           fc.string().map((s) => `<div>${s}</div>`),
           fc.string().map((s) => `<script>${s}</script>`),
           fc.string().map((s) => `${s}<br/>`),
-          // Very long strings
           fc.string({ minLength: 51, maxLength: 200 }),
-          // Strings with mixed content
           fc
             .tuple(fc.string(), fc.string(), fc.string())
             .map(([a, b, c]) => `${a}<tag>${b}</tag>${c}`)
@@ -54,13 +44,11 @@ describe('Property: Ship name sanitization', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -68,39 +56,29 @@ describe('Property: Ship name sanitization', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: inputName } });
 
-          // Find and click the confirm button
           const confirmButton = container.querySelector('.modal-confirm');
           expect(confirmButton).toBeTruthy();
 
           fireEvent.click(confirmButton);
 
-          // Verify the submitted name matches what sanitizeShipName would produce
           const expectedSanitized = sanitizeShipName(inputName);
           expect(submittedName).toBe(expectedSanitized);
 
-          // Verify sanitization properties
-          // Property 1: Empty or whitespace-only inputs result in default name
           if (!inputName || inputName.trim().length === 0) {
             expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
           }
 
-          // Property 2: Result should not contain HTML tags
           expect(/<[^>]*>/.test(submittedName)).toBe(false);
 
-          // Property 3: Result should be trimmed (no leading/trailing whitespace)
           expect(submittedName).toBe(submittedName.trim());
 
-          // Property 4: Result should be at most 50 characters
           expect(submittedName.length).toBeLessThanOrEqual(50);
 
-          // Property 5: If sanitization results in empty string, should use default
           const sanitizedWithoutTags = inputName.replace(/<[^>]*>/g, '').trim();
           if (sanitizedWithoutTags.length === 0) {
             expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
@@ -126,13 +104,11 @@ describe('Property: Ship name sanitization', () => {
 
           const wrapper = createWrapper(game);
 
-          // Track what name was submitted
           let submittedName = null;
           const onSubmit = (name) => {
             submittedName = name;
           };
 
-          // Render ShipNamingDialog component
           const { container } = render(
             <ShipNamingDialog onSubmit={onSubmit} />,
             {
@@ -140,17 +116,13 @@ describe('Property: Ship name sanitization', () => {
             }
           );
 
-          // Find the input field
           const input = container.querySelector('.ship-name-input');
           expect(input).toBeTruthy();
 
-          // Set the input value
           fireEvent.change(input, { target: { value: inputName } });
 
-          // Press Enter key
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          // Verify the submitted name matches what sanitizeShipName would produce
           const expectedSanitized = sanitizeShipName(inputName);
           expect(submittedName).toBe(expectedSanitized);
         }

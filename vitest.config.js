@@ -46,13 +46,12 @@ export default defineConfig({
         '*.config.js',
         'dist/',
         'src/main.jsx',
-        // Message catalogs hold no logic and are always 100%, which hid real
-        // drops in the total; the i18n catalog tests check them instead
+        // Message catalogs hold no logic and are always 100%, which would hide
+        // real drops in the total; the i18n catalog tests check them instead
         'src/i18n/locales/**',
       ],
-      // Floors about half a point under the measured coverage, so a drop
-      // fails `make all`. Game state has its own floor, and Vitest leaves
-      // files a glob matches out of the global figures
+      // About half a point under the measured coverage, so a drop fails
+      // `make all`. Vitest leaves files a glob matches out of the global figures.
       thresholds: {
         statements: 94.1,
         branches: 89.7,

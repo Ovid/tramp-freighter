@@ -65,8 +65,7 @@ const NO_ROOM_BY_SYSTEM_PANEL = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)
 const focusMain = () => document.getElementById('main-content')?.focus();
 
 /**
- * The first-run tutorial's box. The game decides the step; this shows it. A
- * region, not a dialog: it never takes focus, and has no data-panel, which
+ * A region, not a dialog: it never takes focus, and has no data-panel, which
  * would stop Escape from closing the other panels.
  *
  * @param {Object} props
@@ -172,7 +171,7 @@ export function Tutorial({
     <p key={key}>{withElements(t, key, buttonNames, { first, second })}</p>
   ));
 
-  // On a phone the docked screen and a system panel cover both buttons
+  // The same cases as tutorialMessages' wrap_up step
   const skippedNotice = () => {
     if (isMobile && atStation) {
       return t('tutorial.skippedAtStation', {

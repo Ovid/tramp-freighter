@@ -1,5 +1,5 @@
 /**
- * @fileoverview NPC names, roles, stations and tips. Tips are numbered from 0
+ * @fileoverview NPC names, roles, stations, and tips. Tips are numbered from 0
  * with no gap: npcTips() reads them in order until one is missing, and a saved
  * game picks a tip by its place in that list.
  */

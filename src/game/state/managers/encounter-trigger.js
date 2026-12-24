@@ -45,7 +45,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} retargetColeFavor
  *   Delegates to DebtManager
  * @property {function(): boolean} canOfferColeFavor
- *   Whether a pending Cole favor would be accepted now
+ *   Whether a pending Cole favor would be accepted
  * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
  *   Opens the encounter in DangerManager and announces it
  *
@@ -66,17 +66,10 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Decides when danger encounters and narrative events fire. A danger
- * encounter is opened through startEncounter, which saves it and announces
- * it as ENCOUNTER_TRIGGERED; a narrative event is queued with
- * EventEngineManager, which shows each in turn.
- *
- * Passing time and clearing debt are picked up from the event bus. Jumps and
- * docks are not: NavigationManager holds time checks around a jump's
- * state updates and completeJump once location and wear are applied, and
- * calls completeDock once DOCKED listeners (quest docking work) have run, so
- * each check runs at a point the caller states rather than in subscription
- * order.
+ * Decides when danger encounters and narrative events fire. Passing time and
+ * clearing debt are picked up from the event bus. Jumps and docks are not:
+ * NavigationManager calls completeJump and completeDock, so each check runs at
+ * a point the caller states rather than in subscription order.
  *
  * @extends {BaseManager<EncounterTriggerCapabilities>}
  */
@@ -88,7 +81,7 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
-   * Subscribe to the events this manager reacts to. Called by the coordinator
+   * Subscribes to the events this manager reacts to. Called by the coordinator
    * once every manager exists, so no capability runs during construction.
    */
   start() {
@@ -104,8 +97,8 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
-   * State for steps reached only through an entry point that has already
-   * returned when no game is loaded.
+   * Returns the state, for steps reached only through an entry point that has
+   * already returned when no game is loaded. Throws if none is.
    *
    * @returns {import('@game/state/game-state').GameState}
    */
@@ -175,8 +168,8 @@ export class EncounterTriggerManager extends BaseManager {
     });
 
     // A condition warning is a fallback: it waits out a time narrative, and
-    // beside an encounter it would cover it. A skipped
-    // warning keeps its cooldown, so the next dock or tick shows it.
+    // beside an encounter it would cover it. A skipped warning keeps its
+    // cooldown, so the next dock or tick shows it.
     if (!timeEvent && !jumpEvent) {
       this.guarded('Condition event check failed:', () =>
         this.dispatch(this.check('condition', { system: systemId }), null)
@@ -295,8 +288,8 @@ export class EncounterTriggerManager extends BaseManager {
 
   /**
    * @param {EventDefinition|null} event
-   * @param {TriggerContext|null} context - Null for time and condition
-   *   checks, whose events are never danger
+   * @param {TriggerContext|null} context - Required for a danger event, which
+   *   only a jump brings
    */
   dispatch(event, context) {
     if (!event) return;
@@ -368,7 +361,6 @@ export class EncounterTriggerManager extends BaseManager {
       }
       case 'distress_call': {
         const call = context.distressResult;
-        // Certain only when a call was rolled, as with mechanical failure
         if (!call) throw new Error('Distress call event with no distress call');
         return { type: 'distress_call', encounter: call };
       }
@@ -378,13 +370,14 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
-   * The payload a jump into the current system would bring for
+   * Returns the payload a jump into the current system would bring for
    * `generator`, so encounters opened outside a jump (the dev panel) match
-   * play. `rolls` stands in for the mechanical and distress rolls a jump
-   * makes first; a distress call left out is built as if its roll hit.
+   * play, or null for an unknown generator.
    *
    * @param {string} generator
-   * @param {Pick<TriggerContext, 'mechanicalResult' | 'distressResult'>} [rolls]
+   * @param {Pick<TriggerContext, 'mechanicalResult' | 'distressResult'>} [rolls] -
+   *   Stands in for the rolls a jump makes first; a distress call left out is
+   *   built as if its roll hit
    * @returns {import('@game/state/game-state').EncounterData|null}
    */
   buildEncounter(generator, rolls = {}) {

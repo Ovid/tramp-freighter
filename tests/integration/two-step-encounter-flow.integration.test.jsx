@@ -117,10 +117,8 @@ describe('Two-Step Encounter Flow', () => {
 
     await triggerPirateEncounter();
 
-    // Click Fight option
     fireEvent.click(screen.getByText('Fight'));
 
-    // Should now see CombatPanel with its 4 options
     await waitFor(() => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
       expect(screen.getByText('Evasive Maneuvers')).toBeInTheDocument();
@@ -141,10 +139,8 @@ describe('Two-Step Encounter Flow', () => {
 
     await triggerPirateEncounter();
 
-    // Click Negotiate option
     fireEvent.click(screen.getByText('Negotiate'));
 
-    // Should now see NegotiationPanel
     await waitFor(() => {
       expect(screen.getByText('Negotiation')).toBeInTheDocument();
       expect(screen.getByText('Counter-Proposal')).toBeInTheDocument();
@@ -163,13 +159,10 @@ describe('Two-Step Encounter Flow', () => {
 
     await triggerPirateEncounter();
 
-    // Click Surrender option
     fireEvent.click(screen.getByText('Surrender'));
 
-    // Should go directly to OutcomePanel (not NegotiationPanel)
     await waitFor(() => {
       expect(screen.queryByText('Negotiation')).not.toBeInTheDocument();
-      // OutcomePanel should be visible
       expect(screen.getByText('Continue')).toBeInTheDocument();
     });
   });

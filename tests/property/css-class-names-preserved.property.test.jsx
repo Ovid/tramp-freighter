@@ -5,20 +5,10 @@ import { Button } from '../../src/components/Button.jsx';
 import { Modal } from '../../src/components/Modal.jsx';
 
 /**
- * Property-based tests for CSS class name preservation.
- *
  * Feature: react-migration, Property 30: CSS class names preserved
  * Validates: Requirements 10.1
- *
- * For any component rendering, the component should use the same CSS class names
- * as the vanilla version.
  */
 
-/**
- * Property: Button component uses correct CSS class names
- *
- * Every button carries the btn base class.
- */
 describe('Property: Button CSS class names preserved', () => {
   it('should use btn base class for all buttons', () => {
     fc.assert(
@@ -36,11 +26,6 @@ describe('Property: Button CSS class names preserved', () => {
   });
 });
 
-/**
- * Property: Modal component uses correct CSS class names
- *
- * For any modal, it should use the expected CSS class names.
- */
 describe('Property: Modal CSS class names preserved', () => {
   it('should use correct class names for modal structure', () => {
     fc.assert(
@@ -53,15 +38,12 @@ describe('Property: Modal CSS class names preserved', () => {
           </Modal>
         );
 
-        // Verify modal overlay class
         const overlay = document.body.querySelector('.modal-overlay');
         expect(overlay).not.toBeNull();
 
-        // Verify modal dialog class
         const dialog = document.body.querySelector('.modal-dialog');
         expect(dialog).not.toBeNull();
 
-        // Verify modal content class
         const modalContent = document.body.querySelector('.modal-content');
         expect(modalContent).not.toBeNull();
 

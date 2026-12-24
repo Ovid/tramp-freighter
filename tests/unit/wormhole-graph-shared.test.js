@@ -29,8 +29,8 @@ describe('shared wormhole graph', () => {
   });
 });
 
-// Custom maps must take the same path as the game's map: reachable systems
-// in hop then id order, and duplicate wormhole pairs counted once.
+// Reachable systems come in hop then id order on a custom map, with duplicate
+// wormhole pairs counted once.
 describe('mission generator on a custom map', () => {
   it('orders reachable systems by hop count, then id', () => {
     const wormholes = [

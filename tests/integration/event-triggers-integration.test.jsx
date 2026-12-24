@@ -26,7 +26,6 @@ describe('Encounter trigger integration', () => {
     game = createRealGame();
     game.state.ship.fuel = 100;
 
-    // Spy on emit to track what events are dispatched
     emitSpy = vi.spyOn(game, 'emit');
   });
 
@@ -55,12 +54,9 @@ describe('Encounter trigger integration', () => {
   it('should trigger dock event checks when the ship docks', () => {
     emitSpy.mockClear();
 
-    // Dock at Sol (system 0), where a new game starts
     game.dock();
 
-    // dock triggers are checked on docking. dock_sol_first has chance 1.0
-    // and first_dock condition, so if Sol isn't in dockedSystems yet it
-    // should emit narrativeEventTriggered.
+    // dock_sol_first always fires on the first dock at Sol
     const narrativeEmissions = emitSpy.mock.calls.filter(
       ([event]) => event === 'narrativeEventTriggered'
     );
@@ -72,7 +68,6 @@ describe('Encounter trigger integration', () => {
   it('should route narrative events to narrativeEventTriggered, not encounterTriggered', () => {
     emitSpy.mockClear();
 
-    // dock_sol_first is a narrative event
     game.dock();
 
     const encounterEmissions = emitSpy.mock.calls.filter(
@@ -82,14 +77,11 @@ describe('Encounter trigger integration', () => {
       ([event]) => event === 'narrativeEventTriggered'
     );
 
-    // Narrative events must NOT go to encounterTriggered
     expect(encounterEmissions).toHaveLength(0);
-    // They must go to narrativeEventTriggered
     expect(narrativeEmissions.length).toBeGreaterThanOrEqual(1);
   });
 
   it('should route danger events to encounterTriggered', async () => {
-    // Register a test danger event that always fires on jump
     game.eventEngineManager.registerEvent({
       id: 'test_danger_jump',
       type: 'jump',
@@ -97,7 +89,7 @@ describe('Encounter trigger integration', () => {
       trigger: { system: null, condition: null, chance: 1.0 },
       once: false,
       cooldown: 0,
-      priority: 999, // Highest priority so it wins over other events
+      priority: 999, // Outranks every other event
       encounter: { generator: 'pirate' },
     });
 

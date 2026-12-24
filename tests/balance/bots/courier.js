@@ -37,7 +37,7 @@ function route(from, to) {
 }
 
 /**
- * A legal job the ship can reach before its deadline, from here
+ * Whether the job is legal and the ship can reach it from here in time
  *
  * @param {Game} game
  * @param {Mission} job

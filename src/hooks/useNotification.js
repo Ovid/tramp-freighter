@@ -13,13 +13,8 @@ import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
  */
 
 /**
- * Custom hook for managing notifications
- *
- * Provides methods to show error, success, and info notifications.
- * Manages a queue to display notifications sequentially without overlap.
- * Notifications automatically expire and fade out after their duration.
- * Supports pause (hover/focus), resume, and manual dismiss.
- *
+ * The notifications on screen, one at a time, and the calls that show, pause,
+ * resume, and dismiss them. Each fades out after its duration.
  */
 export function useNotification() {
   const [notifications, setNotifications] = useState(
@@ -36,13 +31,11 @@ export function useNotification() {
 
   const fadeOutAndRemove = useCallback(
     /**
-     * Fade out a notification and remove it, then process the next queued item.
-     *
-     * @param {number} id - Notification ID
+     * @param {number} id
      * @param {() => void} afterRemove - Runs once it is gone
      */
     (id, afterRemove) => {
-      // Guard against double-fade (e.g. auto-dismiss fires, then user clicks dismiss)
+      // Auto-dismiss and a click on dismiss can both ask for the same fade
       if (fadeTimerRef.current !== null) return;
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, fadeOut: true } : n))
@@ -57,12 +50,6 @@ export function useNotification() {
   );
 
   const processQueue = useCallback(
-    /**
-     * Process the notification queue sequentially.
-     *
-     * Displays notifications one at a time with fade-in/fade-out animations.
-     * Ensures messages don't overlap by processing the queue recursively.
-     */
     function showNextQueued() {
       const notification = queueRef.current.shift();
       if (!notification) {
@@ -72,10 +59,8 @@ export function useNotification() {
 
       isShowingRef.current = true;
 
-      // Add notification to visible list
       setNotifications((prev) => [...prev, notification]);
 
-      // Schedule auto-dismiss with tracked timer
       const startTime = Date.now();
       const timeoutId = setTimeout(() => {
         timerRef.current = null;
@@ -94,13 +79,9 @@ export function useNotification() {
 
   const showNotification = useCallback(
     /**
-     * Show a notification
-     *
-     * Adds a notification to the queue and processes it if no notification is currently showing.
-     *
-     * @param {string} message - Notification message
-     * @param {number} duration - Display duration in ms
-     * @param {string} type - Notification type: 'error', 'success', 'info'
+     * @param {string} message
+     * @param {number} duration - In ms
+     * @param {string} type - 'error', 'success', or 'info'
      */
     (message, duration, type) => {
       const notification = {
@@ -122,10 +103,8 @@ export function useNotification() {
 
   const showError = useCallback(
     /**
-     * Show an error notification
-     *
-     * @param {string} message - Error message
-     * @param {number} duration - Display duration in ms (defaults to error duration)
+     * @param {string} message
+     * @param {number} duration - In ms
      */
     (message, duration = NOTIFICATION_CONFIG.DEFAULT_ERROR_DURATION) => {
       showNotification(message, duration, 'error');
@@ -135,10 +114,8 @@ export function useNotification() {
 
   const showSuccess = useCallback(
     /**
-     * Show a success notification
-     *
-     * @param {string} message - Success message
-     * @param {number} duration - Display duration in ms (defaults to success duration)
+     * @param {string} message
+     * @param {number} duration - In ms
      */
     (message, duration = NOTIFICATION_CONFIG.DEFAULT_SUCCESS_DURATION) => {
       showNotification(message, duration, 'success');
@@ -148,12 +125,9 @@ export function useNotification() {
 
   const showInfo = useCallback(
     /**
-     * Show an info notification
-     *
-     * Uses error duration as default since info notifications are typically important.
-     *
-     * @param {string} message - Info message
-     * @param {number} duration - Display duration in ms (defaults to error duration)
+     * @param {string} message
+     * @param {number} duration - In ms; as long as an error by default, because
+     *   an info notice is usually important
      */
     (message, duration = NOTIFICATION_CONFIG.DEFAULT_ERROR_DURATION) => {
       showNotification(message, duration, 'info');
@@ -163,9 +137,9 @@ export function useNotification() {
 
   const pauseNotification = useCallback(
     /**
-     * Pause the auto-dismiss timer for a notification (e.g. on hover or focus).
+     * Holds the notification on screen, as while it is hovered or focused.
      *
-     * @param {number} id - Notification ID
+     * @param {number} id
      */
     (id) => {
       const timer = timerRef.current;
@@ -180,11 +154,7 @@ export function useNotification() {
   );
 
   const resumeNotification = useCallback(
-    /**
-     * Resume the auto-dismiss timer for a notification (e.g. on mouse leave or blur).
-     *
-     * @param {number} id - Notification ID
-     */
+    /** @param {number} id */
     (id) => {
       const timer = timerRef.current;
       if (timer && timer.notificationId === id && timer.timeoutId === null) {
@@ -207,11 +177,7 @@ export function useNotification() {
   );
 
   const dismissNotification = useCallback(
-    /**
-     * Immediately dismiss a notification (e.g. click the dismiss button).
-     *
-     * @param {number} id - Notification ID
-     */
+    /** @param {number} id */
     (id) => {
       const timer = timerRef.current;
       if (timer && timer.notificationId === id) {
@@ -220,8 +186,8 @@ export function useNotification() {
         }
         timerRef.current = null;
       }
-      // If a fade is already in progress (auto-dismiss started it), cancel it
-      // and remove immediately to avoid stalling the queue
+      // Auto-dismiss may have started the fade already; dropping it without
+      // going on to the next would stall the queue
       if (fadeTimerRef.current !== null) {
         clearTimeout(fadeTimerRef.current);
         fadeTimerRef.current = null;
@@ -235,12 +201,7 @@ export function useNotification() {
   );
 
   const clearNotifications = useCallback(
-    /**
-     * Clear all notifications immediately
-     *
-     * Removes all notifications from the queue and visible list.
-     * Useful for cleanup or when switching game states.
-     */
+    /** Drops the waiting notifications too, not only the one on screen. */
     () => {
       if (timerRef.current && timerRef.current.timeoutId !== null) {
         clearTimeout(timerRef.current.timeoutId);

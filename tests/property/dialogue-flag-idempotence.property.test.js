@@ -1,6 +1,4 @@
 /**
- * Property-based tests for story flag idempotence in dialogue
- *
  * Feature: npc-foundation, Property 9: Story Flag Idempotence
  * Validates: Requirements 5.4
  */
@@ -16,41 +14,33 @@ describe('Story Flag Idempotence Properties', () => {
   it('should contain each flag exactly once regardless of how many times the same node is visited', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
-    // Generator for number of visits (1-10)
     const arbVisitCount = fc.integer({ min: 1, max: 10 });
 
     fc.assert(
       fc.property(arbNPCId, arbVisitCount, (npcId, visitCount) => {
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes that have story flags
         const nodesWithFlags = Object.entries(dialogueTree).filter(
           ([, node]) => node.flags && node.flags.length > 0
         );
 
         if (nodesWithFlags.length === 0) {
-          return true; // Skip if no nodes with flags
+          return true;
         }
 
-        // Test each node with flags
         for (const [nodeId, node] of nodesWithFlags) {
-          // Clear flags before test
           const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.flags = [];
 
-          // Visit the same node multiple times
           for (let i = 0; i < visitCount; i++) {
             showDialogue(npcId, nodeId, game);
           }
 
-          // Check that each flag appears exactly once
           const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
           for (const expectedFlag of node.flags) {
@@ -69,44 +59,36 @@ describe('Story Flag Idempotence Properties', () => {
   it('should not add duplicate flags when flags already exist in NPC state', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
     fc.assert(
       fc.property(arbNPCId, (npcId) => {
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes that have story flags
         const nodesWithFlags = Object.entries(dialogueTree).filter(
           ([, node]) => node.flags && node.flags.length > 0
         );
 
         if (nodesWithFlags.length === 0) {
-          return true; // Skip if no nodes with flags
+          return true;
         }
 
-        // Test each node with flags
         for (const [nodeId, node] of nodesWithFlags) {
-          // Pre-populate NPC state with the same flags that the node will try to add
           const npcState = game.npcManager.ensureNPCState(npcId);
-          npcState.flags = [...node.flags]; // Pre-add all the flags
+          npcState.flags = [...node.flags];
 
           const initialFlagCount = npcState.flags.length;
 
-          // Visit the node (which should try to add the same flags)
           showDialogue(npcId, nodeId, game);
 
-          // Check that no duplicate flags were added
           const finalFlagCount =
             game.npcManager.ensureNPCState(npcId).flags.length;
 
           expect(finalFlagCount).toBe(initialFlagCount);
 
-          // Verify each flag still appears exactly once
           const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
           for (const expectedFlag of node.flags) {
             const flagCount = currentFlags.filter(
@@ -124,27 +106,23 @@ describe('Story Flag Idempotence Properties', () => {
   it('should preserve order of existing flags when adding new ones', () => {
     const game = createRealGame();
 
-    // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
 
     fc.assert(
       fc.property(arbNPCId, (npcId) => {
-        // Get dialogue tree for this NPC
         const dialogueTree = ALL_DIALOGUE_TREES[npcId];
         if (!dialogueTree) {
-          return true; // Skip if no dialogue tree
+          return true;
         }
 
-        // Find nodes that have story flags
         const nodesWithFlags = Object.entries(dialogueTree).filter(
           ([, node]) => node.flags && node.flags.length > 0
         );
 
         if (nodesWithFlags.length === 0) {
-          return true; // Skip if no nodes with flags
+          return true;
         }
 
-        // Test with existing flags
         const npcState = game.npcManager.ensureNPCState(npcId);
         const existingFlags = [
           'pre_existing_1',
@@ -153,12 +131,10 @@ describe('Story Flag Idempotence Properties', () => {
         ];
         npcState.flags = [...existingFlags];
 
-        // Visit a node that adds new flags
         const [nodeId] = nodesWithFlags[0];
 
         showDialogue(npcId, nodeId, game);
 
-        // Check that existing flags are still at the beginning in the same order
         const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
 
         for (let i = 0; i < existingFlags.length; i++) {
@@ -172,26 +148,22 @@ describe('Story Flag Idempotence Properties', () => {
   it('should handle mixed scenarios with some flags existing and some new', () => {
     const game = createRealGame();
 
-    // Test specifically with Wei Chen who has multiple flag-setting nodes
+    // Wei Chen has several nodes that set flags
     const npcId = 'chen_barnards';
 
     fc.assert(
       fc.property(fc.integer({ min: 30, max: 100 }), (reputation) => {
-        // Set up NPC state with high reputation to access backstory nodes
         const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
-        // Start with some existing flags, including one that will be "re-added"
         npcState.flags = [
           'existing_flag',
           'chen_backstory_1',
           'another_existing',
         ];
 
-        // Visit backstory node which should try to add 'chen_backstory_1' (already exists)
         showDialogue(npcId, 'backstory', game);
 
-        // Check that the existing flag wasn't duplicated
         const currentFlags = game.npcManager.ensureNPCState(npcId).flags;
         const backstoryFlagCount = currentFlags.filter(
           (flag) => flag === 'chen_backstory_1'
@@ -199,19 +171,15 @@ describe('Story Flag Idempotence Properties', () => {
 
         expect(backstoryFlagCount).toBe(1);
 
-        // Check that other existing flags are preserved
         expect(currentFlags).toContain('existing_flag');
         expect(currentFlags).toContain('another_existing');
 
-        // Visit backstory_2 node which should add a new flag
         showDialogue(npcId, 'backstory_2', game);
 
         const finalFlags = game.npcManager.ensureNPCState(npcId).flags;
 
-        // Should now have the new flag
         expect(finalFlags).toContain('chen_backstory_2');
 
-        // Should still have exactly one of each flag
         const backstory1Count = finalFlags.filter(
           (flag) => flag === 'chen_backstory_1'
         ).length;

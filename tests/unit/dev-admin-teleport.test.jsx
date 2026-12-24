@@ -32,14 +32,12 @@ describe('DevAdminPanel teleport', () => {
     const customSelect = section.querySelector('.custom-select');
     expect(customSelect).toBeTruthy();
 
-    // Open dropdown to see options
     const trigger = customSelect.querySelector('.custom-select-trigger');
     fireEvent.click(trigger);
 
     const options = Array.from(
       customSelect.querySelectorAll('.custom-select-option')
     );
-    // Should include reachable stars plus Delta Pavonis
     expect(
       options.find((o) => o.textContent.includes('Delta Pavonis'))
     ).toBeTruthy();
@@ -62,7 +60,7 @@ describe('DevAdminPanel teleport', () => {
     const options = customSelect.querySelectorAll('.custom-select-option');
 
     const reachableCount = STAR_DATA.filter((s) => s.r === 1).length;
-    // reachable stars + Delta Pavonis (which has r:0)
+    // Delta Pavonis is listed too, though it is marked unreachable
     expect(options).toHaveLength(reachableCount + 1);
   });
 
@@ -76,7 +74,6 @@ describe('DevAdminPanel teleport', () => {
       .find((h) => h.textContent === 'Teleport')
       .closest('.dev-admin-section');
 
-    // Open dropdown and select Delta Pavonis
     const customSelect = section.querySelector('.custom-select');
     const trigger = customSelect.querySelector('.custom-select-trigger');
     fireEvent.click(trigger);
@@ -85,7 +82,6 @@ describe('DevAdminPanel teleport', () => {
     ).find((o) => o.textContent.includes('Delta Pavonis'));
     fireEvent.click(deltaPavonisOption);
 
-    // Click the Go button
     const goBtn = section.querySelector(
       '.dev-admin-control > button:not(.custom-select-trigger)'
     );

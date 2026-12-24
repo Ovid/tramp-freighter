@@ -1,11 +1,7 @@
 /**
- * @fileoverview NPC Data Definitions
- *
- * Static definitions for all NPCs in the game. Each NPC has a unique personality,
- * speech style, and is located at a specific station in a specific star system.
- * This data drives the relationship and dialogue systems.
- *
- * @module NPCData
+ * @fileoverview The NPCs' fixed definitions. Their words and names are in the
+ * message catalog, and what changes in play (reputation, loans) is in the game
+ * state.
  */
 
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
@@ -17,14 +13,9 @@ import {
 } from '@game/constants/npcs.js';
 
 /**
- * Validates NPC definition structure to prevent runtime errors during game initialization.
- *
- * This validation ensures that all NPCs have the required fields for the benefits system,
- * preventing crashes when the game tries to access missing properties during relationship
- * calculations, dialogue generation, or benefit application.
- *
- * @param {import('@game/state/game-state').NPCDefinition} npc - NPC definition object containing personality, benefits, and metadata
- * @throws {Error} When required fields are missing - fails fast to expose data issues during development
+ * @param {import('@game/state/game-state').NPCDefinition} npc
+ * @throws {Error} If a required field is missing, or `discountService` is
+ *   neither a string nor null
  * @internal
  */
 export function validateNPCDefinition(npc) {
@@ -36,7 +27,6 @@ export function validateNPCDefinition(npc) {
     }
   }
 
-  // Validate personality object has required traits
   for (const trait of NPC_VALIDATION.REQUIRED_PERSONALITY_TRAITS) {
     if (!(trait in npc.personality)) {
       throw new Error(
@@ -45,7 +35,6 @@ export function validateNPCDefinition(npc) {
     }
   }
 
-  // Validate speechStyle object has required properties
   for (const prop of NPC_VALIDATION.REQUIRED_SPEECH_PROPERTIES) {
     if (!(prop in npc.speechStyle)) {
       throw new Error(
@@ -54,7 +43,6 @@ export function validateNPCDefinition(npc) {
     }
   }
 
-  // Validate discountService is string or null
   if (npc.discountService !== null && typeof npc.discountService !== 'string') {
     throw new Error(
       `Invalid NPC definition: discountService must be string or null`
@@ -63,20 +51,8 @@ export function validateNPCDefinition(npc) {
 }
 
 /**
- * Wei Chen - Dock Worker at Barnard's Star
- *
- * Represents the "cautious survivor" archetype - someone who has been burned by trust
- * but still maintains hope. Her low trust/high loyalty combination creates interesting
- * relationship dynamics where earning her trust is difficult but extremely rewarding.
- *
- * Personality Design Rationale:
- * - Low trust (0.3): Creates initial relationship challenge for players
- * - Low greed (0.2): Makes her motivated by respect rather than profit
- * - High loyalty (0.8): Rewards players who invest time in the relationship
- * - Moderate morality (0.6): Allows pragmatic decisions while maintaining ethics
- *
- * Game Role: Provides early-game relationship tutorial and demonstrates that
- * NPCs have depth beyond their current circumstances.
+ * Dock worker: burned by trust once, so hard to win over, but deeply loyal once
+ * won. Moved by respect rather than profit.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -85,37 +61,25 @@ export const WEI_CHEN = {
   id: 'chen_barnards',
   system: 4, // Barnard's Star
   personality: {
-    trust: NPC_PERSONALITY_VALUES.TRUST_LOW, // Cautious after losing her ship
-    greed: NPC_PERSONALITY_VALUES.GREED_LOW, // Not motivated by money
-    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_HIGH, // Deeply loyal once trust is earned
-    morality: NPC_PERSONALITY_VALUES.MORALITY_MODERATE, // Generally ethical but pragmatic
+    trust: NPC_PERSONALITY_VALUES.TRUST_LOW,
+    greed: NPC_PERSONALITY_VALUES.GREED_LOW,
+    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_HIGH,
+    morality: NPC_PERSONALITY_VALUES.MORALITY_MODERATE,
   },
   speechStyle: {
     greeting: 'casual',
     vocabulary: 'simple',
     quirk: 'drops articles', // "Ship needs fuel" instead of "The ship needs fuel"
   },
-  initialRep: NPC_INITIAL_REPUTATION.NEUTRAL, // Neutral starting relationship
+  initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
   register: 'tu',
   captainRegister: 'tu',
   discountService: 'docking',
 };
 
 /**
- * Marcus Cole - Loan Shark at Sol
- *
- * Serves as the game's primary antagonistic relationship and debt pressure system.
- * His extreme personality values create a clear "villain" that players love to hate,
- * while his position at Sol makes him unavoidable, maintaining constant tension.
- *
- * Personality Design Rationale:
- * - Very low trust (0.1): Makes every interaction feel transactional and cold
- * - Very high greed (0.9): Ensures he always prioritizes profit over relationships
- * - Low loyalty (0.3): Creates unpredictable behavior that keeps players on edge
- * - Low morality (0.2): Allows morally questionable business practices
- *
- * Game Role: Provides financial pressure and serves as a relationship contrast
- * to more positive NPCs. His hostile starting reputation creates immediate stakes.
+ * Loan shark, and the game's villain: he puts profit before any relationship,
+ * and his place at Sol makes him unavoidable.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  */
@@ -123,10 +87,10 @@ export const MARCUS_COLE = {
   id: 'cole_sol',
   system: 0, // Sol
   personality: {
-    trust: NPC_PERSONALITY_VALUES.TRUST_VERY_LOW, // Trusts no one
-    greed: NPC_PERSONALITY_VALUES.GREED_VERY_HIGH, // Highly motivated by profit
-    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_LOW, // Loyalty is transactional
-    morality: NPC_PERSONALITY_VALUES.MORALITY_LOW, // Flexible ethics when profit is involved
+    trust: NPC_PERSONALITY_VALUES.TRUST_VERY_LOW,
+    greed: NPC_PERSONALITY_VALUES.GREED_VERY_HIGH,
+    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_LOW,
+    morality: NPC_PERSONALITY_VALUES.MORALITY_LOW,
   },
   speechStyle: {
     greeting: 'formal',
@@ -140,21 +104,8 @@ export const MARCUS_COLE = {
 };
 
 /**
- * Father Okonkwo - Chaplain at Ross 154
- *
- * Represents unconditional positive regard and serves as the game's "moral anchor."
- * His extreme positive values provide a safe relationship for players to experience
- * the benefits system without risk, while his medical role makes him practically useful.
- *
- * Personality Design Rationale:
- * - High trust (0.7): Immediately welcoming to all players regardless of reputation
- * - No greed (0.0): Completely removes transactional elements from interactions
- * - Very high loyalty (0.9): Ensures he remains supportive even if player makes mistakes
- * - Very high morality (0.9): Provides moral guidance and represents ethical gameplay
- *
- * Game Role: Offers emotional respite from harsh trading world and demonstrates
- * that not all relationships require careful management. His friendly starting
- * reputation provides immediate positive feedback for new players.
+ * Chaplain and medic: welcoming to everyone, whatever the player has done, so a
+ * safe first taste of what an NPC friendship brings.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  */
@@ -162,38 +113,25 @@ export const FATHER_OKONKWO = {
   id: 'okonkwo_ross154',
   system: 11, // Ross 154
   personality: {
-    trust: NPC_PERSONALITY_VALUES.TRUST_HIGH, // Trusts people by default
-    greed: NPC_PERSONALITY_VALUES.GREED_NONE, // Not motivated by material gain
-    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_VERY_HIGH, // Deeply committed to his calling and community
-    morality: NPC_PERSONALITY_VALUES.MORALITY_VERY_HIGH, // Strong moral compass
+    trust: NPC_PERSONALITY_VALUES.TRUST_HIGH,
+    greed: NPC_PERSONALITY_VALUES.GREED_NONE,
+    loyalty: NPC_PERSONALITY_VALUES.LOYALTY_VERY_HIGH,
+    morality: NPC_PERSONALITY_VALUES.MORALITY_VERY_HIGH,
   },
   speechStyle: {
     greeting: 'warm',
     vocabulary: 'educated',
     quirk: 'religious metaphors', // "May your journey be blessed with fair winds"
   },
-  initialRep: NPC_INITIAL_REPUTATION.WARM, // Starts warm and welcoming
+  initialRep: NPC_INITIAL_REPUTATION.WARM,
   register: 'vous',
   captainRegister: 'vous',
   discountService: 'medical',
 };
 
 /**
- * Whisper - Information Broker at Sirius
- *
- * Embodies the "morally ambiguous useful contact" archetype. Her balanced trust/loyalty
- * with high greed and low morality creates a relationship where players must weigh
- * the value of her services against the ethical implications of supporting her business.
- *
- * Personality Design Rationale:
- * - Moderate trust (0.5): Neither immediately welcoming nor hostile - requires earning
- * - High greed (0.7): Makes her services expensive but ensures she's always available for profit
- * - Moderate loyalty (0.5): Creates uncertainty about her reliability in difficult situations
- * - Low morality (0.4): Allows her to trade in questionable information and gray-market intel
- *
- * Game Role: Provides essential intelligence services while forcing players to engage
- * with morally complex characters. Her intel discount service makes the relationship
- * economically valuable despite ethical concerns.
+ * Information broker: useful but morally gray, so the player must weigh her
+ * services against supporting her business.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -202,10 +140,10 @@ export const WHISPER = {
   id: 'whisper_sirius',
   system: 7, // Sirius
   personality: {
-    trust: 0.5, // Moderately trusting
-    greed: 0.7, // Motivated by profit
-    loyalty: 0.5, // Moderate loyalty
-    morality: 0.4, // Flexible ethics in information trade
+    trust: 0.5,
+    greed: 0.7,
+    loyalty: 0.5,
+    morality: 0.4,
   },
   speechStyle: {
     greeting: 'formal',
@@ -219,22 +157,8 @@ export const WHISPER = {
 };
 
 /**
- * Captain Vasquez - Retired Trader at Epsilon Eridani
- *
- * Functions as the game's mentor figure and positive relationship tutorial. Their
- * higher starting reputation and balanced positive traits make them an ideal
- * "first friend" who demonstrates the benefits of NPC relationships without
- * requiring significant investment from new players.
- *
- * Personality Design Rationale:
- * - Moderate-high trust (0.6): Welcoming but not naive - respects competent traders
- * - Low greed (0.3): More interested in sharing knowledge than making profit
- * - High loyalty (0.7): Becomes a reliable ally once relationship is established
- * - High morality (0.7): Provides ethical guidance and represents honorable trading
- *
- * Game Role: Serves as relationship onboarding and provides valuable trading tips
- * without service discounts. Their mentor status and starting reputation of 5 makes
- * them immediately accessible to new players learning the relationship system.
+ * Retired trader and the player's mentor: starts friendly enough to be an easy
+ * first friend, and offers trading tips rather than a discount.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -243,38 +167,25 @@ export const CAPTAIN_VASQUEZ = {
   id: 'vasquez_epsilon',
   system: 13, // Epsilon Eridani
   personality: {
-    trust: 0.6, // Moderately trusting
-    greed: 0.3, // Low greed - not motivated by money
-    loyalty: 0.7, // High loyalty to community
-    morality: 0.7, // High moral standards
+    trust: 0.6,
+    greed: 0.3,
+    loyalty: 0.7,
+    morality: 0.7,
   },
   speechStyle: {
     greeting: 'warm',
     vocabulary: 'simple',
     quirk: 'trading stories',
   },
-  initialRep: 5, // Starts with 5 rep as mentor figure
+  initialRep: 5,
   register: 'tu',
   captainRegister: 'vous',
-  discountService: null, // Mentor, not service provider
+  discountService: null,
 };
 
 /**
- * Dr. Sarah Kim - Station Administrator at Tau Ceti
- *
- * Represents the "professional bureaucrat" archetype - someone who values competence
- * and proper procedures. Her personality creates a relationship that rewards players
- * who demonstrate professionalism and follow proper trading protocols.
- *
- * Personality Design Rationale:
- * - Low-moderate trust (0.4): Requires players to prove their competence before warming up
- * - Moderate greed (0.5): Business-focused but not purely profit-driven
- * - Moderate-high loyalty (0.6): Becomes reliable ally for players who respect procedures
- * - High morality (0.8): Enforces ethical standards and rewards honest dealing
- *
- * Game Role: Teaches players that different NPCs value different behaviors.
- * Her docking service discounts reward players who invest in "boring but useful"
- * relationships, demonstrating that not all valuable NPCs are colorful characters.
+ * Station administrator: values competence and proper procedure, and warms only
+ * to a player who shows both.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -283,10 +194,10 @@ export const DR_SARAH_KIM = {
   id: 'kim_tau_ceti',
   system: 31, // Tau Ceti
   personality: {
-    trust: 0.4, // Cautious trust - needs to see professionalism
-    greed: 0.5, // Moderate greed - business-focused
-    loyalty: 0.6, // Loyal to station and regulations
-    morality: 0.8, // High moral standards - by-the-book
+    trust: 0.4,
+    greed: 0.5,
+    loyalty: 0.6,
+    morality: 0.8,
   },
   speechStyle: {
     greeting: 'formal',
@@ -300,21 +211,8 @@ export const DR_SARAH_KIM = {
 };
 
 /**
- * "Rusty" Rodriguez - Mechanic at Procyon
- *
- * Embodies the "gruff but golden-hearted craftsman" archetype. His high trust and
- * loyalty combined with moderate greed creates a relationship where players are
- * rewarded for treating him with respect rather than trying to exploit him financially.
- *
- * Personality Design Rationale:
- * - High trust (0.7): Willing to give players the benefit of the doubt initially
- * - Low-moderate greed (0.4): More interested in good work than maximum profit
- * - Very high loyalty (0.8): Becomes fiercely protective of players who treat him well
- * - Moderate morality (0.5): Pragmatic about ship repairs - will bend rules for good customers
- *
- * Game Role: Provides essential repair services while demonstrating that respectful
- * treatment of working-class NPCs yields better results than purely transactional
- * relationships. His repair discounts make the relationship economically significant.
+ * Mechanic: gruff but good-hearted, cares more for good work than money, and
+ * bends rules for those who treat him well.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -323,10 +221,10 @@ export const RUSTY_RODRIGUEZ = {
   id: 'rodriguez_procyon',
   system: 19, // Procyon
   personality: {
-    trust: 0.7, // High trust - trusting nature
-    greed: 0.4, // Low-moderate greed - not primarily motivated by money
-    loyalty: 0.8, // High loyalty - deeply committed to his craft
-    morality: 0.5, // Moderate morality - pragmatic approach
+    trust: 0.7,
+    greed: 0.4,
+    loyalty: 0.8,
+    morality: 0.5,
   },
   speechStyle: {
     greeting: 'gruff',
@@ -340,21 +238,8 @@ export const RUSTY_RODRIGUEZ = {
 };
 
 /**
- * Zara Osman - Trader at Luyten's Star
- *
- * Represents the "competitive peer" archetype - another trader who can be either
- * rival or ally depending on player approach. Her balanced moderate values create
- * a relationship that requires consistent positive interaction to maintain.
- *
- * Personality Design Rationale:
- * - Moderate trust (0.5): Neither immediately friendly nor hostile - neutral starting point
- * - Moderate-high greed (0.6): Profit-motivated but willing to share opportunities with allies
- * - Moderate loyalty (0.6): Reliable business partner but not unconditionally supportive
- * - Moderate morality (0.5): Competitive but fair - won't cheat but will take advantage
- *
- * Game Role: Provides trading expertise and market connections while teaching players
- * about peer relationships in the trading community. Her trade service benefits
- * make her valuable for players focused on commercial success.
+ * Trader, and the player's competitive peer: rival or ally depending on how the
+ * player treats her, and won't cheat but will take an advantage.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -363,10 +248,10 @@ export const ZARA_OSMAN = {
   id: 'osman_luyten',
   system: 34, // Luyten's Star
   personality: {
-    trust: 0.5, // Moderate trust - cautious but fair
-    greed: 0.6, // Moderate-high greed - profit-motivated
-    loyalty: 0.6, // Moderate loyalty - business relationships
-    morality: 0.5, // Moderate morality - competitive but fair
+    trust: 0.5,
+    greed: 0.6,
+    loyalty: 0.6,
+    morality: 0.5,
   },
   speechStyle: {
     greeting: 'casual',
@@ -380,21 +265,8 @@ export const ZARA_OSMAN = {
 };
 
 /**
- * Station Master Kowalski - Station Master at Alpha Centauri
- *
- * Represents the "earned respect" archetype - someone who starts skeptical but
- * becomes a powerful ally for players who prove their competence. His position
- * at the major hub system makes his approval particularly valuable.
- *
- * Personality Design Rationale:
- * - Low trust (0.3): Skeptical of new traders until they prove themselves reliable
- * - Low-moderate greed (0.4): More concerned with operational efficiency than profit
- * - High loyalty (0.7): Becomes strong supporter for traders who meet his standards
- * - High morality (0.7): Maintains high standards and respects ethical behavior
- *
- * Game Role: Guards access to Alpha Centauri's hub benefits and teaches players
- * that some relationships require proving competence over time. His docking
- * services become valuable for players who establish themselves as reliable traders.
+ * Station master: skeptical of new traders, and a strong ally of those who
+ * prove their competence.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -403,10 +275,10 @@ export const STATION_MASTER_KOWALSKI = {
   id: 'kowalski_alpha_centauri',
   system: 1, // Alpha Centauri
   personality: {
-    trust: 0.3, // Low trust - needs to see competence first
-    greed: 0.4, // Low-moderate greed - not primarily motivated by money
-    loyalty: 0.7, // High loyalty - committed to station and standards
-    morality: 0.7, // High morality - respects competence and fairness
+    trust: 0.3,
+    greed: 0.4,
+    loyalty: 0.7,
+    morality: 0.7,
   },
   speechStyle: {
     greeting: 'gruff',
@@ -420,22 +292,8 @@ export const STATION_MASTER_KOWALSKI = {
 };
 
 /**
- * "Lucky" Liu - Gambler at Wolf 359
- *
- * Embodies the "high-risk high-reward" archetype - someone who respects bold players
- * but can't be relied upon for consistent support. His extreme greed and low morality
- * create opportunities for players willing to engage in questionable activities.
- *
- * Personality Design Rationale:
- * - Moderate-high trust (0.6): Willing to take chances on people, like he does with bets
- * - Very high greed (0.8): Motivated by potential for big payoffs rather than steady income
- * - Low loyalty (0.4): Follows opportunities rather than relationships - unreliable ally
- * - Low morality (0.3): Willing to engage in ethically questionable schemes for profit
- *
- * Game Role: Provides high-risk opportunities and tests player willingness to engage
- * with morally ambiguous characters. His lack of service discounts but unique
- * benefits create a different type of valuable relationship focused on opportunities
- * rather than cost savings.
+ * Gambler: respects bold players, but follows the odds rather than friends, so
+ * an unreliable ally.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -444,10 +302,10 @@ export const LUCKY_LIU = {
   id: 'liu_wolf359',
   system: 5, // Wolf 359
   personality: {
-    trust: 0.6, // Moderately trusting - willing to take chances on people
-    greed: 0.8, // High greed - motivated by big payoffs
-    loyalty: 0.4, // Low loyalty - follows the money and odds
-    morality: 0.3, // Low morality - flexible ethics in pursuit of profit
+    trust: 0.6,
+    greed: 0.8,
+    loyalty: 0.4,
+    morality: 0.3,
   },
   speechStyle: {
     greeting: 'casual',
@@ -461,17 +319,8 @@ export const LUCKY_LIU = {
 };
 
 /**
- * Yuki Tanaka - Engineer at Barnard's Star
- *
- * The endgame quest NPC. Hidden until the player has visited 5+ systems and
- * docks at Barnard's Star, triggering the tanaka_intro narrative event.
- * Her quest line leads to the Pavonis Run and game victory.
- *
- * Personality Design Rationale:
- * - Low trust (0.2): Brilliant but guarded, requires proving yourself
- * - No greed (0.1): Driven by her research, not profit
- * - Very high loyalty (0.9): Once earned, her loyalty is absolute
- * - High morality (0.8): Ethical researcher pursuing knowledge
+ * Engineer, and the endgame quest NPC: driven by her research, guarded, and
+ * absolutely loyal once won. The tanaka_intro narrative event reveals her.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -500,10 +349,8 @@ export const YUKI_TANAKA = {
 };
 
 /**
- * Yumi Tanaka - Colony Director at Delta Pavonis (Post-Credits)
- *
- * Tanaka's sister. Hidden until post-credits scene reveals her.
- * Fourth-wall-breaking comedy dialogue about the game being over.
+ * Colony director, and Yuki Tanaka's sister. The post-credits scene reveals her,
+ * to joke about the game being over.
  *
  * @type {import('@game/state/game-state').NPCDefinition}
  * @internal
@@ -546,8 +393,7 @@ export function formsOfAddress(npc, rep) {
 }
 
 /**
- * All NPCs in the game
- * Add new NPCs to this array to make them available to the game systems
+ * The game knows only the NPCs listed here.
  *
  * @type {import('@game/state/game-state').NPCDefinition[]}
  */
@@ -567,8 +413,6 @@ export const ALL_NPCS = [
 ];
 
 /**
- * The NPC definition for `npcId`.
- *
  * @param {string} npcId
  * @returns {import('@game/state/game-state').NPCDefinition}
  * @throws {Error} If no NPC has that id

@@ -16,10 +16,6 @@ afterEach(() => {
 
 /**
  * Feature: react-migration, Property 22: HUD updates on condition changes
- *
- * For any change to ship condition (hull, engine, life support), the HUD
- * condition bars should update to reflect the new values.
- *
  * Validates: Requirements 7.4
  */
 describe('Property 22: HUD condition updates', () => {
@@ -32,23 +28,19 @@ describe('Property 22: HUD condition updates', () => {
         async (newHull, newEngine, newLifeSupport) => {
           cleanup();
 
-          // Create game state manager
           const game = createRealGame();
 
-          // Render ShipStatus
           const { container } = render(
             <GameProvider game={game}>
               <ShipStatus />
             </GameProvider>
           );
 
-          // Verify initial condition display (new game starts with 100% for all)
           await waitFor(() => {
             const texts = screen.getAllByText('100%');
             expect(texts.length).toBeGreaterThanOrEqual(3);
           });
 
-          // Update ship condition
           game.state.ship.hull = newHull;
           game.state.ship.engine = newEngine;
           game.state.ship.lifeSupport = newLifeSupport;
@@ -58,7 +50,6 @@ describe('Property 22: HUD condition updates', () => {
             lifeSupport: newLifeSupport,
           });
 
-          // Verify condition bars updated by checking the container has the new values
           await waitFor(
             () => {
               const text = container.textContent;

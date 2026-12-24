@@ -5,23 +5,11 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { gameDayToDate } from '../../src/game/utils/date-utils.js';
 import { createRealGame } from '../test-utils.js';
 
-/**
- * Integration test for HUD updates during jump animation
- *
- * Validates Requirement 8.5: WHEN the animation is playing THEN the HUD SHALL
- * display the updated location, fuel, and time values
- *
- * This test verifies that:
- * 1. State change events fire before animation begins
- * 2. HUD displays updated values during animation playback
- * 3. UI updates are visible throughout the animation sequence
- */
 describe('HUD Animation State Integration', () => {
   let game;
   let playJumpAnimation;
 
   beforeEach(() => {
-    // Initialize game state
     game = createRealGame();
 
     // An animation that finishes at once
@@ -38,11 +26,9 @@ describe('HUD Animation State Integration', () => {
 
     render(<HUD />, { wrapper });
 
-    // Record initial state
     const initialFuel = game.getState().ship.fuel;
     const initialDays = game.getState().player.daysElapsed;
 
-    // Track when state changes occur
     let stateChangedBeforeAnimation = false;
 
     game.subscribe('locationChanged', () => {
@@ -51,20 +37,16 @@ describe('HUD Animation State Integration', () => {
       }
     });
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify state changes occurred before animation
     expect(stateChangedBeforeAnimation).toBe(true);
 
-    // Verify HUD was updated
     await waitFor(() => {
       expect(screen.getByText(/Alpha Centauri/i)).toBeInTheDocument();
     });
 
-    // Verify state changed
     const finalState = game.getState();
     expect(finalState.ship.fuel).toBeLessThan(initialFuel);
     expect(finalState.player.daysElapsed).toBeGreaterThan(initialDays);
@@ -75,12 +57,10 @@ describe('HUD Animation State Integration', () => {
 
     render(<HUD />, { wrapper });
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify location is updated
     await waitFor(() => {
       expect(screen.getByText(/Alpha Centauri/i)).toBeInTheDocument();
     });
@@ -93,12 +73,10 @@ describe('HUD Animation State Integration', () => {
 
     const initialFuel = game.getState().ship.fuel;
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify fuel decreased
     await waitFor(() => {
       const state = game.getState();
       expect(state.ship.fuel).toBeLessThan(initialFuel);
@@ -112,12 +90,10 @@ describe('HUD Animation State Integration', () => {
 
     const initialDays = game.getState().player.daysElapsed;
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify time advanced
     await waitFor(() => {
       const state = game.getState();
       expect(state.player.daysElapsed).toBeGreaterThan(initialDays);
@@ -129,31 +105,25 @@ describe('HUD Animation State Integration', () => {
 
     render(<HUD />, { wrapper });
 
-    // Record initial values
     expect(screen.getByText('Sol')).toBeInTheDocument();
 
-    // Verify initial fuel is 100%
     const initialState = game.getState();
     expect(initialState.ship.fuel).toBe(100);
 
     const dateLabel = screen.getByText('Date:');
     expect(dateLabel.nextElementSibling).toHaveTextContent(gameDayToDate(0));
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // Verify all HUD elements were updated
     await waitFor(() => {
       expect(screen.getByText(/Alpha Centauri/i)).toBeInTheDocument();
     });
 
-    // Fuel should have decreased
     const finalState = game.getState();
     expect(finalState.ship.fuel).toBeLessThan(100);
 
-    // Days should have advanced
     expect(screen.queryByText(/Day 0/i)).not.toBeInTheDocument();
   });
 
@@ -162,17 +132,14 @@ describe('HUD Animation State Integration', () => {
 
     const { container } = render(<HUD />, { wrapper });
 
-    // HUD should be visible before jump
     const hudElement = container.querySelector('#game-hud');
     expect(hudElement).toBeInTheDocument();
     expect(hudElement).toHaveClass('hud');
 
-    // Execute jump
     await act(async () => {
-      await game.executeJump(1); // Alpha Centauri;
+      await game.executeJump(1); // Alpha Centauri
     });
 
-    // HUD should still be visible after jump
     expect(hudElement).toBeInTheDocument();
     expect(hudElement).toHaveClass('hud');
   });
