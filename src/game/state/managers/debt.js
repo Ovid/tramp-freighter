@@ -485,6 +485,26 @@ export class DebtManager extends BaseManager {
     return this.checkCheckpoint();
   }
 
+  /**
+   * For a save being loaded: restarts the interest and checkpoint periods if
+   * there is no debt but one of them is already due. The daily tick never
+   * leaves one due, so only an older save, which kept the dates of a debt
+   * cleared on an earlier day, holds one. A debt cleared today keeps its dates,
+   * or paying off, reloading, and borrowing again would restart both periods
+   * with no day passing.
+   */
+  repairStalePeriods() {
+    if (this.getDebt() !== 0) return;
+    const { lastInterestDay, nextCheckpoint } = this.getFinance();
+    const today = this.capabilities.getDaysElapsed();
+    if (
+      today - lastInterestDay >= COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS ||
+      today >= nextCheckpoint
+    ) {
+      this.processTick();
+    }
+  }
+
   checkCheckpoint() {
     const finance = this.getFinance();
     const debt = this.getDebt();

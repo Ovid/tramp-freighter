@@ -200,6 +200,25 @@ describe('GameCoordinator.restoreState', () => {
     expect(emittedEvents).toContain('shipConditionChanged');
   });
 
+  it('keeps the interest and checkpoint dates of a debt cleared today', () => {
+    manager.initNewGame();
+    const save = structuredClone(manager.state);
+    save.player.docked = true;
+    save.player.debt = 0;
+    save.player.daysElapsed = 29;
+    Object.assign(save.player.finance, {
+      lastInterestDay: 0,
+      nextCheckpoint: 30,
+    });
+
+    expect(manager.restoreState(save).success).toBe(true);
+
+    expect(manager.state.player.finance).toMatchObject({
+      lastInterestDay: 0,
+      nextCheckpoint: 30,
+    });
+  });
+
   describe('a debt-free save that holds the dates of its last debt', () => {
     beforeEach(() => {
       manager.initNewGame();

@@ -816,9 +816,9 @@ export class GameCoordinator {
     try {
       this._registerEventEngine();
 
-      // An older save can hold the dates of a debt already cleared, and no day
-      // passes between loading it and borrowing again
-      if (this.debtManager.getDebt() === 0) this.debtManager.processTick();
+      // The daily tick would come too late: the player can borrow before a day
+      // passes
+      this.debtManager.repairStalePeriods();
 
       emitted = true;
       this._emitAllStateEvents(restoredState);
