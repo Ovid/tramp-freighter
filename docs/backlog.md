@@ -694,7 +694,7 @@ Possible fix: build the text with `translatorFor('en')` when validating, so the 
 
 ## A narrative event can take a choice the player never read
 
-Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so one Enter picks it. With reduced motion, an event opened about 5 ms after the Jump press, so an Enter held from Jump could answer it. `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. It also sits outside the encounter click guard, so a double-click on Jump or Dock could land on a choice.
+Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: the focus trap drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. It also sits outside the encounter click guard, and with reduced motion an event opened about 5 ms after the Jump press, so a double-click on Jump or Dock could land on a choice.
 
 Possible fix: focus the text on the first step too, and wrap the panel in the encounters' `DoubleClickGuard`.
 
