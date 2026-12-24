@@ -80,7 +80,7 @@ export const VOLUME_PREVIEW_DELAY = 0.15;
 
 /**
  * Seconds into the jump sound. More than ZOOM_DURATION plus MIN_TRAVEL_DURATION
- * (ANIMATION_CONFIG) would make the thump late on the shortest jumps.
+ * (ANIMATION_CONFIG) would cut off the start of the sound on the shortest jumps.
  */
 export const JUMP_THUMP_AT = 2;
 

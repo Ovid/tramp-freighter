@@ -7,9 +7,9 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * Calls `onClose` on Escape, and on a mousedown outside `ref` that isn't on
- * another panel, the HUD, the camera controls, a dialog, or a notice. Escape
- * does nothing while a modal dialog is open; with several panels open, it
- * closes only the one holding focus.
+ * another panel, the HUD, the camera controls, the tutorial, the dev panel
+ * button, a dialog, or a notice. Escape does nothing while a modal dialog is
+ * open; with several panels open, it closes only the one holding focus.
  *
  * @param {{current: HTMLElement | null}} ref - The panel that clicks must land outside
  * @param {() => void} onClose

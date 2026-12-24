@@ -24,7 +24,8 @@ import styles from './DialoguePanel.module.css';
 /**
  * Starts the conversation with `npcId` on mount, and again if it changes.
  * Calls `onClose` if the conversation can't start, when it ends, or if a choice
- * fails. Unmounting the panel ends the conversation.
+ * fails, except one made in the cargo picker, which stays open and shows why.
+ * Unmounting the panel ends the conversation.
  *
  * @param {Object} props
  * @param {string} props.npcId
