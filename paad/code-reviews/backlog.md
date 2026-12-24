@@ -7,21 +7,3 @@
 > are removed only when explicitly addressed — no automatic cleanup.
 
 ---
-
-## `d86a97ca` — The danger warning's pirate odds leave out the jump's own engine wear
-- **File (at first sighting):** `src/game/state/game-coordinator.js:1934`
-- **Symbol:** `previewEncounterChances`
-- **Bug class:** Contract
-- **Description:**
-```text
-The preview reads the ship before the jump, but the jump rolls after its wear is committed. With the engine from 50 up to just under 51, one point of wear takes it below the poor-condition threshold, so the roll applies the 1.1 multiplier and the preview does not, nor does it list the engine as a factor. Reproduced: 5% shown, 5.5% rolled.
-```
-- **Suggested fix:**
-```text
-Compute the preview from the condition NavigationSystem.applyJumpDegradation would leave, so it matches the roll. Update the doc comment on previewEncounterChances with it.
-```
-- **Confidence:** Medium
-- **Found by:** Contract & Integration (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Severity:** Suggestion

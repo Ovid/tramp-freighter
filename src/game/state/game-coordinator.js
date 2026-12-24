@@ -1928,16 +1928,21 @@ export class GameCoordinator {
 
   /**
    * Returns the odds a jump to `systemId` would roll, read from the real state
-   * so the preview can't miss a field the calculations read.
+   * so the preview can't miss a field the calculations read. A job whose deadline
+   * passes during the jump can still change them.
    *
    * @param {number} systemId
    * @returns {{pirateChance: number, pirateFactors: import('@game/state/game-state').PirateOddsFactor[], inspectionChance: number}}
    */
   previewEncounterChances(systemId) {
-    const pirate = this.dangerManager.pirateEncounterOdds(
-      systemId,
-      this.requireState()
-    );
+    const state = this.requireState();
+    // The odds are rolled after the jump's wear. The odds read only the engine,
+    // which wears the same however many days the jump takes, so 0 will do.
+    const { engine } = NavigationSystem.applyJumpDegradation(state.ship, 0);
+    const pirate = this.dangerManager.pirateEncounterOdds(systemId, {
+      ...state,
+      ship: { ...state.ship, engine },
+    });
     return {
       pirateChance: pirate.chance,
       pirateFactors: pirate.factors,

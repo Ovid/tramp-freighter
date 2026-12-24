@@ -673,8 +673,8 @@ export type RegionId =
 export type DangerZone = 'safe' | 'contested' | 'dangerous';
 
 /**
- * What the encounter odds read. The danger warning builds one by hand for a
- * jump not yet taken, so the odds cannot require a whole GameState.
+ * What the encounter odds read, so that previewEncounterChances and tests can
+ * pass a ship that is not the one in state.
  */
 export interface EncounterOddsState {
   player: { factions: Factions };

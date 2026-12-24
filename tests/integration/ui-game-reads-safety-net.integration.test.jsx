@@ -1,3 +1,4 @@
+import { DANGER_CONFIG } from '@game/constants/danger.js';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
 import { render, renderHook, screen } from '@testing-library/react';
@@ -142,5 +143,20 @@ describe('UI game reads safety net', () => {
       pirateFactors: [],
       inspectionChance: 0.05,
     });
+  });
+
+  it('the pirate odds previewed are the odds after the jump wears the engine', async () => {
+    const neighbor = 1;
+    game.state.ship.engine =
+      DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD;
+
+    const preview = game.previewEncounterChances(neighbor);
+    const jump = await game.executeJump(neighbor);
+
+    expect(jump.success).toBe(true);
+    expect(preview.pirateFactors).toEqual(['engine']);
+    expect(preview.pirateChance).toBe(
+      game.calculatePirateEncounterChance(neighbor)
+    );
   });
 });

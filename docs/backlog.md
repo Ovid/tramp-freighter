@@ -812,9 +812,3 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
-
-## The danger warning leaves out the jump's own engine wear
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `d86a97ca`, and reproduced: 5% shown, 5.5% rolled. `previewEncounterChances` (`src/game/state/game-coordinator.js`) reads the engine before the jump, but the jump rolls after one point of wear. From 50% up to just under 51%, only the roll applies the poor-engine multiplier.
-
-Possible fix: work out the preview from the condition `applyJumpDegradation` would leave.
