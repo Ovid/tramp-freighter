@@ -3,23 +3,24 @@
  * own, when it is asked for.
  */
 
-/** @type {Record<string, () => Promise<string>>} */
-const globbed = import.meta.glob(
-  ['/src/**/*.{js,jsx}', '!/src/i18n/locales/**'],
-  { query: '?raw', import: 'default' }
+const globbed = /** @type {Record<string, () => Promise<string>>} */ (
+  import.meta.glob(['/src/**/*.{js,jsx}', '!/src/i18n/locales/**'], {
+    query: '?raw',
+    import: 'default',
+  })
 );
 
-/** From a path on the code map, such as src/App.jsx, to its download */
-const LOADERS = new Map([
-  ...Object.entries(globbed).map(
-    ([path, load]) => /** @type {const} */ ([path.slice(1), load])
-  ),
-  // The glob leaves out the file it is written in
-  /** @type {const} */ ([
-    'src/features/matrix/source-files.js',
-    () => import('./source-files.js?raw').then((module) => module.default),
-  ]),
-]);
+/**
+ * From a path on the code map, such as src/App.jsx, to its download.
+ * @type {Map<string, () => Promise<string>>}
+ */
+const LOADERS = new Map(
+  Object.entries(globbed).map(([path, load]) => [path.slice(1), load])
+);
+// The glob leaves out the file it is written in
+LOADERS.set('src/features/matrix/source-files.js', () =>
+  import('./source-files.js?raw').then((module) => module.default)
+);
 
 /** @param {string} path */
 export const hasSource = (path) => LOADERS.has(path);

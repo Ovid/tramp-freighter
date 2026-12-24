@@ -367,3 +367,45 @@ export const JUMP_EFFECTS_CONFIG = {
     [1, 'rgba(0, 0, 0, 1.0)'],
   ],
 };
+
+/**
+ * The code viewer's sphere (src/features/matrix/). Distances are in the star
+ * map's units, and the sphere is about the star map's size, so that the labels
+ * and star sizes made for the map suit it too.
+ */
+export const MATRIX_CONFIG = {
+  radius: 280,
+  goldenRoot: 5, // the golden ratio is (1 + √5) / 2
+  // Stars of regions that aren't open shrink toward the centre by this much
+  recededRadius: 0.45,
+  // A file of this many lines is drawn as large as Sol is on the star map;
+  // others by the square root, so area follows length
+  linesOfSunSize: 500,
+  minStarRadius: 0.4,
+  maxStarRadius: 1.8,
+  dimmed: 0.22, // brightness of a star that isn't part of the current level
+  /** @type {Record<string, number>} */
+  regionColors: {
+    encounters: 0xff6a4a,
+    people: 0xffb060,
+    travel: 0x8fb4ff,
+    trade: 0xffd9a0,
+    language: 0xc79bff,
+    state: 0x9ee6c0,
+    rules: 0xf2f3ff,
+    screens: 0x6fd0f0,
+  },
+  laneColors: { regions: 0xece5d3, uses: 0x8fb4ff, usedBy: 0xe9a23b },
+  laneOpacity: 0.4,
+  laneSides: 6,
+  laneMinRadius: 0.5,
+  laneMaxRadius: 4,
+  fileLaneRadius: 0.7,
+  ringSizePx: 64,
+  ringColor: 0xe9a23b,
+  minDistance: 120,
+  maxDistance: 1600,
+  fitMargin: 1.2, // room kept around the sphere, as a multiple of its radius
+  // More pixels than this cost frames and can't be seen
+  maxPixelRatio: 2,
+};

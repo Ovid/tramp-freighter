@@ -1,0 +1,41 @@
+/** @fileoverview Lays out the code viewer: the sphere beside the evidence. */
+
+.viewer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 32rem);
+  height: 100%;
+}
+
+.reading {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.text {
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--border-primary);
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  .viewer {
+    grid-template-rows: 40% minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .viewer:has([data-sphere-failed]) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Source needs the whole screen. The sphere stays, for the way back. */
+  .viewer.reading {
+    grid-template-rows: 0 minmax(0, 1fr);
+  }
+
+  .text {
+    border-top: 1px solid var(--border-primary);
+    border-left: none;
+  }
+}

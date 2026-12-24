@@ -10,22 +10,14 @@ import { useT } from '@hooks/useLocale.js';
 
 import { WEAK_SPOT_COUNT } from '@components/ui-config.js';
 
-import { levelOf } from './matrix-navigation.js';
+import { levelOf, regionKey } from './matrix-navigation.js';
 
 import styles from './MatrixPanel.module.css';
 
 /** @typedef {import('virtual:code-map').CodeFile} CodeFile */
 /** @typedef {import('virtual:code-map').CodeMap} CodeMap */
-/** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
 /** @typedef {(move: import('./matrix-navigation.js').Move) => void} OnMove */
 /** @typedef {(paths: string[]) => CodeFile[]} FilesAt */
-
-/**
- * @param {string} region
- * @param {'name' | 'about'} part
- */
-const regionKey = (region, part) =>
-  /** @type {MessageKey} */ (`matrix.region.${region}.${part}`);
 
 /** @param {{title: string, children: React.ReactNode}} props */
 function Section({ title, children }) {
@@ -163,7 +155,7 @@ function Overall({ map, onMove }) {
                 className={styles.item}
                 onClick={() => onMove({ type: 'open', region: id })}
               >
-                <span>{t(regionKey(id, 'name'))}</span>{' '}
+                <span>{t(regionKey(id))}</span>{' '}
                 <span className={styles.detail}>
                   {t('matrix.fileCount', { count: files.length })}
                 </span>
@@ -248,7 +240,7 @@ function File({ file, map, filesAt, onMove }) {
         files={filesAt(paths)}
         // Said only when following the link leaves this region
         details={({ region }) =>
-          region === file.region ? [] : [t(regionKey(region, 'name'))]
+          region === file.region ? [] : [t(regionKey(region))]
         }
         onMove={onMove}
       />
@@ -325,7 +317,7 @@ export function MatrixPanel({ map, place, onMove }) {
         {file ? (
           <span lang="en">{file.label}</span>
         ) : region ? (
-          t(regionKey(region.id, 'name'))
+          t(regionKey(region.id))
         ) : (
           t('matrix.top.heading')
         )}

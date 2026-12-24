@@ -168,12 +168,13 @@ function createLabelTexture(text, fontSize) {
 }
 
 /**
- * Create text sprite for star label.
+ * Create a text sprite, for a star's label or the code viewer's. The caller
+ * disposes its material and texture.
  * @param {string} text - The label text
  * @param {number} fontSize - The font size
  * @returns {THREE.Sprite} The label sprite
  */
-function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
+export function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
     map: createLabelTexture(text, fontSize),
     color: LABEL_CONFIG.untinted,

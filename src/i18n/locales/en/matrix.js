@@ -75,4 +75,6 @@ export default {
   'matrix.source.loading': 'Loading the file...',
   'matrix.source.failed':
     'This file could not be downloaded. Check your connection, then go up and open it again.',
+  'matrix.sphere.failed':
+    "The 3D view can't be drawn in this browser. Everything on it is in the text here, too.",
 };

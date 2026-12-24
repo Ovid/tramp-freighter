@@ -633,7 +633,7 @@ describe('Karma Clamping Properties', () => {
 Conventions to follow:
 - **Tag the file** with the design text that states its rule, in one of two forms. `tests/unit/source-rule-locks.test.js` fails on a property test whose tag doesn't resolve.
   - Spec form, when a `docs/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
-  - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`.
+  - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`, or the same with `docs/superpowers/specs/`.
   - A new property test needs its design heading first. If no design states the rule, add a short heading stating it to the closest feature design.
 - **Pass `{ numRuns: 100 }`** explicitly to `fc.assert` — CLAUDE.md mandates ≥100 iterations.
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.

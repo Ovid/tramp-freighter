@@ -72,6 +72,10 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 Every star and lane that can be followed on the sphere is also a button in the panel. Choosing a linked file in another region moves to that region.
 
+### The sphere's layout
+
+Every file has its own place on the sphere's surface, and no two share one. The same files always get the same places, whatever order they are listed in.
+
 ### Getting back
 
 - Each step in the trail is a button that returns to that level. The last step is the current one.

@@ -21,6 +21,16 @@
  *   | {type: 'goTo', level: Level}} Move
  */
 
+/**
+ * The message key of a region's name or description.
+ * @param {string} region
+ * @param {'name' | 'about'} [part]
+ */
+export const regionKey = (region, part = 'name') =>
+  /** @type {import('@i18n/index.js').MessageKey} */ (
+    `matrix.region.${region}.${part}`
+  );
+
 /** @type {Place} */
 export const TOP = { region: null, file: null, source: false, left: null };
 

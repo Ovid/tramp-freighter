@@ -14,7 +14,7 @@ import { useT } from '@hooks/useLocale.js';
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { DoubleClickGuard } from '@features/danger/DoubleClickGuard';
 
-import { levelOf, navigate, TOP } from './matrix-navigation.js';
+import { levelOf, navigate, regionKey, TOP } from './matrix-navigation.js';
 
 import styles from './MatrixDialog.module.css';
 
@@ -81,12 +81,7 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
   /** @type {Record<Level, () => string>} */
   const stepText = {
     top: () => t('matrix.trail.top'),
-    region: () =>
-      t(
-        /** @type {import('@i18n/index.js').MessageKey} */ (
-          `matrix.region.${place.region}.name`
-        )
-      ),
+    region: () => (place.region ? t(regionKey(place.region)) : ''),
     file: () => viewer?.labelOf(place.file ?? '') ?? '',
     source: () => t('matrix.trail.source'),
   };
