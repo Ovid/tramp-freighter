@@ -208,6 +208,18 @@ describe('Settings Panel', () => {
     expect(button).toHaveFocus();
   });
 
+  it('ignores an Enter still held from leaving the viewer, which would reopen it', () => {
+    render(<CameraControls {...defaultProps} onOpenMatrix={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Toggle settings'));
+    const button = screen.getByText('Enter the Matrix');
+    // fireEvent returns false for a key the browser is stopped from handling
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(
+      false
+    );
+    expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: 'Tab', repeat: true })).toBe(true);
+  });
+
   it('a phone with no working map keeps only what needs none', () => {
     rtlRender(<CameraControls />, {
       wrapper: createWrapper(game, { isMobile: true, starmap: noopStarmap }),
