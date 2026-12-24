@@ -43,7 +43,7 @@ import { BaseManager } from './base-manager.js';
  *
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- * @property {(liened: number) => {withheld: number}} applyTradeWithholding - Takes Cole's lien from the credits it is charged on
+ * @property {(liened: number) => {withheld: number}} applyTradeWithholding - Returns Cole's cut of `liened` and counts it in the stats; the caller takes the money
  * @property {function(): void} checkAchievements
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
