@@ -29,7 +29,13 @@ import {
   VISUAL_CONFIG,
 } from '@game/render-config.js';
 
-import { createArc, createBeamMaterial } from './matrix-beams.js';
+import {
+  createArc,
+  createBeamMaterial,
+  createCodeMaterial,
+  createCodeShape,
+  createGlyphSheet,
+} from './matrix-beams.js';
 import { layoutSphere, regionLinks } from './matrix-layout.js';
 
 /** @typedef {import('virtual:code-map').CodeFile} CodeFile */
@@ -49,9 +55,14 @@ import { layoutSphere, regionLinks } from './matrix-layout.js';
  * @property {THREE.Vector3} goal
  * @property {THREE.Sprite} [label] - Made the first time it is needed
  */
-/** @typedef {{mesh: THREE.Mesh, from: CodeStar, to: CodeStar, radius: number}} Lane */
+/** @typedef {{mesh: THREE.Mesh, code: THREE.Points, from: CodeStar, to: CodeStar, radius: number}} Lane */
 
 const UP = new THREE.Vector3(0, 1, 0);
+// A file's lane before it is stretched between two stars, like its cylinder
+const UNIT_LANE = new THREE.LineCurve3(
+  new THREE.Vector3(0, -1 / 2, 0),
+  new THREE.Vector3(0, 1 / 2, 0)
+);
 
 /**
  * The star map's helpers read only a star's position, sprite, label, size, and
@@ -113,6 +124,13 @@ export function createMatrixScene(
     };
   };
 
+  const clearLanes = () => {
+    for (const { mesh, code } of lanes.splice(0)) {
+      scene.remove(mesh);
+      code.geometry.dispose();
+    }
+  };
+
   const dispose = () => {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
@@ -120,6 +138,7 @@ export function createMatrixScene(
     canvas.removeEventListener('click', handleClick);
     canvas.removeEventListener('webglcontextlost', onLost);
     controls?.dispose();
+    clearLanes();
     for (const resource of owned.splice(0)) resource.dispose();
     renderer.dispose();
     // dispose() keeps the context, and the browser allows only so many
@@ -138,6 +157,10 @@ export function createMatrixScene(
   /** @type {Lane[]} */
   const lanes = [];
   const viewport = { width: 0, height: 0 };
+  const pixelRatio = Math.min(
+    window.devicePixelRatio,
+    MATRIX_CONFIG.maxPixelRatio
+  );
   let unitsPerPx = 1;
   let fitDistance = 0;
   /** @type {Place | null} */
@@ -255,26 +278,70 @@ export function createMatrixScene(
     const laneShape = own(
       new THREE.CylinderGeometry(1, 1, 1, MATRIX_CONFIG.laneSides, 1, true)
     );
+    const codeUniforms = {
+      time: { value: 0 },
+      viewPx: { value: 0 },
+      sheet: { value: own(createGlyphSheet()) },
+    };
+    /**
+     * @param {THREE.BufferGeometry} shape
+     * @param {THREE.Material} material
+     */
+    const createCode = (shape, material) => {
+      const code = new THREE.Points(shape, material);
+      code.userData = { kind: 'code' };
+      return code;
+    };
+    /** @param {number} color */
+    const laneMaterial = (color) => ({
+      beam: own(createBeamMaterial(color)),
+      code: own(
+        createCodeMaterial({
+          shared: codeUniforms,
+          size: MATRIX_CONFIG.code.fileSize,
+          color,
+        })
+      ),
+    });
     const laneMaterials = {
-      uses: own(createBeamMaterial(MATRIX_CONFIG.laneColors.uses)),
-      usedBy: own(createBeamMaterial(MATRIX_CONFIG.laneColors.usedBy)),
+      uses: laneMaterial(MATRIX_CONFIG.laneColors.uses),
+      usedBy: laneMaterial(MATRIX_CONFIG.laneColors.usedBy),
     };
 
     const links = regionLinks(map.files);
     const most = Math.max(...links.map(({ count }) => count));
     // Regions never move, so these are shaped once
-    const regionBeams = links.flatMap(({ from, to, count }) => {
+    const regionBeams = links.flatMap(({ from, to, count }, index) => {
       const start = middles.get(from);
       const end = middles.get(to);
       if (!start || !end) return [];
-      const radius = THREE.MathUtils.lerp(
-        MATRIX_CONFIG.laneMinRadius,
-        MATRIX_CONFIG.laneMaxRadius,
-        count / most
-      );
+      const { lerp } = THREE.MathUtils;
+      const { laneMinRadius, laneMaxRadius, code } = MATRIX_CONFIG;
+      const share = count / most;
+      const arc = createArc(start.position, end.position);
       const mesh = new THREE.Mesh(
-        own(createArc(start.position, end.position, radius)),
+        own(
+          new THREE.TubeGeometry(
+            arc,
+            MATRIX_CONFIG.arcSegments,
+            lerp(laneMinRadius, laneMaxRadius, share),
+            MATRIX_CONFIG.laneSides
+          )
+        ),
         own(createBeamMaterial(colorOf(from), colorOf(to)))
+      );
+      const size = lerp(code.minSize, code.maxSize, share);
+      mesh.add(
+        createCode(
+          own(createCodeShape(arc, arc.getLength(), size, index)),
+          own(
+            createCodeMaterial({
+              shared: codeUniforms,
+              size,
+              color: code.color,
+            })
+          )
+        )
       );
       mesh.userData = { kind: 'lane' };
       return [mesh];
@@ -295,15 +362,25 @@ export function createMatrixScene(
     /**
      * @param {CodeStar | undefined} from
      * @param {CodeStar | undefined} to
-     * @param {THREE.Material} material
+     * @param {ReturnType<typeof laneMaterial>} material
      * @param {number} radius
      */
     const addLane = (from, to, material, radius) => {
       if (!from || !to) return;
-      const mesh = new THREE.Mesh(laneShape, material);
+      const mesh = new THREE.Mesh(laneShape, material.beam);
       mesh.userData = { kind: 'lane' };
+      const code = createCode(
+        createCodeShape(
+          UNIT_LANE,
+          from.goal.distanceTo(to.goal),
+          MATRIX_CONFIG.code.fileSize,
+          lanes.length
+        ),
+        material.code
+      );
+      mesh.add(code);
       scene.add(mesh);
-      lanes.push({ mesh, from, to, radius });
+      lanes.push({ mesh, code, from, to, radius });
     };
 
     /** @param {CodeStar} star */
@@ -413,6 +490,7 @@ export function createMatrixScene(
 
     /** @param {number} seconds - Since the last frame */
     const move = (seconds) => {
+      if (!isReducedMotion()) codeUniforms.time.value += seconds;
       const arrived = progress === 1;
       travel(seconds);
       if (arrived && turning && !isReducedMotion()) {
@@ -441,7 +519,7 @@ export function createMatrixScene(
       shown = place;
       // Opening the source changes nothing out here
       if (sameLevel) return;
-      for (const { mesh } of lanes.splice(0)) scene.remove(mesh);
+      clearLanes();
       for (const mesh of regionBeams) scene.remove(mesh);
       for (const { label } of labelled) if (label) label.visible = false;
       labelled.length = 0;
@@ -521,6 +599,7 @@ export function createMatrixScene(
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      codeUniforms.viewPx.value = height * pixelRatio;
       unitsPerPx = pxToSpriteScale(1, camera.fov, height);
       // The narrower side of the view decides how far back the camera sits
       const halfHeight = (camera.fov * THREE.MathUtils.DEG2RAD) / 2;
@@ -578,9 +657,7 @@ export function createMatrixScene(
     };
 
     scene.background = new THREE.Color(VISUAL_CONFIG.sceneBackground);
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, MATRIX_CONFIG.maxPixelRatio)
-    );
+    renderer.setPixelRatio(pixelRatio);
     camera.position.set(1, 1 / 2, 1);
     resize();
     canvas.addEventListener('pointerdown', handlePointerDown);

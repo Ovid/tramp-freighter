@@ -163,8 +163,10 @@ describe('the code sphere at each level', () => {
   });
 
   it('uses only shader parts that this version of Three.js has', () => {
-    const [{ material }] = drawn().of('lane');
-    const source = material.vertexShader + material.fragmentShader;
+    const [lane] = drawn().of('lane');
+    const source = [lane, ...lane.children]
+      .map(({ material }) => material.vertexShader + material.fragmentShader)
+      .join('');
     const parts = [...source.matchAll(/#include <(\w+)>/g)].map(([, n]) => n);
     expect(parts).not.toHaveLength(0);
     expect(Object.keys(THREE.ShaderChunk)).toEqual(
@@ -197,6 +199,16 @@ describe('the code sphere at each level', () => {
     expect(onPick).not.toHaveBeenCalledWith(
       expect.objectContaining({ file: 'e' })
     );
+  });
+
+  it('writes the code on each lane in the colour the panel gives its list', () => {
+    scene.show({ ...TOP, region: 'trade', file: 'a' });
+    refresh();
+    const colors = drawn()
+      .of('lane')
+      .map((lane) => lane.children[0].material.uniforms.color.value.getHex());
+    const { uses, usedBy } = MATRIX_CONFIG.laneColors;
+    expect(colors).toEqual([uses, uses, usedBy]);
   });
 
   it("draws only the open file's lanes, wherever they lead", () => {
@@ -292,15 +304,16 @@ describe("the code sphere's size and end", () => {
 
   it('frees everything it made, and its WebGL context', () => {
     // The top level's beams are not on the scene once a file is open
-    const top = [...drawn().root.children];
+    const everything = () =>
+      drawn().root.children.flatMap((o) => [o, ...o.children]);
+    const top = everything();
     scene.show({ ...TOP, region: 'trade', file: 'a' });
     refresh();
-    const { root } = drawn();
     const leaked = new Set();
-    for (const { material, geometry, userData } of [...top, ...root.children]) {
+    for (const { material, geometry, userData } of [...top, ...everything()]) {
       leaked.add(material).add(material.map);
       // Three.js shares one geometry between all sprites
-      if (userData.kind === 'lane') leaked.add(geometry);
+      if (['lane', 'code'].includes(userData.kind)) leaked.add(geometry);
     }
     leaked.delete(null);
     leaked.delete(undefined); // a beam's material has no map
@@ -349,6 +362,22 @@ describe('movement on the code sphere', () => {
     const held = eye();
     refresh(10);
     expect(eye().distanceTo(held)).toBeCloseTo(0, 3);
+  });
+
+  it.each([
+    ['a beam between regions', TOP],
+    ["an open file's lane", fileA],
+  ])('runs code along %s, but holds it still for reduced motion', (_, at) => {
+    create();
+    scene.show(at);
+    refresh();
+    const time = () => drawn().of('lane')[0].children[0].material.uniforms.time;
+    const still = time().value;
+    refresh(5);
+    expect(time().value).toBe(still);
+    reducedMotion = false;
+    refresh(5);
+    expect(time().value).toBeGreaterThan(still);
   });
 
   it('travels to a new level over many frames, stars and lanes included', () => {

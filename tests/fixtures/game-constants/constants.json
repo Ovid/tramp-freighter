@@ -1540,16 +1540,28 @@
       "screens": 7327984
     },
     "laneColors": {
-      "uses": 9417983,
-      "usedBy": 15311419
+      "uses": 2883434,
+      "usedBy": 16754224
     },
-    "laneOpacity": 0.6,
+    "laneOpacity": 0.2,
     "laneSides": 8,
     "laneMinRadius": 0.6,
     "laneMaxRadius": 3.5,
     "fileLaneRadius": 1,
     "arcPull": 0.35,
     "arcSegments": 48,
+    "code": {
+      "color": 2883434,
+      "minSize": 11,
+      "maxSize": 20,
+      "fileSize": 13,
+      "spacing": 0.72,
+      "sheetColumns": 8,
+      "cellPx": 64,
+      "fontPx": 46,
+      "glowPx": 9,
+      "stagger": 105
+    },
     "ringSizePx": 144,
     "ringColor": 15311419,
     "ringSeconds": 4,

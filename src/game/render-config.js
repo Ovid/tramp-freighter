@@ -395,8 +395,9 @@ export const MATRIX_CONFIG = {
     rules: 0xf2f3ff,
     screens: 0x6fd0f0,
   },
-  laneColors: { uses: 0x8fb4ff, usedBy: 0xe9a23b },
-  laneOpacity: 0.6,
+  // The two colours of old terminals
+  laneColors: { uses: 0x2bff6a, usedBy: 0xffa630 },
+  laneOpacity: 0.2, // faint, so that the code running along it stands out
   laneSides: 8,
   laneMinRadius: 0.6,
   laneMaxRadius: 3.5,
@@ -405,6 +406,22 @@ export const MATRIX_CONFIG = {
   // bends it toward the centre, and more bends it out over the stars
   arcPull: 0.35,
   arcSegments: 48,
+  // The code that runs along every beam, in the rain's glyphs
+  code: {
+    color: 0x2bff6a, // the rain's green, deeper: these are small and overlap
+    minSize: 11, // glyph height on the thinnest beam
+    maxSize: 20, // and on the thickest
+    fileSize: 13,
+    spacing: 0.72, // from one glyph to the next, as a share of its height
+    // Glyphs are drawn once onto a square sheet
+    sheetColumns: 8,
+    cellPx: 64,
+    fontPx: 46,
+    glowPx: 9, // like the phosphor of an old screen
+    // Units each beam's code starts ahead of the last one's, so that they
+    // don't pulse together
+    stagger: 105,
+  },
   ringSizePx: 144, // wider than the glow of the largest star
   ringColor: 0xe9a23b,
   ringSeconds: 4,

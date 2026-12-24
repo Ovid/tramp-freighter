@@ -65,7 +65,7 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 | Level | Sphere | Panel |
 |---|---|---|
-| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
+| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's, with the entrance's green code running along it | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
 | Region | That region's files spread over the sphere; the rest recede | What the region does, and its files, largest first |
 | File | Lanes to the files it uses and the files that use it, wherever they are | Overview, figures, both lists of links, and the tests that import it |
 | Source | As for the file | The whole file, as text |
@@ -127,7 +127,7 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
   - After each move, focus goes to the panel's heading, so a screen reader announces the new level.
   - The canvas is decorative to a screen reader, because the panel holds everything on it.
   - Uses and used-by are told apart by their lists, not only by lane colour.
-  - With reduced motion there is no rain, no idle rotation, and no camera travel.
+  - With reduced motion there is no rain, no idle rotation, and no camera travel, and the code on the beams holds still.
 - **Phones.** The sphere takes the top part of the screen and the panel the rest. Source fills the screen under the trail and buttons.
 - **Languages.** All interface text, including region names and descriptions, is in the three catalogs. The label is "Entrar en Matrix" in Spanish and "Entrer dans la Matrice" in French. File names, overview comments, source, and design decision titles stay in English, and `docs/adding-a-language.md` says so.
 - The built page's security policy allows only same-origin loading, with no inline scripts or `data:` URLs.
