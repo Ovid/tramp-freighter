@@ -14,15 +14,13 @@ import { useT } from '@hooks/useLocale.js';
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { DoubleClickGuard } from '@features/danger/DoubleClickGuard';
 
+import { loadViewer } from './load-viewer.js';
 import { levelOf, navigate, regionKey, TOP } from './matrix-navigation.js';
 
 import styles from './MatrixDialog.module.css';
 
 /** @typedef {import('./matrix-navigation.js').Level} Level */
-/** @typedef {Pick<typeof import('./MatrixViewer.jsx'), 'MatrixViewer' | 'labelOf'>} ViewerModule */
-
-/** @type {() => Promise<ViewerModule>} */
-const loadViewer = () => import('./MatrixViewer.jsx');
+/** @typedef {Awaited<ReturnType<typeof loadViewer>>} ViewerModule */
 
 /** @type {Level[]} */
 const LEVELS = ['top', 'region', 'file', 'source'];

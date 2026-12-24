@@ -31,11 +31,13 @@
 }
 
 .overview {
+  margin: var(--grid-gap-medium) 0;
   white-space: pre-wrap;
 }
 
 .open-source {
   min-height: 44px;
+  margin-bottom: var(--grid-gap-medium);
   padding: 0 var(--grid-gap-large);
   background-color: var(--fill-primary);
   border: none;

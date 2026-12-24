@@ -13,6 +13,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import styles from './CodeRain.module.css';
 
 const RAIN = MATRIX_CONFIG.rain;
+const FALL_STEPS = (RAIN.seconds - RAIN.fadeSeconds) / RAIN.stepSeconds;
 
 /**
  * Starts the rain.
@@ -30,8 +31,11 @@ function startRain(canvas, onDone) {
     { length: Math.ceil(canvas.width / RAIN.glyphPx) },
     () => ({
       // Above the top, so that they don't all arrive together
-      row: -random.next() * rows,
-      speed: RAIN.minSpeed + random.next() * (RAIN.maxSpeed - RAIN.minSpeed),
+      row: -random.next() * RAIN.maxHeadStart * rows,
+      speed:
+        ((RAIN.minFall + random.next() * (RAIN.maxFall - RAIN.minFall)) *
+          rows) /
+        FALL_STEPS,
     })
   );
   /** @type {number | null} */
@@ -51,14 +55,18 @@ function startRain(canvas, onDone) {
     ctx.fillStyle = RAIN.color;
     ctx.font = `${RAIN.glyphPx}px monospace`;
     for (const [column, drop] of drops.entries()) {
+      const from = Math.floor(drop.row) + 1;
       drop.row += drop.speed;
-      ctx.fillText(
-        String.fromCharCode(
-          RAIN.firstGlyph + Math.floor(random.next() * RAIN.glyphCount)
-        ),
-        column * RAIN.glyphPx,
-        Math.floor(drop.row) * RAIN.glyphPx
-      );
+      // On a tall view a drop passes several rows at a time
+      for (let row = Math.max(from, 0); row <= drop.row; row += 1) {
+        ctx.fillText(
+          String.fromCharCode(
+            RAIN.firstGlyph + Math.floor(random.next() * RAIN.glyphCount)
+          ),
+          column * RAIN.glyphPx,
+          row * RAIN.glyphPx
+        );
+      }
     }
   };
 
@@ -71,9 +79,8 @@ function startRain(canvas, onDone) {
       return;
     }
     // By the clock, so it falls as fast on every screen
-    if (seconds >= steps * RAIN.stepSeconds) {
-      steps = Math.floor(seconds / RAIN.stepSeconds) + 1;
-      step(seconds < RAIN.seconds - RAIN.fadeSeconds);
+    for (; steps * RAIN.stepSeconds <= seconds; steps += 1) {
+      step(steps < FALL_STEPS);
     }
     frame = requestAnimationFrame(animate);
   };

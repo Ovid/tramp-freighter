@@ -17,7 +17,9 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--grid-gap-small);
   padding: var(--grid-gap-small) var(--grid-gap-large);
   background-color: var(--bg-panel);
@@ -25,7 +27,8 @@
 }
 
 .trail {
-  flex: 1;
+  /* As wide as its text, so a long trail gets a line above the buttons */
+  flex: 1 1 auto;
   min-width: 0;
 }
 

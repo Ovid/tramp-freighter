@@ -401,7 +401,7 @@ export const MATRIX_CONFIG = {
   laneMinRadius: 0.5,
   laneMaxRadius: 4,
   fileLaneRadius: 0.7,
-  ringSizePx: 64,
+  ringSizePx: 144, // wider than the glow of the largest star
   ringColor: 0xe9a23b,
   ringSeconds: 4,
   travelSeconds: 1.2, // from one level to the next
@@ -415,14 +415,16 @@ export const MATRIX_CONFIG = {
   rain: {
     seconds: 2,
     fadeSeconds: 0.5, // the last part, when nothing new falls
-    stepSeconds: 0.05,
+    stepSeconds: 0.02,
     glyphPx: 16,
-    fade: 0.2, // share of each glyph's brightness lost per step
+    fade: 0.12, // share of each glyph's brightness lost per step
     color: '#8dffa8',
     // Half-width katakana
     firstGlyph: 0xff66,
     glyphCount: 56,
-    minSpeed: 0.5, // rows per step
-    maxSpeed: 1.5,
+    // In heights of the view, over the time that new glyphs fall
+    maxHeadStart: 0.5,
+    minFall: 1.5,
+    maxFall: 2.5,
   },
 };
