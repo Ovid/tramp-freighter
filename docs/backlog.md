@@ -811,3 +811,39 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## An old save with no finance record is charged interest on its first day
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `8151beea`, and reproduced: a save at day 100 owing 100,000 owed 103,000 a day later. `createDefaultFinance(day)` (`src/game/state/state-defaults.js`) uses `day` only for the first checkpoint and sets `lastInterestDay` to 0, so the whole game so far counts as time without interest. It happens once, and only to saves from before finance existed, with debt and at least 30 days played.
+
+Possible fix: `lastInterestDay: day`. New games pass 0, so they don't change. `tests/integration/save-load-compat-safety-net.integration.test.js` pins 0 and changes with it.
+
+## The broker says "Last visited N days ago" for a system never visited
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `50bf8a5a`, and reproduced. Buying intelligence stores `lastVisit: 0`, and `formatVisitInfo` (`src/features/info-broker/infoBrokerUtils.js`) treats only the orbit source differently, so ten days later the list says the player last visited ten days ago.
+
+Possible fix: give bought reports their own line, such as "Report bought N days ago", in each catalog.
+
+## The outcome screen hides what a kidnapping costs in karma and reputation
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `43d0149d`, and reproduced. When pirates seize a passenger, `applyCosts` (`src/game/state/managers/outcome.js`) takes 2 karma and 8 civilian standing but discards the amounts, so the outcome screen doesn't list them.
+
+Possible fix: return the applied amounts from `applyCosts` and add them to `karmaApplied` and `factionRepApplied`. The doc comment on `apply` changes with it.
+
+## The danger warning leaves out the jump's own engine wear
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `d86a97ca`, and reproduced: 5% shown, 5.5% rolled. `previewEncounterChances` (`src/game/state/game-coordinator.js`) reads the engine before the jump, but the jump rolls after one point of wear. From 50% up to just under 51%, only the roll applies the poor-engine multiplier.
+
+Possible fix: work out the preview from the condition `applyJumpDegradation` would leave.
+
+## The `DeepPartial` comment says a null save section counts as missing
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `528e6668`, by reading. The comment in `src/game/state/game-state.d.ts` is wrong for `npcs`, `player.factions`, `world.dangerFlags`, `ship.quirks`, `ship.upgrades`, `ship.hiddenCargo`, and `world.activeEvents`: `findStructureProblem` refuses the whole save if one of them is null. The comment in `save-migrations.js` is right.
+
+Possible fix: say that the validator accepts null for some sections and refuses it for others, and point to `save-structure.js`.
+
+## ADR 0013 says only abandoning a job costs a fee, but a missed deadline does too
+
+Found by the agentic review of ovid/comments (2026-12-24), backlog id `b9f8880a`. Commit 2600e2d5 made `checkMissionDeadlines` charge the fee on purpose, and `docs/plans/2026-12-05-job-abandon-penalty-design.md` records it, but the ADR still says otherwise.
+
+Possible fix: add a dated amendment to the ADR, as ADR 0004 has.

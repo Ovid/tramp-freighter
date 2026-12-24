@@ -844,3 +844,27 @@ Rejected: none. The agents raised one finding, and the verifier kept it.
 Changed or merged:
 
 - **Kept in scope:** S1. The branch didn't touch the backlog entry, but its fix in 1c316980 made the entry false.
+
+## ovid/comments @ 13939585 — 2026-12-24
+
+Report: `paad/code-reviews/ovid-comments-2026-12-24-13-34-53-13939585.md`
+
+Rejected: no whole finding. These parts of Spec Compliance B's two findings were dropped:
+
+- **Spec Compliance B F2 (68)**, `tests/unit/narrative-event-cooldown.test.js:77`. Claim: the test can't fail and lacks an `XXX`. Rejected because it can fail: if the cooldown broke, `checkEvents` would return `dock_generic_rumor` and the assertion would run.
+- **Spec Compliance B F2 (68)**, `info-broker-utils-purity.property.test.js`, `info-broker-purchase-feedback.test.jsx`, `inspection-outcomes.property.test.js`, and `inspection-probability-scaling.property.test.js`. Claim: the same. Rejected because they are weak or conditional, but not shown to be unable to fail, and `docs/backlog.md` describes each one.
+- **Spec Compliance B F1 (88)**, `src/game/game-events.js:86`. Claim: the `break` needs a comment. Rejected because a missing comment isn't a bug, and the deleted one was false.
+
+Changed or merged:
+
+- **Merged:** Contract B F4 (62) and Concurrency B F1 (85) gave I2.
+- **Merged:** Logic A F2 (72), Error Handling A F3 (68), and Spec Compliance A F1 (70) gave S1.
+- **Merged:** Logic A F1 (72), the comment half of Contract A F3 (72), and Spec Compliance A F2 (68) gave S2.
+- **Merged:** Error Handling A F2 (74), Contract A F4 (72), and Concurrency A F1 (78) gave S3.
+- **Merged:** Logic B F1 (75), Error Handling B F1 (80), Contract B F1 (72), and Concurrency B F2 (80) gave S4.
+- **Merged:** Contract B F3 (65) and Concurrency B F3 (68) gave S12.
+- **Split:** Contract A F2 into S6 and OOSS4, F3 into S2 and OOSS2, and F5 into S7 and OOSS3. The comment is in scope; the runtime bug is on `main` too.
+- **Fix corrected:** S1 (don't guard `updateCargo` or `updateShipCondition`, which the game itself calls), S2 (not "how old the prices are": known prices are recalculated without changing `lastVisit`), I1, S5, S6, S7, S8, and S13 (reworded), S14 (narrowed to two files), and OOSS1 (names the test that pins the current value).
+- **Severity:** S13 lowered from Important to Suggestion, because following it causes no defect.
+- **Moved in scope:** S13. The branch didn't touch the backlog entry, but deleting the comments made it false.
+- **Class changed:** S9, S10, and OOSS5 came from the Security lens. They are false comments in a game with no server or accounts, so they are Contract.
