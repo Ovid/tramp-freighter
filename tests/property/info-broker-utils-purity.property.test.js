@@ -224,6 +224,17 @@ describe('Property: Info broker utility functions are pure', () => {
     expect(sorted[3].systemId).toBe(1);
   });
 
+  it('sorts a system only orbited with the never visited, as it has no prices', () => {
+    const options = [
+      { systemId: 1, lastVisit: 31, source: 'visited' },
+      { systemId: 2, lastVisit: 5, source: 'orbit' },
+    ];
+
+    const sorted = sortIntelligenceByPriority(options);
+
+    expect(sorted.map((option) => option.systemId)).toEqual([2, 1]);
+  });
+
   it('getKnownSystemsSortedByStaleness should sort by staleness correctly', () => {
     const priceKnowledge = {
       0: { lastVisit: 10, prices: { grain: 50 } },

@@ -831,12 +831,6 @@ Found by the second agentic review of ovid/comments (2026-12-24), backlog id `90
 
 Possible fix: At zero debt, set `finance.lastInterestDay = daysElapsed` before returning. This is a design decision: a debt cleared for one tick and borrowed again would then always get a full new period, so a player who can clear the whole debt once a period would never pay interest (each loan still adds heat, and repaying within 20 days costs 10%). No test pins the frozen day; the verifier ran 29 related test files with the change and none failed because of it.
 
-## The broker list ranks systems the player only orbited as recently visited
-
-Found by the second agentic review of ovid/comments (2026-12-24), backlog id `af473055`, at `src/features/info-broker/infoBrokerUtils.js`. The sort reads only `lastVisit`, never `source`. A system only orbited has no prices and costs the never-visited rate, but for 30 days it sorts below stale systems whose prices the player has. `getBaseIntelligenceCost` and `formatVisitInfo` both treat the orbit source separately. Reproduced.
-
-Possible fix: Return `PRIORITY.NEVER_VISITED` when `option.source === INTELLIGENCE_CONFIG.SOURCES.ORBIT`, before the `lastVisit` checks. This also makes the function's comment true.
-
 ## A notice shown with a chained narrative step stops focus moving to the new text
 
 Found by the second agentic review of ovid/comments (2026-12-24), backlog id `5222ddfc`, at `src/features/narrative/NarrativeEventPanel.jsx`. If a choice both chains and shows a notice, `App` re-renders in the same batch and passes the new step as `event`. The two then match, the effect skips the focus, and it stays on a reused button, so a repeated Enter could pick a choice the player never read. No shipped event reaches this: it needs a chain whose first choice gives cargo that doesn't fit, or a Cole favor that is refused.

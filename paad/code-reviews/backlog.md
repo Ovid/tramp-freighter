@@ -62,24 +62,6 @@ At zero debt, set finance.lastInterestDay to the current day before returning. T
 - **Last seen:** 2026-12-24 on branch `ovid/comments` at `e14af53c`
 - **Severity:** Suggestion
 
-## `af473055` — The broker list ranks systems the player only orbited as recently visited
-- **File (at first sighting):** `src/features/info-broker/infoBrokerUtils.js:19`
-- **Symbol:** `getIntelligencePriority`
-- **Bug class:** Logic
-- **Description:**
-```text
-getIntelligencePriority reads only lastVisit. An orbit-only entry has no prices but an ageing lastVisit, so for 30 days it sorts below stale systems whose prices the player has, though it is charged at the never-visited rate.
-```
-- **Suggested fix:**
-```text
-Return PRIORITY.NEVER_VISITED when option.source is SOURCES.ORBIT, before the lastVisit checks.
-```
-- **Confidence:** High
-- **Found by:** Logic & Correctness B (82) (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `e14af53c`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `e14af53c`
-- **Severity:** Suggestion
-
 ## `5222ddfc` — A notice shown with a chained narrative step stops focus moving to the new text
 - **File (at first sighting):** `src/features/narrative/NarrativeEventPanel.jsx:43`
 - **Symbol:** `NarrativeEventPanel`

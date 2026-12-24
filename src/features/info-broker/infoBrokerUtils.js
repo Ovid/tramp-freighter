@@ -15,8 +15,11 @@ import { t } from '@i18n/index.js';
  * @internal
  */
 export function getIntelligencePriority(option) {
-  const { PRIORITY } = INTELLIGENCE_CONFIG;
-  if (option.lastVisit === null) return PRIORITY.NEVER_VISITED;
+  const { PRIORITY, SOURCES } = INTELLIGENCE_CONFIG;
+  // A system only orbited has an entry, but no prices
+  if (option.lastVisit === null || option.source === SOURCES.ORBIT) {
+    return PRIORITY.NEVER_VISITED;
+  }
   if (option.lastVisit === 0) return PRIORITY.CURRENT;
   if (option.lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD) {
     return PRIORITY.STALE;
