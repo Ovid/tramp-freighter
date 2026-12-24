@@ -342,6 +342,7 @@ export default [
     files: [
       '*.js',
       '*.mjs',
+      'scripts/*.js',
       'vite.config.js',
       'vitest.config.js',
       'shared-config.js',
