@@ -35,7 +35,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
- * @property {function(string, string): void} failMissionById
+ * @property {(missionId: string) => import('@game/state/game-state').FailedJob|null} failKidnappedPassengerJob
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): number} modifyFactionRep
  * @property {function(number, string): number} modifyKarma
@@ -81,7 +81,8 @@ export class OutcomeManager extends BaseManager {
    *   for lost cargo carries its own in failedJobs.
    * - fineAddedToDebt is the part of a fine the player couldn't pay.
    * - cargoUnitsLost leaves out confiscated cargo.
-   * - failedJobs are the jobs that failed because their cargo was lost.
+   * - failedJobs are the jobs that failed because their cargo was lost, and a
+   *   favor of Cole's whose passenger was kidnapped.
    * - favorRefusal is why taking Cole's favor was refused, null when it wasn't.
    * - salvageMessages covers salvage that did not fit in the hold.
    *
@@ -304,7 +305,10 @@ export class OutcomeManager extends BaseManager {
       // standing too and doesn't report it
       const karmaBefore = state.player.karma;
       const factionsBefore = { ...state.player.factions };
-      caps.failMissionById(costs.kidnappedPassengerId, 'passenger_kidnapped');
+      const coleJob = caps.failKidnappedPassengerJob(
+        costs.kidnappedPassengerId
+      );
+      if (coleJob) failedJobs.push(coleJob);
 
       const { KIDNAP_FACTION_PENALTY, KIDNAP_KARMA_PENALTY } =
         PIRATE_CREDIT_DEMAND_CONFIG;

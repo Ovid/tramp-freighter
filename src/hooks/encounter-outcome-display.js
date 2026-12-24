@@ -65,7 +65,7 @@ export function counterProposalFailureText(threatLevel) {
  *   What applying the outcome actually did; without it (a preview), costs and
  *   rewards count in full. creditsPaid and resourcesTaken fall short of the
  *   cost when the player had less; fineAddedToDebt is the part of a fine that
- *   went onto the debt; failedJobs lost their cargo; cargoUnitsLost is 0 when
+ *   went onto the debt; failedJobs lost their cargo or passenger; cargoUnitsLost is 0 when
  *   the hold had nothing to lose, so no cargo line shows; karmaApplied and
  *   factionRepApplied fall short of the rewards at a standing's bound, and
  *   include what a kidnapping cost.
@@ -157,11 +157,12 @@ export function transformOutcomeForDisplay(
   }
 
   for (const job of failedJobs) {
-    const { factionRep, cole } = job;
+    const { factionRep, cole, kidnapped } = job;
+    const params = { job: formatFailedJob(job, factionRep, cole) };
     additionalEffects.push(
-      t('app.encounterOutcome.jobFailed', {
-        job: formatFailedJob(job, factionRep, cole),
-      })
+      kidnapped
+        ? t('app.encounterOutcome.jobKidnapped', params)
+        : t('app.encounterOutcome.jobFailed', params)
     );
   }
 

@@ -770,6 +770,11 @@ export interface ColeFavorFailureCost {
 export interface FailedJob extends MissionTextFields {
   factionRep: Record<string, number>;
   cole?: ColeFavorFailureCost;
+  /**
+   * The passenger was kidnapped, rather than cargo lost. factionRep is empty,
+   * because factionRepApplied counts the change.
+   */
+  kidnapped?: boolean;
 }
 
 /** The input OutcomeManager.apply takes */

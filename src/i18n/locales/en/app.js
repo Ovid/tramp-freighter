@@ -51,4 +51,5 @@ export default {
   'app.encounterOutcome.hiddenConfiscated':
     'Hidden cargo discovered and confiscated',
   'app.encounterOutcome.jobFailed': 'Job failed, its cargo gone: {job}',
+  'app.encounterOutcome.jobKidnapped': 'Job failed, its passenger taken: {job}',
 };

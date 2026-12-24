@@ -154,7 +154,7 @@ describe('Mission Abandonment', () => {
 
   it('a kidnapped passenger bans the board', () => {
     acceptJob(manager, testMission);
-    manager.failMissionById(testMission.id, 'passenger_kidnapped');
+    manager.failKidnappedPassengerJob(testMission.id);
 
     expect(manager.getState().missions.boardBans[0]).toBe(30);
   });

@@ -696,19 +696,32 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Fails an active job without the contract fee, or does nothing if no active
-   * job has this id.
+   * Fails the job of a passenger pirates took, without the contract fee, or
+   * does nothing if no active job has this id.
    *
    * @param {string} missionId
-   * @param {string} reason - As for failMission
+   * @returns {import('@game/state/game-state').FailedJob|null} A favor of
+   *   Cole's, with what failing it cost; null for any other job
    */
-  failMissionById(missionId, reason) {
+  failKidnappedPassengerJob(missionId) {
     const missions = this.capabilities.getOwnState();
     const mission = missions.active.find((m) => m.id === missionId);
-    if (!mission) return;
-    this.failMission(mission, reason);
+    if (!mission) return null;
+    const coleJob =
+      mission.source === 'cole'
+        ? {
+            ...missionTextFields(mission),
+            kidnapped: true,
+            factionRep: {},
+            cole: this.capabilities.previewColeFavorFailure(
+              Boolean(mission.mandatory)
+            ),
+          }
+        : null;
+    this.failMission(mission, 'passenger_kidnapped');
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
+    return coleJob;
   }
 
   checkMissionDeadlines() {

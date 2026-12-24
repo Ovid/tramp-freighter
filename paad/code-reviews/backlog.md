@@ -8,24 +8,6 @@
 
 ---
 
-## `364ecc67` — A kidnapped Cole passenger's cost in Cole reputation and heat is never shown
-- **File (at first sighting):** `src/game/state/managers/outcome.js:307`
-- **Symbol:** `applyCosts`
-- **Bug class:** Logic
-- **Description:**
-```text
-When pirates seize Cole's passenger, failMission takes 5 Cole reputation and adds 15 heat if the favor was mandatory. The kidnap branch of applyCosts returns only karma and faction changes, so neither the outcome screen nor a dock notice mentions it. Lost cargo does report the same cost.
-```
-- **Suggested fix:**
-```text
-Have failMissionById read previewColeFavorFailure before failing a Cole job and return the job with that cost. Return it from apply in its own optional field and word it with a new message in en, es, and fr. Keep the faction change in kidnapFactionRep so it isn't counted twice.
-```
-- **Confidence:** High
-- **Found by:** Logic & Correctness A (82), Contract & Integration A (88), Spec Compliance A (80), Spec Compliance B (76) (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `e14af53c`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `e14af53c`
-- **Severity:** Suggestion
-
 ## `d0a11d47` — A kidnapping closes a job board without telling the player
 - **File (at first sighting):** `src/game/state/managers/mission.js:709`
 - **Symbol:** `failMissionById`

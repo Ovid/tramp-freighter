@@ -813,12 +813,6 @@ Found while checking the source comments (2026-12-24):
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
 
-## A kidnapped Cole passenger's cost in Cole reputation and heat is never shown
-
-Found by the second agentic review of ovid/comments (2026-12-24), backlog id `364ecc67`, at `src/game/state/managers/outcome.js`. `failMissionById` leads to `applyColeFavorFailure`, but the kidnap branch returns only karma and faction changes. Reproduced with a mandatory favor: Cole's reputation went from -20 to -25 and heat from 0 to 15, while `failedJobs` was empty and no notice was queued. Heat sets Cole's lien, interest rate, and checkpoint interval. It can happen in play: `cole_passenger` is a business passenger with kidnap weight 0.6. Lost cargo does report the same cost. Commit 20dbb8c8 fixed only the karma and faction half.
-
-Possible fix: In `failMissionById`, read `previewColeFavorFailure(Boolean(mission.mandatory))` before failing a Cole job, and return the job with that cost. Return it from `apply` in its own optional field, worded by a new message in en, es, and fr: the existing `failedJobs` line says "its cargo gone". Leave the faction change in `kidnapFactionRep`, so nothing is counted twice, and leave the field undefined when there is nothing to report, or the full-shape `toEqual` at `outcome-manager.test.js:70` fails.
-
 ## A kidnapping closes a job board without telling the player
 
 Found by the second agentic review of ovid/comments (2026-12-24), backlog id `d0a11d47`, at `src/game/state/managers/mission.js`. The method drops the `bannedFrom` that `failMission` returns and queues no `pendingFailureNotices` entry; the missed-deadline and lost-cargo paths both queue one. Reproduced: `boardBans` was `{0: 30}` and the notices were empty. The player loses the board for 30 days and learns it only by opening it. ADR 0013 makes the ban deliberate, but says nothing about keeping it silent.

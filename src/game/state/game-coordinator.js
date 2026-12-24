@@ -599,7 +599,8 @@ export class GameCoordinator {
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
       updateTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
-      failMissionById: (...args) => this.failMissionById(...args),
+      failKidnappedPassengerJob: (...args) =>
+        this.failKidnappedPassengerJob(...args),
       resolveColeFavor: (choice) => this.resolveColeFavor(choice),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
@@ -2197,9 +2198,9 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
-  /** @type {MissionManager['failMissionById']} */
-  failMissionById(missionId, reason) {
-    return this.missionManager.failMissionById(missionId, reason);
+  /** @type {MissionManager['failKidnappedPassengerJob']} */
+  failKidnappedPassengerJob(missionId) {
+    return this.missionManager.failKidnappedPassengerJob(missionId);
   }
 
   /** @type {MissionManager['updatePassengerSatisfaction']} */

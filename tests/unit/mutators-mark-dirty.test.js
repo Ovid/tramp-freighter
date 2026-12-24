@@ -456,12 +456,12 @@ const CALLS = {
     },
     call: (g) => g.failMissionsDueToCargoLoss(),
   },
-  failMissionById: {
+  failKidnappedPassengerJob: {
     setup: (g) => {
       g.refreshMissionBoard();
       acceptJob(g, g.state.missions.board[0]);
     },
-    call: (g) => g.failMissionById(g.state.missions.active[0].id, 'test'),
+    call: (g) => g.failKidnappedPassengerJob(g.state.missions.active[0].id),
   },
   updatePassengerSatisfaction: {
     setup: (g) => {

@@ -172,6 +172,37 @@ describe('transformOutcomeForDisplay', () => {
     );
   });
 
+  it('says a kidnapped Cole passenger was taken, not that cargo was lost', () => {
+    const raw = {
+      success: false,
+      costs: { kidnappedPassengerId: 'cole_job' },
+      rewards: {},
+      description: 'Taken.',
+      descriptionKey: 'game.combat.evasive.success',
+      descriptionParams: {},
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'accept_demand', {
+      failedJobs: [
+        {
+          type: 'passenger',
+          source: 'cole',
+          templateId: 'cole_passenger',
+          requirements: { destination: 4 },
+          factionRep: {},
+          cole: { rep: -5, heat: 15 },
+          kidnapped: true,
+        },
+      ],
+    });
+
+    expect(result.consequences.additionalEffects).toEqual([
+      expect.stringMatching(
+        /^Job failed, its passenger taken: .+ \(-5 Cole reputation, \+15 heat\)$/
+      ),
+    ]);
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,
