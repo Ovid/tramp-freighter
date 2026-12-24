@@ -275,6 +275,7 @@ describe('save loading compatibility', () => {
     expect(game.getLoadError()).toBeNull();
     expect(loaded.player.finance).toEqual({
       ...startingFinance,
+      lastInterestDay: PLAYED_DAY,
       nextCheckpoint: PLAYED_DAY + startingFinance.nextCheckpoint,
     });
   });

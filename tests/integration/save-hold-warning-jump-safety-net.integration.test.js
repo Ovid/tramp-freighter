@@ -54,6 +54,7 @@ describe('save and play safety net', () => {
 
       expect(game.debtManager.getFinance()).toEqual({
         ...newGameFinance,
+        lastInterestDay: LOADED_DAY,
         nextCheckpoint: LOADED_DAY + newGameFinance.nextCheckpoint,
       });
     });

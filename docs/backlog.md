@@ -813,12 +813,6 @@ Found while checking the source comments (2026-12-24):
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
 
-## An old save with no finance record is charged interest on its first day
-
-Found by the agentic review of ovid/comments (2026-12-24), backlog id `8151beea`, and reproduced: a save at day 100 owing 100,000 owed 103,000 a day later. `createDefaultFinance(day)` (`src/game/state/state-defaults.js`) uses `day` only for the first checkpoint and sets `lastInterestDay` to 0, so the whole game so far counts as time without interest. It happens once, and only to saves from before finance existed, with debt and at least 30 days played.
-
-Possible fix: `lastInterestDay: day`. New games pass 0, so they don't change. `tests/integration/save-load-compat-safety-net.integration.test.js` pins 0 and changes with it.
-
 ## The broker says "Last visited N days ago" for a system never visited
 
 Found by the agentic review of ovid/comments (2026-12-24), backlog id `50bf8a5a`, and reproduced. Buying intelligence stores `lastVisit: 0`, and `formatVisitInfo` (`src/features/info-broker/infoBrokerUtils.js`) treats only the orbit source differently, so ten days later the list says the player last visited ten days ago.

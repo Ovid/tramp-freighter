@@ -8,24 +8,6 @@
 
 ---
 
-## `8151beea` — A save with no finance record is charged interest on its first day tick
-- **File (at first sighting):** `src/game/state/state-defaults.js:37`
-- **Symbol:** `createDefaultFinance`
-- **Bug class:** Logic
-- **Description:**
-```text
-createDefaultFinance(day) uses day only for nextCheckpoint and hard-codes lastInterestDay: 0, though its doc says the record is dated from the day the save was loaded. A save from before finance existed (before 2026-02-21), with debt and 30 or more days played, is charged a full period of interest on the first day after loading. Reproduced: day 100, debt 100000, became 103000 after one day.
-```
-- **Suggested fix:**
-```text
-Set lastInterestDay: day. New games pass 0, so they do not change. tests/integration/save-load-compat-safety-net.integration.test.js ("a save from before finance gets the starting record when it loads") pins 0 and must change too.
-```
-- **Confidence:** Medium
-- **Found by:** Logic & Correctness (`claude-opus-5-6`)
-- **First seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Last seen:** 2026-12-24 on branch `ovid/comments` at `13939585`
-- **Severity:** Suggestion
-
 ## `50bf8a5a` — The information broker says "Last visited N days ago" for a system never visited
 - **File (at first sighting):** `src/features/info-broker/infoBrokerUtils.js:79`
 - **Symbol:** `formatVisitInfo`

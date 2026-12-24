@@ -25,7 +25,7 @@ export function createDefaultMissionState() {
  * Cole's finance record as a game starts it. A save from before finance
  * existed gets one at load, dated from the day it was loaded.
  *
- * @param {number} day - Day the record starts on; its first checkpoint
+ * @param {number} day - Day interest counts from; the first checkpoint
  *   falls STARTING_CHECKPOINT_DAY days later
  * @returns {import('@game/state/game-state').Finance}
  */
@@ -34,7 +34,7 @@ export function createDefaultFinance(day) {
     heat: COLE_DEBT_CONFIG.STARTING_HEAT,
     lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
     interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
-    lastInterestDay: 0,
+    lastInterestDay: day,
     nextCheckpoint: day + COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
     totalBorrowed: 0,
     totalRepaid: 0,
