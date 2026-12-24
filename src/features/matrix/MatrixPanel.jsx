@@ -27,26 +27,24 @@ import styles from './MatrixPanel.module.css';
 const regionKey = (region, part) =>
   /** @type {MessageKey} */ (`matrix.region.${region}.${part}`);
 
-/** @param {{titleKey: MessageKey, children: React.ReactNode}} props */
-function Section({ titleKey, children }) {
-  const t = useT();
+/** @param {{title: string, children: React.ReactNode}} props */
+function Section({ title, children }) {
   const id = useId();
   return (
     <section aria-labelledby={id}>
       <h3 id={id} className={styles.sectionTitle}>
-        {t(titleKey)}
+        {title}
       </h3>
       {children}
     </section>
   );
 }
 
-/** @param {{termKey: MessageKey, note?: string | null, children: React.ReactNode}} props */
-function Figure({ termKey, note, children }) {
-  const t = useT();
+/** @param {{term: string, note?: string | null, children: React.ReactNode}} props */
+function Figure({ term, note, children }) {
   return (
     <div className={styles.figure}>
-      <dt>{t(termKey)}</dt>
+      <dt>{term}</dt>
       <dd className={styles.figureValue}>
         {children}
         {note && <span className={styles.note}>{note}</span>}
@@ -125,16 +123,16 @@ function Overall({ map, onMove }) {
   return (
     <>
       <p>{t('matrix.top.intro')}</p>
-      <Section titleKey="matrix.figures">
+      <Section title={t('matrix.figures')}>
         <dl className={styles.figures}>
-          <Figure termKey="matrix.figure.files">
+          <Figure term={t('matrix.figure.files')}>
             {t('matrix.number', { value: totals.files })}
           </Figure>
-          <Figure termKey="matrix.figure.testFiles">
+          <Figure term={t('matrix.figure.testFiles')}>
             {t('matrix.number', { value: totals.testFiles })}
           </Figure>
           <Figure
-            termKey="matrix.figure.coverage"
+            term={t('matrix.figure.coverage')}
             note={
               totals.coverage !== null && totals.unmeasured > 0
                 ? t('matrix.figure.unmeasured', { count: totals.unmeasured })
@@ -145,11 +143,11 @@ function Overall({ map, onMove }) {
               ? t('matrix.figure.notMeasuredBuild')
               : t('common.percent', { value: totals.coverage })}
           </Figure>
-          <Figure termKey="matrix.figure.decisions">
+          <Figure term={t('matrix.figure.decisions')}>
             {t('matrix.number', { value: map.adrs.length })}
           </Figure>
           <Figure
-            termKey="matrix.figure.untested"
+            term={t('matrix.figure.untested')}
             note={t('matrix.figure.untestedNote')}
           >
             {t('matrix.number', { value: totals.untested })}
@@ -157,7 +155,7 @@ function Overall({ map, onMove }) {
         </dl>
         <p className={styles.note}>{t('matrix.top.source')}</p>
       </Section>
-      <Section titleKey="matrix.regions">
+      <Section title={t('matrix.regions')}>
         <ul role="list" className={styles.list}>
           {map.regions.map(({ id, files }) => (
             <li key={id}>
@@ -174,7 +172,7 @@ function Overall({ map, onMove }) {
           ))}
         </ul>
       </Section>
-      <Section titleKey="matrix.weak.leastCovered">
+      <Section title={t('matrix.weak.leastCovered')}>
         {leastCovered.length === 0 ? (
           <p>{t('matrix.weak.notMeasured')}</p>
         ) : (
@@ -187,14 +185,14 @@ function Overall({ map, onMove }) {
           />
         )}
       </Section>
-      <Section titleKey="matrix.weak.largest">
+      <Section title={t('matrix.weak.largest')}>
         <FileList
           files={largest}
           details={({ lines }) => [t('matrix.lines', { count: lines })]}
           onMove={onMove}
         />
       </Section>
-      <Section titleKey="matrix.issues">
+      <Section title={t('matrix.issues')}>
         <LinkList
           links={[
             { url: map.links.backlog, text: t('matrix.issues.backlog') },
@@ -203,7 +201,7 @@ function Overall({ map, onMove }) {
         />
         <p className={styles.note}>{t('matrix.issues.reviewsNote')}</p>
       </Section>
-      <Section titleKey="matrix.decisions">
+      <Section title={t('matrix.decisions')}>
         <LinkList
           links={map.adrs.map(({ url, title }) => ({
             url,
@@ -222,7 +220,7 @@ function Region({ region, files, onMove }) {
   return (
     <>
       <p>{t(regionKey(region, 'about'))}</p>
-      <Section titleKey="matrix.region.files">
+      <Section title={t('matrix.region.files')}>
         <FileList
           files={files}
           details={({ lines, coverage }) => [
@@ -264,18 +262,18 @@ function File({ file, map, filesAt, onMove }) {
         {file.overview}
       </p>
       <dl className={styles.figures}>
-        <Figure termKey="matrix.figure.lines">
+        <Figure term={t('matrix.figure.lines')}>
           {t('matrix.number', { value: file.lines })}
         </Figure>
-        <Figure termKey="matrix.figure.coverage">
+        <Figure term={t('matrix.figure.coverage')}>
           {file.coverage === null
             ? t('matrix.figure.notMeasured')
             : t('common.percent', { value: file.coverage })}
         </Figure>
       </dl>
-      <Section titleKey="matrix.file.uses">{linked(file.uses)}</Section>
-      <Section titleKey="matrix.file.usedBy">{linked(file.usedBy)}</Section>
-      <Section titleKey="matrix.file.tests">
+      <Section title={t('matrix.file.uses')}>{linked(file.uses)}</Section>
+      <Section title={t('matrix.file.usedBy')}>{linked(file.usedBy)}</Section>
+      <Section title={t('matrix.file.tests')}>
         {file.tests.length === 0 ? (
           <p>{t('matrix.file.noTests')}</p>
         ) : (
