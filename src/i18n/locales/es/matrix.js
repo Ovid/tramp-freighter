@@ -85,6 +85,6 @@ const ES = {
     'No se pudo descargar este archivo. Revisa tu conexión, sube un nivel y ábrelo otra vez. Si tampoco funciona, recarga la página: tu partida está guardada.',
   'matrix.source.width': 'Ancho del código fuente',
   'matrix.sphere.failed':
-    'Este navegador no puede dibujar la vista en 3D. Todo lo que muestra está también aquí, en el texto.',
+    'Este navegador no puede dibujar la vista en 3D. Todo lo que hay en ella está también aquí, en el texto.',
 };
 export default ES;
