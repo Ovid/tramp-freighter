@@ -646,7 +646,7 @@ export function createMatrixScene(
       clearLanes();
       for (const mesh of regionBeams) scene.remove(mesh);
       for (const { label } of labelled) if (label) label.visible = false;
-      labelled.length = 0;
+      const before = labelled.splice(0);
       pinned.length = 0;
       pickable.length = 0;
       placeStars(place.region);
@@ -697,6 +697,11 @@ export function createMatrixScene(
         }
         pickable.push(...stars.values());
         lightStars(null);
+      }
+
+      // A name fades in again next time, unless it is still here
+      for (const star of before) {
+        if (!labelled.includes(star)) star.labelBox = undefined;
       }
 
       ringed = place.left

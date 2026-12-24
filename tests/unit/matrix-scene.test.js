@@ -752,6 +752,31 @@ describe('movement on the code sphere', () => {
     expect(eye().distanceTo(arrived)).toBeCloseTo(0, 6);
   });
 
+  it('fades names in on every visit, but not one that never left', () => {
+    reducedMotion = false;
+    create();
+    const opacityOf = (text) =>
+      drawn()
+        .of('label')
+        .find((o) => o.userData.text === text).material.opacity;
+    const trade = { ...TOP, region: 'trade' };
+    const firstFrame = (place, name) => {
+      scene.show(place);
+      refresh();
+      return opacityOf(name);
+    };
+    const first = firstFrame(trade, 'a');
+    refresh(travelFrames);
+    const settled = opacityOf('a');
+    expect(first).toBeLessThan(settled / 2);
+    // Named on both levels
+    expect(firstFrame(fileA, 'a')).toBeGreaterThan(settled / 2);
+    refresh(travelFrames);
+    scene.show(TOP);
+    refresh(travelFrames);
+    expect(firstFrame(trade, 'a')).toBeLessThan(settled / 2);
+  });
+
   it('rings what was just left, for a few seconds', () => {
     create();
     const ring = () => drawn().of('ring')[0];
