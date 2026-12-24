@@ -587,7 +587,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `make all` (lint, CSS lints, format, typecheck, build, test with coverage floors, knip, dup) before opening a PR.
+5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, build) before opening a PR.
 
 ## Testing
 
