@@ -44,9 +44,10 @@ In `EconomicEventsSystem.updateEvents` (`src/game/game-events.js`), the
 `break` after `activeEvents.push(newEvent)` exits the inner loop over
 systems, not just the current system. So each event type starts at most one
 new event per day, and systems earlier in `starData` (low ids) always get
-the first roll. The comment says "Only one event per system", and the
-config says "5% per day per eligible system", so this probably isn't what
-was intended. Systems late in the list rarely get events.
+the first roll. The design (`docs/specs/dynamic-economy/design.md`) says
+"Only one event per system at a time" and "5% per day per eligible system",
+so this probably isn't what was intended. Systems late in the list rarely
+get events.
 
 Possible fix: loop over systems on the outside and event types on the
 inside, so the `break` means one event per system. Check the effect on
