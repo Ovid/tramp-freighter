@@ -40,6 +40,12 @@ export default defineConfig({
   resolve: {
     alias: aliases,
   },
+  optimizeDeps: {
+    // Its export named "module.exports" is one esbuild refuses for Vite's
+    // default browsers, which stops the dev server. It is already an ES
+    // module, so it can be served as it is.
+    exclude: ['js-tokens'],
+  },
   server: {
     port: 5173,
     open: false,
