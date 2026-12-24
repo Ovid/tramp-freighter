@@ -124,6 +124,7 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
 - **Without WebGL,** the panel still works, and a message replaces the sphere.
 - **Accessibility.**
   - The viewer is a dialog that traps focus.
+  - An Enter still held from the button that opened or closed it presses nothing else. The guard is in the focus trap that all the game's dialogs share, because each of them had the same fault.
   - After each move, focus goes to the panel's heading, so a screen reader announces the new level.
   - The canvas is decorative to a screen reader, because the panel holds everything on it.
   - Uses and used-by are told apart by their lists, not only by lane colour.

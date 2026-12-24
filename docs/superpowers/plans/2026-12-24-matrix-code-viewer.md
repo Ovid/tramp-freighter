@@ -9,7 +9,7 @@
 
 ## Decisions to check
 
-- **Coverage switch:** the build reads coverage only when `CODE_MAP_COVERAGE=1`, which only `make deploy` sets, right after `make cover`.
+- **Coverage switch:** the build reads coverage only when `CODE_MAP_COVERAGE=1`, which only `make all` and `make deploy` set, right after `make cover`.
 - **Percentages are rounded down to whole numbers.** `CLAUDE.md` says `Math.round`, but that would show 99.6% as 100%.
 - **On a phone, focus returns to the main content,** because the menu closes when its button is pressed, as its other action buttons do.
 - **Tasks 1 to 5 give a complete viewer without the sphere.** That is a good point to stop and look.
