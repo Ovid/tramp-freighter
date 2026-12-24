@@ -56,12 +56,12 @@ const ES = {
   'matrix.region.files': 'Archivos',
   'matrix.file.uses': 'Usa',
   'matrix.file.usedBy': 'Lo usan',
-  'matrix.file.noLinks': 'Ningún archivo del juego.',
+  'matrix.file.noLinks': 'Ningún archivo de este mapa.',
   'matrix.file.tests': 'Pruebas que lo importan',
   'matrix.file.noTests':
     'Ninguna prueba importa este archivo directamente. Eso no significa que no esté probado, porque las pruebas pueden llegar a él a través de los archivos que lo usan.',
   'matrix.region.encounters.about':
-    'Piratas, inspecciones de aduana, averías y llamadas de auxilio. Este código decide cuándo ocurren, qué puedes hacer al respecto y cuánto te cuesta.',
+    'Piratas, inspecciones de aduana, averías y llamadas de socorro. Este código decide cuándo ocurren, qué puedes hacer al respecto y cuánto te cuesta.',
   'matrix.region.people.about':
     'Las personas que conoces, lo que dicen y ofrecen, y los trabajos que aceptas. Las historias que recorren el juego también están aquí.',
   'matrix.region.travel.about':
@@ -79,7 +79,7 @@ const ES = {
   'matrix.source.open': 'Leer el código fuente',
   'matrix.source.loading': 'Cargando el archivo…',
   'matrix.source.failed':
-    'No se pudo descargar este archivo. Revisa tu conexión, sube un nivel y ábrelo otra vez.',
+    'No se pudo descargar este archivo. Revisa tu conexión, sube un nivel y ábrelo otra vez. Si tampoco funciona, recarga la página: tu partida está guardada.',
   'matrix.source.width': 'Ancho del código fuente',
   'matrix.sphere.failed':
     'Este navegador no puede dibujar la vista en 3D. Todo lo que muestra está también aquí, en el texto.',

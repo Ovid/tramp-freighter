@@ -25,6 +25,7 @@ const REJECTED = [
   [/(?<!\p{L})apaño/iu, 'arreglo improvisado'],
   [/profesionalidad/iu, 'profesionalismo'],
   [/(?<!\p{L})(?:los|de|diez) espaciales(?!\p{L})/iu, 'navegantes (spacers)'],
+  [/llamadas? de auxilio/iu, 'llamada de socorro (distress call)'],
   [/soporte de vida/iu, 'soporte vital (life support)'],
   [/agujeros? de lombriz/iu, 'agujero de gusano (wormhole)'],
   [/mercanc[ií]as? (?:regulada|controlada)s?/iu, 'mercancía restringida'],

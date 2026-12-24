@@ -55,7 +55,7 @@ export default {
   'matrix.region.files': 'Files',
   'matrix.file.uses': 'Uses',
   'matrix.file.usedBy': 'Used by',
-  'matrix.file.noLinks': 'No files in the game.',
+  'matrix.file.noLinks': 'No files on this map.',
   'matrix.file.tests': 'Tests that import it',
   'matrix.file.noTests':
     "No test imports this file directly. That doesn't mean it's untested, because tests can still reach it through the files that use it.",
@@ -78,7 +78,7 @@ export default {
   'matrix.source.open': 'Read the source',
   'matrix.source.loading': 'Loading the file...',
   'matrix.source.failed':
-    'This file could not be downloaded. Check your connection, then go up and open it again.',
+    'This file could not be downloaded. Check your connection, then go up and open it again. If that fails too, reload the page: your game is saved.',
   'matrix.source.width': 'Width of the source',
   'matrix.sphere.failed':
     "The 3D view can't be drawn in this browser. Everything on it is in the text here, too.",

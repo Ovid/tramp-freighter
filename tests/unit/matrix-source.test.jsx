@@ -54,7 +54,8 @@ describe('the source view', () => {
       />
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      /could not be downloaded/
+      // Some browsers remember a failed download until the page is reloaded
+      /could not be downloaded.*reload the page/
     );
   });
 

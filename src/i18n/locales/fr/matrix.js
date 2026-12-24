@@ -35,7 +35,7 @@ const FR = {
   'matrix.figure.untestedNote':
     'Cela ne veut pas dire qu’ils ne sont pas testés. Beaucoup le sont à travers les fichiers qui les utilisent.',
   'matrix.figure.lines': 'Lignes',
-  'matrix.figure.notMeasured': 'Non mesurée',
+  'matrix.figure.notMeasured': 'Pas de mesure',
   'matrix.figure.notMeasuredBuild': 'Non mesurée dans cette version',
   'matrix.figure.unmeasured':
     '{count, plural, one {# fichier n’a pas été mesuré et n’est pas compté.} other {# fichiers n’ont pas été mesurés et ne sont pas comptés.}}',
@@ -56,7 +56,7 @@ const FR = {
   'matrix.region.files': 'Fichiers',
   'matrix.file.uses': 'Utilise',
   'matrix.file.usedBy': 'Utilisé par',
-  'matrix.file.noLinks': 'Aucun fichier du jeu.',
+  'matrix.file.noLinks': 'Aucun fichier sur cette carte.',
   'matrix.file.tests': 'Tests qui l’importent',
   'matrix.file.noTests':
     'Aucun test n’importe ce fichier directement. Cela ne veut pas dire qu’il n’est pas testé, car des tests peuvent l’atteindre à travers les fichiers qui l’utilisent.',
@@ -79,7 +79,7 @@ const FR = {
   'matrix.source.open': 'Lire le code source',
   'matrix.source.loading': 'Chargement du fichier…',
   'matrix.source.failed':
-    'Impossible de télécharger ce fichier. Vérifiez votre connexion, remontez d’un niveau et rouvrez-le.',
+    'Impossible de télécharger ce fichier. Vérifiez votre connexion, remontez d’un niveau et rouvrez-le. Si cela échoue encore, rechargez la page : votre partie est sauvegardée.',
   'matrix.source.width': 'Largeur du code source',
   'matrix.sphere.failed':
     'Ce navigateur ne peut pas dessiner la vue en 3D. Tout ce qu’elle montre se trouve aussi ici, dans le texte.',

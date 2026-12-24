@@ -187,7 +187,7 @@ describe('a file', () => {
     show(map, { region: 'trade', file: 'src/c.js' });
     expect(figure('Statement coverage')).toHaveTextContent('Not measured');
     expect(screen.getByRole('region', { name: 'Uses' })).toHaveTextContent(
-      'No files in the game'
+      'No files on this map.'
     );
     expect(
       screen.getByRole('region', { name: 'Tests that import it' })
