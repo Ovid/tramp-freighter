@@ -18,9 +18,6 @@ import { BaseManager } from './base-manager.js';
 /**
  * @typedef {Object} OutcomeCapabilities
  *
- * Every mutator routes through the GameCoordinator facade, so an outcome
- * uses the same entry points as every other caller.
- *
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  * @property {() => import('@game/state/game-state').ShipState} getShip
  * @property {function(number): void} updateFuel
