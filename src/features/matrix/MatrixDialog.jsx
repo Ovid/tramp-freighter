@@ -54,7 +54,12 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
     let current = true;
     load().then(
       (loaded) => current && setViewer(loaded),
-      () => current && setFailed(true)
+      (error) => {
+        if (!current) return;
+        // The visitor is told to check the connection, but it may be a bug
+        console.error('The code viewer could not load:', error);
+        setFailed(true);
+      }
     );
     return () => {
       current = false;

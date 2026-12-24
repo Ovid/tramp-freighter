@@ -34,7 +34,12 @@ export function SourceView({ file, load = loadSource }) {
     let current = true;
     load(path).then(
       (text) => current && setResult({ path, parts: highlight(text) }),
-      () => current && setResult({ path, parts: null })
+      (error) => {
+        if (!current) return;
+        // The visitor is told to check the connection, but it may be a bug
+        console.error(`The source of ${path} could not load:`, error);
+        setResult({ path, parts: null });
+      }
     );
     return () => {
       current = false;

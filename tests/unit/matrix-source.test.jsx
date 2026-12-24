@@ -44,12 +44,14 @@ describe('the source view', () => {
     expect(screen.getByText('"<b>"')).toHaveAttribute('data-kind', 'string');
   });
 
-  it('says so when the download fails', async () => {
+  it('says so when the download fails, and logs why', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reason = new Error('offline');
     render(
       <SourceView
         file={first}
         load={async () => {
-          throw new Error('offline');
+          throw reason;
         }}
       />
     );
@@ -57,6 +59,8 @@ describe('the source view', () => {
       // Some browsers remember a failed download until the page is reloaded
       /could not be downloaded.*reload the page/
     );
+    expect(log).toHaveBeenCalledWith(expect.any(String), reason);
+    log.mockRestore();
   });
 
   it('ignores a file that arrives after another was opened', async () => {

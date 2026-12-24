@@ -65,14 +65,17 @@ describe('the code viewer dialog', () => {
   });
 
   it('says so when the download fails, and tries again when reopened', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reason = new Error('offline');
     const load = vi
       .fn()
-      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(reason)
       .mockResolvedValueOnce(viewer);
     const first = render(<MatrixDialog onClose={onClose} load={load} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /could not be downloaded/
     );
+    expect(console.error).toHaveBeenCalledWith(expect.any(String), reason);
     expect(button('Back to game')).toBeInTheDocument();
     first.unmount();
 
