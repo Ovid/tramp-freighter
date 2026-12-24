@@ -208,17 +208,41 @@ describe('Settings Panel', () => {
     expect(button).toHaveFocus();
   });
 
-  it('ignores an Enter still held from leaving the viewer, which would reopen it', () => {
-    render(<CameraControls {...defaultProps} onOpenMatrix={() => {}} />);
-    fireEvent.click(screen.getByLabelText('Toggle settings'));
-    const button = screen.getByText('Enter the Matrix');
-    // fireEvent returns false for a key the browser is stopped from handling
-    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(
-      false
-    );
-    expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
-    expect(fireEvent.keyDown(button, { key: 'Tab', repeat: true })).toBe(true);
-  });
+  it.each(['Sound...', 'Instructions', 'Achievements'])(
+    'takes one step for an Enter held on %s, going in and coming out',
+    (name) => {
+      render(<CameraControls {...defaultProps} />);
+      fireEvent.click(screen.getByLabelText('Toggle settings'));
+      // A browser presses the focused button for each Enter, repeats included
+      const enter = (options) => {
+        const { activeElement } = document;
+        if (fireEvent.keyDown(activeElement, { key: 'Enter', ...options })) {
+          fireEvent.click(activeElement, { detail: 0 });
+        }
+      };
+      const release = () =>
+        fireEvent.keyUp(document.activeElement, { key: 'Enter' });
+      const opener = screen.getByRole('button', { name });
+      opener.focus();
+      enter();
+      enter({ repeat: true });
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      release();
+
+      const buttons = screen.getByRole('dialog').querySelectorAll('button');
+      const close = [...buttons].find((b) =>
+        /close/i.test(b.getAttribute('aria-label') ?? b.textContent)
+      );
+      close.focus();
+      enter();
+      expect(opener).toHaveFocus();
+      enter({ repeat: true });
+      expect(screen.queryByRole('dialog')).toBeNull();
+      release();
+      enter();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    }
+  );
 
   it('a phone with no working map keeps only what needs none', () => {
     rtlRender(<CameraControls />, {

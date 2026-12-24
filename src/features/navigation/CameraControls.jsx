@@ -366,13 +366,6 @@ export function CameraControls({
               <button
                 className={styles.settingsActionBtn}
                 disabled={isJumping}
-                onKeyDown={(event) => {
-                  // Still held from Back to game, which gave focus back to
-                  // this button: it would open the viewer again
-                  if (event.repeat && event.key === 'Enter') {
-                    event.preventDefault();
-                  }
-                }}
                 onClick={(event) => {
                   // Safari doesn't focus a clicked button, and focus comes
                   // back to whatever had it
