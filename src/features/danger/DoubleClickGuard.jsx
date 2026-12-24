@@ -13,6 +13,8 @@ import styles from './DoubleClickGuard.module.css';
  * Drops a pointer click on a button, link, or canvas that comes too soon to be
  * deliberate: as the screen opens under the pointer, or as the second half of
  * a double-click, when the first half has put another choice in its place.
+ * A canvas calls preventDefault() on a click that hit nothing, which is then
+ * the first half of nothing.
  *
  * @param {{ children: import('react').ReactNode }} props
  */
@@ -37,11 +39,23 @@ export function DoubleClickGuard({ children }) {
       e.preventDefault();
       return;
     }
-    waitStart.current = e.timeStamp;
+    // Only the canvas knows whether it was hit, so that waits for handleCanvasClick
+    if (!e.target.closest('canvas')) waitStart.current = e.timeStamp;
+  };
+
+  /** @param {import('react').MouseEvent<HTMLElement>} e */
+  const handleCanvasClick = (e) => {
+    if (e.detail === 0 || e.defaultPrevented) return;
+    if (e.target instanceof HTMLCanvasElement) waitStart.current = e.timeStamp;
   };
 
   return (
-    <div className={styles.guard} onClickCapture={handleClick}>
+    <div
+      className={styles.guard}
+      role="presentation"
+      onClickCapture={handleClick}
+      onClick={handleCanvasClick}
+    >
       {children}
     </div>
   );

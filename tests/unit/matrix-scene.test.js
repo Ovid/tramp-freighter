@@ -208,6 +208,30 @@ describe('the code sphere at each level', () => {
     );
   });
 
+  it('gives smoothstep its edges in order, or the result is undefined', () => {
+    const [lane] = drawn().of('lane');
+    const source = [lane, ...lane.children]
+      .map(({ material }) => material.vertexShader + material.fragmentShader)
+      .join('');
+    const edges = [...source.matchAll(/smoothstep\(([\d.]+), ([\d.]+)/g)];
+    expect(edges).not.toHaveLength(0);
+    for (const [, low, high] of edges) {
+      expect(Number(low)).toBeLessThan(Number(high));
+    }
+  });
+
+  it('marks a click that opens nothing, so that it starts no double-click', () => {
+    const click = (point) => {
+      send('pointerdown', point);
+      return send('click', { ...point, cancelable: true });
+    };
+    const target = middleOfName('region state');
+    expect(click(target)).toBe(true);
+    expect(click({ clientX: 0, clientY: 0 })).toBe(false);
+    send('pointerdown', { ...target, clientX: target.clientX - 100 });
+    expect(send('click', { ...target, cancelable: true })).toBe(false);
+  });
+
   it("opens a star's region from the top", () => {
     clickOn('c');
     expect(onPick).toHaveBeenCalledWith({ type: 'open', region: 'state' });

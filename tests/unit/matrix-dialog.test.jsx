@@ -236,6 +236,11 @@ describe('the code viewer dialog', () => {
     // The star's own double-click must not open something in the new panel
     expect(clickAt(link, DOUBLE_CLICK_MS + 1).defaultPrevented).toBe(true);
     expect(clickAt(link, 2 * DOUBLE_CLICK_MS).defaultPrevented).toBe(false);
+
+    // One that hit nothing is not the first half of anything
+    sphere.addEventListener('click', (event) => event.preventDefault());
+    clickAt(sphere, 4 * DOUBLE_CLICK_MS);
+    expect(clickAt(link, 4 * DOUBLE_CLICK_MS + 1).defaultPrevented).toBe(false);
   });
 
   it('ignores an Enter still held from the opening button', async () => {

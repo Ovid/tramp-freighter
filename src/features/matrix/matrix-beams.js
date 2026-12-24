@@ -115,9 +115,10 @@ export const createCodeMaterial = ({ shared, size, color }) =>
         // 0 at the head of a stream, 1 where the next begins
         float behind = fract((time * 45.0 - run) / 170.0);
         light = exp(-behind * 2.8);
-        head = smoothstep(0.06, 0.0, behind);
+        head = 1.0 - smoothstep(0.0, 0.06, behind);
         // Beams meet at their ends, where this many glyphs would be a blot
-        light *= smoothstep(0.0, 0.1, along) * smoothstep(1.0, 0.9, along);
+        light *= smoothstep(0.0, 0.1, along);
+        light *= 1.0 - smoothstep(0.9, 1.0, along);
         float turn = random(vec2(run, 1.0));
         float glyph = floor(
           random(vec2(run, floor(time * (0.5 + turn * 3.0) + turn))) * glyphs

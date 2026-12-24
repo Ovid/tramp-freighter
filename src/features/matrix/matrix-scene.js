@@ -276,10 +276,15 @@ export function createMatrixScene(
 
   /** @param {MouseEvent} event */
   function handleClick(event) {
-    if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) return;
     aimAt(event);
-    const star = findTarget(pointerDownAt?.pointerType);
-    if (!star) return;
+    const star = isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })
+      ? null
+      : findTarget(pointerDownAt?.pointerType);
+    if (!star) {
+      // Tells DoubleClickGuard that nothing opened
+      event.preventDefault();
+      return;
+    }
     const { region, path } = star;
     onPick(
       shown?.region && path
