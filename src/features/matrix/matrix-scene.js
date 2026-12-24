@@ -54,6 +54,8 @@ import { layoutSphere, regionLinks } from './matrix-layout.js';
  * @property {THREE.Vector3} start - Where it set out from on this level
  * @property {THREE.Vector3} goal
  * @property {THREE.Sprite} [label] - Made the first time it is needed
+ * @property {import('@game/engine/stars.js').LabelBox} [labelBox] - Where the
+ *   label is on screen, kept up to date by updateLabels
  */
 /** @typedef {{mesh: THREE.Mesh, code: THREE.Points, from: CodeStar, to: CodeStar, radius: number}} Lane */
 
@@ -135,6 +137,8 @@ export function createMatrixScene(
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     canvas.removeEventListener('pointerdown', handlePointerDown);
+    canvas.removeEventListener('pointermove', handlePointerMove);
+    canvas.removeEventListener('pointerleave', handlePointerLeave);
     canvas.removeEventListener('click', handleClick);
     canvas.removeEventListener('webglcontextlost', onLost);
     controls?.dispose();
@@ -175,23 +179,70 @@ export function createMatrixScene(
   let ringed;
   let ringSecondsLeft = 0;
 
+  // Reused, because the cursor asks on every frame
+  const aim = {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    camera,
+    stars: asMapStars(pickable),
+    minRadiusPx: 0,
+  };
+  let hovering = false;
+
+  /** @param {MouseEvent} event */
+  const aimAt = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    aim.x = event.clientX - rect.left;
+    aim.y = event.clientY - rect.top;
+    aim.width = rect.width;
+    aim.height = rect.height;
+  };
+
+  /**
+   * What a click would open. Names are drawn over the stars, so they win.
+   * @param {string | undefined} pointerType
+   * @returns {CodeStar | null}
+   */
+  const findTarget = (pointerType) => {
+    for (const star of labelled) {
+      const box = star.labelBox;
+      if (
+        box?.visible &&
+        aim.x >= box.x0 &&
+        aim.x <= box.x1 &&
+        aim.y >= box.y0 &&
+        aim.y <= box.y1 &&
+        // Not the open file's own name, which leads nowhere new
+        (!star.path || pickable.includes(star))
+      ) {
+        return star;
+      }
+    }
+    aim.minRadiusPx = minPickRadiusFor(pointerType);
+    return /** @type {CodeStar | null} */ (
+      /** @type {unknown} */ (pickStar(aim))
+    );
+  };
+
+  /** @param {PointerEvent} event */
+  const handlePointerMove = (event) => {
+    // With a button down, the visitor is turning the sphere
+    hovering = event.buttons === 0;
+    aimAt(event);
+  };
+  const handlePointerLeave = () => {
+    hovering = false;
+  };
+
   /** @param {MouseEvent} event */
   function handleClick(event) {
     if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) return;
-    const rect = canvas.getBoundingClientRect();
-    const star = pickStar({
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-      width: rect.width,
-      height: rect.height,
-      camera,
-      stars: asMapStars(pickable),
-      minRadiusPx: minPickRadiusFor(pointerDownAt?.pointerType),
-    });
+    aimAt(event);
+    const star = findTarget(pointerDownAt?.pointerType);
     if (!star) return;
-    const { region, path } = /** @type {CodeStar} */ (
-      /** @type {unknown} */ (star)
-    );
+    const { region, path } = star;
     onPick(
       shown?.region && path
         ? { type: 'open', region, file: path }
@@ -637,6 +688,8 @@ export function createMatrixScene(
         asMapStars(pinned),
         isReducedMotion() ? Infinity : seconds
       );
+      // Each frame, because the sphere turns under a pointer that stays still
+      canvas.style.cursor = hovering && findTarget(undefined) ? 'pointer' : '';
       renderer.render(scene, camera);
     };
 
@@ -666,6 +719,8 @@ export function createMatrixScene(
     camera.position.set(1, 1 / 2, 1);
     resize();
     canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('click', handleClick);
     canvas.addEventListener('webglcontextlost', onLost);
     container.appendChild(canvas);

@@ -2,7 +2,11 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MATRIX_CONFIG } from '../../src/game/render-config.js';
+import {
+  LABEL_CONFIG,
+  MATRIX_CONFIG,
+  STARMAP_CONFIG,
+} from '../../src/game/render-config.js';
 import { TOP } from '../../src/features/matrix/matrix-navigation.js';
 import { createMatrixScene } from '../../src/features/matrix/matrix-scene.js';
 
@@ -95,6 +99,27 @@ const clickOn = (path) => {
   const canvas = renderer().domElement;
   canvas.dispatchEvent(new MouseEvent('pointerdown', point));
   canvas.dispatchEvent(new MouseEvent('click', point));
+};
+
+/** The middle of a name on screen, as the pointer events give it. */
+const middleOfName = (text) => {
+  const { camera, of } = drawn();
+  const label = of('label').find((o) => o.userData.text === text);
+  const at = label.position.clone().project(camera);
+  const lift =
+    (1 / 2 - LABEL_CONFIG.anchorCenterY) * STARMAP_CONFIG.LABEL_HEIGHT_PX;
+  return {
+    clientX: ((at.x + 1) / 2) * size.width,
+    clientY: ((1 - at.y) / 2) * size.height - lift,
+    bubbles: true,
+  };
+};
+const send = (type, point) =>
+  renderer().domElement.dispatchEvent(new MouseEvent(type, point));
+const clickOnName = (text) => {
+  const point = middleOfName(text);
+  send('pointerdown', point);
+  send('click', point);
 };
 
 const create = () => {
@@ -225,6 +250,57 @@ describe('the code sphere at each level', () => {
       region: 'people',
       file: 'd',
     });
+  });
+
+  it("opens a region or a file from its name, but not the open file's", () => {
+    clickOnName('region state');
+    expect(onPick).toHaveBeenLastCalledWith({ type: 'open', region: 'state' });
+
+    scene.show({ ...TOP, region: 'trade', file: 'a' });
+    refresh();
+    clickOnName('c');
+    expect(onPick).toHaveBeenLastCalledWith({
+      type: 'open',
+      region: 'state',
+      file: 'c',
+    });
+    onPick.mockClear();
+    clickOnName('a');
+    expect(onPick).not.toHaveBeenCalledWith(
+      expect.objectContaining({ file: 'a' })
+    );
+  });
+
+  it('shows a pointer over what a click would open, and only there', () => {
+    const { style } = renderer().domElement;
+    send('pointermove', middleOfName('region state'));
+    refresh();
+    expect(style.cursor).toBe('pointer');
+    send('pointermove', { clientX: 0, clientY: 0 });
+    refresh();
+    expect(style.cursor).toBe('');
+
+    // The sphere can change under a pointer that stays still
+    send('pointermove', middleOfName('region state'));
+    refresh();
+    size = { width: 800, height: 1600 };
+    scene.resize();
+    refresh();
+    expect(style.cursor).toBe('');
+  });
+
+  it('shows no pointer during a drag, or once the pointer has left', () => {
+    const { style } = renderer().domElement;
+    const over = middleOfName('region state');
+    send('pointermove', { ...over, buttons: 1 });
+    refresh();
+    expect(style.cursor).toBe('');
+    send('pointermove', over);
+    refresh();
+    expect(style.cursor).toBe('pointer');
+    send('pointerleave', {});
+    refresh();
+    expect(style.cursor).toBe('');
   });
 
   it('does not take a drag for a click', () => {
