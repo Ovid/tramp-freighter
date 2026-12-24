@@ -4,7 +4,7 @@
 
 **Goal:** a viewer, opened from settings, that shows the game's own code as a starmap with honest quality figures.
 **Architecture:** a Vite plugin builds the map data. `App` opens a small dialog shell that owns navigation, and the shell downloads the panel, data, and sphere. The panel works before the sphere exists.
-**Tech stack:** React 18, Three.js 0.150, Vite 5, Vitest 1.6, TypeScript's parser. No new dependencies.
+**Tech stack:** React 18, Three.js 0.150, Vite 5, Vitest 1.6, TypeScript's parser. One new dependency, js-tokens, added after Task 5 to colour the source.
 **Spec:** `docs/superpowers/specs/2026-12-23-matrix-code-viewer-design.md`. Read it with this plan.
 
 ## Decisions to check
@@ -69,7 +69,7 @@
 ### Task 5: Source view
 - [ ] Create `source-files.js`: `loadSource(path)` returns a promise of the text, using `import.meta.glob` with `?raw`.
 - [ ] The glob leaves out the file that contains it, as a trial build showed, so import that one explicitly. Test that every mapped file has a loader.
-- [ ] Show the source as plain text in a scrollable, focusable region; on a phone it fills the screen under the trail.
+- [ ] Show the source in a scrollable, focusable region, coloured by `highlight.js`, with a separator (`SplitView.jsx`) that changes its width; on a phone it fills the screen under the trail.
 - [ ] Test a failed download, a late arrival, and Escape back to the file.
 
 ### Task 6: Sphere

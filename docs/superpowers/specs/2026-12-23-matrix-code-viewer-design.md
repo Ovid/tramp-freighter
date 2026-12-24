@@ -9,7 +9,7 @@ People who play the game, or hear how it was built, may want to know how the cod
 - A visitor can go from the whole codebase to a region, a file, and its source, and back up again, without getting lost.
 - A visitor can judge quality from real figures, including the weak spots.
 - The way back to the game is always on screen.
-- It feels like part of this game: the starmap's look, with a Matrix entrance.
+- It feels like part of this game: the starmap's look, with a Matrix entrance and the same green code running along the beams.
 
 ## Non-goals
 
@@ -42,7 +42,7 @@ So the sphere is for exploring, and the panel beside it answers precise question
 
 Drawing every file and link at once was rejected: it would have about 18 times the starmap's lanes.
 
-Ovid also chose the look, from a clickable mockup: **the starmap's colours with a Matrix entrance**. The settings label is **Enter the Matrix**.
+Ovid also chose the look, from a clickable mockup: **the starmap's colours with a Matrix entrance**. The green code on the beams was added while building, and runs for the whole visit. The settings label is **Enter the Matrix**.
 
 ## What the visitor sees
 
@@ -66,9 +66,9 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 | Level | Sphere | Panel |
 |---|---|---|
 | Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's, with the entrance's green code running along it | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
-| Region | That region's files spread over the sphere; the rest recede | What the region does, and its files, largest first |
+| Region | That region's files spread over the sphere; the rest recede | What the region does, its files, largest first, and the regions it is linked to, with the number of links |
 | File | Lanes to the files it uses and the files that use it, wherever they are | Overview, figures, both lists of links, and the tests that import it |
-| Source | As for the file | The whole file, as text |
+| Source | As for the file | The whole file, as text, with comments, keywords, strings, numbers, and tags in colour. A separator changes its width, from 20% to 80% of the view |
 
 Every star and lane that can be followed on the sphere is also a button in the panel. Choosing a linked file in another region moves to that region.
 
@@ -116,7 +116,7 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
 
 ## Constraints
 
-- **Nothing loads until it is opened,** apart from the button, a small dialog shell, and the viewer's interface text, a few kilobytes that travel with the rest of the game. The shell holds the trail, **Back to game**, the focus trap, and the loading and failure messages. The sphere, the data, and each file's source are separate downloads that load inside it. If one fails, the shell says so, and the visitor can still go back to the game.
+- **Nothing loads until it is opened,** apart from the button, a small dialog shell, and the viewer's interface text, a few kilobytes that travel with the rest of the game. The shell holds the trail, **Back to game**, the focus trap, and the loading and failure messages. The panel, the sphere, and the data arrive as one download inside it, and each file's source is another. If one fails, the shell says so, and the visitor can still go back to the game.
 - **It never touches the game.** It reads and writes no game state and saves nothing.
 - **The starmap stays mounted, but stops drawing** while the viewer is open. The map's existing `hidden` prop also removes the phone toolbar, which would lose the button that focus returns to, so pausing needs to be separate from hiding.
 - **It must not call the starmap's scene, star, or lane builders.** They share module-level state with the live map, and a second scene would break its lanes or dispose its textures. Generic helpers, such as label decluttering, drag detection, and the star texture, can be reused.
@@ -127,8 +127,10 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
   - After each move, focus goes to the panel's heading, so a screen reader announces the new level.
   - The canvas is decorative to a screen reader, because the panel holds everything on it.
   - Uses and used-by are told apart by their lists, not only by lane colour.
+  - The colours in the source are decoration: the text is complete without them.
+  - The separator beside the source can be moved with the left and right arrow keys, and has a name and a value for screen readers.
   - With reduced motion there is no rain, no idle rotation, and no camera travel, and the code on the beams holds still.
-- **Phones.** The sphere takes the top part of the screen and the panel the rest. Source fills the screen under the trail and buttons.
+- **Phones.** The sphere takes the top part of the screen and the panel the rest. Source fills the screen under the trail and buttons, so there is no separator.
 - **Languages.** All interface text, including region names and descriptions, is in the three catalogs. The label is "Entrar en Matrix" in Spanish and "Entrer dans la Matrice" in French. File names, overview comments, source, and design decision titles stay in English, and `docs/adding-a-language.md` says so.
 - The built page's security policy allows only same-origin loading, with no inline scripts or `data:` URLs.
 
@@ -138,7 +140,8 @@ These are my calls:
 
 - **The map data** is made by a small Vite plugin and imported like a module, so it works the same in development, tests, and the build. It uses TypeScript's parser, already installed, to find links. Only runtime imports count, both `import` statements and `import()` with a literal path; type references in comments don't. The same rule finds the files each test imports.
 - **The source** comes from Vite's own raw-file imports, one download per file, rather than the published source maps. Source maps don't exist in development and leave out two files.
-- **Three.js draws the sphere.** The game already loads it, so there is no new dependency.
+- **Three.js draws the sphere.** The game already loads it.
+- **js-tokens colours the source.** It is the one new dependency, and downloads with the viewer. It must stay out of Vite's dependency preparation (`optimizeDeps.exclude`), or the dev server crashes.
 - **`make deploy` runs the tests with coverage before it builds.** Today it only builds, so figures would be missing. A failing test will now stop a deploy.
 - **Links to tests and design decisions point to the commit that was built,** so they keep working and match the figures shown. Links to the two backlogs point to `main`, where the lists are current. `make deploy` stops if the working tree has uncommitted changes or the commit is not on GitHub. A build without git links everything to `main`.
 

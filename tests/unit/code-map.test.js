@@ -308,6 +308,15 @@ describe("the code map of this project's own code", () => {
     expect(stale).toEqual([]);
   });
 
+  it('has a region row for every top-level folder, not only the catch-all', () => {
+    const folders = new Set(
+      map.files.flatMap((f) => f.path.match(/^src\/[^/]+\//) ?? [])
+    );
+    const rows = new Set(REGION_PREFIXES.map(([prefix]) => prefix));
+    expect(folders.size).toBeGreaterThan(0);
+    expect([...folders].filter((folder) => !rows.has(folder))).toEqual([]);
+  });
+
   it('gives every file a name of its own', () => {
     const labels = map.files.map((f) => f.label);
     expect(labels.filter((l, i) => labels.indexOf(l) !== i)).toEqual([]);
