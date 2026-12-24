@@ -27,6 +27,9 @@ import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import styles from './ActiveMissions.module.css';
 
 /**
+ * Returns null for a job that asks for no cargo. Cargo with a `missionId`
+ * doesn't count as held.
+ *
  * @param {import('@game/state/game-state').Mission} mission
  * @param {readonly import('@game/state/game-state').CargoStack[]} cargo
  */

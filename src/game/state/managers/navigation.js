@@ -129,8 +129,8 @@ export class NavigationManager extends BaseManager {
       this.capabilities.calculateShipCapabilities().fuelConsumption,
       { hull: ship.hull, engine: ship.engine, lifeSupport: ship.lifeSupport }
     );
-    // Refused here, not only in executeJump, so the Jump button is disabled
-    // before the view leaves the encounter
+    // An encounter met on a jump opens while the map is still on screen, so the
+    // Jump button there has to be refused too
     if (preview.valid && this.capabilities.hasOpenEncounter()) {
       return {
         ...preview,
@@ -146,7 +146,7 @@ export class NavigationManager extends BaseManager {
    * Returns whether the ship jumped. A jump's fuel, time, location, and wear
    * are committed before any animation, so progress survives an interrupted
    * one. Encounters are rolled here too; the UI buffers them until the
-   * animation nears its end.
+   * animation nears its end. A docked ship leaves the station first.
    *
    * @param {number} targetSystemId
    * @returns {{success: boolean, reason?: string|null}}
@@ -163,7 +163,6 @@ export class NavigationManager extends BaseManager {
       return { success: false, ...reasonOf(validation) };
     }
 
-    // A docked ship may jump; it leaves the station first
     if (this.isDocked()) this.undock();
 
     const degraded = this.capabilities.withTimeChecksHeld(() => {
@@ -257,15 +256,14 @@ export class NavigationManager extends BaseManager {
   /**
    * Docks at the current system's station and records its prices as current.
    * The first dock after a jump is an arrival, which runs the per-arrival
-   * charges and perks; a redock is not.
+   * charges and perks; a redock is not. Refused while an encounter is open, or
+   * where there is no station.
    *
    * @returns {{success: boolean, reason?: string, arrival: Arrival|null}}
    *   arrival is null unless this dock is the first since a jump
    * @throws {Error} If the current system is not in the star data
    */
   dock() {
-    // The station view hides the encounter panel, leaving nothing on screen
-    // to finish the encounter that blocks every jump
     if (this.capabilities.hasOpenEncounter()) {
       return {
         success: false,
@@ -336,7 +334,6 @@ export class NavigationManager extends BaseManager {
     return { success: true, arrival };
   }
 
-  // Fees and gifts happen once per jump, not once per click of Dock
   processArrival() {
     this.capabilities.getOwnState().pendingArrival = false;
     const { currentSystem } = this.capabilities.getOwnState();
@@ -351,7 +348,11 @@ export class NavigationManager extends BaseManager {
     return { fee, baseFee, discount, npcName, paid, addedToDebt, gift };
   }
 
-  /** @returns {{ success: boolean }} */
+  /**
+   * Always succeeds, and emits UNDOCKED even if the ship was not docked.
+   *
+   * @returns {{ success: boolean }}
+   */
   undock() {
     this.#writeDocked(false);
     const { currentSystem } = this.capabilities.getOwnState();

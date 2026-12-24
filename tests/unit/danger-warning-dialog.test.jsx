@@ -346,7 +346,6 @@ describe('DangerWarningDialog', () => {
     });
   });
 
-  // Otherwise the player learns a destination's rules only from a fine
   it('lists hold cargo customs would seize at the destination', () => {
     game.state.ship.cargo = [
       { good: 'medicine', qty: 5, buyPrice: 10 },

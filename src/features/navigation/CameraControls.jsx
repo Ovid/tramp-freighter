@@ -47,7 +47,8 @@ import styles from './CameraControls.module.css';
  * @param {() => void} [props.onToggleRegions]
  * @param {() => void} [props.onTutorialReplayed]
  * @param {() => void} [props.onOpenMatrix] - Opens the code viewer
- * @param {boolean} [props.overStation] - The docked screen covers the map
+ * @param {boolean} [props.overStation] - The docked screen covers the map,
+ *   which on a phone hides these controls too
  */
 export function CameraControls({
   cameraState,

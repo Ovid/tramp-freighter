@@ -10,7 +10,8 @@ import EN from '@i18n/locales/en/index.js';
 
 /**
  * Returns what is wrong with one saved cargo stack, or null if it is valid.
- * The reason is in English, for the log and bug reports.
+ * The reason is in English, for the log and bug reports. A valid stack may
+ * still use the older purchase* names, which loading renames after this check.
  *
  * @param {unknown} value
  * @param {string} at - The stack's path in the save, for the reason
@@ -33,7 +34,6 @@ export function findStackProblem(value, at) {
     return `${at}.qty is not a whole number of units`;
   }
 
-  // Older saves use the purchase* names, which loading renames after this check
   const hasPrice =
     Number.isFinite(stack.buyPrice) || Number.isFinite(stack.purchasePrice);
   if (!hasPrice) return `${at} has no numeric buyPrice`;

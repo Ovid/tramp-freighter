@@ -47,7 +47,7 @@ describe('Rusty, Wei Chen and Whisper in French', () => {
   });
 
   it("Wei Chen's supply-count choice states TANAKA_SUPPLY_CONFIG.QUANTITY", () => {
-    // Choice text takes no parameters, so the catalog spells the number out
+    // Choice text takes no parameters, so the catalog holds the number itself
     for (const lang of Object.keys(LOCALES)) {
       expect(
         translatorFor(lang)('dialogue.chen_barnards.tanaka_gossip.canManage')

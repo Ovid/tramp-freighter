@@ -123,8 +123,8 @@ export class JumpEffects {
       this.flash,
       this.ring,
     ];
-    // The light lies along the lane's own line. Without a set order, three.js
-    // may draw the line on top, or let the two fight over the same depth
+    // The light lies along the lane's own line, so without a set order three.js
+    // may draw the line on top
     for (const object of this.objects) {
       object.renderOrder = JUMP_EFFECTS_CONFIG.RENDER_ORDER;
     }

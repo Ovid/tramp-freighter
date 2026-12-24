@@ -42,7 +42,8 @@ const NOT_SHOWN =
     'ThrowStatement',
     'NewExpression[callee.name=/Error$/]',
     'CallExpression[callee.name=/^(devLog|devWarn|devError|t|keyOf|Symbol|useMediaQuery)$/]',
-    // Reputation reasons and guard labels are logged, never shown
+    // Reputation reasons, claim keys, and guard labels are logged or stored,
+    // never shown
     'CallExpression[callee.property.name=/^(modifyRep|modifyRepRaw|modifyFactionRep|claimNPCRepGain|guarded)$/]',
     // Generated passenger names and the ship's default name are names, kept
     // in every language; the ship's name is also saved
@@ -87,8 +88,8 @@ const SELECTORS = [
   ...LOCALE_BOUND,
 ];
 
-// A selector regex ends at its first '/', so '/' as glue ('{fuel} / {capacity}')
-// needs a rule of its own
+// GLUE leaves out '/', which a selector regex can only spell as \u002F, so '/'
+// as glue ('{fuel} / {capacity}') has a rule of its own
 const SLASH_GLUE = /^[\s/:;,·|%→−()+-]*\/[\s/:;,·|%→−()+-]*$/;
 const isDevText = (node) =>
   node.type === 'ThrowStatement' ||
@@ -159,7 +160,10 @@ export const eslint = new ESLint({
   ],
 });
 
-/** Strings that read as words but are never shown, with why */
+/**
+ * Source text that reads as words but is never shown, with why. An entry excuses
+ * every hit on a line that contains it, so keep each one specific.
+ */
 const NOT_DISPLAY = new Set([
   // Asset paths, media queries, MIME types and canvas contexts
   '.webp`',
@@ -181,7 +185,8 @@ export const LOCK_RULES = new Set(['no-restricted-syntax', 'i18n/slash-glue']);
  * Lock hits per file
  *
  * @param {string[]} [paths] - Files or directories to lint; all of src by default
- * @param {boolean} [detail] - Also list each hit's line and message
+ * @param {boolean} [detail] - Also log each hit's place and source line to the
+ *   console
  */
 export async function hits(paths = ['src'], detail = false) {
   const results = await eslint.lintFiles(paths);

@@ -167,8 +167,7 @@ function happiestWealthyPassenger(state) {
 
 /**
  * Each event's words come from the catalog, through keyedContent and
- * keyedChoice. `speaker` is an NPC id, or null; `art` is a 'category/key'
- * portrait path, for events without an NPC speaker.
+ * keyedChoice.
  */
 /** @type {import('@game/state/game-state').EventDefinition[]} */
 export const NARRATIVE_EVENTS = [
@@ -265,7 +264,8 @@ export const NARRATIVE_EVENTS = [
         const commodity = Object.keys(event.modifiers || {})[0];
 
         if (system && commodity) {
-          // The commodity id reads as the English word; French picks its own
+          // The English line shows the commodity id as its name; the other
+          // catalogs pick their own word by it
           return keyedContent(
             [
               'narrative.dockworker.approach',
@@ -652,7 +652,8 @@ export const NARRATIVE_EVENTS = [
         formsOfAddress(MARCUS_COLE, rep).register
       );
     },
-    // Shown only if generation is skipped; the data tests require content
+    // Only the speaker and mood show: buildColeFavorOffer replaces the lines,
+    // art, and choices, which the data tests require
     content: keyedContent(['narrative.cole_favor_offer.0'], {
       speaker: 'cole_sol',
       art: 'scene/cole_courier',
@@ -692,7 +693,8 @@ export const NARRATIVE_EVENTS = [
         )
       );
     },
-    // A fallback, as in cole_favor_offer
+    // Never shown, since the broadcast replaces it all, but the data tests
+    // require content
     content: keyedContent(['narrative.time_news_broadcast.0'], {
       speaker: null,
       art: 'narrative/news_anchor',
@@ -899,7 +901,7 @@ export const NARRATIVE_EVENTS = [
         ],
       };
     },
-    // A fallback, as in cole_favor_offer
+    // The generated choices replace these, which the data tests require
     content: keyedContent(
       [
         'narrative.passenger_wealthy_tip.0',

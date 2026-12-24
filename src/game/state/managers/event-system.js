@@ -54,8 +54,7 @@ import { readOnlyView } from '@game/state/read-only-view.js';
 export class EventSystemManager {
   /**
    * @param {{onSubscriberError?: () => void}} [options]
-   *   onSubscriberError runs after a subscriber's error is logged; the other
-   *   subscribers still run
+   *   onSubscriberError runs after a subscriber's error is logged
    */
   constructor({ onSubscriberError } = {}) {
     this.onSubscriberError = onSubscriberError;
@@ -110,8 +109,9 @@ export class EventSystemManager {
    * Calls every subscriber with a read-only view of the payload, since many
    * payloads hold live state below the top level and only the owning manager
    * writes a slice. The same object gives the same view, so a re-sent unchanged
-   * payload still compares equal. An event missing from EVENT_NAMES is ignored
-   * with a warning.
+   * payload still compares equal. A subscriber that throws is logged, and stops
+   * neither the others nor the caller. An event missing from EVENT_NAMES is
+   * ignored with a warning.
    *
    * @type {EmitFn}
    */

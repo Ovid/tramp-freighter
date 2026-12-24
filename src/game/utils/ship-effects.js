@@ -19,7 +19,7 @@ import { t } from '@i18n/index.js';
 /** @type {(key: MessageKey) => EffectLabel} */
 const percentChange = (key) => (value) =>
   t(key, { value: toPercent(value - 1) });
-// A chance added to a roll: 0.1 reads as "+10%"
+// An amount added to a chance: 0.1 reads as "+10%"
 /** @type {(key: MessageKey) => EffectLabel} */
 const percentPoints = (key) => (value) => t(key, { value: toPercent(value) });
 /** @type {(key: MessageKey) => EffectLabel} */
@@ -182,7 +182,8 @@ function foldShipEffect(key, quirks, upgrades) {
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
  * @returns {number}
- * @throws {Error} If `key` is a flag; read those with hasShipEffect
+ * @throws {Error} If `key` is unknown, or is a flag; read those with
+ *   hasShipEffect
  */
 export function getShipEffect(key, quirks, upgrades) {
   const { combine, value } = foldShipEffect(key, quirks, upgrades);
@@ -199,7 +200,8 @@ export function getShipEffect(key, quirks, upgrades) {
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
  * @returns {boolean}
- * @throws {Error} If `key` is not a flag; read those with getShipEffect
+ * @throws {Error} If `key` is unknown, or is not a flag; read those with
+ *   getShipEffect
  */
 export function hasShipEffect(key, quirks, upgrades) {
   const { combine, value } = foldShipEffect(key, quirks, upgrades);

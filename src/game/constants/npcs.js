@@ -5,7 +5,7 @@
 
 export const COLE_DEBT_CONFIG = {
   // _LOW to _CRITICAL are the heat tiers, which the HEAT_TIER_*_MAX values bound
-  INTEREST_RATE: 0.03, // The rate a new finance record starts with
+  INTEREST_RATE: 0.03, // A new finance record's rate, which also prices jobs
   INTEREST_RATE_LOW: 0.03,
   INTEREST_RATE_MEDIUM: 0.04,
   INTEREST_RATE_HIGH: 0.05,
@@ -24,12 +24,13 @@ export const COLE_DEBT_CONFIG = {
   HEAT_TIER_MEDIUM_MAX: 45,
   HEAT_TIER_HIGH_MAX: 70,
 
+  // A loan adds the base, plus PER_STEP for each full STEP credits
   HEAT_BORROW_BASE: 8,
   HEAT_BORROW_STEP: 5000,
   HEAT_BORROW_PER_STEP: 2,
   HEAT_MISSED_CHECKPOINT: 10,
   HEAT_CREDITS_PER_POINT: 2500, // Rounded down per payment, so a small one cools none
-  HEAT_NATURAL_DECAY: -1,
+  HEAT_NATURAL_DECAY: -1, // Per interest period with no borrowing
   HEAT_DECLINE_FAVOR: 5,
   HEAT_FAIL_MANDATORY: 15,
 
@@ -40,27 +41,30 @@ export const COLE_DEBT_CONFIG = {
   CHECKPOINT_INTERVAL_CRITICAL: 7,
 
   MIN_DRAW: 1000,
+  // One loan can be up to NET_WORTH_DRAW_PERCENT, a share of net worth from 0
+  // to 1, or DEFAULT_DRAW credits if that is more
   DEFAULT_DRAW: 2000,
   NET_WORTH_DRAW_PERCENT: 0.08,
   DRAW_TIERS: [1000, 2500, 5000],
+  // A loan leaves at most this long until the next checkpoint
   BORROW_CHECKPOINT_ACCELERATION_DAYS: 7,
 
   PAYMENT_TIERS: [1000, 5000, 10000],
 
   // REP_* are changes to Cole's reputation with the player
   COLE_NPC_ID: 'cole_sol',
-  REP_PER_CREDIT_DIVISOR: 5000,
+  REP_PER_CREDIT_DIVISOR: 5000, // Credits repaid, in total, per point gained
   REP_MISSED_CHECKPOINT: -3,
   REP_FAVOR_FAIL: -5,
   REP_DECLINE_FAVOR: -2,
   REP_DEBT_CLEARED_BONUS: 15,
 
-  STARTING_LIEN_RATE: 0.05,
+  STARTING_LIEN_RATE: 0.05, // Job pay is raised to cover this lien
   STARTING_HEAT: 0,
   STARTING_CHECKPOINT_DAY: 30,
 
   EARLY_REPAYMENT_FEE_RATE: 0.1,
-  EARLY_REPAYMENT_WINDOW_DAYS: 20,
+  EARLY_REPAYMENT_WINDOW_DAYS: 20, // From the latest loan
 };
 
 export const REPUTATION_BOUNDS = {
@@ -70,6 +74,7 @@ export const REPUTATION_BOUNDS = {
   COLD_MIN: -49,
   COLD_MAX: -10,
   NEUTRAL_MIN: -9,
+  // Steps within the neutral tier, for Tanaka's lines
   NEUTRAL_MID: 4,
   NEUTRAL_HIGH: 7,
   NEUTRAL_MAX: 9,
@@ -135,7 +140,7 @@ export const NPC_VALIDATION = {
 
 /**
  * Trait levels that several NPCs share, each from 0 to 1. Trust scales how fast
- * an NPC's reputation rises.
+ * an NPC's reputation rises; nothing reads the other traits.
  */
 export const NPC_PERSONALITY_VALUES = {
   TRUST_VERY_LOW: 0.1,
@@ -167,7 +172,7 @@ export const NPC_BENEFITS_CONFIG = {
   FAVOR_COOLDOWN_DAYS: 30,
 
   EMERGENCY_LOAN_AMOUNT: 5000,
-  LOAN_REPAYMENT_DEADLINE: 30,
+  LOAN_REPAYMENT_DEADLINE: 30, // Days
   LOAN_REMINDER_DAYS: 5, // Days left when the reminder turns urgent
   // A default drops the NPC one tier. Hostile has none lower, so there it
   // costs the product of these two in reputation.

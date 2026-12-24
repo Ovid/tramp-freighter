@@ -109,7 +109,7 @@ describe('Wormhole Rendering', () => {
 
       const connectionsWithUnreachable = [
         [0, 1],
-        [0, 3], // Unreachable
+        [0, 3],
       ];
 
       const wormholes = createWormholeLines(

@@ -10,8 +10,6 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 const SOL = STAR_DATA.filter((s) => s.id === 0);
 
-// The caches outlive the star map, so without a reset a new map would get the
-// textures and materials the old map's unmount disposed.
 describe('resetStarCaches', () => {
   afterEach(() => {
     resetStarCaches();

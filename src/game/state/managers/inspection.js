@@ -109,7 +109,8 @@ export class InspectionManager extends BaseManager {
 
   /**
    * Returns the outcome of `choice`, or { refused: true, reason } with nothing
-   * changed when validateInspectionChoice refuses it.
+   * changed when validateInspectionChoice refuses it. Each choice is counted in
+   * the danger flags, whatever its outcome.
    *
    * @param {string} choice
    */

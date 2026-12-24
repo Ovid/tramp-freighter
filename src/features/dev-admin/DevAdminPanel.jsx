@@ -111,7 +111,6 @@ function readInitialInputs(game) {
     };
   }
   const factionReps = game.getFactionReps();
-  // Existing records only: getNPCState fills in NPCs the player hasn't met
   const npcStates = game.getNPCStates();
   /** @type {Record<string, string>} */
   const npcReps = {};
@@ -140,7 +139,8 @@ function readInitialInputs(game) {
  * Rendered only in dev mode; see initDevMode.
  *
  * @param {Object} props
- * @param {() => void} props.onClose
+ * @param {() => void} props.onClose - Also runs on Escape and on a click outside
+ *   the panel
  */
 export function DevAdminPanel({ onClose }) {
   const ref = useRef(null);

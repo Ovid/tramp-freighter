@@ -67,8 +67,10 @@ export function getSoundSettings() {
 }
 
 /**
+ * Applies the setting and stores it for the next visit.
+ *
  * @param {SoundSwitch | 'volume'} key
- * @param {boolean | number} value
+ * @param {boolean | number} value - One the setting can't hold gives its default
  */
 export function setSoundSetting(key, value) {
   const next = normalise({ ...current, [key]: value });

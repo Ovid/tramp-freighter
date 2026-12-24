@@ -7,9 +7,7 @@ import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// A gauge's colour says how worn the system is, on every screen: the text
-// colour while healthy, then amber, then red. A colour per system would make
-// a healthy one look like a warning.
+// A colour per system would make a healthy one look like a warning
 describe('condition bars are coloured by condition, not by system', () => {
   afterEach(() => {
     cleanup();

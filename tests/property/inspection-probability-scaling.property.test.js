@@ -14,8 +14,8 @@ import {
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Returns `baseState` with `overrides` merged in, an empty hold, and neutral
- * factions.
+ * Returns `baseState` with an empty hold and neutral factions. A `ship` or
+ * `player` in `overrides` replaces that whole section, these defaults included.
  *
  * @param {Object} baseState
  * @param {Object} overrides

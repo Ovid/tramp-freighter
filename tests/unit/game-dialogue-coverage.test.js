@@ -93,7 +93,7 @@ describe('game-dialogue coverage', () => {
 
     it('includes questProgress for NPCs with quests', () => {
       const result = showDialogue('chen_barnards', 'greeting', gsm);
-      // Null for an NPC with no quest
+      // XXX: Chen has no quest, so questProgress is null and nothing is checked
       if (result.questProgress) {
         expect(result.questProgress).toHaveProperty('currentRep');
         expect(result.questProgress).toHaveProperty('questStage');

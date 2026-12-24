@@ -69,9 +69,11 @@ export function resetStarCaches() {
 
 /**
  * Returns a round texture shaded from its centre out: a star's glow by default.
+ * The caller disposes it.
  * @param {Array<[number, string]>} [stops] - Gradient offsets and opaque colours
  * @param {boolean} [spikes] - Add a cross of diffraction spikes
  * @returns {THREE.CanvasTexture}
+ * @throws {Error} If the browser gives no 2D canvas context
  */
 export function createStarTexture(
   stops = STAR_TEXTURE_CONFIG.glowStops,
@@ -125,6 +127,7 @@ export function createStarTexture(
  * @param {string} text
  * @param {number} fontSize - Canvas px
  * @returns {THREE.CanvasTexture} Its image is the canvas
+ * @throws {Error} If the browser gives no 2D canvas context
  */
 export function createLabelTexture(text, fontSize) {
   const canvas = document.createElement('canvas');
@@ -218,6 +221,8 @@ export function setLabelRegionTints(stars, on) {
 
 /**
  * Returns the map's stars, already in the scene. A companion star has no entry.
+ * Stars of one colour share a sprite material, so clone it before changing one
+ * star's.
  *
  * @param {THREE.Scene} scene
  * @param {import('@game/state/game-state').StarSystem[]} starData
@@ -244,7 +249,6 @@ export function createStarSystems(scene, starData) {
 
     const spriteSize = VISUAL_CONFIG.starSize * visuals.radius;
 
-    // One material per colour, so per spectral type, not one per sprite
     let spriteMaterial = starMaterials.get(color);
     if (!spriteMaterial) {
       spriteMaterial = new THREE.SpriteMaterial({
@@ -294,6 +298,7 @@ export function createStarSystems(scene, starData) {
 /**
  * Returns a new targeting reticle texture, which the caller disposes.
  * @returns {THREE.CanvasTexture}
+ * @throws {Error} If the browser gives no 2D canvas context
  */
 export function createTargetingReticleTexture() {
   const canvas = document.createElement('canvas');

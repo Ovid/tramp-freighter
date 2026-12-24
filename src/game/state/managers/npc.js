@@ -76,7 +76,7 @@ export const NPC_DISPLAY_EVENTS = Object.freeze([
 /** @typedef {import('@game/state/game-state').ReputationTier} ReputationTier */
 /** @typedef {{stackIndex: number, qty: number}} CargoSelection */
 
-// Looked up by tier name; tiers missing from a table give nothing
+// Looked up by tier id; tiers missing from a table give nothing
 /** @type {Record<string, number|undefined>} */
 const TIER_DISCOUNTS = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS;
 /** @type {Record<string, Array<{qty: number, chance: number}>|undefined>} */
@@ -129,7 +129,7 @@ export class NPCManager extends BaseManager {
   /**
    * Returns the NPC's stored record, creating one with their initial values
    * (and scheduling a save) if the player has not met them. For callers about
-   * to write to it.
+   * to write to it. Throws for an unknown NPC.
    *
    * @param {string} npcId
    * @returns {NPCState}
@@ -564,7 +564,8 @@ export class NPCManager extends BaseManager {
    * doesn't change. Seeded by day and system, so reloading can't reroll it.
    *
    * @param {number} systemId - Arrival system
-   * @returns {{qty: number, line: string}|null}
+   * @returns {{qty: number, line: string}|null} qty is 0 when the hold has no
+   *   room for the gift
    */
   giveOkonkwoGift(systemId) {
     if (systemId !== FATHER_OKONKWO.system) return null;

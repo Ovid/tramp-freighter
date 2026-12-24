@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// On phones every station, encounter and narrative panel fills the screen
+// On phones every station, encounter, and narrative panel fills the screen
 // below the HUD bar, all through one shared rule.
 const shared = readFileSync(
   resolve('src/components/styles/panel.module.css'),

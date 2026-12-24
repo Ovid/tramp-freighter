@@ -22,7 +22,7 @@ const TIP_NODE_ID = 'ask_tip';
 /**
  * @typedef {object} DialogueChoice
  * @property {import('@i18n/index.js').MessageKey} textKey - Its message
- * @property {string|null} next
+ * @property {string|null} next - A node id; null ends the conversation
  * @property {number} [repGain]
  * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
  * @property {(rep: number, context: DialogueContext) => boolean} [condition]
@@ -34,10 +34,10 @@ const TIP_NODE_ID = 'ask_tip';
  *   - Builds text that inserts values, calling t() inside
  * @property {import('@i18n/index.js').MessageKey} [textKey] - Text with no values
  * @property {DialogueChoice[]} choices
- * @property {string[]} [flags]
+ * @property {string[]} [flags] - Added to the NPC's own flags when shown
  */
 
-// Looked up by NPC and node ids from callers and saves: a miss is undefined.
+// Looked up by NPC and node ids from callers: a miss is undefined.
 /** @type {Record<string, Record<string, DialogueNode|undefined>|undefined>} */
 const DIALOGUE_TREES_BY_NPC = ALL_DIALOGUE_TREES;
 
@@ -72,7 +72,8 @@ export function buildDialogueContext(game, npcId) {
     karma: game.getKarma(),
     heat: game.getHeatTier(),
     npcState,
-    // Talked before this conversation; fixed for the whole conversation
+    // A chat that changed nothing doesn't count, and the answer holds for the
+    // whole conversation
     metBefore: interactionsAtOpen > 0,
     daysElapsed: player.daysElapsed,
     gameSeed: game.getGameSeed(),
@@ -132,7 +133,8 @@ export function buildDialogueContext(game, npcId) {
  * Returns what the dialogue panel shows for a node, with only the choices whose
  * conditions hold. Records the node as the current one, and adds its story
  * flags to the NPC. The tip node also takes a tip, which uses up the NPC's tip
- * for the time being. `questProgress` is null for an NPC without a quest.
+ * for the time being. `questProgress` is null for an NPC without a quest. A
+ * choice whose condition throws is left out, and the player is told of the error.
  *
  * @param {string} npcId
  * @param {string} nodeId
@@ -202,8 +204,7 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
       try {
         isVisible = choice.condition(currentRep, context);
       } catch (error) {
-        // Hide the choice, and tell the player, who would otherwise just
-        // see an option missing
+        // Untold, the player would just see an option missing
         console.error(
           `Error in condition function for choice ${i} in node ${nodeId} for NPC ${npcId}:`,
           error
@@ -270,7 +271,9 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
  * Returns the display of the node the choice leads to, or a null `display` when
  * the choice ends the conversation. Runs the choice's action and pays its
  * reputation first. If the action fails, the conversation still moves on, but
- * pays no reputation, and `warning` says why.
+ * pays no reputation, and `warning` says why. A choice with no action or picker
+ * pays a reputation gain only the first time it is picked. If no conversation
+ * with the NPC is open, the choice is one of the greeting's.
  *
  * A picker choice runs the matching NPC storage operation. If that fails, or
  * there are no selections, the result is { success: false, reason, display:
@@ -278,7 +281,8 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
  * manager's.
  *
  * @param {string} npcId
- * @param {number} choiceIndex - Position in the node's own `choices`, hidden ones included
+ * @param {number} choiceIndex - Position in the node's own `choices`, hidden ones included:
+ *   the choice's condition is not checked
  * @param {DialogueApi} game - The dialogue API or the game itself
  * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
  * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
@@ -333,10 +337,8 @@ function applyChoice(npcId, choiceIndex, game, options) {
     );
   }
 
-  // Free conversation rep is paid once per choice, or repeating a chain farms
-  // every rep gate. Penalties, picker choices (which cost cargo), and action
-  // choices (loans, quest steps) apply each time, but a failed action pays
-  // nothing.
+  // Paid every time, free conversation would let a repeated chain farm every
+  // rep gate. Picker choices cost cargo, and actions are loans or quest steps.
   const shouldAwardRepGain = (
     /** @type {DialogueChoice} */ choice,
     /** @type {string} */ id

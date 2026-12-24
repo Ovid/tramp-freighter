@@ -54,7 +54,8 @@ describe('sellGood emits new cargo array reference', () => {
 
     gsm.sellGood(0, 5);
 
-    // The emitted cargo must be a different reference so React re-renders
+    // XXX: events carry a read-only view, never the array itself, so this passes
+    // even if the sale edits the array in place
     expect(emittedCargo).not.toBe(cargoBefore);
   });
 });
@@ -285,7 +286,7 @@ describe('TradingSystem.calculatePrice', () => {
 
   it('prices vary by system location', () => {
     const system1 = { id: 0, x: 0, y: 0, z: 0 }; // Sol
-    const system2 = { id: 50, x: 15, y: 10, z: 5 }; // Frontier
+    const system2 = { id: 50, x: 15, y: 10, z: 5 };
     const price1 = TradingSystem.calculatePrice('electronics', system1, 10);
     const price2 = TradingSystem.calculatePrice('electronics', system2, 10);
     expect(price1).not.toBe(price2);

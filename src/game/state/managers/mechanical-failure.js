@@ -60,8 +60,8 @@ export class MechanicalFailureManager extends BaseManager {
     if (!failure) return null;
 
     // A second draw, not a second seed: two seeds whose types have the same
-    // length give rolls a fixed offset apart, so luck would never pass on a day
-    // that failed. Drawn after the failure, so luck never shifts which failure
+    // length give correlated rolls, which could keep luck from ever passing on a
+    // day that failed. Drawn after the failure, so luck never shifts which failure
     // was rolled.
     const luck = rng.next();
     const chance = getLuckyNegateChance(
@@ -119,7 +119,7 @@ export class MechanicalFailureManager extends BaseManager {
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
-    // The other failures resolve the same whatever choice is passed
+    // The other failures ignore every choice but 'lucky', which is checked next
     if (
       failureType === 'engine_failure' &&
       (choice === null || !ENGINE_FAILURE_CHOICES.includes(choice))
@@ -214,6 +214,8 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
+   * Throws for a choice not in ENGINE_FAILURE_CHOICES.
+   *
    * @param {string|null} choice
    * @param {number} rng - From 0 to 1
    */

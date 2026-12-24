@@ -23,7 +23,8 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  * @param {Object} props
  * @param {string} props.activePanel
  * @param {string|null} [props.npcId]
- * @param {() => void} props.onClose
+ * @param {() => void} props.onClose - Called on Escape too, unless a modal over
+ *   the panel or focus in another panel claims the key
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));

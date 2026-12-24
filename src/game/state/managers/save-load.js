@@ -55,8 +55,8 @@ export class SaveLoadManager extends BaseManager {
 
   /**
    * Stops all writes for the rest of this page's life, dropping any pending
-   * one. For when another tab has written the save, which then holds the newer
-   * game.
+   * one, and emits SAVES_SUSPENDED. For when another tab has written the save,
+   * which then holds the newer game.
    */
   suspendSaves() {
     if (this._suspended) return;
@@ -210,7 +210,8 @@ export class SaveLoadManager extends BaseManager {
 
   /**
    * Returns the stored save, restored as the current game, or null when there
-   * is none or it can't be restored; getLoadError then says why.
+   * is none or it can't be restored; getLoadError then says why. Emits
+   * LOAD_FAILED whenever it returns null, even when there was no save.
    *
    * @returns {import("@game/state/game-state").GameState|null}
    */
@@ -265,7 +266,7 @@ export class SaveLoadManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.LOAD_FAILED, { message });
   }
 
-  /** @returns {boolean} */
+  /** @returns {boolean} True even for a save loadGame can't restore */
   hasSavedGame() {
     return checkSavedGame();
   }

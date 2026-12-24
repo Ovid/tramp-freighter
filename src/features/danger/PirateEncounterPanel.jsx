@@ -38,13 +38,14 @@ import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './PirateEncounterPanel.module.css';
 
-// Fight resolves as return fire and Flee as evasive maneuvers
+// Fight only opens combat, so its card previews return fire, one of the
+// choices there; Flee resolves as evasive maneuvers
 const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
 
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter
- * @param {(choice: string) => void} props.onChoice
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
  * @param {boolean} [props.escalated] - True after a failed negotiation, which rules out another
  */
 export function PirateEncounterPanel({

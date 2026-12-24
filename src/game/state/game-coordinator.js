@@ -63,6 +63,12 @@ import { checkSave } from './save-structure.js';
  * Each manager receives a capabilities object built here, never the coordinator
  * itself, so it reaches only the state and operations it is given. A method that
  * only passes its call on is documented on its manager.
+ *
+ * Two checks are made here, not in the managers. Station business is refused,
+ * or comes back as 0, null, or [], while the ship is not docked; quest steps,
+ * emergency repairs, debt quotes, the information broker's list, and a job
+ * board refresh are not checked. Direct setters, such as setCredits, throw
+ * outside a development build.
  */
 export class GameCoordinator {
   /**
@@ -87,7 +93,7 @@ export class GameCoordinator {
     // Managers that read the whole state get this view, never the root, so a
     // write must go through the slice's owner, which emits and marks dirty.
     const readState = () => readOnlyView(this.state);
-    // For managers that only run during a game: no state there is a bug
+    // For reads made only during a game, where a missing state is a bug
     const requireView = () => readOnlyView(this.requireState());
     // The writable root, only for building a manager's own fields
     const root = () => this.requireState();
@@ -573,9 +579,9 @@ export class GameCoordinator {
       startEncounter: (data) => this.startEncounter(data),
       subscribe: this.subscribe.bind(this),
     });
-    // Routed through the facade, not the managers, so an outcome goes through
-    // the same entry points as every other caller. The raw fuel, credit, and
-    // debt setters are the exception: the facade's copies are dev-build only.
+    // Writes go through the facade, not the managers, so an outcome uses the same
+    // entry points as every other caller. The raw fuel, credit, and debt setters
+    // are the exception: the facade's copies are dev-build only.
     this.outcomeManager = new OutcomeManager({
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
@@ -648,8 +654,6 @@ export class GameCoordinator {
       subscribe: this.subscribe.bind(this),
     });
 
-    // Last, because subscribing runs capabilities, which need every manager
-    // built. Quests subscribe first, so their docking work runs first.
     this.questManager.start();
     this.encounterTriggerManager.start();
     this.tutorialManager.start();
@@ -755,7 +759,8 @@ export class GameCoordinator {
    * the save was refused, with nothing changed. If installing the state throws,
    * the previous game is put back before the error goes on.
    *
-   * @param {import("@game/state/game-state").RawSave} rawState
+   * @param {import("@game/state/game-state").RawSave} rawState - Migrated in
+   *   place
    * @returns {{success: true, state: import('@game/state/game-state').GameState, repairs: import('@game/state/game-state').LoadRepair[]} | {success: false, reason: string}}
    */
   restoreState(rawState) {
@@ -805,7 +810,7 @@ export class GameCoordinator {
     const previousState = this.state;
     this.state = restoredState;
     // Emits run gameplay subscribers (the time-based encounter trigger), so
-    // they go last: a throw before them leaves nothing to undo or re-emit.
+    // they go last: a throw before them leaves nothing to re-emit.
     let emitted = false;
 
     try {
@@ -1051,7 +1056,8 @@ export class GameCoordinator {
       return result;
     } finally {
       this.jumping = false;
-      // An encounter held back during the commit is released on this
+      // Releases an encounter still held back, as when the animation threw
+      // before its near-end point
       if (animator) this.emit(EVENT_NAMES.JUMPING_CHANGED, false);
     }
   }
@@ -1333,8 +1339,8 @@ export class GameCoordinator {
   }
 
   startPavonisRun() {
-    // React's useGameEvent ignores a repeated identical value, so a constant
-    // payload would stop "Let's fly." from reopening the run after "NOT YET".
+    // App subscribes directly and ignores the count. A useGameEvent reader would
+    // need it, since that hook does not re-render on a repeated value.
     this.pavonisRunTriggerCount = (this.pavonisRunTriggerCount || 0) + 1;
     this.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, this.pavonisRunTriggerCount);
   }
@@ -1415,6 +1421,8 @@ export class GameCoordinator {
   }
 
   /**
+   * Returns the default when no game is loaded or the save lacks `key`.
+   *
    * @template {keyof import('@game/state/game-state').Preferences} K
    * @param {K} key
    */
@@ -1423,6 +1431,8 @@ export class GameCoordinator {
   }
 
   /**
+   * Throws when no game is loaded, though getPreference does not.
+   *
    * @template {keyof import('@game/state/game-state').Preferences} K
    * @param {K} key
    * @param {import('@game/state/game-state').Preferences[K]} value
@@ -1475,7 +1485,11 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
-  /** @type {DialogueManager['startDialogue']} */
+  /**
+   * Also throws when the ship is not docked.
+   *
+   * @type {DialogueManager['startDialogue']}
+   */
   startDialogue(npcId, nodeId = 'greeting') {
     // A conversation shows no refusal; the station view is the only way in
     if (!this.isDocked()) {
@@ -2292,34 +2306,34 @@ export class GameCoordinator {
   }
 
   /**
-   * Puts the game past the credits. Called when the credits finish and each
-   * time a post-credits save is continued, so Yumi's dialogue starts again
-   * from its first round.
+   * Puts the game past the credits, docked at the colony's station and with the
+   * tutorial skipped. Called when the credits finish and each time a
+   * post-credits save is continued, so Yumi's dialogue starts again from its
+   * first round.
    */
   enterPostCredits() {
     this.setNarrativeFlag('post_credits');
     // There is nothing left to trade, so no step could complete
     this.skipTutorial();
     this.resetNPCInteractions('yumi_delta_pavonis');
-    // The post-credits game is played at the colony's station
     this.navigationManager.setDocked(true);
   }
 
   /**
    * Does Continue Game's work on a loaded save. The boot-time load can't do it:
-   * nothing can show a toast yet, so an unlock would be saved unseen.
+   * nothing can show a toast yet, so an unlock would be saved unseen. The ship
+   * resumes in orbit, even if saved while docked, or a won game past the
+   * credits.
    */
   resumeGame() {
     this.saveLoadManager.clearLoadRepairs();
-    // A save made during the epilogue or credits has won too; it resumes past
-    // them, as finishing the credits would leave it
+    // A save made during the epilogue or credits has won too
     if (
       this.getNarrativeFlags().post_credits ||
       this.requireState().meta?.victory
     ) {
       this.enterPostCredits();
     } else {
-      // A save made while docked resumes in orbit, where the view starts
       this.navigationManager.setDocked(false);
     }
     // An older save can already meet an achievement added after it

@@ -886,7 +886,6 @@ describe('ShipManager', () => {
       const result = gsm.shipManager.removeCargoForMission('grain', 5);
       expect(result.success).toBe(true);
 
-      // removeCargoForMission takes from the last stack first
       expect(state.ship.cargo).toHaveLength(1);
       expect(state.ship.cargo[0].qty).toBe(10);
       expect(state.ship.cargo[0].buyPrice).toBe(8);

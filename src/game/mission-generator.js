@@ -181,13 +181,18 @@ function routeSaturation(completionHistory, fromSystem, toSystem, currentDay) {
 }
 
 /**
+ * Returns null when pickMissionRoute finds no route.
+ *
  * @param {number} fromSystem
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
- * @param {string} [dangerZone]
+ * @param {string} [dangerZone] - The origin's, which sets the odds of an
+ *   illegal job
  * @param {() => number} [rng]
  * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
- * @param {CompletionHistory} [completionHistory]
+ *   Prices the destination's risk and docking; without it, `dangerZone` does
+ * @param {CompletionHistory} [completionHistory] - Recent runs of the route
+ *   lower the pay
  * @param {number} [currentDay]
  * @returns {(import('@game/state/game-state').Mission & PaidReward)|null}
  * @internal
@@ -297,11 +302,14 @@ function generatePersonName(rng) {
 }
 
 /**
+ * Returns null when pickMissionRoute finds no route.
+ *
  * @param {number} fromSystem
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  * @param {() => number} [rng]
- * @param {CompletionHistory} [completionHistory]
+ * @param {CompletionHistory} [completionHistory] - Recent runs of the route
+ *   lower the pay
  * @param {number} [currentDay]
  * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
  *   Prices docking at the destination; without it, a safe system's fee
@@ -378,7 +386,6 @@ export function generatePassengerMission(
     starData,
     wormholeData
   );
-  // The fare covers the route; the margin term is the passenger's premium
   const reward = Math.ceil(
     ((floor * MISSION_CONFIG.PASSENGER_MARKUP) / AFTER_LIEN +
       bestMargin * typeConfig.cargoSpace * MISSION_CONFIG.PASSENGER_PREMIUM) *
@@ -411,6 +418,9 @@ export function generatePassengerMission(
 }
 
 /**
+ * Returns new jobs, more at a system with more wormholes, up to
+ * MISSION_CONFIG.BOARD_SIZE. Empty when no destination is in range.
+ *
  * @param {number} systemId
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
@@ -419,7 +429,8 @@ export function generatePassengerMission(
  * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
  * @param {CompletionHistory} [completionHistory]
  * @param {number} [currentDay]
- * @param {{civilians?: number, traders?: number}|null} [factionReps]
+ * @param {{civilians?: number, traders?: number}|null} [factionReps] - Good
+ *   standing can bring better-paid priority jobs; without it, there are none
  * @returns {import('@game/state/game-state').Mission[]}
  */
 export function generateMissionBoard(

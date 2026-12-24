@@ -164,7 +164,8 @@ describe('useClickOutside hook', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  // A held Escape that closed a dialog must not go on to undock
+  // A held Escape that closed a dialog must not go on to close the panel under
+  // it
   it('ignores a held Escape repeating', () => {
     const onClose = vi.fn();
     render(
@@ -191,7 +192,7 @@ describe('useClickOutside hook', () => {
   });
 
   it('does not call onClose on Escape when an aria-modal dialog is open', () => {
-    // e.g. the Upgrades purchase confirmation, which has no modal overlay
+    // e.g. the dev panel preview, which has no modal overlay
     const onClose = vi.fn();
     const { getByTestId } = render(
       <div>
@@ -247,9 +248,8 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // Closing on mousedown would undock the player and unmount the dialog before
-  // its click fires. Encounter panels and the dev panel preview have no modal
-  // overlay to stop it.
+  // Closing the dev panel on mousedown would unmount its preview before the
+  // button's click fires, and the preview has no modal overlay to stop it.
   it('does not call onClose when mousedown fires inside an aria-modal dialog', () => {
     const onClose = vi.fn();
     render(
@@ -271,7 +271,7 @@ describe('useClickOutside and notification toasts', () => {
     cleanup();
   });
 
-  // Dismissing a toast while docked must not close the whole station
+  // Dismissing a toast must not close the panel it floats over
   function ShowError() {
     const ctx = useNotificationContext();
     return (

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveTarget } from '../module-paths.js';
 
 // A module in an import cycle can be read before it has finished loading, so
-// a top-level use of an import is undefined depending on load order.
+// a top-level use of an import can fail, depending on load order.
 
 /**
  * Cycles in `graph`, each as the files on it. Empty only when there are none,

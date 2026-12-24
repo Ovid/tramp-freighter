@@ -314,6 +314,7 @@ export class TradingSystem {
    *
    * @param {string} goodType
    * @returns {number}
+   * @throws {Error} If the good is unknown
    */
   static getEventPrice(goodType) {
     const maxNormal = TradingSystem.getGalaxyMaxNormalPrice(goodType);
@@ -321,6 +322,8 @@ export class TradingSystem {
   }
 
   /**
+   * Doesn't refuse a zero, negative, or fractional quantity.
+   *
    * @param {number} credits
    * @param {number} cargoSpace
    * @param {number} quantity
@@ -348,6 +351,8 @@ export class TradingSystem {
   }
 
   /**
+   * Doesn't refuse mission cargo, or a zero, negative, or fractional quantity.
+   *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {number} stackIndex
    * @param {number} quantity
@@ -417,8 +422,8 @@ export class TradingSystem {
 
   /**
    * Returns a new hold without `quantity` units of the stack, which goes
-   * entirely once empty. The stack is new too: holds in state have been
-   * announced, and subscribers keep them.
+   * entirely if it holds no more than that. The stack is new too: holds in
+   * state have been announced, and subscribers keep them.
    *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {number} stackIndex

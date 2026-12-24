@@ -173,8 +173,8 @@ describe('EncounterTriggerManager', () => {
     expect(ids).toEqual(['time_at_destination']);
   });
 
-  // Only one narrative reaches the screen, and time events are recorded
-  // only when resolved, so the time narrative waits for a later check.
+  // A jump shows one narrative at most, and time events are recorded only when
+  // resolved, so the time narrative waits for a later check.
   it('when a jump fires both a time and a jump narrative, only the jump narrative is emitted', async () => {
     const game = newGame();
     onlyEvents(game, [event('a_time', 'time'), event('a_jump', 'jump')]);
@@ -223,9 +223,9 @@ describe('EncounterTriggerManager', () => {
     ).toHaveLength(0);
   });
 
-  // Only the last narrative of a jump reaches the screen, so a condition
-  // warning emitted after a time narrative would hide it. A suppressed
-  // warning keeps its cooldown and fires again on the next dock or tick.
+  // The condition check is only a fallback for a jump that fired nothing else.
+  // A warning passed over starts no cooldown, so the next dock or tick can show
+  // it.
   it('a time narrative on arrival suppresses the condition fallback', async () => {
     const game = newGame();
     onlyEvents(game, [

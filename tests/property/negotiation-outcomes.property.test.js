@@ -188,7 +188,9 @@ describe('Negotiation Outcomes Property Tests', () => {
         (encounter, karma) => {
           const currentState = game.state;
           currentState.player.karma = karma;
-          currentState.ship.cargo = []; // Empty cargo to isolate karma effect
+          // XXX: outcomes are never compared across karma, so this can't fail on
+          // karma; assert that it moves the odds
+          currentState.ship.cargo = [];
 
           const choice = 'counter_proposal';
 

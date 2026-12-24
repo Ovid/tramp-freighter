@@ -187,7 +187,6 @@ describe('balance bots', () => {
 
     it('explores the cheapest unseen station when nothing known profits', () => {
       const game = createRealGame({ seed: 'trader-1' });
-      // Its lowest-id neighbour is not its cheapest
       game.updateLocation(LOWEST_ID_NOT_CHEAPEST);
       const ctx = freshCtx(game);
 

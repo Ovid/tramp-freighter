@@ -144,7 +144,7 @@ describe('NPC System Reachability', () => {
   const reachableFromSol = computeReachableFromSol();
 
   it('should place all NPCs in systems marked reachable (r: 1)', () => {
-    // Hidden NPCs at special endgame locations (e.g., post-credits) are exempt
+    // Hidden NPCs are exempt: Yumi is at Delta Pavonis, which no lane reaches
     const problems = ALL_NPCS.filter((npc) => {
       if (npc.hidden) return false;
       const star = starById.get(npc.system);
@@ -183,7 +183,7 @@ describe('NPC System Reachability', () => {
   });
 
   it('should have NPC id star-name suffix matching their assigned system', () => {
-    // Ids read "surname_starname", such as "chen_barnards"
+    // Ids read "name_star", with the star sometimes cut short: "chen_barnards"
     function normalize(str) {
       return str.toLowerCase().replace(/[^a-z0-9]/g, '');
     }

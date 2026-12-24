@@ -84,6 +84,7 @@ export const THREAT_LEVEL_CONFIG = {
   CARGO_VALUE_DANGEROUS:
     DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD,
   CARGO_VALUE_STRONG: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
+  // A hold worth less draws a Weak crew, unless the hull is below HULL_CRITICAL
   CARGO_VALUE_WEAK: 4000,
   HULL_CRITICAL: 30,
 };
@@ -126,7 +127,7 @@ export const COMBAT_CONFIG = {
 
   RETURN_FIRE: {
     BASE_CHANCE: 0.45,
-    SUCCESS_HULL_DAMAGE: 10,
+    SUCCESS_HULL_DAMAGE: 10, // To the player's own ship
     SUCCESS_OUTLAW_REP: 5,
     FAILURE_HULL_DAMAGE: 30,
     FAILURE_CREDITS_LOSS: 5000,
@@ -140,7 +141,7 @@ export const COMBAT_CONFIG = {
 
   DISTRESS_CALL: {
     BASE_CHANCE: 0.3,
-    SUCCESS_REP_GAIN: 5,
+    SUCCESS_REP_GAIN: 5, // Authority standing
     FAILURE_HULL_DAMAGE: 25,
   },
 
@@ -148,7 +149,8 @@ export const COMBAT_CONFIG = {
   // and time
   ENGINE_PENALTY_THRESHOLD: 50,
   ENGINE_PENALTY_VALUE: -0.1, // Added to the chance of outrunning pirates or customs
-  // Modifiers smaller than this are applied but not listed in the odds breakdown
+  // A karma modifier no larger than this is applied but not listed in the odds
+  // breakdown
   MIN_DISPLAYED_MODIFIER: 0.001,
 };
 
@@ -212,6 +214,9 @@ export const INSPECTION_CONFIG = {
   },
 };
 
+// Each jump makes one roll and checks it against the failures in this order,
+// skipping a system at or above its CONDITION_THRESHOLD. One that isn't skipped
+// therefore hides any later failure with an equal or lower CHANCE.
 export const FAILURE_CONFIG = {
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // A hull breach or a failed Return Fire empties the hold
@@ -226,6 +231,7 @@ export const FAILURE_CONFIG = {
   ENGINE_FAILURE: {
     CONDITION_THRESHOLD: 30,
     CHANCE: 0.15,
+    // An ENGINE_COST is condition lost, whether or not the attempt works
     EMERGENCY_RESTART: {
       CHANCE: 0.5,
       ENGINE_COST: 10,
@@ -289,8 +295,7 @@ export const KARMA_CONFIG = {
   // 0 to 1
   LUCKY_SHIP_KARMA_SCALE: 0.001,
 
-  // Added per point of karma to the odds of combat, negotiation, and other
-  // chance-based outcomes
+  // Added per point of karma to the odds of combat and negotiation choices
   SUCCESS_RATE_SCALE: 0.0005,
 
   // For dialogue conditions (faction-karma-conditions.js)

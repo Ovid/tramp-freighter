@@ -35,7 +35,7 @@ import styles from './DistressCallPanel.module.css';
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').DistressCall} props.distressCall
- * @param {(choice: string) => void} props.onChoice
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'ignore'
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
   const t = useT();

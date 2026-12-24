@@ -16,7 +16,8 @@ import {
  * click, since OrbitControls still fires `click` after a drag.
  *
  * @param {{x: number, y: number, pointerType?: string}|null|undefined} down -
- *   From pointerdown, whose `pointerType` counts: Safari's click has none
+ *   From pointerdown, whose `pointerType` counts: Safari's click has none.
+ *   Without it, nothing is a drag
  * @param {{x: number, y: number}} up
  * @returns {boolean}
  */

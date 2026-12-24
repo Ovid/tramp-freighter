@@ -15,8 +15,8 @@ import { JumpEffects } from './jump-effects.js';
 /** @internal */
 export class AnimationTimingCalculator {
   /**
-   * Returns the travel time in seconds. It grows linearly with distance, up to
-   * MAX_DISTANCE.
+   * Returns the travel time in seconds. It grows linearly with distance from
+   * MIN_DISTANCE to MAX_DISTANCE, and is flat outside them.
    *
    * @param {number} distanceLY
    * @returns {number}
@@ -475,7 +475,7 @@ export class JumpAnimationSystem {
    * @param {number} originSystemId
    * @param {number} destinationSystemId
    * @param {(() => void)|null} onTravelNearEnd - Called once, when the ship
-   *   reaches the encounter reveal threshold
+   *   reaches the encounter reveal threshold; never, if the animation fails first
    * @returns {Promise<void>}
    */
   async playJumpAnimation(
@@ -557,7 +557,10 @@ export class JumpAnimationSystem {
     }
   }
 
-  /** Frees the GPU memory the jump's effects hold. */
+  /**
+   * Frees the GPU memory the jump's effects hold. Doesn't stop a jump that is
+   * playing.
+   */
   dispose() {
     this.effects.dispose();
   }

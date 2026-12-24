@@ -47,7 +47,8 @@ import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
 
 import styles from './CombatPanel.module.css';
 
-// Effects that change how a fight goes; the rest belong to Ship Status
+// Effects that change a fight's odds or damage; Dump Cargo's card already
+// counts dumpCargoFuel in its fuel cost
 const COMBAT_EFFECT_KEYS = [
   'evasiveChance',
   'distressChance',
@@ -58,7 +59,7 @@ const COMBAT_EFFECT_KEYS = [
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.combat
- * @param {(choice: string) => void} props.onChoice
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {

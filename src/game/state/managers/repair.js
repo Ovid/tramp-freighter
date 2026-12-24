@@ -39,6 +39,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} advanceTime
+ *   Takes the new day, not the days to add
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *   The patch moves time outside the outcome path, so it drops for delay itself
  * @property {function(): void} markDirty
@@ -314,9 +315,9 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Lifts a critical system to EMERGENCY_PATCH_TARGET at a cost in days, or
-   * changes nothing and says why not. Refused to a player who can afford a
-   * standard repair.
+   * Lifts a critical system to EMERGENCY_PATCH_TARGET at a cost in days and
+   * passenger satisfaction, or changes nothing and says why not. Refused to a
+   * player who can afford a standard repair.
    *
    * @param {ShipSystem} systemType
    * @returns {{ success: boolean, reason: string | null }}

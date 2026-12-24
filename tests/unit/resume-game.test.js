@@ -3,7 +3,6 @@ import { createRealGame } from '../test-utils.js';
 
 const YUMI = 'yumi_delta_pavonis';
 
-// The boot-time load can't do this work: nothing can show a toast yet.
 describe('resumeGame', () => {
   afterEach(() => {
     vi.restoreAllMocks();

@@ -257,7 +257,9 @@ describe('Mission Generator', () => {
     });
 
     it('should use legal quantity range for legal cargo', () => {
-      const rng = () => 0.01; // low rng forces legal + low quantity
+      // XXX: 0.01 is under the safe zone's illegal chance, so the cargo is illegal
+      // and nothing below runs
+      const rng = () => 0.01;
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -276,7 +278,9 @@ describe('Mission Generator', () => {
     });
 
     it('should use illegal quantity range for illegal cargo', () => {
-      const rng = () => 0.99; // high rng forces illegal
+      // XXX: 0.99 is over the dangerous zone's illegal chance, so the cargo is
+      // legal and nothing below runs
+      const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -634,7 +638,7 @@ describe('Mission Generator', () => {
       expect(mission.missionCargo.quantity).toBeLessThanOrEqual(
         MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MAX
       );
-      // The card is the player's only warning before customs finds it
+      // The card is the player's only warning before taking the job
       expect(missionText(mission).description).toMatch(/illegal/i);
       expect(missionText(mission).description).toMatch(/customs/i);
     });
@@ -1324,7 +1328,7 @@ describe('Mission Generator', () => {
   // Cargo runs and passenger jobs share one saturation rule
   it('cuts a cargo run reward on a recently run route', () => {
     const from = 0;
-    const rng = () => 0.0001; // first reachable system, legal cargo
+    const rng = () => 0.0001; // first reachable system, illegal cargo
     const fresh = generateCargoRun(
       from,
       TEST_STAR_DATA,

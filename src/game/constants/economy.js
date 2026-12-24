@@ -118,7 +118,7 @@ export const ECONOMY_CONFIG = {
 
   TEMPORAL_WAVE_PERIOD: 30, // Days
   TEMPORAL_AMPLITUDE: 0.15, // Share of the price, up or down
-  TEMPORAL_PHASE_OFFSET: 0.15, // Radians per system id, so systems drift apart
+  TEMPORAL_PHASE_OFFSET: 0.15, // Radians per system id, so systems peak on different days
 
   TECH_LEVEL_MIDPOINT: 5.0, // Where the tech modifier is 1
   TECH_MODIFIER_INTENSITY: 0.16,

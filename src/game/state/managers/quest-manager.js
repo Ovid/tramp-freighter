@@ -132,7 +132,11 @@ export class QuestManager extends BaseManager {
     );
   }
 
-  /** @param {QuestDefinition} questDef */
+  /**
+   * Makes the quest known, and creates its record if the game has none.
+   *
+   * @param {QuestDefinition} questDef
+   */
   registerQuest(questDef) {
     this.questDefinitions[questDef.id] = questDef;
     this.ensureQuestState(questDef.id);
@@ -180,7 +184,12 @@ export class QuestManager extends BaseManager {
     return quests[questId];
   }
 
-  /** @param {string} questId */
+  /**
+   * Moves the quest to its next stage, or changes nothing and says why not when
+   * canAdvanceQuest is false or the quest is unregistered.
+   *
+   * @param {string} questId
+   */
   advanceQuest(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
@@ -219,7 +228,14 @@ export class QuestManager extends BaseManager {
     return { success: true, stage: nextStage };
   }
 
-  /** @param {string} questId */
+  /**
+   * Pays the current stage's rewards, once, when its objectives are complete;
+   * otherwise changes nothing and says why not. A stage with no rewards must be
+   * claimed too before the quest can advance. Throws, paying nothing, if the
+   * rewards name an unknown NPC.
+   *
+   * @param {string} questId
+   */
   claimStageRewards(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
@@ -242,7 +258,6 @@ export class QuestManager extends BaseManager {
     }
 
     if (stageDef.rewards) {
-      // Throws on an unknown NPC before any reward is paid
       Object.keys(stageDef.rewards.rep ?? {}).forEach(getNPCData);
       this._applyRewards(stageDef.rewards);
     }
@@ -290,6 +305,8 @@ export class QuestManager extends BaseManager {
   }
 
   /**
+   * Does nothing for an unregistered quest.
+   *
    * @param {string} questId
    * @param {string} key - An objective counter or other QuestData key
    * @param {number} value
@@ -303,13 +320,20 @@ export class QuestManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /** @param {string} questId */
+  /**
+   * Returns 0 for an unregistered quest, as for one not started.
+   *
+   * @param {string} questId
+   */
   getQuestStage(questId) {
     const questState = this.getQuestState(questId);
     return questState ? questState.stage : 0;
   }
 
   /**
+   * Returns whether `stage` exists and its requirements are met, whatever stage
+   * the quest is at; canAdvanceQuest checks that too.
+   *
    * @param {string} questId
    * @param {number} stage
    */
@@ -381,7 +405,12 @@ export class QuestManager extends BaseManager {
     return unmet;
   }
 
-  /** @param {string} questId */
+  /**
+   * Returns whether the current stage's objectives are met, true when it has
+   * none, and false for an unregistered quest.
+   *
+   * @param {string} questId
+   */
   checkObjectivesComplete(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.getQuestState(questId);
@@ -577,6 +606,9 @@ export class QuestManager extends BaseManager {
   }
 
   /**
+   * Scans for exotic matter while the Tanaka quest is collecting it, once per
+   * station. Does nothing at a station nearer Sol than STAGE_2_EXOTIC_DISTANCE.
+   *
    * @param {number|undefined} systemId
    * @param {() => number} [rngFn] - Replaces the seeded roll in tests
    */

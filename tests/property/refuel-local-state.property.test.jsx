@@ -11,7 +11,7 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 27.1, 27.2
  */
 describe('Property 25: Refuel panel manages local state', () => {
-  // Suppress React act() warnings for property tests
+  // XXX: nothing here logs an error, so this mock can only hide a new one
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });

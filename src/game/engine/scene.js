@@ -287,6 +287,9 @@ const _tempZoomDirection = new THREE.Vector3();
 const _tempZoomPosition = new THREE.Vector3();
 
 /**
+ * Does nothing if the step would take the camera within the controls'
+ * minDistance.
+ *
  * @param {THREE.PerspectiveCamera} camera
  * @param {OrbitControls} controls
  */
@@ -295,6 +298,8 @@ export function zoomIn(camera, controls) {
 }
 
 /**
+ * Does nothing if the step would take the camera past the controls' maxDistance.
+ *
  * @param {THREE.PerspectiveCamera} camera
  * @param {OrbitControls} controls
  */

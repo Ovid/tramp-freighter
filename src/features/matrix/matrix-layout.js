@@ -71,7 +71,9 @@ export function layoutSphere(files) {
 }
 
 /**
- * How many links there are between each pair of regions, in either direction.
+ * Returns how many links there are between each pair of regions, both
+ * directions counted together. A pair with none is left out, and which of the
+ * two is `from` means nothing.
  *
  * @param {Array<Pick<CodeFile, 'path' | 'region' | 'uses'>>} files
  * @returns {Array<{from: string, to: string, count: number}>}

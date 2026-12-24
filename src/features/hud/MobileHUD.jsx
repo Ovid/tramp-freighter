@@ -47,10 +47,13 @@ function getWorstResources(fuel, condition) {
 }
 
 /**
+ * Collapses itself before it calls `onDock` or `onSystemInfo`.
+ *
  * @param {Object} props
  * @param {() => void} props.onDock
  * @param {() => void} props.onSystemInfo
- * @param {boolean} props.panelActive
+ * @param {boolean} props.panelActive - Turning true collapses the HUD, which
+ *   can't be opened until this is false, and doesn't reopen by itself
  */
 export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const t = useT();
@@ -60,7 +63,6 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const condition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
 
-  // The HUD stays collapsed when the panel closes
   const [prevPanelActive, setPrevPanelActive] = useState(panelActive);
   if (panelActive !== prevPanelActive) {
     setPrevPanelActive(panelActive);

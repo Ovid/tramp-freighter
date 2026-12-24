@@ -128,7 +128,8 @@ export function doMissions(game, accept, log) {
     );
     const best = rankJobs(game, open)[0];
     if (!best) return;
-    // A refused job stays open, so trying the next best would loop forever
+    // A refused job stays open and ranks first again, so carrying on would
+    // loop forever
     if (!done(log, `accept ${best.id}`, game.acceptMission(best.id))) return;
   }
 }
@@ -172,7 +173,8 @@ function noteBan(game, ctx) {
 
 /**
  * The nearest neighbour with a station whose board it doesn't know to be
- * closed, lowest id on a tie
+ * closed, lowest id on a tie; failing that, one whose board is closed, then any
+ * neighbour
  *
  * @param {Game} game
  * @param {import('../policy.js').Ctx} ctx

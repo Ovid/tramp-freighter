@@ -179,7 +179,6 @@ describe('NPCManager coverage', () => {
       expect(gsm.npcManager.takeTip('chen_barnards')).toBeNull();
     });
 
-    // An index, not the text: two tips may read alike in one language
     it('returns the index of the tip when available', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.WARM_MIN;

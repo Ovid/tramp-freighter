@@ -290,8 +290,8 @@ export class TradingManager extends BaseManager {
    * @param {number} stackIndex - Index in the ship's regular cargo
    * @param {number} quantity
    * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
-   *   On success, withheld is the part of totalRevenue taken for debt and
-   *   playerReceives is the rest
+   *   On success, withheld is Cole's cut of the profit, which does not reduce
+   *   the debt, and playerReceives is the rest of totalRevenue
    */
   sellGood(stackIndex, quantity) {
     const validation = this.validateSell(stackIndex, quantity);
@@ -430,7 +430,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Stores the price snapshot taken on arrival at the current system.
+   * Stores the price snapshot taken on arrival at the current system. Leaves
+   * scheduling the save to the caller.
    *
    * @param {Record<string, number>} prices - Price per commodity
    */
@@ -597,7 +598,8 @@ export class TradingManager extends BaseManager {
 
   /**
    * Reprices every known system for the current day, events, and market
-   * conditions, leaving lastVisit alone. A system only seen from orbit has no
+   * conditions, leaving lastVisit alone. Throws if the world state lacks
+   * activeEvents or marketConditions. A system only seen from orbit has no
    * prices and is skipped.
    */
   recalculatePricesForKnownSystems() {

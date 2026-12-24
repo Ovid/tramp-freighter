@@ -28,7 +28,8 @@ import styles from './MechanicalFailurePanel.module.css';
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure
- * @param {(choice: string) => void} props.onChoice
+ * @param {(choice: string) => void} props.onChoice - Gets 'acknowledge' for a
+ *   failure with no repair options, or 'lucky' for one the ship's luck undid
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   const t = useT();

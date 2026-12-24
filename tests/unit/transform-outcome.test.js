@@ -338,8 +338,6 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.days).toBe(2);
   });
 
-  // The outcome must repeat what the counter-proposal's Failure line
-  // promised, so it is worked out from the crew's tier
   it('states the escalation the counter-proposal promised', () => {
     const raw = {
       success: false,
@@ -446,9 +444,8 @@ describe('transformOutcomeForDisplay', () => {
   });
 });
 
-// The key names the result scene; it has to come from the raw outcome,
-// because the button the player clicked isn't always what the game resolved
-// and some results differ only in their costs.
+// The choice alone can't name the result scene: some buttons resolve as another
+// choice, and some results differ only in their costs.
 describe('transformOutcomeForDisplay outcomeKey', () => {
   const raw = (success, costs = {}) => ({
     success,

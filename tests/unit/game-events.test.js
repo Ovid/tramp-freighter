@@ -540,7 +540,8 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - break behavior (one event per type per update)', () => {
     it('only triggers one mining_strike even when multiple mining systems qualify', () => {
-      // On day 2 both systems roll under mining_strike's chance
+      // XXX: on day 2 both ids roll under mining_strike's chance, but system 30
+      // has no lanes, so it never qualifies. System 94 has lanes and rolls under.
       const starData = [
         { id: 15, type: 'M3V' },
         { id: 30, type: 'M4V' },

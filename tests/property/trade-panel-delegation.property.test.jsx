@@ -11,7 +11,7 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 26.1, 26.2, 26.3
  */
 describe('Property 24: Trade panel delegates to GameCoordinator', () => {
-  // Suppress React act() warnings for property tests
+  // XXX: nothing here logs an error, so this mock can only hide a new one
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });

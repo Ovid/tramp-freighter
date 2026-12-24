@@ -40,7 +40,7 @@ import styles from './NegotiationPanel.module.css';
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter
- * @param {(choice: string) => void} props.onChoice
+ * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   const t = useT();

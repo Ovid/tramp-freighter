@@ -15,7 +15,8 @@ const GameContext = createContext(
 
 /**
  * @param {Object} props
- * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game
+ * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game -
+ *   While it is missing, a loading message replaces `children`
  * @param {React.ReactNode} props.children
  */
 export function GameProvider({ game, children }) {

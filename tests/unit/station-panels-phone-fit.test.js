@@ -6,8 +6,8 @@ const rule = (file, selector) =>
     new RegExp(`\\.${selector}\\s*\\{[^}]*\\}`, 's')
   )?.[0];
 
-// At 375px each panel's content box is about 314px wide, and French labels are
-// longer than English ones, so a row that can't shrink runs off the right edge.
+// French labels are longer than English ones, so on a phone a row that can't
+// shrink runs off the panel's right edge.
 describe('station panels fit a 375px phone', () => {
   it('Info Broker: tabs, rows and the rumour button give way', () => {
     const css = 'src/features/info-broker/InfoBrokerPanel.module.css';

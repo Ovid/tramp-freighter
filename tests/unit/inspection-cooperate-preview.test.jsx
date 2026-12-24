@@ -198,8 +198,8 @@ describe('InspectionPanel cooperate option', () => {
     ).toBeInTheDocument();
   });
 
-  // The game announces a move with LOCATION_CHANGED, so a panel left open
-  // across a jump judges the cargo by the new system's rules
+  // The game announces a move with LOCATION_CHANGED, and the panel must judge the
+  // cargo by the new system's rules
   it('follows the current system when the location changes', () => {
     const game = createRealGame();
     game.state.player.currentSystem = 0;

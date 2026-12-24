@@ -189,7 +189,7 @@
     z-index: var(--z-tutorial-under-bar);
   }
 
-  /* Over the map's toolbar, and under what the toolbar opens */
+  /* Higher up than the map's toolbar, and layered under what it opens */
   .on-map:not(.at-station) {
     bottom: calc(62px + var(--safe-bottom, 0px));
     padding-bottom: 12px;

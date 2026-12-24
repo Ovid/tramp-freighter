@@ -55,8 +55,8 @@ export function MissionCompleteNotifier() {
     const ids = found.map((m) => m.id).join(',');
     setSeenMissions(missions);
     setCompletable(found);
-    // Only restart at the first mission when the set itself changed; our own
-    // completeMission call also fires MISSIONS_CHANGED
+    // MISSIONS_CHANGED can leave the set as it was, and a restart then would
+    // bring back a job whose claim was refused
     if (ids !== seenIds) {
       setSeenIds(ids);
       setCurrentIndex(0);
@@ -65,8 +65,8 @@ export function MissionCompleteNotifier() {
 
   const current = completable[currentIndex];
   const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
-  // Runs after the Modal's focus trap has focused Collect. An Enter
-  // repeating from Dock, or held on Collect, would pay a job unread.
+  // Runs after the Modal's focus trap has focused Collect, where a held Enter
+  // would pay the next job unread
   const currentId = current?.id;
   useEffect(() => {
     if (currentId !== undefined) titleRef.current?.focus();

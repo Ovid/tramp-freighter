@@ -9,6 +9,7 @@ import { useStarData } from '@hooks/useStarData';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
+/** Throws if the current system isn't in the star data. */
 export function LocationDisplay() {
   const t = useT();
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);

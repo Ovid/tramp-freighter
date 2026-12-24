@@ -161,7 +161,6 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 100 },
-        // No penalties property at all
       },
     ];
     state.ship.cargo = [];

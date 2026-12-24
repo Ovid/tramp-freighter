@@ -292,7 +292,7 @@ describe('MechanicalFailurePanel', () => {
       screen.getAllByText(new RegExp(`${juryRigCost}%`)).length
     ).toBeGreaterThan(0);
 
-    // The cost appears in several outcomes
+    // The option gives the cost in its cost row and in its outcome
     expect(
       screen.getAllByText(creditText(helpCost), { exact: false }).length
     ).toBeGreaterThan(0);

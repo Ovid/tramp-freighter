@@ -356,7 +356,7 @@ const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
  * Save fields a save may lack. findStructureProblem checks one that is
  * present, if it has a check; addStateDefaults fills one that is absent or
  * null (or, with no check, any falsy value). A field like these is one line
- * here, its type in game-state.d.ts and its new-game value, which
+ * here, its type in game-state.d.ts, and its new-game value, which
  * tests/unit/optional-save-fields.test.js requires.
  *
  * nullable: the check lets null through, and the loader fills it.
@@ -574,7 +574,7 @@ function isValidMissions(missions) {
         /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
       )
     ) &&
-    // The board, HUD and notices throw on a mission they cannot name, and the
+    // The board, HUD, and notices throw on a mission they cannot name, and the
     // board on a passenger line it cannot quote
     ['active', 'board', 'pendingFailureNotices'].every((key) =>
       isOptional(missions[key], (jobs) =>
@@ -682,10 +682,9 @@ function isValidPreferences(preferences) {
   );
 }
 
-// The dock offer reads these fields, and a throw there is swallowed by the
-// event handler, so a bad save would silently suppress every dock narrative.
-// Its reward names, text and cargo are checked as an active job's are, since
-// taking the favor makes it one.
+// The dock offer reads these fields, and a throw there costs the player that
+// dock's narrative every time the offer comes up. Its reward names, text, and
+// cargo are checked as an active job's are, since taking the favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (

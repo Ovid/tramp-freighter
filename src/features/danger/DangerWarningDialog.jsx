@@ -80,7 +80,7 @@ const FACTOR_LINES = [
  * @param {number} props.destinationSystemId
  * @param {string} props.destinationSystemName
  * @param {() => void} props.onProceed
- * @param {() => void} props.onCancel
+ * @param {() => void} props.onCancel - Also runs on Escape
  */
 export function DangerWarningDialog({
   destinationSystemId,

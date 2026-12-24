@@ -28,7 +28,7 @@ export function budget(game) {
 /**
  * The neighbour with the best known trade, net of the trip, per day. Without
  * one, the station not yet seen that is cheapest to reach; then the one
- * seen longest ago.
+ * seen longest ago; then, with no station next door, the lowest id.
  *
  * @param {Game} game
  * @param {Ctx} ctx
@@ -67,7 +67,8 @@ export function pickDestination(game, ctx) {
 /** @typedef {(game: Game, ctx: Ctx) => number} Pick */
 
 /**
- * Plans the next jump with `pick` and buys the best known cargo for it
+ * Plans the next jump with `pick`, for plannedDestination to return, and buys
+ * the best known cargo for it. Buys nothing when no cargo is known to profit.
  *
  * @param {Game} game
  * @param {Ctx} ctx
@@ -105,7 +106,8 @@ export function plannedDestination(game, ctx, pick) {
 }
 
 /**
- * Buys the next upgrade in POLICY.UPGRADES while it leaves `capital`
+ * Buys the missing upgrades in POLICY.UPGRADES, in order, stopping at the
+ * first that the game refuses or that would leave less than `capital`.
  *
  * @param {Game} game
  * @param {number} capital

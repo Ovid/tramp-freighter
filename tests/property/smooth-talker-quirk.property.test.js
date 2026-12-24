@@ -111,7 +111,7 @@ describe('Smooth Talker Quirk Properties', () => {
           game2.modifyRep(npcId, reputationGain, 'test');
           const repWithQuirk = game2.state.npcs[npcId].rep;
 
-          // Rounding or the cap can hide the bonus, so equal is allowed
+          // Rounding can hide the bonus, so equal is allowed
           return repWithQuirk >= repWithoutQuirk;
         }
       ),

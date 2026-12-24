@@ -298,7 +298,12 @@ export class DangerManager extends BaseManager {
     );
   }
 
-  /** @param {keyof import('@game/state/game-state').DangerFlags} flagName */
+  /**
+   * Adds one to the count `flagName`, ignoring an unknown one, and checks
+   * achievements.
+   *
+   * @param {keyof import('@game/state/game-state').DangerFlags} flagName
+   */
   incrementDangerFlag(flagName) {
     const dangerFlags = this.capabilities.getOwnState().dangerFlags;
     if (dangerFlags && typeof dangerFlags[flagName] === 'number') {
@@ -469,7 +474,7 @@ export class DangerManager extends BaseManager {
       case 'pirate':
         return this._routePirate(open, data, choice);
       default:
-        // Payloads from tests and the dev panel are not type-checked
+        // tsc rules this out in the game, but tests are not type-checked
         throw new Error(
           `Unknown encounter type: ${/** @type {{type: unknown}} */ (data).type}`
         );

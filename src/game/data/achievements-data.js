@@ -17,7 +17,8 @@ export const ACHIEVEMENT_CATEGORIES = [
 ];
 
 // Names and descriptions are catalog messages keyed by id:
-// achievement.<id>.name and achievement.<id>.description (given the target)
+// achievement.<id>.name and achievement.<id>.description (given the target).
+// A statPath that AchievementsManager.resolveStatPath doesn't handle reads as 0.
 export const ACHIEVEMENTS = [
   {
     id: 'exploration_1',

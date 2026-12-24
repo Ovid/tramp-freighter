@@ -65,7 +65,7 @@ describe('Intelligence Reliability', () => {
     const totalPrices =
       purchasedPrices.length * Object.keys(purchasedPrices[0]).length;
     const manipulationRate = manipulatedCount / totalPrices;
-    const expectedRate = 0.1; // INTELLIGENCE_RELIABILITY.MANIPULATION_CHANCE
+    const expectedRate = 0.1; // INTELLIGENCE_CONFIG.RELIABILITY.MANIPULATION_CHANCE
     const varianceTolerance = 0.5; // Wide, as the sample is small
 
     expect(manipulationRate).toBeGreaterThan(
@@ -213,7 +213,7 @@ describe('Intelligence Reliability', () => {
       starData2
     ).prices;
 
-    // The actual prices differ too, since the stars' spectral types do
+    // The actual prices differ too, since a system's id shifts its price cycle
     expect(prices1).not.toEqual(prices2);
   });
 

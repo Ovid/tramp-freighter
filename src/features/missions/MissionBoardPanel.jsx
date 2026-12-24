@@ -59,6 +59,8 @@ function requirePassengerJob(mission) {
 }
 
 /**
+ * Opening it refreshes the station's job board in the game.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  */

@@ -37,7 +37,7 @@ describe('Mission Abandonment', () => {
     expect(manager.getKarma()).toBe(-1);
   });
 
-  // The confirm dialog promises "any penalties", faction ones included
+  // The confirm dialog lists the faction penalty
   it('applies faction failure penalties', () => {
     acceptJob(manager, {
       ...testMission,

@@ -51,7 +51,7 @@ describe('MissionCompleteNotifier passenger display', () => {
     expect(screen.getByText(/Mr\. Lisle disembarks/)).toBeDefined();
   });
 
-  // A thumbnail: the full portrait squeezed the small modal's text column
+  // A thumbnail: the full portrait would squeeze the small modal's text column
   it("shows the passenger's portrait thumbnail as they disembark", () => {
     render(<MissionCompleteNotifier />);
     expect(

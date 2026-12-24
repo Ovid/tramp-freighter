@@ -458,7 +458,8 @@ describe('NegotiationManager', () => {
 
       const result = gsm.negotiationManager.resolveCannotPayPirates();
 
-      // The roll isn't seeded here, so either outcome is valid
+      // XXX: the roll is seeded by day and system, so every run takes the same one
+      // of these branches
       expect(result.success).toBe(false);
       expect(result.rewards).toEqual({});
 

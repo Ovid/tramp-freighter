@@ -6,6 +6,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
+ * Calls `onClose` on Escape, and on a mousedown outside `ref` that isn't on
+ * another panel, the HUD, the camera controls, a dialog, or a notice. Escape
+ * does nothing while a modal dialog is open; with several panels open, it
+ * closes only the one holding focus.
+ *
  * @param {{current: HTMLElement | null}} ref - The panel that clicks must land outside
  * @param {() => void} onClose
  * @param {boolean} [enabled]
@@ -36,9 +41,9 @@ export function useClickOutside(ref, onClose, enabled = true) {
       if (target.closest('[data-tutorial]')) return;
       // Dismissing a toast shouldn't close the panel it floats over
       if (target.closest('[data-notifications]')) return;
-      // Closing on mousedown would unmount an aria-modal dialog that has no
-      // overlay or [data-panel] ancestor (encounter panels, dev panel preview),
-      // swallowing its button's click
+      // The dev panel's preview is portaled outside it with no overlay or
+      // [data-panel], so closing the panel on mousedown would unmount the
+      // preview before its button's click
       if (target.closest('[aria-modal="true"]')) return;
 
       onCloseRef.current();
@@ -51,7 +56,6 @@ export function useClickOutside(ref, onClose, enabled = true) {
         if (document.querySelector('[data-modal-overlay]')) return;
         // Dialogs without an overlay (encounter panels) also own Escape
         if (document.querySelector('[aria-modal="true"]')) return;
-        // With several panels open, Escape closes only the one holding focus
         if (ref.current?.contains(document.activeElement)) {
           onCloseRef.current();
           return;

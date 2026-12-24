@@ -15,7 +15,8 @@ import { t } from '@i18n/index.js';
 /**
  * Returns the per-unit margin of selling a cargo stack at `currentPrice`.
  * A missing buyPrice counts as 0, as in cargoValue, and a zero buyPrice
- * (salvage) gives a null percentage.
+ * (salvage) gives a null percentage. With no price, the profit is zero and
+ * neutral, not a loss.
  *
  * @param {import('@game/state/game-state').CargoStack} stack
  * @param {number|undefined} currentPrice

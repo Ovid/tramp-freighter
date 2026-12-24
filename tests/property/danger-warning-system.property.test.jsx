@@ -486,8 +486,8 @@ describe('Danger Warning System Properties', () => {
       );
     });
 
-    // Load refuses null factions and fills missing ones, so an empty record
-    // is the only sparse shape the dialog can meet
+    // Loading refuses null factions and fills missing ones, so no real game
+    // reaches the dialog with an empty record
     it('should handle empty faction data gracefully', () => {
       fc.assert(
         fc.property(

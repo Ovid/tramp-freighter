@@ -45,7 +45,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       let baseText;
-      // Carrying Yuki's letter means they have already met, as does an
+      // Delivering Yuki's letter means they have already met, as does an
       // earlier conversation that changed Vasquez's opinion
       const deliveredLetter = Boolean(
         context?.getQuestState?.('tanaka')?.data?.messageDelivered

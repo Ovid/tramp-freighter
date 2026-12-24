@@ -48,8 +48,8 @@ function makeGameState({
   };
 }
 
-// One state per branch of determineThreatLevel, so every level the game can
-// produce is checked.
+// One state per level determineThreatLevel can return. A damaged hull also
+// gives a strong crew, so it adds no level.
 const THREAT_STATES = [
   makeGameState({ cargoValue: THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS + 1 }),
   makeGameState({ cargoValue: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG + 1 }),

@@ -12,8 +12,10 @@ import { createPriceMemory, steadyPrices } from './price-memory.js';
 /**
  * @typedef {object} Bot
  * @property {string} name
- * @property {(game: Game, ctx: Ctx) => void} stationBusiness
- * @property {(game: Game, ctx: Ctx) => number} chooseDestination
+ * @property {(game: Game, ctx: Ctx) => void} stationBusiness - Called only
+ *   while docked
+ * @property {(game: Game, ctx: Ctx) => number} chooseDestination - A system id;
+ *   if the ship can't jump there, the harness takes the cheapest jump instead
  */
 /** @typedef {60|150|300} SampleDay */
 /**
@@ -23,8 +25,9 @@ import { createPriceMemory, steadyPrices } from './price-memory.js';
  * @property {number|null} payoffDay - First day the debt was 0
  * @property {number|null} victoryDay - First day of debt 0 and the victory credits
  * @property {number} startNetWorth - Before the first day's business
- * @property {Record<SampleDay, number|null>} netWorth - At the first dock on or after each day
- * @property {Record<SampleDay, number|null>} debt
+ * @property {Record<SampleDay, number|null>} netWorth - At the first dock on or
+ *   after each day; null if the career ended before one
+ * @property {Record<SampleDay, number|null>} debt - Sampled with netWorth
  * @property {{ day: number, reason: 'stranded'|'idle' }|null} stall
  * @property {number} coleDraws
  * @property {number} lastDay
@@ -48,6 +51,9 @@ function cheapestJump(game) {
 }
 
 /**
+ * Plays until victory, a stall, or the first arrival on or after `maxDays`.
+ * Throws if the game refuses a jump its preview allowed.
+ *
  * @param {{ seed: string, bot: Bot, maxDays?: number }} options
  * @returns {Promise<CareerResult>}
  */

@@ -67,7 +67,8 @@ export class ErrorBoundary extends React.Component {
   /**
    * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void}} props
    *   onClose: offered in place of Reload, for an overlay the player can
-   *   close and keep playing without
+   *   close and keep playing without. It must unmount the boundary, which never
+   *   clears its own error.
    */
   constructor(props) {
     super(props);

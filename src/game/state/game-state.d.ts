@@ -1,5 +1,6 @@
 /**
- * @fileoverview The shape of the saved game state.
+ * @fileoverview The shared types: the saved game state (GameState), and shapes
+ * the managers and the UI pass around, which are not all saved.
  *
  * JS files import these with `import('@game/state/game-state').GameState`.
  * Saves from older versions reach this shape only after applyMigrations and
@@ -21,6 +22,7 @@ export type GoodId =
 export interface CargoStack {
   good: GoodId;
   qty: number;
+  /** Per unit; 0 for cargo that was not bought */
   buyPrice: number;
   // Mission cargo is loaded without a purchase record. A reload fills these
   // in, so only a hold from this session can lack them.
@@ -34,13 +36,18 @@ export interface CargoStack {
 
 export interface Finance {
   heat: number;
+  /** Follows heat, but play reads DebtManager.getLienRate instead */
   lienRate: number;
+  /** Follows heat, but play reads DebtManager.getInterestRate instead */
   interestRate: number;
   lastInterestDay: number;
+  /** The day it falls due */
   nextCheckpoint: number;
   totalBorrowed: number;
   totalRepaid: number;
+  /** totalRepaid as it stood at the last checkpoint */
   lastCheckpointRepaid: number;
+  /** Since interest was last charged; stops heat from cooling that period */
   borrowedThisPeriod: boolean;
   lastBorrowDay: number | null;
   debtClearedBonusGiven: boolean;
@@ -76,9 +83,11 @@ export interface PlayerState {
   debt: number;
   currentSystem: number;
   daysElapsed: number;
+  /** Jumped in and not docked since, so the next dock charges the fee */
   pendingArrival: boolean;
   /** At a station, where its business can be done; a jump leaves it */
   docked: boolean;
+  /** Negative for a bad name; KARMA_CONFIG holds the bounds */
   karma: number;
   factions: Factions;
   /** The validator accepts saves without it; addStateDefaults fills it in at load */
@@ -89,10 +98,13 @@ export interface ShipState {
   name: string;
   quirks: string[];
   upgrades: string[];
+  /** Units, up to fuelCapacity; the conditions below are percentages */
   fuel: number;
   hull: number;
   engine: number;
   lifeSupport: number;
+  // The three capacities are derived from upgrades (computeShipCapabilities), and
+  // a load recalculates them
   fuelCapacity: number;
   cargoCapacity: number;
   cargo: CargoStack[];
@@ -101,9 +113,11 @@ export interface ShipState {
 }
 
 export interface PriceKnowledgeEntry {
+  /** Days since the visit, not the day of it */
   lastVisit: number;
   /** Null for a system only seen from orbit */
   prices: Record<string, number> | null;
+  /** An INTELLIGENCE_CONFIG.SOURCES value */
   source: string;
 }
 
@@ -112,6 +126,7 @@ export interface EconomicEvent {
   type: string;
   systemId: number;
   startDay: number;
+  /** The last day it runs */
   endDay: number;
   modifiers: Record<string, number>;
 }
@@ -128,6 +143,7 @@ export interface DangerFlags {
 
 export interface NarrativeEventsState {
   fired: string[];
+  /** Event id -> first day it can fire again */
   cooldowns: Record<string, number>;
   flags: Record<string, boolean>;
   dockedSystems: number[];
@@ -139,7 +155,9 @@ export interface WorldState {
   visitedSystems: number[];
   priceKnowledge: Record<number, PriceKnowledgeEntry>;
   activeEvents: EconomicEvent[];
+  /** System id -> good -> net units the player's trades left (getLocalModifier) */
   marketConditions: Record<number, Record<string, number>>;
+  /** Fixed on arrival until the ship leaves */
   currentSystemPrices: Record<string, number>;
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
@@ -148,10 +166,13 @@ export interface WorldState {
 
 export interface NPCState {
   rep: number;
+  /** The day of it */
   lastInteraction: number;
+  /** Set by dialogue nodes, and separate from NarrativeEventsState.flags */
   flags: string[];
   interactions: number;
   lastTipDay: number | null;
+  /** A loan or stored cargo: they share one cooldown */
   lastFavorDay: number | null;
   loanAmount: number | null;
   loanDay: number | null;
@@ -179,22 +200,26 @@ export interface NPCDefinition {
   /** Names the NPC's words in the catalog: npc.<id>.name, .role, .station, .tip.N */
   id: string;
   system: number;
+  /** Each from 0 to 1; play reads only trust */
   personality: {
     trust: number;
     greed: number;
     loyalty: number;
     morality: number;
   };
+  /** A guide for writing their lines; play reads none of it */
   speechStyle: { greeting: string; vocabulary: string; quirk: string };
   initialRep: number;
   /** How they address the captain, in the languages that mark it, until the captain is family */
   register: 'tu' | 'vous';
   /** How the captain addresses them, likewise, until the captain is family */
   captainRegister: 'tu' | 'vous';
+  /** The service whose price they lower, as getServiceDiscount takes it */
   discountService: string | null;
   questId?: string;
   /** Hidden NPCs appear once their reveal flag is set */
   hidden?: boolean;
+  /** A NarrativeEventsState flag */
   revealFlag?: string;
 }
 
@@ -219,22 +244,32 @@ export interface Mission {
   giverSystem?: number;
   /** Wormhole jumps from the giver system to the destination */
   hopCount?: number;
+  /** Set when the job is accepted */
   deadlineDay?: number;
+  /** 'cole' for his favors; absent on a board job */
   source?: string;
+  /** A COLE_FAVOR_MISSIONS id */
   templateId?: string;
+  /** Paid extra for good faction standing */
   priority?: boolean;
+  /** Only false stops the player abandoning it */
   abandonable?: boolean;
+  /** Paid less because its route was run lately */
   saturated?: boolean;
   coleRepReward?: number;
   /** A Cole favor the player cannot refuse; failing it adds heat */
   mandatory?: boolean;
   requirements: {
     destination: number;
+    /** Days allowed from acceptance */
     deadline?: number;
+    /** With quantity, only on an older save's cargo run */
     cargo?: string;
     quantity?: number;
+    /** Free units needed to accept; only a passenger goes on using them */
     cargoSpace?: number;
   };
+  /** Must name the same system as requirements.destination */
   destination?: { systemId: number };
   rewards: {
     credits?: number;
@@ -255,7 +290,9 @@ export interface Mission {
     /** A generated passenger's name; a Cole favor's comes from its template */
     name?: string;
     type: string;
+    /** 0 to 100 */
     satisfaction: number;
+    /** How much of a drop in speed, comfort, or safety they feel; 0 if absent */
     satisfactionWeights: Record<string, number>;
     /** A generated passenger's line on the board: an index into its type's lines */
     line?: number;
@@ -286,7 +323,7 @@ export interface MissionState {
   failed: string[];
   board: Mission[];
   boardLastRefresh: number;
-  /** from is missing for missions with no giver system, such as Cole favors */
+  /** from is missing when the job had no giverSystem */
   completionHistory: Array<{
     from: number | undefined;
     to: number;
@@ -295,7 +332,7 @@ export interface MissionState {
   pendingFailureNotices: Array<
     MissionTextFields & {
       id: string;
-      /** System whose board the failure banned; absent in older saves */
+      /** System whose board the failure banned, null for none; absent in older saves */
       bannedFrom?: number | null;
       /** Credits the missed deadline charged; absent in older saves */
       fee?: number;
@@ -308,11 +345,14 @@ export interface MissionState {
 }
 
 export interface Stats {
+  /** Before Cole's cut, from sales, jobs, and quests, but not encounters or events */
   creditsEarned: number;
   /** Cole's lien cut of trade and mission income; absent in older saves */
   creditsWithheld?: number;
   jumpsCompleted: number;
+  /** Units sold */
   cargoHauled: number;
+  /** Every rise in karma counts as one */
   charitableActs: number;
   rumorsPurchased?: number;
 }
@@ -324,20 +364,26 @@ export interface Stats {
 export interface QuestData {
   /** Highest stage whose rewards were paid */
   _rewardsClaimedStage?: number;
+  /** Counted only during a stage with this objective */
   jumpsCompleted?: number;
   exoticMaterials?: number;
   messageDelivered?: number;
   lastSupplyDay?: number;
+  /** Failed scans since the last success; each raises the next chance */
   exoticMisses?: number;
+  /** Stations whose scan succeeded */
   exoticStations?: number[];
+  /** Stations whose scan failed, which is final */
   exoticFailedStations?: number[];
   [counter: string]: number | number[] | undefined;
 }
 
 export interface QuestState {
+  /** 0 until the quest starts */
   stage: number;
   data: QuestData;
   startedDay: number | null;
+  /** Only older saves set it, and it closes the quest */
   completedDay: number | null;
 }
 
@@ -384,16 +430,17 @@ export interface GameState {
 
 export interface StarSystem {
   id: number;
+  // Map units, with Sol at the origin; LY_PER_UNIT converts them
   x: number;
   y: number;
   z: number;
   /** Spectral type */
   type: string;
-  /** Wormhole count */
+  /** How many WORMHOLE_DATA entries name it; kept in step by hand */
   wh: number;
   /** Station count */
   st: number;
-  /** 1 when reachable */
+  /** 1 when lanes join it to Sol, else 0, even for Delta Pavonis */
   r: number;
   /** For a companion star, the id of the star its system is drawn at */
   primary?: number;
@@ -455,6 +502,7 @@ export type TriggerCondition =
   | { type: 'flag_set' | 'flag_not_set'; flag: string }
   | { type: 'has_upgrade'; upgrade: string }
   | { type: 'npc_rep_above'; npcId: string; value: number }
+  // Holds at exactly this stage, not past it
   | { type: 'quest_stage'; questId: string; value: number };
 
 export interface NarrativeChoice {
@@ -467,6 +515,7 @@ export interface NarrativeChoice {
   next?: string | null;
   /** A generated chain's next step, carried inline instead of by id */
   nextEvent?: NarrativeStep;
+  /** NarrativeEventsState flags to set */
   flags?: string[] | null;
   effects?: EncounterOutcome | null;
   /** The catalog key for a label shown when the choice has no paid cost */
@@ -485,8 +534,9 @@ export interface NarrativeContent {
   params?: Record<string, string | number>;
   /** The speaking NPC's id, which picks their name and portrait */
   speaker?: string | null;
-  /** A 'category/key' portrait path, for events without an NPC speaker */
+  /** A 'category/key' portrait path, shown instead of the speaker's own */
   art?: string;
+  /** A note for writers; nothing shows it */
   mood?: string;
   choices: NarrativeChoice[];
 }
@@ -500,13 +550,17 @@ export interface NarrativeStep {
 
 interface EventDefinitionBase {
   id: string;
-  /** dock | jump | time | condition | chain */
+  /**
+   * dock | jump | time | condition | chain. A chain event never fires by itself:
+   * only another event's choice leads to it.
+   */
   type: string;
   once?: boolean;
   /** Days before the event can fire again */
   cooldown?: number;
   priority?: number;
   trigger: {
+    /** Any system when null or absent */
     system?: number | null;
     condition?: TriggerCondition | TriggerCondition[] | null;
     /**
@@ -559,6 +613,7 @@ export interface Rumor {
 export interface IntelligenceListing {
   systemId: number;
   cost: number;
+  /** Days since, as in PriceKnowledgeEntry; null for an unknown system */
   lastVisit: number | null;
   source: string | null;
   /** Shown only with the Advanced Sensor Array */
@@ -668,13 +723,16 @@ export interface OutcomeCosts {
   credits?: number;
   /** A fine's unpaid rest goes onto the debt; other costs' is waived */
   isFine?: boolean;
+  /** Empties the hold, job cargo included, but not the hidden one */
   cargoLoss?: boolean;
+  /** Percent of each stack in the hold */
   cargoPercent?: number;
   /** Lets cargoPercent take job cargo too; only choices the player makes set it */
   includeJobCargo?: boolean;
   hiddenCargoConfiscated?: boolean;
   restrictedGoodsConfiscated?: boolean;
   days?: number;
+  /** The passenger's mission id */
   kidnappedPassengerId?: string;
   passengerSatisfaction?: number;
 }
@@ -690,7 +748,9 @@ export interface SalvageReward {
 export interface OutcomeRewards {
   coleFavor?: 'accept' | 'decline';
   credits?: number;
+  /** Fuel is raised to this if lower; it must fit the tank */
   fuelMinimum?: number;
+  /** Negative for a loss, as in factionRep: OutcomeCosts has neither */
   karma?: number;
   factionRep?: Record<string, number>;
   cargo?: SalvageReward[];
@@ -748,7 +808,7 @@ export interface PirateEncounter {
   type: 'pirate';
   systemId: number;
   threatLevel: ThreatTier;
-  /** Cargo share the pirates demand */
+  /** Percent of cargo demanded; CARGO_DEMAND_PERCENT if absent */
   demandPercent?: number;
   /** Set when a damaged hull, not the hold, made the crew Strong */
   threatCause?: 'hull';
@@ -758,6 +818,7 @@ export interface InspectionEncounter {
   id: string;
   type: 'inspection';
   systemId: number;
+  /** 'routine' or 'thorough' */
   severity: string;
 }
 
@@ -837,7 +898,10 @@ export type TanakaRequirementKey =
 
 export interface QuestStage {
   stage: number;
-  /** All must hold before the quest giver offers the stage */
+  /**
+   * All must hold before the quest giver offers the stage. debt must match
+   * exactly; the others are minimums.
+   */
   requirements?: {
     npcRep?: [npcId: string, minRep: number];
     engineCondition?: number;
@@ -848,15 +912,20 @@ export interface QuestStage {
   /** Counter name in QuestData to the value that completes the stage */
   objectives?: Record<string, number>;
   rewards?: QuestRewards;
+  /** Where Tanaka's offer is; nothing reads it */
   dialogueNode?: string;
 }
 
 export interface QuestDefinition {
   id: string;
   npcId: string;
+  /** Unread: the tanaka_intro event sets what opens the quest */
   unlockConditions?: { systemsVisited: number; system: number };
   stages: QuestStage[];
-  /** Reaching this stage completes the quest */
+  /**
+   * One past the last stage. Unread, and the quest never reaches it: winning is
+   * GameState's meta.victory.
+   */
   victoryStage: number;
 }
 

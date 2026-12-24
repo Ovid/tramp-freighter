@@ -5,7 +5,7 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { isCompanion } from '../../src/game/utils/star-systems.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
-// jsdom has no WebGL, so the renderer is stubbed; everything else is real
+// jsdom has no WebGL, so the renderer and the camera controls are stubbed
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal();
   return {

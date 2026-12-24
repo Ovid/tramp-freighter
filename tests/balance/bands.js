@@ -18,6 +18,7 @@ export const BANDS = {
     rateGraceDays: 50,
   },
   courier: {
+    /** Either way from the starting debt, as a share of it */
     debtAt150Within: 0.15,
     minNoStallRate: 0.9,
     maxPaidBy150Rate: 0.1,

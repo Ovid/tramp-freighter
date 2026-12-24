@@ -397,7 +397,7 @@ describe('TradingManager coverage', () => {
         0: { ore: 0.5, grain: 100 },
       };
       gsm.tradingManager.applyMarketRecovery(1);
-      // Decays below the pruning threshold
+      // Below the pruning threshold even before decay
       expect(gsm.state.world.marketConditions[0].ore).toBeUndefined();
       expect(gsm.state.world.marketConditions[0].grain).toBeCloseTo(95, 0);
     });

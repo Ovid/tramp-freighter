@@ -23,8 +23,8 @@
  */
 export function tutorialMessages(where) {
   const messages = allMessages(where);
-  // Behind a phone's closed bar, say only how to get there: the rest shows on
-  // arrival, and all of it at once would fill the map. Where medicine is
+  // Behind a closed HUD bar, say only how to get there: the rest shows on
+  // arrival, and all of it at once would fill a phone's map. Where medicine is
   // allowed can't wait: opening the list of systems shrinks the box.
   return messages[0] === 'tutorial.openBar' ||
     messages[0] === 'tutorial.closePanel'

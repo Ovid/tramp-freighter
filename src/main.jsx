@@ -58,8 +58,8 @@ function renderErrorUI(error) {
 }
 
 async function initializeApp() {
-  // Both before rendering: React evaluates App with DEV_MODE set, and the
-  // first screen, the failure screen included, is in the player's language
+  // Both before rendering: App gets the dev flag once, as a prop, and the first
+  // screen, the failure screen included, is in the player's language
   const [isDevMode] = await Promise.all([initDevMode(), initLocale()]);
 
   let game;

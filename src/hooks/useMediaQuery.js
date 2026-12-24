@@ -15,8 +15,10 @@ function safeMatchMedia(query) {
 }
 
 /**
- * Live value of a CSS media query; follows changes mid-session.
- * @param {string} query
+ * Live value of a CSS media query; follows changes mid-session. False where
+ * the browser has no matchMedia.
+ * @param {string} query - Keep it the same between renders: a new query's value
+ *   is not read until it next changes
  */
 export function useMediaQuery(query) {
   const [matches, setMatches] = useState(

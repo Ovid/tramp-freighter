@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-// A ZIP export, a git-less machine or a "dubious ownership" refusal all make
+// A ZIP export, a git-less machine, or a "dubious ownership" refusal all make
 // git fail; the build must still load its config.
 vi.mock('node:child_process', () => ({
   execSync: () => {

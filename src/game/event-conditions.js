@@ -9,11 +9,13 @@ import { CONDITION_TYPES } from './constants/narrative.js';
 
 /**
  * Returns whether the condition holds: every one of an array, and always for
- * none. An unknown type never holds.
+ * none. An unknown type never holds. `debt_above` and `karma_above` exclude the
+ * value itself, but every other `_above` type includes it.
  *
  * @param {import('@game/state/game-state').TriggerCondition|import('@game/state/game-state').TriggerCondition[]|null|undefined} condition
  * @param {import('@game/state/game-state').GameState} gameState
- * @param {import('@game/state/game-state').EventContext} [context] - What the trigger knows, such as the system docked at
+ * @param {import('@game/state/game-state').EventContext} [context] - What the trigger knows, such as the system docked at.
+ *   Without a system, `first_visit` and `first_dock` hold, and `in_region` doesn't
  * @returns {boolean}
  */
 export function evaluateCondition(condition, gameState, context = {}) {

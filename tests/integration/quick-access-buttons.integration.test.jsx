@@ -200,8 +200,8 @@ describe('Quick Access Buttons Integration (React)', () => {
 
   describe('Button State Synchronization', () => {
     it('should update Dock button state when moving to system without station', async () => {
-      // Empty: React updates after an async jump are unreliable to test in jsdom,
-      // so quick-access-integration checks this on the buttons alone
+      // XXX: empty, so it can't fail; quick-access-integration checks this on the
+      // buttons alone
     });
 
     it('should keep Routes button enabled across all systems', async () => {
@@ -281,7 +281,8 @@ describe('Quick Access Buttons Integration (React)', () => {
         if (jumpBtn) {
           fireEvent.click(jumpBtn);
 
-          // No assertion: when the animation runs depends on timing
+          // XXX: never reached, since nothing sets window.StarmapBridge and so
+          // no system panel opens
           screen.getByText('Dock');
         }
       });
@@ -483,8 +484,8 @@ describe('Quick Access Buttons Integration (React)', () => {
     });
 
     it('should properly disable Dock button when no station available', async () => {
-      // Empty: React updates after an async jump are unreliable to test in jsdom,
-      // so quick-access-integration checks this on the buttons alone
+      // XXX: empty, so it can't fail; quick-access-integration checks this on the
+      // buttons alone
     });
 
     it('should keep Routes button enabled at all times', async () => {
@@ -550,8 +551,8 @@ describe('Quick Access Buttons Integration (React)', () => {
       const dockBtn = screen.getByText('Dock');
       expect(dockBtn).not.toBeDisabled();
 
-      // Covers the idle state only; animation-lock-disables-quick-access covers
-      // the locked one
+      // XXX: covers the idle state only; animation-lock-disables-quick-access
+      // covers the locked one
     });
 
     it('should keep Routes button enabled during animations', async () => {

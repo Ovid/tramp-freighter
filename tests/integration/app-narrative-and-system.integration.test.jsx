@@ -308,7 +308,6 @@ describe('Narrative Events and System Panel Integration', () => {
         ).toBeInTheDocument();
       });
 
-      // A narrative event is an overlay, not a mode change
       expect(document.querySelector('#game-hud')).toBeTruthy();
 
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();

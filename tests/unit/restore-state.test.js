@@ -44,7 +44,8 @@ describe('GameCoordinator.restoreState', () => {
     incoming.player.credits = previous.player.credits + 1234;
     const realEmit = manager.emit.bind(manager);
     let thrown = false;
-    // Fails partway through the re-emit, after credits has gone out
+    // Fails partway through emitting the incoming state, after credits has
+    // gone out
     vi.spyOn(manager, 'emit').mockImplementation((name, ...rest) => {
       if (name === 'fuelChanged' && !thrown) {
         thrown = true;

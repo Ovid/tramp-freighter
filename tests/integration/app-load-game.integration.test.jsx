@@ -105,7 +105,7 @@ describe('App Load Game Integration', () => {
 
     fireEvent.click(screen.getByText('Continue Game'));
 
-    // The dev admin button is a reliable sign of ORBIT mode
+    // The dev admin button is missing from the title screen
     await waitFor(() => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });

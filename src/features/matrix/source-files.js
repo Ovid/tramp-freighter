@@ -26,6 +26,8 @@ LOADERS.set('src/features/matrix/source-files.js', () =>
 export const hasSource = (path) => LOADERS.has(path);
 
 /**
+ * Rejects if the file has no source here, or it can't be downloaded.
+ *
  * @param {string} path
  * @returns {Promise<string>}
  */

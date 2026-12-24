@@ -38,7 +38,7 @@ export function getArtUrl(art) {
 
 // A tierless pirate gets the tier escalation already treats it as, so every
 // panel shows the same face
-/** @param {string|undefined} threatLevel */
+/** @param {string|undefined} threatLevel - Defaults to THREAT_ESCALATION_DEFAULT */
 export function getPiratePortraitUrl(threatLevel) {
   return getPortraitUrl('pirate', threatLevel || THREAT_ESCALATION_DEFAULT);
 }

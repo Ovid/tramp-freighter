@@ -32,7 +32,8 @@ describe('Service Panel Discounts Integration', () => {
     );
 
     if (refuelNPC) {
-      // Friendly tier
+      // XXX: never reached, since no NPC discounts fuel, so the test of a fuel
+      // discount returns before checking anything
       game.setNpcRep(refuelNPC.id, 35);
     }
   });

@@ -63,6 +63,9 @@ export function isTrustedByAuthorities(context) {
 }
 
 /**
+ * Returns whether the outlaws think well of the player: a bad name with them
+ * doesn't count.
+ *
  * @param {KarmaContext} context
  * @returns {boolean}
  */

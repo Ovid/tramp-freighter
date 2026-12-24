@@ -45,8 +45,8 @@ export function showNarrative(game, event) {
 }
 
 /**
- * Puts the player at `npcId`'s station and reveals the NPC if hidden, so the
- * game will let them serve the player.
+ * Puts the player in `npcId`'s system and reveals the NPC if hidden, so the
+ * game will let them serve a docked player. A ship in orbit stays in orbit.
  *
  * @param {GameCoordinator} game
  * @param {string} npcId
@@ -80,7 +80,8 @@ export function createRealGame({ seed } = {}) {
 /**
  * Leaves the game mid-jump: the jump is committed and its animation has not
  * finished. From a new game, the jump to system 1 lands at a station and
- * opens no encounter.
+ * opens no encounter. Throws if the jump is refused. The held animation stays
+ * installed, so a later jump waits as well.
  *
  * @param {GameCoordinator} game
  * @param {number} [targetSystemId]
@@ -120,7 +121,8 @@ export function setQuestStage(game, questId, stage) {
 
 /**
  * Capabilities for a standalone DebtManager wired to a real game's state, so
- * debt tests can construct a fresh manager over an existing game.
+ * debt tests can construct a fresh manager over an existing game. Its
+ * `markDirty` does nothing, and its `updateCredits` fires no event.
  *
  * @param {GameCoordinator} gsm
  */
@@ -171,8 +173,9 @@ export function acceptJob(game, mission) {
 const MAX_FAVOR_DAYS = 200;
 
 /**
- * A real Cole favor job from the given template. The template is a seeded
- * pick by day, so this steps the day until it lands.
+ * Returns a real Cole favor job from the given template. Throws if none comes
+ * up within MAX_FAVOR_DAYS. The template is a seeded pick by day, so this
+ * resets the game to day 0 and steps the day until it lands.
  */
 export function coleFavorMission(game, templateId) {
   for (let day = 0; day < MAX_FAVOR_DAYS; day++) {

@@ -190,8 +190,10 @@ export class NavigationSystem {
   }
 
   /**
-   * Returns whether the ship can make the jump, with its cost. The cost is 0
-   * when there is no lane or no such system.
+   * Returns whether the ship can make the jump, with its cost. The fuel cost,
+   * distance, and time are all 0 when there is no lane or no such system. `code`
+   * is 'no_connection', 'invalid_system', 'insufficient_fuel', or
+   * 'critical_damage'.
    *
    * @param {number} currentSystemId
    * @param {number} targetSystemId
@@ -306,13 +308,15 @@ export class NavigationSystem {
   }
 
   /**
-   * Returns the hops and total travel days along the shortest wormhole route,
-   * or null if there is none or both systems are the same. The days are summed
-   * jump by jump, as a route can be far longer than the straight line.
+   * Returns the hops and total travel days along the wormhole route with the
+   * fewest jumps, or null if there is none or both systems are the same. The
+   * days are summed jump by jump, as a route can be far longer than the straight
+   * line, and leave out engine wear.
    *
    * @param {number} fromSystemId
    * @param {number} toSystemId
    * @returns {{ hops: number, totalDays: number } | null}
+   * @throws {Error} If the route passes a system not in the star data
    */
   getRouteIndicator(fromSystemId, toSystemId) {
     if (fromSystemId === toSystemId) return null;

@@ -7,7 +7,7 @@ import { playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no French line may give them one.
- * French marks gender on adjectives, past participles, articles and forms of
+ * French marks gender on adjectives, past participles, articles, and forms of
  * address, so a careless "tu es prêt" or "mon pote" tells a female captain the
  * game assumed she is a man. Heuristic: it catches the common shapes, not
  * every possible one; a line that trips it but is fine goes in ALLOWED.

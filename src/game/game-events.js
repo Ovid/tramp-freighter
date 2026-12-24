@@ -30,7 +30,8 @@ export class EconomicEventsSystem {
   /**
    * Returns the events active today: those still running, plus any that start.
    * Each type starts at most one event a day, and a system holds only one event
-   * at a time.
+   * at a time. Changes no state, so the caller stores the result. Call it once a
+   * day: a second call can start more events.
    *
    * @param {{player: {daysElapsed: number}, world: {activeEvents: EconomicEvent[]}}|null|undefined} gameState
    * @param {StarSystem[]|null|undefined} starData

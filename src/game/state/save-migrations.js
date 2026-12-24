@@ -17,9 +17,9 @@ import EN from '@i18n/locales/en/index.js';
  * @typedef {import('@game/state/game-state').NPCState} NPCState
  */
 
-// Saves before 4.0.0 differ only by missing sections, which addStateDefaults
-// fills on every load, but validation refuses one saved as null, so the step
-// drops it
+// Saves before 4.0.0 lack sections and use older cargo field names, and
+// addStateDefaults fixes both on every load, but validation refuses a section
+// saved as null, so the step drops it
 /** @type {Array<['player' | 'ship' | 'world' | null, string]>} */
 const PRE_V4_EMPTY_SECTIONS = [
   ['player', 'factions'],
@@ -41,10 +41,9 @@ function migratePreV4(state) {
   return state;
 }
 
-// Each step stamps the literal version it produces: stamping
-// SAVE_FORMAT_VERSION would stop a later step keyed on that version from ever
-// running. A new save version needs a step here and the SAVE_FORMAT_VERSION
-// bump.
+// Each step stamps the literal version it produces: one that stamped
+// SAVE_FORMAT_VERSION would skip every step added after it. A new save version
+// needs a step here and the SAVE_FORMAT_VERSION bump.
 /** @type {Array<[string, function(VersionedSave, readonly {id: number}[]): VersionedSave]>} */
 const MIGRATIONS = [
   ['1.0.0', migratePreV4],
@@ -138,7 +137,7 @@ function migrateFromV4ToV4_1(state) {
         /** @type {import('@game/state/game-state').DeepPartial<NPCState>} */ (
           state.npcs[npcId]
         );
-      // Validation, which runs next, refuses the record by name
+      // Validation, which runs after the migrations, refuses the record by name
       if (typeof npcState !== 'object' || npcState === null) continue;
 
       if (npcState.lastTipDay === undefined) {
@@ -209,7 +208,7 @@ function scaleCreditFields(section, keys) {
   }
 }
 
-// A wrong type is skipped here; validation, which runs next, refuses it by name
+// A wrong type is skipped here, as validation refuses it after the migrations
 /**
  * @template T
  * @param {T[] | null | undefined} value - Typed as a list, but saved data
@@ -298,7 +297,7 @@ export function migrateFromV6ToV7(state, starData) {
     dropMissionText(/** @type {Record<string, unknown>} */ (job));
     if (job.missionCargo) renameFreight(job.missionCargo);
   }
-  // A 6.x notice kept only its text, not the good, passenger or template
+  // A 6.x notice kept only its text, not the good, passenger, or template
   // that would rebuild it; its fee and ban were already applied.
   if (missions?.pendingFailureNotices) missions.pendingFailureNotices = [];
 
@@ -341,8 +340,8 @@ function renameFreight(holder) {
 
 /** @param {Record<string, unknown>} job - A 6.x mission */
 function dropMissionText(job) {
-  // Only 6.x's later releases saved a favor's template, which its text is
-  // rebuilt from, but its id always begins with it
+  // A favor made before 6.0.0 can lack its template, which its text is rebuilt
+  // from, but its id always begins with it
   if (job.source === 'cole' && job.templateId === undefined) {
     const id = String(job.id);
     const template = COLE_FAVOR_MISSIONS.find((t) => id.startsWith(`${t.id}_`));

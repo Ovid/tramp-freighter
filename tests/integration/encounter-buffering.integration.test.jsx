@@ -306,8 +306,6 @@ describe('Encounter Buffering During Jump Animations', () => {
       ).toBeInTheDocument();
     });
 
-    // Completing the jump clears viewingSystemId and deselects the star,
-    // which closes the panel opened mid-jump
     await act(async () => finishAnimation());
 
     await waitFor(() => {

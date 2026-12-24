@@ -19,7 +19,7 @@ describe('Property 0: New Game Initialization', () => {
     expect(state.ship.cargo[0].good).toBe('grain');
     expect(state.ship.cargo[0].qty).toBe(20);
 
-    // Daily fluctuation varies the price, so only its sign and type are pinned
+    // The price follows the trading formula, so only its sign and type are pinned
     expect(state.ship.cargo[0].buyPrice).toBeGreaterThan(0);
     expect(state.ship.cargo[0].buyPrice).toBeTypeOf('number');
 

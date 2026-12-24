@@ -1,6 +1,6 @@
 /**
- * @fileoverview Credit arithmetic: rounding, the fee for abandoning a job, and
- * the part of a cost the player can't pay.
+ * @fileoverview Arithmetic on whole credits. Showing an amount to the player is
+ * string-utils.js.
  */
 
 import { ECONOMY_CONFIG } from '@game/constants/economy.js';

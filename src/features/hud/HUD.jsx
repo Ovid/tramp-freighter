@@ -19,7 +19,8 @@ import styles from './HUD.module.css';
  * @param {Object} props
  * @param {() => void} props.onDock
  * @param {() => void} props.onSystemInfo
- * @param {boolean} props.panelActive - True for an encounter too
+ * @param {boolean} props.panelActive - True for an encounter too. Only
+ *   MobileHUD reads it.
  * @param {boolean} [props.compact] - Use the phone's bar on a wider window too
  */
 export function HUD({ onDock, onSystemInfo, panelActive, compact = false }) {

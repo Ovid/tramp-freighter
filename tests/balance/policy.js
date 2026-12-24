@@ -25,7 +25,7 @@ export function done(log, what, result) {
 
 /** Every threshold the bots use, in one place */
 export const POLICY = {
-  /** Repair everything when any system falls below this percentage */
+  /** A system below this percentage is repaired; the others are left alone */
   REPAIR_BELOW: 60,
   /** Repairs stop here: wear costs the same per point whenever it is mended,
    * so mending to full only ties up trading money early */
@@ -45,7 +45,7 @@ export const POLICY = {
   /** Credits the courier keeps before paying Cole: with less, any setback
    * forces a draw, and each draw's heat raises the lien on all its pay */
   COURIER_RESERVE: 10000,
-  /** Credits the trader keeps for buying cargo before paying Cole or upgrading */
+  /** Credits the trading bots keep for cargo before paying Cole or upgrading */
   TRADING_CAPITAL: 10000,
   /** The mixed bot heads straight for a job with less spare time than this */
   DEADLINE_SLACK_DAYS: 3,
@@ -89,7 +89,9 @@ function choicesFor(open) {
 
 /**
  * Answers every open encounter and narrative until none is left: encounters
- * that move to another phase are answered again, narrative chains followed.
+ * that move to another phase are answered again, narrative chains followed
+ * by their first choice. Throws if the game refuses every choice, a narrative
+ * has none, or events are still open after POLICY.MAX_RESOLVE_STEPS.
  *
  * @param {Game} game
  * @param {Log} log
@@ -209,6 +211,7 @@ function mend(game) {
 /**
  * Refuels and repairs at a station so the ship can leave, drawing from Cole
  * only when it otherwise could not. Survival outranks any bot's reserve.
+ * In orbit it only checks whether the ship can leave.
  *
  * @param {Game} game
  * @param {Ctx} ctx
@@ -263,7 +266,8 @@ export function payCole(game, reserve, log) {
 }
 
 /**
- * Credits, plus cargo at this market's sale price, minus debt
+ * Credits, plus cargo at this market's sale price, minus debt. Job cargo and
+ * goods with no market here count as 0.
  *
  * @param {Game} game
  */

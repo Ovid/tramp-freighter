@@ -353,7 +353,7 @@ describe('Finance Boundary Tests', () => {
         state.player.credits = 5000;
         state.player.debt = 10000;
 
-        // Accepting 0 would give free reputation and heat relief
+        // Accepting 0 would set the first-payment flag with nothing paid
         const result = debtManager.makePayment(0);
 
         expect(result.success).toBe(false);

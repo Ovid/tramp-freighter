@@ -80,7 +80,7 @@
   width: 100%;
   max-height: calc(100vh - var(--mobile-hud-height, 48px));
   overflow-y: auto;
-  /* Full-screen on a phone: anything see-through shows the map's labels */
+  /* Opaque, or the map's labels would show through the text */
   background-color: var(--bg-panel);
   border-bottom: 1px solid var(--border-primary);
   padding: var(--section-padding);

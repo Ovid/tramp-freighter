@@ -31,7 +31,7 @@ describe('describeArrival', () => {
   });
 
   it('claims no discount that rounding swallowed', () => {
-    // Warm at a contested station: ceil(15 * 0.95) is still 15
+    // ceil(15 * 0.95) is still 15
     expect(
       describeArrival({
         ...base,

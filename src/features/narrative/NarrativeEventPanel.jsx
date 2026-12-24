@@ -23,7 +23,8 @@ import styles from './NarrativeEventPanel.module.css';
 
 /**
  * @param {Object} props
- * @param {import('@game/state/game-state').NarrativeStep} props.event
+ * @param {import('@game/state/game-state').NarrativeStep} props.event - Read
+ *   only on mount, so a new event needs a new key
  * @param {() => void} props.onClose - Called once a choice leads to no further step
  */
 export function NarrativeEventPanel({ event, onClose }) {
@@ -68,8 +69,6 @@ export function NarrativeEventPanel({ event, onClose }) {
   const paragraphs =
     content.textKeys?.map((key) => narrativeLine(key, content.params)) ??
     content.text;
-  // An NPC speaker is named by id, which also picks their portrait. Events
-  // without one name their art as 'category/key' instead.
   const art = content.art ?? (content.speaker && `npc/${content.speaker}`);
 
   // A click on the backdrop deliberately doesn't dismiss: the player must

@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 // Station sub-panels open on top of the station menu, so a translucent
-// --bg-panel would let that menu, including its x, show through.
+// --bg-panel would let that menu show through.
 describe('Panel background', () => {
   const css = readFileSync(resolve('css/variables.css'), 'utf-8');
 

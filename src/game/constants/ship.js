@@ -28,6 +28,7 @@ export const SHIP_CONFIG = {
     MIN: 0,
     MAX: 100,
   },
+  // Must match FAILURE_CONFIG's, since each warning tells of that failure
   CONDITION_WARNING_THRESHOLDS: {
     HULL: 50,
     ENGINE: 30,

@@ -5,7 +5,7 @@ import FR from '@i18n/locales/fr/index.js';
 
 /**
  * French typography in every French message: typographic apostrophes and
- * guillemets, a narrow no-break space before ; ! ?, a no-break space
+ * guillemets, a narrow no-break space before ; ! ?, and a no-break space
  * before : and inside guillemets. Checked on the message's literal text, so ICU
  * syntax such as {d, number, ::.0} is not mistaken for punctuation.
  */

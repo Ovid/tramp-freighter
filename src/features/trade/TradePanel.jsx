@@ -48,6 +48,9 @@ import styles from './TradePanel.module.css';
 const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
 
 /**
+ * Throws if the current system isn't in the star data. Opening it records the
+ * system's prices as seen today.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  */
@@ -86,7 +89,6 @@ export function TradePanel({ onClose }) {
     );
   }
 
-  // Passenger space counts against the hold
   const cargoUsed = game.getCargoUsed();
   const cargoRemaining = game.getCargoRemaining();
 
@@ -121,7 +123,6 @@ export function TradePanel({ onClose }) {
     )
   ) => setTradeFeedback(outcome.success ? successMessage : outcome);
 
-  // Locked prices, which prevent arbitrage within the system
   const currentSystemPrices = game.getCurrentSystemPrices();
 
   /**

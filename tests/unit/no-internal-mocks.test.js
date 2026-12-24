@@ -35,8 +35,9 @@ const withoutComments = (text) =>
   );
 
 /**
- * Every vi.mock / vi.doMock call: `target` is its path, `index` where it
- * starts. A literal that does not end the argument, as in 'a' + 'b', is no path
+ * Every vi.mock / vi.doMock call: `target` is its path, or null when that is
+ * not a plain literal, and `index` is where it starts. A literal that does not
+ * end the argument, as in 'a' + 'b', is no path.
  */
 export function mockCalls(text) {
   return [

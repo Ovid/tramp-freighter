@@ -68,8 +68,8 @@
   z-index: var(--z-hud);
 }
 
-/* The HUD and system panel leave no gap between them at these widths. The
-   smaller type fits the French label between the corner buttons and the
+/* The HUD and system panel leave too little room between them at these widths.
+   The smaller type fits the French label between the corner buttons and the
    region legend. */
 @media (min-width: 601px) and (max-width: 1000px) {
   .back-to-station {

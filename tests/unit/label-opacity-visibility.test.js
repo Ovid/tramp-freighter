@@ -17,8 +17,8 @@ describe('Label Opacity Visibility', () => {
   });
 
   it('should fade across the overview, so near and far labels differ', () => {
-    // If the whole fade band were nearer than the overview camera, every label
-    // would clamp to minOpacity, and front and back labels would blur together
+    // If the fade band ended nearer than the centre of the map, every label in
+    // the far half would clamp to minOpacity
     expect(VISUAL_CONFIG.initialCameraDistance).toBeGreaterThan(
       LABEL_CONFIG.nearDistance
     );

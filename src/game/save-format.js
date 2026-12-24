@@ -5,8 +5,9 @@
  */
 
 /**
- * Drives save migration and compatibility checks, so bump it only when the
- * save shape changes. The version players see comes from package.json plus the
+ * Drives save migration and compatibility checks, so bump it only when old saves
+ * must be transformed; a new field needs just a default in addStateDefaults. The
+ * version players see comes from package.json plus the
  * commit count (shared-config.js).
  *
  * Version history:
@@ -31,5 +32,4 @@ export const SAVE_KEY = 'trampFreighterSave';
 // SAVE_KEY doesn't destroy it. Only the latest refused save is kept.
 export const REJECTED_SAVE_KEY = 'trampFreighterSave.rejected';
 
-// Trailing: each markDirty restarts the wait
 export const MARK_DIRTY_DEBOUNCE_MS = 500;

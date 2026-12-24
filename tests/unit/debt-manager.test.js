@@ -328,7 +328,7 @@ describe('Cole Debt System', () => {
         const repAfter = gsm.getNPCState('cole_sol').rep;
         // Debt-cleared bonus should push Cole well past COLD (-10) into NEUTRAL or higher
         expect(repAfter).toBeGreaterThanOrEqual(-9);
-        // Should be a meaningful jump, not just the per-payment +1
+        // 500 credits earn no rep by themselves, so all of the rise is the bonus
         expect(repAfter - repBefore).toBeGreaterThan(5);
       });
     });

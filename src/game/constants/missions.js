@@ -5,8 +5,11 @@
 
 export const MISSION_CONFIG = {
   MAX_ACTIVE: 3,
+  // The most jobs on a board, which otherwise has one more than the system has
+  // wormholes
   BOARD_SIZE: 6,
   DEADLINE_BUFFER_DAYS: 3,
+  // Nothing reads this
   REWARD_MARKUP: 0.3,
   // Job pay is this share of the route's cost (fuel, docking, interest on
   // the starting debt while in transit), grossed up for Cole's lien. Tuned so
@@ -17,11 +20,13 @@ export const MISSION_CONFIG = {
   PASSENGER_MARKUP: 0.7,
   CARGO_RUN_LEGAL_QUANTITY: { MIN: 5, MAX: 15 },
   CARGO_RUN_ILLEGAL_QUANTITY: { MIN: 5, MAX: 10 },
+  // By the zone the job starts in
   CARGO_RUN_ZONE_ILLEGAL_CHANCE: {
     safe: 0.15,
     contested: 0.5,
     dangerous: 0.75,
   },
+  // By the destination's zone, for cargo jobs only
   DANGER_MULTIPLIERS: { safe: 1.0, contested: 1.05, dangerous: 1.3 },
   MAX_MISSION_HOPS: 3,
   MIN_BOARD_SIZE: 1,
@@ -32,14 +37,17 @@ export const MISSION_CONFIG = {
   // A failed job keeps the giving station's board closed this long. A jump
   // takes several days on average, so a shorter ban would rarely be met.
   BOARD_BAN_DAYS: 30,
-  // Share of a job's listed pay charged for abandoning it
+  // Share of a job's listed pay charged for abandoning it or missing its deadline
   ABANDON_FEE_RATE: 0.1,
+  // A fare adds, for each unit of space the passenger takes, the route's best
+  // trade margin (at least PASSENGER_MARGIN_FLOOR credits) times this
   PASSENGER_PREMIUM: 1.25,
   PASSENGER_MARGIN_FLOOR: 50,
   FEASIBILITY_WARNING_THRESHOLD: 0.7,
   PASSENGER_BOARD_CHANCE: 0.3,
   // Mission IDs end in a seeded number below this, so same-day missions differ
   ID_SUFFIX_RANGE: 10000,
+  // Trader standing counts for cargo jobs, civilian standing for passengers
   PRIORITY_MISSION: {
     TRADER_REP_THRESHOLD: 30,
     CIVILIAN_REP_THRESHOLD: 30,
@@ -71,6 +79,8 @@ export const PASSENGER_CONFIG = {
   // Chance per dock of a wealthy tip at 100% satisfaction, likewise scaled.
   WEALTHY_TIP_MAX_CHANCE: 0.5,
 
+  // Nothing reads urgency. lineCount is how many passenger.<type>.line.<n>
+  // messages each catalog holds.
   TYPES: {
     refugee: {
       urgency: 'high',
@@ -117,14 +127,16 @@ export const PASSENGER_CONFIG = {
     NEUTRAL: 1.0,
     DISSATISFIED: 0.7,
     VERY_DISSATISFIED: 0.5,
-    ON_TIME_BONUS: 0.1,
+    ON_TIME_BONUS: 0.1, // Added to the tier's multiplier
   },
 
+  // Points lost, scaled by the passenger's weight for speed (DELAY), safety
+  // (COMBAT), or comfort (LOW_LIFE_SUPPORT); a type with no such weight loses none
   SATISFACTION_IMPACTS: {
     DELAY: 20,
     COMBAT: 30,
     LOW_LIFE_SUPPORT: 10,
-    LIFE_SUPPORT_THRESHOLD: 50,
+    LIFE_SUPPORT_THRESHOLD: 50, // Percentage; LOW_LIFE_SUPPORT applies below it
   },
 
   FIRST_NAMES: [

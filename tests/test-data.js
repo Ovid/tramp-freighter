@@ -1,3 +1,5 @@
+// Real stars, except Distant Star: no wormhole reaches it, and its id belongs to
+// another star in STAR_DATA
 export const TEST_STAR_DATA = [
   { id: 0, x: 0, y: 0, z: 0, name: 'Sol', type: 'G2', wh: 8, st: 6, r: 1 },
   {
@@ -68,6 +70,7 @@ export const TEST_STAR_DATA = [
   },
 ];
 
+// The real map has no wormhole between 4 and 5
 export const TEST_WORMHOLE_DATA = [
   [0, 1],
   [0, 4],

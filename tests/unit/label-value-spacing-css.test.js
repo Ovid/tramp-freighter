@@ -17,7 +17,8 @@ describe('labels keep their distance from their values', () => {
     ).toMatch(/gap:\s*\S+;/);
   });
 
-  // As a shrinking flex item, "Authorities:" collapses under its "+3" badge.
+  // XXX: .change-item wraps, so the badge moves to its own line before the label
+  // would shrink, and this rule prevents nothing
   it('outcome change labels do not shrink', () => {
     expect(
       rule('src/features/danger/OutcomePanel.module.css', '.change-label')

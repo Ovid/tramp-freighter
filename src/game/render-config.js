@@ -69,7 +69,7 @@ export const STAR_VISUALS_FALLBACK = Object.freeze({
 });
 
 export const VISUAL_CONFIG = {
-  starSize: 40,
+  starSize: 40, // map units, glow included, for a star of Sol's radius
   // Star colours are multiplied by this, so the middle of the glow burns out as
   // in a photograph, near white on a hot star and paler on a cool one, and the
   // full colour shows in the halo
@@ -159,8 +159,8 @@ export const VISUAL_CONFIG = {
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size, not screen size
   fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-  // Text and its glow. White, because the material colour multiplies it: a
-  // cream text would shift every region tint
+  // White, because the material colour multiplies it: a cream text would shift
+  // every region tint
   color: '#ffffff',
   // Keeps a name readable over a bright star. Black, so region tints don't
   // colour it
@@ -170,7 +170,7 @@ export const LABEL_CONFIG = {
   untinted: 0xece5d3, // material colour of a label with no region tint
   maxOpacity: 1.0,
   minOpacity: 0.15,
-  // The fade band spans the overview (initialCameraDistance +/- the star sphere's
+  // The fade band covers most of the overview (initialCameraDistance +/- the star sphere's
   // radius), so front labels read bright and back labels recede
   nearDistance: 450,
   farDistance: 950,
@@ -185,7 +185,7 @@ export const LABEL_CONFIG = {
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
   anchorCenterX: 0.5, // sprite.center.x: centered over its star
   lineHeight: 1.4, // canvas text height as a multiple of font size
-  paddingX: 20, // canvas px around the text, so the glow isn't clipped
+  paddingX: 20, // canvas px around the text, so the outline isn't clipped
   paddingY: 10,
   glowBlur: 0,
 };
@@ -249,7 +249,7 @@ export const STARMAP_CONFIG = Object.freeze({
   MIN_PICK_RADIUS_PX: 12,
   MIN_PICK_RADIUS_TOUCH_PX: 22,
   LABEL_HEIGHT_PX: 28,
-  // Label sprites carry transparent padding and glow around the text; overlap
+  // Label sprites carry transparent padding around the text; overlap
   // there shouldn't hide a label, so the declutter box is inset this much
   LABEL_DECLUTTER_INSET_PX: 6,
   // A hidden label returns only once it is this far clear of shown ones;
@@ -277,7 +277,7 @@ export const ANIMATION_CONFIG = {
   MAX_DISTANCE: 20,
 
   SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // of star separation, from the midpoint
-  MIN_SIDE_VIEW_DISTANCE: 100, // prevents clipping
+  MIN_SIDE_VIEW_DISTANCE: 100, // keeps the camera back from a short lane
   // The most of the screen's width the lane may span. Only a screen narrower
   // than it is tall reaches this, and the camera backs off to keep to it.
   SIDE_VIEW_MAX_LANE_WIDTH: 0.7,
@@ -311,10 +311,11 @@ export const JUMP_EFFECTS_CONFIG = {
   TRAIL_HALF_WIDTH: 1,
   TRAIL_COLOR: 0xffb454,
 
-  // Cool against the ship's amber, and unlike any lane colour
   LANE_AHEAD_LENGTH: 0.25,
   LANE_BEHIND_LENGTH: 0.6,
   LANE_LIGHT_HALF_WIDTH: 0.9,
+  // Cool against the ship's amber, and unlike the fuel colours of the lane
+  // under it
   LANE_LIGHT_COLOR: 0xa9d4ff,
 
   // Shorter than the shortest travel (ANIMATION_CONFIG.MIN_TRAVEL_DURATION)
@@ -346,7 +347,8 @@ export const JUMP_EFFECTS_CONFIG = {
 export const MATRIX_CONFIG = {
   radius: 280,
   goldenRoot: 5, // the golden ratio is (1 + sqrt(5)) / 2
-  // Stars of regions that aren't open shrink toward the centre by this much
+  // While a region is open, the other regions' stars shrink toward the centre
+  // to this share of the radius
   recededRadius: 0.45,
   // A file of this many lines is drawn as large as Sol is on the star map;
   // others by the square root, so area follows length
@@ -357,6 +359,8 @@ export const MATRIX_CONFIG = {
   // most files at one size, and size is how a star shows a file's length.
   minStarSizePx: 5,
   dimmed: 0.22, // brightness of a star that isn't part of the current level
+  // By region id from scripts/code-map-regions.js; a region missing here gets
+  // VISUAL_CONFIG.defaultStarColor
   /** @type {Record<string, number>} */
   regionColors: {
     encounters: 0xff6a4a,
@@ -395,7 +399,7 @@ export const MATRIX_CONFIG = {
     // don't pulse together
     stagger: 105,
   },
-  ringSizePx: 144, // wider than the glow of the largest star
+  ringSizePx: 144, // wide enough to clear the core of the largest star
   ringColor: 0xe9a23b,
   ringSeconds: 4,
   travelSeconds: 1.2, // from one level to the next
@@ -403,7 +407,7 @@ export const MATRIX_CONFIG = {
   turnDegPerSec: 2,
   minDistance: 120,
   maxDistance: 1600,
-  fitMargin: 1.2, // room kept around the sphere, as a multiple of its radius
+  fitMargin: 1.2, // the radius the view fits, as a multiple of the sphere's
   // More pixels than this cost frames and can't be seen
   maxPixelRatio: 2,
   rain: {

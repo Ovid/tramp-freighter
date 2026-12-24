@@ -51,8 +51,8 @@ describe('Jump error reporting safety net', () => {
     await waitFor(() => expect(onJumpComplete).toHaveBeenCalledTimes(1));
   });
 
-  // Completing would clear the running jump's in-progress flag and reveal
-  // its buffered encounter before its animation ends
+  // Completing would clear the running jump's destination ring and close a
+  // system panel opened mid-jump
   it('a jump refused because another is animating does not complete that jump', async () => {
     holdJump(game);
     // holdJump puts the ship at that system, so view one it can jump back to

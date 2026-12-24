@@ -15,6 +15,9 @@ import { createMatrixScene } from './matrix-scene.js';
 import styles from './MatrixSphere.module.css';
 
 /**
+ * Shows a message in place of the sphere, for good, if it can't start or stops
+ * drawing.
+ *
  * @param {object} props
  * @param {Pick<import('virtual:code-map').CodeMap, 'files' | 'regions'>} props.map
  * @param {import('./matrix-navigation.js').Place} props.place

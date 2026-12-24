@@ -32,7 +32,6 @@ export function pirateCargoValue(cargo, activeMissions) {
   const jobPay = activeMissions
     .filter((mission) => jobIds.has(mission.id))
     .reduce((sum, mission) => sum + (mission.rewards.credits ?? 0), 0);
-  // Job stacks have buyPrice 0, so cargoValue already counts them as nothing
   return cargoValue(cargo) + jobPay;
 }
 
@@ -91,7 +90,9 @@ export function determineThreatLevel(gameState) {
 
 /**
  * Returns a copy of a pirate encounter one threat tier stronger; Dangerous
- * stays Dangerous. The combat odds read nothing else from the encounter.
+ * stays Dangerous, and an encounter with no tier counts as
+ * THREAT_ESCALATION_DEFAULT. The combat odds read nothing else from the
+ * encounter.
  *
  * @template {{threatLevel?: string}} E
  * @param {E} encounter

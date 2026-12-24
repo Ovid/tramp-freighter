@@ -3,7 +3,7 @@ import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
 
-// Real-world distances from Sol, in light-years
+// Pre-Gaia distances from Sol, in light-years: Gaia puts Wolf 1481 just past 20
 const KNOWN_DISTANCES = {
   Sol: 0,
   'Alpha Centauri A': 4.37,

@@ -25,7 +25,8 @@ import { StationPeople } from '@features/station/StationPeople.jsx';
 import styles from './StationMenu.module.css';
 
 /**
- * The station's services, each shown with a thumbnail of its scene.
+ * The station's services, each shown with a thumbnail of its scene. `panel` is
+ * an id PanelContainer renders.
  *
  * @type {{panel: string, label: import('@i18n/index.js').MessageKey, art: string}[]}
  */
@@ -62,6 +63,9 @@ const SERVICES = [
 ];
 
 /**
+ * Throws if the current system isn't in the star data. Also shows the notices of
+ * failed jobs, one at a time, and closing one dismisses it from the game.
+ *
  * @param {Object} props
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  * @param {() => void} props.onUndock
@@ -171,7 +175,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
                   }))}
           </p>
         </div>
-        {/* Older saves' notices carry no fee; a zero fee isn't worth a line */}
+        {/* A notice of lost cargo, or from an older save, carries no fee, and
+            a zero fee isn't worth a line */}
         {currentNotice?.fee ? (
           <p>
             {t('station.jobFailed.fee', {

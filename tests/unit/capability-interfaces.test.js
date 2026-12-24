@@ -74,7 +74,7 @@ describe('Capability interface completeness', () => {
     expect(ownershipSource).toContain('Coordinator');
   });
 
-  // Combat, Negotiation, Inspection, Distress and MechanicalFailure only
+  // Combat, Negotiation, Inspection, Distress, and MechanicalFailure only
   // resolve an encounter; OutcomeManager applies the result, so they get neither
   it('capability typedefs of managers that emit and save include both', () => {
     const typedefNames = [
@@ -101,6 +101,7 @@ describe('Capability interface completeness', () => {
   });
 
   // These change state only through other managers' updaters, which emit
+  // whatever needs announcing
   it.each([
     'RepairCapabilities',
     'RefuelCapabilities',
@@ -109,7 +110,8 @@ describe('Capability interface completeness', () => {
     expect(typedefBlock(name)).toContain('markDirty');
   });
 
-  // Dialogue writes no state of its own, so it has no use for markDirty
+  // Dialogue writes only state.dialogue, which is never saved, so it has no use
+  // for markDirty
   it('DialogueCapabilities has emit but not necessarily markDirty', () => {
     expect(typedefBlock('DialogueCapabilities')).toContain('emit');
   });

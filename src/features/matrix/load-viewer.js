@@ -3,7 +3,12 @@
  * shell uses this, so it must never import the viewer except through import().
  */
 
-/** @returns {Promise<Pick<typeof import('./MatrixViewer.jsx'), 'MatrixViewer' | 'labelOf'>>} */
+/**
+ * Rejects if the viewer can't be downloaded, or a stylesheet that failed
+ * before fails again.
+ *
+ * @returns {Promise<Pick<typeof import('./MatrixViewer.jsx'), 'MatrixViewer' | 'labelOf'>>}
+ */
 export async function loadViewer() {
   await Promise.all(deadStylesheets().map(reload));
   return import('./MatrixViewer.jsx');

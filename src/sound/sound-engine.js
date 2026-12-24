@@ -147,7 +147,8 @@ function buildAudio(context, volume) {
 }
 
 /**
- * @param {() => AudioContext} createContext
+ * @param {() => AudioContext} createContext - called when sound is first
+ *   needed, not here
  * @param {(error: unknown) => void} onError - told of errors thrown in timers
  *   and audio callbacks; every other error goes to the caller
  */

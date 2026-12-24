@@ -36,7 +36,7 @@ describe('StatsSection credits earned', () => {
   });
 });
 
-// Cole's lien cut never reduces the debt, so players can't see it anywhere else.
+// Cole's lien cut never reduces the debt, so no other screen shows its total.
 describe('StatsSection credits withheld', () => {
   it("shows Cole's cut as credits", () => {
     render(<StatsSection />);

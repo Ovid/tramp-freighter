@@ -18,7 +18,8 @@ import styles from './ShipNamingDialog.module.css';
 
 /**
  * @param {Object} props
- * @param {(sanitizedName: string) => void} props.onSubmit
+ * @param {(sanitizedName: string) => void} props.onSubmit - Given
+ *   SHIP_CONFIG.DEFAULT_NAME when the player enters no name
  * @returns {JSX.Element}
  */
 export function ShipNamingDialog({ onSubmit }) {

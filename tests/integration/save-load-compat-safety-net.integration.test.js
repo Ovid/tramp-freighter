@@ -326,8 +326,8 @@ describe('save loading compatibility', () => {
     }
   );
 
-  // The steps before 4.0.0 only fill defaults, which addStateDefaults fills on
-  // every load anyway. If one of them starts doing real work, this fails.
+  // The step before 4.0.0 only drops sections saved as null, which this save
+  // has none of. If it starts doing more, this fails.
   it.each(['1.0.0', '2.0.0', '2.1.0'])(
     'a %s save loads the same as that save stamped 4.0.0',
     (version) => {
@@ -363,8 +363,8 @@ describe('save loading compatibility', () => {
     }
   );
 
-  // A null section in a pre-4.0.0 save is replaced with its default before
-  // validation, so such a save loads rather than being refused
+  // Validation refuses a null section, so the step before 4.0.0 drops it and
+  // loading fills in the default
   it.each(['1.0.0', '2.0.0', '2.1.0'])(
     'a %s save with null sections loads like one without them',
     (version) => {

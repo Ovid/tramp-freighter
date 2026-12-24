@@ -76,7 +76,7 @@ describe('NPCManager markDirty contract', () => {
     }
   });
 
-  // Tier badges re-render only on NPCS_CHANGED, and a loan raises rep
+  // Tier badges re-render on NPCS_CHANGED, and a loan raises rep
   it('requestLoan emits NPCS_CHANGED with the new rep', () => {
     const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;

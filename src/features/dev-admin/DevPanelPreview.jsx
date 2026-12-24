@@ -95,7 +95,8 @@ class PanelErrorBoundary extends React.Component {
 
 /**
  * @param {Object} props
- * @param {() => void} props.onClose
+ * @param {() => void} props.onClose - Also runs on a click on the backdrop, and on
+ *   Escape unless the previewed dialog takes the key
  */
 export function DevPanelPreview({ onClose }) {
   const [selectedPanel, setSelectedPanel] = useState(

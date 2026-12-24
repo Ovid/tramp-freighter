@@ -65,7 +65,8 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
                 generatedTexts.add(dialogueResult.text);
               }
             } catch {
-              // Some nodes might not be accessible directly
+              // XXX: every node can be shown, so a throw swallowed here is a
+              // bug this test misses
               continue;
             }
           }
@@ -194,7 +195,8 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
 
         for (const [nodeId, node] of nodesWithStaticText) {
           try {
-            // showDialogue appends the tip to this node's text
+            // XXX: never reached, since every node has a textKey or a text
+            // function, so this test checks nothing
             if (nodeId === 'ask_tip') {
               continue;
             }

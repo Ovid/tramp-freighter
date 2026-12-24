@@ -27,10 +27,9 @@ class LocalStorageMock {
 
 global.localStorage = new LocalStorageMock();
 
-// All languages load, so a test can switch without waiting, and one at a time,
-// because a switch asked for during another cancels it.
+// All languages load, so a test can switch without waiting
 for (const code of Object.keys(LOCALES)) await setLocale(code);
-// Tests query English text, but the game's first language follows the OS
+// Tests query English text, but the loop leaves its last language active
 setLocale('en');
 // Last, because switching writes the stored language
 global.localStorage.clear();
@@ -39,7 +38,8 @@ beforeEach(() => {
   global.localStorage.clear();
 });
 
-// Not restoreAllMocks, which would undo module-level vi.mock() calls
+// Not restoreAllMocks, which would also undo spies and mock behaviour a file
+// sets up once, outside beforeEach
 afterEach(() => {
   vi.clearAllMocks();
 });

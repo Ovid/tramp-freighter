@@ -425,8 +425,8 @@ describe('CombatManager coverage', () => {
       expect(followUpSuccesses).toBeGreaterThan(0);
     });
 
-    // The lucky check needs a roll below ~5%, but it only runs after the
-    // option roll failed (>= 25% at worst), so it must draw its own number.
+    // The lucky check needs a roll below 5%, but it only runs after Return
+    // Fire's roll came out at 45% or more, so it must draw its own number
     it('lucky_ship can rescue a failed roll', () => {
       let rescues = 0;
       for (let day = 0; day < 500; day++) {

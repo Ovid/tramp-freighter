@@ -149,8 +149,9 @@ describe('Star map while docked', () => {
     expect(screen.queryByText('Spectral Class:')).toBeNull();
   });
 
-  // The focused button leaves the page both ways, which would drop a
-  // keyboard or screen-reader user at the top of the document
+  // Back to station leaves the page when pressed, as Routes does on a narrow
+  // window, which would drop a keyboard or screen-reader user at the top of
+  // the document
   it('moves focus to the system panel, and back to the station name', async () => {
     await dock();
 

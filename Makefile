@@ -68,7 +68,7 @@ endif
 	cp -r dist/* $(DEPLOY_DIR)/
 	@echo "Deployed to $(DEPLOY_DIR) with base path $(BASE_PATH)"
 
-# git ls-files keeps node_modules, dist and coverage out; column 5 of cloc's CSV SUM row is code lines.
+# git ls-files keeps node_modules, dist, and coverage out; column 5 of cloc's CSV SUM row is code lines.
 LOC_MAIN = src css scripts index.html '*.config.js' '*.config.mjs' shared-config.js
 LOC_TEST = tests
 

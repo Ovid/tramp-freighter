@@ -30,9 +30,12 @@ import styles from './MatrixDialog.module.css';
 const LEVELS = ['top', 'region', 'file', 'source'];
 
 /**
+ * Escape goes up one level, and closes the dialog only from the top.
+ *
  * @param {object} props
  * @param {() => void} props.onClose
- * @param {() => Promise<ViewerModule>} [props.load]
+ * @param {() => Promise<ViewerModule>} [props.load] - Called again whenever a
+ *   different function is passed, so keep it stable
  */
 export function MatrixDialog({ onClose, load = loadViewer }) {
   const t = useT();

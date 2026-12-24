@@ -20,7 +20,8 @@ import styles from './EndCredits.module.css';
 
 /**
  * @param {Object} props
- * @param {() => void} props.onCreditsComplete
+ * @param {() => void} props.onCreditsComplete - Runs when the scroll ends or the
+ *   player skips it. Must be stable: a new function after that runs too.
  */
 export function EndCredits({ onCreditsComplete }) {
   const game = useGame();

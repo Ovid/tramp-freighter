@@ -5,7 +5,7 @@
  */
 
 /**
- * Units of fuel `credits` can buy.
+ * Units of fuel `credits` can buy, or 0 if the price is not positive.
  *
  * @param {number} credits
  * @param {number} pricePerUnit

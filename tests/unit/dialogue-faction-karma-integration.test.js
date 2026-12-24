@@ -193,7 +193,9 @@ describe('Dialogue Faction and Karma Integration', () => {
 
     it('should show outlaw intel option when player is trusted by authorities', () => {
       game.modifyFactionRep('authorities', 60, 'test');
-      game.modifyRep('whisper_sirius', 30, 'test'); // Friendly tier, on top of the starting reputation
+      // XXX: Whisper's trust cuts this to about 15, Warm, so only the else branch
+      // runs and the option is never checked; use setNpcRep
+      game.modifyRep('whisper_sirius', 30, 'test');
 
       const dialogue = showDialogue('whisper_sirius', 'greeting', game);
 

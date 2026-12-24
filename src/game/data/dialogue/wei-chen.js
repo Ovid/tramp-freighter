@@ -18,8 +18,8 @@ import {
   isWantedByAuthorities,
 } from './faction-karma-conditions.js';
 
-// Both ways through the story end here. Sharing the texts means their
-// repGain is paid once, whichever way the player came
+// Both ways through the story end here. Each way pays the repGain once,
+// because a claim is keyed on the node as well as the text
 /** @type {import('@game/game-dialogue.js').DialogueChoice[]} */
 const AFTER_THE_STORY_CHOICES = [
   {
@@ -192,7 +192,7 @@ export const WEI_CHEN_DIALOGUE = {
   honest_work: {
     textKey: 'dialogue.chen_barnards.honest_work',
     choices: [
-      // Same text twice, so the repGain (keyed on text) is paid once. At
+      // Same text twice, so the repGain (keyed on node and text) is paid once. At
       // Friendly her greeting already offers the backstory, so she tells it
       {
         textKey: 'dialogue.chen_barnards.honest_work.story',

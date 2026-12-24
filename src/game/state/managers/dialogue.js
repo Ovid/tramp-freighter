@@ -110,7 +110,8 @@ export class DialogueManager extends BaseManager {
   }
 
   /**
-   * Returns the display for `nodeId`, making it the open conversation.
+   * Returns the display for `nodeId`, making it the open conversation. Throws,
+   * records story flags, and takes a tip as showDialogue does.
    *
    * @param {string} npcId
    * @param {string} nodeId
@@ -140,7 +141,8 @@ export class DialogueManager extends BaseManager {
 
   /**
    * Shows the open conversation's node again, in the active language. Its
-   * tip, if any, is repeated rather than taken again.
+   * tip, if any, is repeated rather than taken again. Does nothing when no
+   * conversation is open.
    */
   retellDialogue() {
     const dialogue = this.capabilities.getOwnState();
@@ -160,10 +162,11 @@ export class DialogueManager extends BaseManager {
   /**
    * Returns whether the choice was carried out, moving the conversation on if
    * so. On failure nothing changes and nothing is emitted: a picker choice
-   * whose operation failed must leave the player on the same node.
+   * whose operation failed must leave the player on the same node. Throws as
+   * selectChoice does.
    *
    * @param {string} npcId
-   * @param {number} choiceIndex
+   * @param {number} choiceIndex - As for selectChoice
    * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
    * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */

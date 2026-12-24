@@ -139,7 +139,12 @@ export class DebtManager extends BaseManager {
     );
   }
 
-  /** @param {number} delta */
+  /**
+   * Adds `delta` to heat, within its bounds, and resets the lien and interest
+   * rates to match. The caller announces and saves the change.
+   *
+   * @param {number} delta
+   */
   updateHeat(delta) {
     const finance = this.getFinance();
     finance.heat = this.clampHeat(finance.heat + delta);
@@ -204,6 +209,10 @@ export class DebtManager extends BaseManager {
   }
 
   /**
+   * Refuses an amount that is not whole, is below COLE_DEBT_CONFIG.MIN_DRAW, or
+   * is above getMaxDraw(). A loan also raises heat and can bring Cole's next
+   * checkpoint closer.
+   *
    * @param {number} amount
    * @returns {{success: false, reason: string} | {success: true, amount: number}}
    */
@@ -345,6 +354,10 @@ export class DebtManager extends BaseManager {
   }
 
   /**
+   * Returns what was paid, which can be less than `amount`, or a refusal, both
+   * as quotePayment gives them. A payment also lowers heat and can raise Cole's
+   * standing. Clearing the debt drops his pending favor and emits DEBT_CLEARED.
+   *
    * @param {number} amount
    * @returns {{success: false, reason: string} | {success: true, amount: number, fee: number}}
    */
@@ -469,7 +482,7 @@ export class DebtManager extends BaseManager {
     }
     if (daysElapsed < finance.nextCheckpoint) return null;
 
-    // Before the missed-payment check, so its heat counts toward this tier
+    // Before the heat tier is read, so an ignored favor's heat counts toward it
     this.settlePendingFavor();
 
     const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;
@@ -549,7 +562,8 @@ export class DebtManager extends BaseManager {
    * Gives the pending favor a new destination when the current one is this
    * system, or can't be reached from here before its deadline: Cole picks at
    * the checkpoint, and the player may jump any number of times before docking
-   * to hear the offer. Throws if the favor has no deadline.
+   * to hear the offer. Throws if the favor has no deadline, or if no system
+   * can be reached before it.
    */
   retargetPendingFavor() {
     const pending = this.getPendingFavor();
@@ -754,7 +768,7 @@ export class DebtManager extends BaseManager {
       },
       destination: { systemId: destination },
       missionCargo: template.missionCargo || null,
-      // Copied so satisfaction changes on one job never touch the template
+      // Copied so a write to the saved offer could not reach the shared template
       ...(template.passenger && {
         passenger: {
           ...template.passenger,

@@ -57,6 +57,8 @@ export const COMBAT_DISPLAY_EVENTS = Object.freeze([
 ]);
 
 /**
+ * An OddsModifier's `value` is a change to the chance, and its `type` is 'bonus' or
+ * 'penalty'. Small ones are left out, so a list need not add up to finalChance.
  * @typedef {{name: string, value: number, type: string}} OddsModifier
  * @typedef {{finalChance: number, modifiers: OddsModifier[]}} Odds
  * @typedef {import('@game/state/game-state').PirateEncounter} PirateEncounter
@@ -69,6 +71,7 @@ export class CombatManager extends BaseManager {
   /**
    * Returns whether the player can take `choice`, and why not. A dump that
    * jettisons nothing is refused, as a guaranteed escape that costs only fuel.
+   * Any other choice is valid, even an unknown one.
    *
    * @param {string} choice
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
@@ -119,8 +122,8 @@ export class CombatManager extends BaseManager {
       )
     );
     const rng = rolls.next();
-    // The lucky_ship rescue runs only after `rng` failed, and a roll that high
-    // could never pass the rescue's much lower threshold
+    // The lucky_ship rescue runs only after `rng` failed, and its chance is never
+    // higher than the odds that failed, so reusing that roll could never pass it
     const luckRoll = rolls.next();
 
     /** @type {ResolvedOutcome} */

@@ -8,6 +8,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
 /**
+ * Times are in ms. A timer is paused while its timeoutId is null; `remaining`
+ * is what was left at `startTime`, or once paused, what is left.
+ *
  * @typedef {{id: number, message: string, duration: number, type: string, fadeOut: boolean}} Notification
  * @typedef {{timeoutId: ReturnType<typeof setTimeout>|null, startTime: number, remaining: number, notificationId: number}} NotificationTimer
  */
@@ -35,7 +38,8 @@ export function useNotification() {
      * @param {() => void} afterRemove - Runs once it is gone
      */
     (id, afterRemove) => {
-      // Auto-dismiss and a click on dismiss can both ask for the same fade
+      // A second fade would overwrite this handle, so clearNotifications could
+      // no longer cancel the first
       if (fadeTimerRef.current !== null) return;
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, fadeOut: true } : n))

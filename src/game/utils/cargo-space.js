@@ -1,12 +1,12 @@
 /**
  * @fileoverview Hold-space rule shared by the game and the cargo displays, so
- * the HUD, the manifest and the trade limits can never count the hold
+ * the HUD, the manifest, and the trade limits can never count the hold
  * differently.
  */
 
 /**
  * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo
- * @returns {number} Units taken by trade goods
+ * @returns {number} Units taken by every stack, a job's cargo included
  */
 export function tradeCargoUsed(cargo) {
   return (cargo ?? []).reduce((total, stack) => total + stack.qty, 0);

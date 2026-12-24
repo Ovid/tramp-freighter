@@ -40,6 +40,8 @@ export const REPUTATION_TIER_PRESETS = Object.fromEntries(
 
 export const CREDITS_CONFIG = Object.freeze({
   SCROLL_SPEED_PX_PER_SEC: 25,
+  // FADE_OUT_MS and FADE_IN_MS must match the blackout animations in
+  // Epilogue.module.css; FADE_HOLD_MS is the black between them
   FADE_OUT_MS: 2000,
   FADE_HOLD_MS: 800,
   FADE_IN_MS: 2000,

@@ -37,6 +37,8 @@ import {
 import styles from './InfoBrokerPanel.module.css';
 
 /**
+ * Throws if the current system isn't in the star data.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  * @returns {JSX.Element}

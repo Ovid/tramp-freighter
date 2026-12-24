@@ -117,7 +117,13 @@ const PREVIEW_OF = {
   alert: 'alert',
 };
 
-/** @param {SoundSwitch | 'volume'} key */
+/**
+ * Plays a sample of what `key` controls. Call it after saving the setting: a
+ * switch that is off, or a volume of 0, plays nothing. 'background' also plays
+ * nothing while the current screen has a background of its own.
+ *
+ * @param {SoundSwitch | 'volume'} key
+ */
 export function previewSound(key) {
   if (key === 'volume') {
     // The player is asking to hear the level, whether or not clicks are on

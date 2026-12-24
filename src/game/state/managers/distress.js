@@ -92,7 +92,8 @@ export class DistressManager extends BaseManager {
 
   /**
    * Returns the outcome of `choice`, or { refused: true, reason } with nothing
-   * changed when validateDistressChoice refuses it.
+   * changed when validateDistressChoice refuses it. Responding and looting are
+   * counted in the danger flags.
    *
    * @param {import('@game/state/game-state').DistressCall} distressCall
    * @param {string} choice

@@ -150,8 +150,10 @@ describe('Combat Modifier Application Property Tests', () => {
         (encounter, choice, karma) => {
           const currentState = game.state;
           currentState.player.karma = karma;
-          currentState.ship.quirks = []; // No quirks to isolate karma effect
-          currentState.ship.upgrades = []; // No upgrades to isolate karma effect
+          // XXX: compares no odds, so this passes if karma does nothing;
+          // combat-odds checks that it does
+          currentState.ship.quirks = [];
+          currentState.ship.upgrades = [];
 
           const outcomes = [];
           for (let i = 0; i < 20; i++) {

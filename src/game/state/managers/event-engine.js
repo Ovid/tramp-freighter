@@ -313,7 +313,10 @@ export class EventEngineManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, this.shown);
   }
 
-  /** Call once the head's chain has ended. */
+  /**
+   * Drops the queue's head and announces the next one. Call once the head's
+   * chain has ended.
+   */
   finishHead() {
     const { pending } = this.capabilities.getOwnState();
     const id = pending.shift();

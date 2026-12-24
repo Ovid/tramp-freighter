@@ -96,8 +96,9 @@ export function createStarSelection() {
   }
 
   /**
-   * Returns the marker, moved to the player's current system, or null (leaving
-   * the marker alone) if that system isn't among `stars`.
+   * Returns a new marker, which replaces the last one in the scene, on the
+   * player's current system. Returns null, leaving the last one alone, if that
+   * system isn't among `stars`.
    * @param {import('three').Scene} scene
    * @param {import('three').PerspectiveCamera} camera - Unused, as in selectStar
    * @param {StarObject[]} stars

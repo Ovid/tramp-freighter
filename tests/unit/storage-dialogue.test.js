@@ -95,8 +95,8 @@ describe.each(STORAGE_NPCS)('%s storage dialogue', (npcId) => {
   });
 
   it('uses the helper confirm choices, not edited old ones', () => {
-    // A converted file that kept its old retrieve confirm would show stale
-    // text and grant farmable repGain on every retrieve
+    // An NPC with its own retrieve confirm could show other text, and grant
+    // farmable repGain on every retrieve
     expect(tree.request_storage.choices[0].repGain).toBe(2);
     expect(tree.retrieve_cargo.choices[0]).toEqual(RETRIEVE_CONFIRM);
   });

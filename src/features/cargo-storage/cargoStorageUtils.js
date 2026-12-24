@@ -44,7 +44,7 @@ export function rowMax(stack, rowIndex, quantities, limit) {
 /**
  * @param {Quantities} quantities
  * @param {number} rowIndex
- * @param {number} qty
+ * @param {number} qty - Clamped to 0 through `max`
  * @param {number} max
  * @returns {Quantities}
  */

@@ -12,7 +12,10 @@ import { done } from './policy.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./price-memory.js').PriceMemory} PriceMemory */
-/** @typedef {{ good: string, qty: number, profit: number }} Trade */
+/**
+ * `profit` is after Cole's lien, but before the cost of the trip.
+ * @typedef {{ good: string, qty: number, profit: number }} Trade
+ */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 
 /**
@@ -122,6 +125,8 @@ export function jobSpace(job) {
 }
 
 /**
+ * Throws if there is no route, or the ship is already at `toSystem`.
+ *
  * @param {Game} game
  * @param {number} toSystem
  * @returns {number} The neighbour on the shortest route to `toSystem`

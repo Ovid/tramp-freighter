@@ -160,7 +160,8 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      // This icon marks the event info section, which needs Advanced Sensors
+      // XXX: no panel draws this icon, so this can't fail; look for the event
+      // section's text instead
       expect(screen.queryByText(/📊/)).not.toBeInTheDocument();
     });
   });

@@ -23,7 +23,8 @@ import styles from './DialoguePanel.module.css';
 
 /**
  * Starts the conversation with `npcId` on mount, and again if it changes.
- * Calls `onClose` if the conversation can't start or when it ends.
+ * Calls `onClose` if the conversation can't start, when it ends, or if a choice
+ * fails. Unmounting the panel ends the conversation.
  *
  * @param {Object} props
  * @param {string} props.npcId
@@ -33,7 +34,7 @@ export function DialoguePanel({ npcId, onClose }) {
   const t = useT();
   const { dialogueState, startDialogue, selectChoice, clearDialogue } =
     useDialogue();
-  // Null-safe: tests and some trees render without NotificationProvider
+  // Null in tests that render without NotificationProvider
   const notificationCtx = useNotificationContext();
   const [picker, setPicker] = useState(
     /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
@@ -66,8 +67,8 @@ export function DialoguePanel({ npcId, onClose }) {
 
   const panelRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   const nameId = useId();
-  // The panel renders only once the display arrives; the picker runs its own
-  // trap, and two document-level traps would fight over Tab
+  // The panel renders only once the display arrives, and the picker's Modal
+  // has a trap of its own
   useFocusTrap(
     panelRef,
     dialogueState.isActive && dialogueState.display !== null && picker === null
@@ -86,8 +87,8 @@ export function DialoguePanel({ npcId, onClose }) {
     onCloseRef.current();
   }, [npcId, startDialogue, clearDialogue]);
 
-  // Escape, undock, dock, and jump unmount the panel without handleClose;
-  // stale active dialogue would be saved and flash on the next open
+  // Escape, undocking, and jumping unmount the panel without handleClose, and
+  // a conversation left active would flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
   const handleClose = () => {

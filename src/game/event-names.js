@@ -20,6 +20,8 @@ export const EVENT_NAMES = Object.freeze({
   HIDDEN_CARGO_CHANGED: 'hiddenCargoChanged',
 
   LOCATION_CHANGED: 'locationChanged',
+  // DOCKED fires only when the player docks; DOCKED_CHANGED carries the state, so
+  // a load emits it too
   DOCKED: 'docked',
   UNDOCKED: 'undocked',
   DOCKED_CHANGED: 'dockedChanged',

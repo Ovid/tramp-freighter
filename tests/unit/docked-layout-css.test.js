@@ -44,7 +44,7 @@ describe('docked screen and its map: nothing covers anything', () => {
     );
   });
 
-  // A phone on its side is this wide
+  // A small phone on its side is this wide
   it('the tutorial has the width of the stacked layout', () => {
     expect(
       rule(

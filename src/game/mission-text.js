@@ -32,7 +32,7 @@ export function missionTextFields(mission) {
 /**
  * Returns a mission's title and description in the active language, built from
  * its ids: a save never holds them. Throws on a mission that is not a Cole
- * favor and has neither a passenger nor cargo.
+ * favor and has neither a named passenger nor cargo.
  * @param {MissionTextFields} mission
  * @returns {{ title: string, description: string }}
  */

@@ -47,7 +47,7 @@ describe('Restricted Goods Counting Properties', () => {
         ];
 
         const count = game.countRestrictedGoods(cargo, zone);
-        // Grain may itself be restricted in this zone
+        // Counted, so the test holds if a zone comes to restrict grain
         const expectedCount = cargo.filter((item) =>
           restricted.includes(item.good)
         ).length;

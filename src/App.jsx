@@ -158,8 +158,7 @@ export default function App({ devMode = false }) {
   }, [registerSetViewMode]);
 
   // The context object is rebuilt on every toast change, but its methods are
-  // stable; depending on the whole object would re-show a stale event's
-  // notice each time one appears or fades
+  // stable, so effects that depend on these don't resubscribe each time
   const showError = notificationCtx?.showError;
   const showInfo = notificationCtx?.showInfo;
 
@@ -312,8 +311,8 @@ export default function App({ devMode = false }) {
   // window, so the HUD becomes the phone's bar
   const compactHud = useMediaQuery(STATION_COMPACT_QUERY) && stationCovers;
 
-  // Shown when a system is selected, even over other panels, but not beside
-  // an encounter: a star clicked on the map would offer a jump the game refuses
+  // Shown even while another panel is open, but not beside an encounter: a star
+  // clicked on the map would offer a jump the game refuses
   const showSystemPanel =
     viewingSystemId !== null &&
     viewMode !== VIEW_MODES.ENCOUNTER &&
@@ -512,8 +511,8 @@ export default function App({ devMode = false }) {
       resetPanels();
       // The credits leave the ship docked, where an open map hides the colony
       setMapOpen(false);
-      // Same path as the real ending, so the jump to Delta Pavonis can't
-      // trigger a random encounter over the Epilogue
+      // Moves the ship to Delta Pavonis as the real ending does, not by a jump,
+      // which could trigger a random encounter over the Epilogue
       game.markVictory();
       setViewMode(VIEW_MODES.EPILOGUE);
     };
@@ -743,7 +742,7 @@ export default function App({ devMode = false }) {
                   {/* No Close: the event stays pending in the game and in the
                       save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
-                    // Remount per event: the panel copies its event into state
+                    // A new key per event: see NarrativeEventPanel
                     <ErrorBoundary key={`narrative:${narrativeCount}`}>
                       <NarrativeEventPanel
                         event={activeNarrativeEvent}

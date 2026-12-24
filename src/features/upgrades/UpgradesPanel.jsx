@@ -40,6 +40,8 @@ import styles from './UpgradesPanel.module.css';
 const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
 
 /**
+ * Throws if the current system isn't in the star data.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  * @returns {JSX.Element}

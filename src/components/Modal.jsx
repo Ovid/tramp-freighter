@@ -20,7 +20,8 @@ import styles from './Modal.module.css';
  * @param {() => void} props.onClose - Also runs on Escape and on a click on the
  *   backdrop, with or without the close button
  * @param {React.ReactNode} props.children
- * @param {string} [props.title]
+ * @param {string} [props.title] - Also the dialog's accessible name, which it
+ *   has none of otherwise
  * @param {boolean} [props.showCloseButton]
  * @returns {JSX.Element|null}
  */
@@ -127,7 +128,7 @@ export function Modal({
  * @param {() => void} props.onConfirm
  * @param {() => void} props.onCancel - Also runs on Escape and on a click on the
  *   backdrop
- * @param {string} [props.title]
+ * @param {string} [props.title] - Defaults to a generic title
  * @param {string} props.message
  * @param {string} [props.confirmText]
  * @param {string} [props.cancelText]

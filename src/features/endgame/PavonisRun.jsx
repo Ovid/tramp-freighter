@@ -46,7 +46,7 @@ const JUMP_SEQUENCE = [
 /**
  * @param {Object} props
  * @param {() => void} props.onComplete
- * @param {() => void} props.onCancel
+ * @param {() => void} props.onCancel - Offered only before the jump starts
  */
 export function PavonisRun({ onComplete, onCancel }) {
   const t = useT();

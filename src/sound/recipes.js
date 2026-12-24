@@ -46,7 +46,7 @@ export const VOLUME_STEP = 5;
 
 /**
  * @typedef {object} Background
- * @property {number} level
+ * @property {number} level - gain, before the player's volume; may exceed 1
  * @property {(kit: Kit, t: number) => void} start
  * @property {{first?: number, every: number,
  *   play: (kit: Kit, now: number, random: SeededRandom) => void}} [repeat]
@@ -56,6 +56,8 @@ export const VOLUME_STEP = 5;
 export const ENGINE_CONFIG = Object.freeze({
   limiter: Object.freeze({ threshold: -9, ratio: 12 }), // dB, and x:1
   noiseSeconds: 4,
+  // Each noise starts at a random point up to this far into the noise buffer,
+  // so keep it below noiseSeconds
   noiseOffsetSeconds: 3,
   // An exponential ramp can't reach zero
   nearSilence: 0.0001,
@@ -76,7 +78,10 @@ export const BACKGROUND_PREVIEW_MS = 4000;
  */
 export const VOLUME_PREVIEW_DELAY = 0.15;
 
-/** Seconds into the jump sound */
+/**
+ * Seconds into the jump sound. More than ZOOM_DURATION plus MIN_TRAVEL_DURATION
+ * (ANIMATION_CONFIG) would make the thump late on the shortest jumps.
+ */
 export const JUMP_THUMP_AT = 2;
 
 /** @param {Kit} kit @param {number} t */

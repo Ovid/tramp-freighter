@@ -15,7 +15,9 @@ export const npcRole = (id) => t(keyOf('npc', `${id}.role`));
 export const npcStation = (id) => t(keyOf('npc', `${id}.station`));
 
 /**
- * The NPC's tips, in catalog order: a tip is chosen by its place in this list
+ * The NPC's tips, in catalog order: a tip is chosen by its place in this list.
+ * Call it only in a conversation (withParams), as a French tip may need the
+ * conversation's form of address.
  * @param {string} id
  * @returns {string[]}
  */
@@ -26,8 +28,8 @@ export function npcTips(id) {
 }
 
 /**
- * How many tips the NPC has. Counted without formatting them: a French tip
- * may need the conversation's form of address, which only a conversation has.
+ * How many tips the NPC has. Counted without formatting them, so it can be
+ * called outside a conversation, unlike npcTips.
  * @param {string} id
  */
 export function npcTipCount(id) {

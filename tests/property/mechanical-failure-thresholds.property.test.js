@@ -72,7 +72,6 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
                 severity: hullCondition,
               });
             } else {
-              // Another failure can still happen
               expect(failure === null || failure.type !== 'hull_breach').toBe(
                 true
               );

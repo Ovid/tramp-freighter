@@ -13,7 +13,8 @@ import {
  * @typedef {object} WormholeGraph
  * @property {Map<number, Set<number>>} adjacencyMap
  * @property {Map<string, {hops: number, path: number[]}>} shortestPaths - By
- *   "fromId-toId"; a path includes both ends
+ *   "fromId-toId"; a path includes both ends. A pair with no route, or of one
+ *   system with itself, has no entry
  * @property {Map<number, import('@game/state/game-state').StarSystem>} starByIdMap
  */
 

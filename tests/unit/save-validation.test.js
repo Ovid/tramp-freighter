@@ -120,7 +120,9 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
-    // The HUD computes days left from it on every render
+    // The HUD computes days left from it on every render. XXX: this job is
+    // refused for its missing requirements too, so this can't catch the
+    // deadline check going missing
     it('rejects an active job with no deadline day', () => {
       validState.missions = { active: [{ id: 'job_1', type: 'delivery' }] };
       expect(validateStateStructure(validState)).toBe(false);
@@ -283,7 +285,8 @@ describe('State Validators Module', () => {
 
       const migrated = loadOldSave(v1State);
 
-      // 'valid_quirk' isn't a real quirk ID either
+      // 'valid_quirk' isn't a real quirk ID either. XXX: this passes even if
+      // nothing is filtered
       expect(Array.isArray(migrated.ship.quirks)).toBe(true);
     });
 
@@ -294,7 +297,8 @@ describe('State Validators Module', () => {
 
       const migrated = loadOldSave(v1State);
 
-      // 'valid_upgrade' isn't a real upgrade ID either
+      // 'valid_upgrade' isn't a real upgrade ID either. XXX: this passes even
+      // if nothing is filtered
       expect(Array.isArray(migrated.ship.upgrades)).toBe(true);
     });
   });
@@ -551,7 +555,7 @@ describe('State Validators Module', () => {
     });
 
     it('drops untagged mission goods that older saves stripped of their missionId', () => {
-      // These can't be sold, delivered or jettisoned, so they block space forever
+      // These can't be sold or delivered, so they only take up space
       const grain = { good: 'grain', qty: 2, buyPrice: 10 };
       const tagged = {
         good: 'registered_freight',

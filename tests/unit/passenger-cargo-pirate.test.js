@@ -223,7 +223,8 @@ describe('Pirate Credit Demand Fallback', () => {
       const rng = new SeededRandom('test_kidnap_low');
       const result = manager.negotiationManager.resolveCannotPayPirates(rng);
       expect(result.success).toBe(false);
-      // The roll may kidnap or damage the ship
+      // XXX: this seed always kidnaps (it rolls 0.65, under wealthy's 0.8), so
+      // the guard would only hide a kidnap that broke
       if (result.costs.kidnappedPassengerId) {
         expect(result.costs.kidnappedPassengerId).toBe('wealthy-1');
       }

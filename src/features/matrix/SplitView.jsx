@@ -18,7 +18,8 @@ const withinLimits = (percent) =>
 
 /**
  * @param {object} props
- * @param {boolean} props.reading - Whether the text is source
+ * @param {boolean} props.reading - Whether the text is source, which adds a
+ *   handle to set its width
  * @param {React.ReactNode} props.sphere
  * @param {React.ReactNode} props.text
  */

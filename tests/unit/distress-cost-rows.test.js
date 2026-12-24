@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// The Refuel panel's large cost styles must not reach these rows, which match
-// the reward rows beside them.
+// These rows match the reward rows beside them, so they don't take the larger
+// type that other panels give their cost rows.
 const css = readFileSync(
   'src/features/danger/DistressCallPanel.module.css',
   'utf8'

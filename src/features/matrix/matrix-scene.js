@@ -77,6 +77,9 @@ const asMapStars = (stars) =>
   /** @type {StarObject[]} */ (/** @type {unknown} */ (stars));
 
 /**
+ * Returns the running scene. Its stars have no places until `show` is called,
+ * and the caller must call `resize` when the container changes size.
+ *
  * @param {HTMLElement} container
  * @param {object} options
  * @param {Pick<CodeMap, 'files' | 'regions'>} options.map
@@ -85,7 +88,7 @@ const asMapStars = (stars) =>
  * @param {(move: import('./matrix-navigation.js').Move) => void} options.onPick
  * @param {() => void} options.onLost - The sphere can't draw any more. The
  *   caller still disposes it.
- * @throws When there is no WebGL
+ * @throws When there is no WebGL, or the sphere can't be built
  */
 export function createMatrixScene(
   container,
@@ -288,10 +291,9 @@ export function createMatrixScene(
     hovering = false;
   };
 
-  // Dragging or zooming stops the turning until the next level, so a reader
-  // can stop it for good. Not the controls' own start event: that comes on any
-  // press, so the second half of a double-click would stop the camera on its
-  // way to what the first half opened.
+  // Dragging or zooming stops the turning until the next level. Not the
+  // controls' own start event: that comes on any press, so the second half of
+  // a double-click would stop the camera on its way to what the first opened.
   const handleHold = () => {
     turning = false;
     cameraTravels = false;

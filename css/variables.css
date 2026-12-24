@@ -11,7 +11,7 @@
   /* The palette is taken from the painted art: night sky, stone, lamp light */
   --color-text: #ece5d3;
   --color-muted: #a39c88;
-  /* Hover, focus, and selection only; a healthy gauge is never amber, which
+  /* Mainly hover, focus, and selection; a healthy gauge is never amber, which
      already means warning */
   --color-accent: #e9a23b;
   --color-line: rgba(var(--chrome-rgb), 0.16);
@@ -39,9 +39,11 @@
   --bg-button: #1c2219;
 
   --border-primary: var(--color-line);
-  /* Borders and outlines of a hovered, focused, or selected control */
+  /* Borders and outlines of a hovered, focused, or selected control, and of
+     the tutorial's box */
   --border-emphasis: var(--color-accent);
-  /* Solid fills: a primary button at rest, and any button under the pointer */
+  /* Solid fills: the first for things at rest, such as a primary button, the
+     second for things hovered or switched on */
   --fill-primary: var(--color-text);
   --fill-hover: var(--color-accent);
   --border-secondary: #ffaa00;

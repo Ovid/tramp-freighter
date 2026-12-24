@@ -42,14 +42,15 @@ const LONE_SURROGATE = /[\uD800-\uDFFF]/gu;
 
 /**
  * @param {Object} props
- * @param {(isNewGame: boolean) => void} props.onStartGame
+ * @param {(isNewGame: boolean) => void} props.onStartGame - False once
+ *   Continue has loaded the save; true for a new game, which the caller creates
  * @returns {JSX.Element}
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
   const t = useT();
   // Re-render when a Continue fails. Another tab can also write or delete
-  // the save with no event here, so handlers re-read hasSavedGame
+  // the save with no event here, so New Game re-reads hasSavedGame
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
@@ -59,7 +60,7 @@ export function TitleScreen({ onStartGame }) {
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showSound, setShowSound] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  // The repairs live in the game, which emits nothing when a load succeeds
+  // The repairs live in the game, and no event announces them
   const [, refresh] = useReducer((n) => n + 1, 0);
   const menuRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 

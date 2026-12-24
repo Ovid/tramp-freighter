@@ -38,6 +38,8 @@ import styles from './RepairPanel.module.css';
 /** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
 
 /**
+ * Shows an error, with no repairs, if the current system isn't in the star data.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  * @returns {JSX.Element}

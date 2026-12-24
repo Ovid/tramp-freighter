@@ -27,7 +27,8 @@ export function getIntelligencePriority(option) {
 /**
  * Returns how the prices were learned, in the active language.
  *
- * @param {string} source - One of INTELLIGENCE_CONFIG.SOURCES
+ * @param {string} source - One of INTELLIGENCE_CONFIG.SOURCES; any other
+ *   string reads as unknown
  * @returns {string}
  */
 export function formatSource(source) {
@@ -66,7 +67,8 @@ export function formatStaleness(lastVisit) {
  *
  * @param {number|null} lastVisit - Days since last visit (0 = current; null =
  *   no price data, either never docked or expired after MAX_AGE days)
- * @param {string|null} source - How the prices were learned
+ * @param {string|null} source - How the prices were learned. ORBIT reads as
+ *   never docked, whatever `lastVisit` is.
  * @returns {string}
  */
 export function formatVisitInfo(lastVisit, source) {

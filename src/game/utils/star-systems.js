@@ -4,8 +4,10 @@ import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/state/game-state').StarSystem} StarSystem */
 
-// Kind of star by spectral-class letter; an unknown one is just a star
 /**
+ * By spectral-class letter. Each value is a case of the game.nav.starKind
+ * message, so a new kind needs one in every catalog, or shows as a plain star.
+ *
  * @type {Readonly<Record<string, string|undefined>>}
  * @internal
  */
@@ -37,6 +39,8 @@ export function getCompanions(starData, id) {
 }
 
 /**
+ * Returns the kind of star as text in the active language, not an id.
+ *
  * @param {string|undefined} type - Spectral type
  * @returns {string}
  */

@@ -19,7 +19,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // safe zone
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -34,7 +34,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // safe zone
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -52,7 +52,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // contested zone
+    gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });
@@ -70,7 +70,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const gsm = createRealGame();
-    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // core system
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID;
 
     const wrapper = createWrapper(gsm);
     render(<TradePanel onClose={() => {}} />, { wrapper });

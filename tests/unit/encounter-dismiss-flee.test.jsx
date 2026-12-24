@@ -43,8 +43,8 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     expect(onChoice).toHaveBeenCalledWith('flee');
   });
 
-  // A failed escape from customs costs a fine and the cargo, so it must be
-  // chosen by name
+  // A failed escape from customs costs a fine and a full inspection, so it must
+  // be chosen by name
   it('InspectionPanel has no close button, only its three choices', () => {
     const { container, getAllByRole } = render(
       <InspectionPanel

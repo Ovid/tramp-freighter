@@ -29,7 +29,8 @@ function errorNoticeText() {
   return document.querySelector('.notification-error')?.textContent ?? '';
 }
 
-// jsdom's storage ignores a spy on Storage.prototype, so swap the object
+// tests/setup.js puts its own class behind localStorage, so a spy on
+// Storage.prototype catches nothing
 function failEveryWrite() {
   vi.stubGlobal('localStorage', {
     getItem: () => null,

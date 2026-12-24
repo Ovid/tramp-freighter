@@ -41,7 +41,7 @@ import styles from './CargoManifestPanel.module.css';
  * @param {Object} props
  * @param {number} props.stackIndex
  * @param {number} props.maxQty
- * @param {boolean} props.hidden
+ * @param {boolean} props.hidden - Whether `stackIndex` counts in the hidden compartment
  * @param {string} props.good
  * @param {boolean} props.open
  * @param {() => void} props.onOpen

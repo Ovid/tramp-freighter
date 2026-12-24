@@ -49,8 +49,8 @@ describe('Mobile camera toolbar CSS', () => {
     expect(find).not.toMatch(/(^|[^-])width:\s*220px/);
   });
 
-  // The French toggle labels are wider than a 375px phone, so they must wrap
-  // or the popover's left edge is cut off
+  // The popover is anchored on the right, so a label too long for the screen must
+  // wrap or the left edge is cut off
   it('keeps the settings popover inside the screen', () => {
     const css = readFileSync(resolve(cssPath), 'utf-8');
     const pop = css.match(/\.mobile-toolbar-popover\s*\{[^}]*\}/s)?.[0];

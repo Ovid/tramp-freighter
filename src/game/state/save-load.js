@@ -69,7 +69,8 @@ export function loadGame() {
 }
 
 /**
- * Returns whether a save is stored, even one loadGame can't read.
+ * Returns whether a save is stored, even one loadGame can't parse, or false if
+ * storage can't be read.
  *
  * @returns {boolean}
  */
@@ -85,7 +86,8 @@ export function hasSavedGame() {
 
 /**
  * Copies the save, exactly as stored, to the rejected-save key. A failed copy
- * (storage full) is logged, not thrown, so the load error is still reported.
+ * (storage full) is logged, not thrown, so the load error is still reported,
+ * and deletes any older copy.
  */
 export function keepRejectedSave() {
   try {

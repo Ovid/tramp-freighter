@@ -13,8 +13,8 @@ function Dialog() {
   );
 }
 
-// The opener removes itself when it opens the dialog, as SystemPanel's Jump
-// button does when DangerWarningDialog's Proceed closes the panel.
+// The opener is gone by the time the dialog closes, as SystemPanel's Jump
+// button is when DangerWarningDialog's Proceed closes the panel.
 function Harness() {
   const [open, setOpen] = useState(false);
   return (

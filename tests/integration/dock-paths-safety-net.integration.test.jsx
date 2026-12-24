@@ -11,8 +11,8 @@ import { GameProvider } from '@context/GameContext.jsx';
 import { t } from '@i18n/index.js';
 import { createRealGame } from '../test-utils.js';
 
-// Both ways off the station leave the player in orbit with the station
-// closed, and both leave the game able to dock again.
+// Either undock button leaves the player in orbit with the station closed,
+// able to dock again.
 
 async function startDocked(game) {
   render(

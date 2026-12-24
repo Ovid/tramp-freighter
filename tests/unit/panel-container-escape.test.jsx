@@ -44,7 +44,7 @@ describe('PanelContainer Escape key', () => {
   });
 
   it('leaves Escape to an open aria-modal dialog without a modal overlay', () => {
-    // e.g. the Upgrades purchase confirmation
+    // e.g. the dev panel preview
     const onClose = vi.fn();
     render(
       <>

@@ -24,7 +24,7 @@ export function computeShipCapabilities(upgradeIds, onUnknown = () => {}) {
   for (const id of upgradeIds) {
     if (!getUpgradeDefinition(id)) onUnknown(id);
   }
-  // Upgrades only: quirks apply their fuel, hull and life support multipliers
+  // Upgrades only: quirks apply their fuel, hull, and life support multipliers
   // in game-navigation.js, so passing them here would count them twice.
   // Literal keys, so the catalogue's reader guard test can find each one.
   return {

@@ -14,7 +14,6 @@ describe('Navigation UX Integration (React)', () => {
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     navSystem = game.navigationSystem;
 
-    // jsdom has no WebGL, and the errors it logs are expected
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});

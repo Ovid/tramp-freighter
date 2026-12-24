@@ -71,8 +71,8 @@ describe('DialoguePanel Lifecycle', () => {
     });
 
     it('opens over a dialogue left active by a save, under StrictMode', async () => {
-      // A save can hold an active dialogue. StrictMode's simulated unmount
-      // clears it, which must not read as this panel's dialogue ending.
+      // StrictMode's simulated unmount clears a dialogue that is active before
+      // the panel mounts, which must not read as this panel's dialogue ending.
       await game.startDialogue('rodriguez_procyon', 'greeting');
 
       render(
@@ -235,7 +235,6 @@ describe('DialoguePanel Lifecycle', () => {
       const closeButton = screen.getByLabelText('Close dialogue');
       fireEvent.click(closeButton);
 
-      // At least once: the manual close and the auto-close effect may both call it
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalled();
       });
@@ -266,7 +265,7 @@ describe('DialoguePanel Lifecycle', () => {
     });
 
     it('should clear dialogue state when the parent unmounts the panel', async () => {
-      // Escape, undock, dock and jump all close the panel without its button
+      // Escape, undocking, and jumping close the panel without its button
       const { unmount } = render(
         <GameProvider game={game}>
           <DialoguePanel npcId="chen_barnards" onClose={mockOnClose} />

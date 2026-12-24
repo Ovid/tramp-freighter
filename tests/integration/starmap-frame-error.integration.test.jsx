@@ -101,8 +101,8 @@ describe('Star map frame that throws', () => {
     expect(calls).toBe(2);
   });
 
-  // The boundary never resets, so the HUD keeps calling whatever the map
-  // last published; those must not act on the disposed scene
+  // A caller can still hold the methods the map last published, and those must
+  // not act on the disposed scene
   it('leaves the published star methods inert once the map is gone', async () => {
     let calls = 0;
     const components = sceneWithRender(() => {

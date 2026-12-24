@@ -30,7 +30,9 @@ function foldForSearch(text) {
 }
 
 /**
- * Its keys follow the ARIA listbox pattern.
+ * Its keys follow the ARIA listbox pattern. Shows `placeholder` while no option
+ * has `value`. `onChange` also runs when the player picks the option already
+ * selected.
  *
  * @param {{
  *   options: Array<{value: string, label: string, lang?: string}>,
@@ -218,7 +220,7 @@ export function CustomSelect({
                 setMovedIndex(null);
               }}
               onKeyDown={(e) => {
-                // Space, Home and End edit the filter text
+                // Space, Home, and End edit the filter text
                 if ([' ', 'Home', 'End'].includes(e.key)) return;
                 handleKeyDown(e);
                 // The box unmounts when the list closes; Enter with no
@@ -237,7 +239,8 @@ export function CustomSelect({
             aria-label={ariaLabel}
           >
             {shown.map((opt, idx) => (
-              // Keyboard selection runs through the trigger's onKeyDown
+              // Keyboard selection runs through handleKeyDown, because focus stays on
+              // the trigger or the filter box
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={opt.value}

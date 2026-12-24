@@ -172,7 +172,6 @@ describe('balance harness', () => {
 
     payCole(game, POLICY.COURIER_RESERVE, () => {});
 
-    // Below this, every setback means a draw from Cole, and his heat spiral
     expect(game.getPlayer().credits).toBeGreaterThanOrEqual(10000);
   });
 

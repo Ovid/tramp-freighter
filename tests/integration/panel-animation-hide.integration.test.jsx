@@ -80,7 +80,9 @@ describe('Panel Animation Hide Integration (React)', () => {
         expect(screen.queryByText('Refuel')).not.toBeInTheDocument();
       });
 
-      // The ship arrives in orbit, not docked
+      // XXX: never reached, since nothing sets window.StarmapBridge and so no
+      // system panel opens; the other jumps in this file are skipped the same
+      // way
       await waitFor(
         () => {
           expect(screen.queryByText('Refuel')).not.toBeInTheDocument();

@@ -127,7 +127,8 @@ function normalizeCargoStack(cargoStack, currentSystemId) {
  * @param {ValidatedSave} state
  * @param {StarSystem[]} systemData
  * @param {Set<import('@game/state/game-state').LoadRepair>} [repairs] - Gets
- *   the kind of each repair that drops player data
+ *   'quirks' or 'upgrades' when an unknown one is dropped; dropped cargo is not
+ *   reported
  * @returns {GameState}
  */
 export function addStateDefaults(state, systemData, repairs) {
@@ -339,14 +340,14 @@ export function addStateDefaults(state, systemData, repairs) {
     ...createDefaultNarrativeEvents(),
     ...state.world.narrativeEvents,
   };
-  // Unknown ids in these lists are harmless, but a list that isn't one breaks
-  // the load (pending) or the next narrative choice (fired)
+  // Unknown ids in these lists are harmless, but a value that isn't a list can
+  // throw during the load (pending) or at the next event check (fired)
   const narrative = state.world.narrativeEvents;
   if (!Array.isArray(narrative.pending)) narrative.pending = [];
   if (!Array.isArray(narrative.fired)) narrative.fired = [];
 
   state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
-  // A hint isn't worth refusing a save over
+  // A tutorial step this game doesn't know isn't worth refusing a save over
   if (!TUTORIAL_STEPS.some((id) => id === state.preferences?.tutorialStep)) {
     state.preferences.tutorialStep = null;
   }

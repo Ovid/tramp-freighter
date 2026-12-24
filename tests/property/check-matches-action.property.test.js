@@ -257,8 +257,9 @@ describe('Property: check matches action', () => {
       }
     );
   });
-  // Each generator includes another encounter type's choice: the check
-  // must refuse it, as the action does, rather than let the action throw
+  // Each generator includes a choice from another encounter or failure type:
+  // the check must refuse it, as the action does, rather than let the action
+  // throw
   it('validateInspectionChoice agrees with chooseEncounterOption', () => {
     assertAgreement(
       [
@@ -496,7 +497,7 @@ describe('Property: check matches action', () => {
 
   // Weighted toward real stacks and small quantities so most cases reach
   // the later checks; the rest cover bad indices, bad quantities, mission
-  // cargo and a good with no market price (job goods are never traded)
+  // cargo, and a good with no market price (job goods are never traded)
   const arbGood = fc.oneof(
     { weight: 9, arbitrary: fc.constantFrom(...COMMODITY_TYPES) },
     { weight: 1, arbitrary: fc.constant('registered_freight') }
@@ -678,8 +679,8 @@ describe('Property: check matches action', () => {
     });
   });
 
-  // The check is about the NPC; an undamaged hull, including 0%, is refused
-  // by the action alone, so only real damage is drawn here
+  // The check is about the NPC; the action alone refuses an undamaged hull or
+  // a 0% repair, so only real damage is drawn here
   it('canGetFreeRepair agrees with applyFreeRepair', () => {
     assertAgreement(
       [arbFavor, fc.boolean(), fc.integer({ min: 1, max: 100 })],

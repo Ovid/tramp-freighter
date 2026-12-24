@@ -72,6 +72,8 @@ export function validateRequiredConstants() {
 }
 
 /**
+ * Doesn't check that each choice's `next` names a node in the tree.
+ *
  * @param {unknown} tree
  * @throws {Error} If the tree is malformed, or has no `greeting` node
  */

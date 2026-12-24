@@ -6,9 +6,8 @@ import { ALL_NPCS } from '../../src/game/data/npc-data';
 import { createRealGame } from '../test-utils.js';
 
 // The repair panel shows a price on every button; the player must be charged
-// exactly that price. These cases use damage levels where per-system and
-// combined rounding agree, so they pin behaviour that must not change when the
-// price calculation moves out of the panel.
+// exactly that price. These cases use damage levels where rounding each
+// system's price and rounding the total agree, so they don't pin which is used.
 const REPAIR_NPC = ALL_NPCS.find((npc) => npc.discountService === 'repair');
 const FRIENDLY_REP = 35;
 const PLENTY_OF_CREDITS = 10000;

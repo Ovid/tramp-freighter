@@ -68,9 +68,12 @@ function SystemStars({ star, starData }) {
 }
 
 /**
+ * Renders nothing if the viewed or the current system isn't in the star data.
+ *
  * @param {Object} props
  * @param {number} props.viewingSystemId
- * @param {(keepSelection?: boolean) => void} props.onClose
+ * @param {(keepSelection?: boolean) => void} props.onClose - Called with
+ *   true when a jump starts, before onJumpStart
  * @param {() => void} props.onJumpStart - Called before the animation
  * @param {() => void} props.onJumpComplete - Called after the jump, even a failed one,
  *   but not when another jump was already running
@@ -112,8 +115,8 @@ export function SystemPanel({
   const isCriticalDamageError =
     validation && !validation.valid && validation.code === 'critical_damage';
 
-  // The modal opens for the first target only: after that the inline error is
-  // enough, and reopening it on every pick would interrupt route planning
+  // The modal opens once per mount: after that the inline error is enough, and
+  // reopening it would interrupt route planning
   const [criticalDamageShown, setCriticalDamageShown] = useState(false);
   const modalKey = `${viewingSystemId}:${currentSystemId}:${isCriticalDamageError}`;
   const [prevModalKey, setPrevModalKey] = useState(
@@ -136,8 +139,7 @@ export function SystemPanel({
     return () => restoreFocus(opener);
   }, []);
 
-  // Picking a connected system replaces the button that had focus, which would
-  // drop keyboard users to <body>. Leave canvas focus alone so arrow-key
+  // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
   // rotation keeps working after a mouse pick.
   useEffect(() => {
     if (document.activeElement?.closest('[data-starmap]')) return;
@@ -202,8 +204,6 @@ export function SystemPanel({
     setShowDangerWarning(false);
   };
 
-  // The root keeps the same shape in both views so React updates it in place
-  // rather than remounting it when the player switches systems.
   return (
     <>
       {!isCurrentSystem && showDangerWarning && (

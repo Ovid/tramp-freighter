@@ -35,6 +35,8 @@ const HEAT_TIER_KEYS = {
 };
 
 /**
+ * Showing it completes the tutorial's finance step, if the tutorial is on it.
+ *
  * @param {Object} props
  * @param {() => void} props.onClose
  */
@@ -58,7 +60,7 @@ export function FinancePanel({ onClose }) {
     game.reportFinanceOpened();
   }, [game, tutorialStep]);
 
-  // Finance is optional in the save shape; debt and credits never are
+  // Null only in FINANCE_CHANGED's type: a new or loaded game always has it
   const debtInfo = finance ? game.getDebtInfo() : null;
 
   if (!debtInfo) return null;

@@ -145,7 +145,6 @@ describe('Restricted goods trading', () => {
 
     describe('combined zone and core restrictions', () => {
       it('returns true at Sol for both zone-restricted and core-restricted goods', () => {
-        // Sol is both a safe zone and a core system
         expect(
           gsm.tradingManager.isGoodRestricted('electronics', SOL_SYSTEM_ID)
         ).toBe(true);

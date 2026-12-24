@@ -6,15 +6,18 @@ import { createRealGame } from '../test-utils.js';
 import { sweep, worstCaseMargin } from '../balance/sweep.js';
 
 // Tuned values are in docs/balance-log.md
-/** Tuned at 0.32, about 20% below; above this, noise drowns the spread */
+/** Above this, noise drowns the spread */
 const DRIFT_SHARE_MAX = 0.4;
-/** Tuned at +7.5 a day: one job alone covers fuel and docking, not interest.
- * Mission net is a small difference of large sums, so its limits are best
- * read in markup: this one fails below about 0.68, against a tuned 0.7. */
+/**
+ * One job alone must cover fuel and docking, though not interest. Mission net
+ * is a small difference of large sums, so its limits are best read in markup
+ * (CARGO_RUN_MARKUP): this one fails below about 0.68.
+ */
 const MISSION_FLOOR = 0;
-/** Fails above a markup of about 0.77, just past the 0.75 that
- * docs/balance-log.md records as still meeting the courier's day-150 debt
- * band. */
+/**
+ * Fails above a markup of about 0.77, just past the highest that
+ * docs/balance-log.md records as meeting the courier's day-150 debt band.
+ */
 const MISSION_CEILING = 30;
 
 describe('economy balance', () => {

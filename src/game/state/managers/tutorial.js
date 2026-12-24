@@ -56,8 +56,9 @@ export class TutorialManager extends BaseManager {
   }
 
   /**
-   * Starts the tutorial, or starts it over. Refused after the credits, where
-   * there is nothing to trade.
+   * Starts the tutorial, or starts it over, skipping the dock step when the
+   * player is docked. Refused after the credits, where there is nothing to
+   * trade.
    *
    * @returns {{success: boolean}}
    */
@@ -74,8 +75,9 @@ export class TutorialManager extends BaseManager {
   }
 
   /**
-   * The interface opened a system's panel. Checked here, because the panel
-   * opens for any star.
+   * The interface opened a system's panel, which completes the pick step only
+   * when the system is one jump away. Checked here, because the panel opens
+   * for any star.
    *
    * @param {number} systemId
    */
@@ -91,7 +93,10 @@ export class TutorialManager extends BaseManager {
     this.capabilities.setStep(null);
   }
 
-  /** Moves to the next step, or ends the tutorial after the last. */
+  /**
+   * Moves to the next step, or ends the tutorial after the last. Does nothing
+   * when no tutorial is running.
+   */
   advance() {
     const step = this.capabilities.getStep();
     if (step === null) return;

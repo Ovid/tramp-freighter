@@ -286,7 +286,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       fireEvent.click(confirmBtn);
 
       await waitFor(() => {
-        // Without WebGL the HUD's text may not render, so check what is gone
+        // XXX: the HUD renders without WebGL, but this test never checks it,
+        // so it passes if the HUD ignores the change
         expect(screen.queryByText('New Game')).not.toBeInTheDocument();
         expect(screen.queryByText('Name Your Ship')).not.toBeInTheDocument();
       });
@@ -302,7 +303,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       localStorage.clear();
 
-      // Past the save debounce, so the next save isn't held back
+      // Past the save debounce, so the new game's pending save lands before
+      // the jump
       await new Promise((resolve) => setTimeout(resolve, 1100));
 
       const jumpResult = await game.executeJump(1);
@@ -313,7 +315,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       expect(game.getState().player.currentSystem).toBe(1);
 
-      // Past the debounce again
+      // XXX: saveGame() writes whether or not the jump did, so this passes
+      // with no auto-save
       await new Promise((resolve) => setTimeout(resolve, 1100));
       game.saveGame();
 
@@ -417,7 +420,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       expect(game.state.player.currentSystem).toBe(0);
       expect(game.state.ship.cargo.length).toBe(0);
 
-      // Prices and fuel costs decide whether this route makes a profit
+      // XXX: passes at a loss too, since prices and docking fees decide
+      // whether this route profits
       expect(finalCredits).toBeGreaterThan(0);
     });
   });

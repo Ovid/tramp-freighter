@@ -691,6 +691,9 @@ export class ShipManager extends BaseManager {
   }
 
   /**
+   * Removes the units from the regular hold, last stacks first, or changes
+   * nothing and says why not. Cargo tagged with a job neither counts nor goes.
+   *
    * @param {string} goodType
    * @param {number} quantity
    * @returns {{success: boolean, reason?: string}}
@@ -759,7 +762,8 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Returns the hold's free units, after trade cargo and passengers.
+   * Returns the hold's free units, after trade cargo and passengers. Negative
+   * when an upgrade has shrunk the hold below what it carries.
    * @returns {number}
    */
   getCargoRemaining() {

@@ -13,9 +13,13 @@ import { useStarData } from '@hooks/useStarData';
 import styles from './QuickAccessButtons.module.css';
 
 /**
+ * Throws if the current system isn't in the star data.
+ *
  * @param {Object} props
- * @param {() => void} props.onDock
- * @param {() => void} props.onSystemInfo
+ * @param {() => void} props.onDock - Not called during a jump or an encounter,
+ *   or where there is no station
+ * @param {() => void} props.onSystemInfo - Not called during an encounter, but
+ *   allowed during a jump
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const t = useT();
@@ -42,7 +46,6 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const handleSystemInfo = (event) => {
     // A double-click's second click would close the panel the first one opened
     if (event.detail > 1) return;
-    // Unlike docking, reading about the system is allowed during a jump
     if (encounterOpen) return;
     if (onSystemInfo) {
       onSystemInfo();
@@ -51,8 +54,8 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
 
   /** @param {import('react').MouseEvent} event */
   const handleDock = (event) => {
-    // A double-click's second click would land on what the first one opened,
-    // and undock
+    // Once docked this button undocks, so a double-click's second click would
+    // undo the first
     if (event.detail > 1) return;
     if (isAnimationRunning) return;
 

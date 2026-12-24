@@ -49,7 +49,8 @@ export function counterProposalFailureText(threatLevel) {
  * @property {{amount: number}[]} karmaChanges
  * @property {{faction: string, amount: number}[]} reputationChanges
  * @property {Record<string, number>} resourceChanges - Resource name to
- *   signed change; days and debt are positive when they grow
+ *   signed change; days and debt are positive when they grow, and cargo is a
+ *   percentage of the hold, not units
  * @property {string|null} outcomeKey - Result scene, or null for the
  *   encounter's own portrait
  */

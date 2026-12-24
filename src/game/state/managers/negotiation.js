@@ -79,7 +79,9 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Returns the outcome of `choice`. Throws if it is not a negotiation choice.
+   * Returns the outcome of `choice`, for the caller to apply, and adds one to
+   * the piratesNegotiated danger flag however it ends. Throws if `choice` is
+   * not a negotiation choice.
    *
    * @param {PirateEncounter} encounter
    * @param {string} choice - 'counter_proposal', 'medicine_claim', or
@@ -187,9 +189,8 @@ export class NegotiationManager extends BaseManager {
 
   /**
    * Returns the outcome of claiming to carry medicine. Sympathy gives free
-   * passage; without it the pirates take their full demand, in credits when the
-   * trade cargo is not worth taking. With no medicine aboard the claim fails at
-   * no cost.
+   * passage; without it the claim fails at resolveAcceptDemand's costs. With no
+   * medicine aboard it fails at no cost.
    *
    * @param {PirateEncounter} encounter
    * @param {NegotiationStateView} gameState

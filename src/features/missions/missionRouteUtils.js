@@ -28,7 +28,8 @@ export function formatRouteIndicator(routeData) {
 
 /**
  * Returns null when the deadline is comfortably reachable, or when the travel
- * time or the deadline is unknown.
+ * time or the deadline is unknown. A trip that takes the whole deadline counts
+ * as impossible.
  *
  * @param {number|undefined} totalDays - From game.getRouteIndicator
  * @param {number|undefined} deadline - In days
