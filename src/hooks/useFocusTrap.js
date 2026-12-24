@@ -26,6 +26,19 @@ export function isTopFocusTrap(ref) {
 }
 
 /**
+ * Whether `element` may take focus by itself, as something that finishes
+ * loading does. Not while a dialog that it isn't in is on top: the next key
+ * is meant for that one.
+ *
+ * @param {HTMLElement} element
+ * @returns {boolean}
+ */
+export function mayTakeFocus(element) {
+  const top = trapStack[trapStack.length - 1]?.current;
+  return !top || top.contains(element);
+}
+
+/**
  * Keeps keyboard focus inside a modal dialog. A backdrop only blocks the
  * pointer, so without this, Tab can reach (and Enter can press) controls
  * behind the dialog.

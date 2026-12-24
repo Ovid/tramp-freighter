@@ -8,6 +8,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import { Color } from 'three';
 
 import { MATRIX_CONFIG } from '@game/render-config.js';
+import { mayTakeFocus } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 
 import { WEAK_SPOT_COUNT } from '@components/ui-config.js';
@@ -363,7 +364,8 @@ export function MatrixPanel({ map, place, onMove }) {
   const headingRef = useRef(/** @type {HTMLHeadingElement | null} */ (null));
   // A screen reader reads out what gets focus, so this announces the move
   useLayoutEffect(() => {
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    if (heading && mayTakeFocus(heading)) heading.focus();
   }, []);
 
   const byPath = new Map(map.files.map((file) => [file.path, file]));

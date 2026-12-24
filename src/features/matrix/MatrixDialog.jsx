@@ -8,7 +8,11 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
+import {
+  isTopFocusTrap,
+  mayTakeFocus,
+  useFocusTrap,
+} from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
@@ -59,7 +63,8 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
 
   // Whatever had focus went down with the viewer
   useEffect(() => {
-    if (crashed) backRef.current?.focus();
+    const back = backRef.current;
+    if (crashed && back && mayTakeFocus(back)) back.focus();
   }, [crashed]);
 
   useEffect(() => {

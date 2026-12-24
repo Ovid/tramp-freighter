@@ -80,17 +80,44 @@ describe('the code viewer dialog', () => {
     expect(button('open region')).toBeInTheDocument();
   });
 
-  it('ignores a download that arrives after closing', async () => {
+  it('ignores a download that arrives after another took its place', async () => {
     let arrive;
-    const { unmount } = render(
-      <MatrixDialog
-        onClose={onClose}
-        load={() => new Promise((resolve) => (arrive = resolve))}
-      />
+    const slow = () => new Promise((resolve) => (arrive = resolve));
+    const quick = async () => viewer;
+    const { rerender } = render(<MatrixDialog onClose={onClose} load={slow} />);
+    rerender(<MatrixDialog onClose={onClose} load={quick} />);
+    expect(await screen.findByText('open region')).toBeInTheDocument();
+    await act(async () =>
+      arrive({ ...viewer, MatrixViewer: () => 'the late one' })
     );
-    unmount();
-    await act(async () => arrive(viewer));
-    expect(screen.queryByText('open region')).toBeNull();
+    expect(screen.getByText('open region')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the panel', () => import('../../src/features/matrix/MatrixViewer.jsx')],
+    [
+      'a crash',
+      async () => ({
+        ...viewer,
+        MatrixViewer: () => {
+          throw new Error('drawing failed');
+        },
+      }),
+    ],
+  ])('leaves focus in a dialog on top when %s arrives', async (_, load) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const loaded = await load();
+    let arrive;
+    await open(() => new Promise((resolve) => (arrive = resolve)));
+    render(
+      <Modal isOpen onClose={() => {}} title="On top">
+        <button>Reload</button>
+      </Modal>
+    );
+    act(() => button('Reload').focus());
+    await act(async () => arrive(loaded));
+    expect(screen.queryByText('Loading the code...')).toBeNull();
+    expect(button('Reload')).toHaveFocus();
   });
 
   it('survives a crash inside, and one step then leads out', async () => {
