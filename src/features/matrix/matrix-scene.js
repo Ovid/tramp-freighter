@@ -7,21 +7,25 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
+import { MS_PER_SECOND } from '@game/constants/game.js';
 import {
   isDrag,
   minPickRadiusFor,
   pickStar,
   pxToSpriteScale,
+  rotationAngle,
 } from '@game/engine/starmap-math.js';
 import {
   createLabel,
   createStarTexture,
+  createTargetingReticleTexture,
   updateLabels,
   updateStarSizes,
 } from '@game/engine/stars.js';
 import {
   MATRIX_CONFIG,
   STAR_TEXTURE_CONFIG,
+  STARMAP_CONFIG,
   VISUAL_CONFIG,
 } from '@game/render-config.js';
 
@@ -40,6 +44,8 @@ import { layoutSphere, regionLinks } from './matrix-layout.js';
  * @property {string | null} path
  * @property {THREE.Sprite} sprite
  * @property {THREE.Vector3} position
+ * @property {THREE.Vector3} start - Where it set out from on this level
+ * @property {THREE.Vector3} goal
  * @property {THREE.Sprite} [label] - Made the first time it is needed
  */
 /** @typedef {{mesh: THREE.Mesh, from: CodeStar, to: CodeStar, radius: number}} Lane */
@@ -67,7 +73,7 @@ const asMapStars = (stars) =>
  */
 export function createMatrixScene(
   container,
-  { map, regionName, onPick, onLost }
+  { map, regionName, isReducedMotion, onPick, onLost }
 ) {
   // No separate check for WebGL: it would use up a context, and past the
   // browser's limit the oldest one, the star map's, is dropped
@@ -135,6 +141,15 @@ export function createMatrixScene(
   let fitDistance = 0;
   /** @type {Place | null} */
   let shown = null;
+  /** @type {number | null} */
+  let lastFrameAt = null;
+  // How far the stars and camera are between levels, from 0 to 1
+  let progress = 1;
+  let cameraTravels = false;
+  let turning = true;
+  /** @type {CodeStar | undefined} */
+  let ringed;
+  let ringSecondsLeft = 0;
 
   /** @param {MouseEvent} event */
   function handleClick(event) {
@@ -201,6 +216,8 @@ export function createMatrixScene(
         path: file?.path ?? null,
         sprite,
         position: sprite.position,
+        start: new THREE.Vector3(),
+        goal: new THREE.Vector3(),
         visualProperties: {
           radius: THREE.MathUtils.clamp(
             size,
@@ -227,6 +244,7 @@ export function createMatrixScene(
           middle.position.add(topPlaces.get(path) ?? middle.position);
         }
         middle.position.setLength(MATRIX_CONFIG.radius);
+        middle.goal.copy(middle.position);
         return [id, middle];
       })
     );
@@ -273,9 +291,7 @@ export function createMatrixScene(
       const mesh = new THREE.Mesh(laneShape, material);
       mesh.userData = { kind: 'lane' };
       scene.add(mesh);
-      const lane = { mesh, from, to, radius };
-      placeLane(lane);
-      lanes.push(lane);
+      lanes.push({ mesh, from, to, radius });
     };
 
     /** @param {CodeStar} star */
@@ -287,21 +303,21 @@ export function createMatrixScene(
         if (star.label.material.map) own(star.label.material.map);
         scene.add(star.label);
       }
-      star.label.position.copy(star.position);
       labelled.push(star);
     };
 
-    /** Puts every file where this level wants it. @param {string | null} region */
+    /** Sends every file where this level wants it. @param {string | null} region */
     const placeStars = (region) => {
       const open = layoutSphere(
         map.files.filter((file) => file.region === region)
       );
-      for (const [path, { position }] of stars) {
+      for (const [path, { position, start, goal }] of stars) {
+        start.copy(position);
         const top = topPlaces.get(path);
         const spread = open.get(path);
-        if (spread) position.copy(spread);
+        if (spread) goal.copy(spread);
         else if (top) {
-          position
+          goal
             .copy(top)
             .multiplyScalar(region ? MATRIX_CONFIG.recededRadius : 1);
         }
@@ -318,9 +334,99 @@ export function createMatrixScene(
       }
     };
 
+    const ring = new THREE.Sprite(
+      own(
+        new THREE.SpriteMaterial({
+          map: own(createTargetingReticleTexture()),
+          color: MATRIX_CONFIG.ringColor,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          sizeAttenuation: false,
+        })
+      )
+    );
+    ring.userData = { kind: 'ring' };
+    ring.visible = false;
+    scene.add(ring);
+
+    // The camera's place around the middle, with its distance as a multiple
+    // of fitDistance, so that a resize on the way doesn't send it astray
+    const cameraStart = new THREE.Spherical();
+    const cameraGoal = new THREE.Spherical();
+    const cameraNow = new THREE.Spherical();
+
+    /** @param {CodeStar | undefined} facing - Brought to the near side */
+    const sendCamera = (facing) => {
+      cameraStart.setFromVector3(camera.position);
+      cameraStart.radius = fitDistance ? cameraStart.radius / fitDistance : 1;
+      cameraGoal.copy(cameraStart);
+      if (facing) {
+        cameraGoal.setFromVector3(facing.goal);
+        cameraGoal.theta += MATRIX_CONFIG.facingOffset;
+        // The short way round
+        const turn = cameraGoal.theta - cameraStart.theta;
+        cameraGoal.theta =
+          cameraStart.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+        cameraGoal.makeSafe();
+      }
+      cameraGoal.radius = 1;
+      cameraTravels = true;
+    };
+
+    /** @param {number} seconds - Since the last frame */
+    const travel = (seconds) => {
+      if (progress === 1) return;
+      progress = isReducedMotion()
+        ? 1
+        : Math.min(progress + seconds / MATRIX_CONFIG.travelSeconds, 1);
+      const eased = THREE.MathUtils.smoothstep(progress, 0, 1);
+      for (const { position, start, goal } of stars.values()) {
+        position.lerpVectors(start, goal, eased);
+      }
+      for (const lane of lanes) placeLane(lane);
+      for (const { label, position } of labelled)
+        label?.position.copy(position);
+      if (!cameraTravels) return;
+      const { lerp } = THREE.MathUtils;
+      cameraNow.set(
+        lerp(cameraStart.radius, cameraGoal.radius, eased) * fitDistance,
+        lerp(cameraStart.phi, cameraGoal.phi, eased),
+        lerp(cameraStart.theta, cameraGoal.theta, eased)
+      );
+      camera.position.setFromSpherical(cameraNow);
+    };
+
+    /** @param {number} seconds - Since the last frame */
+    const move = (seconds) => {
+      const arrived = progress === 1;
+      travel(seconds);
+      if (arrived && turning && !isReducedMotion()) {
+        camera.position.applyAxisAngle(
+          UP,
+          rotationAngle(MATRIX_CONFIG.turnDegPerSec, seconds)
+        );
+      }
+      ringSecondsLeft -= seconds;
+      ring.visible = ringed !== undefined && ringSecondsLeft > 0;
+      if (ringed) ring.position.copy(ringed.position);
+      ring.scale.setScalar(MATRIX_CONFIG.ringSizePx * unitsPerPx);
+    };
+
+    // Dragging or zooming stops the turning until the next level. It is also
+    // how to stop it for good while reading.
+    const handleHold = () => {
+      turning = false;
+      cameraTravels = false;
+    };
+
     /** @param {Place} place */
     const show = (place) => {
+      const sameLevel =
+        shown?.region === place.region && shown.file === place.file;
       shown = place;
+      // Opening the source changes nothing out here
+      if (sameLevel) return;
       for (const { mesh } of lanes.splice(0)) scene.remove(mesh);
       for (const { label } of labelled) if (label) label.visible = false;
       labelled.length = 0;
@@ -385,12 +491,21 @@ export function createMatrixScene(
         pickable.push(...stars.values());
         lightStars(null);
       }
+
+      ringed = place.left
+        ? (stars.get(place.left) ?? middles.get(place.left))
+        : undefined;
+      ringSecondsLeft = MATRIX_CONFIG.ringSeconds;
+      progress = 0;
+      turning = true;
+      sendCamera(file ? stars.get(file.path) : ringed);
     };
 
     controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = VISUAL_CONFIG.dampingFactor;
     controls.enablePan = false;
+    controls.addEventListener('start', handleHold);
     controls.minDistance = MATRIX_CONFIG.minDistance;
     controls.maxDistance = MATRIX_CONFIG.maxDistance;
 
@@ -415,8 +530,10 @@ export function createMatrixScene(
       fitDistance = fit;
     };
 
-    const draw = () => {
+    /** @param {number} seconds - Since the last frame */
+    const draw = (seconds) => {
       if (viewport.width === 0 || viewport.height === 0) return;
+      move(seconds);
       controls?.update();
       camera.updateMatrixWorld();
       updateStarSizes(allStars, camera, unitsPerPx);
@@ -425,17 +542,25 @@ export function createMatrixScene(
         camera,
         unitsPerPx,
         viewport,
-        asMapStars(pinned)
+        asMapStars(pinned),
+        isReducedMotion() ? Infinity : seconds
       );
       renderer.render(scene, camera);
     };
 
     // The next frame is asked for only after this one works, or a failure
     // would repeat forever where React can't see it
-    const animate = () => {
+    /** @param {number} now */
+    const animate = (now) => {
       frame = null;
+      // A tab left in the background resumes where it was
+      const seconds = Math.min(
+        (now - (lastFrameAt ?? now)) / MS_PER_SECOND,
+        STARMAP_CONFIG.MAX_FRAME_DT_SEC
+      );
+      lastFrameAt = now;
       try {
-        draw();
+        draw(seconds);
       } catch (error) {
         console.error('The code sphere stopped:', error);
         onLost();

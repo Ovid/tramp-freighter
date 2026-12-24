@@ -314,10 +314,11 @@ export function createStarSystems(scene, starData) {
 }
 
 /**
- * Create a targeting reticle texture with sci-fi HUD aesthetic
+ * Create a targeting reticle texture with sci-fi HUD aesthetic. Each call
+ * makes a new one, which the caller disposes.
  * @returns {THREE.CanvasTexture} The reticle texture
  */
-function createTargetingReticleTexture() {
+export function createTargetingReticleTexture() {
   const canvas = document.createElement('canvas');
   const {
     size,

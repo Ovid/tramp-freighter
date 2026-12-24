@@ -403,9 +403,26 @@ export const MATRIX_CONFIG = {
   fileLaneRadius: 0.7,
   ringSizePx: 64,
   ringColor: 0xe9a23b,
+  ringSeconds: 4,
+  travelSeconds: 1.2, // from one level to the next
+  facingOffset: 0.5, // radians; an open file sits this far to one side
+  turnDegPerSec: 2,
   minDistance: 120,
   maxDistance: 1600,
   fitMargin: 1.2, // room kept around the sphere, as a multiple of its radius
   // More pixels than this cost frames and can't be seen
   maxPixelRatio: 2,
+  rain: {
+    seconds: 2,
+    fadeSeconds: 0.5, // the last part, when nothing new falls
+    stepSeconds: 0.05,
+    glyphPx: 16,
+    fade: 0.2, // share of each glyph's brightness lost per step
+    color: '#8dffa8',
+    // Half-width katakana
+    firstGlyph: 0xff66,
+    glyphCount: 56,
+    minSpeed: 0.5, // rows per step
+    maxSpeed: 1.5,
+  },
 };

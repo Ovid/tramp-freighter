@@ -8,7 +8,7 @@
 }
 
 /* Out of the flow, so the canvas never holds the box open as it shrinks */
-.sphere > canvas {
+.stage {
   position: absolute;
   inset: 0;
 }

@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@hooks/useLocale.js';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 
+import { CodeRain } from './CodeRain.jsx';
 import { regionKey } from './matrix-navigation.js';
 import { createMatrixScene } from './matrix-scene.js';
 
@@ -72,6 +73,9 @@ export function MatrixSphere({ map, place, onMove }) {
       {t('matrix.sphere.failed')}
     </p>
   ) : (
-    <div ref={containerRef} className={styles.sphere} aria-hidden="true" />
+    <div className={styles.sphere} aria-hidden="true">
+      <div ref={containerRef} className={styles.stage} />
+      <CodeRain />
+    </div>
   );
 }

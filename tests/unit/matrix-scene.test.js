@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MATRIX_CONFIG } from '../../src/game/render-config.js';
 import { TOP } from '../../src/features/matrix/matrix-navigation.js';
 import { createMatrixScene } from '../../src/features/matrix/matrix-scene.js';
 
@@ -54,13 +55,18 @@ let frames;
 let onPick;
 let onLost;
 let scene;
+let reducedMotion;
+let now;
 
 const renderer = () => THREE.WebGLRenderer.mock.results.at(-1).value;
 const refresh = (times = 1) => {
   for (let i = 0; i < times; i += 1) {
-    for (const callback of frames.splice(0)) callback(0);
+    now += FRAME_MS;
+    for (const callback of frames.splice(0)) callback(now);
   }
 };
+const FRAME_MS = 50;
+const framesIn = (seconds) => Math.ceil((seconds * 1000) / FRAME_MS) + 1;
 /** What the last frame drew. */
 const drawn = () => {
   const [root, camera] = renderer().render.mock.calls.at(-1);
@@ -95,7 +101,7 @@ const create = () => {
   scene = createMatrixScene(container, {
     map,
     regionName: (id) => `region ${id}`,
-    isReducedMotion: () => true,
+    isReducedMotion: () => reducedMotion,
     onPick,
     onLost,
   });
@@ -104,6 +110,8 @@ const create = () => {
 };
 
 beforeEach(() => {
+  reducedMotion = true;
+  now = 0;
   frames = [];
   size = { width: 800, height: 600 };
   vi.stubGlobal('requestAnimationFrame', (cb) => frames.push(cb));
@@ -166,7 +174,10 @@ describe('the code sphere at each level', () => {
     scene.show({ ...TOP, region: 'trade', file: 'a' });
     refresh();
     expect(drawn().of('lane')).toHaveLength(3);
-    expect(labels()).toEqual(['a', 'b', 'c', 'd']);
+    // One that would cover another is left out, but never the open file's
+    expect(labels()).toContain('a');
+    expect(labels()).toContain('c');
+    expect(labels()).not.toContain('e');
     clickOn('d');
     expect(onPick).toHaveBeenCalledWith({
       type: 'open',
@@ -256,6 +267,126 @@ describe("the code sphere's size and end", () => {
     // Losing the context on purpose is not a failure to report
     domElement.dispatchEvent(new Event('webglcontextlost'));
     expect(onLost).not.toHaveBeenCalled();
+  });
+});
+
+describe('movement on the code sphere', () => {
+  const eye = () => drawn().camera.position.clone();
+  const starAt = (path) =>
+    drawn()
+      .of('star')
+      .find((o) => o.userData.path === path)
+      .position.clone();
+  const fileA = { ...TOP, region: 'trade', file: 'a' };
+  const travelFrames = framesIn(MATRIX_CONFIG.travelSeconds);
+
+  it('turns slowly until the visitor takes hold of it', () => {
+    reducedMotion = false;
+    create();
+    refresh(travelFrames);
+    const start = eye();
+    refresh(10);
+    expect(eye().distanceTo(start)).toBeGreaterThan(1);
+    expect(eye().length()).toBeCloseTo(start.length(), 3);
+
+    const canvas = renderer().domElement;
+    canvas.dispatchEvent(new MouseEvent('pointerdown'));
+    canvas.dispatchEvent(new MouseEvent('pointerup'));
+    const held = eye();
+    refresh(10);
+    expect(eye().distanceTo(held)).toBeCloseTo(0, 3);
+  });
+
+  it('travels to a new level over many frames, stars and lanes included', () => {
+    reducedMotion = false;
+    create();
+    const before = { eye: eye(), star: starAt('c') };
+    scene.show(fileA);
+    refresh(2);
+    const during = { eye: eye(), star: starAt('c') };
+    refresh(travelFrames);
+    const after = { eye: eye(), star: starAt('c') };
+    for (const part of ['eye', 'star']) {
+      const whole = before[part].distanceTo(after[part]);
+      expect(whole).toBeGreaterThan(10);
+      expect(before[part].distanceTo(during[part])).toBeLessThan(whole / 2);
+    }
+    expect(after.star.length()).toBeCloseTo(
+      MATRIX_CONFIG.radius * MATRIX_CONFIG.recededRadius
+    );
+    // A lane is drawn from its middle, so that is halfway between its ends
+    const middles = drawn()
+      .of('lane')
+      .map((lane) => lane.position);
+    const expected = starAt('a').add(after.star).multiplyScalar(0.5);
+    expect(
+      Math.min(...middles.map((middle) => middle.distanceTo(expected)))
+    ).toBeCloseTo(0);
+  });
+
+  it('brings the open file to the near side', () => {
+    create();
+    scene.show(fileA);
+    refresh();
+    expect(eye().angleTo(starAt('a'))).toBeLessThan(1);
+  });
+
+  it('stops travelling when the visitor takes hold', () => {
+    reducedMotion = false;
+    create();
+    scene.show(fileA);
+    refresh(3);
+    renderer().domElement.dispatchEvent(new MouseEvent('pointerdown'));
+    const held = eye();
+    refresh(travelFrames);
+    expect(eye().distanceTo(held)).toBeCloseTo(0, 3);
+    // The stars still finish, or the level would stay half built
+    expect(starAt('c').length()).toBeCloseTo(
+      MATRIX_CONFIG.radius * MATRIX_CONFIG.recededRadius
+    );
+  });
+
+  it('leaves the view alone when the source opens and closes', () => {
+    create();
+    scene.show(fileA);
+    refresh();
+    const [lane] = drawn().of('lane');
+    scene.show({ ...fileA, source: true });
+    refresh();
+    expect(drawn().of('lane')[0]).toBe(lane);
+  });
+
+  it('arrives at once, and never turns, with reduced motion', () => {
+    create();
+    const start = eye();
+    refresh(10);
+    expect(eye().distanceTo(start)).toBeCloseTo(0, 6);
+    scene.show(fileA);
+    refresh();
+    const arrived = eye();
+    expect(arrived.distanceTo(start)).toBeGreaterThan(10);
+    refresh(travelFrames);
+    expect(eye().distanceTo(arrived)).toBeCloseTo(0, 6);
+  });
+
+  it('rings what was just left, for a few seconds', () => {
+    create();
+    const ring = () => drawn().of('ring')[0];
+    expect(ring().visible).toBe(false);
+    scene.show(fileA);
+    scene.show({ ...TOP, region: 'trade', left: 'a' });
+    refresh();
+    expect(ring().visible).toBe(true);
+    expect(ring().position.distanceTo(starAt('a'))).toBeCloseTo(0);
+    refresh(framesIn(MATRIX_CONFIG.ringSeconds));
+    expect(ring().visible).toBe(false);
+
+    scene.show({ ...TOP, left: 'trade' });
+    refresh();
+    expect(ring().visible).toBe(true);
+    scene.show({ ...TOP, region: 'people' });
+    refresh();
+    expect(ring().visible).toBe(false);
   });
 });
 
