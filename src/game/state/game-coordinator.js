@@ -64,11 +64,13 @@ import { checkSave } from './save-structure.js';
  * itself, so it reaches only the state and operations it is given. A method that
  * only passes its call on is documented on its manager.
  *
- * Two checks are made here, not in the managers. Station business is refused,
- * or comes back as 0, null, or [], while the ship is not docked; quest steps,
- * emergency repairs, debt quotes, the information broker's list, and a job
- * board refresh are not checked. Direct setters, such as setCredits, throw
- * outside a development build.
+ * Two checks are made here, not in the managers. While the ship is not docked,
+ * station actions and their validators are refused, startDialogue throws, and a
+ * few reads, such as getMaxRefuel, come back as 0, null, or []. Other reads, such
+ * as price quotes and getNPCsHere, are not checked, nor are quest steps,
+ * emergency repairs, and a job board refresh. Methods that call requireDevBuild,
+ * such as setCredits, throw outside a development build; other writes, such as
+ * updateCargo and updateTime, do not, because the game's own code calls them.
  */
 export class GameCoordinator {
   /**
