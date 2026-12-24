@@ -36,7 +36,9 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
 
 /**
  * The event's current value, read-only (see EventValue). Re-renders the caller
- * on each emit. Inside a game, use useInGameEvent for a mapped event.
+ * only when an emit brings a value that is not Object.is-equal to the last, so a
+ * changed slice must be emitted as a new object; useGameEvents re-renders on
+ * every emit. Inside a game, use useInGameEvent for a mapped event.
  *
  * @template {string} K
  * @param {K} eventName
