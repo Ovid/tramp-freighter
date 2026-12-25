@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import '../../src/components/first-click.js';
+import { CustomSelect } from '../../src/components/CustomSelect.jsx';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
 import { clickAt, createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -286,5 +287,63 @@ describe('borrowing and paying', () => {
     clickAt(press(), QUICK);
 
     expect(game.getPlayer().debt).toBe(after);
+  });
+});
+
+describe('a held Enter', () => {
+  // A browser presses the focused button for each Enter it is not stopped from
+  // handling, repeats included
+  const enter = (options) => {
+    const { activeElement } = document;
+    if (fireEvent.keyDown(activeElement, { key: 'Enter', ...options })) {
+      fireEvent.click(activeElement, { detail: 0 });
+    }
+  };
+
+  it('presses a button once, and a fresh press works again', () => {
+    const act = vi.fn();
+    render(<button onClick={act}>Pay</button>);
+    button('Pay').focus();
+
+    enter();
+    enter({ repeat: true });
+    enter({ repeat: true });
+    expect(act).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyUp(button('Pay'), { key: 'Enter' });
+    enter();
+    expect(act).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens a dropdown without picking from it', () => {
+    const onChange = vi.fn();
+    render(
+      <CustomSelect
+        value="a"
+        onChange={onChange}
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ]}
+      />
+    );
+    const trigger = screen.getByRole('combobox');
+    trigger.focus();
+
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.keyDown(trigger, { key: 'Enter', repeat: true });
+
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves other held keys alone', () => {
+    const onKeyDown = vi.fn();
+    render(<input onKeyDown={onKeyDown} />);
+    const field = screen.getByRole('textbox');
+    for (const key of ['a', ' ', 'ArrowLeft', 'Backspace']) {
+      expect(fireEvent.keyDown(field, { key, repeat: true })).toBe(true);
+    }
+    expect(onKeyDown).toHaveBeenCalledTimes(4);
   });
 });

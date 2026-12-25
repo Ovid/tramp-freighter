@@ -14,29 +14,6 @@ const FOCUSABLE_SELECTOR =
 /** @type {Array<{current: HTMLElement | null}>} */
 const trapStack = [];
 
-/** @param {KeyboardEvent} event */
-const dropHeldEnter = (event) => {
-  if (event.key !== 'Enter') return;
-  if (event.type === 'keydown' && event.repeat) event.preventDefault();
-  else stopDroppingHeldEnter();
-};
-
-function stopDroppingHeldEnter() {
-  document.removeEventListener('keydown', dropHeldEnter, true);
-  document.removeEventListener('keyup', dropHeldEnter, true);
-}
-
-/**
- * Drops the repeats of a held Enter until the key comes up or is pressed
- * afresh. A browser presses the focused button for every repeat, so when focus
- * moves by itself, the key that moved it would press the newly focused button,
- * and a dialog and its opener would take turns.
- */
-function startDroppingHeldEnter() {
-  document.addEventListener('keydown', dropHeldEnter, true);
-  document.addEventListener('keyup', dropHeldEnter, true);
-}
-
 /**
  * Whether `ref`'s trap is the topmost active one, so a dialog listening on
  * the document can ignore keys meant for a dialog stacked over it.
@@ -77,7 +54,6 @@ export function useFocusTrap(ref, active = true) {
   useEffect(() => {
     if (!active || !ref.current) return;
 
-    startDroppingHeldEnter();
     const previous = document.activeElement;
     /** @type {HTMLElement | null} */ (
       ref.current.querySelector(FOCUSABLE_SELECTOR)
@@ -136,7 +112,6 @@ export function useFocusTrap(ref, active = true) {
  * @param {Element | null} previous - document.activeElement when it opened
  */
 export function restoreFocus(previous) {
-  startDroppingHeldEnter();
   if (
     (previous instanceof HTMLElement || previous instanceof SVGElement) &&
     previous !== document.body &&

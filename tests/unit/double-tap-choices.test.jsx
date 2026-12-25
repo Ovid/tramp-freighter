@@ -39,11 +39,6 @@ const show = (panel) => render(panel, { wrapper: createWrapper(game) });
 it('buys one rumor', () => {
   game.updateCredits(5000);
   const buy = vi.spyOn(game, 'purchaseRumor');
-  // Past the guard that lasts one frame
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((done) => {
-    done();
-    return 0;
-  });
   show(<InfoBrokerPanel onClose={() => {}} />);
 
   doubleTap(() => screen.getByRole('button', { name: /^Buy Rumor/ }));

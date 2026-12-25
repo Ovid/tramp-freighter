@@ -42,8 +42,7 @@ export function ShipNamingDialog({ onSubmit }) {
 
   /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
-    // Still held from the button that led here, it would skip the story
-    if (e.key === 'Enter' && !e.repeat) handleSubmit();
+    if (e.key === 'Enter') handleSubmit();
   };
 
   /** @param {string} name */

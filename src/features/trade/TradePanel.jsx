@@ -50,15 +50,6 @@ import styles from './TradePanel.module.css';
 const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
 
 /**
- * Rows reuse their buttons, so a held Enter would press the next row's.
- *
- * @param {import('react').KeyboardEvent} e
- */
-const dropHeldEnter = (e) => {
-  if (e.repeat && e.key === 'Enter') e.preventDefault();
-};
-
-/**
  * Throws if the current system isn't in the star data. Opening it records the
  * system's prices as seen today.
  *
@@ -368,12 +359,7 @@ export function TradePanel({ onClose }) {
               })}
             </div>
           )}
-          <div
-            id="cargo-stacks"
-            className={styles.cargoList}
-            role="presentation"
-            onKeyDown={dropHeldEnter}
-          >
+          <div id="cargo-stacks" className={styles.cargoList}>
             {cargo.length === 0 ? (
               <div className={styles.cargoEmpty}>{t('cargo.empty')}</div>
             ) : (
@@ -528,12 +514,7 @@ export function TradePanel({ onClose }) {
                   })}
                 </span>
               </div>
-              <div
-                id="hidden-cargo-stacks"
-                className={styles.cargoList}
-                role="presentation"
-                onKeyDown={dropHeldEnter}
-              >
+              <div id="hidden-cargo-stacks" className={styles.cargoList}>
                 {hiddenCargo.length === 0 ? (
                   <div className={styles.cargoEmpty}>
                     {t('trade.panel.noHiddenCargo')}

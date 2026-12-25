@@ -1,10 +1,10 @@
 /**
- * @fileoverview Keeps a double-click from pressing a button the player never
- * chose. The browser sends each click of a quick run to whatever is under the
+ * @fileoverview Keeps a double-click or a held Enter from pressing a button
+ * the player never chose. The browser sends each click of a quick run to whatever is under the
  * pointer by then, and the first can have moved, closed, or opened something.
  *
  * Importing this file is enough to drop a later click that lands on another
- * button. The exports are for what that can't see: a button that must not act
+ * button, and every repeat of a held Enter. The exports are for what that can't see: a button that must not act
  * twice, a list that reuses one row's buttons for the next, and a dialog's
  * confirm button just beside the one that opened it.
  */
@@ -114,6 +114,19 @@ window.addEventListener(
       rect: control.getBoundingClientRect(),
       buttons: document.querySelectorAll(BUTTON_SELECTOR),
     };
+  },
+  { capture: true }
+);
+
+// A browser presses the focused button for every repeat of a held Enter. The
+// first press can also have moved focus, to a dialog it opened, say.
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.key !== 'Enter' || !event.repeat) return;
+    event.preventDefault();
+    // Or a dropdown, which handles its own keys, would open and close
+    event.stopPropagation();
   },
   { capture: true }
 );

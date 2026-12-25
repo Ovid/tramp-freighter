@@ -115,11 +115,6 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
       aria-modal="true"
       aria-label={t('matrix.open')}
       data-modal-overlay
-      onKeyDownCapture={(event) => {
-        // Still held from the button that led here, so the browser would press
-        // whatever has focus
-        if (event.repeat && event.key === 'Enter') event.preventDefault();
-      }}
     >
       <DoubleClickGuard>
         <header className={styles.header}>

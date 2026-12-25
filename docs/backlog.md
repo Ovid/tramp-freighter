@@ -887,7 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## Holding Enter repeats an unguarded button
-
-Found during the same rethink (2026-12-25). Enter held on Buy Rumor bought four rumors: `buyingRumorRef` in `InfoBrokerPanel.jsx` lasts one frame, though its comment says it stops a second key press. Borrow, Pay, Repair, and Tutorial Next have no filter for repeats either (read, not run); the guard on Borrow, Pay, and Tutorial Next is for the pointer only. The filter exists three times already: `TradePanel.jsx`, `MatrixDialog.jsx`, and `useFocusTrap.js`.
