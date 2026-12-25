@@ -237,6 +237,8 @@ export function SystemPanel({
       {/* Escape from any control inside closes the panel, like other panels */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <section
+        // A new element per system, which opens scrolled to the top
+        key={viewingSystemId}
         className={styles.systemPanel}
         data-panel
         aria-labelledby={headingId}

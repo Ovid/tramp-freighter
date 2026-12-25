@@ -238,4 +238,13 @@ describe('Integration: the critical damage warning in the app', () => {
       screen.getByText('Alpha Centauri', { selector: 'h2' })
     );
   });
+
+  it('shows the next system from the top, though the panel was scrolled down', async () => {
+    await orbitWithDamagedShip();
+    findStar(/Alpha Centauri/);
+    document.querySelector('.system-panel').scrollTop = 200;
+
+    findStar(/Barnard's Star/);
+    expect(document.querySelector('.system-panel').scrollTop).toBe(0);
+  });
 });
