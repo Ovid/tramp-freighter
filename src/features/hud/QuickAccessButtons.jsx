@@ -10,6 +10,8 @@ import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
+import { isLaterClick } from '@components/first-click.js';
+
 import styles from './QuickAccessButtons.module.css';
 
 /**
@@ -45,7 +47,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   /** @param {import('react').MouseEvent} event */
   const handleSystemInfo = (event) => {
     // A double-click's second click would close the panel the first one opened
-    if (event.detail > 1) return;
+    if (isLaterClick(event)) return;
     if (encounterOpen) return;
     if (onSystemInfo) {
       onSystemInfo();
@@ -56,7 +58,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const handleDock = (event) => {
     // Once docked this button undocks, so a double-click's second click would
     // undo the first
-    if (event.detail > 1) return;
+    if (isLaterClick(event)) return;
     if (isAnimationRunning) return;
 
     if (canDock && onDock) {

@@ -8,7 +8,7 @@ import {
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { createWrapper } from '../react-test-utils.jsx';
+import { clickAt, createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 const LUYTENS_STAR = 34;
@@ -20,18 +20,6 @@ const stack = (good) => ({
   buyDate: 0,
 });
 
-// Long enough after the last click, even another test's, to start a new run
-const NEW_RUN_MS = DOUBLE_CLICK_MS * 10;
-
-// jsdom's own times would make one test's first click part of the last one's run
-let clock = 0;
-function clickAt(button, { detail, after, x = 0 }) {
-  const click = new MouseEvent('click', { bubbles: true, detail, clientX: x });
-  clock += after;
-  Object.defineProperty(click, 'timeStamp', { value: clock });
-  fireEvent(button, click);
-}
-
 const firstButton = (name) => screen.getAllByRole('button', { name })[0];
 
 // The browser sends each click of a quick run to whatever button is under the
@@ -40,7 +28,7 @@ function clickRun(...names) {
   names.forEach((name, i) =>
     clickAt(firstButton(name), {
       detail: i + 1,
-      after: i === 0 ? NEW_RUN_MS : 1,
+      after: i === 0 ? undefined : 1,
     })
   );
 }
@@ -49,8 +37,7 @@ const doubleClickFirst = (name) => clickRun(name, name);
 
 // Safari and Firefox count every tap as a first click, so only its time and
 // place say it belongs to a run
-const tapFirst = (name, { after, x }) =>
-  clickAt(firstButton(name), { detail: 1, after, x });
+const tapFirst = (name, options) => clickAt(firstButton(name), options);
 
 describe('double-clicking a button that removes or moves its row leaves the next row', () => {
   let game;
@@ -129,7 +116,7 @@ describe('double-clicking a button that removes or moves its row leaves the next
     renderTrade();
     const [first, second] = screen.getAllByRole('button', { name: /^Sell 1$/ });
 
-    clickAt(second, { detail: 1, after: NEW_RUN_MS });
+    clickAt(second, { detail: 1 });
     clickAt(first, { detail: 2, after: 1 });
 
     expect(game.getShip().cargo.map((s) => s.qty)).toEqual([3, 2]);
@@ -245,7 +232,7 @@ describe('double-clicking a button that removes or moves its row leaves the next
     beforeEach(() => {
       game.updateCargo([stack('grain'), stack('ore')]);
       renderTrade();
-      tapFirst(/^Sell All/, { after: NEW_RUN_MS });
+      tapFirst(/^Sell All/);
     });
 
     it('ignores the second tap of a double-tap', () => {

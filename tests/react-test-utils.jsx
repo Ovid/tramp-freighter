@@ -1,3 +1,6 @@
+import { fireEvent } from '@testing-library/react';
+
+import { DOUBLE_CLICK_MS } from '../src/components/ui-config.js';
 import { GameProvider } from '../src/context/GameContext.jsx';
 import { MobileProvider } from '../src/context/MobileContext.jsx';
 import { StarmapProvider } from '../src/context/StarmapContext.jsx';
@@ -29,6 +32,43 @@ export function createWrapper(game, { isMobile = false, starmap } = {}) {
       </GameProvider>
     );
   };
+}
+
+// jsdom's own times would make one test's first click part of the last one's run
+let clock = 0;
+
+/**
+ * Clicks with the pointer at a chosen time. fireEvent.click alone has detail 0,
+ * which stands for the keyboard.
+ *
+ * @param {Element} element
+ * @param {object} [options]
+ * @param {number} [options.detail=1] - The browser's count. Safari and Firefox
+ *   send 1 for every tap
+ * @param {number} [options.after] - Milliseconds since the last clickAt; by
+ *   default, too long to be part of the same run
+ * @param {number} [options.x=0]
+ */
+export function clickAt(
+  element,
+  { detail = 1, after = DOUBLE_CLICK_MS * 10, x = 0 } = {}
+) {
+  const click = new MouseEvent('click', { bubbles: true, detail, clientX: x });
+  clock += after;
+  Object.defineProperty(click, 'timeStamp', { value: clock });
+  fireEvent(element, click);
+}
+
+/**
+ * Taps twice in one place, as a browser reports it that counts every tap as the
+ * first.
+ *
+ * @param {() => Element} target - Read before each tap, because the first can
+ *   put another button in its place
+ */
+export function doubleTap(target) {
+  clickAt(target());
+  clickAt(target(), { after: 100 });
 }
 
 /** Starmap methods for tests that render starmap UI without a real scene. */

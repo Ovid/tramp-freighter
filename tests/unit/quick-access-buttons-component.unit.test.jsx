@@ -10,6 +10,7 @@ import {
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { doubleTap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 describe('QuickAccessButtons Component', () => {
@@ -111,8 +112,7 @@ describe('QuickAccessButtons Component', () => {
     );
 
     const button = screen.getByText('Routes');
-    fireEvent.click(button, { detail: 1 });
-    fireEvent.click(button, { detail: 2 });
+    doubleTap(() => button);
     expect(onSystemInfo).toHaveBeenCalledTimes(1);
   });
 
@@ -201,8 +201,7 @@ describe('QuickAccessButtons Component', () => {
     );
 
     const dockBtn = screen.getByText('Dock');
-    fireEvent.click(dockBtn, { detail: 1 });
-    fireEvent.click(dockBtn, { detail: 2 });
+    doubleTap(() => dockBtn);
 
     expect(onDock).toHaveBeenCalledTimes(1);
   });

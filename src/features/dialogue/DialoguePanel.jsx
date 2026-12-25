@@ -13,6 +13,7 @@ import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
+import { isLaterClick } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { Modal } from '@components/Modal.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -287,7 +288,10 @@ export function DialoguePanel({ npcId, onClose }) {
               <button
                 key={choice.index}
                 className={styles.choiceBtn}
-                onClick={() => handleChoiceSelection(choice)}
+                // The reply's own choices take these ones' places
+                onClick={(click) => {
+                  if (!isLaterClick(click)) handleChoiceSelection(choice);
+                }}
               >
                 <span className={styles.choiceText}>
                   {withEmphasis(choice.text)}

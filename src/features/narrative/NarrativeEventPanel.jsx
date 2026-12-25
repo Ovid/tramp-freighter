@@ -13,6 +13,7 @@ import { npcName } from '@game/utils/npc-text.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
@@ -108,7 +109,9 @@ export function NarrativeEventPanel({ event, onClose }) {
               <button
                 key={i}
                 className={styles.eventChoiceBtn}
-                onClick={() => handleChoice(choice)}
+                // A double-click on Dock or Jump, or on an earlier step's choice,
+                // must not make a choice the player hasn't read
+                onClick={firstClickOnly(() => handleChoice(choice))}
               >
                 <span>
                   {choice.textKey
