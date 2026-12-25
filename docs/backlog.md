@@ -48,14 +48,6 @@ Possible fix: roll each day from `oldDays + 1` to `newDays`. The present chances
 
 Found during the review of `ovid/uat` on 2026-12-25 (`df5da7bc` in `paad/code-reviews/backlog.md`).
 
-## Narrative choices have no error handling
-
-`NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
-effects leaves the panel open and the event not marked fired, and the effects
-partly applied.
-
-Found during rethink on the F-4 architecture fix (2026-11-27 report).
-
 ## Wealthy passenger tips can repeat on one ride
 
 `passenger_wealthy_tip` (src/game/data/narrative-events.js) fires at 50% on
@@ -895,9 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## A passenger job without `satisfactionWeights` loads, then patches and jumps throw
-
-Found during the 2026-12-25 agentic review of `ovid/architecture` (out of scope; `20c598fe` in `paad/code-reviews/backlog.md`). `isValidMissions` in `src/game/state/save-structure.js` doesn't check what `updatePassengerSatisfaction` in `src/game/state/managers/mission.js` reads. A damaged or edited save can therefore load, and then every emergency patch throws, as does every jump with low life support. The undo puts the game back each time, so retrying never works. The game itself has always written the weights.
-
-Possible fix: for each active or board job with a passenger, require a numeric `satisfaction` and a plain-object `satisfactionWeights` with numeric values. Two fixtures in `state-structure-rejections.test.js` then need weights.

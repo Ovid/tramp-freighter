@@ -157,9 +157,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/features/trade/TradePanel.jsx:385` (`key={index}`), `:408-411`, excerpt: "onClick={() => handleSellStack(index, stack.qty)}"; `TradePanel.jsx:144-162` (`handleSellStack`, no guard); `src/game/state/managers/ship.js:536-548` (`_transfer`: `from.splice(index, 1)`); compare `src/features/info-broker/InfoBrokerPanel.jsx:76-81` (`buyingRumorRef`)
 - **Found by:** Integration & Data
 - **Status:** Fixed
-- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `firstClickOnly` (`src/components/first-click.js`) ignores the later clicks of a double-click by reading `event.detail`. Wider than reported: Fence All, Move to Hidden, Move to Regular, and a job's Accept also remove their row, and are guarded too. Buttons that remove a row only sometimes (Sell 1 and the fence buttons) take quick clicks until one of them removes the row, and ignore the rest of that run; the code review of this branch found that case, and it was fixed after the commit below.
+- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `src/components/first-click.js` follows each run of quick clicks, wherever it began. Buttons that remove or move their row (Sell All, Fence All, Move to Hidden, Move to Regular, a job's Accept) ignore every later click. Buttons made for repeated clicks (Buy, Sell 1, Fence 5) take one only if the run began on the same button and has not removed its row. The first two attempts were incomplete, and code reviews of this branch found it. They guarded each button apart, so a second click on a different kind of button still acted, and they read `event.detail`, which Safari and Firefox leave at 1 for every tap, so no double-tap was stopped. A run is now also recognized by time and place. The same guard covers the other places that read `event.detail`, plus Buy Rumor, story choices, and dialogue choices.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** d913f9d5
+- **Status commit:** d913f9d5, 101df839, 1539fbe0, 2236a760
 
 ### [F-3] "Not docked" and refused outcomes come back in several shapes
 - **Category:** 24 Inconsistent API contracts (also 34)
@@ -352,7 +352,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/game/state/managers/navigation.js:176-197` (`updateFuel` → `updateTime` → `updateLocation` inside `withTimeChecksHeld`); `src/game/state/managers/time.js:53-80`; `src/game/state/managers/save-load.js:127-146`
 - **Found by:** Integration & Data
 - **Status:** Fixed
-- **Status reason:** A jump, an emergency patch, an encounter choice, or a story choice that throws now puts the game back as it was and tells the UI, so the scheduled save can't keep a half-done action. These are the actions that advance time. An encounter still closes, as it did before, with its costs undone. An error in the jump animation undoes nothing, because the jump is complete by then.
+- **Status reason:** A jump, an emergency patch, an encounter choice, or a story choice that throws now puts the game back as it was and tells the UI, so the scheduled save can't keep a half-done action. These are the actions that advance time. An encounter still closes, as it did before, with its costs undone, and since the second code review so does a story, which otherwise threw on every try and every reload. An error in the jump animation undoes nothing, because the jump is complete by then.
 - **Status date:** 2026-12-25 18:03 UTC
 - **Status commit:** 952e31c8, 93b4bc78
 
@@ -374,7 +374,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `eslint.config.mjs:116`; `src/features/dialogue/DialoguePanel.jsx:230` (`max: 100`, though `REPUTATION_BOUNDS` exists); `src/game/state/managers/repair.js:626` (`hullDamagePercent > 100`; `CONDITION_BOUNDS.MAX` is used at :640); `src/game/state/managers/mission.js:482` (`Math.min(100, …)`)
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. The dev panel's input limits were missed at first, and were fixed after the code review. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default; percent arithmetic may still use it.
+- **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. The dev panel's input limits were missed at first, and were fixed after the code review. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default, including `===`, `??`, and `||` since the second code review; percent arithmetic may still use it.
 - **Status date:** 2026-12-25 17:04 UTC
 - **Status commit:** ca2e9242
 
