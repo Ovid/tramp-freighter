@@ -219,4 +219,23 @@ describe('Integration: the critical damage warning in the app', () => {
     expect(screen.queryByText('Ship Damaged')).toBeNull();
     expect(document.activeElement).toBe(heading);
   });
+
+  it('hands focus to the panel when closed, though the button that picked the system is gone', async () => {
+    await orbitWithDamagedShip();
+    const routes = screen.getByText('Routes', { selector: 'button' });
+    routes.focus();
+    fireEvent.click(routes);
+    const connection = screen.getByLabelText('Alpha Centauri', {
+      selector: 'button',
+    });
+    connection.focus();
+    fireEvent.click(connection);
+    const understood = screen.getByText('Understood');
+    expect(document.activeElement).toBe(understood);
+
+    fireEvent.click(understood);
+    expect(document.activeElement).toBe(
+      screen.getByText('Alpha Centauri', { selector: 'h2' })
+    );
+  });
 });

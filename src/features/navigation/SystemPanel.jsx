@@ -24,7 +24,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { restoreFocus } from '@hooks/useFocusTrap';
+import { mayTakeFocus, restoreFocus } from '@hooks/useFocusTrap';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useT } from '@hooks/useLocale.js';
@@ -140,11 +140,14 @@ export function SystemPanel({
   }, []);
 
   // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
-  // rotation keeps working after a mouse pick.
+  // rotation keeps working after a mouse pick. Runs again when the damage
+  // warning closes, because the button that picked the system may be gone.
   useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading || !mayTakeFocus(heading)) return;
     if (document.activeElement?.closest('[data-starmap]')) return;
-    headingRef.current?.focus();
-  }, [viewingSystemId]);
+    heading.focus();
+  }, [viewingSystemId, showCriticalDamageModal]);
 
   const viewingSystem = starData.find((s) => s.id === viewingSystemId);
   const currentSystem = starData.find((s) => s.id === currentSystemId);
