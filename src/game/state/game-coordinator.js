@@ -1178,6 +1178,7 @@ export class GameCoordinator {
   }
 
   incrementPriceKnowledgeStaleness(days = 1) {
+    requireDevBuild('incrementPriceKnowledgeStaleness');
     return this.tradingManager.incrementPriceKnowledgeStaleness(days);
   }
 
@@ -2059,6 +2060,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['incrementDangerFlag']} */
   incrementDangerFlag(flagName) {
+    requireDevBuild('incrementDangerFlag');
     return this.dangerManager.incrementDangerFlag(flagName);
   }
 
@@ -2314,6 +2316,7 @@ export class GameCoordinator {
 
   /** @type {EventEngineManager['markFired']} */
   markEventFired(eventId) {
+    requireDevBuild('markEventFired');
     return this.eventEngineManager.markFired(eventId);
   }
 

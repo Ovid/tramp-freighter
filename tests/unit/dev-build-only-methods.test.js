@@ -45,6 +45,12 @@ const CALLS = [
   ['clearHiddenCargo', (g) => g.clearHiddenCargo()],
   ['setEventCooldown', (g) => g.setEventCooldown('x', 1)],
   ['setNarrativeFlag', (g) => g.setNarrativeFlag('x')],
+  ['markEventFired', (g) => g.markEventFired('x')],
+  ['incrementDangerFlag', (g) => g.incrementDangerFlag('piratesFought')],
+  [
+    'incrementPriceKnowledgeStaleness',
+    (g) => g.incrementPriceKnowledgeStaleness(1),
+  ],
 ];
 
 describe('development-only coordinator methods in a production build', () => {
