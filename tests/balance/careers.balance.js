@@ -4,6 +4,7 @@
  */
 import { expect, it, vi } from 'vitest';
 import { BANDS, checkBands, SEEDS } from './bands.js';
+import { chaser } from './bots/chaser.js';
 import { courier } from './bots/courier.js';
 import { mixed } from './bots/mixed.js';
 import { trader } from './bots/trader.js';
@@ -15,7 +16,7 @@ it('bots meet the economy bands', async () => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   const results = [];
-  for (const bot of [mixed, courier, trader]) {
+  for (const bot of [mixed, courier, trader, chaser]) {
     for (const seed of SEEDS) results.push(await runCareer({ seed, bot }));
   }
   const summary = summarize(results);

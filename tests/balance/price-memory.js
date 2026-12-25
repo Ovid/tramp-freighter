@@ -8,7 +8,8 @@
 /**
  * @typedef {object} PriceMemory
  * @property {(systemId: number, day: number, prices: Readonly<Prices>) => void} record
- * @property {(systemId: number) => { day: number, prices: Prices }|undefined} get
+ * @property {(systemId: number) => { day: number, prices: Prices, spikes?: string[] }|undefined} get -
+ *   spikes: the goods priced by a market event, known only withSpikes
  * @property {() => number[]} visited - Systems seen, lowest id first
  */
 
@@ -47,4 +48,36 @@ export function steadyPrices(prices, event, before = {}) {
       return old === undefined ? [] : [[good, old]];
     })
   );
+}
+
+/**
+ * The memory of a captain who also reads Market Data: at each station already
+ * visited, a good under a market event shows its live price. Every other price
+ * stays as last seen, so a bot with this memory differs from one without it
+ * only in what it knows of events. When an event ends is not shown, as a
+ * captain without the sensor upgrade can't see it.
+ *
+ * @param {import('./policy.js').Game} game
+ * @param {PriceMemory} memory
+ * @returns {PriceMemory}
+ */
+export function withSpikes(game, memory) {
+  return {
+    ...memory,
+    get(systemId) {
+      const entry = memory.get(systemId);
+      const live = game.getPriceKnowledge()[systemId]?.prices;
+      const event = game.getActiveEventForSystem(systemId);
+      if (!entry || !live || !event) return entry;
+      const prices = { ...entry.prices };
+      const spikes = [];
+      for (const [good, modifier] of Object.entries(event.modifiers)) {
+        const price = live[good];
+        if (modifier === 1 || price === undefined) continue;
+        prices[good] = price;
+        spikes.push(good);
+      }
+      return { ...entry, prices, spikes };
+    },
+  };
 }

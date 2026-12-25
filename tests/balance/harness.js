@@ -5,7 +5,7 @@
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
 import { netWorth, POLICY, resolveOpenEvents, survive } from './policy.js';
-import { createPriceMemory, steadyPrices } from './price-memory.js';
+import { createPriceMemory, steadyPrices, withSpikes } from './price-memory.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./policy.js').Ctx} Ctx */
@@ -16,6 +16,8 @@ import { createPriceMemory, steadyPrices } from './price-memory.js';
  *   while docked
  * @property {(game: Game, ctx: Ctx) => number} chooseDestination - A system id;
  *   if the ship can't jump there, the harness takes the cheapest jump instead
+ * @property {boolean} [readsEvents] - Its memory shows event prices at visited
+ *   stations (withSpikes)
  */
 /** @typedef {60|150|300} SampleDay */
 /**
@@ -62,9 +64,10 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
   game.setJumpAnimator(async () => {});
   /** @type {string[]} */
   const log = [];
+  const memory = createPriceMemory();
   /** @type {Ctx} */
   const ctx = {
-    memory: createPriceMemory(),
+    memory: bot.readsEvents ? withSpikes(game, memory) : memory,
     log: (entry) => log.push(`d${game.getDaysElapsed()} ${entry}`),
     coleDraws: 0,
   };
@@ -99,13 +102,14 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     const day = game.getDaysElapsed();
     if (game.isDocked()) {
       const here = game.getCurrentSystem().id;
-      ctx.memory.record(
+      memory.record(
         here,
         day,
         steadyPrices(
           game.getCurrentSystemPrices(),
           game.getActiveEventForSystem(here),
-          ctx.memory.get(here)?.prices
+          // Not ctx.memory, which may show an event price as the one before it
+          memory.get(here)?.prices
         )
       );
       for (const sample of SAMPLE_DAYS) {

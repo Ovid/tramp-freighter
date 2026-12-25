@@ -2,7 +2,11 @@
  * The survival policy every balance bot shares, so a difference between
  * bots comes from their business, not from how they handle trouble.
  */
-import { PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
+import {
+  INSPECTION_CONFIG,
+  PIRATE_PHASE_CHOICES,
+} from '@game/constants/danger.js';
+import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { REPAIR_CONFIG } from '@game/constants/ship.js';
 
@@ -47,6 +51,11 @@ export const POLICY = {
   COURIER_RESERVE: 10000,
   /** Credits the trading bots keep for cargo before paying Cole or upgrading */
   TRADING_CAPITAL: 10000,
+  /** Credits kept back from a cargo customs may seize, so a captain who is
+   * caught pays the fine and starts again with a new captain's stake */
+  SMUGGLING_RESERVE:
+    INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE +
+    NEW_GAME_DEFAULTS.STARTING_CREDITS,
   /** The mixed bot heads straight for a job with less spare time than this */
   DEADLINE_SLACK_DAYS: 3,
   /** Paid to Cole before each checkpoint when nothing else is spare */

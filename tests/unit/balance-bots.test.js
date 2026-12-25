@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
+import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { createRealGame } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
 import {
@@ -11,6 +12,7 @@ import {
   travelDays,
   tripCost,
 } from '../balance/planning.js';
+import { chaser } from '../balance/bots/chaser.js';
 import { mixed } from '../balance/bots/mixed.js';
 import { POLICY } from '../balance/policy.js';
 import { createPriceMemory } from '../balance/price-memory.js';
@@ -215,6 +217,52 @@ describe('balance bots', () => {
       game.setCredits(POLICY.TRADING_CAPITAL + cost);
       trader.stationBusiness(game, ctx);
       expect(game.getShip().upgrades).toEqual(['expanded_hold']);
+    });
+  });
+
+  describe('chaser', () => {
+    /**
+     * Counts the cargoes a bot buys for a good and place an event has spiked
+     *
+     * @param {Bot} bot
+     */
+    async function spikeCargoes(bot) {
+      let count = 0;
+      /** @type {Bot} */
+      const watched = {
+        ...bot,
+        stationBusiness(game, ctx) {
+          bot.stationBusiness(game, ctx);
+          const event = game.getActiveEventForSystem(
+            bot.chooseDestination(game, ctx)
+          );
+          const [stack] = game.getShip().cargo;
+          if (stack && (event?.modifiers[stack.good] ?? 1) !== 1) count++;
+        },
+      };
+      await runCareer({ seed: 'chaser-1', bot: watched, maxDays: 150 });
+      return count;
+    }
+
+    it('carries more cargoes to event spikes than the trader', async () => {
+      expect(await spikeCargoes(chaser)).toBeGreaterThan(
+        await spikeCargoes(trader)
+      );
+    });
+
+    it('keeps the smuggling reserve on top of its trading capital when paying Cole', () => {
+      const game = createRealGame({ seed: 'chaser-1' });
+      const keep = POLICY.TRADING_CAPITAL + POLICY.SMUGGLING_RESERVE;
+      const ctx = { log: () => {}, coleDraws: 0, memory: createPriceMemory() };
+      // Past the early-repayment window, where bots pay only a token
+      game.updateTime(COLE_DEBT_CONFIG.EARLY_REPAYMENT_WINDOW_DAYS + 1);
+      sellAll(game, ctx.log);
+      game.setCredits(keep + 1000);
+      const { debt } = game.getDebtInfo();
+
+      chaser.stationBusiness(game, ctx);
+
+      expect(debt - game.getDebtInfo().debt).toBe(1000);
     });
   });
 

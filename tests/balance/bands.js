@@ -1,7 +1,7 @@
 /**
  * The targets `make balance` checks. They are harness constants, not game
- * constants. The payoff medians are fitted to those measured in
- * docs/balance-log.md.
+ * constants. The trader's and chaser's payoff medians are the pace Ovid chose;
+ * the mixed bot's is fitted to the one measured in docs/balance-log.md.
  */
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { percentile } from './report.js';
@@ -25,8 +25,9 @@ export const BANDS = {
   },
   trader: {
     netWorth60AboveStart: true,
-    payoffMedianBy: 180,
+    payoffMedian: /** @type {[number, number]} */ ([160, 180]),
   },
+  chaser: { payoffMedian: /** @type {[number, number]} */ ([130, 150]) },
   all: { maxStallRate: 0.1 },
 };
 
@@ -61,13 +62,18 @@ export function checkBands(summary, bands) {
   const missed = [];
   const { mixed, courier, trader } = summary;
 
-  if (mixed) {
-    const [from, to] = bands.mixed.payoffMedian;
-    const median = medianPayoff(mixed.payoffDays) ?? Infinity;
+  for (const bot of /** @type {const} */ (['mixed', 'trader', 'chaser'])) {
+    const s = summary[bot];
+    if (!s) continue;
+    const [from, to] = bands[bot].payoffMedian;
+    const median = medianPayoff(s.payoffDays) ?? Infinity;
     if (median < from || median > to) {
-      missed.push(`mixed: median payoff ${median}, want ${from}–${to}`);
+      missed.push(`${bot}: median payoff ${median}, want ${from}–${to}`);
     }
-    const by = to + bands.mixed.rateGraceDays;
+  }
+
+  if (mixed) {
+    const by = bands.mixed.payoffMedian[1] + bands.mixed.rateGraceDays;
     const rate = rateBy(mixed.payoffDays, by);
     if (rate < bands.mixed.minRate) {
       missed.push(
@@ -106,12 +112,6 @@ export function checkBands(summary, bands) {
     const at60 = trader.netWorth[60].median;
     if (bands.trader.netWorth60AboveStart && (at60 === null || at60 <= start)) {
       missed.push(`trader: net worth at 60 ${at60}, want above ${start}`);
-    }
-    const median = medianPayoff(trader.payoffDays) ?? Infinity;
-    if (median > bands.trader.payoffMedianBy) {
-      missed.push(
-        `trader: median payoff ${median}, want by ${bands.trader.payoffMedianBy}`
-      );
     }
   }
 

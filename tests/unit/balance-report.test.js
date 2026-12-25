@@ -37,8 +37,9 @@ function passing() {
     career('mixed', i, { payoffDay: BANDS.mixed.payoffMedian[0] + 10 + i }),
     career('courier', i),
     career('trader', i, {
-      payoffDay: BANDS.trader.payoffMedianBy - 20 + i,
+      payoffDay: BANDS.trader.payoffMedian[0] + 5 + i,
     }),
+    career('chaser', i, { payoffDay: BANDS.chaser.payoffMedian[0] + 5 + i }),
   ]).flat();
 }
 
@@ -107,6 +108,20 @@ describe('balance report', () => {
     ]);
   });
 
+  it.each(/** @type {const} */ (['mixed', 'trader', 'chaser']))(
+    'fails a %s that pays off too early',
+    (bot) => {
+      const early = BANDS[bot].payoffMedian[0] - 1;
+      const results = passing().map((r) =>
+        r.bot === bot ? { ...r, payoffDay: early } : r
+      );
+
+      expect(checkBands(summarize(results), BANDS)).toEqual([
+        expect.stringMatching(new RegExp(`^${bot}: median payoff ${early}`)),
+      ]);
+    }
+  );
+
   it('fails a courier that gets rich', () => {
     const results = passing().map((r) =>
       r.bot === 'courier'
@@ -131,8 +146,8 @@ describe('balance report', () => {
   });
 
   it('fails any bot that stalls too often', () => {
-    const results = passing().map((r, i) =>
-      r.bot === 'courier' && i % 2 === 0
+    const results = passing().map((r) =>
+      r.bot === 'courier' && r.seed < 's5'
         ? { ...r, stall: /** @type {const} */ ({ day: 50, reason: 'idle' }) }
         : r
     );
