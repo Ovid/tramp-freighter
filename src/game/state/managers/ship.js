@@ -7,7 +7,11 @@ import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
-import { passengerCargoUsed, totalUnits } from '@game/utils/cargo-space.js';
+import {
+  holdUsed,
+  passengerCargoUsed,
+  totalUnits,
+} from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
@@ -738,9 +742,10 @@ export class ShipManager extends BaseManager {
    * @returns {number}
    */
   getCargoUsed() {
-    const tradeCargo = this.getTradeCargoUsed();
-    const passengerSpace = this.getPassengerCargoUsed();
-    return tradeCargo + passengerSpace;
+    return holdUsed(
+      this.capabilities.getOwnState().cargo,
+      this.capabilities.getActiveMissions()
+    );
   }
 
   /**

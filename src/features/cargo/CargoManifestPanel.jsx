@@ -11,6 +11,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerName } from '@game/mission-text.js';
 import {
   cargoValue,
+  holdUsed,
   passengerCargoUsed,
   passengerSpace,
   totalUnits,
@@ -185,7 +186,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const passengerTotal = passengerCargoUsed(passengerMissions);
 
-  const cargoUsed = tradeCargo + passengerTotal;
+  const cargoUsed = holdUsed(cargo, missions.active);
 
   const totalValue = cargoValue([...cargo, ...hiddenCargo]);
 
