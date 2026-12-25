@@ -945,3 +945,15 @@ Changed or merged:
 - **Kept in scope:** S4. `main` has the same fault, but the branch edited the call and added a bot that uses it.
 - **Claim narrowed:** Logic B F1 (88) gave S3. The stated cut roughly holds for stations near Sol, and for festivals. The figures are the verifier's.
 - **Out of scope:** Logic B F2 (85) gave OOSS1. The branch repeats the word "daily" but didn't touch the roll.
+
+## ovid/backlog @ 36c7f0b4 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-backlog-2026-12-25-12-55-45-36c7f0b4.md`
+
+Rejected:
+
+- **Logic & Correctness A F1 (60)**, `src/App.jsx:611`. Claim: holding Job Complete back until the scene ends charges a scene's cost before the job pays, so a player too poor for `dock_cheap_fuel` gets the fuel for less than on `main`. Rejected because `main` already put the scene first: the scene has drawn over Job Complete and held focus since 7d65401f. Waiving the unpaid rest of a cost that isn't a fine is documented behaviour in `OutcomeManager.applyCosts`.
+
+Changed or merged:
+
+- **Fix corrected:** Error Handling A F1 (60) gave S1. The crash flag is keyed on `narrativeCount`, as the boundary is, and not on the step.
