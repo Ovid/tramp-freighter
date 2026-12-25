@@ -183,7 +183,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** What an outcome charges is now decided once. `encounter-costs.js` holds the cost bundles that a panel previews (escaping pirates, being boarded, running from customs, a hull breach, and the two engine repairs), `inspection-rules.js` gains `cooperateFine` and `fleeFailureCredits`, and `pirate-rules.js` gains `cargoDemandPercent`. The managers build their outcomes from these, and the panels preview the same bundles.
 - **Status date:** 2026-12-25 17:12 UTC
-- **Status commit:** PENDING
+- **Status commit:** 69b1d4c9
 
 ### [F-5] "Sum of stack quantities" is written out in about eight places
 - **Category:** 9 Shotgun surgery
@@ -194,7 +194,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `tradeCargoUsed` is now `totalUnits`, the one sum of stack quantities, and all twelve copies use it, filtered lists included. The new `holdUsed` adds passengers, for the HUD and for salvage that must fit.
 - **Status date:** 2026-12-25 17:12 UTC
-- **Status commit:** PENDING
+- **Status commit:** 69b1d4c9
 
 ### [F-6] Load repairs are split between `restoreState` and `save-repairs.js`
 - **Category:** 13 Inconsistent boundaries
@@ -205,7 +205,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `resetNullNumbers` in `save-repairs.js` holds the null credits and stats repair, and `restoreState` calls it before `checkSave`. All load repairs are now in one file.
 - **Status date:** 2026-12-25 17:12 UTC
-- **Status commit:** PENDING
+- **Status commit:** 69b1d4c9
 
 ### [F-7] The generic quest engine holds Tanaka-only rules and HUD text
 - **Category:** 11 Low cohesion
@@ -275,6 +275,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** Tests check that each `*_EVENTS` list covers its getter's reads. Nothing checks that a panel subscribes to the list for each getter it calls. StationMenu calls `getNPCsHere` without `NPC_DISPLAY_EVENTS`, and that getter also reads narrative flags, whose setter emits nothing. StationMenu shows current data today only because it re-renders whenever App does.
 - **Evidence:** `src/features/station/StationMenu.jsx:45-69`; `src/game/state/managers/npc.js:65-68` (`NPC_DISPLAY_EVENTS`), `:539-544`; `src/game/state/managers/event-engine.js:213-216` (`setFlag`); `tests/unit/facade-getter-event-lists.test.jsx`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `event-lists-cover-reads.test.js` now also checks the panel side: a UI file that calls a listed getter must name every event in that getter's list, or be listed as reading it once in a handler. It found two files, and both now subscribe: `StationMenu` to `NPC_DISPLAY_EVENTS`, and `CargoStoragePicker` to `TRADE_DISPLAY_EVENTS`. The check matches source text, so it shows that a file names the events, not that it subscribes to them.
+- **Status date:** 2026-12-25 17:14 UTC
+- **Status commit:** PENDING
 
 ### [F-15] A comment says manager start order matters, but it no longer does
 - **Category:** 27 Temporal coupling (stale comment)
@@ -331,7 +335,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `PIRATE_CHOICE_ALIASES` now lives in `pirate-rules.js`, and both DangerManager's routing and the outcome display read it. The penalty text is unchanged, because the figure it shows is always right (see the log).
 - **Status date:** 2026-12-25 17:12 UTC
-- **Status commit:** PENDING
+- **Status commit:** 69b1d4c9
 
 ### [F-21] Lint lets the literal 100 through, so bounds that have names are written as literals
 - **Category:** 28 Magic numbers/strings

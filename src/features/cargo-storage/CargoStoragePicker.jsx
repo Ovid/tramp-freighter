@@ -8,9 +8,10 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 import { totalUnits } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
-import { useInGameEvent } from '@hooks/useGameEvent.js';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent.js';
 import { useT } from '@hooks/useLocale.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -51,6 +52,8 @@ export function CargoStoragePicker({
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  // The room left in the hold also moves with passengers and upgrades
+  useGameEvents(TRADE_DISPLAY_EVENTS);
   const [quantities, setQuantities] = useState(
     /** @type {import('./cargoStorageUtils.js').Quantities} */ ({})
   );
