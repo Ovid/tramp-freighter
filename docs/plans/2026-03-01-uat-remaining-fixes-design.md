@@ -120,6 +120,9 @@ Compare estimated travel time against mission deadline on the mission card.
 - "Tight deadline" (yellow): travel time > 70% of deadline
 - "Deadline likely impossible" (red): travel time >= deadline
 
+*Later (2026-12-25):* a trip that takes the whole deadline arrives on time, so it
+is "tight", and only a longer one is "impossible".
+
 **Display:** Small colored label on mission card near the deadline line. Same
 visual style as "Discreet Delivery" warning. Informational only — no blocking.
 
