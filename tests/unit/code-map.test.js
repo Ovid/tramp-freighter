@@ -263,6 +263,14 @@ describe('code map regions', () => {
     expect(regionOf('src/game/state/managers/combat.js')).toBe('encounters');
   });
 
+  it.each([
+    ['src/game/utils/encounter-costs.js', 'encounters'],
+    ['src/game/state/managers/npc-favors.js', 'people'],
+    ['src/game/state/managers/tanaka.js', 'people'],
+  ])('puts %s with the files it works with', (path, region) => {
+    expect(regionOf(path)).toBe(region);
+  });
+
   it('groups the files, largest first', () => {
     const map = mapOf({
       'src/features/hud/Small.jsx': 'one',
