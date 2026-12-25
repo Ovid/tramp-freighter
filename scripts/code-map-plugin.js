@@ -32,8 +32,9 @@ function currentCommit(root) {
  * @param {string} [options.root]
  * @param {Record<string, string | undefined>} [options.env] -
  *   CODE_MAP_COVERAGE=1 vouches that the coverage report belongs to this code.
- *   Only `make all` and `make deploy` set it, right after running the tests:
- *   nothing in the report itself tells a fresh one from a stale or partial one.
+ *   For a build, only `make all` and `make deploy` set it, right after running
+ *   the tests: nothing in the report itself tells a fresh one from a stale or
+ *   partial one. `make dev` sets it for any report, as only a developer sees it.
  *   Loading the module then throws if the report is missing.
  * @returns {import('vite').Plugin}
  */
