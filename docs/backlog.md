@@ -117,6 +117,8 @@ Unverified cause.
 
 Update 2026-12-25: the tab used to call these prices "33 days old". It now says that they are today's and how long ago the player visited.
 
+**Before fixing this:** the chaser, one of the `make balance` bots, stands for a player who reads events' live prices here, and the event chances were tuned to it. Taking the feed away takes away what it knows of events: with prices frozen at the last visit, its median payoff went from day 132 to 178, against a band of 130–150. `make all` doesn't run `make balance`, so run it after the fix, and reconsider the event chances and the chaser's band.
+
 Found during UAT on 2026-11-30.
 
 ## Tanaka hints don't say what they need
@@ -684,7 +686,7 @@ Possible fix: add the full-knowledge bot to `make balance` as the measuring stic
 
 Update 2026-12-24: the same holds for a new player who doesn't know the prices. A black-box UAT run of `ovid/uat` (`uat/2026-12-24-uat-new-player-notes.md`) went from ₡5,000 to ₡68,791 plus a ₡60,000 upgrade by day 37, cleared the debt on day 75, and retired on day 239 with ₡352,859 left. It needed only paid price data and economic events: electronics at ₡836 in a festival, tritium at ₡902 in a strike, and medicine at ₡843 in an outbreak, each bought one jump away for ₡66-437. "Sell All" pays the spike price for every unit of a full hold. The one plan that failed was a 10-day jump to a festival that ended on the way.
 
-Update 2026-12-25: the pace is decided: about day 170 for the trader and 130–150 for a captain who chases events. `make balance` checks both, with a new event-chasing bot, the chaser. Events now strike half as often (medical emergencies a third), which takes the chaser from day 103 to 132 (`docs/balance-log.md`, entry of that date). Still open:
+Update 2026-12-25: the pace is decided: about day 170 for the trader and 130–150 for a captain who chases events. `make balance` checks both, with a new event-chasing bot, the chaser. The chance of each event was halved (medical emergencies cut to a third), which takes the chaser from day 103 to 132 (`docs/balance-log.md`, entry of that date). Each type starts at most one event per roll, so mining strikes fell only by about a quarter, and medical emergencies and festivals by about half. The cut is mostly near Sol; some far stations now get more events. Still open:
 
 - **Question:** what pace should the mixed bot have? It trades and takes jobs, and pays off at 171, with a band fitted to that measurement. The spec (`docs/superpowers/specs/2026-12-21-economy-balance-design.md`) wants 120–150 for a skilled captain.
 - A good player can beat the chaser, which looks one jump ahead and takes no jobs. The next new-player UAT run should show whether the new event rate is enough: the last one paid off on day 75.

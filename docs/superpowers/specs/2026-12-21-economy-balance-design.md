@@ -121,6 +121,11 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
   live feed that the backlog treats as a bug. So the bands stay valid whether
   or not that is fixed. It never reads prices for unvisited systems or future
   days. No buying intel in this version.
+  **Exception (2026-12-25):** the chaser reads the live price of a good under a
+  market event at stations it has visited, because it stands for a player who
+  reads Market Data. So its band, and the event chances tuned to it, do depend
+  on that live feed. With the feed frozen at the last visit, the chaser's
+  median payoff was day 178 instead of 132.
 - **Debt policy (all bots):** pay Cole down whenever credits exceed a working
   reserve (trading capital for trading bots, fuel+repair money for the
   courier).
@@ -143,6 +148,7 @@ base fee outweighs the margin term, since passengers take 1–3 cargo units.
 | **Courier** | Accept feasible missions (legal only), up to the active cap, preferring stackable ones to the same or an on-route destination. Leave spare hold empty. |
 | **Skilled mixed operator** | Board jobs going to the system its trading trip is headed for anyway, not the courier's wider same-or-on-route filter (changed in the build: at route-cost pay a job that picks the route loses its trip cost, and the bot fell behind the pure trader; see `docs/balance-log.md`). Plus fill spare hold with the best known-price trade toward the planned destination when it clears a cash reserve. A mission is accepted only if its pay beats the known trade profit of the hold space it takes (Claude's call: that is what a skilled player weighs). Choose destination by mission pay + expected trade profit − trip cost, per day. |
 | **Trader** | No missions. Pick the neighbour with best known-price profit − trip cost per day; buy within capital; sell on arrival. Explores (jumps to an unvisited neighbour) when no known trade is profitable. |
+| **Chaser** (added 2026-12-25) | The trader, but it sees live event prices at stations it has visited, carries a restricted good to a spike when that pays on average, and keeps a bigger reserve in case customs catch it. See `docs/balance-log.md`, "An event-chasing bot". |
 
 ### 3. Report
 
@@ -159,13 +165,15 @@ every outlier's seed is printed so it can be replayed.
 |---|---|
 | Skilled mixed | Median debt payoff in 120–150 days (or the later band set under "Intent" if the light touch can't reach it); ≥80% pay off within 50 days after the band's upper end. **As built (approved by Ovid):** 145–175, fitted to the measured median of 161 with cultural regions in (was 215–245, fitted to 237 before regions). |
 | Courier | "Afloat": debt at day 150 within ±15% of starting debt *and* no stall in ≥90% of seeds. Does not pay off the debt by day 150. |
-| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250 (**as built, approved by Ovid:** by day 180, fitted to the measured 171 with cultural regions in; was 280, fitted to 275 before regions). No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
+| Trader | Net worth rising by day 60 in the median seed (trading pays from day one); median debt payoff by day 250 (**as built, approved by Ovid:** in 160–180 days, the pace Ovid chose on 2026-12-25; was by day 180, fitted to the measured 171 with cultural regions in, and by day 280, fitted to 275, before regions). No ordering against skilled mixed is required (Claude's call: missions covering trip costs is a real edge, and a well-capitalised trader overtaking later fits "trading makes you rich"). |
+| Chaser | Median debt payoff in 130–150 days, the pace Ovid chose on 2026-12-25. |
 | All | Stall rate ≤ 10%. |
 
 `make balance` exits non-zero when a band is missed. Bands are constants in
-the balance harness, not game constants. The as-built payoff bands are
-measurements, not design targets: they catch a later change that makes the
-game harder or easier, and say nothing about whether these medians are right.
+the balance harness, not game constants. The trader's and the chaser's payoff
+bands are design targets, so don't refit them to a new measurement. The mixed
+bot's is a measurement, not a target: it catches a later change that makes the
+game harder or easier, and says nothing about whether its median is right.
 Medians count a career that never pays off as never paying off.
 
 ### 5. Retuning (the knobs)
@@ -178,6 +186,10 @@ Medians count a career that never pays off as never paying off.
   signal. It may be *lowered* if the bots show drift hurts planned trades.
   Base prices, tech biases and `MARKET_CAPACITY` stay unless the bots show
   they must move. Expect roughly 1.5–2× wider gaps; the bots decide.
+- **Event chances (added 2026-12-25):** `chance` in
+  `src/game/data/economic-events.js` sets how often events strike, and so how
+  fast the chaser pays off. Halving a chance does not halve the events; see
+  `docs/balance-log.md`, entry of that date.
 - **Cargo-run pay becomes cost-based**, replacing the flat base fee:
   `reward = ceil((routeFuelCost + routeDockingFees + transitDays ×
   dailyInterestShare) × markup × dangerMultiplier × saturation)`, with an

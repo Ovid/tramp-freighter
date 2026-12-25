@@ -295,8 +295,18 @@ The chaser looks one jump ahead and takes no jobs, so a player can beat it.
 | Event prices ×0.82 (`EVENT_PREMIUM` 0.9) | 127 | breaks the sure profit |
 | Price falls 2–4× faster after a sale into an event | about 115 | too weak: each load is sold in one go |
 | Events half as long | 133 | punishes stations far away |
-| Events half as often | 134 | |
+| Event chances halved | 134 | events themselves fall by less, see below |
 | No medical emergencies | 147 | the strongest of the three, as they strike anywhere |
+
+**Chances are not counts.** Each type starts at most one event per roll, and the old chances nearly always reached that limit. In 200 simulated games of 300 days, rolling every 4 days as the bots roughly do:
+
+| Event | Per game before | Per game after | Ratio |
+|---|---|---|---|
+| Mining strike | 69.6 | 49.9 | 0.72 |
+| Medical emergency | 62.2 | 33.0 | 0.53 |
+| Festival | 3.8 | 2.0 | 0.53 |
+
+The cut is mostly near Sol. Stations late in the star list now get more events than before: system 98 had 142 mining strikes over the 200 games, up from 109.
 
 **Margin:** the medians are noisy. Over 120 seeds the new chances give chaser 147, trader 181, and mixed 167; blocks of 30 range over 123–157 for the chaser. The 30 seeds the bands use give 132, near the lower edge.
 
