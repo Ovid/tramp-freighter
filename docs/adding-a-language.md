@@ -201,7 +201,9 @@ From then on, every new or changed English message needs that language too.
   language.
 - **Dates** come from `game.ship.date`, with `{year}`, `{month}`, and `{day}` as
   zero-padded strings.
-- **`*action*` asterisks** in dialogue stay.
+- **`*action*` asterisks** in dialogue stay, in pairs: the dialogue panel draws
+  what is between them as emphasis. No other screen does, so use them only in
+  dialogue.
 - **Some elements are placed by the code** (a bold part of a sentence) through a
   placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
   the sentence.

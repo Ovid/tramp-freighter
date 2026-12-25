@@ -168,16 +168,6 @@ epilogue says "Twenty light-years". Pick one source.
 
 Found during UAT on 2026-11-30.
 
-## NPC dialogue shows raw asterisks
-
-`DialoguePanel.jsx` now keeps the lender reminders' paragraph breaks
-(`white-space: pre-line`), but `*About that loan...*` and stage directions
-such as `*wipes hands on coveralls*` still print their asterisks. Either
-render `*...*` as emphasis or drop the markup from the dialogue text; both
-change every dialogue file that uses it.
-
-Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
-
 ## Cargo Manifest "Current value" is the purchase cost
 
 `CargoManifestPanel.jsx` labels each stack's `cargoValue` (qty × buy price,
