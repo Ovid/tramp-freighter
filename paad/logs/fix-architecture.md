@@ -491,39 +491,39 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
 - **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
 - **Surprises during the fix:** `FenceButton` also draws "Fence 10", which must take repeated clicks, so the guard is on its caller.
-- **Outcome:** fixed, PENDING-F-2.
+- **Outcome:** fixed, d913f9d5.
 
 ### F-17 — Six events with payloads are missing from the typed payload map
 
 - **Options:** add the six entries (chosen).
 - **Claims that failed:** none.
 - **Surprises during the fix:** none. `CONDITION_WARNING` and `UNDOCKED` still have no subscriber; that is already in `docs/backlog.md`.
-- **Outcome:** fixed, PENDING-F-17.
+- **Outcome:** fixed, ca2e9242.
 
 ### F-18 — MissionManager announces a credits change that is not its to announce
 
 - **Options:** delete the second emit (chosen).
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
-- **Outcome:** fixed, PENDING-F-18.
+- **Outcome:** fixed, ca2e9242.
 
 ### F-21 — Lint lets the literal 100 through, so bounds that have names are written as literals
 
 - **Options:** name the bounds and lock them with lint (chosen); drop `100` from the allowed numbers (passed over: it would flag every percent conversion).
 - **Claims that failed:** "three places" was low: the dev panel, the outcome panel, the achievements list, the jump check, and three faction-reputation formulas had the same literal.
 - **Surprises during the fix:** the frozen constants fixture gained the new bounds.
-- **Outcome:** fixed, PENDING-F-21.
+- **Outcome:** fixed, d913f9d51.
 
 ### F-22 — A misspelled faction in authored dialogue hides a choice without any error
 
 - **Options:** type the names and throw (chosen); check faction names when the dialogue trees load (passed over: conditions are functions, so a loader can't see the names).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the test that required the warning and `false` now requires the throw, because that behaviour was the flaw.
-- **Outcome:** fixed, PENDING-F-22.
+- **Outcome:** fixed, d913f9d52.
 
 ### F-23 — `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
 
 - **Options:** delete it (chosen); move it into a test helper, as the backlog suggested (passed over: tsc checks the same fields, and more).
 - **Claims that failed:** the claim that its doc says it prevents runtime errors was out of date; that text had already gone.
 - **Surprises during the fix:** ten test cases that only called the validator went with it, and so did the backlog entry about it.
-- **Outcome:** fixed, PENDING-F-23.
+- **Outcome:** fixed, d913f9d53.

@@ -159,7 +159,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `firstClickOnly` (`src/components/first-click.js`) ignores the later clicks of a double-click by reading `event.detail`. Wider than reported: Fence All, Move to Hidden, Move to Regular, and a job's Accept also remove their row, and are guarded too. Buttons that act on part of a stack (Sell 1, Fence 10) stay unguarded, because clicking them quickly is normal use, so a fast click on the last unit of a stack can still sell one of the next.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** d913f9d5
 
 ### [F-3] "Not docked" and refused outcomes come back in several shapes
 - **Category:** 24 Inconsistent API contracts (also 34)
@@ -290,7 +290,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** All six events are in `EventPayloads`, so tsc checks each emitter against its subscribers, and App's two casts are gone. The reasons passengers' moods change are a named type, `PassengerMoodReason`.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** ca2e9242
 
 ### [F-18] MissionManager announces a credits change that is not its to announce
 - **Category:** 17 No clear ownership of data
@@ -301,7 +301,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `completeMission` no longer emits `CREDITS_CHANGED`; StateManager's `updateCredits` already does. A new test checks that pay is announced once.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** ca2e9242
 
 ### [F-19] Nothing is undone when an action throws partway, and the scheduled save keeps the half-done state
 - **Category:** 26 Poor transactional boundaries
@@ -326,7 +326,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default; percent arithmetic may still use it.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** ca2e9242
 
 ### [F-22] A misspelled faction in authored dialogue hides a choice without any error
 - **Category:** 20 Weak error handling strategy
@@ -337,7 +337,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** A misspelled faction now fails twice: tsc rejects it, because `hasFactionRep`, `hasMixedReputation`, and `getFactionAttitudeModifier` take a `Faction`, and `hasFactionRep` throws instead of returning false. The dialogue engine already catches a throwing condition and tells the player something went wrong, so the choice is not lost in silence.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** 9a9cad8a
 
 ### [F-23] `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
 - **Category:** 31 Dead code / unused dependencies
@@ -348,7 +348,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `validateNPCDefinition`, its `NPC_VALIDATION` constant, and the tests of both are deleted. Every NPC is typed as `NPCDefinition`, so tsc already rejects a missing field; deleting one NPC's `initialRep` gave TS2741.
 - **Status date:** 2026-12-25 17:04 UTC
-- **Status commit:** PENDING
+- **Status commit:** 9a9cad8a
 
 ## Coverage Checklist
 
