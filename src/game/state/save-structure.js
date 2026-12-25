@@ -213,6 +213,7 @@ export function findStructureProblem(state) {
   if (!isNumber(state.player.daysElapsed)) {
     return 'player.daysElapsed is not a number';
   }
+  if (state.player.daysElapsed < 0) return 'player.daysElapsed is negative';
 
   const playerFieldProblem = optionalFieldProblem(state, 'player');
   if (playerFieldProblem) return playerFieldProblem;

@@ -52,6 +52,8 @@ const breakers = {
   'player.debt not a number': (s) => (s.player.debt = '5'),
   'player.currentSystem not a number': (s) => (s.player.currentSystem = '0'),
   'player.daysElapsed not a number': (s) => (s.player.daysElapsed = '0'),
+  // Every price calculation throws on one
+  'player.daysElapsed negative': (s) => (s.player.daysElapsed = -1),
   'player.karma not a number': (s) => (s.player.karma = '0'),
   'player.factions null': (s) => (s.player.factions = null),
   'player.factions value not a number': (s) =>
