@@ -280,6 +280,20 @@ describe('restoreState says which structure check failed', () => {
   });
 });
 
+// Accepting the favor makes its passenger one the next trip reads
+it('a pending favor whose passenger has no satisfactionWeights is rejected', () => {
+  const state = validSave();
+  const { debtManager } = createRealGame();
+  const mission = debtManager.generateFavorMission();
+  mission.passenger = { type: 'business', satisfaction: 50 };
+  state.player.finance.pendingFavor = { mission, mandatory: false };
+
+  expect(findStructureProblem(state)).toBe('player.finance is malformed');
+
+  mission.passenger.satisfactionWeights = { speed: 1 };
+  expect(findStructureProblem(state)).toBeNull();
+});
+
 describe('a saved job names only real factions and NPCs in its rewards', () => {
   function saveWithJob(rewards) {
     const state = validSave();
@@ -327,7 +341,12 @@ describe('a saved passenger job names a line the game has', () => {
         deadlineDay: 12,
         requirements: { destination: 0, deadline: 7, cargoSpace: 1 },
         rewards: { credits: 100 },
-        passenger: { name: 'Dr. Chen', satisfaction: 50, ...passenger },
+        passenger: {
+          name: 'Dr. Chen',
+          satisfaction: 50,
+          satisfactionWeights: { speed: 1 },
+          ...passenger,
+        },
       },
     ];
     return state;
@@ -336,6 +355,17 @@ describe('a saved passenger job names a line the game has', () => {
   it('accepts a known type and line', () => {
     const state = saveWithPassenger({ type: 'scientist', line: 0 });
     expect(findStructureProblem(state)).toBeNull();
+  });
+
+  // Emergency patches and jumps read these for every passenger aboard
+  it.each([
+    ['no satisfaction', { satisfaction: undefined }],
+    ['no satisfactionWeights', { satisfactionWeights: undefined }],
+    ['a list of weights', { satisfactionWeights: [1] }],
+    ['a weight that is no number', { satisfactionWeights: { speed: 'x' } }],
+  ])('rejects %s', (_label, broken) => {
+    const state = saveWithPassenger({ type: 'scientist', line: 0, ...broken });
+    expect(findStructureProblem(state)).toBe('missions is malformed');
   });
 
   it('rejects a missing line', () => {
@@ -362,7 +392,13 @@ describe('a saved job asks only for a good the game can name', () => {
     },
     'passenger job': {
       type: 'passenger',
-      passenger: { name: 'Dr. Chen', type: 'scientist', line: 0 },
+      passenger: {
+        name: 'Dr. Chen',
+        type: 'scientist',
+        line: 0,
+        satisfaction: 50,
+        satisfactionWeights: { speed: 1 },
+      },
     },
   };
 

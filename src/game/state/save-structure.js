@@ -611,7 +611,9 @@ function isValidMissions(missions) {
     // would leave the job stuck active
     ['active', 'board'].every((key) =>
       isOptional(missions[key], (jobs) =>
-        /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
+        /** @type {unknown[]} */ (jobs).every(
+          (job) => hasKnownRewardNames(job) && hasSoundPassenger(job)
+        )
       )
     ) &&
     // The board, HUD, and notices throw on a mission they cannot name, and the
@@ -652,6 +654,22 @@ function missionTextProblem(job) {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
+}
+
+/**
+ * Returns whether what a trip reads of a job's passenger is there. Every
+ * emergency patch, and every jump with low life support, throws otherwise.
+ * @param {unknown} job
+ */
+function hasSoundPassenger(job) {
+  if (!isPlainObject(job) || !job.passenger) return true;
+  const { passenger } = job;
+  return (
+    isPlainObject(passenger) &&
+    isNumber(passenger.satisfaction) &&
+    isPlainObject(passenger.satisfactionWeights) &&
+    Object.values(passenger.satisfactionWeights).every(isNumber)
+  );
 }
 
 /** @param {unknown} job */
@@ -738,6 +756,7 @@ function isValidFavorMission(mission) {
     isNumber(mission.requirements.destination) &&
     isNumber(mission.requirements.deadline) &&
     hasMissionText(mission) &&
+    hasSoundPassenger(mission) &&
     isAbsentOr(mission.missionCargo, isStowable)
   );
 }
