@@ -220,7 +220,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** The Tanaka-only rules (supply contributions, `isTanakaQuestActive`, and the HUD line with its progress table and event list) moved to a new `TanakaManager` in `tanaka.js`. It holds no state: it reads quest records through QuestManager and writes through `updateQuestData`. The exotic-matter and jump counters stay in QuestManager with the other quest event handlers.
 - **Status date:** 2026-12-25 17:31 UTC
-- **Status commit:** PENDING
+- **Status commit:** ebf69516
 
 ### [F-8] NPCManager also runs loans, cargo storage and one NPC's gift; DebtManager builds its own missions
 - **Category:** 11 Low cohesion
@@ -231,7 +231,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Partially fixed
 - **Status reason:** Loans, stored cargo, and Father Okonkwo's gift moved from NPCManager to a new `NPCFavorsManager` in `npc-favors.js`. It owns four fields of each NPC record (`loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo`) and changes the rest through NPCManager; DEVELOPMENT.md's tables say so. DebtManager is unchanged. `chargeStationFee` belongs there, because what the player can't pay is added to the debt. `generateFavorMission` still builds its mission apart from `mission-generator.js`.
 - **Status date:** 2026-12-25 17:31 UTC
-- **Status commit:** PENDING
+- **Status commit:** ebf69516
 
 ### [F-9] `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
 - **Category:** 29 "Utility" dumping ground

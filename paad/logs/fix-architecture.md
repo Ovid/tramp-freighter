@@ -589,14 +589,14 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** a manager of its own (chosen); plain functions taking the coordinator (passed over: managers get capabilities, not the game).
 - **Claims that failed:** line numbers only.
 - **Surprises during the fix:** none. Test edits change the manager a call goes to, and an import path.
-- **Outcome:** fixed, PENDING-F-7.
+- **Outcome:** fixed, ebf69516.
 
 ### F-8 — NPCManager also runs loans, cargo storage and one NPC's gift; DebtManager builds its own missions
 
 - **Options:** one manager for all three favors (chosen, because loans and storage share a cooldown and a check); one manager each (passed over for that reason); moving `generateFavorMission` as well (left: it fills in one of Cole's fixed templates, while the generator rolls board jobs, so they would share a file and no code).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the move broke loan defaults at first: a capability returns a read-only view, so finding the tier by identity failed. Existing tests caught it, and the lookup now goes by id.
-- **Outcome:** partially fixed, PENDING-F-8.
+- **Outcome:** partially fixed, ebf69516.
 
 ### F-10 — Text produced by the game layer depends on the module-global i18n locale
 
@@ -618,3 +618,8 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** skipped: Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision.
+
+Guidance for this config:
+
+- When code moves to another manager, compare table entries by id. A capability returns a read-only view, so an identity check that worked inside the owner fails without an error (F-8).
+- When a flaw says that nothing checks something, write the check before the fix. For F-14 it found a second file the report did not name.

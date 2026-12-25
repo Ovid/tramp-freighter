@@ -889,7 +889,7 @@ Possible fix: include them in the next UAT run.
 
 ## Refusals pass already-translated text as `reasonParams`
 
-Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` at `src/game/state/managers/npc.js:427, 712, 722`, and `goodName(...).toLocaleLowerCase(getLocale())` at `managers/repair.js:568` and `managers/ship.js:785`. `messageText` (`src/components/message-text.js:53`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx:127-133` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
+Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` at `src/game/state/managers/npc.js:372` and `npc-favors.js:193, 202`, and `goodName(...).toLocaleLowerCase(getLocale())` at `managers/repair.js:568` and `managers/ship.js:785`. `messageText` (`src/components/message-text.js:53`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx:127-133` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
 
 ## Faction reward numbers in local object literals in the mission generator
 
