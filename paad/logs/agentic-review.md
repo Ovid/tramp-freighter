@@ -1042,3 +1042,32 @@ Changed or merged:
 - **Finding widened:** OOSS1. The desktop Find Star has no value either, not only the phone toolbar's.
 - **Confidence raised:** I1 to 97, S1 to 92, S2 from 62 to 90, and OOSS1 from 68 to 92, after running each. S3 to 88, S4 to 97, S5 to 95, S6 to 97, and OOSA1 from 68 to 75, after reading the code and the records.
 - **Kept in scope:** S1, S5, and S6. The lines are old, but the branch wrote the rule that S1 breaks and made the other two false.
+
+## ovid/architecture @ dfdcaa94 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-23-43-56-dfdcaa94.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Spec Compliance A F2 (60), sub-claim**, `src/game/state/game-coordinator.js:2028` and `:2044`. Claim: `modifyKarma` and `modifyFactionRep` break the raw-setter rule in the same way as `modifyRepRaw`. Rejected because both apply `standingChange`, and `modifyKarma` also records a stat and checks achievements. Encounter outcomes use them as the game's own action.
+- **Contract A CA-1 (72), alternative fix**, `src/game/state/game-coordinator.js:1185`. Claim: narrow the wording if `recalculatePricesForKnownSystems` should stay open. Rejected because only tests call it, and gating it breaks none of them.
+- **Concurrency B CS-B1 (78), first proposed fix**, `src/components/first-click.js:187`. Claim: let a click through whenever `runButton` isn't null. Rejected because it drops the documented refusal of the crossing press and leaves the `firstClickOnly` neighbors dead (tested with Pay).
+- **Logic B LC-B2 (70), proposed fix**, `src/components/first-click.js:73-80`. Claim: it is enough that the miss began its own run. Rejected because two misses and then Buy 1 goes dead again (tested), and the existing near-miss tests don't catch it.
+- **Spec Compliance A F1 (80) and Spec Compliance B F2 (66), sub-claim**, `paad/architecture-reviews/2026-12-21-tramp-freighter-architecture-report.md:149`. Claim: F-1's status reason is wrong to say "All eleven setters". Rejected for the same reason as in the 6992e7ca run: it speaks of the eleven that the report listed, and those are gated.
+
+Changed or merged:
+
+- **Merged:** Concurrency B CS-B1 (78), Error Handling B F1 (74), and Contract B CB-1 (76) gave S1.
+- **Merged:** Contract A CA-1 (72) and the `modifyRepRaw` part of Spec Compliance A F2 (60) gave S5.
+- **Merged:** Spec Compliance A F1 (80) and Spec Compliance B F2 (66) gave S7.
+- **Claim narrowed:** S1. Clicks at the centers of the two buttons are 80 px apart and all work, so it takes two clicks near the shared edge. The `firstClickOnly` neighbors lock out less often than the code suggests, because the panel usually moves after the first press.
+- **Claim narrowed:** S2. A quick click on a modal's backdrop after one on its body is left out, because the modal's own guard refuses it on purpose.
+- **Claim narrowed:** S3. It was shown on desktop only.
+- **Finding widened:** S1 covers Sell All followed by Sell 1 or Fence 5, and Pay followed by its neighbor.
+- **Finding widened:** S5 covers `removeCargoForMission` and `registerQuest`, which no reviewer raised.
+- **Fix replaced:** S1, S2, and S3 share one tested patch in place of three separate fixes.
+- **Severity set:** S1 is a Suggestion, though the near miss in the 26082d35 run was Important. This one needs two clicks near a shared edge, not a single miss anywhere around the button.
+- **Confidence raised:** S1 to 97, S2 from 72 to 95, S3 from 70 to 96, and S4 from 90 to 97, after running each. S5 to 90, S6 from 90 to 97, and S7 to 88, after reading the code and the records.
+- **Kept in scope:** S5 and S6. The lines are old, but the branch wrote the rule that S5 breaks and made S6 false.
