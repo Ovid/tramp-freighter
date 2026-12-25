@@ -18,6 +18,7 @@ import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -263,7 +264,8 @@ export function UpgradesPanel({ onClose }) {
           </button>
           <button
             className={modalStyles.modalConfirm}
-            onClick={handleConfirmPurchase}
+            // A small screen can put this where Purchase was
+            onClick={firstClickOnly(handleConfirmPurchase)}
           >
             {t('upgrades.panel.confirm')}
           </button>

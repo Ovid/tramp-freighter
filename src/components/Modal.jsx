@@ -159,7 +159,11 @@ export function ConfirmModal({
         <button className={modalStyles.modalCancel} onClick={onCancel}>
           {cancelText ?? t('common.cancel')}
         </button>
-        <button className={modalStyles.modalConfirm} onClick={onConfirm}>
+        <button
+          className={modalStyles.modalConfirm}
+          // A small screen can put this where the button that opened it was
+          onClick={firstClickOnly(onConfirm)}
+        >
           {confirmText ?? t('common.ok')}
         </button>
       </div>

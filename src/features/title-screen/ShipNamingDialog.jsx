@@ -12,6 +12,7 @@ import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import modalStyles from '@components/styles/modal.module.css';
 
 import styles from './ShipNamingDialog.module.css';
@@ -117,7 +118,10 @@ export function ShipNamingDialog({ onSubmit }) {
           <div
             className={`${modalStyles.modalActions} ${styles.shipNamingActions}`}
           >
-            <button className={modalStyles.modalConfirm} onClick={handleSubmit}>
+            <button
+              className={modalStyles.modalConfirm}
+              onClick={firstClickOnly(handleSubmit)}
+            >
               {t('title.shipNaming.confirm')}
             </button>
           </div>

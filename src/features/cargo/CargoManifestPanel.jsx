@@ -26,6 +26,7 @@ import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { isLaterClick } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -137,7 +138,14 @@ function JettisonControl({
           onChange={(e) => setQty(Number(e.target.value))}
         />
       </label>
-      <button type="submit" className={styles.actionBtn}>
+      <button
+        type="submit"
+        className={styles.actionBtn}
+        // The form opens where the Jettison button was
+        onClick={(click) => {
+          if (isLaterClick(click)) click.preventDefault();
+        }}
+      >
         {t('cargo.jettison.confirm')}
       </button>
       <button

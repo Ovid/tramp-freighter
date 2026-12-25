@@ -53,7 +53,12 @@ export function clickAt(
   element,
   { detail = 1, after = DOUBLE_CLICK_MS * 10, x = 0 } = {}
 ) {
-  const click = new MouseEvent('click', { bubbles: true, detail, clientX: x });
+  const click = new MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    detail,
+    clientX: x,
+  });
   clock += after;
   Object.defineProperty(click, 'timeStamp', { value: clock });
   fireEvent(element, click);
