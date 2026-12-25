@@ -4,7 +4,7 @@
  * price; ShipManager decides what may be hidden.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
@@ -121,6 +121,25 @@ export function TradePanel({ onClose }) {
       null
     )
   ) => setTradeFeedback(outcome.success ? successMessage : outcome);
+
+  // Set once a run of quick clicks has removed a row, so the rest of the run
+  // can't act on the row that takes its place
+  const rowGone = useRef(false);
+
+  /**
+   * For a button that removes its row only sometimes, which firstClickOnly
+   * can't guard: the next row's button may be one that doesn't.
+   *
+   * @param {import('react').MouseEvent} click
+   * @param {boolean} removesRow
+   * @param {() => void} action
+   */
+  const clickRow = (click, removesRow, action) => {
+    if (click.detail <= 1) rowGone.current = false;
+    if (rowGone.current) return;
+    rowGone.current = removesRow;
+    action();
+  };
 
   const currentSystemPrices = game.getCurrentSystemPrices();
 
@@ -384,7 +403,11 @@ export function TradePanel({ onClose }) {
                             <button
                               className={styles.sellBtn}
                               disabled={!game.validateSell(index, 1).valid}
-                              onClick={() => handleSellStack(index, 1)}
+                              onClick={(click) =>
+                                clickRow(click, stack.qty === 1, () =>
+                                  handleSellStack(index, 1)
+                                )
+                              }
                             >
                               {t('trade.panel.sell', { count: 1 })}
                             </button>
@@ -429,10 +452,12 @@ export function TradePanel({ onClose }) {
                                     label={label}
                                     total={quantity * quote.pricePerUnit}
                                     authorityCost={quote.authorityCost}
-                                    onFence={
-                                      quantity === stack.qty
-                                        ? firstClickOnly(fence)
-                                        : fence
+                                    onFence={(click) =>
+                                      clickRow(
+                                        click,
+                                        quantity === stack.qty,
+                                        fence
+                                      )
                                     }
                                   />
                                 )

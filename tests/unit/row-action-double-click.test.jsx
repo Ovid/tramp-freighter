@@ -22,6 +22,13 @@ function doubleClickFirst(name) {
   fireEvent.click(screen.getAllByRole('button', { name })[0], { detail: 2 });
 }
 
+// A run of quick clicks in one place, each counted by the browser
+function quickClicksOnFirst(name, count) {
+  for (let detail = 1; detail <= count; detail++) {
+    fireEvent.click(screen.getAllByRole('button', { name })[0], { detail });
+  }
+}
+
 describe('double-clicking a button that removes its row leaves the next row', () => {
   let game;
 
@@ -46,6 +53,41 @@ describe('double-clicking a button that removes its row leaves the next row', ()
     doubleClickFirst(/^Sell All/);
 
     expect(game.getShip().cargo.map((s) => s.good)).toEqual(['ore']);
+  });
+
+  it('Sell 1, when it sells the last unit', () => {
+    game.updateCargo([{ ...stack('grain'), qty: 1 }, stack('ore')]);
+    renderTrade();
+
+    doubleClickFirst(/^Sell 1$/);
+
+    expect(game.getShip().cargo.map((s) => [s.good, s.qty])).toEqual([
+      ['ore', 3],
+    ]);
+  });
+
+  it('Sell 1, clicked quickly once too often', () => {
+    game.updateCargo([stack('grain'), stack('ore')]);
+    renderTrade();
+
+    quickClicksOnFirst(/^Sell 1$/, 4);
+
+    expect(game.getShip().cargo.map((s) => [s.good, s.qty])).toEqual([
+      ['ore', 3],
+    ]);
+  });
+
+  it('Fence All, when the next stack offers a part fence in its place', () => {
+    game.state.player.factions.outlaws = 50;
+    game.updateCargo([
+      stack('electronics'),
+      { ...stack('electronics'), qty: 30, buyPrice: 11 },
+    ]);
+    renderTrade();
+
+    doubleClickFirst(/^Fence /);
+
+    expect(game.getShip().cargo.map((s) => s.qty)).toEqual([30]);
   });
 
   it('Fence All', () => {

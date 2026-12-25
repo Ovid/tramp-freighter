@@ -157,7 +157,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/features/trade/TradePanel.jsx:385` (`key={index}`), `:408-411`, excerpt: "onClick={() => handleSellStack(index, stack.qty)}"; `TradePanel.jsx:144-162` (`handleSellStack`, no guard); `src/game/state/managers/ship.js:536-548` (`_transfer`: `from.splice(index, 1)`); compare `src/features/info-broker/InfoBrokerPanel.jsx:76-81` (`buyingRumorRef`)
 - **Found by:** Integration & Data
 - **Status:** Fixed
-- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `firstClickOnly` (`src/components/first-click.js`) ignores the later clicks of a double-click by reading `event.detail`. Wider than reported: Fence All, Move to Hidden, Move to Regular, and a job's Accept also remove their row, and are guarded too. Buttons that act on part of a stack (Sell 1, Fence 10) stay unguarded, because clicking them quickly is normal use, so a fast click on the last unit of a stack can still sell one of the next.
+- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `firstClickOnly` (`src/components/first-click.js`) ignores the later clicks of a double-click by reading `event.detail`. Wider than reported: Fence All, Move to Hidden, Move to Regular, and a job's Accept also remove their row, and are guarded too. Buttons that remove a row only sometimes (Sell 1 and the fence buttons) take quick clicks until one of them removes the row, and ignore the rest of that run; the code review of this branch found that case, and it was fixed after the commit below.
 - **Status date:** 2026-12-25 17:04 UTC
 - **Status commit:** d913f9d5
 

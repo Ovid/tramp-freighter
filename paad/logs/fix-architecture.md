@@ -490,7 +490,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 
 - **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
 - **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
-- **Surprises during the fix:** `FenceButton` also draws "Fence 10", which must take repeated clicks, so the guard is on its caller.
+- **Surprises during the fix:** `FenceButton` also draws "Fence 5", which must take repeated clicks, so the guard is on its caller. The code review then found that Sell 1 and Fence 5 could still act on the next row, and the trade panel now tracks whether a run of clicks has removed one.
 - **Outcome:** fixed, d913f9d5.
 
 ### F-17 — Six events with payloads are missing from the typed payload map
