@@ -497,7 +497,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 
 - **Options:** add the six entries (chosen).
 - **Claims that failed:** none.
-- **Surprises during the fix:** none. `CONDITION_WARNING` and `UNDOCKED` still have no subscriber; that is already in `docs/backlog.md`.
+- **Surprises during the fix:** none. `CONDITION_WARNING` still has no subscriber; that is already in `docs/backlog.md`.
 - **Outcome:** fixed, ca2e9242.
 
 ### F-18 — MissionManager announces a credits change that is not its to announce
@@ -512,35 +512,35 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** name the bounds and lock them with lint (chosen); drop `100` from the allowed numbers (passed over: it would flag every percent conversion).
 - **Claims that failed:** "three places" was low: the dev panel, the outcome panel, the achievements list, the jump check, and three faction-reputation formulas had the same literal.
 - **Surprises during the fix:** the frozen constants fixture gained the new bounds.
-- **Outcome:** fixed, d913f9d51.
+- **Outcome:** fixed, ca2e9242. The dev panel's input limits were missed, and were fixed after the code review.
 
 ### F-22 — A misspelled faction in authored dialogue hides a choice without any error
 
 - **Options:** type the names and throw (chosen); check faction names when the dialogue trees load (passed over: conditions are functions, so a loader can't see the names).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the test that required the warning and `false` now requires the throw, because that behaviour was the flaw.
-- **Outcome:** fixed, d913f9d52.
+- **Outcome:** fixed, 9a9cad8a.
 
 ### F-23 — `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
 
 - **Options:** delete it (chosen); move it into a test helper, as the backlog suggested (passed over: tsc checks the same fields, and more).
 - **Claims that failed:** the claim that its doc says it prevents runtime errors was out of date; that text had already gone.
 - **Surprises during the fix:** ten test cases that only called the validator went with it, and so did the backlog entry about it.
-- **Outcome:** fixed, d913f9d53.
+- **Outcome:** fixed, 9a9cad8a.
 
 ### F-4 — The danger panels build cost bundles and fine sums from config themselves
 
 - **Options:** shared rule functions read by both sides (chosen, as `bribeFailureCredits` already did); a `game.previewOutcome(choice)` on each manager (passed over: a rolled choice has two results, so every resolver would need splitting first).
 - **Claims that failed:** the demand-percent fallback was cited at `negotiation.js:231, 275`; it had moved to `:222` and `:264`.
 - **Surprises during the fix:** `previewTakenCosts` ignores `cargoLoss`, so a whole bundle can be passed to it. The panels still read config to print a single price, such as the bribe's, which is not a sum.
-- **Outcome:** fixed, 69b1d4c9.
+- **Outcome:** fixed, 69b1d4c9. The costs of answering a distress call and of calling for help were missed, and were shared after the code review.
 
 ### F-5 — "Sum of stack quantities" is written out in about eight places
 
 - **Options:** rename the shared helper and use it everywhere (chosen, because the old name was wrong for stored, hidden, and filtered stacks); keep the name (passed over for that reason).
 - **Claims that failed:** "about eight places" was low; there were twelve.
 - **Surprises during the fix:** none. Test edits follow the rename only.
-- **Outcome:** fixed, 69b1d4c9.
+- **Outcome:** fixed, 69b1d4c9. Two places that added cargo and passengers themselves were missed, and use `holdUsed` since the code review.
 
 ### F-6 — Load repairs are split between `restoreState` and `save-repairs.js`
 
@@ -596,7 +596,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** one manager for all three favors (chosen, because loans and storage share a cooldown and a check); one manager each (passed over for that reason); moving `generateFavorMission` as well (left: it fills in one of Cole's fixed templates, while the generator rolls board jobs, so they would share a file and no code).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the move broke loan defaults at first: a capability returns a read-only view, so finding the tier by identity failed. Existing tests caught it, and the lookup now goes by id.
-- **Outcome:** partially fixed, ebf69516.
+- **Outcome:** partially fixed, ebf69516. `generateFavorMission` is still in DebtManager, and is in `docs/backlog.md`.
 
 ### F-10 — Text produced by the game layer depends on the module-global i18n locale
 
@@ -617,9 +617,11 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** leave it (chosen); snapshot and restore in `executeJump`; hold the save when an action throws (this only delays the write until the next save).
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
-- **Outcome:** skipped: Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision.
+- **Outcome:** skipped: Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision. The flaw is in `docs/backlog.md` as "A throw partway through a jump leaves it half applied".
 
 Guidance for this config:
 
 - When code moves to another manager, compare table entries by id. A capability returns a read-only view, so an identity check that worked inside the owner fails without an error (F-8).
 - When a flaw says that nothing checks something, write the check before the fix. For F-14 it found a second file the report did not name.
+
+Also in this batch: 0a685be2 makes the load check cover the entries of saved events and market conditions.

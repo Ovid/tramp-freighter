@@ -333,9 +333,9 @@ Found during agentic-architecture review on 2026-12-06.
 
 ## A quest upgrade reward the player already owns is silently lost
 
-`QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
+`QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js`)
 ignores the `{success:false}` that `addShipUpgrade` returns
-(`src/game/state/managers/ship.js:193-195`), and the claim is still recorded. A
+(`src/game/state/managers/ship.js`), and the claim is still recorded. A
 player who already bought `advanced_sensors` or `range_extender` gets nothing
 for that reward, with no notice.
 
@@ -438,13 +438,6 @@ state's trigger may already have started an event and marked the save dirty.
 
 Found during the 2026-12-18 architecture review.
 
-## `completeMission` emits `CREDITS_CHANGED` twice
-
-`mission.js` (~283-286) emits `CREDITS_CHANGED` right after `updateCredits`,
-which already emitted it (`state.js` ~50). Subscribers run twice per job paid.
-
-Found during the 2026-12-18 architecture review.
-
 ## A throw partway through a jump leaves it half applied
 
 `SystemPanel.jsx` (~188-191) catches a jump failure with a generic toast;
@@ -516,7 +509,7 @@ Possible fix: let the storage read report "unreadable" separately from
 
 ## UI copies of the ship-condition warning and the intel recency rules
 
-Found while checking options for architecture flaw F-4 (2026-12-20). `CombatPanel.jsx:229` and `MechanicalFailurePanel.jsx:157,168,180` compare against `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` themselves, which copies the ship manager's warning checks (`managers/ship.js:329,338,349`). `infoBrokerUtils.js:19` sorts by `lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD`, mirroring the price tier at `game-information-broker.js:54`. Both are display-only, so they are weaker cases than F-4's.
+Found while checking options for architecture flaw F-4 (2026-12-20). `CombatPanel.jsx` and `MechanicalFailurePanel.jsx` compare against `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` themselves, which copies the ship manager's warning checks (`checkConditionWarnings` in `managers/ship.js`). `infoBrokerUtils.js` sorts by `lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD`, mirroring the price tier in `game-information-broker.js`. Both are display-only, so they are weaker cases than F-4's.
 
 Possible fix: expose the ship manager's warning check and the broker's recency tier as game methods, and have the panels call them.
 
@@ -889,20 +882,24 @@ Possible fix: include them in the next UAT run.
 
 ## Refusals pass already-translated text as `reasonParams`
 
-Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` at `src/game/state/managers/npc.js:372` and `npc-favors.js:193, 202`, and `goodName(...).toLocaleLowerCase(getLocale())` at `managers/repair.js:568` and `managers/ship.js:785`. `messageText` (`src/components/message-text.js:53`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx:127-133` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
+Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` in `src/game/state/managers/npc.js`, `npc-favors.js`, and `repair.js` (`canGetFreeRepair`), and `goodName(...).toLocaleLowerCase(getLocale())` in `ship.js` (`game.ship.cargo.notEnoughGood`). `messageText` (`src/components/message-text.js`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
 
 ## Faction reward numbers in local object literals in the mission generator
 
-Found during the 2026-12-21 architecture review (out of scope). `src/game/mission-generator.js:182-191, 310-311` holds faction reward and penalty amounts in local object literals (`{ traders: 2 }`, `outlaws = 3`, `{ traders: -2 }`, `{ civilians: 5 }`, `{ civilians: -3 }`). CLAUDE.md puts these in `src/game/constants/`, and the magic-number lint cannot see object properties.
+Found during the 2026-12-21 architecture review (out of scope). `src/game/mission-generator.js` holds faction reward and penalty amounts in local object literals (`{ traders: 2 }`, `outlaws = 3`, `{ traders: -2 }`, `{ civilians: 5 }`, `{ civilians: -3 }`). CLAUDE.md puts these in `src/game/constants/`, and the magic-number lint cannot see object properties.
 
-## `CONDITION_WARNING` carries translated text, and it and `UNDOCKED` have no subscribers
+## `CONDITION_WARNING` carries translated text and has no subscribers
 
-Found during the 2026-12-21 architecture review (out of scope). `src/game/state/managers/ship.js:343-367` emits `CONDITION_WARNING` with `message: t('game.ship.warning.hull')` rather than a key, and nothing in `src` subscribes to it (`ship.js:308`). `UNDOCKED` (`managers/navigation.js:389`) is also emitted with no subscriber.
+Found during the 2026-12-21 architecture review (out of scope). `updateShipCondition` in `src/game/state/managers/ship.js` emits `CONDITION_WARNING` with `message: t('game.ship.warning.hull')` rather than a key, and nothing in `src` subscribes to it.
 
 ## A purchased rumor lives only in the panel's React state
 
-Found during the 2026-12-21 architecture review (out of scope). `src/features/info-broker/InfoBrokerPanel.jsx:58-60, 91` keeps the rumor the player paid for in `useState`. Closing the panel or reloading loses the text. The rumor is seeded by purchase count, so the player cannot read it again.
+Found during the 2026-12-21 architecture review (out of scope). `src/features/info-broker/InfoBrokerPanel.jsx` keeps the rumor the player paid for in `useState`. Closing the panel or reloading loses the text. The rumor is seeded by purchase count, so the player cannot read it again.
 
 ## `app.devAdminLabel` ships in the production locale chunk
 
-Found during the 2026-12-21 architecture review (out of scope). `src/i18n/locales/en/app.js:8` is used only by the dev admin button (`src/App.jsx:561`), which production builds strip, but the catalog entry still ships. Harmless.
+Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
+
+## DebtManager builds Cole's favor missions itself
+
+Left over from architecture flaw F-8 (2026-12-25). `generateFavorMission` is in `src/game/state/managers/debt.js`, apart from the board's mission generator. It fills in one of Cole's fixed templates and shares no code with the generator, so moving it would only change which file holds it. Harmless.

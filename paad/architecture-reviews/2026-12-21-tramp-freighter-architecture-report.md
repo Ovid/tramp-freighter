@@ -185,7 +185,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/features/danger/inspectionUtils.js:100-110` (`fineDebtPreview`, excerpt: "unpaid(INSPECTION_CONFIG.FLEE.FAILURE_FINE + restrictedFine)") vs `src/game/state/managers/inspection.js:180-202, 268-350`; `src/features/danger/CombatPanel.jsx:135-140` (`COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST`, `RETURN_FIRE.FAILURE_CREDITS_LOSS`); `demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT` at `NegotiationPanel.jsx:69`, `PirateEncounterPanel.jsx:77`, `managers/negotiation.js:231, 275`
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** What an outcome charges is now decided once. `encounter-costs.js` holds the cost bundles that a panel previews (escaping pirates, being boarded, running from customs, a hull breach, and the two engine repairs), `inspection-rules.js` gains `cooperateFine` and `fleeFailureCredits`, and `pirate-rules.js` gains `cargoDemandPercent`. The managers build their outcomes from these, and the panels preview the same bundles.
+- **Status reason:** What an outcome charges is now decided once. `encounter-costs.js` holds the cost bundles that a panel previews (escaping pirates, being boarded, running from customs, a hull breach, the two engine repairs, answering a distress call, and calling for help; the last two were added after the commit below, when the code review found them missing), `inspection-rules.js` gains `cooperateFine` and `fleeFailureCredits`, and `pirate-rules.js` gains `cargoDemandPercent`. The managers build their outcomes from these, and the panels preview the same bundles.
 - **Status date:** 2026-12-25 17:12 UTC
 - **Status commit:** 69b1d4c9
 
@@ -196,7 +196,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/game/state/managers/outcome.js:449` (`countUnits`), `managers/npc.js:86` (`totalUnits`), `src/features/cargo-storage/cargoStorageUtils.js:10` (`totalUnits`), `managers/ship.js:559, 781`, `managers/quest-manager.js:429`; `src/features/hud/ShipStatus.jsx:38`, excerpt: "tradeCargoUsed(cargo) + passengerCargoUsed(missions.active)" vs `managers/ship.js:819-823` (`getCargoUsed`)
 - **Found by:** Structure & Boundaries
 - **Status:** Fixed
-- **Status reason:** `tradeCargoUsed` is now `totalUnits`, the one sum of stack quantities, and all twelve copies use it, filtered lists included. The new `holdUsed` adds passengers, for the HUD and for salvage that must fit.
+- **Status reason:** `tradeCargoUsed` is now `totalUnits`, the one sum of stack quantities, and all twelve copies use it, filtered lists included. The new `holdUsed` adds passengers, for the HUD and for salvage that must fit, and, since the code review, for the ship manager and the manifest.
 - **Status date:** 2026-12-25 17:12 UTC
 - **Status commit:** 69b1d4c9
 
@@ -373,7 +373,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `eslint.config.mjs:116`; `src/features/dialogue/DialoguePanel.jsx:230` (`max: 100`, though `REPUTATION_BOUNDS` exists); `src/game/state/managers/repair.js:626` (`hullDamagePercent > 100`; `CONDITION_BOUNDS.MAX` is used at :640); `src/game/state/managers/mission.js:482` (`Math.min(100, …)`)
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default; percent arithmetic may still use it.
+- **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. The dev panel's input limits were missed at first, and were fixed after the code review. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default; percent arithmetic may still use it.
 - **Status date:** 2026-12-25 17:04 UTC
 - **Status commit:** ca2e9242
 
