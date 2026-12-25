@@ -18,6 +18,7 @@ import { useStarData } from '@hooks/useStarData';
 import { keyOf } from '@i18n/index.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -164,7 +165,9 @@ export function InfoBrokerPanel({ onClose }) {
           </div>
           <button
             className={styles.infoBrokerBtn}
-            onClick={() => handlePurchaseIntelligence(option.systemId)}
+            onClick={firstClickOnly(() =>
+              handlePurchaseIntelligence(option.systemId)
+            )}
             disabled={!validation.valid}
           >
             {isCurrentSystem

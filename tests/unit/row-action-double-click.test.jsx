@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
+import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -29,7 +30,7 @@ function quickClicksOnFirst(name, count) {
   }
 }
 
-describe('double-clicking a button that removes its row leaves the next row', () => {
+describe('double-clicking a button that removes or moves its row leaves the next row', () => {
   let game;
 
   beforeEach(() => {
@@ -168,6 +169,19 @@ describe('double-clicking a button that removes its row leaves the next row', ()
     pressEnter(button, true);
 
     expect(game.getHiddenCargo().map((s) => s.good)).toEqual(['tritium']);
+  });
+
+  it('buying a system report, which moves its row down', () => {
+    game.updateCredits(5000);
+    render(<InfoBrokerPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    const known = () => Object.keys(game.getPriceKnowledge()).length;
+    const before = known();
+
+    doubleClickFirst(/^Purchase$/);
+
+    expect(known()).toBe(before + 1);
   });
 
   it('separate clicks each act', () => {
