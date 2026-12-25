@@ -57,6 +57,16 @@ Update 2026-12-25: more events also make the game faster. Their daily chances we
 
 Found during pushback on `docs/plans/2026-11-25-navigation-sphere-plan.md`.
 
+## Economic events: the daily chance is rolled once per jump
+
+`TimeManager.updateTime` (`src/game/state/managers/time.js`) rolls for new events once per call, and a jump or a delay advances several days in one call. The code calls the number a "Daily chance per eligible system" and says to call `updateEvents` "once a day". So a captain on short hops sees more events per day than one on long jumps. At the chances set on 2026-12-25, daily rolls give about 193 mining strikes in 300 days, and a roll every 4 days gives about 50.
+
+Possible fix: roll each day from `oldDays + 1` to `newDays`. The present chances were tuned with one roll per jump, so lower them with `make balance` afterwards. Do it together with the entry above, so the retune happens once.
+
+**Question:** is one roll per jump what's wanted? If so, only the two comments need correcting.
+
+Found during the review of `ovid/uat` on 2026-12-25 (`df5da7bc` in `paad/code-reviews/backlog.md`).
+
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
