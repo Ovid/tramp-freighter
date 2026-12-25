@@ -957,3 +957,32 @@ Rejected:
 Changed or merged:
 
 - **Fix corrected:** Error Handling A F1 (60) gave S1. The crash flag is keyed on `narrativeCount`, as the boundary is, and not on the step.
+
+## ovid/architecture @ c249a758 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-18-46-50-c249a758.md`
+
+Rejected:
+
+- **Logic & Correctness A F2 (62)**, `src/game/state/save-structure.js:77-90`. Claim: an active event with no `modifiers` now rejects the whole save, though pricing and the daily tick tolerate it. Rejected because the check is deliberate and tested ("economic event without modifiers" in `state-structure-rejections.test.js`). Three reviewers sampled the event code's history, and it has always written `modifiers`, so no save the game wrote is known to be affected. Error Handling A saw the same thing and left it below its floor.
+- **Spec Compliance B F8 (80, `[OOSA]`)**, `src/game/state/save-structure.js:78-107, 491-501`. Claim: the load checks for events and market conditions are an out-of-scope addition. Rejected because the work was planned: it was asked for in this architecture review's written findings, which that reviewer had not been given, and it follows the rule at `DEVELOPMENT.md:331`. The missing log entry it mentions is in S5.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (90), Error Handling B F1 (72), Contract B F2 (76), and Concurrency A F1 (75) gave I1.
+- **Merged:** Logic A F1 (85) and Error Handling A F1 (60) gave S2.
+- **Merged:** Contract A F1 (82) and Contract B F3 (85) gave S3.
+- **Merged:** Contract B F4 (80) and Spec Compliance B F5 (62) gave S4.
+- **Merged:** Security B's documentation finding (99), Spec Compliance A F3 (92), and Spec Compliance B F6 (97) gave S5.
+- **Merged:** Spec Compliance A F1 (85) and Spec Compliance B F2 (82) gave S9.
+- **Merged:** Spec Compliance A F2 (70) and Spec Compliance B F4 (65) gave S10.
+- **Fix corrected:** I1. Logic B, Contract B, and Concurrency A proposed the fence button's condition for Sell 1. It was tested and doesn't work: the second click runs the next row's handler, which is unguarded when that stack holds more than one unit, and it also drops the last click of a quick run. Error Handling B was right about the dropped click and about the kind of guard needed.
+- **Finding widened:** I1. The fence buttons that were held up as the pattern have the same hole, when Fence All is followed by a stack that also offers Fence 5.
+- **Fix widened:** S2 covers `world.activeEvents` too, so the sentence in `DEVELOPMENT.md` becomes true for both.
+- **Claim narrowed:** S5. Spec Compliance A said that the backlog has no entry for F-10, F-16, F-19, or the rest of F-8. F-19's subject is at `docs/backlog.md:448`, and F-10 and F-16 give their reason and cite where it was decided. Only `generateFavorMission` has no destination.
+- **Claim narrowed:** S10. Spec Compliance B's failed evasion, won return fire, failed distress call, and dump cargo are left out. Their hull and fuel figures already come from the combat manager (`getCombatHullDamage`, `getCombatOdds`), and each preview has one such figure.
+- **Claim narrowed:** S12. Error Handling B's proposed message for ignored clicks was dropped, because ignoring them is F-2's chosen design. Only the header is wrong.
+- **Finding widened:** S7. The line numbers in the `:904` entry are wrong too.
+- **Confidence raised:** I1 to 95, S1 from 70 to 88, S2 to 92, S3 to 95, and OOSI1 from 82 to 92, after reproducing each. S4 from 80 to 88, S6 from 95 to 97, S7 from 92 to 95, S8 from 92 to 95, and S10 from 70 to 72, after reading the code.
+- **Kept in scope:** I1 and S1. `main` behaves the same, but the branch wrote the guard and claims the result.
+- **Out of scope:** Logic B F2 (82) gave OOSI1.

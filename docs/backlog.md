@@ -906,3 +906,9 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). `src/i18n/locales/en/app.js:8` is used only by the dev admin button (`src/App.jsx:561`), which production builds strip, but the catalog entry still ships. Harmless.
+
+## Double-clicking Purchase at the info broker buys a second report
+
+Found during the code review of `ovid/architecture` on 2026-12-25 (`b7034c46` in `paad/code-reviews/backlog.md`). In `InfoBrokerPanel.jsx`, buying a report moves its row down the list, so the second click of a double-click lands on the next system's Purchase button and buys that report too, for another ₡1,000.
+
+Possible fix: wrap the handler in `firstClickOnly`, as the trade and job panels do.
