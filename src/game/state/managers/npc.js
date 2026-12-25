@@ -126,6 +126,11 @@ export class NPCManager extends BaseManager {
     throw new Error(`Invalid reputation value: ${rep}`);
   }
 
+  /** Returns the records of the NPCs the player has met, by NPC id. */
+  getNpcs() {
+    return this.capabilities.getOwnState();
+  }
+
   /**
    * Returns the NPC's stored record, creating one with their initial values
    * (and scheduling a save) if the player has not met them. For callers about

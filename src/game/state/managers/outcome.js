@@ -31,7 +31,8 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
- * @property {function(number): void} updateTime
+ * @property {function(number): void} advanceTime
+ *   Holds the time checks until the next passage of time or jump arrival
  * @property {(missionId: string) => import('@game/state/game-state').FailedJob|null} failKidnappedPassengerJob
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): number} modifyFactionRep
@@ -293,7 +294,7 @@ export class OutcomeManager extends BaseManager {
     }
 
     if (costs.days) {
-      caps.updateTime(state.player.daysElapsed + costs.days);
+      caps.advanceTime(state.player.daysElapsed + costs.days);
       // One flat drop however many days, because the deadline already charges for
       // the days themselves
       caps.updatePassengerSatisfaction('delay');

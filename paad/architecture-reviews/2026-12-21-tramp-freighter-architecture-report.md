@@ -148,7 +148,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** All eleven setters call `requireDevBuild`. The capabilities that pointed at them now call the owning manager, as the credit, fuel, and debt setters already did, so the game's own code never needs the facade's copy. `dev-build-only-methods.test.js` covers all eleven, and `production-build-gameplay.test.js` plays an outcome, a jump, a debt payment, and dialogue writes with `DEV=false`.
 - **Status date:** 2026-12-25 16:55 UTC
-- **Status commit:** PENDING
+- **Status commit:** 4ba68fe3
 
 ### [F-2] Double-clicking a cargo row's "Sell all" can sell the next row too
 - **Category:** 19 Lack of idempotency (UI input handling)
@@ -225,6 +225,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** Navigation receives the raw setter and has to wrap it in `withTimeChecksHeld` itself. Outcome's capability of the same name is already wrapped, and Repair receives the wrapped version under the name `advanceTime`. This was listed as left over after the previous review's F-12.
 - **Evidence:** `src/game/state/game-coordinator.js:229`, excerpt: "updateTime: (days) => this.updateTime(days)"; `:604`, excerpt: "updateTime: (newDays) => this.updateTimeWithChecksHeld(newDays)"; `:272` (`advanceTime`); `src/game/state/managers/navigation.js:176-197`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Outcome's capability is now `advanceTime`, the name Repair already used for the version that holds the time checks. `updateTime` means only the plain setter, which navigation gets and wraps in `withTimeChecksHeld` itself. Each typedef says which one it is.
+- **Status date:** 2026-12-25 16:58 UTC
+- **Status commit:** PENDING
 
 ### [F-12] Several capabilities read another manager's slice by raw state path
 - **Category:** 6 Leaky abstractions
@@ -237,6 +241,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
   - `:544, :642` read `npcs`.
   - `:545` is `getDebt: () => this.requireState().player.debt`.
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Every read the report lists now goes through the owning manager: `EventsManager.getActiveEvents`, `TradingManager.getPriceKnowledge` and `getMarketConditions`, `DangerManager.getFactions`, `NPCManager.getNpcs`, and `DebtManager.getDebt`.
+- **Status date:** 2026-12-25 16:58 UTC
+- **Status commit:** PENDING
 
 ### [F-13] A type-only cycle between DialogueManager and GameCoordinator, which the cycle test cannot see
 - **Category:** 5 Circular dependencies
@@ -258,6 +266,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** The comment implies that Quest has to subscribe before EncounterTrigger. Quest subscribes to `JUMP_COMPLETED` and `DOCKED`, and EncounterTrigger to `TIME_CHANGED` and `DEBT_CLEARED`. They share no event, so a reader would keep an ordering that nothing needs.
 - **Evidence:** `src/game/state/game-coordinator.js:652-653`, excerpt: "Quest docking work subscribes first"; `src/game/state/managers/quest-manager.js:125-131`; `src/game/state/managers/encounter-trigger.js:90-97`
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed (pre-existing)
+- **Status reason:** The comment was removed in 2b261146, before this session. The three `start()` calls carry no comment about order now.
+- **Status date:** 2026-12-25 16:58 UTC
 
 ### [F-16] `game-state.d.ts` is imported widely and changes often
 - **Category:** 4 High/unstable dependencies

@@ -39,6 +39,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} advanceTime
+ *   Holds the time checks until the next passage of time or jump arrival
  *   Takes the new day, not the days to add
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *   The patch moves time outside the outcome path, so it drops for delay itself

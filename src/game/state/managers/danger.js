@@ -313,6 +313,10 @@ export class DangerManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
+  getFactions() {
+    return this.capabilities.getOwnState().factions;
+  }
+
   /**
    * @param {string} faction
    * @returns {number} Within FACTION_CONFIG's bounds

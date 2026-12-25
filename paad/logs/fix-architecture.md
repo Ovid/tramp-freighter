@@ -463,4 +463,25 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** gate all eleven and rewire (chosen); delete the facade copies (passed over: tests and the dev panel use them).
 - **Claims that failed:** none. The count of eleven held; line numbers had drifted by about 20.
 - **Surprises during the fix:** `dialogue-api-narrow.test.js` required every dialogue API entry to call the coordinator's method of that name, which the gate makes impossible for `setDialogueState` and `updateQuestData`. The test now names their managers as the owners; the assertion is unchanged. This edits a safety-net test, and was the agent's call.
-- **Outcome:** fixed, PENDING-F-1.
+- **Outcome:** fixed, 4ba68fe3.
+
+### F-11 — Two capabilities called `updateTime` behave differently
+
+- **Options:** rename Outcome's capability (chosen); give Navigation the wrapped version (passed over: a jump also holds the checks across its location and condition writes).
+- **Claims that failed:** none.
+- **Surprises during the fix:** one test built the capability object by hand and needed the new name.
+- **Outcome:** fixed, PENDING-F-11.
+
+### F-12 — Several capabilities read another manager's slice by raw state path
+
+- **Options:** route each read through its owner, adding a getter where one was missing (chosen).
+- **Claims that failed:** "although the owning manager has a getter" was false for `player.factions` and `npcs`, which had none; `getFactions`, `getNpcs`, and `getMarketConditions` are new. The report also missed two reads of `world.marketConditions`.
+- **Surprises during the fix:** tsc could no longer infer `tradingManager` and `eventsManager`, which now refer to each other, so both have a type annotation like several of their neighbours.
+- **Outcome:** fixed, PENDING-F-12.
+
+### F-15 — A comment says manager start order matters, but it no longer does
+
+- **Options:** none needed.
+- **Claims that failed:** the flaw itself: the cited comment is not in the code.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed (pre-existing): The comment was removed in 2b261146, before this session. The three `start()` calls carry no comment about order now.
