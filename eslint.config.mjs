@@ -132,7 +132,7 @@ const SRC_SYNTAX = [
     // 100 is allowed for percent arithmetic, but as a bound or a default it
     // has a name.
     selector:
-      ":matches(BinaryExpression[operator=/^[<>]=?$/], CallExpression[callee.object.name='Math'], AssignmentPattern) > Literal[raw='100']",
+      ":matches(BinaryExpression[operator=/^([<>]=?|[!=]==?)$/], CallExpression[callee.object.name='Math'], AssignmentPattern, LogicalExpression[operator=/^(\\?\\?|\\|\\|)$/]) > Literal[raw='100']",
     message: NUMERIC_HOME,
   },
 ];
