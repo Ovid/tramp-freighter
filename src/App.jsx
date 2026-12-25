@@ -607,7 +607,8 @@ export default function App({ devMode = false }) {
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {viewMode === VIEW_MODES.STATION && (
                     <>
-                      <MissionCompleteNotifier />
+                      {/* Its modal would cover the first lines of a story scene */}
+                      {!activeNarrativeEvent && <MissionCompleteNotifier />}
                       {mapOpen ? (
                         <button
                           className={`${buttonStyles.stationBtn} ${styles.backToStation}`}

@@ -299,22 +299,6 @@ Possible fix: decide which look the stats should have, and set
 
 Found during the CSS Modules migration (Achievements conversion).
 
-## Job Complete modal opens on top of a dock narrative
-
-Docking at Barnard's with a delivery due there and Tanaka's intro ready
-opened both at once: the Job Complete modal sat on top of the `tanaka_intro`
-narrative, so the player claims a reward before meeting Tanaka, over her
-first lines. `MissionCompleteNotifier`
-(`src/features/missions/MissionCompleteNotifier.jsx`) shows its Modal whenever
-a completion is pending, whatever else is open.
-
-Possible fix: hold the completion until no narrative or dialogue is open, or
-queue the narrative behind it.
-
-Found during UAT of `ovid/css-fixes` on 2026-12-05. Seen again on 2026-12-14
-(`ovid/uat`): a passenger drop-off at Barnard's opened Job Complete over the
-first-visit Chen narrative.
-
 ## Medicine-lie strength penalty is never applied
 
 `NEGOTIATION_CONFIG.MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (0.2, "enemy
