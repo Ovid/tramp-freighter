@@ -4,6 +4,7 @@ import App from '../../src/App.jsx';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 
 const BARNARDS_STAR = 4;
 const SIRIUS = 7;
@@ -68,7 +69,7 @@ describe('a job due where a story scene is waiting', () => {
     vi.restoreAllMocks();
   });
 
-  it('plays the scene first, then pays the job', async () => {
+  async function orbitWithJobDue() {
     game = createRealGame();
     render(<App />);
     fireEvent.click(screen.getByText('New Game'));
@@ -87,6 +88,10 @@ describe('a job due where a story scene is waiting', () => {
         rewards: { credits: REWARD },
       },
     ];
+  }
+
+  it('plays the scene first, then pays the job', async () => {
+    await orbitWithJobDue();
 
     fireEvent.click(screen.getByText('Dock'));
     const scene = await screen.findByRole('dialog');
@@ -102,6 +107,18 @@ describe('a job due where a story scene is waiting', () => {
     expect(screen.getByText('Job Complete!')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toContainElement(document.activeElement);
 
+    fireEvent.click(screen.getByText('Collect Payment'));
+    expect(game.state.missions.active).toEqual([]);
+  });
+
+  it('pays the job though the scene crashes', async () => {
+    await orbitWithJobDue();
+    // A scene with no content is one its panel can't draw
+    const broken = { ...NARRATIVE_EVENTS[0], content: null };
+    vi.spyOn(game, 'getCurrentNarrative').mockReturnValue(broken);
+
+    fireEvent.click(screen.getByText('Dock'));
+    expect(screen.getByText(/TypeError/)).toBeInTheDocument();
     fireEvent.click(screen.getByText('Collect Payment'));
     expect(game.state.missions.active).toEqual([]);
   });

@@ -12,7 +12,8 @@ Found while fixing architecture flaw F-23 (2026-12-18). The current narrative
 lives in the game (`EventEngineManager`, `pending` in the save), and the only
 way to leave it is `resolveNarrativeChoice`. If `NarrativeEventPanel` throws
 while rendering, its error boundary (`src/App.jsx`) can offer only Reload,
-and the reload loads the same pending event, so the player is stuck.
+and the reload loads the same pending event. The player can still undock, dock,
+trade, and be paid for jobs, but no later story scene ever shows.
 
 Possible fix: a coordinator method that drops the current narrative without
 a choice (marking it fired so it doesn't come back), then give the narrative
