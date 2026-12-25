@@ -247,4 +247,17 @@ describe('Integration: the critical damage warning in the app', () => {
     findStar(/Barnard's Star/);
     expect(document.querySelector('.system-panel').scrollTop).toBe(0);
   });
+
+  it('hands focus back to what opened the panel once both are closed', async () => {
+    await orbitWithDamagedShip();
+    const findStarBox = screen.getByLabelText('Find star system', {
+      selector: '[role="combobox"]',
+    });
+    findStarBox.focus();
+    findStar(/Alpha Centauri/);
+    fireEvent.click(screen.getByText('Understood'));
+
+    fireEvent.click(screen.getByLabelText(/^Close Alpha Centauri/));
+    expect(document.activeElement).toBe(findStarBox);
+  });
 });

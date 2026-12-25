@@ -491,7 +491,7 @@ describe('EconomicEventsSystem', () => {
 
     it('triggers a medical_emergency event on an eligible system', () => {
       // On day 5 this system's seeded medical_emergency roll is under its chance.
-      // Events start only on wormhole-connected systems, so the id must have lanes.
+      // Events start only where Sol has a route, so the id must be a reachable one.
       const starData = [{ id: 56, type: 'G2V' }];
       const state = makeGameState(5);
 

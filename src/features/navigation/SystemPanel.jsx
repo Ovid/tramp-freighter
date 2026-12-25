@@ -133,11 +133,10 @@ export function SystemPanel({
     }
   }
 
-  // Must come before the effect that focuses the heading, to record the opener
-  useEffect(() => {
-    const opener = document.activeElement;
-    return () => restoreFocus(opener);
-  }, []);
+  // Recorded during render: by the time effects run, the damage warning's focus
+  // trap has already moved focus to its own button
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => () => restoreFocus(opener), [opener]);
 
   // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
   // rotation keeps working after a mouse pick. Runs again when the damage

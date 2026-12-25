@@ -755,7 +755,8 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* Closing a crashed box ends the tutorial, which has to
-                      unmount the boundary: it never clears its own error.
+                      unmount the boundary: without a resetKey, it never clears
+                      its own error.
                       Hidden rather than unmounted during an encounter, so a
                       box the player shrank stays shrunk. */}
                   {tutorialRunning && (

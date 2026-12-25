@@ -689,7 +689,6 @@ Found while checking the source comments (2026-12-24), by reading:
 - `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
 - `tests/unit/info-broker-purchase-feedback.test.jsx`: three tests assert only if a Purchase button is found.
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
-- `tests/unit/game-events.test.js`, "only triggers one mining_strike even when multiple mining systems qualify": system 30 has no lanes, so only system 15 can qualify, and the one-per-type `break` goes untested. System 94 has lanes and also rolls under the chance on day 2. The spot is marked `XXX`.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
 
