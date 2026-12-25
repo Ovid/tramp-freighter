@@ -102,10 +102,10 @@ function readInitialInputs(game) {
     return {
       credits: '0',
       debt: '0',
-      fuel: '100',
-      hull: '100',
-      engine: '100',
-      lifeSupport: '100',
+      fuel: String(SHIP_CONFIG.FUEL_CAPACITY),
+      hull: String(SHIP_CONFIG.CONDITION_BOUNDS.MAX),
+      engine: String(SHIP_CONFIG.CONDITION_BOUNDS.MAX),
+      lifeSupport: String(SHIP_CONFIG.CONDITION_BOUNDS.MAX),
       karma: '0',
       factions: {
         authorities: '0',
@@ -522,8 +522,8 @@ export function DevAdminPanel({ onClose }) {
             type="number"
             value={hullInput}
             onChange={(e) => setHullInput(e.target.value)}
-            min="0"
-            max="100"
+            min={SHIP_CONFIG.CONDITION_BOUNDS.MIN}
+            max={SHIP_CONFIG.CONDITION_BOUNDS.MAX}
           />
           <button onClick={handleSetHull}>Set</button>
         </div>
@@ -534,8 +534,8 @@ export function DevAdminPanel({ onClose }) {
             type="number"
             value={engineInput}
             onChange={(e) => setEngineInput(e.target.value)}
-            min="0"
-            max="100"
+            min={SHIP_CONFIG.CONDITION_BOUNDS.MIN}
+            max={SHIP_CONFIG.CONDITION_BOUNDS.MAX}
           />
           <button onClick={handleSetEngine}>Set</button>
         </div>
@@ -546,8 +546,8 @@ export function DevAdminPanel({ onClose }) {
             type="number"
             value={lifeSupportInput}
             onChange={(e) => setLifeSupportInput(e.target.value)}
-            min="0"
-            max="100"
+            min={SHIP_CONFIG.CONDITION_BOUNDS.MIN}
+            max={SHIP_CONFIG.CONDITION_BOUNDS.MAX}
           />
           <button onClick={handleSetLifeSupport}>Set</button>
         </div>
@@ -577,8 +577,8 @@ export function DevAdminPanel({ onClose }) {
             type="number"
             value={karmaInput}
             onChange={(e) => setKarmaInput(e.target.value)}
-            min="-100"
-            max="100"
+            min={KARMA_CONFIG.MIN}
+            max={KARMA_CONFIG.MAX}
           />
           <button onClick={handleSetKarma}>Set</button>
         </div>
@@ -608,8 +608,8 @@ export function DevAdminPanel({ onClose }) {
                     [faction]: e.target.value,
                   }))
                 }
-                min="-100"
-                max="100"
+                min={FACTION_CONFIG.MIN}
+                max={FACTION_CONFIG.MAX}
               />
               <button onClick={() => handleSetFactionRep(faction)}>Set</button>
             </div>
@@ -685,8 +685,8 @@ export function DevAdminPanel({ onClose }) {
                         [selectedNpcId]: e.target.value,
                       }))
                     }
-                    min="-100"
-                    max="100"
+                    min={REPUTATION_BOUNDS.MIN}
+                    max={REPUTATION_BOUNDS.MAX}
                   />
                   <button onClick={() => handleSetNpcRep(selectedNpcId)}>
                     Set
