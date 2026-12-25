@@ -602,7 +602,7 @@ Possible fix: build the text with `translatorFor('en')` when validating, so the 
 
 ## A narrative event can take a choice the player never read
 
-Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: the focus trap drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. Update 2026-12-25: the double-click on Jump or Dock that this entry also described no longer makes a choice. A single click meant for the map can still make one, if the event opens just before it lands.
+Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: `first-click.js` drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. Update 2026-12-25: the double-click on Jump or Dock that this entry also described no longer makes a choice. A single click meant for the map can still make one, if the event opens just before it lands.
 
 Possible fix: focus the text on the first step too.
 

@@ -104,7 +104,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
 
   const noticeRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
   // Runs after the Modal's focus trap has focused the close button, where a
-  // held Enter would dismiss the next notice unread
+  // quick second Enter would dismiss the next notice unread
   const noticeId = currentNotice?.id;
   useEffect(() => {
     if (noticeId !== undefined) noticeRef.current?.focus();

@@ -132,7 +132,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       ).not.toBeInTheDocument();
     });
 
-    // An Enter repeating from Dock, or held on Collect, would pay a job unread
+    // A quick second Enter, after Dock or Collect, would pay a job unread
     it('opens each job with focus on its title, not Collect', () => {
       render(<MissionCompleteNotifier />);
       expect(document.activeElement).toBe(

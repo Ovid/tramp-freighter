@@ -114,7 +114,8 @@ src/
     │   ├── stars.js
     │   ├── wormholes.js
     │   ├── interaction.js
-    │   └── game-animation.js
+    │   ├── game-animation.js
+    │   └── star-visuals.js
     ├── data/             # Static game data
     │   ├── star-data.js
     │   ├── wormhole-data.js
@@ -122,8 +123,7 @@ src/
     │   └── dialogue-trees.js
     └── utils/            # Pure utility functions
         ├── seeded-random.js
-        ├── string-utils.js
-        └── star-visuals.js
+        └── string-utils.js
 
 css/                      # Stylesheets (base, hud, panels, modals)
 tests/                    # Vitest tests (unit, property, integration)
