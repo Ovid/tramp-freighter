@@ -517,17 +517,6 @@ silently (probably harmless).
 
 Found during the 2026-12-18 architecture review.
 
-## Path aliases are defined three times, with nothing keeping them in step
-
-The `@`, `@game`, `@components` and other aliases live in `shared-config.js`
-(`aliases`, read by `vite.config.js` and `vitest.config.js`), in
-`jsconfig.json` `compilerOptions.paths` (read by tsc) and in `knip.json`
-`paths`. All three match today. A new alias added to only one of them still
-builds, then breaks type checking or knip, or the reverse. A small test that
-compares the three lists would catch it.
-
-Found during the 2026-12-18 fix-architecture session (rethink of F-12).
-
 ## Guards for a missing finance record no longer guard anything
 
 Every loaded save has `player.finance` since `addStateDefaults` fills it in
