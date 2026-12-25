@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
-import { sanitizeShipName } from '@game/utils/string-utils';
+import { sanitizeShipName } from '@game/utils/ship-name.js';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';

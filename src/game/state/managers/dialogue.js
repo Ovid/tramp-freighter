@@ -22,55 +22,65 @@ import { BaseManager } from './base-manager.js';
  *   coordinator; each method is looked up on the coordinator when called
  */
 
+/** @typedef {import('./npc.js').NPCManager} NPCManager */
+/** @typedef {import('./quest-manager.js').QuestManager} QuestManager */
+
 /**
  * Every game call the dialogue engine (game-dialogue.js) makes, including
  * storeCargo and retrieveCargo, which it looks up by name for picker choices.
  * The coordinator hands over only these, so the engine never holds the whole
- * game.
+ * game. Typed from the managers, because the coordinator imports this module
+ * and naming its type here would be a cycle.
  *
  * @typedef {Pick<
- *   import('@game/state/game-coordinator.js').GameCoordinator,
- *   | 'addNPCFlags'
+ *   NPCManager,
+ *   | 'canGetTip'
+ *   | 'canRequestFavor'
+ *   | 'getNPCState'
+ *   | 'getRepTier'
+ *   | 'modifyRepRaw'
+ *   | 'repayLoan'
+ *   | 'requestLoan'
+ *   | 'retrieveCargo'
+ *   | 'storeCargo'
+ *   | 'takeTip'
+ * > & Pick<
+ *   QuestManager,
  *   | 'advanceQuest'
  *   | 'canAdvanceQuest'
  *   | 'canContributeSupply'
- *   | 'canGetTip'
- *   | 'canRequestFavor'
- *   | 'canStartQuestStage'
- *   | 'checkQuestObjectives'
- *   | 'claimNPCRepGain'
  *   | 'claimStageRewards'
- *   | 'clearDialogueState'
  *   | 'contributeSupply'
- *   | 'getDialogueState'
- *   | 'getFactionRep'
- *   | 'getGameSeed'
- *   | 'getHeatTier'
- *   | 'getKarma'
- *   | 'getNarrativeFlags'
- *   | 'getNPCState'
- *   | 'getPlayer'
  *   | 'getQuestDefinition'
  *   | 'getQuestStage'
  *   | 'getQuestState'
- *   | 'getRepTier'
- *   | 'getShip'
- *   | 'takeTip'
  *   | 'getUnmetRequirements'
- *   | 'getVisitedSystems'
  *   | 'hasClaimedStageRewards'
- *   | 'modifyColeRep'
- *   | 'modifyRepRaw'
- *   | 'recordNPCInteraction'
- *   | 'repayLoan'
- *   | 'reportUnexpectedError'
- *   | 'requestLoan'
- *   | 'retrieveCargo'
- *   | 'setDialogueState'
- *   | 'startPavonisRun'
- *   | 'storeCargo'
  *   | 'updateQuestData'
- * >} DialogueApi
+ * > & Pick<
+ *   import('./danger.js').DangerManager,
+ *   'getFactionRep' | 'getKarma'
+ * > & Pick<
+ *   import('./debt.js').DebtManager,
+ *   'getHeatTier' | 'modifyColeRep'
+ * > & Pick<
+ *   import('./state.js').StateManager,
+ *   'getPlayer' | 'getShip'
+ * > & Pick<
+ *   DialogueManager,
+ *   'clearDialogueState' | 'getDialogueState' | 'setDialogueState'
+ * > & {
+ *   addNPCFlags: NPCManager['addFlags'],
+ *   canStartQuestStage: QuestManager['canStartStage'],
+ *   checkQuestObjectives: QuestManager['checkObjectivesComplete'],
+ *   claimNPCRepGain: NPCManager['claimRepGain'],
+ *   getGameSeed: () => string,
+ *   getNarrativeFlags: import('./event-engine.js').EventEngineManager['getFlags'],
+ *   getVisitedSystems: () => readonly number[],
+ *   recordNPCInteraction: NPCManager['recordInteraction'],
+ *   reportUnexpectedError: () => void,
+ *   startPavonisRun: () => void,
+ * }} DialogueApi
  */
 
 /** @extends {BaseManager<DialogueCapabilities>} */
@@ -168,7 +178,7 @@ export class DialogueManager extends BaseManager {
    * @param {string} npcId
    * @param {number} choiceIndex - As for selectChoice
    * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
-   * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
+   * @returns {{success: boolean, reason?: string|null, message?: string, warning?: string}}
    */
   selectDialogueChoice(npcId, choiceIndex, options = {}) {
     const result = selectChoice(

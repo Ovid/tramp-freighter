@@ -545,7 +545,7 @@ project-root/
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
-│           ├── string-utils.js / star-visuals.js / wormhole-graph.js
+│           ├── ship-name.js / string-utils.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
 ├── scripts/                      # Build and deploy: the code map, and the deploy check

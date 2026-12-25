@@ -797,6 +797,9 @@ export interface EncounterOutcome {
 export interface RefusedOutcome {
   refused: true;
   reason: string;
+  /** With reasonParams, the message `reason` came from, when the check gave it */
+  reasonKey?: import('@i18n/index.js').MessageKey;
+  reasonParams?: Record<string, unknown>;
 }
 
 /** A combat or negotiation choice's result */

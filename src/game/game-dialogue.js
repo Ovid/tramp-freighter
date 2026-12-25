@@ -285,7 +285,7 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
  *   the choice's condition is not checked
  * @param {DialogueApi} game - The dialogue API or the game itself
  * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
- * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
+ * @returns {{ success: boolean, message?: string, reason?: string|null, warning?: string, display: ReturnType<typeof showDialogue>|null }}
  * @throws {Error} If the NPC, the current node, the choice, or its picker is
  *   unknown
  */

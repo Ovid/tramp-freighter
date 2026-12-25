@@ -640,7 +640,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId
    * @param {string} favorType - 'loan' or 'storage'
-   * @returns {{ available: boolean, reason: string, daysRemaining?: number }}
+   * @returns {{ available: boolean, reason: string|null, daysRemaining?: number }}
    *   daysRemaining only when the cooldown is what refuses
    */
   canRequestFavor(npcId, favorType) {
@@ -712,7 +712,7 @@ export class NPCManager extends BaseManager {
 
     return {
       available: true,
-      reason: '',
+      reason: null,
     };
   }
   /**
@@ -720,7 +720,7 @@ export class NPCManager extends BaseManager {
    * it. Raises the NPC's reputation and starts the shared favor cooldown.
    *
    * @param {string} npcId
-   * @returns {{ success: boolean, message?: string, reason?: string }}
+   * @returns {{ success: boolean, message?: string, reason?: string|null }}
    */
   requestLoan(npcId) {
     const availability = this.canRequestFavor(npcId, 'loan');
@@ -924,7 +924,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into ship cargo
-   * @returns {{ success: boolean, stored: number, message?: string, reason?: string }}
+   * @returns {{ success: boolean, stored: number, message?: string, reason?: string|null }}
    */
   storeCargo(npcId, selections) {
     if (!npcId || typeof npcId !== 'string') {

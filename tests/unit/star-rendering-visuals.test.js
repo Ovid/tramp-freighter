@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { createStarSystems } from '../../src/game/engine/stars.js';
-import { getStarVisuals } from '../../src/game/utils/star-visuals.js';
+import { getStarVisuals } from '../../src/game/engine/star-visuals.js';
 import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 

@@ -561,4 +561,25 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** check the source text against the lists the test already holds (chosen); wrap every getter in a hook that subscribes by itself (passed over: a large change for a flaw with no stale display).
 - **Claims that failed:** none.
 - **Surprises during the fix:** `setFlag` still emits nothing. The test already lists narrative flags as state with no event, because they are never set while a station panel is open.
-- **Outcome:** fixed, PENDING-F-14.
+- **Outcome:** fixed, 7950f2bd.
+
+### F-3 — "Not docked" and refused outcomes come back in several shapes
+
+- **Options:** one success value and an honest type (chosen); refusals from all four exceptions (passed over: a getter of a quantity or a list would change its return type for a case no caller reaches).
+- **Claims that failed:** none.
+- **Surprises during the fix:** `reasonKey` can't be required on `RefusedOutcome`: `reasonOf` passes on a reason whose key may be absent from the validator's declared type. One existing assertion in `ship-manager.test.js` changed from `''` to null, because that value was the flaw.
+- **Outcome:** fixed, PENDING-F-3.
+
+### F-9 — `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
+
+- **Options:** move the two that don't belong (chosen); one file per kind of value (passed over: it would touch about 60 imports to separate six short formatters).
+- **Claims that failed:** the header no longer says it serves UI components; that was corrected before this session.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, PENDING-F-9.
+
+### F-13 — A type-only cycle between DialogueManager and GameCoordinator, which the cycle test cannot see
+
+- **Options:** type it from the managers (chosen); make the cycle test read every JSDoc `import()` (passed over: type-only cycles also exist between other modules, where they do no harm, such as a data file naming the type of the engine that reads it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** four type-only cycles remain outside the coordinator: i18n with config, ship with event-system, economic-events with game-events, and the sound engine with its recipes. The dialogue data and engine also refer to each other's types.
+- **Outcome:** fixed, PENDING-F-13.

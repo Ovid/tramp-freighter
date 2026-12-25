@@ -54,7 +54,7 @@ export function useDialogue() {
      * @param {string} npcId
      * @param {number} choiceIndex
      * @param {Parameters<GameCoordinator['selectDialogueChoice']>[2]} [options] - e.g. { selections } for picker choices
-     * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
+     * @returns {{success: boolean, reason?: string|null, message?: string, warning?: string}}
      */
     (npcId, choiceIndex, options) => {
       try {

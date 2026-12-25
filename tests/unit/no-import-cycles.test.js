@@ -68,4 +68,14 @@ describe('import cycles', () => {
       'Move the shared code to a module both sides can import'
     ).toEqual([]);
   });
+
+  // preProcessFile does not see a JSDoc import() type, so the graph above
+  // misses a manager that names the coordinator that imports it
+  it('no manager names the coordinator, even in a type', () => {
+    const dir = 'src/game/state/managers';
+    const naming = readdirSync(dir).filter((f) =>
+      readFileSync(join(dir, f), 'utf8').includes('game-coordinator')
+    );
+    expect(naming).toEqual([]);
+  });
 });

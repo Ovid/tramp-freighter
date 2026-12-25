@@ -173,6 +173,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
   `RefusedOutcome` declares only `reason`, not the `reasonKey`/`reasonParams` that `refusal()` adds. On success, `reason` is `''` in some results and `null` in others. No caller misbehaves today, because station UI renders only when docked.
 - **Evidence:** `src/game/state/game-coordinator.js:1515-1520`, excerpt: "throw new Error(`Cannot talk to ${npcId}: the ship is not docked`)"; `:1546-1548`, excerpt: "return this.isDocked() ? this.npcManager.takeTip(npcId) : null;"; `:1719`, `:2253-2256`; `src/game/state/game-state.d.ts:704-707` (`interface RefusedOutcome { refused: true; reason: string; }`); `src/game/state/managers/ship.js:431`
 - **Found by:** Integration & Data, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Every successful or valid result in the managers now has `reason: null`; nine still had `''`. `RefusedOutcome` declares the optional `reasonKey` and `reasonParams` that refusals carry, and the declared `reason` types allow null where a check can return it. The four station exceptions are unchanged on purpose: `startDialogue` throws because calling it in orbit is a bug in the caller, and the other three are reads whose empty answer is correct.
+- **Status date:** 2026-12-25 17:24 UTC
+- **Status commit:** PENDING
 
 ### [F-4] The danger panels build cost bundles and fine sums from config themselves
 - **Category:** 25 Business logic in the UI (also 28)
@@ -227,6 +231,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** One module sanitises input, formats event durations and credits, rounds percentages and capitalises strings. Its header says it serves "UI components", yet four managers import it. Elsewhere in `src/game/utils/`, `star-visuals.js` is used only by the engine.
 - **Evidence:** `src/game/utils/string-utils.js:1-6` (header); exports `sanitizeShipName`, `capitalizeFirst`, `pluralizeDays`, `eventTimeLeft`, `formatCredits`, `keyedCredits`, `toPercent`; imported by `managers/npc.js`, `ship.js`, `quest-manager.js`, `negotiation.js`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The input rule `sanitizeShipName` moved to `src/game/utils/ship-name.js`, and `star-visuals.js` moved to `src/game/engine/`, its only user. What stays in `string-utils.js` is formatting that many screens share, which is what its header says.
+- **Status date:** 2026-12-25 17:24 UTC
+- **Status commit:** PENDING
 
 ### [F-10] Text produced by the game layer depends on the module-global i18n locale
 - **Category:** 1 Global mutable state
@@ -268,6 +276,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `DialogueApi` is still a `Pick` of the coordinator, and the coordinator imports DialogueManager. The cycle test reads imports with `ts.preProcessFile`, which does not see JSDoc `import()` types. A future type-level cycle would therefore also pass. This is the previous report's F-21, marked Partially fixed.
 - **Evidence:** `src/game/state/managers/dialogue.js:~43` (`Pick<import('@game/state/game-coordinator.js').GameCoordinator, …>`); `tests/unit/no-import-cycles.test.js:48` (`ts.preProcessFile`)
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `DialogueApi` is typed from the managers that own each method, so no manager names the coordinator any more. A new case in `no-import-cycles.test.js` fails if one does, in a type or otherwise.
+- **Status date:** 2026-12-25 17:24 UTC
+- **Status commit:** PENDING
 
 ### [F-14] Each panel must know which event list keeps each getter fresh, and nothing checks the panel side
 - **Category:** 6 Leaky abstractions
@@ -278,7 +290,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `event-lists-cover-reads.test.js` now also checks the panel side: a UI file that calls a listed getter must name every event in that getter's list, or be listed as reading it once in a handler. It found two files, and both now subscribe: `StationMenu` to `NPC_DISPLAY_EVENTS`, and `CargoStoragePicker` to `TRADE_DISPLAY_EVENTS`. The check matches source text, so it shows that a file names the events, not that it subscribes to them.
 - **Status date:** 2026-12-25 17:14 UTC
-- **Status commit:** PENDING
+- **Status commit:** 7950f2bd
 
 ### [F-15] A comment says manager start order matters, but it no longer does
 - **Category:** 27 Temporal coupling (stale comment)

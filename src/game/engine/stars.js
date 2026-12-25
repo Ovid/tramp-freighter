@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 
+import { getStarVisuals } from '@game/engine/star-visuals.js';
 import {
   LABEL_CONFIG,
   RETICLE_TEXTURE_CONFIG,
@@ -15,7 +16,6 @@ import {
 import { devLog } from '@game/utils/dev-logger.js';
 import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems.js';
-import { getStarVisuals } from '@game/utils/star-visuals.js';
 
 import { regionTint } from './region-tint.js';
 import { declutterLabels } from './starmap-math.js';

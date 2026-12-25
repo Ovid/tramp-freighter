@@ -16,7 +16,7 @@ import {
   getShipEffect,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import { sanitizeShipName } from '@game/utils/string-utils.js';
+import { sanitizeShipName } from '@game/utils/ship-name.js';
 import { getLocale, t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -128,7 +128,7 @@ export class ShipManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.QUIRKS_CHANGED, [...ship.quirks]);
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -148,7 +148,7 @@ export class ShipManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.QUIRKS_CHANGED, [...ship.quirks]);
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -185,7 +185,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.push(upgradeId);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -204,7 +204,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.splice(index, 1);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -346,7 +346,7 @@ export class ShipManager extends BaseManager {
       return { valid: false, ...refusal('game.trade.insufficientCredits') };
     }
 
-    return { valid: true, reason: '' };
+    return { valid: true, reason: null };
   }
 
   /**
@@ -374,7 +374,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.push(upgradeId);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -558,7 +558,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -618,7 +618,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
