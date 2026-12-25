@@ -134,7 +134,7 @@ const FR = {
     'L’ignorer. Pas votre problème.',
 
   'narrative.time_debt_warning.1':
-    '« Le délai de grâce est terminé. Les intérêts commencent à courir. Et le prélèvement sur vos ventes vient de s’alourdir. »',
+    '« Vous me devez toujours de l’argent. Les intérêts s’ajoutent chaque mois, et je garde ma part de vos gains jusqu’à ce que la dette disparaisse. »',
   'narrative.time_debt_warning.choice.delete': 'Supprimer le message.',
 
   'narrative.cole_first_payment_hint.1':

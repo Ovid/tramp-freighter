@@ -132,7 +132,7 @@ export default {
   'narrative.jump_strange_signal.choice.ignore': 'Ignore it. Not your problem.',
 
   'narrative.time_debt_warning.1':
-    '"Grace period\'s over. Interest starts accruing. And the lien on your trades just got heavier."',
+    '"You still owe me. Interest builds every month, and I keep my share of what you earn until the debt is gone."',
   'narrative.time_debt_warning.choice.delete': 'Delete message.',
 
   'narrative.cole_first_payment_hint.1':

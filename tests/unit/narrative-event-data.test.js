@@ -118,6 +118,11 @@ describe('Narrative Event Data', () => {
       expect(fullText).not.toMatch(/come looking|come find|hunt you/i);
     });
 
+    it('claims no change on arrival: it can come days after the first interest, with the withholding as it was', () => {
+      const fullText = debtWarning.content.text.join(' ');
+      expect(fullText).not.toMatch(/grace|starts|heavier|just got/i);
+    });
+
     it('should fire only once (narrative milestone, not recurring)', () => {
       expect(debtWarning.once).toBe(true);
     });

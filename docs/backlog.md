@@ -55,16 +55,6 @@ partly applied.
 
 Found during rethink on the F-4 architecture fix (2026-11-27 report).
 
-## Cole's day-30 message contradicts Finance
-
-"The lien on your trades just got heavier" fires while Finance still shows 5%
-withholding (also F3 in uat/2026-11-25-uat-retirement-notes.md).
-
-Found during UAT on 2026-11-29.
-
-Also: in a new game the "Grace period's over. Interest starts accruing" message arrived on day 46, after interest had
-already been charged on day 30. Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Wealthy passenger tips can repeat on one ride
 
 `passenger_wealthy_tip` (src/game/data/narrative-events.js) fires at 50% on

@@ -120,7 +120,7 @@ const ES = {
   'narrative.jump_strange_signal.choice.ignore':
     'Ignorarla. No es tu problema.',
   'narrative.time_debt_warning.1':
-    '“Se acabó el período de gracia. Empiezan a correr los intereses. Y la retención sobre sus ventas acaba de subir”.',
+    '“Sigue en deuda conmigo. Los intereses se suman cada mes, y yo me quedo con mi parte de lo que gana hasta que la deuda desaparezca”.',
   'narrative.time_debt_warning.choice.delete': 'Borrar el mensaje.',
   'narrative.cole_first_payment_hint.1':
     '“Bien. Va aprendiendo”. Una pausa. “Pero pagarme es solo el primer paso. ¿Quienes de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',
