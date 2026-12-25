@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText, passengerName } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
@@ -133,12 +134,19 @@ export function MissionCompleteNotifier() {
         {current.grossCredits > 0 &&
           (() => {
             const gross = current.grossCredits;
+            const fareCut =
+              current.type === 'passenger' &&
+              current.passenger &&
+              PASSENGER_CONFIG.PAYMENT_MULTIPLIERS[
+                game.getSatisfactionTier(current.passenger.satisfaction)
+              ] < 1;
             const { withheld, playerReceives } =
               game.calculateTradeWithholding(gross);
             return (
               <div>
                 <h4>{t('jobs.complete.payment')}</h4>
                 <div>{formatCredits(gross)}</div>
+                {fareCut && <div>{t('jobs.complete.fareCut')}</div>}
                 {current.onTime && <div>{t('jobs.complete.onTimeBonus')}</div>}
                 {withheld > 0 && (
                   <>

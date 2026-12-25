@@ -43,6 +43,7 @@ const ES = {
   'jobs.complete.satisfaction.veryDissatisfied': 'Muy baja',
   'jobs.complete.payment': 'Pago:',
   'jobs.complete.unpaid': 'Sin pago. Reputación con Cole +{rep}',
+  'jobs.complete.fareCut': 'Tarifa reducida por baja satisfacción',
   'jobs.complete.onTimeBonus': 'Incluye bonificación por puntualidad',
   'jobs.complete.coleCut': 'Parte de Cole: -{amount} (no reduce tu deuda)',
   'jobs.complete.youReceive': 'Recibes: {amount}',
