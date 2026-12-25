@@ -172,6 +172,7 @@ it('does not start the Pavonis run for a tap that opened it', () => {
 });
 
 it('turns one page of the tutorial', () => {
+  game.startTutorial();
   show(
     <Tutorial
       atStation={false}
@@ -183,11 +184,12 @@ it('turns one page of the tutorial', () => {
     Number(screen.getAllByText(/\d+ of \d+/)[0].textContent.match(/\d+/)[0]);
   const next = () => screen.getByRole('button', { name: 'Next step' });
 
+  const start = pageOf();
   doubleTap(next);
-  expect(pageOf()).toBe(2);
+  expect(pageOf()).toBe(start + 1);
 
   clickAt(next());
-  expect(pageOf()).toBe(3);
+  expect(pageOf()).toBe(start + 2);
 });
 
 it('turns one page of the Pavonis run', () => {
