@@ -209,7 +209,7 @@ export class NavigationSystem {
     currentSystemId,
     targetSystemId,
     currentFuel,
-    engineCondition = 100,
+    engineCondition = SHIP_CONFIG.CONDITION_BOUNDS.MAX,
     applyQuirkModifiers = null,
     quirks = [],
     upgradeModifier = 1.0,

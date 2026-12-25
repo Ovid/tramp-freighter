@@ -401,10 +401,6 @@ export class MissionManager extends BaseManager {
         this.capabilities.getCredits() + playerReceives
       );
       this.capabilities.updateStats('creditsEarned', grossCredits);
-      this.capabilities.emit(
-        EVENT_NAMES.CREDITS_CHANGED,
-        this.capabilities.getCredits()
-      );
     }
 
     if (mission.rewards.faction) {
@@ -479,11 +475,11 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Stops each passenger's satisfaction at 0 and 100. Emits and saves only if
+   * Stops each passenger's satisfaction at SATISFACTION_BOUNDS. Emits and saves only if
    * one changed.
    *
    * @param {(passenger: Passenger) => number} deltaFor
-   * @param {import('@game/state/game-state').PassengerSatisfactionEvent | 'happier' | 'less_happy'} reason
+   * @param {import('@game/state/game-state').PassengerMoodReason} reason
    */
   changeAllPassengerSatisfaction(deltaFor, reason) {
     const missions = this.capabilities.getOwnState();
@@ -492,8 +488,11 @@ export class MissionManager extends BaseManager {
       if (mission.type !== 'passenger' || !mission.passenger) continue;
       const { passenger } = mission;
       const next = Math.max(
-        0,
-        Math.min(100, passenger.satisfaction + deltaFor(passenger))
+        PASSENGER_CONFIG.SATISFACTION_BOUNDS.MIN,
+        Math.min(
+          PASSENGER_CONFIG.SATISFACTION_BOUNDS.MAX,
+          passenger.satisfaction + deltaFor(passenger)
+        )
       );
       if (next !== passenger.satisfaction) {
         passenger.satisfaction = next;

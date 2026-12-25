@@ -72,6 +72,7 @@ export const MISSION_CARGO_TYPES = /** @type {const} */ ({
 export const STORY_CARGO_TYPES = /** @type {const} */ (['sealed_package']);
 
 export const PASSENGER_CONFIG = {
+  SATISFACTION_BOUNDS: { MIN: 0, MAX: 100 },
   INITIAL_SATISFACTION: 50,
   // A wealthy tip is this share of the fare at 100% satisfaction, scaled down
   // linearly with satisfaction.

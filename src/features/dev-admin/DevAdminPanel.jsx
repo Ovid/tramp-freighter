@@ -38,6 +38,12 @@ import { DevPanelPreview } from './DevPanelPreview';
 
 import styles from './DevAdminPanel.module.css';
 
+/** @param {number} amount - NaN when the input isn't a number */
+function isCondition(amount) {
+  const { MIN, MAX } = SHIP_CONFIG.CONDITION_BOUNDS;
+  return amount >= MIN && amount <= MAX;
+}
+
 /** @typedef {import('@game/state/game-state').NPCState} NPCState */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
@@ -264,7 +270,7 @@ export function DevAdminPanel({ onClose }) {
 
   const handleSetHull = () => {
     const amount = parseInt(hullInput);
-    if (!isNaN(amount) && amount >= 0 && amount <= 100) {
+    if (isCondition(amount)) {
       const condition = game.getShipCondition();
       game.updateShipCondition(amount, condition.engine, condition.lifeSupport);
     }
@@ -272,7 +278,7 @@ export function DevAdminPanel({ onClose }) {
 
   const handleSetEngine = () => {
     const amount = parseInt(engineInput);
-    if (!isNaN(amount) && amount >= 0 && amount <= 100) {
+    if (isCondition(amount)) {
       const condition = game.getShipCondition();
       game.updateShipCondition(condition.hull, amount, condition.lifeSupport);
     }
@@ -280,14 +286,15 @@ export function DevAdminPanel({ onClose }) {
 
   const handleSetLifeSupport = () => {
     const amount = parseInt(lifeSupportInput);
-    if (!isNaN(amount) && amount >= 0 && amount <= 100) {
+    if (isCondition(amount)) {
       const condition = game.getShipCondition();
       game.updateShipCondition(condition.hull, condition.engine, amount);
     }
   };
 
   const handleRepairAll = () => {
-    game.updateShipCondition(100, 100, 100);
+    const { MAX } = SHIP_CONFIG.CONDITION_BOUNDS;
+    game.updateShipCondition(MAX, MAX, MAX);
     game.setFuel(fuelCapacity);
   };
 

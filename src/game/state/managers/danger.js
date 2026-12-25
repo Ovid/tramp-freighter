@@ -204,13 +204,14 @@ export class DangerManager extends BaseManager {
     const authorityRep = gameState.player.factions.authorities;
 
     const outlawModifier =
-      1 + (outlawRep / 100) * OUTLAW_PIRATE_REDUCTION_SCALE;
+      1 + (outlawRep / FACTION_CONFIG.MAX) * OUTLAW_PIRATE_REDUCTION_SCALE;
     probability *= outlawModifier;
     if (outlawRep > 0) factors.push('outlawsGood');
     if (outlawRep < 0) factors.push('outlawsPoor');
 
     const authorityModifier =
-      1 + (authorityRep / 100) * AUTHORITY_PIRATE_REDUCTION_SCALE;
+      1 +
+      (authorityRep / FACTION_CONFIG.MAX) * AUTHORITY_PIRATE_REDUCTION_SCALE;
     probability *= authorityModifier;
     if (authorityRep > 0) factors.push('authoritiesGood');
     if (authorityRep < 0) factors.push('authoritiesPoor');
@@ -257,7 +258,9 @@ export class DangerManager extends BaseManager {
     const authorityRep = gameState.player.factions.authorities;
 
     const factionModifier =
-      1 + (authorityRep / 100) * AUTHORITY_INSPECTION_REDUCTION_SCALE;
+      1 +
+      (authorityRep / FACTION_CONFIG.MAX) *
+        AUTHORITY_INSPECTION_REDUCTION_SCALE;
     probability *= factionModifier;
 
     return Math.max(0, Math.min(1, probability));

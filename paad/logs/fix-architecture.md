@@ -492,3 +492,24 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
 - **Surprises during the fix:** `FenceButton` also draws "Fence 10", which must take repeated clicks, so the guard is on its caller.
 - **Outcome:** fixed, PENDING-F-2.
+
+### F-17 — Six events with payloads are missing from the typed payload map
+
+- **Options:** add the six entries (chosen).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. `CONDITION_WARNING` and `UNDOCKED` still have no subscriber; that is already in `docs/backlog.md`.
+- **Outcome:** fixed, PENDING-F-17.
+
+### F-18 — MissionManager announces a credits change that is not its to announce
+
+- **Options:** delete the second emit (chosen).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, PENDING-F-18.
+
+### F-21 — Lint lets the literal 100 through, so bounds that have names are written as literals
+
+- **Options:** name the bounds and lock them with lint (chosen); drop `100` from the allowed numbers (passed over: it would flag every percent conversion).
+- **Claims that failed:** "three places" was low: the dev panel, the outcome panel, the achievements list, the jump check, and three faction-reputation formulas had the same literal.
+- **Surprises during the fix:** the frozen constants fixture gained the new bounds.
+- **Outcome:** fixed, PENDING-F-21.

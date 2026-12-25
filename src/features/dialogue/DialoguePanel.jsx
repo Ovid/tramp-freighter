@@ -6,7 +6,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { tierName } from '@game/utils/npc-text.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
@@ -230,7 +232,7 @@ export function DialoguePanel({ npcId, onClose }) {
           <div className={styles.questProgressLabel}>
             {t('app.dialogue.trust', {
               rep: dialogueDisplay.questProgress.currentRep,
-              max: 100,
+              max: REPUTATION_BOUNDS.MAX,
             })}
             {dialogueDisplay.questProgress.nextRepThreshold !== null && (
               <span className={styles.questStageName}>
@@ -257,13 +259,13 @@ export function DialoguePanel({ npcId, onClose }) {
               dialogueDisplay.questProgress.currentRep
             )}
             aria-valuemin={0}
-            aria-valuemax={100}
+            aria-valuemax={REPUTATION_BOUNDS.MAX}
             aria-label={t('app.dialogue.questProgress')}
           >
             <div
               className={styles.questProgressFill}
               style={{
-                width: `${Math.max(0, Math.min(100, dialogueDisplay.questProgress.currentRep))}%`,
+                width: `${toPercent(Math.max(0, dialogueDisplay.questProgress.currentRep) / REPUTATION_BOUNDS.MAX)}%`,
               }}
             />
           </div>

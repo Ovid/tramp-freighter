@@ -586,8 +586,8 @@ export class RepairManager extends BaseManager {
 
     if (
       typeof hullDamagePercent !== 'number' ||
-      hullDamagePercent < 0 ||
-      hullDamagePercent > 100
+      hullDamagePercent < SHIP_CONFIG.CONDITION_BOUNDS.MIN ||
+      hullDamagePercent > SHIP_CONFIG.CONDITION_BOUNDS.MAX
     ) {
       return {
         success: false,

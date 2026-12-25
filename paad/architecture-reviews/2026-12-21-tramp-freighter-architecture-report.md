@@ -287,6 +287,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** These events have no entry in `EventPayloads`, so their payloads are typed `unknown`: `EXOTIC_MATTER_COLLECTED`, `PASSENGER_SATISFACTION_CHANGED`, `PAVONIS_RUN_TRIGGERED`, `JUMP_COMPLETED`, `CONDITION_WARNING` and `UNDOCKED`. App's subscribers cast the payload, and only a comment stands in for the contract.
 - **Evidence:** `src/game/state/managers/event-system.js:12-21`; emitters at `quest-manager.js:650`, `mission.js:491`, `game-coordinator.js:1385`, `navigation.js:266`, `ship.js:308`, `navigation.js:389`; `src/App.jsx:223-227`, excerpt: "const { count, total } = /** @type {{count: number, total: number}} */ (data);"
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** All six events are in `EventPayloads`, so tsc checks each emitter against its subscribers, and App's two casts are gone. The reasons passengers' moods change are a named type, `PassengerMoodReason`.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ### [F-18] MissionManager announces a credits change that is not its to announce
 - **Category:** 17 No clear ownership of data
@@ -294,6 +298,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `completeMission` calls `updateCredits`, and StateManager, which owns credits, emits `CREDITS_CHANGED`. MissionManager then emits it again.
 - **Evidence:** `src/game/state/managers/mission.js:387-394`, excerpt: "this.capabilities.emit(EVENT_NAMES.CREDITS_CHANGED, this.capabilities.getCredits());"; `src/game/state/managers/state.js:79`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** `completeMission` no longer emits `CREDITS_CHANGED`; StateManager's `updateCredits` already does. A new test checks that pay is announced once.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ### [F-19] Nothing is undone when an action throws partway, and the scheduled save keeps the half-done state
 - **Category:** 26 Poor transactional boundaries
@@ -315,6 +323,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `100` is exempt from both magic-number rules. Three places write a bound as `100` that has a named constant, or would need one.
 - **Evidence:** `eslint.config.mjs:116`; `src/features/dialogue/DialoguePanel.jsx:230` (`max: 100`, though `REPUTATION_BOUNDS` exists); `src/game/state/managers/repair.js:626` (`hullDamagePercent > 100`; `CONDITION_BOUNDS.MAX` is used at :640); `src/game/state/managers/mission.js:482` (`Math.min(100, …)`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default; percent arithmetic may still use it.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ### [F-22] A misspelled faction in authored dialogue hides a choice without any error
 - **Category:** 20 Weak error handling strategy

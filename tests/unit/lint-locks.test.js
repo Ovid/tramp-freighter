@@ -107,6 +107,16 @@ const LOCKS = [
     ],
   },
   {
+    name: '100 as a bound',
+    rule: SYNTAX,
+    fail: [
+      ['src/game/x.js', 'export const f = (x) => Math.min(100, x);\n'],
+      ['src/game/x.js', 'export const f = (x) => x > 100;\n'],
+      ['src/features/x.jsx', 'export const f = (x = 100) => x;\n'],
+    ],
+    pass: [['src/game/x.js', 'export const f = (x) => (x * 100) / 100;\n']],
+  },
+  {
     name: 'numRuns below 100',
     rule: SYNTAX,
     fail: [

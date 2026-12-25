@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 
-import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { FACTION_CONFIG, FAILURE_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
@@ -328,7 +328,8 @@ function formatResourceChange(t, resource, change) {
 
   if (resource === 'cargo') {
     const percent = Math.abs(change);
-    if (percent >= 100) return t('danger.outcome.holdEmptied');
+    if (percent >= FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT)
+      return t('danger.outcome.holdEmptied');
     return t('danger.outcome.cargoChange', { percent });
   }
 

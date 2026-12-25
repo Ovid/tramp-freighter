@@ -17,7 +17,12 @@ import { readOnlyView } from '@game/state/read-only-view.js';
  * @typedef {typeof import('@game/state/event-state-map.js').EVENT_STATE_MAP} StateMap
  * @typedef {{[K in keyof StateMap]: ReturnType<StateMap[K]>}
  *   & Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
- *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>
+ *   & Record<typeof EVENT_NAMES.DOCKED | typeof EVENT_NAMES.UNDOCKED, import('@game/state/game-state').DockedEvent>
+ *   & Record<typeof EVENT_NAMES.JUMP_COMPLETED, number>
+ *   & Record<typeof EVENT_NAMES.PAVONIS_RUN_TRIGGERED, number>
+ *   & Record<typeof EVENT_NAMES.CONDITION_WARNING, import('@game/state/managers/ship.js').ConditionWarning>
+ *   & Record<typeof EVENT_NAMES.EXOTIC_MATTER_COLLECTED, {count: number, total: number}>
+ *   & Record<typeof EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, {reason: import('@game/state/game-state').PassengerMoodReason}>
  *   & Record<typeof EVENT_NAMES.ENCOUNTER_TRIGGERED, import('@game/state/game-state').EncounterData>
  *   & Record<typeof EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, import('@game/state/game-state').NarrativeStep | null>
  *   & Record<typeof EVENT_NAMES.GOOD_BOUGHT, {restricted: boolean}>
