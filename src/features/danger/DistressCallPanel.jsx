@@ -10,6 +10,7 @@ import {
   KARMA_CONFIG,
 } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { respondCosts } from '@game/utils/encounter-costs.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -63,6 +64,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   // The fuel and life support subscriptions drive the re-render these checks need
   const game = useGame();
   const respondCheck = game.validateDistressChoice('respond');
+  const respondPrice = respondCosts();
   const salvageQty = game.previewSalvageFit(
     DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
     DISTRESS_CONFIG.LOOT.DAYS_COST
@@ -285,7 +287,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                     <span className={styles.costValue}>
                       {t('danger.distress.daysDelay', {
-                        days: DISTRESS_CONFIG.RESPOND.DAYS_COST,
+                        days: respondPrice.days,
                       })}
                     </span>
                   </div>
@@ -296,7 +298,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                     <span className={styles.costValue}>
                       {t('danger.distress.fuelCost', {
-                        fuel: DISTRESS_CONFIG.RESPOND.FUEL_COST,
+                        fuel: respondPrice.fuel,
                       })}
                     </span>
                   </div>
@@ -306,7 +308,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                     <span className={styles.costValue}>
                       {t('danger.distress.percentCost', {
-                        value: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST,
+                        value: respondPrice.lifeSupport,
                       })}
                     </span>
                   </div>

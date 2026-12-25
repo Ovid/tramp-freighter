@@ -11,6 +11,7 @@ import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
+  callForHelpCosts,
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
@@ -67,6 +68,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     factions,
     (mandatory) => game.previewColeFavorFailure(mandatory)
   );
+  const helpPrice = callForHelpCosts();
   const callForHelpCheck = game.validateMechanicalFailureChoice(
     failure.type,
     'call_for_help'
@@ -275,10 +277,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                           {t('danger.failure.serviceCostLabel')}
                         </span>
                         <span className={styles.costValue}>
-                          {formatCredits(
-                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                              .CREDITS_COST
-                          )}
+                          {formatCredits(helpPrice.credits)}
                         </span>
                       </div>
                       <div className={styles.delayDisplay}>
@@ -287,9 +286,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                         <span className={styles.delayValue}>
                           {t('common.days', {
-                            count:
-                              FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                                .DAYS_DELAY,
+                            count: helpPrice.days,
                           })}
                         </span>
                       </div>
@@ -318,12 +315,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.guaranteedLabel')}
                       >
                         {t('danger.failure.helpOutcome', {
-                          days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                            .DAYS_DELAY,
-                          credits: formatCredits(
-                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                              .CREDITS_COST
-                          ),
+                          days: helpPrice.days,
+                          credits: formatCredits(helpPrice.credits),
                         })}
                       </OutcomeLine>
                     </div>

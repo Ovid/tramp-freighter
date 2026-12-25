@@ -7,6 +7,7 @@
 
 import {
   COMBAT_CONFIG,
+  DISTRESS_CONFIG,
   FAILURE_CONFIG,
   INSPECTION_CONFIG,
 } from '@game/constants/danger.js';
@@ -36,6 +37,16 @@ export function customsBurnCosts() {
   return { fuel: FUEL_COST, hull: HULL_COST };
 }
 
+/** Answering a distress call. */
+export function respondCosts() {
+  const { DAYS_COST, FUEL_COST, LIFE_SUPPORT_COST } = DISTRESS_CONFIG.RESPOND;
+  return {
+    days: DAYS_COST,
+    fuel: FUEL_COST,
+    lifeSupport: LIFE_SUPPORT_COST,
+  };
+}
+
 export function hullBreachCosts() {
   return { hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE, cargoLoss: true };
 }
@@ -45,6 +56,13 @@ export function emergencyRestartCosts() {
   return {
     engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
   };
+}
+
+/** Calling for help with a failed engine. */
+export function callForHelpCosts() {
+  const { CREDITS_COST, DAYS_DELAY } =
+    FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP;
+  return { credits: CREDITS_COST, days: DAYS_DELAY };
 }
 
 /** A jury rig, whether or not it works. */

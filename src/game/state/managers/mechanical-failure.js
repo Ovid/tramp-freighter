@@ -4,6 +4,7 @@
 
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
 import {
+  callForHelpCosts,
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
@@ -260,10 +261,7 @@ export class MechanicalFailureManager extends BaseManager {
   resolveCallForHelp() {
     return {
       success: true,
-      costs: {
-        credits: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST,
-        days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
-      },
+      costs: callForHelpCosts(),
       rewards: {},
       ...outcomeDescription('game.ship.failure.callForHelp'),
     };

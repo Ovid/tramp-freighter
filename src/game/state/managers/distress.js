@@ -1,6 +1,7 @@
 /** @fileoverview Generates and resolves distress calls from civilian ships. */
 
 import { DISTRESS_CONFIG } from '@game/constants/danger.js';
+import { respondCosts } from '@game/utils/encounter-costs.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';
@@ -129,11 +130,7 @@ export class DistressManager extends BaseManager {
   resolveDistressRespond() {
     return {
       success: true,
-      costs: {
-        days: DISTRESS_CONFIG.RESPOND.DAYS_COST,
-        fuel: DISTRESS_CONFIG.RESPOND.FUEL_COST,
-        lifeSupport: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST,
-      },
+      costs: respondCosts(),
       rewards: {
         credits: DISTRESS_CONFIG.RESPOND.CREDITS_REWARD,
         factionRep: {
