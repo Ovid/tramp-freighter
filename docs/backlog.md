@@ -707,12 +707,6 @@ Found while checking the source comments (2026-12-24), and reproduced. `_rollFai
 
 Possible fix: draw a separate roll for each failing system. That makes failures more common on a neglected ship, so check the balance. The comment on `FAILURE_CONFIG` describes the shared roll and changes with it.
 
-## The job board calls an on-time trip "impossible"
-
-Found while checking the source comments (2026-12-24), and reproduced. `getFeasibilityWarning` (`src/features/missions/missionRouteUtils.js`) shows "Deadline likely impossible" when the trip takes exactly as many days as the deadline allows. Arriving on the deadline day is on time: `partitionExpiredMissions` fails a job only after that day, and `isOnTime` pays the passenger bonus on it. A player can turn down a job they could finish.
-
-Possible fix: use `>` instead of `>=`, so an exact fit shows as tight. `tests/unit/mission-feasibility-warning.test.js` pins the current answer and changes with it. The estimate leaves out engine wear, which can add a day to a jump, so "tight" is still a fair warning.
-
 ## Father Okonkwo's tips and discount never reach the player
 
 Found while checking the source comments (2026-12-24). He has three tips in every catalog, and the game would give them, but `father-okonkwo.js` has no `ask_tip` node, so no conversation offers one. His `discountService` is `'medical'`, and no service asks for a medical discount, so raising his reputation lowers no price.

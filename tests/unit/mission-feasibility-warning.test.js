@@ -25,12 +25,9 @@ describe('Mission Feasibility Warning', () => {
       expect(result).toEqual({ level: 'tight', text: 'Tight deadline' });
     });
 
-    it('returns impossible warning when travel time equals deadline', () => {
+    it('returns tight warning when travel time equals deadline: arriving that day is on time', () => {
       const result = getFeasibilityWarning(10, 10);
-      expect(result).toEqual({
-        level: 'impossible',
-        text: 'Deadline likely impossible',
-      });
+      expect(result).toEqual({ level: 'tight', text: 'Tight deadline' });
     });
 
     it('returns impossible warning when travel time exceeds deadline', () => {
