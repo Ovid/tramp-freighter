@@ -65,10 +65,12 @@ function ErrorFallback({ error, errorInfo, onReload, onClose }) {
 
 export class ErrorBoundary extends React.Component {
   /**
-   * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void}} props
+   * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void, resetKey?: unknown}} props
    *   onClose: offered in place of Reload, for an overlay the player can
-   *   close and keep playing without. It must unmount the boundary, which never
-   *   clears its own error.
+   *   close and keep playing without. It must unmount the boundary, which
+   *   clears its own error only on a new resetKey.
+   *   resetKey: a change to it after a crash tries the children again. Unlike a
+   *   React key, a change with no crash leaves them mounted.
    */
   constructor(props) {
     super(props);
@@ -98,6 +100,18 @@ export class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
     this.props.onError?.();
+  }
+
+  /**
+   * @param {{resetKey?: unknown}} prevProps
+   * @param {{hasError: boolean}} prevState
+   */
+  componentDidUpdate(prevProps, prevState) {
+    // The new key may be what crashed the children, and clearing that error
+    // would only crash them again
+    if (prevState.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null, errorInfo: null });
+    }
   }
 
   handleReload = () => {

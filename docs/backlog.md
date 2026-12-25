@@ -745,14 +745,6 @@ Not marked, but also weak:
 - `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
 - `trade-restricted-hint-preference` spies on `Storage.prototype`, which the tests' own `localStorage` never uses.
 
-## The Ship Damaged warning reopens for every system picked
-
-Found while checking the source comments (2026-12-24), by reading. `SystemPanel` is meant to show the critical-damage modal once and then rely on the inline error, so that a player planning a route isn't interrupted. `App.jsx` gives the panel's error boundary the key `system:${viewingSystemId}`, so each system picked mounts a new panel that has forgotten the modal was shown. The key came in with 9b87582a and undid 8282a405. The tests rerender the panel without `App`'s key, so they still pass.
-
-The same remount may also send focus to the map instead of the new system's heading when a connection is picked by keyboard; check that too.
-
-Possible fix: keep the panel mounted between systems, and clear only a crashed boundary when the system changes.
-
 ## Wei Chen's story can pay its reputation twice
 
 Found while checking the source comments (2026-12-24), by reading. The two ways through Wei Chen's story (`backstory_2` and `bad_deal`) share `AFTER_THE_STORY_CHOICES`, and the comment there said sharing the texts meant each choice's +2 reputation was paid once. The claim key in `game-dialogue.js` includes the node as well as the text, so each way pays separately.
