@@ -85,13 +85,13 @@ const ES = {
   'narrative.dock_region_eridani_federation.choice.cross':
     'Cruzar el piquete y ocuparte de tu carga.',
   'narrative.dock_region_outer_reach.0':
-    'En el Confín Exterior nadie pregunta qué llevas. Un hombre se apoya en una caja junto a tu esclusa, con las manos a la vista.',
+    'En el Confín Exterior nadie pregunta qué llevas. Un hombre se apoya en una caja junto a tu esclusa, con las manos a la vista. Según el rótulo, es de la clínica de la estación.',
   'narrative.dock_region_outer_reach.1':
-    '“Tengo algo que hay que mover. No preguntes qué. No preguntes de quién”.',
-  'narrative.dock_region_outer_reach.choice.take':
-    'Decir que sí y no preguntar nada.',
-  'narrative.dock_region_outer_reach.choice.refuse':
-    'Decir que no y mantener limpia la bodega.',
+    '“Esta caja no la has visto”, dice, y espera a que sigas tu camino.',
+  'narrative.dock_region_outer_reach.choice.lookAway':
+    'Seguir adelante sin decir nada.',
+  'narrative.dock_region_outer_reach.choice.tellClinic':
+    'Avisar a la clínica de dónde está su caja.',
   'narrative.jump_salvage.0':
     'Tus sensores emiten un aviso. Campo de restos más adelante.',
   'narrative.jump_salvage.1': 'Parece un contenedor de carga. Intacto, quizá.',
@@ -120,7 +120,7 @@ const ES = {
   'narrative.jump_strange_signal.choice.ignore':
     'Ignorarla. No es tu problema.',
   'narrative.time_debt_warning.1':
-    '“Se acabó el período de gracia. Empiezan a correr los intereses. Y la retención sobre sus ventas acaba de subir”.',
+    '“Sigue en deuda conmigo. Los intereses se suman cada mes, y yo me quedo con mi parte de lo que gana hasta que la deuda desaparezca”.',
   'narrative.time_debt_warning.choice.delete': 'Borrar el mensaje.',
   'narrative.cole_first_payment_hint.1':
     '“Bien. Va aprendiendo”. Una pausa. “Pero pagarme es solo el primer paso. ¿Quienes de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',

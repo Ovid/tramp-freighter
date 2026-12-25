@@ -491,7 +491,7 @@ describe('EconomicEventsSystem', () => {
 
     it('triggers a medical_emergency event on an eligible system', () => {
       // On day 5 this system's seeded medical_emergency roll is under its chance.
-      // Events start only on wormhole-connected systems, so the id must have lanes.
+      // Events start only where Sol has a route, so the id must be a reachable one.
       const starData = [{ id: 56, type: 'G2V' }];
       const state = makeGameState(5);
 
@@ -561,13 +561,13 @@ describe('EconomicEventsSystem', () => {
 
   describe('updateEvents - break behavior (one event per type per update)', () => {
     it('only triggers one mining_strike even when multiple mining systems qualify', () => {
-      // XXX: on day 2 both ids roll under mining_strike's chance, but system 30
-      // has no lanes, so it never qualifies. System 94 has lanes and rolls under.
+      // On day 18 both systems roll under mining_strike's chance, and Sol has a
+      // route to both
       const starData = [
         { id: 15, type: 'M3V' },
-        { id: 30, type: 'M4V' },
+        { id: 33, type: 'M5V' },
       ];
-      const state = makeGameState(2);
+      const state = makeGameState(18);
 
       const result = EconomicEventsSystem.updateEvents(
         state,
@@ -623,10 +623,11 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('triggers event on second system when first system already has event', () => {
-      // On day 2 both systems roll under mining_strike's chance, and both have lanes
+      // On day 18 both systems roll under mining_strike's chance, and Sol has a
+      // route to both
       const starData = [
         { id: 15, type: 'M3V' },
-        { id: 94, type: 'M4V' },
+        { id: 33, type: 'M5V' },
       ];
       const existingEvent = {
         id: 'existing_15',
@@ -634,7 +635,7 @@ describe('EconomicEventsSystem', () => {
         systemId: 15,
         endDay: 100,
       };
-      const state = makeGameState(2, [existingEvent]);
+      const state = makeGameState(18, [existingEvent]);
 
       const result = EconomicEventsSystem.updateEvents(
         state,
@@ -644,7 +645,7 @@ describe('EconomicEventsSystem', () => {
 
       const miningStrikes = result.filter((e) => e.type === 'mining_strike');
       expect(miningStrikes).toHaveLength(1);
-      expect(miningStrikes[0].systemId).toBe(94);
+      expect(miningStrikes[0].systemId).toBe(33);
     });
   });
 

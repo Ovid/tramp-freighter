@@ -24,7 +24,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { restoreFocus } from '@hooks/useFocusTrap';
+import { mayTakeFocus, restoreFocus } from '@hooks/useFocusTrap';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useT } from '@hooks/useLocale.js';
@@ -133,18 +133,20 @@ export function SystemPanel({
     }
   }
 
-  // Must come before the effect that focuses the heading, to record the opener
-  useEffect(() => {
-    const opener = document.activeElement;
-    return () => restoreFocus(opener);
-  }, []);
+  // Recorded during render: by the time effects run, the damage warning's focus
+  // trap has already moved focus to its own button
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => () => restoreFocus(opener), [opener]);
 
   // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
-  // rotation keeps working after a mouse pick.
+  // rotation keeps working after a mouse pick. Runs again when the damage
+  // warning closes, because the button that picked the system may be gone.
   useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading || !mayTakeFocus(heading)) return;
     if (document.activeElement?.closest('[data-starmap]')) return;
-    headingRef.current?.focus();
-  }, [viewingSystemId]);
+    heading.focus();
+  }, [viewingSystemId, showCriticalDamageModal]);
 
   const viewingSystem = starData.find((s) => s.id === viewingSystemId);
   const currentSystem = starData.find((s) => s.id === currentSystemId);
@@ -234,6 +236,8 @@ export function SystemPanel({
       {/* Escape from any control inside closes the panel, like other panels */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <section
+        // A new element per system, which opens scrolled to the top
+        key={viewingSystemId}
         className={styles.systemPanel}
         data-panel
         aria-labelledby={headingId}

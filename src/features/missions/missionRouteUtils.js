@@ -28,8 +28,8 @@ export function formatRouteIndicator(routeData) {
 
 /**
  * Returns null when the deadline is comfortably reachable, or when the travel
- * time or the deadline is unknown. A trip that takes the whole deadline counts
- * as impossible.
+ * time or the deadline is unknown. A trip that takes the whole deadline arrives
+ * on time, so it counts as tight.
  *
  * @param {number|undefined} totalDays - From game.getRouteIndicator
  * @param {number|undefined} deadline - In days
@@ -45,7 +45,7 @@ export function getFeasibilityWarning(
 
   const ratio = totalDays / deadline;
 
-  if (ratio >= 1.0)
+  if (ratio > 1)
     return { level: 'impossible', text: t('jobs.feasibility.impossible') };
   if (ratio > threshold)
     return { level: 'tight', text: t('jobs.feasibility.tight') };

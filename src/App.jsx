@@ -134,6 +134,10 @@ export default function App({ devMode = false }) {
   );
   const [matrixOpen, setMatrixOpen] = useState(false);
   const [narrativeCount, setNarrativeCount] = useState(0);
+  // The narrativeCount of the scene that crashed
+  const [crashedNarrative, setCrashedNarrative] = useState(
+    /** @type {number|null} */ (null)
+  );
   const [tutorialReplays, setTutorialReplays] = useState(0);
   const [tutorialAnnouncer, setTutorialAnnouncer] = useState(
     /** @type {HTMLElement|null} */ (null)
@@ -607,7 +611,13 @@ export default function App({ devMode = false }) {
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {viewMode === VIEW_MODES.STATION && (
                     <>
-                      <MissionCompleteNotifier />
+                      {/* One dialog at a time: a story scene first, then the
+                          pay. A crashed scene stays pending, so it can't hold
+                          the pay back. */}
+                      {(!activeNarrativeEvent ||
+                        crashedNarrative === narrativeCount) && (
+                        <MissionCompleteNotifier />
+                      )}
                       {mapOpen ? (
                         <button
                           className={`${buttonStyles.stationBtn} ${styles.backToStation}`}
@@ -666,8 +676,10 @@ export default function App({ devMode = false }) {
                   )}
 
                   {showSystemPanel && (
+                    // Not a key: the panel must stay mounted from system to
+                    // system, because it warns of a damaged ship once per mount
                     <ErrorBoundary
-                      key={`system:${viewingSystemId}`}
+                      resetKey={viewingSystemId}
                       onClose={handleCloseSystemPanel}
                     >
                       <SystemPanel
@@ -743,7 +755,10 @@ export default function App({ devMode = false }) {
                       save, so closing or reloading shows it again */}
                   {activeNarrativeEvent && (
                     // A new key per event: see NarrativeEventPanel
-                    <ErrorBoundary key={`narrative:${narrativeCount}`}>
+                    <ErrorBoundary
+                      key={`narrative:${narrativeCount}`}
+                      onError={() => setCrashedNarrative(narrativeCount)}
+                    >
                       <NarrativeEventPanel
                         event={activeNarrativeEvent}
                         onClose={handleNarrativeClose}
@@ -752,7 +767,8 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* Closing a crashed box ends the tutorial, which has to
-                      unmount the boundary: it never clears its own error.
+                      unmount the boundary: without a resetKey, it never clears
+                      its own error.
                       Hidden rather than unmounted during an encounter, so a
                       box the player shrank stays shrunk. */}
                   {tutorialRunning && (

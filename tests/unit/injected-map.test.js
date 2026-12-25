@@ -23,6 +23,8 @@ import {
 const LINKED_TO_SOL = [1, 4, 5, 7, 13];
 // Not reachable from Sol on the built-in map
 const LANE_ONLY_HERE = 99;
+// Reachable from Sol on the built-in map
+const WOLF_359 = 5;
 
 /** The test map plus a lane from Sol to LANE_ONLY_HERE */
 function gameWithExtraLane() {
@@ -65,8 +67,7 @@ describe('a game built on a test map', () => {
   });
 
   it('starts economic events only where that map has lanes', () => {
-    // Star 99 has a lane on the built-in map; this map gives it none
-    const stars = STAR_DATA.filter((s) => s.id === LANE_ONLY_HERE);
+    const stars = STAR_DATA.filter((s) => s.id === WOLF_359);
     const started = [];
     for (let day = 0; day < 300; day++) {
       const state = {
@@ -81,9 +82,13 @@ describe('a game built on a test map', () => {
   });
 
   it('names only systems that map links in Info Broker rumors', () => {
-    // On the test map star 99 has no lanes
-    const game = createTestGame();
-    const isolated = ` ${starName(LANE_ONLY_HERE)} `;
+    const game = new GameCoordinator(
+      TEST_STAR_DATA,
+      TEST_WORMHOLE_DATA.filter((lane) => !lane.includes(WOLF_359))
+    );
+    game.initNewGame();
+    game.state.player.currentSystem = 0;
+    const isolated = ` ${starName(WOLF_359)} `;
     const mentions = [];
     for (let day = 0; day < 200; day++) {
       game.state.player.daysElapsed = day;

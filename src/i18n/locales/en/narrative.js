@@ -95,12 +95,13 @@ export default {
   'narrative.dock_region_eridani_federation.choice.cross':
     'Cross the line and see to your cargo.',
   'narrative.dock_region_outer_reach.0':
-    'Nobody in the Outer Reach asks what you carry. A man leans on a crate by your airlock, hands visible.',
+    'Nobody in the Outer Reach asks what you carry. A man leans on a crate by your airlock, hands visible. The stencil says it belongs to the station clinic.',
   'narrative.dock_region_outer_reach.1':
-    '"Got a thing needs moving. Don\'t ask what. Don\'t ask who."',
-  'narrative.dock_region_outer_reach.choice.take': 'Say yes and ask nothing.',
-  'narrative.dock_region_outer_reach.choice.refuse':
-    'Say no and keep your hold clean.',
+    '"You never saw this crate," he says, and waits for you to walk on.',
+  'narrative.dock_region_outer_reach.choice.lookAway':
+    'Walk on and say nothing.',
+  'narrative.dock_region_outer_reach.choice.tellClinic':
+    'Tell the clinic where its crate is.',
 
   'narrative.jump_salvage.0': 'Your sensors ping. Debris field ahead.',
   'narrative.jump_salvage.1': 'Looks like a cargo container. Intact, maybe.',
@@ -131,7 +132,7 @@ export default {
   'narrative.jump_strange_signal.choice.ignore': 'Ignore it. Not your problem.',
 
   'narrative.time_debt_warning.1':
-    '"Grace period\'s over. Interest starts accruing. And the lien on your trades just got heavier."',
+    '"You still owe me. Interest builds every month, and I keep my share of what you earn until the debt is gone."',
   'narrative.time_debt_warning.choice.delete': 'Delete message.',
 
   'narrative.cole_first_payment_hint.1':

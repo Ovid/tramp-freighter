@@ -22,6 +22,18 @@ import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.j
 import styles from './DialoguePanel.module.css';
 
 /**
+ * Returns dialogue text as React children, with each `*...*` as emphasis.
+ *
+ * @param {string} text
+ */
+function withEmphasis(text) {
+  // Splitting on a group puts what it matched at the odd indexes
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+}
+
+/**
  * Starts the conversation with `npcId` on mount, and again if it changes.
  * Calls `onClose` if the conversation can't start, when it ends, or if a choice
  * fails, except one made in the cargo picker, which stays open and shows why.
@@ -262,7 +274,7 @@ export function DialoguePanel({ npcId, onClose }) {
         <div className={portraitStyles.portraitRow}>
           <Portrait src={getPortraitUrl('npc', npcId)} />
           <div className={styles.dialogueText}>
-            <p>{dialogueDisplay.text}</p>
+            <p>{withEmphasis(dialogueDisplay.text)}</p>
           </div>
         </div>
 
@@ -275,7 +287,9 @@ export function DialoguePanel({ npcId, onClose }) {
                 className={styles.choiceBtn}
                 onClick={() => handleChoiceSelection(choice)}
               >
-                <span className={styles.choiceText}>{choice.text}</span>
+                <span className={styles.choiceText}>
+                  {withEmphasis(choice.text)}
+                </span>
               </button>
             ))}
           </div>

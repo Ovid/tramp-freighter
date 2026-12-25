@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import App from '@/App.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
+import { starName } from '@game/utils/display-names.js';
 import { t } from '@i18n/index.js';
 import { NotificationProvider } from '@context/NotificationContext.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -9,6 +10,8 @@ import { createRealGame } from '../test-utils.js';
 // A crash in an overlay closes that overlay, not the game.
 
 const CRASH = 'overlay render failed';
+const BARNARDS_STAR = 4;
+const SIRIUS_A = 7;
 
 // Not a role and name: finding by both computes styles across the whole App,
 // which took nearly all of these tests' time
@@ -81,6 +84,35 @@ describe('a crash in an overlay', () => {
     fireEvent.click(screen.getByText('Refuel'));
 
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
+  });
+
+  it('of the system panel does not follow the player to the next system', async () => {
+    const game = await dockedGame();
+    const preview = game.previewJump.bind(game);
+    vi.spyOn(game, 'previewJump').mockImplementation((id) => {
+      if (id === BARNARDS_STAR) throw new Error(CRASH);
+      return preview(id);
+    });
+    const pick = (id) => {
+      fireEvent.click(
+        screen.getByLabelText('Find star system', {
+          selector: '[role="combobox"]',
+        })
+      );
+      fireEvent.click(
+        screen.getByText(starName(id), { selector: '[role="option"]' })
+      );
+    };
+    fireEvent.click(screen.getByLabelText('Toggle settings', BUTTON));
+
+    // Picked over a working panel, so the crash comes with the new system
+    pick(SIRIUS_A);
+    pick(BARNARDS_STAR);
+    expect(screen.getByText(new RegExp(CRASH))).toBeInTheDocument();
+
+    pick(SIRIUS_A);
+    expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
+    expect(screen.getByText(starName(SIRIUS_A), HEADING)).toBeInTheDocument();
   });
 
   it('of the tutorial can be closed, and a replay starts it afresh', async () => {

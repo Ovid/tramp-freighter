@@ -10,11 +10,21 @@ import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 describe('isWormholeConnected', () => {
-  it('is true only for systems with at least one lane', () => {
+  it('is true only for systems with a route from Sol', () => {
     expect(isWormholeConnected(0, STAR_DATA, WORMHOLE_DATA)).toBe(true); // Sol
     expect(isWormholeConnected(8, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Sirius B (companion)
     expect(isWormholeConnected(104, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Ross 882 (no lanes)
     expect(isWormholeConnected(115, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Delta Pavonis
+    expect(isWormholeConnected(28, STAR_DATA, WORMHOLE_DATA)).toBe(false); // Epsilon Indi (lanes, but only to other cut-off stars)
+  });
+
+  it('agrees with the network status the system panel shows', () => {
+    const connected = STAR_DATA.filter((s) =>
+      isWormholeConnected(s.id, STAR_DATA, WORMHOLE_DATA)
+    ).map((s) => s.id);
+    expect(connected).toEqual(
+      STAR_DATA.filter((s) => s.r === 1).map((s) => s.id)
+    );
   });
 });
 

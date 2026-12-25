@@ -174,7 +174,7 @@ export class InformationBroker {
       };
     }
 
-    // Old saves may hold events on systems with no lanes, and the player can
+    // Old saves may hold events on systems no route reaches, and the player can
     // already see the market they are docked at
     const here = gameState.player.currentSystem;
     const hintEvents = activeEvents.filter(

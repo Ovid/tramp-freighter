@@ -130,6 +130,17 @@ describe('catalogs', () => {
       }
     });
 
+    // The dialogue panel draws `*...*` as emphasis, and a lone one as it is.
+    // Not the same number as in English: tu and vous can be two branches.
+    it('has asterisks in pairs, in the dialogue lines that have them in English', () => {
+      const count = (message) => message.split('*').length - 1;
+      for (const [key, message] of Object.entries(catalog)) {
+        expect(count(message) % 2, key).toBe(0);
+        expect(count(message) > 0, key).toBe(count(EN[key]) > 0);
+        if (!key.startsWith('dialogue.')) expect(count(message), key).toBe(0);
+      }
+    });
+
     it('has every English key', () => {
       expect(Object.keys(EN).filter((key) => !(key in catalog))).toEqual([]);
     });

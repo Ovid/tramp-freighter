@@ -3,6 +3,7 @@
  * jumps.
  */
 
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import {
   calculateBaseJumpTime,
@@ -247,8 +248,9 @@ export function getWormholeGraph(starData, wormholeData) {
 }
 
 /**
- * Whether any lane reaches the system, as gameplay targets (rumors, events)
- * require. See paad/adrs/0002-gameplay-targets-wormhole-connected-systems.md.
+ * Whether the player can jump to the system: it has a route from Sol, as
+ * gameplay targets (rumors, events) require. A lane alone is not enough, since
+ * some link only stars cut off from Sol. See paad/adrs/0002-gameplay-targets-wormhole-connected-systems.md.
  *
  * @param {number} systemId
  * @param {import('@game/state/game-state').StarSystem[]} starData
@@ -256,7 +258,9 @@ export function getWormholeGraph(starData, wormholeData) {
  */
 export function isWormholeConnected(systemId, starData, wormholeData) {
   return (
-    getWormholeGraph(starData, wormholeData).getConnectedSystems(systemId)
-      .length > 0
+    getWormholeGraph(starData, wormholeData).getShortestPath(
+      SOL_SYSTEM_ID,
+      systemId
+    ) !== null
   );
 }

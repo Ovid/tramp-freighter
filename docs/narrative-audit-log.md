@@ -31,6 +31,7 @@ All 12 findings from the original audit have been addressed in the `ovid/narrati
 
 **Original severity:** EMPTY THREAT
 **Fix:** Changed text to reference the lien system which is actually implemented: "And the lien on your trades just got heavier."
+**Later (2026-12-25):** that line was not true either, since the withholding rate doesn't change on day 30. Cole now says only that interest builds and that he keeps his share until the debt is gone.
 
 ---
 

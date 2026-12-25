@@ -6,33 +6,14 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
-## IMPORTANT: The Outer Reach welcome scene offers a smuggling job that doesn't exist
-
-Found in play (2026-12-22). On the first dock in the Outer Reach, a man asks
-the player to move something: "Got a thing needs moving. Don't ask what. Don't
-ask who." "Say yes and ask nothing" only costs 1 karma, and "Say no and keep
-your hold clean" only gives 1 (`dock_region_outer_reach` in
-`src/game/data/narrative-events.js`). Saying yes gives no cargo, job, pay, or
-risk, and nothing mentions the man again. The other regions' welcome scenes
-are worth as little, but they are small social moments. This one promises a
-job, so a player who says yes can think the game is broken.
-
-Possible fixes:
-
-- Make the offer real: yes puts a smuggling job in the active missions, with
-  pay and a risk at customs. This is the better scene. It needs an answer for a
-  player with a full hold or no free mission slot.
-- Rewrite the lines in every catalog as a small moral moment that promises
-  nothing, such as whether to look away while he moves a crate past the
-  airlock.
-
 ## A narrative event that crashes its panel crashes it again after Reload
 
 Found while fixing architecture flaw F-23 (2026-12-18). The current narrative
 lives in the game (`EventEngineManager`, `pending` in the save), and the only
 way to leave it is `resolveNarrativeChoice`. If `NarrativeEventPanel` throws
 while rendering, its error boundary (`src/App.jsx`) can offer only Reload,
-and the reload loads the same pending event, so the player is stuck.
+and the reload loads the same pending event. The player can still undock, dock,
+trade, and be paid for jobs, but no later story scene ever shows.
 
 Possible fix: a coordinator method that drops the current narrative without
 a choice (marking it fired so it doesn't come back), then give the narrative
@@ -74,16 +55,6 @@ effects leaves the panel open and the event not marked fired, and the effects
 partly applied.
 
 Found during rethink on the F-4 architecture fix (2026-11-27 report).
-
-## Cole's day-30 message contradicts Finance
-
-"The lien on your trades just got heavier" fires while Finance still shows 5%
-withholding (also F3 in uat/2026-11-25-uat-retirement-notes.md).
-
-Found during UAT on 2026-11-29.
-
-Also: in a new game the "Grace period's over. Interest starts accruing" message arrived on day 46, after interest had
-already been charged on day 30. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Wealthy passenger tips can repeat on one ride
 
@@ -197,16 +168,6 @@ real-world figure). The star data gives 19.966, the HUD shows 20.0 LY, and the
 epilogue says "Twenty light-years". Pick one source.
 
 Found during UAT on 2026-11-30.
-
-## NPC dialogue shows raw asterisks
-
-`DialoguePanel.jsx` now keeps the lender reminders' paragraph breaks
-(`white-space: pre-line`), but `*About that loan...*` and stage directions
-such as `*wipes hands on coveralls*` still print their asterisks. Either
-render `*...*` as emphasis or drop the markup from the dialogue text; both
-change every dialogue file that uses it.
-
-Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
 
 ## Cargo Manifest "Current value" is the purchase cost
 
@@ -328,22 +289,6 @@ Possible fix: decide which look the stats should have, and set
 `.stat-label` and `.stat-value` in that module.
 
 Found during the CSS Modules migration (Achievements conversion).
-
-## Job Complete modal opens on top of a dock narrative
-
-Docking at Barnard's with a delivery due there and Tanaka's intro ready
-opened both at once: the Job Complete modal sat on top of the `tanaka_intro`
-narrative, so the player claims a reward before meeting Tanaka, over her
-first lines. `MissionCompleteNotifier`
-(`src/features/missions/MissionCompleteNotifier.jsx`) shows its Modal whenever
-a completion is pending, whatever else is open.
-
-Possible fix: hold the completion until no narrative or dialogue is open, or
-queue the narrative behind it.
-
-Found during UAT of `ovid/css-fixes` on 2026-12-05. Seen again on 2026-12-14
-(`ovid/uat`): a passenger drop-off at Barnard's opened Job Complete over the
-first-visit Chen narrative.
 
 ## Medicine-lie strength penalty is never applied
 
@@ -660,20 +605,6 @@ Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in every catalog, and `creditDemandRangeText` calling it through `t()`.
 
-## Economic events and rumors can land on stars the player can never reach
-
-Found during a rethink of the cultural regions design (2026-12-21).
-`isWormholeConnected` (`src/game/utils/wormhole-graph.js`) counts a star as
-connected if it has any wormhole. But 26 stars with the reachable flag
-`r: 0` still have wormholes, on islands cut off from Sol: Epsilon Indi (28),
-for example, has three. 18 of the 70 wormholes have an `r: 0` end.
-`game-events.js:65` ("Events only matter where the player can trade") and
-the information broker's rumors (`game-information-broker.js:196,227`) use it,
-so an economic event or a rumor's best price can point at a star nobody can
-reach. A breadth-first search from Sol over `WORMHOLE_DATA` gives exactly the
-47 `r: 1` stars, so testing `r === 1` (or Sol's component) is what ADR 0002
-intends.
-
 ## Starting routes already guaranteed big profits before regions
 
 Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions) the worst-case margin was already positive on Sol→Barnard's electronics (+101/unit, about +4,100 a 50-unit trip after fuel, docking and lien), Sol→Alpha Centauri electronics (+69) and medicine (+20), and Sol→Barnard's medicine (+45). Electronics is restricted in the safe zone, so customs risk is the only counterweight. Not caused by regions; decide whether it is intended.
@@ -727,12 +658,6 @@ Found while checking the source comments (2026-12-24), and reproduced. `_rollFai
 
 Possible fix: draw a separate roll for each failing system. That makes failures more common on a neglected ship, so check the balance. The comment on `FAILURE_CONFIG` describes the shared roll and changes with it.
 
-## The job board calls an on-time trip "impossible"
-
-Found while checking the source comments (2026-12-24), and reproduced. `getFeasibilityWarning` (`src/features/missions/missionRouteUtils.js`) shows "Deadline likely impossible" when the trip takes exactly as many days as the deadline allows. Arriving on the deadline day is on time: `partitionExpiredMissions` fails a job only after that day, and `isOnTime` pays the passenger bonus on it. A player can turn down a job they could finish.
-
-Possible fix: use `>` instead of `>=`, so an exact fit shows as tight. `tests/unit/mission-feasibility-warning.test.js` pins the current answer and changes with it. The estimate leaves out engine wear, which can add a day to a jump, so "tight" is still a fair warning.
-
 ## Father Okonkwo's tips and discount never reach the player
 
 Found while checking the source comments (2026-12-24). He has three tips in every catalog, and the game would give them, but `father-okonkwo.js` has no `ask_tip` node, so no conversation offers one. His `discountService` is `'medical'`, and no service asks for a medical discount, so raising his reputation lowers no price.
@@ -765,7 +690,6 @@ Found while checking the source comments (2026-12-24), by reading:
 - `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
 - `tests/unit/info-broker-purchase-feedback.test.jsx`: three tests assert only if a Purchase button is found.
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
-- `tests/unit/game-events.test.js`, "only triggers one mining_strike even when multiple mining systems qualify": system 30 has no lanes, so only system 15 can qualify, and the one-per-type `break` goes untested. System 94 has lanes and also rolls under the chance on day 2. The spot is marked `XXX`.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
 
@@ -784,14 +708,6 @@ Not marked, but also weak:
 - `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
 - `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
 - `trade-restricted-hint-preference` spies on `Storage.prototype`, which the tests' own `localStorage` never uses.
-
-## The Ship Damaged warning reopens for every system picked
-
-Found while checking the source comments (2026-12-24), by reading. `SystemPanel` is meant to show the critical-damage modal once and then rely on the inline error, so that a player planning a route isn't interrupted. `App.jsx` gives the panel's error boundary the key `system:${viewingSystemId}`, so each system picked mounts a new panel that has forgotten the modal was shown. The key came in with 9b87582a and undid 8282a405. The tests rerender the panel without `App`'s key, so they still pass.
-
-The same remount may also send focus to the map instead of the new system's heading when a connection is picked by keyboard; check that too.
-
-Possible fix: keep the panel mounted between systems, and clear only a crashed boundary when the system changes.
 
 ## Wei Chen's story can pay its reputation twice
 

@@ -178,8 +178,8 @@ phosphor tint, scanlines, rounded CRT corners and a soft vignette.
 
 - **Save as:** `images/narrative/scene_region_outer_reach.png`
 - **In the game:** "Nobody in the Outer Reach asks what you carry. A man
-  leans on a crate by your airlock, hands visible." He says: "Got a thing
-  needs moving. Don't ask what. Don't ask who."
+  leans on a crate by your airlock, hands visible." The crate belongs
+  to the station clinic. "You never saw this crate," he says.
 - **The exception:** this is the only scene with a figure in it, and only as
   a silhouette. So drop "NO PEOPLE" from the base prompt, and use the
   negative prompt below in place of the shared one. It keeps "face", so no

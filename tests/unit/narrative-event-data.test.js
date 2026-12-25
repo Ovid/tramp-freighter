@@ -94,6 +94,20 @@ describe('Narrative Event Data', () => {
     });
   });
 
+  describe('dock_region_outer_reach', () => {
+    const welcome = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'dock_region_outer_reach'
+    );
+
+    it('offers no job, because saying yes would not give one', () => {
+      const fullText = [
+        ...welcome.content.text,
+        ...welcome.content.choices.map((c) => c.text),
+      ].join(' ');
+      expect(fullText).not.toMatch(/needs moving|say yes|your hold/i);
+    });
+  });
+
   describe('time_debt_warning text', () => {
     const debtWarning = NARRATIVE_EVENTS.find(
       (e) => e.id === 'time_debt_warning'
@@ -102,6 +116,11 @@ describe('Narrative Event Data', () => {
     it('should not threaten actions that are not implemented', () => {
       const fullText = debtWarning.content.text.join(' ');
       expect(fullText).not.toMatch(/come looking|come find|hunt you/i);
+    });
+
+    it('claims no change on arrival: it can come days after the first interest, with the withholding as it was', () => {
+      const fullText = debtWarning.content.text.join(' ');
+      expect(fullText).not.toMatch(/grace|starts|heavier|just got/i);
     });
 
     it('should fire only once (narrative milestone, not recurring)', () => {

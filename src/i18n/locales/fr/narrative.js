@@ -93,13 +93,13 @@ const FR = {
   'narrative.dock_region_eridani_federation.choice.cross':
     'Franchir le piquet et s’occuper de sa cargaison.',
   'narrative.dock_region_outer_reach.0':
-    'Dans les Confins, personne ne demande ce que vous transportez. Un homme est adossé à une caisse près de votre sas, les mains bien en vue.',
+    'Dans les Confins, personne ne demande ce que vous transportez. Un homme est adossé à une caisse près de votre sas, les mains bien en vue. D’après le marquage, elle appartient à la clinique de la station.',
   'narrative.dock_region_outer_reach.1':
-    '« J’ai un truc à déplacer. Ne demande pas quoi. Ne demande pas pour qui. »',
-  'narrative.dock_region_outer_reach.choice.take':
-    'Accepter sans poser de questions.',
-  'narrative.dock_region_outer_reach.choice.refuse':
-    'Refuser et garder sa soute propre.',
+    '« Cette caisse, tu ne l’as jamais vue », dit-il, et il attend que vous passiez votre chemin.',
+  'narrative.dock_region_outer_reach.choice.lookAway':
+    'Passer son chemin sans rien dire.',
+  'narrative.dock_region_outer_reach.choice.tellClinic':
+    'Dire à la clinique où se trouve sa caisse.',
 
   'narrative.jump_salvage.0':
     'Vos capteurs bipent. Champ de débris droit devant.',
@@ -134,7 +134,7 @@ const FR = {
     'L’ignorer. Pas votre problème.',
 
   'narrative.time_debt_warning.1':
-    '« Le délai de grâce est terminé. Les intérêts commencent à courir. Et le prélèvement sur vos ventes vient de s’alourdir. »',
+    '« Vous me devez toujours de l’argent. Les intérêts s’ajoutent chaque mois, et je garde ma part de vos gains jusqu’à ce que la dette disparaisse. »',
   'narrative.time_debt_warning.choice.delete': 'Supprimer le message.',
 
   'narrative.cole_first_payment_hint.1':

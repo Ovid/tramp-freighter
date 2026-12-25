@@ -258,6 +258,8 @@ Signposts:
   - the starting-route margin cap above.
   "Reachable" means the star data's `r === 1`, not `isWormholeConnected`, which
   also counts stars on islands cut off from Sol.
+  *Later (2026-12-25):* `isWormholeConnected` now means a route from Sol, so the
+  two agree. See [ADR 0002](../../../paad/adrs/0002-gameplay-targets-wormhole-connected-systems.md).
 
 ## Left to the builder
 

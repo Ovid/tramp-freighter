@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
+import App from '../../src/App.jsx';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -170,5 +171,93 @@ describe('Integration: Critical Damage Jump Feedback', () => {
     expect(screen.queryByText('Ship Damaged')).toBeNull();
     // The second target is refused for the same damage, not some other reason
     expect(screen.getByRole('alert')).toHaveTextContent(/critically damaged/);
+  });
+});
+
+// SystemPanel remembers that it has warned only while App keeps it mounted
+describe('Integration: the critical damage warning in the app', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // jsdom has no WebGL, so the map crashes, and Find Star picks the systems
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  async function orbitWithDamagedShip() {
+    game = createRealGame();
+    rtlRender(<App />, { wrapper: createWrapper(game) });
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Confirm'));
+    fireEvent.click(await screen.findByText('Skip tutorial'));
+    damageHull();
+    fireEvent.click(screen.getByLabelText('Toggle settings'));
+  }
+
+  function findStar(name) {
+    fireEvent.click(
+      screen.getByLabelText('Find star system', {
+        selector: '[role="combobox"]',
+      })
+    );
+    fireEvent.click(screen.getByText(name, { selector: '[role="option"]' }));
+  }
+
+  it('opens for the first system picked, and not for the next', async () => {
+    await orbitWithDamagedShip();
+    findStar(/Alpha Centauri/);
+    expect(screen.getByText('Ship Damaged')).toBeTruthy();
+    fireEvent.click(screen.getByText('Understood'));
+
+    findStar(/Barnard's Star/);
+    const heading = screen.getByText("Barnard's Star", { selector: 'h2' });
+    expect(screen.queryByText('Ship Damaged')).toBeNull();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('hands focus to the panel when closed, though the button that picked the system is gone', async () => {
+    await orbitWithDamagedShip();
+    const routes = screen.getByText('Routes', { selector: 'button' });
+    routes.focus();
+    fireEvent.click(routes);
+    const connection = screen.getByLabelText('Alpha Centauri', {
+      selector: 'button',
+    });
+    connection.focus();
+    fireEvent.click(connection);
+    const understood = screen.getByText('Understood');
+    expect(document.activeElement).toBe(understood);
+
+    fireEvent.click(understood);
+    expect(document.activeElement).toBe(
+      screen.getByText('Alpha Centauri', { selector: 'h2' })
+    );
+  });
+
+  it('shows the next system from the top, though the panel was scrolled down', async () => {
+    await orbitWithDamagedShip();
+    findStar(/Alpha Centauri/);
+    document.querySelector('.system-panel').scrollTop = 200;
+
+    findStar(/Barnard's Star/);
+    expect(document.querySelector('.system-panel').scrollTop).toBe(0);
+  });
+
+  it('hands focus back to what opened the panel once both are closed', async () => {
+    await orbitWithDamagedShip();
+    const findStarBox = screen.getByLabelText('Find star system', {
+      selector: '[role="combobox"]',
+    });
+    findStarBox.focus();
+    findStar(/Alpha Centauri/);
+    fireEvent.click(screen.getByText('Understood'));
+
+    fireEvent.click(screen.getByLabelText(/^Close Alpha Centauri/));
+    expect(document.activeElement).toBe(findStarBox);
   });
 });

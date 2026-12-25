@@ -311,3 +311,21 @@ The cut is mostly near Sol. Stations late in the star list now get more events t
 **Margin:** the medians are noisy. Over 120 seeds the new chances give chaser 147, trader 181, and mixed 167; blocks of 30 range over 123–157 for the chaser. The 30 seeds the bands use give 132, near the lower edge.
 
 **Trader:** it plans without events but still profits when it lands on one, so with no events at all it slows from 182 to 193 (60 seeds).
+
+---
+
+## 2026-12-25: Events no longer start on stars nobody can reach
+
+**Change to the game:** events (and rumors) now pick only from the 47 stars with a route from Sol. Before, 26 more stars qualified because they have wormholes, though only to each other.
+
+**Seeds:** 30 per bot, 300 days. Every figure is the same as in the previous entry, and all bands are met.
+
+**Why nothing moved.** Each type goes through the stars in list order and stops at the first that rolls an event. The first cut-off star is 22nd in the list, so the stars before it, which include the busy ones near Sol, roll as they always did. The gains further down never reached a bot's career. In 200 simulated games of 300 days, rolling every 4 days:
+
+| Event | Reachable, before | Reachable, after | Cut off, before |
+|---|---|---|---|
+| Mining strike | 35.9 | 36.5 | 14.7 |
+| Medical emergency | 21.6 | 22.2 | 11.4 |
+| Festival | 2.3 | 2.3 | 0 |
+
+A third of all strikes and emergencies used to happen where no player could go. The small gain for reachable stars is all further down the list (systems 46 and up).
