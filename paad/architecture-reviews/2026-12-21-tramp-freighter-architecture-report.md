@@ -176,7 +176,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** Every successful or valid result in the managers now has `reason: null`; nine still had `''`. `RefusedOutcome` declares the optional `reasonKey` and `reasonParams` that refusals carry, and the declared `reason` types allow null where a check can return it. The four station exceptions are unchanged on purpose: `startDialogue` throws because calling it in orbit is a bug in the caller, and the other three are reads whose empty answer is correct.
 - **Status date:** 2026-12-25 17:24 UTC
-- **Status commit:** PENDING
+- **Status commit:** 63aa5d36
 
 ### [F-4] The danger panels build cost bundles and fine sums from config themselves
 - **Category:** 25 Business logic in the UI (also 28)
@@ -217,6 +217,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** QuestManager has a generic engine (`registerQuest`, `advanceQuest`, `canStartStage`), but its one quest's supply contributions, progress strings and mission display sit in the same class.
 - **Evidence:** `src/game/state/managers/quest-manager.js:68` (`TANAKA_MISSION_DISPLAY_EVENTS`), `:95` (`TANAKA_REQUIREMENT_PROGRESS`), `:402-565` (`canContributeSupply`, `contributeSupply`, `isTanakaQuestActive`, `getTanakaMissionDisplay`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The Tanaka-only rules (supply contributions, `isTanakaQuestActive`, and the HUD line with its progress table and event list) moved to a new `TanakaManager` in `tanaka.js`. It holds no state: it reads quest records through QuestManager and writes through `updateQuestData`. The exotic-matter and jump counters stay in QuestManager with the other quest event handlers.
+- **Status date:** 2026-12-25 17:31 UTC
+- **Status commit:** PENDING
 
 ### [F-8] NPCManager also runs loans, cargo storage and one NPC's gift; DebtManager builds its own missions
 - **Category:** 11 Low cohesion
@@ -224,6 +228,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** DEVELOPMENT.md describes NPCManager as "NPC presence and relationships". It also holds a lending ledger, a cargo warehouse and a gift for one NPC. DebtManager builds mission objects by hand, separately from `mission-generator.js`, and owns the docking fee.
 - **Evidence:** `src/game/state/managers/npc.js:608` (`giveOkonkwoGift`), `:775-927` (loans), `:998-1114` (cargo storage); `src/game/state/managers/debt.js:721-762` (`generateFavorMission`) vs `src/game/mission-generator.js:303-320`; `debt.js:792-804` (`chargeStationFee`)
 - **Found by:** Structure & Boundaries
+- **Status:** Partially fixed
+- **Status reason:** Loans, stored cargo, and Father Okonkwo's gift moved from NPCManager to a new `NPCFavorsManager` in `npc-favors.js`. It owns four fields of each NPC record (`loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo`) and changes the rest through NPCManager; DEVELOPMENT.md's tables say so. DebtManager is unchanged. `chargeStationFee` belongs there, because what the player can't pay is added to the debt. `generateFavorMission` still builds its mission apart from `mission-generator.js`.
+- **Status date:** 2026-12-25 17:31 UTC
+- **Status commit:** PENDING
 
 ### [F-9] `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
 - **Category:** 29 "Utility" dumping ground
@@ -234,7 +242,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** The input rule `sanitizeShipName` moved to `src/game/utils/ship-name.js`, and `star-visuals.js` moved to `src/game/engine/`, its only user. What stays in `string-utils.js` is formatting that many screens share, which is what its header says.
 - **Status date:** 2026-12-25 17:24 UTC
-- **Status commit:** PENDING
+- **Status commit:** 63aa5d36
 
 ### [F-10] Text produced by the game layer depends on the module-global i18n locale
 - **Category:** 1 Global mutable state
@@ -242,6 +250,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `locale` and `sharedParams` are module-level `let`s. Every refusal built in game code reads them at call time. `withParams` limits the effect with try/finally and refuses Promises.
 - **Evidence:** `src/i18n/index.js:48` (`let locale`), `:59` (`let sharedParams = NO_PARAMS`); `src/game/utils/refusal.js:24-26`
 - **Found by:** Structure & Boundaries
+- **Status:** Skipped
+- **Status reason:** Not changed. One active language per page is how the i18n design works (ADR 0019), and `withParams` already restores the shared parameters in a `finally`. Passing a locale through every refusal would touch every manager for a second simultaneous locale that nothing needs. This is my call, not the developer's decision.
+- **Status date:** 2026-12-25 17:31 UTC
 
 ### [F-11] Two capabilities called `updateTime` behave differently
 - **Category:** 27 Temporal coupling (also 6)
@@ -279,7 +290,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** `DialogueApi` is typed from the managers that own each method, so no manager names the coordinator any more. A new case in `no-import-cycles.test.js` fails if one does, in a type or otherwise.
 - **Status date:** 2026-12-25 17:24 UTC
-- **Status commit:** PENDING
+- **Status commit:** 63aa5d36
 
 ### [F-14] Each panel must know which event list keeps each getter fresh, and nothing checks the panel side
 - **Category:** 6 Leaky abstractions
@@ -308,6 +319,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** 107 `src` files reference it, and it has had 67 commits since 2026-12-01. It holds only types, so the cost is type-check time and review noise, not behaviour. The previous review chose not to split it (F-24); it is listed here only to keep the record continuous.
 - **Evidence:** `src/game/state/game-state.d.ts`; `git log --since=2026-12-01 -- src/game/state/game-state.d.ts` (67 commits)
 - **Found by:** Coupling & Dependencies
+- **Status:** Skipped
+- **Status reason:** Not changed. The file holds only types, and the previous review already chose not to split it (its F-24). Nothing found this session changes that.
+- **Status date:** 2026-12-25 17:31 UTC
 
 ### [F-17] Six events with payloads are missing from the typed payload map
 - **Category:** 24 Inconsistent API contracts
@@ -337,6 +351,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** A jump spends fuel, then advances time, which runs the daily jobs, then changes location. If a daily job throws, the fuel is spent and the day has passed, but the ship has not moved, and the save already scheduled writes that state. Actions avoid this by checking before they write (S-11), not by rolling back.
 - **Evidence:** `src/game/state/managers/navigation.js:176-197` (`updateFuel` → `updateTime` → `updateLocation` inside `withTimeChecksHeld`); `src/game/state/managers/time.js:53-80`; `src/game/state/managers/save-load.js:127-146`
 - **Found by:** Integration & Data
+- **Status:** Skipped
+- **Status reason:** Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision.
+- **Status date:** 2026-12-25 17:31 UTC
 
 ### [F-20] The outcome display keeps its own copy of the pirate choice routing, and its penalty text ignores clamping
 - **Category:** 25 Business logic in the UI

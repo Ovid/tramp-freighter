@@ -237,10 +237,12 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | InspectionManager | Customs inspection encounters | `inspection.js` |
 | DistressManager | Civilian distress calls | `distress.js` |
 | MechanicalFailureManager | Ship system failure checks | `mechanical-failure.js` |
-| NPCManager | NPC presence and relationships | `npc.js` |
+| NPCManager | NPC presence, reputation, tips, and discounts | `npc.js` |
+| NPCFavorsManager | NPC loans, stored cargo, and Father Okonkwo's gift | `npc-favors.js` |
 | DialogueManager | Dialogue tree state | `dialogue.js` |
 | MissionManager | Generated cargo missions | `mission.js` |
-| QuestManager | Hand-written quest definitions | `quest-manager.js` |
+| QuestManager | Runs hand-written quests: stages, requirements, and rewards | `quest-manager.js` |
+| TanakaManager | The Tanaka quest's supplies and HUD line | `tanaka.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
 | DebtManager | Cole's debt amount, finance terms and loans | `debt.js` |
 | InfoBrokerManager | Intelligence purchases | `info-broker.js` |
@@ -266,7 +268,8 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 |---|---|
 | ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
 | StateManager | `player.credits`, `stats.*` |
-| NPCManager | `npcs.*` |
+| NPCManager | `npcs.*`, except the fields NPCFavorsManager owns |
+| NPCFavorsManager | `loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo` of each `npcs.*` record |
 | TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
 | DangerManager | `player.karma`, `player.factions`, `world.dangerFlags`, `world.openEncounter` |
 | NavigationManager | `player.currentSystem`, `player.pendingArrival`, `player.docked`, `world.visitedSystems` |

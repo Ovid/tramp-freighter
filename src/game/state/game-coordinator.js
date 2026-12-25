@@ -42,6 +42,7 @@ import { MissionManager } from './managers/mission.js';
 import { NavigationManager } from './managers/navigation.js';
 import { NegotiationManager } from './managers/negotiation.js';
 import { NPCManager } from './managers/npc.js';
+import { NPCFavorsManager } from './managers/npc-favors.js';
 import { OutcomeManager } from './managers/outcome.js';
 import { QuestManager } from './managers/quest-manager.js';
 import { RefuelManager } from './managers/refuel.js';
@@ -49,6 +50,7 @@ import { RepairManager } from './managers/repair.js';
 import { SaveLoadManager } from './managers/save-load.js';
 import { ShipManager } from './managers/ship.js';
 import { StateManager } from './managers/state.js';
+import { TanakaManager } from './managers/tanaka.js';
 import { TimeManager } from './managers/time.js';
 import { TradingManager } from './managers/trading.js';
 import { TutorialManager } from './managers/tutorial.js';
@@ -171,20 +173,34 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().npcs,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
-      getCredits: () => this.requireState().player.credits,
-      getShipCargo: () => this.requireState().ship.cargo,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
-      getCargoRemaining: () => this.shipManager.getCargoRemaining(),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getNarrativeFlags: () => this.eventEngineManager.getFlags(),
+      checkAchievements: () => this.achievementsManager.checkAchievements(),
+      markDirty: () => this.markDirty(),
+      emit: (...args) => this.emit(...args),
+    });
+    this.npcFavorsManager = new NPCFavorsManager({
+      getOwnState: () => this.requireState().npcs,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
+      getCredits: () => this.requireState().player.credits,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getCargoRemaining: () => this.shipManager.getCargoRemaining(),
+      getNPCState: (npcId) => this.npcManager.getNPCState(npcId),
+      getNPCRep: (npcId) => this.npcManager.getNPCRep(npcId),
+      getRepTier: (rep) => this.npcManager.getRepTier(rep),
+      notHereReason: (npcId) => this.npcManager.notHereReason(npcId),
+      ensureNPCState: (npcId) => this.npcManager.ensureNPCState(npcId),
+      modifyRepRaw: (npcId, amount, reason) =>
+        this.npcManager.modifyRepRaw(npcId, amount, reason),
+      recordInteraction: (npcId) => this.npcManager.recordInteraction(npcId),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.shipManager.updateCargo(newCargo),
       addToCargoArray: (cargoArray, sourceStack, qty) =>
         this.shipManager.addToCargoArray(cargoArray, sourceStack, qty),
-      checkAchievements: () => this.achievementsManager.checkAchievements(),
       markDirty: () => this.markDirty(),
-      emit: (...args) => this.emit(...args),
       starData: this.starData,
     });
     this.navigationManager = new NavigationManager({
@@ -200,7 +216,8 @@ export class GameCoordinator {
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
       chargeStationFee: (fee) => this.debtManager.chargeStationFee(fee),
-      giveArrivalGift: (systemId) => this.npcManager.giveOkonkwoGift(systemId),
+      giveArrivalGift: (systemId) =>
+        this.npcFavorsManager.giveOkonkwoGift(systemId),
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
@@ -350,7 +367,7 @@ export class GameCoordinator {
       rollEconomicEvents: (day) => this.eventsManager.rollEvents(day),
       recalculatePricesForKnownSystems: () =>
         this.tradingManager.recalculatePricesForKnownSystems(),
-      checkLoanDefaults: () => this.npcManager.checkLoanDefaults(),
+      checkLoanDefaults: () => this.npcFavorsManager.checkLoanDefaults(),
       checkMissionDeadlines: () => this.missionManager.checkMissionDeadlines(),
       processDebtTick: () => this.debtManager.processTick(),
       announceActiveEvents: () => this.eventsManager.announceActiveEvents(),
@@ -514,7 +531,7 @@ export class GameCoordinator {
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
-      isTanakaQuestActive: () => this.questManager.isTanakaQuestActive(),
+      isTanakaQuestActive: () => this.tanakaManager.isTanakaQuestActive(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -536,20 +553,15 @@ export class GameCoordinator {
       getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getCredits: () => this.requireState().player.credits,
-      getShipCargo: () => this.requireState().ship.cargo,
       getShipHull: () => this.requireState().ship.hull,
       getShipEngine: () => this.requireState().ship.engine,
       getNpcs: () => this.npcManager.getNpcs(),
       getDebt: () => this.debtManager.getDebt(),
-      getNarrativeFlags: () => this.eventEngineManager.getFlags(),
-      isVictory: () => Boolean(this.requireState().meta?.victory),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
       modifyKarma: (amount, reason) =>
         this.dangerManager.modifyKarma(amount, reason),
-      removeCargoForMission: (goodType, qty) =>
-        this.shipManager.removeCargoForMission(goodType, qty),
       setShipEngine: (value) => {
         const { hull, lifeSupport } = this.requireState().ship;
         this.shipManager.updateShipCondition(hull, value, lifeSupport);
@@ -559,6 +571,28 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
+      starData: this.starData,
+    });
+    this.tanakaManager = new TanakaManager({
+      getQuestState: (questId) => this.questManager.getQuestState(questId),
+      getQuestDefinition: (questId) =>
+        this.questManager.getQuestDefinition(questId),
+      checkObjectivesComplete: (questId) =>
+        this.questManager.checkObjectivesComplete(questId),
+      hasClaimedStageRewards: (questId) =>
+        this.questManager.hasClaimedStageRewards(questId),
+      getUnmetRequirements: (questId, stage) =>
+        this.questManager.getUnmetRequirements(questId, stage),
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getNarrativeFlags: () => this.eventEngineManager.getFlags(),
+      isVictory: () => Boolean(this.requireState().meta?.victory),
+      updateQuestData: (...args) => this.questManager.updateQuestData(...args),
+      modifyRepRaw: (npcId, amount, reason) =>
+        this.npcManager.modifyRepRaw(npcId, amount, reason),
+      removeCargoForMission: (goodType, qty) =>
+        this.shipManager.removeCargoForMission(goodType, qty),
       starData: this.starData,
     });
     this.encounterTriggerManager = new EncounterTriggerManager({
@@ -1313,20 +1347,20 @@ export class GameCoordinator {
   }
 
   canContributeSupply() {
-    return this.questManager.canContributeSupply();
+    return this.tanakaManager.canContributeSupply();
   }
 
   contributeSupply() {
-    return this.questManager.contributeSupply();
+    return this.tanakaManager.contributeSupply();
   }
 
   isTanakaQuestActive() {
-    return this.questManager.isTanakaQuestActive();
+    return this.tanakaManager.isTanakaQuestActive();
   }
 
-  /** @type {QuestManager['getTanakaMissionDisplay']} */
+  /** @type {TanakaManager['getTanakaMissionDisplay']} */
   getTanakaMissionDisplay() {
-    return this.questManager.getTanakaMissionDisplay();
+    return this.tanakaManager.getTanakaMissionDisplay();
   }
 
   startPavonisRun() {
@@ -1542,39 +1576,40 @@ export class GameCoordinator {
     );
   }
 
-  /** @type {NPCManager['canRequestFavor']} */
+  /** @type {NPCFavorsManager['canRequestFavor']} */
   canRequestFavor(npcId, favorType) {
     return (
-      this.#offerUndocked() ?? this.npcManager.canRequestFavor(npcId, favorType)
+      this.#offerUndocked() ??
+      this.npcFavorsManager.canRequestFavor(npcId, favorType)
     );
   }
 
-  /** @type {NPCManager['requestLoan']} */
+  /** @type {NPCFavorsManager['requestLoan']} */
   requestLoan(npcId) {
-    return this.#actionUndocked() ?? this.npcManager.requestLoan(npcId);
+    return this.#actionUndocked() ?? this.npcFavorsManager.requestLoan(npcId);
   }
 
-  /** @type {NPCManager['repayLoan']} */
+  /** @type {NPCFavorsManager['repayLoan']} */
   repayLoan(npcId) {
-    return this.#actionUndocked() ?? this.npcManager.repayLoan(npcId);
+    return this.#actionUndocked() ?? this.npcFavorsManager.repayLoan(npcId);
   }
 
   checkLoanDefaults() {
-    this.npcManager.checkLoanDefaults();
+    this.npcFavorsManager.checkLoanDefaults();
   }
 
-  /** @type {NPCManager['storeCargo']} */
+  /** @type {NPCFavorsManager['storeCargo']} */
   storeCargo(npcId, selections) {
     const undocked = this.#actionUndocked();
     if (undocked) return { ...undocked, stored: 0 };
-    return this.npcManager.storeCargo(npcId, selections);
+    return this.npcFavorsManager.storeCargo(npcId, selections);
   }
 
-  /** @type {NPCManager['retrieveCargo']} */
+  /** @type {NPCFavorsManager['retrieveCargo']} */
   retrieveCargo(npcId, selections) {
     const undocked = this.#actionUndocked();
     if (undocked) return { ...undocked, retrieved: 0 };
-    return this.npcManager.retrieveCargo(npcId, selections);
+    return this.npcFavorsManager.retrieveCargo(npcId, selections);
   }
 
   /** @type {RepairManager['canGetFreeRepair']} */

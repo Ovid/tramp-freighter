@@ -568,18 +568,53 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** one success value and an honest type (chosen); refusals from all four exceptions (passed over: a getter of a quantity or a list would change its return type for a case no caller reaches).
 - **Claims that failed:** none.
 - **Surprises during the fix:** `reasonKey` can't be required on `RefusedOutcome`: `reasonOf` passes on a reason whose key may be absent from the validator's declared type. One existing assertion in `ship-manager.test.js` changed from `''` to null, because that value was the flaw.
-- **Outcome:** fixed, PENDING-F-3.
+- **Outcome:** fixed, 63aa5d36.
 
 ### F-9 — `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
 
 - **Options:** move the two that don't belong (chosen); one file per kind of value (passed over: it would touch about 60 imports to separate six short formatters).
 - **Claims that failed:** the header no longer says it serves UI components; that was corrected before this session.
 - **Surprises during the fix:** none.
-- **Outcome:** fixed, PENDING-F-9.
+- **Outcome:** fixed, 63aa5d36.
 
 ### F-13 — A type-only cycle between DialogueManager and GameCoordinator, which the cycle test cannot see
 
 - **Options:** type it from the managers (chosen); make the cycle test read every JSDoc `import()` (passed over: type-only cycles also exist between other modules, where they do no harm, such as a data file naming the type of the engine that reads it).
 - **Claims that failed:** none.
 - **Surprises during the fix:** four type-only cycles remain outside the coordinator: i18n with config, ship with event-system, economic-events with game-events, and the sound engine with its recipes. The dialogue data and engine also refer to each other's types.
-- **Outcome:** fixed, PENDING-F-13.
+- **Outcome:** fixed, 63aa5d36.
+
+### F-7 — The generic quest engine holds Tanaka-only rules and HUD text
+
+- **Options:** a manager of its own (chosen); plain functions taking the coordinator (passed over: managers get capabilities, not the game).
+- **Claims that failed:** line numbers only.
+- **Surprises during the fix:** none. Test edits change the manager a call goes to, and an import path.
+- **Outcome:** fixed, PENDING-F-7.
+
+### F-8 — NPCManager also runs loans, cargo storage and one NPC's gift; DebtManager builds its own missions
+
+- **Options:** one manager for all three favors (chosen, because loans and storage share a cooldown and a check); one manager each (passed over for that reason); moving `generateFavorMission` as well (left: it fills in one of Cole's fixed templates, while the generator rolls board jobs, so they would share a file and no code).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the move broke loan defaults at first: a capability returns a read-only view, so finding the tier by identity failed. Existing tests caught it, and the lookup now goes by id.
+- **Outcome:** partially fixed, PENDING-F-8.
+
+### F-10 — Text produced by the game layer depends on the module-global i18n locale
+
+- **Options:** leave it (chosen); pass a translator to each manager.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** skipped: Not changed. One active language per page is how the i18n design works (ADR 0019), and `withParams` already restores the shared parameters in a `finally`. Passing a locale through every refusal would touch every manager for a second simultaneous locale that nothing needs. This is my call, not the developer's decision.
+
+### F-16 — `game-state.d.ts` is imported widely and changes often
+
+- **Options:** leave it (chosen); split by domain.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** skipped: Not changed. The file holds only types, and the previous review already chose not to split it (its F-24). Nothing found this session changes that.
+
+### F-19 — Nothing is undone when an action throws partway, and the scheduled save keeps the half-done state
+
+- **Options:** leave it (chosen); snapshot and restore in `executeJump`; hold the save when an action throws (this only delays the write until the next save).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** skipped: Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision.

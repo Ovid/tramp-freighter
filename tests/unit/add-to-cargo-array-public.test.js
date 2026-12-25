@@ -74,9 +74,12 @@ describe('ShipManager.addToCargoArray is a public API', () => {
     ]);
   });
 
-  it('NPCManager uses facade addToCargoArray instead of private method', async () => {
+  it('NPCFavorsManager uses facade addToCargoArray instead of private method', async () => {
     const fs = await import('fs');
-    const source = fs.readFileSync('src/game/state/managers/npc.js', 'utf-8');
+    const source = fs.readFileSync(
+      'src/game/state/managers/npc-favors.js',
+      'utf-8'
+    );
 
     expect(source).not.toContain('._addToCargoArray');
   });

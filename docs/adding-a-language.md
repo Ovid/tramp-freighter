@@ -306,7 +306,7 @@ fails if this table and the code disagree.
 | `src/game/game-dialogue.js` | Gives a conversation its form of address | Same |
 | `src/game/data/narrative-events.js` | Gives Cole's offer its form of address | Same |
 | `src/game/data/cole-missions.js` | Builds that offer | Same |
-| `src/game/state/managers/npc.js` | Gives Father Okonkwo's gift its form of address | Same |
+| `src/game/state/managers/npc-favors.js` | Gives Father Okonkwo's gift its form of address | Same |
 
 These assume something about the language too, but have no pattern a test can
 look for:

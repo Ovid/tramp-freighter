@@ -69,7 +69,7 @@ describe('NPCManager markDirty contract', () => {
     gsm.state.player.credits = 100;
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    const result = gsm.npcManager.requestLoan(TEST_NPC_ID);
+    const result = gsm.npcFavorsManager.requestLoan(TEST_NPC_ID);
 
     if (result.success) {
       expect(spy).toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe('NPCManager markDirty contract', () => {
 
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
-    const result = gsm.npcManager.requestLoan(TEST_NPC_ID);
+    const result = gsm.npcFavorsManager.requestLoan(TEST_NPC_ID);
 
     expect(result.success).toBe(true);
     expect(received.length).toBe(1);
@@ -100,7 +100,7 @@ describe('NPCManager markDirty contract', () => {
     gsm.state.player.credits = 10000;
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    const result = gsm.npcManager.repayLoan(TEST_NPC_ID);
+    const result = gsm.npcFavorsManager.repayLoan(TEST_NPC_ID);
 
     expect(result.success).toBe(true);
     expect(spy).toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('NPCManager markDirty contract', () => {
     gsm.state.player.daysElapsed = 50;
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    gsm.npcManager.checkLoanDefaults();
+    gsm.npcFavorsManager.checkLoanDefaults();
 
     expect(spy).toHaveBeenCalled();
   });
@@ -129,7 +129,7 @@ describe('NPCManager markDirty contract', () => {
 
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
-    gsm.npcManager.checkLoanDefaults();
+    gsm.npcFavorsManager.checkLoanDefaults();
 
     expect(received.length).toBe(1);
     expect(received[0][TEST_NPC_ID].rep).toBe(npcState.rep);
@@ -138,7 +138,7 @@ describe('NPCManager markDirty contract', () => {
   it('checkLoanDefaults does not emit NPCS_CHANGED with no overdue loan', () => {
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
-    gsm.npcManager.checkLoanDefaults();
+    gsm.npcFavorsManager.checkLoanDefaults();
 
     expect(received.length).toBe(0);
   });
@@ -150,7 +150,7 @@ describe('NPCManager markDirty contract', () => {
     gsm.state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    const result = gsm.npcManager.storeCargo(TEST_NPC_ID, [
+    const result = gsm.npcFavorsManager.storeCargo(TEST_NPC_ID, [
       { stackIndex: 0, qty: 5 },
     ]);
 
@@ -164,7 +164,7 @@ describe('NPCManager markDirty contract', () => {
     gsm.state.ship.cargo = [];
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    const result = gsm.npcManager.retrieveCargo(TEST_NPC_ID, [
+    const result = gsm.npcFavorsManager.retrieveCargo(TEST_NPC_ID, [
       { stackIndex: 0, qty: 3 },
     ]);
 

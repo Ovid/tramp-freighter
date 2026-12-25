@@ -240,28 +240,40 @@ describe('NPCManager coverage', () => {
 
   describe('canRequestFavor', () => {
     it('returns unavailable for unmet NPC', () => {
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'storage');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'storage'
+      );
       expect(result.available).toBe(false);
       expect(result.reason).toBe('NPC not met');
     });
 
     it('returns unavailable for unknown favor type', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 90;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'unknown');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'unknown'
+      );
       expect(result.available).toBe(false);
       expect(result.reason).toContain('Unknown favor type');
     });
 
     it('returns unavailable for loan with insufficient rep', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 30;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'loan');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'loan'
+      );
       expect(result.available).toBe(false);
       expect(result.reason).toContain('Requires Trusted');
     });
 
     it('returns unavailable for storage with insufficient rep', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 5;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'storage');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'storage'
+      );
       expect(result.available).toBe(false);
       expect(result.reason).toContain('Requires Friendly');
     });
@@ -270,7 +282,10 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       npcState.lastFavorDay = gsm.state.player.daysElapsed;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'loan');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'loan'
+      );
       expect(result.available).toBe(false);
       expect(result.daysRemaining).toBeDefined();
     });
@@ -279,7 +294,10 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       npcState.loanAmount = 500;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'loan');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'loan'
+      );
       expect(result.available).toBe(false);
       expect(result.reason).toContain('Outstanding loan');
     });
@@ -287,14 +305,20 @@ describe('NPCManager coverage', () => {
     it('returns available when all conditions met for loan', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'loan');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'loan'
+      );
       expect(result.available).toBe(true);
     });
 
     it('returns available when all conditions met for storage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
-      const result = gsm.npcManager.canRequestFavor('chen_barnards', 'storage');
+      const result = gsm.npcFavorsManager.canRequestFavor(
+        'chen_barnards',
+        'storage'
+      );
       expect(result.available).toBe(true);
     });
   });
@@ -302,7 +326,7 @@ describe('NPCManager coverage', () => {
   describe('requestLoan', () => {
     it('fails when canRequestFavor fails', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 0;
-      const result = gsm.npcManager.requestLoan('chen_barnards');
+      const result = gsm.npcFavorsManager.requestLoan('chen_barnards');
       expect(result.success).toBe(false);
     });
 
@@ -310,7 +334,7 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       const creditsBefore = gsm.state.player.credits;
-      const result = gsm.npcManager.requestLoan('chen_barnards');
+      const result = gsm.npcFavorsManager.requestLoan('chen_barnards');
       expect(result.success).toBe(true);
       expect(gsm.state.player.credits).toBe(
         creditsBefore + NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
@@ -324,7 +348,7 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       const before = npcState.interactions;
-      gsm.npcManager.requestLoan('chen_barnards');
+      gsm.npcFavorsManager.requestLoan('chen_barnards');
       expect(npcState.interactions).toBe(before + 1);
       expect(npcState.rep).toBe(
         REPUTATION_BOUNDS.TRUSTED_MIN +
@@ -336,7 +360,7 @@ describe('NPCManager coverage', () => {
   describe('repayLoan', () => {
     it('fails with no outstanding loan', () => {
       gsm.npcManager.ensureNPCState('chen_barnards');
-      const result = gsm.npcManager.repayLoan('chen_barnards');
+      const result = gsm.npcFavorsManager.repayLoan('chen_barnards');
       expect(result.success).toBe(false);
       expect(result.reason).toBe('No outstanding loan');
     });
@@ -345,7 +369,7 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.loanAmount = 5000;
       gsm.state.player.credits = 1000;
-      const result = gsm.npcManager.repayLoan('chen_barnards');
+      const result = gsm.npcFavorsManager.repayLoan('chen_barnards');
       expect(result.success).toBe(false);
       expect(result.reason).toBe('Insufficient credits');
     });
@@ -355,7 +379,7 @@ describe('NPCManager coverage', () => {
       npcState.loanAmount = 5000;
       npcState.loanDay = 1;
       gsm.state.player.credits = 10000;
-      const result = gsm.npcManager.repayLoan('chen_barnards');
+      const result = gsm.npcFavorsManager.repayLoan('chen_barnards');
       expect(result.success).toBe(true);
       expect(npcState.loanAmount).toBeNull();
       expect(npcState.loanDay).toBeNull();
@@ -365,7 +389,7 @@ describe('NPCManager coverage', () => {
 
   describe('checkLoanDefaults', () => {
     it('does nothing when no loans exist', () => {
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
     });
 
     it('does not penalize recent loan', () => {
@@ -373,7 +397,7 @@ describe('NPCManager coverage', () => {
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
       npcState.loanAmount = 500;
       npcState.loanDay = gsm.state.player.daysElapsed;
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
       expect(npcState.rep).toBe(REPUTATION_BOUNDS.TRUSTED_MIN);
       expect(npcState.loanAmount).toBe(500);
     });
@@ -386,7 +410,7 @@ describe('NPCManager coverage', () => {
         gsm.state.player.daysElapsed -
         NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE -
         1;
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
       expect(npcState.rep).toBe(REPUTATION_BOUNDS.FRIENDLY_MAX);
       expect(npcState.loanAmount).toBeNull();
     });
@@ -396,7 +420,7 @@ describe('NPCManager coverage', () => {
       npcState.rep = 95;
       npcState.loanAmount = 500;
       npcState.loanDay = gsm.state.player.daysElapsed - 50;
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
       expect(npcState.rep).toBe(REPUTATION_BOUNDS.TRUSTED_MAX);
     });
 
@@ -405,7 +429,7 @@ describe('NPCManager coverage', () => {
       npcState.rep = -80;
       npcState.loanAmount = 500;
       npcState.loanDay = gsm.state.player.daysElapsed - 50;
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
       expect(npcState.rep).toBeLessThan(-80);
       expect(npcState.rep).toBeGreaterThanOrEqual(REPUTATION_BOUNDS.MIN);
     });
@@ -416,7 +440,7 @@ describe('NPCManager coverage', () => {
       npcState.loanAmount = 500;
       npcState.loanDay = gsm.state.player.daysElapsed - 50;
       const before = npcState.interactions;
-      gsm.npcManager.checkLoanDefaults();
+      gsm.npcFavorsManager.checkLoanDefaults();
       expect(npcState.interactions).toBe(before + 1);
     });
 
@@ -428,7 +452,7 @@ describe('NPCManager coverage', () => {
         loanDay: gsm.state.player.daysElapsed - 50,
       };
       const markDirty = vi.spyOn(gsm, 'markDirty');
-      expect(() => gsm.npcManager.checkLoanDefaults()).not.toThrow();
+      expect(() => gsm.npcFavorsManager.checkLoanDefaults()).not.toThrow();
       expect(gsm.state.npcs.retired_npc.loanAmount).toBeNull();
       expect(gsm.state.npcs.retired_npc.loanDay).toBeNull();
       expect(markDirty).toHaveBeenCalled();
@@ -438,7 +462,7 @@ describe('NPCManager coverage', () => {
   describe('storeCargo', () => {
     it('fails when favor unavailable', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep = 0;
-      const result = gsm.npcManager.storeCargo('chen_barnards');
+      const result = gsm.npcFavorsManager.storeCargo('chen_barnards');
       expect(result.success).toBe(false);
     });
 
@@ -446,7 +470,7 @@ describe('NPCManager coverage', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.FRIENDLY_MIN;
       gsm.state.ship.cargo = [];
-      const result = gsm.npcManager.storeCargo('chen_barnards', []);
+      const result = gsm.npcFavorsManager.storeCargo('chen_barnards', []);
       expect(result.success).toBe(false);
       expect(result.reason).toBe('Nothing selected');
     });
@@ -455,7 +479,7 @@ describe('NPCManager coverage', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.FRIENDLY_MIN;
       gsm.state.ship.cargo = [{ good: 'ore', qty: 5, buyPrice: 100 }];
-      const result = gsm.npcManager.storeCargo('chen_barnards', [
+      const result = gsm.npcFavorsManager.storeCargo('chen_barnards', [
         { stackIndex: 0, qty: 5 },
       ]);
       expect(result.success).toBe(true);
@@ -469,21 +493,23 @@ describe('NPCManager coverage', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.FRIENDLY_MIN;
       gsm.state.ship.cargo = [{ good: 'ore', qty: 20, buyPrice: 100 }];
-      const result = gsm.npcManager.storeCargo('chen_barnards', [
+      const result = gsm.npcFavorsManager.storeCargo('chen_barnards', [
         { stackIndex: 0, qty: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT + 1 },
       ]);
       expect(result.success).toBe(false);
     });
 
     it('throws for invalid npcId', () => {
-      expect(() => gsm.npcManager.storeCargo(null)).toThrow('Invalid npcId');
+      expect(() => gsm.npcFavorsManager.storeCargo(null)).toThrow(
+        'Invalid npcId'
+      );
     });
   });
 
   describe('retrieveCargo', () => {
     it('fails when nothing is selected', () => {
       gsm.npcManager.ensureNPCState('chen_barnards');
-      const result = gsm.npcManager.retrieveCargo('chen_barnards', []);
+      const result = gsm.npcFavorsManager.retrieveCargo('chen_barnards', []);
       expect(result.success).toBe(false);
     });
 
@@ -491,7 +517,7 @@ describe('NPCManager coverage', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.storedCargo = [{ good: 'ore', qty: 5, buyPrice: 100 }];
       gsm.state.ship.cargo = [];
-      const result = gsm.npcManager.retrieveCargo('chen_barnards', [
+      const result = gsm.npcFavorsManager.retrieveCargo('chen_barnards', [
         { stackIndex: 0, qty: 5 },
       ]);
       expect(result.success).toBe(true);
@@ -500,7 +526,9 @@ describe('NPCManager coverage', () => {
     });
 
     it('throws for invalid npcId', () => {
-      expect(() => gsm.npcManager.retrieveCargo(null)).toThrow('Invalid npcId');
+      expect(() => gsm.npcFavorsManager.retrieveCargo(null)).toThrow(
+        'Invalid npcId'
+      );
     });
   });
 });

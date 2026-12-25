@@ -35,22 +35,25 @@ import { BaseManager } from './base-manager.js';
  * @typedef {Pick<
  *   NPCManager,
  *   | 'canGetTip'
- *   | 'canRequestFavor'
  *   | 'getNPCState'
  *   | 'getRepTier'
  *   | 'modifyRepRaw'
+ *   | 'takeTip'
+ * > & Pick<
+ *   import('./npc-favors.js').NPCFavorsManager,
+ *   | 'canRequestFavor'
  *   | 'repayLoan'
  *   | 'requestLoan'
  *   | 'retrieveCargo'
  *   | 'storeCargo'
- *   | 'takeTip'
+ * > & Pick<
+ *   import('./tanaka.js').TanakaManager,
+ *   'canContributeSupply' | 'contributeSupply'
  * > & Pick<
  *   QuestManager,
  *   | 'advanceQuest'
  *   | 'canAdvanceQuest'
- *   | 'canContributeSupply'
  *   | 'claimStageRewards'
- *   | 'contributeSupply'
  *   | 'getQuestDefinition'
  *   | 'getQuestStage'
  *   | 'getQuestState'
