@@ -51,8 +51,7 @@ export const INTELLIGENCE_CONFIG = {
   PRIORITY: { NEVER_VISITED: 0, STALE: 1, RECENT: 2, CURRENT: 3 },
   MAX_AGE: 100, // Days before price knowledge is deleted, unless seen from orbit
   STALENESS_THRESHOLDS: {
-    RECENT: 10, // Days old before staleness indicator appears
-    STALE: 30, // Days old before data is considered very stale
+    STALE: 30, // Days, quoted in an NPC's advice on old prices; no rule uses it
   },
   RELIABILITY: {
     MANIPULATION_CHANCE: 0.1, // Rolled for each commodity

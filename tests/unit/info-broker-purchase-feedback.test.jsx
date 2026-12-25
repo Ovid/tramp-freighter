@@ -145,4 +145,30 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
     const validationMessages = screen.queryAllByText(/Insufficient credits/);
     expect(validationMessages).toHaveLength(0);
   });
+
+  // Known prices are recalculated every day, so only the visit gets old
+  it('Market Data gives the age of the visit, not of the prices', () => {
+    game.updateTime(33);
+
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Market Data' }));
+
+    const list = document.getElementById('market-data-list');
+    expect(list).toHaveTextContent('Last visited 33 days ago');
+    expect(list).not.toHaveTextContent('days old');
+  });
+
+  // A visit's age beside a price would otherwise read as the price's age
+  it("Market Data says that its prices are today's", () => {
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Market Data' }));
+
+    expect(
+      screen.getByRole('heading', { name: "Today's Prices in Known Systems" })
+    ).toBeInTheDocument();
+  });
 });

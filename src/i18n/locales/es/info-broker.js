@@ -26,7 +26,7 @@ const ES = {
     '{npcName} te hace un descuento del {percent} en los informes.',
   'infoBroker.panel.discountIncluded':
     'Todos los precios de arriba incluyen este descuento.',
-  'infoBroker.panel.knownPrices': 'Precios de mercado conocidos',
+  'infoBroker.panel.knownPrices': 'Precios de hoy en los sistemas conocidos',
   'infoBroker.panel.noMarketData':
     'No hay datos de mercado. Compra informes o visita sistemas para reunir información de precios.',
   'infoBroker.panel.back': 'Volver a la estación',
@@ -34,8 +34,6 @@ const ES = {
   'infoBroker.source.broker': 'Traficante de información',
   'infoBroker.source.orbit': 'Solo en órbita',
   'infoBroker.source.unknown': 'Desconocido',
-  'infoBroker.staleness':
-    '{days, plural, =0 {Al día} one {De hace # día} other {De hace # días}}',
   'infoBroker.visit.neverDocked': 'Visitado, pero sin atracar',
   'infoBroker.visit.noData': 'Sin datos de precios',
   'infoBroker.visit.lastVisited':

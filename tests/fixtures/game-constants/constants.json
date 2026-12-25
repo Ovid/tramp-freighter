@@ -556,7 +556,6 @@
     },
     "MAX_AGE": 100,
     "STALENESS_THRESHOLDS": {
-      "RECENT": 10,
       "STALE": 30
     },
     "RELIABILITY": {

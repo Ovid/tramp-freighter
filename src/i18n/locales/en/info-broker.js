@@ -30,7 +30,7 @@ export default {
     '{npcName} is providing a {percent} discount on intelligence services.',
   'infoBroker.panel.discountIncluded':
     'All prices shown above include this discount.',
-  'infoBroker.panel.knownPrices': 'Known Market Prices',
+  'infoBroker.panel.knownPrices': "Today's Prices in Known Systems",
   'infoBroker.panel.noMarketData':
     'No market data available. Purchase intelligence or visit systems to gather price information.',
   'infoBroker.panel.back': 'Back to Station',
@@ -38,8 +38,6 @@ export default {
   'infoBroker.source.broker': 'Information Broker',
   'infoBroker.source.orbit': 'Orbit only',
   'infoBroker.source.unknown': 'Unknown',
-  'infoBroker.staleness':
-    '{days, plural, =0 {Current} one {# day old} other {# days old}}',
   'infoBroker.visit.neverDocked': 'Visited but never docked',
   'infoBroker.visit.noData': 'No price data',
   'infoBroker.visit.lastVisited':

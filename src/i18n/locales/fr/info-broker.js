@@ -28,7 +28,7 @@ const FR = {
     '{npcName} vous accorde une remise de {percent} sur les renseignements.',
   'infoBroker.panel.discountIncluded':
     'Tous les prix ci-dessus tiennent compte de cette remise.',
-  'infoBroker.panel.knownPrices': 'Prix connus',
+  'infoBroker.panel.knownPrices': 'Prix du jour dans les systèmes connus',
   'infoBroker.panel.noMarketData':
     'Aucune donnée de marché. Achetez des renseignements ou visitez des systèmes pour connaître les prix.',
   'infoBroker.panel.back': 'Retour à la station',
@@ -36,8 +36,6 @@ const FR = {
   'infoBroker.source.broker': 'Courtier en informations',
   'infoBroker.source.orbit': 'Orbite seulement',
   'infoBroker.source.unknown': 'Inconnue',
-  'infoBroker.staleness':
-    '{days, plural, =0 {À jour} one {Il y a # jour} other {Il y a # jours}}',
   'infoBroker.visit.neverDocked': 'Visité sans amarrage',
   'infoBroker.visit.noData': 'Aucun prix connu',
   'infoBroker.visit.lastVisited':

@@ -105,14 +105,17 @@ only on the next Finance visit. Nothing reminds the player that a check-in is du
 
 Found during UAT on 2026-11-30.
 
-## Market Data says "N days old" for live prices
+## Market Data is a free live price feed
 
 `recalculatePricesForKnownSystems` (src/game/state/managers/trading.js)
 refreshes every known system's prices daily, so Info Broker → Market Data is a
-free live feed while labelled "33 days old". It also undercuts the ₡100
-System Intelligence purchase. Separately, Market Data showed Sol electronics
+free live feed. It undercuts the System Intelligence purchase, and Zara Osman
+still says that prices more than 30 days old are "history"
+(`dialogue.osman_luyten.market_intel`). Separately, Market Data showed Sol electronics
 at 81 while Sol's Trade panel showed 18–23 (electronics is restricted at Sol).
 Unverified cause.
+
+Update 2026-12-25: the tab used to call these prices "33 days old". It now says that they are today's and how long ago the player visited.
 
 Found during UAT on 2026-11-30.
 
