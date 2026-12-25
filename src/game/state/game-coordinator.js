@@ -886,6 +886,33 @@ export class GameCoordinator {
     }
   }
 
+  /**
+   * Returns what `work` returns. If it throws, puts the game back as it was and
+   * tells the UI before the error goes on, so the save already scheduled can't
+   * keep a half-done action. For the actions that advance time, whose daily
+   * jobs run after their costs are paid.
+   *
+   * @template T
+   * @param {() => T} work
+   * @returns {T}
+   * @private
+   */
+  _undoIfThrows(work) {
+    const before = JSON.stringify(this.requireState());
+    try {
+      return work();
+    } catch (error) {
+      /** @type {GameState} */
+      const restored = JSON.parse(before);
+      this.state = restored;
+      // The day it goes back to was already checked
+      this.encounterTriggerManager.withTimeChecksHeld(() =>
+        this._emitAllStateEvents(restored)
+      );
+      throw error;
+    }
+  }
+
   /** @type {EventSystemManager['subscribe']} */
   subscribe(eventType, callback) {
     return this.eventSystemManager.subscribe(eventType, callback);
@@ -1065,7 +1092,9 @@ export class GameCoordinator {
     // The finally also covers a commit that throws or is refused, which
     // starts no animation that would otherwise end the jump
     try {
-      const result = this.navigationManager.executeJump(targetSystemId);
+      const result = this._undoIfThrows(() =>
+        this.navigationManager.executeJump(targetSystemId)
+      );
       if (!result.success || !animator) return result;
 
       this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
@@ -1750,7 +1779,9 @@ export class GameCoordinator {
 
   /** @type {RepairManager['applyEmergencyPatch']} */
   applyEmergencyPatch(systemType) {
-    return this.repairManager.applyEmergencyPatch(systemType);
+    return this._undoIfThrows(() =>
+      this.repairManager.applyEmergencyPatch(systemType)
+    );
   }
 
   /** @type {RepairManager['getCannibalizePlan']} */
@@ -2060,7 +2091,9 @@ export class GameCoordinator {
 
   /** @type {DangerManager['chooseEncounterOption']} */
   chooseEncounterOption(choice) {
-    return this.dangerManager.chooseEncounterOption(choice);
+    return this._undoIfThrows(() =>
+      this.dangerManager.chooseEncounterOption(choice)
+    );
   }
 
   /** @type {CombatManager['getCombatOdds']} */
@@ -2299,7 +2332,9 @@ export class GameCoordinator {
 
   /** @type {EventEngineManager['resolveChoice']} */
   resolveNarrativeChoice(event, choice) {
-    return this.eventEngineManager.resolveChoice(event, choice);
+    return this._undoIfThrows(() =>
+      this.eventEngineManager.resolveChoice(event, choice)
+    );
   }
 
   /** @type {EventEngineManager['getCurrentNarrative']} */
