@@ -278,7 +278,7 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!validation.valid}
-                      onClick={repeatClicks(`buy 1 ${goodType}`, false, () =>
+                      onClick={repeatClicks(`buy-1-${goodType}`, false, () =>
                         reportTrade(game.buyGood(goodType, 1))
                       )}
                     >
@@ -292,7 +292,7 @@ export function TradePanel({ onClose }) {
                           TRADE_CONFIG.QUICK_BUY_QUANTITY
                         ).valid
                       }
-                      onClick={repeatClicks(`buy some ${goodType}`, false, () =>
+                      onClick={repeatClicks(`buy-some-${goodType}`, false, () =>
                         reportTrade(
                           game.buyGood(
                             goodType,
@@ -308,7 +308,7 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!game.validateBuy(goodType, maxQuantity).valid}
-                      onClick={repeatClicks(`buy max ${goodType}`, false, () =>
+                      onClick={repeatClicks(`buy-max-${goodType}`, false, () =>
                         reportTrade(game.buyGood(goodType, maxQuantity))
                       )}
                     >
@@ -401,7 +401,7 @@ export function TradePanel({ onClose }) {
                               className={styles.sellBtn}
                               disabled={!game.validateSell(index, 1).valid}
                               onClick={repeatClicks(
-                                `sell 1 ${index}`,
+                                `sell-1-${index}`,
                                 stack.qty === 1,
                                 () => handleSellStack(index, 1)
                               )}
@@ -450,7 +450,7 @@ export function TradePanel({ onClose }) {
                                     total={quantity * quote.pricePerUnit}
                                     authorityCost={quote.authorityCost}
                                     onFence={repeatClicks(
-                                      `fence ${quantity} ${index}`,
+                                      `fence-${quantity}-${index}`,
                                       quantity === stack.qty,
                                       fence
                                     )}
