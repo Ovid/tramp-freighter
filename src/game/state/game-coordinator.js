@@ -287,7 +287,7 @@ export class GameCoordinator {
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
-      advanceTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
+      advanceTime: (newDays) => this._updateTimeWithChecksHeld(newDays),
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
@@ -634,7 +634,7 @@ export class GameCoordinator {
       clearHiddenCargo: () => this.shipManager.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
-      advanceTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
+      advanceTime: (newDays) => this._updateTimeWithChecksHeld(newDays),
       failKidnappedPassengerJob: (...args) =>
         this.failKidnappedPassengerJob(...args),
       resolveColeFavor: (choice) => this.resolveColeFavor(choice),
@@ -2296,7 +2296,7 @@ export class GameCoordinator {
    * or jump arrival. A dock runs only the dock and condition checks.
    * @param {number} newDays
    */
-  updateTimeWithChecksHeld(newDays) {
+  _updateTimeWithChecksHeld(newDays) {
     this.encounterTriggerManager.withTimeChecksHeld(() =>
       this.timeManager.updateTime(newDays)
     );
@@ -2329,11 +2329,24 @@ export class GameCoordinator {
     return this.eventEngineManager.setFlag(flagName);
   }
 
-  /** @type {EventEngineManager['resolveChoice']} */
+  /**
+   * As EventEngineManager.resolveChoice, except that when a choice throws, what
+   * it had changed is undone and its story closes. Left open, the story would
+   * throw on every try, and on every reload.
+   *
+   * @type {EventEngineManager['resolveChoice']}
+   */
   resolveNarrativeChoice(event, choice) {
-    return this._undoIfThrows(() =>
-      this.eventEngineManager.resolveChoice(event, choice)
-    );
+    try {
+      return this._undoIfThrows(() =>
+        this.eventEngineManager.resolveChoice(event, choice)
+      );
+    } catch (error) {
+      if (this.getCurrentNarrative() === event) {
+        this.eventEngineManager.finishHead();
+      }
+      throw error;
+    }
   }
 
   /** @type {EventEngineManager['getCurrentNarrative']} */

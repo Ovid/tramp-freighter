@@ -290,7 +290,8 @@ export class EventEngineManager extends BaseManager {
   /**
    * Puts the queue's head on screen and tells the UI, or tells it there is
    * none. Ids that no longer name a narrative event are dropped, so a save
-   * from a version that had one still loads.
+   * from a version that had one still loads. So is a story whose content can't
+   * be built, which would otherwise hold up every story behind it.
    */
   announce() {
     const { pending } = this.capabilities.getOwnState();
@@ -298,16 +299,17 @@ export class EventEngineManager extends BaseManager {
     let head = null;
     while (pending.length > 0 && !head) {
       const event = this.getEventById(/** @type {string} */ (pending[0]));
-      if (event?.category === 'narrative') {
+      try {
+        if (event?.category !== 'narrative') throw new Error('no such event');
+        if (!this.steps.has(event.id)) {
+          this.steps.set(event.id, this.buildStep(event));
+        }
         head = event;
-      } else {
-        this.warn(`Dropping queued narrative ${pending[0]}: no such event`);
+      } catch (error) {
+        this.warn(`Dropping queued narrative ${pending[0]}:`, error);
         pending.shift();
         this.capabilities.markDirty();
       }
-    }
-    if (head && !this.steps.has(head.id)) {
-      this.steps.set(head.id, this.buildStep(head));
     }
     this.shown = head ? (this.steps.get(head.id) ?? null) : null;
     this.capabilities.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, this.shown);

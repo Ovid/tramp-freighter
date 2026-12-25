@@ -513,9 +513,6 @@ const CALLS = {
     call: (g) =>
       g.applyEncounterOutcome({ costs: {}, rewards: { credits: 100 } }),
   },
-  updateTimeWithChecksHeld: {
-    call: (g) => g.updateTimeWithChecksHeld(g.state.player.daysElapsed + 1),
-  },
   markEventFired: { call: (g) => g.markEventFired('test_event') },
   setEventCooldown: { call: (g) => g.setEventCooldown('test_event', 5) },
   setNarrativeFlag: { call: (g) => g.setNarrativeFlag('test_flag') },

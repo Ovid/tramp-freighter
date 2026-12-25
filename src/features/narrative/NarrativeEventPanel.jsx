@@ -26,7 +26,8 @@ import styles from './NarrativeEventPanel.module.css';
  * @param {Object} props
  * @param {import('@game/state/game-state').NarrativeStep} props.event - Read
  *   only on mount, so a new event needs a new key
- * @param {() => void} props.onClose - Called once a choice leads to no further step
+ * @param {() => void} props.onClose - Called once a choice leads to no further step,
+ *   or throws
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
@@ -48,8 +49,15 @@ export function NarrativeEventPanel({ event, onClose }) {
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
-      const { salvageMessages, favorRefusal, nextEvent } =
-        game.resolveNarrativeChoice(currentEvent, choice);
+      let resolved;
+      try {
+        resolved = game.resolveNarrativeChoice(currentEvent, choice);
+      } catch (error) {
+        // The game has closed the story
+        onClose();
+        throw error;
+      }
+      const { salvageMessages, favorRefusal, nextEvent } = resolved;
       if (notificationCtx) {
         salvageMessages.forEach((msg) => notificationCtx.showInfo(msg));
       }

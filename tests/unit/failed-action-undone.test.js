@@ -65,25 +65,55 @@ describe('an action that throws partway leaves the game as it was', () => {
     expect(game.getOpenEncounter()).toBeNull();
   });
 
-  it('a story choice, which can then be made again', () => {
-    const choice = {
-      text: 'Wait',
-      effects: { costs: { days: 2 } },
-      next: null,
-    };
-    const step = showNarrative(game, {
-      id: 'test_narrative',
-      type: 'dock',
-      category: 'narrative',
-      once: false,
-      cooldown: 0,
-      priority: 1,
-      trigger: { system: null, condition: null, chance: 1 },
-      content: { text: ['Test'], choices: [choice] },
-    });
-    expectUndone(() => game.resolveNarrativeChoice(step, choice));
+  const story = (id, content) => ({
+    id,
+    type: 'dock',
+    category: 'narrative',
+    once: false,
+    cooldown: 0,
+    priority: 1,
+    trigger: { system: null, condition: null, chance: 1 },
+    ...content,
+  });
+  const wait = { text: 'Wait', effects: { costs: { days: 2 } }, next: null };
 
-    vi.restoreAllMocks();
-    expect(game.resolveNarrativeChoice(step, choice).nextEvent).toBeNull();
+  it('a story choice, except that the story closes', () => {
+    const before = structuredClone(game.state);
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
+    );
+    breakDailyJobs();
+
+    expect(() => game.resolveNarrativeChoice(step, wait)).toThrow(
+      'daily job failed'
+    );
+
+    // Left open, it would throw again on every try and after every reload
+    expect(game.state).toEqual(before);
+    expect(game.getCurrentNarrative()).toBeNull();
+  });
+
+  it('a story choice, whose queue moves on past a story that cannot be built', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
+    );
+    const broken = story('broken', {
+      generateContent: () => {
+        throw new Error('no content');
+      },
+    });
+    game.registerEvents([broken]);
+    // As a loaded save would hold it: queued, and not built yet
+    game.state.world.narrativeEvents.pending.push('broken', 'dock_sol_first');
+    breakDailyJobs();
+
+    expect(() => game.resolveNarrativeChoice(step, wait)).toThrow(
+      'daily job failed'
+    );
+
+    expect(game.getCurrentNarrative()?.id).toBe('dock_sol_first');
   });
 });
