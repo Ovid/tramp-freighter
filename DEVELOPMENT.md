@@ -389,7 +389,7 @@ Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-
 
 ### Double-clicks and held Enter
 
-The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. Three cases still need a guard from the same file:
+The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. A press just after a miss, on the map or bare background, counts as a first click, so no guard refuses it. Three cases still need a guard from the same file:
 
 - a button that must not act twice, such as Borrow: `firstClickOnly`
 - a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks

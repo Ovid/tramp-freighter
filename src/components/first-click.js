@@ -1,12 +1,14 @@
 /**
  * @fileoverview Keeps a double-click or a held Enter from pressing a button
- * the player never chose. The browser sends each click of a quick run to whatever is under the
- * pointer by then, and the first can have moved, closed, or opened something.
+ * the player never chose. The browser sends each click of a quick run to
+ * whatever is under the pointer by then, and the first can have moved, closed,
+ * or opened something.
  *
  * Importing this file is enough to drop a later click that lands on another
- * button, and every repeat of a held Enter. The exports are for what that can't see: a button that must not act
- * twice, a list that reuses one row's buttons for the next, and a dialog's
- * confirm button just beside the one that opened it.
+ * button, and every repeat of a held Enter. The exports are for what that can't
+ * see: a button that must not act twice, a list that reuses one row's buttons
+ * for the next, and a dialog's confirm button just beside the one that opened
+ * it.
  */
 
 import { DOUBLE_CLICK_MS, DOUBLE_TAP_SLOP_PX } from './ui-config.js';
@@ -61,6 +63,23 @@ function controlOf(target) {
 }
 
 /**
+ * Whether the click before this one only just missed `control`: it landed on the
+ * map, or bare background, when `control` was already on the screen. The press
+ * is then the first of its own run, or its guard would refuse it and every
+ * quick one after it.
+ *
+ * @param {Element} control
+ */
+function followsMiss(control) {
+  return (
+    pressed !== null &&
+    pressed.control.isConnected &&
+    !pressed.control.matches(BUTTON_SELECTOR) &&
+    [...pressed.buttons].includes(control)
+  );
+}
+
+/**
  * Whether a later click landed on `control` only because the one before it
  * changed the screen. A player can also move quickly from one button to its
  * neighbor, and then the first is still where it was, with the pointer off it.
@@ -71,10 +90,8 @@ function controlOf(target) {
 function isStray(click, control) {
   if (!pressed || pressed.control === control) return false;
   if (!pressed.control.isConnected) return true;
-  // The map, or bare background: a near miss, unless it brought up the button
-  if (!pressed.control.matches(BUTTON_SELECTOR)) {
-    return ![...pressed.buttons].includes(control);
-  }
+  // The map, or bare background, which followsMiss says brought up the button
+  if (!pressed.control.matches(BUTTON_SELECTOR)) return true;
   const { rect } = pressed;
   const now = pressed.control.getBoundingClientRect();
   // Centers, because a button that grows under the pointer shrinks back after
@@ -95,9 +112,9 @@ window.addEventListener(
   (click) => {
     // A keyboard press, which belongs to no run
     if (click.detail === 0) return;
-    const later = continuesRun(click);
-    lastClick = click;
     const control = controlOf(click.target);
+    const later = continuesRun(click) && !(control && followsMiss(control));
+    lastClick = click;
     if (later) {
       laterClicks.add(click);
       if (control && isStray(click, control)) {

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '../../src/components/first-click.js';
 import { CustomSelect } from '../../src/components/CustomSelect.jsx';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
+import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { clickAt, createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -287,6 +288,43 @@ describe('borrowing and paying', () => {
     clickAt(press(), QUICK);
 
     expect(game.getPlayer().debt).toBe(after);
+  });
+});
+
+// The first press after a miss starts a run of its own, for the buttons with a
+// guard as well
+describe('a near miss', () => {
+  let game;
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame({ seed: 'near-miss' });
+    game.updateCredits(5000);
+  });
+  const show = (panel) => render(panel, { wrapper: createWrapper(game) });
+
+  it('leaves every quick press of Buy 1 working', () => {
+    show(<TradePanel onClose={() => {}} />);
+    const buy = () => screen.getAllByRole('button', { name: /^Buy 1\b/ })[0];
+    const held = () => game.getShip().cargo.reduce((n, s) => n + s.qty, 0);
+    const before = held();
+
+    clickAt(document.body);
+    clickAt(buy(), QUICK);
+    clickAt(buy(), QUICK);
+
+    expect(held()).toBe(before + 2);
+  });
+
+  it('leaves Pay paying once for a double-click', () => {
+    const pay = vi.spyOn(game, 'makeDebtPayment');
+    show(<FinancePanel onClose={() => {}} />);
+    const press = () => screen.getAllByRole('button', { name: /^Pay ₡/ })[0];
+
+    clickAt(document.body);
+    clickAt(press(), QUICK);
+    clickAt(press(), QUICK);
+
+    expect(pay).toHaveBeenCalledTimes(1);
   });
 });
 

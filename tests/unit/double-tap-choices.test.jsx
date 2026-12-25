@@ -33,6 +33,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// Taps a button that opened something and stayed where it was, then `button`,
+// which came up just beside it. The app-wide filter takes that for a move
+// between neighbors, so only the button's own guard can refuse it.
+const tapBesideOpener = (button) => {
+  const opener = document.body.appendChild(document.createElement('button'));
+  opener.getBoundingClientRect = () => new DOMRect(0, 0, 10, 20);
+  clickAt(opener, { x: 5 });
+  clickAt(button, { after: 100, x: 20 });
+  opener.remove();
+};
+
 const show = (panel) => render(panel, { wrapper: createWrapper(game) });
 
 // The second would replace the first before the player has read it
@@ -61,8 +72,7 @@ it('makes no choice in a story that the first tap opened', () => {
   const onClose = vi.fn();
   show(<NarrativeEventPanel event={event} onClose={onClose} />);
 
-  clickAt(document.body);
-  clickAt(screen.getByRole('button', { name: 'Go on' }), { after: 100 });
+  tapBesideOpener(screen.getByRole('button', { name: 'Go on' }));
   expect(onClose).not.toHaveBeenCalled();
 
   clickAt(screen.getByRole('button', { name: 'Go on' }));
@@ -118,8 +128,7 @@ it.each([
   show(dialog(onConfirm));
   const confirm = screen.getByRole('button', { name: label });
 
-  clickAt(document.body);
-  clickAt(confirm, { after: 100 });
+  tapBesideOpener(confirm);
   expect(onConfirm).not.toHaveBeenCalled();
 
   clickAt(confirm);
@@ -160,8 +169,7 @@ it('does not start the Pavonis run for a tap that opened it', () => {
   show(<PavonisRun onComplete={() => {}} onCancel={() => {}} />);
   const [confirm] = screen.getAllByRole('button');
 
-  clickAt(document.body);
-  clickAt(confirm, { after: 100 });
+  tapBesideOpener(confirm);
 
   expect(confirm).toBeInTheDocument();
 });
