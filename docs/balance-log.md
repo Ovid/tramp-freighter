@@ -237,3 +237,65 @@ The table's payoff column is p10/median/p90 over careers that paid off; the band
 So the old bands held only because the bots didn't find the best routes. A captain who knows the prices pays off faster than the old bands allowed, regions or not. Regions take about 45 more days off for that captain. That finding is in `docs/backlog.md` ("The economy is easy for a captain who knows the prices").
 
 **Factor sweep with the fixed bot** (mixed / trader median payoff day among careers that paid off): ±10% gives 173 / 195. ±7% gives 191 / 219. ±5% gives 207 / 234. ±3% gives 209 / 240. Off gives 233 / 253. No factor that leaves regions noticeable met the old mixed band.
+
+---
+
+## 2026-12-25: An event-chasing bot
+
+**Change (bots only, game unchanged):** a fourth bot, the chaser. It is the trader with three differences:
+- It sees the live price of a good under a market event at any station it has visited, as Market Data shows a player. The other bots plan with event prices taken out.
+- It carries a restricted good to a spike when that pays on average, counting the inspection chance, the lost cargo, and the 10,000 fine.
+- It keeps 25,000 credits before paying Cole or upgrading, not 10,000, and buys such cargo only with what 15,000 kept back leaves. Being caught then still leaves a new captain's stake.
+
+**Seeds:** 30 per bot, 300 days. The other three bots' results match the previous entry.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| trader | 30 | 106 / 171 / 235 | 100% | -78711 / -60928 / -24067 | -35669 / 347 / 48526 | 25336 / 46387 / 106185 | 0 / 14089 / 46200 | 0 | 0, 0 |
+| chaser, blind to events (control, not kept) | 30 | 126 / 173 / 236 | 100% | -75477 / -64995 / -26550 | -21671 / 7548 / 64161 | 43963 / 73830 / 152520 | 0 / 17308 / 51591 | 0 | 0, 0 |
+| chaser | 30 | 59 / 103 / 143 | 100% | -70004 / -35495 / 25928 | 11874 / 56856 / 105069 | 111758 / 153086 / 156046 | 0 / 0 / 18476 | 0 | 0, 0 |
+
+**Reading:** reading events takes 68 days off the median payoff. The control shows that none of it comes from the bigger reserve. The chaser also reaches victory (debt 0 and 150,000 credits) in 27 of 30 careers, at a median of day 227; the trader does in 6. The spec wants 120–150 days for payoff and roughly 250–350 for victory. The UAT run of 2026-12-24 paid off on day 75, and 7 of the 30 chasers did so by then.
+
+The chaser looks one jump ahead and takes no jobs, so a player can beat it.
+
+**Without the smuggling reserve** 19 of 30 careers stalled: one inspection took the cargo and the fine, and a bot that takes no jobs can't recover.
+
+**Bands:** set in the next entry.
+
+---
+
+## 2026-12-25: Target pace chosen, events made rarer
+
+**Bands (chosen by Ovid, not fitted):** trader 160–180 (was "by 180"), chaser 130–150. The mixed band stays fitted at 145–175.
+
+**Change to the game:** the daily chance of each economic event (`src/game/data/economic-events.js`).
+
+| Event | Before | After |
+|---|---|---|
+| Mining strike | 0.05 | 0.025 |
+| Medical emergency | 0.03 | 0.01 |
+| Festival | 0.04 | 0.02 |
+
+**Seeds:** 30 per bot, 300 days.
+
+| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |
+|---|---|---|---|---|---|---|---|---|---|
+| mixed | 30 | 109 / 171 / 205 | 100% | -78814 / -59587 / -29648 | -23374 / -4794 / 34154 | 29169 / 54323 / 140927 | 0 / 18111 / 35542 | 0 | 0, 0 |
+| courier | 30 | — / — / — | 0% | -94755 / -88124 / -82597 | -95637 / -83053 / -71563 | -100673 / -81223 / -53941 | 72072 / 91220 / 97722 | 0 | 9, 0 |
+| trader | 30 | 121 / 175 / 231 | 100% | -76161 / -62220 / -33890 | -32335 / -5054 / 28943 | 27713 / 55357 / 109511 | 0 / 18615 / 40785 | 0 | 0, 0 |
+| chaser | 30 | 89 / 132 / 197 | 100% | -73066 / -61902 / -12308 | -5103 / 32770 / 69866 | 31917 / 98202 / 144017 | 0 / 0 / 35101 | 0 | 0, 0 |
+
+**Why rarity, not price.** The event price sits above every normal price by design (`docs/plans/2026-03-12-economic-events-redesign-design.md`), so that an event is a sure profit. Median payoff of the chaser over 60 seeds, against 107 before:
+
+| Setting | Chaser | Note |
+|---|---|---|
+| Event prices ×0.82 (`EVENT_PREMIUM` 0.9) | 127 | breaks the sure profit |
+| Price falls 2–4× faster after a sale into an event | about 115 | too weak: each load is sold in one go |
+| Events half as long | 133 | punishes stations far away |
+| Events half as often | 134 | |
+| No medical emergencies | 147 | the strongest of the three, as they strike anywhere |
+
+**Margin:** the medians are noisy. Over 120 seeds the new chances give chaser 147, trader 181, and mixed 167; blocks of 30 range over 123–157 for the chaser. The 30 seeds the bands use give 132, near the lower edge.
+
+**Trader:** it plans without events but still profits when it lands on one, so with no events at all it slows from 182 to 193 (60 seeds).

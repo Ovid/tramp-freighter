@@ -66,7 +66,8 @@ describe('seeded rolls differ between games', () => {
     const events = SEEDS.map((seed) => {
       const game = gameWithSeed(seed);
       game.state.world.activeEvents = [];
-      game.eventsManager.rollEvents(game.state.player.daysElapsed);
+      // Events are rare, so one day may start none in any game
+      for (let day = 1; day <= 30; day++) game.eventsManager.rollEvents(day);
       return JSON.stringify(game.state.world.activeEvents);
     });
 

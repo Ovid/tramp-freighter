@@ -15,6 +15,10 @@ import { t } from '@i18n/index.js';
  * Name and description are getters, so they follow the active language; a save
  * holds only the type id.
  *
+ * An event price beats every normal price, so how often events strike sets how
+ * fast a captain who chases them gets rich. `make balance` checks that pace
+ * with the chaser bot.
+ *
  * @type {Record<string, EconomicEventType>}
  */
 export const ECONOMIC_EVENTS = {
@@ -30,7 +34,7 @@ export const ECONOMIC_EVENTS = {
       ore: 1.5,
       tritium: 1.3,
     },
-    chance: 0.05,
+    chance: 0.025,
     targetSystems: 'mining',
   },
   medical_emergency: {
@@ -44,7 +48,7 @@ export const ECONOMIC_EVENTS = {
     modifiers: {
       medicine: 2.0,
     },
-    chance: 0.03,
+    chance: 0.01,
     targetSystems: 'any',
   },
   festival: {
@@ -59,7 +63,7 @@ export const ECONOMIC_EVENTS = {
       electronics: 1.75,
       grain: 1.2,
     },
-    chance: 0.04,
+    chance: 0.02,
     targetSystems: 'core',
   },
 };
