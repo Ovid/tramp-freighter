@@ -68,9 +68,9 @@ import { checkSave } from './save-structure.js';
  * station actions and their validators are refused, startDialogue throws, and a
  * few reads, such as getMaxRefuel, come back as 0, null, or []. Other reads, such
  * as price quotes and getNPCsHere, are not checked, nor are quest steps,
- * emergency repairs, and a job board refresh. Methods that call requireDevBuild,
- * such as setCredits, throw outside a development build; other writes, such as
- * updateCargo and updateTime, do not, because the game's own code calls them.
+ * emergency repairs, and a job board refresh. Methods that write state with no
+ * game rule applied, such as setCredits and updateCargo, call requireDevBuild and
+ * throw outside a development build. Game code reaches the managers' copies.
  */
 export class GameCoordinator {
   /**
@@ -225,8 +225,9 @@ export class GameCoordinator {
         /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
       ) => this.navigationSystem.validateJump(...args),
       updateFuel: (value) => this.shipManager.updateFuel(value),
-      updateTime: (days) => this.updateTime(days),
-      updateShipCondition: (...args) => this.updateShipCondition(...args),
+      updateTime: (days) => this.timeManager.updateTime(days),
+      updateShipCondition: (...args) =>
+        this.shipManager.updateShipCondition(...args),
       withTimeChecksHeld: (work) =>
         this.encounterTriggerManager.withTimeChecksHeld(work),
       completeJump: (systemId) => this.completeJump(systemId),
@@ -313,10 +314,11 @@ export class GameCoordinator {
       reportUnexpectedError: (...args) => this.reportUnexpectedError(...args),
       requestLoan: (...args) => this.requestLoan(...args),
       retrieveCargo: (...args) => this.retrieveCargo(...args),
-      setDialogueState: (...args) => this.setDialogueState(...args),
+      setDialogueState: (...args) =>
+        this.dialogueManager.setDialogueState(...args),
       startPavonisRun: (...args) => this.startPavonisRun(...args),
       storeCargo: (...args) => this.storeCargo(...args),
-      updateQuestData: (...args) => this.updateQuestData(...args),
+      updateQuestData: (...args) => this.questManager.updateQuestData(...args),
     };
     this.dialogueManager = new DialogueManager({
       getOwnState: () => this.requireState().dialogue,
@@ -578,21 +580,21 @@ export class GameCoordinator {
       startEncounter: (data) => this.startEncounter(data),
       subscribe: this.subscribe.bind(this),
     });
-    // Writes go through the facade, not the managers, so an outcome uses the same
-    // entry points as every other caller. The raw fuel, credit, and debt setters
-    // are the exception: the facade's copies are dev-build only.
+    // Raw setters go to their managers, because the facade's copies are
+    // dev-build only
     this.outcomeManager = new OutcomeManager({
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
       updateFuel: (...args) => this.shipManager.updateFuel(...args),
       getFuelCapacity: () => this.getFuelCapacity(),
-      updateShipCondition: (...args) => this.updateShipCondition(...args),
+      updateShipCondition: (...args) =>
+        this.shipManager.updateShipCondition(...args),
       updateCredits: (...args) => this.stateManager.updateCredits(...args),
       updateDebt: (...args) => this.debtManager.updateDebt(...args),
-      updateCargo: (...args) => this.updateCargo(...args),
+      updateCargo: (...args) => this.shipManager.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
       getActiveMissions: () => this.missionManager.getActiveMissions(),
-      clearHiddenCargo: () => this.clearHiddenCargo(),
+      clearHiddenCargo: () => this.shipManager.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
       updateTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
@@ -628,7 +630,7 @@ export class GameCoordinator {
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
-      setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
+      setNarrativeFlag: (flag) => this.eventEngineManager.setFlag(flag),
       starData: this.starData,
       wormholeData: this.wormholeData,
     });
@@ -978,6 +980,7 @@ export class GameCoordinator {
 
   /** @type {ShipManager['updateCargo']} */
   updateCargo(newCargo) {
+    requireDevBuild('updateCargo');
     return this.shipManager.updateCargo(newCargo);
   }
 
@@ -1086,6 +1089,7 @@ export class GameCoordinator {
 
   /** @type {TimeManager['updateTime']} */
   updateTime(newDays) {
+    requireDevBuild('updateTime');
     return this.timeManager.updateTime(newDays);
   }
 
@@ -1096,11 +1100,13 @@ export class GameCoordinator {
 
   /** @type {ShipManager['updateShipCondition']} */
   updateShipCondition(hull, engine, lifeSupport) {
+    requireDevBuild('updateShipCondition');
     this.shipManager.updateShipCondition(hull, engine, lifeSupport);
   }
 
   /** @type {TradingManager['updateMarketConditions']} */
   updateMarketConditions(systemId, goodType, quantityDelta) {
+    requireDevBuild('updateMarketConditions');
     return this.tradingManager.updateMarketConditions(
       systemId,
       goodType,
@@ -1120,6 +1126,7 @@ export class GameCoordinator {
     lastVisit = 0,
     source = INTELLIGENCE_CONFIG.SOURCES.VISITED
   ) {
+    requireDevBuild('updatePriceKnowledge');
     return this.tradingManager.updatePriceKnowledge(
       systemId,
       prices,
@@ -1142,6 +1149,7 @@ export class GameCoordinator {
 
   /** @type {EventsManager['updateActiveEvents']} */
   updateActiveEvents(newEvents) {
+    requireDevBuild('updateActiveEvents');
     return this.eventsManager.updateActiveEvents(newEvents);
   }
 
@@ -1302,6 +1310,7 @@ export class GameCoordinator {
 
   /** @type {QuestManager['updateQuestData']} */
   updateQuestData(questId, key, value) {
+    requireDevBuild('updateQuestData');
     this.questManager.updateQuestData(questId, key, value);
   }
 
@@ -1478,6 +1487,7 @@ export class GameCoordinator {
 
   /** @type {DialogueManager['setDialogueState']} */
   setDialogueState(npcId, nodeId) {
+    requireDevBuild('setDialogueState');
     return this.dialogueManager.setDialogueState(npcId, nodeId);
   }
 
@@ -1802,6 +1812,7 @@ export class GameCoordinator {
   }
 
   clearHiddenCargo() {
+    requireDevBuild('clearHiddenCargo');
     return this.shipManager.clearHiddenCargo();
   }
 
@@ -2242,7 +2253,7 @@ export class GameCoordinator {
    */
   updateTimeWithChecksHeld(newDays) {
     this.encounterTriggerManager.withTimeChecksHeld(() =>
-      this.updateTime(newDays)
+      this.timeManager.updateTime(newDays)
     );
   }
 
@@ -2263,11 +2274,13 @@ export class GameCoordinator {
 
   /** @type {EventEngineManager['setCooldown']} */
   setEventCooldown(eventId, cooldownDays) {
+    requireDevBuild('setEventCooldown');
     return this.eventEngineManager.setCooldown(eventId, cooldownDays);
   }
 
   /** @type {EventEngineManager['setFlag']} */
   setNarrativeFlag(flagName) {
+    requireDevBuild('setNarrativeFlag');
     return this.eventEngineManager.setFlag(flagName);
   }
 
@@ -2321,7 +2334,7 @@ export class GameCoordinator {
    * first round.
    */
   enterPostCredits() {
-    this.setNarrativeFlag('post_credits');
+    this.eventEngineManager.setFlag('post_credits');
     // There is nothing left to trade, so no step could complete
     this.skipTutorial();
     this.resetNPCInteractions('yumi_delta_pavonis');

@@ -145,6 +145,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** Eleven facade setters write state with no game rule applied and no `requireDevBuild`. Their siblings `updateCredits`, `updateFuel`, `updateHiddenCargo` and `setKarma` are gated. The open ones are also capability targets the game itself calls, which is why they carry no gate. This contradicts CLAUDE.md's "the coordinator or its manager gates every action". The only UI that calls them is DevAdminPanel.
 - **Evidence:** `src/game/state/game-coordinator.js`, ungated: `updateCargo` :1001, `updateTime` :1108, `updateShipCondition` :1118, `updateMarketConditions` :1123, `updatePriceKnowledge` :1137, `updateActiveEvents` :1168, `updateQuestData` :1340, `setDialogueState` :1502, `clearHiddenCargo` :1858, `setEventCooldown` :2336, `setNarrativeFlag` :2341. Gated: `updateCredits` :983, `updateFuel` :995. Capability uses at :229-230, :598 (`updateCargo: (...args) => this.updateCargo(...args)`). `tests/unit/dev-build-only-methods.test.js` lists none of the ungated ones.
 - **Found by:** Structure & Boundaries, Security & Code Quality, Integration & Data
+- **Status:** Fixed
+- **Status reason:** All eleven setters call `requireDevBuild`. The capabilities that pointed at them now call the owning manager, as the credit, fuel, and debt setters already did, so the game's own code never needs the facade's copy. `dev-build-only-methods.test.js` covers all eleven, and `production-build-gameplay.test.js` plays an outcome, a jump, a debt payment, and dialogue writes with `DEV=false`.
+- **Status date:** 2026-12-25 16:55 UTC
+- **Status commit:** PENDING
 
 ### [F-2] Double-clicking a cargo row's "Sell all" can sell the next row too
 - **Category:** 19 Lack of idempotency (UI input handling)

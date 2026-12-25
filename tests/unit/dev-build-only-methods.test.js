@@ -34,6 +34,17 @@ const CALLS = [
   ['setFactionRep', (g) => g.setFactionRep(FACTION, 1)],
   ['devTeleport', (g) => g.devTeleport(OTHER_STAR)],
   ['updateLocation', (g) => g.updateLocation(OTHER_STAR)],
+  ['updateCargo', (g) => g.updateCargo([])],
+  ['updateTime', (g) => g.updateTime(1)],
+  ['updateShipCondition', (g) => g.updateShipCondition(1, 1, 1)],
+  ['updateMarketConditions', (g) => g.updateMarketConditions(0, 'grain', 1)],
+  ['updatePriceKnowledge', (g) => g.updatePriceKnowledge(OTHER_STAR, {})],
+  ['updateActiveEvents', (g) => g.updateActiveEvents([])],
+  ['updateQuestData', (g) => g.updateQuestData('tanaka', 'x', 1)],
+  ['setDialogueState', (g) => g.setDialogueState(NPC_ID, 'greeting')],
+  ['clearHiddenCargo', (g) => g.clearHiddenCargo()],
+  ['setEventCooldown', (g) => g.setEventCooldown('x', 1)],
+  ['setNarrativeFlag', (g) => g.setNarrativeFlag('x')],
 ];
 
 describe('development-only coordinator methods in a production build', () => {

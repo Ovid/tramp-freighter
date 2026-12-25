@@ -451,3 +451,16 @@ Safety net: every flaw had existing coverage, so no tests were written. F-18: th
 
 Guidance for this config: none.
 - **Review minors:** a fresh review of the four F-24 commits found no Critical or Important issues and four minors, all fixed at the user's request in 1c76d49d: the guard now catches `@import { XCapabilities }` and `import()` wrapped across JSDoc lines (two new cases, red first); `game-coordinator.js` no longer cites `capabilities.js`; the `DEVELOPMENT.md` ownership section no longer repeats the paragraph above it; the status reason now names the `economy`→`game`→`ship` import chain. `make all`: 853 files, 8402 tests pass.
+
+## 2026-12-25 — `2026-12-21-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit b75c841f
+
+Batch: every flaw that could reasonably be fixed. The user set this as a goal and asked not to be asked, so no options were shown: each "Options" line gives what the agent chose and what it passed over. The report describes commit 329e865a and 468 commits had landed since, so every flaw was checked against the code first. Baseline `make all` passed: 905 files, 9498 tests, no failures.
+
+Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is existing coverage: 171 files, 2014 tests, run before the first fix.
+
+### F-1 — Raw state setters stay public with no dev-build gate, next to siblings that have one
+
+- **Options:** gate all eleven and rewire (chosen); delete the facade copies (passed over: tests and the dev panel use them).
+- **Claims that failed:** none. The count of eleven held; line numbers had drifted by about 20.
+- **Surprises during the fix:** `dialogue-api-narrow.test.js` required every dialogue API entry to call the coordinator's method of that name, which the gate makes impossible for `setDialogueState` and `updateQuestData`. The test now names their managers as the owners; the assertion is unchanged. This edits a safety-net test, and was the agent's call.
+- **Outcome:** fixed, PENDING-F-1.
