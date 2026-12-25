@@ -94,6 +94,20 @@ describe('Narrative Event Data', () => {
     });
   });
 
+  describe('dock_region_outer_reach', () => {
+    const welcome = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'dock_region_outer_reach'
+    );
+
+    it('offers no job, because saying yes would not give one', () => {
+      const fullText = [
+        ...welcome.content.text,
+        ...welcome.content.choices.map((c) => c.text),
+      ].join(' ');
+      expect(fullText).not.toMatch(/needs moving|say yes|your hold/i);
+    });
+  });
+
   describe('time_debt_warning text', () => {
     const debtWarning = NARRATIVE_EVENTS.find(
       (e) => e.id === 'time_debt_warning'

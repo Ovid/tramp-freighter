@@ -920,8 +920,8 @@ Scenes with a person in them).
 
 - **File:** `images/narrative/scene_region_outer_reach.png`
 - **Canon:** "Nobody in the Outer Reach asks what you carry. A man leans on a
-  crate by your airlock, hands visible." He says: "Got a thing needs moving.
-  Don't ask what. Don't ask who."
+  crate by your airlock, hands visible." The crate belongs to the station
+  clinic. "You never saw this crate," he says.
 - **Signature detail:** a shadowed figure by a crate at the airlock. Show him
   only as a silhouette. He is a **variant of a background figure**: use the
   scene prompt and drop `person` from the negative prompt.

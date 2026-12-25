@@ -136,8 +136,8 @@ function regionDockEvents() {
         'narrative.dock_region_outer_reach.1',
       ],
       [
-        ['narrative.dock_region_outer_reach.choice.take', karma(-1)],
-        ['narrative.dock_region_outer_reach.choice.refuse', karma(1)],
+        ['narrative.dock_region_outer_reach.choice.lookAway', karma(-1)],
+        ['narrative.dock_region_outer_reach.choice.tellClinic', karma(1)],
       ]
     ),
   ];

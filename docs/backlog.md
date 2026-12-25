@@ -6,26 +6,6 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
-## IMPORTANT: The Outer Reach welcome scene offers a smuggling job that doesn't exist
-
-Found in play (2026-12-22). On the first dock in the Outer Reach, a man asks
-the player to move something: "Got a thing needs moving. Don't ask what. Don't
-ask who." "Say yes and ask nothing" only costs 1 karma, and "Say no and keep
-your hold clean" only gives 1 (`dock_region_outer_reach` in
-`src/game/data/narrative-events.js`). Saying yes gives no cargo, job, pay, or
-risk, and nothing mentions the man again. The other regions' welcome scenes
-are worth as little, but they are small social moments. This one promises a
-job, so a player who says yes can think the game is broken.
-
-Possible fixes:
-
-- Make the offer real: yes puts a smuggling job in the active missions, with
-  pay and a risk at customs. This is the better scene. It needs an answer for a
-  player with a full hold or no free mission slot.
-- Rewrite the lines in every catalog as a small moral moment that promises
-  nothing, such as whether to look away while he moves a crate past the
-  airlock.
-
 ## A narrative event that crashes its panel crashes it again after Reload
 
 Found while fixing architecture flaw F-23 (2026-12-18). The current narrative
