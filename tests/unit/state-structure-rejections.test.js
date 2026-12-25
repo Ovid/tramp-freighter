@@ -422,3 +422,18 @@ describe('what pricing reads must have the shape it assumes', () => {
     );
   });
 });
+
+describe('a null section that needs only a default still loads', () => {
+  it.each([
+    ['activeEvents', []],
+    ['marketConditions', {}],
+  ])('world.%s', (section, filled) => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const state = validSave();
+    state.world[section] = null;
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).success).toBe(true);
+    expect(game.state.world[section]).toEqual(filled);
+  });
+});

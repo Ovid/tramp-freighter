@@ -492,12 +492,14 @@ export const OPTIONAL_SAVE_FIELDS = [
     path: 'world.activeEvents',
     check: isValidActiveEvents,
     problem: 'is malformed',
+    nullable: true,
     fill: () => [],
   },
   {
     path: 'world.marketConditions',
     check: isValidMarketConditions,
     problem: 'is malformed',
+    nullable: true,
     fill: () => ({}),
   },
   // Each NPC record is checked in findStructureProblem itself
