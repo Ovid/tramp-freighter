@@ -424,6 +424,7 @@ export class GameCoordinator {
       resolveMechanicalFailure: (type, choice) =>
         this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
+      undoIfThrows: (work) => this._undoIfThrows(work),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -2091,9 +2092,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['chooseEncounterOption']} */
   chooseEncounterOption(choice) {
-    return this._undoIfThrows(() =>
-      this.dangerManager.chooseEncounterOption(choice)
-    );
+    return this.dangerManager.chooseEncounterOption(choice);
   }
 
   /** @type {CombatManager['getCombatOdds']} */

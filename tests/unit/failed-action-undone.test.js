@@ -48,15 +48,21 @@ describe('an action that throws partway leaves the game as it was', () => {
     expectUndone(() => game.applyEmergencyPatch('engine'));
   });
 
-  it('an encounter choice, which can then be made again', () => {
+  it('an encounter choice, except that the encounter closes', () => {
+    const before = structuredClone(game.state);
     game.dangerManager.openEncounter({
       type: 'distress_call',
       encounter: { id: 'd1', type: 'civilian_distress', options: ['respond'] },
     });
-    expectUndone(() => game.chooseEncounterOption('respond'));
+    breakDailyJobs();
 
-    vi.restoreAllMocks();
-    expect(game.chooseEncounterOption('respond').kind).toBe('resolved');
+    expect(() => game.chooseEncounterOption('respond')).toThrow(
+      'daily job failed'
+    );
+
+    // Left open, it would come back broken on every reload
+    expect(game.state).toEqual(before);
+    expect(game.getOpenEncounter()).toBeNull();
   });
 
   it('a story choice, which can then be made again', () => {

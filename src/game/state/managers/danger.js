@@ -44,6 +44,7 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
  * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ * @property {<T>(work: () => T) => T} undoIfThrows
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -441,8 +442,9 @@ export class DangerManager extends BaseManager {
 
   /**
    * Returns what the choice did, or a refusal, after applying its outcome and
-   * moving the phase. If resolving it throws, the encounter is closed before the
-   * error goes on, or it would come back broken on every reload.
+   * moving the phase. If resolving it throws, its costs are undone and the
+   * encounter is closed before the error goes on, or it would come back broken
+   * on every reload.
    *
    * @param {string} choice
    * @returns {import('@game/state/game-state').EncounterChoiceResult}
@@ -451,7 +453,9 @@ export class DangerManager extends BaseManager {
     const open = this.getOpenEncounter();
     if (!open) return { refused: true, ...refusal('game.danger.noEncounter') };
     try {
-      return this._routeChoice(open, choice);
+      return this.capabilities.undoIfThrows(() =>
+        this._routeChoice(open, choice)
+      );
     } catch (error) {
       this.closeEncounter();
       throw error;
