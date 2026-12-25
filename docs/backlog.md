@@ -640,20 +640,6 @@ Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()
 
 Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in every catalog, and `creditDemandRangeText` calling it through `t()`.
 
-## Economic events and rumors can land on stars the player can never reach
-
-Found during a rethink of the cultural regions design (2026-12-21).
-`isWormholeConnected` (`src/game/utils/wormhole-graph.js`) counts a star as
-connected if it has any wormhole. But 26 stars with the reachable flag
-`r: 0` still have wormholes, on islands cut off from Sol: Epsilon Indi (28),
-for example, has three. 18 of the 70 wormholes have an `r: 0` end.
-`game-events.js:65` ("Events only matter where the player can trade") and
-the information broker's rumors (`game-information-broker.js:196,227`) use it,
-so an economic event or a rumor's best price can point at a star nobody can
-reach. A breadth-first search from Sol over `WORMHOLE_DATA` gives exactly the
-47 `r: 1` stars, so testing `r === 1` (or Sol's component) is what ADR 0002
-intends.
-
 ## Starting routes already guaranteed big profits before regions
 
 Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions) the worst-case margin was already positive on Sol→Barnard's electronics (+101/unit, about +4,100 a 50-unit trip after fuel, docking and lien), Sol→Alpha Centauri electronics (+69) and medicine (+20), and Sol→Barnard's medicine (+45). Electronics is restricted in the safe zone, so customs risk is the only counterweight. Not caused by regions; decide whether it is intended.
