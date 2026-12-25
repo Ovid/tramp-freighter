@@ -4,7 +4,7 @@
  * price; ShipManager decides what may be hidden.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
@@ -29,7 +29,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
-import { firstClickOnly } from '@components/first-click.js';
+import { firstClickOnly, repeatClicks } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -130,25 +130,6 @@ export function TradePanel({ onClose }) {
       null
     )
   ) => setTradeFeedback(outcome.success ? successMessage : outcome);
-
-  // Set once a run of quick clicks has removed a row, so the rest of the run
-  // can't act on the row that takes its place
-  const rowGone = useRef(false);
-
-  /**
-   * For a button that removes its row only sometimes, which firstClickOnly
-   * can't guard: the next row's button may be one that doesn't.
-   *
-   * @param {import('react').MouseEvent} click
-   * @param {boolean} removesRow
-   * @param {() => void} action
-   */
-  const clickRow = (click, removesRow, action) => {
-    if (click.detail <= 1) rowGone.current = false;
-    if (rowGone.current) return;
-    rowGone.current = removesRow;
-    action();
-  };
 
   const currentSystemPrices = game.getCurrentSystemPrices();
 
@@ -297,7 +278,9 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!validation.valid}
-                      onClick={() => reportTrade(game.buyGood(goodType, 1))}
+                      onClick={repeatClicks(`buy 1 ${goodType}`, false, () =>
+                        reportTrade(game.buyGood(goodType, 1))
+                      )}
                     >
                       {t('trade.panel.buy', { count: 1 })}
                     </button>
@@ -309,14 +292,14 @@ export function TradePanel({ onClose }) {
                           TRADE_CONFIG.QUICK_BUY_QUANTITY
                         ).valid
                       }
-                      onClick={() =>
+                      onClick={repeatClicks(`buy some ${goodType}`, false, () =>
                         reportTrade(
                           game.buyGood(
                             goodType,
                             TRADE_CONFIG.QUICK_BUY_QUANTITY
                           )
                         )
-                      }
+                      )}
                     >
                       {t('trade.panel.buy', {
                         count: TRADE_CONFIG.QUICK_BUY_QUANTITY,
@@ -325,9 +308,9 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!game.validateBuy(goodType, maxQuantity).valid}
-                      onClick={() =>
+                      onClick={repeatClicks(`buy max ${goodType}`, false, () =>
                         reportTrade(game.buyGood(goodType, maxQuantity))
-                      }
+                      )}
                     >
                       {t('trade.panel.buyMax')}
                     </button>
@@ -417,11 +400,11 @@ export function TradePanel({ onClose }) {
                             <button
                               className={styles.sellBtn}
                               disabled={!game.validateSell(index, 1).valid}
-                              onClick={(click) =>
-                                clickRow(click, stack.qty === 1, () =>
-                                  handleSellStack(index, 1)
-                                )
-                              }
+                              onClick={repeatClicks(
+                                `sell 1 ${index}`,
+                                stack.qty === 1,
+                                () => handleSellStack(index, 1)
+                              )}
                             >
                               {t('trade.panel.sell', { count: 1 })}
                             </button>
@@ -466,13 +449,11 @@ export function TradePanel({ onClose }) {
                                     label={label}
                                     total={quantity * quote.pricePerUnit}
                                     authorityCost={quote.authorityCost}
-                                    onFence={(click) =>
-                                      clickRow(
-                                        click,
-                                        quantity === stack.qty,
-                                        fence
-                                      )
-                                    }
+                                    onFence={repeatClicks(
+                                      `fence ${quantity} ${index}`,
+                                      quantity === stack.qty,
+                                      fence
+                                    )}
                                   />
                                 )
                               );
