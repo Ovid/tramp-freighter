@@ -318,7 +318,9 @@ GameCoordinator is the **single source of truth** with this state structure:
 - **SaveLoadManager**: Save/load with debouncing, validation, migration
 - **TradingManager**: Trading operations, market conditions, price knowledge
 - **NavigationManager**: Location tracking, docking, jump operations
-- **NPCManager**: NPC reputation, benefits, loans, cargo storage
+- **NPCManager**: NPC reputation and benefits
+- **NPCFavorsManager**: NPC loans, stored cargo, and Father Okonkwo's gift
+- **TanakaManager**: The Tanaka quest's supplies and HUD line
 - **RefuelManager**: Fuel pricing and refueling operations
 - **RepairManager**: Ship repair operations and costs
 - **ShipManager**: Ship condition, quirks, upgrades, cargo management
