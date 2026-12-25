@@ -136,6 +136,40 @@ describe('double-clicking a button that removes its row leaves the next row', ()
     expect(game.getActiveMissions().length).toBe(before + 1);
   });
 
+  // A browser presses the focused button for every keydown that isn't cancelled
+  const pressEnter = (button, repeat) => {
+    if (fireEvent.keyDown(button, { key: 'Enter', repeat })) {
+      fireEvent.click(button, { detail: 0 });
+    }
+  };
+
+  it('holding Enter on Sell All', () => {
+    game.updateCargo([stack('grain'), stack('ore')]);
+    renderTrade();
+    const [button] = screen.getAllByRole('button', { name: /^Sell All/ });
+
+    pressEnter(button, false);
+    // React has reused the button for the next stack
+    expect(button.isConnected).toBe(true);
+    pressEnter(button, true);
+    expect(game.getShip().cargo.map((s) => s.good)).toEqual(['ore']);
+
+    pressEnter(button, false);
+    expect(game.getShip().cargo).toEqual([]);
+  });
+
+  it('holding Enter on a move out of the hidden hold', () => {
+    game.addUpgrade('smuggler_panels');
+    game.updateHiddenCargo([stack('grain'), stack('tritium')]);
+    renderTrade();
+    const [button] = screen.getAllByRole('button', { name: /regular/i });
+
+    pressEnter(button, false);
+    pressEnter(button, true);
+
+    expect(game.getHiddenCargo().map((s) => s.good)).toEqual(['tritium']);
+  });
+
   it('separate clicks each act', () => {
     game.updateCargo([stack('grain'), stack('ore')]);
     renderTrade();
