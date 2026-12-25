@@ -986,3 +986,29 @@ Changed or merged:
 - **Confidence raised:** I1 to 95, S1 from 70 to 88, S2 to 92, S3 to 95, and OOSI1 from 82 to 92, after reproducing each. S4 from 80 to 88, S6 from 95 to 97, S7 from 92 to 95, S8 from 92 to 95, and S10 from 70 to 72, after reading the code.
 - **Kept in scope:** I1 and S1. `main` behaves the same, but the branch wrote the guard and claims the result.
 - **Out of scope:** Logic B F2 (82) gave OOSI1.
+
+## ovid/architecture @ 6992e7ca — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-21-08-00-6992e7ca.md`
+
+Rejected:
+
+- **Spec Compliance A F3 (64)**, `src/features/danger/inspectionUtils.js:117-138`. Claim: the panel still adds the fine for a failed bribe or escape to the inspection's fine itself, though F-4 says the charge is decided once. Rejected because nothing shown is wrong. Both amounts already come from `inspection-rules.js`, only one addition is repeated, and `inspection-fine-debt-ui-matches-game.test.js` compares the panel with the game.
+- **Spec Compliance A F4 (75, `[OOSA]`)**, `src/game/state/save-structure.js:71-107, 491-504`. Claim: the load checks for events and market conditions are an out-of-scope addition. Rejected for the same reason as in the previous run: the work was asked for in this architecture review's written findings, which that reviewer had not been given, and it follows the rule at `DEVELOPMENT.md:331`. Null sections still load since 90cdf896.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (80), Error Handling B F1 (88), Contract B F1 (93), Concurrency A F1 (78), and Concurrency B F1 (88) gave I1.
+- **Merged:** Logic A F1 (65), Error Handling B F2 (60), and the undo part of Error Handling A F1 (62) gave S1.
+- **Split:** Error Handling A F1. The missing save check is OOSS1, because it has its own fix and `main` has it too.
+- **Fix corrected:** I1. Plain `clickRow(click, true, …)`, which every reviewer proposed for Sell All, makes a double-click on Fence 5 sell the rest of the stack at 390 px.
+- **Finding widened:** I1 covers the Buy buttons, which no reviewer raised.
+- **Layout claims settled:** I1. Contract B found no overlap at 1000x800, and Logic B thought Move to Hidden the least likely case. Both kinds of overlap occur at all three window sizes measured.
+- **Fix corrected:** S1. Error Handling B's `finishHead()` alone leaves the two-story case stuck.
+- **Claim narrowed:** S1. A choice whose own effects always throw was already stuck on `main`, where each try also charged its days again.
+- **Claim narrowed:** S2. `applyEncounterOutcome` is left out: it applies the game's rules, and `production-build-gameplay.test.js` calls it in a production build on purpose. F-1's status reason is left out too, because it speaks of the eleven setters the report listed, and those are gated.
+- **Fix changed:** S4. Deleting the entry is right only if S1 is fixed.
+- **Claim narrowed:** S5. "Claims that failed: none" is left out, because that line is about claims in the architecture report.
+- **Confidence raised:** I1 to 97, S1 to 80, and OOSS1 from 62 to 85, after reproducing each. S3 from 78 to 85, after running the lint. S4 from 90 to 92 and S6 from 88 to 95, after reading the code.
+- **Kept in scope:** I1, because the branch wrote the guards and claims the result, and S6, because the branch made the line wrong.
+- **ID corrected:** OOSS1. The verifier gave `643daa34`, which doesn't match the documented hash. `20c598fe` does, computed as for the previous entry.
