@@ -976,6 +976,14 @@ Found during UAT of `ovid/uat` on 2026-12-24.
 
 Found during UAT of `ovid/uat` on 2026-12-24.
 
+## Trading tips still praise luxury goods, which don't exist
+
+The game sells no luxury goods, but some tips name them as a cargo: "Sirius pays top credit for luxury goods" and "Luxury goods have the best margins" (`src/i18n/locales/{en,es,fr}/npcs.js`), and Vasquez's talk of what rich systems pay extra for (`dialogue.vasquez_epsilon.trading_talk` in `dialogue-cole.js`). Vasquez's Sol to Alpha Centauri tip had the same fault and now names medicine.
+
+Possible fix: name a real cargo that the prices bear out, in all three languages. `tests/unit/npc-data-parameterized.test.js` pins the English tips.
+
+Found during the review of `ovid/uat` on 2026-12-25.
+
 ## UAT hasn't covered sound, phones, or two of its own fixes
 
 The new-player run of 2026-12-24 didn't try the sound switches or the phone layout. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.

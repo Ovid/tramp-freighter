@@ -257,7 +257,7 @@ const FR = {
     'Le carburant coûte cher sur les longues routes.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Merci pour l’éclairage.',
   'dialogue.vasquez_epsilon.route_advice':
-    'Bonne question ! Le triangle Sol–Alpha du Centaure–Ross 154, c’est du solide pour débuter. Sauts courts, bonnes marges. Une fois que tu as du capital, la ligne de luxe Sol–Alpha du Centaure rapporte bien. Mais surveille ton carburant — rien de pire que de rester en rade entre deux systèmes.',
+    'Bonne question ! Le triangle Sol–Alpha du Centaure–Ross 154, c’est du solide pour débuter. Sauts courts, bonnes marges. Une fois que tu as du capital, transporter des médicaments de Sol à Alpha du Centaure rapporte bien. Mais surveille ton carburant — rien de pire que de rester en rade entre deux systèmes.',
   'dialogue.vasquez_epsilon.route_advice.avoid': 'Des routes à éviter ?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'Merci du conseil.',
   'dialogue.vasquez_epsilon.fuel_costs':

@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  SOL_SYSTEM_ID,
+} from '../../src/game/constants/game.js';
+import { TradingSystem } from '../../src/game/game-trading.js';
+import { isRestrictedGood } from '../../src/game/utils/restricted-goods.js';
+import { createRealGame } from '../test-utils.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { starName } from '../../src/game/utils/display-names.js';
@@ -40,6 +48,35 @@ describe('Captain Vasquez dialogue coverage', () => {
       true,
     ]);
   });
+
+  it.each(['en', 'es', 'fr'])(
+    'names a real, legal, and profitable cargo for the Sol run in %s',
+    (lang) => {
+      const [sol, alpha] = [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID];
+      const t = translatorFor(lang);
+      const advice = t('dialogue.vasquez_epsilon.route_advice').toLowerCase();
+      const named = COMMODITY_TYPES.filter((good) =>
+        advice.includes(t(`good.${good}`).toLowerCase())
+      );
+      expect(named).toHaveLength(1);
+
+      const game = createRealGame({ seed: 'vasquez' });
+      const price = (id, day) =>
+        TradingSystem.calculatePrice(
+          named[0],
+          STAR_DATA.find((s) => s.id === id),
+          day
+        );
+      for (const id of [sol, alpha]) {
+        expect(isRestrictedGood(named[0], game.getDangerZone(id), id)).toBe(
+          false
+        );
+      }
+      for (let day = 0; day < 30; day++) {
+        expect(price(alpha, day)).toBeGreaterThan(price(sol, day));
+      }
+    }
+  );
 
   describe('greeting text validation (lines 42-45)', () => {
     it('throws when rep is not a number', () => {
