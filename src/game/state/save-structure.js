@@ -69,6 +69,44 @@ function isValidFleeFailed(value) {
 }
 
 /**
+ * Checks what pricing reads of each event, and the day it ends.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidActiveEvents(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (event) =>
+        isPlainObject(event) &&
+        typeof event.type === 'string' &&
+        isNumber(event.systemId) &&
+        isNumber(event.endDay) &&
+        isPlainObject(event.modifiers) &&
+        Object.values(event.modifiers).every(isNumber)
+    )
+  );
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidMarketConditions(value) {
+  // The sale that made credits NaN could do the same to a surplus, which the
+  // save holds as null and pricing reads as none
+  return (
+    isPlainObject(value) &&
+    Object.values(value).every(
+      (goods) =>
+        isPlainObject(goods) &&
+        Object.values(goods).every((units) => units === null || isNumber(units))
+    )
+  );
+}
+
+/**
  * Returns whether findStructureProblem finds nothing wrong, narrowing the
  * save's type.
  *
@@ -452,14 +490,14 @@ export const OPTIONAL_SAVE_FIELDS = [
   },
   {
     path: 'world.activeEvents',
-    check: Array.isArray,
-    problem: 'is not an array',
+    check: isValidActiveEvents,
+    problem: 'is malformed',
     fill: () => [],
   },
   {
     path: 'world.marketConditions',
-    check: null,
-    problem: '',
+    check: isValidMarketConditions,
+    problem: 'is malformed',
     fill: () => ({}),
   },
   // Each NPC record is checked in findStructureProblem itself

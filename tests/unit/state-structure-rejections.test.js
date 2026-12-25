@@ -29,6 +29,18 @@ function validSave() {
   };
   state.world.priceKnowledge = { 0: { lastVisit: 0, prices: {} } };
   state.world.dangerFlags = { piratesFought: 0 };
+  // The null is what a save holds for a surplus that became NaN
+  state.world.marketConditions = { 0: { grain: 5, ore: null } };
+  state.world.activeEvents = [
+    {
+      id: 'event_1',
+      type: 'mining_strike',
+      systemId: 0,
+      startDay: 0,
+      endDay: 9,
+      modifiers: { ore: 1.5 },
+    },
+  ];
   state.player.factions = { civilians: 0 };
   return state;
 }
@@ -89,6 +101,8 @@ const breakers = {
   'priceKnowledge entry prices not an object': (s) =>
     (s.world.priceKnowledge[0].prices = 'none'),
   'world.activeEvents not an array': (s) => (s.world.activeEvents = {}),
+  'world.marketConditions not an object': (s) =>
+    (s.world.marketConditions = []),
   'meta.timestamp not a number': (s) => (s.meta.timestamp = '0'),
   'npcs null': (s) => (s.npcs = null),
   'npc entry null': (s) => (s.npcs.test_npc = null),
@@ -378,4 +392,33 @@ describe('a saved job asks only for a good the game can name', () => {
       );
     }
   );
+});
+
+// Kept out of the table above, because these share their section's reason
+describe('what pricing reads must have the shape it assumes', () => {
+  /** @type {Record<string, (s: any) => void>} */
+  const cases = {
+    'economic event null': (s) => (s.world.activeEvents = [null]),
+    'economic event systemId not a number': (s) =>
+      (s.world.activeEvents[0].systemId = '0'),
+    'economic event endDay not a number': (s) =>
+      delete s.world.activeEvents[0].endDay,
+    'economic event modifier not a number': (s) =>
+      (s.world.activeEvents[0].modifiers.ore = 'x'),
+    'economic event without modifiers': (s) =>
+      delete s.world.activeEvents[0].modifiers,
+    'world.marketConditions system not an object': (s) =>
+      (s.world.marketConditions[0] = 5),
+    'world.marketConditions value not a number': (s) =>
+      (s.world.marketConditions[0].grain = 'x'),
+  };
+
+  it.each(Object.entries(cases))('rejects %s', (_label, breakIt) => {
+    const state = validSave();
+    breakIt(state);
+
+    expect(findStructureProblem(state)).toMatch(
+      /^world\.(activeEvents|marketConditions) is malformed$/
+    );
+  });
 });

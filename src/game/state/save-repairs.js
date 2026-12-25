@@ -246,8 +246,6 @@ export function addStateDefaults(state, systemData, repairs) {
     }
 
     const currentDay = state.player.daysElapsed;
-    // Validation doesn't check the contents of either, but the game wrote both,
-    // so they are trusted to be complete
     const activeEvents = /** @type {EconomicEvent[]} */ (
       state.world.activeEvents || []
     );
