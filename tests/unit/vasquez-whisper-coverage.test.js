@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { starName } from '../../src/game/utils/display-names.js';
+import { translatorFor } from '../../src/i18n/index.js';
 import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
 import {
   REPUTATION_BOUNDS,
@@ -15,6 +19,26 @@ describe('Captain Vasquez dialogue coverage', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('recommends a triangle whose three jumps all exist', () => {
+    const triangle = translatorFor('en')(
+      'dialogue.vasquez_epsilon.route_advice'
+    ).match(/The (.+)-(.+)-(.+) triangle/);
+    const ids = triangle
+      .slice(1)
+      .map((name) => STAR_DATA.find((s) => starName(s.id).startsWith(name)).id);
+
+    const isLinked = (a, b) =>
+      WORMHOLE_DATA.some(
+        ([x, y]) => (x === a && y === b) || (x === b && y === a)
+      );
+    const [a, b, c] = ids;
+    expect([isLinked(a, b), isLinked(b, c), isLinked(a, c)]).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 
   describe('greeting text validation (lines 42-45)', () => {

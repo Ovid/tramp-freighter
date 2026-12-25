@@ -239,7 +239,7 @@ export default {
     'Fuel costs seem high on long routes.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Thanks for the insight.',
   'dialogue.vasquez_epsilon.route_advice':
-    "Smart question! The Barnard's-Procyon-Sirius triangle is solid for beginners. Short jumps, good margins. Once you've got capital, the Sol-Alpha Centauri luxury run pays well. But watch your fuel - nothing worse than being stranded between systems.",
+    "Smart question! The Sol-Alpha Centauri-Ross 154 triangle is solid for beginners. Short jumps, good margins. Once you've got capital, the Sol-Alpha Centauri luxury run pays well. But watch your fuel - nothing worse than being stranded between systems.",
   'dialogue.vasquez_epsilon.route_advice.avoid': 'Any routes to avoid?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'I appreciate the advice.',
   'dialogue.vasquez_epsilon.fuel_costs':
