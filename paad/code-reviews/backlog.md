@@ -25,3 +25,21 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `1cff4733` — Holding Space on a dropdown picks an option and makes the list flicker
+- **File (at first sighting):** `src/components/CustomSelect.jsx:171`
+- **Symbol:** `CustomSelect.handleKeyDown`
+- **Bug class:** Concurrency
+- **Description:**
+```text
+The first Space keydown opens the list, its first repeat picks the focused option and closes it, and the next opens it again. Most dropdowns re-pick their current value, so the list only flickers. Find Star has no value, so it would select the first star; with a mouse or trackpad its filter box takes the focus and ignores Space, so that needs a keyboard on a touch device. The app-wide filter in first-click.js drops only a held Enter.
+```
+- **Suggested fix:**
+```text
+At the top of handleKeyDown, for a Space keydown with e.repeat, call preventDefault() and return. Tested on a copy. Don't widen the filter in first-click.js: a test requires other held keys to pass.
+```
+- **Confidence:** High
+- **Found by:** Concurrency & State (`claude-opus-5-6`)
+- **First seen:** 2026-12-25 on branch `ovid/architecture` at `26082d35`
+- **Last seen:** 2026-12-25 on branch `ovid/architecture` at `26082d35`
+- **Severity:** Suggestion

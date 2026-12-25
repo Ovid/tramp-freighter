@@ -1012,3 +1012,33 @@ Changed or merged:
 - **Confidence raised:** I1 to 97, S1 to 80, and OOSS1 from 62 to 85, after reproducing each. S3 from 78 to 85, after running the lint. S4 from 90 to 92 and S6 from 88 to 95, after reading the code.
 - **Kept in scope:** I1, because the branch wrote the guards and claims the result, and S6, because the branch made the line wrong.
 - **ID corrected:** OOSS1. The verifier gave `643daa34`, which doesn't match the documented hash. `20c598fe` does, computed as for the previous entry.
+
+## ovid/architecture @ 26082d35 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-22-51-35-26082d35.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Spec Compliance B F1 (80), sub-claim**, `src/features/trade/TradePanel.jsx:438-442` with the F-2 status reason. Claim: the status reason is wrong that Fence All ignores every later click, because on a 10-unit stack two quick clicks on Fence 5 run the second as Fence All (5). Rejected because it doesn't happen: a run left 5 units, not 0. The two buttons share the id `fence-5-0`, but their React key is the label, so the Fence 5 button leaves the page and the app-wide filter drops the next click.
+- **Error Handling B F1 (76), proposed fix**, `src/components/first-click.js:168-173`. Claim: an "unclaimed" run state that the first `repeatClicks` button claims fixes the near miss. Rejected because every `firstClickOnly` button stays dead (Pay, Sell All, and OK were tested).
+- **Logic B F1 (80), part of the proposed fix**, `tests/unit/double-tap-choices.test.jsx`. Claim: render the dialog after the `document.body` click. Rejected because the cases then pass even with the guards removed.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (80) and Error Handling B F1 (76) gave I1.
+- **Merged:** Contract A CA-1 (72) and Spec Compliance A F1 (76) gave S1.
+- **Merged:** Spec Compliance A F2 (72) and Spec Compliance B F1 (80) gave S3.
+- **Merged:** Contract B F2 (85) and Spec Compliance B F3 (93), with a note from Error Handling B, gave S4.
+- **Merged:** Contract B F1 (85) and Spec Compliance B F4 (90), with a note from Concurrency B, gave S5.
+- **Merged:** Contract A CA-2 (85), Contract B F3 (80), and Spec Compliance B F5 (85) gave S6.
+- **Finding widened:** I1. Error Handling B named only the trade panel's `repeatClicks` buttons, but all three exports are affected.
+- **Claim narrowed:** I1. On touch, Chromium moves a miss of about 4 px onto the button, so it takes a wider miss.
+- **Severity raised:** I1 is Important, not the Suggestion that Error Handling B gave. It is a regression on the main trade and finance buttons, and there is no limit to the presses lost.
+- **Finding widened:** S1 covers `incrementDangerFlag` and `incrementPriceKnowledgeStaleness` too.
+- **Claim narrowed:** S3. The rethink entry lacks its outcome but isn't wrong as history.
+- **Finding widened:** S3 includes the F-2 status date, which is earlier than two of the commits it lists.
+- **Finding widened:** OOSS1. The desktop Find Star has no value either, not only the phone toolbar's.
+- **Confidence raised:** I1 to 97, S1 to 92, S2 from 62 to 90, and OOSS1 from 68 to 92, after running each. S3 to 88, S4 to 97, S5 to 95, S6 to 97, and OOSA1 from 68 to 75, after reading the code and the records.
+- **Kept in scope:** S1, S5, and S6. The lines are old, but the branch wrote the rule that S1 breaks and made the other two false.

@@ -887,3 +887,11 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
+
+## Holding Space on a dropdown picks an option and makes the list flicker
+
+`handleKeyDown` in `src/components/CustomSelect.jsx` opens the list on the first Space keydown, picks the focused option on the first repeat, and so on. Most dropdowns re-pick the value they have. Find Star has no value, so with a keyboard on a touch device it would select the first star. A held Enter no longer does this, because `src/components/first-click.js` drops its repeats.
+
+Possible fix: at the top of `handleKeyDown`, ignore a Space keydown with `e.repeat`, after `preventDefault()`. Don't widen the filter in `first-click.js`: a test requires other held keys to pass.
+
+Found during the review of `ovid/architecture` on 2026-12-25 (`1cff4733` in `paad/code-reviews/backlog.md`).
