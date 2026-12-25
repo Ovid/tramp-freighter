@@ -49,6 +49,23 @@ describe('CustomSelect', () => {
     expect(screen.getByText('Proxima Centauri C')).toBeTruthy();
   });
 
+  // At the foot of a scrolling menu, the options after the selected one opened
+  // below the menu's edge
+  it('scrolls the whole list into view when it opens', () => {
+    const scrolled = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.getAttribute('role'));
+    };
+    try {
+      render(<CustomSelect options={options} onChange={onChange} value="0" />);
+      fireEvent.click(screen.getByRole('combobox'));
+      expect(scrolled).toEqual(['listbox', 'option']);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('opens dropdown on click and shows all options', () => {
     render(
       <CustomSelect

@@ -111,6 +111,13 @@ export function CustomSelect({
     }
   }, [isOpen]);
 
+  // A menu that scrolls can cut off the options below the selected one. This
+  // runs before the effect that shows the focused option, which must win when
+  // the list is taller than the menu.
+  useEffect(() => {
+    if (isOpen) listRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen || focusedIndex < 0 || !listRef.current) return;
     const items = listRef.current.querySelectorAll('[role="option"]');
