@@ -56,7 +56,7 @@ const FR = {
   'npc.vasquez_epsilon.tip.0':
     'L’Étoile de Barnard a toujours besoin de minerai. Station minière, tu comprends.',
   'npc.vasquez_epsilon.tip.1':
-    'Sirius paie le prix fort pour le luxe. Du beau monde, là-bas.',
+    'Achète des médicaments à Sol, revends-les à Sirius. Du beau monde, là-bas. Mais gare à la douane : ils y sont réglementés.',
   'npc.vasquez_epsilon.tip.2':
     'La ligne de Procyon rapporte bien, si tu peux te payer le carburant.',
 
@@ -86,7 +86,7 @@ const FR = {
   'npc.osman_luyten.tip.0':
     'Achète pas cher aux stations minières, revends cher dans les systèmes riches.',
   'npc.osman_luyten.tip.1':
-    'Le luxe a les meilleures marges, si t’as le capital.',
+    'L’électronique a les meilleures marges, si t’as le capital. Mais c’est pas légal partout.',
   'npc.osman_luyten.tip.2':
     'Surveille les événements économiques. Ils font valser les prix.',
 

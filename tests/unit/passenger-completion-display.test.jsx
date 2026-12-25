@@ -115,4 +115,22 @@ describe('MissionCompleteNotifier passenger display', () => {
     render(<MissionCompleteNotifier />);
     expect(screen.getByText('Includes on-time bonus')).toBeInTheDocument();
   });
+
+  // The fare can pay less than the board quoted, and the bonus line alone would
+  // read as if it had paid more
+  it.each([
+    [39, true],
+    [40, false],
+  ])('at satisfaction %i, says the fare was cut: %s', (satisfaction, isCut) => {
+    completable({
+      ...passengerMission,
+      grossCredits: 640,
+      onTime: true,
+      passenger: { ...passengerMission.passenger, satisfaction },
+    });
+
+    render(<MissionCompleteNotifier />);
+    const line = screen.queryByText('Fare reduced for low satisfaction');
+    expect(line !== null).toBe(isCut);
+  });
 });

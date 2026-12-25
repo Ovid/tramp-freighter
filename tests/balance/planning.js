@@ -2,18 +2,20 @@
  * What a bot weighs before it moves: the cost of a trip and the best trade
  * it knows of, from its own price memory.
  */
+import { INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { calculateDockingFee } from '@game/state/managers/navigation.js';
 import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
-import { done } from './policy.js';
+import { done, POLICY } from './policy.js';
 
 /** @typedef {import('./policy.js').Game} Game */
 /** @typedef {import('./price-memory.js').PriceMemory} PriceMemory */
 /**
- * `profit` is after Cole's lien, but before the cost of the trip.
+ * `profit` is after Cole's lien, but before the cost of the trip. For a good
+ * restricted at the destination it is the average over being caught or not.
  * @typedef {{ good: string, qty: number, profit: number }} Trade
  */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
@@ -54,16 +56,17 @@ export function jobNet(game, job) {
 /**
  * Per-unit profit of each good carried from here to `toSystem`, at the
  * price last seen there, after Cole's lien on the margin. Goods restricted
- * there are skipped: an inspection would take them.
+ * there are skipped, since an inspection would take them, unless an event has
+ * spiked their price: only that pays for the risk.
  *
  * @param {Game} game
  * @param {PriceMemory} memory
  * @param {number} toSystem
- * @returns {{ good: string, price: number, perUnit: number }[]} Empty for a
- *   system never seen
+ * @returns {{ good: string, price: number, perUnit: number, restricted: boolean }[]}
+ *   Empty for a system never seen
  */
 function unitProfits(game, memory, toSystem) {
-  const there = memory.get(toSystem)?.prices;
+  const { prices: there, spikes } = memory.get(toSystem) ?? {};
   if (!there) return [];
   const keep = 1 - game.getDebtInfo().lienRate;
   const zone = game.getDangerZone(toSystem);
@@ -71,15 +74,38 @@ function unitProfits(game, memory, toSystem) {
     ([good, price]) => {
       const sell = there[good];
       if (sell === undefined || !(price > 0)) return [];
-      if (isRestrictedGood(good, zone, toSystem)) return [];
+      const restricted = isRestrictedGood(good, zone, toSystem);
+      if (restricted && !spikes?.includes(good)) return [];
       const margin = sell - price;
-      return [{ good, price, perUnit: margin > 0 ? margin * keep : margin }];
+      const perUnit = margin > 0 ? margin * keep : margin;
+      return [{ good, price, perUnit, restricted }];
     }
   );
 }
 
 /**
- * The most profitable cargo to carry from here to `toSystem`
+ * What a cargo restricted at `toSystem` makes on average: its profit, or, when
+ * customs inspect the ship, the loss of the cargo and a fine
+ *
+ * @param {Game} game
+ * @param {number} toSystem
+ * @param {import('@game/state/game-state').CargoStack} stack
+ * @param {number} profit - If it gets through
+ */
+function smugglingProfit(game, toSystem, stack, profit) {
+  const state = game.getState();
+  const caught = game.calculateInspectionChance(toSystem, {
+    ...state,
+    ship: { ...state.ship, cargo: [...state.ship.cargo, stack] },
+  });
+  const loss =
+    stack.qty * stack.buyPrice + INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE;
+  return profit * (1 - caught) - loss * caught;
+}
+
+/**
+ * The most profitable cargo to carry from here to `toSystem`. One customs may
+ * seize is bought only with what POLICY.SMUGGLING_RESERVE leaves.
  *
  * @param {Game} game
  * @param {PriceMemory} memory
@@ -91,9 +117,19 @@ function unitProfits(game, memory, toSystem) {
 export function bestTrade(game, memory, toSystem, budget, space) {
   /** @type {Trade|null} */
   let best = null;
-  for (const { good, price, perUnit } of unitProfits(game, memory, toSystem)) {
-    const qty = Math.min(Math.floor(budget / price), space);
-    const profit = Math.floor(perUnit * qty);
+  for (const { good, price, perUnit, restricted } of unitProfits(
+    game,
+    memory,
+    toSystem
+  )) {
+    const spend = restricted ? budget - POLICY.SMUGGLING_RESERVE : budget;
+    const qty = Math.min(Math.floor(spend / price), space);
+    const stack = { good, qty, buyPrice: price };
+    const profit = Math.floor(
+      restricted
+        ? smugglingProfit(game, toSystem, stack, perUnit * qty)
+        : perUnit * qty
+    );
     if (qty > 0 && profit > 0 && profit > (best?.profit ?? 0)) {
       best = { good, qty, profit };
     }

@@ -1,18 +1,39 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { ECONOMIC_EVENTS } from '@game/data/economic-events.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
 } from '../../src/game/constants/game.js';
 
+// The days below were picked for rolls that fall under these chances. Pinned, so
+// tuning how often events strike can't break these tests, or let a "does not
+// trigger" one pass because nothing rolls under any more.
+const CHANCES = {
+  mining_strike: 0.05,
+  medical_emergency: 0.03,
+  festival: 0.04,
+};
+
 describe('EconomicEventsSystem', () => {
+  const tuned = Object.fromEntries(
+    Object.entries(ECONOMIC_EVENTS).map(([key, type]) => [key, type.chance])
+  );
+  const setChances = (chances) => {
+    for (const [key, chance] of Object.entries(chances)) {
+      ECONOMIC_EVENTS[key].chance = chance;
+    }
+  };
+
   beforeEach(() => {
+    setChances(CHANCES);
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   afterEach(() => {
+    setChances(tuned);
     vi.restoreAllMocks();
   });
 

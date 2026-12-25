@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
+import {
+  createPriceMemory,
+  steadyPrices,
+  withSpikes,
+} from '../balance/price-memory.js';
+import { EconomicEventsSystem } from '@game/game-events.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { bestTrade, jobNet, nextHop, tripCost } from '../balance/planning.js';
+import { INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
+import { POLICY } from '../balance/policy.js';
 
 const SOL = 0;
 
@@ -57,6 +64,87 @@ describe('balance planning', () => {
       grain: 100,
     });
     expect(steadyPrices({ ore: 150 }, null)).toEqual({ ore: 150 });
+  });
+
+  describe('with a festival at a visited neighbour', () => {
+    const ALPHA = 1;
+
+    /**
+     * Docked at Sol, having seen Alpha Centauri at `steady` prices
+     *
+     * @param {Record<string, number>} steady
+     */
+    async function duringFestival(steady) {
+      const game = createRealGame({ seed: 'festival' });
+      game.setJumpAnimator(async () => {});
+      await jumpAndDock(game, ALPHA);
+      await jumpAndDock(game, SOL);
+      const today = game.getDaysElapsed();
+      game.updateActiveEvents([
+        EconomicEventsSystem.createEvent('festival', ALPHA, today, 'festival'),
+      ]);
+      game.recalculatePricesForKnownSystems();
+      const memory = createPriceMemory();
+      memory.record(ALPHA, 0, steady);
+      return { game, memory };
+    }
+
+    it('withSpikes shows the event price of its goods, and no other live price', async () => {
+      const { game, memory } = await duringFestival({
+        electronics: 300,
+        ore: 7,
+      });
+
+      const seen = withSpikes(game, memory).get(ALPHA);
+
+      expect(seen?.prices.electronics).toBe(
+        TradingSystem.getEventPrice('electronics')
+      );
+      expect(seen?.prices.ore).toBe(7);
+      expect(seen?.spikes).toEqual(['electronics', 'grain']);
+    });
+
+    it('bestTrade carries a restricted good to a spike, less the customs risk', async () => {
+      const { game, memory } = await duringFestival({});
+      const price = game.getCurrentSystemPrices().electronics ?? 0;
+      const spike = TradingSystem.getEventPrice('electronics');
+      const { lienRate } = game.getDebtInfo();
+      const cargo = [{ good: 'electronics', qty: 10, buyPrice: price }];
+      const caught = game.calculateInspectionChance(ALPHA, {
+        ...game.getState(),
+        ship: { ...game.getState().ship, cargo },
+      });
+      const sale = (spike - price) * (1 - lienRate) * 10;
+      const loss = price * 10 + INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE;
+
+      const trade = bestTrade(
+        game,
+        withSpikes(game, memory),
+        ALPHA,
+        price * 10 + POLICY.SMUGGLING_RESERVE,
+        10
+      );
+
+      expect(trade).toEqual({
+        good: 'electronics',
+        qty: 10,
+        profit: Math.floor(sale * (1 - caught) - loss * caught),
+      });
+    });
+
+    it('bestTrade leaves a restricted good alone when a fine would ruin it', async () => {
+      const { game, memory } = await duringFestival({});
+
+      const trade = bestTrade(
+        game,
+        withSpikes(game, memory),
+        ALPHA,
+        POLICY.SMUGGLING_RESERVE,
+        10
+      );
+
+      expect(trade?.good).not.toBe('electronics');
+    });
   });
 
   it('jobNet is job pay after the lien, a passenger on time and neutral', () => {

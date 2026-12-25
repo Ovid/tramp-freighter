@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
   getIntelligencePriority,
-  formatStaleness,
   formatVisitInfo,
   sortIntelligenceByPriority,
   getKnownSystemsSortedByStaleness,
@@ -38,25 +37,6 @@ describe('Property: Info broker utility functions are pure', () => {
           return true;
         }
       ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('formatStaleness should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 100 }), (lastVisit) => {
-        const result1 = formatStaleness(lastVisit);
-        const result2 = formatStaleness(lastVisit);
-
-        expect(result1).toEqual(result2);
-
-        expect(result1).toHaveProperty('text');
-        expect(result1).toHaveProperty('cssClass');
-        expect(typeof result1.text).toBe('string');
-        expect(typeof result1.cssClass).toBe('string');
-
-        return true;
-      }),
       { numRuns: 100 }
     );
   });
@@ -181,23 +161,6 @@ describe('Property: Info broker utility functions are pure', () => {
       ),
       { numRuns: 100 }
     );
-  });
-
-  it('formatStaleness should return correct CSS class for staleness levels', () => {
-    expect(formatStaleness(0).cssClass).toBe('');
-    expect(formatStaleness(0).text).toBe('Current');
-
-    expect(formatStaleness(1).cssClass).toBe('');
-    expect(formatStaleness(5).cssClass).toBe('');
-    expect(formatStaleness(10).cssClass).toBe('');
-
-    expect(formatStaleness(11).cssClass).toBe('stale');
-    expect(formatStaleness(20).cssClass).toBe('stale');
-    expect(formatStaleness(30).cssClass).toBe('stale');
-
-    expect(formatStaleness(31).cssClass).toBe('very-stale');
-    expect(formatStaleness(50).cssClass).toBe('very-stale');
-    expect(formatStaleness(100).cssClass).toBe('very-stale');
   });
 
   it('formatVisitInfo should return correct format', () => {

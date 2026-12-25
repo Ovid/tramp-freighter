@@ -28,7 +28,6 @@ import validationStyles from '@components/styles/validation.module.css';
 
 import {
   formatSource,
-  formatStaleness,
   formatVisitInfo,
   getKnownSystemsSortedByStaleness,
   sortIntelligenceByPriority,
@@ -201,15 +200,8 @@ export function InfoBrokerPanel({ onClose }) {
             <div className={styles.marketDataSource}>
               {formatSource(knowledge.source)}
             </div>
-            <div
-              className={[
-                styles.marketDataStaleness,
-                styles[formatStaleness(knowledge.lastVisit).cssClass],
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              {formatStaleness(knowledge.lastVisit).text}
+            <div className={styles.marketDataVisitInfo}>
+              {formatVisitInfo(knowledge.lastVisit, knowledge.source)}
             </div>
           </div>
         </div>

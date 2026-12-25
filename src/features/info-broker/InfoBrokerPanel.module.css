@@ -234,17 +234,9 @@
   font-style: italic;
 }
 
-.market-data-staleness {
+.market-data-visit-info {
   color: rgba(255, 255, 255, 0.6);
   font-size: var(--font-size-normal);
-}
-
-.market-data-staleness.stale {
-  color: #ffd700;
-}
-
-.market-data-staleness.very-stale {
-  color: #ff6b6b;
 }
 
 .market-data-prices {

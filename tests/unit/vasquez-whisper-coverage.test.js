@@ -1,5 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  SOL_SYSTEM_ID,
+} from '../../src/game/constants/game.js';
+import { TradingSystem } from '../../src/game/game-trading.js';
+import { isRestrictedGood } from '../../src/game/utils/restricted-goods.js';
+import { createRealGame } from '../test-utils.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { starName } from '../../src/game/utils/display-names.js';
+import { translatorFor } from '../../src/i18n/index.js';
 import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
 import {
   REPUTATION_BOUNDS,
@@ -15,6 +27,113 @@ describe('Captain Vasquez dialogue coverage', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('recommends a triangle whose three jumps all exist', () => {
+    const triangle = translatorFor('en')(
+      'dialogue.vasquez_epsilon.route_advice'
+    ).match(/The (.+)-(.+)-(.+) triangle/);
+    const ids = triangle
+      .slice(1)
+      .map((name) => STAR_DATA.find((s) => starName(s.id).startsWith(name)).id);
+
+    const isLinked = (a, b) =>
+      WORMHOLE_DATA.some(
+        ([x, y]) => (x === a && y === b) || (x === b && y === a)
+      );
+    const [a, b, c] = ids;
+    expect([isLinked(a, b), isLinked(b, c), isLinked(a, c)]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each(['en', 'es', 'fr'])(
+    'names a real, legal, and profitable cargo for the Sol run in %s',
+    (lang) => {
+      const [sol, alpha] = [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID];
+      const t = translatorFor(lang);
+      const advice = t('dialogue.vasquez_epsilon.route_advice').toLowerCase();
+      const named = COMMODITY_TYPES.filter((good) =>
+        advice.includes(t(`good.${good}`).toLowerCase())
+      );
+      expect(named).toHaveLength(1);
+
+      const game = createRealGame({ seed: 'vasquez' });
+      const price = (id, day) =>
+        TradingSystem.calculatePrice(
+          named[0],
+          STAR_DATA.find((s) => s.id === id),
+          day
+        );
+      for (const id of [sol, alpha]) {
+        expect(isRestrictedGood(named[0], game.getDangerZone(id), id)).toBe(
+          false
+        );
+      }
+      for (let day = 0; day < 30; day++) {
+        expect(price(alpha, day)).toBeGreaterThan(price(sol, day));
+      }
+    }
+  );
+
+  describe.each(['en', 'es', 'fr'])('trading tips in %s', (lang) => {
+    const t = translatorFor(lang);
+    // Whole words, or "before" would name ore
+    const goodsNamed = (key) =>
+      COMMODITY_TYPES.filter((good) =>
+        new RegExp(`(?<!\\p{L})${t(`good.${good}`)}(?!\\p{L})`, 'iu').test(
+          t(key)
+        )
+      );
+    const linked = new Set(WORMHOLE_DATA.flatMap(([a, b]) => [a, b]));
+    const stations = STAR_DATA.filter((s) => s.st && linked.has(s.id));
+    const median = (values) =>
+      values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    // Over the 30-day price cycle
+    const price = (good, id) => {
+      const star = STAR_DATA.find((s) => s.id === id);
+      return median(
+        Array.from({ length: 30 }, (_, day) =>
+          TradingSystem.calculatePrice(good, star, day)
+        )
+      );
+    };
+
+    it('sends medicine from Sol to Sirius, where customs restrict it', () => {
+      const SIRIUS = 7;
+      expect(goodsNamed('npc.vasquez_epsilon.tip.1')).toEqual(['medicine']);
+      expect(price('medicine', SIRIUS)).toBeGreaterThan(
+        price('medicine', SOL_SYSTEM_ID)
+      );
+      const zone = createRealGame({ seed: 'v' }).getDangerZone(SIRIUS);
+      expect(isRestrictedGood('medicine', zone, SIRIUS)).toBe(true);
+    });
+
+    it('gives the best margins to the good with the widest price gaps', () => {
+      const ids = new Set(stations.map((s) => s.id));
+      const jumps = WORMHOLE_DATA.filter(([a, b]) => ids.has(a) && ids.has(b));
+      const gap = (good) =>
+        median(
+          jumps.map(([a, b]) => Math.abs(price(good, a) - price(good, b)))
+        );
+      const widest = COMMODITY_TYPES.reduce((a, b) =>
+        gap(b) > gap(a) ? b : a
+      );
+      expect(goodsNamed('npc.osman_luyten.tip.1')).toEqual([widest]);
+    });
+
+    it('names a good the core systems pay more than most for', () => {
+      const [good, ...others] = goodsNamed(
+        'dialogue.vasquez_epsilon.trading_talk'
+      );
+      expect(good).toBeDefined();
+      expect(others).toEqual([]);
+      const usual = median(stations.map((s) => price(good, s.id)));
+      expect(price(good, SOL_SYSTEM_ID)).toBeGreaterThan(usual);
+      expect(price(good, ALPHA_CENTAURI_SYSTEM_ID)).toBeGreaterThan(usual);
+    });
   });
 
   describe('greeting text validation (lines 42-45)', () => {

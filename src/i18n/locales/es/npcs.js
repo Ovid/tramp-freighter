@@ -45,7 +45,7 @@ const ES = {
   'npc.vasquez_epsilon.tip.0':
     'La Estrella de Barnard siempre necesita mineral. Es una estación minera, ya sabes.',
   'npc.vasquez_epsilon.tip.1':
-    'Sirio paga de maravilla los artículos de lujo. Gente rica.',
+    'Compra medicamentos en Sol y véndelos en Sirio. Gente rica. Pero ojo con la aduana: allí están restringidos.',
   'npc.vasquez_epsilon.tip.2':
     'La ruta de Proción es rentable, si puedes pagar el combustible.',
   'npc.kim_tau_ceti.name': 'Dra. Sarah Kim',
@@ -72,7 +72,7 @@ const ES = {
   'npc.osman_luyten.tip.0':
     'Compra barato en las estaciones mineras, vende caro en los sistemas ricos.',
   'npc.osman_luyten.tip.1':
-    'El lujo es lo que mejor margen deja, si te alcanza el capital.',
+    'La electrónica es lo que mejor margen deja, si te alcanza el capital. Aunque no es legal en todas partes.',
   'npc.osman_luyten.tip.2':
     'Ojo con los eventos económicos. Ponen los precios patas arriba.',
   'npc.kowalski_alpha_centauri.name': 'Jefe de estación Kowalski',

@@ -926,3 +926,22 @@ Changed or merged:
 - **Kept separate:** S2 shares its cause with S1, but the line stays false after S1 is fixed.
 - **Kept in scope:** S3. `main` had the same false clause, but the branch rewrote the comment and corrected its twin in the panel.
 - **Fix corrected:** S1 (written out as a method, with a test), S3 (matches the panel's comment), and OOSS1 (matches the doc in `debt.js`).
+
+## ovid/uat @ e95cfb48 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-uat-2026-12-25-10-49-01-e95cfb48.md`
+
+Rejected:
+
+- **Spec Compliance A F2 (62)**, `src/game/data/economic-events.js:37`, `:51`, and `:66`, against `docs/specs/dynamic-economy/design.md:302`, `:314`, and `:325`. Claim: the design doc still gives the old event chances, and `docs/backlog.md` quotes its 5%, so someone could restore them. Rejected because that file opens by calling itself historical and the code authoritative, and its durations and modifiers were already out of date. The backlog entry also says that the chances were cut and to run `make balance`.
+
+Changed or merged:
+
+- **Merged:** Contract B CB-1 (72) and Spec Compliance B F1 (85) gave I1. The effect of fixing the live price feed is now measured, not only traced.
+- **Merged:** Contract B CB-2 (75) and Spec Compliance B F2 (76) gave S2.
+- **Confidence raised:** Concurrency A F1 (78) gave S1. It rested on a static copy of the page, and the verifier reproduced it in the running app.
+- **Fix corrected:** S1. The proposed `e.detail < 2` became a time check, because `DoubleClickGuard.jsx` says a browser may restart that count.
+- **Evidence replaced:** Concurrency B F1 (85) gave S4. It counted per good and inferred the event from the price; the verifier compared the events and found fewer cases.
+- **Kept in scope:** S4. `main` has the same fault, but the branch edited the call and added a bot that uses it.
+- **Claim narrowed:** Logic B F1 (88) gave S3. The stated cut roughly holds for stations near Sol, and for festivals. The figures are the verifier's.
+- **Out of scope:** Logic B F2 (85) gave OOSS1. The branch repeats the word "daily" but didn't touch the roll.

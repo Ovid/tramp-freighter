@@ -243,14 +243,14 @@ const ES = {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Primero tengo que hacer sitio.',
   'dialogue.vasquez_epsilon.trading_talk':
-    '¡Ah, el comercio! Le dediqué treinta años antes de retirarme. Este sector tiene buena madera: rutas fiables, demanda constante. La clave es entender qué necesita cada sistema. Las estaciones mineras siempre quieren productos manufacturados; los sistemas ricos pagan de más por el lujo.',
+    '¡Ah, el comercio! Le dediqué treinta años antes de retirarme. Este sector tiene buena madera: rutas fiables, demanda constante. La clave es entender qué necesita cada sistema. Las estaciones mineras siempre quieren productos manufacturados; los sistemas centrales, tan poblados, pagan de más por el grano.',
   'dialogue.vasquez_epsilon.trading_talk.routes':
     '{captainRegister, select, tu {¿Qué rutas me recomiendas?} other {¿Qué rutas me recomienda?}}',
   'dialogue.vasquez_epsilon.trading_talk.fuel':
     'El combustible sale caro en las rutas largas.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Gracias por la explicación.',
   'dialogue.vasquez_epsilon.route_advice':
-    '¡Buena pregunta! El triángulo Barnard-Proción-Sirio es sólido para empezar. Saltos cortos, buenos márgenes. Cuando tengas capital, la ruta de lujo de Sol a Alfa Centauri paga bien. Pero vigila el combustible: no hay nada peor que quedarse a la deriva entre sistemas.',
+    '¡Buena pregunta! El triángulo Sol-Alfa Centauri-Ross 154 es sólido para empezar. Saltos cortos, buenos márgenes. Cuando tengas capital, llevar medicamentos de Sol a Alfa Centauri paga bien. Pero vigila el combustible: no hay nada peor que quedarse a la deriva entre sistemas.',
   'dialogue.vasquez_epsilon.route_advice.avoid':
     '¿Alguna ruta que deba evitar?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'Agradezco el consejo.',

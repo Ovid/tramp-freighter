@@ -1,6 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CustomSelect } from '../../src/components/CustomSelect';
+import { DOUBLE_CLICK_MS } from '../../src/components/ui-config.js';
+
+/** A click as a pointer makes it: with a detail, and at a time we choose */
+function pointerClick(element, timeStamp) {
+  const event = new MouseEvent('click', { bubbles: true, detail: 1 });
+  Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+  fireEvent(element, event);
+}
 
 describe('CustomSelect', () => {
   const options = [
@@ -49,6 +57,23 @@ describe('CustomSelect', () => {
     expect(screen.getByText('Proxima Centauri C')).toBeTruthy();
   });
 
+  // At the foot of a scrolling menu, the options after the selected one opened
+  // below the menu's edge
+  it('scrolls the whole list into view when it opens', () => {
+    const scrolled = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.getAttribute('role'));
+    };
+    try {
+      render(<CustomSelect options={options} onChange={onChange} value="0" />);
+      fireEvent.click(screen.getByRole('combobox'));
+      expect(scrolled).toEqual(['listbox', 'option']);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('opens dropdown on click and shows all options', () => {
     render(
       <CustomSelect
@@ -75,6 +100,20 @@ describe('CustomSelect', () => {
     );
     fireEvent.click(screen.getByText('-- Select --'));
     fireEvent.click(screen.getByText('Alpha Centauri A'));
+    expect(onChange).toHaveBeenCalledWith('2');
+  });
+
+  // Opening can scroll the menu, which puts an option under the pointer
+  it('ignores the second half of the double-click that opened the list', () => {
+    render(<CustomSelect options={options} onChange={onChange} value="0" />);
+    pointerClick(screen.getByRole('combobox'), 1000);
+    const option = screen.getByRole('option', { name: 'Alpha Centauri A' });
+
+    pointerClick(option, 1000 + DOUBLE_CLICK_MS - 1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('listbox')).toBeTruthy();
+
+    pointerClick(option, 1000 + DOUBLE_CLICK_MS);
     expect(onChange).toHaveBeenCalledWith('2');
   });
 

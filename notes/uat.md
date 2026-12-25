@@ -128,3 +128,6 @@
 - **Helpers in the iframe:** the frame shares `sessionStorage`, so `frame.contentWindow.eval(sessionStorage.key)` loads the same helpers there. Write the save before creating the frame, or the frame shows "Game open in another tab"; reload it if so. Hide the outer page's own notice with `display: none`, or its backdrop dims the frame.
 - **"Preview Epilogue" changes the save:** it leaves the game in the post-victory state, and the next Dock opens the Delta Pavonis colony. Copy a base save first, and restore it before testing anything else.
 - **`setLocale` from `javascript_tool` after an edit:** once a locale file has been hot-reloaded, `import('/src/i18n/index.js')` can return a second copy of the module, so the page's language doesn't change. The choice is still stored, so reload the page.
+- **The HUD's Dock button is a toggle:** pressing it while the station is on screen undocks, so a helper must check whether the ship is docked before it clicks. Docking again the same day costs no second fee.
+- **Banners last about 3 s:** a helper that docks and then reads several panels misses notices such as Tanaka's scanner result. Screenshot right after the click, or watch with a `MutationObserver`, before reporting one as missing.
+- **The story goes on after the credits:** Skip or wait them out before judging the ending. The colony screen with Yumi comes last.

@@ -292,7 +292,9 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         const marketDataTab = screen.getByText('Market Data');
         fireEvent.click(marketDataTab);
 
-        expect(container.textContent).toContain('Known Market Prices');
+        expect(container.textContent).toContain(
+          "Today's Prices in Known Systems"
+        );
         expect(container.textContent).not.toContain('Market Rumors');
 
         const purchaseTab = screen.getByText('Purchase Intelligence');

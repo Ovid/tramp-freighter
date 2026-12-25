@@ -44,6 +44,7 @@ const FR = {
   'jobs.complete.satisfaction.veryDissatisfied': 'très mauvaise',
   'jobs.complete.payment': 'Paiement :',
   'jobs.complete.unpaid': 'Non rémunéré. Réputation auprès de Cole +{rep}',
+  'jobs.complete.fareCut': 'Tarif réduit pour cause d’insatisfaction',
   'jobs.complete.onTimeBonus': 'Prime de ponctualité incluse',
   'jobs.complete.coleCut':
     'Part de Cole : -{amount} (ne réduit pas votre dette)',

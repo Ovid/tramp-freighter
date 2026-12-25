@@ -232,14 +232,14 @@ export default {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Let me make some room first.',
   'dialogue.vasquez_epsilon.trading_talk':
-    "Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, rich systems pay premium for luxuries.",
+    "Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, and the crowded core systems pay a premium for grain.",
   'dialogue.vasquez_epsilon.trading_talk.routes':
     'What routes do you recommend?',
   'dialogue.vasquez_epsilon.trading_talk.fuel':
     'Fuel costs seem high on long routes.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Thanks for the insight.',
   'dialogue.vasquez_epsilon.route_advice':
-    "Smart question! The Barnard's-Procyon-Sirius triangle is solid for beginners. Short jumps, good margins. Once you've got capital, the Sol-Alpha Centauri luxury run pays well. But watch your fuel - nothing worse than being stranded between systems.",
+    "Smart question! The Sol-Alpha Centauri-Ross 154 triangle is solid for beginners. Short jumps, good margins. Once you've got capital, the medicine run from Sol to Alpha Centauri pays well. But watch your fuel - nothing worse than being stranded between systems.",
   'dialogue.vasquez_epsilon.route_advice.avoid': 'Any routes to avoid?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'I appreciate the advice.',
   'dialogue.vasquez_epsilon.fuel_costs':

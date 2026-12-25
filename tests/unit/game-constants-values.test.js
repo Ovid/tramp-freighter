@@ -108,19 +108,19 @@ describe('Game constant values', () => {
     expect(summary).toEqual({
       mining_strike: {
         modifiers: { ore: 1.5, tritium: 1.3 },
-        chance: 0.05,
+        chance: 0.025,
         targetSystems: 'mining',
         duration: frozen.ECONOMY_CONFIG.EVENT_DURATION_DAYS.mining_strike,
       },
       medical_emergency: {
         modifiers: { medicine: 2.0 },
-        chance: 0.03,
+        chance: 0.01,
         targetSystems: 'any',
         duration: frozen.ECONOMY_CONFIG.EVENT_DURATION_DAYS.medical_emergency,
       },
       festival: {
         modifiers: { electronics: 1.75, grain: 1.2 },
-        chance: 0.04,
+        chance: 0.02,
         targetSystems: 'core',
         duration: frozen.ECONOMY_CONFIG.EVENT_DURATION_DAYS.festival,
       },

@@ -46,6 +46,7 @@ export default {
   'jobs.complete.satisfaction.veryDissatisfied': 'Very Dissatisfied',
   'jobs.complete.payment': 'Payment:',
   'jobs.complete.unpaid': 'Unpaid. Cole rep +{rep}',
+  'jobs.complete.fareCut': 'Fare reduced for low satisfaction',
   'jobs.complete.onTimeBonus': 'Includes on-time bonus',
   'jobs.complete.coleCut': "Cole's cut: -{amount} (does not reduce your debt)",
   'jobs.complete.youReceive': 'You receive: {amount}',

@@ -53,7 +53,19 @@ Possible fix: loop over systems on the outside and event types on the
 inside, so the `break` means one event per system. Check the effect on
 event frequency before changing it, because more events will fire.
 
+Update 2026-12-25: more events also make the game faster. Their daily chances were cut to bring the event-chasing bot to its target pace, so run `make balance` after this fix and lower the chances again if it pays off too soon.
+
 Found during pushback on `docs/plans/2026-11-25-navigation-sphere-plan.md`.
+
+## Economic events: the daily chance is rolled once per jump
+
+`TimeManager.updateTime` (`src/game/state/managers/time.js`) rolls for new events once per call, and a jump or a delay advances several days in one call. The code calls the number a "Daily chance per eligible system" and says to call `updateEvents` "once a day". So a captain on short hops sees more events per day than one on long jumps. At the chances set on 2026-12-25, daily rolls give about 193 mining strikes in 300 days, and a roll every 4 days gives about 50.
+
+Possible fix: roll each day from `oldDays + 1` to `newDays`. The present chances were tuned with one roll per jump, so lower them with `make balance` afterwards. Do it together with the entry above, so the retune happens once.
+
+**Question:** is one roll per jump what's wanted? If so, only the two comments need correcting.
+
+Found during the review of `ovid/uat` on 2026-12-25 (`df5da7bc` in `paad/code-reviews/backlog.md`).
 
 ## Narrative choices have no error handling
 
@@ -93,14 +105,19 @@ only on the next Finance visit. Nothing reminds the player that a check-in is du
 
 Found during UAT on 2026-11-30.
 
-## Market Data says "N days old" for live prices
+## Market Data is a free live price feed
 
 `recalculatePricesForKnownSystems` (src/game/state/managers/trading.js)
 refreshes every known system's prices daily, so Info Broker → Market Data is a
-free live feed while labelled "33 days old". It also undercuts the ₡100
-System Intelligence purchase. Separately, Market Data showed Sol electronics
+free live feed. It undercuts the System Intelligence purchase, and Zara Osman
+still says that prices more than 30 days old are "history"
+(`dialogue.osman_luyten.market_intel`). Separately, Market Data showed Sol electronics
 at 81 while Sol's Trade panel showed 18–23 (electronics is restricted at Sol).
 Unverified cause.
+
+Update 2026-12-25: the tab used to call these prices "33 days old". It now says that they are today's and how long ago the player visited.
+
+**Before fixing this:** the chaser, one of the `make balance` bots, stands for a player who reads events' live prices here, and the event chances were tuned to it. Taking the feed away takes away what it knows of events: with prices frozen at the last visit, its median payoff went from day 132 to 178, against a band of 130–150. `make all` doesn't run `make balance`, so run it after the fix, and reconsider the event chances and the chaser's band.
 
 Found during UAT on 2026-11-30.
 
@@ -505,17 +522,6 @@ silently (probably harmless).
 
 Found during the 2026-12-18 architecture review.
 
-## Path aliases are defined three times, with nothing keeping them in step
-
-The `@`, `@game`, `@components` and other aliases live in `shared-config.js`
-(`aliases`, read by `vite.config.js` and `vitest.config.js`), in
-`jsconfig.json` `compilerOptions.paths` (read by tsc) and in `knip.json`
-`paths`. All three match today. A new alias added to only one of them still
-builds, then breaks type checking or knip, or the reverse. A small test that
-compares the three lists would catch it.
-
-Found during the 2026-12-18 fix-architecture session (rethink of F-12).
-
 ## Guards for a missing finance record no longer guard anything
 
 Every loaded save has `player.finance` since `addStateDefaults` fills it in
@@ -678,6 +684,15 @@ Found while refitting the balance bands for cultural regions (2026-12-22; see `d
 
 Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.
 
+Update 2026-12-24: the same holds for a new player who doesn't know the prices. A black-box UAT run of `ovid/uat` (`uat/2026-12-24-uat-new-player-notes.md`) went from ₡5,000 to ₡68,791 plus a ₡60,000 upgrade by day 37, cleared the debt on day 75, and retired on day 239 with ₡352,859 left. It needed only paid price data and economic events: electronics at ₡836 in a festival, tritium at ₡902 in a strike, and medicine at ₡843 in an outbreak, each bought one jump away for ₡66-437. "Sell All" pays the spike price for every unit of a full hold. The one plan that failed was a 10-day jump to a festival that ended on the way.
+
+Update 2026-12-25: the pace is decided: about day 170 for the trader and 130–150 for a captain who chases events. `make balance` checks both, with a new event-chasing bot, the chaser. The chance of each event was halved (medical emergencies cut to a third), which takes the chaser from day 103 to 132 (`docs/balance-log.md`, entry of that date). Each type starts at most one event per roll, so mining strikes fell only by about a quarter, and medical emergencies and festivals by about half. The cut is mostly near Sol; some far stations now get more events. Still open:
+
+- **Question:** what pace should the mixed bot have? It trades and takes jobs, and pays off at 171, with a band fitted to that measurement. The spec (`docs/superpowers/specs/2026-12-21-economy-balance-design.md`) wants 120–150 for a skilled captain.
+- A good player can beat the chaser, which looks one jump ahead and takes no jobs. The next new-player UAT run should show whether the new event rate is enough: the last one paid off on day 75.
+- The medians move by 10–30 days between sets of 30 seeds. Over 120 seeds the chaser's is 147 and the trader's 181, just outside its 160–180. More seeds in `make balance` (`SEEDS`, `tests/balance/bands.js`) would make its answer steadier.
+- The full-knowledge bot suggested above was not built.
+
 ## A mistake in a translated mission text gets a good save rejected
 
 Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
@@ -803,3 +818,166 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## Fleeing pirates can never cost the cargo
+
+Two failed evasions end the encounter. At Sol a DANGEROUS crew stopped a hold with 75 tritium (about ₡50,000). Flee (40%) failed for -20% hull, and Evasive Maneuvers (40%) then failed for another -20%. The outcome panel said FAILURE, the encounter closed, and the ship docked with all 75 units. So the worst case of fleeing is -40% hull, about ₡2,000 of repairs, at every threat tier. Surrender (20% of the cargo), Fight (lose the hold), and Dump Cargo (50%) are all worse once the cargo is worth more than about ₡10,000. The preview for Evasive Maneuvers says only "FAILURE: Take hull damage (-20%)", so it doesn't say that a failure also ends the fight either.
+
+The rule is in `resolveEvasiveManeuvers` (`src/game/state/managers/combat.js`) and `COMBAT_CONFIG.EVASIVE` (`src/game/constants/danger.js`).
+
+Possible fix: after a failed evasion keep the player engaged, or have the pirates take their tribute. Say in the preview which of the two happens.
+
+**Question:** should fleeing be able to cost cargo?
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Buying a good raises its price enough to sell it back at a profit
+
+The player bought 75 tritium at Sol for ₡511 on day 119, flew Sol → Alpha Centauri → Sol without selling it, and sold the same 75 units at Sol for ₡817 on day 125 (+60%). About +28 points of that is the player's own purchase: `updateMarketConditions` (`src/game/state/managers/trading.js`) counts 75 units bought as a shortage, 75 / `MARKET_CAPACITY` (200) lifts the price 37.5%, and `DAILY_RECOVERY_FACTOR` (0.95) leaves 28% after six days. The rest was the normal price cycle. So a full hold bought and sold back at the same station gains about 28% on a flat market, with no goods moved between systems. A bigger hold gains more.
+
+Possible fix: cap how far the player's own purchases can lift the price, or make the purchase side fade faster than the sale side.
+
+**Question:** is it meant that holding cargo off the market pays?
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The HUD's Dock button undocks while docked
+
+While the station is on screen, the HUD's Quick Access button (`src/features/hud/QuickAccessButtons.jsx`) still says "Dock", and pressing it undocks. At the Delta Pavonis colony it drops the player out of the ending into the empty star map. With the docked map open it goes back to the station, so "Dock" is right there.
+
+Possible fix: label it "Undock" while the station is on screen, or disable it there. A trial of the label broke 17 integration tests, because the station has its own "Undock" button and tests such as `dock-paths-safety-net.integration.test.jsx` press the HUD's "Dock" while docked. So decide which is wanted before changing it.
+
+**Question:** should it say "Undock" at a station, or be disabled there?
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Vasquez opens a sealed letter meant for Yumi
+
+Tanaka asks the player to take a sealed letter for Yumi to Vasquez, because Vasquez "knew my sister. They served together" and might get it to the colony (`mission_4_offer`, `src/i18n/locales/en/dialogue-tanaka.js`). Vasquez then "reads the message" and says "I knew Tanaka back then. Before her sister left" (`src/i18n/locales/en/dialogue-cole.js`), without mentioning Yumi or passing it on. It is also odd to send the letter through Vasquez when the player and Tanaka are about to fly to Yumi. Yumi never mentions it.
+
+Possible fix: have Vasquez remember Yumi, add something to the letter, and tell the player to carry it to Delta Pavonis. Then Yumi can answer it.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The epilogue never says what became of Yumi
+
+Finding Yumi is why Tanaka builds the drive, but the epilogue (`src/i18n/locales/en/story.js`) doesn't mention her. She appears only at the colony screen after the credits, without Tanaka beside her, so a player who stops at the credits never learns she is alive.
+
+Three smaller things in the same text:
+
+- A captain with 15 charitable acts, 5 rescues, no crimes, and civilians at 100 had karma 14 and got "Neither saint nor villain". The kinder endings need karma above 30 or 50 (`src/game/data/epilogue-data.js`).
+- "The smile she'd never show" sits under a portrait of Tanaka grinning.
+- "An orange sun, warmer than Sol": Delta Pavonis is slightly cooler than the Sun.
+
+Possible fix: add a line about Yumi to the Tanaka section, and check what karma a kind captain reaches in a normal run.
+
+**Question:** is Yumi left out on purpose, to keep the surprise for after the credits?
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Nobody says what retiring costs until the last stage
+
+Tanaka names the ₡150,000 only at the final preparations (day 239 in this run). The player had that much on day 113, before her field test, and nothing to spend it on or save it for. The tutorial and the Captain's Briefing don't say how to retire or what it costs either.
+
+Possible fix: have Tanaka name the price when she first describes the jump, so it is a savings goal for the middle of the game.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Tanaka's Prototype stage has no play in it
+
+The field test and the sample hunt ask for flying. The Prototype asks for clicks: accept, thank her, reopen the dialogue, collect ₡20,000. In that one visit trust went from 46 to 100 and she became Family, while her line still says "something approaching trust".
+
+Possible fix: make the stage a flight, such as a long jump on the new drive with a fault to handle, and pay some of the trust for that.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Docking fees and job routes aren't shown before the player commits
+
+- The docking fee (₡250, ₡150, or ₡50 by security level) appears only as a notice after docking, not in the system panel or the Jump Warning.
+- A job to a system several jumps away says "3 hops" but not which systems, so the player has to trace the route on the turning map.
+
+Possible fix: show the fee in the system panel, and list the route's systems on the job card.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Some narrative choices lead nowhere
+
+- The rumour scene's "Where would I hear more?" closes the scene without an answer.
+- At Epsilon Eridani's picket line, "Respect the picket and wait it out" passes no time and shows no result.
+
+Possible fix: give each choice a line of reply, and show any effect it has.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## "Sell All" pays the listed price for every unit
+
+The price falls only after the sale (`updateMarketConditions`, `src/game/state/managers/trading.js`), so 75 tritium at ₡902 paid exactly ₡67,650. With an event price, the biggest hold always wins, and there is no reason to split a load between stations. Making an event price fall two to four times faster after a sale barely slowed the event-chasing bot (day 103 to 112–120), because it sells each load in one go.
+
+**Question:** should a big sale lower its own price as it goes? The trade panel would then have to quote the average.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Bought intel and Market Data don't say that an event is behind a price
+
+The info broker shows an event price like any other. In UAT the player flew 10 days to Alpha Centauri for electronics at ₡836 and found ₡229: the festival had ended. The risk is good, but the player had no way to weigh it. Only the Advanced Sensor Array shows events and their days left, and only one jump away. Nobody says that this is what Tanaka's sensor upgrade does.
+
+Possible fix: mark a price that an event has set, without its end date, and have Tanaka say what the sensors show.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Money has no use once the debt is paid
+
+The player had ₡145,000 by day 116 with nothing worth buying, and ended with ₡352,859. The ₡150,000 for retiring is only a threshold and is never spent (see "The ₡15,000 for "fuel and supplies" is never spent" above), and the epilogue doesn't mention the player's fortune.
+
+**Question:** what should late money be for? Ideas from the run: a colony fund, a better ship, or paying for Tanaka's parts.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Pirates ask a rich captain for the same ₡1,500–2,500
+
+`PIRATE_CREDIT_DEMAND_CONFIG` (`src/game/constants/danger.js`) is a fixed range, so with an empty hold and ₡80,600 aboard, pirates are no threat.
+
+Possible fix: ask for a share of the player's credits, with the current range as the minimum.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Only Tanaka shows how close the next step is
+
+Her panel has a trust bar with named stages, which UAT called the best progression in the game. Other NPCs show a tier badge and no progress, and nothing says whether a line of dialogue helped. Whisper says a better relationship opens "deeper information" but not how. Wei Chen's hint about visiting more systems is the same at 4 systems and at 9, with no sense of getting closer to the number Tanaka wants.
+
+Possible fix: show the bar for every NPC, and give Wei Chen a second line for a captain who is nearly there.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The far stations have nobody to talk to
+
+The sample hunt sends the player to six or so Dangerous stations beyond 15 LY. They share one picture and have no NPCs, so the best stretch of exploring has no one in it.
+
+Possible fix: one memorable person at some of them. `docs/extra-npcs.md` may have candidates.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The children's scene repeats word for word
+
+`passenger_family_children` (`src/game/data/narrative-events.js`) has a 3-day cooldown and a 20% chance, and one long family trip showed it four times with the same text and the same best answer. The same goes for distress calls (see "Distress calls always show the same fallback details" above).
+
+Possible fix: a few variants of the text, or once per trip.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Small interface leftovers from the new-player run
+
+- "Jump to System" is below the fold in the system panel, and the tutorial step that names it doesn't say to scroll.
+- The same authority standing reads "Good Standing" at customs and "Neutral" on the Achievements page.
+- Leaving for good asks "Are you certain?" and then "Are you sure?" in nearly the same words.
+- A broker's rumour names an event but not the goods it wants or how far away it is.
+- "Pay All (₡5,000)" means all the player's cash, not all the debt.
+- With a full hold, a debris field still offers "Load it up" and spends 2 fuel before saying nothing fits.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## UAT hasn't covered sound, phones, or two of its own fixes
+
+The new-player run of 2026-12-24 didn't try the sound switches or the phone layout. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
+
+Possible fix: include them in the next UAT run.

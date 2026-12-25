@@ -1,6 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { build } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -72,5 +73,23 @@ describe('virtual:code-map', () => {
   it('links to main in a folder without git', async () => {
     const map = await builtMap({});
     expect(map.links.built).toContain('/blob/main/');
+  });
+});
+
+describe('make dev', () => {
+  /** What `make dev` would run in the small project */
+  const devCommand = () =>
+    execFileSync('make', ['-n', '-f', resolve('Makefile'), 'dev'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+
+  it('shows the figures of a report when there is one', () => {
+    writeCoverage();
+    expect(devCommand()).toMatch(/^CODE_MAP_COVERAGE=1 npm run dev/m);
+  });
+
+  it('still starts without a report', () => {
+    expect(devCommand()).toMatch(/^\s*npm run dev/m);
   });
 });

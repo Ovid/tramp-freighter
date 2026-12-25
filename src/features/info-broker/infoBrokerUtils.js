@@ -48,25 +48,9 @@ export function formatSource(source) {
 }
 
 /**
- * Returns the text for how long ago the entry was last set, and the
- * InfoBrokerPanel.module.css class that marks it, empty while it is recent.
- *
- * @param {number} lastVisit - As in PriceKnowledgeEntry (0 = current)
- * @returns {{ text: string, cssClass: string }}
- */
-export function formatStaleness(lastVisit) {
-  const text = t('infoBroker.staleness', { days: lastVisit });
-  if (lastVisit <= INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.RECENT) {
-    return { text, cssClass: '' };
-  } else if (lastVisit <= INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE) {
-    return { text, cssClass: 'stale' };
-  } else {
-    return { text, cssClass: 'very-stale' };
-  }
-}
-
-/**
- * Returns what the intelligence list says about how the player knows a system.
+ * Returns how the player knows a system, and how long ago they last visited it
+ * or bought a report. That is not the age of its prices, which are recalculated
+ * as days pass.
  *
  * @param {number|null} lastVisit - As in PriceKnowledgeEntry (0 = current; null
  *   = no price data, either never docked or expired after MAX_AGE days)

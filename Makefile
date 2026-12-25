@@ -35,8 +35,8 @@ clean: ## Lint + format all files
 
 open: dev ## Alias for dev
 
-dev: ## Start dev server and open browser
-	npm run dev -- --open
+dev: ## Start dev server and open browser; the code viewer shows the last coverage report, if any
+	$(if $(wildcard coverage/coverage-final.json),CODE_MAP_COVERAGE=1 )npm run dev -- --open
 
 preview: build ## Build then preview production bundle
 	npm run preview -- --open
