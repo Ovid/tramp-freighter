@@ -97,6 +97,9 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     );
   };
 
+  // The event behind the prices fixed on arrival. Resolving an encounter can
+  // pass days, and by the time the ship docks another event may be on.
+  let pricedUnder = game.getActiveEventForSystem(game.getCurrentSystem().id);
   resolveOpenEvents(game, ctx.log);
   for (;;) {
     const day = game.getDaysElapsed();
@@ -107,7 +110,7 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
         day,
         steadyPrices(
           game.getCurrentSystemPrices(),
-          game.getActiveEventForSystem(here),
+          pricedUnder,
           // Not ctx.memory, which may show an event price as the one before it
           memory.get(here)?.prices
         )
@@ -157,6 +160,7 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     if (game.isDocked()) game.undock();
     const jump = await game.executeJump(to);
     if (!jump.success) throw new Error(`Jump to ${to} refused: ${jump.reason}`);
+    pricedUnder = game.getActiveEventForSystem(to);
     resolveOpenEvents(game, ctx.log);
     game.dock();
     resolveOpenEvents(game, ctx.log);

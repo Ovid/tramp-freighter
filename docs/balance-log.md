@@ -286,6 +286,8 @@ The chaser looks one jump ahead and takes no jobs, so a player can beat it.
 | trader | 30 | 121 / 175 / 231 | 100% | -76161 / -62220 / -33890 | -32335 / -5054 / 28943 | 27713 / 55357 / 109511 | 0 / 18615 / 40785 | 0 | 0, 0 |
 | chaser | 30 | 89 / 132 / 197 | 100% | -73066 / -61902 / -12308 | -5103 / 32770 / 69866 | 31917 / 98202 / 144017 | 0 / 0 / 35101 | 0 | 0, 0 |
 
+**Correction, same day:** a bot could remember an event's price as a station's ordinary one, when days passed between arriving and docking. With that fixed, the only figure above that changes is the trader's lowest-tenth net worth at day 300, from 27713 to 22800.
+
 **Why rarity, not price.** The event price sits above every normal price by design (`docs/plans/2026-03-12-economic-events-redesign-design.md`), so that an event is a sure profit. Median payoff of the chaser over 60 seeds, against 107 before:
 
 | Setting | Chaser | Note |

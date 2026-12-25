@@ -71,6 +71,51 @@ describe('balance harness', () => {
     expect(docked.length).toBeGreaterThan(1);
   });
 
+  // An encounter on arrival can pass days after the prices are fixed
+  it('pairs arrival prices with the event that set them', async () => {
+    /** @type {Record<string, number>|undefined} */
+    let seen;
+    /** @type {Record<string, number>|undefined} */
+    let remembered;
+    let destination = -1;
+    const latecomer = {
+      ...wanderer,
+      /** @type {typeof wanderer.chooseDestination} */
+      chooseDestination(game) {
+        if (destination !== -1) return wanderer.chooseDestination(game);
+        destination = wanderer.chooseDestination(game);
+        const dock = game.dock.bind(game);
+        vi.spyOn(game, 'dock').mockImplementationOnce(() => {
+          const day = game.getDaysElapsed();
+          game.updateActiveEvents([
+            {
+              id: 'late_strike',
+              type: 'mining_strike',
+              systemId: destination,
+              startDay: day,
+              endDay: day + 100,
+              modifiers: { ore: 1.5 },
+            },
+          ]);
+          return dock();
+        });
+        return destination;
+      },
+      /** @type {typeof wanderer.stationBusiness} */
+      stationBusiness(game, ctx) {
+        const here = game.getCurrentSystem().id;
+        if (here !== destination || seen) return;
+        seen = { ...game.getCurrentSystemPrices() };
+        remembered = ctx.memory.get(here)?.prices;
+      },
+    };
+
+    await runCareer({ seed: 'b1', bot: latecomer, maxDays: 10 });
+
+    expect(seen).toBeDefined();
+    expect(remembered).toEqual(seen);
+  });
+
   it('is deterministic per seed', async () => {
     const a = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
     const b = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
