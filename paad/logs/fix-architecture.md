@@ -491,7 +491,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
 - **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
 - **Surprises during the fix:** `FenceButton` also draws "Fence 5", which must take repeated clicks, so the guard is on its caller. The code review then found that Sell 1 and Fence 5 could still act on the next row, and the trade panel then tracked whether a run of clicks had removed one. The next review found that buttons of different kinds still didn't share a guard. Measuring in real browsers then showed that Safari's and Firefox's engines report `event.detail` as 1 for every tap, so the chosen option never stopped a double-tap.
-- **Outcome:** fixed, d913f9d5, 101df839, 1539fbe0, and 2236a760. The guard now follows runs of clicks by count, or by time and place.
+- **Outcome:** fixed, d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, and 8ea40847. The guard now follows runs of clicks by count, or by time and place. A second click that lands on another button because the first changed the screen is dropped for the whole app; the guards on named buttons cover the exceptions.
 
 ### F-17 — Six events with payloads are missing from the typed payload map
 

@@ -1536,6 +1536,8 @@ Options: a guard on each button, all sharing `first-click.js` (chosen); one rule
 
 Verdict: premise false. "The buttons that matter are now guarded" was never checked, and a scan of the real app found more, including one that charges for a repair and one that skips the tutorial. Nothing in lint or the tests catches an unguarded button. Lucky: `first-click.js` and `DoubleClickGuard` do differ, and tests pin the differences, but nobody had compared them.
 
+Follow-up: the rule for the whole app was adopted in 4b27dd60. The guards on named buttons stay, for the cases it can't see.
+
 Guidance for future sessions:
 - When a bug belongs to a kind of button, list every button and test each one before saying it is fixed. Three commits in a row fixed only the buttons someone had thought of.
 - If a fix must be repeated at each call site, ask what catches the next site that forgets it. If nothing does, prefer a default with exceptions.
