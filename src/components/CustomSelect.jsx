@@ -8,6 +8,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useT } from '@hooks/useLocale.js';
 
+import { DOUBLE_CLICK_MS } from './ui-config.js';
+
 import styles from './CustomSelect.module.css';
 
 const VARIANT_CLASS = {
@@ -64,6 +66,7 @@ export function CustomSelect({
   const listRef = useRef(/** @type {HTMLUListElement|null} */ (null));
   const triggerRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const filterRef = useRef(/** @type {HTMLInputElement|null} */ (null));
+  const triggerClickedAt = useRef(0);
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
@@ -133,6 +136,22 @@ export function CustomSelect({
     [onChange, setIsOpen]
   );
 
+  /**
+   * Opening the list can scroll the menu it is in, so the second half of a
+   * double-click on the trigger can land on an option.
+   *
+   * @param {import('react').MouseEvent} e
+   * @param {string} optionValue
+   */
+  const handleOptionClick = (e, optionValue) => {
+    // Assistive technology clicks with detail 0. Not detail > 1: a browser may
+    // restart that count when the element under the pointer changes.
+    const isDoubleClick =
+      e.detail !== 0 &&
+      e.timeStamp - triggerClickedAt.current < DOUBLE_CLICK_MS;
+    if (!isDoubleClick) handleSelect(optionValue);
+  };
+
   /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
@@ -197,7 +216,10 @@ export function CustomSelect({
       <button
         ref={triggerRef}
         className={styles.customSelectTrigger}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(e) => {
+          triggerClickedAt.current = e.timeStamp;
+          setIsOpen(!isOpen);
+        }}
         // Unless the filter box takes it, focus stays here while the list is open
         onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
@@ -263,7 +285,7 @@ export function CustomSelect({
                 lang={opt.lang}
                 aria-selected={opt.value === value}
                 data-selected={opt.value === value ? 'true' : undefined}
-                onClick={() => handleSelect(opt.value)}
+                onClick={(e) => handleOptionClick(e, opt.value)}
               >
                 {opt.label}
               </li>
