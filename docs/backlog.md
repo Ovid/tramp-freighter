@@ -602,7 +602,7 @@ Possible fix: build the text with `translatorFor('en')` when validating, so the 
 
 ## A narrative event can take a choice the player never read
 
-Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: the focus trap drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. Update 2026-12-25: the double-click on Jump or Dock that this entry also described no longer makes a choice.
+Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: the focus trap drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. Update 2026-12-25: the double-click on Jump or Dock that this entry also described no longer makes a choice. A single click meant for the map can still make one, if the event opens just before it lands.
 
 Possible fix: focus the text on the first step too.
 
@@ -887,3 +887,13 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
+
+## Tutorial Next and the Pavonis run's Continue act twice on a double-click
+
+Found during a rethink of the double-click fixes (2026-12-25). The second click skips a page the player has not read. The game-wide rule in `src/components/first-click.js` doesn't stop it, because both clicks land on one button.
+
+Possible fix: `firstClickOnly` on both.
+
+## Holding Enter repeats an unguarded button
+
+Found during the same rethink (2026-12-25). Enter held on Buy Rumor bought four rumors: `buyingRumorRef` in `InfoBrokerPanel.jsx` lasts one frame, though its comment says it stops a second key press. Borrow, Pay, Repair, and Tutorial Next have no filter for repeats either (read, not run); the guard on Borrow and Pay is for the pointer only. The filter exists three times already: `TradePanel.jsx`, `MatrixDialog.jsx`, and `useFocusTrap.js`.

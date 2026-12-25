@@ -1,8 +1,12 @@
 /**
- * @fileoverview Guards for buttons whose action moves other buttons, such as
- * removing a row of a list. The browser sends each click of a quick run to
- * whatever is under the pointer by then, so a later one can land on a button
- * the player never chose.
+ * @fileoverview Keeps a double-click from pressing a button the player never
+ * chose. The browser sends each click of a quick run to whatever is under the
+ * pointer by then, and the first can have moved, closed, or opened something.
+ *
+ * Importing this file is enough to drop a later click that lands on another
+ * button. The exports are for what that can't see: a button that must not act
+ * twice, a list that reuses one row's buttons for the next, and a dialog's
+ * confirm button just beside the one that opened it.
  */
 
 import { DOUBLE_CLICK_MS, DOUBLE_TAP_SLOP_PX } from './ui-config.js';
@@ -15,6 +19,15 @@ let runButton = null;
 
 /** @type {MouseEvent|null} */
 let lastClick = null;
+
+const BUTTONS = 'button, a, input, [role="option"]';
+
+/**
+ * The control the last click of the run pressed, where it was then, and the
+ * buttons there were.
+ * @type {{control: Element, rect: DOMRect, buttons: NodeListOf<Element>}|null}
+ */
+let pressed = null;
 
 /** @type {WeakSet<Event>} */
 const laterClicks = new WeakSet();
@@ -33,16 +46,74 @@ function continuesRun(click) {
   );
 }
 
-// On window, so it sees a run that began on an unguarded button, and before
-// any handler does
+/**
+ * The control a click presses, or what it landed on if that is no control.
+ *
+ * @param {EventTarget|null} target
+ * @returns {Element|null}
+ */
+function controlOf(target) {
+  if (!(target instanceof Element)) return null;
+  const control = target.closest(`${BUTTONS}, label`);
+  // The browser follows a click on a label with one of its own on the control
+  if (control instanceof HTMLLabelElement) return control.control ?? control;
+  return control ?? target;
+}
+
+/**
+ * Whether a later click landed on `control` only because the one before it
+ * changed the screen. A player can also move quickly from one button to its
+ * neighbor, and then the first is still where it was, with the pointer off it.
+ *
+ * @param {MouseEvent} click
+ * @param {Element} control
+ */
+function isStray(click, control) {
+  if (!pressed || pressed.control === control) return false;
+  if (!pressed.control.isConnected) return true;
+  // The map, or bare background: a near miss, unless it brought up the button
+  if (!pressed.control.matches(BUTTONS)) {
+    return ![...pressed.buttons].includes(control);
+  }
+  const { rect } = pressed;
+  const now = pressed.control.getBoundingClientRect();
+  // Centers, because a button that grows under the pointer shrinks back after
+  const moved =
+    Math.abs(now.left + now.right - rect.left - rect.right) > 2 ||
+    Math.abs(now.top + now.bottom - rect.top - rect.bottom) > 2;
+  const onIt =
+    click.clientX >= rect.left &&
+    click.clientX <= rect.right &&
+    click.clientY >= rect.top &&
+    click.clientY <= rect.bottom;
+  return moved || onIt;
+}
+
+// On window, so it comes before every handler
 window.addEventListener(
   'click',
   (click) => {
     // A keyboard press, which belongs to no run
     if (click.detail === 0) return;
-    if (continuesRun(click)) laterClicks.add(click);
-    else runButton = null;
+    const later = continuesRun(click);
     lastClick = click;
+    const control = controlOf(click.target);
+    if (later) {
+      laterClicks.add(click);
+      if (control && isStray(click, control)) {
+        click.stopPropagation();
+        // Or the browser would still follow a link or send a form
+        click.preventDefault();
+        return;
+      }
+    } else {
+      runButton = null;
+    }
+    pressed = control && {
+      control,
+      rect: control.getBoundingClientRect(),
+      buttons: document.querySelectorAll(BUTTONS),
+    };
   },
   { capture: true }
 );

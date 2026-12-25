@@ -1,0 +1,290 @@
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+import '../../src/components/first-click.js';
+import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
+import { clickAt, createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
+
+const button = (name) => screen.getByRole('button', { name });
+const QUICK = { after: 100 };
+
+// jsdom lays nothing out, so every element would be at 0,0 with no size
+const placeAt = (element, left, right) => {
+  element.getBoundingClientRect = () => new DOMRect(left, 0, right - left, 20);
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('a quick second click that lands on another button', () => {
+  // Shows `after` once `first` has been pressed, with or without `first`
+  function Swap({ keepFirst = false, children }) {
+    const [pressed, setPressed] = useState(false);
+    return (
+      <>
+        {(keepFirst || !pressed) && (
+          <button key="first" onClick={() => setPressed(true)}>
+            First
+          </button>
+        )}
+        {pressed && children}
+      </>
+    );
+  }
+
+  it('does nothing when the first button has gone', () => {
+    const act = vi.fn();
+    render(
+      <Swap>
+        <button onClick={act}>Second</button>
+      </Swap>
+    );
+
+    clickAt(button('First'));
+    clickAt(button('Second'), QUICK);
+    expect(act).not.toHaveBeenCalled();
+
+    clickAt(button('Second'));
+    expect(act).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not follow a link or send a form', () => {
+    const submit = vi.fn((e) => e.preventDefault());
+    render(
+      <Swap>
+        <form onSubmit={submit}>
+          <button>Send</button>
+        </form>
+      </Swap>
+    );
+
+    clickAt(button('First'));
+    clickAt(button('Send'), QUICK);
+
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the button covers the first', () => {
+    const act = vi.fn();
+    render(
+      <Swap keepFirst>
+        <button onClick={act}>Cover</button>
+      </Swap>
+    );
+    placeAt(button('First'), 0, 50);
+
+    clickAt(button('First'), { x: 10 });
+    clickAt(button('Cover'), { ...QUICK, x: 12 });
+
+    expect(act).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the first button has moved', () => {
+    const act = vi.fn();
+    render(
+      <>
+        <button>First</button>
+        <button onClick={act}>Second</button>
+      </>
+    );
+    placeAt(button('First'), 0, 20);
+    clickAt(button('First'), { x: 10 });
+    placeAt(button('First'), 100, 120);
+
+    clickAt(button('Second'), { ...QUICK, x: 25 });
+
+    expect(act).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the first click closed what it landed on', () => {
+    const act = vi.fn();
+    function Backdrop() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          {open && (
+            <div
+              data-testid="backdrop"
+              role="presentation"
+              onClick={() => setOpen(false)}
+            />
+          )}
+          <button onClick={act}>Under</button>
+        </>
+      );
+    }
+    render(<Backdrop />);
+
+    clickAt(screen.getByTestId('backdrop'));
+    clickAt(button('Under'), QUICK);
+
+    expect(act).not.toHaveBeenCalled();
+  });
+});
+
+describe('quick clicks that are meant', () => {
+  it('press one button again and again, even as it moves', () => {
+    const act = vi.fn();
+    render(<button onClick={act}>More</button>);
+
+    clickAt(button('More'));
+    placeAt(button('More'), 0, 20);
+    clickAt(button('More'), QUICK);
+    clickAt(button('More'), QUICK);
+
+    expect(act).toHaveBeenCalledTimes(3);
+  });
+
+  it('go back and forth between neighbors that stay where they are', () => {
+    render(
+      <>
+        <button onClick={() => presses.push('less')}>Less</button>
+        <button onClick={() => presses.push('more')}>More</button>
+      </>
+    );
+    placeAt(button('Less'), 0, 20);
+    placeAt(button('More'), 20, 40);
+
+    clickAt(button('Less'), { x: 15 });
+    clickAt(button('More'), { ...QUICK, x: 25 });
+    clickAt(button('More'), { ...QUICK, x: 25 });
+    clickAt(button('Less'), { ...QUICK, x: 15 });
+
+    expect(presses).toEqual(['less', 'more', 'more', 'less']);
+  });
+
+  it('go to a neighbor when the first shrinks back as the pointer leaves', () => {
+    const act = vi.fn();
+    render(
+      <>
+        <button>First</button>
+        <button onClick={act}>Second</button>
+      </>
+    );
+    placeAt(button('First'), 0, 22);
+    clickAt(button('First'), { x: 15 });
+    placeAt(button('First'), 1, 21);
+
+    clickAt(button('Second'), { ...QUICK, x: 30 });
+
+    expect(act).toHaveBeenCalledTimes(1);
+  });
+
+  it('press a button after just missing it', () => {
+    const act = vi.fn();
+    render(
+      <div data-testid="around">
+        <button onClick={act}>Small</button>
+      </div>
+    );
+
+    clickAt(screen.getByTestId('around'));
+    clickAt(button('Small'), QUICK);
+
+    expect(act).toHaveBeenCalledTimes(1);
+  });
+
+  // The map fills the screen behind every button
+  function Map({ opens }) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <canvas data-testid="map" onClick={() => opens && setOpen(true)} />
+        <button onClick={() => presses.push('there')}>There</button>
+        {open && <button onClick={() => presses.push('new')}>New</button>}
+      </>
+    );
+  }
+  let presses;
+  beforeEach(() => {
+    presses = [];
+  });
+
+  it('press a button over the map after missing it', () => {
+    render(<Map />);
+    clickAt(screen.getByTestId('map'));
+    clickAt(button('There'), QUICK);
+    expect(presses).toEqual(['there']);
+  });
+
+  it('but not one that a click on the map opened', () => {
+    render(<Map opens />);
+    clickAt(screen.getByTestId('map'));
+    clickAt(button('New'), QUICK);
+    expect(presses).toEqual([]);
+  });
+
+  // The browser follows a click on a label with one of its own on the checkbox
+  it('switch a checkbox by its label', () => {
+    render(
+      <label>
+        <span>Sound</span>
+        <input type="checkbox" />
+      </label>
+    );
+    const checkbox = screen.getByRole('checkbox');
+
+    clickAt(screen.getByText('Sound'));
+    expect(checkbox.checked).toBe(true);
+
+    // That click can carry a pointer's count, and must count as the same press
+    clickAt(checkbox, { after: 0 });
+    expect(checkbox.checked).toBe(false);
+  });
+
+  it('come from the keyboard', () => {
+    const act = vi.fn();
+    render(
+      <Fresh>
+        <button onClick={act}>Second</button>
+      </Fresh>
+    );
+    clickAt(button('First'));
+    fireEvent.click(button('Second'), { detail: 0 });
+
+    expect(act).toHaveBeenCalledTimes(1);
+  });
+
+  function Fresh({ children }) {
+    const [pressed, setPressed] = useState(false);
+    return pressed ? (
+      children
+    ) : (
+      <button key="first" onClick={() => setPressed(true)}>
+        First
+      </button>
+    );
+  }
+});
+
+describe('borrowing and paying', () => {
+  let game;
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame({ seed: 'finance' });
+    game.updateCredits(5000);
+    render(<FinancePanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+  });
+
+  it.each([
+    ['Borrow', /^Borrow/],
+    ['Pay', /^Pay ₡/],
+  ])('%s acts once for a double-click', (_name, label) => {
+    const press = () => screen.getAllByRole('button', { name: label })[0];
+    const { debt } = game.getPlayer();
+    const amount = Number(press().textContent.replace(/\(.*|\D/g, ''));
+
+    clickAt(press());
+    const after = game.getPlayer().debt;
+    expect(Math.abs(after - debt)).toBe(amount);
+    clickAt(press(), QUICK);
+
+    expect(game.getPlayer().debt).toBe(after);
+  });
+});

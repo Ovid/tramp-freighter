@@ -387,6 +387,14 @@ Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-
 - **No class lookups in JS.** Production hashes class names while Vitest doesn't, so `querySelector('.foo')` passes tests and breaks the build. Use `data-*` attributes or ids (`tests/unit/no-class-selectors-in-js.test.js`).
 - **No id selectors in CSS.** Panels keep their ids for ARIA and tests only.
 
+### Double-clicks
+
+The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. Three cases still need a guard from the same file:
+
+- a button that must not act twice, such as Borrow: `firstClickOnly`
+- a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks
+- a dialog's confirm button, because a second tap can land just beside the button that opened it: `firstClickOnly`
+
 ### Mobile
 
 Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index layering all branch on viewport.
