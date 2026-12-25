@@ -232,7 +232,7 @@ export default {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Let me make some room first.',
   'dialogue.vasquez_epsilon.trading_talk':
-    "Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, rich systems pay premium for luxuries.",
+    "Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, and the crowded core systems pay a premium for grain.",
   'dialogue.vasquez_epsilon.trading_talk.routes':
     'What routes do you recommend?',
   'dialogue.vasquez_epsilon.trading_talk.fuel':

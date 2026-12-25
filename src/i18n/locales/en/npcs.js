@@ -50,7 +50,7 @@ export default {
   'npc.vasquez_epsilon.tip.0':
     "Barnard's Star always needs ore. Mining station, you know.",
   'npc.vasquez_epsilon.tip.1':
-    'Sirius pays top credit for luxury goods. Rich folks.',
+    "Buy medicine at Sol, sell it at Sirius. Rich folks. But mind customs: it's restricted there.",
   'npc.vasquez_epsilon.tip.2':
     'The Procyon run is profitable if you can afford the fuel.',
 
@@ -80,7 +80,7 @@ export default {
   'npc.osman_luyten.tip.0':
     'Buy low at mining stations, sell high at rich systems.',
   'npc.osman_luyten.tip.1':
-    'Luxury goods have the best margins if you can afford the capital.',
+    'Electronics have the best margins if you can afford the capital. Not legal everywhere, though.',
   'npc.osman_luyten.tip.2':
     'Watch for economic events. They shift prices dramatically.',
 

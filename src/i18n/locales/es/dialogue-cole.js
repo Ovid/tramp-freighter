@@ -243,7 +243,7 @@ const ES = {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Primero tengo que hacer sitio.',
   'dialogue.vasquez_epsilon.trading_talk':
-    '¡Ah, el comercio! Le dediqué treinta años antes de retirarme. Este sector tiene buena madera: rutas fiables, demanda constante. La clave es entender qué necesita cada sistema. Las estaciones mineras siempre quieren productos manufacturados; los sistemas ricos pagan de más por el lujo.',
+    '¡Ah, el comercio! Le dediqué treinta años antes de retirarme. Este sector tiene buena madera: rutas fiables, demanda constante. La clave es entender qué necesita cada sistema. Las estaciones mineras siempre quieren productos manufacturados; los sistemas centrales, tan poblados, pagan de más por el grano.',
   'dialogue.vasquez_epsilon.trading_talk.routes':
     '{captainRegister, select, tu {¿Qué rutas me recomiendas?} other {¿Qué rutas me recomienda?}}',
   'dialogue.vasquez_epsilon.trading_talk.fuel':

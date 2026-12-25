@@ -250,7 +250,7 @@ const FR = {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.vasquez_epsilon.trading_talk':
-    'Ah, le commerce ! J’en ai fait pendant trente ans avant de prendre ma retraite. Ce secteur a de bonnes bases — des routes fiables, une demande régulière. Le secret, c’est de comprendre les besoins de chaque système. Les stations minières veulent toujours des produits manufacturés, et les systèmes riches paient le prix fort pour le luxe.',
+    'Ah, le commerce ! J’en ai fait pendant trente ans avant de prendre ma retraite. Ce secteur a de bonnes bases — des routes fiables, une demande régulière. Le secret, c’est de comprendre les besoins de chaque système. Les stations minières veulent toujours des produits manufacturés, et les systèmes centraux, surpeuplés, paient le prix fort pour les céréales.',
   'dialogue.vasquez_epsilon.trading_talk.routes':
     '{captainRegister, select, tu {Quelles routes recommandes-tu ?} other {Quelles routes recommandez-vous ?}}',
   'dialogue.vasquez_epsilon.trading_talk.fuel':

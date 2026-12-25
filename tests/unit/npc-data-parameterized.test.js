@@ -68,7 +68,7 @@ const NPC_TEST_CASES = [
     expectedDiscountService: null,
     expectedTipSamples: [
       "Barnard's Star always needs ore. Mining station, you know.",
-      'Sirius pays top credit for luxury goods. Rich folks.',
+      "Buy medicine at Sol, sell it at Sirius. Rich folks. But mind customs: it's restricted there.",
       'The Procyon run is profitable if you can afford the fuel.',
     ],
   },
@@ -155,7 +155,7 @@ const NPC_TEST_CASES = [
     expectedDiscountService: 'trade',
     expectedTipSamples: [
       'Buy low at mining stations, sell high at rich systems.',
-      'Luxury goods have the best margins if you can afford the capital.',
+      'Electronics have the best margins if you can afford the capital. Not legal everywhere, though.',
       'Watch for economic events. They shift prices dramatically.',
     ],
   },

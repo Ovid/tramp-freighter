@@ -78,6 +78,64 @@ describe('Captain Vasquez dialogue coverage', () => {
     }
   );
 
+  describe.each(['en', 'es', 'fr'])('trading tips in %s', (lang) => {
+    const t = translatorFor(lang);
+    // Whole words, or "before" would name ore
+    const goodsNamed = (key) =>
+      COMMODITY_TYPES.filter((good) =>
+        new RegExp(`(?<!\\p{L})${t(`good.${good}`)}(?!\\p{L})`, 'iu').test(
+          t(key)
+        )
+      );
+    const linked = new Set(WORMHOLE_DATA.flatMap(([a, b]) => [a, b]));
+    const stations = STAR_DATA.filter((s) => s.st && linked.has(s.id));
+    const median = (values) =>
+      values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    // Over the 30-day price cycle
+    const price = (good, id) => {
+      const star = STAR_DATA.find((s) => s.id === id);
+      return median(
+        Array.from({ length: 30 }, (_, day) =>
+          TradingSystem.calculatePrice(good, star, day)
+        )
+      );
+    };
+
+    it('sends medicine from Sol to Sirius, where customs restrict it', () => {
+      const SIRIUS = 7;
+      expect(goodsNamed('npc.vasquez_epsilon.tip.1')).toEqual(['medicine']);
+      expect(price('medicine', SIRIUS)).toBeGreaterThan(
+        price('medicine', SOL_SYSTEM_ID)
+      );
+      const zone = createRealGame({ seed: 'v' }).getDangerZone(SIRIUS);
+      expect(isRestrictedGood('medicine', zone, SIRIUS)).toBe(true);
+    });
+
+    it('gives the best margins to the good with the widest price gaps', () => {
+      const ids = new Set(stations.map((s) => s.id));
+      const jumps = WORMHOLE_DATA.filter(([a, b]) => ids.has(a) && ids.has(b));
+      const gap = (good) =>
+        median(
+          jumps.map(([a, b]) => Math.abs(price(good, a) - price(good, b)))
+        );
+      const widest = COMMODITY_TYPES.reduce((a, b) =>
+        gap(b) > gap(a) ? b : a
+      );
+      expect(goodsNamed('npc.osman_luyten.tip.1')).toEqual([widest]);
+    });
+
+    it('names a good the core systems pay more than most for', () => {
+      const [good, ...others] = goodsNamed(
+        'dialogue.vasquez_epsilon.trading_talk'
+      );
+      expect(good).toBeDefined();
+      expect(others).toEqual([]);
+      const usual = median(stations.map((s) => price(good, s.id)));
+      expect(price(good, SOL_SYSTEM_ID)).toBeGreaterThan(usual);
+      expect(price(good, ALPHA_CENTAURI_SYSTEM_ID)).toBeGreaterThan(usual);
+    });
+  });
+
   describe('greeting text validation (lines 42-45)', () => {
     it('throws when rep is not a number', () => {
       expect(() =>
