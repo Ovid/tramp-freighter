@@ -5,7 +5,7 @@
 
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
+import { holdUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -80,7 +80,7 @@ export function ShipStatus() {
   const fuelBarPercent = toPercent(fuel / fuelCapacity);
 
   // Passengers take hold space too, so missions changing must re-render
-  const cargoUsed = tradeCargoUsed(cargo) + passengerCargoUsed(missions.active);
+  const cargoUsed = holdUsed(cargo, missions.active);
 
   return (
     <div className={hudStyles.hudSection}>

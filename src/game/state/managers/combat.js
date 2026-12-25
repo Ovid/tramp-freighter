@@ -13,6 +13,10 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import {
+  boardedCosts,
+  evasiveEscapeCosts,
+} from '@game/utils/encounter-costs.js';
+import {
   calculateKarmaModifier,
   enginePenalty,
 } from '@game/utils/encounter-odds.js';
@@ -299,10 +303,7 @@ export class CombatManager extends BaseManager {
     if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
-        costs: {
-          fuel: EVASIVE.SUCCESS_FUEL_COST,
-          engine: EVASIVE.SUCCESS_ENGINE_COST,
-        },
+        costs: evasiveEscapeCosts(),
         rewards: {},
         ...outcomeDescription(
           success ? 'game.combat.evasive.success' : 'game.combat.evasive.lucky'
@@ -366,11 +367,7 @@ export class CombatManager extends BaseManager {
 
       return {
         success: false,
-        costs: {
-          hull: hullDamage,
-          credits: RETURN_FIRE.FAILURE_CREDITS_LOSS,
-          cargoLoss: true,
-        },
+        costs: boardedCosts(hullDamage),
         rewards: {},
         ...outcomeDescription('game.combat.returnFire.failure'),
       };

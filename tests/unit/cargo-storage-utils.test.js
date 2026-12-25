@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import {
-  totalUnits,
   remainingLimit,
   selectedTotal,
   rowMax,

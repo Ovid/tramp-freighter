@@ -11,6 +11,7 @@ import { questStageName } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-defaults.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { refusal } from '@game/utils/refusal.js';
@@ -450,9 +451,9 @@ export class QuestManager extends BaseManager {
     return (
       TANAKA_SUPPLY_CONFIG.GOODS.find(
         (goodType) =>
-          cargo
-            .filter((c) => c.good === goodType && !c.missionId)
-            .reduce((sum, c) => sum + c.qty, 0) >= TANAKA_SUPPLY_CONFIG.QUANTITY
+          totalUnits(
+            cargo.filter((c) => c.good === goodType && !c.missionId)
+          ) >= TANAKA_SUPPLY_CONFIG.QUANTITY
       ) ?? null
     );
   }

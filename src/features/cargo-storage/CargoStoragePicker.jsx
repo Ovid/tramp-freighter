@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { NPC_BENEFITS_CONFIG } from '@game/constants/npcs.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { useInGameEvent } from '@hooks/useGameEvent.js';
 import { useT } from '@hooks/useLocale.js';
@@ -22,7 +23,6 @@ import {
   rowMax,
   selectedTotal,
   setRowQty,
-  totalUnits,
 } from './cargoStorageUtils.js';
 
 import styles from './CargoStoragePicker.module.css';

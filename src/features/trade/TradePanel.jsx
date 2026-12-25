@@ -14,6 +14,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import {
@@ -94,10 +95,7 @@ export function TradePanel({ onClose }) {
   const cargoRemaining = game.getCargoRemaining();
 
   const hasSmugglersPanel = upgrades.includes('smuggler_panels');
-  const hiddenCargoUsed = hiddenCargo.reduce(
-    (sum, stack) => sum + stack.qty,
-    0
-  );
+  const hiddenCargoUsed = totalUnits(hiddenCargo);
   const hiddenCargoCapacity = game.getHiddenCargoCapacity();
   const hiddenCargoRemaining = game.getHiddenCargoRemaining();
 

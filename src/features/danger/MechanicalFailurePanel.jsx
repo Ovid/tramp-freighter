@@ -10,6 +10,11 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
+import {
+  emergencyRestartCosts,
+  hullBreachCosts,
+  juryRigCosts,
+} from '@game/utils/encounter-costs.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
@@ -49,16 +54,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
   // Each line shows what it would take from what the ship has left
-  const { ENGINE_FAILURE, HULL_BREACH } = FAILURE_CONFIG;
-  const restartWear = game.previewTakenCosts({
-    engine: ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
-  }).engine;
-  const juryRigWear = game.previewTakenCosts({
-    engine: ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
-  }).engine;
-  const breachDamage = game.previewTakenCosts({
-    hull: HULL_BREACH.HULL_DAMAGE,
-  }).hull;
+  const restartWear = game.previewTakenCosts(emergencyRestartCosts()).engine;
+  const juryRigWear = game.previewTakenCosts(juryRigCosts()).engine;
+  const breachDamage = game.previewTakenCosts(hullBreachCosts()).hull;
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(

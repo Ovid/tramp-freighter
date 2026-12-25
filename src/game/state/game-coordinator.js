@@ -54,7 +54,7 @@ import { TradingManager } from './managers/trading.js';
 import { TutorialManager } from './managers/tutorial.js';
 import { readOnlyView } from './read-only-view.js';
 import { applyMigrations, findUnreadableSave } from './save-migrations.js';
-import { addStateDefaults } from './save-repairs.js';
+import { addStateDefaults, resetNullNumbers } from './save-repairs.js';
 import { checkSave } from './save-structure.js';
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
@@ -776,31 +776,7 @@ export class GameCoordinator {
       /** @type {import('@game/state/game-state').VersionedSave} */ (rawState)
     );
 
-    // NaN credits persist as null. The true balance is unrecoverable, but
-    // resetting it beats rejecting the whole save.
-    /** @type {Set<import('@game/state/game-state').LoadRepair>} */
-    const repairs = new Set();
-    if (migratedState.player && migratedState.player.credits === null) {
-      console.warn('Save had corrupted credits (NaN), resetting to 0');
-      migratedState.player.credits = 0;
-      repairs.add('credits');
-    }
-
-    // The sale that made credits NaN did the same to the lifetime counters; any
-    // key is checked, as it reached whatever was saved
-    const stats = /** @type {Record<string, unknown>|undefined} */ (
-      migratedState.stats
-    );
-    if (stats && typeof stats === 'object') {
-      for (const key of Object.keys(stats)) {
-        if (stats[key] === null) {
-          console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
-          stats[key] = 0;
-          repairs.add('stats');
-        }
-      }
-    }
-
+    const repairs = resetNullNumbers(migratedState);
     const checked = checkSave(migratedState, this.starData);
     if (!checked.valid) return { success: false, reason: checked.reason };
 

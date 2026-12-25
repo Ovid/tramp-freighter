@@ -13,7 +13,7 @@ import {
   cargoValue,
   passengerCargoUsed,
   passengerSpace,
-  tradeCargoUsed,
+  totalUnits,
 } from '@game/utils/cargo-space.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import {
@@ -177,7 +177,7 @@ export function CargoManifestPanel({ onClose }) {
     if (removedStack) headingRef.current?.focus();
   };
 
-  const tradeCargo = tradeCargoUsed(cargo);
+  const tradeCargo = totalUnits(cargo);
 
   const passengerMissions = useMemo(() => {
     return missions.active.filter((m) => m.type === 'passenger');

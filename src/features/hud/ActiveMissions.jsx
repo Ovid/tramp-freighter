@@ -11,6 +11,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
 import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { npcName } from '@game/utils/npc-text.js';
@@ -37,9 +38,9 @@ function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
     return null;
   }
-  const held = cargo
-    .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
-    .reduce((sum, c) => sum + c.qty, 0);
+  const held = totalUnits(
+    cargo.filter((c) => c.good === mission.requirements.cargo && !c.missionId)
+  );
   return {
     good: mission.requirements.cargo,
     held,

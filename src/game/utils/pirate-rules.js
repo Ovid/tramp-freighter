@@ -14,9 +14,30 @@ import { cargoValue } from '@game/utils/cargo-space.js';
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 
+/**
+ * The choice each of the pirate screen's own buttons is resolved as; any other
+ * choice is resolved under its own name.
+ */
+export const PIRATE_CHOICE_ALIASES = Object.freeze({
+  flee: 'evasive',
+  surrender: 'accept_demand',
+});
+
 // Unknown threat levels escalate from the default
 /** @type {Record<string, import('@game/state/game-state').ThreatTier|undefined>} */
 const ESCALATION = THREAT_ESCALATION;
+
+/**
+ * The percent of each stack a crew demands.
+ *
+ * @param {{demandPercent?: number}} [encounter]
+ * @returns {number}
+ */
+export function cargoDemandPercent(encounter) {
+  return (
+    encounter?.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+  );
+}
 
 /**
  * A hold's worth as pirates judge it. Job cargo carries no buy price, so it

@@ -2,10 +2,13 @@
 
 import { INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { customsBurnCosts } from '@game/utils/encounter-costs.js';
 import { enginePenalty } from '@game/utils/encounter-odds.js';
 import {
   bribeFailureCredits,
+  cooperateFine,
   cooperateRepChange,
+  fleeFailureCredits,
   hiddenCargoDiscoveryChance,
 } from '@game/utils/inspection-rules.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -161,7 +164,6 @@ export class InspectionManager extends BaseManager {
    *   inspection follows a failed bribe or escape, which earns no goodwill
    */
   resolveInspectionCooperate(rng, { cooperated = true } = {}) {
-    let totalFine = 0;
     let restrictedGoodsConfiscated = false;
     let hiddenCargoConfiscated = false;
 
@@ -175,7 +177,6 @@ export class InspectionManager extends BaseManager {
     );
     const hasRestrictedGoods = restrictedCount > 0;
     if (hasRestrictedGoods) {
-      totalFine += INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE;
       restrictedGoodsConfiscated = true;
     }
 
@@ -185,16 +186,16 @@ export class InspectionManager extends BaseManager {
       const discoveryChance = this.getHiddenCargoDiscoveryChance(currentSystem);
 
       if (rng < discoveryChance) {
-        totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;
         hiddenCargoConfiscated = true;
       }
     }
 
-    const repChange = cooperateRepChange({
-      cooperated,
+    const found = {
       restrictedFound: restrictedGoodsConfiscated,
       hiddenFound: hiddenCargoConfiscated,
-    });
+    };
+    const totalFine = cooperateFine(found);
+    const repChange = cooperateRepChange({ cooperated, ...found });
 
     const description = outcomeDescription('game.inspection.cooperate', {
       finding: inspectionFinding(
@@ -307,10 +308,9 @@ export class InspectionManager extends BaseManager {
    * @param {number} inspectionRoll - As for resolveInspectionBribe
    */
   resolveInspectionFlee(rng, inspectionRoll) {
-    const { FUEL_COST, HULL_COST, FAILURE_FINE, AUTHORITY_REP_PENALTY } =
-      INSPECTION_CONFIG.FLEE;
+    const { AUTHORITY_REP_PENALTY } = INSPECTION_CONFIG.FLEE;
     const success = rng < this.getInspectionFleeChance();
-    const burn = { fuel: FUEL_COST, hull: HULL_COST };
+    const burn = customsBurnCosts();
 
     if (success) {
       return {
@@ -322,7 +322,7 @@ export class InspectionManager extends BaseManager {
     }
 
     const inspection = this.resolveForcedInspection(inspectionRoll, {
-      fine: FAILURE_FINE,
+      fine: fleeFailureCredits(),
       authorityRep: AUTHORITY_REP_PENALTY,
     });
     return {

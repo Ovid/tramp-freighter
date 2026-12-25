@@ -180,6 +180,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** The previews go through `game.previewTakenCosts`, but each panel decides for itself which config values make up a result. That decision is also in the managers. If a manager changes which costs an outcome charges and the panel is not updated, the preview will be wrong. This is what is left over from the previous review's F-1 and F-4 fixes.
 - **Evidence:** `src/features/danger/inspectionUtils.js:100-110` (`fineDebtPreview`, excerpt: "unpaid(INSPECTION_CONFIG.FLEE.FAILURE_FINE + restrictedFine)") vs `src/game/state/managers/inspection.js:180-202, 268-350`; `src/features/danger/CombatPanel.jsx:135-140` (`COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST`, `RETURN_FIRE.FAILURE_CREDITS_LOSS`); `demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT` at `NegotiationPanel.jsx:69`, `PirateEncounterPanel.jsx:77`, `managers/negotiation.js:231, 275`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** What an outcome charges is now decided once. `encounter-costs.js` holds the cost bundles that a panel previews (escaping pirates, being boarded, running from customs, a hull breach, and the two engine repairs), `inspection-rules.js` gains `cooperateFine` and `fleeFailureCredits`, and `pirate-rules.js` gains `cargoDemandPercent`. The managers build their outcomes from these, and the panels preview the same bundles.
+- **Status date:** 2026-12-25 17:12 UTC
+- **Status commit:** PENDING
 
 ### [F-5] "Sum of stack quantities" is written out in about eight places
 - **Category:** 9 Shotgun surgery
@@ -187,6 +191,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `tradeCargoUsed` in `cargo-space.js` exists, but managers and a feature util each write their own one-line sum. The HUD and the manifest use the shared helpers, though they still write out the `trade + passenger` sum themselves.
 - **Evidence:** `src/game/state/managers/outcome.js:449` (`countUnits`), `managers/npc.js:86` (`totalUnits`), `src/features/cargo-storage/cargoStorageUtils.js:10` (`totalUnits`), `managers/ship.js:559, 781`, `managers/quest-manager.js:429`; `src/features/hud/ShipStatus.jsx:38`, excerpt: "tradeCargoUsed(cargo) + passengerCargoUsed(missions.active)" vs `managers/ship.js:819-823` (`getCargoUsed`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `tradeCargoUsed` is now `totalUnits`, the one sum of stack quantities, and all twelve copies use it, filtered lists included. The new `holdUsed` adds passengers, for the HUD and for salvage that must fit.
+- **Status date:** 2026-12-25 17:12 UTC
+- **Status commit:** PENDING
 
 ### [F-6] Load repairs are split between `restoreState` and `save-repairs.js`
 - **Category:** 13 Inconsistent boundaries
@@ -194,6 +202,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** The coordinator repairs null credits and stats inline, while `addStateDefaults`, described in its file as filling and repairing a save, handles the rest. Both add to the same `repairs` set. The inline step has to run before `checkSave`, and DEVELOPMENT.md documents this.
 - **Evidence:** `src/game/state/game-coordinator.js:779-803`, excerpt: "if (migratedState.player && migratedState.player.credits === null) { ... repairs.add('credits'); }"; `src/game/state/save-repairs.js` (`addStateDefaults`); `src/game/state/game-state.d.ts:49` (`LoadRepair`)
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `resetNullNumbers` in `save-repairs.js` holds the null credits and stats repair, and `restoreState` calls it before `checkSave`. All load repairs are now in one file.
+- **Status date:** 2026-12-25 17:12 UTC
+- **Status commit:** PENDING
 
 ### [F-7] The generic quest engine holds Tanaka-only rules and HUD text
 - **Category:** 11 Low cohesion
@@ -316,6 +328,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `PIRATE_CHOICE_ALIASES` repeats the routing in DangerManager; its comment says GameCoordinator. The counter-proposal failure text shows the raw threat-strength difference as "-N%". Combat clamps the chance to 0..1, so when the chance is already near 0 the real drop is smaller than the text says.
 - **Evidence:** `src/hooks/encounter-outcome-display.js:200-202`, excerpt: "PIRATE_CHOICE_ALIASES = { flee: 'evasive', surrender: 'accept_demand' }" vs `src/game/state/managers/danger.js:565-592`; `encounter-outcome-display.js:20-29` (`counterProposalFailureText`); `src/game/state/managers/combat.js:542` (`finalChance: Math.max(0, Math.min(1, total))`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `PIRATE_CHOICE_ALIASES` now lives in `pirate-rules.js`, and both DangerManager's routing and the outcome display read it. The penalty text is unchanged, because the figure it shows is always right (see the log).
+- **Status date:** 2026-12-25 17:12 UTC
+- **Status commit:** PENDING
 
 ### [F-21] Lint lets the literal 100 through, so bounds that have names are written as literals
 - **Category:** 28 Magic numbers/strings

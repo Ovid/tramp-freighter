@@ -19,6 +19,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { npcName, npcTipCount, tierName } from '@game/utils/npc-text.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -85,11 +86,6 @@ const OKONKWO_EXTRA_ODDS = OKONKWO_GIFT_CONFIG.EXTRA_ODDS;
 const TIERS_LOW_TO_HIGH = Object.values(REPUTATION_TIERS).sort(
   (a, b) => a.min - b.min
 );
-
-/** @param {CargoStack[]} stacks */
-function totalUnits(stacks) {
-  return stacks.reduce((total, stack) => total + stack.qty, 0);
-}
 
 /**
  * @param {number} rep

@@ -4,13 +4,11 @@
  */
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  NEGOTIATION_CONFIG,
-  PIRATE_CREDIT_DEMAND_CONFIG,
-} from '@game/constants/danger.js';
+import { NEGOTIATION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
+  cargoDemandPercent,
   counterProposalCredits,
   pirateCargoValue,
 } from '@game/utils/pirate-rules.js';
@@ -55,8 +53,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const negotiationAnalysis = game.getNegotiationOdds();
 
   const hasMedicine = game.hasMedicineAboard();
-  const demandPercent =
-    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const demandPercent = cargoDemandPercent(encounter);
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
   const counterTakesCargo = hasTradeCargoFor(
     cargo,

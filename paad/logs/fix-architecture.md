@@ -527,3 +527,31 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Claims that failed:** the claim that its doc says it prevents runtime errors was out of date; that text had already gone.
 - **Surprises during the fix:** ten test cases that only called the validator went with it, and so did the backlog entry about it.
 - **Outcome:** fixed, d913f9d53.
+
+### F-4 — The danger panels build cost bundles and fine sums from config themselves
+
+- **Options:** shared rule functions read by both sides (chosen, as `bribeFailureCredits` already did); a `game.previewOutcome(choice)` on each manager (passed over: a rolled choice has two results, so every resolver would need splitting first).
+- **Claims that failed:** the demand-percent fallback was cited at `negotiation.js:231, 275`; it had moved to `:222` and `:264`.
+- **Surprises during the fix:** `previewTakenCosts` ignores `cargoLoss`, so a whole bundle can be passed to it. The panels still read config to print a single price, such as the bribe's, which is not a sum.
+- **Outcome:** fixed, PENDING-F-4.
+
+### F-5 — "Sum of stack quantities" is written out in about eight places
+
+- **Options:** rename the shared helper and use it everywhere (chosen, because the old name was wrong for stored, hidden, and filtered stacks); keep the name (passed over for that reason).
+- **Claims that failed:** "about eight places" was low; there were twelve.
+- **Surprises during the fix:** none. Test edits follow the rename only.
+- **Outcome:** fixed, PENDING-F-5.
+
+### F-6 — Load repairs are split between `restoreState` and `save-repairs.js`
+
+- **Options:** move it as its own step (chosen); fold it into `addStateDefaults` (passed over: that runs after `checkSave`, which refuses the nulls).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, PENDING-F-6.
+
+### F-20 — The outcome display keeps its own copy of the pirate choice routing, and its penalty text ignores clamping
+
+- **Options:** share the table (chosen).
+- **Claims that failed:** "when the chance is already near 0 the real drop is smaller": this can't happen. The lowest odds the game can produce are a distress call against a Dangerous crew at the worst karma, 0.3 − 0.2 − 0.05 = 0.05, so the clamp at 0 never applies. The report's `GameCoordinator` in the comment was also already corrected.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, PENDING-F-20.

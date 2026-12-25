@@ -12,7 +12,10 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerNameText } from '@game/mission-text.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/encounter-odds.js';
-import { counterProposalCredits } from '@game/utils/pirate-rules.js';
+import {
+  cargoDemandPercent,
+  counterProposalCredits,
+} from '@game/utils/pirate-rules.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { keyedCredits } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
@@ -217,9 +220,7 @@ export class NegotiationManager extends BaseManager {
         ...outcomeDescription('game.negotiation.medicineSympathy'),
       };
     } else {
-      const demandPercent =
-        encounter.demandPercent ??
-        PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+      const demandPercent = cargoDemandPercent(encounter);
       if (!this.hasTradeCargoForPirates(demandPercent)) {
         const demand = this.resolveAcceptDemand(encounter);
         return {
@@ -259,9 +260,7 @@ export class NegotiationManager extends BaseManager {
    * @returns {ResolvedOutcome}
    */
   resolveAcceptDemand(encounter) {
-    const demandPercent =
-      encounter?.demandPercent ??
-      PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+    const demandPercent = cargoDemandPercent(encounter);
     if (this.hasTradeCargoForPirates(demandPercent)) {
       return {
         success: true,

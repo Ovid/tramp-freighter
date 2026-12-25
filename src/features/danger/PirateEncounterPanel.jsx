@@ -8,7 +8,6 @@ import {
   COMBAT_CONFIG,
   FACTION_CONFIG,
   NEGOTIATION_CONFIG,
-  PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -17,7 +16,14 @@ import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
-import { counterProposalCredits } from '@game/utils/pirate-rules.js';
+import {
+  boardedCosts,
+  evasiveEscapeCosts,
+} from '@game/utils/encounter-costs.js';
+import {
+  cargoDemandPercent,
+  counterProposalCredits,
+} from '@game/utils/pirate-rules.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -40,7 +46,7 @@ import styles from './PirateEncounterPanel.module.css';
 
 // Fight only opens combat, so its card previews return fire, one of the
 // choices there; Flee resolves as evasive maneuvers
-const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
+const { RETURN_FIRE } = COMBAT_CONFIG;
 
 /**
  * @param {Object} props
@@ -67,8 +73,7 @@ export function PirateEncounterPanel({
   useGameEvents(TAKEN_COSTS_EVENTS);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
-  const demandPercent =
-    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const demandPercent = cargoDemandPercent(encounter);
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
   const counterTakesCargo = hasTradeCargoFor(
     cargo,
@@ -87,14 +92,10 @@ export function PirateEncounterPanel({
   // Hull upgrades and quirks change the damage each outcome deals; each
   // line shows what it would take from what the ship has left
   const hullDamage = game.getCombatHullDamage();
-  const fightLoss = game.previewTakenCosts({
-    hull: hullDamage.returnFire.failure,
-    credits: RETURN_FIRE.FAILURE_CREDITS_LOSS,
-  });
-  const fleeWin = game.previewTakenCosts({
-    fuel: EVASIVE.SUCCESS_FUEL_COST,
-    engine: EVASIVE.SUCCESS_ENGINE_COST,
-  });
+  const fightLoss = game.previewTakenCosts(
+    boardedCosts(hullDamage.returnFire.failure)
+  );
+  const fleeWin = game.previewTakenCosts(evasiveEscapeCosts());
 
   const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
   const threatColor = getThreatLevelColor(threatLevel);

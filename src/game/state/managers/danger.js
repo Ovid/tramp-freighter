@@ -14,6 +14,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {
   escalateEncounter,
+  PIRATE_CHOICE_ALIASES,
   pirateCargoValue,
 } from '@game/utils/pirate-rules.js';
 import { refusal } from '@game/utils/refusal.js';
@@ -516,11 +517,15 @@ export class DangerManager extends BaseManager {
       if (choice === 'surrender') {
         return this._finish(
           data,
-          caps.resolveNegotiation(pirate, 'accept_demand')
+          caps.resolveNegotiation(pirate, PIRATE_CHOICE_ALIASES.surrender)
         );
       }
       // The one choice left is flee
-      const outcome = caps.resolveCombatChoice(pirate, 'evasive', phase);
+      const outcome = caps.resolveCombatChoice(
+        pirate,
+        PIRATE_CHOICE_ALIASES.flee,
+        phase
+      );
       if ('refused' in outcome) return outcome;
       if (outcome.success) return this._finish(data, outcome);
       const applied = caps.applyEncounterOutcome(outcome);
@@ -537,7 +542,7 @@ export class DangerManager extends BaseManager {
     if (choice === 'flee') {
       return this._finish(
         data,
-        caps.resolveCombatChoice(pirate, 'evasive', phase)
+        caps.resolveCombatChoice(pirate, PIRATE_CHOICE_ALIASES.flee, phase)
       );
     }
     if (phase === 'combat') {

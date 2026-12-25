@@ -120,6 +120,39 @@ function normalizeCargoStack(cargoStack, currentSystemId) {
 }
 
 /**
+ * Resets credits and lifetime stats saved as null to 0, in place, and returns
+ * which it reset. The balance NaN credits persist as null for is
+ * unrecoverable, but resetting it beats rejecting the whole save. Run it
+ * before checkSave, which refuses a null in either.
+ *
+ * @param {import('@game/state/game-state').VersionedSave} state - Migrated
+ * @returns {Set<import('@game/state/game-state').LoadRepair>}
+ */
+export function resetNullNumbers(state) {
+  /** @type {Set<import('@game/state/game-state').LoadRepair>} */
+  const repairs = new Set();
+  if (state.player && state.player.credits === null) {
+    console.warn('Save had corrupted credits (NaN), resetting to 0');
+    state.player.credits = 0;
+    repairs.add('credits');
+  }
+
+  // The sale that made credits NaN did the same to the lifetime counters; any
+  // key is checked, as it reached whatever was saved
+  const stats = /** @type {Record<string, unknown>|undefined} */ (state.stats);
+  if (stats && typeof stats === 'object') {
+    for (const key of Object.keys(stats)) {
+      if (stats[key] === null) {
+        console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
+        stats[key] = 0;
+        repairs.add('stats');
+      }
+    }
+  }
+  return repairs;
+}
+
+/**
  * Returns `state`, repaired in place and with its missing fields filled.
  * Throws when prices must be calculated and the current system is not in
  * `systemData`.

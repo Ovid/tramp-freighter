@@ -9,6 +9,7 @@ import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { missionTextFields } from '@game/mission-text.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -327,10 +328,11 @@ export class MissionManager extends BaseManager {
     // Older saves hold cargo runs with no tagged cargo; another job's tagged
     // cargo can't fill one.
     if (mission.requirements.cargo) {
-      const totalCargo = this.capabilities
-        .getShipCargo()
-        .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
-        .reduce((sum, c) => sum + c.qty, 0);
+      const totalCargo = totalUnits(
+        this.capabilities
+          .getShipCargo()
+          .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
+      );
       if (totalCargo < (mission.requirements.quantity ?? 0)) {
         return refusal('game.mission.notEnoughCargo', {
           // An id: the message names the good in the sentence's own case
@@ -843,12 +845,12 @@ export class MissionManager extends BaseManager {
    * @param {Mission} mission
    */
   hasMissionCargo(mission) {
-    const aboard = [
-      ...this.capabilities.getShipCargo(),
-      ...this.capabilities.getShipHiddenCargo(),
-    ]
-      .filter((c) => c.missionId === mission.id)
-      .reduce((total, c) => total + c.qty, 0);
+    const aboard = totalUnits(
+      [
+        ...this.capabilities.getShipCargo(),
+        ...this.capabilities.getShipHiddenCargo(),
+      ].filter((c) => c.missionId === mission.id)
+    );
     return aboard >= (mission.missionCargo?.quantity ?? 0) && aboard > 0;
   }
 
