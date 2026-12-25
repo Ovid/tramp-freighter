@@ -1,8 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import {
-  ALL_NPCS,
-  validateNPCDefinition,
-} from '../../src/game/data/npc-data.js';
+import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import {
   ALL_DIALOGUE_TREES,
   validateDialogueTree,
@@ -99,8 +96,6 @@ describe('NPC System Extensibility', () => {
 
   describe('NPC Definition Creation', () => {
     it('should create new NPC definition with all required fields', () => {
-      expect(() => validateNPCDefinition(TEST_NPC)).not.toThrow();
-
       expect(TEST_NPC.id).toBe('test_trader_alpha_centauri');
       expect(TEST_NPC.name).toBe('Test Trader');
       expect(TEST_NPC.role).toBe('Merchant');
@@ -123,12 +118,6 @@ describe('NPC System Extensibility', () => {
 
       const npcsAtAlphaCentauri = getNPCsAtSystem(ALPHA_CENTAURI_SYSTEM_ID);
       expect(npcsAtAlphaCentauri).toContain(TEST_NPC);
-    });
-
-    it('should validate all NPCs including new NPC without errors', () => {
-      ALL_NPCS.push(TEST_NPC);
-
-      expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
     });
   });
 
@@ -277,7 +266,6 @@ describe('NPC System Extensibility', () => {
       try {
         game.initNewGame();
 
-        expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
         expect(() => validateAllDialogueTrees()).not.toThrow();
 
         const npcsAtAlphaCentauri = getNPCsAtSystem(ALPHA_CENTAURI_SYSTEM_ID);

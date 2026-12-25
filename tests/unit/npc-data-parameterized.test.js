@@ -13,7 +13,6 @@ import {
   ZARA_OSMAN,
   STATION_MASTER_KOWALSKI,
   LUCKY_LIU,
-  validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
 import { NPC_INITIAL_REPUTATION } from '../../src/game/constants/npcs.js';
 
@@ -281,10 +280,6 @@ describe('NPC Data Validation (Parameterized)', () => {
 
       it('should have correct discount service', () => {
         expect(npc.discountService).toBe(expectedDiscountService);
-      });
-
-      it('should pass NPC validation', () => {
-        expect(() => validateNPCDefinition(npc)).not.toThrow();
       });
     }
   );

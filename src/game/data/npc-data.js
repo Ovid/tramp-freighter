@@ -8,47 +8,8 @@ import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import {
   NPC_INITIAL_REPUTATION,
   NPC_PERSONALITY_VALUES,
-  NPC_VALIDATION,
   REPUTATION_BOUNDS,
 } from '@game/constants/npcs.js';
-
-/**
- * @param {import('@game/state/game-state').NPCDefinition} npc
- * @throws {Error} If a required field is missing, or `discountService` is
- *   neither a string nor null
- * @internal
- */
-export function validateNPCDefinition(npc) {
-  for (const field of NPC_VALIDATION.REQUIRED_FIELDS) {
-    if (!(field in npc)) {
-      throw new Error(
-        `Invalid NPC definition: missing required field '${field}'`
-      );
-    }
-  }
-
-  for (const trait of NPC_VALIDATION.REQUIRED_PERSONALITY_TRAITS) {
-    if (!(trait in npc.personality)) {
-      throw new Error(
-        `Invalid NPC definition: missing personality trait '${trait}'`
-      );
-    }
-  }
-
-  for (const prop of NPC_VALIDATION.REQUIRED_SPEECH_PROPERTIES) {
-    if (!(prop in npc.speechStyle)) {
-      throw new Error(
-        `Invalid NPC definition: missing speechStyle property '${prop}'`
-      );
-    }
-  }
-
-  if (npc.discountService !== null && typeof npc.discountService !== 'string') {
-    throw new Error(
-      `Invalid NPC definition: discountService must be string or null`
-    );
-  }
-}
 
 /**
  * Dock worker: burned by trust once, so hard to win over, but deeply loyal once

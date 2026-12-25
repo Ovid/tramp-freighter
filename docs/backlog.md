@@ -331,15 +331,6 @@ then sets `lastInterestDay = daysElapsed`, so a time skip longer than
 
 Found during agentic-architecture review on 2026-12-06.
 
-## NPC definition validator runs only in tests
-
-`validateNPCDefinition` in `src/game/data/npc-data.js` has no caller in `src/`.
-Five test files check every NPC against it, so it works as the data contract
-for NPC definitions, but it lives in game code. Possible fix: leave it, or move
-it into a test helper if nothing in the game will ever validate NPC data.
-
-Found during the F-11 architecture fix (2026-12-06 report).
-
 ## A quest upgrade reward the player already owns is silently lost
 
 `QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
@@ -380,7 +371,6 @@ notice for cargo-loss failures, or keep both if the reminder is wanted.
 
 Found while validating the cargo-loss notice fix on `ovid/backlog`,
 2026-12-14.
-
 
 ## Renaming or removing a faction or NPC stops old saves loading
 
@@ -497,7 +487,6 @@ reverse (ADR 0004's consequence). A lint rule or a short list in ADR 0004 of
 which modules may call `console.warn` directly would close it.
 
 Found during the 2026-12-18 fix-architecture session (F-20).
-
 
 ## Narrative choices preview their full cost, not what they would take
 

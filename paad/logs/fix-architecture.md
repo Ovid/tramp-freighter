@@ -513,3 +513,17 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Claims that failed:** "three places" was low: the dev panel, the outcome panel, the achievements list, the jump check, and three faction-reputation formulas had the same literal.
 - **Surprises during the fix:** the frozen constants fixture gained the new bounds.
 - **Outcome:** fixed, PENDING-F-21.
+
+### F-22 — A misspelled faction in authored dialogue hides a choice without any error
+
+- **Options:** type the names and throw (chosen); check faction names when the dialogue trees load (passed over: conditions are functions, so a loader can't see the names).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the test that required the warning and `false` now requires the throw, because that behaviour was the flaw.
+- **Outcome:** fixed, PENDING-F-22.
+
+### F-23 — `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
+
+- **Options:** delete it (chosen); move it into a test helper, as the backlog suggested (passed over: tsc checks the same fields, and more).
+- **Claims that failed:** the claim that its doc says it prevents runtime errors was out of date; that text had already gone.
+- **Surprises during the fix:** ten test cases that only called the validator went with it, and so did the backlog entry about it.
+- **Outcome:** fixed, PENDING-F-23.

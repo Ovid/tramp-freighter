@@ -334,6 +334,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `hasFactionRep` accepts any string. An unknown faction logs a warning and returns false, so the choice silently disappears. Dialogue tree structure is checked at load, but faction names are not.
 - **Evidence:** `src/game/data/dialogue/faction-karma-conditions.js:31-35` (`hasFactionRep(faction: string)`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A misspelled faction now fails twice: tsc rejects it, because `hasFactionRep`, `hasMixedReputation`, and `getFactionAttitudeModifier` take a `Faction`, and `hasFactionRep` throws instead of returning false. The dialogue engine already catches a throwing condition and tells the player something went wrong, so the choice is not lost in silence.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ### [F-23] `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
 - **Category:** 31 Dead code / unused dependencies
@@ -341,6 +345,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** Its doc says it prevents runtime errors during game initialization, yet nothing in `src` calls it, not even its own file. Only tests run it. The previous review's F-22 fix says the remaining `@internal` exports are used in their own files; this one is not, and nothing checks that claim.
 - **Evidence:** `src/game/data/npc-data.js:24-35`; called from `tests/unit/npc-extensibility.test.js`, `npc-data-definitions.test.js`, `npc-data-parameterized`, `yumi-npc`, `all-npc-data-validation`
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** `validateNPCDefinition`, its `NPC_VALIDATION` constant, and the tests of both are deleted. Every NPC is typed as `NPCDefinition`, so tsc already rejects a missing field; deleting one NPC's `initialRep` gave TS2741.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ## Coverage Checklist
 

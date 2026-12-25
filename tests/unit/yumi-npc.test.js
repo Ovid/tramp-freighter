@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   YUMI_TANAKA_POSTCREDITS,
   ALL_NPCS,
-  validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
 import { npcRole } from '../../src/game/utils/npc-text.js';
@@ -15,10 +14,6 @@ import { t as translate } from '@i18n/index.js';
 const textOf = (x) => (x.textKey ? translate(x.textKey) : x.text);
 
 describe('Yumi Tanaka NPC definition', () => {
-  it('passes NPC validation', () => {
-    expect(() => validateNPCDefinition(YUMI_TANAKA_POSTCREDITS)).not.toThrow();
-  });
-
   it('is located at Delta Pavonis', () => {
     expect(YUMI_TANAKA_POSTCREDITS.system).toBe(
       ENDGAME_CONFIG.DELTA_PAVONIS_ID

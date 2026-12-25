@@ -20,7 +20,6 @@ import {
   YUKI_TANAKA,
   YUMI_TANAKA_POSTCREDITS,
   ALL_NPCS,
-  validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
 import {
   REPUTATION_TIERS,
@@ -154,78 +153,6 @@ describe('NPC Data Definitions', () => {
       expect(ALL_NPCS).toContain(YUKI_TANAKA);
       expect(ALL_NPCS).toContain(YUMI_TANAKA_POSTCREDITS);
     });
-
-    it('should validate all NPCs without throwing errors', () => {
-      expect(() => validateNPCDefinition(WEI_CHEN)).not.toThrow();
-      expect(() => validateNPCDefinition(MARCUS_COLE)).not.toThrow();
-      expect(() => validateNPCDefinition(FATHER_OKONKWO)).not.toThrow();
-    });
-
-    it('should validate every NPC definition', () => {
-      expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
-    });
-
-    it('should throw error for NPC missing required fields', () => {
-      const invalidNPC = {
-        id: 'test_npc',
-        name: 'Test NPC',
-      };
-
-      expect(() => validateNPCDefinition(invalidNPC)).toThrow(
-        'Invalid NPC definition: missing required field'
-      );
-    });
-
-    it('should throw error for NPC missing personality traits', () => {
-      const invalidNPC = {
-        id: 'test_npc',
-        name: 'Test NPC',
-        role: 'Test Role',
-        system: 0,
-        station: 'Test Station',
-        personality: {
-          trust: 0.5,
-        },
-        speechStyle: {
-          greeting: 'casual',
-          vocabulary: 'simple',
-          quirk: 'test quirk',
-        },
-        initialRep: 0,
-        tips: [],
-        discountService: null,
-      };
-
-      expect(() => validateNPCDefinition(invalidNPC)).toThrow(
-        'Invalid NPC definition: missing personality trait'
-      );
-    });
-
-    it('should throw error for NPC missing speech style properties', () => {
-      const invalidNPC = {
-        id: 'test_npc',
-        name: 'Test NPC',
-        role: 'Test Role',
-        system: 0,
-        station: 'Test Station',
-        personality: {
-          trust: 0.5,
-          greed: 0.3,
-          loyalty: 0.7,
-          morality: 0.6,
-        },
-        speechStyle: {
-          greeting: 'casual',
-        },
-        initialRep: 0,
-        tips: [],
-        discountService: null,
-      };
-
-      expect(() => validateNPCDefinition(invalidNPC)).toThrow(
-        'Invalid NPC definition: missing speechStyle property'
-      );
-    });
   });
 
   describe('Reputation Tiers Configuration', () => {
@@ -344,14 +271,6 @@ describe('NPC Data Definitions', () => {
       const ids = ALL_NPCS.map((npc) => npc.id);
       const uniqueIds = new Set(ids);
       expect(uniqueIds.size).toBe(ids.length);
-    });
-
-    it('should pass validation for all NPCs', () => {
-      fc.assert(
-        fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
-          expect(() => validateNPCDefinition(npc)).not.toThrow();
-        })
-      );
     });
   });
 
