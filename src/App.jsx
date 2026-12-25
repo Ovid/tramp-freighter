@@ -213,7 +213,7 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          // Not the first button: it is a choice, and an Enter still held from
+          // Not the first button: it is a choice, and a second Enter meant for
           // the jump would make it before the player has read anything
           const title = /** @type {HTMLElement | null} */ (
             document.querySelector('[aria-modal="true"] h2')

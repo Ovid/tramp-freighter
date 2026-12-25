@@ -67,8 +67,8 @@ export function MissionCompleteNotifier() {
 
   const current = completable[currentIndex];
   const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
-  // Runs after the Modal's focus trap has focused Collect, where a held Enter
-  // would pay the next job unread
+  // Runs after the Modal's focus trap has focused Collect, where a quick
+  // second Enter would pay the next job unread
   const currentId = current?.id;
   useEffect(() => {
     if (currentId !== undefined) titleRef.current?.focus();
