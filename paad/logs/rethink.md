@@ -1529,3 +1529,16 @@ Guidance for future sessions:
 - Before you draw folders as regions, measure how many links stay inside them.
 - Don't call the starmap's scene, star, or lane builders from a second scene. They share module-level state with the live map, which stays mounted.
 - The Vite dev server answers a missing `.map` file with index.html and status 200, so checking `response.ok` isn't enough.
+
+## 2026-12-25: Guarding buttons against double-clicks
+
+Options: a guard on each button, all sharing `first-click.js` (chosen); one rule for the whole app that drops a later click landing on a different button; or wrap more screens in `DoubleClickGuard`.
+
+Verdict: premise false. "The buttons that matter are now guarded" was never checked, and a scan of the real app found more, including one that charges for a repair and one that skips the tutorial. Nothing in lint or the tests catches an unguarded button. Lucky: `first-click.js` and `DoubleClickGuard` do differ, and tests pin the differences, but nobody had compared them.
+
+Guidance for future sessions:
+- When a bug belongs to a kind of button, list every button and test each one before saying it is fixed. Three commits in a row fixed only the buttons someone had thought of.
+- If a fix must be repeated at each call site, ask what catches the next site that forgets it. If nothing does, prefer a default with exceptions.
+- Double-click every button in the real app at 360x640 as well as at desktop size. Most overlaps appear only on small screens.
+- Check that a scan reached the buttons it counts. The first one here counted buttons hidden behind the open panel as tested.
+- Guards on clicks don't cover a held Enter. Test it separately.
