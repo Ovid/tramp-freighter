@@ -7,8 +7,10 @@ import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDial
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
+import { Epilogue } from '../../src/features/endgame/Epilogue.jsx';
 import { PavonisRun } from '../../src/features/endgame/PavonisRun.jsx';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog.jsx';
+import { Tutorial } from '../../src/features/tutorial/Tutorial.jsx';
 import { UpgradesPanel } from '../../src/features/upgrades/UpgradesPanel.jsx';
 import { clickAt, createWrapper, doubleTap } from '../react-test-utils.jsx';
 import { createRealGame, showNarrative } from '../test-utils.js';
@@ -167,4 +169,45 @@ it('does not start the Pavonis run for a tap that opened it', () => {
   clickAt(confirm, { after: 100 });
 
   expect(confirm).toBeInTheDocument();
+});
+
+it('turns one page of the tutorial', () => {
+  show(
+    <Tutorial
+      atStation={false}
+      viewingSystemId={null}
+      stationPanelOpen={false}
+    />
+  );
+  const pageOf = () =>
+    Number(screen.getAllByText(/\d+ of \d+/)[0].textContent.match(/\d+/)[0]);
+  const next = () => screen.getByRole('button', { name: 'Next step' });
+
+  doubleTap(next);
+  expect(pageOf()).toBe(2);
+
+  clickAt(next());
+  expect(pageOf()).toBe(3);
+});
+
+it('turns one page of the Pavonis run', () => {
+  show(<PavonisRun onComplete={() => {}} onCancel={() => {}} />);
+  const page = () => document.querySelector('.jump-text')?.textContent;
+  clickAt(screen.getAllByRole('button')[0]);
+  const first = page();
+
+  clickAt(screen.getByRole('button'));
+  const second = page();
+  expect(second).not.toBe(first);
+
+  clickAt(screen.getByRole('button'), { after: 100 });
+  expect(page()).toBe(second);
+});
+
+it('stays on the stats page for a double-tap on the epilogue', () => {
+  show(<Epilogue onCreditsComplete={() => {}} />);
+
+  doubleTap(() => screen.getByRole('button'));
+
+  expect(screen.getByRole('button', { name: /credits/i })).toBeEnabled();
 });

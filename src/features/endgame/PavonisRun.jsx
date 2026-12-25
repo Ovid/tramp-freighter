@@ -105,7 +105,7 @@ export function PavonisRun({ onComplete, onCancel }) {
           className={beat.className ?? styles.endgameScene}
         />
         <p className={styles.jumpText}>{t(beat.text)}</p>
-        <Button onClick={handleContinue}>
+        <Button onClick={firstClickOnly(handleContinue)}>
           {textIndex < JUMP_SEQUENCE.length - 1
             ? t('endgame.pavonisRun.continue')
             : t('endgame.pavonisRun.arrive')}
