@@ -470,18 +470,25 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** rename Outcome's capability (chosen); give Navigation the wrapped version (passed over: a jump also holds the checks across its location and condition writes).
 - **Claims that failed:** none.
 - **Surprises during the fix:** one test built the capability object by hand and needed the new name.
-- **Outcome:** fixed, PENDING-F-11.
+- **Outcome:** fixed, 6411659a.
 
 ### F-12 — Several capabilities read another manager's slice by raw state path
 
 - **Options:** route each read through its owner, adding a getter where one was missing (chosen).
 - **Claims that failed:** "although the owning manager has a getter" was false for `player.factions` and `npcs`, which had none; `getFactions`, `getNpcs`, and `getMarketConditions` are new. The report also missed two reads of `world.marketConditions`.
 - **Surprises during the fix:** tsc could no longer infer `tradingManager` and `eventsManager`, which now refer to each other, so both have a type annotation like several of their neighbours.
-- **Outcome:** fixed, PENDING-F-12.
+- **Outcome:** fixed, 6411659a.
 
 ### F-15 — A comment says manager start order matters, but it no longer does
 
 - **Options:** none needed.
 - **Claims that failed:** the flaw itself: the cited comment is not in the code.
 - **Surprises during the fix:** none.
-- **Outcome:** fixed (pre-existing): The comment was removed in 2b261146, before this session. The three `start()` calls carry no comment about order now.
+- **Outcome:** fixed (pre-existing): The comment was reworded in 2b261146 and removed in 375587ae, before this session. The three `start()` calls carry no comment about order now.
+
+### F-2 — Double-clicking a cargo row's "Sell all" can sell the next row too
+
+- **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
+- **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
+- **Surprises during the fix:** `FenceButton` also draws "Fence 10", which must take repeated clicks, so the guard is on its caller.
+- **Outcome:** fixed, PENDING-F-2.

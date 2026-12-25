@@ -28,6 +28,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -394,7 +395,9 @@ export function TradePanel({ onClose }) {
                               disabled={
                                 !game.validateSell(index, stack.qty).valid
                               }
-                              onClick={() => handleSellStack(index, stack.qty)}
+                              onClick={firstClickOnly(() =>
+                                handleSellStack(index, stack.qty)
+                              )}
                             >
                               {t('trade.panel.sellAll', { count: stack.qty })}
                             </button>
@@ -419,6 +422,8 @@ export function TradePanel({ onClose }) {
                               },
                             ].map(({ label, quantity }) => {
                               const quote = game.getFenceQuote(index, quantity);
+                              const fence = () =>
+                                handleFenceStack(index, quantity);
                               return (
                                 quote && (
                                   <FenceButton
@@ -426,8 +431,10 @@ export function TradePanel({ onClose }) {
                                     label={label}
                                     total={quantity * quote.pricePerUnit}
                                     authorityCost={quote.authorityCost}
-                                    onFence={() =>
-                                      handleFenceStack(index, quantity)
+                                    onFence={
+                                      quantity === stack.qty
+                                        ? firstClickOnly(fence)
+                                        : fence
                                     }
                                   />
                                 )
@@ -446,7 +453,7 @@ export function TradePanel({ onClose }) {
                               Math.min(stack.qty, hiddenCargoRemaining)
                             ).valid
                           }
-                          onClick={() =>
+                          onClick={firstClickOnly(() =>
                             // Move what fits rather than failing outright
                             reportTrade(
                               game.moveToHiddenCargo(
@@ -454,7 +461,7 @@ export function TradePanel({ onClose }) {
                                 Math.min(stack.qty, hiddenCargoRemaining)
                               )
                             )
-                          }
+                          )}
                         >
                           {t('trade.panel.moveToHidden')}
                         </button>
@@ -527,14 +534,14 @@ export function TradePanel({ onClose }) {
                               Math.min(stack.qty, cargoRemaining)
                             ).valid
                           }
-                          onClick={() =>
+                          onClick={firstClickOnly(() =>
                             reportTrade(
                               game.moveToRegularCargo(
                                 index,
                                 Math.min(stack.qty, cargoRemaining)
                               )
                             )
-                          }
+                          )}
                         >
                           {t('trade.panel.moveToRegular')}
                         </button>
@@ -629,7 +636,7 @@ function authorityLoss(authorityCost) {
  * @param {string} props.label
  * @param {number} props.total - Credits the fence pays in all
  * @param {number} props.authorityCost - Authority standing lost
- * @param {() => void} props.onFence
+ * @param {import('react').MouseEventHandler} props.onFence
  */
 function FenceButton({ label, total, authorityCost, onFence }) {
   const t = useT();

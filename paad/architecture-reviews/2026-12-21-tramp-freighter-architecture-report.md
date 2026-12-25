@@ -156,6 +156,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** Rows are keyed by index, and nothing guards the button against a second click. When the first click empties stack 0, React re-renders before the second click is dispatched. The button under the cursor then holds the next stack's index and quantity. With two sellable stacks, a double-click on row 0 sells both. Addressing stacks by id would not change this, since the new button would carry the new id. The cause is the missing click guard combined with the rows shifting. InfoBrokerPanel has such a guard; TradePanel does not.
 - **Evidence:** `src/features/trade/TradePanel.jsx:385` (`key={index}`), `:408-411`, excerpt: "onClick={() => handleSellStack(index, stack.qty)}"; `TradePanel.jsx:144-162` (`handleSellStack`, no guard); `src/game/state/managers/ship.js:536-548` (`_transfer`: `from.splice(index, 1)`); compare `src/features/info-broker/InfoBrokerPanel.jsx:76-81` (`buyingRumorRef`)
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `firstClickOnly` (`src/components/first-click.js`) ignores the later clicks of a double-click by reading `event.detail`. Wider than reported: Fence All, Move to Hidden, Move to Regular, and a job's Accept also remove their row, and are guarded too. Buttons that act on part of a stack (Sell 1, Fence 10) stay unguarded, because clicking them quickly is normal use, so a fast click on the last unit of a stack can still sell one of the next.
+- **Status date:** 2026-12-25 17:04 UTC
+- **Status commit:** PENDING
 
 ### [F-3] "Not docked" and refused outcomes come back in several shapes
 - **Category:** 24 Inconsistent API contracts (also 34)
@@ -228,7 +232,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** Outcome's capability is now `advanceTime`, the name Repair already used for the version that holds the time checks. `updateTime` means only the plain setter, which navigation gets and wraps in `withTimeChecksHeld` itself. Each typedef says which one it is.
 - **Status date:** 2026-12-25 16:58 UTC
-- **Status commit:** PENDING
+- **Status commit:** 6411659a
 
 ### [F-12] Several capabilities read another manager's slice by raw state path
 - **Category:** 6 Leaky abstractions
@@ -244,7 +248,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Status:** Fixed
 - **Status reason:** Every read the report lists now goes through the owning manager: `EventsManager.getActiveEvents`, `TradingManager.getPriceKnowledge` and `getMarketConditions`, `DangerManager.getFactions`, `NPCManager.getNpcs`, and `DebtManager.getDebt`.
 - **Status date:** 2026-12-25 16:58 UTC
-- **Status commit:** PENDING
+- **Status commit:** 6411659a
 
 ### [F-13] A type-only cycle between DialogueManager and GameCoordinator, which the cycle test cannot see
 - **Category:** 5 Circular dependencies
@@ -267,7 +271,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/game/state/game-coordinator.js:652-653`, excerpt: "Quest docking work subscribes first"; `src/game/state/managers/quest-manager.js:125-131`; `src/game/state/managers/encounter-trigger.js:90-97`
 - **Found by:** Coupling & Dependencies
 - **Status:** Fixed (pre-existing)
-- **Status reason:** The comment was removed in 2b261146, before this session. The three `start()` calls carry no comment about order now.
+- **Status reason:** The comment was reworded in 2b261146 and removed in 375587ae, before this session. The three `start()` calls carry no comment about order now.
 - **Status date:** 2026-12-25 16:58 UTC
 
 ### [F-16] `game-state.d.ts` is imported widely and changes often

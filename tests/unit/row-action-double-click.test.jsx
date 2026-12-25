@@ -1,0 +1,109 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
+import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
+
+const LUYTENS_STAR = 34;
+const stack = (good) => ({
+  good,
+  qty: 3,
+  buyPrice: 10,
+  buySystem: LUYTENS_STAR,
+  buyDate: 0,
+});
+
+// The browser sends both clicks to whatever button is under the pointer, which
+// after the first is the next row's
+function doubleClickFirst(name) {
+  fireEvent.click(screen.getAllByRole('button', { name })[0], { detail: 1 });
+  fireEvent.click(screen.getAllByRole('button', { name })[0], { detail: 2 });
+}
+
+describe('double-clicking a button that removes its row leaves the next row', () => {
+  let game;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame({ seed: 'double-click' });
+    game.state.player.debt = 0;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
+  });
+
+  const renderTrade = () =>
+    render(<TradePanel onClose={() => {}} />, { wrapper: createWrapper(game) });
+
+  it('Sell All', () => {
+    game.updateCargo([stack('grain'), stack('ore')]);
+    renderTrade();
+
+    doubleClickFirst(/^Sell All/);
+
+    expect(game.getShip().cargo.map((s) => s.good)).toEqual(['ore']);
+  });
+
+  it('Fence All', () => {
+    game.state.player.factions.outlaws = 50;
+    game.updateCargo([
+      stack('electronics'),
+      { ...stack('electronics'), qty: 4 },
+    ]);
+    renderTrade();
+
+    doubleClickFirst(/^Fence All/);
+
+    expect(game.getShip().cargo.map((s) => s.qty)).toEqual([4]);
+  });
+
+  it('moving a stack to the hidden hold and back', () => {
+    game.addUpgrade('smuggler_panels');
+    game.updateCargo([stack('grain'), stack('ore')]);
+    renderTrade();
+
+    doubleClickFirst(/hidden/i);
+    expect(game.getShip().cargo.map((s) => s.good)).toEqual(['ore']);
+
+    cleanup();
+    game.updateHiddenCargo([stack('grain'), stack('tritium')]);
+    renderTrade();
+    doubleClickFirst(/regular/i);
+    expect(game.getHiddenCargo().map((s) => s.good)).toEqual(['tritium']);
+  });
+
+  it('accepting a job', () => {
+    game.refreshMissionBoard();
+    // Only jobs the game would accept, so the second click could take one
+    const { missions } = game.state;
+    missions.board = missions.board.filter(
+      ({ id }) => game.validateAcceptMission(id).valid
+    );
+    expect(missions.board.length).toBeGreaterThan(1);
+    render(<MissionBoardPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    const before = game.getActiveMissions().length;
+
+    doubleClickFirst(/accept/i);
+
+    expect(game.getActiveMissions().length).toBe(before + 1);
+  });
+
+  it('separate clicks each act', () => {
+    game.updateCargo([stack('grain'), stack('ore')]);
+    renderTrade();
+
+    for (const _ of [1, 2]) {
+      fireEvent.click(screen.getAllByRole('button', { name: /^Sell All/ })[0], {
+        detail: 1,
+      });
+    }
+
+    expect(game.getShip().cargo).toEqual([]);
+  });
+});

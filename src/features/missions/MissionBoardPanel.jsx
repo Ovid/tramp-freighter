@@ -20,6 +20,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -259,7 +260,7 @@ export function MissionBoardPanel({ onClose }) {
               </div>
               <button
                 className={styles.acceptBtn}
-                onClick={() => handleAccept(mission)}
+                onClick={firstClickOnly(() => handleAccept(mission))}
                 disabled={!check.valid}
                 title={check.reason || ''}
               >
