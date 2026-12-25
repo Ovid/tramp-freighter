@@ -438,15 +438,11 @@ state's trigger may already have started an event and marked the save dirty.
 
 Found during the 2026-12-18 architecture review.
 
-## A throw partway through a jump leaves it half applied
+## A save requested before a game exists is dropped silently
 
-`SystemPanel.jsx` (~188-191) catches a jump failure with a generic toast;
-its comment admits "Location may already have changed: state updates before
-the animation". Fuel, time and location may be applied with no arrival.
-
-`SaveLoadManager._forceSave` (~121-124) also returns false without a log when
-there is no game state, so a dirty flag set before a game exists is dropped
-silently (probably harmless).
+`SaveLoadManager._forceSave` returns false without a log when there is no game
+state, so a dirty flag set before a game exists is dropped silently (probably
+harmless).
 
 Found during the 2026-12-18 architecture review.
 
@@ -899,7 +895,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## DebtManager builds Cole's favor missions itself
-
-Left over from architecture flaw F-8 (2026-12-25). `generateFavorMission` is in `src/game/state/managers/debt.js`, apart from the board's mission generator. It fills in one of Cole's fixed templates and shares no code with the generator, so moving it would only change which file holds it. Harmless.

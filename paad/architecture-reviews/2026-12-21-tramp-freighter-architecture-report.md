@@ -228,10 +228,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** DEVELOPMENT.md describes NPCManager as "NPC presence and relationships". It also holds a lending ledger, a cargo warehouse and a gift for one NPC. DebtManager builds mission objects by hand, separately from `mission-generator.js`, and owns the docking fee.
 - **Evidence:** `src/game/state/managers/npc.js:608` (`giveOkonkwoGift`), `:775-927` (loans), `:998-1114` (cargo storage); `src/game/state/managers/debt.js:721-762` (`generateFavorMission`) vs `src/game/mission-generator.js:303-320`; `debt.js:792-804` (`chargeStationFee`)
 - **Found by:** Structure & Boundaries
-- **Status:** Partially fixed
-- **Status reason:** Loans, stored cargo, and Father Okonkwo's gift moved from NPCManager to a new `NPCFavorsManager` in `npc-favors.js`. It owns four fields of each NPC record (`loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo`) and changes the rest through NPCManager; DEVELOPMENT.md's tables say so. DebtManager is unchanged. `chargeStationFee` belongs there, because what the player can't pay is added to the debt. `generateFavorMission` still builds its mission apart from `mission-generator.js`.
-- **Status date:** 2026-12-25 17:31 UTC
-- **Status commit:** ebf69516
+- **Status:** Fixed
+- **Status reason:** Loans, stored cargo, and Father Okonkwo's gift moved from NPCManager to a new `NPCFavorsManager` in `npc-favors.js` (ebf69516). It owns four fields of each NPC record (`loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo`) and changes the rest through NPCManager; DEVELOPMENT.md's tables say so. `generateFavorMission` in `mission-generator.js` now builds Cole's favor jobs; DebtManager decides when he asks and which systems are in reach. `chargeStationFee` stays in DebtManager, because what the player can't pay is added to the debt.
+- **Status date:** 2026-12-25 18:03 UTC
+- **Status commit:** 756936d2
 
 ### [F-9] `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
 - **Category:** 29 "Utility" dumping ground
@@ -250,9 +250,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** `locale` and `sharedParams` are module-level `let`s. Every refusal built in game code reads them at call time. `withParams` limits the effect with try/finally and refuses Promises.
 - **Evidence:** `src/i18n/index.js:48` (`let locale`), `:59` (`let sharedParams = NO_PARAMS`); `src/game/utils/refusal.js:24-26`
 - **Found by:** Structure & Boundaries
-- **Status:** Skipped
-- **Status reason:** Not changed. One active language per page is how the i18n design works (ADR 0019), and `withParams` already restores the shared parameters in a `finally`. Passing a locale through every refusal would touch every manager for a second simultaneous locale that nothing needs. This is my call, not the developer's decision.
-- **Status date:** 2026-12-25 17:31 UTC
+- **Status:** Won't fix
+- **Status reason:** The code follows the i18n design (`docs/plans/2026-12-15-i18n-design.md`), which has one active language, set with `setLocale`. `withParams` already restores the shared parameters in a `finally`. Passing a language through every refusal would change every manager to support a second language at once, which nothing needs. The agent made this call; the developer did not.
+- **Status date:** 2026-12-25 18:03 UTC
 
 ### [F-11] Two capabilities called `updateTime` behave differently
 - **Category:** 27 Temporal coupling (also 6)
@@ -319,9 +319,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** 107 `src` files reference it, and it has had 67 commits since 2026-12-01. It holds only types, so the cost is type-check time and review noise, not behaviour. The previous review chose not to split it (F-24); it is listed here only to keep the record continuous.
 - **Evidence:** `src/game/state/game-state.d.ts`; `git log --since=2026-12-01 -- src/game/state/game-state.d.ts` (67 commits)
 - **Found by:** Coupling & Dependencies
-- **Status:** Skipped
-- **Status reason:** Not changed. The file holds only types, and the previous review already chose not to split it (its F-24). Nothing found this session changes that.
-- **Status date:** 2026-12-25 17:31 UTC
+- **Status:** Won't fix
+- **Status reason:** The file was not split. The developer was offered this split in the F-24 session of the previous report, where it was rejected because the file holds only types and splitting it would change about 106 importers for readability alone (`paad/logs/fix-architecture.md`).
+- **Status date:** 2026-12-25 18:03 UTC
 
 ### [F-17] Six events with payloads are missing from the typed payload map
 - **Category:** 24 Inconsistent API contracts
@@ -351,9 +351,10 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Explanation:** A jump spends fuel, then advances time, which runs the daily jobs, then changes location. If a daily job throws, the fuel is spent and the day has passed, but the ship has not moved, and the save already scheduled writes that state. Actions avoid this by checking before they write (S-11), not by rolling back.
 - **Evidence:** `src/game/state/managers/navigation.js:176-197` (`updateFuel` → `updateTime` → `updateLocation` inside `withTimeChecksHeld`); `src/game/state/managers/time.js:53-80`; `src/game/state/managers/save-load.js:127-146`
 - **Found by:** Integration & Data
-- **Status:** Skipped
-- **Status reason:** Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision.
-- **Status date:** 2026-12-25 17:31 UTC
+- **Status:** Fixed
+- **Status reason:** A jump, an emergency patch, an encounter choice, or a story choice that throws now puts the game back as it was and tells the UI, so the scheduled save can't keep a half-done action. These are the actions that advance time. An encounter still closes, as it did before, with its costs undone. An error in the jump animation undoes nothing, because the jump is complete by then.
+- **Status date:** 2026-12-25 18:03 UTC
+- **Status commit:** 952e31c8, 93b4bc78
 
 ### [F-20] The outcome display keeps its own copy of the pirate choice routing, and its penalty text ignores clamping
 - **Category:** 25 Business logic in the UI

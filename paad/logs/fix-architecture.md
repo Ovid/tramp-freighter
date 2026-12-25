@@ -596,28 +596,28 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** one manager for all three favors (chosen, because loans and storage share a cooldown and a check); one manager each (passed over for that reason); moving `generateFavorMission` as well (left: it fills in one of Cole's fixed templates, while the generator rolls board jobs, so they would share a file and no code).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the move broke loan defaults at first: a capability returns a read-only view, so finding the tier by identity failed. Existing tests caught it, and the lookup now goes by id.
-- **Outcome:** partially fixed, ebf69516. `generateFavorMission` is still in DebtManager, and is in `docs/backlog.md`.
+- **Outcome:** fixed, ebf69516 and 756936d2. The second commit moved `generateFavorMission` as well, which was first left in DebtManager.
 
 ### F-10 — Text produced by the game layer depends on the module-global i18n locale
 
 - **Options:** leave it (chosen); pass a translator to each manager.
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
-- **Outcome:** skipped: Not changed. One active language per page is how the i18n design works (ADR 0019), and `withParams` already restores the shared parameters in a `finally`. Passing a locale through every refusal would touch every manager for a second simultaneous locale that nothing needs. This is my call, not the developer's decision.
+- **Outcome:** won't fix: the code follows the i18n design, which has one active language. This is the agent's call, not the developer's.
 
 ### F-16 — `game-state.d.ts` is imported widely and changes often
 
 - **Options:** leave it (chosen); split by domain.
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
-- **Outcome:** skipped: Not changed. The file holds only types, and the previous review already chose not to split it (its F-24). Nothing found this session changes that.
+- **Outcome:** won't fix. The developer was already offered this split under F-24 of the previous report, and it was rejected.
 
 ### F-19 — Nothing is undone when an action throws partway, and the scheduled save keeps the half-done state
 
 - **Options:** leave it (chosen); snapshot and restore in `executeJump`; hold the save when an action throws (this only delays the write until the next save).
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
-- **Outcome:** skipped: Not changed. No known input makes a daily job throw partway through a jump. A rollback would need a snapshot of the whole state before each action and a way to take back events already sent, which is more risk than the flaw carries. This is my call, not the developer's decision. The flaw is in `docs/backlog.md` as "A throw partway through a jump leaves it half applied".
+- **Outcome:** fixed, 952e31c8 and 93b4bc78. It was first skipped on the claim that events already sent could not be taken back. That was wrong: `restoreState` already re-sends every state event after a failed load, and the new guard does the same. The first commit also reopened an encounter that throws; two existing tests caught it, and the second commit fixed it.
 
 Guidance for this config:
 
