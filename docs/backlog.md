@@ -678,6 +678,8 @@ Found while refitting the balance bands for cultural regions (2026-12-22; see `d
 
 Possible fix: add the full-knowledge bot to `make balance` as the measuring stick. Then tune the pre-regions levers (tech gradient strength, Cole's interest, jump costs) toward the intended pace. Related: "Starting routes already guaranteed big profits before regions" above.
 
+Update 2026-12-24: the same holds for a new player who doesn't know the prices. A black-box UAT run of `ovid/uat` (`uat/2026-12-24-uat-new-player-notes.md`) went from ₡5,000 to ₡68,791 plus a ₡60,000 upgrade by day 37, cleared the debt on day 75, and retired on day 239 with ₡352,859 left. It needed only paid price data and economic events: electronics at ₡836 in a festival, tritium at ₡902 in a strike, and medicine at ₡843 in an outbreak, each bought one jump away for ₡66-437. "Sell All" pays the spike price for every unit of a full hold. The one plan that failed was a 10-day jump to a festival that ended on the way.
+
 ## A mistake in a translated mission text gets a good save rejected
 
 Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
@@ -803,3 +805,85 @@ Found while checking the source comments (2026-12-24):
 - `scripts/lint-css-font-sizes.sh` prints old desktop sizes in its error message, such as 11px for `--font-size-small`, which is 14px.
 - The phone `padding-bottom` in `PostCreditsStation.module.css` never applies: `.fullscreen-mobile.fullscreen-mobile` outranks it.
 - `pavonisRunTriggerCount` in `game-coordinator.js` isn't needed: its only listener, `App.jsx`, ignores the count.
+
+## Fleeing pirates can never cost the cargo
+
+Two failed evasions end the encounter. At Sol a DANGEROUS crew stopped a hold with 75 tritium (about ₡50,000). Flee (40%) failed for -20% hull, and Evasive Maneuvers (40%) then failed for another -20%. The outcome panel said FAILURE, the encounter closed, and the ship docked with all 75 units. So the worst case of fleeing is -40% hull, about ₡2,000 of repairs, at every threat tier. Surrender (20% of the cargo), Fight (lose the hold), and Dump Cargo (50%) are all worse once the cargo is worth more than about ₡10,000. The preview for Evasive Maneuvers says only "FAILURE: Take hull damage (-20%)", so it doesn't say that a failure also ends the fight either.
+
+The rule is in `resolveEvasiveManeuvers` (`src/game/state/managers/combat.js`) and `COMBAT_CONFIG.EVASIVE` (`src/game/constants/danger.js`).
+
+Possible fix: after a failed evasion keep the player engaged, or have the pirates take their tribute. Say in the preview which of the two happens.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Buying a good raises its price enough to sell it back at a profit
+
+The player bought 75 tritium at Sol for ₡511 on day 119, flew Sol → Alpha Centauri → Sol without selling it, and sold the same 75 units at Sol for ₡817 on day 125 (+60%). About +28 points of that is the player's own purchase: `updateMarketConditions` (`src/game/state/managers/trading.js`) counts 75 units bought as a shortage, 75 / `MARKET_CAPACITY` (200) lifts the price 37.5%, and `DAILY_RECOVERY_FACTOR` (0.95) leaves 28% after six days. The rest was the normal price cycle. So a full hold bought and sold back at the same station gains about 28% on a flat market, with no goods moved between systems. A bigger hold gains more.
+
+Possible fix: cap how far the player's own purchases can lift the price, or make the purchase side fade faster than the sale side.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The HUD's Dock button undocks while docked
+
+While the station is on screen, the HUD's Quick Access button (`src/features/hud/QuickAccessButtons.jsx`) still says "Dock", and pressing it undocks. At the Delta Pavonis colony it drops the player out of the ending into the empty star map. With the docked map open it goes back to the station, so "Dock" is right there.
+
+Possible fix: label it "Undock" while the station is on screen, or disable it there. A trial of the label broke 17 integration tests, because the station has its own "Undock" button and tests such as `dock-paths-safety-net.integration.test.jsx` press the HUD's "Dock" while docked. So decide which is wanted before changing it.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Vasquez opens a sealed letter meant for Yumi
+
+Tanaka asks the player to take a sealed letter for Yumi to Vasquez, because Vasquez "knew my sister. They served together" and might get it to the colony (`mission_4_offer`, `src/i18n/locales/en/dialogue-tanaka.js`). Vasquez then "reads the message" and says "I knew Tanaka back then. Before her sister left" (`src/i18n/locales/en/dialogue-cole.js`), without mentioning Yumi or passing it on. It is also odd to send the letter through Vasquez when the player and Tanaka are about to fly to Yumi. Yumi never mentions it.
+
+Possible fix: have Vasquez remember Yumi, add something to the letter, and tell the player to carry it to Delta Pavonis. Then Yumi can answer it.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## The epilogue never says what became of Yumi
+
+Finding Yumi is why Tanaka builds the drive, but the epilogue (`src/i18n/locales/en/story.js`) doesn't mention her. She appears only at the colony screen after the credits, without Tanaka beside her, so a player who stops at the credits never learns she is alive.
+
+Three smaller things in the same text:
+
+- A captain with 15 charitable acts, 5 rescues, no crimes, and civilians at 100 had karma 14 and got "Neither saint nor villain". The kinder endings need karma above 30 or 50 (`src/game/data/epilogue-data.js`).
+- "The smile she'd never show" sits under a portrait of Tanaka grinning.
+- "An orange sun, warmer than Sol": Delta Pavonis is slightly cooler than the Sun.
+
+Possible fix: add a line about Yumi to the Tanaka section, and check what karma a kind captain reaches in a normal run.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Nobody says what retiring costs until the last stage
+
+Tanaka names the ₡150,000 only at the final preparations (day 239 in this run). The player had that much on day 113, before her field test, and nothing to spend it on or save it for. The tutorial and the Captain's Briefing don't say how to retire or what it costs either.
+
+Possible fix: have Tanaka name the price when she first describes the jump, so it is a savings goal for the middle of the game.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Tanaka's Prototype stage has no play in it
+
+The field test and the sample hunt ask for flying. The Prototype asks for clicks: accept, thank her, reopen the dialogue, collect ₡20,000. In that one visit trust went from 46 to 100 and she became Family, while her line still says "something approaching trust".
+
+Possible fix: make the stage a flight, such as a long jump on the new drive with a fault to handle, and pay some of the trust for that.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Docking fees and job routes aren't shown before the player commits
+
+- The docking fee (₡250, ₡150, or ₡50 by security level) appears only as a notice after docking, not in the system panel or the Jump Warning.
+- A job to a system several jumps away says "3 hops" but not which systems, so the player has to trace the route on the turning map.
+
+Possible fix: show the fee in the system panel, and list the route's systems on the job card.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
+
+## Some narrative choices lead nowhere
+
+- The rumour scene's "Where would I hear more?" closes the scene without an answer.
+- At Epsilon Eridani's picket line, "Respect the picket and wait it out" passes no time and shows no result.
+
+Possible fix: give each choice a line of reply, and show any effect it has.
+
+Found during UAT of `ovid/uat` on 2026-12-24.
