@@ -20,7 +20,7 @@ let runButton = null;
 /** @type {MouseEvent|null} */
 let lastClick = null;
 
-const BUTTONS = 'button, a, input, [role="option"]';
+const BUTTON_SELECTOR = 'button, a, input, [role="option"]';
 
 /**
  * The control the last click of the run pressed, where it was then, and the
@@ -54,7 +54,7 @@ function continuesRun(click) {
  */
 function controlOf(target) {
   if (!(target instanceof Element)) return null;
-  const control = target.closest(`${BUTTONS}, label`);
+  const control = target.closest(`${BUTTON_SELECTOR}, label`);
   // The browser follows a click on a label with one of its own on the control
   if (control instanceof HTMLLabelElement) return control.control ?? control;
   return control ?? target;
@@ -72,7 +72,7 @@ function isStray(click, control) {
   if (!pressed || pressed.control === control) return false;
   if (!pressed.control.isConnected) return true;
   // The map, or bare background: a near miss, unless it brought up the button
-  if (!pressed.control.matches(BUTTONS)) {
+  if (!pressed.control.matches(BUTTON_SELECTOR)) {
     return ![...pressed.buttons].includes(control);
   }
   const { rect } = pressed;
@@ -112,7 +112,7 @@ window.addEventListener(
     pressed = control && {
       control,
       rect: control.getBoundingClientRect(),
-      buttons: document.querySelectorAll(BUTTONS),
+      buttons: document.querySelectorAll(BUTTON_SELECTOR),
     };
   },
   { capture: true }
