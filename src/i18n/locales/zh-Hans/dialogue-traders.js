@@ -120,9 +120,9 @@ const ZH_HANS = {
   'dialogue.chen_barnards.backstory.whatDeal': '是什么样的坏买卖？',
   'dialogue.chen_barnards.backstory.mistakes': '谁都会犯错。',
   'dialogue.chen_barnards.backstory_2':
-    '谢了。总之，学到教训了。现在我帮别的船长别犯同样的错。好多年轻气盛的来这儿，以为自己什么都懂。他们肯听，我就劝两句。',
+    '谢了。总之，学到教训了。现在我帮别的船长避免犯同样的错。好多年轻气盛的来这儿，以为自己什么都懂。他们肯听，我就劝两句。',
   'dialogue.chen_barnards.bad_deal':
-    '那笔买卖？替一个中间商跑货，他拍胸脯说手续干净。不干净。海关扣了船，中间商卷了我全部家当跑了。总之，学到教训了。现在我帮别的船长别犯同样的错。',
+    '那笔买卖？替一个中间商跑货，他拍胸脯说手续干净。不干净。海关扣了船，中间商卷了我全部家当跑了。总之，学到教训了。现在我帮别的船长避免犯同样的错。',
   'dialogue.chen_barnards.wei_advice':
     '两条。握手之前，先弄清对方是谁——多打听，查查底细。还有，别把全部家当押在一趟上。留够本钱，坏买卖让你疼一下，不至于要你命。当年要有人跟我说就好了。',
   'dialogue.chen_barnards.wei_advice.remember': '我会记住的。',
