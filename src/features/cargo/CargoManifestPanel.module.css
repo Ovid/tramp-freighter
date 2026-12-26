@@ -57,7 +57,6 @@
 .cargo-capacity-display .capacity-label {
   color: var(--color-muted);
   font-weight: bold;
-  margin-right: 8px;
 }
 
 .cargo-manifest-list {

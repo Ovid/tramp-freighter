@@ -17,6 +17,17 @@ describe('labels keep their distance from their values', () => {
     ).toMatch(/gap:\s*\S+;/);
   });
 
+  // The row's gap already parts them, and a full-width colon adds a blank half
+  it.each([
+    'src/features/trade/TradePanel.module.css',
+    'src/features/cargo/CargoManifestPanel.module.css',
+  ])('the capacity label in %s adds no margin to the gap', (file) => {
+    expect(rule(file, '.cargo-capacity-display')).toMatch(/gap:\s*8px;/);
+    expect(rule(file, '.cargo-capacity-display .capacity-label')).not.toMatch(
+      /margin-right/
+    );
+  });
+
   // XXX: .change-item wraps, so the badge moves to its own line before the label
   // would shrink, and this rule prevents nothing
   it('outcome change labels do not shrink', () => {
