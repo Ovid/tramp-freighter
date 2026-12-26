@@ -73,14 +73,15 @@ describe('what an outcome actually takes', () => {
 
   it('reports from a worn ship what the preview promised, and takes it all', () => {
     const game = createRealGame();
-    game.updateShipCondition(18.5, 100, 100);
+    // Taking a rounded 18 would leave 0.4
+    game.updateShipCondition(18.4, 100, 100);
     const costs = { hull: 20 };
     const preview = game.previewTakenCosts(costs);
 
     const applied = game.applyEncounterOutcome({ costs });
 
-    expect(preview.hull).toBe(19);
-    expect(applied.resourcesTaken.hull).toBe(19);
+    expect(preview.hull).toBe(18);
+    expect(applied.resourcesTaken.hull).toBe(18);
     expect(game.getShip().hull).toBe(0);
   });
 });
