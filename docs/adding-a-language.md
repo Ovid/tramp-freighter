@@ -451,9 +451,12 @@ the decision in section 2.
 
 - Font: as for Georgian. A Japanese font file is large, so using the player's
   installed fonts is probably right.
-- Chinese and Japanese share character codes but draw some differently. The
-  browser chooses by `<html lang>`, which the game sets. Check the star labels
-  too: they are drawn on a canvas that isn't in the page.
+- Chinese and Japanese share character codes but draw some differently. Both font
+  settings name Chinese fonts for every language, and a named font wins over the
+  browser's own choice by `<html lang>`, so Japanese would get Chinese shapes on
+  macOS and Windows. Put Japanese fonts ahead of them, for Japanese only: override
+  `--font-family-mono` under `:root:lang(ja)`, and make `LABEL_CONFIG.fontFamily`
+  depend on the language.
 - Add Japanese to the check in `joinSentences()`, and give `unitList()` a `、`
   ([section 5](#5-code-that-depends-on-the-language)). Typing is taken care of.
 - Politeness has more than two levels, and pronouns and sentence endings carry a
