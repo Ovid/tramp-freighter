@@ -642,10 +642,13 @@ function isValidMissions(missions) {
         )
       )
     ) &&
-    // Accepting a job puts its cargo in the hold, which throws on a bad stack
+    // Accepting a job throws if it has no deadline, or on a cargo stack the
+    // hold cannot take
     isOptional(missions.board, (jobs) =>
-      /** @type {Record<string, unknown>[]} */ (jobs).every((job) =>
-        isAbsentOr(job.missionCargo, isStowable)
+      /** @type {MissionTextFields[]} */ (jobs).every(
+        (job) =>
+          isNumber(job.requirements.deadline) &&
+          isAbsentOr(job.missionCargo, isStowable)
       )
     ) &&
     // The board, HUD, and notices throw on a mission they cannot name, and the
