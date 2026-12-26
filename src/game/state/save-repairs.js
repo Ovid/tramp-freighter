@@ -9,6 +9,7 @@ import {
 } from '@game/constants/economy.js';
 import { DEFAULT_PREFERENCES, TUTORIAL_STEPS } from '@game/constants/game.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { fillOptionalFields } from '@game/state/save-structure.js';
@@ -313,6 +314,14 @@ export function addStateDefaults(state, systemData, repairs) {
   for (const npcState of Object.values(
     /** @type {NonNullable<ValidatedSave['npcs']>} */ (state.npcs)
   )) {
+    // getRepTier throws on one outside the bounds or between two tiers, and
+    // some saves hold fractions from before reputation was whole
+    if (typeof npcState?.rep === 'number') {
+      npcState.rep = Math.max(
+        REPUTATION_BOUNDS.MIN,
+        Math.min(REPUTATION_BOUNDS.MAX, Math.round(npcState.rep))
+      );
+    }
     if (Array.isArray(npcState?.storedCargo)) {
       npcState.storedCargo = npcState.storedCargo.filter(
         (stack) => !stack.missionId && !isOrphanedMissionGood(stack)

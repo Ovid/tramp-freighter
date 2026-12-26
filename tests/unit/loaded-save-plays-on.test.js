@@ -113,6 +113,24 @@ it('a job from an old save, whose penalty names no known NPC, still loads', () =
   load(savedFrom(source));
 });
 
+// No tier holds these, so reading Cole's would throw once interest is due
+it.each([
+  [1000, 100],
+  [-1e300, -100],
+  [-9.5, -9],
+])('a saved reputation of %d loads as %d, and days pass', (saved, loaded) => {
+  const source = createRealGame();
+  source.npcManager.ensureNPCState('cole_sol');
+  const save = savedFrom(source);
+  save.npcs.cole_sol.rep = saved;
+
+  const game = load(save);
+
+  expect(game.state.npcs.cole_sol.rep).toBe(loaded);
+  expect(game.state.player.debt).toBeGreaterThan(0);
+  expect(() => game.updateTime(40)).not.toThrow();
+});
+
 describe('story checks around a load', () => {
   const lowOnFuel = () => {
     const source = createRealGame();
