@@ -77,8 +77,10 @@ describe('station panels fit a 375px phone', () => {
   it.each([
     'src/features/trade/TradePanel.module.css',
     'src/features/cargo/CargoManifestPanel.module.css',
-  ])('%s: the cargo capacity line wraps', (css) => {
+  ])('%s: the cargo capacity line wraps, and stays left-aligned', (css) => {
     expect(rule(css, 'cargo-capacity-display')).toMatch(/flex-wrap:\s*wrap/);
+    // Centred, a part that breaks in two is out of line with the parts above
+    expect(rule(css, 'cargo-capacity-display')).not.toMatch(/text-align:/);
   });
 
   it('Refuel: the amount moves under the slider rather than squeezing the label', () => {

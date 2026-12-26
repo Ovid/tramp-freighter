@@ -50,7 +50,6 @@
   border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
   margin-bottom: 12px;
-  text-align: center;
   font-size: var(--font-size-large);
   color: var(--color-muted);
 }
