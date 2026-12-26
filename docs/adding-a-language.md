@@ -411,6 +411,7 @@ only what the new language changes in code.
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
+| `tests/unit/station-panels-phone-fit.test.js` | The ship name placeholder is 20 characters or fewer, because its field cuts off the rest, and an abbreviated distance unit has a no-break space before it, not an ordinary one. The rest of the file checks CSS |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
@@ -418,11 +419,11 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Five of these read `LOCALES`, so they check a new language with no change:
+Six of these read `LOCALES`, so they check a new language with no change:
 `save-text-free.test.js`, `dialogue-tree-structure.test.js`, and
 `i18n-decimals.test.jsx` directly, and
-`i18n-catalogs.test.js` and `i18n-star-names.test.js` through
-`tests/translations.js`. There is one
+`i18n-catalogs.test.js`, `i18n-star-names.test.js`, and
+`station-panels-phone-fit.test.js` through `tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
 whose `many` is only for whole millions (Spanish, French, and Portuguese, with
