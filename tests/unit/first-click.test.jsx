@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 
 import { firstClickOnly } from '../../src/components/first-click.js';
 import { CustomSelect } from '../../src/components/CustomSelect.jsx';
+import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
+import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { clickAt, createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
 
 const button = (name) => screen.getByRole('button', { name });
 const QUICK = { after: 100 };
@@ -407,23 +415,83 @@ describe('moving quickly to a neighboring button with a guard', () => {
     expect(pay).toHaveBeenCalledTimes(1);
   });
 
-  it('sells none of the next stack for a double-tap that slips off Sell All', () => {
-    const stack = (good) => ({
-      good,
-      qty: 3,
-      buyPrice: 10,
-      buySystem: 34,
-      buyDate: 0,
+  // React gives the next stack the buttons of the one that sold out
+  it.each([
+    ['Sell All to Sell 1', 3, /^Sell All/, /^Sell 1$/, 2],
+    ['Sell 1 to Sell All', 1, /^Sell 1$/, /^Sell All/, undefined],
+  ])(
+    'sells none of the next stack for quick clicks that slip from %s',
+    (_name, qty, from, to, leftAfterPause) => {
+      const stack = (good, units) => ({
+        good,
+        qty: units,
+        buyPrice: 10,
+        buySystem: 34,
+        buyDate: 0,
+      });
+      game.updateCargo([stack('grain', qty), stack('ore', 3)]);
+      show(<TradePanel onClose={() => {}} />);
+      placeAt(nth(from), 0, 60);
+      placeAt(nth(to), 68, 140);
+
+      clickAt(nth(from), { x: 58 });
+      for (let i = 0; i < 3; i++) clickAt(nth(to), { ...QUICK, x: 70 });
+      expect(game.getShip().cargo.map((s) => s.qty)).toEqual([3]);
+
+      clickAt(nth(to), { x: 70 });
+      expect(game.getShip().cargo[0]?.qty).toBe(leftAfterPause);
+    }
+  );
+
+  it('picks no reply that the first click brought up', () => {
+    const LIU = 'liu_wolf359';
+    game.state.player.currentSystem = 5;
+    show(<DialoguePanel npcId={LIU} onClose={() => {}} />);
+    act(() => game.startDialogue(LIU, 'gambling_talk'));
+    const choices = () =>
+      screen.getAllByRole('button').filter((b) => b.textContent !== '×');
+    placeAt(choices()[0], 0, 60);
+    placeAt(choices()[1], 68, 140);
+
+    clickAt(choices()[1], { x: 70 });
+    for (let i = 0; i < 3; i++) clickAt(choices()[0], { ...QUICK, x: 58 });
+    expect(game.getDialogueState().currentNodeId).toBe('odds_discussion');
+
+    clickAt(choices()[0], { x: 58 });
+    expect(game.getDialogueState().currentNodeId).toBe('greeting');
+  });
+
+  it('makes no story choice that the first click brought up', () => {
+    const choice = (text, next = null) => ({
+      text,
+      effects: null,
+      flags: null,
+      next,
     });
-    game.updateCargo([stack('grain'), stack('ore')]);
-    show(<TradePanel onClose={() => {}} />);
-    placeAt(nth(/^Sell 1$/), 0, 60);
-    placeAt(nth(/^Sell All/), 68, 140);
+    const story = (id, choices) => ({
+      id,
+      category: 'narrative',
+      cooldown: null,
+      content: { text: [id], choices },
+    });
+    game.eventEngineManager.registerEvent(
+      story('step_two', [choice('Stay'), choice('Leave')])
+    );
+    const event = showNarrative(
+      game,
+      story('step_one', [choice('Listen', 'step_two'), choice('Refuse')])
+    );
+    const onClose = vi.fn();
+    show(<NarrativeEventPanel event={event} onClose={onClose} />);
+    placeAt(button('Listen'), 0, 60);
+    placeAt(button('Refuse'), 68, 140);
 
-    clickAt(nth(/^Sell All/), { x: 70 });
-    clickAt(nth(/^Sell 1$/), { ...QUICK, x: 58 });
+    clickAt(button('Listen'), { x: 58 });
+    for (let i = 0; i < 3; i++) clickAt(button('Leave'), { ...QUICK, x: 70 });
+    expect(onClose).not.toHaveBeenCalled();
 
-    expect(game.getShip().cargo.map((s) => s.qty)).toEqual([3]);
+    clickAt(button('Leave'), { x: 70 });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 

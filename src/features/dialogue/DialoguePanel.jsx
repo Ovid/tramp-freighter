@@ -283,7 +283,10 @@ export function DialoguePanel({ npcId, onClose }) {
 
         <div className={styles.dialogueChoices}>
           <h3>{t('app.dialogue.yourResponse')}</h3>
-          <div className={styles.choicesList}>
+          <div
+            className={styles.choicesList}
+            data-click-item={dialogueState.currentNodeId}
+          >
             {dialogueDisplay.choices.map((choice) => (
               <button
                 key={choice.index}

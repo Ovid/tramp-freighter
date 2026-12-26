@@ -31,11 +31,11 @@ const BUTTON_SELECTOR = 'button, a, input, [role="option"]';
 let pressed = null;
 
 /**
- * The buttons on the screen when the run began, the first button it pressed,
- * and the last other one it moved to.
- * @type {{buttons: Element[], first: Element|null, movedTo: Element|null}}
+ * The buttons on the screen when the run began, each with what it acted on, the
+ * first button it pressed, and the last other one it moved to.
+ * @type {{buttons: Map<Element, string|null|undefined>, first: Element|null, movedTo: Element|null}}
  */
-let run = { buttons: [], first: null, movedTo: null };
+let run = { buttons: new Map(), first: null, movedTo: null };
 
 /** @type {WeakSet<Event>} */
 const laterClicks = new WeakSet();
@@ -69,16 +69,29 @@ function controlOf(target) {
 }
 
 /**
+ * What a button acts on, if its list says so in `data-click-item`. A list needs
+ * to when React reuses its buttons, because the element stays the same while
+ * the row or the reply behind it changes.
+ *
+ * @param {Element} control
+ */
+function itemOf(control) {
+  return control.closest('[data-click-item]')?.getAttribute('data-click-item');
+}
+
+/**
  * Whether a quick click on `control` is the first of a run of its own. It is
  * when the run has only missed so far, on the map or bare background, and when
  * the run has already moved to `control` once, or a guard would refuse every
- * quick press there. It never is for a button that the run brought up.
+ * quick press there. It never is for a button that the run brought up, or whose
+ * `data-click-item` the run has changed.
  *
  * @param {Element} control
  */
 function startsRun(control) {
   return (
-    run.buttons.includes(control) &&
+    run.buttons.has(control) &&
+    run.buttons.get(control) === itemOf(control) &&
     (run.first === null || run.movedTo === control)
   );
 }
@@ -96,7 +109,7 @@ function isStray(click, control) {
   if (!pressed.control.isConnected) return true;
   // The map, or bare background, is stray only when it brought up the button
   if (!pressed.control.matches(BUTTON_SELECTOR)) {
-    return control.matches(BUTTON_SELECTOR) && !run.buttons.includes(control);
+    return control.matches(BUTTON_SELECTOR) && !run.buttons.has(control);
   }
   const { rect } = pressed;
   const now = pressed.control.getBoundingClientRect();
@@ -133,7 +146,12 @@ window.addEventListener(
     } else {
       runButton = null;
       run = {
-        buttons: [...document.querySelectorAll(BUTTON_SELECTOR)],
+        buttons: new Map(
+          [...document.querySelectorAll(BUTTON_SELECTOR)].map((button) => [
+            button,
+            itemOf(button),
+          ])
+        ),
         first: null,
         movedTo: null,
       };

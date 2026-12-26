@@ -369,7 +369,11 @@ export function TradePanel({ onClose }) {
                 const hasMarket = Number.isFinite(currentPrice);
 
                 return (
-                  <div key={index} className={styles.cargoStack}>
+                  <div
+                    key={index}
+                    className={styles.cargoStack}
+                    data-click-item={stackId(stack)}
+                  >
                     <CargoStackInfo
                       stack={stack}
                       currentPrice={currentPrice}
@@ -521,7 +525,11 @@ export function TradePanel({ onClose }) {
                   </div>
                 ) : (
                   hiddenCargo.map((stack, index) => (
-                    <div key={index} className={styles.cargoStack}>
+                    <div
+                      key={index}
+                      className={styles.cargoStack}
+                      data-click-item={stackId(stack)}
+                    >
                       <CargoStackInfo
                         stack={stack}
                         currentPrice={game.getStackSalePrice(stack)}
@@ -560,6 +568,16 @@ export function TradePanel({ onClose }) {
       </div>
     </div>
   );
+}
+
+/**
+ * Tells a stack from the one that takes its row, but not from itself after a
+ * part sale.
+ *
+ * @param {import('@game/state/game-state').CargoStack} stack
+ */
+function stackId({ good, buySystem, buyDate, buyPrice, missionId }) {
+  return [good, buySystem, buyDate, buyPrice, missionId].join();
 }
 
 /**

@@ -107,7 +107,7 @@ export function NarrativeEventPanel({ event, onClose }) {
             ))}
           </div>
         </div>
-        <div className={styles.eventChoices}>
+        <div className={styles.eventChoices} data-click-item={currentEvent.id}>
           {content.choices.map((choice, i) => {
             const cost =
               formatChoiceCosts(choice.effects?.costs) ||
