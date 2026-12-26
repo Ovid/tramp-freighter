@@ -1210,3 +1210,15 @@ Changed or merged:
 - **I1** merges Spec Compliance A 1 and B 1, at the higher confidence and severity.
 - **S1** (Spec Compliance B 2) went from 76 to 85, and **S2** (Error Handling B 1) from 72 to 80, after the verifier ran the exact fixes.
 - **S4** (Spec Compliance A 2) was narrowed to labels that end in ：, and widened by three places the finding missed: `RepairPanel.jsx:549`, `ErrorBoundary.jsx:38`, and `BootFailure.jsx:21`.
+
+## ovid/simplified-chinese @ 46ad795b — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-53-48-46ad795b.md`
+
+Only the Chinese language reviewer ran, at the user's request.
+
+Rejected: nothing in full.
+
+Rejected in part:
+
+- **Language (zh-Hans) 1, proposed text**, `src/i18n/locales/zh-Hans/dialogue-traders.js:47` (`dialogue.rodriguez_procyon.ship_care`). Claim: end the line with 这是搭档之间的情分. It is natural Chinese, but 情分 adds a sentiment the English doesn't have. S1 uses 你跟她是搭档 instead.
