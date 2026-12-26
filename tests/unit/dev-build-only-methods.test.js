@@ -58,6 +58,8 @@ const CALLS = [
     (g) => g.recalculatePricesForKnownSystems(),
   ],
   ['removeCargoForMission', (g) => g.removeCargoForMission('grain', 1)],
+  ['addNPCFlags', (g) => g.addNPCFlags(NPC_ID, ['x'])],
+  ['modifyColeRep', (g) => g.modifyColeRep(1)],
   ['modifyRepRaw', (g) => g.modifyRepRaw(NPC_ID, 1, 'test')],
   [
     'registerQuest',
@@ -65,9 +67,12 @@ const CALLS = [
   ],
 ];
 
-const READ_PREFIX = /^(get|is|has|count|validate)/;
+const READ_PREFIX = /^(get|is|has|can|count|validate)/;
 
-/** Method no src code calls -> why it still needs no gate */
+/**
+ * Method that nothing calls, or only a capability of the same name -> why it
+ * still needs no gate
+ */
 const UNGATED = {
   modifyRep: 'applies the trust and quirk rules',
   applyTradeWithholding: 'applies a game rule',
@@ -79,6 +84,25 @@ const UNGATED = {
   registerEvent: 'event definitions are not game state',
   registerEvents: 'event definitions are not game state',
   saveGame: 'writes the save, not game state',
+  applyQuirkModifiers: 'returns a number and writes nothing',
+  checkQuestObjectives: 'returns whether they are met and writes nothing',
+  startPavonisRun: 'sends an event and writes no game state',
+  advanceQuest: 'applies a game rule',
+  claimStageRewards: 'applies a game rule',
+  contributeSupply: 'applies a game rule',
+  takeTip: 'applies a game rule',
+  claimNPCRepGain: 'applies a game rule',
+  modifyKarma: 'applies a game rule',
+  modifyFactionRep: 'applies a game rule',
+  modifyAllPassengerSatisfaction: 'applies a game rule',
+  failKidnappedPassengerJob: 'applies a game rule',
+  recordNPCInteraction: 'records an event of play',
+  completeJump: 'applies a game rule',
+  resolveColeFavor: 'applies a game rule',
+  removeRestrictedCargo: 'applies a game rule',
+  failMissionsDueToCargoLoss: 'applies a game rule',
+  updatePassengerSatisfaction: 'applies a game rule',
+  calculateShipCapabilities: 'returns numbers and writes nothing',
 };
 
 describe('development-only coordinator methods in a production build', () => {
@@ -103,13 +127,18 @@ describe('development-only coordinator methods in a production build', () => {
     expect(JSON.stringify(game.state)).toBe(before);
   });
 
-  it('include every writer that no src code calls', () => {
+  it('include every writer that only its own capability calls, or nothing', () => {
     const COORDINATOR = 'src/game/state/game-coordinator.js';
     // These call methods of the same names on what they are given, never on the
     // coordinator
     const NO_COORDINATOR =
       /^src\/game\/(state\/managers\/|data\/dialogue\/|game-dialogue\.js)/;
-    const coordinator = readFileSync(COORDINATOR, 'utf8');
+    // A capability that only passes its call to the method of the same name is
+    // no caller: it could go to the manager instead
+    const coordinator = readFileSync(COORDINATOR, 'utf8').replace(
+      /\b(\w+): \(([^)]*)\) =>\s*this\.\1\(\2\)/g,
+      ''
+    );
     const callers = readdirSync('src', { recursive: true })
       .map((file) => `src/${file}`)
       .filter(

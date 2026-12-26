@@ -296,7 +296,7 @@ export class GameCoordinator {
     // later (a test spy) is the one called
     /** @type {import('./managers/dialogue.js').DialogueApi} */
     const dialogueApi = {
-      addNPCFlags: (...args) => this.addNPCFlags(...args),
+      addNPCFlags: (...args) => this.npcManager.addFlags(...args),
       advanceQuest: (...args) => this.advanceQuest(...args),
       canAdvanceQuest: (...args) => this.canAdvanceQuest(...args),
       canContributeSupply: (...args) => this.canContributeSupply(...args),
@@ -325,7 +325,7 @@ export class GameCoordinator {
       getUnmetRequirements: (...args) => this.getUnmetRequirements(...args),
       getVisitedSystems: (...args) => this.getVisitedSystems(...args),
       hasClaimedStageRewards: (...args) => this.hasClaimedStageRewards(...args),
-      modifyColeRep: (...args) => this.modifyColeRep(...args),
+      modifyColeRep: (...args) => this.debtManager.modifyColeRep(...args),
       modifyRepRaw: (...args) => this.npcManager.modifyRepRaw(...args),
       recordNPCInteraction: (...args) => this.recordNPCInteraction(...args),
       repayLoan: (...args) => this.repayLoan(...args),
@@ -1289,6 +1289,7 @@ export class GameCoordinator {
 
   /** @type {NPCManager['addFlags']} */
   addNPCFlags(npcId, flags) {
+    requireDevBuild('addNPCFlags');
     return this.npcManager.addFlags(npcId, flags);
   }
 
@@ -1450,6 +1451,7 @@ export class GameCoordinator {
 
   /** @type {DebtManager['modifyColeRep']} */
   modifyColeRep(delta) {
+    requireDevBuild('modifyColeRep');
     this.debtManager.modifyColeRep(delta);
   }
 
