@@ -346,6 +346,9 @@ look for:
 - **Capitals and letter spacing.** Many headings and buttons use
   `text-transform: uppercase` and `letter-spacing`. Neither can be turned off
   per language in a message. CSS can: `:lang(ka) { … }`.
+  `css/base.css` does this for Chinese buttons, because capitals would turn the
+  Greek letter in a star's name into another (`孔雀座δ` into `孔雀座Δ`). A
+  heading that shows a star's name would need the same.
 - **Hyphenation.** `hyphens: auto` works only in languages the browser has a
   dictionary for. Where it doesn't, long words need another way to wrap.
 - **Direction.** The layout is left to right. A right-to-left language needs

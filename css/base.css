@@ -41,6 +41,11 @@
   font-synthesis-style: none;
 }
 
+/* Capitals change nothing in Chinese but the Greek letter in a star's name */
+:lang(zh) button {
+  text-transform: none;
+}
+
 body {
   font-family: var(--font-family-mono);
   background-color: var(--bg-page);
