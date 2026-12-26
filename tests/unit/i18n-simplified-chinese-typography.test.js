@@ -130,6 +130,16 @@ describe('Simplified Chinese typography', () => {
     expect(spaced).toEqual([]);
   });
 
+  // Chinese has no italics, so brackets are all that part an action from speech
+  it('puts an action in the middle of speech in brackets', () => {
+    const bare = Object.keys(ZH_HANS).filter(
+      (key) =>
+        !/^\s*\*[^*]*\*$/u.test(ZH_HANS[key]) &&
+        ZH_HANS[key].replaceAll(/\*（[^*]*）\*/gu, '').includes('*')
+    );
+    expect(bare).toEqual([]);
+  });
+
   it('holds in every message', () => {
     const problems = Object.entries(ZH_HANS).flatMap(([key, message]) =>
       typographyProblems(message)

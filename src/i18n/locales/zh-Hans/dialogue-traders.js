@@ -13,7 +13,7 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.request_storage.confirm': '那可帮了大忙了。',
   'dialogue.rodriguez_procyon.request_storage.decline': '心领了，老锈。',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    '取货？没问题，船长。*往后头走去* 你的东西都好好的。我这就给你装回船上。要是货舱挤不下，说一声——咱们总有办法。',
+    '取货？没问题，船长。*（往后头走去）*你的东西都好好的。我这就给你装回船上。要是货舱挤不下，说一声——咱们总有办法。',
   'dialogue.rodriguez_procyon.retrieve_cargo.decline': '我先腾点地方。',
   'dialogue.rodriguez_procyon.greeting.family':
     '哎哟！瞧瞧谁回来了。你的船最近对你不错吧？她是个好姑娘——看你怎么照顾她，我就知道。今天老锈能帮你点什么？',
@@ -56,7 +56,7 @@ const ZH_HANS = {
     '三个数，背熟了。船体低于{hull, number}%，她可能跃迁到一半就裂开——货全得丢进真空。引擎低于{engine, number}%，她可能在两个星系之间撂挑子。维生系统低于{lifeSupport, number}%，她就要让你喘不上气了。三样都别掉到这些数以下，她绝不会辜负你。',
   'dialogue.rodriguez_procyon.what_to_watch.gauges': '我会盯着她的仪表。',
   'dialogue.rodriguez_procyon.just_machine':
-    '就是台机器？*摇摇头* 这你就错了，船长。机器可不会长出救你一命的怪癖。机器可不会在你最需要的时候硬撑过极限。你的船不只是金属和电路——她是你的命根子。最好从现在起就这么待她。',
+    '就是台机器？*（摇摇头）*这你就错了，船长。机器可不会长出救你一命的怪癖。机器可不会在你最需要的时候硬撑过极限。你的船不只是金属和电路——她是你的命根子。最好从现在起就这么待她。',
   'dialogue.rodriguez_procyon.just_machine.maybeRight': '也许你说得对。',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt': '我会想想你说的话。',
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
@@ -66,11 +66,11 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble': '这能给我省不少麻烦。',
   'dialogue.rodriguez_procyon.ask_tip.thanks': '谢谢你的保养建议。',
   'dialogue.rodriguez_procyon.request_loan':
-    '急着借钱？{amount, number}信用点……*在工装上擦了擦手* 唉，船要修、兜里又没钱，那滋味我懂。这钱我可以先垫给你，但{days, plural, other {#天}}之内得还我。公道吧？',
+    '急着借钱？{amount, number}信用点……*（在工装上擦了擦手）*唉，船要修、兜里又没钱，那滋味我懂。这钱我可以先垫给你，但{days, plural, other {#天}}之内得还我。公道吧？',
   'dialogue.rodriguez_procyon.request_loan.accept': '我接受这些条件。谢谢。',
   'dialogue.rodriguez_procyon.request_loan.think': '让我先想想。',
   'dialogue.rodriguez_procyon.repay_loan':
-    '来还钱？*在工装上擦了擦手* 说话算话，好样的，船长。{amount, number}信用点，对吧？你的船会为你骄傲的——她喜欢靠得住的船长。',
+    '来还钱？*（在工装上擦了擦手）*说话算话，好样的，船长。{amount, number}信用点，对吧？你的船会为你骄傲的——她喜欢靠得住的船长。',
   'dialogue.rodriguez_procyon.repay_loan.pay': '钱在这儿。谢谢你帮忙。',
   'dialogue.rodriguez_procyon.repay_loan.moreTime': '我还需要点时间凑钱。',
   'dialogue.rodriguez_procyon.region_talk':

@@ -222,7 +222,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.request_storage.decline':
     '谢谢{captainRegister, select, tu {你} other {您}}的好意。',
   'dialogue.vasquez_epsilon.retrieve_cargo':
-    '取货？当然！*翻看寄存记录* 你的东西都好好的。我这就让人转回你船上。要是货舱快满了，告诉我一声——总有办法。',
+    '取货？当然！*（翻看寄存记录）*你的东西都好好的。我这就让人转回你船上。要是货舱快满了，告诉我一声——总有办法。',
   'dialogue.vasquez_epsilon.retrieve_cargo.decline': '我先腾点地方。',
   'dialogue.vasquez_epsilon.trading_talk':
     '啊，贸易！退休前我干了整整三十年。这片星区底子好——航线可靠，需求稳定。关键是摸清每个星系需要什么。采矿站永远缺制成品，而拥挤的核心星系肯出高价买谷物。',
@@ -286,7 +286,7 @@ const ZH_HANS = {
     '我接受这些条件。谢谢{captainRegister, select, tu {你} other {您}}。',
   'dialogue.vasquez_epsilon.request_loan.think': '让我先想想。',
   'dialogue.vasquez_epsilon.repay_loan':
-    '来还钱？好！*查看记录* {amount, number}信用点，正好按时。我欣赏信守承诺的商人——这一行就靠信任撑着。',
+    '来还钱？好！*（查看记录）*{amount, number}信用点，正好按时。我欣赏信守承诺的商人——这一行就靠信任撑着。',
   'dialogue.vasquez_epsilon.repay_loan.pay':
     '信用点在这儿。谢谢{captainRegister, select, tu {你} other {您}}帮忙。',
   'dialogue.vasquez_epsilon.repay_loan.moreTime': '我还需要点时间凑钱。',

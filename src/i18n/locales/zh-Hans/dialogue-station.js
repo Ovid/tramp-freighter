@@ -139,15 +139,15 @@ const ZH_HANS = {
   'dialogue.osman_luyten.price_crashes':
     '简单——我不在崩盘的时候卖！往一个市场里倒太多货，价格就垮。可市场会恢复：过剩的货每天大约消化{percent, number}%。不过，要是灌得太狠，价格会在谷底趴上一阵才往上爬。所以，要么捂着货等它恢复，要么运到还缺货的地方去。慌里慌张抛货，那是外行干的事。',
   'dialogue.osman_luyten.request_loan':
-    '急着借钱？{amount, number}信用点……*往椅背上一靠* 听着，我也有过你这种时候——市场有时会打你个措手不及，你急需本钱。这钱我可以垫，不过照标准条件来——{days, number}天，不延期。成交？',
+    '急着借钱？{amount, number}信用点……*（往椅背上一靠）*听着，我也有过你这种时候——市场有时会打你个措手不及，你急需本钱。这钱我可以垫，不过照标准条件来——{days, number}天，不延期。成交？',
   'dialogue.osman_luyten.repay_loan':
-    '来还钱？*翻了翻账本* 对，{amount, number}信用点。你说话算话，真好——在这一行，内行和外行就差在这儿。做买卖，信誉就是一切。',
+    '来还钱？*（翻了翻账本）*对，{amount, number}信用点。你说话算话，真好——在这一行，内行和外行就差在这儿。做买卖，信誉就是一切。',
   'dialogue.osman_luyten.request_storage':
     '存货？行，这事我能办。前哨站这儿有块安全的地方——最多{limit, number}单位，恒温恒湿，样样齐全。就当是同行之间的礼数。干这行的，得互相照应。',
   'dialogue.osman_luyten.request_storage.confirm': '那可真帮了我大忙。',
   'dialogue.osman_luyten.request_storage.decline': '同行的好意，心领了。',
   'dialogue.osman_luyten.retrieve_cargo':
-    '取货？没问题，朋友。*往仓库走去* 你的东西锁得严严实实——恒温恒湿，全程监控，全套服务。我这就让人转回你船上。要是货舱挤了，咱们再想办法。',
+    '取货？没问题，朋友。*（往仓库走去）*你的东西锁得严严实实——恒温恒湿，全程监控，全套服务。我这就让人转回你船上。要是货舱挤了，咱们再想办法。',
   'dialogue.osman_luyten.retrieve_cargo.decline': '我先腾点地方。',
   'dialogue.osman_luyten.region_talk':
     '天狼星盟约。到处都是钱，懂吧？这儿的人买的是寿命，不是东西——药品溢价走货。电子产品是反着来的，刚下线就便宜。看懂走势：电子产品运出去，药品运进来。',
@@ -182,7 +182,7 @@ const ZH_HANS = {
   'dialogue.kowalski_alpha_centauri.standards_important.safetyFirst':
     '安全永远第一。',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response':
-    '官僚？*眯起眼睛* 外行才这么叫正规程序。等{register, select, tu {你} other {您}}的维生系统坏了，需要紧急停靠的时候，就会感谢我们这套“官僚”了。天塌下来，空间站还能运转，靠的就是它。',
+    '官僚？*（眯起眼睛）*外行才这么叫正规程序。等{register, select, tu {你} other {您}}的维生系统坏了，需要紧急停靠的时候，就会感谢我们这套“官僚”了。天塌下来，空间站还能运转，靠的就是它。',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize':
     '{captainRegister, select, tu {你} other {您}}说得对。我为刚才的话道歉。',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive':
@@ -217,16 +217,16 @@ const ZH_HANS = {
   'dialogue.kowalski_alpha_centauri.greeting.loanActive':
     '*未偿还借款：{amount, number}信用点，按空间站规定剩余{days}。*',
   'dialogue.kowalski_alpha_centauri.request_loan':
-    '紧急借款？{amount, number}信用点……*查看记录* 从记录看，{register, select, tu {你} other {您}}有能力，也可靠。这笔预支我可以批，但{days, number}天之内必须归还。空间站规定——没有例外。',
+    '紧急借款？{amount, number}信用点……*（查看记录）*从记录看，{register, select, tu {你} other {您}}有能力，也可靠。这笔预支我可以批，但{days, number}天之内必须归还。空间站规定——没有例外。',
   'dialogue.kowalski_alpha_centauri.repay_loan':
-    '还款收到。*查看空间站记录* {amount, number}信用点，如约归还。{register, select, tu {你} other {您}}按时履行财务义务，我记下了。有这样的专业态度，空间站才能顺利运转。',
+    '还款收到。*（查看空间站记录）*{amount, number}信用点，如约归还。{register, select, tu {你} other {您}}按时履行财务义务，我记下了。有这样的专业态度，空间站才能顺利运转。',
   'dialogue.kowalski_alpha_centauri.request_storage':
     '寄存货物？信誉好的商人，我们提供安全仓储。保税仓库里最多{limit, number}单位。专业的服务，给专业的商人。适用标准安保规程。',
   'dialogue.kowalski_alpha_centauri.request_storage.confirm': '那会很有帮助。',
   'dialogue.kowalski_alpha_centauri.request_storage.decline':
     '谢谢{captainRegister, select, tu {你} other {您}}的专业服务。',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo':
-    '取货申请已处理。*调出空间站库存* 东西按标准规程存放在保税仓库。现在开始转运到{register, select, tu {你} other {您}}的船上。注意，能转多少，要看{register, select, tu {你} other {您}}货舱现在的情况。',
+    '取货申请已处理。*（调出空间站库存）*东西按标准规程存放在保税仓库。现在开始转运到{register, select, tu {你} other {您}}的船上。注意，能转多少，要看{register, select, tu {你} other {您}}货舱现在的情况。',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     '我先给货舱腾点地方。',
   'dialogue.kowalski_alpha_centauri.region_talk':
@@ -256,7 +256,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.odds_discussion.psychology': '心理和数学一样重要。',
   'dialogue.liu_wolf359.odds_discussion.numbers': '不过，数字不会骗人。',
   'dialogue.liu_wolf359.safe_investments':
-    '稳妥的投资？*轻笑* 行啊，赚你那3%的回报，晚上睡个好觉，七十岁舒舒服服退休。可你在那儿求稳的时候，别人正在赚大钱。反正人生就是一场赌局——不如赌得有意思点。',
+    '稳妥的投资？*（轻笑）*行啊，赚你那3%的回报，晚上睡个好觉，七十岁舒舒服服退休。可你在那儿求稳的时候，别人正在赚大钱。反正人生就是一场赌局——不如赌得有意思点。',
   'dialogue.liu_wolf359.safe_investments.moreChances': '也许我该多冒点险。',
   'dialogue.liu_wolf359.safe_investments.bothApproaches': '两种做法都有道理。',
   'dialogue.liu_wolf359.safe_investments.steadyReturns': '我还是要稳稳的回报。',
@@ -285,15 +285,15 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.greeting.loanActive':
     '*哦，那笔赌本你还欠我{amount, number}信用点——还剩{days}。*',
   'dialogue.liu_wolf359.request_loan':
-    '急着借钱？*往椅背上一靠* {amount, number}信用点……这就有意思了。来找我的，大多是要赌本，不是借钱。不过我喜欢你的作风——有时候筹码不够，就得加倍下注。{days, number}天还清，标准条件。干不干？',
+    '急着借钱？*（往椅背上一靠）*{amount, number}信用点……这就有意思了。来找我的，大多是要赌本，不是借钱。不过我喜欢你的作风——有时候筹码不够，就得加倍下注。{days, number}天还清，标准条件。干不干？',
   'dialogue.liu_wolf359.repay_loan':
-    '来还钱？*咧嘴一笑，翻了翻账本* {amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏——不光是赢大的，还得一直留在桌上。',
+    '来还钱？*（咧嘴一笑，翻了翻账本）*{amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏——不光是赢大的，还得一直留在桌上。',
   'dialogue.liu_wolf359.request_storage':
     '存货？没问题，朋友。后头有块安全的地方——最多{limit, number}单位，没人顺手牵羊，也没人偷看。就当是玩家之间帮个忙。下一场大赌局之前，总得先把赢来的藏好，对吧？',
   'dialogue.liu_wolf359.request_storage.confirm': '那对我的牌局可大有帮助。',
   'dialogue.liu_wolf359.request_storage.decline': '谢谢你照应同桌的玩家。',
   'dialogue.liu_wolf359.retrieve_cargo':
-    '来取你的家当？*往后屋走去* 没问题，朋友。你的货锁得严严实实——比大多数银行还安全，嘴也严一倍。我这就让人把货转回你船上。要是货舱挤了，细节好商量。',
+    '来取你的家当？*（往后屋走去）*没问题，朋友。你的货锁得严严实实——比大多数银行还安全，嘴也严一倍。我这就让人把货转回你船上。要是货舱挤了，细节好商量。',
   'dialogue.liu_wolf359.retrieve_cargo.decline': '我先腾点地方。',
   'dialogue.liu_wolf359.region_talk':
     '天狼星盟约，好地方啊！一群想长生不老的有钱人，为了试试运气，买药品都肯多掏钱。电子产品？打折，他们成批成批地造。筹码打折，救命药加价。这就是庄家的规矩。',

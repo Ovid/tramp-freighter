@@ -207,7 +207,9 @@ From then on, every new or changed English message needs that language too.
   zero-padded strings.
 - **`*action*` asterisks** in dialogue stay, in pairs: the dialogue panel draws
   what is between them as emphasis. No other screen does, so use them only in
-  dialogue.
+  dialogue. Emphasis is slanted text. A language with slant turned off (Chinese)
+  also needs brackets inside the asterisks around an action in the middle of
+  speech: `*（摇摇头）*`, with no space after it.
 - **Some elements are placed by the code** (a bold part of a sentence) through a
   placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
   the sentence.
@@ -330,7 +332,8 @@ look for:
   (`grep -rn "{' '}" src`) is left as it is: it stands between a label and its
   value, or before a link, where a space reads well in Chinese too.
 - **Slanted text.** Chinese has no italics, and the browser fakes them by
-  slanting the characters. `css/base.css` turns that off with `:lang(zh)`.
+  slanting the characters. `css/base.css` turns that off with `:lang(zh)`. An
+  action in dialogue then needs brackets (`*action*` in [Syntax](#syntax)).
 - **Line breaks.** Chinese and Japanese break between any two characters, so a
   long value can squeeze its label to one character a line. Give the label
   `word-break: keep-all`, as `src/features/navigation/SystemPanel.module.css`
@@ -467,8 +470,8 @@ the decision in section 2.
 - Lines break anywhere, so a label can wrap in the middle of a word. Check
   buttons and tabs, and look at `word-break` and `line-break`.
 - Italic text is slanted by the browser and reads badly. Consider turning it off
-  with `:lang(ja)`, as Chinese
-  does in `css/base.css`.
+  with `:lang(ja)`, as Chinese does in `css/base.css`. An action in dialogue
+  then needs brackets (`*action*` in [Syntax](#syntax)).
 - Typography: 「」 quote marks and full-width `、。：！？`, with no spaces around
   them.
 - Sorting the star finder by name doesn't sort kanji by reading. Transliterated
