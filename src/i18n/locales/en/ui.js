@@ -70,6 +70,7 @@ export default {
     '{distance, number, ::.0} light-years, {fuel} fuel, {days}',
   'common.percent': '{value, number}%',
   'common.credits': '₡{amount, number}',
+  'common.creditRange': '₡{min, number}–₡{max, number}',
   'common.days': '{count, plural, one {# day} other {# days}}',
   'cargo.salvaged': 'Salvaged',
   'cargo.unknownOrigin': 'Unknown',

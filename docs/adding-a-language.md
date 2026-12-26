@@ -361,8 +361,9 @@ look for:
   long value can squeeze its label to one character a line. Give the label
   `word-break: keep-all`, as `src/features/navigation/SystemPanel.module.css`
   does.
-- **A fixed hyphen** joins the range in `creditDemandRangeText()`
-  (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
+- **Ranges.** `common.creditRange` holds a whole range of credits, so each
+  language chooses the words or the dash, and where `₡` goes. Don't join two
+  amounts in code.
 - **Signs before `₡`.** `t()` puts an invisible word joiner (`\u2060`) between a
   `-`, `−`, or `+` and the `₡` after it, so a line can't break there. Write
   the plain sign in the catalog, and expect the joiner in a test that compares

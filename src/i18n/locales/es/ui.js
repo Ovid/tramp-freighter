@@ -70,6 +70,7 @@ const ES = {
     '{distance, number, ::.0} años luz, {fuel} de combustible, {days}',
   'common.percent': '{value, number} %',
   'common.credits': '₡{amount, number}',
+  'common.creditRange': 'de ₡{min, number} a ₡{max, number}',
   'common.days': '{count, plural, one {# día} other {# días}}',
   'cargo.salvaged': 'Recuperado',
   'cargo.unknownOrigin': 'Desconocido',

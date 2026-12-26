@@ -70,6 +70,7 @@ const PT_BR = {
     '{distance, number, ::.0} anos-luz, {fuel} de combustível, {days}',
   'common.percent': '{value, number}%',
   'common.credits': '₡{amount, number}',
+  'common.creditRange': 'de ₡{min, number} a ₡{max, number}',
   'common.days': '{count, plural, one {# dia} other {# dias}}',
   'cargo.salvaged': 'Carga recuperada',
   'cargo.unknownOrigin': 'Origem desconhecida',

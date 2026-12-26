@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants/danger.js';
 import {
+  creditDemandRangeText,
   getReputationTier,
   previewStandingChange,
 } from '@features/danger/dangerDisplayUtils.js';
@@ -63,5 +64,20 @@ describe('danger labels in French', () => {
     expect(getReputationTier(FACTION_CONFIG.MIN, 'authority')).toBe(
       'Avis de recherche'
     );
+  });
+});
+
+describe('creditDemandRangeText', () => {
+  afterEach(() => setLocale('en'));
+
+  it.each([
+    ['en', '₡1,500–₡2,500'],
+    ['es', 'de ₡1500 a ₡2500'],
+    ['fr', 'de 1\u202f500 à 2\u202f500\u00a0₡'],
+    ['pt-BR', 'de ₡1.500 a ₡2.500'],
+    ['zh-Hans', '₡1,500～₡2,500'],
+  ])('writes the range the way %s does', (lang, expected) => {
+    setLocale(lang);
+    expect(creditDemandRangeText()).toBe(expected);
   });
 });

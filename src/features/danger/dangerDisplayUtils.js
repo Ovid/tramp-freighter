@@ -8,7 +8,6 @@ import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants/npcs.js';
 import { formatFailedJob } from '@game/mission-text.js';
 import { tierName } from '@game/utils/npc-text.js';
 import { failureFactionChanges, standingChange } from '@game/utils/standing.js';
-import { formatCredits } from '@game/utils/string-utils.js';
 import { keyOf, t } from '@i18n/index.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
@@ -135,5 +134,8 @@ export function getThreatLevelColor(threatLevel) {
  * @returns {string}
  */
 export function creditDemandRangeText() {
-  return `${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND)}-${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND)}`;
+  return t('common.creditRange', {
+    min: PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND,
+    max: PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND,
+  });
 }
