@@ -356,6 +356,65 @@ describe('a near miss', () => {
   });
 });
 
+// The first press on the neighbor may be the end of a sloppy double-tap, but the
+// ones after it are not
+describe('moving quickly to a neighboring button with a guard', () => {
+  let game;
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame({ seed: 'neighbor' });
+    game.updateCredits(50000);
+  });
+  const show = (panel) => render(panel, { wrapper: createWrapper(game) });
+  const nth = (name, i = 0) => screen.getAllByRole('button', { name })[i];
+
+  it('loses only the first press of Buy 1', () => {
+    game.updateCargo([]);
+    show(<TradePanel onClose={() => {}} />);
+    placeAt(nth(/^Buy 10\b/), 68, 145);
+    placeAt(nth(/^Buy 1$/), 0, 60);
+
+    clickAt(nth(/^Buy 10\b/), { x: 75 });
+    for (let i = 0; i < 5; i++) clickAt(nth(/^Buy 1$/), { ...QUICK, x: 50 });
+
+    expect(game.getShip().cargo.reduce((n, s) => n + s.qty, 0)).toBe(14);
+  });
+
+  it('pays once with the neighbor of Pay, however often it is pressed', () => {
+    game.state.player.debt = 20000;
+    const pay = vi.spyOn(game, 'makeDebtPayment');
+    show(<FinancePanel onClose={() => {}} />);
+    placeAt(nth(/^Pay ₡/), 0, 150);
+    placeAt(nth(/^Pay ₡/, 1), 160, 310);
+
+    clickAt(nth(/^Pay ₡/), { x: 145 });
+    for (let i = 0; i < 3; i++) {
+      clickAt(nth(/^Pay ₡/, 1), { ...QUICK, x: 165 });
+    }
+
+    expect(pay).toHaveBeenCalledTimes(2);
+  });
+
+  it('sells none of the next stack for a double-tap that slips off Sell All', () => {
+    const stack = (good) => ({
+      good,
+      qty: 3,
+      buyPrice: 10,
+      buySystem: 34,
+      buyDate: 0,
+    });
+    game.updateCargo([stack('grain'), stack('ore')]);
+    show(<TradePanel onClose={() => {}} />);
+    placeAt(nth(/^Sell 1$/), 0, 60);
+    placeAt(nth(/^Sell All/), 68, 140);
+
+    clickAt(nth(/^Sell All/), { x: 70 });
+    clickAt(nth(/^Sell 1$/), { ...QUICK, x: 58 });
+
+    expect(game.getShip().cargo.map((s) => s.qty)).toEqual([3]);
+  });
+});
+
 // The run opened the dialog, so its text is no harmless miss
 it('three quick clicks across a dialog that the first opened confirm nothing', () => {
   const confirm = vi.fn();

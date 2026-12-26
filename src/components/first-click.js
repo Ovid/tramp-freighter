@@ -31,10 +31,11 @@ const BUTTON_SELECTOR = 'button, a, input, [role="option"]';
 let pressed = null;
 
 /**
- * The buttons on the screen when the run began, and the first it pressed.
- * @type {{buttons: Element[], first: Element|null}}
+ * The buttons on the screen when the run began, the first button it pressed,
+ * and the last other one it moved to.
+ * @type {{buttons: Element[], first: Element|null, movedTo: Element|null}}
  */
-let run = { buttons: [], first: null };
+let run = { buttons: [], first: null, movedTo: null };
 
 /** @type {WeakSet<Event>} */
 const laterClicks = new WeakSet();
@@ -68,15 +69,18 @@ function controlOf(target) {
 }
 
 /**
- * Whether a quick click on `control` is the first of a run of its own, or a
- * guard would refuse it and every quick one after it. It is when the run has
- * only missed so far, on the map or bare background. It never is for a button
- * that the run brought up.
+ * Whether a quick click on `control` is the first of a run of its own. It is
+ * when the run has only missed so far, on the map or bare background, and when
+ * the run has already moved to `control` once, or a guard would refuse every
+ * quick press there. It never is for a button that the run brought up.
  *
  * @param {Element} control
  */
 function startsRun(control) {
-  return run.buttons.includes(control) && run.first === null;
+  return (
+    run.buttons.includes(control) &&
+    (run.first === null || run.movedTo === control)
+  );
 }
 
 /**
@@ -131,9 +135,13 @@ window.addEventListener(
       run = {
         buttons: [...document.querySelectorAll(BUTTON_SELECTOR)],
         first: null,
+        movedTo: null,
       };
     }
-    if (control?.matches(BUTTON_SELECTOR)) run.first ??= control;
+    if (control?.matches(BUTTON_SELECTOR)) {
+      run.first ??= control;
+      if (control !== run.first) run.movedTo = control;
+    }
     pressed = control && { control, rect: control.getBoundingClientRect() };
   },
   { capture: true }
@@ -177,8 +185,8 @@ export function firstClickOnly(action) {
 
 /**
  * Returns a click handler for a button that quick clicks may press again and
- * again. It ignores a later click if the run began on another button, or has
- * removed the row it was acting on.
+ * again. It ignores a later click if the run has removed the row it was acting
+ * on, and the first one that crosses over from another button.
  *
  * @param {string} button - The button and the thing it acts on, the same from
  *   one render to the next and unique on the screen
