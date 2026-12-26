@@ -32,6 +32,7 @@ describe('DialogueManager hands the dialogue engine a narrow API', () => {
     const game = createTestGame();
     // The game's own copies of these are dev-build only
     const owners = {
+      modifyRepRaw: game.npcManager,
       setDialogueState: game.dialogueManager,
       updateQuestData: game.questManager,
     };

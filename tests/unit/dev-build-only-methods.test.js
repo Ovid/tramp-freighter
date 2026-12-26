@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '@game/data/star-data.js';
@@ -51,7 +52,34 @@ const CALLS = [
     'incrementPriceKnowledgeStaleness',
     (g) => g.incrementPriceKnowledgeStaleness(1),
   ],
+  ['applyMarketRecovery', (g) => g.applyMarketRecovery(3)],
+  [
+    'recalculatePricesForKnownSystems',
+    (g) => g.recalculatePricesForKnownSystems(),
+  ],
+  ['removeCargoForMission', (g) => g.removeCargoForMission('grain', 1)],
+  ['modifyRepRaw', (g) => g.modifyRepRaw(NPC_ID, 1, 'test')],
+  [
+    'registerQuest',
+    (g) => g.registerQuest({ id: 'x', stages: [], victoryStage: 1 }),
+  ],
 ];
+
+const READ_PREFIX = /^(get|is|has|count|validate)/;
+
+/** Method no src code calls -> why it still needs no gate */
+const UNGATED = {
+  modifyRep: 'applies the trust and quirk rules',
+  applyTradeWithholding: 'applies a game rule',
+  checkLoanDefaults: 'applies a game rule',
+  checkMissionDeadlines: 'applies a game rule',
+  applyEncounterOutcome: 'applies a game rule',
+  assignShipQuirks: 'returns quirk ids and writes nothing',
+  checkDistressCall: 'returns an encounter and writes nothing',
+  registerEvent: 'event definitions are not game state',
+  registerEvents: 'event definitions are not game state',
+  saveGame: 'writes the save, not game state',
+};
 
 describe('development-only coordinator methods in a production build', () => {
   let game;
@@ -73,5 +101,43 @@ describe('development-only coordinator methods in a production build', () => {
 
     expect(() => call(game)).toThrow();
     expect(JSON.stringify(game.state)).toBe(before);
+  });
+
+  it('include every writer that no src code calls', () => {
+    const COORDINATOR = 'src/game/state/game-coordinator.js';
+    // These call methods of the same names on what they are given, never on the
+    // coordinator
+    const NO_COORDINATOR =
+      /^src\/game\/(state\/managers\/|data\/dialogue\/|game-dialogue\.js)/;
+    const coordinator = readFileSync(COORDINATOR, 'utf8');
+    const callers = readdirSync('src', { recursive: true })
+      .map((file) => `src/${file}`)
+      .filter(
+        (file) =>
+          /\.jsx?$/.test(file) &&
+          file !== COORDINATOR &&
+          !NO_COORDINATOR.test(file)
+      )
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n');
+    const isCalled = (name) =>
+      new RegExp(`\\.${name}\\b`).test(callers) ||
+      new RegExp(`\\bthis\\.${name}\\b`).test(coordinator);
+    const gated = CALLS.map(([name]) => name);
+
+    const uncalled = Object.entries(
+      Object.getOwnPropertyDescriptors(GameCoordinator.prototype)
+    )
+      .filter(([, { value }]) => typeof value === 'function')
+      .map(([name]) => name)
+      .filter(
+        (name) =>
+          name !== 'constructor' &&
+          !READ_PREFIX.test(name) &&
+          !gated.includes(name) &&
+          !isCalled(name)
+      );
+
+    expect(uncalled.sort()).toEqual(Object.keys(UNGATED).sort());
   });
 });

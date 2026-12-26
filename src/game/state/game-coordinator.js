@@ -326,7 +326,7 @@ export class GameCoordinator {
       getVisitedSystems: (...args) => this.getVisitedSystems(...args),
       hasClaimedStageRewards: (...args) => this.hasClaimedStageRewards(...args),
       modifyColeRep: (...args) => this.modifyColeRep(...args),
-      modifyRepRaw: (...args) => this.modifyRepRaw(...args),
+      modifyRepRaw: (...args) => this.npcManager.modifyRepRaw(...args),
       recordNPCInteraction: (...args) => this.recordNPCInteraction(...args),
       repayLoan: (...args) => this.repayLoan(...args),
       reportUnexpectedError: (...args) => this.reportUnexpectedError(...args),
@@ -1158,6 +1158,7 @@ export class GameCoordinator {
 
   /** @type {TradingManager['applyMarketRecovery']} */
   applyMarketRecovery(daysPassed) {
+    requireDevBuild('applyMarketRecovery');
     return this.tradingManager.applyMarketRecovery(daysPassed);
   }
 
@@ -1183,6 +1184,7 @@ export class GameCoordinator {
   }
 
   recalculatePricesForKnownSystems() {
+    requireDevBuild('recalculatePricesForKnownSystems');
     return this.tradingManager.recalculatePricesForKnownSystems();
   }
 
@@ -1307,6 +1309,7 @@ export class GameCoordinator {
 
   /** @type {NPCManager['modifyRepRaw']} */
   modifyRepRaw(npcId, amount, reason) {
+    requireDevBuild('modifyRepRaw');
     this.npcManager.modifyRepRaw(npcId, amount, reason);
   }
 
@@ -1318,6 +1321,7 @@ export class GameCoordinator {
 
   /** @type {QuestManager['registerQuest']} */
   registerQuest(questDef) {
+    requireDevBuild('registerQuest');
     this.questManager.registerQuest(questDef);
   }
 
@@ -2230,6 +2234,7 @@ export class GameCoordinator {
 
   /** @type {ShipManager['removeCargoForMission']} */
   removeCargoForMission(goodType, quantity) {
+    requireDevBuild('removeCargoForMission');
     return this.shipManager.removeCargoForMission(goodType, quantity);
   }
 
