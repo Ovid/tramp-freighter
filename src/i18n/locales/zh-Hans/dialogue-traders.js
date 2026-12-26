@@ -44,7 +44,7 @@ const ZH_HANS = {
     '对我来说，它就是台机器。',
   'dialogue.rodriguez_procyon.ship_talk.interesting': '这想法挺有意思。',
   'dialogue.rodriguez_procyon.ship_care':
-    '这话我爱听！懂得尊重自己船的船长。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——这是搭档。',
+    '这话我爱听！懂得尊重自己船的船长。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——你跟她是搭档。',
   'dialogue.rodriguez_procyon.ship_care.team': '我和我的船是一个团队。',
   'dialogue.rodriguez_procyon.ship_care.deserves': '她值得我尽全力照顾。',
   'dialogue.rodriguez_procyon.maintenance_matters':
