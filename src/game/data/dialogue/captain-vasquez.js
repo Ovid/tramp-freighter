@@ -68,7 +68,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       if (context && rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        if (hasGoodKarma(context)) {
+        // The trusted greeting already calls the captain one of the good ones
+        const alreadyPraised =
+          rep >= REPUTATION_BOUNDS.TRUSTED_MIN &&
+          rep < REPUTATION_BOUNDS.FAMILY_MIN;
+        if (hasGoodKarma(context) && !alreadyPraised) {
           baseText = joinSentences(
             baseText,
             t('dialogue.vasquez_epsilon.greeting.goodKarma')

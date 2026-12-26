@@ -29,6 +29,14 @@ describe('Captain Vasquez dialogue coverage', () => {
     vi.restoreAllMocks();
   });
 
+  it('calls the captain one of the good ones only once', () => {
+    const greeting = CAPTAIN_VASQUEZ_DIALOGUE.greeting.text(
+      REPUTATION_BOUNDS.TRUSTED_MIN,
+      { karma: 60, factionReps: {} }
+    );
+    expect(greeting.match(/one of the good ones/g)).toHaveLength(1);
+  });
+
   it('recommends a triangle whose three jumps all exist', () => {
     const triangle = translatorFor('en')(
       'dialogue.vasquez_epsilon.route_advice'
