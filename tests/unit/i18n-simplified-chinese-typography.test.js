@@ -76,8 +76,10 @@ const RULES = [
 
 /** Problems in one message, as readable descriptions */
 export function typographyProblems(message) {
-  const all = shownTexts(message, 'zh-Hans');
-  const withHan = [...all, ...shownTexts(message, 'zh-Hans', '字')];
+  // The dialogue panel removes the asterisks around an action
+  const shown = message.replaceAll('*', '');
+  const all = shownTexts(shown, 'zh-Hans');
+  const withHan = [...all, ...shownTexts(shown, 'zh-Hans', '字')];
   return RULES.filter(([broken, , hanToo]) =>
     (hanToo ? withHan : all).some(broken)
   ).map(([, problem]) => problem);
@@ -113,6 +115,7 @@ describe('Simplified Chinese typography', () => {
       '船体-{n}%, 引擎',
       '“好”, 走',
       '“好”.',
+      '好。*走* 好',
     ]) {
       expect(typographyProblems(bad), bad).toHaveLength(1);
     }
