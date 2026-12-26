@@ -112,7 +112,7 @@ const PT_BR = {
   'narrative.jump_strange_signal.0':
     'O comunicador capta um sinal. Antigo. Repetindo sem parar.',
   'narrative.jump_strange_signal.1':
-    'Lembra uma baliza de socorro, mas a criptografia está séculos ultrapassada.',
+    'Lembra uma baliza de socorro, mas a criptografia está ultrapassada há séculos.',
   'narrative.jump_strange_signal.2':
     'O que quer que o tenha enviado já não existe há muito tempo.',
   'narrative.jump_strange_signal.choice.log':

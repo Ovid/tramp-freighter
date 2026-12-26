@@ -104,7 +104,7 @@ const PT_BR = {
   'endgame.pavonisRun.beatComm':
     'A voz de Tanaka chia no comunicador. “Coordenadas travadas. Delta Pavonis. 19,89 anos-luz. Iniciando o salto em três… dois… um…”',
   'endgame.pavonisRun.beatStretch':
-    'As estrelas se esticam. A realidade se curva. Sua nave atravessa o espaço aos gritos, de um jeito para o qual nunca foi feita.',
+    'As estrelas se esticam. A realidade se curva. Sua nave rasga o espaço com um uivo, de um jeito para o qual nunca foi feita.',
   'endgame.pavonisRun.beatSilence': 'E então… silêncio.',
   'endgame.pavonisRun.beatArrival':
     'Delta Pavonis arde à sua frente. Laranja. Cálida. Um lar.',

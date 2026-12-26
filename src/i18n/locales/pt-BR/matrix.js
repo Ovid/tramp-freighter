@@ -78,7 +78,7 @@ const PT_BR = {
   'matrix.region.rules.about':
     'Pequenas ferramentas e regras em que o resto do jogo se apoia, como o calendário e a aleatoriedade que pode ser repetida com exatidão.',
   'matrix.region.screens.about':
-    'A tela de título, os painéis e os botões, junto com o código que decide qual tela você deve estar vendo.',
+    'A tela de título, os painéis e os botões, junto com o código que decide qual tela você deveria estar vendo.',
   'matrix.source.open': 'Ler o código-fonte',
   'matrix.source.loading': 'Carregando o arquivo…',
   'matrix.source.failed':
