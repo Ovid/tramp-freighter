@@ -39,6 +39,10 @@ const REJECTED = [
     /(?:l’inspecteur|(?<!\p{L})un agent)(?!\p{L})/iu,
     'l’inspectrice, une agente: the portrait is a woman',
   ],
+  [
+    /votre (?:riche passager|passager se plaint)(?!\p{L})/iu,
+    'votre riche passagère, à bord, on se plaint: the portrait can be a woman',
+  ],
 ];
 
 // "Étoile de Barnard" takes an article, so a bare star name cannot follow a

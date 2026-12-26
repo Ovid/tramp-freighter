@@ -152,7 +152,7 @@ const PT_BR = {
     'Talvez seja hora de ver que oportunidades as próximas estações têm a oferecer.',
   'narrative.cond_debt_free.choice.free': 'Enfim, a liberdade.',
   'narrative.passenger_complaint_comfort.0':
-    'Seu passageiro reclama do aperto na cabine.',
+    'Quem viaja com você reclama do aperto na cabine.',
   'narrative.passenger_complaint_comfort.1': 'O desconforto é evidente.',
   'narrative.passenger_complaint_comfort.choice.apologize':
     'Pedir desculpas e oferecer um lanche.',
@@ -161,8 +161,8 @@ const PT_BR = {
   'narrative.passenger_complaint_comfort.choice.ignore':
     'Ignorar a reclamação.',
   'narrative.passenger_wealthy_tip.0':
-    'Seu passageiro rico ficou impressionado com o serviço.',
-  'narrative.passenger_wealthy_tip.1': 'Ele oferece uma gorjeta generosa.',
+    'Sua passageira rica ficou impressionada com o serviço.',
+  'narrative.passenger_wealthy_tip.1': 'Ela oferece uma gorjeta generosa.',
   'narrative.passenger_wealthy_tip.choice.accept': 'Aceitar com elegância.',
   'narrative.passenger_wealthy_tip.choice.decline': 'Recusar com educação.',
   'narrative.passenger_family_children.0':

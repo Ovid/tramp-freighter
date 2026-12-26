@@ -887,9 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## Spanish and French call the wealthy passenger a man beside a portrait of a woman
-
-Found during the review of `ovid/portuguese` on 2026-12-26 (`0a77aeac` in `paad/code-reviews/backlog.md`). `narrative.passenger_wealthy_tip.0` says "tu pasajero adinerado" in Spanish and "votre riche passager" in French. The event always shows the portrait of an older woman, and `docs/extra-npcs.md` gives her pronouns as she/her.
-
-Possible fix: "Tu servicio impresiona a tu pasajera adinerada." and "Votre service impressionne votre riche passagère."

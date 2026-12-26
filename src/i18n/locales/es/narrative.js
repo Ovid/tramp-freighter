@@ -150,7 +150,7 @@ const ES = {
     'Quizá sea hora de ver qué oportunidades ofrecen las próximas estaciones.',
   'narrative.cond_debt_free.choice.free': 'Por fin, la libertad.',
   'narrative.passenger_complaint_comfort.0':
-    'Tu pasajero se queja de lo estrecho de los camarotes.',
+    'Quien viaja contigo se queja de lo estrecho de los camarotes.',
   'narrative.passenger_complaint_comfort.1':
     'Es evidente que la comodidad deja que desear.',
   'narrative.passenger_complaint_comfort.choice.apologize':
@@ -159,7 +159,7 @@ const ES = {
     'Es un carguero, no un crucero.',
   'narrative.passenger_complaint_comfort.choice.ignore': 'Ignorar la queja.',
   'narrative.passenger_wealthy_tip.0':
-    'Tu servicio impresiona a tu pasajero adinerado.',
+    'Tu servicio impresiona a tu pasajera adinerada.',
   'narrative.passenger_wealthy_tip.1': 'Te ofrece una propina generosa.',
   'narrative.passenger_wealthy_tip.choice.accept': 'Aceptarla con elegancia.',
   'narrative.passenger_wealthy_tip.choice.decline': 'Rechazarla con cortesía.',
