@@ -25,3 +25,45 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `0edbe9f9` — Spanish calls the woman on a job card "este pasajero" when the hold is too full
+- **File (at first sighting):** `src/i18n/locales/es/game-npc.js:14`
+- **Symbol:** `<file-scope>`
+- **Bug class:** Error Handling
+- **Description:**
+```text
+game.mission.noRoomForPassenger says "para este pasajero". The job board prints it on the job's card, beside the person's name and portrait, and refugee and wealthy passengers are women. The wording is older than ovid/portuguese. game.mission.notAtPassengerDestination says "del pasajero" too, but no screen shows it. The glossary test misses both, because it only looks for "tu pasajero" and "al pasajero". Generic lines such as "un pasajero" are fine.
+```
+- **Suggested fix:**
+```text
+es/game-npc.js:14: replace "para este pasajero:" with "para llevar a esta persona:".
+es/game-npc.js:18: "No estás en el destino de quien viaja contigo."
+tests/unit/i18n-spanish-glossary.test.js:69: /(?<!\p{L})(?:tu|al|este|del) pasajero(?!\p{L})/iu
+Make all three together: the wider pattern fails until both messages change.
+```
+- **Confidence:** Medium
+- **Found by:** Error Handling & Edge Cases, Contract & Integration, Spec Compliance (`claude-opus-5-6`)
+- **First seen:** 2026-12-26 on branch `ovid/portuguese` at `c861a2d4`
+- **Last seen:** 2026-12-26 on branch `ovid/portuguese` at `c861a2d4`
+- **Severity:** Suggestion
+
+## `84591365` — French calls the woman on a job card "ce passager" when the hold is too full
+- **File (at first sighting):** `src/i18n/locales/fr/game-npc.js:16`
+- **Symbol:** `<file-scope>`
+- **Bug class:** Error Handling
+- **Description:**
+```text
+game.mission.noRoomForPassenger says "pour ce passager". The job board prints it on the job's card, beside the person's name and portrait, and refugee and wealthy passengers are women. The wording is older than ovid/portuguese. game.mission.notAtPassengerDestination says "du passager" too, but no screen shows it. The glossary test misses both, because it only looks for "votre passager" and "son passager". "un passager" and the title's label "Passager : {name}" are fine.
+```
+- **Suggested fix:**
+```text
+fr/game-npc.js:16: replace "pour ce passager" with "pour embarquer cette personne" (keep the no-break space before the colon).
+fr/game-npc.js:20: "Vous n’êtes pas à la destination de la personne qui voyage à votre bord."
+tests/unit/i18n-french-glossary.test.js:43: /(?<!\p{L})(?:(?:votre|son|ce|du) (?:riche )?passager|on se plaint)(?!\p{L})/iu
+Make all three together: the wider pattern fails until both messages change.
+```
+- **Confidence:** Medium
+- **Found by:** Error Handling & Edge Cases, Contract & Integration, Spec Compliance (`claude-opus-5-6`)
+- **First seen:** 2026-12-26 on branch `ovid/portuguese` at `c861a2d4`
+- **Last seen:** 2026-12-26 on branch `ovid/portuguese` at `c861a2d4`
+- **Severity:** Suggestion

@@ -1323,3 +1323,28 @@ Changed or merged:
 
 - **S1** merges Contract & Integration B 1 and Spec Compliance B 1. Their notes on Spanish and French became OOSS1 and OOSS2.
 - **S4** (Language (pt-BR) 2) has a smaller fix than the one proposed: "alguém" for "alguns".
+
+## ovid/portuguese @ c861a2d4 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-22-55-09-c861a2d4.md`
+
+Rejected:
+
+- **Contract & Integration A 1**, `src/features/refuel/RefuelPanel.jsx:159`, `src/features/upgrades/UpgradesPanel.jsx:232`, and `src/features/danger/OutcomePanel.jsx:319`. Claim: these signs are written outside `t()`, so they get no word joiner, and a line can end in "-" with the credits on the next. The joiner is missing, but no player can see a split:
+  - The refuel discount row never appears, because no NPC has `discountService: 'refuel'`. If one ever does, the row will need the fix.
+  - The upgrade cost row is flex, and its longest text needs about 180px of the roughly 250px a 320px phone leaves. That is worked out from the CSS, not measured in a browser.
+  - In the outcome panel, `.change-item` wraps, so the whole amount moves to the next line first.
+- **Spec Compliance A 2**, `RefuelPanel.jsx:159` and `UpgradesPanel.jsx:232`. Claim: the same, and the refuel discount label touches its amount. Rejected for the same reasons; the label is in the row that never appears.
+- **Language (pt-BR) 2**, `src/i18n/locales/pt-BR/dialogue-tanaka.js:31` (`dialogue.tanaka_barnards.about_work.howFar`). Claim: "Além quanto?" isn't a normal question, and should be "Quanto mais além?". Spoken Brazilian Portuguese puts "quanto" last when echoing someone, and the player is echoing Tanaka's "Muito além." A preference, judged without an outside source.
+
+Rejected in part:
+
+- **Contract & Integration B 1 and Error Handling B 1, the French job title**, `src/i18n/locales/fr/missions.js:10` (`mission.passenger.title`). Claim: "Passager : {name}" calls a woman a man. It is a label before a colon, as on a ticket, and French normally leaves those masculine.
+- **Error Handling B 1, Contract & Integration B 1, and Spec Compliance B 2, one message**, `game.mission.notAtPassengerDestination` in Spanish and French. No screen shows it: `MissionCompleteNotifier` completes only jobs that have already passed that check. It stays in the fix because the wider test patterns match it.
+
+Changed or merged:
+
+- **S1** merges Spec Compliance A 1 and Spec Compliance B 1. Their optional replacement note is dropped, because the guide's next bullet covers `{good}`.
+- **OOSS1 and OOSS2** merge Error Handling B 1, Contract & Integration B 1, and Spec Compliance B 2, split by language.
+- **OOSS1 and OOSS2 moved out of scope:** Error Handling B anchored its finding on the new glossary rows. It is now on the messages, which this branch didn't touch. The refugee and wealthy portraits were already women on main, though `ad70b92d` now gives those types more women's names.
+- **Test patterns:** Error Handling B's `el`, `le`, and `au` are left out. Nothing matches them today, and they can be ordinary generic uses.
