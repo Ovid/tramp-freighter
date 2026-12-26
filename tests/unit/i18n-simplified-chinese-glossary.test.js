@@ -35,8 +35,14 @@ const REJECTED = [
 
 const PRONOUN = /[他她]/gu;
 
-/** How many 他 or 她 mean Tanaka or her sister, in lines that involve Vasquez */
-const TANAKA_PRONOUNS = {
+/**
+ * How many 他 or 她 mean someone else, in lines that involve Vasquez: Tanaka, her
+ * sister, or other people (他们). 他们 counts because it is the literal mistake for
+ * the English "they".
+ */
+const OTHERS_PRONOUNS = {
+  'dialogue.vasquez_epsilon.explore_more': 1,
+  'dialogue.vasquez_epsilon.region_talk': 1,
   'dialogue.vasquez_epsilon.greeting.metEngineer': 1,
   'dialogue.vasquez_epsilon.greeting.tanakaReady': 1,
   'dialogue.vasquez_epsilon.tanaka_message': 4,
@@ -81,15 +87,16 @@ describe('Simplified Chinese glossary', () => {
         .filter(
           ([key, message]) =>
             /巴斯克斯/u.test(message) ||
-            key.startsWith('dialogue.vasquez_epsilon.')
+            key.startsWith('dialogue.vasquez_epsilon.') ||
+            key.startsWith('npc.vasquez_epsilon.')
         )
         .map(([key, message]) => [
           key,
-          message.replaceAll(/[他她]们|其他/gu, '').match(PRONOUN)?.length,
+          message.replaceAll(/其他/gu, '').match(PRONOUN)?.length,
         ])
         .filter(([, count]) => count)
     );
-    expect(found).toEqual(TANAKA_PRONOUNS);
+    expect(found).toEqual(OTHERS_PRONOUNS);
   });
 
   // An elder who says 孩子 (child) says 你, but he says 您 until the family tier
