@@ -887,11 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## A passenger's name can disagree with their portrait
-
-The Job Board offers "Hassan Tanaka", a wealthy passenger, beside the portrait of an elderly woman. `src/game/mission-generator.js` (near line 332) picks a first name from one list for every passenger, but each passenger type has one fixed portrait (`public/portraits/narrative/passenger_*.webp`), and the wealthy and refugee ones are women. In Portuguese, Spanish, and French the tip scene follows the portrait ("Sua passageira rica"), so Hassan becomes a woman in words too. It happens in every language, and on `main`.
-
-Possible fix: give each passenger type its own list of first names that suit its portrait. That changes the passengers a seed gives, so tests that pin names need updating.
-
-Found during UAT of `ovid/portuguese` on 2026-12-26.

@@ -835,7 +835,21 @@
         "satisfactionWeights": {
           "speed": 0.8,
           "comfort": 0.2
-        }
+        },
+        "firstNames": [
+          "ava",
+          "clara",
+          "elena",
+          "grace",
+          "iris",
+          "jun",
+          "kira",
+          "maya",
+          "petra",
+          "quinn",
+          "rosa",
+          "tara"
+        ]
       },
       "business": {
         "urgency": "medium",
@@ -844,7 +858,19 @@
         "satisfactionWeights": {
           "speed": 0.6,
           "comfort": 0.4
-        }
+        },
+        "firstNames": [
+          "ben",
+          "dmitri",
+          "felix",
+          "hassan",
+          "jun",
+          "leo",
+          "niko",
+          "quinn",
+          "soren",
+          "uri"
+        ]
       },
       "wealthy": {
         "urgency": "low",
@@ -856,7 +882,21 @@
         "satisfactionWeights": {
           "speed": 0.3,
           "comfort": 0.7
-        }
+        },
+        "firstNames": [
+          "ava",
+          "clara",
+          "elena",
+          "grace",
+          "iris",
+          "jun",
+          "kira",
+          "maya",
+          "petra",
+          "quinn",
+          "rosa",
+          "tara"
+        ]
       },
       "scientist": {
         "urgency": "medium",
@@ -869,7 +909,19 @@
           "speed": 0.5,
           "comfort": 0.3,
           "safety": 0.2
-        }
+        },
+        "firstNames": [
+          "ben",
+          "dmitri",
+          "felix",
+          "hassan",
+          "jun",
+          "leo",
+          "niko",
+          "quinn",
+          "soren",
+          "uri"
+        ]
       },
       "family": {
         "urgency": "low",
@@ -879,7 +931,29 @@
           "speed": 0.4,
           "comfort": 0.4,
           "safety": 0.2
-        }
+        },
+        "firstNames": [
+          "ava",
+          "ben",
+          "clara",
+          "dmitri",
+          "elena",
+          "felix",
+          "grace",
+          "hassan",
+          "iris",
+          "jun",
+          "kira",
+          "leo",
+          "maya",
+          "niko",
+          "petra",
+          "quinn",
+          "rosa",
+          "soren",
+          "tara",
+          "uri"
+        ]
       }
     },
     "SATISFACTION_THRESHOLDS": {
