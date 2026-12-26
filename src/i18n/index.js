@@ -222,7 +222,9 @@ function format(lang, key, params) {
   }
   const values =
     sharedParams === NO_PARAMS ? params : { ...sharedParams, ...params };
-  return String(formatter.format(values));
+  // A word joiner, invisible: without it a browser may leave the sign at the
+  // end of a line, and a loss then reads as a plain amount
+  return String(formatter.format(values)).replace(/([-−+])₡/g, '$1\u2060₡');
 }
 
 /**

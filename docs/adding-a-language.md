@@ -363,6 +363,10 @@ look for:
   does.
 - **A fixed hyphen** joins the range in `creditDemandRangeText()`
   (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
+- **Signs before `₡`.** `t()` puts an invisible word joiner (`\u2060`) between a
+  `-`, `−`, or `+` and the `₡` after it, so a line can't break there. Write
+  the plain sign in the catalog, and expect the joiner in a test that compares
+  the whole text.
 - **Capitals and letter spacing.** Many headings and buttons use
   `text-transform: uppercase` and `letter-spacing`. Neither can be turned off
   per language in a message. CSS can: `:lang(ka) { … }`.
