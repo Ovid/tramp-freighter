@@ -120,6 +120,24 @@ describe('story checks around a load', () => {
     expect(game.getOpenEncounter()).toEqual(source.getOpenEncounter());
   });
 
+  it('puts no story over an open encounter, and shows it the next day', () => {
+    const source = lowOnFuel();
+    source.undock();
+    source.dangerManager.openEncounter({
+      type: 'distress_call',
+      encounter: { id: 'd1', type: 'civilian_distress', options: ['ignore'] },
+    });
+
+    const game = load(savedFrom(source));
+
+    expect(game.getCurrentNarrative()).toBeNull();
+    expect(game.state.world.narrativeEvents.pending).toEqual([]);
+
+    game.state.world.openEncounter = null;
+    game.updateTime(game.getDaysElapsed() + 1);
+    expect(game.getCurrentNarrative()?.id).toBe('cond_low_fuel');
+  });
+
   it('shows a due story by the next day that passes', () => {
     const game = load(savedFrom(lowOnFuel()));
 

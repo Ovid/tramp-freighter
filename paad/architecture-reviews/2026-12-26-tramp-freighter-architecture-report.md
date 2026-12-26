@@ -125,7 +125,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** A save whose passenger job has no passenger is now refused at load, for a job taken or a favor still offered, as every other passenger job without one already was. **Correction:** the impact is Low, not Medium, because no player can have such a save. Every build from 83881cb5 to b389a1a4 made the favor in `checkCheckpoint` and threw the result away. The first code to store or accept one is dfba6c5d, after the template was fixed. The old code, run for 20 games of 299 days, made 280 of these jobs and saved none. The reproduction above used saves edited by hand. The error screen was since seen by rendering the app with such a save.
 - **Status date:** 2026-12-26 07:19 UTC
-- **Status commit:** recorded in the next commit
+- **Status commit:** 9d019cb9
 
 ### [F-2] Reloading during an encounter can put a low-fuel story on top of it
 - **Category:** 27 Temporal coupling
@@ -134,6 +134,10 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** Reproduced. The player arrives low on fuel, meets a pirate, reloads the page, and presses Continue. In 12 of 205 encounters that a test bot met, `cond_low_fuel` was showing after the reload and not before. The bot rarely refuels, so real play would see it less often. From the code, the story panel is portaled at the same `--z-modal` as the encounter, so it draws on top and takes the focus until it is answered.
 - **Evidence:** `src/game/state/game-coordinator.js:838-841` (`restoreState`), excerpt: "emitted = true; this._emitAllStateEvents(restoredState);"; compare `:909-912` (`_undoIfThrows`), excerpt: "The day it goes back to was already checked"; `src/game/state/managers/encounter-trigger.js:172-173` (`completeJump`), excerpt: "beside an encounter it would cover it". The backlog entry "A failed load re-runs the time trigger on the previous state" shares the emit but covers only a failed load.
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `EncounterTriggerManager.trigger` starts nothing while an encounter is open, so a load can't put a story over one. In 200 first jumps on low fuel, 80 met an encounter, and a reload covered all 80 before the fix and none after. The story is delayed, not lost: it shows at the next check that has no story of its own to show. How the two panels were drawn was not seen in a browser.
+- **Status date:** 2026-12-26 07:24 UTC
+- **Status commit:** recorded in the next commit
 
 ### [F-3] Repair All can cost ₡1 more than Full repair for the same damage
 - **Category:** 24 Inconsistent API contracts

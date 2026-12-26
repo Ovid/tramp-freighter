@@ -636,3 +636,10 @@ Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net 
 - **Claims that failed:** "saves made between 83881cb5 and b389a1a4 can hold a `cole_passenger` job" is false: `checkCheckpoint` made the favor and its callers dropped it (`debt.js:427`, `game-coordinator.js:305`, and `events.js:136` at b389a1a4^). All three first options rested on it. They were checked for how they behave, and never for whether the flaw could be reached.
 - **Surprises during the fix:** none. The full suite in two shards took as long as in one run, because Vitest already uses the cores.
 - **Outcome:** fixed, by the commit that adds this entry. Impact corrected to Low in the report.
+
+### F-2 — Reloading during an encounter can put a low-fuel story on top of it
+
+- **Options:** no story check while an encounter is open (recommended, chosen); no story check during any load (passed over: it also delays warnings when no encounter is open); hold the checks in the load only when an encounter is open (passed over: it protects only loads).
+- **Claims that failed:** mine, that the story "still showed at the next dock". The probe counted any story there. The station's own story came first at that dock in all 80 cases; the low-fuel one shows at a later check.
+- **Surprises during the fix:** the test's first version failed for the same reason, which is how the claim was caught.
+- **Outcome:** fixed, by the commit that adds this entry. The backlog entry about a failed load re-running the time trigger stays open.
