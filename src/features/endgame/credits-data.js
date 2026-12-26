@@ -63,7 +63,11 @@ export function creditsSections() {
     },
     {
       type: 'role',
-      lines: [t('endgame.credits.conceptArt'), t('endgame.credits.chatgpt')],
+      lines: [
+        t('endgame.credits.conceptArt'),
+        t('endgame.credits.chatgpt'),
+        t('endgame.credits.gemini'),
+      ],
     },
     {
       type: 'role',

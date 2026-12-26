@@ -17,6 +17,7 @@ export default {
   'endgame.credits.artDirector': 'Art Director',
   'endgame.credits.conceptArt': 'Concept Art & Matte Paintings',
   'endgame.credits.chatgpt': 'ChatGPT',
+  'endgame.credits.gemini': 'Gemini',
   'endgame.credits.soundDesign': 'Sound Design',
   'endgame.credits.void': 'The Void of Space',
   'endgame.credits.engineering': 'ENGINEERING',

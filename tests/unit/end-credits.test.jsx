@@ -55,6 +55,12 @@ describe('EndCredits', () => {
     expect(screen.getByText('as itself')).toBeTruthy();
   });
 
+  it('credits both concept artists', () => {
+    render(<EndCredits onCreditsComplete={onCreditsComplete} />);
+    expect(screen.getByText('ChatGPT')).toBeTruthy();
+    expect(screen.getByText('Gemini')).toBeTruthy();
+  });
+
   it('renders skip button', () => {
     render(<EndCredits onCreditsComplete={onCreditsComplete} />);
     expect(screen.getByLabelText('Skip credits')).toBeTruthy();

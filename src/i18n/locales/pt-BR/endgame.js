@@ -15,6 +15,7 @@ const PT_BR = {
   'endgame.credits.artDirector': 'Direção de arte',
   'endgame.credits.conceptArt': 'Arte conceitual e matte painting',
   'endgame.credits.chatgpt': 'ChatGPT',
+  'endgame.credits.gemini': 'Gemini',
   'endgame.credits.soundDesign': 'Design de som',
   'endgame.credits.void': 'O vazio do espaço',
   'endgame.credits.engineering': 'ENGENHARIA',
