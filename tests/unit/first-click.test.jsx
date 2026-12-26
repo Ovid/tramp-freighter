@@ -395,6 +395,18 @@ describe('moving quickly to a neighboring button with a guard', () => {
     expect(pay).toHaveBeenCalledTimes(2);
   });
 
+  it('does not pay everything for a double-tap that slips from Pay', () => {
+    const pay = vi.spyOn(game, 'makeDebtPayment');
+    show(<FinancePanel onClose={() => {}} />);
+    placeAt(nth(/^Pay ₡/), 0, 150);
+    placeAt(nth(/^Pay All/), 160, 310);
+
+    clickAt(nth(/^Pay ₡/), { x: 145 });
+    clickAt(nth(/^Pay All/), { ...QUICK, x: 165 });
+
+    expect(pay).toHaveBeenCalledTimes(1);
+  });
+
   it('sells none of the next stack for a double-tap that slips off Sell All', () => {
     const stack = (good) => ({
       good,

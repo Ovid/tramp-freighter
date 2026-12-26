@@ -76,5 +76,20 @@ export function doubleTap(target) {
   clickAt(target(), { after: 100 });
 }
 
+/**
+ * Taps a button that opened something and stayed where it was, then `element`,
+ * which came up just beside it. The app-wide filter takes that for a move
+ * between neighbors, so only the element's own guard can refuse it.
+ *
+ * @param {Element} element
+ */
+export function tapBesideOpener(element) {
+  const opener = document.body.appendChild(document.createElement('button'));
+  opener.getBoundingClientRect = () => new DOMRect(0, 0, 10, 20);
+  clickAt(opener, { x: 5 });
+  clickAt(element, { after: 100, x: 20 });
+  opener.remove();
+}
+
 /** Starmap methods for tests that render starmap UI without a real scene. */
 export const noopStarmap = { selectStarById: () => {}, deselectStar: () => {} };

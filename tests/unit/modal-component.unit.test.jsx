@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
-import { clickAt, doubleTap } from '../react-test-utils.jsx';
+import { doubleTap, tapBesideOpener } from '../react-test-utils.jsx';
 
 describe('Modal Component', () => {
   beforeEach(() => {
@@ -64,8 +64,7 @@ describe('Modal Component', () => {
       </Modal>
     );
 
-    clickAt(document.body);
-    clickAt(document.querySelector('[data-modal-overlay]'), { after: 100 });
+    tapBesideOpener(document.querySelector('[data-modal-overlay]'));
 
     expect(onClose).not.toHaveBeenCalled();
   });

@@ -12,7 +12,12 @@ import { PavonisRun } from '../../src/features/endgame/PavonisRun.jsx';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog.jsx';
 import { Tutorial } from '../../src/features/tutorial/Tutorial.jsx';
 import { UpgradesPanel } from '../../src/features/upgrades/UpgradesPanel.jsx';
-import { clickAt, createWrapper, doubleTap } from '../react-test-utils.jsx';
+import {
+  clickAt,
+  createWrapper,
+  doubleTap,
+  tapBesideOpener,
+} from '../react-test-utils.jsx';
 import { createRealGame, showNarrative } from '../test-utils.js';
 
 // jsdom has no Element.animate
@@ -32,17 +37,6 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-
-// Taps a button that opened something and stayed where it was, then `button`,
-// which came up just beside it. The app-wide filter takes that for a move
-// between neighbors, so only the button's own guard can refuse it.
-const tapBesideOpener = (button) => {
-  const opener = document.body.appendChild(document.createElement('button'));
-  opener.getBoundingClientRect = () => new DOMRect(0, 0, 10, 20);
-  clickAt(opener, { x: 5 });
-  clickAt(button, { after: 100, x: 20 });
-  opener.remove();
-};
 
 const show = (panel) => render(panel, { wrapper: createWrapper(game) });
 
@@ -142,7 +136,7 @@ it('buys no upgrade for a double-tap on Purchase', () => {
 
   clickAt(screen.getAllByRole('button', { name: 'Purchase' })[0]);
   const confirm = screen.getByRole('button', { name: 'Confirm Purchase' });
-  clickAt(confirm, { after: 100 });
+  tapBesideOpener(confirm);
   expect(buy).not.toHaveBeenCalled();
 
   clickAt(confirm);
