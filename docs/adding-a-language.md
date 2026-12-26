@@ -383,12 +383,13 @@ only what the new language changes in code.
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
 | `tests/unit/i18n-with-params.test.js` | How a conversation shares its form of address |
-| `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
+| `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Three of these read `LOCALES`, so they check a new language with no change:
-`save-text-free.test.js` directly, and `i18n-catalogs.test.js` and
-`i18n-star-names.test.js` through `tests/translations.js`. There is one
+Four of these read `LOCALES`, so they check a new language with no change:
+`save-text-free.test.js` and `i18n-decimals.test.jsx` directly, and
+`i18n-catalogs.test.js` and `i18n-star-names.test.js` through
+`tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
 whose `many` is only for numbers like 1,000,000, which no message shows (Spanish
