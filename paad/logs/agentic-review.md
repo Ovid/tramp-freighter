@@ -1071,3 +1071,30 @@ Changed or merged:
 - **Severity set:** S1 is a Suggestion, though the near miss in the 26082d35 run was Important. This one needs two clicks near a shared edge, not a single miss anywhere around the button.
 - **Confidence raised:** S1 to 97, S2 from 72 to 95, S3 from 70 to 96, and S4 from 90 to 97, after running each. S5 to 90, S6 from 90 to 97, and S7 to 88, after reading the code and the records.
 - **Kept in scope:** S5 and S6. The lines are old, but the branch wrote the rule that S5 breaks and made S6 false.
+
+## ovid/architecture @ c318e403 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-26-07-13-05-c318e403.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Concurrency B F1 (78), narrative part**, `src/features/narrative/NarrativeEventPanel.jsx:118-122`. Claim: a third quick click makes a permanent story choice the player hasn't read. Rejected because no story in the game can do it. Both authored chains (`src/game/data/narrative-events.js:462` and `:1000`) lead to a step with one choice, and the news broadcast (`src/game/data/news-snippets.js:98`) offers the same "Switch it off.", with no effects, in both steps. The reviewer's test used an invented story. A future chain whose second step has two or more choices would have the fault.
+- **Concurrency B F1, proposed fix**, `src/features/dialogue/DialoguePanel.jsx` and the cargo rows. Claim: put the step in the button's key, and set a flag on `run` when a row goes. Replaced by the tested patch in S1. From reading the code, new keys would drop keyboard focus after every reply, as the reviewer warned (not run).
+- **Concurrency B F1, detail**, `src/components/first-click.js:104-106`. Claim: the pressed button's center may move up to 2 px. The code compares sums of opposite edges, so it may move 1 px.
+- **Spec Compliance A F3 (75), sub-claim**, `paad/architecture-reviews/2026-12-21-tramp-freighter-architecture-report.md:324`. Claim: this is F-19's status date. It is F-16's, which is correct. F-19's is at `:356`.
+
+Notes from reviewers with no findings that the verifier disagreed with:
+
+- **Logic B**, `src/components/first-click.js:79-84`. Claim: a third quick press on a neighboring button is intended, reused rows included. Rejected for dialogue and trade, where the button now acts on something else (S1). It holds for neighbors that keep their meaning, such as Buy 10 and Buy 1.
+- **Contract B**, `DEVELOPMENT.md:392`. Claim: the click section agrees with the code. Rejected: see S2.
+
+Changed or merged:
+
+- **Merged:** Spec Compliance A F1 (80) and Spec Compliance B F1 (82) gave S2.
+- **Merged:** Spec Compliance A F3 (75), Spec Compliance B F2 (85), and Spec Compliance B F3 (78) gave S4.
+- **Claim narrowed:** S1 covers dialogue and trade, not story events.
+- **Finding widened:** S1 covers Sell 1 on a last unit followed by Sell All, which sells the whole next stack. No reviewer raised it.
+- **Confidence raised:** S1 from 78 to 96 and S3 from 65 to 72, after running them. S2 from 82 to 95 and S4 from 85 to 95, after reading the code and checking every commit.
+- **Kept in scope:** S3. The lines are old, but the branch wrote the rule they break.
