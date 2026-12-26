@@ -657,3 +657,14 @@ Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net 
 - **Claims that failed:** none.
 - **Surprises during the fix:** a story that fires at a dock is a read-only view, so the test had to take the choice from the shown step. Its first red run failed in the setup and proved nothing, so red was redone.
 - **Outcome:** fixed, by the commit that adds this entry.
+
+### One flaw from the local security file
+
+- **Outcome:** fixed. Its options, claims, and commit are in that file, which is not committed.
+
+Guidance for this config:
+
+- Before writing options, show that the flaw can be reached in play, and not only with a save edited by hand. F-1 could not be, and three options were offered for it.
+- When a probe checks that something is shown, compare its id. "Some story showed" was reported as "the story showed" (F-2).
+- After a red run, read the assertion message. F-5's first red failed in the test's setup.
+- Splitting the Vitest suite into shards on this machine saves no time (138 s and 140 s, against 128 s whole). `make all`'s other checks can run beside the coverage run.

@@ -168,7 +168,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The event engine remembers, in memory only, which story's choice threw, and `checkEvents` passes it over until a game is next loaded or started. The stories behind it get their turn. It is not saved as seen, because a once-only story would then be lost for good, and `tanaka_intro` sets the flag the ending depends on. All 48 choices of the 26 stories that can be built in a new game were tried, and none throws today.
 - **Status date:** 2026-12-26 07:35 UTC
-- **Status commit:** recorded in the next commit
+- **Status commit:** d7749177
 
 ### [F-6] Sound failures and failed language switches leave no log in production
 - **Category:** 34 Inconsistent error/logging conventions
