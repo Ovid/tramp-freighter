@@ -385,6 +385,8 @@ look for:
 | `tests/unit/i18n-core.test.js` | Uses `de-DE` as a language the game doesn't have, in two tests. Adding German breaks both; use another code. |
 | `tests/unit/tanaka-supply-runs.test.js` | Add the language's words for units and days to `WORDS`. The test fails until it has them. |
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
+| `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
+| `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
 
 ### Write these for the language
 

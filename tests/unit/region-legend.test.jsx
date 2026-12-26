@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import { setLocale } from '@i18n/index.js';
+import { LOCALES, setLocale } from '@i18n/index.js';
 import { RegionLegend } from '../../src/features/navigation/RegionLegend';
 
 describe('RegionLegend', () => {
@@ -30,14 +30,21 @@ describe('RegionLegend', () => {
 
   // The map leaves stars in no region untinted too, so naming only the Outer
   // Reach would place Proxima Centauri there
-  it.each([
-    ['es', 'Confín Exterior (o sin región)'],
-    ['fr', 'Confins (ou sans région)'],
-    ['pt-BR', 'Confins Exteriores (ou sem região)'],
-    ['zh-Hans', '外缘星域（或不属于任何星域）'],
-  ])('says in %s that an untinted star may have no region', (lang, entry) => {
-    setLocale(lang);
-    render(<RegionLegend />);
-    expect(screen.getAllByRole('listitem').at(-1).textContent).toBe(entry);
-  });
+  const LAST_ENTRY = {
+    en: 'Outer Reach (or no region)',
+    es: 'Confín Exterior (o sin región)',
+    fr: 'Confins (ou sans région)',
+    'pt-BR': 'Confins Exteriores (ou sem região)',
+    'zh-Hans': '外缘星域（或不属于任何星域）',
+  };
+  it.each(Object.keys(LOCALES))(
+    'says in %s that an untinted star may have no region',
+    (lang) => {
+      setLocale(lang);
+      render(<RegionLegend />);
+      expect(screen.getAllByRole('listitem').at(-1).textContent).toBe(
+        LAST_ENTRY[lang]
+      );
+    }
+  );
 });

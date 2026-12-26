@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import {
+  LOCALES,
   getLocale,
   joinSentences,
   keyOf,
@@ -132,7 +133,7 @@ describe('joining', () => {
   });
 
   it('puts a space between sentences only where the language has one', () => {
-    for (const lang of ['en', 'es', 'fr', 'pt-BR']) {
+    for (const lang of Object.keys(LOCALES).filter((l) => l !== 'zh-Hans')) {
       setLocale(lang);
       expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
     }

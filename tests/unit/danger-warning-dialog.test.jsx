@@ -6,9 +6,8 @@ import { Modal } from '../../src/components/Modal.jsx';
 import { DANGER_CONFIG } from '../../src/game/constants/danger.js';
 import { MISSION_CARGO_TYPES } from '../../src/game/constants/missions.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
-import EN from '../../src/i18n/locales/en/danger.js';
-import ES from '../../src/i18n/locales/es/danger.js';
-import FR from '../../src/i18n/locales/fr/danger.js';
+import EN from '../../src/i18n/locales/en/index.js';
+import { TRANSLATIONS } from '../translations.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('DangerWarningDialog', () => {
@@ -447,11 +446,7 @@ describe('DangerWarningDialog', () => {
     });
 
     // Typed into the text, the name would outlive a rename of the button
-    it.each([
-      ['en', EN],
-      ['es', ES],
-      ['fr', FR],
-    ])(
+    it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
       'takes the Routes button name from the button in %s',
       (_id, messages) => {
         expect(messages['danger.warning.routeRec']).toContain('{routes}');
