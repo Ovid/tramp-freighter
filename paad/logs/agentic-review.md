@@ -1098,3 +1098,34 @@ Changed or merged:
 - **Finding widened:** S1 covers Sell 1 on a last unit followed by Sell All, which sells the whole next stack. No reviewer raised it.
 - **Confidence raised:** S1 from 78 to 96 and S3 from 65 to 72, after running them. S2 from 82 to 95 and S4 from 85 to 95, after reading the code and checking every commit.
 - **Kept in scope:** S3. The lines are old, but the branch wrote the rule they break.
+
+## ovid/architecture-2026-12-26 @ 68b3d4c3 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-26-2026-12-26-09-02-00-68b3d4c3.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Logic A A2, Error Handling A F2, Contract A F2, and Spec Compliance A F1, board cargo**, `src/game/state/save-structure.js:708`. Claim: a bad `missionCargo.quantity` on a board job belongs in S1. It does make Accept throw, but nothing is recorded and the save still loads.
+- **Logic A A2, Error Handling A F2, Contract A F2, Concurrency A F1, and Security A F2, proposed fix**, `src/game/state/save-structure.js:713`. Claim: require a numeric deadline on every board job. Replaced by a check only where the deadline is present. A job without one makes only Accept throw, so refusing the whole save would be worse.
+- **Logic A A3, impact**, `src/game/state/save-structure.js:331`. Claim: the player can never advance time again. Any change to that reputation, or clearing the debt, ends it.
+- **Logic A A3, reachability**, same line. Claim: only an edited save can hold a bad value. A save from between 0af00903 and 81c368b3 (2025-12-16) could hold a fraction.
+- **Security A F1 and F2, class and severity**, `src/game/state/save-structure.js:708`. Claim: a security flaw, Important at most. The save is the player's own browser storage, there is no backend, and the game has no save import. Whoever can write that storage can already delete the save.
+- **Spec Compliance A F1 and F2, severity**, `src/game/state/save-structure.js:708` and `tests/property/save-loader-any-input.property.test.js:119`. Claim: Important. Lowered to Suggestion, because only a damaged save reaches the bug.
+
+Notes from reviewers that the verifier disagreed with:
+
+- **Error Handling B**, `src/game/state/managers/encounter-trigger.js:405`. Claim: the debt-free story bypassing the failed record is sound, because it can't come back at every dock. It still comes back in the same session (S2).
+- **Concurrency B**, `src/game/state/managers/event-engine.js:344`. Claim: chained stories are sound, because neither loops. `jump_salvage` returns after its cooldown and charges fuel again (S2).
+- **Logic B**, the lifetime of the `failed` record. Incomplete: it misses the `showDebtFree` route (S2).
+
+Changed or merged:
+
+- **S1** merges Logic A A1 and A2, Error Handling A F1 and F2, Contract A F1 and F2, Concurrency A F1 and F2, Security A F1 and F2, Spec Compliance A F1 and F2, and Spec Compliance A F3 (b).
+- **S2** merges Logic B F1, Error Handling B F1, Contract B F1, Concurrency B F1, and Spec Compliance B F2.
+- **S3** merges Spec Compliance A F3 (a) and (c), Spec Compliance B F1, and Contract B F3.
+- **Confidence:** each merged finding takes its reviewers' highest number: S1 92, S2 68, S3 90. S4 (72), S5 (62), and OOSS1 (72) are unchanged. The verifier reproduced S1, S2, and OOSS1.
+- **Kept in scope:** S1. The gaps are older than the branch, but the branch wrote the function and the promises they break.
+- **Moved in scope:** S4. The line is untouched, but the branch made it out of date.
+- **Moved out of scope:** OOSS1. The branch neither caused nor worsened it.

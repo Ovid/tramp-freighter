@@ -887,3 +887,9 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
+
+## An NPC reputation outside every tier loads, then throws
+
+Found by the agentic review of `ovid/architecture-2026-12-26` on 2026-12-26 (out of scope; `09d7a36c` in `paad/code-reviews/backlog.md`). `findStructureProblem` (`src/game/state/save-structure.js`) checks only that an NPC's `rep` is a number, but `getRepTier` (`src/game/state/managers/npc.js`) throws for one outside -100 to 100, or a fraction between two tiers. With Cole's at 1000 and debt owed, each jump past the interest day throws and is undone. It needs an edited save, or one from about two hours on 2025-12-16 when reputation wasn't rounded.
+
+Possible fix: round and clamp each `rep` at load, rather than refusing the save.
