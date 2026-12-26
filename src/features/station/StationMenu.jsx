@@ -13,7 +13,6 @@ import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
@@ -91,8 +90,6 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const t = useT();
 
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  // No per-station data exists, so the exterior follows the security zone
-  const dangerZone = useDangerZone(currentSystemId);
   const game = useGame();
   const starData = useStarData();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
@@ -141,7 +138,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           </span>
         </p>
         <Portrait
-          src={getPortraitUrl('scene', `station_${dangerZone}`)}
+          src={getPortraitUrl('scene', `station_${system.id}`)}
           className={styles.stationArt}
         />
       </section>

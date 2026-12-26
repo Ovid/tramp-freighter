@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { ALPHA_CENTAURI_SYSTEM_ID } from '@game/constants/game.js';
 import { CameraControls } from '@features/navigation/CameraControls.jsx';
 import { StationMenu } from '@features/station/StationMenu.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
@@ -12,10 +13,10 @@ describe('Station screen', () => {
     cleanup();
   });
 
-  const renderStation = (props = {}) =>
+  const renderStation = (props = {}, game = createRealGame()) =>
     render(
       <StationMenu onOpenPanel={() => {}} onUndock={() => {}} {...props} />,
-      { wrapper: createWrapper(createRealGame()) }
+      { wrapper: createWrapper(game) }
     );
 
   it('undocks from a labelled button and not from a click outside', () => {
@@ -107,7 +108,16 @@ describe('Station screen', () => {
   it('shows the station art whole, not as a banner', () => {
     const { container } = renderStation();
     const art = container.querySelector('img.station-art');
-    expect(art?.getAttribute('src')).toBe('/portraits/scene/station_safe.webp');
+    expect(art?.getAttribute('src')).toBe('/portraits/scene/station_0.webp');
     expect(container.querySelector('img.scene-banner')).toBeNull();
+  });
+
+  it("shows the current system's own station", () => {
+    const game = createRealGame();
+    game.state.player.currentSystem = ALPHA_CENTAURI_SYSTEM_ID;
+    const { container } = renderStation({}, game);
+    expect(
+      container.querySelector('img.station-art')?.getAttribute('src')
+    ).toBe(`/portraits/scene/station_${ALPHA_CENTAURI_SYSTEM_ID}.webp`);
   });
 });

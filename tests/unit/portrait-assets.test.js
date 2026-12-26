@@ -8,6 +8,8 @@ import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { REGION_IDS } from '@game/data/region-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { isWormholeConnected } from '@game/utils/wormhole-graph.js';
 import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import {
@@ -122,9 +124,6 @@ describe('portrait assets', () => {
     ['scene', 'failure_life_support'],
     ['scene', 'warning_contested'],
     ['scene', 'warning_dangerous'],
-    ['scene', 'station_safe'],
-    ['scene', 'station_contested'],
-    ['scene', 'station_dangerous'],
     ['scene', 'service_trade'],
     ['scene', 'service_refuel'],
     ['scene', 'service_repair'],
@@ -188,6 +187,15 @@ describe('portrait assets', () => {
       expect(portraitExists('star', cls)).toBe(true);
     }
   );
+
+  // The docked screen has no fallback image
+  it.each(
+    STAR_DATA.filter(
+      (s) => s.st > 0 && isWormholeConnected(s.id, STAR_DATA, WORMHOLE_DATA)
+    ).map((s) => s.id)
+  )('has station art for system %i', (id) => {
+    expect(portraitExists('scene', `station_${id}`)).toBe(true);
+  });
 
   it.each(ACHIEVEMENT_CATEGORIES)(
     'has a badge for achievements in %s',
