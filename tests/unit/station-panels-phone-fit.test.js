@@ -74,8 +74,11 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(shared, 'endgame-panel')).toMatch(/margin-block:\s*auto/);
   });
 
-  it('Trade: the cargo capacity line wraps', () => {
-    const css = 'src/features/trade/TradePanel.module.css';
+  // With a passenger aboard, the manifest's line holds a third part
+  it.each([
+    'src/features/trade/TradePanel.module.css',
+    'src/features/cargo/CargoManifestPanel.module.css',
+  ])('%s: the cargo capacity line wraps', (css) => {
     expect(rule(css, 'cargo-capacity-display')).toMatch(/flex-wrap:\s*wrap/);
   });
 
