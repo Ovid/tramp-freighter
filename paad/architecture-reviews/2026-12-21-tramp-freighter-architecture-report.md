@@ -146,9 +146,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/game/state/game-coordinator.js`, ungated: `updateCargo` :1001, `updateTime` :1108, `updateShipCondition` :1118, `updateMarketConditions` :1123, `updatePriceKnowledge` :1137, `updateActiveEvents` :1168, `updateQuestData` :1340, `setDialogueState` :1502, `clearHiddenCargo` :1858, `setEventCooldown` :2336, `setNarrativeFlag` :2341. Gated: `updateCredits` :983, `updateFuel` :995. Capability uses at :229-230, :598 (`updateCargo: (...args) => this.updateCargo(...args)`). `tests/unit/dev-build-only-methods.test.js` lists none of the ungated ones.
 - **Found by:** Structure & Boundaries, Security & Code Quality, Integration & Data
 - **Status:** Fixed
-- **Status reason:** All eleven setters call `requireDevBuild`. The capabilities that pointed at them now call the owning manager, as the credit, fuel, and debt setters already did, so the game's own code never needs the facade's copy. The report's list was incomplete: two code reviews of this branch found eight more, which are gated too. `dev-build-only-methods.test.js` covers them all, and fails on any new method that no `src` code calls, unless it is gated, named like a read, or listed there as an exception. `production-build-gameplay.test.js` plays an outcome, a jump, a debt payment, and dialogue writes with `DEV=false`.
-- **Status date:** 2026-12-25 16:55 UTC
-- **Status commit:** 4ba68fe3, 7b4fd722, b07a9dbf
+- **Status reason:** All eleven setters call `requireDevBuild`. The capabilities that pointed at them now call the owning manager, as the credit, fuel, and debt setters already did, so the game's own code never needs the facade's copy. The report's list was incomplete: code reviews of this branch found ten more, which are gated too. `dev-build-only-methods.test.js` covers them all, and fails on any new method that nothing in `src` calls but its own capability, unless it is gated, named like a read, or listed there as an exception. `production-build-gameplay.test.js` plays an outcome, a jump, a debt payment, and dialogue writes with `DEV=false`.
+- **Status date:** 2026-12-26 06:19 UTC
+- **Status commit:** 4ba68fe3, 7b4fd722, b07a9dbf, fcf71f99
 
 ### [F-2] Double-clicking a cargo row's "Sell all" can sell the next row too
 - **Category:** 19 Lack of idempotency (UI input handling)
@@ -157,9 +157,9 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Evidence:** `src/features/trade/TradePanel.jsx:385` (`key={index}`), `:408-411`, excerpt: "onClick={() => handleSellStack(index, stack.qty)}"; `TradePanel.jsx:144-162` (`handleSellStack`, no guard); `src/game/state/managers/ship.js:536-548` (`_transfer`: `from.splice(index, 1)`); compare `src/features/info-broker/InfoBrokerPanel.jsx:76-81` (`buyingRumorRef`)
 - **Found by:** Integration & Data
 - **Status:** Fixed
-- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `src/components/first-click.js` follows each run of quick clicks, wherever it began. Buttons that remove or move their row (Sell All, Fence All, Move to Hidden, Move to Regular, a job's Accept) ignore every later click. Buttons made for repeated clicks (Buy, Sell 1, Fence 5) take one only if the run has not removed its row, and refuse the first that crosses over from another button. The first two attempts were incomplete, and code reviews of this branch found it. They guarded each button apart, so a second click on a different kind of button still acted, and they read `event.detail`, which Safari and Firefox leave at 1 for every tap, so no double-tap was stopped. A run is now also recognized by time and place. The same guard covers the other places that read `event.detail`, plus Buy Rumor, story choices, dialogue choices, and the confirm buttons that a small screen can put under the button that opened them. Since 4b27dd60, a second click that lands on another button because the first changed the screen is dropped for the whole app, so a new button needs nothing for that. The guards on named buttons cover what that rule can't see: a button that must not act twice, a row whose buttons the next row reuses, and a confirm button just beside the one that opened it. A press just after a miss counts as a first click (8ea40847), because the guards had refused it and every quick press after it. A miss on a dialog that the run itself opened does not count (e68e7556), or a third quick click could confirm it. After a quick move to a neighboring button, only the first press there is refused (839c284d), where the guards had refused every one until a pause.
-- **Status date:** 2026-12-25 22:03 UTC
-- **Status commit:** d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, 8ea40847, 6e87a035, e68e7556, 839c284d
+- **Status reason:** Confirmed with a failing test, so this was a real bug: a double-click sold the next stack too. `src/components/first-click.js` follows each run of quick clicks, wherever it began. Buttons that remove or move their row (Sell All, Fence All, Move to Hidden, Move to Regular, a job's Accept) ignore every later click. Buttons made for repeated clicks (Buy, Sell 1, Fence 5) take one only if the run has not removed its row, and refuse the first that crosses over from another button. The first two attempts were incomplete, and code reviews of this branch found it. They guarded each button apart, so a second click on a different kind of button still acted, and they read `event.detail`, which Safari and Firefox leave at 1 for every tap, so no double-tap was stopped. A run is now also recognized by time and place. The same guard covers the other places that read `event.detail`, plus Buy Rumor, story choices, dialogue choices, and the confirm buttons that a small screen can put under the button that opened them. Since 4b27dd60, a second click that lands on another button because the first changed the screen is dropped for the whole app, so a new button needs nothing for that. The guards on named buttons cover what that rule can't see: a button that must not act twice, a row whose buttons the next row reuses, and a confirm button just beside the one that opened it. A press just after a miss counts as a first click if the run has pressed no button yet (8ea40847), because the guards had refused it and every quick press after it. A miss on a dialog that the run itself opened does not count (e68e7556), or a third quick click could confirm it. After a quick move to a neighboring button, only the first press there is refused (839c284d), where the guards had refused every one until a pause. That exception let a third quick click act on a cargo row or a reply that the first had put under the same button, so those lists now carry `data-click-item`, and a button whose item the run changed stays refused (c48bc022).
+- **Status date:** 2026-12-26 06:18 UTC
+- **Status commit:** d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, 8ea40847, 6e87a035, e68e7556, 839c284d, c48bc022
 
 ### [F-3] "Not docked" and refused outcomes come back in several shapes
 - **Category:** 24 Inconsistent API contracts (also 34)
@@ -186,7 +186,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
 - **Status reason:** What an outcome charges is now decided once. `encounter-costs.js` holds the cost bundles that a panel previews (escaping pirates, being boarded, running from customs, a hull breach, the two engine repairs, answering a distress call, and calling for help; the last two were added after the first commit below, when the code review found them missing), `inspection-rules.js` gains `cooperateFine` and `fleeFailureCredits`, and `pirate-rules.js` gains `cargoDemandPercent`. The managers build their outcomes from these, and the panels preview the same bundles.
-- **Status date:** 2026-12-25 17:12 UTC
+- **Status date:** 2026-12-25 17:51 UTC
 - **Status commit:** 69b1d4c9, af07fe57
 
 ### [F-5] "Sum of stack quantities" is written out in about eight places
@@ -197,7 +197,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Found by:** Structure & Boundaries
 - **Status:** Fixed
 - **Status reason:** `tradeCargoUsed` is now `totalUnits`, the one sum of stack quantities, and all twelve copies use it, filtered lists included. The new `holdUsed` adds passengers, for the HUD and for salvage that must fit, and, since the code review, for the ship manager and the manifest.
-- **Status date:** 2026-12-25 17:12 UTC
+- **Status date:** 2026-12-25 17:51 UTC
 - **Status commit:** 69b1d4c9, 7a40e6e9
 
 ### [F-6] Load repairs are split between `restoreState` and `save-repairs.js`
@@ -353,7 +353,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Found by:** Integration & Data
 - **Status:** Fixed
 - **Status reason:** A jump, an emergency patch, an encounter choice, or a story choice that throws now puts the game back as it was and tells the UI, so the scheduled save can't keep a half-done action. These are the actions that advance time. An encounter still closes, as it did before, with its costs undone, and since the second code review so does a story, which otherwise threw on every try and every reload. An error in the jump animation undoes nothing, because the jump is complete by then.
-- **Status date:** 2026-12-25 18:03 UTC
+- **Status date:** 2026-12-25 20:23 UTC
 - **Status commit:** 952e31c8, 93b4bc78, 78bb7adf
 
 ### [F-20] The outcome display keeps its own copy of the pirate choice routing, and its penalty text ignores clamping
@@ -375,7 +375,7 @@ All flaws below are Low. None comes with a failure a player would see today, as 
 - **Found by:** Error Handling & Observability
 - **Status:** Fixed
 - **Status reason:** Every `100` used as a bound, a default, or a full scale now reads its constant, including `PASSENGER_CONFIG.SATISFACTION_BOUNDS`, which is new. The dev panel's input limits were missed at first, and were fixed after the code review. Lint now rejects a literal `100` in a comparison, in a `Math` call, or as a default, including `===`, `??`, and `||` since the second code review; percent arithmetic may still use it.
-- **Status date:** 2026-12-25 17:04 UTC
+- **Status date:** 2026-12-25 20:23 UTC
 - **Status commit:** ca2e9242, d408ccb1, 02eea9ef
 
 ### [F-22] A misspelled faction in authored dialogue hides a choice without any error

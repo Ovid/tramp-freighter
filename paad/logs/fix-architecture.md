@@ -461,9 +461,9 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 ### F-1 — Raw state setters stay public with no dev-build gate, next to siblings that have one
 
 - **Options:** gate all eleven and rewire (chosen); delete the facade copies (passed over: tests and the dev panel use them).
-- **Claims that failed:** the count of eleven. All eleven were there, but two later code reviews found eight more setters with no gate. Line numbers had drifted by about 20.
+- **Claims that failed:** the count of eleven. All eleven were there, but later code reviews found ten more setters with no gate. Line numbers had drifted by about 20.
 - **Surprises during the fix:** `dialogue-api-narrow.test.js` required every dialogue API entry to call the coordinator's method of that name, which the gate makes impossible for `setDialogueState` and `updateQuestData`. The test now names their managers as the owners; the assertion is unchanged. This edits a safety-net test, and was the agent's call.
-- **Outcome:** fixed, 4ba68fe3, and 7b4fd722 and b07a9dbf for the eight found later.
+- **Outcome:** fixed, 4ba68fe3, and 7b4fd722, b07a9dbf, and fcf71f99 for the ten found later.
 
 ### F-11 — Two capabilities called `updateTime` behave differently
 
@@ -491,7 +491,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
 - **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
 - **Surprises during the fix:** `FenceButton` also draws "Fence 5", which must take repeated clicks, so the guard is on its caller. The code review then found that Sell 1 and Fence 5 could still act on the next row, and the trade panel then tracked whether a run of clicks had removed one. The next review found that buttons of different kinds still didn't share a guard. Measuring in real browsers then showed that Safari's and Firefox's engines report `event.detail` as 1 for every tap, so the chosen option never stopped a double-tap.
-- **Outcome:** fixed, d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, and 8ea40847. The guard now follows runs of clicks by count, or by time and place. A second click that lands on another button because the first changed the screen is dropped for the whole app; the guards on named buttons cover the exceptions.
+- **Outcome:** fixed, d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, 8ea40847, 6e87a035, e68e7556, 839c284d, and c48bc022. The guard now follows runs of clicks by count, or by time and place, and judges each click against the start of its run: which buttons were there, and what each acted on. A second click that lands on another button because the first changed the screen is dropped for the whole app; the guards on named buttons cover the exceptions.
 
 ### F-17 — Six events with payloads are missing from the typed payload map
 
