@@ -5,10 +5,15 @@ import {
   DOUBLE_CLICK_MS,
   DOUBLE_TAP_SLOP_PX,
 } from '../../src/components/ui-config.js';
+import { CargoManifestPanel } from '../../src/features/cargo/CargoManifestPanel.jsx';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { clickAt, createWrapper } from '../react-test-utils.jsx';
+import {
+  clickAt,
+  createWrapper,
+  tapBesideOpener,
+} from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 const LUYTENS_STAR = 34;
@@ -213,6 +218,68 @@ describe('double-clicking a button that removes or moves its row leaves the next
     pressEnter(button, true);
 
     expect(game.getHiddenCargo().map((s) => s.good)).toEqual(['tritium']);
+  });
+
+  // Each has a guard of its own, which only a tap from a neighbor can reach
+  describe('a tap that slips off the button beside it', () => {
+    const slipsOnto = (name, done) => {
+      const before = done();
+      tapBesideOpener(firstButton(name));
+      expect(done()).toBe(before);
+
+      clickAt(firstButton(name));
+      expect(done()).not.toBe(before);
+    };
+    const held = () => game.getShip().cargo.reduce((n, s) => n + s.qty, 0);
+
+    it.each([
+      ['Buy 10', /^Buy 10\b/],
+      ['Buy Max', /^Buy Max/],
+    ])('%s', (_name, label) => {
+      game.updateCredits(50000);
+      game.updateCargo([]);
+      renderTrade();
+      slipsOnto(label, held);
+    });
+
+    it('Fence', () => {
+      game.state.player.factions.outlaws = 50;
+      game.updateCargo([{ ...stack('electronics'), qty: 12 }]);
+      renderTrade();
+      slipsOnto(/^Fence 5/, held);
+    });
+
+    it('Confirm jettison', () => {
+      game.updateCargo([stack('grain')]);
+      render(<CargoManifestPanel onClose={() => {}} />, {
+        wrapper: createWrapper(game),
+      });
+      clickAt(firstButton('Jettison Grain'));
+      slipsOnto('Confirm jettison', held);
+    });
+
+    it('Accept', () => {
+      game.refreshMissionBoard();
+      const { missions } = game.state;
+      missions.board = missions.board.filter(
+        ({ id }) => game.validateAcceptMission(id).valid
+      );
+      render(<MissionBoardPanel onClose={() => {}} />, {
+        wrapper: createWrapper(game),
+      });
+      slipsOnto(/accept/i, () => game.getActiveMissions().length);
+    });
+
+    it('Purchase, for a system report', () => {
+      game.updateCredits(5000);
+      render(<InfoBrokerPanel onClose={() => {}} />, {
+        wrapper: createWrapper(game),
+      });
+      slipsOnto(
+        /^Purchase$/,
+        () => Object.keys(game.getPriceKnowledge()).length
+      );
+    });
   });
 
   it('buying a system report, which moves its row down', () => {
