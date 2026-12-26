@@ -3,7 +3,7 @@ the review report.
 
 ## Language reviewers
 
-As well as the skill's six lenses, dispatch one language reviewer for each
+After the skill's six lenses have finished, dispatch one language reviewer for each
 directory in `src/i18n/locales/` except `en`, which is the source text. List the
 directory on every run: a new language gets a reviewer without a change here.
 Send them in the same parallel batch, with the same subagent type and the same
