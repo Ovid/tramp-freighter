@@ -11,11 +11,11 @@ const ES = {
   'game.mission.alreadyActive': 'Ya tienes activo este trabajo.',
   'game.mission.notOnBoard': 'Ese trabajo ya no está en el tablón.',
   'game.mission.noRoomForPassenger':
-    'No hay suficiente espacio de carga para este pasajero: {need, plural, one {hace falta #} other {hacen falta #}}, hay {available}.',
+    'No hay suficiente espacio de carga para llevar a esta persona: {need, plural, one {hace falta #} other {hacen falta #}}, hay {available}.',
   'game.mission.noRoomForCargo':
     'No hay suficiente espacio para la carga del trabajo: {need, plural, one {hace falta #} other {hacen falta #}}, hay {available}.',
   'game.mission.notAtPassengerDestination':
-    'No estás en el destino del pasajero.',
+    'No estás en el destino de quien viaja contigo.',
   'game.mission.unknownType': 'Tipo de trabajo desconocido.',
   'game.mission.notAtDestination': 'No estás en el destino del trabajo.',
   'game.mission.cargoMissing': 'La carga del trabajo ya no está en tu bodega.',
