@@ -1281,3 +1281,26 @@ Changed or merged:
 - **S4** went from 85 to 70, because sources disagree on "de" after a number in digits. Its Spanish half is OOSS1.
 - **S5** merges Spec Compliance B 2 and Language (pt-BR) 7.
 - **S6** is narrowed to the ship-name test, because S1's test covers the other.
+
+## ovid/portuguese @ b818dadb — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-20-58-19-b818dadb.md`
+
+Rejected:
+
+- **Spec Compliance B 3**, `tests/unit/i18n-brazilian-portuguese-typography.test.js:18-28`. Claim: no test holds most Portuguese messages to a no-break space before AL. `station-panels-phone-fit.test.js:272` checks every message in every catalog, and its regex flags "20 AL" and "{distance, number, ::.0} AL".
+- **Language (pt-BR) 5**, `src/i18n/locales/pt-BR/matrix.js:81` (`matrix.region.screens.about`) and `endgame.js:114` (`endgame.postCredits.returnToTitle`). Claim: "tela de título" and "tela inicial" are two names for the title screen. Both are usual in Brazil, each appears once, and neither misleads, so it is a preference.
+
+Rejected in part:
+
+- **Logic & Correctness B 2, all but the gerund gap**, the Portuguese player-gender test, `:47-63`. Claim: it also misses "Você tem sido honesto", "Você parecia cansado", "Eu era novo aqui", "Eu estarei pronto", and "Sou um homem de palavra". The test says it catches common shapes, not every one, and no message has any of these.
+- **Spec Compliance B 1, the pronoun part**, the same test, `:79`. Claim: it should catch "Ele se inclina" after Vasquez's name. A pronoun in these lines is usually Tanaka's, so a pattern would need a count kept by hand.
+- **Error Handling A 1, the alternative fix**, `src/i18n/locales/zh-Hans/`. Claim: put U+2060 between number and unit in Chinese. Nothing promises it, and nobody saw a split.
+
+Changed or merged:
+
+- **I1** (Contract & Integration B 1) has a different fix for `narrative.passenger_complaint_comfort.0`, which reads more naturally and fits the family too.
+- **S1** merges Contract & Integration B 2 and Language (pt-BR) 1.
+- **S8** merges Error Handling B 1 and the gerund part of Logic & Correctness B 2.
+- **S10** merges Logic & Correctness A 2, Error Handling A 1, and Spec Compliance A 2.
+- **S11** (Spec Compliance A 1) is anchored to the tests this branch edited, not to the guide.
