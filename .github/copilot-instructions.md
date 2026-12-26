@@ -9,16 +9,16 @@ This file provides comprehensive custom instructions for GitHub Copilot when wor
 - **Genre**: Single-player space trading survival game
 - **Platform**: Browser-based (React 18 + Three.js + Vite)
 - **Setting**: 135 real stars in 99 systems within 20 light-years of Sol, connected by wormholes
-- **Goal**: Reach Delta Pavonis (19.89 LY from Sol) with 25,000 credits and "Trusted" reputation with Yuki Tanaka
+- **Goal**: Reach Delta Pavonis (19.89 LY from Sol) by finishing Yuki Tanaka's quest (see Win Condition)
 - **Emphasis**: Financial pressure, NPC relationships, ship character/personality
 
 ## Technology Stack
 
-- **React 18+**: Declarative UI with functional components and hooks (NO class components)
+- **React 18+**: Declarative UI with functional components and hooks (NO class components, except error boundaries, which React requires to be classes)
 - **Three.js**: Hardware-accelerated 3D starmap visualization (WebGL)
 - **Vite**: Fast build tooling with Hot Module Replacement (HMR)
 - **Vitest**: Testing framework with fast-check for property-based testing
-- **JavaScript ES Modules**: NO TypeScript - pure JavaScript with JSDoc comments
+- **JavaScript ES Modules**: JavaScript with JSDoc types, checked by `tsc`; the only TypeScript is `.d.ts` type declarations
 - **localStorage**: Browser-based persistence (NO server-side storage)
 
 ## Architecture Patterns
@@ -47,85 +47,28 @@ Code is organized by feature in `src/features/` directories, with related compon
 
 ## Directory Structure
 
+Top level only; `DEVELOPMENT.md` (Directory Structure) lists the modules in each.
+
 ```
 src/
 ├── main.jsx              # Entry point
 ├── App.jsx               # Root component with view mode state machine
+├── view-modes.js         # VIEW_MODES
 ├── features/             # Feature modules (co-located components + utils)
-│   ├── hud/              # HUD overlay components
-│   ├── navigation/       # StarMapCanvas, JumpDialog, SystemPanel
-│   ├── station/          # StationMenu, PanelContainer
-│   ├── trade/            # TradePanel + trade utilities
-│   ├── danger/           # Encounter system (pirates, inspections, distress)
-│   ├── refuel/           # Refuel panel
-│   ├── repair/           # Repair panel
-│   ├── upgrades/         # Ship upgrades panel
-│   ├── cargo/            # Cargo manifest panel
-│   ├── info-broker/      # Intelligence trading panel
-│   ├── ship-status/      # Ship condition display
-│   ├── dialogue/         # Dialogue system
-│   ├── title-screen/     # Title screen and ship naming
-│   ├── dev-admin/        # Development admin panel
-│   └── system-info/      # System information display
-├── components/           # Shared UI components
-│   ├── Button.jsx
-│   ├── Modal.jsx
-│   ├── Card.jsx
-│   ├── ErrorBoundary.jsx
-│   └── NotificationArea.jsx
+├── components/           # Shared UI components and ui-config.js
 ├── context/              # React Context providers
-│   ├── GameContext.jsx
-│   └── StarmapContext.jsx
 ├── hooks/                # Custom React hooks
-│   ├── useGameEvent.js
-│   ├── useAnimationLock.js
-│   ├── useNotification.js
-│   ├── useStarData.js
-│   ├── useDialogue.js
-│   ├── useDangerZone.js
-│   └── useJumpValidation.js
+├── i18n/                 # Player-facing text: t() and the en, es, fr catalogs
+├── sound/                # Synthesized sound
 └── game/                 # Game logic (separate from UI)
     ├── constants/        # Game rules, one module per domain (economy, ship, …)
-    ├── state/
-    │   ├── game-coordinator.js    # Central singleton (GameCoordinator)
-    │   └── managers/              # Domain-specific managers
-    │       ├── base-manager.js
-    │       ├── event-system.js
-    │       ├── state.js
-    │       ├── initialization.js
-    │       ├── save-load.js
-    │       ├── trading.js
-    │       ├── navigation.js
-    │       ├── npc.js
-    │       ├── refuel.js
-    │       ├── repair.js
-    │       ├── ship.js
-    │       ├── dialogue.js
-    │       ├── events.js
-    │       ├── info-broker.js
-    │       ├── danger.js
-    │       ├── combat.js
-    │       ├── negotiation.js
-    │       ├── inspection.js
-    │       ├── distress.js
-    │       └── mechanical-failure.js
-    ├── engine/           # Three.js scene management
-    │   ├── scene.js
-    │   ├── stars.js
-    │   ├── wormholes.js
-    │   ├── interaction.js
-    │   ├── game-animation.js
-    │   └── star-visuals.js
-    ├── data/             # Static game data
-    │   ├── star-data.js
-    │   ├── wormhole-data.js
-    │   ├── npc-data.js
-    │   └── dialogue-trees.js
+    ├── state/            # game-coordinator.js, save loading, and shared types
+    │   └── managers/     # Domain-specific managers
+    ├── engine/           # Three.js starmap
+    ├── data/             # Static game data: stars, NPCs, quests, dialogue
     └── utils/            # Pure utility functions
-        ├── seeded-random.js
-        └── string-utils.js
 
-css/                      # Stylesheets (base, hud, panels, modals)
+css/                      # base.css and variables.css; all other CSS is CSS Modules beside its component
 tests/                    # Vitest tests (unit, property, integration)
 notes/                    # Specifications and documentation
 ```
@@ -141,7 +84,7 @@ notes/                    # Specifications and documentation
 ## File Naming Conventions
 
 - React components: `.jsx` extension (e.g., `TradePanel.jsx`)
-- Utility functions: `.js` extension (e.g., `trading-utils.js`)
+- Utility functions: `.js` extension (e.g., `tradeUtils.js`)
 - Tests: `.test.js` or `.property.test.js` suffix
 - Managers: `.js` in `src/game/state/managers/`
 - Constants: game rules in `src/game/constants/<domain>.js`; rendering, save format and UI settings in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`
@@ -151,9 +94,11 @@ notes/                    # Specifications and documentation
 All components should follow this pattern:
 
 ```javascript
-import { useInGameEvent } from '@hooks/useGameEvent';
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { useInGameEvent } from '@hooks/useGameEvent.js';
+
+import styles from './TradePanel.module.css';
 
 /**
  * Example panel component using Bridge Pattern.
@@ -161,7 +106,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
  * @param {Object} props
  * @param {() => void} props.onClose - Close callback
  */
-function TradePanel({ onClose }) {
+export function TradePanel({ onClose }) {
   // Subscribe to state changes via events; a panel renders only in a game,
   // so useInGameEvent never returns null
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
@@ -175,23 +120,18 @@ function TradePanel({ onClose }) {
   // All rendering is declarative with JSX
   
   return (
-    <div className="trade-panel">
+    <div className={styles.tradePanel}>
       {/* Declarative UI based on subscribed state */}
     </div>
   );
 }
-
-export default TradePanel;
 ```
 
 ## CSS Conventions
 
-- **Semantic class names**: `.hud-section`, `.modal-overlay`, `.condition-bar`
-- **Monospace font**: Courier New for game UI elements
-- **Primary color**: `#00ff88` (cyan-green for active elements)
-- **Dark backgrounds**: `rgba(0, 0, 0, 0.85)` for panels/overlays
-- **CSS variables**: Use `--close-button-top` and similar for common values
-- **No inline styles**: Prefer CSS classes over inline styles
+- **CSS Modules**: each component imports `styles` from its own `.module.css`; only `css/base.css` and `css/variables.css` are global
+- **Design tokens**: colours, fonts, font sizes and stacking order come from `css/variables.css`. Lint forbids pixel font sizes and raw `z-index` values
+- **Inline styles**: Only for values computed at run time; otherwise use classes
 
 ## Testing Requirements
 
@@ -223,7 +163,7 @@ Follow RED/GREEN/REFACTOR cycle:
 
 ### Core Mechanics
 
-- **Fuel**: Max 100%, consumed by jumps, refuel at stations
+- **Fuel**: Whole units up to the ship's `fuelCapacity`, consumed by jumps, refuel at stations
 - **Ship Condition**: Hull, engine, and life support degrade over time
 - **Commodity Trading**: Prices vary by spectral class with daily fluctuations
 - **Wormhole Network**: No FTL drives - systems connected by wormholes only
@@ -250,7 +190,7 @@ Random encounter types:
 
 ### Cargo Data Structure
 
-Cargo stacks use this shape (ALWAYS):
+Cargo stacks use this shape (ALWAYS; the names of its good and system are looked up from the ids, never stored):
 
 ```javascript
 {
@@ -258,8 +198,8 @@ Cargo stacks use this shape (ALWAYS):
   qty: 10,                 // Quantity
   buyPrice: 12,            // Price paid per unit
   buySystem: 0,            // System ID where purchased
-  buySystemName: 'Sol',    // System name where purchased
-  buyDate: 42              // Game day when purchased
+  buyDate: 42,             // Game day when purchased
+  missionId: 'cargo_run_1' // Only on mission cargo
 }
 ```
 
@@ -267,53 +207,22 @@ Cargo stacks use this shape (ALWAYS):
 
 ### Win Condition
 
-- Reach **Delta Pavonis** system (19.89 LY from Sol)
-- Accumulate **25,000 credits**
-- Achieve **"Trusted"** reputation with **Yuki Tanaka** NPC
+Finish the five stages of **Yuki Tanaka**'s quest (`src/game/data/quest-definitions.js`), then make the run to **Delta Pavonis** (19.89 LY from Sol). The last stage needs (values in `ENDGAME_CONFIG`, `src/game/constants/narrative.js`):
+
+- **150,000 credits** and no debt
+- Reputation **90** with Tanaka (the "Family" tier)
+- Hull at 80% and engine at 90%
 
 ## Critical Implementation Details
 
 ### State Management
 
-GameCoordinator is the **single source of truth** with this state structure:
-
-```javascript
-{
-  player: {
-    credits: number,
-    debt: number,
-    currentSystem: number,
-    daysElapsed: number,
-    karma: number,
-    factions: Object
-  },
-  ship: {
-    name: string,
-    fuel: number,
-    hull: number,
-    engine: number,
-    lifeSupport: number,
-    cargo: Array<CargoStack>,
-    hiddenCargo: Array<CargoStack>,
-    cargoCapacity: number,
-    upgrades: Array<string>,
-    quirks: Array<string>
-  },
-  world: {
-    priceKnowledge: Object,
-    activeEvents: Array,
-    intelligence: Object
-  },
-  npcs: Object,
-  dialogue: Object,
-  meta: Object
-}
-```
+GameCoordinator is the **single source of truth**. The state's shape is `GameState` in `src/game/state/game-state.d.ts`, with these sections: `player` (credits, debt, `finance`, location, `docked`, karma, factions), `ship`, `world`, `npcs`, `dialogue`, `missions`, `stats`, `quests`, `achievements`, `preferences` and `meta`. Saves hold ids, never text.
 
 ### Manager Responsibilities
 
 - **EventSystemManager**: Event pub/sub for Bridge Pattern
-- **StateManager**: Core state access/mutations
+- **StateManager**: Credits, lifetime statistics, and read-only views of the state
 - **InitializationManager**: Game initialization and new game setup
 - **SaveLoadManager**: Save/load with debouncing, validation, migration
 - **TradingManager**: Trading operations, market conditions, price knowledge
@@ -325,7 +234,16 @@ GameCoordinator is the **single source of truth** with this state structure:
 - **RepairManager**: Ship repair operations and costs
 - **ShipManager**: Ship condition, quirks, upgrades, cargo management
 - **DialogueManager**: Dialogue state management
-- **EventsManager**: Economic events and time advancement
+- **TimeManager**: The calendar, and everything that happens each day
+- **EventsManager**: Active economic events
+- **EventEngineManager**: Which story or danger event may fire next, and story choices
+- **EncounterTriggerManager**: Turns jumps, docks and passing days into encounters and stories
+- **OutcomeManager**: Applies what an encounter or story choice costs and pays
+- **MissionManager**: Jobs, from the board to payment or failure
+- **DebtManager**: The debt to Marcus Cole, his cut, and his favors
+- **QuestManager**: Multi-stage quests
+- **AchievementsManager**: Achievements and progress toward them
+- **TutorialManager**: The first-run tutorial's progress
 - **InfoBrokerManager**: Intelligence trading system
 - **DangerManager**: Danger zones, karma, faction reputation, encounter probability calculations
 - **CombatManager**: Pirate combat resolution (evasive, return fire, dump cargo, distress call)
@@ -340,28 +258,7 @@ GameCoordinator is the **single source of truth** with this state structure:
 
 ### Event Types
 
-Components can subscribe to these events via `useGameEvent()`:
-
-- `creditsChanged`: Player's current credits (number)
-- `debtChanged`: Player's current debt (number)
-- `fuelChanged`: Ship fuel percentage 0-100 (number)
-- `cargoChanged`: Ship cargo array with stacks (Array)
-- `cargoCapacityChanged`: Ship cargo capacity in units (number)
-- `hiddenCargoChanged`: Ship hidden cargo array (Array)
-- `locationChanged`: Current system ID (number)
-- `timeChanged`: Days elapsed since game start (number)
-- `priceKnowledgeChanged`: Price knowledge database (Object)
-- `activeEventsChanged`: Active economic events (Array)
-- `shipConditionChanged`: Hull/engine/life support (Object)
-- `conditionWarning`: System degradation warnings (Array)
-- `shipNameChanged`: Ship name (string)
-- `upgradesChanged`: Installed upgrades (Array)
-- `quirksChanged`: Ship quirks (Array)
-- `dialogueChanged`: Dialogue state (Object)
-- `encounterTriggered`: Danger encounter data (Object)
-- `karmaChanged`: Player karma (number)
-- `intelligenceChanged`: Intelligence data (Object)
-- `factionRepChanged`: Faction reputation (Object)
+Event names are in `src/game/event-names.js`. Always use `EVENT_NAMES`, never the string. `EVENT_STATE_MAP` (`src/game/state/event-state-map.js`) says which piece of state each state event carries, which is what `useInGameEvent()` returns for it. An event not in that map only announces something, or carries its data in its payload.
 
 ### Numeric Display Standards
 
@@ -371,8 +268,11 @@ Components can subscribe to these events via `useGameEvent()`:
 - **Percentages (conditions)**: `Math.round()` - standard rounding for display clarity
 - **Display format**:
   - Percentages: Integer display (e.g., "87%")
-  - Credits: Integer with `₡` symbol (e.g., "₡1,234")
-  - Coordinates: `.toFixed(2)` after dividing by scale factor
+  - Credits: `formatCredits()` (`src/game/utils/string-utils.js`), which puts the `₡` where the active language does (e.g., "₡1,234")
+
+### Player-Facing Text
+
+Text comes from the catalogs in `src/i18n/locales/{en,es,fr}/`, never from string literals. Components call `useT()` from `@hooks/useLocale.js`; other code calls `t(key, params)` from `@i18n/index.js`. Compare and store ids or keys, never translated text. See `docs/adding-a-language.md`.
 
 ### Common Pitfalls
 
@@ -383,9 +283,9 @@ Components can subscribe to these events via `useGameEvent()`:
 5. **State mutation**: Avoid shallow copies - use `.map()` and `.filter()` for new objects
 6. **Nullish coalescing**: Prefer `??` over `||` to handle zero values correctly
 
-### One-Shot Events Are Intentional
+### Repeated Event Values
 
-Some events emit a constant primitive (e.g., `pavonisRunTriggered` emits `true`) because they are **designed to fire exactly once**. The Pavonis run is an irreversible endgame finale — React's deduplication of identical primitive state is irrelevant because the event cannot and should not fire twice. Do NOT flag one-shot terminal events as bugs due to primitive payload deduplication.
+`useGameEvent` does not re-render when an event repeats a value, so `pavonisRunTriggered` emits a count that rises each time. `App.jsx` subscribes to it directly and ignores the count; that is intentional.
 
 ## Development Workflow
 
@@ -402,16 +302,17 @@ npm run lint:fix         # ESLint autofix
 npm run format:check     # Prettier check
 npm run format:write     # Prettier format
 npm run clean            # Lint + format all files
-npm run all              # Clean + test
+npm run all              # Clean, typecheck, test, knip, and duplicate check
+make all                 # The full gate: also the CSS lints, coverage floors, and build
 
 # Run a single test file
 npm test -- tests/unit/game-trading.test.js
 
 # Run tests matching a pattern
-npm test -- --grep "Bridge Pattern"
+npm test -- --testNamePattern "Bridge Pattern"
 ```
 
-**Important**: This project does NOT accept `--run` argument. Use `npm test` not `npm test --run`.
+**Important**: `npm test` already runs `vitest --run`. Arguments need the `--` separator: `npm test --run` silently drops the flag.
 
 ### Best Practices
 
@@ -426,13 +327,6 @@ npm test -- --grep "Bridge Pattern"
 Game rules live in `src/game/constants/<domain>.js`: `economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`, or `game` for ids, start values and defaults that belong to no one domain. Rendering, the save format and UI-only settings live in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`.
 
 **CRITICAL**: no magic numbers in implementation files. Lint (`no-magic-numbers`) enforces it.
-
-## Current Development State
-
-- **Latest work**: Danger system (pirates, inspections, mechanical failures)
-- **Completed**: Core trading loop, navigation, ship systems, NPC foundation
-- **Active**: Danger system polish, encounter routing, cargo field consistency
-- **Next planned**: Missions & events system expansion
 
 ## Key Documentation Files
 
@@ -452,7 +346,7 @@ Game rules live in `src/game/constants/<domain>.js`: `economy`, `ship`, `navigat
 5. **Co-locate features**: Keep related code together
 6. **Pure functions**: Extract validation/calculation logic from components
 7. **Nullish coalescing**: Use `??` for zero values (not `||`)
-8. **Consistent cargo shape**: Always `good/qty/buyPrice/buySystem/buySystemName/buyDate`
+8. **Consistent cargo shape**: Always `good/qty/buyPrice/buySystem/buyDate`
 
 ### When Debugging
 
@@ -480,7 +374,8 @@ Available import aliases in Vite config:
 - `@hooks` → `src/hooks/`
 - `@context` → `src/context/`
 - `@game` → `src/game/`
-- `@assets` → `src/assets/`
+- `@i18n` → `src/i18n/`
+- `@css` → `css/`
 
 Use these consistently instead of relative paths.
 
@@ -490,43 +385,30 @@ Use these consistently instead of relative paths.
 
 `App.jsx` manages view modes (no router):
 
-```
-TITLE → SHIP_NAMING → ORBIT ↔ STATION ↔ PANEL
-                         ↕
-                      ENCOUNTER
-```
+`TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN` and `EPILOGUE` (`src/view-modes.js`). `DEVELOPMENT.md` has the diagram.
+
+- `STATION` is never set: it is `ORBIT` while the game says `player.docked`
+- Encounters return to `ORBIT`
+- Panels (trade, refuel, …) and narrative overlays are not view modes; they render on top
 
 ### Component Guidelines
 
-- **Functional components only**: No class components
+- **Functional components only**: No class components, except error boundaries
 - **Hooks**: Use React hooks for state and effects
 - **useEffect cleanup**: Always clean up subscriptions, timers, Three.js resources
 - **No object creation in loops**: Cache objects in `useRef` or `useState`
 - **Three.js initialization**: Once in `useEffect` with empty deps `[]`
-- **Accessibility**: Full a11y pass is planned. New/modified components should include basic a11y: `aria-label` on icon-only buttons, semantic HTML, and keyboard-navigable controls
+- **Accessibility**: Lint (`jsx-a11y`) enforces the basics. Components need `aria-label` on icon-only buttons, semantic HTML, and keyboard-navigable controls
 
 ### Import Order
 
-Follow this import order consistently:
+ESLint (`simple-import-sort`) sorts imports into these groups, and `npm run lint:fix` applies them:
 
-1. External libraries (React, Three.js, etc.)
-2. Internal modules (managers, utilities)
-3. Components (local and shared)
-4. Utilities and helpers
-5. Data and constants
-6. Styles (CSS imports)
-
-Example:
-
-```javascript
-import { useState, useEffect } from 'react';
-import * as THREE from 'three';
-import { useInGameEvent } from '@hooks/useGameEvent';
-import Button from '@components/Button.jsx';
-import { formatCredits } from '@game/utils/string-utils.js';
-import { COMMODITY_TYPES } from '@game/constants/economy.js';
-import './TradePanel.css';
-```
+1. Packages (React, Three.js)
+2. `@/`, `@game`, `@hooks`, `@i18n`, `@context`
+3. `@components`, `@features`
+4. Relative imports
+5. CSS
 
 ---
 
