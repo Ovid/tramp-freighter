@@ -219,38 +219,9 @@ Finish the five stages of **Yuki Tanaka**'s quest (`src/game/data/quest-definiti
 
 GameCoordinator is the **single source of truth**. The state's shape is `GameState` in `src/game/state/game-state.d.ts`, with these sections: `player` (credits, debt, `finance`, location, `docked`, karma, factions), `ship`, `world`, `npcs`, `dialogue`, `missions`, `stats`, `quests`, `achievements`, `preferences` and `meta`. Saves hold ids, never text.
 
-### Manager Responsibilities
+### Managers
 
-- **EventSystemManager**: Event pub/sub for Bridge Pattern
-- **StateManager**: Credits, lifetime statistics, and read-only views of the state
-- **InitializationManager**: Game initialization and new game setup
-- **SaveLoadManager**: Save/load with debouncing, validation, migration
-- **TradingManager**: Trading operations, market conditions, price knowledge
-- **NavigationManager**: Location tracking, docking, jump operations
-- **NPCManager**: NPC reputation and benefits
-- **NPCFavorsManager**: NPC loans, stored cargo, and Father Okonkwo's gift
-- **TanakaManager**: The Tanaka quest's supplies and HUD line
-- **RefuelManager**: Fuel pricing and refueling operations
-- **RepairManager**: Ship repair operations and costs
-- **ShipManager**: Ship condition, quirks, upgrades, cargo management
-- **DialogueManager**: Dialogue state management
-- **TimeManager**: The calendar, and everything that happens each day
-- **EventsManager**: Active economic events
-- **EventEngineManager**: Which story or danger event may fire next, and story choices
-- **EncounterTriggerManager**: Turns jumps, docks and passing days into encounters and stories
-- **OutcomeManager**: Applies what an encounter or story choice costs and pays
-- **MissionManager**: Jobs, from the board to payment or failure
-- **DebtManager**: The debt to Marcus Cole, his cut, and his favors
-- **QuestManager**: Multi-stage quests
-- **AchievementsManager**: Achievements and progress toward them
-- **TutorialManager**: The first-run tutorial's progress
-- **InfoBrokerManager**: Intelligence trading system
-- **DangerManager**: Danger zones, karma, faction reputation, encounter probability calculations
-- **CombatManager**: Pirate combat resolution (evasive, return fire, dump cargo, distress call)
-- **NegotiationManager**: Pirate negotiation resolution (counter-proposal, medicine, intel, surrender)
-- **InspectionManager**: Customs inspection resolution (cooperate, bribe, flee)
-- **DistressManager**: Civilian distress call encounters (respond, ignore, loot)
-- **MechanicalFailureManager**: Ship system failure checks and repair options
+The table in `DEVELOPMENT.md` (The domain managers) says what each manager in `src/game/state/managers/` does.
 
 **Save pattern:** Managers call `this.capabilities.markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces saves with a 500ms trailing timer.
 

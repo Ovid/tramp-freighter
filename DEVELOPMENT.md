@@ -240,7 +240,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | NPCManager | NPC presence, reputation, tips, and discounts | `npc.js` |
 | NPCFavorsManager | NPC loans, stored cargo, and Father Okonkwo's gift | `npc-favors.js` |
 | DialogueManager | Dialogue tree state | `dialogue.js` |
-| MissionManager | Generated cargo missions | `mission.js` |
+| MissionManager | Jobs: the board, Cole's favors, passengers, payment, and failure | `mission.js` |
 | QuestManager | Runs hand-written quests: stages, requirements, and rewards | `quest-manager.js` |
 | TanakaManager | The Tanaka quest's supplies and HUD line | `tanaka.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
@@ -253,7 +253,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | TutorialManager | Which first-run tutorial step is current and what completes it | `tutorial.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
-| InitializationManager | New-game and load-game initialization | `initialization.js` |
+| InitializationManager | A new game's starting state | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
 
 Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — each manager file declares its own `*Capabilities` typedef, the getters and mutators it may call, and `tests/unit/capabilities-colocated.test.js` keeps each one there. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.

@@ -96,37 +96,7 @@ For new functionality, follow RED/GREEN/REFACTOR:
 
 ### State Management
 - **GameCoordinator:** Single source of truth for all game state, now organized with focused managers
-- **Manager Architecture:** Specialized managers handle specific domains:
-  - **EventSystemManager:** Event subscription and emission for Bridge Pattern integration
-  - **StateManager:** Credits, lifetime statistics, and read-only views of the state
-  - **InitializationManager:** Game initialization and state creation
-  - **SaveLoadManager:** Save/load operations with debouncing, validation, and migration
-  - **TradingManager:** Trading operations, market conditions, price knowledge
-  - **ShipManager:** Ship condition, quirks, upgrades, cargo management
-  - **NPCManager:** NPC reputation and benefits
-  - **NPCFavorsManager:** NPC loans, stored cargo, and Father Okonkwo's gift
-  - **TanakaManager:** The Tanaka quest's supplies and HUD line
-  - **NavigationManager:** Jump previews, jumps, docking, and undocking
-  - **RefuelManager:** Fuel pricing and refueling operations
-  - **RepairManager:** Ship repair operations and costs
-  - **DialogueManager:** Dialogue state management
-  - **TimeManager:** The calendar, and everything that happens each day
-  - **EventsManager:** Active economic events
-  - **EventEngineManager:** Which story or danger event may fire next, and story choices
-  - **EncounterTriggerManager:** Turns jumps, docks, and passing days into encounters and stories
-  - **OutcomeManager:** Applies what an encounter or story choice costs and pays
-  - **MissionManager:** Jobs, from the board to payment or failure
-  - **DebtManager:** The debt to Marcus Cole, his cut, and his favors
-  - **QuestManager:** Multi-stage quests
-  - **AchievementsManager:** Achievements and progress toward them
-  - **TutorialManager:** The first-run tutorial's progress
-  - **InfoBrokerManager:** Intelligence trading system
-  - **DangerManager:** Danger zones, karma, faction reputation, encounter probability calculations
-  - **CombatManager:** Pirate combat resolution (evasive, return fire, dump cargo, distress call)
-  - **NegotiationManager:** Pirate negotiation resolution (counter-proposal, medicine, intel, surrender)
-  - **InspectionManager:** Customs inspection resolution (cooperate, bribe, flee)
-  - **DistressManager:** Civilian distress call encounters (respond, ignore, loot)
-  - **MechanicalFailureManager:** Ship system failure checks and repair options
+- **Managers:** Each domain has its own manager in `src/game/state/managers/`; the table in `DEVELOPMENT.md` (The domain managers) says what each does
 - **Save Pattern:** Managers call `markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces with 500ms trailing timer.
 - **Encounter RNG:** Combat/encounter paths use `SeededRandom` with seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters. Do not use `Math.random()` in gameplay paths.
 - **Bridge Pattern:** React components never duplicate game state
