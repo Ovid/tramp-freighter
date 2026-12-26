@@ -11,7 +11,7 @@ import { createRealGame } from '../test-utils.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { starName } from '../../src/game/utils/display-names.js';
-import { translatorFor } from '../../src/i18n/index.js';
+import { LOCALES, translatorFor } from '../../src/i18n/index.js';
 import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
 import {
   REPUTATION_BOUNDS,
@@ -49,7 +49,7 @@ describe('Captain Vasquez dialogue coverage', () => {
     ]);
   });
 
-  it.each(['en', 'es', 'fr'])(
+  it.each(Object.keys(LOCALES))(
     'names a real, legal, and profitable cargo for the Sol run in %s',
     (lang) => {
       const [sol, alpha] = [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID];
@@ -78,14 +78,16 @@ describe('Captain Vasquez dialogue coverage', () => {
     }
   );
 
-  describe.each(['en', 'es', 'fr'])('trading tips in %s', (lang) => {
+  describe.each(Object.keys(LOCALES))('trading tips in %s', (lang) => {
     const t = translatorFor(lang);
-    // Whole words, or "before" would name ore
+    // Whole words, or "before" would name ore. Only Latin letters count, because
+    // Chinese has no spaces between words
     const goodsNamed = (key) =>
       COMMODITY_TYPES.filter((good) =>
-        new RegExp(`(?<!\\p{L})${t(`good.${good}`)}(?!\\p{L})`, 'iu').test(
-          t(key)
-        )
+        new RegExp(
+          `(?<!\\p{Script=Latin})${t(`good.${good}`)}(?!\\p{Script=Latin})`,
+          'iu'
+        ).test(t(key))
       );
     const linked = new Set(WORMHOLE_DATA.flatMap(([a, b]) => [a, b]));
     const stations = STAR_DATA.filter((s) => s.st && linked.has(s.id));
