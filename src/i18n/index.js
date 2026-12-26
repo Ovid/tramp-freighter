@@ -16,7 +16,12 @@ import EN from './locales/en/index.js';
 /** @typedef {(key: MessageKey, params?: Record<string, unknown>) => string} Translator */
 
 /** Each language named in its own language, so a player can find theirs. */
-export const LOCALES = { en: 'English', es: 'Español', fr: 'Français' };
+export const LOCALES = {
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  'zh-Hans': '简体中文',
+};
 
 // Not part of the save: the language belongs to the browser, not the game
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
@@ -35,13 +40,19 @@ function isLocale(value) {
 
 /**
  * The first of the browser's languages the game has, so most players never
- * need the picker; a region (fr-CA) counts as its language.
+ * need the picker; a region (fr-CA) counts as its language. So does a script:
+ * a browser in Traditional Chinese (zh-TW) starts in Simplified, the only
+ * Chinese the game has.
  * @returns {Locale}
  */
 function browserLocale() {
   const preferred = globalThis.navigator?.languages ?? [];
   const found = preferred
-    .map((tag) => tag.split('-')[0]?.toLowerCase())
+    .map((tag) =>
+      Object.keys(LOCALES).find(
+        (code) => code.split('-')[0] === tag.split('-')[0]?.toLowerCase()
+      )
+    )
     .find(isLocale);
   return found ?? 'en';
 }
@@ -85,7 +96,9 @@ export function getLocale() {
  * @param {Locale} [lang] - React passes useLocale(), so it re-renders on a switch
  */
 export function unitList(lang = locale) {
-  return new Intl.ListFormat(lang, { type: 'unit', style: 'short' });
+  // Chinese puts nothing at all between the items of a unit list
+  const type = lang === 'zh-Hans' ? 'conjunction' : 'unit';
+  return new Intl.ListFormat(lang, { type, style: 'short' });
 }
 
 /**

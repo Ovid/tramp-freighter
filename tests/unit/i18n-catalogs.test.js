@@ -111,10 +111,11 @@ describe('catalogs', () => {
     expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(folders.sort());
   });
 
-  it('has no language code with a hyphen', () => {
+  it('has one code per language', () => {
+    const languages = Object.keys(LOCALES).map((code) => code.split('-')[0]);
     expect(
-      Object.keys(LOCALES).filter((code) => code.includes('-')),
-      'browserLocale() drops everything after the hyphen, so this code would never match a browser. Make it match script and region first, and decide what a player gets when only a sibling variant ships (docs/adding-a-language.md, section 2).'
+      languages.filter((lang, i) => languages.indexOf(lang) !== i),
+      'browserLocale() compares only the part before the hyphen, so it would always pick the first of these. Make it compare script and region first (docs/adding-a-language.md, section 2).'
     ).toEqual([]);
   });
 

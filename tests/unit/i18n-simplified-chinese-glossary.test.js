@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+
+import EN from '@i18n/locales/en/index.js';
+import ZH_HANS from '@i18n/locales/zh-Hans/index.js';
+
+/**
+ * One game term, one Chinese word, so the player recognises in dialogue what
+ * the panels name. Each row is a rejected translation and the one the game
+ * uses. The wording is standard written Mandarin of mainland China.
+ */
+const REJECTED = [
+  [/舰长|机长/u, '船长 (captain)'],
+  [/飞行器|太空船|宇宙飞船/u, '飞船 (ship)'],
+  [/发动机/u, '引擎 (engine)'],
+  [/燃油|省油|加油/u, '燃料 (fuel)'],
+  [/生命维持|生命支持/u, '维生系统 (life support)'],
+  [/跳跃|曲速|折跃/u, '跃迁 (jump)'],
+  [/虫孔/u, '虫洞 (wormhole)'],
+  [/太空站/u, '空间站 (station)'],
+  [/信用额|信用币|积分/u, '信用点 (credits)'],
+  [/任务板|公告板/u, '委托板 (job board)'],
+  [/业力|因果/u, '善恶值 (karma)'],
+  [/亡命之徒|不法分子/u, '法外之徒 (outlaws)'],
+  [/受限(?:货|商|物)|禁运/u, '管制 (restricted)'],
+  [/航程扩展|航程延伸/u, '增程器 (Range Extender)'],
+  [/泊船费|码头费/u, '停靠费 (docking fee)'],
+  [/科尔(?:的)?扣款/u, '科尔抽成 (Cole’s cut)'],
+  // Words of Taiwan or Hong Kong that a mainland player would stumble on
+  [/资讯|网路|滑鼠|软体|程式|萤幕|品质/u, 'the mainland word'],
+  // Internet slang dates quickly and other readers may not know it
+  [/给力|牛逼|老铁|氪金|土豪|兄弟|哥们/u, 'plain wording'],
+];
+
+const PRONOUN = /[他她]/u;
+
+describe('Simplified Chinese glossary', () => {
+  it('uses one word per game term', () => {
+    const problems = Object.entries(ZH_HANS).flatMap(([key, message]) =>
+      REJECTED.filter(([wrong]) => wrong.test(message)).map(
+        ([, right]) => `${key}: use ${right}`
+      )
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('has no traditional characters', () => {
+    const traditional = /[們個這來說時會過還後開關錢艙貨買賣點麼嗎]/u;
+    const found = Object.keys(ZH_HANS).filter((key) =>
+      traditional.test(ZH_HANS[key])
+    );
+    expect(found).toEqual([]);
+  });
+
+  // Vasquez is they/them. The other people in these lines are named here.
+  it('gives Vasquez no gender', () => {
+    const ABOUT_TANAKA =
+      /tanaka|pavonis_prep|barnards_engineer|metEngineer|debt_cleared/i;
+    const found = Object.keys(ZH_HANS).filter(
+      (key) =>
+        (/巴斯克斯/u.test(ZH_HANS[key]) ||
+          key.startsWith('dialogue.vasquez_epsilon.')) &&
+        !ABOUT_TANAKA.test(key) &&
+        PRONOUN.test(ZH_HANS[key].replaceAll(/[他她]们|其他/gu, ''))
+    );
+    expect(found).toEqual([]);
+  });
+
+  it('leaves no English sentence untranslated', () => {
+    const latin = /[A-Za-z]{2,} [A-Za-z]{2,}/u;
+    const same = Object.keys(ZH_HANS).filter(
+      (key) => ZH_HANS[key] === EN[key] && latin.test(EN[key])
+    );
+    // The game's name stays in English
+    expect(same.sort()).toEqual([
+      'app.gameTitle',
+      'app.pageTitle',
+      'endgame.credits.title',
+      'title.gameName',
+    ]);
+  });
+});

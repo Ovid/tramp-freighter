@@ -27,6 +27,7 @@ describe("Tanaka's low-trust line", () => {
     en: ['units', 'days'],
     es: ['unidades', 'días'],
     fr: ['unités', 'jours'],
+    'zh-Hans': ['单位', '天'],
   };
 
   it.each(Object.keys(LOCALES))(

@@ -243,7 +243,7 @@ Event names are in `src/game/event-names.js`. Always use `EVENT_NAMES`, never th
 
 ### Player-Facing Text
 
-Text comes from the catalogs in `src/i18n/locales/{en,es,fr}/`, never from string literals. Components call `useT()` from `@hooks/useLocale.js`; other code calls `t(key, params)` from `@i18n/index.js`. Compare and store ids or keys, never translated text. See `docs/adding-a-language.md`.
+Text comes from the catalogs in `src/i18n/locales/{en,es,fr,zh-Hans}/`, never from string literals. Components call `useT()` from `@hooks/useLocale.js`; other code calls `t(key, params)` from `@i18n/index.js`. Compare and store ids or keys, never translated text. See `docs/adding-a-language.md`.
 
 ### Common Pitfalls
 

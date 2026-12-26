@@ -72,7 +72,7 @@ const FR = {
   'matrix.region.trade.about':
     'Les achats, les ventes, la cargaison et cette dette que vous essayez de rembourser. Votre vaisseau est ici aussi : carburant, réparations et améliorations.',
   'matrix.region.language.about':
-    'C’est ainsi que le jeu parle anglais, français et espagnol. C’est aussi d’ici que viennent tous les sons.',
+    'C’est ainsi que le jeu parle anglais, français, espagnol et chinois. C’est aussi d’ici que viennent tous les sons.',
   'matrix.region.state.about':
     'Tout ce que le jeu retient de vous, avec le code qui le sauvegarde, le charge et le répare quand quelque chose tourne mal.',
   'matrix.region.rules.about':
