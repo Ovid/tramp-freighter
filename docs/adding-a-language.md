@@ -457,8 +457,6 @@ the decision in section 2.
 
 - Text is often much longer, with long compound words. Check buttons, tabs, and
   the HUD at 375 px.
-- Fix the lower-casing in `src/game/state/managers/ship.js` first: "Nicht genug
-  erz" is a spelling mistake. The message should decide the case, not the code.
 - Cases: articles and adjectives around `{good}` and `{system}` depend on the
   noun's gender, so use the pattern in
   [Grammar around inserted names](#grammar-around-inserted-names).
