@@ -14,7 +14,7 @@ const ZH_HANS = {
   'mission.cole.cole_passenger.description': '科尔的一位熟人需要低调出行。',
   'mission.cole.cole_intimidation.title': '露个面',
   'mission.cole.cole_intimidation.description':
-    '停靠指定的空间站。你的到来就是口信。',
+    '停靠指定的空间站。你人一到，对方自然明白。',
   'passenger.refugee.line.0': '求你了，我得离开这里。',
   'passenger.refugee.line.1': '谢谢你帮我。',
   'passenger.business.line.0': '时间就是金钱。',
