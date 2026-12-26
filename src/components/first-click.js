@@ -91,7 +91,9 @@ function isStray(click, control) {
   if (!pressed || pressed.control === control) return false;
   if (!pressed.control.isConnected) return true;
   // The map, or bare background, which followsMiss says brought up the button
-  if (!pressed.control.matches(BUTTON_SELECTOR)) return true;
+  if (!pressed.control.matches(BUTTON_SELECTOR)) {
+    return control.matches(BUTTON_SELECTOR);
+  }
   const { rect } = pressed;
   const now = pressed.control.getBoundingClientRect();
   // Centers, because a button that grows under the pointer shrinks back after

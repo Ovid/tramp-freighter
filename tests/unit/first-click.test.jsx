@@ -220,6 +220,21 @@ describe('quick clicks that are meant', () => {
     expect(presses).toEqual([]);
   });
 
+  it('reach the map just after one on text over it', () => {
+    const select = vi.fn();
+    render(
+      <>
+        <p>Credits</p>
+        <canvas data-testid="map" onClick={select} />
+      </>
+    );
+
+    clickAt(screen.getByText('Credits'));
+    for (let i = 0; i < 3; i++) clickAt(screen.getByTestId('map'), QUICK);
+
+    expect(select).toHaveBeenCalledTimes(3);
+  });
+
   // The browser follows a click on a label with one of its own on the checkbox
   it('switch a checkbox by its label', () => {
     render(
