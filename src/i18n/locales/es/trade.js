@@ -4,7 +4,7 @@
 const ES = {
   'trade.panel.close': 'Cerrar el panel de comercio',
   'trade.panel.title': 'Comercio - {system}',
-  'trade.panel.eventName': '{name}:',
+  'trade.panel.eventName': '{name}: ',
   'trade.panel.eventDetail': '{description} ({timeLeft})',
   'trade.panel.marketGoods': 'Mercancías del mercado',
   'trade.panel.restricted': 'RESTRICCIÓN',

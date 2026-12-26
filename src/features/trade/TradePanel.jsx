@@ -195,7 +195,7 @@ export function TradePanel({ onClose }) {
         <p className={styles.tradeEvent}>
           <strong>
             {t('trade.panel.eventName', { name: eventType.name })}
-          </strong>{' '}
+          </strong>
           {t('trade.panel.eventDetail', {
             description: eventType.description,
             timeLeft,

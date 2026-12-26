@@ -213,9 +213,11 @@ From then on, every new or changed English message needs that language too.
 - **Some elements are placed by the code** (a bold part of a sentence) through a
   placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
   the sentence.
-- **Some messages start with a space**, because they are appended to another
-  line, for example `dialogue.rodriguez_procyon.greeting.loanOwed`. Keep it only
-  if the language puts a space between sentences.
+- **Some messages start or end with a space**, because another piece of text is
+  joined to them. `dialogue.rodriguez_procyon.greeting.loanOwed` starts with one:
+  keep it only if the language puts a space between sentences. Labels such as
+  `station.menu.system` end with one: keep it unless the label ends in full-width
+  punctuation, whose right half is blank already.
 
 ### Grammar around inserted names
 
@@ -329,8 +331,9 @@ look for:
   `joinSentences()`, never with a space in a template string: Japanese and
   Chinese have none there. The literal lock doesn't flag a space. To find
   template strings, use ``grep -rnE '[`}] \$\{t\(' src``. JSX `{' '}`
-  (`grep -rn "{' '}" src`) is left as it is: it stands between a label and its
-  value, or before a link, where a space reads well in Chinese too.
+  (`grep -rn "{' '}" src`) has the same fault after full-width punctuation, so a
+  label ending in a colon, or a sentence before a link, carries its own space at
+  the end of the message.
 - **Slanted text.** Chinese has no italics, and the browser fakes them by
   slanting the characters. `css/base.css` turns that off with `:lang(zh)`. An
   action in dialogue then needs brackets (`*action*` in [Syntax](#syntax)).

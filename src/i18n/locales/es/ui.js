@@ -23,7 +23,7 @@ const ES = {
     'Contiene datos que esta versión del juego no acepta.',
   'title.loadError.unreadable': 'Algo salió mal al cargarla.',
   'title.loadError.copyKept':
-    'Se conservó una copia de la partida que no se pudo cargar.',
+    'Se conservó una copia de la partida que no se pudo cargar. ',
   'title.loadError.download': 'Descargar la partida guardada',
   'title.rejectedSave.discard': 'Descartar la copia',
   'title.rejectedSave.confirmDiscard':

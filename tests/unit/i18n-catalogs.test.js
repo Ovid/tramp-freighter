@@ -142,6 +142,14 @@ describe('catalogs', () => {
       }
     });
 
+    // The code puts a value or a link right after it
+    it('ends with a space where English does, or with full-width punctuation', () => {
+      const joined = Object.keys(EN).filter(
+        (key) => EN[key].endsWith(' ') && !/[ ：。]$/u.test(catalog[key])
+      );
+      expect(joined).toEqual([]);
+    });
+
     it('has every English key', () => {
       expect(Object.keys(EN).filter((key) => !(key in catalog))).toEqual([]);
     });

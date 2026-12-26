@@ -45,8 +45,8 @@ export default {
   'repair.panel.discountIncluded':
     'All repair prices shown above include this discount.',
   'repair.panel.freeRepair': 'Free Repair',
-  'repair.panel.tier.family': 'Family Tier:',
-  'repair.panel.tier.trusted': 'Trusted Tier:',
+  'repair.panel.tier.family': 'Family Tier: ',
+  'repair.panel.tier.trusted': 'Trusted Tier: ',
   'repair.panel.tierLimit': 'Up to {percent}% hull damage repair',
   'repair.panel.tierLimitPerVisit':
     'Up to {percent}% hull damage repair (once per visit)',

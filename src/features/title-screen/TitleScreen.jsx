@@ -127,7 +127,7 @@ export function TitleScreen({ onStartGame }) {
         {rejectedSave !== null && (
           <div className={styles.menuRejectedSave}>
             <p>
-              {t('title.loadError.copyKept')}{' '}
+              {t('title.loadError.copyKept')}
               <a
                 href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave.replace(LONE_SURROGATE, '\uFFFD'))}`}
                 download={REJECTED_SAVE_FILENAME}

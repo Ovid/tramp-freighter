@@ -49,8 +49,8 @@ const ES = {
   'repair.panel.discountIncluded':
     'Todos los precios de reparación de arriba incluyen este descuento.',
   'repair.panel.freeRepair': 'Reparación gratuita',
-  'repair.panel.tier.family': 'Nivel Familia:',
-  'repair.panel.tier.trusted': 'Nivel De confianza:',
+  'repair.panel.tier.family': 'Nivel Familia: ',
+  'repair.panel.tier.trusted': 'Nivel De confianza: ',
   'repair.panel.tierLimit':
     'Reparación de hasta un {percent} % de daño en el casco',
   'repair.panel.tierLimitPerVisit':

@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import ZH_HANS from '@i18n/locales/zh-Hans/index.js';
@@ -151,6 +154,20 @@ describe('Simplified Chinese typography', () => {
         ZH_HANS[key].replaceAll(/\*（[^*]*）\*/gu, '').includes('*')
     );
     expect(bare).toEqual([]);
+  });
+
+  // The right half of a full-width mark is blank already
+  it('has no space added by a component after full-width punctuation', () => {
+    const spaced = readdirSync('src', { recursive: true })
+      .filter((file) => file.endsWith('.jsx'))
+      .flatMap((file) => [
+        ...readFileSync(join('src', file), 'utf8').matchAll(
+          /\bt\('([^']+)'[^()]*\)\}\s*(?:<\/\w+>)?(?:\{' '\}| \{)/gu
+        ),
+      ])
+      .map(([, key]) => key)
+      .filter((key) => /[，。；：！？、）》”’]$/u.test(ZH_HANS[key]));
+    expect(spaced).toEqual([]);
   });
 
   it('holds in every message', () => {

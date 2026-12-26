@@ -24,7 +24,7 @@ const FR = {
   'title.loadError.unreadable':
     'Une erreur s’est produite pendant le chargement de la sauvegarde.',
   'title.loadError.copyKept':
-    'Une copie de la sauvegarde qui n’a pas pu être chargée a été conservée.',
+    'Une copie de la sauvegarde qui n’a pas pu être chargée a été conservée. ',
   'title.loadError.download': 'Télécharger la partie sauvegardée',
   'title.rejectedSave.discard': 'Supprimer la copie',
   'title.rejectedSave.confirmDiscard':

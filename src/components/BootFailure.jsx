@@ -18,7 +18,7 @@ export function BootFailure({ error }) {
       <p>{t('app.boot.message')}</p>
       {/* The player is asked to report it, so it stays as thrown */}
       <p className={styles.bootError}>
-        <strong>{t('app.boot.errorLabel')}</strong>{' '}
+        <strong>{t('app.boot.errorLabel')}</strong>
         <span lang="en">
           {error instanceof Error ? error.message : String(error)}
         </span>

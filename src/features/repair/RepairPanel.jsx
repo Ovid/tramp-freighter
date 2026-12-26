@@ -546,7 +546,7 @@ export function RepairPanel({ onClose }) {
                       </h4>
                       <div className={styles.freeRepairDetails}>
                         <p className={styles.tierInfo}>
-                          <strong>{tierLabel}</strong>{' '}
+                          <strong>{tierLabel}</strong>
                           {t('repair.panel.tierLimit', {
                             percent: availability.maxHullPercent,
                           })}
@@ -618,14 +618,14 @@ export function RepairPanel({ onClose }) {
                     </p>
                     <ul>
                       <li>
-                        <strong>{t('repair.panel.tier.trusted')}</strong>{' '}
+                        <strong>{t('repair.panel.tier.trusted')}</strong>
                         {t('repair.panel.tierLimitPerVisit', {
                           percent:
                             NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted,
                         })}
                       </li>
                       <li>
-                        <strong>{t('repair.panel.tier.family')}</strong>{' '}
+                        <strong>{t('repair.panel.tier.family')}</strong>
                         {t('repair.panel.tierLimitPerVisit', {
                           percent:
                             NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family,

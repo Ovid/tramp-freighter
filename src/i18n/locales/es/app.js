@@ -16,7 +16,7 @@ const ES = {
   'app.boot.title': 'No se pudo cargar el juego',
   'app.boot.message':
     'El juego encontró un error al iniciarse. Reintentar puede ayudar; si sigue ocurriendo, reporta el error que aparece abajo.',
-  'app.boot.errorLabel': 'Error:',
+  'app.boot.errorLabel': 'Error: ',
   'app.boot.retry': 'Reintentar',
   'app.scanner.collected':
     'Escáner: materia exótica detectada. Muestra recogida. [{count}/{total}]',

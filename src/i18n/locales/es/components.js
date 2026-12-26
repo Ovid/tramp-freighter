@@ -11,7 +11,7 @@ const ES = {
   'components.errorBoundary.heading': 'Algo salió mal',
   'components.errorBoundary.message':
     'Se produjo un error en la aplicación. Puedes recargar la página para recuperarla.',
-  'components.errorBoundary.errorLabel': 'Error:',
+  'components.errorBoundary.errorLabel': 'Error: ',
   'components.errorBoundary.componentStack': 'Pila de componentes',
   'components.errorBoundary.close': 'Cerrar',
   'components.errorBoundary.closeMessage':
