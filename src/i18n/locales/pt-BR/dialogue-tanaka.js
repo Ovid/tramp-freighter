@@ -121,7 +121,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere':
     '“Ainda não vou para aqueles lados.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory':
-    '“Yumi é… era… bióloga. Brilhante. Entrou na missão da colônia Meridian há dez anos. Só de ida para Delta Pavonis.” A voz de Tanaka é bem controlada. “Partiu sem se despedir. Só um bilhete.” Uma pausa. “Esta mensagem é tudo o que nunca disse a ela. Se Vasquez conseguir enviá-la à colônia…” Ela deixa a frase no ar. “Isso é importante para mim. Mais que o propulsor. Mais que tudo isto.”',
+    '“Yumi é… era… bióloga. Brilhante. Entrou na missão de colonização da Meridian há dez anos. Só de ida para Delta Pavonis.” A voz de Tanaka é bem controlada. “Partiu sem se despedir. Só um bilhete.” Uma pausa. “Esta mensagem é tudo o que nunca disse a ela. Se Vasquez conseguir enviá-la à colônia…” Ela deixa a frase no ar. “Isso é importante para mim. Mais que o propulsor. Mais que tudo isto.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.getItThere':
     '“Vou fazer a mensagem chegar lá.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt':
