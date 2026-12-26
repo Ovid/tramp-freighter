@@ -453,18 +453,21 @@ project-root/
 │   ├── main.jsx                  # React entry
 │   ├── App.jsx                   # View mode state machine
 │   ├── view-modes.js             # VIEW_MODES and page titles
-│   │
-│   ├── assets/                   # Images and static resources
+│   ├── error-reporting.js        # Errors no handler or error boundary caught
+│   ├── persistence-lifecycle.js  # Saves when the page hides or closes; notices another tab's save
+│   ├── globals.d.ts              # Types for the globals the build defines
 │   │
 │   ├── components/               # Shared UI primitives
 │   │   ├── Button.jsx
-│   │   ├── Card.jsx
-│   │   ├── CustomSelect.jsx
-│   │   ├── ErrorBoundary.jsx
+│   │   ├── CustomSelect.jsx / LanguageSelect.jsx
+│   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
-│   │   ├── NotificationContainer.jsx
+│   │   ├── NotificationContainer.jsx / NotificationList.jsx
+│   │   ├── first-click.js        # Stops a double-click or held Enter pressing an unchosen button
+│   │   ├── message-text.js       # Text for a message held in component state
 │   │   ├── ui-config.js          # UI-only settings (timings, breakpoint, status thresholds)
 │   │   ├── condition-class.js    # Condition % → status CSS class
+│   │   ├── styles/               # CSS modules that several components share
 │   │   └── portraits/            # Portrait, GoodIcon, portrait URLs (used by most features)
 │   │
 │   ├── context/
@@ -473,15 +476,17 @@ project-root/
 │   │   ├── MobileContext.jsx     # Viewport / mobile layout
 │   │   └── NotificationContext.jsx
 │   │
-│   ├── hooks/                    # Key ones:
+│   ├── hooks/
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
 │   │   ├── useEncounterOrchestration.js   # Shows the open encounter
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
 │   │   ├── useGameSound.js       # Sounds for clicks, docking, and screens
+│   │   ├── useLocale.js          # useT(): the active language's translator
+│   │   ├── useFocusTrap.js       # Keyboard focus for dialogs
 │   │   ├── useNotification.js
-│   │   └── useMobileLayout.js / useClickOutside.js
+│   │   └── useMobileLayout.js / useMediaQuery.js / useClickOutside.js
 │   │
 │   ├── features/                 # Feature modules (component + utils co-located)
 │   │   ├── achievements/         # Achievement tracking and display
@@ -514,6 +519,13 @@ project-root/
 │   │   ├── recipes.js            # Config module: defaults, numbers, and recipes
 │   │   └── sound-engine.js / sound-settings.js / jump-sound.js
 │   │
+│   ├── i18n/                     # Player-facing text (see docs/adding-a-language.md)
+│   │   ├── index.js              # t(), the active language, and the message keys
+│   │   ├── catalog-loaders.js    # Downloads the translations
+│   │   ├── keyed-text.js         # Text held as a key and parameters, translated when drawn
+│   │   ├── with-elements.jsx     # React elements inside a translated sentence
+│   │   └── locales/              # The catalogs: en/, es/, fr/
+│   │
 │   └── game/                     # Pure game logic — no React
 │       ├── constants/            # Game rules and tuning numbers, one file per domain
 │       ├── render-config.js      # Starmap rendering settings
@@ -522,10 +534,13 @@ project-root/
 │       ├── event-conditions.js
 │       ├── game-trading.js / game-navigation.js / game-events.js
 │       ├── game-dialogue.js / game-npcs.js / game-information-broker.js
-│       ├── mission-generator.js
+│       ├── mission-generator.js / mission-text.js   # Makes jobs / words them from their ids
 │       │
 │       ├── state/
 │       │   ├── game-coordinator.js  # The facade singleton
+│       │   ├── game-state.d.ts      # The shared types
+│       │   ├── read-only-view.js    # Game state that throws when written to
+│       │   ├── live-fields.js       # Lets a manager treat state spread over the tree as one object
 │       │   ├── save-load.js
 │       │   ├── state-defaults.js    # New-game sections, also used to fill and migrate saves
 │       │   ├── cargo-stack-check.js # The cargo stack rule, shared by the loader and cargo writes
@@ -537,17 +552,22 @@ project-root/
 │       │
 │       ├── engine/                  # Three.js
 │       │   ├── scene.js
-│       │   ├── stars.js
+│       │   ├── stars.js / star-visuals.js   # The stars / each spectral type's colour and size
 │       │   ├── wormholes.js
+│       │   ├── region-tint.js       # Colours for the Regions view
+│       │   ├── starmap-math.js      # Click, label and rotation geometry; draws nothing
+│       │   ├── jump-effects.js      # The light effects of a jump
 │       │   ├── interaction.js
 │       │   └── game-animation.js
 │       │
 │       ├── data/                    # Static game data
 │       │   ├── star-data.js         # 135 stars in 99 systems
-│       │   ├── wormhole-data.js
+│       │   ├── wormhole-data.js / region-data.js
 │       │   ├── economic-events.js   # Each economic event's duration, price effects and odds
 │       │   ├── dialogue-trees.js / dialogue/
 │       │   ├── danger-events.js / narrative-events.js
+│       │   ├── narrative-text.js    # keyedContent and keyedChoice
+│       │   ├── news-snippets.js     # The newsfeed's interchangeable parts
 │       │   ├── npc-data.js
 │       │   ├── achievements-data.js
 │       │   ├── cole-missions.js / quest-definitions.js
@@ -556,12 +576,23 @@ project-root/
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
+│           ├── credits.js           # Rounding and arithmetic on whole credits
+│           ├── cargo-space.js       # The hold-space rule
+│           ├── refuel-limits.js     # How much fuel a refuel can take
+│           ├── npc-loans.js         # When an NPC's loan is due and in default
+│           ├── ship-effects.js / ship-capabilities.js   # What quirks and upgrades do / the capacities they give
+│           ├── encounter-costs.js / taken-costs.js      # What a result charges / limited to what the player has
+│           ├── black-market.js      # What fences pay, and what it costs in standing
+│           ├── refusal.js           # The shape of a refused action
+│           ├── display-names.js / npc-text.js   # Names in the active language
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
 │           ├── ship-name.js / string-utils.js / wormhole-graph.js
-│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
+│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js / regions.js
 │
-├── scripts/                      # Build and deploy: the code map, and the deploy check
+├── scripts/                      # The code map, the CSS lints, the portrait build, and the deploy check
+├── images/                       # Source art, which build-portraits.sh turns into public/portraits/
+├── public/                       # Files served as they are
 │
 ├── css/                          # The only global stylesheets
 │   └── base.css / variables.css  # Resets and element rules / design tokens
@@ -572,7 +603,7 @@ project-root/
     ├── integration/              # Integration tests
     ├── setup.js
     ├── react-test-utils.jsx
-    └── test-utils.js / test-data.js
+    └── test-utils.js / test-data.js / ...   # Shared helpers
 ```
 
 ### Path Aliases
