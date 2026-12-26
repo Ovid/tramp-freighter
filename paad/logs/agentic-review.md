@@ -1158,3 +1158,29 @@ Changed or merged:
 - **S5 widened:** the simple fix would break Japanese, which the list formatter gets right, so the guide must change with it.
 - **S12 widened:** to every line of Okonkwo's with 孩子, so that he doesn't alternate.
 - **Moved in scope:** S1 and part of S2. The lines are untouched, but adding Chinese made them wrong.
+
+## ovid/simplified-chinese @ f13ec5e8 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-18-49-f13ec5e8.md`
+
+Rejected:
+
+- **Spec Compliance B 1**, `src/i18n/locales/zh-Hans/missions.js:18`, `:19`, `:24`, and `:29` (`passenger.refugee.line.0`, `passenger.refugee.line.1`, `passenger.scientist.line.0`, and `mission.cole.cole_passenger.passengerLine`). Claim: passengers call the captain 你, where the guide's "same split as French" gives 您. That row of the guide is about NPCs with a `register` or `captainRegister` in `npc-data.js`, and passengers have neither. 你 is neutral between adult strangers, unlike French "tu", and 求你了 is a set phrase, so the current text is correct.
+- **Language (zh-Hans) 5**, `dialogue.cole_sol.greeting.heatCritical` (`dialogue-cole.js:11`). Claim: 一字不差 is only for reciting, so 照我说的做，一字不差 tells the player to repeat Cole's words. 照我说的做 already says it is about doing, and the idiom extends naturally to following spoken orders to the letter. The proposed 不折不扣 is a preference.
+
+Rejected in part:
+
+- **Logic B 1, proposed regex**, `i18n-simplified-chinese-typography.test.js:61`. It flags `Curtis “Ovid” Poe` and would need an exception. S5 has one that doesn't.
+- **Error Handling B 2, proposed regexes**, the same file, `:41` and `:46`. Correct, but widened in S5 to more marks.
+- **Error Handling B 1 and Contract B 1, proposed fixes**, `hud.activeMissions.cargoProgress`. A general check with mixed stand-ins is replaced in S7 by one assertion on `{good}`. `{good}{held}/{needed}` runs the name into the number.
+- **Contract A 1, proposed fix**, `vasquez-whisper-coverage.test.js:81`. Claim: use a substring match for languages without spaces. `\p{Script=Latin}` in S4 works for all four languages with no branch.
+- **Language (zh-Hans) 1 and 2, proposed texts**, `dialogue.chen_barnards.backstory_2`, `dialogue.chen_barnards.bad_deal`, and `dialogue.okonkwo_ross154.agree.gift`. 避开同样的错 and 真有口才 are replaced in S8 and S9 by more idiomatic wording.
+
+Traced, no finding:
+
+- **Concurrency A, open question**, `src/features/station/PanelContainer.jsx`. Could Escape, pressed while composing in the mobile star finder, close a station panel? Not reachable: opening the map on a phone closes the panel first, and nothing can open one while the map is up.
+
+Changed or merged:
+
+- **S1** merges Logic A 1, Contract A 2, and Spec Compliance A 3. **S5** merges Logic B 1 and Error Handling B 2. **S6** merges Logic B 2 and Spec Compliance B 2. **S7** merges Error Handling B 1 and Contract B 1. Each takes its reviewers' highest confidence.
+- **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made them wrong or incomplete.
