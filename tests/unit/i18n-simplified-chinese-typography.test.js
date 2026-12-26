@@ -13,7 +13,21 @@ import { shownTexts } from '../message-texts.js';
 
 const count = (text, char) => text.split(char).length - 1;
 
-/** Each rule: whether a text breaks it, and what it means */
+const SPACED_VALUE = 'a space between Chinese and digits or Latin letters';
+
+// No room for a colon there, so a space parts the label from its value
+const SPACED_VALUE_KEYS = new Set([
+  'hud.mobile.fuel',
+  'hud.mobile.hull',
+  'hud.mobile.engine',
+  'hud.mobile.lifeSupport',
+]);
+
+/**
+ * Each rule: whether a text breaks it, what it means, and whether to check it
+ * with Chinese in the placeholders too. The rules about spaces can't be: a
+ * placeholder may hold Latin text or a number.
+ */
 const RULES = [
   [(t) => /['"]/u.test(t), 'a straight quote (use “ ” or ‘ ’)'],
   [(t) => /[「」『』«»]/u.test(t), 'another script’s quotes (use “ ”)'],
@@ -26,8 +40,13 @@ const RULES = [
   [
     (t) => /\p{Script=Han}[,;:!?()]|[,;:!?()]\p{Script=Han}/u.test(t),
     'half-width punctuation (use ，；：！？（）)',
+    true,
   ],
-  [(t) => /\p{Script=Han}\.(?![\d.])/u.test(t), 'a Latin full stop (use 。)'],
+  [
+    (t) => /\p{Script=Han}\.(?![\d.])/u.test(t),
+    'a Latin full stop (use 。)',
+    true,
+  ],
   [
     (t) => t.includes('...') || /(?<!…)…(?!…)/u.test(t),
     'a short ellipsis (use ……)',
@@ -46,14 +65,19 @@ const RULES = [
     (t) => /\p{Script=Han} \p{Script=Han}/u.test(t),
     'a space between Chinese characters',
   ],
+  [
+    (t) => /\p{Script=Han} [\dA-Za-z]|[\dA-Za-z%] \p{Script=Han}/u.test(t),
+    SPACED_VALUE,
+  ],
 ];
 
 /** Problems in one message, as readable descriptions */
 export function typographyProblems(message) {
   const all = shownTexts(message, 'zh-Hans');
-  return RULES.filter(([broken]) => all.some(broken)).map(
-    ([, problem]) => problem
-  );
+  const withHan = [...all, ...shownTexts(message, 'zh-Hans', '字')];
+  return RULES.filter(([broken, , hanToo]) =>
+    (hanToo ? withHan : all).some(broken)
+  ).map(([, problem]) => problem);
 }
 
 describe('Simplified Chinese typography', () => {
@@ -73,6 +97,11 @@ describe('Simplified Chinese typography', () => {
       '交易 - {system}',
       '好。 走',
       '好 走',
+      '{name}: {type}',
+      '{name} ({role})',
+      '{title}.',
+      '船体 {n}',
+      '50% 船体',
       '{a, select, x {好?} other {好？}}',
     ]) {
       expect(typographyProblems(bad), bad).toHaveLength(1);
@@ -84,7 +113,9 @@ describe('Simplified Chinese typography', () => {
 
   it('holds in every message', () => {
     const problems = Object.entries(ZH_HANS).flatMap(([key, message]) =>
-      typographyProblems(message).map((p) => `${key}: ${p}`)
+      typographyProblems(message)
+        .filter((p) => p !== SPACED_VALUE || !SPACED_VALUE_KEYS.has(key))
+        .map((p) => `${key}: ${p}`)
     );
     expect(problems).toEqual([]);
   });
