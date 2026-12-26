@@ -367,7 +367,7 @@ Components can subscribe to these events via `useGameEvent()`:
 
 **Round at the calculation layer, NOT the display layer:**
 
-- **Credits (costs)**: `Math.ceil()` - always round up so player never pays less than true cost
+- **Credits (costs)**: `ceilCredits()` (`src/game/utils/credits.js`) - always round up so player never pays less than true cost. Not a bare `Math.ceil()`, which charges a credit too many when float error lands a hair above a whole number
 - **Percentages (conditions)**: `Math.round()` - standard rounding for display clarity
 - **Display format**:
   - Percentages: Integer display (e.g., "87%")
