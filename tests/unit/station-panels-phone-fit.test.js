@@ -269,8 +269,10 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'region-legend-swatch')).toMatch(/flex-shrink:\s*0/);
   });
 
+  // A spelled-out unit may wrap like any other words. Chinese has no space
+  // here, and its lines may break between any two characters
   it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
-    '%s: a distance never breaks before its unit',
+    '%s: no ordinary space comes before an abbreviated distance unit',
     (_, catalog) => {
       const breakable = Object.keys(catalog).filter((key) =>
         /(?:\d|::\.0\}) (?:LY|ly|al|AL|\{unit\})(?!\p{L})/u.test(catalog[key])
