@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-import '../../src/components/first-click.js';
+import { firstClickOnly } from '../../src/components/first-click.js';
 import { CustomSelect } from '../../src/components/CustomSelect.jsx';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
@@ -341,6 +341,49 @@ describe('a near miss', () => {
 
     expect(pay).toHaveBeenCalledTimes(1);
   });
+
+  it('between two presses of Pay leaves it paying once', () => {
+    const pay = vi.spyOn(game, 'makeDebtPayment');
+    show(<FinancePanel onClose={() => {}} />);
+    const press = () => screen.getAllByRole('button', { name: /^Pay ₡/ })[0];
+    placeAt(press(), 0, 150);
+
+    clickAt(press(), { x: 145 });
+    clickAt(document.body, { ...QUICK, x: 155 });
+    clickAt(press(), { ...QUICK, x: 145 });
+
+    expect(pay).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The run opened the dialog, so its text is no harmless miss
+it('three quick clicks across a dialog that the first opened confirm nothing', () => {
+  const confirm = vi.fn();
+  function Opener() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>Purchase</button>
+        {open && (
+          <>
+            <p>Sure?</p>
+            <button onClick={firstClickOnly(confirm)}>Confirm</button>
+          </>
+        )}
+      </>
+    );
+  }
+  render(<Opener />);
+  placeAt(button('Purchase'), 0, 10);
+
+  clickAt(button('Purchase'), { x: 5 });
+  clickAt(screen.getByText('Sure?'), { ...QUICK, x: 15 });
+  clickAt(button('Confirm'), { ...QUICK, x: 25 });
+  clickAt(button('Confirm'), { ...QUICK, x: 25 });
+  expect(confirm).not.toHaveBeenCalled();
+
+  clickAt(button('Confirm'), { x: 25 });
+  expect(confirm).toHaveBeenCalledTimes(1);
 });
 
 describe('a held Enter', () => {

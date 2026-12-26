@@ -25,11 +25,16 @@ let lastClick = null;
 const BUTTON_SELECTOR = 'button, a, input, [role="option"]';
 
 /**
- * The control the last click of the run pressed, where it was then, and the
- * buttons there were.
- * @type {{control: Element, rect: DOMRect, buttons: NodeListOf<Element>}|null}
+ * The control the last click pressed, and where it was then.
+ * @type {{control: Element, rect: DOMRect}|null}
  */
 let pressed = null;
+
+/**
+ * The buttons on the screen when the run began, and the first it pressed.
+ * @type {{buttons: Element[], first: Element|null}}
+ */
+let run = { buttons: [], first: null };
 
 /** @type {WeakSet<Event>} */
 const laterClicks = new WeakSet();
@@ -63,20 +68,15 @@ function controlOf(target) {
 }
 
 /**
- * Whether the click before this one only just missed `control`: it landed on the
- * map, or bare background, when `control` was already on the screen. The press
- * is then the first of its own run, or its guard would refuse it and every
- * quick one after it.
+ * Whether a quick click on `control` is the first of a run of its own, or a
+ * guard would refuse it and every quick one after it. It is when the run has
+ * only missed so far, on the map or bare background. It never is for a button
+ * that the run brought up.
  *
  * @param {Element} control
  */
-function followsMiss(control) {
-  return (
-    pressed !== null &&
-    pressed.control.isConnected &&
-    !pressed.control.matches(BUTTON_SELECTOR) &&
-    [...pressed.buttons].includes(control)
-  );
+function startsRun(control) {
+  return run.buttons.includes(control) && run.first === null;
 }
 
 /**
@@ -90,9 +90,9 @@ function followsMiss(control) {
 function isStray(click, control) {
   if (!pressed || pressed.control === control) return false;
   if (!pressed.control.isConnected) return true;
-  // The map, or bare background, which followsMiss says brought up the button
+  // The map, or bare background, is stray only when it brought up the button
   if (!pressed.control.matches(BUTTON_SELECTOR)) {
-    return control.matches(BUTTON_SELECTOR);
+    return control.matches(BUTTON_SELECTOR) && !run.buttons.includes(control);
   }
   const { rect } = pressed;
   const now = pressed.control.getBoundingClientRect();
@@ -115,24 +115,26 @@ window.addEventListener(
     // A keyboard press, which belongs to no run
     if (click.detail === 0) return;
     const control = controlOf(click.target);
-    const later = continuesRun(click) && !(control && followsMiss(control));
+    const continues = continuesRun(click);
     lastClick = click;
-    if (later) {
+    if (continues && control && isStray(click, control)) {
       laterClicks.add(click);
-      if (control && isStray(click, control)) {
-        click.stopPropagation();
-        // Or the browser would still follow a link or send a form
-        click.preventDefault();
-        return;
-      }
+      click.stopPropagation();
+      // Or the browser would still follow a link or send a form
+      click.preventDefault();
+      return;
+    }
+    if (continues && !(control && startsRun(control))) {
+      laterClicks.add(click);
     } else {
       runButton = null;
+      run = {
+        buttons: [...document.querySelectorAll(BUTTON_SELECTOR)],
+        first: null,
+      };
     }
-    pressed = control && {
-      control,
-      rect: control.getBoundingClientRect(),
-      buttons: document.querySelectorAll(BUTTON_SELECTOR),
-    };
+    if (control?.matches(BUTTON_SELECTOR)) run.first ??= control;
+    pressed = control && { control, rect: control.getBoundingClientRect() };
   },
   { capture: true }
 );
