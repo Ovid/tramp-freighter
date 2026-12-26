@@ -619,7 +619,6 @@ Defined in `shared-config.js` and used by both Vite and Vitest:
 | `@context` | `src/context/` |
 | `@game` | `src/game/` |
 | `@i18n` | `src/i18n/` |
-| `@assets` | `src/assets/` |
 | `@css` | `css/` (root) |
 
 ## Coding Standards

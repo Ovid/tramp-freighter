@@ -59,7 +59,8 @@ src/
 │   ├── engine/        # THREE.js scene management
 │   ├── data/          # Static game data
 │   └── utils/         # Pure utility functions
-└── assets/            # Static resources
+├── i18n/              # Player-facing text and its translations
+└── sound/             # Synthesized sound
 ```
 
 ## Testing Instructions
