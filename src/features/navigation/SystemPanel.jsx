@@ -29,6 +29,7 @@ import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -65,6 +66,15 @@ function SystemStars({ star, starData }) {
       </ul>
     </div>
   );
+}
+
+/** @param {{value: number}} props */
+function Distance({ value }) {
+  const t = useT();
+  const unit = (
+    <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
+  );
+  return withElements(t, 'nav.distance', { unit }, { distance: value });
 }
 
 /**
@@ -329,8 +339,7 @@ function SystemDetails({ system, starData, dangerZone }) {
           {t('navigation.systemPanel.distanceFromSol')}
         </span>
         <span className={styles.value}>
-          {t('nav.distance', { distance: calculateDistanceFromSol(system) })}{' '}
-          <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
+          <Distance value={calculateDistanceFromSol(system)} />
         </span>
       </div>
       <div className={styles.systemProperty}>
@@ -416,8 +425,7 @@ function JumpSection({ validation, onJump, destinationId, dangerZone }) {
               {t('navigation.systemPanel.jumpDistance')}
             </span>
             <span className={styles.value}>
-              {t('nav.distance', { distance: validation.distance })}{' '}
-              <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
+              <Distance value={validation.distance} />
             </span>
           </div>
           <div className={styles.jumpInfoRow}>

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { useT } from '@hooks/useLocale.js';
 
+import { isComposing } from './ime.js';
 import { DOUBLE_CLICK_MS } from './ui-config.js';
 
 import styles from './CustomSelect.module.css';
@@ -255,6 +256,10 @@ export function CustomSelect({
                 setMovedIndex(null);
               }}
               onKeyDown={(e) => {
+                if (isComposing(e)) {
+                  e.stopPropagation();
+                  return;
+                }
                 // Space, Home, and End edit the filter text
                 if ([' ', 'Home', 'End'].includes(e.key)) return;
                 handleKeyDown(e);

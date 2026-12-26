@@ -8,6 +8,9 @@
   top: 80px;
   left: 50%;
   transform: translateX(-50%);
+  /* left: 50% would otherwise cap the toast at half the screen */
+  width: max-content;
+  max-width: 90%;
   background: rgba(0, 0, 0, 0.95);
   border: 2px solid var(--border-primary);
   border-radius: 5px;

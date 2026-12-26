@@ -19,8 +19,11 @@ export function RegionLegend() {
             className={styles.regionLegendSwatch}
             style={css === null ? undefined : { backgroundColor: css }}
           />
-          {t(`region.${region}.name`)}
-          {css === null && ` (${t('navigation.regionLegend.untinted')})`}
+          {css === null
+            ? t('navigation.regionLegend.untinted', {
+                region: t(`region.${region}.name`),
+              })
+            : t(`region.${region}.name`)}
         </li>
       ))}
     </ul>

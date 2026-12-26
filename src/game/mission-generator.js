@@ -294,16 +294,6 @@ export function generateCargoRun(
 }
 
 /**
- * @param {() => number} rng
- * @returns {string}
- */
-function generatePersonName(rng) {
-  const first = pickRandomFrom(PASSENGER_CONFIG.FIRST_NAMES, rng);
-  const last = pickRandomFrom(PASSENGER_CONFIG.LAST_NAMES, rng);
-  return `${first} ${last}`;
-}
-
-/**
  * Returns null when pickMissionRoute finds no route.
  *
  * @param {number} fromSystem
@@ -339,7 +329,8 @@ export function generatePassengerMission(
   const typeName = pickRandomFrom(typeNames, rng);
   const typeConfig = PASSENGER_CONFIG.TYPES[typeName];
 
-  const name = generatePersonName(rng);
+  const firstName = pickRandomFrom(PASSENGER_CONFIG.FIRST_NAMES, rng);
+  const lastName = pickRandomFrom(PASSENGER_CONFIG.LAST_NAMES, rng);
   // One pickRandomFrom draw, as any other would change every seed's board
   const line = pickRandomFrom([...Array(typeConfig.lineCount).keys()], rng);
 
@@ -410,7 +401,8 @@ export function generatePassengerMission(
     penalties: { failure: { faction: { civilians: -3 } } },
     saturated: saturationMultiplier < 1.0,
     passenger: {
-      name,
+      firstName,
+      lastName,
       type: typeName,
       satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
       satisfactionWeights: { ...typeConfig.satisfactionWeights },

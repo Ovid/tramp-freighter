@@ -118,7 +118,6 @@ describe('the selectors', () => {
       "const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href]';",
     ],
     ['a spectral class', "const a = { type: 'M3.5' };"],
-    ['generated personal names', "const a = { FIRST_NAMES: ['Ava', 'Ben'] };"],
     ['the default ship name', "const a = { DEFAULT_NAME: 'Serendipity' };"],
     [
       'a writer note on how an NPC speaks',

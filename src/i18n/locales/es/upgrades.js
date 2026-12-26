@@ -78,7 +78,7 @@ const ES = {
   'upgrade.range_extender.tradeoff': 'Un solo uso. No hay vuelta atrás.',
   'upgrades.panel.close': 'Cerrar el panel de mejoras',
   'upgrades.panel.title': 'Mejoras de la nave - {system}',
-  'upgrades.panel.credits': 'Créditos:',
+  'upgrades.panel.credits': 'Créditos: ',
   'upgrades.panel.available': 'Mejoras disponibles',
   'upgrades.panel.allInstalled': 'Todas las mejoras están instaladas',
   'upgrades.panel.installed': 'Mejoras instaladas',

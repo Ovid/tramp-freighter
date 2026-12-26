@@ -158,7 +158,9 @@ export const VISUAL_CONFIG = {
  */
 export const LABEL_CONFIG = {
   maxFontSize: 18, // canvas font size, not screen size
-  fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+  // The same as --font-family-mono in css/variables.css, which a canvas can't read
+  fontFamily:
+    "ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace",
   // White, because the material colour multiplies it: a cream text would shift
   // every region tint
   color: '#ffffff',

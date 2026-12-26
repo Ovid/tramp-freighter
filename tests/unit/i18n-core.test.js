@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
-import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
+import {
+  getLocale,
+  joinSentences,
+  keyOf,
+  setLocale,
+  subscribe,
+  t,
+  unitList,
+} from '@i18n/index.js';
 
 /** The language a freshly loaded game starts in */
 async function startingLocale() {
@@ -80,6 +88,19 @@ describe('t', () => {
     languages.mockRestore();
   });
 
+  // Traditional readers get Simplified until the game has both
+  it.each(['zh', 'zh-CN', 'zh-Hans-SG', 'zh-TW'])(
+    'starts in Simplified Chinese for a browser in %s',
+    async (tag) => {
+      localStorage.removeItem('trampFreighterLocale');
+      const languages = vi
+        .spyOn(navigator, 'languages', 'get')
+        .mockReturnValue([tag, 'en']);
+      expect(await startingLocale()).toBe('zh-Hans');
+      languages.mockRestore();
+    }
+  );
+
   it('switches even when the browser refuses to store the choice', () => {
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
@@ -87,6 +108,23 @@ describe('t', () => {
     setLocale('fr');
     expect(getLocale()).toBe('fr');
     vi.mocked(localStorage.setItem).mockRestore();
+  });
+});
+
+describe('joining', () => {
+  it('separates the items of a list in every language', () => {
+    expect(unitList('en').format(['A', 'B', 'C'])).toBe('A, B, C');
+    expect(unitList('fr').format(['A', 'B', 'C'])).toBe('A, B et C');
+    expect(unitList('zh-Hans').format(['A', 'B', 'C'])).toBe('A、B和C');
+  });
+
+  it('puts a space between sentences only where the language has one', () => {
+    for (const lang of ['en', 'es', 'fr']) {
+      setLocale(lang);
+      expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
+    }
+    setLocale('zh-Hans');
+    expect(joinSentences('甲。', '乙。', '丙。')).toBe('甲。乙。丙。');
   });
 });
 

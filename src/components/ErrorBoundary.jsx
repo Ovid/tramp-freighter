@@ -35,7 +35,7 @@ function ErrorFallback({ error, errorInfo, onReload, onClose }) {
       </p>
       {error && (
         <div className={styles.errorBox}>
-          <strong>{t('components.errorBoundary.errorLabel')}</strong>{' '}
+          <strong>{t('components.errorBoundary.errorLabel')}</strong>
           <span lang="en">{error.toString()}</span>
           {errorInfo && (
             <details className={styles.stack}>

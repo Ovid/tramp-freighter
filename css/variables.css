@@ -83,7 +83,9 @@
   --font-size-xlarge: 1.125rem;
   --font-size-xxlarge: 1.25rem;
   --font-size-title: 1.5rem;
-  --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-family-mono:
+    ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei',
+    monospace;
 
   --button-padding: 12px 24px;
   --button-border-radius: 5px;

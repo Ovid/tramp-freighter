@@ -84,6 +84,14 @@ function reassembleFrozenShape() {
     );
     delete config.lineCount;
   }
+  // Passenger names are in the catalogs too; the config keeps their ids
+  const { FIRST_NAMES, LAST_NAMES } = all.PASSENGER_CONFIG;
+  all.PASSENGER_CONFIG.FIRST_NAMES = FIRST_NAMES.map(
+    (id) => enMissions[`passenger.firstName.${id}`]
+  );
+  all.PASSENGER_CONFIG.LAST_NAMES = LAST_NAMES.map(
+    (id) => enMissions[`passenger.lastName.${id}`]
+  );
   return all;
 }
 

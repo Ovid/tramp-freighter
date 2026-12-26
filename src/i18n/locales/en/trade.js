@@ -3,7 +3,7 @@
 export default {
   'trade.panel.close': 'Close trade panel',
   'trade.panel.title': 'Trade - {system}',
-  'trade.panel.eventName': '{name}:',
+  'trade.panel.eventName': '{name}: ',
   'trade.panel.eventDetail': '{description} ({timeLeft})',
   'trade.panel.marketGoods': 'Market Goods',
   'trade.panel.restricted': 'RESTRICTED',

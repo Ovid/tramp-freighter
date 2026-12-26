@@ -27,6 +27,9 @@ export const NOTIFICATION_CONFIG = {
 // for a slow connection, short enough not to look broken
 export const LANGUAGE_TIMEOUT_MS = 5000;
 
+// The key code browsers give every key an input method is handling
+export const IME_KEY_CODE = 229;
+
 // Two pointer clicks closer together than this count as one double-click
 export const DOUBLE_CLICK_MS = 500;
 

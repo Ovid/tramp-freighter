@@ -1,0 +1,60 @@
+/** @fileoverview Simplified Chinese messages for the repair panel. */
+
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const ZH_HANS = {
+  'repair.system.hull': '船体',
+  'repair.system.engine': '引擎',
+  'repair.system.lifeSupport': '维生系统',
+  'repair.panel.close': '关闭维修面板',
+  'repair.panel.title': '维修——{system}',
+  'repair.panel.errorTitle': '维修——错误',
+  'repair.panel.loadError': '星系数据错误：无法加载维修面板。请重新启动游戏。',
+  'repair.panel.back': '返回空间站',
+  'repair.panel.repairFailed': '维修失败：{reason}',
+  'repair.panel.freeRepairCompleted': '免费维修完成：{message}',
+  'repair.panel.freeRepairFailed': '免费维修失败：{reason}',
+  'repair.panel.patchApplied':
+    '已对{system}进行应急修补。+{days, plural, other {#天}}。',
+  'repair.panel.patchFailed': '应急修补失败：{reason}',
+  'repair.panel.cannibalized': '已拆用其他系统的零件修补{system}。',
+  'repair.panel.cannibalizeFailed': '拆件失败：{reason}',
+  'repair.panel.shipCondition': '飞船状况',
+  'repair.panel.hullIntegrity': '船体完整度',
+  'repair.panel.conditionLabel': '{label}：',
+  'repair.panel.fullyRepaired': '已完全修复',
+  'repair.panel.repairFull': '修满（{cost}）',
+  'repair.panel.repairAmount': '+{amount}%（{cost}）',
+  'repair.panel.repairOptions': '维修选项',
+  'repair.panel.repairAll': '全部修满（{cost}）',
+  'repair.panel.emergencyPatch': '应急修补',
+  'repair.panel.emergencyWarning':
+    '临时修补至最低飞行标准。每个系统需要{days, plural, other {#天}}。{passengers, select, yes {耽搁会让乘客不满（船费减少）。} other {}}',
+  'repair.panel.patchButton':
+    '应急修补{system}（+{days, plural, other {#天}}）',
+  'repair.panel.cannibalizeHeading': '拆用其他系统',
+  'repair.panel.cannibalizeWarning':
+    '牺牲其他系统的零件。会有50%的损耗（消耗为1.5倍）。',
+  'repair.panel.cannibalizeTarget': '修复{system}（{current}% → {target}%）',
+  'repair.panel.cannibalizeNeed': '需要从其他系统拆用{required}%：',
+  'repair.panel.donor': '{system}（{condition}%，最多{max}%）',
+  'repair.panel.donorLabel': '拆用{system}',
+  'repair.panel.cannibalizeButton': '拆件（{allocated}/{required}%）',
+  'repair.panel.npcDiscountHeading': '已享受人物折扣',
+  'repair.panel.npcDiscount': '{npc}为你的维修服务减免{percent}。',
+  'repair.panel.discountIncluded': '以上维修价格均已包含此折扣。',
+  'repair.panel.freeRepair': '免费维修',
+  'repair.panel.tier.family': '“家人”关系：',
+  'repair.panel.tier.trusted': '“信赖”关系：',
+  'repair.panel.tierLimit': '最多修复{percent}%船体损伤',
+  'repair.panel.tierLimitPerVisit':
+    '最多修复{percent}%船体损伤（每次到访一次）',
+  'repair.panel.oncePerVisit': '每次到访仅限一次',
+  'repair.panel.willRepair': '将修复：{percent}船体损伤',
+  'repair.panel.noDamage': '船体没有需要修复的损伤',
+  'repair.panel.getFreeRepair': '接受免费维修',
+  'repair.panel.requirementsHeading': '免费维修条件',
+  'repair.panel.requirementsNotMet': '未满足条件',
+  'repair.panel.tierRequirements': '关系要求：',
+  'repair.panel.noNpcs': '本站没有人能为你提供免费维修。',
+};
+export default ZH_HANS;

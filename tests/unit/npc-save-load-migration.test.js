@@ -87,7 +87,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
     const loadedState = game.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('7.0.0');
+    expect(loadedState.meta.version).toBe('7.1.0');
 
     expect(loadedState.npcs).toBeDefined();
     expect(loadedState.npcs).toEqual({});
@@ -107,7 +107,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
   it('should include npcs field in version 4.1.0 save schema', () => {
     game.initNewGame();
 
-    expect(game.state.meta.version).toBe('7.0.0');
+    expect(game.state.meta.version).toBe('7.1.0');
     expect(game.state.npcs).toBeDefined();
     expect(game.state.npcs).toEqual({});
     expect(game.state.dialogue).toBeDefined();
@@ -141,7 +141,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
 
     expect(savedData).not.toBeNull();
     const parsedSaveData = JSON.parse(savedData);
-    expect(parsedSaveData.meta.version).toBe('7.0.0');
+    expect(parsedSaveData.meta.version).toBe('7.1.0');
     expect(parsedSaveData.npcs).toBeDefined();
     expect(parsedSaveData.npcs.test_npc).toBeDefined();
     expect(parsedSaveData.npcs.test_npc.rep).toBe(25);

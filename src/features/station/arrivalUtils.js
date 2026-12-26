@@ -1,7 +1,7 @@
 /** @fileoverview Words the notices a player gets on docking. */
 
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { t } from '@i18n/index.js';
+import { joinSentences, t } from '@i18n/index.js';
 
 /**
  * Returns the notices for an arrival at a station, each null when there is
@@ -36,7 +36,7 @@ export function describeArrival(arrival) {
       })
     );
   }
-  if (parts.length > 0) notices.fee = parts.join(' ');
+  if (parts.length > 0) notices.fee = joinSentences(...parts);
   if (arrival.gift) {
     const { qty, line } = arrival.gift;
     notices.gift =

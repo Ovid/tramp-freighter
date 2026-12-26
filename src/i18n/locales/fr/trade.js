@@ -4,7 +4,7 @@
 const FR = {
   'trade.panel.close': 'Fermer le panneau de commerce',
   'trade.panel.title': 'Commerce – {system}',
-  'trade.panel.eventName': '{name} :',
+  'trade.panel.eventName': '{name} : ',
   'trade.panel.eventDetail': '{description} ({timeLeft})',
   'trade.panel.marketGoods': 'Marchandises',
   'trade.panel.restricted': 'RÉGLEMENTÉ',

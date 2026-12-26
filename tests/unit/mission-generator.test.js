@@ -903,7 +903,8 @@ describe('Mission Generator', () => {
       expect(mission).toBeDefined();
       expect(mission.type).toBe('passenger');
       expect(mission.passenger).toBeDefined();
-      expect(mission.passenger.name).toBeDefined();
+      expect(mission.passenger.firstName).toBeDefined();
+      expect(mission.passenger.lastName).toBeDefined();
       expect(mission.passenger.satisfaction).toBeDefined();
       expect(mission.rewards.credits).toBeGreaterThan(0);
     });
@@ -962,7 +963,8 @@ describe('Mission Generator', () => {
       expect(mission.rewards.faction.civilians).toBe(5);
       expect(mission.penalties.failure.faction.civilians).toBe(-3);
       expect(typeof mission.saturated).toBe('boolean');
-      expect(mission.passenger.name).toBeDefined();
+      expect(mission.passenger.firstName).toBeDefined();
+      expect(mission.passenger.lastName).toBeDefined();
       expect(mission.passenger.type).toBeDefined();
       expect(mission.passenger.satisfaction).toBe(
         PASSENGER_CONFIG.INITIAL_SATISFACTION

@@ -35,6 +35,17 @@
   background: var(--fill-hover);
 }
 
+/* Chinese has no italics: a browser slants the upright characters, which reads
+   badly. Latin letters keep their real italics. */
+:lang(zh) {
+  font-synthesis-style: none;
+}
+
+/* Capitals change nothing in Chinese but the Greek letter in a star's name */
+:lang(zh) button {
+  text-transform: none;
+}
+
 body {
   font-family: var(--font-family-mono);
   background-color: var(--bg-page);

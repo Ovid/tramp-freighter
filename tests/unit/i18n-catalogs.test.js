@@ -111,10 +111,11 @@ describe('catalogs', () => {
     expect(['en', ...Object.keys(TRANSLATIONS)].sort()).toEqual(folders.sort());
   });
 
-  it('has no language code with a hyphen', () => {
+  it('has one code per language', () => {
+    const languages = Object.keys(LOCALES).map((code) => code.split('-')[0]);
     expect(
-      Object.keys(LOCALES).filter((code) => code.includes('-')),
-      'browserLocale() drops everything after the hyphen, so this code would never match a browser. Make it match script and region first, and decide what a player gets when only a sibling variant ships (docs/adding-a-language.md, section 2).'
+      languages.filter((lang, i) => languages.indexOf(lang) !== i),
+      'browserLocale() compares only the part before the hyphen, so it would always pick the first of these. Make it compare script and region first (docs/adding-a-language.md, section 2).'
     ).toEqual([]);
   });
 
@@ -139,6 +140,14 @@ describe('catalogs', () => {
         expect(count(message) > 0, key).toBe(count(EN[key]) > 0);
         if (!key.startsWith('dialogue.')) expect(count(message), key).toBe(0);
       }
+    });
+
+    // The code puts a value or a link right after it
+    it('ends with a space where English does, or with full-width punctuation', () => {
+      const joined = Object.keys(EN).filter(
+        (key) => EN[key].endsWith(' ') && !/[ ：。]$/u.test(catalog[key])
+      );
+      expect(joined).toEqual([]);
     });
 
     it('has every English key', () => {

@@ -39,6 +39,7 @@
   font-weight: bold;
   margin-bottom: var(--grid-gap-small);
   text-align: center;
+  text-wrap: balance;
 }
 
 .dialogue-header .npc-info {

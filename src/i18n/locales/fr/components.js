@@ -11,7 +11,7 @@ const FR = {
   'components.errorBoundary.heading': 'Une erreur est survenue',
   'components.errorBoundary.message':
     'Une erreur s’est produite dans l’application. Rechargez la page pour reprendre.',
-  'components.errorBoundary.errorLabel': 'Erreur :',
+  'components.errorBoundary.errorLabel': 'Erreur : ',
   'components.errorBoundary.componentStack': 'Pile des composants',
   'components.errorBoundary.close': 'Fermer',
   'components.errorBoundary.closeMessage':

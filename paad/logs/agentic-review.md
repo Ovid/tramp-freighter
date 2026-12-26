@@ -1129,3 +1129,124 @@ Changed or merged:
 - **Kept in scope:** S1. The gaps are older than the branch, but the branch wrote the function and the promises they break.
 - **Moved in scope:** S4. The line is untouched, but the branch made it out of date.
 - **Moved out of scope:** OOSS1. The branch neither caused nor worsened it.
+
+## ovid/simplified-chinese @ 0be7b07b — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-10-37-47-0be7b07b.md`
+
+Rejected:
+
+- **Language (zh-Hans) 7**, `danger.text.tier.authority.cold` and `achievements.factionStanding.suspicious`. Claim: "Suspicious" is 可疑 in one panel and 受怀疑 in the other. Both are correct, and they belong to different scales in different panels. French and Spanish also use two words, and 受怀疑 keeps the faction label apart from the karma label 可疑.
+- **Language (zh-Hans) 10**, `narrative.cole_first_payment_hint.1`. Claim: 真正脱离这种生活的船长？他们…… copies English syntax. Asking a question and answering it is ordinary in Chinese, and the catalog does it naturally elsewhere.
+- **Language (zh-Hans) 12**, `dialogue.tanaka_barnards.hint.debt`. Claim: 被人牵着线的人 copies "strings attached". Chinese has the same puppet image, and 受制于科尔 just before it makes the meaning plain.
+
+Rejected in part:
+
+- **Spec Compliance A 1, severity**, `src/features/navigation/SystemPanel.jsx:332`. Claim: Important. Lowered to Suggestion, because it is one space in one panel.
+- **Spec Compliance B 2, proposed fix**, `hud.mobile.*`. Claim: remove the spaces or use ：. The labels read well and have little room, so S7 records the exception instead.
+- **Language (zh-Hans) 3, 5, and 13, proposed texts**. Claims: 估摸着, 田中这样的人的信任, and 盘算盘算自己手里有什么底. The first is too colloquial for the narrator, the second stacks two 的, and the third breaks the line's rhythm. Replaced in S13, S14, and S19.
+- **Language (zh-Hans) 4 and Contract B 1, proposed texts**, `instructions.goal.debt` and `title.shipNaming.story`. All correct Chinese, but 利息越滚越多 fits both places.
+
+Notes from reviewers that the verifier disagreed with:
+
+- **Spec Compliance A**, `DEVELOPMENT.md`. Claim: it holds no stale list of languages. Line 527 does (S1).
+
+Changed or merged:
+
+- **S1** merges Contract A F3 and Spec Compliance A 3. **S2** merges Contract A F2 and Spec Compliance A 1. **S3** merges Logic B 2 and Error Handling B 1. **S5** merges Contract A F1 and Spec Compliance A 4. **S10** merges Contract B 1 and Language (zh-Hans) 4. Each takes its reviewers' highest confidence.
+- **S7:** Spec Compliance B 2, plus a side note from Logic B 2. Confidence raised from 66 to 70.
+- **S5 widened:** the simple fix would break Japanese, which the list formatter gets right, so the guide must change with it.
+- **S12 widened:** to every line of Okonkwo's with 孩子, so that he doesn't alternate.
+- **Moved in scope:** S1 and part of S2. The lines are untouched, but adding Chinese made them wrong.
+
+## ovid/simplified-chinese @ f13ec5e8 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-18-49-f13ec5e8.md`
+
+Rejected:
+
+- **Spec Compliance B 1**, `src/i18n/locales/zh-Hans/missions.js:18`, `:19`, `:24`, and `:29` (`passenger.refugee.line.0`, `passenger.refugee.line.1`, `passenger.scientist.line.0`, and `mission.cole.cole_passenger.passengerLine`). Claim: passengers call the captain 你, where the guide's "same split as French" gives 您. That row of the guide is about NPCs with a `register` or `captainRegister` in `npc-data.js`, and passengers have neither. 你 is neutral between adult strangers, unlike French "tu", and 求你了 is a set phrase, so the current text is correct.
+- **Language (zh-Hans) 5**, `dialogue.cole_sol.greeting.heatCritical` (`dialogue-cole.js:11`). Claim: 一字不差 is only for reciting, so 照我说的做，一字不差 tells the player to repeat Cole's words. 照我说的做 already says it is about doing, and the idiom extends naturally to following spoken orders to the letter. The proposed 不折不扣 is a preference.
+
+Rejected in part:
+
+- **Logic B 1, proposed regex**, `i18n-simplified-chinese-typography.test.js:61`. It flags `Curtis “Ovid” Poe` and would need an exception. S5 has one that doesn't.
+- **Error Handling B 2, proposed regexes**, the same file, `:41` and `:46`. Correct, but widened in S5 to more marks.
+- **Error Handling B 1 and Contract B 1, proposed fixes**, `hud.activeMissions.cargoProgress`. A general check with mixed stand-ins is replaced in S7 by one assertion on `{good}`. `{good}{held}/{needed}` runs the name into the number.
+- **Contract A 1, proposed fix**, `vasquez-whisper-coverage.test.js:81`. Claim: use a substring match for languages without spaces. `\p{Script=Latin}` in S4 works for all four languages with no branch.
+- **Language (zh-Hans) 1 and 2, proposed texts**, `dialogue.chen_barnards.backstory_2`, `dialogue.chen_barnards.bad_deal`, and `dialogue.okonkwo_ross154.agree.gift`. 避开同样的错 and 真有口才 are replaced in S8 and S9 by more idiomatic wording.
+
+Traced, no finding:
+
+- **Concurrency A, open question**, `src/features/station/PanelContainer.jsx`. Could Escape, pressed while composing in the mobile star finder, close a station panel? Not reachable: opening the map on a phone closes the panel first, and nothing can open one while the map is up.
+
+Changed or merged:
+
+- **S1** merges Logic A 1, Contract A 2, and Spec Compliance A 3. **S5** merges Logic B 1 and Error Handling B 2. **S6** merges Logic B 2 and Spec Compliance B 2. **S7** merges Error Handling B 1 and Contract B 1. Each takes its reviewers' highest confidence.
+- **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made them wrong or incomplete.
+
+## ovid/simplified-chinese @ 9bf4f283 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-39-52-9bf4f283.md`
+
+Rejected: nothing in full.
+
+Rejected in part:
+
+- **Spec Compliance A 1 and B 1, proposed CSS fixes**, `css/base.css:40`. Claim: give Chinese `em` a colour, such as `--color-muted`, or another style that isn't a slant. Colour alone is a weak cue for narration, needs a contrast check, and leaves the 17 stray spaces. Brackets fix both (I1).
+- **Spec Compliance A 1, the count**. Claim: about half of the 38 messages with asterisks are affected. Exactly 17 have an action in the middle of speech. The other 21 are loan reminders wholly inside asterisks, which still read correctly.
+- **Spec Compliance A 2, the contradiction**, `docs/adding-a-language.md`, sections 2 and 5. Claim: the guide gives two opposite rules about spaces. Section 2 covers spaces between Chinese and digits or Latin letters, and section 5 exempts JSX spaces on purpose. Only its reason is wrong, and only after ： (S4).
+- **Spec Compliance A 2**, `src/features/tutorial/Tutorial.jsx:237`. Claim: `第一趟 1/7` breaks the rule. The label has no ：, and the counter is a separate, smaller element with its own left margin, so the gap reads well.
+- **Spec Compliance A 2, proposed fix**. Claim: move each separator into its message through `withElements`, or widen the exception in section 2. A trailing space in the en, es, and fr labels does the first with less code, and the second would approve the flaw.
+- **Error Handling B 1, proposed regexes**, `i18n-simplified-chinese-typography.test.js:41` and `:46`. Correct, but they miss a full stop after a digit and a space beside 《》. S2 has wider ones.
+- **Error Handling B 2, proposed fix**, the same file, `:126`. Claim: replace the `{good}` test with a second check and an allow-list. One combined pattern does both (S3).
+
+Traced, no finding:
+
+- **Other JSX `{' '}`**, in `MissionBoardPanel.jsx:236`, `UpgradesPanel.jsx:123`, `MatrixPanel.jsx:89` and `:114`, and `TitleScreen.jsx:130`. None follows a ：.
+
+Changed or merged:
+
+- **I1** merges Spec Compliance A 1 and B 1, at the higher confidence and severity.
+- **S1** (Spec Compliance B 2) went from 76 to 85, and **S2** (Error Handling B 1) from 72 to 80, after the verifier ran the exact fixes.
+- **S4** (Spec Compliance A 2) was narrowed to labels that end in ：, and widened by three places the finding missed: `RepairPanel.jsx:549`, `ErrorBoundary.jsx:38`, and `BootFailure.jsx:21`.
+
+## ovid/simplified-chinese @ 46ad795b — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-53-48-46ad795b.md`
+
+Only the Chinese language reviewer ran, at the user's request.
+
+Rejected: nothing in full.
+
+Rejected in part:
+
+- **Language (zh-Hans) 1, proposed text**, `src/i18n/locales/zh-Hans/dialogue-traders.js:47` (`dialogue.rodriguez_procyon.ship_care`). Claim: end the line with 这是搭档之间的情分. It is natural Chinese, but 情分 adds a sentiment the English doesn't have. S1 uses 你跟她是搭档 instead.
+
+## ovid/simplified-chinese @ 3d557321 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-13-46-12-3d557321.md`
+
+Rejected: nothing.
+
+Merged: Spec Compliance B 1 and Logic & Correctness B 1 are the same finding (S1).
+
+## ovid/simplified-chinese @ 746ae4fe — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-15-22-20-746ae4fe.md`
+
+Rejected:
+
+- **Error Handling B 2**, `tests/unit/i18n-simplified-chinese-typography.test.js:165`. Claim: the scan for a space added after a label misses a label held in a variable, a `t()` call split over lines, parentheses in the parameters, and a plain space before a tag. All true, but it is a limit of the check, not a defect. No component has the fault today, and it would take putting back a `{' '}` that no language needs now. A text scan can't tell which key `{tierLabel}` holds, so the proposed scan wouldn't settle that case either.
+
+Rejected in part:
+
+- **Error Handling B 1, proposed fix**, the same file, `:80`. Claim: put the check for a space before `%` inside the rule for Chinese beside values. The `hud.mobile.*` keys are exempt from that rule, so S1 makes it a rule of its own.
+- **Spec Compliance B 1, its own doubt**, `docs/plans/2026-12-15-i18n-design.md:180`. Claim: plan docs may be frozen history. They aren't: this design was corrected after it was implemented, and others have dated "Later" notes.
+- **Spec Compliance A 1, the plan document**, `docs/plans/2026-12-15-i18n-plan.md:58`. Cited as out of date too. It records steps already carried out, so it stays as it is.
+
+Changed or merged:
+
+- **S2** merges Spec Compliance A 1 and B 1, at the higher confidence.
+- **S1 widened:** to the spaced-hyphen rule at `:65`, and to ₡ before a number.
+- **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made S2 and S4 wrong and S3 worse.

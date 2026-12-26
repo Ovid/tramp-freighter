@@ -126,6 +126,8 @@
 .system-property .label {
   color: var(--color-muted);
   font-weight: bold;
+  /* Chinese otherwise breaks between any two characters */
+  word-break: keep-all;
 }
 
 .system-property .value {

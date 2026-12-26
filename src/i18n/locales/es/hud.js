@@ -17,7 +17,8 @@ const ES = {
   'hud.activeMissions.abandon.keep': 'Conservar el trabajo',
   'hud.activeMissions.abandon.question': '¿Abandonar “{title}”?',
   'hud.activeMissions.abandon.message': '{question} {terms}.',
-  'hud.activeMissions.abandon.twoTerms': '{first}, y {second}',
+  'hud.activeMissions.abandon.nextTerm': '{first}, {second}',
+  'hud.activeMissions.abandon.lastTerm': '{first}, y {second}',
   'hud.activeMissions.abandon.fee':
     'pagarás una penalización de {fee} por romper el contrato',
   'hud.activeMissions.abandon.ban':

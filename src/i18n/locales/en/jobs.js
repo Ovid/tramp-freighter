@@ -4,7 +4,7 @@
  */
 
 export default {
-  'jobs.board.close': 'Close mission board',
+  'jobs.board.close': 'Close job board',
   'jobs.board.title': 'Job Board',
   'jobs.board.accepted': 'Accepted: {title}',
   'jobs.board.priority': 'PRIORITY',

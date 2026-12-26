@@ -130,13 +130,13 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         <h2>{t('station.menu.title', { system: starName(system.id) })}</h2>
         <p className={styles.stationInfo}>
           <span>
-            <span className={styles.label}>{t('station.menu.system')}</span>{' '}
+            <span className={styles.label}>{t('station.menu.system')}</span>
             {starName(system.id)}
           </span>
           <span>
             <span className={styles.label}>
               {t('station.menu.distanceFromSol')}
-            </span>{' '}
+            </span>
             {t('nav.distanceLy', { distance })}
           </span>
         </p>

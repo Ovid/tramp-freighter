@@ -7,15 +7,15 @@
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
   background: black;
   color: var(--color-text);
   z-index: var(--z-modal);
+  overflow-y: auto;
 }
 
 /* The jump is the climax, so larger than a portrait; the vh cap keeps
-   text and button on a short screen, as #pavonis-run does not scroll */
+   text and button in view on a short screen */
 .endgame-scene {
   display: block;
   width: min(384px, 100%, 45vh);
@@ -34,6 +34,7 @@
 
 .endgame-choices {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
   margin-top: 2rem;

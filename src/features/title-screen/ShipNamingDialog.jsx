@@ -13,6 +13,7 @@ import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';
 
 import { firstClickOnly } from '@components/first-click.js';
+import { isComposing } from '@components/ime.js';
 import modalStyles from '@components/styles/modal.module.css';
 
 import styles from './ShipNamingDialog.module.css';
@@ -42,7 +43,7 @@ export function ShipNamingDialog({ onSubmit }) {
 
   /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleSubmit();
+    if (e.key === 'Enter' && !isComposing(e)) handleSubmit();
   };
 
   /** @param {string} name */

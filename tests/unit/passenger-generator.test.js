@@ -5,7 +5,11 @@ import {
 } from '../../src/game/mission-generator.js';
 import { PASSENGER_CONFIG } from '../../src/game/constants/missions.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
-import { missionText, passengerLine } from '@game/mission-text.js';
+import {
+  missionText,
+  passengerLine,
+  passengerName,
+} from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
@@ -35,17 +39,43 @@ describe('Passenger Mission Generation', () => {
 
       expect(mission.passenger).toEqual(
         expect.objectContaining({
-          name: expect.any(String),
           type: expect.any(String),
           satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
         })
       );
-      expect(mission.passenger.name.length).toBeGreaterThan(0);
+      expect(PASSENGER_CONFIG.FIRST_NAMES).toContain(
+        mission.passenger.firstName
+      );
+      expect(PASSENGER_CONFIG.LAST_NAMES).toContain(mission.passenger.lastName);
+      expect(mission.passenger).not.toHaveProperty('name');
       expect(Object.keys(PASSENGER_CONFIG.TYPES)).toContain(
         mission.passenger.type
       );
       expect(mission.passenger).toHaveProperty('satisfactionWeights');
       expect(passengerLine(mission).length).toBeGreaterThan(0);
+    });
+
+    // Recorded when saves still held names as text. A change here gives every
+    // existing seed other passengers.
+    it('gives a seed the passenger it always gave', () => {
+      const passengers = Array.from({ length: 6 }, (_, i) => {
+        const r = new SeededRandom(`passenger-${i}`);
+        const mission = generatePassengerMission(
+          0,
+          TEST_STAR_DATA,
+          TEST_WORMHOLE_DATA,
+          () => r.next()
+        );
+        return [passengerName(mission), mission.id];
+      });
+      expect(passengers).toEqual([
+        ['Felix Reyes', 'passenger_0_8967'],
+        ['Jun Nguyen', 'passenger_0_8334'],
+        ['Niko Kim', 'passenger_0_7701'],
+        ['Soren Singh', 'passenger_0_7069'],
+        ['Ben Holm', 'passenger_0_6436'],
+        ['Felix Volkov', 'passenger_0_5803'],
+      ]);
     });
 
     it('should set cargoSpace requirement matching passenger type', () => {

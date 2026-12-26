@@ -73,7 +73,7 @@ export default {
   'upgrade.range_extender.tradeoff': 'Single use. There is no coming back.',
   'upgrades.panel.close': 'Close upgrades panel',
   'upgrades.panel.title': 'Ship Upgrades - {system}',
-  'upgrades.panel.credits': 'Credits:',
+  'upgrades.panel.credits': 'Credits: ',
   'upgrades.panel.available': 'Available Upgrades',
   'upgrades.panel.allInstalled': 'All upgrades installed',
   'upgrades.panel.installed': 'Installed Upgrades',

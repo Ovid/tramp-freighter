@@ -48,6 +48,27 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'good-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
+  // A French amount can't break, and a Chinese label breaks between any two
+  // characters
+  it('Negotiation: the demand moves under its label when both do not fit', () => {
+    const css = 'src/features/danger/NegotiationPanel.module.css';
+    expect(rule(css, 'pirate-demand')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('Pavonis Run: the confirm buttons stack when both do not fit', () => {
+    const css = 'src/features/endgame/PavonisRun.module.css';
+    expect(rule(css, 'endgame-choices')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('Pavonis Run: a panel taller than the screen scrolls from its top', () => {
+    const run = 'src/features/endgame/PavonisRun.module.css';
+    expect(rule(run, 'pavonis-run')).toMatch(/overflow-y:\s*auto/);
+    // Centring with it would put the top out of scroll reach
+    expect(rule(run, 'pavonis-run')).not.toMatch(/align-items:\s*center/);
+    const shared = 'src/features/endgame/endgame.module.css';
+    expect(rule(shared, 'endgame-panel')).toMatch(/margin-block:\s*auto/);
+  });
+
   it('Trade: the cargo capacity line wraps', () => {
     const css = 'src/features/trade/TradePanel.module.css';
     expect(rule(css, 'cargo-capacity-display')).toMatch(/flex-wrap:\s*wrap/);

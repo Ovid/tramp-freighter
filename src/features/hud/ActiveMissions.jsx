@@ -20,7 +20,6 @@ import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
-import { getLocale } from '@i18n/index.js';
 
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -127,17 +126,16 @@ export function ActiveMissions() {
       title: missionText(missionToAbandon).title,
     });
     if (!terms.length) return question;
-    // These terms are whole clauses: English keeps the comma before "and"
-    // even for two, which Intl.ListFormat drops
-    const list =
-      terms.length === 2
-        ? t('hud.activeMissions.abandon.twoTerms', {
-            first: terms[0],
-            second: terms[1],
-          })
-        : new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(
-            terms
-          );
+    // These terms are whole clauses, which Intl.ListFormat joins as if they were
+    // nouns: no comma before "and" for two in English, and 、 and 和 in Chinese
+    const list = terms.reduce((first, second, i) =>
+      t(
+        i === terms.length - 1
+          ? 'hud.activeMissions.abandon.lastTerm'
+          : 'hud.activeMissions.abandon.nextTerm',
+        { first, second }
+      )
+    );
     return t('hud.activeMissions.abandon.message', {
       question,
       terms: capitalizeFirst(list),

@@ -80,7 +80,7 @@ const FR = {
   'upgrade.range_extender.tradeoff': 'Usage unique. Pas de retour possible.',
   'upgrades.panel.close': 'Fermer le panneau des améliorations',
   'upgrades.panel.title': 'Améliorations – {system}',
-  'upgrades.panel.credits': 'Crédits :',
+  'upgrades.panel.credits': 'Crédits : ',
   'upgrades.panel.available': 'Améliorations disponibles',
   'upgrades.panel.allInstalled': 'Toutes les améliorations sont installées',
   'upgrades.panel.installed': 'Améliorations installées',

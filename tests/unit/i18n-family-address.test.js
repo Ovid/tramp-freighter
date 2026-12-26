@@ -34,6 +34,12 @@ const ADDRESS = {
     familiar:
       /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|pareces|inspiras|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
   },
+  'zh-Hans': {
+    quotes: ['“', '”'],
+    formal: /您/u,
+    // 你们 is more than one person, whoever is speaking
+    familiar: /你(?!们)/u,
+  },
 };
 
 /** Any message, formatted with both registers set to form */

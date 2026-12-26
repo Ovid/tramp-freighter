@@ -23,7 +23,7 @@ export default {
     "It holds data this version of the game doesn't accept.",
   'title.loadError.unreadable': 'Something went wrong while loading it.',
   'title.loadError.copyKept':
-    "A copy of the save that couldn't be loaded has been kept.",
+    "A copy of the save that couldn't be loaded has been kept. ",
   'title.loadError.download': 'Download the saved game',
   'title.rejectedSave.discard': 'Discard the copy',
   'title.rejectedSave.confirmDiscard':
@@ -60,7 +60,7 @@ export default {
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
-  'nav.distance': '{distance, number, ::.0}',
+  'nav.distance': '{distance, number, ::.0} {unit}',
   'nav.distanceLy': '{distance, number, ::.0} LY',
   'nav.lightYears': 'light-years',
   'nav.lightYearsAbbr': 'LY',

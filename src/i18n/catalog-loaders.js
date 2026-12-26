@@ -11,4 +11,5 @@
 export const CATALOG_LOADERS = {
   es: () => import('./locales/es/index.js'),
   fr: () => import('./locales/fr/index.js'),
+  'zh-Hans': () => import('./locales/zh-Hans/index.js'),
 };

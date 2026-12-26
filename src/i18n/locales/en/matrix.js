@@ -71,7 +71,7 @@ export default {
   'matrix.region.trade.about':
     "Buying, selling, cargo, and that debt you're trying to pay off. Your ship is here, too: fuel, repairs, and upgrades.",
   'matrix.region.language.about':
-    'This is how the game speaks English, French, and Spanish. It also makes all of the sounds.',
+    'This is how the game speaks English, French, Spanish, and Chinese. It also makes all of the sounds.',
   'matrix.region.state.about':
     'Everything the game remembers about you, along with the code that saves it, loads it, and repairs it when something goes wrong.',
   'matrix.region.rules.about':

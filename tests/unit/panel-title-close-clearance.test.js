@@ -47,6 +47,22 @@ describe('Panel titles keep clear of the close button', () => {
     expect(rules.some((r) => /hyphens:\s*auto/.test(r))).toBe(true);
   });
 
+  // The conversation panel wraps its title in a header div, and "“老锈”罗德里格斯"
+  // is wide enough to reach the × on a phone
+  it('covers a title inside a header div, on desktop and mobile', () => {
+    expect(
+      variables.match(/\.close-btn \+ div > h2,\s*\.close-btn \+ h2\)/g)
+    ).toHaveLength(2);
+  });
+
+  it('wraps an NPC name into even lines, not one stray character', () => {
+    const css = readFileSync(
+      resolve('src/features/dialogue/DialoguePanel.module.css'),
+      'utf-8'
+    );
+    expect(css).toMatch(/\.npc-name \{[^}]*text-wrap:\s*balance/);
+  });
+
   it('leaves no per-panel title padding that would override the shared rule', () => {
     for (const file of [
       'src/features/trade/TradePanel.module.css',

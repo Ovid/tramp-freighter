@@ -14,11 +14,8 @@
   overflow-y: auto;
 }
 
-/* Auto margins centre the panel only while it fits; align-items: center
-   would push an over-tall panel's top (the hero art) out of scroll reach */
 .epilogue-panel {
   composes: endgame-panel from './endgame.module.css';
-  margin-block: auto;
   min-width: 0;
 }
 

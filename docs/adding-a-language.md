@@ -4,8 +4,8 @@ What it takes to add a language to the game: the steps, the rules a translation
 must follow, the code that assumes something about the language, and what each planned
 language needs beyond that.
 
-English, French, and Spanish ship today. Japanese, Chinese, German, and Georgian
-are planned. Why the system works this way is in
+English, French, Spanish, and Simplified Chinese ship today. Japanese, German,
+and Georgian are planned. Why the system works this way is in
 `docs/plans/2026-12-15-i18n-design.md`.
 
 **Contents**
@@ -47,7 +47,7 @@ are planned. Why the system works this way is in
   kept, so picking the language again switches at once. If the player picks two languages quickly, the
   last one wins.
 
-The English catalog has about 2,500 messages and 21,600 words. About 720 of the
+The English catalog has about 2,700 messages and 22,600 words. About 720 of the
 messages are dialogue.
 
 ## 2. Decide first
@@ -55,27 +55,44 @@ messages are dialogue.
 Settle these before translating. Changing one later means rereading the whole
 catalog.
 
-| Decision | Notes | French chose | Spanish chose |
-|---|---|---|---|
-| Language code | Must be a bare, lowercase language subtag: `es`, `ja`, `zh`, `de`, `ka`. `browserLocale()` drops everything after the `-`, so a `zh-Hant` or `pt-BR` key would never match a browser, and `i18n-catalogs.test.js` fails on a code with a hyphen. To use one, first make `browserLocale()` match script and region, and decide what a player gets when only a sibling variant ships. | `fr` | `es` |
-| Its name in the picker | In the language itself | Français | Español |
-| Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain |
-| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French |
-| How narration and the interface address the player | One form everywhere | *vous* | *tú* |
-| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* |
-| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine |
-| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject |
-| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" |
-| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" |
-| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` |
-| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` |
+| Decision | Notes | French chose | Spanish chose | Simplified Chinese chose |
+|---|---|---|---|---|
+| Language code | A bare language subtag, such as `ja`, `de`, or `ka`, or one with a script, such as `zh-Hans`. `browserLocale()` compares only the part before the hyphen, so a player in Taiwan (`zh-TW`) starts in Simplified Chinese, the only Chinese that ships, and `i18n-catalogs.test.js` fails if two codes share that part. To ship a second variant (`zh-Hant`, `pt-BR` beside `pt-PT`), first make `browserLocale()` compare script and region. | `fr` | `es` | `zh-Hans` |
+| Its name in the picker | In the language itself | Français | Español | 简体中文 |
+| Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain | Contemporary standard written Mandarin, with the terms mainland players know; no internet slang, and no word confined to one region |
+| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French | 你 or 您, the same split as French |
+| How narration and the interface address the player | One form everywhere | *vous* | *tú* | 你 |
+| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 |
+| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine | 船长, which has no gender |
+| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject | Repeats the name or drops the subject |
+| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 |
+| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay |
+| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` | `tests/unit/i18n-simplified-chinese-glossary.test.js` |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
-sign, generated passenger names, the default ship name, and Dev Admin's labels.
+sign, the default ship name, and Dev Admin's labels.
 
-Passenger names (`src/game/constants/missions.js`) and the default ship name
-(`src/game/constants/ship.js`) are Latin-script text stored in the save. They
-will appear in Latin letters inside Japanese, Chinese, or Georgian sentences.
+The default ship name (`src/game/constants/ship.js`) is Latin-script text stored
+in the save. It appears in Latin letters inside Chinese sentences, and will in
+Japanese and Georgian ones.
+
+Generated passenger names are translated. A save holds the ids of the first and
+last name (`src/game/constants/missions.js`), and each catalog's `missions.js`
+spells them, as `passenger.firstName.<id>` and `passenger.lastName.<id>`. Two
+messages join the parts:
+
+- `passenger.fullName.eastAsian`, when both parts are in `EAST_ASIAN_NAMES`.
+  Chinese puts the surname first with no dot: "Jun Tanaka" → 田中纯.
+- `passenger.fullName`, for every other name. Chinese keeps the Western order
+  with a dot: "Ava Amir" → 艾娃·阿米尔. That includes a mixed name, because a
+  person with one Western name is written the Western way: "Ava Tanaka" →
+  艾娃·田中, "Jun Petrov" → 纯·彼得罗夫.
+
+A language in Latin script spells the names as English does, and uses
+`{first} {last}` for both messages. A surname an NPC also has is written the same
+way in both places (Tanaka is 田中, Chen is 陈, Kim is 金). A name in an older
+save that matches no id is shown as it was saved.
 
 ## 3. Steps
 
@@ -127,9 +144,13 @@ it starts in it.
    `ui.js`, because they fix the names everything else uses; then the panels;
    then dialogue, one character at a time.
 7. **List what is left.** This prints missing keys, and keys whose text is still
-   the English. No test catches a message copied from English and left there.
-   Some are right: French and Spanish have about 200 each, mostly star names,
-   personal names, and format-only messages.
+   the English. In a language in Latin script, no test catches a message copied
+   from English and left there. For one in another script, copy "leaves no
+   English sentence untranslated" from
+   `tests/unit/i18n-simplified-chinese-glossary.test.js`. It misses a message
+   with only one English word, so read this list too.
+   Some are right: French and Spanish have about 240 each, mostly star names,
+   personal names, and format-only messages. Chinese has fewer.
 
    ```bash
    LANG_CODE=de node --input-type=module -e "
@@ -171,8 +192,11 @@ it starts in it.
 ### Finish
 
 12. **Update the documents**: the feature list in `README.md`, the list of
-    locale folders in `CLAUDE.md` (`{en,es,fr}`), and this guide. Move the
-    language out of section 7 and record its decisions in section 2.
+    locale folders in `CLAUDE.md` and `.github/copilot-instructions.md`
+    (`{en,es,fr,zh-Hans}`), and this guide. Move the
+    language out of section 7 and record its decisions in section 2. Add the
+    language to `matrix.region.language.about` in every catalog: that message
+    names the languages the game speaks.
 
 From then on, every new or changed English message needs that language too.
 
@@ -203,13 +227,17 @@ From then on, every new or changed English message needs that language too.
   zero-padded strings.
 - **`*action*` asterisks** in dialogue stay, in pairs: the dialogue panel draws
   what is between them as emphasis. No other screen does, so use them only in
-  dialogue.
+  dialogue. Emphasis is slanted text. A language with slant turned off (Chinese)
+  also needs brackets inside the asterisks around an action in the middle of
+  speech: `*（摇摇头）*`, with no space after it.
 - **Some elements are placed by the code** (a bold part of a sentence) through a
   placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
   the sentence.
-- **Some messages start with a space**, because they are appended to another
-  line, for example `dialogue.rodriguez_procyon.greeting.loanOwed`. Keep it only
-  if the language puts a space between sentences.
+- **Some messages start or end with a space**, because another piece of text is
+  joined to them. `dialogue.rodriguez_procyon.greeting.loanOwed` starts with one:
+  keep it only if the language puts a space between sentences. Labels such as
+  `station.menu.system` end with one: keep it unless the label ends in full-width
+  punctuation, whose right half is blank already.
 
 ### Grammar around inserted names
 
@@ -290,12 +318,12 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which **puts nothing between them in Chinese** and only a space in Japanese. |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so Chinese uses type `conjunction` (A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in Chinese. Add any other language that has no space there, such as Japanese, to its check. |
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
-| `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? |
+| `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
-| `src/features/hud/ActiveMissions.jsx` | Capitalizes and joins the costs of abandoning a job | Same |
+| `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
 | `src/features/danger/NegotiationPanel.jsx` | Capitalizes the same line on the option card | Same |
 | `src/game/state/managers/ship.js` | Lower-cases a good's name mid-sentence in `game.ship.cargo.notEnoughGood` | Wrong for German, whose nouns keep their capital |
@@ -312,26 +340,35 @@ These assume something about the language too, but have no pattern a test can
 look for:
 
 - **Typing.** Languages typed through an input method (Japanese and Chinese)
-  press Enter to accept a word. `src/features/title-screen/ShipNamingDialog.jsx`
-  and the filter in `src/components/CustomSelect.jsx` act on every Enter, so
-  accepting a word would submit the ship's name or pick a star. Both need to
-  ignore the key while `event.nativeEvent.isComposing` is true.
+  press Enter to accept a word. `isComposing()` in `src/components/ime.js` tells
+  that Enter from one meant for the game. A text field that acts on a key must
+  ask it first, as `src/features/title-screen/ShipNamingDialog.jsx` and the
+  filter in `src/components/CustomSelect.jsx` do.
 - **Searching.** `foldForSearch()` in `src/components/CustomSelect.jsx` ignores
   accents and the kind of apostrophe. It does not match `ss` to `ß`, or Latin
   letters to another script.
-- **Spaces between translated pieces.** Some code puts a plain space between two
-  messages, which is wrong in Japanese and Chinese. The literal lock doesn't
-  flag a space. Known places: `src/features/station/arrivalUtils.js`,
-  `src/game/data/dialogue/captain-vasquez.js`,
-  `src/game/data/dialogue/whisper.js`,
-  `src/features/title-screen/TitleScreen.jsx`, and JSX `{' '}`
-  (`grep -rn "{' '}" src`). To find template strings, use
-  ``grep -rnE '[`}] \$\{t\(' src``.
+- **Spaces between translated pieces.** Join whole sentences with
+  `joinSentences()`, never with a space in a template string: Japanese and
+  Chinese have none there. The literal lock doesn't flag a space. To find
+  template strings, use ``grep -rnE '[`}] \$\{t\(' src``. JSX `{' '}`
+  (`grep -rn "{' '}" src`) has the same fault after full-width punctuation, so a
+  label ending in a colon, or a sentence before a link, carries its own space at
+  the end of the message.
+- **Slanted text.** Chinese has no italics, and the browser fakes them by
+  slanting the characters. `css/base.css` turns that off with `:lang(zh)`. An
+  action in dialogue then needs brackets (`*action*` in [Syntax](#syntax)).
+- **Line breaks.** Chinese and Japanese break between any two characters, so a
+  long value can squeeze its label to one character a line. Give the label
+  `word-break: keep-all`, as `src/features/navigation/SystemPanel.module.css`
+  does.
 - **A fixed hyphen** joins the range in `creditDemandRangeText()`
   (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
 - **Capitals and letter spacing.** Many headings and buttons use
   `text-transform: uppercase` and `letter-spacing`. Neither can be turned off
   per language in a message. CSS can: `:lang(ka) { … }`.
+  `css/base.css` does this for Chinese buttons, because capitals would turn the
+  Greek letter in a star's name into another (`孔雀座δ` into `孔雀座Δ`). A
+  heading that shows a star's name would need the same.
 - **Hyphenation.** `hyphens: auto` works only in languages the browser has a
   dictionary for. Where it doesn't, long words need another way to wrap.
 - **Direction.** The layout is left to right. A right-to-left language needs
@@ -351,14 +388,14 @@ look for:
 
 ### Write these for the language
 
-French and Spanish have a test for each kind of mistake their translations made.
+The translations have a test for each kind of mistake they made.
 Write the ones that apply, before translating:
 
 | Tests to copy | For the new language |
 |---|---|
-| `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
-| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. |
-| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. The Spanish one covers Vasquez too. |
+| `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
+| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
+| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. The Spanish one covers Vasquez too, and so does the Chinese glossary test. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
 text from the catalog. That holds for any language, so don't copy them. Test
@@ -368,19 +405,20 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no code has a hyphen, and that the folders match `LOCALES` |
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, and that the folders match `LOCALES` |
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
 | `tests/unit/i18n-with-params.test.js` | How a conversation shares its form of address |
-| `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language) |
+| `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Three of these read `LOCALES`, so they check a new language with no change:
-`save-text-free.test.js` directly, and `i18n-catalogs.test.js` and
-`i18n-star-names.test.js` through `tests/translations.js`. There is one
+Four of these read `LOCALES`, so they check a new language with no change:
+`save-text-free.test.js` and `i18n-decimals.test.jsx` directly, and
+`i18n-catalogs.test.js` and `i18n-star-names.test.js` through
+`tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
 whose `many` is only for numbers like 1,000,000, which no message shows (Spanish
@@ -403,7 +441,6 @@ the decision in section 2.
 | German | `one`, `other` | 12.345,6 | Length, cases, capitals |
 | Georgian | `one`, `other` | 12 345,6 | Font, no capitals, cases |
 | Japanese | `other` | 12,345.6 | Font, politeness, line breaks, typing |
-| Chinese | `other` | 12,345.6 | Font, script choice, lists, typing |
 
 ### German (`de`)
 
@@ -437,19 +474,21 @@ the decision in section 2.
   one. Use a noun that takes the ending ("the system {system}").
 - No grammatical gender, so the player needs no special care.
 - Form of address: შენ and თქვენ fit the French data.
-- Decide whether NPC and star names are transliterated.
+- Decide whether NPC, passenger, and star names are transliterated.
 - Browsers are unlikely to hyphenate it. Check long words at 375 px.
 
 ### Japanese (`ja`)
 
 - Font: as for Georgian. A Japanese font file is large, so using the player's
   installed fonts is probably right.
-- Chinese and Japanese share character codes but draw some differently. The
-  browser chooses by `<html lang>`, which the game sets. Check the star labels
-  too: they are drawn on a canvas that isn't in the page.
-- Fix typing and spaces between pieces
-  ([section 5](#5-code-that-depends-on-the-language)), and give `unitList()` a
-  `、`.
+- Chinese and Japanese share character codes but draw some differently. Both font
+  settings name Chinese fonts for every language, and a named font wins over the
+  browser's own choice by `<html lang>`, so Japanese would get Chinese shapes on
+  macOS and Windows. Put Japanese fonts ahead of them, for Japanese only: override
+  `--font-family-mono` under `:root:lang(ja)`, and make `LABEL_CONFIG.fontFamily`
+  depend on the language.
+- Add Japanese to the check in `joinSentences()`, and give `unitList()` a `、`
+  ([section 5](#5-code-that-depends-on-the-language)). Typing is taken care of.
 - Politeness has more than two levels, and pronouns and sentence endings carry a
   character's voice. Two values may be enough to mark the change at the family
   tier, with the rest written into each character's lines. Decide before
@@ -457,28 +496,12 @@ the decision in section 2.
 - Lines break anywhere, so a label can wrap in the middle of a word. Check
   buttons and tabs, and look at `word-break` and `line-break`.
 - Italic text is slanted by the browser and reads badly. Consider turning it off
-  with `:lang(ja)`.
+  with `:lang(ja)`, as Chinese does in `css/base.css`. An action in dialogue
+  then needs brackets (`*action*` in [Syntax](#syntax)).
 - Typography: 「」 quote marks and full-width `、。：！？`, with no spaces around
   them.
 - Sorting the star finder by name doesn't sort kanji by reading. Transliterated
   names in katakana sort correctly.
-
-### Chinese (`zh`)
-
-- **Choose Simplified or Traditional first.** Browser detection reads only the
-  first part of the tag, so `zh` matches players in Taiwan and Hong Kong as well
-  as in mainland China. With plain `zh`, a Taiwan player gets the Chinese that
-  ships and can change it in the picker. Offering both means changing
-  `browserLocale()` to look at the script and region, and using codes such as
-  `zh-Hans` and `zh-Hant`.
-- Fix `unitList()` first: it returns "ABC" for three items, with nothing between
-  them.
-- Font, character shapes, typing, spaces between pieces, line breaks, and italics:
-  as for Japanese.
-- Form of address: 你 and 您 fit the French data.
-- Avoid 他 and 她 for the player.
-- Typography: “ ” or 「」 quote marks, depending on the script, and full-width
-  punctuation.
 
 ## 8. Keeping this guide current
 

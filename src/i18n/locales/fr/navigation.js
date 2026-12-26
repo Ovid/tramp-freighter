@@ -26,7 +26,7 @@ const FR = {
   'navigation.mobileToolbar.findPlaceholder': 'Chercher…',
   'navigation.mobileToolbar.findStar': 'Trouver une étoile',
   'navigation.regionLegend.label': 'Régions',
-  'navigation.regionLegend.untinted': 'ou sans région',
+  'navigation.regionLegend.untinted': '{region} (ou sans région)',
   'navigation.systemPanel.stars': 'Étoiles :',
   'navigation.systemPanel.starEntry': '{name} : {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Échec du saut : {reason}',

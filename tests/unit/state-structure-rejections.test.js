@@ -378,6 +378,22 @@ describe('a saved passenger job names a line the game has', () => {
   });
 });
 
+// Accepting a job throws on one with no deadline, so it could never be taken
+it('rejects a job on the board with no deadline', () => {
+  const state = validSave();
+  const job = {
+    id: 'cargo_run_1',
+    type: 'delivery',
+    requirements: { destination: 0, deadline: 7 },
+    rewards: { credits: 100 },
+    missionCargo: { good: 'grain', quantity: 5 },
+  };
+  state.missions.board = [job];
+  expect(findStructureProblem(state)).toBeNull();
+  delete job.requirements.deadline;
+  expect(findStructureProblem(state)).toBe('missions is malformed');
+});
+
 // The HUD and job board name the good a job asks for, and throw on one they
 // cannot name
 describe('a saved job asks only for a good the game can name', () => {

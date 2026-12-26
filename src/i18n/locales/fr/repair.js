@@ -49,8 +49,8 @@ const FR = {
   'repair.panel.discountIncluded':
     'Tous les prix de réparation ci-dessus incluent cette remise.',
   'repair.panel.freeRepair': 'Réparation gratuite',
-  'repair.panel.tier.family': 'Niveau Famille :',
-  'repair.panel.tier.trusted': 'Niveau « De confiance » :',
+  'repair.panel.tier.family': 'Niveau Famille : ',
+  'repair.panel.tier.trusted': 'Niveau « De confiance » : ',
   'repair.panel.tierLimit': 'Jusqu’à {percent} % de dégâts de coque réparés',
   'repair.panel.tierLimitPerVisit':
     'Jusqu’à {percent} % de dégâts de coque réparés (une fois par visite)',

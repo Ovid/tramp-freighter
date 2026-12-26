@@ -306,7 +306,7 @@ export function UpgradesPanel({ onClose }) {
 
       <div className={styles.upgradesContent}>
         <div className={styles.upgradesCredits}>
-          {t('upgrades.panel.credits')}{' '}
+          {t('upgrades.panel.credits')}
           <span id="upgrades-credits-value">{formatCredits(credits)}</span>
         </div>
 

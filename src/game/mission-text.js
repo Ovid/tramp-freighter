@@ -3,6 +3,7 @@
  * names one.
  */
 
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { starName } from '@game/utils/display-names.js';
 import { isIllegalMissionGood } from '@game/utils/restricted-goods.js';
 import { keyOf, t, unitList } from '@i18n/index.js';
@@ -106,18 +107,22 @@ function cargoGood(mission) {
 }
 
 /**
- * Returns the passenger's name: a generated one is saved, a Cole favor's is a
- * character from the template. Throws if a generated one is missing.
+ * Returns the passenger's name in the active language. Throws as
+ * passengerNameText does, and on a name id no catalog has.
  * @param {MissionTextFields} mission
  */
 export function passengerName(mission) {
   const name = passengerNameText(mission);
-  return typeof name === 'string' ? name : t(name.key);
+  return typeof name === 'string'
+    ? name
+    : translateKeyed(name.key, name.params);
 }
 
 /**
- * Returns the passenger's name as passengerName does, but a Cole favor's as its
- * catalog key, for text that is translated when it is drawn.
+ * Returns the passenger's name as keyed text, for text that is translated when
+ * it is drawn: a generated one from its ids, a Cole favor's from the template.
+ * A name an older save holds as text is returned as it is. Throws if a
+ * generated passenger has neither.
  * @param {MissionTextFields} mission
  * @returns {string | import('@i18n/keyed-text.js').KeyedText}
  */
@@ -127,7 +132,20 @@ export function passengerNameText(mission) {
       key: keyOf('mission.cole', `${mission.templateId}.passengerName`),
     };
   }
-  const name = mission.passenger?.name;
+  const { firstName, lastName, name } = mission.passenger ?? {};
+  if (firstName !== undefined && lastName !== undefined) {
+    const { EAST_ASIAN_NAMES } = PASSENGER_CONFIG;
+    const isEastAsian =
+      EAST_ASIAN_NAMES.includes(firstName) &&
+      EAST_ASIAN_NAMES.includes(lastName);
+    return {
+      key: isEastAsian ? 'passenger.fullName.eastAsian' : 'passenger.fullName',
+      params: {
+        first: { key: keyOf('passenger.firstName', firstName) },
+        last: { key: keyOf('passenger.lastName', lastName) },
+      },
+    };
+  }
   if (name === undefined)
     throw new Error('A passenger job has no passenger name');
   return name;
