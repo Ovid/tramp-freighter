@@ -145,7 +145,7 @@ it starts in it.
    then dialogue, one character at a time.
 7. **List what is left.** This prints missing keys, and keys whose text is still
    the English. No test catches a message copied from English and left there.
-   Some are right: French and Spanish have about 200 each, mostly star names,
+   Some are right: French and Spanish have about 240 each, mostly star names,
    personal names, and format-only messages. Chinese has fewer.
 
    ```bash
