@@ -877,11 +877,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## Spanish and French call the woman on a job card "this passenger" in the masculine
-
-When a passenger job doesn't fit in the hold, its card on the job board says "para este pasajero" in Spanish and "pour ce passager" in French (`game.mission.noRoomForPassenger` in each `game-npc.js`). The refugee and wealthy portraits on those cards are women, and so are most of their names. Portuguese already says "esta pessoa".
-
-Possible fix: "para llevar a esta persona" and "pour embarquer cette personne", with wider patterns in the two glossary tests. The exact edits are in `paad/code-reviews/backlog.md` (`0edbe9f9` and `84591365`).
-
-Found during the review of `ovid/portuguese` on 2026-12-26.
