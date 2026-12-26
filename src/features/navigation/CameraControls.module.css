@@ -108,7 +108,6 @@
   cursor: pointer;
   transition: var(--transition-fast);
   text-align: left;
-  text-decoration: none;
   box-sizing: border-box;
 }
 

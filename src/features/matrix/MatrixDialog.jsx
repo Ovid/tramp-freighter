@@ -154,6 +154,14 @@ export function MatrixDialog({ onClose, load = loadViewer }) {
           >
             {t('matrix.back')}
           </button>
+          <a
+            className={styles.headerButton}
+            href="https://github.com/Ovid/tramp-freighter/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('navigation.cameraControls.github')}
+          </a>
         </header>
         <div className={styles.content}>
           {failed ? (

@@ -81,7 +81,7 @@ describe('Property: Settings Panel', () => {
     const toggleRows = settingsPanel.querySelectorAll('.toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
     expect(toggleRows.length).toBe(5);
-    expect(actionBtns.length).toBe(6);
+    expect(actionBtns.length).toBe(5);
 
     fireEvent.click(toggleButton);
 
@@ -238,37 +238,6 @@ describe('Property: Settings Panel', () => {
     );
   });
 
-  it('should render GitHub link when expanded', async () => {
-    const mockHandlers = {
-      onZoomIn: vi.fn(),
-      onZoomOut: vi.fn(),
-      onToggleBoundary: vi.fn(),
-      onToggleRegions: vi.fn(),
-    };
-
-    const { container } = render(
-      <CameraControls
-        cameraState={{ boundaryVisible: true, regionsVisible: false }}
-        {...mockHandlers}
-      />
-    );
-
-    const toggleButton = container.querySelector('.camera-controls-toggle');
-    fireEvent.click(toggleButton);
-
-    await waitFor(() => {
-      expect(container.querySelector('.settings-panel')).toBeTruthy();
-    });
-
-    const githubLink = container.querySelector(
-      'a[href="https://github.com/Ovid/tramp-freighter/"]'
-    );
-    expect(githubLink).toBeTruthy();
-    expect(githubLink.getAttribute('target')).toBe('_blank');
-    expect(githubLink.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(githubLink.textContent.trim()).toBe('GitHub');
-  });
-
   it('should have all toggle rows and action buttons when expanded', async () => {
     const mockHandlers = {
       onZoomIn: vi.fn(),
@@ -295,12 +264,11 @@ describe('Property: Settings Panel', () => {
     expect(toggleRows.length).toBe(5);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
-    expect(actionBtns.length).toBe(6);
+    expect(actionBtns.length).toBe(5);
 
     const actionTexts = Array.from(actionBtns).map((btn) =>
       btn.textContent.trim()
     );
-    expect(actionTexts).toContain('GitHub');
     expect(actionTexts).not.toContain('Achievements');
     expect(actionTexts).toContain('Zoom In');
     expect(actionTexts).toContain('Zoom Out');

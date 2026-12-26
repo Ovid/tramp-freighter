@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,6 +63,19 @@ describe('the code viewer dialog', () => {
     expect(button('Back to game')).toHaveFocus();
     fireEvent.click(button('Back to game'));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('links to the project on GitHub from the top bar, in a new tab', async () => {
+    await open();
+    const link = within(screen.getByRole('banner')).getByRole('link', {
+      name: 'GitHub',
+    });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://github.com/Ovid/tramp-freighter/'
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('says so when the download fails, and tries again when reopened', async () => {

@@ -48,12 +48,12 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 ### Getting in
 
-**Enter the Matrix** sits just above the GitHub link in the desktop settings menu, and with the other action buttons in the phone toolbar's menu, which has no GitHub link. It is available wherever those menus are, except while a jump is playing, when it is disabled: the jump would carry on underneath, and an encounter could open behind the viewer. The dialog opens as soon as the button is pressed, covers the game, and takes focus, so a jump can't start while the rest downloads. Until then it shows the trail, **Back to game**, and a loading message. Code rain falls for about two seconds over the sphere, then clears. The controls work during the rain.
+**Enter the Matrix** is the last action button in the desktop settings menu, and sits with the other action buttons in the phone toolbar's menu. It is available wherever those menus are, except while a jump is playing, when it is disabled: the jump would carry on underneath, and an encounter could open behind the viewer. The dialog opens as soon as the button is pressed, covers the game, and takes focus, so a jump can't start while the rest downloads. Until then it shows the trail, **Back to game**, a link to the project on GitHub, and a loading message. Code rain falls for about two seconds over the sphere, then clears. The controls work during the rain.
 
 ### The levels
 
 ```
- Code › Trade and ship › trading.js          [↑ Up]  [✕ Back to game]
+ Code › Trade and ship › trading.js  [↑ Up]  [✕ Back to game]  [GitHub]
 ┌───────────────────────────────┬──────────────────────────┐
 │          ·  ✦   ·             │ trading.js               │
 │      ✦ ───── ✹ ───── ✦        │ what it does             │
