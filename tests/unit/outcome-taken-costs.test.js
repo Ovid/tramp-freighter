@@ -70,4 +70,17 @@ describe('what an outcome actually takes', () => {
       engine: 13,
     });
   });
+
+  it('reports from a worn ship what the preview promised, and takes it all', () => {
+    const game = createRealGame();
+    game.updateShipCondition(18.5, 100, 100);
+    const costs = { hull: 20 };
+    const preview = game.previewTakenCosts(costs);
+
+    const applied = game.applyEncounterOutcome({ costs });
+
+    expect(preview.hull).toBe(19);
+    expect(applied.resourcesTaken.hull).toBe(19);
+    expect(game.getShip().hull).toBe(0);
+  });
 });

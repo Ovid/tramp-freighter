@@ -49,6 +49,20 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
+ * What was taken, as the player sees it: a worn hull is a fraction, and the
+ * HUD shows it whole. For display only; the ship loses the exact amount.
+ *
+ * @param {ResourcesTaken} taken
+ * @returns {ResourcesTaken}
+ */
+const shownTaken = ({ fuel, hull, engine, lifeSupport }) => ({
+  fuel: Math.round(fuel),
+  hull: Math.round(hull),
+  engine: Math.round(engine),
+  lifeSupport: Math.round(lifeSupport),
+});
+
+/**
  * Events that change what previewTaken reads. A new read there needs its
  * event here, or a shown cost goes stale.
  */
@@ -73,7 +87,7 @@ export class OutcomeManager extends BaseManager {
   /**
    * Returns what the player needs told beyond the costs and rewards asked for:
    * - creditsPaid and resourcesTaken are what was taken, less than asked when
-   *   the player had less.
+   *   the player had less. resourcesTaken is rounded for display.
    * - karmaApplied and factionRepApplied are the changes the rewards and a
    *   kidnapping made, smaller than asked at a standing's bound. A job failed
    *   for lost cargo carries its own in failedJobs.
@@ -340,7 +354,7 @@ export class OutcomeManager extends BaseManager {
       fineAddedToDebt,
       failedJobs,
       cargoUnitsLost,
-      resourcesTaken,
+      resourcesTaken: shownTaken(resourcesTaken),
       kidnapKarma,
       kidnapFactionRep,
     };
@@ -348,20 +362,13 @@ export class OutcomeManager extends BaseManager {
 
   /**
    * Returns what `costs` would take from this player if applied, so a choice
-   * can show that rather than its full price. Rounded for display: a worn hull
-   * is a fraction, and the HUD shows it whole.
+   * can show that rather than its full price. Rounded as apply reports it.
    *
    * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
    */
   previewTaken(costs) {
     const taken = takenCosts(costs, this.resourcesHeld(this.playerAndShip()));
-    return {
-      fuel: Math.round(taken.fuel),
-      hull: Math.round(taken.hull),
-      engine: Math.round(taken.engine),
-      lifeSupport: Math.round(taken.lifeSupport),
-      credits: taken.credits,
-    };
+    return { ...shownTaken(taken), credits: taken.credits };
   }
 
   /**
