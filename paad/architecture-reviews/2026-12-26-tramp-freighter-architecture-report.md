@@ -117,8 +117,8 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 
 ### [F-1] A Cole passenger job from an older save crashes the game when the player docks at its destination
 - **Category:** 24 Inconsistent API contracts
-- **Impact:** Medium
-- **Explanation:** Saves made between `83881cb5` (2026-02-21) and `b389a1a4` (2026-12-01) can hold a `cole_passenger` job with no `passenger`. The template was fixed for new jobs, but the load check accepts the old ones and no migration repairs them. Docking at the destination then throws while `MissionCompleteNotifier` renders. Only the root error boundary is above it, so the error screen replaces the whole game.
+- **Impact:** Low. Reported as Medium; see the correction in the status reason.
+- **Explanation:** (The first sentence is wrong: see the correction in the status reason.) Saves made between `83881cb5` (2026-02-21) and `b389a1a4` (2026-12-01) can hold a `cole_passenger` job with no `passenger`. The template was fixed for new jobs, but the load check accepts the old ones and no migration repairs them. Docking at the destination then throws while `MissionCompleteNotifier` renders. Only the root error boundary is above it, so the error screen replaces the whole game.
 - **Failure scenario:** Reproduced in the game layer with a job in the old template's shape, loaded as save versions 1.0.0, 4.0.0, and 5.0.0, both as an active job and as a pending favor. All six loaded, and after docking, `getCompletableMissions` and `completeMission` both threw. Reload and Continue put the ship back in orbit, but every dock there crashes again until the job's deadline passes. The job can't be abandoned. The error screen itself is concluded from the code, not seen in a browser.
 - **Evidence:** `src/game/state/save-structure.js:665-674` (`hasSoundPassenger`), excerpt: "if (!isPlainObject(job) || !job.passenger) return true;"; `src/game/state/save-migrations.js:342-367` (`dropMissionText`), excerpt: "if (!passenger) return;"; `src/game/state/managers/mission.js:520-526` (`calculatePassengerPayment`), excerpt: "if (base === undefined || !mission.passenger) {"; `src/features/missions/MissionCompleteNotifier.jsx:56`; mounted at `src/App.jsx:613` under the root boundary at `:526`
 - **Found by:** Integration & Data
@@ -205,6 +205,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The directory tree lists `Card.jsx`, which `23111b0e` removed, and omits ten modules, several of which hold shared rules: `cargo-space`, `encounter-costs`, `taken-costs`, `ship-effects`, `ship-capabilities`, `npc-loans`, `refuel-limits`, `jump-effects`, `region-tint`, and `starmap-math`. The load rules name two finance fields that may be non-numeric, and the code allows four.
 - **Evidence:** `DEVELOPMENT.md:461`, excerpt: "├── Card.jsx"; `DEVELOPMENT.md:331`, excerpt: "(apart from `borrowedThisPeriod` and `lastBorrowDay`)"; `src/game/state/save-structure.js:781-797` (`isValidFinance`), excerpt: "if (key === 'borrowedThisPeriod' || key === 'debtClearedBonusGiven')"
 - **Found by:** Structure & Boundaries, Integration & Data
+- **Note:** the finance half is fixed (2026-12-26): `DEVELOPMENT.md` names all four fields. The directory tree is still out of date.
 
 ### [F-11] Undo-on-throw covers four actions, so other multi-step actions can keep half their work
 - **Category:** 26 Poor transactional boundaries
@@ -332,7 +333,7 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Next Questions
 
-1. How many players might still hold a save from between 2026-02-21 and 2026-12-01 with Cole's passenger job in it (F-1)?
+1. How many players might still hold a save from between 2026-02-21 and 2026-12-01 with Cole's passenger job in it (F-1)? **Answered:** none. No build in that range stored one; see the correction under F-1.
 2. When a content or template bug is fixed, how is it decided whether jobs already in saves need repair too (F-1)?
 3. Should a load ever count as time passing, or only as state being put in place (F-2)?
 4. Is a story that failed once meant to be offered again (F-5)?
@@ -345,7 +346,7 @@ Statuses count this report's findings only; routed findings are in the security 
 - **Raw findings:** 54 (30 strengths, 24 flaws)
 - **Verified findings:** 34 (15 strengths, 19 flaws)
 - **Filtered out:** 20. Three flaws were dropped: the module state in `first-click.js` (documented, and no failure scenario), Tanaka's exotic-matter rule in QuestManager (recorded as deliberate under F-7 of the 2026-12-21 report), and a queued story dropped with only a console warning (documented, and the story can come up again). The other 17 were merged as duplicates: 15 strengths and 2 flaws.
-- **By impact:** 8 high, 5 medium, 0 low among strengths; 0 high, 1 medium, 17 low among flaws (this report's findings only; routed findings are excluded)
+- **By impact:** 8 high, 5 medium, 0 low among strengths; 0 high, 0 medium, 18 low among flaws (this report's findings only; routed findings are excluded)
 - **Security:** 3 finding(s) written to paad/security/agentic-architecture-2026-12-26-tramp-freighter.md
 - **Limits:** runtime claims marked "reproduced" were run against the real game outside the browser. Nothing was rendered in a browser. `make all` was not run.
 - **Steering files consulted:** CLAUDE.md, AGENTS.md, DEVELOPMENT.md, paad/adrs/0001–0020, paad/architecture-reviews/2026-12-21-tramp-freighter-architecture-report.md (prior statuses), paad/config/paad.md, paad/config/agentic-architecture.md
