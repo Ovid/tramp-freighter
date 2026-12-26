@@ -47,7 +47,7 @@ and Georgian are planned. Why the system works this way is in
   kept, so picking the language again switches at once. If the player picks two languages quickly, the
   last one wins.
 
-The English catalog has about 2,500 messages and 21,600 words. About 720 of the
+The English catalog has about 2,700 messages and 22,600 words. About 720 of the
 messages are dialogue.
 
 ## 2. Decide first
@@ -144,7 +144,11 @@ it starts in it.
    `ui.js`, because they fix the names everything else uses; then the panels;
    then dialogue, one character at a time.
 7. **List what is left.** This prints missing keys, and keys whose text is still
-   the English. No test catches a message copied from English and left there.
+   the English. In a language in Latin script, no test catches a message copied
+   from English and left there. For one in another script, copy "leaves no
+   English sentence untranslated" from
+   `tests/unit/i18n-simplified-chinese-glossary.test.js`. It misses a message
+   with only one English word, so read this list too.
    Some are right: French and Spanish have about 240 each, mostly star names,
    personal names, and format-only messages. Chinese has fewer.
 
@@ -390,7 +394,7 @@ Write the ones that apply, before translating:
 | Tests to copy | For the new language |
 |---|---|
 | `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
-| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. |
+| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
 | `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. The Spanish one covers Vasquez too, and so does the Chinese glossary test. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
