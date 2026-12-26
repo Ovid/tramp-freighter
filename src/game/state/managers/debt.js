@@ -177,7 +177,7 @@ export class DebtManager extends BaseManager {
     const daysSinceLast = daysElapsed - finance.lastInterestDay;
     if (daysSinceLast < COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS) return;
 
-    const interest = Math.ceil(
+    const interest = ceilCredits(
       debt * this.getInterestRate() * (1 - this.getInterestDiscount())
     );
     this.updateDebt(debt + interest);

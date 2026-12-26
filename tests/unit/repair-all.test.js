@@ -108,6 +108,24 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     expect(manager.getRepairCost('hull', 0.3, 99.7)).toBe(14);
   });
 
+  it('prices one damaged system the same as its Full repair', () => {
+    const dearer = [];
+    for (const discount of [0, 0.05, 0.1, 0.15, 0.2]) {
+      for (let tenths = 0; tenths < 1000; tenths++) {
+        const lifeSupport = tenths / 10;
+        Object.assign(state, { discount, hull: 100, engine: 100, lifeSupport });
+        const full = manager.getRepairCost(
+          'lifeSupport',
+          100 - lifeSupport,
+          lifeSupport
+        );
+        const all = manager.getRepairAllCost();
+        if (all !== full) dearer.push({ discount, lifeSupport, full, all });
+      }
+    }
+    expect(dearer).toEqual([]);
+  });
+
   it('charges exactly what Repair All quoted', () => {
     Object.assign(state, { hull: 81.3, engine: 64.9, lifeSupport: 97.3 });
     state.credits = 10000;

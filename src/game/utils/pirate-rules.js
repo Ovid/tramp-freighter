@@ -10,6 +10,7 @@ import {
   THREAT_LEVEL_CONFIG,
 } from '@game/constants/danger.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
+import { ceilCredits } from '@game/utils/credits.js';
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
@@ -63,7 +64,7 @@ export function pirateCargoValue(cargo, activeMissions) {
  * @returns {number}
  */
 export function counterProposalCredits() {
-  return Math.ceil(
+  return ceilCredits(
     PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
       PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
   );

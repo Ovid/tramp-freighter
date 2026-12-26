@@ -643,3 +643,10 @@ Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net 
 - **Claims that failed:** mine, that the story "still showed at the next dock". The probe counted any story there. The station's own story came first at that dock in all 80 cases; the low-fuel one shows at a later check.
 - **Surprises during the fix:** the test's first version failed for the same reason, which is how the claim was caught.
 - **Outcome:** fixed, by the commit that adds this entry. The backlog entry about a failed load re-running the time trigger stays open.
+
+### F-3 — Repair All can cost ₡1 more than Full repair for the same damage
+
+- **Options:** `ceilCredits` for Repair All and the four other charges that used bare `Math.ceil` (recommended, chosen); Repair All only.
+- **Claims that failed:** none. The four other charges were measured and never overcharge at today's rates and prices, so those edits change no price.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, by the commit that adds this entry.

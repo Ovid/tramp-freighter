@@ -13,6 +13,7 @@ import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
 import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
+import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getWormholeGraph } from '@game/utils/wormhole-graph.js';
@@ -403,7 +404,7 @@ export const NARRATIVE_EVENTS = [
     // A flat price would overcharge near the trigger threshold, so price the
     // actual top-up at half the local station rate to keep "half price" honest
     generateContent(state, starData) {
-      const price = Math.ceil(
+      const price = ceilCredits(
         (CHEAP_FUEL_FILL_TO - state.ship.fuel) *
           getFuelPricePerUnit(state.player.currentSystem, starData) *
           CHEAP_FUEL_PRICE_MULTIPLIER

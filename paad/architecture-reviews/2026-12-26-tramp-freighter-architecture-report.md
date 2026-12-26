@@ -137,7 +137,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `EncounterTriggerManager.trigger` starts nothing while an encounter is open, so a load can't put a story over one. In 200 first jumps on low fuel, 80 met an encounter, and a reload covered all 80 before the fix and none after. The story is delayed, not lost: it shows at the next check that has no story of its own to show. How the two panels were drawn was not seen in a browser.
 - **Status date:** 2026-12-26 07:24 UTC
-- **Status commit:** recorded in the next commit
+- **Status commit:** b62d970f
 
 ### [F-3] Repair All can cost ₡1 more than Full repair for the same damage
 - **Category:** 24 Inconsistent API contracts
@@ -146,6 +146,10 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** Reproduced. With life support at 97.3 and hull and engine at 100, Full quotes ₡135 and Repair All quotes and charges ₡136. Ordinary jumps produce 97.3. Over 1,500 states after a jump, 74 were quoted ₡1 too much.
 - **Evidence:** `src/game/state/managers/repair.js:215-217` (`getRepairAllCost`), excerpt: "return Math.ceil( totalAmount * REPAIR_CONFIG.COST_PER_PERCENT"; compare `:119` (`getRepairCost`), excerpt: "return ceilCredits(baseCost * (1 - this.#discount()));"
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `getRepairAllCost` rounds with `ceilCredits`, as `getRepairCost` does, and a test compares the two at 1,000 damage levels and five discounts. Before the fix, 569 of those 5,000 prices were ₡1 too high. The four other charges that used bare `Math.ceil` (Cole's interest, market information, the half-price fuel offer, and the pirates' counter-offer) now use `ceilCredits` too. None of them overcharged.
+- **Status date:** 2026-12-26 07:30 UTC
+- **Status commit:** recorded in the next commit
 
 ### [F-4] The life support failure card doesn't mention the 5 points it costs
 - **Category:** 13 Inconsistent boundaries
