@@ -39,12 +39,17 @@ const RULES = [
   ],
   [
     (t) =>
-      /[\p{Script=Han}%”’）…—][,;:!?()]|[,;:!?()][\p{Script=Han}“‘（]/u.test(t),
+      /[\p{Script=Han}%”’）》…—][,;:!?()]|[,;:!?()][ \u00a0]?[\p{Script=Han}“‘（《]/u.test(
+        t
+      ),
     'half-width punctuation (use ，；：！？（）)',
     true,
   ],
   [
-    (t) => /[\p{Script=Han}%”’）…—]\.(?![\d.])/u.test(t),
+    (t) =>
+      /[\p{Script=Han}%”’）》…—]\.(?![\d.])|(?<!\.)\.[ \u00a0]?[\p{Script=Han}“‘（《]/u.test(
+        t
+      ),
     'a Latin full stop (use 。)',
     true,
   ],
@@ -59,7 +64,7 @@ const RULES = [
   ],
   [
     (t) =>
-      /[ \u00a0][，。；：！？、（）”’…—]|[，。；：！？、（）“‘…—][ \u00a0]|\p{Script=Han}[ \u00a0][“‘]|[”’][ \u00a0]\p{Script=Han}/u.test(
+      /[ \u00a0][，。；：！？、（）》”’…—]|[，。；：！？、（）《“‘…—][ \u00a0]|\p{Script=Han}[ \u00a0][“‘《]|[”’》][ \u00a0]\p{Script=Han}/u.test(
         t
       ),
     'a space beside full-width punctuation',
@@ -116,6 +121,10 @@ describe('Simplified Chinese typography', () => {
       '“好”, 走',
       '“好”.',
       '好。*走* 好',
+      '罗斯154, 走',
+      '《好》, 走',
+      '罗斯154. 走',
+      '《好》 走',
     ]) {
       expect(typographyProblems(bad), bad).toHaveLength(1);
     }
