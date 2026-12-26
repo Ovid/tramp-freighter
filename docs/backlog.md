@@ -862,9 +862,9 @@ Found during UAT of `ovid/uat` on 2026-12-24.
 
 Found during UAT of `ovid/uat` on 2026-12-24.
 
-## UAT hasn't covered sound, phones, or two of its own fixes
+## UAT hasn't covered sound, or two of its own fixes
 
-The new-player run of 2026-12-24 didn't try the sound switches or the phone layout. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
+The new-player run of 2026-12-24 didn't try the sound switches. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
 
 Possible fix: include them in the next UAT run.
 

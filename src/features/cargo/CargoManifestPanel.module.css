@@ -106,7 +106,9 @@
 
 .cargo-manifest-detail {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 8px;
   color: var(--color-muted);
   font-size: var(--font-size-large);
 }
@@ -116,6 +118,7 @@
 }
 
 .cargo-manifest-detail .detail-value {
+  margin-left: auto;
   color: var(--color-text);
   font-weight: bold;
 }

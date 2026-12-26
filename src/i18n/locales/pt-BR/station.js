@@ -7,7 +7,7 @@ const PT_BR = {
   'station.menu.backToStation': 'Voltar à estação',
   'station.menu.title': 'Estação {system}',
   'station.menu.system': 'Sistema: ',
-  'station.menu.distanceFromSol': 'Distância de Sol: ',
+  'station.menu.distanceFromSol': 'Distância do Sol: ',
   'station.menu.jobBoard': 'Mural de trabalhos',
   'station.menu.finance': 'Finanças',
   'station.menu.trade': 'Comércio',

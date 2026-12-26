@@ -31,6 +31,16 @@ const REJECTED = [
   [/(?<!\p{L})karma(?!\p{L})/iu, 'carma'],
   [/(?<!\p{L})usurári/iu, 'agiota (loan shark)'],
   [/ruptura (?:no|do) casco/iu, 'rombo no casco (hull breach)'],
+  // Repairs sells a "Completo" beside it, so this read as one more repair
+  [/^reparo completo$/iu, 'em perfeito estado (fully repaired)'],
+  // "5 Tecnologia proibida" doesn't agree
+  [/\{quantity\} \{good\}/u, '{quantity} × {good}'],
+  // Sol is also the everyday word for the Sun, which always takes an article.
+  // "No Sol" would be inside it, so a place is a Estação Sol or o sistema Sol.
+  [
+    /(?<!\p{L})(?:de|em|no|com|por|para|pra|até) Sol(?!\p{L})/iu,
+    'do Sol, na Estação Sol, or no sistema Sol',
+  ],
   [/minha criança/iu, 'alma querida, viajante: Okonkwo speaks to an adult'],
   // European Portuguese
   [

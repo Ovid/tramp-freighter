@@ -40,7 +40,7 @@ const PT_BR = {
   'navigation.systemPanel.spectralClass': 'Classe espectral:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
   'navigation.systemPanel.wormholes': 'Buracos de minhoca:',
-  'navigation.systemPanel.distanceFromSol': 'Distância de Sol:',
+  'navigation.systemPanel.distanceFromSol': 'Distância do Sol:',
   'navigation.systemPanel.region.label': 'Região:',
   'navigation.systemPanel.region':
     '{region}: {character}. Desconto regional: {cheap}. Acréscimo regional: {dear}.',

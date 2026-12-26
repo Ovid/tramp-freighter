@@ -11,8 +11,8 @@ const PT_BR = {
   'jobs.board.passengerLine': '“{line}”',
   'jobs.board.spaceRequired':
     'Espaço necessário: {count, plural, one {# unidade} other {# unidades}}',
-  'jobs.board.cargo': 'Carga: {quantity} {good}',
-  'jobs.board.deliver': 'Entregar: {quantity} {good}',
+  'jobs.board.cargo': 'Carga: {quantity} × {good}',
+  'jobs.board.deliver': 'Entregar: {quantity} × {good}',
   'jobs.board.discreet': 'Entrega discreta',
   'jobs.board.deadline': 'Prazo: {count, plural, one {# dia} other {# dias}}',
   'jobs.board.pays': 'Paga: {credits}',

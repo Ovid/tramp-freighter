@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 
+import EN from '@i18n/locales/en/index.js';
+import ES from '@i18n/locales/es/index.js';
+import FR from '@i18n/locales/fr/index.js';
+import PT_BR from '@i18n/locales/pt-BR/index.js';
+
 const rule = (file, selector) =>
   readFileSync(file, 'utf-8').match(
     new RegExp(`\\.${selector}\\s*\\{[^}]*\\}`, 's')
@@ -222,4 +227,72 @@ describe('station panels fit a 375px phone', () => {
     ).split('@media (max-width: 600px)')[1];
     expect(phone).toMatch(/\.credits-cast-row \{\s*flex-wrap: wrap;/);
   });
+
+  // Portuguese "Quantidade:" and "Combustível atual:" leave the value so
+  // little room that it broke inside "12 unidades" and "37 / 150"
+  it.each([
+    [
+      'src/features/refuel/RefuelPanel.module.css',
+      'refuel-status .info-row',
+      'refuel-status .value',
+    ],
+    [
+      'src/features/cargo/CargoManifestPanel.module.css',
+      'cargo-manifest-detail',
+      'cargo-manifest-detail .detail-value',
+    ],
+  ])('%s: a value stays whole, clear of its label', (css, row, value) => {
+    expect(rule(css, row)).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, row)).toMatch(/column-gap:/);
+    // A wrapped value stays right-aligned with the values above it
+    expect(rule(css, value)).toMatch(/margin-left:\s*auto/);
+  });
+
+  // Two price columns are wider than the panel, in every language
+  it('Info Broker: market prices take one column on a phone', () => {
+    const css = 'src/features/info-broker/InfoBrokerPanel.module.css';
+    expect(rule(css, 'market-data-header')).toMatch(/column-gap:/);
+    const phone = readFileSync(css, 'utf-8').split(
+      '@media (max-width: 600px)'
+    )[1];
+    expect(phone).toMatch(
+      /\.market-data-prices \{\s*grid-template-columns: 1fr;/
+    );
+  });
+
+  // "Confins Exteriores (ou sem região)" ran out of both sides of the box
+  it('Region legend: a long name wraps', () => {
+    const css = 'src/features/navigation/RegionLegend.module.css';
+    expect(rule(css, 'region-legend-item')).toMatch(/white-space:\s*pre-wrap/);
+    expect(rule(css, 'region-legend-swatch')).toMatch(/flex-shrink:\s*0/);
+  });
+
+  it.each(Object.entries({ EN, ES, FR, PT_BR }))(
+    '%s: a distance never breaks before its unit',
+    (_, catalog) => {
+      for (const key of ['nav.distance', 'nav.distanceLy']) {
+        expect(catalog[key]).toMatch(/::\.0\}[\u00a0\u202f]\S/u);
+      }
+    }
+  );
+
+  // The field holds about 20 characters and cuts the rest off
+  it.each(Object.entries({ EN, ES, FR, PT_BR }))(
+    '%s: the ship name placeholder fits its field',
+    (_, catalog) => {
+      const text = catalog['title.shipNaming.placeholder'];
+      expect(text.length).toBeLessThanOrEqual(20);
+    }
+  );
+
+  // Above the 600px breakpoint panels aren't full-screen, and a fixed 700px
+  // put the close button past the edge of a small tablet
+  it.each(['small', 'medium', 'large'])(
+    'the %s panel width never passes the screen',
+    (size) => {
+      expect(readFileSync('css/variables.css', 'utf-8')).toMatch(
+        new RegExp(`--panel-width-${size}: min\\(\\d+px, 100vw\\);`)
+      );
+    }
+  );
 });

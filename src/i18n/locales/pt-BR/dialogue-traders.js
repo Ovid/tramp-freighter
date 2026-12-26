@@ -96,7 +96,7 @@ const PT_BR = {
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Preciso de um pouco mais de tempo para juntar os créditos.',
   'dialogue.rodriguez_procyon.region_talk':
-    'Esfera de Sol, jovem. Núcleo lotado, regulamento mais grosso que chapa de casco. O lado bom são os grandes laboratórios: medicamento sai barato, então enche o seu kit médico. O lado ruim é que grão custa os olhos da cara. Gente demais, e nenhuma fazenda à vista. Nave que traz grãos pra cá vai embora bem mais leve e bem mais rica.',
+    'Esfera do Sol, jovem. Núcleo lotado, regulamento mais grosso que chapa de casco. O lado bom são os grandes laboratórios: medicamento sai barato, então enche o seu kit médico. O lado ruim é que grão custa os olhos da cara. Gente demais, e nenhuma fazenda à vista. Nave que traz grãos pra cá vai embora bem mais leve e bem mais rica.',
 
   'dialogue.chen_barnards.greeting.friendly':
     'Opa, gente boa! Bom te ver de novo. Nave tá se comportando?',
@@ -208,7 +208,7 @@ const PT_BR = {
   'dialogue.chen_barnards.tanaka_progress.keepAt': '“Vou continuar.”',
   'dialogue.chen_barnards.tanaka_progress.headsUp': '“Valeu pelo toque.”',
   'dialogue.chen_barnards.region_talk':
-    'Esfera de Sol. Lotada, regra pra todo lado, inspeção pra todo lado. Mas tem grandes laboratórios, então medicamento é barato aqui. Grãos? Grãos custam caro. Boca demais, terra de menos.',
+    'Esfera do Sol. Lotada, regra pra todo lado, inspeção pra todo lado. Mas tem grandes laboratórios, então medicamento é barato aqui. Grãos? Grãos custam caro. Boca demais, terra de menos.',
 
   'dialogue.whisper_sirius.request_storage':
     'Guardar carga… Mantenho instalações seguras para clientes de valor. Até {limit, plural, one {# unidade} other {# unidades}}, em segurança até o seu retorno. Considere um serviço entre associados.',
@@ -308,7 +308,7 @@ const PT_BR = {
   'dialogue.whisper_sirius.outlaw_intel.ignorance':
     'Talvez seja mais seguro não saber.',
   'dialogue.whisper_sirius.threats_out_there':
-    'Então ouça com atenção. Os piratas escolhem a presa; não a encontram por acaso. As rotas mais seguras são estas: {systems}, embora nem nelas haja garantias. A menos de {distance, number} anos-luz de Sol, as rotas são disputadas, e os piratas caçam nelas com frequência. Mais longe do que isso, as rotas pertencem a eles.',
+    'Então ouça com atenção. Os piratas escolhem a presa; não a encontram por acaso. As rotas mais seguras são estas: {systems}, embora nem nelas haja garantias. A menos de {distance, number} anos-luz do Sol, as rotas são disputadas, e os piratas caçam nelas com frequência. Mais longe do que isso, as rotas pertencem a eles.',
   'dialogue.whisper_sirius.threats_out_there.whatElse':
     'O que mais atrai os piratas?',
   'dialogue.whisper_sirius.what_draws_them':

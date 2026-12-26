@@ -36,10 +36,10 @@ const PT_BR = {
   'endgame.credits.starsFeatured': 'Estrelas em cena',
   'endgame.credits.starsCount':
     'Todas as 132 conhecidas em um raio de 20 AL, mais 3 além dele',
-  'endgame.credits.nearestStar': 'Estrela mais próxima de Sol',
+  'endgame.credits.nearestStar': 'Estrela mais próxima do Sol',
   'endgame.credits.proxima': 'Próxima Centauri — 4,25 AL',
   'endgame.credits.longestRoute': 'Rota mais longa',
-  'endgame.credits.solToPavonis': 'De Sol a Delta Pavonis — 19,89 AL',
+  'endgame.credits.solToPavonis': 'Do Sol a Delta Pavonis — 19,89 AL',
   'endgame.credits.filmedOnLocation': 'FILMADO EM LOCAÇÕES REAIS',
   'endgame.credits.location1': 'Sol · Alfa Centauri · Estrela de Barnard',
   'endgame.credits.location2': 'Sirius · Wolf 359 · Tau Ceti',
@@ -48,7 +48,7 @@ const PT_BR = {
   'endgame.credits.location5': 'e outros 89 sistemas estelares',
   'endgame.credits.location6': 'que tiveram a gentileza de não se mexer',
   'endgame.credits.specialThanks': 'AGRADECIMENTOS ESPECIAIS',
-  'endgame.credits.thanksStars1': 'Às estrelas reais a até 20 anos-luz de Sol,',
+  'endgame.credits.thanksStars1': 'Às estrelas reais a até 20 anos-luz do Sol,',
   'endgame.credits.thanksStars2': 'por existirem em lugares tão convenientes.',
   'endgame.credits.thanksStars3': '(E às anãs marrons, por darem as caras.)',
   'endgame.credits.thanksCaptains1':

@@ -2,7 +2,7 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const PT_BR = {
-  'region.sol_sphere.name': 'Esfera de Sol',
+  'region.sol_sphere.name': 'Esfera do Sol',
   'region.sol_sphere.character':
     'núcleo lotado e regulamentado, com grandes laboratórios',
   'region.centauri_cluster.name': 'Aglomerado de Centauri',

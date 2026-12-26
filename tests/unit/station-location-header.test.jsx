@@ -13,7 +13,7 @@ import { createRealGame } from '../test-utils.js';
 describe('Current system name and distance', () => {
   let game;
   const barnards = STAR_DATA.find((s) => starName(s.id) === "Barnard's Star");
-  const expectedDistance = `${calculateDistanceFromSol(barnards).toFixed(1)} LY`;
+  const expectedDistance = `${calculateDistanceFromSol(barnards).toFixed(1)}\u00a0LY`;
 
   beforeEach(() => {
     cleanup();
@@ -50,7 +50,9 @@ describe('Current system name and distance', () => {
     });
 
     expect(document.getElementById('hud-system').textContent).toBe('Sol');
-    expect(document.getElementById('hud-distance').textContent).toBe('0.0 LY');
+    expect(document.getElementById('hud-distance').textContent).toBe(
+      '0.0\u00a0LY'
+    );
   });
 
   it('station menu heads with the station name and shows its distance', () => {
@@ -63,6 +65,9 @@ describe('Current system name and distance', () => {
     expect(
       screen.getByRole('heading', { name: "Barnard's Star Station" })
     ).toBeInTheDocument();
-    expect(screen.getByText(expectedDistance)).toBeInTheDocument();
+    // The default normalizer turns the no-break space into a plain one
+    expect(
+      screen.getByText(expectedDistance, { normalizer: (text) => text })
+    ).toBeInTheDocument();
   });
 });

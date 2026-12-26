@@ -43,7 +43,7 @@ const PT_BR = {
   'npc.vasquez_epsilon.tip.0':
     'A Estrela de Barnard sempre precisa de minério. Estação mineradora, sabe como é.',
   'npc.vasquez_epsilon.tip.1':
-    'Compre medicamentos em Sol e venda em Sirius. Gente rica. Mas cuidado com a alfândega: lá eles são restritos.',
+    'Compre medicamentos na Estação Sol e venda em Sirius. Gente rica. Mas cuidado com a alfândega: lá eles são restritos.',
   'npc.vasquez_epsilon.tip.2':
     'A rota de Procyon dá lucro, se você puder pagar o combustível.',
   'npc.kim_tau_ceti.name': 'Dra. Sarah Kim',

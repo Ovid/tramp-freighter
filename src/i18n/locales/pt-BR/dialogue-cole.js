@@ -128,7 +128,7 @@ const PT_BR = {
   'dialogue.cole_sol.future_business.keepInMind': 'Vou me lembrar disso.',
   'dialogue.cole_sol.future_business.ratherNot': 'Prefiro que não.',
   'dialogue.cole_sol.region_talk':
-    'A Esfera de Sol. Lotada, regulamentada, e com dinheiro de sobra. Os grandes laboratórios daqui produzem medicamentos aos caixotes, por isso eles saem barato. Os grãos são outra história: cada boca dos sistemas centrais precisa ser alimentada por outra pessoa, e mercados famintos pagam. Vale a pena anotar. Eu anotei.',
+    'A Esfera do Sol. Lotada, regulamentada, e com dinheiro de sobra. Os grandes laboratórios daqui produzem medicamentos aos caixotes, por isso eles saem barato. Os grãos são outra história: cada boca dos sistemas centrais precisa ser alimentada por outra pessoa, e mercados famintos pagam. Vale a pena anotar. Eu anotei.',
 
   'dialogue.okonkwo_ross154.greeting.friendly':
     'Alma querida! Sua presença traz luz a esta estação. Em que posso servir hoje? O corpo e o espírito vão bem?',
@@ -248,7 +248,7 @@ const PT_BR = {
     'O combustível parece pesar nas rotas longas.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Valeu pela explicação.',
   'dialogue.vasquez_epsilon.route_advice':
-    'Boa pergunta! O triângulo Sol–Alfa Centauri–Ross 154 é uma aposta segura pra quem está começando. Saltos curtos, boas margens. Quando você tiver capital, a rota de medicamentos de Sol pra Alfa Centauri paga bem. Mas olho no combustível — não há nada pior do que ficar à deriva entre dois sistemas.',
+    'Boa pergunta! O triângulo Sol–Alfa Centauri–Ross 154 é uma aposta segura pra quem está começando. Saltos curtos, boas margens. Quando você tiver capital, a rota de medicamentos do Sol pra Alfa Centauri paga bem. Mas olho no combustível — não há nada pior do que ficar à deriva entre dois sistemas.',
   'dialogue.vasquez_epsilon.route_advice.avoid': 'Alguma rota a evitar?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'Agradeço o conselho.',
   'dialogue.vasquez_epsilon.fuel_costs':
@@ -286,7 +286,7 @@ const PT_BR = {
   'dialogue.vasquez_epsilon.retirement_story.generous':
     'É muita generosidade sua.',
   'dialogue.vasquez_epsilon.routes_to_avoid':
-    'Evitar? Depende de quanta coragem você tem hoje! O que há de mais seguro é isto: {safeSystems}. Os piratas raramente incomodam por lá. Todo o resto a até {distance, plural, one {# ano-luz} other {# anos-luz}} de Sol é zona disputada, e ali tem pirata suficiente pra você já contar com eles no plano. Passou de {distance, plural, one {# ano-luz} other {# anos-luz}}, é terra de pirata. Lá se ganha um bom dinheiro, mas vá com o tanque cheio e com um porão que você possa se dar ao luxo de perder.',
+    'Evitar? Depende de quanta coragem você tem hoje! O que há de mais seguro é isto: {safeSystems}. Os piratas raramente incomodam por lá. Todo o resto a até {distance, plural, one {# ano-luz} other {# anos-luz}} do Sol é zona disputada, e ali tem pirata suficiente pra você já contar com eles no plano. Passou de {distance, plural, one {# ano-luz} other {# anos-luz}}, é terra de pirata. Lá se ganha um bom dinheiro, mas vá com o tanque cheio e com um porão que você possa se dar ao luxo de perder.',
   'dialogue.vasquez_epsilon.routes_to_avoid.closeToHome':
     'Por enquanto, vou ficar perto de casa.',
   'dialogue.vasquez_epsilon.profitable_routes':
@@ -294,7 +294,7 @@ const PT_BR = {
   'dialogue.vasquez_epsilon.profitable_routes.runNumbers':
     'Vou fazer as contas antes de saltar.',
   'dialogue.vasquez_epsilon.mistakes_to_avoid':
-    'Três, principalmente. Deixar o tanque baixar demais — já vi bons comandantes à deriva, com o porão cheio e sem ter como voltar pra casa. Adiar reparo pra economizar uns créditos — nave cansada quebra na pior hora. E carregar uma fortuna a mais de {distance, plural, one {# ano-luz} other {# anos-luz}} de Sol. Pirata sente de longe o cheiro de porão recheado. Aprenda com as minhas cicatrizes, não com as suas.',
+    'Três, principalmente. Deixar o tanque baixar demais — já vi bons comandantes à deriva, com o porão cheio e sem ter como voltar pra casa. Adiar reparo pra economizar uns créditos — nave cansada quebra na pior hora. E carregar uma fortuna a mais de {distance, plural, one {# ano-luz} other {# anos-luz}} do Sol. Pirata sente de longe o cheiro de porão recheado. Aprenda com as minhas cicatrizes, não com as suas.',
   'dialogue.vasquez_epsilon.mistakes_to_avoid.gotIt':
     'Combustível, reparos, e nada de ostentar. Entendi.',
   'dialogue.vasquez_epsilon.request_loan':

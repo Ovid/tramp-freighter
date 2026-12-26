@@ -31,7 +31,7 @@ const PT_BR = {
     'seu carma {direction, select, drops {cai} other {sobe}} {amount}',
   'hud.date.label': 'Data:',
   'hud.location.system': 'Sistema:',
-  'hud.location.distanceFromSol': 'Distância de Sol:',
+  'hud.location.distanceFromSol': 'Distância do Sol:',
   'hud.resources.credits': 'Créditos:',
   'hud.resources.debt': 'Dívida:',
   'hud.rumorAlert.message':

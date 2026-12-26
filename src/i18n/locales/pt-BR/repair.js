@@ -24,7 +24,7 @@ const PT_BR = {
   'repair.panel.shipCondition': 'Estado da nave',
   'repair.panel.hullIntegrity': 'Integridade do casco',
   'repair.panel.conditionLabel': '{label}:',
-  'repair.panel.fullyRepaired': 'Reparo completo',
+  'repair.panel.fullyRepaired': 'Em perfeito estado',
   'repair.panel.repairFull': 'Completo ({cost})',
   'repair.panel.repairAmount': '+{amount}% ({cost})',
   'repair.panel.repairOptions': 'Opções de reparo',

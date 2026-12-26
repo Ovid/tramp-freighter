@@ -82,13 +82,13 @@ const PT_BR = {
   'quest.tanaka.stage.5': 'Preparativos finais',
 
   'epilogue.arrival':
-    'Delta Pavonis preenche a janela da cabine: um sol laranja, de luz mais quente que a de Sol, de algum modo acolhedor apesar da distância impossível. O extensor de alcance engasga e morre, cumprido o seu único propósito. A vinte anos-luz de tudo o que você conhecia.',
+    'Delta Pavonis preenche a janela da cabine: um sol laranja, de luz mais quente que a do Sol, de algum modo acolhedor apesar da distância impossível. O extensor de alcance engasga e morre, cumprido o seu único propósito. A vinte anos-luz de tudo o que você conhecia.',
   'epilogue.tanaka.family':
     'A voz de Tanaka chega pelo comunicador, firme como sempre. “Conseguimos.” Uma pausa, a mais longa que você já ouviu dela. “Obrigada. Por tudo.” Dá para ouvir o sorriso que ela nunca mostraria.',
   'epilogue.tanaka.trusted':
     '“Salto bem-sucedido, confirmado”, informa Tanaka da sala de máquinas. Profissional como sempre. Mas, quando você se vira, ela está olhando pela janela com lágrimas nos olhos. “Minha irmã está lá embaixo. Em algum lugar.”',
   'epilogue.reputation.remembered':
-    'As notícias correm, mesmo a 20 anos-luz de Sol. Na rede, ainda se lembram de você: alguém que comerciava e cumpria a palavra, que ajudou quando importava. Ninguém esqueceu você.',
+    'As notícias correm, mesmo a 20 anos-luz do Sol. Na rede, ainda se lembram de você: alguém que comerciava e cumpria a palavra, que ajudou quando importava. Ninguém esqueceu você.',
   'epilogue.reputation.free':
     'Você conseguiu. É isso que importa. A rede segue em frente sem você. Naves atracam e desatracam. Comerciantes vêm e vão. Seu nome se apaga. Mas você está aqui. A liberdade é sua. Isso basta.',
   'epilogue.reputation.default':

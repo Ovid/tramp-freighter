@@ -54,14 +54,14 @@ const PT_BR = {
   'title.shipNaming.story':
     'Você transporta carga há anos, e o cansaço pesa. Tudo o que você quer é juntar créditos suficientes para se aposentar em algum lugar tranquilo. Mas sua nave é velha, e você deve {debt} a Marcus Cole, com os juros correndo.',
   'title.shipNaming.description': 'Como ela vai se chamar?',
-  'title.shipNaming.placeholder': 'Digite o nome da nave…',
+  'title.shipNaming.placeholder': 'Nome da nave…',
   'title.shipNaming.inputLabel': 'Nome da nave',
   'title.shipNaming.suggestions': 'Sugestões:',
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'OK',
   'common.cancel': 'Cancelar',
-  'nav.distance': '{distance, number, ::.0} {unit}',
-  'nav.distanceLy': '{distance, number, ::.0} AL',
+  'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
+  'nav.distanceLy': '{distance, number, ::.0}\u00a0AL',
   'nav.lightYears': 'anos-luz',
   'nav.lightYearsAbbr': 'AL',
   'nav.connection.summary':

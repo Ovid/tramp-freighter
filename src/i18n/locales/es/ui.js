@@ -60,8 +60,8 @@ const ES = {
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'Aceptar',
   'common.cancel': 'Cancelar',
-  'nav.distance': '{distance, number, ::.0} {unit}',
-  'nav.distanceLy': '{distance, number, ::.0} al',
+  'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
+  'nav.distanceLy': '{distance, number, ::.0}\u00a0al',
   'nav.lightYears': 'años luz',
   'nav.lightYearsAbbr': 'al',
   'nav.connection.summary':

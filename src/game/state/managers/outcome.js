@@ -348,12 +348,20 @@ export class OutcomeManager extends BaseManager {
 
   /**
    * Returns what `costs` would take from this player if applied, so a choice
-   * can show that rather than its full price.
+   * can show that rather than its full price. Rounded for display: a worn hull
+   * is a fraction, and the HUD shows it whole.
    *
    * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
    */
   previewTaken(costs) {
-    return takenCosts(costs, this.resourcesHeld(this.playerAndShip()));
+    const taken = takenCosts(costs, this.resourcesHeld(this.playerAndShip()));
+    return {
+      fuel: Math.round(taken.fuel),
+      hull: Math.round(taken.hull),
+      engine: Math.round(taken.engine),
+      lifeSupport: Math.round(taken.lifeSupport),
+      credits: taken.credits,
+    };
   }
 
   /**

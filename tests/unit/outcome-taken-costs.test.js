@@ -60,4 +60,14 @@ describe('what an outcome actually takes', () => {
     expect(game.getShip().fuel).toBe(8);
     expect(game.getPlayer().credits).toBe(1200);
   });
+
+  it('previews whole numbers from a worn ship, as the HUD shows them', () => {
+    const game = createRealGame();
+    game.updateShipCondition(18.4, 12.6, 100);
+
+    expect(game.previewTakenCosts({ hull: 20, engine: 15 })).toMatchObject({
+      hull: 18,
+      engine: 13,
+    });
+  });
 });

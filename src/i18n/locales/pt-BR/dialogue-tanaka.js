@@ -31,7 +31,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.about_work.howFar': '“Além quanto?”',
   'dialogue.tanaka_barnards.about_work.ambitious': '“Parece ambicioso.”',
   'dialogue.tanaka_barnards.range_extender':
-    '“Delta Pavonis. Dezenove vírgula oitenta e nove anos-luz de Sol. Nenhuma conexão por buraco de minhoca. As naves colonizadoras levaram anos se arrastando até lá. Ninguém jamais fez o trajeto em um único salto.” Os olhos dela se iluminam, o único sinal de emoção que você já viu nela. “O extensor de alcance torna isso possível. Um salto. Só de ida.”',
+    '“Delta Pavonis. Dezenove vírgula oitenta e nove anos-luz do Sol. Nenhuma conexão por buraco de minhoca. As naves colonizadoras levaram anos se arrastando até lá. Ninguém jamais fez o trajeto em um único salto.” Os olhos dela se iluminam, o único sinal de emoção que você já viu nela. “O extensor de alcance torna isso possível. Um salto. Só de ida.”',
   'dialogue.tanaka_barnards.range_extender.whyPavonis':
     '“Por que Delta Pavonis?”',
   'dialogue.tanaka_barnards.range_extender.oneWay':
@@ -65,7 +65,7 @@ const PT_BR = {
     '“Resultados importam. Mas as pessoas também.”',
   'dialogue.tanaka_barnards.proud.understand': '“Entendo.”',
   'dialogue.tanaka_barnards.sister':
-    '“Yumi. Três anos mais velha. Uma bióloga brilhante. Ela se inscreveu na missão de colonização da Meridian sem contar a ninguém. Deixou um bilhete.” Tanaka cerra os dentes. “Não falo com ela há dez anos. A Meridian não tem retransmissor para se comunicar com Sol.”',
+    '“Yumi. Três anos mais velha. Uma bióloga brilhante. Ela se inscreveu na missão de colonização da Meridian sem contar a ninguém. Deixou um bilhete.” Tanaka cerra os dentes. “Não falo com ela há dez anos. A Meridian não tem retransmissor para se comunicar com o sistema Sol.”',
   'dialogue.tanaka_barnards.sister.reachPavonis':
     '“É por isso que você quer chegar a Delta Pavonis.”',
   'dialogue.tanaka_barnards.sister.sympathy': '“Sinto muito.”',
@@ -85,7 +85,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.mission_1_complete.pleasure':
     '“Foi um prazer fazer negócio.”',
   'dialogue.tanaka_barnards.mission_2_offer':
-    '“O extensor de alcance requer matéria exótica: isótopos específicos, encontrados apenas em estações a mais de quinze anos-luz de Sol. Preciso de cinco amostras.” Ela entrega a você um módulo de detecção. “Nem toda estação distante tem. Este módulo avisará quando você atracar.”',
+    '“O extensor de alcance requer matéria exótica: isótopos específicos, encontrados apenas em estações a mais de quinze anos-luz do Sol. Preciso de cinco amostras.” Ela entrega a você um módulo de detecção. “Nem toda estação distante tem. Este módulo avisará quando você atracar.”',
   'dialogue.tanaka_barnards.mission_2_offer.keepEyesOpen':
     '“Vou ficar de olho nas minhas viagens.”',
   'dialogue.tanaka_barnards.mission_2_offer.lotOfSearching':
@@ -169,7 +169,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
     '“Você encontrou {needed, plural, one {a única amostra necessária} other {todas as # amostras}}. Excelente trabalho.” Ela faz um exame cuidadoso. “As proporções isotópicas são perfeitas. Podemos prosseguir.”',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
-    '“A busca por materiais exóticos continua. Até agora, você tem {found, number} de {needed, plural, one {# amostra} other {# amostras}}.” Ela confere os instrumentos. “Continue procurando em estações a mais de {distance, plural, one {# ano-luz} other {# anos-luz}} de Sol.”',
+    '“A busca por materiais exóticos continua. Até agora, você tem {found, number} de {needed, plural, one {# amostra} other {# amostras}}.” Ela confere os instrumentos. “Continue procurando em estações a mais de {distance, plural, one {# ano-luz} other {# anos-luz}} do Sol.”',
   'dialogue.tanaka_barnards.greeting.line.stage1Claimed':
     '“As modificações do propulsor estão resistindo bem.” Ela toca nos mostradores. “Tenho outra tarefa para você.”',
   'dialogue.tanaka_barnards.greeting.line.stage1Done':
@@ -211,7 +211,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.mission_5_offer':
     '“É agora. A etapa final.” Ela está diante da sua nave, ferramentas na mão. “Para fazer o salto para Pavonis, você precisa de: dívida zero, {credits, number} créditos para combustível e suprimentos, casco a oitenta por cento, motor a noventa.” Ela olha nos seus olhos. “E da minha confiança. Por completo.”',
   'dialogue.tanaka_barnards.region_talk':
-    '“Esta é a Esfera de Sol. Gente demais, normas demais e os melhores laboratórios do setor. É por isso que estou aqui. Medicamentos são baratos: os laboratórios produzem mais do que os sistemas centrais conseguem usar. Grãos, não. Ninguém nos sistemas centrais tem espaço para cultivá-los.”',
+    '“Esta é a Esfera do Sol. Gente demais, normas demais e os melhores laboratórios do setor. É por isso que estou aqui. Medicamentos são baratos: os laboratórios produzem mais do que os sistemas centrais conseguem usar. Grãos, não. Ninguém nos sistemas centrais tem espaço para cultivá-los.”',
   'dialogue.yumi_delta_pavonis.greeting.findYou':
     '“Vim de muito longe para encontrar você.”',
   'dialogue.yumi_delta_pavonis.greeting.secretEnding':

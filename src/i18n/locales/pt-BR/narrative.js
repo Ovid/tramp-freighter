@@ -52,7 +52,7 @@ const PT_BR = {
     '“Fechado. Encha o tanque até {fuel} de combustível.”',
   'narrative.dock_cheap_fuel.choice.no': '“Não, valeu. Eu gosto do perigo.”',
   'narrative.dock_region_sol_sphere.0':
-    'Alfândega da Esfera de Sol. Cada baia tem uma fila, e cada fila tem uma prancheta.',
+    'Alfândega da Esfera do Sol. Cada baia tem uma fila, e cada fila tem uma prancheta.',
   'narrative.dock_region_sol_sphere.1':
     'Uma agente bate com o dedo no formulário. “Autorização de atracação, declaração de carga, atestado do casco. A não ser que seja uma emergência?”',
   'narrative.dock_region_sol_sphere.choice.forms':
@@ -207,13 +207,13 @@ const PT_BR = {
   'news.snippet.tradeDisputes':
     '“…continuam as disputas comerciais entre as colônias interiores e exteriores. Os preços das mercadorias seguem voláteis…”',
   'news.snippet.solAssembly':
-    '“…a Assembleia de Sol votou, pela quarta vez este ano, por adiar a votação que decidirá se haverá uma votação…”',
+    '“…a Assembleia do Sistema Sol votou, pela quarta vez este ano, por adiar a votação que decidirá se haverá uma votação…”',
   'news.snippet.altairChoir':
     '“…o coral do habitat de Altair levou o primeiro prêmio no Festival Interestelar de Artes, embora os jurados admitam que o atraso na transmissão deixou a etapa ao vivo ‘interessante’…”',
   'news.snippet.rossPark':
     '“…o primeiro parque público de Ross 154 foi inaugurado com grande pompa. Ele tem uma árvore. A árvore já tem fã-clube…”',
   'news.snippet.calendars':
-    '“…lembramos que o calendário padrão das colônias exteriores e o calendário padrão de Sol continuam com três dias de diferença, e os dois comitês insistem que o errado é o outro…”',
+    '“…lembramos que o calendário padrão das colônias exteriores e o calendário padrão do sistema Sol continuam com três dias de diferença, e os dois comitês insistem que o errado é o outro…”',
   'news.snippet.handball':
     '“…no esporte, os Cometas de Tau Ceti perderam mais uma no handebol em gravidade zero e chegaram a quarenta e uma derrotas seguidas. A torcida descreve o time como ‘consistente’…”',
   'news.snippet.lowGravity':
@@ -233,11 +233,11 @@ const PT_BR = {
   'news.snippet.safetyManual':
     '“…uma pesquisa revela que nove em cada dez navegantes nunca leram um manual de segurança de ponta a ponta. O décimo escreveu o manual…”',
   'news.snippet.nearby':
-    '“…o Departamento de Normas de Sol publicou um documento de quatrocentas páginas que define a palavra ‘perto’…”',
+    '“…o Departamento de Normas do Sistema Sol publicou um documento de quatrocentas páginas que define a palavra ‘perto’…”',
   'news.snippet.oldestResident':
     '“…a moradora mais idosa da Estrela de Kapteyn completou hoje cento e doze anos. Ela atribui a vida longa a nunca ter confiado em uma eclusa de ar…”',
   'news.snippet.firstChild':
-    '“…historiadores celebram o aniversário da primeira criança nascida além de Sol. Hoje ela é avó e gostaria que todos parassem de perguntar sobre isso…”',
+    '“…historiadores celebram o aniversário da primeira criança nascida fora do sistema Sol. Hoje ela é avó e gostaria que todos parassem de perguntar sobre isso…”',
   'news.snippet.hullBreach':
     '“…a longeva série dramática ‘Rombo no Casco’ estreia sua nonagésima temporada. A crítica observa que a nave da ficção já foi reconstruída mais vezes do que qualquer nave real da história…”',
   'news.snippet.comet':
