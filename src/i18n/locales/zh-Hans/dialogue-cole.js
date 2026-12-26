@@ -149,7 +149,7 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.agree.thanks':
     '谢谢{captainRegister, select, tu {你} other {您}}，让我换了个角度看问题。',
   'dialogue.okonkwo_ross154.agree.gift':
-    '{captainRegister, select, tu {你} other {您}}真会说话，神父。',
+    '{captainRegister, select, tu {你} other {您}}口才真好，神父。',
   'dialogue.okonkwo_ross154.skeptical':
     '这也是一种智慧，朋友。好仪器能救命。可是，再好的导航计算机，也说不出这趟旅程为何重要。那要靠每个灵魂自己去寻找。',
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
