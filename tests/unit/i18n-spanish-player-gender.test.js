@@ -75,7 +75,7 @@ const BY_PLAYER = after(['soy', 'estoy', 'estaba', 'seré', 'me siento']);
 // Words that can only describe the player when said to them. Le is the polite
 // object that has no gender: "me alegra verle", never "verlo" or "verla"
 const ADDRESS =
-  /(?<!\p{L})(?:pasar (?:inadvertid|desapercibid)[oa]s?|(?<!la )bienvenid[oa]s?|(?:querid[oa]|mi) amig[oa]|verl[oa]|encontrarl[oa]|conocerl[oa]|ayudarl[oa]|(?:un|una|otro|otra) (?:comandante|comerciante|piloto|jugador|jugadora)|(?:cada|algún|ningún|buen) amig[oa])(?!\p{L})/giu;
+  /(?<!\p{L})(?:pasar (?:inadvertid|desapercibid)[oa]s?|(?<!la )bienvenid[oa]s?|(?:querid[oa]|mi) amig[oa]|verl[oa]|encontrarl[oa]|conocerl[oa]|ayudarl[oa]|(?:un|una|otro|otra) (?:comandante|comerciante|piloto|jugador|jugadora)|(?:el|la|del|al) comandante(?! Vasquez)|(?:cada|algún|ningún|buen) amig[oa])(?!\p{L})/giu;
 
 // A gendered noun as a form of address: "Sin problema, amigo."
 const VOCATIVE =
@@ -142,6 +142,7 @@ describe('Spanish never gives the player a gender', () => {
     expect(npc('Habla con la comandante Vasquez.')).toEqual([
       'la comandante Vasquez',
     ]);
+    expect(npc('La palabra del comandante.')).toEqual(['del comandante']);
     expect(npc('Vasquez parece cansado.')).toEqual(['Vasquez parece cansado']);
     expect(player('Estoy lista.')).toEqual(['Estoy lista']);
     // An NPC may describe themselves; only the player's

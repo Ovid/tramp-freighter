@@ -107,7 +107,7 @@ const VOCATIVE =
 // "A captain", "a fellow player", "a real pro": the article or adjective
 // genders the player
 const TRADE =
-  /(?<![\p{L}])(?:(?:un|une) (?:autre )?(?:capitaine|pilote|inconnue?|joueur|joueuse)|vraie? pro)(?![\p{L}])/giu;
+  /(?<![\p{L}])(?:(?:un|une) (?:autre )?(?:capitaine|pilote|inconnue?|joueur|joueuse)|(?:le|la|du|au) capitaine|vraie? pro)(?![\p{L}])/giu;
 
 /** Every word in text that agrees with whoever a verb in pattern describes */
 const agreeing = (pattern, text) =>
@@ -155,6 +155,9 @@ describe('French never gives the player a gender', () => {
     expect(
       playerGenderProblems('Un conseil pour un capitaine ?', false)
     ).toEqual(['un capitaine']);
+    expect(playerGenderProblems('La parole du capitaine.', false)).toEqual([
+      'du capitaine',
+    ]);
     expect(
       playerGenderProblems('Merci d’aider un autre joueur.', true)
     ).toEqual(['un autre joueur']);

@@ -81,7 +81,7 @@ const THANKS = /(?<!\p{L})obrigad[oa](?!\p{L})/giu;
 
 // Words that can only describe the player when said to them
 const ADDRESS =
-  /(?<!\p{L})(?:(?:bem-)vind[oa]s?|(?:car[oa]|meu|minha) (?:comandante|amig[oa])|vê-l[oa]|conhecê-l[oa]|ajudá-l[oa]|(?:um|uma|outro|outra|o|a) (?:comandante))(?!\p{L})/giu;
+  /(?<!\p{L})(?:(?:bem-)vind[oa]s?|(?:car[oa]|meu|minha) (?:comandante|amig[oa])|vê-l[oa]|conhecê-l[oa]|ajudá-l[oa]|(?:um|uma|outro|outra|[oa]|[dn][oa]|ao|à|pel[oa]|pr[oa]) comandante)(?!\p{L})/giu;
 
 // The formal "you", which the captain may say to Father Okonkwo but nobody may
 // say to the captain
@@ -150,6 +150,7 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     ['Que bom conhecê-lo.', 'conhecê-lo'],
     ['Sem problema, amigo.', ', amigo'],
     ['Fale com a comandante Vasquez.', 'a comandante Vasquez'],
+    ['A palavra do comandante.', 'do comandante'],
     ['Como posso ajudar o senhor hoje?', 'o senhor'],
     ['Isto é da senhora.', 'da senhora'],
     ['Você parece um pouco cansado.', 'Você parece um pouco cansado'],
