@@ -23,4 +23,12 @@ describe('Achievement toast centring CSS', () => {
       }
     }
   );
+
+  // left: 50% leaves half the screen to shrink into, which on a phone broke
+  // the Chinese title in the middle of a word
+  it('takes the width of its text, up to the screen', () => {
+    const toast = css.match(/\n\.achievement-toast\s*\{([^}]*)\}/)?.[1];
+    expect(toast).toMatch(/\n\s*width:\s*max-content;/);
+    expect(toast).toMatch(/max-width:\s*90%;/);
+  });
 });
