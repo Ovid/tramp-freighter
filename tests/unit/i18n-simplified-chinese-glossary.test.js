@@ -31,7 +31,27 @@ const REJECTED = [
   [/给力|牛逼|老铁|氪金|土豪|兄弟|哥们/u, 'plain wording'],
 ];
 
-const PRONOUN = /[他她]/u;
+const PRONOUN = /[他她]/gu;
+
+/** How many 他 or 她 mean Tanaka or her sister, in lines that involve Vasquez */
+const TANAKA_PRONOUNS = {
+  'dialogue.vasquez_epsilon.greeting.metEngineer': 1,
+  'dialogue.vasquez_epsilon.greeting.tanakaReady': 1,
+  'dialogue.vasquez_epsilon.tanaka_message': 4,
+  'dialogue.vasquez_epsilon.barnards_engineer.lookUp': 1,
+  'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint': 2,
+  'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.why': 1,
+  'dialogue.vasquez_epsilon.tanaka_recommendation': 2,
+  'dialogue.vasquez_epsilon.tanaka_advice': 3,
+  'dialogue.vasquez_epsilon.tanaka_advice.keepBringing': 1,
+  'dialogue.vasquez_epsilon.tanaka_patience': 1,
+  'dialogue.vasquez_epsilon.pavonis_prep': 1,
+  'dialogue.tanaka_barnards.mission_4_offer': 3,
+  'dialogue.tanaka_barnards.mission_4_yumi_backstory': 4,
+  'dialogue.tanaka_barnards.mission_4_accepted': 2,
+  'dialogue.tanaka_barnards.greeting.line.stage4Claimed': 1,
+  'dialogue.tanaka_barnards.greeting.line.stage4Pending': 1,
+};
 
 describe('Simplified Chinese glossary', () => {
   it('uses one word per game term', () => {
@@ -51,18 +71,23 @@ describe('Simplified Chinese glossary', () => {
     expect(found).toEqual([]);
   });
 
-  // Vasquez is they/them. The other people in these lines are named here.
+  // Vasquez is they/them, so no 他 or 她 in a line by or about Vasquez may be
+  // theirs. A new one fails here until someone has checked whose it is.
   it('gives Vasquez no gender', () => {
-    const ABOUT_TANAKA =
-      /tanaka|pavonis_prep|barnards_engineer|metEngineer|debt_cleared/i;
-    const found = Object.keys(ZH_HANS).filter(
-      (key) =>
-        (/巴斯克斯/u.test(ZH_HANS[key]) ||
-          key.startsWith('dialogue.vasquez_epsilon.')) &&
-        !ABOUT_TANAKA.test(key) &&
-        PRONOUN.test(ZH_HANS[key].replaceAll(/[他她]们|其他/gu, ''))
+    const found = Object.fromEntries(
+      Object.entries(ZH_HANS)
+        .filter(
+          ([key, message]) =>
+            /巴斯克斯/u.test(message) ||
+            key.startsWith('dialogue.vasquez_epsilon.')
+        )
+        .map(([key, message]) => [
+          key,
+          message.replaceAll(/[他她]们|其他/gu, '').match(PRONOUN)?.length,
+        ])
+        .filter(([, count]) => count)
     );
-    expect(found).toEqual([]);
+    expect(found).toEqual(TANAKA_PRONOUNS);
   });
 
   it('leaves no English sentence untranslated', () => {
