@@ -6,6 +6,8 @@ import {
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { getLocale, setLocale } from '@i18n/index.js';
+import ES from '@i18n/locales/es/index.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -446,6 +448,32 @@ describe('a saved job asks only for a good the game can name', () => {
       );
     }
   );
+});
+
+describe('a job in a language whose translation is broken', () => {
+  const KEY = 'mission.cargo.description';
+  const translation = ES[KEY];
+  afterEach(() => {
+    ES[KEY] = translation;
+    setLocale('en');
+  });
+
+  it('does not make a good save look bad', () => {
+    ES[KEY] = 'Entrega para {nobody}';
+    setLocale('es');
+    const state = validSave();
+    state.missions.board = [
+      {
+        id: 'cargo_run_1',
+        type: 'delivery',
+        requirements: { destination: 0, deadline: 7 },
+        rewards: { credits: 100 },
+        missionCargo: { good: 'grain', quantity: 5 },
+      },
+    ];
+    expect(findStructureProblem(state)).toBeNull();
+    expect(getLocale()).toBe('es');
+  });
 });
 
 // Kept out of the table above, because these share their section's reason

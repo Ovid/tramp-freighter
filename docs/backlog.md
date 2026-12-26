@@ -594,12 +594,6 @@ Update 2026-12-25: the pace is decided: about day 170 for the trader and 130–1
 - The medians move by 10–30 days between sets of 30 seeds. Over 120 seeds the chaser's is 147 and the trader's 181, just outside its 160–180. More seeds in `make balance` (`SEEDS`, `tests/balance/bands.js`) would make its answer steadier.
 - The full-knowledge bot suggested above was not built.
 
-## A mistake in a translated mission text gets a good save rejected
-
-Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
-
-Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.
-
 ## A narrative event can take a choice the player never read
 
 Found during a rethink of encounter clicks (2026-12-23). When a narrative event opens, `useFocusTrap` focuses its first choice, so a fresh Enter picks it before the player has read the text. (An Enter still held from Jump no longer does: `first-click.js` drops its repeats.) `NarrativeEventPanel` already guards the later steps of a chain by focusing the text, but not the first. Update 2026-12-25: the double-click on Jump or Dock that this entry also described no longer makes a choice. A single click meant for the map can still make one, if the event opens just before it lands.

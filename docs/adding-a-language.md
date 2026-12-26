@@ -280,7 +280,7 @@ marks address in more verb forms needs one in lines where French could do
 without.
 
 Only these lines get the parameters. Using them anywhere else throws when the
-line is shown, which can crash the screen or reject a good save.
+line is shown, which can crash the screen.
 `tests/unit/i18n-catalogs.test.js` allows them only here:
 
 | Lines | Gets |

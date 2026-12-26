@@ -12,6 +12,7 @@ import { findStackProblem } from '@game/state/cargo-stack-check.js';
 import { createDefaultMissionState } from '@game/state/state-defaults.js';
 import { goodName } from '@game/utils/display-names.js';
 import { isFaction } from '@game/utils/standing.js';
+import { inEnglish } from '@i18n/index.js';
 
 /**
  * @typedef {import('@game/state/game-state').RawSave} RawSave
@@ -667,8 +668,8 @@ function hasMissionText(job) {
 }
 
 /**
- * Returns why the game cannot build a job's text, or null if it can. A save
- * is rejected for it, so the reason goes in the rejection.
+ * Returns why the game cannot build a job's English text, or null if it can.
+ * A save is rejected for it, so the reason goes in the rejection.
  * @param {unknown} job
  * @returns {string|null}
  */
@@ -680,11 +681,15 @@ function missionTextProblem(job) {
     if (!['delivery', 'passenger'].includes(fields.type)) {
       return `No text for mission type ${fields.type}`;
     }
-    missionText(fields);
-    // The HUD and board name this good, but missionText reads it only when
-    // nothing else names the job
-    if (fields.requirements.cargo) goodName(fields.requirements.cargo);
-    if (fields.type === 'passenger') passengerLine(fields);
+    // In the player's language, a mistake in a translation would reject a good
+    // save
+    inEnglish(() => {
+      missionText(fields);
+      // The HUD and board name this good, but missionText reads it only when
+      // nothing else names the job
+      if (fields.requirements.cargo) goodName(fields.requirements.cargo);
+      if (fields.type === 'passenger') passengerLine(fields);
+    });
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);

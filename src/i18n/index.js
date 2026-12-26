@@ -251,6 +251,24 @@ export function withParams(params, fn) {
 }
 
 /**
+ * Returns what fn returns, with t() in English while it runs. For a check that
+ * must not depend on the player's language; subscribers aren't told.
+ * Only fn's synchronous part runs in English.
+ * @template T
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function inEnglish(fn) {
+  const active = locale;
+  locale = 'en';
+  try {
+    return fn();
+  } finally {
+    locale = active;
+  }
+}
+
+/**
  * Whether English has a message for the key: for the optional member of a
  * family keyed by id (an upgrade with no tradeoff)
  * @param {MessageKey} key
