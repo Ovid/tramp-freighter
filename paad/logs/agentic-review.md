@@ -1304,3 +1304,22 @@ Changed or merged:
 - **S8** merges Error Handling B 1 and the gerund part of Logic & Correctness B 2.
 - **S10** merges Logic & Correctness A 2, Error Handling A 1, and Spec Compliance A 2.
 - **S11** (Spec Compliance A 1) is anchored to the tests this branch edited, not to the guide.
+
+## ovid/portuguese @ 2533e043 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-21-19-59-2533e043.md`
+
+Rejected:
+
+- **Error Handling B 2**, `src/i18n/locales/pt-BR/hud.js:28-29` (`hud.activeMissions.abandon.npc`) and `BARE_NPC_NAME` in the Portuguese glossary test. Claim: "a opinião que {name} tem de você" lacks an article before "Chefe de Estação Kowalski", and the test misses it. The grammar point is right, but no player can see the message: it needs a job whose `penalties.failure.rep` names a real NPC, and `mission-generator.js` sets only `faction`. If a job ever gets such a penalty, reword the message and add `que` to the pattern.
+- **Language (pt-BR) 3**, `src/i18n/locales/pt-BR/matrix.js:81` (`matrix.region.screens.about`). Claim: "tela de título" here and "tela inicial" in `endgame.postCredits.returnToTitle` are two names for one screen. Rejected at `b818dadb` too: both are usual in Brazil, each appears once, and neither misleads.
+
+Rejected in part:
+
+- **Contract & Integration B 1, one side note.** Claim: only Portuguese contradicts itself within one panel. French does too: its `game.negotiation.passengerSeized` is neutral and its `app.encounterOutcome.jobKidnapped` is masculine.
+- **Language (pt-BR) 1, the first proposed wording**, `trade.panel.moveToHidden`. "Mover para o compartimento oculto" would wrap inside the button at 375px, by the CSS. S3 uses "Mover para a carga oculta".
+
+Changed or merged:
+
+- **S1** merges Contract & Integration B 1 and Spec Compliance B 1. Their notes on Spanish and French became OOSS1 and OOSS2.
+- **S4** (Language (pt-BR) 2) has a smaller fix than the one proposed: "alguém" for "alguns".
