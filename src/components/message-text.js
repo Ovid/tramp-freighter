@@ -57,6 +57,6 @@ export function messageText(t, message) {
     return t(message.key, params);
   }
   return message.reasonKey
-    ? t(message.reasonKey, message.reasonParams)
+    ? messageText(t, { key: message.reasonKey, params: message.reasonParams })
     : (message.reason ?? null);
 }

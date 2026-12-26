@@ -326,7 +326,6 @@ fails if this table and the code disagree.
 | `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
 | `src/features/danger/NegotiationPanel.jsx` | Capitalizes the same line on the option card | Same |
-| `src/game/state/managers/ship.js` | Lower-cases a good's name mid-sentence in `game.ship.cargo.notEnoughGood` | Wrong for German, whose nouns keep their capital |
 | `src/game/data/dialogue/danger-facts.js` | Joins the safe systems into a list | Nothing: `Intl.ListFormat` does it |
 | `src/features/navigation/CameraControls.jsx` | Sorts the star finder by name | Nothing: `localeCompare` does it |
 | `src/game/data/npc-data.js` | Who says *tu* and who says *vous* | [Form of address](#form-of-address) |

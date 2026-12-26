@@ -71,7 +71,6 @@ const ES = {
     'No hay cantidad suficiente en la carga oculta',
   'game.ship.cargo.noRegularSpace': 'No hay suficiente espacio de carga normal',
   'game.ship.cargo.abandonMission': 'Para eso, abandona el trabajo',
-  'game.ship.cargo.notEnoughGood': 'Cantidad insuficiente: {good}.',
   'game.nav.alreadyJumping': 'Ya hay un salto en curso',
   'game.unexpectedError':
     'Algo salió mal. Si el juego se comporta de forma extraña, recarga la página.',

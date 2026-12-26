@@ -12,7 +12,6 @@ import {
   passengerCargoUsed,
   totalUnits,
 } from '@game/utils/cargo-space.js';
-import { goodName } from '@game/utils/display-names.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
@@ -21,7 +20,7 @@ import {
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
 import { sanitizeShipName } from '@game/utils/ship-name.js';
-import { getLocale, t } from '@i18n/index.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -710,11 +709,9 @@ export class ShipManager extends BaseManager {
     const totalAvailable = totalUnits(relevantStacks);
 
     if (totalAvailable < quantity) {
-      // Mid-sentence, so lower case: "Not enough ore."
-      const good = goodName(goodType).toLocaleLowerCase(getLocale());
       return {
         success: false,
-        ...refusal('game.ship.cargo.notEnoughGood', { good }),
+        ...refusal('game.mission.notEnoughCargo', { good: goodType }),
       };
     }
 

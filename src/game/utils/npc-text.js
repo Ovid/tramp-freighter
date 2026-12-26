@@ -6,7 +6,13 @@
 import { hasMessage, keyOf, t } from '@i18n/index.js';
 
 /** @param {string} id */
-export const npcName = (id) => t(keyOf('npc', `${id}.name`));
+export const npcName = (id) => t(keyedNpcName(id).key);
+
+/**
+ * npcName as keyed text, for a message translated when it is drawn.
+ * @param {string} id
+ */
+export const keyedNpcName = (id) => ({ key: keyOf('npc', `${id}.name`) });
 
 /** @param {string} id */
 export const npcRole = (id) => t(keyOf('npc', `${id}.role`));
@@ -40,5 +46,13 @@ export function npcTipCount(id) {
 
 /** @param {{ id: string }} tier - One of REPUTATION_TIERS, or a copy of one */
 export function tierName(tier) {
-  return t(keyOf('game.npc.tier', tier.id));
+  return t(keyedTierName(tier).key);
+}
+
+/**
+ * tierName as keyed text, for a message translated when it is drawn.
+ * @param {{ id: string }} tier
+ */
+export function keyedTierName(tier) {
+  return { key: keyOf('game.npc.tier', tier.id) };
 }

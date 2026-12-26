@@ -3,7 +3,7 @@
  * translate, with its text.
  */
 
-import { t } from '@i18n/index.js';
+import { translateKeyed } from '@i18n/keyed-text.js';
 
 /** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
 
@@ -11,7 +11,8 @@ import { t } from '@i18n/index.js';
  * Why an action was refused: the text in the active language, plus the
  * catalog key and params it came from. Code that branches on the reason
  * compares reasonKey, never the text (ADR 0019); UI that keeps a reason on
- * screen keeps the key and params and translates when it draws.
+ * screen keeps the key and params and translates when it draws. So a param that
+ * is a name or other text must be keyed text, not translated text.
  *
  * @typedef {object} RefusalReason
  * @property {string} reason
@@ -27,7 +28,11 @@ import { t } from '@i18n/index.js';
  * @returns {RefusalReason}
  */
 export function refusal(key, params = {}) {
-  return { reason: t(key, params), reasonKey: key, reasonParams: params };
+  return {
+    reason: translateKeyed(key, params),
+    reasonKey: key,
+    reasonParams: params,
+  };
 }
 
 /**

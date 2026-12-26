@@ -57,7 +57,6 @@ const ZH_HANS = {
   'game.ship.cargo.notEnoughInHidden': '暗舱中数量不足',
   'game.ship.cargo.noRegularSpace': '普通货舱空间不足',
   'game.ship.cargo.abandonMission': '请改为放弃委托',
-  'game.ship.cargo.notEnoughGood': '{good}不足。',
   'game.nav.alreadyJumping': '正在跃迁',
   'game.unexpectedError': '出了点问题。如果游戏运行异常，请重新加载页面。',
   'game.nav.encounterBeforeJump': '请先处理完遭遇，再进行跃迁',

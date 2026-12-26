@@ -856,9 +856,12 @@ The new-player run of 2026-12-24 didn't try the sound switches. Two fixes from t
 
 Possible fix: include them in the next UAT run.
 
-## Refusals pass already-translated text as `reasonParams`
+## Dialogue toasts and the critical-damage refusal hold translated text
 
-Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` in `src/game/state/managers/npc.js`, `npc-favors.js`, and `repair.js` (`canGetFreeRepair`), and `goodName(...).toLocaleLowerCase(getLocale())` in `ship.js` (`game.ship.cargo.notEnoughGood`). `messageText` (`src/components/message-text.js`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
+Left over from the 2026-12-21 architecture review. Neither mixes languages on screen today:
+
+- `DialoguePanel.jsx` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated. A toast already up when the player switches language stays in the old one until it fades.
+- `game.nav.criticalDamage` (`src/game/game-navigation.js`) gets its list of damaged systems as text in `reasonParams`. No panel keeps that refusal to redraw it, but one that did would mix the two languages.
 
 ## Faction reward numbers in local object literals in the mission generator
 

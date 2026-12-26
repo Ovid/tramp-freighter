@@ -14,7 +14,12 @@ import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
-import { npcName, npcTipCount, tierName } from '@game/utils/npc-text.js';
+import {
+  keyedNpcName,
+  keyedTierName,
+  npcName,
+  npcTipCount,
+} from '@game/utils/npc-text.js';
 import { refusal } from '@game/utils/refusal.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
@@ -369,7 +374,7 @@ export class NPCManager extends BaseManager {
     if (npcState.rep < REPUTATION_BOUNDS.WARM_MIN) {
       return {
         available: false,
-        ...refusal('game.npc.requiresWarm', { tier: tierName(repTier) }),
+        ...refusal('game.npc.requiresWarm', { tier: keyedTierName(repTier) }),
       };
     }
 
@@ -507,7 +512,7 @@ export class NPCManager extends BaseManager {
     return here
       ? null
       : refusal('game.npc.notHere', {
-          name: npcName(npcId),
+          name: keyedNpcName(npcId),
         });
   }
 

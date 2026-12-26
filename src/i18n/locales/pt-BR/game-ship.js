@@ -67,7 +67,6 @@ const PT_BR = {
     'Não há quantidade suficiente na carga oculta',
   'game.ship.cargo.noRegularSpace': 'Espaço insuficiente no porão',
   'game.ship.cargo.abandonMission': 'Em vez disso, abandone o trabalho',
-  'game.ship.cargo.notEnoughGood': 'Quantidade insuficiente de {good}.',
   'game.nav.alreadyJumping': 'O salto já está em andamento',
   'game.unexpectedError':
     'Algo deu errado. Se o jogo se comportar mal, recarregue a página.',

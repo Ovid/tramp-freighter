@@ -18,7 +18,7 @@ import {
 } from '@game/data/npc-data.js';
 import { totalUnits } from '@game/utils/cargo-space.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { npcName, tierName } from '@game/utils/npc-text.js';
+import { keyedTierName, npcName } from '@game/utils/npc-text.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import {
   buildEncounterSeed,
@@ -190,7 +190,9 @@ export class NPCFavorsManager extends BaseManager {
         const repTier = this.capabilities.getRepTier(npcState.rep);
         return {
           available: false,
-          ...refusal('game.npc.requiresTrusted', { tier: tierName(repTier) }),
+          ...refusal('game.npc.requiresTrusted', {
+            tier: keyedTierName(repTier),
+          }),
         };
       }
     } else if (favorType === 'storage') {
@@ -199,7 +201,7 @@ export class NPCFavorsManager extends BaseManager {
         return {
           available: false,
           ...refusal('game.npc.requiresFriendly', {
-            tier: tierName(repTier),
+            tier: keyedTierName(repTier),
           }),
         };
       }
