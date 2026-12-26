@@ -376,14 +376,6 @@ export function CameraControls({
                 {t('matrix.open')}
               </button>
             )}
-            <a
-              className={styles.settingsActionBtn}
-              href="https://github.com/Ovid/tramp-freighter/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t('navigation.cameraControls.github')}
-            </a>
 
             <div className={styles.settingsDivider} />
             <LanguageSelect />

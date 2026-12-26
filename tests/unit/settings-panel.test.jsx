@@ -75,7 +75,8 @@ describe('Settings Panel', () => {
     expect(screen.getByText('Zoom In')).toBeTruthy();
     expect(screen.getByText('Zoom Out')).toBeTruthy();
     expect(screen.getByText('Instructions')).toBeTruthy();
-    expect(screen.getByText('GitHub')).toBeTruthy();
+    // The GitHub link is in the code viewer's top bar
+    expect(screen.queryByText('GitHub')).toBeNull();
     // Achievements has its own button beside the gear
     expect(screen.queryByText('Achievements')).toBeNull();
   });
@@ -195,11 +196,10 @@ describe('Settings Panel', () => {
     });
   });
 
-  it('puts Enter the Matrix just above the GitHub link, and focuses it', () => {
+  it('focuses Enter the Matrix when it is clicked', () => {
     render(<CameraControls {...defaultProps} onOpenMatrix={() => {}} />);
     fireEvent.click(screen.getByLabelText('Toggle settings'));
     const button = screen.getByText('Enter the Matrix');
-    expect(button.nextElementSibling).toHaveTextContent('GitHub');
     // Safari doesn't focus a clicked button, and focus has to come back here
     fireEvent.click(button);
     expect(button).toHaveFocus();
