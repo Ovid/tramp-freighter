@@ -108,7 +108,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.mission_3_accepted.thankYou':
     '“谢谢{captainRegister, select, tu {你} other {您}}，田中。”',
   'dialogue.tanaka_barnards.mission_3_complete':
-    '“所有读数正常。原型机很稳定。”她转来报酬，看你的眼神有了变化——带着某种近乎信任的东西。“我还需要一件事。一件私事。”',
+    '“所有读数正常。原型机很稳定。”她转来报酬，看你的眼神有了变化——带着某种近乎信任的东西。“我还有一件事想拜托{register, select, tu {你} other {您}}。一件私事。”',
   'dialogue.tanaka_barnards.mission_3_complete.nameIt': '“请说。”',
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut': '“我听着。”',
   'dialogue.tanaka_barnards.mission_4_offer':
