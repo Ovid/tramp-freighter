@@ -55,6 +55,6 @@ const ES = {
   'app.encounterOutcome.jobFailed':
     'Trabajo fallido, su carga se perdió: {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Trabajo fallido, los piratas se llevaron al pasajero: {job}',
+    'Trabajo fallido, los piratas se llevaron a quien viajaba contigo: {job}',
 };
 export default ES;

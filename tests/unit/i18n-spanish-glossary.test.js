@@ -66,8 +66,8 @@ const REJECTED = [
     'vuelve a ver a Tanaka: vuelve con can mean take her back there',
   ],
   [
-    /tu pasajero (?:se queja|adinerado)/iu,
-    'quien viaja contigo, tu pasajera adinerada: the portrait can be a woman',
+    /(?<!\p{L})(?:tu|al) pasajero(?!\p{L})/iu,
+    'quien viaja contigo, tu pasajera adinerada: the passenger can be a woman',
   ],
   [
     /alguna duda/iu,

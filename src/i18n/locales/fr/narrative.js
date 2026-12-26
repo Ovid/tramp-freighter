@@ -171,7 +171,7 @@ const FR = {
   'narrative.cond_debt_free.choice.free': 'Je suis libre.',
 
   'narrative.passenger_complaint_comfort.0':
-    'À bord, on se plaint de l’exiguïté des quartiers.',
+    'La personne qui voyage à votre bord se plaint de l’exiguïté des quartiers.',
   'narrative.passenger_complaint_comfort.1':
     'Visiblement, le confort laisse à désirer.',
   'narrative.passenger_complaint_comfort.choice.apologize':

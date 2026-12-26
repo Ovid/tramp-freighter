@@ -40,8 +40,8 @@ const REJECTED = [
     'l’inspectrice, une agente: the portrait is a woman',
   ],
   [
-    /votre (?:riche passager|passager se plaint)(?!\p{L})/iu,
-    'votre riche passagère, à bord, on se plaint: the portrait can be a woman',
+    /(?<!\p{L})(?:(?:votre|son) (?:riche )?passager|on se plaint)(?!\p{L})/iu,
+    'votre riche passagère, la personne qui voyage à votre bord: the passenger can be a woman',
   ],
 ];
 

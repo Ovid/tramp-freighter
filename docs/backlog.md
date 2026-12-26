@@ -887,9 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## Spanish and French call a kidnapped passenger a man, whatever the name
-
-Found during the review of `ovid/portuguese` on 2026-12-26 (`72874a27` and `121e9448` in `paad/code-reviews/backlog.md`, which have the exact wording). When pirates take a passenger, Spanish says "tu pasajero: {name}" and French says "son passager enlevé", even for Ava or Elena. The messages are `app.encounterOutcome.jobKidnapped` and `station.jobFailed.kidnapped` in both languages, and `game.negotiation.passengerSeized` in Spanish. It is mild, because a generic masculine is ordinary in both languages.
-
-Possible fix: "quien viajaba contigo" in Spanish, and "la personne qui voyageait à votre bord" or "enlèvement à bord" in French.

@@ -140,7 +140,7 @@ const ES = {
   'game.negotiation.creditDemand':
     'A los piratas no les sirve tu carga. En su lugar exigieron {amount} en créditos.',
   'game.negotiation.passengerSeized':
-    'No pudiste pagar. Los piratas se llevaron a tu pasajero: {name}.',
+    'No pudiste pagar. Los piratas se llevaron a quien viajaba contigo: {name}.',
   'game.negotiation.shipDamaged':
     'No pudiste pagar. Los piratas dañaron {system, select, hull {el casco} engine {el motor} lifeSupport {el soporte vital} other {{system}}} de tu nave antes de irse.',
 };

@@ -54,7 +54,7 @@ const FR = {
   'app.encounterOutcome.jobFailed':
     'Mission échouée, sa cargaison perdue : {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Mission échouée, son passager enlevé : {job}',
+    'Mission échouée, enlèvement à bord : {job}',
 };
 
 export default FR;

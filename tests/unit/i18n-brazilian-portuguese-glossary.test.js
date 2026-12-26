@@ -59,8 +59,8 @@ const REJECTED = [
   // "A rota de medicamentos do Sol pra Alfa Centauri" is medicine from the Sun
   [/(?<!\p{L})do Sol (?:para|pra) /iu, 'da Estação Sol para'],
   [
-    /seu passageiro (?:rico|reclama)|ele oferece uma gorjeta/iu,
-    'sua passageira rica, quem viaja com você: the portrait can be a woman',
+    /seu passageiro(?!\p{L})|passageiro levado|ele oferece uma gorjeta/iu,
+    'sua passageira rica, quem viaja com você: the passenger can be a woman',
   ],
   [/minha criança/iu, 'alma querida, viajante: Okonkwo speaks to an adult'],
   // European Portuguese
