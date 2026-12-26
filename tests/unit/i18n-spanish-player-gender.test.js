@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import ES from '@i18n/locales/es/index.js';
 
 import { shownTexts } from '../message-texts.js';
-import { playerLineKeys } from '../player-lines.js';
+import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no Spanish line may give them one:
@@ -58,6 +58,8 @@ const TO_PLAYER = after([
   'quedaste',
   'usted es',
   'usted está',
+  // Vasquez has no gender either
+  'Vasquez (?:es|está|estaba|parece|se ve|se siente|sigue|queda|quedó)',
 ]);
 
 // Formal Spanish usually drops usted, leaving a verb that fits anyone, so it
@@ -67,7 +69,7 @@ const TO_PLAYER_FORMAL = new RegExp(
   'giu'
 );
 
-// "I am ...", checked only in the player's own lines
+// "I am ...", checked only in the player's own lines and Vasquez's
 const BY_PLAYER = after(['soy', 'estoy', 'estaba', 'seré', 'me siento']);
 
 // Words that can only describe the player when said to them. Le is the polite
@@ -140,8 +142,10 @@ describe('Spanish never gives the player a gender', () => {
     expect(npc('Habla con la comandante Vasquez.')).toEqual([
       'la comandante Vasquez',
     ]);
+    expect(npc('Vasquez parece cansado.')).toEqual(['Vasquez parece cansado']);
     expect(player('Estoy lista.')).toEqual(['Estoy lista']);
-    // An NPC may describe themselves; only the player's own lines are checked
+    // An NPC may describe themselves; only the player's
+    // lines and Vasquez's are checked
     expect(npc('Estoy cansada.')).toEqual([]);
     expect(npc('Estás aprendiendo. Eres fiable. Me alegra verle.')).toEqual([]);
   });
@@ -151,9 +155,11 @@ describe('Spanish never gives the player a gender', () => {
     const problems = Object.entries(ES)
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
-        playerGenderProblems(message, playerLines.has(key)).map(
-          (p) => `${key}: ${p}`
-        )
+        // Vasquez, like the player, may not say "I am" with a gender
+        playerGenderProblems(
+          message,
+          playerLines.has(key) || isVasquezLine(key)
+        ).map((p) => `${key}: ${p}`)
       );
     expect(problems).toEqual([]);
   });
@@ -176,7 +182,10 @@ describe('Spanish never gives the player a gender', () => {
     const stale = [...ALLOWED.keys()].filter(
       (key) =>
         !(key in ES) ||
-        playerGenderProblems(ES[key], playerLines.has(key)).length === 0
+        playerGenderProblems(
+          ES[key],
+          playerLines.has(key) || isVasquezLine(key)
+        ).length === 0
     );
     expect(stale).toEqual([]);
   });

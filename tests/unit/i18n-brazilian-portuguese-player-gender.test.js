@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import PT_BR from '@i18n/locales/pt-BR/index.js';
 
 import { shownTexts } from '../message-texts.js';
-import { playerLineKeys } from '../player-lines.js';
+import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no Portuguese line may give them
@@ -17,25 +17,41 @@ import { playerLineKeys } from '../player-lines.js';
 const NOT_AGREEING = new Set([
   'a',
   'o',
+  'abaixo',
+  'acima',
   'agora',
   'algo',
+  'ao',
+  'aos',
   'como',
+  'da',
+  'das',
+  'do',
+  'dos',
   'fora',
   'justo',
+  'melhor',
   'mesmo',
+  'na',
   'nas',
+  'no',
   'nos',
+  'numa',
   'para',
+  'perto',
+  'pessoa',
   'pouco',
   'pra',
   'quando',
+  'tudo',
   'uma',
 ]);
 const AGREEING = /(?:[oa]s?|or|ora|ão|ã|ona|bom|mau)$/u;
-// Gerunds ("está aprendendo") never agree
+// Gerunds ("está aprendendo") never agree. ADVERBS skips ficando and sendo,
+// because the word after them does: "está ficando cansado"
 const GERUND = /ndo$/u;
 
-const ADVERBS = String.raw`(?:\s+(?:muito|tão|mais|bem|já|ainda|sempre|quase|realmente|pouco|mesmo|também|um|uma))*`;
+const ADVERBS = String.raw`(?:\s+(?:muito|tão|mais|bem|já|ainda|sempre|quase|realmente|ficando|sendo|pouco|mesmo|também|um|uma))*`;
 
 /** A word that follows one of the verb forms */
 const after = (verbs, before = String.raw`(?<!\p{L})`) =>
@@ -59,8 +75,8 @@ const TO_PLAYER_BARE = after(
   String.raw`(?<=^\s*|[.!?…“—]\s*|\*\s+)`
 );
 
-// "I am ...", checked only in the player's own lines
-const BY_PLAYER = after('sou|estou|tô|estava|serei|fico|fiquei|fui|me sinto');
+// "I am ...", checked only in the player's own lines and Vasquez's
+const BY_SPEAKER = after('sou|estou|tô|estava|serei|fico|fiquei|fui|me sinto');
 const THANKS = /(?<!\p{L})obrigad[oa](?!\p{L})/giu;
 
 // Words that can only describe the player when said to them
@@ -76,7 +92,10 @@ const FORMAL =
 const VOCATIVE =
   /, (?:amig[oa]|parceir[oa]|sóci[oa]|campe(?:ão|ã)|filh[oa]|garot[oa]|moç[oa]|irm(?:ão|ã)|viajante amig[oa]|companheir[oa]|cara|senhor|senhora)(?=\s*[,!?.;…”*]|$)/giu;
 
-// An article or adjective would give Vasquez a gender
+// "Vasquez parece cansado" would give Vasquez a gender, whoever says it
+const ABOUT_VASQUEZ = after(`Vasquez (?:${STATE})`);
+
+// So would an article
 const VASQUEZ =
   /(?<!\p{L})(?:o|a|do|da|ao|à|no|na|pelo|pela|pro|pra) (?:comandante )?Vasquez/giu;
 
@@ -90,11 +109,17 @@ const agreeing = (pattern, text) =>
     })
     .map(([match]) => match);
 
-/** The gendered phrases in one message; player lines also check "estou" */
-function playerGenderProblems(message, isPlayerLine) {
+/**
+ * The gendered phrases in one message; the player's lines and Vasquez's also
+ * check "estou"
+ */
+function playerGenderProblems(message, isPlayerLine, saidByVasquez = false) {
   const found = shownTexts(message, 'pt-BR').flatMap((text) => [
+    ...(isPlayerLine || saidByVasquez
+      ? [...agreeing(BY_SPEAKER, text), ...(text.match(THANKS) ?? [])]
+      : []),
     ...(isPlayerLine
-      ? [...agreeing(BY_PLAYER, text), ...(text.match(THANKS) ?? [])]
+      ? []
       : [
           ...agreeing(TO_PLAYER, text),
           ...agreeing(TO_PLAYER_BARE, text),
@@ -104,6 +129,7 @@ function playerGenderProblems(message, isPlayerLine) {
     ...(text.match(ADDRESS) ?? []),
     ...(isPlayerLine ? [] : (text.match(VOCATIVE) ?? [])),
     ...(text.match(VASQUEZ) ?? []),
+    ...agreeing(ABOUT_VASQUEZ, text),
   ]);
   // The options of a choice share the text around it
   return [...new Set(found)];
@@ -132,6 +158,9 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     ['Você deve estar cansada.', 'Você deve estar cansada'],
     ['Avise quando estiver pronto.', 'quando estiver pronto'],
     ['Você é um bom piloto.', 'Você é um bom'],
+    ['Você está ficando cansado.', 'Você está ficando cansado'],
+    ['Você está sendo procurado.', 'Você está sendo procurado'],
+    ['Vasquez parece cansado.', 'Vasquez parece cansado'],
   ])('catches %s', (message, problem) => {
     expect(playerGenderProblems(message, false)).toContain(problem);
   });
@@ -146,11 +175,19 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     expect(playerGenderProblems(message, false)).toEqual([]);
   });
 
+  it('catches Vasquez giving Vasquez a gender', () => {
+    const vasquez = (text) => playerGenderProblems(text, false, true);
+    expect(vasquez('Estou aposentado há anos.')).toEqual(['Estou aposentado']);
+    expect(vasquez('Obrigada, comandante.')).toEqual(['Obrigada']);
+  });
+
   it('accepts wording with no gender', () => {
     for (const text of [
       'Boas-vindas a bordo. Você é gente boa.',
       'Você está aprendendo, comandante. Que bom ver você.',
       '*está cansado* Entre.',
+      'Você está na estação. Está tudo certo. Você é uma pessoa confiável.',
+      'Quando estiver no sistema Sol, atraque.',
     ]) {
       expect(playerGenderProblems(text, false), text).toEqual([]);
     }
@@ -161,9 +198,11 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     const problems = Object.entries(PT_BR)
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
-        playerGenderProblems(message, playerLines.has(key)).map(
-          (p) => `${key}: ${p}`
-        )
+        playerGenderProblems(
+          message,
+          playerLines.has(key),
+          isVasquezLine(key)
+        ).map((p) => `${key}: ${p}`)
       );
     expect(problems).toEqual([]);
   });
@@ -173,7 +212,11 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     const stale = [...ALLOWED.keys()].filter(
       (key) =>
         !(key in PT_BR) ||
-        playerGenderProblems(PT_BR[key], playerLines.has(key)).length === 0
+        playerGenderProblems(
+          PT_BR[key],
+          playerLines.has(key),
+          isVasquezLine(key)
+        ).length === 0
     );
     expect(stale).toEqual([]);
   });

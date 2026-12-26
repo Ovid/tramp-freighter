@@ -395,7 +395,7 @@ Write the ones that apply, before translating:
 |---|---|
 | `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-brazilian-portuguese-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
 | `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-brazilian-portuguese-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
-| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. The Spanish and Portuguese ones cover Vasquez too, and so does the Chinese glossary test. |
+| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. They cover Vasquez too, and so does the Chinese glossary test. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
 text from the catalog. That holds for any language, so don't copy them. Test

@@ -3,14 +3,15 @@ import { describe, expect, it } from 'vitest';
 import FR from '@i18n/locales/fr/index.js';
 
 import { shownTexts } from '../message-texts.js';
-import { playerLineKeys } from '../player-lines.js';
+import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no French line may give them one.
  * French marks gender on adjectives, past participles, articles, and forms of
  * address, so a careless "tu es prêt" or "mon pote" tells a female captain the
- * game assumed she is a man. Heuristic: it catches the common shapes, not
- * every possible one; a line that trips it but is fine goes in ALLOWED.
+ * game assumed she is a man. Captain Vasquez has none either. Heuristic: it
+ * catches the common shapes, not every possible one; a line that trips it but
+ * is fine goes in ALLOWED.
  */
 
 // Words that change with the gender of who they describe: the irregular
@@ -68,9 +69,11 @@ const TO_PLAYER = after([
   'vous vous sentez',
   'vous restez',
   'soyez',
+  // Vasquez has no gender either
+  'Vasquez (?:est|était|semble|reste|a l’air|se sent)',
 ]);
 
-// "I am ...", checked only in the player's own lines
+// "I am ...", checked only in the player's own lines and Vasquez's
 const BY_PLAYER = after([
   'je suis',
   'suis-je',
@@ -161,7 +164,11 @@ describe('French never gives the player a gender', () => {
     expect(playerGenderProblems('Je suis désolé.', true)).toEqual([
       'Je suis désolé',
     ]);
-    // An NPC may describe themselves; only the player's own lines are checked
+    expect(playerGenderProblems('Vasquez semble fatigué.', false)).toEqual([
+      'Vasquez semble fatigué',
+    ]);
+    // An NPC may describe themselves; only the player's
+    // lines and Vasquez's are checked
     expect(playerGenderProblems('Je suis désolée.', false)).toEqual([]);
     expect(playerGenderProblems('Je t’ai vu piloter.', false)).toEqual([
       't’ai vu',
@@ -191,9 +198,11 @@ describe('French never gives the player a gender', () => {
     const problems = Object.entries(FR)
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
-        playerGenderProblems(message, playerLines.has(key)).map(
-          (p) => `${key}: ${p}`
-        )
+        // Vasquez, like the player, may not say "I am" with a gender
+        playerGenderProblems(
+          message,
+          playerLines.has(key) || isVasquezLine(key)
+        ).map((p) => `${key}: ${p}`)
       );
     expect(problems).toEqual([]);
   });
@@ -216,7 +225,10 @@ describe('French never gives the player a gender', () => {
     const stale = [...ALLOWED.keys()].filter(
       (key) =>
         !(key in FR) ||
-        playerGenderProblems(FR[key], playerLines.has(key)).length === 0
+        playerGenderProblems(
+          FR[key],
+          playerLines.has(key) || isVasquezLine(key)
+        ).length === 0
     );
     expect(stale).toEqual([]);
   });
