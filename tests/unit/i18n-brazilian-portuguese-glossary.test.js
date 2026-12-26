@@ -34,7 +34,18 @@ const REJECTED = [
   // Repairs sells a "Completo" beside it, so this read as one more repair
   [/^reparo completo$/iu, 'em perfeito estado (fully repaired)'],
   [/condição d[oa] (?:nave|motor)/iu, 'estado da nave, estado do motor'],
-  [/inteligência de mercado/iu, 'informações de mercado (market intelligence)'],
+  [
+    /(?:inteligência|análises?) de mercado/iu,
+    'informações de mercado (market intelligence)',
+  ],
+  // Quitar is to pay the whole debt off, and the fee is on any payment
+  [/quitaç(?:ão|ões) antecipad/iu, 'pagamento antecipado (early repayment)'],
+  [
+    /compaixão pel[oa]s/iu,
+    'compaixão (medicamentos): the pity is for the player',
+  ],
+  // Tanaka projetou the drive: she designed it
+  [/do que (?:eu )?projetei/iu, 'do que eu previa (than I projected)'],
   // "5 Tecnologia proibida" doesn't agree
   [/\{quantity\} \{good\}/u, '{quantity} × {good}'],
   // Sol is also the everyday word for the Sun, which always takes an article.
@@ -43,6 +54,8 @@ const REJECTED = [
     /(?<!\p{L})(?:de|em|no|com|por|para|pra|até) Sol(?!\p{L})/iu,
     'do Sol, na Estação Sol, or no sistema Sol',
   ],
+  // As a subject it takes no preposition to give it away
+  [/[.!?] Sol \p{L}/u, 'Estação Sol, or o sistema Sol'],
   // "A rota de medicamentos do Sol pra Alfa Centauri" is medicine from the Sun
   [/(?<!\p{L})do Sol (?:para|pra) /iu, 'da Estação Sol para'],
   [

@@ -31,7 +31,7 @@ const PT_BR = {
     'Pague alguma coisa antes de cada cobrança. Deixar uma cobrança passar aumenta a atenção de Cole, o que aumenta a retenção e os juros. Pagamentos maiores o acalmam mais depressa.',
   'finance.panel.makePayment': 'Fazer pagamento',
   'finance.panel.earlyRepaymentFee':
-    'Quitação antecipada: há uma taxa de processamento de {percent, number}%.',
+    'Pagamento antecipado: há uma taxa de processamento de {percent, number}%.',
   'finance.panel.pay': 'Pagar {amount}',
   'finance.panel.payWithFee': 'Pagar {amount} {fee}',
   'finance.panel.tierFee': '(+{fee} de taxa)',

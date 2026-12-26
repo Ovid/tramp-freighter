@@ -9,7 +9,7 @@ const PT_BR = {
   'npc.chen_barnards.tip.0':
     'Carga pesada se desloca em trânsito. Prenda direito.',
   'npc.chen_barnards.tip.1':
-    'Taxa de atracação muda de estação para estação. Sol e Alfa Centauri cobram caro.',
+    'Taxa de atracação muda de estação para estação. Estação Sol e Alfa Centauri cobram caro.',
   'npc.chen_barnards.tip.2':
     'Tem comandante que sobrecarrega porão. Má ideia em espaço turbulento.',
   'npc.cole_sol.name': 'Marcus Cole',

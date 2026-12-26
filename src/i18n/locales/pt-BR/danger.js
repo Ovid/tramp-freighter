@@ -425,7 +425,7 @@ const PT_BR = {
   'danger.pirate.negotiateDescription':
     'Tente resolver a situação com conversa e barganha.',
   'danger.pirate.counterChanceLabel': 'Contraproposta:',
-  'danger.pirate.medicineChanceLabel': 'Compaixão pelos medicamentos:',
+  'danger.pirate.medicineChanceLabel': 'Compaixão (medicamentos):',
   'danger.pirate.counterCargo':
     'Sucesso: pagamento reduzido ({percent}% da carga em vez de {demand}%)',
   'danger.pirate.counterCredits':

@@ -265,7 +265,7 @@ const PT_BR = {
   'dialogue.whisper_sirius.intel_details.trusted':
     'Para clientes de confiança, ofereço avisos antecipados. Operações da alfândega, calendários de inspeção, padrões de fiscalização. Informações que mantêm os manifestos de carga… flexíveis.',
   'dialogue.whisper_sirius.intel_details.friendly':
-    'Análises de mercado, manifestos de carga, tendências de preços. Também ouço boatos, alguns mais confiáveis que outros. Com clientes de longa data, compartilho as melhores fontes.',
+    'Informações de mercado, manifestos de carga, tendências de preços. Também ouço boatos, alguns mais confiáveis que outros. Com clientes de longa data, compartilho as melhores fontes.',
   'dialogue.whisper_sirius.intel_details.basic':
     'Dados básicos de mercado, horários de transporte, notícias gerais do setor. O pacote padrão de informações. Construa uma relação comigo, e o acesso a… informações mais profundas se abrirá.',
   'dialogue.whisper_sirius.intel_details.useful': 'Isso pode ser muito útil.',

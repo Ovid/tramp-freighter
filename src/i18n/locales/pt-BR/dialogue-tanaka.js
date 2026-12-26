@@ -207,7 +207,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.research_supply.line.low1':
     '“Boa qualidade. Vai servir para o conjunto de acoplamento.”',
   'dialogue.tanaka_barnards.research_supply.line.low2':
-    '“Isto me serve. O protótipo do propulsor consome componentes mais rápido do que projetei.”',
+    '“Isto me serve. O protótipo do propulsor consome componentes mais rápido do que eu previa.”',
   'dialogue.tanaka_barnards.mission_5_offer':
     '“É agora. A etapa final.” Ela está diante da sua nave, ferramentas na mão. “Para fazer o salto para Pavonis, você precisa de: dívida zero, {credits, number} créditos para combustível e suprimentos, casco a oitenta por cento, motor a noventa.” Ela olha nos seus olhos. “E da minha confiança. Por completo.”',
   'dialogue.tanaka_barnards.region_talk':
