@@ -1222,3 +1222,11 @@ Rejected: nothing in full.
 Rejected in part:
 
 - **Language (zh-Hans) 1, proposed text**, `src/i18n/locales/zh-Hans/dialogue-traders.js:47` (`dialogue.rodriguez_procyon.ship_care`). Claim: end the line with 这是搭档之间的情分. It is natural Chinese, but 情分 adds a sentiment the English doesn't have. S1 uses 你跟她是搭档 instead.
+
+## ovid/simplified-chinese @ 3d557321 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-13-46-12-3d557321.md`
+
+Rejected: nothing.
+
+Merged: Spec Compliance B 1 and Logic & Correctness B 1 are the same finding (S1).
