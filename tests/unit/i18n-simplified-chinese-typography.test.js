@@ -16,7 +16,8 @@ import { shownTexts } from '../message-texts.js';
 
 const count = (text, char) => text.split(char).length - 1;
 
-const SPACED_VALUE = 'a space between Chinese and digits or Latin letters';
+const SPACED_VALUE =
+  'a space between Chinese and a number or a Latin or Greek letter';
 
 // No room for a colon there, so a space parts the label from its value
 const SPACED_VALUE_KEYS = new Set([
@@ -62,7 +63,10 @@ const RULES = [
   ],
   [(t) => /(?<!—)—(?!—)/u.test(t), 'a single dash (use ——)'],
   [
-    (t) => /\p{Script=Han} [-–] | [-–] \p{Script=Han}/u.test(t),
+    (t) =>
+      /\p{Script=Han}[ \u00a0][-–][ \u00a0]|[ \u00a0][-–][ \u00a0]\p{Script=Han}/u.test(
+        t
+      ),
     'a spaced hyphen (use ——)',
   ],
   [
@@ -73,13 +77,17 @@ const RULES = [
     'a space beside full-width punctuation',
   ],
   [
-    (t) => /\p{Script=Han} \p{Script=Han}/u.test(t),
+    (t) => /\p{Script=Han}[ \u00a0]\p{Script=Han}/u.test(t),
     'a space between Chinese characters',
   ],
   [
-    (t) => /\p{Script=Han} [\dA-Za-z]|[\dA-Za-z%] \p{Script=Han}/u.test(t),
+    (t) =>
+      /\p{Script=Han}[ \u00a0][-+−₡]?[\d\p{Script=Latin}\p{Script=Greek}]|[\d%\p{Script=Latin}\p{Script=Greek}][ \u00a0]\p{Script=Han}/u.test(
+        t
+      ),
     SPACED_VALUE,
   ],
+  [(t) => /\d[ \u00a0]%/u.test(t), 'a space before %'],
 ];
 
 /** Problems in one message, as readable descriptions */
@@ -128,6 +136,16 @@ describe('Simplified Chinese typography', () => {
       '《好》, 走',
       '罗斯154. 走',
       '《好》 走',
+      '船体\u00a050%',
+      '{n}\u00a0光年',
+      '好\u00a0走',
+      '孔雀座 δ',
+      '孔雀座δ 空间站',
+      '船体 -{n}%',
+      '船体 ₡{n}',
+      '50\u00a0%',
+      '{n} %',
+      '交易\u00a0-\u00a0{system}',
     ]) {
       expect(typographyProblems(bad), bad).toHaveLength(1);
     }
