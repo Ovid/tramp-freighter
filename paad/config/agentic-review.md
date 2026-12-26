@@ -6,8 +6,8 @@ the review report.
 After the skill's six lenses have finished, dispatch one language reviewer for each
 directory in `src/i18n/locales/` except `en`, which is the source text. List the
 directory on every run: a new language gets a reviewer without a change here.
-Send them in the same parallel batch, with the same subagent type and the same
-standing instructions as the other specialists. There is one per language
+Send them together in one parallel batch of their own, with the same subagent
+type and the same standing instructions as the other specialists. There is one per language
 whatever the size of the diff; don't split it in two.
 
 Tell each reviewer its language code and that language's name, and have it
