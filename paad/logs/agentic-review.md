@@ -1230,3 +1230,23 @@ Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-13-46-12-3d557321.
 Rejected: nothing.
 
 Merged: Spec Compliance B 1 and Logic & Correctness B 1 are the same finding (S1).
+
+## ovid/simplified-chinese @ 746ae4fe — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-15-22-20-746ae4fe.md`
+
+Rejected:
+
+- **Error Handling B 2**, `tests/unit/i18n-simplified-chinese-typography.test.js:165`. Claim: the scan for a space added after a label misses a label held in a variable, a `t()` call split over lines, parentheses in the parameters, and a plain space before a tag. All true, but it is a limit of the check, not a defect. No component has the fault today, and it would take putting back a `{' '}` that no language needs now. A text scan can't tell which key `{tierLabel}` holds, so the proposed scan wouldn't settle that case either.
+
+Rejected in part:
+
+- **Error Handling B 1, proposed fix**, the same file, `:80`. Claim: put the check for a space before `%` inside the rule for Chinese beside values. The `hud.mobile.*` keys are exempt from that rule, so S1 makes it a rule of its own.
+- **Spec Compliance B 1, its own doubt**, `docs/plans/2026-12-15-i18n-design.md:180`. Claim: plan docs may be frozen history. They aren't: this design was corrected after it was implemented, and others have dated "Later" notes.
+- **Spec Compliance A 1, the plan document**, `docs/plans/2026-12-15-i18n-plan.md:58`. Cited as out of date too. It records steps already carried out, so it stays as it is.
+
+Changed or merged:
+
+- **S2** merges Spec Compliance A 1 and B 1, at the higher confidence.
+- **S1 widened:** to the spaced-hyphen rule at `:65`, and to ₡ before a number.
+- **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made S2 and S4 wrong and S3 worse.
