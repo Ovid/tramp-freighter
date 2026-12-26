@@ -59,7 +59,7 @@ export default {
   'game.ship.cargo.noHiddenSpace': 'Not enough hidden cargo space',
   'game.ship.cargo.notEnoughInHidden': 'Not enough quantity in hidden cargo',
   'game.ship.cargo.noRegularSpace': 'Not enough regular cargo space',
-  'game.ship.cargo.abandonMission': 'Abandon the mission instead',
+  'game.ship.cargo.abandonMission': 'Abandon the job instead',
   'game.ship.cargo.notEnoughGood': 'Not enough {good}.',
   'game.nav.alreadyJumping': 'Already jumping',
   'game.unexpectedError':

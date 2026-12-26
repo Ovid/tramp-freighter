@@ -29,7 +29,7 @@ describe('jettisonCargo', () => {
   it('refuses mission cargo', () => {
     expect(game.jettisonCargo({ stackIndex: 1, qty: 1 })).toEqual({
       success: false,
-      reason: 'Abandon the mission instead',
+      reason: 'Abandon the job instead',
       reasonKey: 'game.ship.cargo.abandonMission',
       reasonParams: {},
     });
