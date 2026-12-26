@@ -71,6 +71,57 @@ export const MISSION_CARGO_TYPES = /** @type {const} */ ({
 // Goods that only a story job carries: Cole's courier favor
 export const STORY_CARGO_TYPES = /** @type {const} */ (['sealed_package']);
 
+const FIRST_NAMES = [
+  'ava',
+  'ben',
+  'clara',
+  'dmitri',
+  'elena',
+  'felix',
+  'grace',
+  'hassan',
+  'iris',
+  'jun',
+  'kira',
+  'leo',
+  'maya',
+  'niko',
+  'petra',
+  'quinn',
+  'rosa',
+  'soren',
+  'tara',
+  'uri',
+];
+
+// jun and quinn suit anyone, so they are in both lists
+const WOMENS_FIRST_NAMES = [
+  'ava',
+  'clara',
+  'elena',
+  'grace',
+  'iris',
+  'jun',
+  'kira',
+  'maya',
+  'petra',
+  'quinn',
+  'rosa',
+  'tara',
+];
+const MENS_FIRST_NAMES = [
+  'ben',
+  'dmitri',
+  'felix',
+  'hassan',
+  'jun',
+  'leo',
+  'niko',
+  'quinn',
+  'soren',
+  'uri',
+];
+
 export const PASSENGER_CONFIG = {
   SATISFACTION_BOUNDS: { MIN: 0, MAX: 100 },
   INITIAL_SATISFACTION: 50,
@@ -81,33 +132,39 @@ export const PASSENGER_CONFIG = {
   WEALTHY_TIP_MAX_CHANCE: 0.5,
 
   // Nothing reads urgency. lineCount is how many passenger.<type>.line.<n>
-  // messages each catalog holds.
+  // messages each catalog holds. firstNames suit the type's one portrait, which
+  // some translations also follow in calling the passenger she or he.
   TYPES: {
     refugee: {
+      firstNames: WOMENS_FIRST_NAMES,
       urgency: 'high',
       cargoSpace: 1,
       lineCount: 2,
       satisfactionWeights: { speed: 0.8, comfort: 0.2 },
     },
     business: {
+      firstNames: MENS_FIRST_NAMES,
       urgency: 'medium',
       cargoSpace: 2,
       lineCount: 2,
       satisfactionWeights: { speed: 0.6, comfort: 0.4 },
     },
     wealthy: {
+      firstNames: WOMENS_FIRST_NAMES,
       urgency: 'low',
       cargoSpace: 3,
       lineCount: 2,
       satisfactionWeights: { speed: 0.3, comfort: 0.7 },
     },
     scientist: {
+      firstNames: MENS_FIRST_NAMES,
       urgency: 'medium',
       cargoSpace: 2,
       lineCount: 2,
       satisfactionWeights: { speed: 0.5, comfort: 0.3, safety: 0.2 },
     },
     family: {
+      firstNames: FIRST_NAMES,
       urgency: 'low',
       cargoSpace: 3,
       lineCount: 2,
@@ -140,31 +197,10 @@ export const PASSENGER_CONFIG = {
     LIFE_SUPPORT_THRESHOLD: 50, // Percentage; LOW_LIFE_SUPPORT applies below it
   },
 
-  // Ids: each catalog spells them as passenger.firstName.<id> and
-  // passenger.lastName.<id>. Adding, removing, or moving one changes the
-  // passengers a seed gives.
-  FIRST_NAMES: [
-    'ava',
-    'ben',
-    'clara',
-    'dmitri',
-    'elena',
-    'felix',
-    'grace',
-    'hassan',
-    'iris',
-    'jun',
-    'kira',
-    'leo',
-    'maya',
-    'niko',
-    'petra',
-    'quinn',
-    'rosa',
-    'soren',
-    'tara',
-    'uri',
-  ],
+  // Ids: each catalog spells them as passenger.lastName.<id>, and FIRST_NAMES as
+  // passenger.firstName.<id>. Adding, removing, or moving one in any name list
+  // changes the passengers a seed gives.
+  FIRST_NAMES,
 
   LAST_NAMES: [
     'chen',

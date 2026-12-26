@@ -84,7 +84,7 @@ describe('Ship status, finance, info broker, achievements and briefing in French
     renderFr(
       <InstructionsModal isOpen onClose={() => {}} shipName="Rocinante" />
     );
-    expect(screen.getByText('Briefing du capitaine')).toBeInTheDocument();
+    expect(screen.getByText('Briefing de commandement')).toBeInTheDocument();
     const finance = screen.getByText('Finances');
     expect(finance.parentElement).toHaveTextContent(
       'Consultez le menu Finances dans n’importe quelle station'

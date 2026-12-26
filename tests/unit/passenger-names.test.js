@@ -28,8 +28,8 @@ describe('a generated passenger name', () => {
     );
   });
 
-  it('reads the same in English, Spanish, and French', () => {
-    for (const lang of ['en', 'es', 'fr']) {
+  it('reads the same in every language but Chinese', () => {
+    for (const lang of Object.keys(LOCALES).filter((l) => l !== 'zh-Hans')) {
       setLocale(lang);
       expect(nameOf('ava', 'amir'), lang).toBe('Ava Amir');
       expect(nameOf('jun', 'tanaka'), lang).toBe('Jun Tanaka');

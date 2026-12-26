@@ -1250,3 +1250,101 @@ Changed or merged:
 - **S2** merges Spec Compliance A 1 and B 1, at the higher confidence.
 - **S1 widened:** to the spaced-hyphen rule at `:65`, and to ₡ before a number.
 - **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made S2 and S4 wrong and S3 worse.
+
+## ovid/portuguese @ 71bb204a — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-17-08-52-71bb204a.md`
+
+Rejected:
+
+- **Error Handling B 2**, `src/i18n/locales/pt-BR/hud.js:22-23` (`hud.activeMissions.abandon.fee`). Claim: the abandon dialog shows "? você pagará…" in lower case. It doesn't: `ActiveMissions.jsx:141` passes the terms through `capitalizeFirst`, in every language and whichever term comes first.
+- **Language (pt-BR) 4**, `src/i18n/locales/pt-BR/narrative.js:165` (`narrative.passenger_wealthy_tip.1`). Claim: "Ele oferece" gives a random passenger a gender. "Ele" agrees with "Seu passageiro rico" in the line before, which the proposal leaves.
+- **Language (pt-BR) 9**, `src/i18n/locales/pt-BR/narrative.js:125` (`narrative.cole_first_payment_hint.1`). Claim: "saem mesmo desta vida" suggests dying. "Sair desta vida" is the usual phrase for leaving a way of life; the one for dying is "partir desta vida".
+- **Language (pt-BR) 11**, `src/i18n/locales/pt-BR/upgrades.js:35` (`quirk.leaky_seals.flavor`). Claim: "ouvir o assobio lá do porão" means hearing the hold from elsewhere. It also reads as hearing it from the hold, which is the English sense.
+- **Language (pt-BR) 12**, `src/i18n/locales/pt-BR/game-encounters.js:63` (`game.config.okonkwo.gave.0`). Claim: "açambarcar" is a word from Portugal. It is standard in Brazil too, if formal, means exactly "to hoard goods", and suits Okonkwo.
+- **Language (pt-BR) 13**, `src/i18n/locales/pt-BR/dialogue-traders.js:65` (`dialogue.rodriguez_procyon.maintenance_matters`). Claim: "mantém a gente vivo" may give the player a gender. "A gente" includes the speaker, and Rodriguez is he/him, so the masculine is his.
+
+Rejected in part:
+
+- **Contract & Integration B 1, the French half**, `src/i18n/locales/fr/story.js:25,28`. Claim: "1 000 000 crédits" needs "de". The OQLF says exact amounts are written in digits and drop it.
+- **Error Handling B 1, part of its regex**, the Portuguese player-gender test. Allowing "se for" flags "Se for descoberto", and allowing "ainda" before the verb flags "Você ainda está nas…". S2 avoids both.
+- **Spec Compliance A 3, the alternative fix.** Claim: add the tests to the guide's "Change these" table. Looping over the catalogs makes that unnecessary.
+- **Spec Compliance B 2, the related note**, `endgame.credits.solToPavonis`. "Do Sol a Delta Pavonis — 19,89 AL" is a distance, where the guide allows "do Sol".
+
+Changed or merged:
+
+- **I1 moved in scope:** the line is untouched, but the Portuguese text this branch adds causes the overflow.
+- **I2** merges Logic & Correctness A 1, Error Handling A 1, Contract & Integration A 1, and Spec Compliance A 2.
+- **S1** merges Logic & Correctness A 2, Error Handling A 3, Contract & Integration A 2, Spec Compliance A 1, and Spec Compliance B 1. It adds the English credits, which none of them named.
+- **S2** merges Logic & Correctness B 1 and 2, and Error Handling B 1.
+- **S3** merges Error Handling B 3 and Spec Compliance B 3.
+- **S4** went from 85 to 70, because sources disagree on "de" after a number in digits. Its Spanish half is OOSS1.
+- **S5** merges Spec Compliance B 2 and Language (pt-BR) 7.
+- **S6** is narrowed to the ship-name test, because S1's test covers the other.
+
+## ovid/portuguese @ b818dadb — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-20-58-19-b818dadb.md`
+
+Rejected:
+
+- **Spec Compliance B 3**, `tests/unit/i18n-brazilian-portuguese-typography.test.js:18-28`. Claim: no test holds most Portuguese messages to a no-break space before AL. `station-panels-phone-fit.test.js:272` checks every message in every catalog, and its regex flags "20 AL" and "{distance, number, ::.0} AL".
+- **Language (pt-BR) 5**, `src/i18n/locales/pt-BR/matrix.js:81` (`matrix.region.screens.about`) and `endgame.js:114` (`endgame.postCredits.returnToTitle`). Claim: "tela de título" and "tela inicial" are two names for the title screen. Both are usual in Brazil, each appears once, and neither misleads, so it is a preference.
+
+Rejected in part:
+
+- **Logic & Correctness B 2, all but the gerund gap**, the Portuguese player-gender test, `:47-63`. Claim: it also misses "Você tem sido honesto", "Você parecia cansado", "Eu era novo aqui", "Eu estarei pronto", and "Sou um homem de palavra". The test says it catches common shapes, not every one, and no message has any of these.
+- **Spec Compliance B 1, the pronoun part**, the same test, `:79`. Claim: it should catch "Ele se inclina" after Vasquez's name. A pronoun in these lines is usually Tanaka's, so a pattern would need a count kept by hand.
+- **Error Handling A 1, the alternative fix**, `src/i18n/locales/zh-Hans/`. Claim: put U+2060 between number and unit in Chinese. Nothing promises it, and nobody saw a split.
+
+Changed or merged:
+
+- **I1** (Contract & Integration B 1) has a different fix for `narrative.passenger_complaint_comfort.0`, which reads more naturally and fits the family too.
+- **S1** merges Contract & Integration B 2 and Language (pt-BR) 1.
+- **S8** merges Error Handling B 1 and the gerund part of Logic & Correctness B 2.
+- **S10** merges Logic & Correctness A 2, Error Handling A 1, and Spec Compliance A 2.
+- **S11** (Spec Compliance A 1) is anchored to the tests this branch edited, not to the guide.
+
+## ovid/portuguese @ 2533e043 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-21-19-59-2533e043.md`
+
+Rejected:
+
+- **Error Handling B 2**, `src/i18n/locales/pt-BR/hud.js:28-29` (`hud.activeMissions.abandon.npc`) and `BARE_NPC_NAME` in the Portuguese glossary test. Claim: "a opinião que {name} tem de você" lacks an article before "Chefe de Estação Kowalski", and the test misses it. The grammar point is right, but no player can see the message: it needs a job whose `penalties.failure.rep` names a real NPC, and `mission-generator.js` sets only `faction`. If a job ever gets such a penalty, reword the message and add `que` to the pattern.
+- **Language (pt-BR) 3**, `src/i18n/locales/pt-BR/matrix.js:81` (`matrix.region.screens.about`). Claim: "tela de título" here and "tela inicial" in `endgame.postCredits.returnToTitle` are two names for one screen. Rejected at `b818dadb` too: both are usual in Brazil, each appears once, and neither misleads.
+
+Rejected in part:
+
+- **Contract & Integration B 1, one side note.** Claim: only Portuguese contradicts itself within one panel. French does too: its `game.negotiation.passengerSeized` is neutral and its `app.encounterOutcome.jobKidnapped` is masculine.
+- **Language (pt-BR) 1, the first proposed wording**, `trade.panel.moveToHidden`. "Mover para o compartimento oculto" would wrap inside the button at 375px, by the CSS. S3 uses "Mover para a carga oculta".
+
+Changed or merged:
+
+- **S1** merges Contract & Integration B 1 and Spec Compliance B 1. Their notes on Spanish and French became OOSS1 and OOSS2.
+- **S4** (Language (pt-BR) 2) has a smaller fix than the one proposed: "alguém" for "alguns".
+
+## ovid/portuguese @ c861a2d4 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-22-55-09-c861a2d4.md`
+
+Rejected:
+
+- **Contract & Integration A 1**, `src/features/refuel/RefuelPanel.jsx:159`, `src/features/upgrades/UpgradesPanel.jsx:232`, and `src/features/danger/OutcomePanel.jsx:319`. Claim: these signs are written outside `t()`, so they get no word joiner, and a line can end in "-" with the credits on the next. The joiner is missing, but no player can see a split:
+  - The refuel discount row never appears, because no NPC has `discountService: 'refuel'`. If one ever does, the row will need the fix.
+  - The upgrade cost row is flex, and its longest text needs about 180px of the roughly 250px a 320px phone leaves. That is worked out from the CSS, not measured in a browser.
+  - In the outcome panel, `.change-item` wraps, so the whole amount moves to the next line first.
+- **Spec Compliance A 2**, `RefuelPanel.jsx:159` and `UpgradesPanel.jsx:232`. Claim: the same, and the refuel discount label touches its amount. Rejected for the same reasons; the label is in the row that never appears.
+- **Language (pt-BR) 2**, `src/i18n/locales/pt-BR/dialogue-tanaka.js:31` (`dialogue.tanaka_barnards.about_work.howFar`). Claim: "Além quanto?" isn't a normal question, and should be "Quanto mais além?". Spoken Brazilian Portuguese puts "quanto" last when echoing someone, and the player is echoing Tanaka's "Muito além." A preference, judged without an outside source.
+
+Rejected in part:
+
+- **Contract & Integration B 1 and Error Handling B 1, the French job title**, `src/i18n/locales/fr/missions.js:10` (`mission.passenger.title`). Claim: "Passager : {name}" calls a woman a man. It is a label before a colon, as on a ticket, and French normally leaves those masculine.
+- **Error Handling B 1, Contract & Integration B 1, and Spec Compliance B 2, one message**, `game.mission.notAtPassengerDestination` in Spanish and French. No screen shows it: `MissionCompleteNotifier` completes only jobs that have already passed that check. It stays in the fix because the wider test patterns match it.
+
+Changed or merged:
+
+- **S1** merges Spec Compliance A 1 and Spec Compliance B 1. Their optional replacement note is dropped, because the guide's next bullet covers `{good}`.
+- **OOSS1 and OOSS2** merge Error Handling B 1, Contract & Integration B 1, and Spec Compliance B 2, split by language.
+- **OOSS1 and OOSS2 moved out of scope:** Error Handling B anchored its finding on the new glossary rows. It is now on the messages, which this branch didn't touch. The refugee and wealthy portraits were already women on main, though `ad70b92d` now gives those types more women's names.
+- **Test patterns:** Error Handling B's `el`, `le`, and `au` are left out. Nothing matches them today, and they can be ordinary generic uses.

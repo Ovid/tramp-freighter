@@ -171,7 +171,7 @@ const FR = {
   'narrative.cond_debt_free.choice.free': 'Je suis libre.',
 
   'narrative.passenger_complaint_comfort.0':
-    'Votre passager se plaint de l’exiguïté des quartiers.',
+    'La personne qui voyage à votre bord se plaint de l’exiguïté des quartiers.',
   'narrative.passenger_complaint_comfort.1':
     'Visiblement, le confort laisse à désirer.',
   'narrative.passenger_complaint_comfort.choice.apologize':
@@ -181,7 +181,7 @@ const FR = {
   'narrative.passenger_complaint_comfort.choice.ignore': 'Ignorer la plainte.',
 
   'narrative.passenger_wealthy_tip.0':
-    'Votre service impressionne votre riche passager.',
+    'Votre service impressionne votre riche passagère.',
   'narrative.passenger_wealthy_tip.1':
     'Un généreux pourboire vous est proposé.',
   'narrative.passenger_wealthy_tip.choice.accept': 'Accepter avec grâce.',

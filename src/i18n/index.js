@@ -20,6 +20,7 @@ export const LOCALES = {
   en: 'English',
   es: 'Español',
   fr: 'Français',
+  'pt-BR': 'Português (Brasil)',
   'zh-Hans': '简体中文',
 };
 
@@ -42,7 +43,7 @@ function isLocale(value) {
  * The first of the browser's languages the game has, so most players never
  * need the picker; a region (fr-CA) counts as its language. So does a script:
  * a browser in Traditional Chinese (zh-TW) starts in Simplified, the only
- * Chinese the game has.
+ * Chinese the game has, and one in European Portuguese in Brazilian.
  * @returns {Locale}
  */
 function browserLocale() {
@@ -221,7 +222,9 @@ function format(lang, key, params) {
   }
   const values =
     sharedParams === NO_PARAMS ? params : { ...sharedParams, ...params };
-  return String(formatter.format(values));
+  // A word joiner, invisible: without it a browser may leave the sign at the
+  // end of a line, and a loss then reads as a plain amount
+  return String(formatter.format(values)).replace(/([-−+])₡/g, '$1\u2060₡');
 }
 
 /**
@@ -244,6 +247,24 @@ export function withParams(params, fn) {
     return result;
   } finally {
     sharedParams = outer;
+  }
+}
+
+/**
+ * Returns what fn returns, with t() in English while it runs. For a check that
+ * must not depend on the player's language; subscribers aren't told.
+ * Only fn's synchronous part runs in English.
+ * @template T
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function inEnglish(fn) {
+  const active = locale;
+  locale = 'en';
+  try {
+    return fn();
+  } finally {
+    locale = active;
   }
 }
 

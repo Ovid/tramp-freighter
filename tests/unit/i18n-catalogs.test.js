@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
+import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 import { LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
@@ -36,8 +37,9 @@ function pluralOptions(elements) {
   ]);
 }
 
-// In these, "many" is only for numbers like 1,000,000, which no message shows
-const NO_MANY = ['es', 'fr', 'it', 'pt'];
+// In these, "many" is only for whole millions, which only the top trading
+// achievements show; a test below checks those
+const NO_MANY = ['es', 'fr', 'it', 'pt-BR'];
 // The wording is the same for one, so these leave the form out
 const SAME_FOR_ONE = {
   'trade.feedback.fenced': ['en', 'es', 'fr'],
@@ -182,6 +184,25 @@ describe('catalogs', () => {
             .map((c) => `${key}: ${c}`)
         )
       );
+      expect(missing).toEqual([]);
+    }
+  );
+
+  // French "1 000 000 de crédits", not "1 000 000 crédits"
+  it.each(Object.entries(TRANSLATIONS))(
+    '%s: an achievement for a whole million uses the form for one',
+    (lang, catalog) => {
+      const rules = new Intl.PluralRules(lang);
+      const missing = ACHIEVEMENTS.filter(
+        ({ target }) => target >= 1e6 && rules.select(target) === 'many'
+      )
+        .map(({ id }) => `achievement.${id}.description`)
+        .filter(
+          (key) =>
+            !pluralOptions(ast(catalog[key], lang)).some((options) =>
+              options.includes('many')
+            )
+        );
       expect(missing).toEqual([]);
     }
   );

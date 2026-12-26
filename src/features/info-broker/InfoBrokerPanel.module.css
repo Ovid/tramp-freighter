@@ -209,6 +209,7 @@
 .market-data-header {
   display: flex;
   justify-content: space-between;
+  column-gap: 8px;
   align-items: center;
   margin-bottom: 10px;
   padding-bottom: 8px;
@@ -268,4 +269,11 @@
   color: rgba(255, 255, 255, 0.5);
   padding: 40px 20px;
   font-style: italic;
+}
+
+/* --breakpoint-mobile */
+@media (max-width: 600px) {
+  .market-data-prices {
+    grid-template-columns: 1fr;
+  }
 }

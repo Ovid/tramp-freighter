@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import {
+  LOCALES,
   getLocale,
   joinSentences,
   keyOf,
@@ -32,6 +33,24 @@ describe('t', () => {
       'Un vieux cargo, une lourde dette et un ciel à traverser'
     );
   });
+
+  // A browser may break a line between the two, which leaves a loss on a phone
+  // reading as a plain amount
+  it.each(Object.keys(LOCALES))(
+    'keeps a sign on the same line as its credits in %s',
+    (lang) => {
+      setLocale(lang);
+      const loss = t('trade.profit.loss', {
+        price: formatCredits(150),
+        loss: formatCredits(250),
+        percent: -62,
+      });
+      const cut = t('jobs.complete.coleCut', { amount: formatCredits(145) });
+      expect(loss).toContain('250');
+      expect(cut).toContain('145');
+      expect(loss + cut).not.toMatch(/[-−+]₡/);
+    }
+  );
 
   it('stores the choice and reports it', () => {
     setLocale('fr');
@@ -101,6 +120,19 @@ describe('t', () => {
     }
   );
 
+  // European readers get Brazilian until the game has both
+  it.each(['pt', 'pt-BR', 'pt-PT'])(
+    'starts in Brazilian Portuguese for a browser in %s',
+    async (tag) => {
+      localStorage.removeItem('trampFreighterLocale');
+      const languages = vi
+        .spyOn(navigator, 'languages', 'get')
+        .mockReturnValue([tag, 'en']);
+      expect(await startingLocale()).toBe('pt-BR');
+      languages.mockRestore();
+    }
+  );
+
   it('switches even when the browser refuses to store the choice', () => {
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
@@ -119,7 +151,7 @@ describe('joining', () => {
   });
 
   it('puts a space between sentences only where the language has one', () => {
-    for (const lang of ['en', 'es', 'fr']) {
+    for (const lang of Object.keys(LOCALES).filter((l) => l !== 'zh-Hans')) {
       setLocale(lang);
       expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
     }

@@ -329,7 +329,7 @@ export function generatePassengerMission(
   const typeName = pickRandomFrom(typeNames, rng);
   const typeConfig = PASSENGER_CONFIG.TYPES[typeName];
 
-  const firstName = pickRandomFrom(PASSENGER_CONFIG.FIRST_NAMES, rng);
+  const firstName = pickRandomFrom(typeConfig.firstNames, rng);
   const lastName = pickRandomFrom(PASSENGER_CONFIG.LAST_NAMES, rng);
   // One pickRandomFrom draw, as any other would change every seed's board
   const line = pickRandomFrom([...Array(typeConfig.lineCount).keys()], rng);

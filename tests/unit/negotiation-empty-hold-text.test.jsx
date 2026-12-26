@@ -41,7 +41,7 @@ describe('NegotiationPanel with an empty hold', () => {
     expect(container.textContent).not.toMatch(/% of cargo/);
     expect(
       screen.getByText(
-        `${creditText(MIN_CREDIT_DEMAND)}-${creditText(MAX_CREDIT_DEMAND)}`,
+        `${creditText(MIN_CREDIT_DEMAND)}–${creditText(MAX_CREDIT_DEMAND)}`,
         {
           selector: '.demand-value',
         }

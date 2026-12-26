@@ -2,7 +2,7 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
-  'instructions.modal.title': 'Briefing du capitaine',
+  'instructions.modal.title': 'Briefing de commandement',
   'instructions.goal.heading': 'Votre objectif',
   'instructions.goal.retire':
     'Voilà des années que vous transportez des marchandises par les couloirs de trous de ver du secteur Sol. Les mauvaises affaires, les rencontres musclées et le coût implacable de l’entretien d’un vaisseau ont fini par peser. Vous êtes à bout. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille et ne plus jamais voir un manifeste de cargaison.',

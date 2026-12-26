@@ -22,10 +22,10 @@ const ES = {
     'Gana {target, number} créditos comerciando',
   'achievement.trading_3.name': 'Imperio comercial',
   'achievement.trading_3.description':
-    'Gana {target, number} créditos comerciando',
+    'Gana {target, plural, one {# crédito} many {# de créditos} other {# créditos}} comerciando',
   'achievement.trading_4.name': 'Magnate',
   'achievement.trading_4.description':
-    'Gana {target, number} créditos comerciando',
+    'Gana {target, plural, one {# crédito} many {# de créditos} other {# créditos}} comerciando',
   'achievement.social_1.name': 'Primera amistad',
   'achievement.social_1.description':
     'Alcanza el nivel De confianza con {target, number} PNJ',

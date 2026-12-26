@@ -37,7 +37,7 @@ describe('NPC services away from the NPC', () => {
       tier: null,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.applyFreeRepair(NPC_ID, 50)).toMatchObject({
       success: false,
@@ -53,19 +53,19 @@ describe('NPC services away from the NPC', () => {
       available: false,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.canRequestFavor(NPC_ID, 'storage')).toEqual({
       available: false,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.requestLoan(NPC_ID)).toEqual({
       success: false,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.state.player.credits).toBe(credits);
   });
@@ -79,7 +79,7 @@ describe('NPC services away from the NPC', () => {
       success: false,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(npcState.loanAmount).toBe(500);
     expect(game.state.player.credits).toBe(credits);
@@ -94,14 +94,14 @@ describe('NPC services away from the NPC', () => {
       stored: 0,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.retrieveCargo(NPC_ID, [{ stackIndex: 0, qty: 3 }])).toEqual({
       success: false,
       retrieved: 0,
       reason: NOT_HERE,
       reasonKey: 'game.npc.notHere',
-      reasonParams: { name: 'Wei Chen' },
+      reasonParams: { name: { key: 'npc.chen_barnards.name' } },
     });
     expect(game.state.ship.cargo).toEqual([
       { good: 'grain', qty: 5, buyPrice: 10 },

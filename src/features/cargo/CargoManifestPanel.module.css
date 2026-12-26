@@ -42,6 +42,7 @@
 
 .cargo-capacity-display {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
@@ -49,7 +50,6 @@
   border: 1px solid rgba(var(--chrome-rgb), 0.3);
   border-radius: 3px;
   margin-bottom: 12px;
-  text-align: center;
   font-size: var(--font-size-large);
   color: var(--color-muted);
 }
@@ -106,7 +106,9 @@
 
 .cargo-manifest-detail {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 8px;
   color: var(--color-muted);
   font-size: var(--font-size-large);
 }
@@ -116,6 +118,7 @@
 }
 
 .cargo-manifest-detail .detail-value {
+  margin-left: auto;
   color: var(--color-text);
   font-weight: bold;
 }

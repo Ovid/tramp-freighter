@@ -10,7 +10,7 @@ import {
 import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
-import { tierName } from '@game/utils/npc-text.js';
+import { keyedTierName } from '@game/utils/npc-text.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { t } from '@i18n/index.js';
 
@@ -537,7 +537,7 @@ export class RepairManager extends BaseManager {
         maxHullPercent: 0,
         tier: null,
         ...refusal('game.ship.repair.requiresTrusted', {
-          tier: tierName(repTier),
+          tier: keyedTierName(repTier),
         }),
       };
     }

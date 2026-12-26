@@ -55,6 +55,40 @@ describe('Passenger Mission Generation', () => {
       expect(passengerLine(mission).length).toBeGreaterThan(0);
     });
 
+    // Each type has one portrait, and some translations call the passenger she
+    // or he to match it
+    it('gives each passenger a first name that suits the portrait', () => {
+      /** @type {Record<string, Set<string>>} */
+      const names = {};
+      for (let i = 0; i < 2000; i++) {
+        const r = new SeededRandom(`portrait-${i}`);
+        const { passenger } = generatePassengerMission(
+          0,
+          TEST_STAR_DATA,
+          TEST_WORMHOLE_DATA,
+          () => r.next()
+        );
+        (names[passenger.type] ??= new Set()).add(passenger.firstName);
+      }
+
+      const either = ['jun', 'quinn'];
+      const women = [
+        ...['ava', 'clara', 'elena', 'grace', 'iris'],
+        ...['kira', 'maya', 'petra', 'rosa', 'tara'],
+      ];
+      const men = [
+        ...['ben', 'dmitri', 'felix', 'hassan'],
+        ...['leo', 'niko', 'soren', 'uri'],
+      ];
+      expect(names).toEqual({
+        refugee: new Set([...women, ...either]),
+        wealthy: new Set([...women, ...either]),
+        business: new Set([...men, ...either]),
+        scientist: new Set([...men, ...either]),
+        family: new Set(PASSENGER_CONFIG.FIRST_NAMES),
+      });
+    });
+
     // Recorded when saves still held names as text. A change here gives every
     // existing seed other passengers.
     it('gives a seed the passenger it always gave', () => {
@@ -69,9 +103,9 @@ describe('Passenger Mission Generation', () => {
         return [passengerName(mission), mission.id];
       });
       expect(passengers).toEqual([
-        ['Felix Reyes', 'passenger_0_8967'],
+        ['Grace Reyes', 'passenger_0_8967'],
         ['Jun Nguyen', 'passenger_0_8334'],
-        ['Niko Kim', 'passenger_0_7701'],
+        ['Petra Kim', 'passenger_0_7701'],
         ['Soren Singh', 'passenger_0_7069'],
         ['Ben Holm', 'passenger_0_6436'],
         ['Felix Volkov', 'passenger_0_5803'],

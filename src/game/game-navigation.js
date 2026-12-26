@@ -4,7 +4,6 @@
  */
 
 import { refusal } from '@game/utils/refusal.js';
-import { t, unitList } from '@i18n/index.js';
 
 import { REPAIR_CONFIG, SHIP_CONFIG } from './constants/ship.js';
 import {
@@ -266,8 +265,10 @@ export class NavigationSystem {
 
     if (shipCondition) {
       /** @param {string} system @param {number} condition */
-      const critical = (system, condition) =>
-        t('game.nav.criticalSystem', { system, value: Math.round(condition) });
+      const critical = (system, condition) => ({
+        key: 'game.nav.criticalSystem',
+        params: { system, value: Math.round(condition) },
+      });
       const criticalSystems = [];
       if (shipCondition.hull <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
         criticalSystems.push(critical('hull', shipCondition.hull));
@@ -288,7 +289,7 @@ export class NavigationSystem {
           valid: false,
           code: 'critical_damage',
           ...refusal('game.nav.criticalDamage', {
-            systems: unitList().format(criticalSystems),
+            systems: criticalSystems,
           }),
           fuelCost,
           distance,

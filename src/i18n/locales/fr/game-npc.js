@@ -13,11 +13,11 @@ const FR = {
   'game.mission.notOnBoard':
     'Cette mission n’est plus au tableau des missions.',
   'game.mission.noRoomForPassenger':
-    'Pas assez de place en soute pour ce passager : {need} requis, {available} disponible(s).',
+    'Pas assez de place en soute pour embarquer cette personne : {need} requis, {available} disponible(s).',
   'game.mission.noRoomForCargo':
     'Pas assez de place en soute pour la cargaison de la mission : {need} requis, {available} disponible(s).',
   'game.mission.notAtPassengerDestination':
-    'Vous n’êtes pas à la destination du passager.',
+    'Vous n’êtes pas à la destination de la personne qui voyage à votre bord.',
   'game.mission.unknownType': 'Type de mission inconnu.',
   'game.mission.notAtDestination':
     'Vous n’êtes pas à la destination de la mission.',

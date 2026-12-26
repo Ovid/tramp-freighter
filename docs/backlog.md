@@ -569,12 +569,6 @@ Found while fixing architecture flaw F-23 (2026-12-20). An encounter that opens 
 
 Possible fix: in `reveal()`, switch to `ENCOUNTER` only if `game.getOpenEncounter()` is non-null; otherwise just clear the flag.
 
-## The pirate credit demand range joins its amounts with a hard-coded `-`
-
-Found while fixing architecture flaw F-19 (2026-12-21). `creditDemandRangeText()` (`src/features/danger/dangerDisplayUtils.js`) builds the range as `` `${formatCredits(min)}-${formatCredits(max)}` ``. Each amount is translated, but the separator is chosen in code, so French gets the English hyphen instead of its own range form. It shows in the pirate and negotiation panels and in `danger.pirate.creditDemand`'s `{range}`.
-
-Possible fix: a catalog key such as `common.creditRange` with `{min}` and `{max}` in every catalog, and `creditDemandRangeText` calling it through `t()`.
-
 ## Starting routes already guaranteed big profits before regions
 
 Found during the cultural regions rethink (2026-12-21). At f3d69cd5 (pre-regions) the worst-case margin was already positive on Sol→Barnard's electronics (+101/unit, about +4,100 a 50-unit trip after fuel, docking and lien), Sol→Alpha Centauri electronics (+69) and medicine (+20), and Sol→Barnard's medicine (+45). Electronics is restricted in the safe zone, so customs risk is the only counterweight. Not caused by regions; decide whether it is intended.
@@ -593,12 +587,6 @@ Update 2026-12-25: the pace is decided: about day 170 for the trader and 130–1
 - A good player can beat the chaser, which looks one jump ahead and takes no jobs. The next new-player UAT run should show whether the new event rate is enough: the last one paid off on day 75.
 - The medians move by 10–30 days between sets of 30 seeds. Over 120 seeds the chaser's is 147 and the trader's 181, just outside its 160–180. More seeds in `make balance` (`SEEDS`, `tests/balance/bands.js`) would make its answer steadier.
 - The full-knowledge bot suggested above was not built.
-
-## A mistake in a translated mission text gets a good save rejected
-
-Found during a rethink of the language guide (2026-12-22). `missionTextProblem()` (`src/game/state/save-structure.js`) checks a saved job by building its text with `missionText()` in the active language, and treats any throw as a bad save. If a translation's message can't be formatted (for example, it uses a parameter that line never gets), `loadGame()` refuses a valid save in that language and loads it in English.
-
-Possible fix: build the text with `translatorFor('en')` when validating, so the check depends only on the save.
 
 ## A narrative event can take a choice the player never read
 
@@ -862,15 +850,17 @@ Found during UAT of `ovid/uat` on 2026-12-24.
 
 Found during UAT of `ovid/uat` on 2026-12-24.
 
-## UAT hasn't covered sound, phones, or two of its own fixes
+## UAT hasn't covered sound, or two of its own fixes
 
-The new-player run of 2026-12-24 didn't try the sound switches or the phone layout. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
+The new-player run of 2026-12-24 didn't try the sound switches. Two fixes from that run were checked by tests only, not in the browser: the "Fare reduced for low satisfaction" line on Job Complete, and the trade triangle Vasquez recommends.
 
 Possible fix: include them in the next UAT run.
 
-## Refusals pass already-translated text as `reasonParams`
+## A toast stays in its old language after a switch
 
-Found during the 2026-12-21 architecture review (out of scope). These refusals put translated text into `reasonParams`: `tierName(repTier)` in `src/game/state/managers/npc.js`, `npc-favors.js`, and `repair.js` (`canGetFreeRepair`), and `goodName(...).toLocaleLowerCase(getLocale())` in `ship.js` (`game.ship.cargo.notEnoughGood`). `messageText` (`src/components/message-text.js`) redraws `reasonKey` with those params, so a reason left on screen across a language switch mixes the two languages. Of the same kind but only briefly visible: `DialoguePanel.jsx` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated, rather than as a key with params.
+Left over from the 2026-12-21 architecture review. A toast holds text, so one already up when the player switches language keeps the old one until it fades, 2 to 3 seconds for most. It never mixes two languages.
+
+Possible fix: have `NotificationList.jsx` draw each toast with `messageText`, and every caller of `showError`, `showSuccess`, and `showInfo` pass a key. For dialogue that means changing what the loan, storage, and Vasquez actions return, and keeping the conversation's form of address with the key. Probably not worth it for the time a toast is up.
 
 ## Faction reward numbers in local object literals in the mission generator
 

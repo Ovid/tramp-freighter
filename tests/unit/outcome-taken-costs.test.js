@@ -60,4 +60,28 @@ describe('what an outcome actually takes', () => {
     expect(game.getShip().fuel).toBe(8);
     expect(game.getPlayer().credits).toBe(1200);
   });
+
+  it('previews whole numbers from a worn ship, as the HUD shows them', () => {
+    const game = createRealGame();
+    game.updateShipCondition(18.4, 12.6, 100);
+
+    expect(game.previewTakenCosts({ hull: 20, engine: 15 })).toMatchObject({
+      hull: 18,
+      engine: 13,
+    });
+  });
+
+  it('reports from a worn ship what the preview promised, and takes it all', () => {
+    const game = createRealGame();
+    // Taking a rounded 18 would leave 0.4
+    game.updateShipCondition(18.4, 100, 100);
+    const costs = { hull: 20 };
+    const preview = game.previewTakenCosts(costs);
+
+    const applied = game.applyEncounterOutcome({ costs });
+
+    expect(preview.hull).toBe(18);
+    expect(applied.resourcesTaken.hull).toBe(18);
+    expect(game.getShip().hull).toBe(0);
+  });
 });

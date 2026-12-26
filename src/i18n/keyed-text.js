@@ -3,7 +3,7 @@
  * translated later than it is created.
  */
 
-import { t } from '@i18n/index.js';
+import { t, unitList } from '@i18n/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
 
@@ -26,20 +26,24 @@ function isKeyedText(value) {
 
 /**
  * Translates `key`, first translating any param that is itself keyed text,
- * so one line can quote another or a formatted amount.
+ * so one line can quote another or a formatted amount. A param that is an array
+ * of keyed text becomes a list, joined as unitList does.
  *
  * @param {MessageKey} key
  * @param {Record<string, unknown>} [params]
  * @returns {string}
  */
 export function translateKeyed(key, params = {}) {
+  /** @param {unknown} value @returns {unknown} */
+  const draw = (value) => {
+    if (Array.isArray(value))
+      return unitList().format(value.map((v) => String(draw(v))));
+    return isKeyedText(value) ? translateKeyed(value.key, value.params) : value;
+  };
   return t(
     key,
     Object.fromEntries(
-      Object.entries(params).map(([name, value]) => [
-        name,
-        isKeyedText(value) ? translateKeyed(value.key, value.params) : value,
-      ])
+      Object.entries(params).map(([name, value]) => [name, draw(value)])
     )
   );
 }

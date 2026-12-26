@@ -1,6 +1,14 @@
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 
 /**
+ * Whether Captain Vasquez says this message. Vasquez is they/them, so "I am
+ * tired" may not agree with a gender there, as in the player's own lines.
+ * @param {string} key
+ */
+export const isVasquezLine = (key) =>
+  /^(?:dialogue|npc)\.vasquez_epsilon\./.test(key);
+
+/**
  * Message keys of what the player says: dialogue and narrative choices, danger
  * replies, and the answer to Tanaka before the Pavonis run
  * @param {Record<string, string>} catalog

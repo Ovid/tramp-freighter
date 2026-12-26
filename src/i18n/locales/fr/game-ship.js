@@ -69,7 +69,6 @@ const FR = {
     'Quantité insuffisante dans la soute cachée',
   'game.ship.cargo.noRegularSpace': 'Pas assez de place dans la soute normale',
   'game.ship.cargo.abandonMission': 'Abandonnez plutôt la mission',
-  'game.ship.cargo.notEnoughGood': 'Quantité insuffisante : {good}.',
   'game.nav.alreadyJumping': 'Saut déjà en cours',
   'game.unexpectedError':
     'Une erreur est survenue. Si le jeu se comporte bizarrement, rechargez la page.',

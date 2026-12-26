@@ -20,7 +20,7 @@ const ES = {
   'station.jobFailed.title': 'Trabajo fallido',
   'station.jobFailed.cargoLost': '{title} — se perdió su carga.',
   'station.jobFailed.kidnapped':
-    '{title} — los piratas se llevaron a tu pasajero.',
+    '{title} — los piratas se llevaron a quien viajaba contigo.',
   'station.jobFailed.late':
     '{title} — la entrega en el sistema {destination} no se completó a tiempo.',
   'station.jobFailed.fee':

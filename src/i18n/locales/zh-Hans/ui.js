@@ -59,6 +59,7 @@ const ZH_HANS = {
   'nav.connection.details': '{distance, number, ::.0}光年，{fuel}燃料，{days}',
   'common.percent': '{value, number}%',
   'common.credits': '₡{amount, number}',
+  'common.creditRange': '₡{min, number}～₡{max, number}',
   'common.days': '{count, plural, other {#天}}',
   'cargo.salvaged': '打捞所得',
   'cargo.unknownOrigin': '未知',

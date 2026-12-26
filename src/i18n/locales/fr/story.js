@@ -22,10 +22,10 @@ const FR = {
     'Gagner {target, number} crédits grâce au commerce',
   'achievement.trading_3.name': 'Fortune marchande',
   'achievement.trading_3.description':
-    'Gagner {target, number} crédits grâce au commerce',
+    'Gagner {target, plural, one {# crédit} many {# de crédits} other {# crédits}} grâce au commerce',
   'achievement.trading_4.name': 'Empire commercial',
   'achievement.trading_4.description':
-    'Gagner {target, number} crédits grâce au commerce',
+    'Gagner {target, plural, one {# crédit} many {# de crédits} other {# crédits}} grâce au commerce',
   'achievement.social_1.name': 'Première amitié',
   'achievement.social_1.description':
     'Obtenir le statut « De confiance » auprès de {target, plural, one {# PNJ} other {# PNJ}}',

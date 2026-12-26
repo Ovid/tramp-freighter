@@ -3,6 +3,8 @@
  * into text when it is drawn.
  */
 
+import { unitList } from '@i18n/index.js';
+
 /** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
 /** @typedef {import('@i18n/index.js').Translator} Translator */
 
@@ -36,7 +38,7 @@ const isKeyed = (value) =>
  * The text of a stored message in the active language. A refusal is drawn
  * from its key, so it follows a language switch; one without a key falls
  * back to its text. A param that is itself a refusal or a keyed message is
- * translated too.
+ * translated too, and an array of them becomes a list, joined as unitList does.
  *
  * @param {Translator} t - From useT(), so the caller re-renders on a switch
  * @param {StoredMessage} message
@@ -46,17 +48,23 @@ export function messageText(t, message) {
   if (message === null || message === undefined) return message;
   if (typeof message === 'string') return message;
   if ('key' in message) {
+    /** @param {unknown} value @returns {unknown} */
+    const draw = (value) => {
+      if (Array.isArray(value))
+        return unitList().format(value.map((v) => String(draw(v))));
+      return isRefusal(value) || isKeyed(value)
+        ? messageText(t, /** @type {StoredMessage} */ (value))
+        : value;
+    };
     const params = Object.fromEntries(
       Object.entries(message.params ?? {}).map(([name, value]) => [
         name,
-        isRefusal(value) || isKeyed(value)
-          ? messageText(t, /** @type {StoredMessage} */ (value))
-          : value,
+        draw(value),
       ])
     );
     return t(message.key, params);
   }
   return message.reasonKey
-    ? t(message.reasonKey, message.reasonParams)
+    ? messageText(t, { key: message.reasonKey, params: message.reasonParams })
     : (message.reason ?? null);
 }
