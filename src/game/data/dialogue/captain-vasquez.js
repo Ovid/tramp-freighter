@@ -13,7 +13,7 @@ import {
 } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
-import { t } from '@i18n/index.js';
+import { joinSentences, t } from '@i18n/index.js';
 
 import { safeSystemNames } from './danger-facts.js';
 import {
@@ -69,9 +69,15 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
 
       if (context && rep >= REPUTATION_BOUNDS.WARM_MIN) {
         if (hasGoodKarma(context)) {
-          baseText = `${baseText} ${t('dialogue.vasquez_epsilon.greeting.goodKarma')}`;
+          baseText = joinSentences(
+            baseText,
+            t('dialogue.vasquez_epsilon.greeting.goodKarma')
+          );
         } else if (hasBadKarma(context)) {
-          baseText = `${baseText} ${t('dialogue.vasquez_epsilon.greeting.badKarma')}`;
+          baseText = joinSentences(
+            baseText,
+            t('dialogue.vasquez_epsilon.greeting.badKarma')
+          );
         }
       }
 
@@ -85,7 +91,10 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         isFriendToCivilians(context) &&
         rep >= REPUTATION_BOUNDS.WARM_MIN
       ) {
-        baseText = `${baseText} ${t('dialogue.vasquez_epsilon.greeting.civilianFriend')}`;
+        baseText = joinSentences(
+          baseText,
+          t('dialogue.vasquez_epsilon.greeting.civilianFriend')
+        );
       }
       if (context && context.npcState) {
         const npcState = context.npcState;

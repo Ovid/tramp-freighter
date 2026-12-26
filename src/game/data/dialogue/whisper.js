@@ -11,7 +11,7 @@ import {
 } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { t } from '@i18n/index.js';
+import { joinSentences, t } from '@i18n/index.js';
 
 import { safeSystemNames } from './danger-facts.js';
 import {
@@ -64,17 +64,26 @@ export const WHISPER_DIALOGUE = {
           isWantedByAuthorities(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText += ` ${t('dialogue.whisper_sirius.greeting.wanted')}`;
+          baseText = joinSentences(
+            baseText,
+            t('dialogue.whisper_sirius.greeting.wanted')
+          );
         } else if (
           isKnownToOutlaws(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText += ` ${t('dialogue.whisper_sirius.greeting.outlaws')}`;
+          baseText = joinSentences(
+            baseText,
+            t('dialogue.whisper_sirius.greeting.outlaws')
+          );
         } else if (
           isTrustedByAuthorities(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText += ` ${t('dialogue.whisper_sirius.greeting.clean')}`;
+          baseText = joinSentences(
+            baseText,
+            t('dialogue.whisper_sirius.greeting.clean')
+          );
         }
       }
 

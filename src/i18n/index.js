@@ -89,6 +89,18 @@ export function unitList(lang = locale) {
 }
 
 /**
+ * The sentences run together, with a space between them only if the active
+ * language uses one.
+ * @param {...string} sentences
+ */
+export function joinSentences(...sentences) {
+  // A narrow unit list is joined by a space, or by nothing in Chinese
+  return new Intl.ListFormat(locale, { type: 'unit', style: 'narrow' }).format(
+    sentences
+  );
+}
+
+/**
  * Rejects if the download fails or stalls. One that arrives after that is
  * still kept, so the next pick of the language switches at once.
  * @param {Locale} lang

@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
-import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
+import {
+  getLocale,
+  joinSentences,
+  keyOf,
+  setLocale,
+  subscribe,
+  t,
+} from '@i18n/index.js';
 
 /** The language a freshly loaded game starts in */
 async function startingLocale() {
@@ -87,6 +94,15 @@ describe('t', () => {
     setLocale('fr');
     expect(getLocale()).toBe('fr');
     vi.mocked(localStorage.setItem).mockRestore();
+  });
+});
+
+describe('joining', () => {
+  it('puts a space between sentences only where the language has one', () => {
+    for (const lang of ['en', 'es', 'fr']) {
+      setLocale(lang);
+      expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
+    }
   });
 });
 
