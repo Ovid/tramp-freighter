@@ -133,13 +133,14 @@ describe('Simplified Chinese typography', () => {
     ).toEqual([]);
   });
 
-  // The rules above fill every placeholder alike, so they can't tell that this one
-  // holds a Chinese word
-  it('puts no space before the name of a good', () => {
+  // The rules above fill every placeholder alike, so they can't tell that these
+  // may hold Chinese
+  it('puts no space before the name of a good, or between two placeholders', () => {
     const spaced = Object.keys(ZH_HANS).filter((key) =>
-      /[ \u00a0]\{good\}/u.test(ZH_HANS[key])
+      /[ \u00a0]\{good\}|\}[ \u00a0]\{/u.test(ZH_HANS[key])
     );
-    expect(spaced).toEqual([]);
+    // Two amounts of money
+    expect(spaced).toEqual(['finance.panel.payAllWithFee']);
   });
 
   // Chinese has no italics, so brackets are all that part an action from speech
