@@ -70,7 +70,7 @@ const ZH_HANS = {
   'game.broker.rumor.tanaka':
     '{system}有个工程师——姓田中。研究的驱动技术能把飞船送出已知航线。不过，可不是谁都能跟她说上话。',
   'game.broker.rumor.event':
-    '我听说{system}正在经历{event, select, mining_strike {劳工纠纷} medical_emergency {健康危机} festival {节日庆典} other {异常的市场状况}}。也许值得去看看。',
+    '我听说{system}{event, select, mining_strike {正在闹劳工纠纷} medical_emergency {正面临健康危机} festival {正在举行节日庆典} other {的市场行情有些反常}}。也许值得去看看。',
   'game.broker.rumor.price':
     '有消息说，{system}现在的{good, select, grain {谷物} ore {矿石} tritium {氚} parts {零件} medicine {药品} electronics {电子产品} other {{good}}}价格相当不错。',
   'game.broker.rumor.generic': '市场总在变化。睁大眼睛，留意机会。',
