@@ -22,10 +22,10 @@ const PT_BR = {
     'Ganhe {target, plural, one {# crédito} other {# créditos}} com o comércio',
   'achievement.trading_3.name': 'Império comercial',
   'achievement.trading_3.description':
-    'Ganhe {target, plural, one {# crédito} other {# créditos}} com o comércio',
+    'Ganhe {target, plural, one {# crédito} many {# de créditos} other {# créditos}} com o comércio',
   'achievement.trading_4.name': 'Magnata',
   'achievement.trading_4.description':
-    'Ganhe {target, plural, one {# crédito} other {# créditos}} com o comércio',
+    'Ganhe {target, plural, one {# crédito} many {# de créditos} other {# créditos}} com o comércio',
   'achievement.social_1.name': 'Primeira amizade',
   'achievement.social_1.description':
     'Chegue ao nível “De confiança” com {target, plural, one {# NPC} other {# NPCs}}',

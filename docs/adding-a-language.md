@@ -423,8 +423,10 @@ Five of these read `LOCALES`, so they check a new language with no change:
 `tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages
-whose `many` is only for numbers like 1,000,000, which no message shows (Spanish,
-French, and Portuguese, with Italian ready). `SAME_FOR_ONE` holds the messages
+whose `many` is only for whole millions (Spanish, French, and Portuguese, with
+Italian ready). Only `achievement.trading_3.description` and
+`achievement.trading_4.description` show one, as in "1 000 000 de crédits", and
+another test there checks that they have the form. `SAME_FOR_ONE` holds the messages
 that leave out `one` because their wording doesn't change. A test that lists
 languages by hand misses the next one:
 loop over `Object.keys(LOCALES)`.

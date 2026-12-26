@@ -887,11 +887,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## The Spanish million-credit achievements may lack "de"
-
-`achievement.trading_3.description` and `.trading_4.description` in `src/i18n/locales/es/story.js` read "Gana 1.000.000 créditos comerciando". Spanish has a plural form for whole millions, "1.000.000 de créditos", and these two messages don't use it.
-
-Possible fix: `'Gana {target, plural, one {# crédito} many {# de créditos} other {# créditos}} comerciando'` in both. Ask a Spanish speaker first: sources disagree on "de" when the number is all digits.
-
-Found during the review of `ovid/portuguese` on 2026-12-26 (`c8d7729c` in `paad/code-reviews/backlog.md`).
