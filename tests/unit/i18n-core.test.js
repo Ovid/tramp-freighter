@@ -101,6 +101,19 @@ describe('t', () => {
     }
   );
 
+  // European readers get Brazilian until the game has both
+  it.each(['pt', 'pt-BR', 'pt-PT'])(
+    'starts in Brazilian Portuguese for a browser in %s',
+    async (tag) => {
+      localStorage.removeItem('trampFreighterLocale');
+      const languages = vi
+        .spyOn(navigator, 'languages', 'get')
+        .mockReturnValue([tag, 'en']);
+      expect(await startingLocale()).toBe('pt-BR');
+      languages.mockRestore();
+    }
+  );
+
   it('switches even when the browser refuses to store the choice', () => {
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
@@ -119,7 +132,7 @@ describe('joining', () => {
   });
 
   it('puts a space between sentences only where the language has one', () => {
-    for (const lang of ['en', 'es', 'fr']) {
+    for (const lang of ['en', 'es', 'fr', 'pt-BR']) {
       setLocale(lang);
       expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
     }

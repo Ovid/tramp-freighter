@@ -73,6 +73,7 @@ describe('System panel region line', () => {
     en: 'Regional discount: Grain. Regional premium: Electronics.',
     es: 'Descuento regional: Grano. Recargo regional: Electrónica.',
     fr: 'Remise régionale : Céréales. Majoration régionale : Électronique.',
+    'pt-BR': 'Desconto regional: Grãos. Acréscimo regional: Eletrônicos.',
     'zh-Hans': '本地折价：谷物。本地溢价：电子产品。',
   };
   it.each(Object.keys(LOCALES))(

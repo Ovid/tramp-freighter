@@ -27,6 +27,7 @@ describe("Tanaka's low-trust line", () => {
     en: ['units', 'days'],
     es: ['unidades', 'días'],
     fr: ['unités', 'jours'],
+    'pt-BR': ['unidades', 'dias'],
     'zh-Hans': ['单位', '天'],
   };
 

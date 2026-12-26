@@ -28,8 +28,8 @@ describe('a generated passenger name', () => {
     );
   });
 
-  it('reads the same in English, Spanish, and French', () => {
-    for (const lang of ['en', 'es', 'fr']) {
+  it('reads the same in English, Spanish, French, and Portuguese', () => {
+    for (const lang of ['en', 'es', 'fr', 'pt-BR']) {
       setLocale(lang);
       expect(nameOf('ava', 'amir'), lang).toBe('Ava Amir');
       expect(nameOf('jun', 'tanaka'), lang).toBe('Jun Tanaka');

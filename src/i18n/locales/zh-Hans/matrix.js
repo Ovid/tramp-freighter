@@ -72,7 +72,7 @@ const ZH_HANS = {
   'matrix.region.trade.about':
     '买入、卖出、货物，还有你努力偿还的那笔债。你的飞船也在这里：燃料、维修和升级。',
   'matrix.region.language.about':
-    '游戏就是靠这部分说英语、法语、西班牙语和中文的。所有声音也由它产生。',
+    '游戏就是靠这部分说英语、法语、西班牙语、葡萄牙语和中文的。所有声音也由它产生。',
   'matrix.region.state.about':
     '游戏记得的关于你的一切，以及负责保存、读取和在出错时修复它们的代码。',
   'matrix.region.rules.about':

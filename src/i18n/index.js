@@ -20,6 +20,7 @@ export const LOCALES = {
   en: 'English',
   es: 'Español',
   fr: 'Français',
+  'pt-BR': 'Português (Brasil)',
   'zh-Hans': '简体中文',
 };
 
@@ -42,7 +43,7 @@ function isLocale(value) {
  * The first of the browser's languages the game has, so most players never
  * need the picker; a region (fr-CA) counts as its language. So does a script:
  * a browser in Traditional Chinese (zh-TW) starts in Simplified, the only
- * Chinese the game has.
+ * Chinese the game has, and one in European Portuguese in Brazilian.
  * @returns {Locale}
  */
 function browserLocale() {

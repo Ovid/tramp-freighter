@@ -33,6 +33,7 @@ describe('RegionLegend', () => {
   it.each([
     ['es', 'Confín Exterior (o sin región)'],
     ['fr', 'Confins (ou sans région)'],
+    ['pt-BR', 'Confins Exteriores (ou sem região)'],
     ['zh-Hans', '外缘星域（或不属于任何星域）'],
   ])('says in %s that an untinted star may have no region', (lang, entry) => {
     setLocale(lang);
