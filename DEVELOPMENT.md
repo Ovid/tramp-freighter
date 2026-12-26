@@ -389,10 +389,10 @@ Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-
 
 ### Double-clicks and held Enter
 
-The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. A press just after a miss, on the map or bare background, counts as a first click, so no guard refuses it. After a quick move from one button to its neighbor, a guard on the neighbor refuses the first press, which may be the end of a sloppy double-tap, and takes the next as a first click. Three cases still need a guard from the same file:
+The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. A press just after a miss, on the map or bare background, counts as a first click if the quick clicks so far have pressed no button. After a quick move from one button to its neighbor, a guard on the neighbor refuses the first press, which may be the end of a sloppy double-tap, and takes the next as a first click. Neither holds for a button that those clicks brought up, or whose `data-click-item` they changed: a guard refuses it until a pause. Three cases still need a guard from the same file:
 
 - a button that must not act twice, such as Borrow: `firstClickOnly`
-- a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks
+- a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks. Put `data-click-item` on each row, or on the whole list when its contents change together, naming what the buttons act on. React keeps the same button when that changes, so the filter can't see it otherwise
 - a dialog's confirm button, because a second tap can land just beside the button that opened it: `firstClickOnly`
 
 The same file drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
