@@ -100,6 +100,24 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     });
   });
 
+  it('rounds a fraction of a credit up in both prices, never to nearest', () => {
+    // 0.3% missing * 50 = 15; 15 * 0.88 = 13.2
+    state.discount = 0.12;
+    Object.assign(state, { hull: 99.7, engine: 100, lifeSupport: 100 });
+    expect(manager.getRepairAllCost()).toBe(14);
+    expect(manager.getRepairCost('hull', 0.3, 99.7)).toBe(14);
+  });
+
+  it('charges exactly what Repair All quoted', () => {
+    Object.assign(state, { hull: 81.3, engine: 64.9, lifeSupport: 97.3 });
+    state.credits = 10000;
+    const quote = manager.getRepairAllCost();
+
+    expect(manager.repairAll().success).toBe(true);
+
+    expect(state.credits).toBe(10000 - quote);
+  });
+
   it('treats a standard repair as unaffordable when no offered repair amount fits the budget', () => {
     // One point is affordable, but not the smallest repair the panel sells
     state.hull = 20;

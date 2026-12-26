@@ -94,6 +94,46 @@ describe('an action that throws partway leaves the game as it was', () => {
     expect(game.getCurrentNarrative()).toBeNull();
   });
 
+  it('a story choice in a chained step, which closes the whole story', () => {
+    const next = story('second_step', {
+      content: { text: ['Then'], choices: [wait] },
+    });
+    const goOn = { text: 'Go on', flags: ['went_on'], nextEvent: next };
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [goOn] } })
+    );
+    const { nextEvent } = game.resolveNarrativeChoice(step, goOn);
+    breakDailyJobs();
+
+    expect(() => game.resolveNarrativeChoice(nextEvent, wait)).toThrow(
+      'daily job failed'
+    );
+
+    expect(game.getCurrentNarrative()).toBeNull();
+    const { pending, fired, flags } = game.state.world.narrativeEvents;
+    expect(pending).toEqual([]);
+    // The step before it had already been taken
+    expect(fired).toContain('test_narrative');
+    expect(flags.went_on).toBe(true);
+  });
+
+  it('a choice from a story no longer showing, which leaves the one that is', () => {
+    const offstage = story('offstage', {
+      content: { text: ['Gone'], choices: [wait] },
+    });
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
+    );
+
+    expect(() => game.resolveNarrativeChoice(offstage, wait)).toThrow(
+      'which is not showing'
+    );
+
+    expect(game.getCurrentNarrative()).toBe(step);
+  });
+
   it('a story choice, whose queue moves on past a story that cannot be built', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const step = showNarrative(

@@ -625,3 +625,7 @@ Guidance for this config:
 - When a flaw says that nothing checks something, write the check before the fix. For F-14 it found a second file the report did not name.
 
 Also in this batch: 0a685be2 makes the load check cover the entries of saved events and market conditions.
+
+## 2026-12-26 — `2026-12-26-tramp-freighter-architecture-report.md`, branch `ovid/architecture-2026-12-26`, commit e77e4498
+
+Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net came first: `tests/unit/loaded-save-plays-on.test.js`, and cases added to `repair-all.test.js` and `failed-action-undone.test.js`.
