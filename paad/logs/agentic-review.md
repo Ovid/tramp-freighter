@@ -1250,3 +1250,34 @@ Changed or merged:
 - **S2** merges Spec Compliance A 1 and B 1, at the higher confidence.
 - **S1 widened:** to the spaced-hyphen rule at `:65`, and to ₡ before a number.
 - **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made S2 and S4 wrong and S3 worse.
+
+## ovid/portuguese @ 71bb204a — 2026-12-26
+
+Report: `paad/code-reviews/ovid-portuguese-2026-12-26-17-08-52-71bb204a.md`
+
+Rejected:
+
+- **Error Handling B 2**, `src/i18n/locales/pt-BR/hud.js:22-23` (`hud.activeMissions.abandon.fee`). Claim: the abandon dialog shows "? você pagará…" in lower case. It doesn't: `ActiveMissions.jsx:141` passes the terms through `capitalizeFirst`, in every language and whichever term comes first.
+- **Language (pt-BR) 4**, `src/i18n/locales/pt-BR/narrative.js:165` (`narrative.passenger_wealthy_tip.1`). Claim: "Ele oferece" gives a random passenger a gender. "Ele" agrees with "Seu passageiro rico" in the line before, which the proposal leaves.
+- **Language (pt-BR) 9**, `src/i18n/locales/pt-BR/narrative.js:125` (`narrative.cole_first_payment_hint.1`). Claim: "saem mesmo desta vida" suggests dying. "Sair desta vida" is the usual phrase for leaving a way of life; the one for dying is "partir desta vida".
+- **Language (pt-BR) 11**, `src/i18n/locales/pt-BR/upgrades.js:35` (`quirk.leaky_seals.flavor`). Claim: "ouvir o assobio lá do porão" means hearing the hold from elsewhere. It also reads as hearing it from the hold, which is the English sense.
+- **Language (pt-BR) 12**, `src/i18n/locales/pt-BR/game-encounters.js:63` (`game.config.okonkwo.gave.0`). Claim: "açambarcar" is a word from Portugal. It is standard in Brazil too, if formal, means exactly "to hoard goods", and suits Okonkwo.
+- **Language (pt-BR) 13**, `src/i18n/locales/pt-BR/dialogue-traders.js:65` (`dialogue.rodriguez_procyon.maintenance_matters`). Claim: "mantém a gente vivo" may give the player a gender. "A gente" includes the speaker, and Rodriguez is he/him, so the masculine is his.
+
+Rejected in part:
+
+- **Contract & Integration B 1, the French half**, `src/i18n/locales/fr/story.js:25,28`. Claim: "1 000 000 crédits" needs "de". The OQLF says exact amounts are written in digits and drop it.
+- **Error Handling B 1, part of its regex**, the Portuguese player-gender test. Allowing "se for" flags "Se for descoberto", and allowing "ainda" before the verb flags "Você ainda está nas…". S2 avoids both.
+- **Spec Compliance A 3, the alternative fix.** Claim: add the tests to the guide's "Change these" table. Looping over the catalogs makes that unnecessary.
+- **Spec Compliance B 2, the related note**, `endgame.credits.solToPavonis`. "Do Sol a Delta Pavonis — 19,89 AL" is a distance, where the guide allows "do Sol".
+
+Changed or merged:
+
+- **I1 moved in scope:** the line is untouched, but the Portuguese text this branch adds causes the overflow.
+- **I2** merges Logic & Correctness A 1, Error Handling A 1, Contract & Integration A 1, and Spec Compliance A 2.
+- **S1** merges Logic & Correctness A 2, Error Handling A 3, Contract & Integration A 2, Spec Compliance A 1, and Spec Compliance B 1. It adds the English credits, which none of them named.
+- **S2** merges Logic & Correctness B 1 and 2, and Error Handling B 1.
+- **S3** merges Error Handling B 3 and Spec Compliance B 3.
+- **S4** went from 85 to 70, because sources disagree on "de" after a number in digits. Its Spanish half is OOSS1.
+- **S5** merges Spec Compliance B 2 and Language (pt-BR) 7.
+- **S6** is narrowed to the ship-name test, because S1's test covers the other.
