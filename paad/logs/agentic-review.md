@@ -1184,3 +1184,29 @@ Changed or merged:
 
 - **S1** merges Logic A 1, Contract A 2, and Spec Compliance A 3. **S5** merges Logic B 1 and Error Handling B 2. **S6** merges Logic B 2 and Spec Compliance B 2. **S7** merges Error Handling B 1 and Contract B 1. Each takes its reviewers' highest confidence.
 - **Moved in scope:** S2, S3, and S4. The lines are untouched, but the branch made them wrong or incomplete.
+
+## ovid/simplified-chinese @ 9bf4f283 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-11-39-52-9bf4f283.md`
+
+Rejected: nothing in full.
+
+Rejected in part:
+
+- **Spec Compliance A 1 and B 1, proposed CSS fixes**, `css/base.css:40`. Claim: give Chinese `em` a colour, such as `--color-muted`, or another style that isn't a slant. Colour alone is a weak cue for narration, needs a contrast check, and leaves the 17 stray spaces. Brackets fix both (I1).
+- **Spec Compliance A 1, the count**. Claim: about half of the 38 messages with asterisks are affected. Exactly 17 have an action in the middle of speech. The other 21 are loan reminders wholly inside asterisks, which still read correctly.
+- **Spec Compliance A 2, the contradiction**, `docs/adding-a-language.md`, sections 2 and 5. Claim: the guide gives two opposite rules about spaces. Section 2 covers spaces between Chinese and digits or Latin letters, and section 5 exempts JSX spaces on purpose. Only its reason is wrong, and only after ： (S4).
+- **Spec Compliance A 2**, `src/features/tutorial/Tutorial.jsx:237`. Claim: `第一趟 1/7` breaks the rule. The label has no ：, and the counter is a separate, smaller element with its own left margin, so the gap reads well.
+- **Spec Compliance A 2, proposed fix**. Claim: move each separator into its message through `withElements`, or widen the exception in section 2. A trailing space in the en, es, and fr labels does the first with less code, and the second would approve the flaw.
+- **Error Handling B 1, proposed regexes**, `i18n-simplified-chinese-typography.test.js:41` and `:46`. Correct, but they miss a full stop after a digit and a space beside 《》. S2 has wider ones.
+- **Error Handling B 2, proposed fix**, the same file, `:126`. Claim: replace the `{good}` test with a second check and an allow-list. One combined pattern does both (S3).
+
+Traced, no finding:
+
+- **Other JSX `{' '}`**, in `MissionBoardPanel.jsx:236`, `UpgradesPanel.jsx:123`, `MatrixPanel.jsx:89` and `:114`, and `TitleScreen.jsx:130`. None follows a ：.
+
+Changed or merged:
+
+- **I1** merges Spec Compliance A 1 and B 1, at the higher confidence and severity.
+- **S1** (Spec Compliance B 2) went from 76 to 85, and **S2** (Error Handling B 1) from 72 to 80, after the verifier ran the exact fixes.
+- **S4** (Spec Compliance A 2) was narrowed to labels that end in ：, and widened by three places the finding missed: `RepairPanel.jsx:549`, `ErrorBoundary.jsx:38`, and `BootFailure.jsx:21`.
