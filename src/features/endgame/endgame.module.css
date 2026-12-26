@@ -1,6 +1,9 @@
 /** @fileoverview The look the endgame screens share */
 
+/* Auto margins centre the panel only while it fits; align-items: center
+   would push an over-tall panel's top out of scroll reach */
 .endgame-panel {
+  margin-block: auto;
   max-width: var(--panel-width-small);
   text-align: center;
   padding: 40px;
