@@ -38,12 +38,13 @@ const RULES = [
     '‘ ’ outside “ ” (‘ ’ is only for a quote inside a quote)',
   ],
   [
-    (t) => /\p{Script=Han}[,;:!?()]|[,;:!?()]\p{Script=Han}/u.test(t),
+    (t) =>
+      /[\p{Script=Han}%”’）…—][,;:!?()]|[,;:!?()][\p{Script=Han}“‘（]/u.test(t),
     'half-width punctuation (use ，；：！？（）)',
     true,
   ],
   [
-    (t) => /\p{Script=Han}\.(?![\d.])/u.test(t),
+    (t) => /[\p{Script=Han}%”’）…—]\.(?![\d.])/u.test(t),
     'a Latin full stop (use 。)',
     true,
   ],
@@ -58,7 +59,9 @@ const RULES = [
   ],
   [
     (t) =>
-      /[ \u00a0][，。；：！？、）”…]|[，。；：！？、（“…][ \u00a0]/u.test(t),
+      /[ \u00a0][，。；：！？、（）”’…—]|[，。；：！？、（）“‘…—][ \u00a0]|\p{Script=Han}[ \u00a0][“‘]|[”’][ \u00a0]\p{Script=Han}/u.test(
+        t
+      ),
     'a space beside full-width punctuation',
   ],
   [
@@ -103,6 +106,13 @@ describe('Simplified Chinese typography', () => {
       '船体 {n}',
       '50% 船体',
       '{a, select, x {好?} other {好？}}',
+      '船体 （好）',
+      '（好） 船体',
+      '他说 “好”',
+      '船 —— 货',
+      '船体-{n}%, 引擎',
+      '“好”, 走',
+      '“好”.',
     ]) {
       expect(typographyProblems(bad), bad).toHaveLength(1);
     }
