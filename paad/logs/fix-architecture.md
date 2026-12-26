@@ -461,9 +461,9 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 ### F-1 — Raw state setters stay public with no dev-build gate, next to siblings that have one
 
 - **Options:** gate all eleven and rewire (chosen); delete the facade copies (passed over: tests and the dev panel use them).
-- **Claims that failed:** none. The count of eleven held; line numbers had drifted by about 20.
+- **Claims that failed:** the count of eleven. All eleven were there, but two later code reviews found eight more setters with no gate. Line numbers had drifted by about 20.
 - **Surprises during the fix:** `dialogue-api-narrow.test.js` required every dialogue API entry to call the coordinator's method of that name, which the gate makes impossible for `setDialogueState` and `updateQuestData`. The test now names their managers as the owners; the assertion is unchanged. This edits a safety-net test, and was the agent's call.
-- **Outcome:** fixed, 4ba68fe3.
+- **Outcome:** fixed, 4ba68fe3, and 7b4fd722 and b07a9dbf for the eight found later.
 
 ### F-11 — Two capabilities called `updateTime` behave differently
 
@@ -617,7 +617,7 @@ Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is e
 - **Options:** snapshot and restore (chosen in the end, for jumps, patches, encounter choices, and story choices); leave it (chosen at first); hold the save when an action throws (this only delays the write until the next save).
 - **Claims that failed:** none.
 - **Surprises during the fix:** the first commit also reopened an encounter that throws; two existing tests caught it, and the second commit fixed it.
-- **Outcome:** fixed, 952e31c8 and 93b4bc78. It was first skipped on the claim that events already sent could not be taken back. That was wrong: `restoreState` already re-sends every state event after a failed load, and the new guard does the same.
+- **Outcome:** fixed, 952e31c8 and 93b4bc78, and 78bb7adf, which closes a story whose choice throws. It was first skipped on the claim that events already sent could not be taken back. That was wrong: `restoreState` already re-sends every state event after a failed load, and the new guard does the same.
 
 Guidance for this config:
 
