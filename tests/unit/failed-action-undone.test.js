@@ -165,6 +165,52 @@ describe('an action that throws partway leaves the game as it was', () => {
     });
   });
 
+  it('a story whose second step threw is not offered again', () => {
+    const first = 'opens_broken';
+    game.registerEvents([
+      story(first, {
+        priority: 9999,
+        content: { text: ['Test'], choices: [{ text: 'Go', next: 'broken' }] },
+      }),
+      story('broken', {
+        type: 'chain',
+        content: { text: ['Then'], choices: [wait] },
+      }),
+    ]);
+    game.dock();
+    const step = game.getCurrentNarrative();
+    expect(step.id).toBe(first);
+    const { nextEvent } = game.resolveNarrativeChoice(
+      step,
+      step.content.choices[0]
+    );
+    breakDailyJobs();
+    expect(() => game.resolveNarrativeChoice(nextEvent, wait)).toThrow(
+      'daily job failed'
+    );
+
+    game.undock();
+    game.dock();
+
+    expect(game.getCurrentNarrative()?.id).not.toBe(first);
+  });
+
+  it('the debt-free story is not shown again at a second payoff', () => {
+    game.emit(EVENT_NAMES.DEBT_CLEARED);
+    const step = game.getCurrentNarrative();
+    expect(step.id).toBe('cond_debt_free');
+    vi.spyOn(game.outcomeManager, 'apply').mockImplementation(() => {
+      throw new Error('outcome failed');
+    });
+    expect(() =>
+      game.resolveNarrativeChoice(step, step.content.choices[0])
+    ).toThrow('outcome failed');
+
+    game.emit(EVENT_NAMES.DEBT_CLEARED);
+
+    expect(game.getCurrentNarrative()).toBeNull();
+  });
+
   it('a choice from a story no longer showing, which leaves the one that is', () => {
     const offstage = story('offstage', {
       content: { text: ['Gone'], choices: [wait] },
@@ -188,6 +234,7 @@ describe('an action that throws partway leaves the game as it was', () => {
       story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
     );
     const broken = story('broken', {
+      content: { text: [], choices: [] },
       generateContent: () => {
         throw new Error('no content');
       },

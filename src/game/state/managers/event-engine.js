@@ -69,7 +69,7 @@ export class EventEngineManager extends BaseManager {
      */
     this.shown = null;
     /**
-     * Stories whose choice threw. Not saved, so a story is offered again once
+     * Stories whose choice threw, and those that lead to one. Not saved, so a story is offered again once
      * the game is reloaded, perhaps with its fault fixed.
      * @type {Set<string>}
      */
@@ -276,11 +276,13 @@ export class EventEngineManager extends BaseManager {
 
   /**
    * Queues a narrative event to show once those before it are done. One
-   * already waiting is not queued twice.
+   * already waiting is not queued twice, and one that failed is not queued:
+   * the debt-free story comes here without going through checkEvents.
    *
    * @param {NarrativeEventDefinition} event
    */
   queueNarrative(event) {
+    if (this.failed.has(event.id)) return;
     const { pending } = this.capabilities.getOwnState();
     if (pending.includes(event.id)) return;
     // Built here rather than when shown, so it shows the game as it was when it
@@ -337,13 +339,26 @@ export class EventEngineManager extends BaseManager {
   }
 
   /**
-   * As finishHead, for a head whose choice threw: checkEvents passes it over
+   * As finishHead, for a head whose choice threw: it is not offered again
    * until events are next cleared, or it would come back at every check and
-   * hold back the stories behind it.
+   * hold back the stories behind it. Nor is any story whose authored
+   * choices lead to it, or the player could pay to reach it again.
    */
   dropFailedHead() {
     const [id] = this.capabilities.getOwnState().pending;
     if (id !== undefined) this.failed.add(id);
+    // A Set's loop also visits what is added during it, so this follows a chain
+    // back to its first story
+    for (const failedId of this.failed) {
+      for (const event of this.events) {
+        if (
+          event.category === 'narrative' &&
+          event.content.choices?.some((choice) => choice.next === failedId)
+        ) {
+          this.failed.add(event.id);
+        }
+      }
+    }
     this.finishHead();
   }
 
