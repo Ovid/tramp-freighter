@@ -36,7 +36,8 @@ export default {
   'endgame.credits.wormholeCartography': 'Wormhole Cartography',
   'endgame.credits.fictional': 'Purely Fictional',
   'endgame.credits.starsFeatured': 'Stars Featured',
-  'endgame.credits.starsCount': 'All 132 known within 20\u00a0ly, plus 3 beyond',
+  'endgame.credits.starsCount':
+    'All 132 known within 20\u00a0ly, plus 3 beyond',
   'endgame.credits.nearestStar': 'Nearest Star to Sol',
   'endgame.credits.proxima': 'Proxima Centauri — 4.25\u00a0ly',
   'endgame.credits.longestRoute': 'Longest Route',
