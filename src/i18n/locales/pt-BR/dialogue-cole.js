@@ -280,7 +280,7 @@ const PT_BR = {
   'dialogue.vasquez_epsilon.range_extender_hint.keepInMind':
     'Vou me lembrar disso.',
   'dialogue.vasquez_epsilon.retirement_story':
-    'A idade, principalmente. Os reflexos ficam lentos, e o espaço não perdoa erro. Além disso, eu já tinha guardado o bastante pra viver com conforto. Mas o motivo de verdade? Eu queria ajudar a próxima geração de comerciantes. Passar adiante o que aprendi, talvez poupar alguns dos erros que cometi.',
+    'A idade, principalmente. Os reflexos ficam lentos, e o espaço não perdoa erro. Além disso, eu já tinha guardado o bastante pra viver com conforto. Mas o motivo de verdade? Eu queria ajudar a próxima geração de comerciantes. Passar adiante o que aprendi, talvez poupar alguém dos erros que cometi.',
   'dialogue.vasquez_epsilon.retirement_story.mistakes':
     'Que erros eu devo evitar?',
   'dialogue.vasquez_epsilon.retirement_story.generous':

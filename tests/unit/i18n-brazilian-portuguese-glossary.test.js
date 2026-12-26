@@ -62,6 +62,10 @@ const REJECTED = [
     /seu passageiro(?!\p{L})|passageiro levado|ele oferece uma gorjeta/iu,
     'sua passageira rica, quem viaja com você: the passenger can be a woman',
   ],
+  // With no noun it is the occult, or the unknown
+  [/(?<!\p{L})o oculto(?!\p{L})/iu, 'a carga oculta (hidden cargo)'],
+  // Poupar erros is to spare the mistakes, not the people who would make them
+  [/(?<!\p{L})poupar algu(?:ns|mas) d/iu, 'poupar alguém de (save from)'],
   [/minha criança/iu, 'alma querida, viajante: Okonkwo speaks to an adult'],
   // European Portuguese
   [

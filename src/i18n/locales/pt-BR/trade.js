@@ -24,7 +24,7 @@ const PT_BR = {
   'trade.panel.sellAll': 'Vender tudo ({count})',
   'trade.panel.fence': 'Passar {count}',
   'trade.panel.fenceAll': 'Passar tudo ({count})',
-  'trade.panel.moveToHidden': 'Mover para o oculto',
+  'trade.panel.moveToHidden': 'Mover para a carga oculta',
   'trade.panel.moveToRegular': 'Mover para o porão',
   'trade.panel.hiddenCargo': 'Carga oculta',
   'trade.panel.show': 'Mostrar',
