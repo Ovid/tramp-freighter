@@ -65,7 +65,7 @@ const ES = {
   'nav.lightYears': 'años luz',
   'nav.lightYearsAbbr': 'al',
   'nav.connection.summary':
-    '{distance, number, ::.0} al • {fuel} de combustible • {days}',
+    '{distance, number, ::.0}\u00a0al • {fuel} de combustible • {days}',
   'nav.connection.details':
     '{distance, number, ::.0} años luz, {fuel} de combustible, {days}',
   'common.percent': '{value, number} %',

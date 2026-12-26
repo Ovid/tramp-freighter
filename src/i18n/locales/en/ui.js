@@ -65,7 +65,7 @@ export default {
   'nav.lightYears': 'light-years',
   'nav.lightYearsAbbr': 'LY',
   'nav.connection.summary':
-    '{distance, number, ::.0} LY • {fuel} fuel • {days}',
+    '{distance, number, ::.0}\u00a0LY • {fuel} fuel • {days}',
   'nav.connection.details':
     '{distance, number, ::.0} light-years, {fuel} fuel, {days}',
   'common.percent': '{value, number}%',

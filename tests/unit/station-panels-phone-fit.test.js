@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 
 import EN from '@i18n/locales/en/index.js';
-import ES from '@i18n/locales/es/index.js';
-import FR from '@i18n/locales/fr/index.js';
-import PT_BR from '@i18n/locales/pt-BR/index.js';
+
+import { TRANSLATIONS } from '../translations.js';
 
 const rule = (file, selector) =>
   readFileSync(file, 'utf-8').match(
@@ -270,17 +269,18 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'region-legend-swatch')).toMatch(/flex-shrink:\s*0/);
   });
 
-  it.each(Object.entries({ EN, ES, FR, PT_BR }))(
+  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
     '%s: a distance never breaks before its unit',
     (_, catalog) => {
-      for (const key of ['nav.distance', 'nav.distanceLy']) {
-        expect(catalog[key]).toMatch(/::\.0\}[\u00a0\u202f]\S/u);
-      }
+      const breakable = Object.keys(catalog).filter((key) =>
+        /(?:\d|::\.0\}) (?:LY|ly|al|AL|\{unit\})(?!\p{L})/u.test(catalog[key])
+      );
+      expect(breakable).toEqual([]);
     }
   );
 
   // The field holds about 20 characters and cuts the rest off
-  it.each(Object.entries({ EN, ES, FR, PT_BR }))(
+  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
     '%s: the ship name placeholder fits its field',
     (_, catalog) => {
       const text = catalog['title.shipNaming.placeholder'];

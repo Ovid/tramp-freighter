@@ -65,7 +65,7 @@ const PT_BR = {
   'nav.lightYears': 'anos-luz',
   'nav.lightYearsAbbr': 'AL',
   'nav.connection.summary':
-    '{distance, number, ::.0} AL • {fuel} de combustível • {days}',
+    '{distance, number, ::.0}\u00a0AL • {fuel} de combustível • {days}',
   'nav.connection.details':
     '{distance, number, ::.0} anos-luz, {fuel} de combustível, {days}',
   'common.percent': '{value, number}%',
