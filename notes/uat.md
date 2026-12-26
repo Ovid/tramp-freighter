@@ -137,3 +137,7 @@
 - **Testing an input method without one:** dispatch a `keydown` with `isComposing: true` (Chrome, Firefox) and another with `keyCode: 229` (Safari) on the focused input. Enter, Escape, and the arrows must all do nothing.
 - **Gaps after labels in flex rows:** a text scan for a space after `：` misses a gap made by CSS. Measure from the label's text range to the value's with `getClientRects()`.
 - **"情报商" is two buttons at Sirius:** Whisper's role has the same name as the info broker, so match the station menu by its exact text there.
+- **Many screens in one screenshot:** save `documentElement.outerHTML` of the phone frame (minus scripts and canvases) after each step, then show five copies side by side as `srcdoc` iframes 375px wide. Scan the live frame, not the copies.
+- **Check a layout fix's height, not only its width:** stacking the Pavonis Run buttons fixed the width but pushed the title and the last button off a screen that didn't scroll. Also check the other languages before calling a CSS fix done; French amounts never wrap.
+- **Capitals change Greek letters:** `text-transform: uppercase` turns the `δ` in a Chinese star name into `Δ`. Look for elements whose computed `textTransform` is `uppercase` and whose text has a Greek letter.
+- **Reaching the Pavonis Run in two clicks:** plant `quests.tanaka` at stage 5 with 5 claimed and `messageDelivered: 1`, plus the debt, credits, and rep the ending needs, then dock at Barnard's Star and talk to Tanaka.
