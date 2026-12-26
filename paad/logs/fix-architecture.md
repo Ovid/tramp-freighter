@@ -629,3 +629,10 @@ Also in this batch: 0a685be2 makes the load check cover the entries of saved eve
 ## 2026-12-26 — `2026-12-26-tramp-freighter-architecture-report.md`, branch `ovid/architecture-2026-12-26`, commit e77e4498
 
 Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net came first: `tests/unit/loaded-save-plays-on.test.js`, and cases added to `repair-all.test.js` and `failed-action-undone.test.js`.
+
+### F-1 — A Cole passenger job from an older save crashes the game when the player docks at its destination
+
+- **Options:** fill in the passenger at load (recommended at first), a migration to save version 8.0.0, or let the payment code accept the job. The user ran `/rethink`, which added refusing the save at load (chosen).
+- **Claims that failed:** "saves made between 83881cb5 and b389a1a4 can hold a `cole_passenger` job" is false: `checkCheckpoint` made the favor and its callers dropped it (`debt.js:427`, `game-coordinator.js:305`, and `events.js:136` at b389a1a4^). All three first options rested on it. They were checked for how they behave, and never for whether the flaw could be reached.
+- **Surprises during the fix:** none. The full suite in two shards took as long as in one run, because Vitest already uses the cores.
+- **Outcome:** fixed, by the commit that adds this entry. Impact corrected to Low in the report.

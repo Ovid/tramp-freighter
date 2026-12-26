@@ -122,6 +122,10 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** Reproduced in the game layer with a job in the old template's shape, loaded as save versions 1.0.0, 4.0.0, and 5.0.0, both as an active job and as a pending favor. All six loaded, and after docking, `getCompletableMissions` and `completeMission` both threw. Reload and Continue put the ship back in orbit, but every dock there crashes again until the job's deadline passes. The job can't be abandoned. The error screen itself is concluded from the code, not seen in a browser.
 - **Evidence:** `src/game/state/save-structure.js:665-674` (`hasSoundPassenger`), excerpt: "if (!isPlainObject(job) || !job.passenger) return true;"; `src/game/state/save-migrations.js:342-367` (`dropMissionText`), excerpt: "if (!passenger) return;"; `src/game/state/managers/mission.js:520-526` (`calculatePassengerPayment`), excerpt: "if (base === undefined || !mission.passenger) {"; `src/features/missions/MissionCompleteNotifier.jsx:56`; mounted at `src/App.jsx:613` under the root boundary at `:526`
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** A save whose passenger job has no passenger is now refused at load, for a job taken or a favor still offered, as every other passenger job without one already was. **Correction:** the impact is Low, not Medium, because no player can have such a save. Every build from 83881cb5 to b389a1a4 made the favor in `checkCheckpoint` and threw the result away. The first code to store or accept one is dfba6c5d, after the template was fixed. The old code, run for 20 games of 299 days, made 280 of these jobs and saved none. The reproduction above used saves edited by hand. The error screen was since seen by rendering the app with such a save.
+- **Status date:** 2026-12-26 07:19 UTC
+- **Status commit:** recorded in the next commit
 
 ### [F-2] Reloading during an encounter can put a low-fuel story on top of it
 - **Category:** 27 Temporal coupling

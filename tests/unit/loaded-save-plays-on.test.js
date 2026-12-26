@@ -72,6 +72,35 @@ describe("Cole's passenger job in a loaded save", () => {
   );
 });
 
+describe('a passenger job with no passenger', () => {
+  const NONE = [undefined, null, false, 0, ''];
+  const refused = {
+    success: false,
+    reason: expect.stringMatching(/^Save data failed structure validation: /),
+  };
+
+  // Docking at its destination would throw, and take the whole game down
+  it.each(EVERY_VERSION)('is refused from %s, taken or still offered', (v) => {
+    const source = createRealGame();
+    const mission = coleFavorMission(source, 'cole_passenger');
+    source.missionManager.startOfferedJob(mission);
+    const taken = savedFrom(source, v);
+    source.state.missions.active = [];
+    source.debtManager.getFinance().pendingFavor = { mission, mandatory: true };
+    const offered = savedFrom(source, v);
+
+    for (const passenger of NONE) {
+      const badTaken = structuredClone(taken);
+      badTaken.missions.active[0].passenger = passenger;
+      expect(createRealGame().restoreState(badTaken)).toEqual(refused);
+
+      const badOffered = structuredClone(offered);
+      badOffered.player.finance.pendingFavor.mission.passenger = passenger;
+      expect(createRealGame().restoreState(badOffered)).toEqual(refused);
+    }
+  });
+});
+
 describe('story checks around a load', () => {
   const lowOnFuel = () => {
     const source = createRealGame();

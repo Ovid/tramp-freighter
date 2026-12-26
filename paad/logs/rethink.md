@@ -1544,3 +1544,17 @@ Guidance for future sessions:
 - Double-click every button in the real app at 360x640 as well as at desktop size. Most overlaps appear only on small screens.
 - Check that a scan reached the buttons it counts. The first one here counted buttons hidden behind the open panel as tested.
 - Guards on clicks don't cover a held Enter. Test it separately.
+
+## 2026-12-26: Cole passenger jobs with no passenger in old saves (architecture F-1)
+
+Options: fill in the passenger when a save loads (recommended), a migration to save version 8.0.0, or let the payment code accept a job with no passenger.
+
+Verdict: premise false. All three assumed that saves made between 83881cb5 and b389a1a4 can hold the job. No committed build could write one: `checkCheckpoint` built the favor and every caller threw the result away. The first code to store or accept a favor is dfba6c5d, 16 minutes after b389a1a4 fixed the template. The old code, run for 20 games of 299 days, made 280 of these jobs and saved none. The crash is real, but only for a hand-made save, which is how the report reproduced it. Lucky: the claims about how each option behaves held when run, but most had only been read from the code.
+
+Alternative named: refuse such a job at load, as every other passenger job without a passenger already is.
+
+Guidance for future sessions:
+- When a flaw says old saves hold a bad value, find the code in that period that wrote it to the state. A template or generator with the fault doesn't show that its output was saved.
+- A save made by hand proves that the loader accepts it, not that any player has one. Say which one a reproduction shows.
+- Check that a flaw can be reached before writing options for it. Verifying the options took the flaw itself for granted.
+- `git archive <commit>` into the scratchpad runs an old build without touching the working tree.

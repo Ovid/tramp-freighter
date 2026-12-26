@@ -658,13 +658,15 @@ function missionTextProblem(job) {
 }
 
 /**
- * Returns whether what a trip reads of a job's passenger is there. Every
- * emergency patch, and every jump with low life support, throws otherwise.
+ * Returns whether what the game reads of a job's passenger is there. Otherwise
+ * every emergency patch, every jump with low life support, and docking at the
+ * destination would throw.
  * @param {unknown} job
  */
 function hasSoundPassenger(job) {
-  if (!isPlainObject(job) || !job.passenger) return true;
+  if (!isPlainObject(job)) return true;
   const { passenger } = job;
+  if (!passenger) return job.type !== 'passenger';
   return (
     isPlainObject(passenger) &&
     isNumber(passenger.satisfaction) &&
