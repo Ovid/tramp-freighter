@@ -642,6 +642,12 @@ function isValidMissions(missions) {
         )
       )
     ) &&
+    // Accepting a job puts its cargo in the hold, which throws on a bad stack
+    isOptional(missions.board, (jobs) =>
+      /** @type {Record<string, unknown>[]} */ (jobs).every((job) =>
+        isAbsentOr(job.missionCargo, isStowable)
+      )
+    ) &&
     // The board, HUD, and notices throw on a mission they cannot name, and the
     // board on a passenger line it cannot quote
     ['active', 'board', 'pendingFailureNotices'].every((key) =>
@@ -701,8 +707,9 @@ function hasSoundPassenger(job) {
 }
 
 /**
- * Returns whether the game can take a job on, carry it, and pay it out: its id
- * tags its cargo, and its amounts are added to the hold, credits, and standing.
+ * Returns whether the game can take a job on, carry it, pay it out, and fail
+ * it: its id tags its cargo, and its amounts are added to the day, the hold,
+ * credits, and standing.
  * @param {unknown} job
  */
 function hasUsableTerms(job) {
@@ -713,7 +720,10 @@ function hasUsableTerms(job) {
   return (
     isString(job.id) &&
     isAbsentOr(requirements.cargoSpace, isNumber) &&
+    isAbsentOr(requirements.deadline, isNumber) &&
     isAbsentOr(job.coleRepReward, isNumber) &&
+    isAbsentOr(rewards.karma, isNumber) &&
+    isAbsentOr(job.penalties, hasUsablePenalties) &&
     // A fare is worked out from the credits, so a passenger job must have them
     (job.type === 'passenger'
       ? isNumber(credits)
@@ -724,6 +734,21 @@ function hasUsableTerms(job) {
     )
   );
 }
+
+// Amounts only: failMission skips a name it doesn't know, and real old jobs
+// name the station_master
+/** @param {unknown} penalties */
+const hasUsablePenalties = (penalties) =>
+  isPlainObject(penalties) &&
+  isAbsentOr(
+    penalties.failure,
+    (failure) =>
+      isPlainObject(failure) &&
+      isAbsentOr(failure.karma, isNumber) &&
+      [failure.faction, failure.rep].every((amounts) =>
+        isAbsentOr(amounts, (a) => isAmounts(a, () => true))
+      )
+  );
 
 /**
  * @param {unknown} amounts
@@ -785,8 +810,7 @@ function isValidPreferences(preferences) {
 
 // The dock offer reads these fields, and a throw there costs the player that
 // dock's narrative every time the offer comes up. Its terms and text are
-// checked as an active job's are, since taking the favor makes it one. Its cargo
-// is checked only here.
+// checked as an active job's are, since taking the favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (

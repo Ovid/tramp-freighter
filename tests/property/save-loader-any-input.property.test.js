@@ -5,6 +5,10 @@ import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { checkSave } from '@game/state/save-structure.js';
 import { MIGRATABLE_VERSIONS } from '@game/state/save-migrations.js';
+import {
+  generateCargoRun,
+  generatePassengerMission,
+} from '@game/mission-generator.js';
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
@@ -108,6 +112,10 @@ function playsOn(game) {
     game.getCompletableMissions();
     game.completeMission(job.id);
   }
+  for (const job of [...game.getState().missions.board]) {
+    game.acceptMission(job.id);
+  }
+  // Long enough for every job still active to run out
   for (const days of [1, 6, 30]) {
     game.updateTime(game.getDaysElapsed() + days);
     answerStories();
@@ -123,15 +131,41 @@ function saveInProgress() {
   const offered = coleFavorMission(game, 'cole_courier');
   const taken = ['cole_passenger', 'cole_intimidation'].map((id) => ({
     ...coleFavorMission(game, id),
-    rewards: { credits: 200, faction: { traders: 2 }, rep: { [NPC]: 3 } },
+    rewards: {
+      credits: 200,
+      faction: { traders: 2 },
+      rep: { [NPC]: 3 },
+      karma: 1,
+    },
     acceptedDay: 40,
     deadlineDay: 61,
   }));
+  // The generator gives a job only a faction penalty, but the type allows all
+  const stationJob = (job, id) => ({
+    ...job,
+    id,
+    penalties: {
+      failure: { ...job.penalties.failure, rep: { [NPC]: -2 }, karma: -1 },
+    },
+  });
+  const cargoRun = generateCargoRun(SOL.id, STAR_DATA, WORMHOLE_DATA);
+  const fare = generatePassengerMission(SOL.id, STAR_DATA, WORMHOLE_DATA);
   state.player.daysElapsed = 40;
   state.player.credits = 50000;
   state.player.finance.nextCheckpoint = 45;
   state.player.finance.pendingFavor = { mission: offered, mandatory: false };
-  state.missions.active.push(...taken);
+  // Its cargo isn't aboard, so it can only fail
+  const doomed = stationJob(cargoRun, 'cargo_run_taken');
+  state.missions.active.push(...taken, {
+    ...doomed,
+    acceptedDay: 40,
+    deadlineDay: 61,
+  });
+  state.missions.board = [
+    stationJob(cargoRun, 'cargo_run_listed'),
+    stationJob(fare, 'fare_listed'),
+  ];
+  state.missions.boardLastRefresh = 40;
   state.missions.completionHistory.push({ from: 0, to: 1, day: 38 });
   Object.assign(state.world.narrativeEvents, {
     dockedSystems: [1],

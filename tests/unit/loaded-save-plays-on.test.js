@@ -101,6 +101,18 @@ describe('a passenger job with no passenger', () => {
   });
 });
 
+it('a job from an old save, whose penalty names no known NPC, still loads', () => {
+  const source = createRealGame();
+  source.state.missions.active.push({
+    ...coleFavorMission(source, 'cole_intimidation'),
+    deadlineDay: 61,
+    // As the first job generator wrote it
+    penalties: { failure: { rep: { station_master: -2 } } },
+  });
+
+  load(savedFrom(source));
+});
+
 describe('story checks around a load', () => {
   const lowOnFuel = () => {
     const source = createRealGame();
