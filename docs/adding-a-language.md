@@ -65,7 +65,7 @@ catalog.
 | The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 |
 | The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine | 船长, which has no gender |
 | The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject | Repeats the name or drops the subject |
-| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪 |
+| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 |
 | Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay |
 | Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` | `tests/unit/i18n-simplified-chinese-glossary.test.js` |
 | Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD |
@@ -174,7 +174,9 @@ it starts in it.
 12. **Update the documents**: the feature list in `README.md`, the list of
     locale folders in `CLAUDE.md` and `.github/copilot-instructions.md`
     (`{en,es,fr,zh-Hans}`), and this guide. Move the
-    language out of section 7 and record its decisions in section 2.
+    language out of section 7 and record its decisions in section 2. Add the
+    language to `matrix.region.language.about` in every catalog: that message
+    names the languages the game speaks.
 
 From then on, every new or changed English message needs that language too.
 
@@ -329,6 +331,10 @@ look for:
   value, or before a link, where a space reads well in Chinese too.
 - **Slanted text.** Chinese has no italics, and the browser fakes them by
   slanting the characters. `css/base.css` turns that off with `:lang(zh)`.
+- **Line breaks.** Chinese and Japanese break between any two characters, so a
+  long value can squeeze its label to one character a line. Give the label
+  `word-break: keep-all`, as `src/features/navigation/SystemPanel.module.css`
+  does.
 - **A fixed hyphen** joins the range in `creditDemandRangeText()`
   (`src/features/danger/dangerDisplayUtils.js`). It is in `docs/backlog.md`.
 - **Capitals and letter spacing.** Many headings and buttons use

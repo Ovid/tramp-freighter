@@ -58,7 +58,7 @@ src/
 ├── components/           # Shared UI components and ui-config.js
 ├── context/              # React Context providers
 ├── hooks/                # Custom React hooks
-├── i18n/                 # Player-facing text: t() and the en, es, fr catalogs
+├── i18n/                 # Player-facing text: t() and one catalog folder per language
 ├── sound/                # Synthesized sound
 └── game/                 # Game logic (separate from UI)
     ├── constants/        # Game rules, one module per domain (economy, ship, …)

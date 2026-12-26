@@ -524,7 +524,7 @@ project-root/
 │   │   ├── catalog-loaders.js    # Downloads the translations
 │   │   ├── keyed-text.js         # Text held as a key and parameters, translated when drawn
 │   │   ├── with-elements.jsx     # React elements inside a translated sentence
-│   │   └── locales/              # The catalogs: en/, es/, fr/
+│   │   └── locales/              # One catalog folder per language
 │   │
 │   └── game/                     # Pure game logic — no React
 │       ├── constants/            # Game rules and tuning numbers, one file per domain
