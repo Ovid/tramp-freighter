@@ -51,7 +51,7 @@ describe('Cargo confiscation – mission failure', () => {
       updateCargo: vi.fn((newCargo) => {
         state.ship.cargo = newCargo;
       }),
-      updateTime: vi.fn(),
+      advanceTime: vi.fn(),
       saveGame: vi.fn(),
       markDirty: vi.fn(),
       emit: vi.fn(),

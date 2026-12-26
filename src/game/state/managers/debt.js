@@ -5,8 +5,8 @@
 
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
-import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { generateFavorMission } from '@game/mission-generator.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -778,44 +778,17 @@ export class DebtManager extends BaseManager {
   generateFavorMission() {
     const daysElapsed = this.capabilities.getDaysElapsed();
     const currentSystem = this.capabilities.getCurrentSystem();
-
-    const seed = buildEncounterSeed(
-      daysElapsed,
-      currentSystem,
-      'favor_mission',
-      this.capabilities.getGameSeed()
+    const rng = new SeededRandom(
+      buildEncounterSeed(
+        daysElapsed,
+        currentSystem,
+        'favor_mission',
+        this.capabilities.getGameSeed()
+      )
     );
-    const rng = new SeededRandom(seed);
-
-    const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
-    const { deadline } = template.requirements;
-    const destination = this.pickFavorDestination(deadline, rng);
-
-    return {
-      id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
-      templateId: template.id,
-      type: template.type,
-      source: template.source,
-      giverSystem: currentSystem,
-      requirements: {
-        destination,
-        deadline,
-        cargoSpace: template.requirements.cargoSpace,
-      },
-      destination: { systemId: destination },
-      missionCargo: template.missionCargo || null,
-      // Copied so a write to the saved offer could not reach the shared template
-      ...(template.passenger && {
-        passenger: {
-          ...template.passenger,
-          satisfactionWeights: { ...template.passenger.satisfactionWeights },
-        },
-      }),
-      rewards: { credits: template.reward },
-      reward: template.reward,
-      abandonable: template.abandonable,
-      coleRepReward: template.coleRepReward,
-    };
+    return generateFavorMission(currentSystem, daysElapsed, rng, (deadline) =>
+      this.pickFavorDestination(deadline, rng)
+    );
   }
 
   /**

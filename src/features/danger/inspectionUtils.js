@@ -4,11 +4,14 @@
  * choice could add. The panel works out the other reputation changes itself.
  */
 
-import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
+import { FACTION_CONFIG } from '@game/constants/danger.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { unpaidCredits } from '@game/utils/credits.js';
 import {
   bribeFailureCredits,
+  cooperateFine,
   cooperateRepChange,
+  fleeFailureCredits,
   securityMultiplier,
 } from '@game/utils/inspection-rules.js';
 import { isRestrictedStack } from '@game/utils/restricted-goods.js';
@@ -37,7 +40,7 @@ export function calculateInspectionAnalysis(
   );
   return {
     restrictedItems: [...new Set(restricted.map((item) => item.good))],
-    restrictedUnits: restricted.reduce((sum, item) => sum + item.qty, 0),
+    restrictedUnits: totalUnits(restricted),
     securityLevel: securityMultiplier(dangerZone, currentSystem),
     dangerZone,
   };
@@ -103,13 +106,19 @@ export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
  * @returns {{restricted: number, hidden: number, bribeFailure: number, fleeFailure: number}}
  */
 export function fineDebtPreview(credits, hasRestricted) {
-  const { RESTRICTED_FINE, HIDDEN_FINE } = INSPECTION_CONFIG.COOPERATE;
   const unpaid = (/** @type {number} */ fine) => unpaidCredits(fine, credits);
-  const restrictedFine = hasRestricted ? RESTRICTED_FINE : 0;
+  const restrictedFine = cooperateFine({
+    restrictedFound: hasRestricted,
+    hiddenFound: false,
+  });
+  const bothFines = cooperateFine({
+    restrictedFound: hasRestricted,
+    hiddenFound: true,
+  });
   return {
     restricted: unpaid(restrictedFine),
-    hidden: unpaid(restrictedFine + HIDDEN_FINE) - unpaid(restrictedFine),
+    hidden: unpaid(bothFines) - unpaid(restrictedFine),
     bribeFailure: unpaid(bribeFailureCredits() + restrictedFine),
-    fleeFailure: unpaid(INSPECTION_CONFIG.FLEE.FAILURE_FINE + restrictedFine),
+    fleeFailure: unpaid(fleeFailureCredits() + restrictedFine),
   };
 }

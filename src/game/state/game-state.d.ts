@@ -316,6 +316,12 @@ export type PassengerSatisfactionEvent =
   | 'combat'
   | 'low_life_support';
 
+/** Why passengers' satisfaction changed, for the message the player sees */
+export type PassengerMoodReason =
+  | PassengerSatisfactionEvent
+  | 'happier'
+  | 'less_happy';
+
 export interface MissionState {
   active: Mission[];
   /** Mission ids */
@@ -704,7 +710,7 @@ export type PirateOddsFactor =
 /** A ship system that has a condition and can be repaired */
 export type ShipSystem = keyof ShipCondition;
 
-/** Payload of the DOCKED event */
+/** Payload of the DOCKED and UNDOCKED events */
 export interface DockedEvent {
   systemId: number;
 }
@@ -791,6 +797,9 @@ export interface EncounterOutcome {
 export interface RefusedOutcome {
   refused: true;
   reason: string;
+  /** With reasonParams, the message `reason` came from, when the check gave it */
+  reasonKey?: import('@i18n/index.js').MessageKey;
+  reasonParams?: Record<string, unknown>;
 }
 
 /** A combat or negotiation choice's result */

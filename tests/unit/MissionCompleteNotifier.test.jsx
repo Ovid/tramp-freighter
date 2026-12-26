@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { createWrapper } from '../react-test-utils.jsx';
+import { createWrapper, doubleTap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
@@ -132,7 +132,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       ).not.toBeInTheDocument();
     });
 
-    // An Enter repeating from Dock, or held on Collect, would pay a job unread
+    // A quick second Enter, after Dock or Collect, would pay a job unread
     it('opens each job with focus on its title, not Collect', () => {
       render(<MissionCompleteNotifier />);
       expect(document.activeElement).toBe(
@@ -151,8 +151,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       render(<MissionCompleteNotifier />);
       const button = () =>
         screen.getByRole('button', { name: /collect payment/i });
-      fireEvent.click(button(), { detail: 1 });
-      fireEvent.click(button(), { detail: 2 });
+      doubleTap(button);
 
       expect(completeMission).toHaveBeenCalledTimes(1);
       expect(

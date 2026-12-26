@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
@@ -19,7 +22,7 @@ import {
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
-import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
+import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/tanaka.js';
 import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
@@ -283,5 +286,55 @@ describe('every event list is checked', () => {
     );
 
     expect(exported.sort()).toEqual(Object.keys(LISTS).sort());
+  });
+});
+
+// Files that call a listed getter without subscribing to its events, because
+// they read it once in a handler and show nothing from it
+const READ_IN_HANDLER = {
+  JUMPING_EVENTS: ['src/hooks/useGameSound.js', 'src/App.jsx'],
+};
+
+// A list's sample calls also use these to find their arguments
+const NOT_SERVED = ['getConnectedSystems'];
+
+// The dev panel is left out: it is not in a production build
+const UI_FILES = [
+  'src/App.jsx',
+  ...['src/features', 'src/components', 'src/hooks'].flatMap((root) =>
+    readdirSync(root, { recursive: true }).map((f) => join(root, String(f)))
+  ),
+]
+  .filter((f) => /\.jsx?$/.test(f) && !f.includes('dev-admin'))
+  .map((file) => ({ file, text: readFileSync(file, 'utf8') }));
+
+/** The events `text` names, in a list or one by one. */
+function eventsNamedIn(text) {
+  const inLists = Object.entries(LISTS)
+    .filter(([name]) => text.includes(name))
+    .flatMap(([, [list]]) => list);
+  const alone = [...text.matchAll(/\bEVENT_NAMES\.(\w+)/g)].map(
+    ([, key]) => EVENT_NAMES[key]
+  );
+  return new Set([...inLists, ...alone]);
+}
+
+describe('a file that calls a getter subscribes to every event in its list', () => {
+  it.each(Object.entries(LISTS))('%s', (name, [list, read]) => {
+    const getters = [...String(read).matchAll(/\bg\.(\w+)\(/g)]
+      .map(([, getter]) => getter)
+      .filter((getter) => !NOT_SERVED.includes(getter));
+    const calls = new RegExp(`\\bgame\\.(${getters.join('|')})\\(`);
+
+    const stale = UI_FILES.filter(({ file, text }) => {
+      if (!calls.test(text)) return false;
+      const named = eventsNamedIn(text);
+      return (
+        !list.every((event) => named.has(event)) &&
+        !READ_IN_HANDLER[name]?.includes(file)
+      );
+    });
+
+    expect(stale.map(({ file }) => file)).toEqual([]);
   });
 });

@@ -9,6 +9,7 @@ import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { missionTextFields } from '@game/mission-text.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -327,10 +328,11 @@ export class MissionManager extends BaseManager {
     // Older saves hold cargo runs with no tagged cargo; another job's tagged
     // cargo can't fill one.
     if (mission.requirements.cargo) {
-      const totalCargo = this.capabilities
-        .getShipCargo()
-        .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
-        .reduce((sum, c) => sum + c.qty, 0);
+      const totalCargo = totalUnits(
+        this.capabilities
+          .getShipCargo()
+          .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
+      );
       if (totalCargo < (mission.requirements.quantity ?? 0)) {
         return refusal('game.mission.notEnoughCargo', {
           // An id: the message names the good in the sentence's own case
@@ -401,10 +403,6 @@ export class MissionManager extends BaseManager {
         this.capabilities.getCredits() + playerReceives
       );
       this.capabilities.updateStats('creditsEarned', grossCredits);
-      this.capabilities.emit(
-        EVENT_NAMES.CREDITS_CHANGED,
-        this.capabilities.getCredits()
-      );
     }
 
     if (mission.rewards.faction) {
@@ -479,11 +477,11 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Stops each passenger's satisfaction at 0 and 100. Emits and saves only if
+   * Stops each passenger's satisfaction at SATISFACTION_BOUNDS. Emits and saves only if
    * one changed.
    *
    * @param {(passenger: Passenger) => number} deltaFor
-   * @param {import('@game/state/game-state').PassengerSatisfactionEvent | 'happier' | 'less_happy'} reason
+   * @param {import('@game/state/game-state').PassengerMoodReason} reason
    */
   changeAllPassengerSatisfaction(deltaFor, reason) {
     const missions = this.capabilities.getOwnState();
@@ -492,8 +490,11 @@ export class MissionManager extends BaseManager {
       if (mission.type !== 'passenger' || !mission.passenger) continue;
       const { passenger } = mission;
       const next = Math.max(
-        0,
-        Math.min(100, passenger.satisfaction + deltaFor(passenger))
+        PASSENGER_CONFIG.SATISFACTION_BOUNDS.MIN,
+        Math.min(
+          PASSENGER_CONFIG.SATISFACTION_BOUNDS.MAX,
+          passenger.satisfaction + deltaFor(passenger)
+        )
       );
       if (next !== passenger.satisfaction) {
         passenger.satisfaction = next;
@@ -844,12 +845,12 @@ export class MissionManager extends BaseManager {
    * @param {Mission} mission
    */
   hasMissionCargo(mission) {
-    const aboard = [
-      ...this.capabilities.getShipCargo(),
-      ...this.capabilities.getShipHiddenCargo(),
-    ]
-      .filter((c) => c.missionId === mission.id)
-      .reduce((total, c) => total + c.qty, 0);
+    const aboard = totalUnits(
+      [
+        ...this.capabilities.getShipCargo(),
+        ...this.capabilities.getShipHiddenCargo(),
+      ].filter((c) => c.missionId === mission.id)
+    );
     return aboard >= (mission.missionCargo?.quantity ?? 0) && aboard > 0;
   }
 

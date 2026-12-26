@@ -13,6 +13,7 @@ import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { goodName } from '@game/utils/display-names.js';
+import { customsBurnCosts } from '@game/utils/encounter-costs.js';
 import { bribeFailureCredits } from '@game/utils/inspection-rules.js';
 import { isRestrictedStack } from '@game/utils/restricted-goods.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
@@ -68,10 +69,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
   // What the burn would take from what the ship has left
-  const fleeBurn = game.previewTakenCosts({
-    fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
-    hull: INSPECTION_CONFIG.FLEE.HULL_COST,
-  });
+  const fleeBurn = game.previewTakenCosts(customsBurnCosts());
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);

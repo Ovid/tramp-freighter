@@ -4,9 +4,9 @@ import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
-  passengerCargoUsed,
+  holdUsed,
   percentLossUnits,
-  tradeCargoUsed,
+  totalUnits,
 } from '@game/utils/cargo-space.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { assertFaction } from '@game/utils/standing.js';
@@ -31,7 +31,8 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
- * @property {function(number): void} updateTime
+ * @property {function(number): void} advanceTime
+ *   Holds the time checks until the next passage of time or jump arrival
  * @property {(missionId: string) => import('@game/state/game-state').FailedJob|null} failKidnappedPassengerJob
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): number} modifyFactionRep
@@ -258,7 +259,7 @@ export class OutcomeManager extends BaseManager {
       }
     }
 
-    const unitsBefore = countUnits(state.ship.cargo);
+    const unitsBefore = totalUnits(state.ship.cargo);
     if (costs.cargoLoss === true) {
       caps.updateCargo([]);
     } else if (costs.cargoPercent) {
@@ -273,7 +274,7 @@ export class OutcomeManager extends BaseManager {
           .filter((item) => item.qty > 0)
       );
     }
-    const cargoUnitsLost = unitsBefore - countUnits(state.ship.cargo);
+    const cargoUnitsLost = unitsBefore - totalUnits(state.ship.cargo);
 
     if (costs.hiddenCargoConfiscated) {
       caps.clearHiddenCargo();
@@ -293,7 +294,7 @@ export class OutcomeManager extends BaseManager {
     }
 
     if (costs.days) {
-      caps.updateTime(state.player.daysElapsed + costs.days);
+      caps.advanceTime(state.player.daysElapsed + costs.days);
       // One flat drop however many days, because the deadline already charges for
       // the days themselves
       caps.updatePassengerSatisfaction('delay');
@@ -370,12 +371,12 @@ export class OutcomeManager extends BaseManager {
       this.capabilities.getPlayer().daysElapsed + days
     );
     const expiredIds = new Set(expired.map((job) => job.id));
-    const freed =
-      tradeCargoUsed(
-        this.capabilities
-          .getShip()
-          .cargo.filter((stack) => expiredIds.has(stack.missionId ?? ''))
-      ) + passengerCargoUsed(expired);
+    const freed = holdUsed(
+      this.capabilities
+        .getShip()
+        .cargo.filter((stack) => expiredIds.has(stack.missionId ?? '')),
+      expired
+    );
     return fittedQty(qty, this.capabilities.getCargoRemaining() + freed);
   }
 
@@ -460,9 +461,4 @@ export class OutcomeManager extends BaseManager {
  */
 function fittedQty(qty, availableSpace) {
   return Math.max(0, Math.min(qty, availableSpace));
-}
-
-/** @param {CargoStack[]} cargo */
-function countUnits(cargo) {
-  return cargo.reduce((sum, item) => sum + item.qty, 0);
 }

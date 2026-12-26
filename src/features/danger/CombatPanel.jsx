@@ -18,6 +18,10 @@ import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
+import {
+  boardedCosts,
+  evasiveEscapeCosts,
+} from '@game/utils/encounter-costs.js';
 import { enginePenalty } from '@game/utils/encounter-odds.js';
 import {
   formatShipEffects,
@@ -120,14 +124,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   const hullDamage = game.getCombatHullDamage();
   /** @param {number} damage */
   const hullTaken = (damage) => game.previewTakenCosts({ hull: damage }).hull;
-  const evasiveWin = game.previewTakenCosts({
-    fuel: COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST,
-    engine: COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST,
-  });
-  const returnFireLoss = game.previewTakenCosts({
-    hull: hullDamage.returnFire.failure,
-    credits: COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS,
-  });
+  const evasiveWin = game.previewTakenCosts(evasiveEscapeCosts());
+  const returnFireLoss = game.previewTakenCosts(
+    boardedCosts(hullDamage.returnFire.failure)
+  );
   const dumpFuel = game.previewTakenCosts({
     fuel: combatAnalysis.dumpCargo.fuelCost,
   }).fuel;

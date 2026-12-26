@@ -125,19 +125,6 @@ export const REPUTATION_TIERS = {
   },
 };
 
-export const NPC_VALIDATION = {
-  REQUIRED_FIELDS: [
-    'id',
-    'system',
-    'personality',
-    'speechStyle',
-    'initialRep',
-    'discountService',
-  ],
-  REQUIRED_PERSONALITY_TRAITS: ['trust', 'greed', 'loyalty', 'morality'],
-  REQUIRED_SPEECH_PROPERTIES: ['greeting', 'vocabulary', 'quirk'],
-};
-
 /**
  * Trait levels that several NPCs share, each from 0 to 1. Trust scales how fast
  * an NPC's reputation rises; nothing reads the other traits.

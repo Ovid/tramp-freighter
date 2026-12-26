@@ -451,3 +451,177 @@ Safety net: every flaw had existing coverage, so no tests were written. F-18: th
 
 Guidance for this config: none.
 - **Review minors:** a fresh review of the four F-24 commits found no Critical or Important issues and four minors, all fixed at the user's request in 1c76d49d: the guard now catches `@import { XCapabilities }` and `import()` wrapped across JSDoc lines (two new cases, red first); `game-coordinator.js` no longer cites `capabilities.js`; the `DEVELOPMENT.md` ownership section no longer repeats the paragraph above it; the status reason now names the `economy`→`game`→`ship` import chain. `make all`: 853 files, 8402 tests pass.
+
+## 2026-12-25 — `2026-12-21-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit b75c841f
+
+Batch: every flaw that could reasonably be fixed. The user set this as a goal and asked not to be asked, so no options were shown: each "Options" line gives what the agent chose and what it passed over. The report describes commit 329e865a and 468 commits had landed since, so every flaw was checked against the code first. Baseline `make all` passed: 905 files, 9498 tests, no failures.
+
+Safety net: `production-build-gameplay.test.js` (ac0384a4) is new. The rest is existing coverage: 171 files, 2014 tests, run before the first fix.
+
+### F-1 — Raw state setters stay public with no dev-build gate, next to siblings that have one
+
+- **Options:** gate all eleven and rewire (chosen); delete the facade copies (passed over: tests and the dev panel use them).
+- **Claims that failed:** the count of eleven. All eleven were there, but later code reviews found ten more setters with no gate. Line numbers had drifted by about 20.
+- **Surprises during the fix:** `dialogue-api-narrow.test.js` required every dialogue API entry to call the coordinator's method of that name, which the gate makes impossible for `setDialogueState` and `updateQuestData`. The test now names their managers as the owners; the assertion is unchanged. This edits a safety-net test, and was the agent's call.
+- **Outcome:** fixed, 4ba68fe3, and 7b4fd722, b07a9dbf, and fcf71f99 for the ten found later.
+
+### F-11 — Two capabilities called `updateTime` behave differently
+
+- **Options:** rename Outcome's capability (chosen); give Navigation the wrapped version (passed over: a jump also holds the checks across its location and condition writes).
+- **Claims that failed:** none.
+- **Surprises during the fix:** one test built the capability object by hand and needed the new name.
+- **Outcome:** fixed, 6411659a.
+
+### F-12 — Several capabilities read another manager's slice by raw state path
+
+- **Options:** route each read through its owner, adding a getter where one was missing (chosen).
+- **Claims that failed:** "although the owning manager has a getter" was false for `player.factions` and `npcs`, which had none; `getFactions`, `getNpcs`, and `getMarketConditions` are new. The report also missed two reads of `world.marketConditions`.
+- **Surprises during the fix:** tsc could no longer infer `tradingManager` and `eventsManager`, which now refer to each other, so both have a type annotation like several of their neighbours.
+- **Outcome:** fixed, 6411659a.
+
+### F-15 — A comment says manager start order matters, but it no longer does
+
+- **Options:** none needed.
+- **Claims that failed:** the flaw itself: the cited comment is not in the code.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed (pre-existing): The comment was reworded in 2b261146 and removed in 375587ae, before this session. The three `start()` calls carry no comment about order now.
+
+### F-2 — Double-clicking a cargo row's "Sell all" can sell the next row too
+
+- **Options:** ignore later clicks by `event.detail` (chosen); the one-frame ref guard InfoBrokerPanel uses (passed over: a real double-click is far longer than a frame, so it would not help here).
+- **Claims that failed:** "InfoBrokerPanel has such a guard" is true, but that guard lasts one animation frame, and would not have fixed this.
+- **Surprises during the fix:** `FenceButton` also draws "Fence 5", which must take repeated clicks, so the guard is on its caller. The code review then found that Sell 1 and Fence 5 could still act on the next row, and the trade panel then tracked whether a run of clicks had removed one. The next review found that buttons of different kinds still didn't share a guard. Measuring in real browsers then showed that Safari's and Firefox's engines report `event.detail` as 1 for every tap, so the chosen option never stopped a double-tap.
+- **Outcome:** fixed, d913f9d5, 101df839, 1539fbe0, 2236a760, 11b6b995, 4b27dd60, 8ea40847, 6e87a035, e68e7556, 839c284d, and c48bc022. The guard now follows runs of clicks by count, or by time and place, and judges each click against the start of its run: which buttons were there, and what each acted on. A second click that lands on another button because the first changed the screen is dropped for the whole app; the guards on named buttons cover the exceptions.
+
+### F-17 — Six events with payloads are missing from the typed payload map
+
+- **Options:** add the six entries (chosen).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none. `CONDITION_WARNING` still has no subscriber; that is already in `docs/backlog.md`.
+- **Outcome:** fixed, ca2e9242.
+
+### F-18 — MissionManager announces a credits change that is not its to announce
+
+- **Options:** delete the second emit (chosen).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, ca2e9242.
+
+### F-21 — Lint lets the literal 100 through, so bounds that have names are written as literals
+
+- **Options:** name the bounds and lock them with lint (chosen); drop `100` from the allowed numbers (passed over: it would flag every percent conversion).
+- **Claims that failed:** "three places" was low: the dev panel, the outcome panel, the achievements list, the jump check, and three faction-reputation formulas had the same literal.
+- **Surprises during the fix:** the frozen constants fixture gained the new bounds.
+- **Outcome:** fixed, ca2e9242. The dev panel's input limits were missed, and were fixed after the code review.
+
+### F-22 — A misspelled faction in authored dialogue hides a choice without any error
+
+- **Options:** type the names and throw (chosen); check faction names when the dialogue trees load (passed over: conditions are functions, so a loader can't see the names).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the test that required the warning and `false` now requires the throw, because that behaviour was the flaw.
+- **Outcome:** fixed, 9a9cad8a.
+
+### F-23 — `validateNPCDefinition` is called only by tests, and its `@internal` tag hides that from knip
+
+- **Options:** delete it (chosen); move it into a test helper, as the backlog suggested (passed over: tsc checks the same fields, and more).
+- **Claims that failed:** the claim that its doc says it prevents runtime errors was out of date; that text had already gone.
+- **Surprises during the fix:** ten test cases that only called the validator went with it, and so did the backlog entry about it.
+- **Outcome:** fixed, 9a9cad8a.
+
+### F-4 — The danger panels build cost bundles and fine sums from config themselves
+
+- **Options:** shared rule functions read by both sides (chosen, as `bribeFailureCredits` already did); a `game.previewOutcome(choice)` on each manager (passed over: a rolled choice has two results, so every resolver would need splitting first).
+- **Claims that failed:** the demand-percent fallback was cited at `negotiation.js:231, 275`; it had moved to `:222` and `:264`.
+- **Surprises during the fix:** `previewTakenCosts` ignores `cargoLoss`, so a whole bundle can be passed to it. The panels still read config to print a single price, such as the bribe's, which is not a sum.
+- **Outcome:** fixed, 69b1d4c9. The costs of answering a distress call and of calling for help were missed, and were shared after the code review.
+
+### F-5 — "Sum of stack quantities" is written out in about eight places
+
+- **Options:** rename the shared helper and use it everywhere (chosen, because the old name was wrong for stored, hidden, and filtered stacks); keep the name (passed over for that reason).
+- **Claims that failed:** "about eight places" was low; there were twelve.
+- **Surprises during the fix:** none. Test edits follow the rename only.
+- **Outcome:** fixed, 69b1d4c9. Two places that added cargo and passengers themselves were missed, and use `holdUsed` since the code review.
+
+### F-6 — Load repairs are split between `restoreState` and `save-repairs.js`
+
+- **Options:** move it as its own step (chosen); fold it into `addStateDefaults` (passed over: that runs after `checkSave`, which refuses the nulls).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, 69b1d4c9.
+
+### F-20 — The outcome display keeps its own copy of the pirate choice routing, and its penalty text ignores clamping
+
+- **Options:** share the table (chosen).
+- **Claims that failed:** "when the chance is already near 0 the real drop is smaller": this can't happen. The lowest odds the game can produce are a distress call against a Dangerous crew at the worst karma, 0.3 − 0.2 − 0.05 = 0.05, so the clamp at 0 never applies. The report's `GameCoordinator` in the comment was also already corrected.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, 69b1d4c9.
+
+### F-14 — Each panel must know which event list keeps each getter fresh, and nothing checks the panel side
+
+- **Options:** check the source text against the lists the test already holds (chosen); wrap every getter in a hook that subscribes by itself (passed over: a large change for a flaw with no stale display).
+- **Claims that failed:** none.
+- **Surprises during the fix:** `setFlag` still emits nothing. The test already lists narrative flags as state with no event, because they are never set while a station panel is open.
+- **Outcome:** fixed, 7950f2bd.
+
+### F-3 — "Not docked" and refused outcomes come back in several shapes
+
+- **Options:** one success value and an honest type (chosen); refusals from all four exceptions (passed over: a getter of a quantity or a list would change its return type for a case no caller reaches).
+- **Claims that failed:** none.
+- **Surprises during the fix:** `reasonKey` can't be required on `RefusedOutcome`: `reasonOf` passes on a reason whose key may be absent from the validator's declared type. One existing assertion in `ship-manager.test.js` changed from `''` to null, because that value was the flaw.
+- **Outcome:** fixed, 63aa5d36.
+
+### F-9 — `string-utils.js` is a grab-bag that says it serves UI components, but managers import it
+
+- **Options:** move the two that don't belong (chosen); one file per kind of value (passed over: it would touch about 60 imports to separate six short formatters).
+- **Claims that failed:** the header no longer says it serves UI components; that was corrected before this session.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, 63aa5d36.
+
+### F-13 — A type-only cycle between DialogueManager and GameCoordinator, which the cycle test cannot see
+
+- **Options:** type it from the managers (chosen); make the cycle test read every JSDoc `import()` (passed over: type-only cycles also exist between other modules, where they do no harm, such as a data file naming the type of the engine that reads it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** four type-only cycles remain outside the coordinator: i18n with config, ship with event-system, economic-events with game-events, and the sound engine with its recipes. The dialogue data and engine also refer to each other's types.
+- **Outcome:** fixed, 63aa5d36.
+
+### F-7 — The generic quest engine holds Tanaka-only rules and HUD text
+
+- **Options:** a manager of its own (chosen); plain functions taking the coordinator (passed over: managers get capabilities, not the game).
+- **Claims that failed:** line numbers only.
+- **Surprises during the fix:** none. Test edits change the manager a call goes to, and an import path.
+- **Outcome:** fixed, ebf69516.
+
+### F-8 — NPCManager also runs loans, cargo storage and one NPC's gift; DebtManager builds its own missions
+
+- **Options:** one manager for all three favors (chosen, because loans and storage share a cooldown and a check); one manager each (passed over for that reason); moving `generateFavorMission` as well (chosen in the end; first left, because it fills in one of Cole's fixed templates, while the generator rolls board jobs).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the move broke loan defaults at first: a capability returns a read-only view, so finding the tier by identity failed. Existing tests caught it, and the lookup now goes by id.
+- **Outcome:** fixed, ebf69516 and 756936d2. The second commit moved `generateFavorMission` as well, which was first left in DebtManager.
+
+### F-10 — Text produced by the game layer depends on the module-global i18n locale
+
+- **Options:** leave it (chosen); pass a translator to each manager.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** won't fix: the code follows the i18n design, which has one active language. This is the agent's call, not the developer's.
+
+### F-16 — `game-state.d.ts` is imported widely and changes often
+
+- **Options:** leave it (chosen); split by domain.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** won't fix. The developer was already offered this split under F-24 of the previous report, and it was rejected.
+
+### F-19 — Nothing is undone when an action throws partway, and the scheduled save keeps the half-done state
+
+- **Options:** snapshot and restore (chosen in the end, for jumps, patches, encounter choices, and story choices); leave it (chosen at first); hold the save when an action throws (this only delays the write until the next save).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the first commit also reopened an encounter that throws; two existing tests caught it, and the second commit fixed it.
+- **Outcome:** fixed, 952e31c8 and 93b4bc78, and 78bb7adf, which closes a story whose choice throws. It was first skipped on the claim that events already sent could not be taken back. That was wrong: `restoreState` already re-sends every state event after a failed load, and the new guard does the same.
+
+Guidance for this config:
+
+- When code moves to another manager, compare table entries by id. A capability returns a read-only view, so an identity check that worked inside the owner fails without an error (F-8).
+- When a flaw says that nothing checks something, write the check before the fix. For F-14 it found a second file the report did not name.
+
+Also in this batch: 0a685be2 makes the load check cover the entries of saved events and market conditions.

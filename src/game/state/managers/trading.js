@@ -647,6 +647,10 @@ export class TradingManager extends BaseManager {
     return ownState.priceKnowledge || {};
   }
 
+  getMarketConditions() {
+    return this.capabilities.getOwnState().marketConditions;
+  }
+
   /**
    * @param {string} goodType
    * @param {number} systemId

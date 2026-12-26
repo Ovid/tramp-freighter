@@ -372,11 +372,11 @@ describe('NarrativeEventPanel', () => {
     expect(onError.mock.calls[0][0].error.message).toBe(
       'Narrative chain to danger_pirate, which is not a narrative event'
     );
-    // The panel stays open after the throw, so a mutation here would
-    // re-apply on every further click
     expect(game.getState().player.credits).toBe(credits);
     expect(game.getNarrativeFlags()).not.toHaveProperty('looked');
-    expect(screen.getByText('Look')).toBeInTheDocument();
+    // The game has closed the story, so a panel left open would refuse every
+    // choice and could not be dismissed
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('calls onClose when choice has next but the event is not found', () => {

@@ -233,7 +233,7 @@ describe('the code viewer dialog', () => {
       const event = new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
-        detail: 2,
+        detail: 1,
       });
       Object.defineProperty(event, 'timeStamp', { value: timeStamp });
       fireEvent(element, event);
@@ -246,11 +246,14 @@ describe('the code viewer dialog', () => {
     clickAt(sphere, early);
     expect(screen.queryByRole('button', { name: 'Up' })).toBeNull();
 
-    clickAt(sphere, DOUBLE_CLICK_MS);
+    const later = early + DOUBLE_CLICK_MS;
+    clickAt(sphere, later);
     expect(button('Up')).toBeInTheDocument();
     // The star's own double-click must not open something in the new panel
-    expect(clickAt(link, DOUBLE_CLICK_MS + 1).defaultPrevented).toBe(true);
-    expect(clickAt(link, 2 * DOUBLE_CLICK_MS).defaultPrevented).toBe(false);
+    expect(clickAt(link, later + 1).defaultPrevented).toBe(true);
+    expect(clickAt(link, later + 1 + DOUBLE_CLICK_MS).defaultPrevented).toBe(
+      false
+    );
 
     // One that hit nothing is not the first half of anything
     sphere.addEventListener('click', (event) => event.preventDefault());

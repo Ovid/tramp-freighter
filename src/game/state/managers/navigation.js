@@ -56,6 +56,7 @@ import { BaseManager } from './base-manager.js';
  *   Delegates to the game's NavigationSystem.validateJump
  * @property {function(number): void} updateFuel
  * @property {function(number): void} updateTime
+ *   Runs the time checks at once, unless inside withTimeChecksHeld
  * @property {function(number, number, number): void} updateShipCondition
  * @property {<T>(work: () => T) => T} withTimeChecksHeld
  *   Runs `work` with time-triggered encounter checks skipped, so a jump's

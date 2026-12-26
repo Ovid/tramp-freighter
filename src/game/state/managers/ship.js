@@ -7,7 +7,11 @@ import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
-import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
+import {
+  holdUsed,
+  passengerCargoUsed,
+  totalUnits,
+} from '@game/utils/cargo-space.js';
 import { goodName } from '@game/utils/display-names.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
@@ -16,7 +20,7 @@ import {
   getShipEffect,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import { sanitizeShipName } from '@game/utils/string-utils.js';
+import { sanitizeShipName } from '@game/utils/ship-name.js';
 import { getLocale, t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -128,7 +132,7 @@ export class ShipManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.QUIRKS_CHANGED, [...ship.quirks]);
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -148,7 +152,7 @@ export class ShipManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.QUIRKS_CHANGED, [...ship.quirks]);
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -185,7 +189,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.push(upgradeId);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -204,7 +208,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.splice(index, 1);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -346,7 +350,7 @@ export class ShipManager extends BaseManager {
       return { valid: false, ...refusal('game.trade.insufficientCredits') };
     }
 
-    return { valid: true, reason: '' };
+    return { valid: true, reason: null };
   }
 
   /**
@@ -374,7 +378,7 @@ export class ShipManager extends BaseManager {
     ship.upgrades.push(upgradeId);
     this.commitUpgradeChange();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -486,9 +490,7 @@ export class ShipManager extends BaseManager {
    * @returns {number}
    */
   getHiddenCargoRemaining() {
-    const used = this.capabilities
-      .getOwnState()
-      .hiddenCargo.reduce((total, stack) => total + stack.qty, 0);
+    const used = totalUnits(this.capabilities.getOwnState().hiddenCargo);
     return this.getHiddenCargoCapacity() - used;
   }
 
@@ -560,7 +562,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -620,7 +622,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.markDirty();
 
-    return { success: true, reason: '' };
+    return { success: true, reason: null };
   }
 
   /**
@@ -705,7 +707,7 @@ export class ShipManager extends BaseManager {
     const isOwnStack = (/** @type {CargoStack} */ c) =>
       c.good === goodType && !c.missionId;
     const relevantStacks = ship.cargo.filter(isOwnStack);
-    const totalAvailable = relevantStacks.reduce((sum, c) => sum + c.qty, 0);
+    const totalAvailable = totalUnits(relevantStacks);
 
     if (totalAvailable < quantity) {
       // Mid-sentence, so lower case: "Not enough ore."
@@ -740,9 +742,10 @@ export class ShipManager extends BaseManager {
    * @returns {number}
    */
   getCargoUsed() {
-    const tradeCargo = this.getTradeCargoUsed();
-    const passengerSpace = this.getPassengerCargoUsed();
-    return tradeCargo + passengerSpace;
+    return holdUsed(
+      this.capabilities.getOwnState().cargo,
+      this.capabilities.getActiveMissions()
+    );
   }
 
   /**
@@ -750,7 +753,7 @@ export class ShipManager extends BaseManager {
    * @returns {number}
    */
   getTradeCargoUsed() {
-    return tradeCargoUsed(this.capabilities.getOwnState().cargo);
+    return totalUnits(this.capabilities.getOwnState().cargo);
   }
 
   /**

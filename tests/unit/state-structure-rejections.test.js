@@ -29,6 +29,18 @@ function validSave() {
   };
   state.world.priceKnowledge = { 0: { lastVisit: 0, prices: {} } };
   state.world.dangerFlags = { piratesFought: 0 };
+  // The null is what a save holds for a surplus that became NaN
+  state.world.marketConditions = { 0: { grain: 5, ore: null } };
+  state.world.activeEvents = [
+    {
+      id: 'event_1',
+      type: 'mining_strike',
+      systemId: 0,
+      startDay: 0,
+      endDay: 9,
+      modifiers: { ore: 1.5 },
+    },
+  ];
   state.player.factions = { civilians: 0 };
   return state;
 }
@@ -40,6 +52,8 @@ const breakers = {
   'player.debt not a number': (s) => (s.player.debt = '5'),
   'player.currentSystem not a number': (s) => (s.player.currentSystem = '0'),
   'player.daysElapsed not a number': (s) => (s.player.daysElapsed = '0'),
+  // Every price calculation throws on one
+  'player.daysElapsed negative': (s) => (s.player.daysElapsed = -1),
   'player.karma not a number': (s) => (s.player.karma = '0'),
   'player.factions null': (s) => (s.player.factions = null),
   'player.factions value not a number': (s) =>
@@ -89,6 +103,8 @@ const breakers = {
   'priceKnowledge entry prices not an object': (s) =>
     (s.world.priceKnowledge[0].prices = 'none'),
   'world.activeEvents not an array': (s) => (s.world.activeEvents = {}),
+  'world.marketConditions not an object': (s) =>
+    (s.world.marketConditions = []),
   'meta.timestamp not a number': (s) => (s.meta.timestamp = '0'),
   'npcs null': (s) => (s.npcs = null),
   'npc entry null': (s) => (s.npcs.test_npc = null),
@@ -266,6 +282,20 @@ describe('restoreState says which structure check failed', () => {
   });
 });
 
+// Accepting the favor makes its passenger one the next trip reads
+it('a pending favor whose passenger has no satisfactionWeights is rejected', () => {
+  const state = validSave();
+  const { debtManager } = createRealGame();
+  const mission = debtManager.generateFavorMission();
+  mission.passenger = { type: 'business', satisfaction: 50 };
+  state.player.finance.pendingFavor = { mission, mandatory: false };
+
+  expect(findStructureProblem(state)).toBe('player.finance is malformed');
+
+  mission.passenger.satisfactionWeights = { speed: 1 };
+  expect(findStructureProblem(state)).toBeNull();
+});
+
 describe('a saved job names only real factions and NPCs in its rewards', () => {
   function saveWithJob(rewards) {
     const state = validSave();
@@ -313,7 +343,12 @@ describe('a saved passenger job names a line the game has', () => {
         deadlineDay: 12,
         requirements: { destination: 0, deadline: 7, cargoSpace: 1 },
         rewards: { credits: 100 },
-        passenger: { name: 'Dr. Chen', satisfaction: 50, ...passenger },
+        passenger: {
+          name: 'Dr. Chen',
+          satisfaction: 50,
+          satisfactionWeights: { speed: 1 },
+          ...passenger,
+        },
       },
     ];
     return state;
@@ -322,6 +357,17 @@ describe('a saved passenger job names a line the game has', () => {
   it('accepts a known type and line', () => {
     const state = saveWithPassenger({ type: 'scientist', line: 0 });
     expect(findStructureProblem(state)).toBeNull();
+  });
+
+  // Emergency patches and jumps read these for every passenger aboard
+  it.each([
+    ['no satisfaction', { satisfaction: undefined }],
+    ['no satisfactionWeights', { satisfactionWeights: undefined }],
+    ['a list of weights', { satisfactionWeights: [1] }],
+    ['a weight that is no number', { satisfactionWeights: { speed: 'x' } }],
+  ])('rejects %s', (_label, broken) => {
+    const state = saveWithPassenger({ type: 'scientist', line: 0, ...broken });
+    expect(findStructureProblem(state)).toBe('missions is malformed');
   });
 
   it('rejects a missing line', () => {
@@ -348,7 +394,13 @@ describe('a saved job asks only for a good the game can name', () => {
     },
     'passenger job': {
       type: 'passenger',
-      passenger: { name: 'Dr. Chen', type: 'scientist', line: 0 },
+      passenger: {
+        name: 'Dr. Chen',
+        type: 'scientist',
+        line: 0,
+        satisfaction: 50,
+        satisfactionWeights: { speed: 1 },
+      },
     },
   };
 
@@ -378,4 +430,48 @@ describe('a saved job asks only for a good the game can name', () => {
       );
     }
   );
+});
+
+// Kept out of the table above, because these share their section's reason
+describe('what pricing reads must have the shape it assumes', () => {
+  /** @type {Record<string, (s: any) => void>} */
+  const cases = {
+    'economic event null': (s) => (s.world.activeEvents = [null]),
+    'economic event systemId not a number': (s) =>
+      (s.world.activeEvents[0].systemId = '0'),
+    'economic event endDay not a number': (s) =>
+      delete s.world.activeEvents[0].endDay,
+    'economic event modifier not a number': (s) =>
+      (s.world.activeEvents[0].modifiers.ore = 'x'),
+    'economic event without modifiers': (s) =>
+      delete s.world.activeEvents[0].modifiers,
+    'world.marketConditions system not an object': (s) =>
+      (s.world.marketConditions[0] = 5),
+    'world.marketConditions value not a number': (s) =>
+      (s.world.marketConditions[0].grain = 'x'),
+  };
+
+  it.each(Object.entries(cases))('rejects %s', (_label, breakIt) => {
+    const state = validSave();
+    breakIt(state);
+
+    expect(findStructureProblem(state)).toMatch(
+      /^world\.(activeEvents|marketConditions) is malformed$/
+    );
+  });
+});
+
+describe('a null section that needs only a default still loads', () => {
+  it.each([
+    ['activeEvents', []],
+    ['marketConditions', {}],
+  ])('world.%s', (section, filled) => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const state = validSave();
+    state.world[section] = null;
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).success).toBe(true);
+    expect(game.state.world[section]).toEqual(filled);
+  });
 });

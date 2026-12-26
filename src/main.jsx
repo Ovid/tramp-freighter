@@ -22,6 +22,8 @@ import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
 
+import './components/first-click.js';
+
 /**
  * The saved game, or a new one if there is no save or it can't be loaded.
  *

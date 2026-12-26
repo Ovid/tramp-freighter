@@ -134,7 +134,7 @@ The single most important pattern in this codebase. It connects the imperative `
 
 **Never** call `game.getState()` in UI code — use a specific getter instead. Lint also keeps UI away from what is writable: `requireState()`, `game.state`, the coordinator's `*Manager` fields and any `capabilities`. To check that a game is loaded, call `game.assertGameLoaded()`.
 
-A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file; `tests/unit/event-lists-cover-reads.test.js` records the state each getter reads and fails on a read no listed event covers, and it requires every exported `*_EVENTS` list to be registered there. Some components still list the events by hand, such as `DangerWarningDialog`.
+A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file; `tests/unit/event-lists-cover-reads.test.js` records the state each getter reads and fails on a read no listed event covers, and it requires every exported `*_EVENTS` list to be registered there. It also fails on a UI file that calls a listed getter without naming every event in its list. Some components still list the events by hand, such as `DangerWarningDialog`.
 
 #### Example
 
@@ -237,10 +237,12 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | InspectionManager | Customs inspection encounters | `inspection.js` |
 | DistressManager | Civilian distress calls | `distress.js` |
 | MechanicalFailureManager | Ship system failure checks | `mechanical-failure.js` |
-| NPCManager | NPC presence and relationships | `npc.js` |
+| NPCManager | NPC presence, reputation, tips, and discounts | `npc.js` |
+| NPCFavorsManager | NPC loans, stored cargo, and Father Okonkwo's gift | `npc-favors.js` |
 | DialogueManager | Dialogue tree state | `dialogue.js` |
 | MissionManager | Generated cargo missions | `mission.js` |
-| QuestManager | Hand-written quest definitions | `quest-manager.js` |
+| QuestManager | Runs hand-written quests: stages, requirements, and rewards | `quest-manager.js` |
+| TanakaManager | The Tanaka quest's supplies and HUD line | `tanaka.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
 | DebtManager | Cole's debt amount, finance terms and loans | `debt.js` |
 | InfoBrokerManager | Intelligence purchases | `info-broker.js` |
@@ -266,7 +268,8 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 |---|---|
 | ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
 | StateManager | `player.credits`, `stats.*` |
-| NPCManager | `npcs.*` |
+| NPCManager | `npcs.*`, except the fields NPCFavorsManager owns |
+| NPCFavorsManager | `loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo` of each `npcs.*` record |
 | TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
 | DangerManager | `player.karma`, `player.factions`, `world.dangerFlags`, `world.openEncounter` |
 | NavigationManager | `player.currentSystem`, `player.pendingArrival`, `player.docked`, `world.visitedSystems` |
@@ -325,14 +328,14 @@ The save system is the only place game progress is kept. Treat it as load-bearin
 - Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` and a manager's `log` are for optional dev output; real problems use `console.warn`/`console.error`, or a manager's `warn`/`error`, which always print, so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
 - Save failures log via the manager's `error()` method and emit `EVENT_NAMES.SAVE_FAILED` at most once per `SAVE_FAILED_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); failures inside that window are only logged. The game does not stop.
 - Load failures are reported, never patched over. Any rejected save (unreadable JSON, incompatible version, failed validation, or a throw during restore) makes `loadGame()` return `null` and record the reason in English, for the log and bug reports, readable via `game.getLoadError()`. `game.getLoadErrorKind()` names the failure as a `LoadErrorKind` (`corrupted`, `incompatible`, `invalid` or `unreadable`), which the title screen translates; both read null once a save is written. Boot then starts a fresh in-memory game, but the save in `localStorage` is left untouched: the title screen hides Continue, shows its translated message for the kind instead of the reason, and warns that New Game will replace the save. The refused save is also copied, byte for byte, to `REJECTED_SAVE_KEY`, so New Game's first write doesn't destroy it. The title screen offers that copy as a download on every visit while it exists, not only while the load error stands, with a confirmed discard that deletes it (`game.getRejectedSave()`, `game.discardRejectedSave()`). Only the latest refused save is kept. If storage is too full to copy it, the older copy is deleted too, so it is never offered as this save. If a step after `restoreState` installs the new state throws, the coordinator puts the previous state back. State events are emitted last, so a throw before them leaves subscribers untouched; a throw while emitting re-emits the previous state's events.
-- A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences or `player.finance` section, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, and for a job or failure notice of an unknown type or whose text can't be built. A section that is missing or null is still filled by `addStateDefaults` (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod` and `lastBorrowDay`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `restoreState` resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
+- A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences, `player.finance`, `world.activeEvents` or `world.marketConditions` section, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, and for a job or failure notice of an unknown type or whose text can't be built. A section that is missing or null is still filled by `addStateDefaults` (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod` and `lastBorrowDay`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `resetNullNumbers` (`save-repairs.js`) resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
 - Load repairs are reported, not silent. When `restoreState` accepts a save but drops or resets part of it (null credits or stats, an unknown quirk or upgrade), it adds a `LoadRepair` id (`src/game/state/game-state.d.ts`) to the `repairs` it returns. `loadGame()` keeps them for `game.getLoadRepairs()`, and the title screen lists them until the player continues or starts a new game. A Continue that finds a repair not yet on screen stays on the title screen to show it. A new kind of repair needs all four: the id in `LoadRepair`, a `title.loadRepair.*` key in every catalog, its entry in `LOAD_REPAIR_KEYS` (`src/features/title-screen/TitleScreen.jsx`), and the `repairs.add(...)` call where the data is fixed.
 
 **Wiping a save during development:**
 1. DevTools → Application → Local Storage → `http://localhost:5173` → delete the `trampFreighterSave` key, and `trampFreighterSave.rejected` if present. Or:
 2. From the browser console: `localStorage.removeItem('trampFreighterSave')` (and `'trampFreighterSave.rejected'`).
 
-The Dev Admin panel (gear icon) has no clear-save control. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it. The coordinator methods only the panel needs (the raw `set*`/`update*` setters for credits, debt, fuel and location, quirk and upgrade edits, `devTeleport`) call `requireDevBuild()` (`src/game/utils/dev-mode.js`) and throw in a production build. Game code reaches those slices through the managers, not through these methods.
+The Dev Admin panel (gear icon) has no clear-save control. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it. The coordinator methods only the panel and tests need (the raw `set*`/`update*` setters, such as those for credits, cargo, time and narrative flags, quirk and upgrade edits, `devTeleport`) call `requireDevBuild()` (`src/game/utils/dev-mode.js`) and throw in a production build. Game code reaches those slices through the managers, not through these methods.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
 
@@ -383,6 +386,16 @@ Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-
 - **camelCase and kebab-case keys.** `localsConvention: 'camelCase'` exports both, so `styles.fadeOut` and `styles['tier-' + x]` both work. A `@keyframes` name whose camelCase form equals a class name takes over that key; give keyframes a distinct name.
 - **No class lookups in JS.** Production hashes class names while Vitest doesn't, so `querySelector('.foo')` passes tests and breaks the build. Use `data-*` attributes or ids (`tests/unit/no-class-selectors-in-js.test.js`).
 - **No id selectors in CSS.** Panels keep their ids for ARIA and tests only.
+
+### Double-clicks and held Enter
+
+The second click of a double-click goes to whatever is under the pointer by then. `src/components/first-click.js` drops it, for the whole app, when it lands on a different button than the first and the first click changed the screen. A new button needs nothing for that. A press just after a miss, on the map or bare background, counts as a first click if the quick clicks so far have pressed no button. After a quick move from one button to its neighbor, a guard on the neighbor refuses the first press, which may be the end of a sloppy double-tap, and takes the next as a first click. Neither holds for a button that those clicks brought up, or whose `data-click-item` they changed: a guard refuses it until a pause. Three cases still need a guard from the same file:
+
+- a button that must not act twice, such as Borrow: `firstClickOnly`
+- a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks. Put `data-click-item` on each row, or on the whole list when its contents change together, naming what the buttons act on. React keeps the same button when that changes, so the filter can't see it otherwise
+- a dialog's confirm button, because a second tap can land just beside the button that opened it: `firstClickOnly`
+
+The same file drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
 
 ### Mobile
 
@@ -545,7 +558,7 @@ project-root/
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
-│           ├── string-utils.js / star-visuals.js / wormhole-graph.js
+│           ├── ship-name.js / string-utils.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
 ├── scripts/                      # Build and deploy: the code map, and the deploy check

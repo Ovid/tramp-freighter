@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useT } from '@hooks/useLocale.js';
 
 import { Button } from '@components/Button.jsx';
+import { firstClickOnly } from '@components/first-click.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
@@ -84,7 +85,7 @@ export function PavonisRun({ onComplete, onCancel }) {
           <p>{t('endgame.pavonisRun.pauses')}</p>
           <p>{t('endgame.pavonisRun.areYouSure')}</p>
           <div className={styles.endgameChoices}>
-            <Button compact onClick={handleConfirm}>
+            <Button compact onClick={firstClickOnly(handleConfirm)}>
               {t('endgame.pavonisRun.confirm')}
             </Button>
             <Button compact onClick={onCancel}>
@@ -104,7 +105,7 @@ export function PavonisRun({ onComplete, onCancel }) {
           className={beat.className ?? styles.endgameScene}
         />
         <p className={styles.jumpText}>{t(beat.text)}</p>
-        <Button onClick={handleContinue}>
+        <Button onClick={firstClickOnly(handleContinue)}>
           {textIndex < JUMP_SEQUENCE.length - 1
             ? t('endgame.pavonisRun.continue')
             : t('endgame.pavonisRun.arrive')}

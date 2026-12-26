@@ -128,6 +128,13 @@ const SRC_SYNTAX = [
       "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
     message: NUMERIC_HOME,
   },
+  {
+    // 100 is allowed for percent arithmetic, but as a bound or a default it
+    // has a name.
+    selector:
+      ":matches(BinaryExpression[operator=/^([<>]=?|[!=]==?)$/], CallExpression[callee.object.name='Math'], AssignmentPattern, LogicalExpression[operator=/^(\\?\\?|\\|\\|)$/]) > Literal[raw='100']",
+    message: NUMERIC_HOME,
+  },
 ];
 // Only a line that has to come first may precede the tag, and the comment must
 // be in the file's own language: a stray one makes a browser drop a

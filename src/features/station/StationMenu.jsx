@@ -9,11 +9,12 @@ import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
+import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useInGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
@@ -95,6 +96,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const game = useGame();
   const starData = useStarData();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  useGameEvents(NPC_DISPLAY_EVENTS);
   const pendingNotices = missions.pendingFailureNotices;
   const currentNotice = pendingNotices[0] ?? null;
   const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
@@ -102,7 +104,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
 
   const noticeRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
   // Runs after the Modal's focus trap has focused the close button, where a
-  // held Enter would dismiss the next notice unread
+  // quick second Enter would dismiss the next notice unread
   const noticeId = currentNotice?.id;
   useEffect(() => {
     if (noticeId !== undefined) noticeRef.current?.focus();

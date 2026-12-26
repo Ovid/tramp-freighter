@@ -69,6 +69,44 @@ function isValidFleeFailed(value) {
 }
 
 /**
+ * Checks what pricing reads of each event, and the day it ends.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidActiveEvents(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (event) =>
+        isPlainObject(event) &&
+        typeof event.type === 'string' &&
+        isNumber(event.systemId) &&
+        isNumber(event.endDay) &&
+        isPlainObject(event.modifiers) &&
+        Object.values(event.modifiers).every(isNumber)
+    )
+  );
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidMarketConditions(value) {
+  // The sale that made credits NaN could do the same to a surplus, which the
+  // save holds as null and pricing reads as none
+  return (
+    isPlainObject(value) &&
+    Object.values(value).every(
+      (goods) =>
+        isPlainObject(goods) &&
+        Object.values(goods).every((units) => units === null || isNumber(units))
+    )
+  );
+}
+
+/**
  * Returns whether findStructureProblem finds nothing wrong, narrowing the
  * save's type.
  *
@@ -175,6 +213,7 @@ export function findStructureProblem(state) {
   if (!isNumber(state.player.daysElapsed)) {
     return 'player.daysElapsed is not a number';
   }
+  if (state.player.daysElapsed < 0) return 'player.daysElapsed is negative';
 
   const playerFieldProblem = optionalFieldProblem(state, 'player');
   if (playerFieldProblem) return playerFieldProblem;
@@ -452,14 +491,16 @@ export const OPTIONAL_SAVE_FIELDS = [
   },
   {
     path: 'world.activeEvents',
-    check: Array.isArray,
-    problem: 'is not an array',
+    check: isValidActiveEvents,
+    problem: 'is malformed',
+    nullable: true,
     fill: () => [],
   },
   {
     path: 'world.marketConditions',
-    check: null,
-    problem: '',
+    check: isValidMarketConditions,
+    problem: 'is malformed',
+    nullable: true,
     fill: () => ({}),
   },
   // Each NPC record is checked in findStructureProblem itself
@@ -571,7 +612,9 @@ function isValidMissions(missions) {
     // would leave the job stuck active
     ['active', 'board'].every((key) =>
       isOptional(missions[key], (jobs) =>
-        /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
+        /** @type {unknown[]} */ (jobs).every(
+          (job) => hasKnownRewardNames(job) && hasSoundPassenger(job)
+        )
       )
     ) &&
     // The board, HUD, and notices throw on a mission they cannot name, and the
@@ -612,6 +655,22 @@ function missionTextProblem(job) {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
+}
+
+/**
+ * Returns whether what a trip reads of a job's passenger is there. Every
+ * emergency patch, and every jump with low life support, throws otherwise.
+ * @param {unknown} job
+ */
+function hasSoundPassenger(job) {
+  if (!isPlainObject(job) || !job.passenger) return true;
+  const { passenger } = job;
+  return (
+    isPlainObject(passenger) &&
+    isNumber(passenger.satisfaction) &&
+    isPlainObject(passenger.satisfactionWeights) &&
+    Object.values(passenger.satisfactionWeights).every(isNumber)
+  );
 }
 
 /** @param {unknown} job */
@@ -698,6 +757,7 @@ function isValidFavorMission(mission) {
     isNumber(mission.requirements.destination) &&
     isNumber(mission.requirements.deadline) &&
     hasMissionText(mission) &&
+    hasSoundPassenger(mission) &&
     isAbsentOr(mission.missionCargo, isStowable)
   );
 }

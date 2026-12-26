@@ -95,7 +95,7 @@ describe('Non-Pirate Encounter Integration', () => {
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   }
 
-  // An Enter still held from the jump must find no choice under it
+  // A quick second Enter after the jump must find no choice under it
   it.each([
     ['inspection', { severity: 'routine' }],
     ['pirate', { threatLevel: 'moderate' }],

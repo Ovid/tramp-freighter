@@ -114,7 +114,8 @@ src/
     │   ├── stars.js
     │   ├── wormholes.js
     │   ├── interaction.js
-    │   └── game-animation.js
+    │   ├── game-animation.js
+    │   └── star-visuals.js
     ├── data/             # Static game data
     │   ├── star-data.js
     │   ├── wormhole-data.js
@@ -122,8 +123,7 @@ src/
     │   └── dialogue-trees.js
     └── utils/            # Pure utility functions
         ├── seeded-random.js
-        ├── string-utils.js
-        └── star-visuals.js
+        └── string-utils.js
 
 css/                      # Stylesheets (base, hud, panels, modals)
 tests/                    # Vitest tests (unit, property, integration)
@@ -318,7 +318,9 @@ GameCoordinator is the **single source of truth** with this state structure:
 - **SaveLoadManager**: Save/load with debouncing, validation, migration
 - **TradingManager**: Trading operations, market conditions, price knowledge
 - **NavigationManager**: Location tracking, docking, jump operations
-- **NPCManager**: NPC reputation, benefits, loans, cargo storage
+- **NPCManager**: NPC reputation and benefits
+- **NPCFavorsManager**: NPC loans, stored cargo, and Father Okonkwo's gift
+- **TanakaManager**: The Tanaka quest's supplies and HUD line
 - **RefuelManager**: Fuel pricing and refueling operations
 - **RepairManager**: Ship repair operations and costs
 - **ShipManager**: Ship condition, quirks, upgrades, cargo management

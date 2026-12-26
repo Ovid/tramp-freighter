@@ -37,7 +37,7 @@ describe('capabilities of the same name agree', () => {
     }
   );
 
-  it.each(['npcManager', 'questManager'])(
+  it.each(['npcManager', 'tanakaManager'])(
     'getNarrativeFlags for %s',
     (manager) => {
       const flags = game[manager].capabilities.getNarrativeFlags();

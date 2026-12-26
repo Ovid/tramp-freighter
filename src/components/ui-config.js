@@ -30,6 +30,10 @@ export const LANGUAGE_TIMEOUT_MS = 5000;
 // Two pointer clicks closer together than this count as one double-click
 export const DOUBLE_CLICK_MS = 500;
 
+// Two taps closer together than this can be one double-tap: a finger never lands
+// on quite the same spot twice
+export const DOUBLE_TAP_SLOP_PX = 40;
+
 /** Each tier's midpoint, for the dev admin panel's quick-set buttons. */
 export const REPUTATION_TIER_PRESETS = Object.fromEntries(
   Object.entries(REPUTATION_TIERS).map(([key, tier]) => [

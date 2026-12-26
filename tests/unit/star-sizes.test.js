@@ -6,7 +6,7 @@ import {
   updateStarSizes,
 } from '../../src/game/engine/stars.js';
 import { pxToSpriteScale } from '../../src/game/engine/starmap-math.js';
-import { getStarVisuals } from '../../src/game/utils/star-visuals.js';
+import { getStarVisuals } from '../../src/game/engine/star-visuals.js';
 import { STARMAP_CONFIG, VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 const HEIGHT = 900;

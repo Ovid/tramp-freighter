@@ -782,18 +782,6 @@
     "MORALITY_MODERATE": 0.6,
     "MORALITY_VERY_HIGH": 0.9
   },
-  "NPC_VALIDATION": {
-    "REQUIRED_FIELDS": [
-      "id",
-      "system",
-      "personality",
-      "speechStyle",
-      "initialRep",
-      "discountService"
-    ],
-    "REQUIRED_PERSONALITY_TRAITS": ["trust", "greed", "loyalty", "morality"],
-    "REQUIRED_SPEECH_PROPERTIES": ["greeting", "vocabulary", "quirk"]
-  },
   "OKONKWO_GIFT_CONFIG": {
     "EXTRA_ODDS": {
       "friendly": [],
@@ -831,6 +819,7 @@
     }
   },
   "PASSENGER_CONFIG": {
+    "SATISFACTION_BOUNDS": { "MIN": 0, "MAX": 100 },
     "INITIAL_SATISFACTION": 50,
     "WEALTHY_TIP_FARE_SHARE": 0.5,
     "WEALTHY_TIP_MAX_CHANCE": 0.5,
@@ -1427,6 +1416,7 @@
   "TUTORIAL_PANEL_ROOM_BREAKPOINT_PX": 1440,
   "TUTORIAL_SHORT_WINDOW_PX": 500,
   "DOUBLE_CLICK_MS": 500,
+  "DOUBLE_TAP_SLOP_PX": 40,
   "LANGUAGE_TIMEOUT_MS": 5000,
   "TUTORIAL_STEPS": [
     "dock",

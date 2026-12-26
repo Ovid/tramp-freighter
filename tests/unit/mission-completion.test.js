@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { createTestGame, acceptJob } from '../test-utils.js';
 
 describe('Mission Completion', () => {
@@ -48,6 +49,27 @@ describe('Mission Completion', () => {
       // 5% lien at low heat: ceil(500 * 0.05) = 25 withheld
       expect(manager.state.player.credits).toBe(creditsBefore + 475);
     });
+  });
+
+  it('announces the pay once', () => {
+    acceptJob(manager, {
+      id: 'test_delivery',
+      type: 'delivery',
+      requirements: {
+        cargo: 'grain',
+        quantity: 10,
+        destination: 0,
+        deadline: 7,
+      },
+      rewards: { credits: 500 },
+      penalties: { failure: {} },
+    });
+    const onCredits = vi.fn();
+    manager.subscribe(EVENT_NAMES.CREDITS_CHANGED, onCredits);
+
+    manager.completeMission('test_delivery');
+
+    expect(onCredits).toHaveBeenCalledTimes(1);
   });
 
   it('should reject completion if not at destination', () => {

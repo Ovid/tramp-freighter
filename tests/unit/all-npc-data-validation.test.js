@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
-import * as fc from 'fast-check';
 import {
   ALL_NPCS,
   WHISPER,
@@ -10,11 +9,9 @@ import {
   ZARA_OSMAN,
   STATION_MASTER_KOWALSKI,
   LUCKY_LIU,
-  validateNPCDefinition,
 } from '../../src/game/data/npc-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 
 describe('Cross-NPC Data Validation', () => {
@@ -58,60 +55,6 @@ describe('Cross-NPC Data Validation', () => {
     discountServices.forEach((service) => {
       expect(validServices).toContain(service);
     });
-  });
-
-  it('should validate NPC structure correctly with generated data', () => {
-    const validNPCArb = fc.record({
-      id: fc.string({ minLength: 1 }),
-      name: fc.string({ minLength: 1 }),
-      role: fc.string({ minLength: 1 }),
-      system: fc.nat(),
-      station: fc.string({ minLength: 1 }),
-      personality: fc.record({
-        trust: fc.float({ min: 0, max: 1 }),
-        greed: fc.float({ min: 0, max: 1 }),
-        loyalty: fc.float({ min: 0, max: 1 }),
-        morality: fc.float({ min: 0, max: 1 }),
-      }),
-      speechStyle: fc.record({
-        greeting: fc.string({ minLength: 1 }),
-        vocabulary: fc.string({ minLength: 1 }),
-        quirk: fc.string({ minLength: 1 }),
-      }),
-      initialRep: fc.integer({
-        min: REPUTATION_BOUNDS.MIN,
-        max: REPUTATION_BOUNDS.MAX,
-      }),
-      tips: fc.array(fc.string({ minLength: 1 })),
-      discountService: fc.oneof(fc.constant(null), fc.string({ minLength: 1 })),
-    });
-
-    fc.assert(
-      fc.property(validNPCArb, (npc) => {
-        expect(() => validateNPCDefinition(npc)).not.toThrow();
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should reject invalid NPC objects with missing required fields', () => {
-    const invalidNPCArb = fc.record({
-      id: fc.option(fc.string({ minLength: 1 }), { nil: undefined }),
-      name: fc.option(fc.string({ minLength: 1 }), { nil: undefined }),
-      role: fc.string({ minLength: 1 }),
-      system: fc.nat(),
-    });
-
-    fc.assert(
-      fc.property(invalidNPCArb, (npc) => {
-        if (!npc.id) {
-          expect(() => validateNPCDefinition(npc)).toThrow(
-            /Invalid NPC definition/
-          );
-        }
-      }),
-      { numRuns: 100 }
-    );
   });
 });
 

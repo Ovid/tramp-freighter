@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   cargoValue,
-  tradeCargoUsed,
+  totalUnits,
   passengerCargoUsed,
   passengerSpace,
   hasTradeCargo,
@@ -35,7 +35,7 @@ describe('Property: cargo hold rules', () => {
       fc.property(fc.array(stackArb, { maxLength: 10 }), (cargo) => {
         const units = cargo.reduce((sum, s) => sum + s.qty, 0);
         const value = cargo.reduce((sum, s) => sum + cargoValue([s]), 0);
-        expect(tradeCargoUsed(cargo)).toBe(units);
+        expect(totalUnits(cargo)).toBe(units);
         expect(cargoValue(cargo)).toBe(value);
       }),
       { numRuns: 100 }
@@ -55,7 +55,7 @@ describe('cargo-space edge cases', () => {
 
   it('a missing hold or mission list counts as empty', () => {
     expect(cargoValue(undefined)).toBe(0);
-    expect(tradeCargoUsed(null)).toBe(0);
+    expect(totalUnits(null)).toBe(0);
     expect(passengerCargoUsed(undefined)).toBe(0);
     expect(hasTradeCargo(undefined, 20)).toBe(false);
   });

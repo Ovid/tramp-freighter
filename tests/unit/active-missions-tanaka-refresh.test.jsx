@@ -4,7 +4,7 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
 import { createRealGame } from '../test-utils.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
-import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
+import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/tanaka.js';
 import { useGame } from '../../src/context/GameContext.jsx';
 import { useGameEvents } from '../../src/hooks/useGameEvent.js';
 

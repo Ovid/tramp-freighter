@@ -73,6 +73,29 @@ export function cooperateRepChange({
 }
 
 /**
+ * The fine for what an inspection found: one for restricted goods, one for
+ * hidden cargo.
+ *
+ * @param {{restrictedFound: boolean, hiddenFound: boolean}} found
+ * @returns {number}
+ */
+export function cooperateFine({ restrictedFound, hiddenFound }) {
+  const { RESTRICTED_FINE, HIDDEN_FINE } = INSPECTION_CONFIG.COOPERATE;
+  return (
+    (restrictedFound ? RESTRICTED_FINE : 0) + (hiddenFound ? HIDDEN_FINE : 0)
+  );
+}
+
+/**
+ * Credits a failed escape from customs costs.
+ *
+ * @returns {number}
+ */
+export function fleeFailureCredits() {
+  return INSPECTION_CONFIG.FLEE.FAILURE_FINE;
+}
+
+/**
  * Credits a failed bribe costs: the bribe itself plus the inspector's fine.
  *
  * @returns {number}

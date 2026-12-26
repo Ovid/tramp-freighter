@@ -3,29 +3,7 @@
  * percentages, and day counts.
  */
 
-import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { t } from '@i18n/index.js';
-
-/**
- * Returns the name the player typed without HTML tags, cut to MAX_NAME_LENGTH
- * and trimmed, or the default name if nothing is left.
- *
- * @param {string} name
- * @returns {string}
- */
-export function sanitizeShipName(name) {
-  if (!name || name.trim().length === 0) {
-    return SHIP_CONFIG.DEFAULT_NAME;
-  }
-
-  // Trimmed last, because a removed tag or the cut can leave a space at an end
-  const sanitized = name
-    .replace(/<[^>]*>/g, '')
-    .substring(0, SHIP_CONFIG.MAX_NAME_LENGTH)
-    .trim();
-
-  return sanitized || SHIP_CONFIG.DEFAULT_NAME;
-}
 
 /**
  * Returns `str` with its first letter in upper case; null and undefined become

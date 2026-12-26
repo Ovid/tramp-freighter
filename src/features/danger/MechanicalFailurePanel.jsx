@@ -10,6 +10,12 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
+import {
+  callForHelpCosts,
+  emergencyRestartCosts,
+  hullBreachCosts,
+  juryRigCosts,
+} from '@game/utils/encounter-costs.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
@@ -49,16 +55,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
   // Each line shows what it would take from what the ship has left
-  const { ENGINE_FAILURE, HULL_BREACH } = FAILURE_CONFIG;
-  const restartWear = game.previewTakenCosts({
-    engine: ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
-  }).engine;
-  const juryRigWear = game.previewTakenCosts({
-    engine: ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
-  }).engine;
-  const breachDamage = game.previewTakenCosts({
-    hull: HULL_BREACH.HULL_DAMAGE,
-  }).hull;
+  const restartWear = game.previewTakenCosts(emergencyRestartCosts()).engine;
+  const juryRigWear = game.previewTakenCosts(juryRigCosts()).engine;
+  const breachDamage = game.previewTakenCosts(hullBreachCosts()).hull;
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(
@@ -69,6 +68,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     factions,
     (mandatory) => game.previewColeFavorFailure(mandatory)
   );
+  const helpPrice = callForHelpCosts();
   const callForHelpCheck = game.validateMechanicalFailureChoice(
     failure.type,
     'call_for_help'
@@ -277,10 +277,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                           {t('danger.failure.serviceCostLabel')}
                         </span>
                         <span className={styles.costValue}>
-                          {formatCredits(
-                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                              .CREDITS_COST
-                          )}
+                          {formatCredits(helpPrice.credits)}
                         </span>
                       </div>
                       <div className={styles.delayDisplay}>
@@ -289,9 +286,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                         <span className={styles.delayValue}>
                           {t('common.days', {
-                            count:
-                              FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                                .DAYS_DELAY,
+                            count: helpPrice.days,
                           })}
                         </span>
                       </div>
@@ -320,12 +315,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.guaranteedLabel')}
                       >
                         {t('danger.failure.helpOutcome', {
-                          days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                            .DAYS_DELAY,
-                          credits: formatCredits(
-                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                              .CREDITS_COST
-                          ),
+                          days: helpPrice.days,
+                          credits: formatCredits(helpPrice.credits),
                         })}
                       </OutcomeLine>
                     </div>

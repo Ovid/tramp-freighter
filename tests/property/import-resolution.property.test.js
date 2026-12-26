@@ -17,7 +17,7 @@ import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
+import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
 import {
   saveGame,
   loadGame,

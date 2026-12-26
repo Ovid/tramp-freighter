@@ -5,10 +5,11 @@
  */
 
 /**
- * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo
- * @returns {number} Units taken by every stack, a job's cargo included
+ * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo - Any stacks: a
+ *   whole hold, or the ones a caller picked out
+ * @returns {number} Units in every stack, a job's cargo included
  */
-export function tradeCargoUsed(cargo) {
+export function totalUnits(cargo) {
   return (cargo ?? []).reduce((total, stack) => total + stack.qty, 0);
 }
 
@@ -31,6 +32,15 @@ export function passengerCargoUsed(activeMissions) {
     (total, m) => total + passengerSpace(m),
     0
   );
+}
+
+/**
+ * @param {Parameters<typeof totalUnits>[0]} cargo
+ * @param {Parameters<typeof passengerCargoUsed>[0]} activeMissions
+ * @returns {number} Units of the hold in use, by cargo and passengers
+ */
+export function holdUsed(cargo, activeMissions) {
+  return totalUnits(cargo) + passengerCargoUsed(activeMissions);
 }
 
 /**

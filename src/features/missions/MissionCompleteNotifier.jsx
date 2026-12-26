@@ -14,6 +14,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -66,8 +67,8 @@ export function MissionCompleteNotifier() {
 
   const current = completable[currentIndex];
   const titleRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
-  // Runs after the Modal's focus trap has focused Collect, where a held Enter
-  // would pay the next job unread
+  // Runs after the Modal's focus trap has focused Collect, where a quick
+  // second Enter would pay the next job unread
   const currentId = current?.id;
   useEffect(() => {
     if (currentId !== undefined) titleRef.current?.focus();
@@ -169,10 +170,8 @@ export function MissionCompleteNotifier() {
       <div className={modalStyles.modalActions}>
         <button
           className={modalStyles.modalConfirm}
-          onClick={(e) => {
-            // The second click of a double-click lands on the next job
-            if (e.detail < 2) handleCollect();
-          }}
+          // The second click of a double-click lands on the next job
+          onClick={firstClickOnly(handleCollect)}
         >
           {t('jobs.complete.collect')}
         </button>

@@ -154,6 +154,12 @@ export function CustomSelect({
 
   /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
+    // A held Space would open the list, pick from it, open it again, and so on
+    if (e.key === ' ' && e.repeat) {
+      e.preventDefault();
+      return;
+    }
+
     if (e.key === 'Escape') {
       // Only the list closes; a hosting panel closes on a later Escape
       if (isOpen) e.stopPropagation();

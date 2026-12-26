@@ -9,7 +9,10 @@ import {
   THREAT_STRENGTH,
 } from '@game/constants/danger.js';
 import { formatFailedJob } from '@game/mission-text.js';
-import { escalateEncounter } from '@game/utils/pirate-rules.js';
+import {
+  escalateEncounter,
+  PIRATE_CHOICE_ALIASES,
+} from '@game/utils/pirate-rules.js';
 import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 import { translateKeyed } from '@i18n/keyed-text.js';
@@ -188,9 +191,8 @@ export function transformOutcomeForDisplay(
   };
 }
 
-// The pirate buttons resolve as other choices (see DangerManager)
-/** @type {Record<string, string>} */
-const PIRATE_CHOICE_ALIASES = { flee: 'evasive', surrender: 'accept_demand' };
+/** @type {Record<string, string|undefined>} */
+const RESOLVES_AS = PIRATE_CHOICE_ALIASES;
 
 /** @type {Record<string, string>} */
 const DISTRESS_KEYS = {
@@ -219,7 +221,7 @@ function getOutcomeKey({ success, costs = {} }, encounterType, choice) {
 
   if (encounterType !== 'pirate') return null;
 
-  switch (PIRATE_CHOICE_ALIASES[choice] ?? choice) {
+  switch (RESOLVES_AS[choice] ?? choice) {
     case 'evasive':
       return success ? 'pirate_escaped' : 'pirate_hit';
     case 'return_fire':

@@ -123,7 +123,7 @@ describe('Several Job Failed notices', () => {
     cleanup();
   });
 
-  // An Enter held on the close button would dismiss the next one unread
+  // A quick second Enter on the close button would dismiss the next one unread
   it('opens each with focus on its text, not the close button', () => {
     const game = createRealGame();
     for (const [id, name] of [

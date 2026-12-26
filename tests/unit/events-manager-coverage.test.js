@@ -119,7 +119,7 @@ describe('EventsManager coverage', () => {
     });
 
     it('checks loan defaults when days advance', () => {
-      const spy = vi.spyOn(gsm.npcManager, 'checkLoanDefaults');
+      const spy = vi.spyOn(gsm.npcFavorsManager, 'checkLoanDefaults');
       const oldDays = gsm.state.player.daysElapsed;
       gsm.timeManager.updateTime(oldDays + 1);
       expect(spy).toHaveBeenCalled();

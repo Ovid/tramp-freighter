@@ -205,9 +205,11 @@ describe('Two-Step Encounter Flow', () => {
     pointerClick('Return Fire', start + 1);
     expect(screen.queryByText('Encounter Outcome')).toBeNull();
 
-    pointerClick('Return Fire', start + DOUBLE_CLICK_MS);
+    // Counted from the click just dropped, so a triple-click makes one choice too
+    const second = start + 1 + DOUBLE_CLICK_MS;
+    pointerClick('Return Fire', second);
     expect(await screen.findByText('Encounter Outcome')).toBeInTheDocument();
-    pointerClick('Continue', start + DOUBLE_CLICK_MS + 1);
+    pointerClick('Continue', second + 1);
     expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
   });
 });

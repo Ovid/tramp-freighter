@@ -100,7 +100,9 @@ For new functionality, follow RED/GREEN/REFACTOR:
   - **SaveLoadManager:** Save/load operations with debouncing, validation, and migration
   - **TradingManager:** Trading operations, market conditions, price knowledge
   - **ShipManager:** Ship condition, quirks, upgrades, cargo management
-  - **NPCManager:** NPC reputation, benefits, loans, cargo storage
+  - **NPCManager:** NPC reputation and benefits
+  - **NPCFavorsManager:** NPC loans, stored cargo, and Father Okonkwo's gift
+  - **TanakaManager:** The Tanaka quest's supplies and HUD line
   - **NavigationManager:** Location tracking, docking operations
   - **RefuelManager:** Fuel pricing and refueling operations
   - **RepairManager:** Ship repair operations and costs

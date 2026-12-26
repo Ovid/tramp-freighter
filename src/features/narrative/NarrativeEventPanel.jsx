@@ -13,6 +13,7 @@ import { npcName } from '@game/utils/npc-text.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
@@ -25,7 +26,8 @@ import styles from './NarrativeEventPanel.module.css';
  * @param {Object} props
  * @param {import('@game/state/game-state').NarrativeStep} props.event - Read
  *   only on mount, so a new event needs a new key
- * @param {() => void} props.onClose - Called once a choice leads to no further step
+ * @param {() => void} props.onClose - Called once a choice leads to no further step,
+ *   or throws
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
@@ -47,8 +49,15 @@ export function NarrativeEventPanel({ event, onClose }) {
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
-      const { salvageMessages, favorRefusal, nextEvent } =
-        game.resolveNarrativeChoice(currentEvent, choice);
+      let resolved;
+      try {
+        resolved = game.resolveNarrativeChoice(currentEvent, choice);
+      } catch (error) {
+        // The game has closed the story
+        onClose();
+        throw error;
+      }
+      const { salvageMessages, favorRefusal, nextEvent } = resolved;
       if (notificationCtx) {
         salvageMessages.forEach((msg) => notificationCtx.showInfo(msg));
       }
@@ -98,7 +107,7 @@ export function NarrativeEventPanel({ event, onClose }) {
             ))}
           </div>
         </div>
-        <div className={styles.eventChoices}>
+        <div className={styles.eventChoices} data-click-item={currentEvent.id}>
           {content.choices.map((choice, i) => {
             const cost =
               formatChoiceCosts(choice.effects?.costs) ||
@@ -108,7 +117,9 @@ export function NarrativeEventPanel({ event, onClose }) {
               <button
                 key={i}
                 className={styles.eventChoiceBtn}
-                onClick={() => handleChoice(choice)}
+                // A double-click on Dock or Jump, or on an earlier step's choice,
+                // must not make a choice the player hasn't read
+                onClick={firstClickOnly(() => handleChoice(choice))}
               >
                 <span>
                   {choice.textKey

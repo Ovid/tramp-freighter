@@ -1,6 +1,7 @@
 /**
  * @fileoverview Generates the job board's cargo runs and passenger jobs, and
- * their pay. MissionManager runs a job once it is accepted.
+ * their pay, and the jobs Marcus Cole demands as favors. MissionManager runs a
+ * job once it is accepted; DebtManager decides when Cole asks for one.
  */
 
 import { COMMODITY_TYPES, DOCKING_CONFIG } from './constants/economy.js';
@@ -11,6 +12,7 @@ import {
   PASSENGER_CONFIG,
 } from './constants/missions.js';
 import { COLE_DEBT_CONFIG } from './constants/npcs.js';
+import { COLE_FAVOR_MISSIONS } from './data/cole-missions.js';
 import { TradingSystem } from './game-trading.js';
 import {
   calculateBaseFuelCost,
@@ -501,4 +503,50 @@ export function generateMissionBoard(
     board.push(mission);
   }
   return board;
+}
+
+/**
+ * Returns one of Cole's jobs, picked at random.
+ *
+ * @param {number} fromSystem - Where Cole asks for it
+ * @param {number} currentDay
+ * @param {import('./utils/seeded-random.js').SeededRandom} rng
+ * @param {(deadline: number) => number} pickDestination - Returns a system the
+ *   player can reach within the deadline
+ */
+export function generateFavorMission(
+  fromSystem,
+  currentDay,
+  rng,
+  pickDestination
+) {
+  const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
+  const { deadline } = template.requirements;
+  const destination = pickDestination(deadline);
+
+  return {
+    id: `${template.id}_${currentDay}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
+    templateId: template.id,
+    type: template.type,
+    source: template.source,
+    giverSystem: fromSystem,
+    requirements: {
+      destination,
+      deadline,
+      cargoSpace: template.requirements.cargoSpace,
+    },
+    destination: { systemId: destination },
+    missionCargo: template.missionCargo || null,
+    // Copied so a write to the saved offer could not reach the shared template
+    ...(template.passenger && {
+      passenger: {
+        ...template.passenger,
+        satisfactionWeights: { ...template.passenger.satisfactionWeights },
+      },
+    }),
+    rewards: { credits: template.reward },
+    reward: template.reward,
+    abandonable: template.abandonable,
+    coleRepReward: template.coleRepReward,
+  };
 }

@@ -213,7 +213,7 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          // Not the first button: it is a choice, and an Enter still held from
+          // Not the first button: it is a choice, and a second Enter meant for
           // the jump would make it before the player has read anything
           const title = /** @type {HTMLElement | null} */ (
             document.querySelector('[aria-modal="true"] h2')
@@ -252,11 +252,8 @@ export default function App({ devMode = false }) {
   useEffect(() => {
     if (!game || !showInfo) return;
 
-    /** @param {unknown} data */
-    const handleCollected = (data) => {
-      const { count, total } = /** @type {{count: number, total: number}} */ (
-        data
-      );
+    /** @param {{count: number, total: number}} data */
+    const handleCollected = ({ count, total }) => {
       showInfo(t('app.scanner.collected', { count, total }));
     };
     const handleAlreadySampled = () => {
@@ -284,11 +281,8 @@ export default function App({ devMode = false }) {
 
   useEffect(() => {
     if (!game || !showInfo) return;
-    /** @param {unknown} data */
-    const handleSatisfaction = (data) => {
-      // MissionManager emits only reasons PASSENGER_MOOD_MESSAGES has
-      const { reason } =
-        /** @type {{reason: keyof typeof PASSENGER_MOOD_MESSAGES}} */ (data);
+    /** @param {{reason: import('@game/state/game-state').PassengerMoodReason}} data */
+    const handleSatisfaction = ({ reason }) => {
       showInfo(t(PASSENGER_MOOD_MESSAGES[reason]));
     };
     game.subscribe(

@@ -18,6 +18,7 @@ import { useStarData } from '@hooks/useStarData';
 import { keyOf } from '@i18n/index.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -69,17 +70,7 @@ export function InfoBrokerPanel({ onClose }) {
 
   const sortedIntelligence = sortIntelligenceByPriority(intelligenceOptions);
 
-  const buyingRumorRef = useRef(false);
-
   const handleBuyRumor = () => {
-    // A second click before the next frame would buy a second rumor and
-    // replace the first before the player has read it
-    if (buyingRumorRef.current) return;
-    buyingRumorRef.current = true;
-    requestAnimationFrame(() => {
-      buyingRumorRef.current = false;
-    });
-
     const rumorOutcome = game.purchaseRumor();
     if (!rumorOutcome.success) {
       setValidationMessage(rumorOutcome);
@@ -164,7 +155,9 @@ export function InfoBrokerPanel({ onClose }) {
           </div>
           <button
             className={styles.infoBrokerBtn}
-            onClick={() => handlePurchaseIntelligence(option.systemId)}
+            onClick={firstClickOnly(() =>
+              handlePurchaseIntelligence(option.systemId)
+            )}
             disabled={!validation.valid}
           >
             {isCurrentSystem
@@ -303,7 +296,7 @@ export function InfoBrokerPanel({ onClose }) {
               <button
                 id="buy-rumor-btn"
                 className={styles.infoBrokerBtn}
-                onClick={handleBuyRumor}
+                onClick={firstClickOnly(handleBuyRumor)}
                 disabled={!rumorValidation.valid}
               >
                 {t('infoBroker.panel.buyRumor', {

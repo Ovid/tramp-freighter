@@ -11,9 +11,10 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerName } from '@game/mission-text.js';
 import {
   cargoValue,
+  holdUsed,
   passengerCargoUsed,
   passengerSpace,
-  tradeCargoUsed,
+  totalUnits,
 } from '@game/utils/cargo-space.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import {
@@ -25,6 +26,7 @@ import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { isLaterClick } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -136,7 +138,14 @@ function JettisonControl({
           onChange={(e) => setQty(Number(e.target.value))}
         />
       </label>
-      <button type="submit" className={styles.actionBtn}>
+      <button
+        type="submit"
+        className={styles.actionBtn}
+        // The form opens where the Jettison button was
+        onClick={(click) => {
+          if (isLaterClick(click)) click.preventDefault();
+        }}
+      >
         {t('cargo.jettison.confirm')}
       </button>
       <button
@@ -177,7 +186,7 @@ export function CargoManifestPanel({ onClose }) {
     if (removedStack) headingRef.current?.focus();
   };
 
-  const tradeCargo = tradeCargoUsed(cargo);
+  const tradeCargo = totalUnits(cargo);
 
   const passengerMissions = useMemo(() => {
     return missions.active.filter((m) => m.type === 'passenger');
@@ -185,7 +194,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const passengerTotal = passengerCargoUsed(passengerMissions);
 
-  const cargoUsed = tradeCargo + passengerTotal;
+  const cargoUsed = holdUsed(cargo, missions.active);
 
   const totalValue = cargoValue([...cargo, ...hiddenCargo]);
 

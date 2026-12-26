@@ -22,6 +22,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useMediaQuery } from '@hooks/useMediaQuery.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly } from '@components/first-click.js';
 import buttonStyles from '@components/styles/button.module.css';
 import {
   NOTIFICATION_CONFIG,
@@ -241,7 +242,10 @@ export function Tutorial({
         <div className={styles.actions}>
           {/* One element whose label changes, so it keeps focus */}
           {!shrunk && (
-            <button className={buttonStyles.stationBtn} onClick={handleNext}>
+            <button
+              className={buttonStyles.stationBtn}
+              onClick={firstClickOnly(handleNext)}
+            >
               {t(isLast ? 'tutorial.done' : 'tutorial.next')}
             </button>
           )}

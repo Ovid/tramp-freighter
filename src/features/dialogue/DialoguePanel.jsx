@@ -6,11 +6,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { tierName } from '@game/utils/npc-text.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
+import { isLaterClick } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { Modal } from '@components/Modal.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -230,7 +233,7 @@ export function DialoguePanel({ npcId, onClose }) {
           <div className={styles.questProgressLabel}>
             {t('app.dialogue.trust', {
               rep: dialogueDisplay.questProgress.currentRep,
-              max: 100,
+              max: REPUTATION_BOUNDS.MAX,
             })}
             {dialogueDisplay.questProgress.nextRepThreshold !== null && (
               <span className={styles.questStageName}>
@@ -257,13 +260,13 @@ export function DialoguePanel({ npcId, onClose }) {
               dialogueDisplay.questProgress.currentRep
             )}
             aria-valuemin={0}
-            aria-valuemax={100}
+            aria-valuemax={REPUTATION_BOUNDS.MAX}
             aria-label={t('app.dialogue.questProgress')}
           >
             <div
               className={styles.questProgressFill}
               style={{
-                width: `${Math.max(0, Math.min(100, dialogueDisplay.questProgress.currentRep))}%`,
+                width: `${toPercent(Math.max(0, dialogueDisplay.questProgress.currentRep) / REPUTATION_BOUNDS.MAX)}%`,
               }}
             />
           </div>
@@ -280,12 +283,18 @@ export function DialoguePanel({ npcId, onClose }) {
 
         <div className={styles.dialogueChoices}>
           <h3>{t('app.dialogue.yourResponse')}</h3>
-          <div className={styles.choicesList}>
+          <div
+            className={styles.choicesList}
+            data-click-item={dialogueState.currentNodeId}
+          >
             {dialogueDisplay.choices.map((choice) => (
               <button
                 key={choice.index}
                 className={styles.choiceBtn}
-                onClick={() => handleChoiceSelection(choice)}
+                // The reply's own choices take these ones' places
+                onClick={(click) => {
+                  if (!isLaterClick(click)) handleChoiceSelection(choice);
+                }}
               >
                 <span className={styles.choiceText}>
                   {withEmphasis(choice.text)}

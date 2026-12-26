@@ -14,6 +14,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
+import { totalUnits } from '@game/utils/cargo-space.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { isRestrictedGood } from '@game/utils/restricted-goods.js';
 import {
@@ -28,6 +29,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly, repeatClicks } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -93,10 +95,7 @@ export function TradePanel({ onClose }) {
   const cargoRemaining = game.getCargoRemaining();
 
   const hasSmugglersPanel = upgrades.includes('smuggler_panels');
-  const hiddenCargoUsed = hiddenCargo.reduce(
-    (sum, stack) => sum + stack.qty,
-    0
-  );
+  const hiddenCargoUsed = totalUnits(hiddenCargo);
   const hiddenCargoCapacity = game.getHiddenCargoCapacity();
   const hiddenCargoRemaining = game.getHiddenCargoRemaining();
 
@@ -270,7 +269,9 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!validation.valid}
-                      onClick={() => reportTrade(game.buyGood(goodType, 1))}
+                      onClick={repeatClicks(`buy-1-${goodType}`, false, () =>
+                        reportTrade(game.buyGood(goodType, 1))
+                      )}
                     >
                       {t('trade.panel.buy', { count: 1 })}
                     </button>
@@ -282,14 +283,14 @@ export function TradePanel({ onClose }) {
                           TRADE_CONFIG.QUICK_BUY_QUANTITY
                         ).valid
                       }
-                      onClick={() =>
+                      onClick={repeatClicks(`buy-some-${goodType}`, false, () =>
                         reportTrade(
                           game.buyGood(
                             goodType,
                             TRADE_CONFIG.QUICK_BUY_QUANTITY
                           )
                         )
-                      }
+                      )}
                     >
                       {t('trade.panel.buy', {
                         count: TRADE_CONFIG.QUICK_BUY_QUANTITY,
@@ -298,9 +299,9 @@ export function TradePanel({ onClose }) {
                     <button
                       className={styles.buyBtn}
                       disabled={!game.validateBuy(goodType, maxQuantity).valid}
-                      onClick={() =>
+                      onClick={repeatClicks(`buy-max-${goodType}`, false, () =>
                         reportTrade(game.buyGood(goodType, maxQuantity))
-                      }
+                      )}
                     >
                       {t('trade.panel.buyMax')}
                     </button>
@@ -368,7 +369,11 @@ export function TradePanel({ onClose }) {
                 const hasMarket = Number.isFinite(currentPrice);
 
                 return (
-                  <div key={index} className={styles.cargoStack}>
+                  <div
+                    key={index}
+                    className={styles.cargoStack}
+                    data-click-item={stackId(stack)}
+                  >
                     <CargoStackInfo
                       stack={stack}
                       currentPrice={currentPrice}
@@ -385,7 +390,11 @@ export function TradePanel({ onClose }) {
                             <button
                               className={styles.sellBtn}
                               disabled={!game.validateSell(index, 1).valid}
-                              onClick={() => handleSellStack(index, 1)}
+                              onClick={repeatClicks(
+                                `sell-1-${index}`,
+                                stack.qty === 1,
+                                () => handleSellStack(index, 1)
+                              )}
                             >
                               {t('trade.panel.sell', { count: 1 })}
                             </button>
@@ -394,7 +403,9 @@ export function TradePanel({ onClose }) {
                               disabled={
                                 !game.validateSell(index, stack.qty).valid
                               }
-                              onClick={() => handleSellStack(index, stack.qty)}
+                              onClick={firstClickOnly(() =>
+                                handleSellStack(index, stack.qty)
+                              )}
                             >
                               {t('trade.panel.sellAll', { count: stack.qty })}
                             </button>
@@ -419,6 +430,8 @@ export function TradePanel({ onClose }) {
                               },
                             ].map(({ label, quantity }) => {
                               const quote = game.getFenceQuote(index, quantity);
+                              const fence = () =>
+                                handleFenceStack(index, quantity);
                               return (
                                 quote && (
                                   <FenceButton
@@ -426,9 +439,11 @@ export function TradePanel({ onClose }) {
                                     label={label}
                                     total={quantity * quote.pricePerUnit}
                                     authorityCost={quote.authorityCost}
-                                    onFence={() =>
-                                      handleFenceStack(index, quantity)
-                                    }
+                                    onFence={repeatClicks(
+                                      `fence-${quantity}-${index}`,
+                                      quantity === stack.qty,
+                                      fence
+                                    )}
                                   />
                                 )
                               );
@@ -446,7 +461,7 @@ export function TradePanel({ onClose }) {
                               Math.min(stack.qty, hiddenCargoRemaining)
                             ).valid
                           }
-                          onClick={() =>
+                          onClick={firstClickOnly(() =>
                             // Move what fits rather than failing outright
                             reportTrade(
                               game.moveToHiddenCargo(
@@ -454,7 +469,7 @@ export function TradePanel({ onClose }) {
                                 Math.min(stack.qty, hiddenCargoRemaining)
                               )
                             )
-                          }
+                          )}
                         >
                           {t('trade.panel.moveToHidden')}
                         </button>
@@ -510,7 +525,11 @@ export function TradePanel({ onClose }) {
                   </div>
                 ) : (
                   hiddenCargo.map((stack, index) => (
-                    <div key={index} className={styles.cargoStack}>
+                    <div
+                      key={index}
+                      className={styles.cargoStack}
+                      data-click-item={stackId(stack)}
+                    >
                       <CargoStackInfo
                         stack={stack}
                         currentPrice={game.getStackSalePrice(stack)}
@@ -527,14 +546,14 @@ export function TradePanel({ onClose }) {
                               Math.min(stack.qty, cargoRemaining)
                             ).valid
                           }
-                          onClick={() =>
+                          onClick={firstClickOnly(() =>
                             reportTrade(
                               game.moveToRegularCargo(
                                 index,
                                 Math.min(stack.qty, cargoRemaining)
                               )
                             )
-                          }
+                          )}
                         >
                           {t('trade.panel.moveToRegular')}
                         </button>
@@ -549,6 +568,16 @@ export function TradePanel({ onClose }) {
       </div>
     </div>
   );
+}
+
+/**
+ * Tells a stack from the one that takes its row, but not from itself after a
+ * part sale.
+ *
+ * @param {import('@game/state/game-state').CargoStack} stack
+ */
+function stackId({ good, buySystem, buyDate, buyPrice, missionId }) {
+  return [good, buySystem, buyDate, buyPrice, missionId].join();
 }
 
 /**
@@ -629,7 +658,7 @@ function authorityLoss(authorityCost) {
  * @param {string} props.label
  * @param {number} props.total - Credits the fence pays in all
  * @param {number} props.authorityCost - Authority standing lost
- * @param {() => void} props.onFence
+ * @param {import('react').MouseEventHandler} props.onFence
  */
 function FenceButton({ label, total, authorityCost, onFence }) {
   const t = useT();

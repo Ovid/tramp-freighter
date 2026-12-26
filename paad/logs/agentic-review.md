@@ -957,3 +957,144 @@ Rejected:
 Changed or merged:
 
 - **Fix corrected:** Error Handling A F1 (60) gave S1. The crash flag is keyed on `narrativeCount`, as the boundary is, and not on the step.
+
+## ovid/architecture @ c249a758 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-18-46-50-c249a758.md`
+
+Rejected:
+
+- **Logic & Correctness A F2 (62)**, `src/game/state/save-structure.js:77-90`. Claim: an active event with no `modifiers` now rejects the whole save, though pricing and the daily tick tolerate it. Rejected because the check is deliberate and tested ("economic event without modifiers" in `state-structure-rejections.test.js`). Three reviewers sampled the event code's history, and it has always written `modifiers`, so no save the game wrote is known to be affected. Error Handling A saw the same thing and left it below its floor.
+- **Spec Compliance B F8 (80, `[OOSA]`)**, `src/game/state/save-structure.js:78-107, 491-501`. Claim: the load checks for events and market conditions are an out-of-scope addition. Rejected because the work was planned: it was asked for in this architecture review's written findings, which that reviewer had not been given, and it follows the rule at `DEVELOPMENT.md:331`. The missing log entry it mentions is in S5.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (90), Error Handling B F1 (72), Contract B F2 (76), and Concurrency A F1 (75) gave I1.
+- **Merged:** Logic A F1 (85) and Error Handling A F1 (60) gave S2.
+- **Merged:** Contract A F1 (82) and Contract B F3 (85) gave S3.
+- **Merged:** Contract B F4 (80) and Spec Compliance B F5 (62) gave S4.
+- **Merged:** Security B's documentation finding (99), Spec Compliance A F3 (92), and Spec Compliance B F6 (97) gave S5.
+- **Merged:** Spec Compliance A F1 (85) and Spec Compliance B F2 (82) gave S9.
+- **Merged:** Spec Compliance A F2 (70) and Spec Compliance B F4 (65) gave S10.
+- **Fix corrected:** I1. Logic B, Contract B, and Concurrency A proposed the fence button's condition for Sell 1. It was tested and doesn't work: the second click runs the next row's handler, which is unguarded when that stack holds more than one unit, and it also drops the last click of a quick run. Error Handling B was right about the dropped click and about the kind of guard needed.
+- **Finding widened:** I1. The fence buttons that were held up as the pattern have the same hole, when Fence All is followed by a stack that also offers Fence 5.
+- **Fix widened:** S2 covers `world.activeEvents` too, so the sentence in `DEVELOPMENT.md` becomes true for both.
+- **Claim narrowed:** S5. Spec Compliance A said that the backlog has no entry for F-10, F-16, F-19, or the rest of F-8. F-19's subject is at `docs/backlog.md:448`, and F-10 and F-16 give their reason and cite where it was decided. Only `generateFavorMission` has no destination.
+- **Claim narrowed:** S10. Spec Compliance B's failed evasion, won return fire, failed distress call, and dump cargo are left out. Their hull and fuel figures already come from the combat manager (`getCombatHullDamage`, `getCombatOdds`), and each preview has one such figure.
+- **Claim narrowed:** S12. Error Handling B's proposed message for ignored clicks was dropped, because ignoring them is F-2's chosen design. Only the header is wrong.
+- **Finding widened:** S7. The line numbers in the `:904` entry are wrong too.
+- **Confidence raised:** I1 to 95, S1 from 70 to 88, S2 to 92, S3 to 95, and OOSI1 from 82 to 92, after reproducing each. S4 from 80 to 88, S6 from 95 to 97, S7 from 92 to 95, S8 from 92 to 95, and S10 from 70 to 72, after reading the code.
+- **Kept in scope:** I1 and S1. `main` behaves the same, but the branch wrote the guard and claims the result.
+- **Out of scope:** Logic B F2 (82) gave OOSI1.
+
+## ovid/architecture @ 6992e7ca — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-21-08-00-6992e7ca.md`
+
+Rejected:
+
+- **Spec Compliance A F3 (64)**, `src/features/danger/inspectionUtils.js:117-138`. Claim: the panel still adds the fine for a failed bribe or escape to the inspection's fine itself, though F-4 says the charge is decided once. Rejected because nothing shown is wrong. Both amounts already come from `inspection-rules.js`, only one addition is repeated, and `inspection-fine-debt-ui-matches-game.test.js` compares the panel with the game.
+- **Spec Compliance A F4 (75, `[OOSA]`)**, `src/game/state/save-structure.js:71-107, 491-504`. Claim: the load checks for events and market conditions are an out-of-scope addition. Rejected for the same reason as in the previous run: the work was asked for in this architecture review's written findings, which that reviewer had not been given, and it follows the rule at `DEVELOPMENT.md:331`. Null sections still load since 90cdf896.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (80), Error Handling B F1 (88), Contract B F1 (93), Concurrency A F1 (78), and Concurrency B F1 (88) gave I1.
+- **Merged:** Logic A F1 (65), Error Handling B F2 (60), and the undo part of Error Handling A F1 (62) gave S1.
+- **Split:** Error Handling A F1. The missing save check is OOSS1, because it has its own fix and `main` has it too.
+- **Fix corrected:** I1. Plain `clickRow(click, true, …)`, which every reviewer proposed for Sell All, makes a double-click on Fence 5 sell the rest of the stack at 390 px.
+- **Finding widened:** I1 covers the Buy buttons, which no reviewer raised.
+- **Layout claims settled:** I1. Contract B found no overlap at 1000x800, and Logic B thought Move to Hidden the least likely case. Both kinds of overlap occur at all three window sizes measured.
+- **Fix corrected:** S1. Error Handling B's `finishHead()` alone leaves the two-story case stuck.
+- **Claim narrowed:** S1. A choice whose own effects always throw was already stuck on `main`, where each try also charged its days again.
+- **Claim narrowed:** S2. `applyEncounterOutcome` is left out: it applies the game's rules, and `production-build-gameplay.test.js` calls it in a production build on purpose. F-1's status reason is left out too, because it speaks of the eleven setters the report listed, and those are gated.
+- **Fix changed:** S4. Deleting the entry is right only if S1 is fixed.
+- **Claim narrowed:** S5. "Claims that failed: none" is left out, because that line is about claims in the architecture report.
+- **Confidence raised:** I1 to 97, S1 to 80, and OOSS1 from 62 to 85, after reproducing each. S3 from 78 to 85, after running the lint. S4 from 90 to 92 and S6 from 88 to 95, after reading the code.
+- **Kept in scope:** I1, because the branch wrote the guards and claims the result, and S6, because the branch made the line wrong.
+- **ID corrected:** OOSS1. The verifier gave `643daa34`, which doesn't match the documented hash. `20c598fe` does, computed as for the previous entry.
+
+## ovid/architecture @ 26082d35 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-22-51-35-26082d35.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Spec Compliance B F1 (80), sub-claim**, `src/features/trade/TradePanel.jsx:438-442` with the F-2 status reason. Claim: the status reason is wrong that Fence All ignores every later click, because on a 10-unit stack two quick clicks on Fence 5 run the second as Fence All (5). Rejected because it doesn't happen: a run left 5 units, not 0. The two buttons share the id `fence-5-0`, but their React key is the label, so the Fence 5 button leaves the page and the app-wide filter drops the next click.
+- **Error Handling B F1 (76), proposed fix**, `src/components/first-click.js:168-173`. Claim: an "unclaimed" run state that the first `repeatClicks` button claims fixes the near miss. Rejected because every `firstClickOnly` button stays dead (Pay, Sell All, and OK were tested).
+- **Logic B F1 (80), part of the proposed fix**, `tests/unit/double-tap-choices.test.jsx`. Claim: render the dialog after the `document.body` click. Rejected because the cases then pass even with the guards removed.
+
+Changed or merged:
+
+- **Merged:** Logic B F1 (80) and Error Handling B F1 (76) gave I1.
+- **Merged:** Contract A CA-1 (72) and Spec Compliance A F1 (76) gave S1.
+- **Merged:** Spec Compliance A F2 (72) and Spec Compliance B F1 (80) gave S3.
+- **Merged:** Contract B F2 (85) and Spec Compliance B F3 (93), with a note from Error Handling B, gave S4.
+- **Merged:** Contract B F1 (85) and Spec Compliance B F4 (90), with a note from Concurrency B, gave S5.
+- **Merged:** Contract A CA-2 (85), Contract B F3 (80), and Spec Compliance B F5 (85) gave S6.
+- **Finding widened:** I1. Error Handling B named only the trade panel's `repeatClicks` buttons, but all three exports are affected.
+- **Claim narrowed:** I1. On touch, Chromium moves a miss of about 4 px onto the button, so it takes a wider miss.
+- **Severity raised:** I1 is Important, not the Suggestion that Error Handling B gave. It is a regression on the main trade and finance buttons, and there is no limit to the presses lost.
+- **Finding widened:** S1 covers `incrementDangerFlag` and `incrementPriceKnowledgeStaleness` too.
+- **Claim narrowed:** S3. The rethink entry lacks its outcome but isn't wrong as history.
+- **Finding widened:** S3 includes the F-2 status date, which is earlier than two of the commits it lists.
+- **Finding widened:** OOSS1. The desktop Find Star has no value either, not only the phone toolbar's.
+- **Confidence raised:** I1 to 97, S1 to 92, S2 from 62 to 90, and OOSS1 from 68 to 92, after running each. S3 to 88, S4 to 97, S5 to 95, S6 to 97, and OOSA1 from 68 to 75, after reading the code and the records.
+- **Kept in scope:** S1, S5, and S6. The lines are old, but the branch wrote the rule that S1 breaks and made the other two false.
+
+## ovid/architecture @ dfdcaa94 — 2026-12-25
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-25-23-43-56-dfdcaa94.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Spec Compliance A F2 (60), sub-claim**, `src/game/state/game-coordinator.js:2028` and `:2044`. Claim: `modifyKarma` and `modifyFactionRep` break the raw-setter rule in the same way as `modifyRepRaw`. Rejected because both apply `standingChange`, and `modifyKarma` also records a stat and checks achievements. Encounter outcomes use them as the game's own action.
+- **Contract A CA-1 (72), alternative fix**, `src/game/state/game-coordinator.js:1185`. Claim: narrow the wording if `recalculatePricesForKnownSystems` should stay open. Rejected because only tests call it, and gating it breaks none of them.
+- **Concurrency B CS-B1 (78), first proposed fix**, `src/components/first-click.js:187`. Claim: let a click through whenever `runButton` isn't null. Rejected because it drops the documented refusal of the crossing press and leaves the `firstClickOnly` neighbors dead (tested with Pay).
+- **Logic B LC-B2 (70), proposed fix**, `src/components/first-click.js:73-80`. Claim: it is enough that the miss began its own run. Rejected because two misses and then Buy 1 goes dead again (tested), and the existing near-miss tests don't catch it.
+- **Spec Compliance A F1 (80) and Spec Compliance B F2 (66), sub-claim**, `paad/architecture-reviews/2026-12-21-tramp-freighter-architecture-report.md:149`. Claim: F-1's status reason is wrong to say "All eleven setters". Rejected for the same reason as in the 6992e7ca run: it speaks of the eleven that the report listed, and those are gated.
+
+Changed or merged:
+
+- **Merged:** Concurrency B CS-B1 (78), Error Handling B F1 (74), and Contract B CB-1 (76) gave S1.
+- **Merged:** Contract A CA-1 (72) and the `modifyRepRaw` part of Spec Compliance A F2 (60) gave S5.
+- **Merged:** Spec Compliance A F1 (80) and Spec Compliance B F2 (66) gave S7.
+- **Claim narrowed:** S1. Clicks at the centers of the two buttons are 80 px apart and all work, so it takes two clicks near the shared edge. The `firstClickOnly` neighbors lock out less often than the code suggests, because the panel usually moves after the first press.
+- **Claim narrowed:** S2. A quick click on a modal's backdrop after one on its body is left out, because the modal's own guard refuses it on purpose.
+- **Claim narrowed:** S3. It was shown on desktop only.
+- **Finding widened:** S1 covers Sell All followed by Sell 1 or Fence 5, and Pay followed by its neighbor.
+- **Finding widened:** S5 covers `removeCargoForMission` and `registerQuest`, which no reviewer raised.
+- **Fix replaced:** S1, S2, and S3 share one tested patch in place of three separate fixes.
+- **Severity set:** S1 is a Suggestion, though the near miss in the 26082d35 run was Important. This one needs two clicks near a shared edge, not a single miss anywhere around the button.
+- **Confidence raised:** S1 to 97, S2 from 72 to 95, S3 from 70 to 96, and S4 from 90 to 97, after running each. S5 to 90, S6 from 90 to 97, and S7 to 88, after reading the code and the records.
+- **Kept in scope:** S5 and S6. The lines are old, but the branch wrote the rule that S5 breaks and made S6 false.
+
+## ovid/architecture @ c318e403 — 2026-12-26
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-26-07-13-05-c318e403.md`
+
+No whole finding was rejected.
+
+Rejected in part:
+
+- **Concurrency B F1 (78), narrative part**, `src/features/narrative/NarrativeEventPanel.jsx:118-122`. Claim: a third quick click makes a permanent story choice the player hasn't read. Rejected because no story in the game can do it. Both authored chains (`src/game/data/narrative-events.js:462` and `:1000`) lead to a step with one choice, and the news broadcast (`src/game/data/news-snippets.js:98`) offers the same "Switch it off.", with no effects, in both steps. The reviewer's test used an invented story. A future chain whose second step has two or more choices would have the fault.
+- **Concurrency B F1, proposed fix**, `src/features/dialogue/DialoguePanel.jsx` and the cargo rows. Claim: put the step in the button's key, and set a flag on `run` when a row goes. Replaced by the tested patch in S1. From reading the code, new keys would drop keyboard focus after every reply, as the reviewer warned (not run).
+- **Concurrency B F1, detail**, `src/components/first-click.js:104-106`. Claim: the pressed button's center may move up to 2 px. The code compares sums of opposite edges, so it may move 1 px.
+- **Spec Compliance A F3 (75), sub-claim**, `paad/architecture-reviews/2026-12-21-tramp-freighter-architecture-report.md:324`. Claim: this is F-19's status date. It is F-16's, which is correct. F-19's is at `:356`.
+
+Notes from reviewers with no findings that the verifier disagreed with:
+
+- **Logic B**, `src/components/first-click.js:79-84`. Claim: a third quick press on a neighboring button is intended, reused rows included. Rejected for dialogue and trade, where the button now acts on something else (S1). It holds for neighbors that keep their meaning, such as Buy 10 and Buy 1.
+- **Contract B**, `DEVELOPMENT.md:392`. Claim: the click section agrees with the code. Rejected: see S2.
+
+Changed or merged:
+
+- **Merged:** Spec Compliance A F1 (80) and Spec Compliance B F1 (82) gave S2.
+- **Merged:** Spec Compliance A F3 (75), Spec Compliance B F2 (85), and Spec Compliance B F3 (78) gave S4.
+- **Claim narrowed:** S1 covers dialogue and trade, not story events.
+- **Finding widened:** S1 covers Sell 1 on a last unit followed by Sell All, which sells the whole next stack. No reviewer raised it.
+- **Confidence raised:** S1 from 78 to 96 and S3 from 65 to 72, after running them. S2 from 82 to 95 and S4 from 85 to 95, after reading the code and checking every commit.
+- **Kept in scope:** S3. The lines are old, but the branch wrote the rule they break.

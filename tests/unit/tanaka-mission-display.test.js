@@ -104,7 +104,7 @@ describe('Tanaka quest HUD progress', () => {
 
   it('is built by the quest manager', () => {
     const game = gameAtStage(1, { jumpsCompleted: 2 });
-    expect(game.questManager.getTanakaMissionDisplay()).toEqual(
+    expect(game.tanakaManager.getTanakaMissionDisplay()).toEqual(
       game.getTanakaMissionDisplay()
     );
   });

@@ -2,7 +2,9 @@ import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '../../src/components/first-click.js';
 import { FakeAudioContext, loadWithFakeAudio } from '../fake-audio-context.js';
+import { clickAt } from '../react-test-utils.jsx';
 
 let useGameSound;
 let VIEW_MODES;
@@ -74,6 +76,20 @@ describe('useGameSound', () => {
       .addEventListener('click', (e) => e.stopPropagation());
     fireEvent.click(screen.getByText('Buy'));
     expect(ticks()).toBe(1);
+  });
+
+  it('ticks for a second click that the app-wide filter drops', () => {
+    const act = vi.fn();
+    mount(<button onClick={act}>Under</button>);
+    const cover = document.body.appendChild(document.createElement('button'));
+    cover.addEventListener('click', () => cover.remove());
+
+    // Away from the clicks of other tests, which jsdom times by its own clock
+    clickAt(cover, { x: 1000 });
+    clickAt(screen.getByText('Under'), { after: 100, x: 1000 });
+
+    expect(act).not.toHaveBeenCalled();
+    expect(ticks()).toBe(2);
   });
 
   it('does not tick for plain text, a disabled button, or a canvas', () => {

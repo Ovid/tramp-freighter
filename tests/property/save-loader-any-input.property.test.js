@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { SOL_SYSTEM_ID } from '@game/constants/game.js';
+import { TradingSystem } from '@game/game-trading.js';
 import { checkSave } from '@game/state/save-structure.js';
 import { MIGRATABLE_VERSIONS } from '@game/state/save-migrations.js';
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
@@ -56,8 +58,19 @@ function loadsSafely(raw) {
   game.getCurrentSystem();
   game.getPlayer();
   game.getShip();
-  return true;
+  // Loading again fills in the prices from the events and market conditions
+  const prices = Object.values(
+    TradingSystem.calculateSystemPrices(
+      SOL,
+      game.getDaysElapsed(),
+      game.getActiveEvents(),
+      game.getState().world.marketConditions
+    )
+  );
+  return prices.every(Number.isFinite);
 }
+
+const SOL = STAR_DATA.find((s) => s.id === SOL_SYSTEM_ID);
 
 describe('the save loader on any stored data', () => {
   let validSave;
@@ -79,7 +92,22 @@ describe('the save loader on any stored data', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    validSave ??= JSON.parse(JSON.stringify(createRealGame().state));
+    if (!validSave) {
+      validSave = JSON.parse(JSON.stringify(createRealGame().state));
+      // A new game has neither yet, which would leave nothing inside them to
+      // replace
+      validSave.world.marketConditions = { [SOL.id]: { grain: 5 } };
+      validSave.world.activeEvents = [
+        {
+          id: 'event_1',
+          type: 'mining_strike',
+          systemId: SOL.id,
+          startDay: 0,
+          endDay: 9,
+          modifiers: { ore: 1.5 },
+        },
+      ];
+    }
   });
 
   afterEach(() => {

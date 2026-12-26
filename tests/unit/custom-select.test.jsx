@@ -57,6 +57,19 @@ describe('CustomSelect', () => {
     expect(screen.getByText('Proxima Centauri C')).toBeTruthy();
   });
 
+  it('opens for a held Space without picking from the list', () => {
+    render(<CustomSelect options={options} onChange={onChange} value="" />);
+    const trigger = screen.getByRole('combobox');
+
+    fireEvent.keyDown(trigger, { key: ' ' });
+    // Not cancelled, a repeat would scroll the page or press the button
+    expect(fireEvent.keyDown(trigger, { key: ' ', repeat: true })).toBe(false);
+    fireEvent.keyDown(trigger, { key: ' ', repeat: true });
+
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   // At the foot of a scrolling menu, the options after the selected one opened
   // below the menu's edge
   it('scrolls the whole list into view when it opens', () => {

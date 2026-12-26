@@ -17,6 +17,7 @@ import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
@@ -335,7 +336,8 @@ export function DangerWarningDialog({
         <div className={styles.warningActions}>
           <button
             className={`${styles.warningBtn} ${styles.primary}`}
-            onClick={handleProceedClick}
+            // A small screen can put this where the jump button was
+            onClick={firstClickOnly(handleProceedClick)}
           >
             {dangerZone === 'dangerous'
               ? t('danger.warning.acceptRisk')

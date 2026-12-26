@@ -74,7 +74,7 @@ Play it when the view mode becomes `ENCOUNTER`. `ENCOUNTER_TRIGGERED` fires at t
 
 ### Button clicks
 
-One document-level `click` listener in the capture phase, so a handler that stops propagation can't silence it. Pressing a button with the keyboard also fires `click`, so it is covered. The exception is the custom dropdown (`CustomSelect`), which handles Enter and Space itself and fires no click; choosing from it by keyboard stays silent. A click on a `<label>` fires a second click on its input: match the input and not the label, so one press gives one tick. The star map's canvas makes no tick.
+One `click` listener on `window`, in the capture phase, so a handler that stops propagation can't silence it, and neither can `first-click.js`, which drops stray second clicks there. Pressing a button with the keyboard also fires `click`, so it is covered. The exception is the custom dropdown (`CustomSelect`), which handles Enter and Space itself and fires no click; choosing from it by keyboard stays silent. A click on a `<label>` fires a second click on its input: match the input and not the label, so one press gives one tick. The star map's canvas makes no tick.
 
 ## The Sound dialog
 

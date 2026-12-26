@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 
+import { firstClickOnly, isLaterClick } from '@components/first-click.js';
 import modalStyles from '@components/styles/modal.module.css';
 
 import styles from './Modal.module.css';
@@ -86,7 +87,7 @@ export function Modal({
       onClick={(e) => {
         // The second click of a double-click was aimed at whatever opened the
         // modal, such as Dock
-        if (e.target === e.currentTarget && e.detail < 2) onClose();
+        if (e.target === e.currentTarget && !isLaterClick(e)) onClose();
       }}
     >
       <div
@@ -107,11 +108,9 @@ export function Modal({
           {showCloseButton && (
             <button
               className={styles.modalClose}
-              onClick={(e) => {
-                // The second click of a double-click lands on whatever a
-                // caller with a queue shows next
-                if (e.detail < 2) onClose();
-              }}
+              // The second click of a double-click lands on whatever a caller
+              // with a queue shows next
+              onClick={firstClickOnly(onClose)}
               aria-label={t('components.modal.close')}
             >
               ×
@@ -160,7 +159,11 @@ export function ConfirmModal({
         <button className={modalStyles.modalCancel} onClick={onCancel}>
           {cancelText ?? t('common.cancel')}
         </button>
-        <button className={modalStyles.modalConfirm} onClick={onConfirm}>
+        <button
+          className={modalStyles.modalConfirm}
+          // A small screen can put this where the button that opened it was
+          onClick={firstClickOnly(onConfirm)}
+        >
           {confirmText ?? t('common.ok')}
         </button>
       </div>

@@ -45,20 +45,12 @@ describe('Dialogue Faction and Karma Integration', () => {
       expect(hasFactionRep('authorities', 50, context)).toBe(false);
     });
 
-    it('should handle invalid faction names gracefully', () => {
-      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('throws on a faction that does not exist', () => {
+      const context = { karma: 0, factionReps: {} };
 
-      const context = {
-        karma: 0,
-        factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
-      };
-
-      expect(hasFactionRep('invalid_faction', 50, context)).toBe(false);
-      expect(consoleSpy).toHaveBeenCalledWith(
+      expect(() => hasFactionRep('invalid_faction', 50, context)).toThrow(
         'Invalid faction in dialogue condition: invalid_faction'
       );
-
-      consoleSpy.mockRestore();
     });
 
     it('should detect when player is wanted by authorities', () => {

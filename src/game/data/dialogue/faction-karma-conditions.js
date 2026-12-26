@@ -11,19 +11,18 @@ import { t } from '@i18n/index.js';
  * @typedef {{karma: number, factionReps: Record<string, number|undefined>}} KarmaContext
  */
 
+/** @typedef {import('@game/state/game-state').Faction} Faction */
+
 /**
- * Returns false, with a console warning, for a name that is not one of
- * FACTION_CONFIG.FACTIONS.
- *
- * @param {string} faction
+ * @param {Faction} faction
  * @param {number} minRep
  * @param {KarmaContext} context
  * @returns {boolean}
+ * @throws {Error} If `faction` is not one of FACTION_CONFIG.FACTIONS
  */
 export function hasFactionRep(faction, minRep, context) {
   if (!FACTION_CONFIG.FACTIONS.some((f) => f === faction)) {
-    console.warn(`Invalid faction in dialogue condition: ${faction}`);
-    return false;
+    throw new Error(`Invalid faction in dialogue condition: ${faction}`);
   }
 
   const factionRep = context.factionReps[faction] || 0;
@@ -118,8 +117,8 @@ export function isWantedByAuthorities(context) {
  * Returns whether the player stands well with `highFaction` and badly with
  * `lowFaction`. Standing well takes only MODERATE reputation here.
  *
- * @param {string} highFaction
- * @param {string} lowFaction
+ * @param {Faction} highFaction
+ * @param {Faction} lowFaction
  * @param {KarmaContext} context
  * @returns {boolean}
  */
@@ -187,7 +186,7 @@ export function getKarmaFirstImpression(karma, npcPersonality = 'neutral') {
  * Returns text to append to an NPC's line for the player's standing with
  * `npcFaction`, or '' when the standing is unremarkable.
  *
- * @param {string} npcFaction
+ * @param {Faction} npcFaction
  * @param {KarmaContext} context
  * @returns {string}
  */

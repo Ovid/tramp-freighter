@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getStarVisuals } from '../../src/game/utils/star-visuals.js';
+import { getStarVisuals } from '../../src/game/engine/star-visuals.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { STAR_VISUALS_FALLBACK } from '../../src/game/render-config.js';
 

@@ -27,14 +27,25 @@ describe('DialogueManager hands the dialogue engine a narrow API', () => {
   });
 
   // tsc catches a swapped entry only when the two methods' types differ
-  it('wires every entry to the game method of the same name', () => {
+  it('wires every entry to the method of the same name', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createTestGame();
+    // The game's own copies of these are dev-build only
+    const owners = {
+      addNPCFlags: game.npcManager,
+      modifyColeRep: game.debtManager,
+      modifyRepRaw: game.npcManager,
+      setDialogueState: game.dialogueManager,
+      updateQuestData: game.questManager,
+    };
+    const ownNames = { addNPCFlags: 'addFlags' };
     const api = game.dialogueManager.capabilities.dialogueApi;
 
     for (const [name, entry] of Object.entries(api)) {
       const result = Symbol(name);
-      const spy = vi.spyOn(game, name).mockReturnValue(result);
+      const spy = vi
+        .spyOn(owners[name] ?? game, ownNames[name] ?? name)
+        .mockReturnValue(result);
 
       expect(entry('arg'), name).toBe(result);
       expect(spy, name).toHaveBeenCalledWith('arg');

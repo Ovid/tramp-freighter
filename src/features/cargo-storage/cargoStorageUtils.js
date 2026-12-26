@@ -6,11 +6,6 @@
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {Record<number, number>} Quantities */
 
-/** @param {readonly CargoStack[]} stacks */
-export function totalUnits(stacks) {
-  return stacks.reduce((total, stack) => total + stack.qty, 0);
-}
-
 /**
  * The room left, never negative: older saves can hold more than the cap, and
  * passengers can overfill a hold.

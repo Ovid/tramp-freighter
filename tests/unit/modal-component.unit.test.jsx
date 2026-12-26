@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
+import { doubleTap, tapBesideOpener } from '../react-test-utils.jsx';
 
 describe('Modal Component', () => {
   beforeEach(() => {
@@ -63,9 +64,7 @@ describe('Modal Component', () => {
       </Modal>
     );
 
-    fireEvent.click(document.querySelector('[data-modal-overlay]'), {
-      detail: 2,
-    });
+    tapBesideOpener(document.querySelector('[data-modal-overlay]'));
 
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -80,8 +79,7 @@ describe('Modal Component', () => {
     );
     const close = screen.getByRole('button', { name: /close modal/i });
 
-    fireEvent.click(close, { detail: 1 });
-    fireEvent.click(close, { detail: 2 });
+    doubleTap(() => close);
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

@@ -14,6 +14,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {
   escalateEncounter,
+  PIRATE_CHOICE_ALIASES,
   pirateCargoValue,
 } from '@game/utils/pirate-rules.js';
 import { refusal } from '@game/utils/refusal.js';
@@ -43,6 +44,7 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
  * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ * @property {<T>(work: () => T) => T} undoIfThrows
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -204,13 +206,14 @@ export class DangerManager extends BaseManager {
     const authorityRep = gameState.player.factions.authorities;
 
     const outlawModifier =
-      1 + (outlawRep / 100) * OUTLAW_PIRATE_REDUCTION_SCALE;
+      1 + (outlawRep / FACTION_CONFIG.MAX) * OUTLAW_PIRATE_REDUCTION_SCALE;
     probability *= outlawModifier;
     if (outlawRep > 0) factors.push('outlawsGood');
     if (outlawRep < 0) factors.push('outlawsPoor');
 
     const authorityModifier =
-      1 + (authorityRep / 100) * AUTHORITY_PIRATE_REDUCTION_SCALE;
+      1 +
+      (authorityRep / FACTION_CONFIG.MAX) * AUTHORITY_PIRATE_REDUCTION_SCALE;
     probability *= authorityModifier;
     if (authorityRep > 0) factors.push('authoritiesGood');
     if (authorityRep < 0) factors.push('authoritiesPoor');
@@ -257,7 +260,9 @@ export class DangerManager extends BaseManager {
     const authorityRep = gameState.player.factions.authorities;
 
     const factionModifier =
-      1 + (authorityRep / 100) * AUTHORITY_INSPECTION_REDUCTION_SCALE;
+      1 +
+      (authorityRep / FACTION_CONFIG.MAX) *
+        AUTHORITY_INSPECTION_REDUCTION_SCALE;
     probability *= factionModifier;
 
     return Math.max(0, Math.min(1, probability));
@@ -311,6 +316,10 @@ export class DangerManager extends BaseManager {
     }
     this.capabilities.checkAchievements();
     this.capabilities.markDirty();
+  }
+
+  getFactions() {
+    return this.capabilities.getOwnState().factions;
   }
 
   /**
@@ -433,8 +442,9 @@ export class DangerManager extends BaseManager {
 
   /**
    * Returns what the choice did, or a refusal, after applying its outcome and
-   * moving the phase. If resolving it throws, the encounter is closed before the
-   * error goes on, or it would come back broken on every reload.
+   * moving the phase. If resolving it throws, its costs are undone and the
+   * encounter is closed before the error goes on, or it would come back broken
+   * on every reload.
    *
    * @param {string} choice
    * @returns {import('@game/state/game-state').EncounterChoiceResult}
@@ -443,7 +453,9 @@ export class DangerManager extends BaseManager {
     const open = this.getOpenEncounter();
     if (!open) return { refused: true, ...refusal('game.danger.noEncounter') };
     try {
-      return this._routeChoice(open, choice);
+      return this.capabilities.undoIfThrows(() =>
+        this._routeChoice(open, choice)
+      );
     } catch (error) {
       this.closeEncounter();
       throw error;
@@ -509,11 +521,15 @@ export class DangerManager extends BaseManager {
       if (choice === 'surrender') {
         return this._finish(
           data,
-          caps.resolveNegotiation(pirate, 'accept_demand')
+          caps.resolveNegotiation(pirate, PIRATE_CHOICE_ALIASES.surrender)
         );
       }
       // The one choice left is flee
-      const outcome = caps.resolveCombatChoice(pirate, 'evasive', phase);
+      const outcome = caps.resolveCombatChoice(
+        pirate,
+        PIRATE_CHOICE_ALIASES.flee,
+        phase
+      );
       if ('refused' in outcome) return outcome;
       if (outcome.success) return this._finish(data, outcome);
       const applied = caps.applyEncounterOutcome(outcome);
@@ -530,7 +546,7 @@ export class DangerManager extends BaseManager {
     if (choice === 'flee') {
       return this._finish(
         data,
-        caps.resolveCombatChoice(pirate, 'evasive', phase)
+        caps.resolveCombatChoice(pirate, PIRATE_CHOICE_ALIASES.flee, phase)
       );
     }
     if (phase === 'combat') {

@@ -57,9 +57,8 @@ export function AchievementsList() {
             </h3>
             {categoryAchievements.map((achievement) => {
               const name = t(keyOf('achievement', `${achievement.id}.name`));
-              const percent = Math.min(
-                100,
-                toPercent(achievement.current / achievement.target)
+              const percent = toPercent(
+                Math.min(1, achievement.current / achievement.target)
               );
               return (
                 <div className={styles.achievementItem} key={achievement.id}>

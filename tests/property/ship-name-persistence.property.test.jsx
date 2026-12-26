@@ -5,7 +5,7 @@ import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDial
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
+import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
 import { saveGame, loadGame } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';

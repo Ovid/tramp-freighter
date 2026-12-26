@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { createRealGame, showNarrative } from '../test-utils.js';
+
+describe('an action that throws partway leaves the game as it was', () => {
+  let game;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    game = createRealGame({ seed: 'undo' });
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  // Runs among the daily jobs, after the day and the costs are written
+  const breakDailyJobs = () =>
+    vi.spyOn(game.debtManager, 'processTick').mockImplementation(() => {
+      throw new Error('daily job failed');
+    });
+
+  it('a jump', async () => {
+    const before = structuredClone(game.state);
+    const fuels = [];
+    game.subscribe(EVENT_NAMES.FUEL_CHANGED, (fuel) => fuels.push(fuel));
+    breakDailyJobs();
+    const [target] = game.getConnectedSystems(before.player.currentSystem);
+
+    await expect(game.executeJump(target)).rejects.toThrow('daily job failed');
+
+    expect(game.state).toEqual(before);
+    // The UI heard the fuel go, so it must hear it come back
+    expect(fuels.length).toBeGreaterThan(1);
+    expect(fuels.at(-1)).toBe(before.ship.fuel);
+  });
+
+  const expectUndone = (act) => {
+    const before = structuredClone(game.state);
+    breakDailyJobs();
+    expect(act).toThrow('daily job failed');
+    expect(game.state).toEqual(before);
+  };
+
+  it('an emergency patch', () => {
+    game.state.ship.engine = 5;
+    // Patches are only for players who can't pay for a repair
+    game.state.player.credits = 0;
+    expectUndone(() => game.applyEmergencyPatch('engine'));
+  });
+
+  it('an encounter choice, except that the encounter closes', () => {
+    const before = structuredClone(game.state);
+    game.dangerManager.openEncounter({
+      type: 'distress_call',
+      encounter: { id: 'd1', type: 'civilian_distress', options: ['respond'] },
+    });
+    breakDailyJobs();
+
+    expect(() => game.chooseEncounterOption('respond')).toThrow(
+      'daily job failed'
+    );
+
+    // Left open, it would come back broken on every reload
+    expect(game.state).toEqual(before);
+    expect(game.getOpenEncounter()).toBeNull();
+  });
+
+  const story = (id, content) => ({
+    id,
+    type: 'dock',
+    category: 'narrative',
+    once: false,
+    cooldown: 0,
+    priority: 1,
+    trigger: { system: null, condition: null, chance: 1 },
+    ...content,
+  });
+  const wait = { text: 'Wait', effects: { costs: { days: 2 } }, next: null };
+
+  it('a story choice, except that the story closes', () => {
+    const before = structuredClone(game.state);
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
+    );
+    breakDailyJobs();
+
+    expect(() => game.resolveNarrativeChoice(step, wait)).toThrow(
+      'daily job failed'
+    );
+
+    // Left open, it would throw again on every try and after every reload
+    expect(game.state).toEqual(before);
+    expect(game.getCurrentNarrative()).toBeNull();
+  });
+
+  it('a story choice, whose queue moves on past a story that cannot be built', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const step = showNarrative(
+      game,
+      story('test_narrative', { content: { text: ['Test'], choices: [wait] } })
+    );
+    const broken = story('broken', {
+      generateContent: () => {
+        throw new Error('no content');
+      },
+    });
+    game.registerEvents([broken]);
+    // As a loaded save would hold it: queued, and not built yet
+    game.state.world.narrativeEvents.pending.push('broken', 'dock_sol_first');
+    breakDailyJobs();
+
+    expect(() => game.resolveNarrativeChoice(step, wait)).toThrow(
+      'daily job failed'
+    );
+
+    expect(game.getCurrentNarrative()?.id).toBe('dock_sol_first');
+  });
+});

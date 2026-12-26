@@ -18,6 +18,7 @@ import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { firstClickOnly } from '@components/first-click.js';
 import { messageText } from '@components/message-text.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -229,7 +230,7 @@ export function FinancePanel({ onClose }) {
                     key={amount}
                     className={styles.financeBtn}
                     disabled={!game.validateDebtPayment(amount).valid}
-                    onClick={() => handlePayment(amount)}
+                    onClick={firstClickOnly(() => handlePayment(amount))}
                   >
                     {fee > 0
                       ? withElements(
@@ -253,7 +254,10 @@ export function FinancePanel({ onClose }) {
                 );
               })}
               {payAllAmount > 0 && (
-                <button className={styles.financeBtn} onClick={payAll}>
+                <button
+                  className={styles.financeBtn}
+                  onClick={firstClickOnly(payAll)}
+                >
                   {payAllFee > 0
                     ? withElements(
                         t,
@@ -296,7 +300,7 @@ export function FinancePanel({ onClose }) {
               <button
                 key={amount}
                 className={`${styles.financeBtn} ${styles.borrowBtn}`}
-                onClick={() => handleBorrow(amount)}
+                onClick={firstClickOnly(() => handleBorrow(amount))}
               >
                 {t('finance.panel.borrow', { amount: formatCredits(amount) })}
               </button>
