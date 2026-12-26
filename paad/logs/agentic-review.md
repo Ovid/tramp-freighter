@@ -1129,3 +1129,32 @@ Changed or merged:
 - **Kept in scope:** S1. The gaps are older than the branch, but the branch wrote the function and the promises they break.
 - **Moved in scope:** S4. The line is untouched, but the branch made it out of date.
 - **Moved out of scope:** OOSS1. The branch neither caused nor worsened it.
+
+## ovid/simplified-chinese @ 0be7b07b — 2026-12-26
+
+Report: `paad/code-reviews/ovid-simplified-chinese-2026-12-26-10-37-47-0be7b07b.md`
+
+Rejected:
+
+- **Language (zh-Hans) 7**, `danger.text.tier.authority.cold` and `achievements.factionStanding.suspicious`. Claim: "Suspicious" is 可疑 in one panel and 受怀疑 in the other. Both are correct, and they belong to different scales in different panels. French and Spanish also use two words, and 受怀疑 keeps the faction label apart from the karma label 可疑.
+- **Language (zh-Hans) 10**, `narrative.cole_first_payment_hint.1`. Claim: 真正脱离这种生活的船长？他们…… copies English syntax. Asking a question and answering it is ordinary in Chinese, and the catalog does it naturally elsewhere.
+- **Language (zh-Hans) 12**, `dialogue.tanaka_barnards.hint.debt`. Claim: 被人牵着线的人 copies "strings attached". Chinese has the same puppet image, and 受制于科尔 just before it makes the meaning plain.
+
+Rejected in part:
+
+- **Spec Compliance A 1, severity**, `src/features/navigation/SystemPanel.jsx:332`. Claim: Important. Lowered to Suggestion, because it is one space in one panel.
+- **Spec Compliance B 2, proposed fix**, `hud.mobile.*`. Claim: remove the spaces or use ：. The labels read well and have little room, so S7 records the exception instead.
+- **Language (zh-Hans) 3, 5, and 13, proposed texts**. Claims: 估摸着, 田中这样的人的信任, and 盘算盘算自己手里有什么底. The first is too colloquial for the narrator, the second stacks two 的, and the third breaks the line's rhythm. Replaced in S13, S14, and S19.
+- **Language (zh-Hans) 4 and Contract B 1, proposed texts**, `instructions.goal.debt` and `title.shipNaming.story`. All correct Chinese, but 利息越滚越多 fits both places.
+
+Notes from reviewers that the verifier disagreed with:
+
+- **Spec Compliance A**, `DEVELOPMENT.md`. Claim: it holds no stale list of languages. Line 527 does (S1).
+
+Changed or merged:
+
+- **S1** merges Contract A F3 and Spec Compliance A 3. **S2** merges Contract A F2 and Spec Compliance A 1. **S3** merges Logic B 2 and Error Handling B 1. **S5** merges Contract A F1 and Spec Compliance A 4. **S10** merges Contract B 1 and Language (zh-Hans) 4. Each takes its reviewers' highest confidence.
+- **S7:** Spec Compliance B 2, plus a side note from Logic B 2. Confidence raised from 66 to 70.
+- **S5 widened:** the simple fix would break Japanese, which the list formatter gets right, so the guide must change with it.
+- **S12 widened:** to every line of Okonkwo's with 孩子, so that he doesn't alternate.
+- **Moved in scope:** S1 and part of S2. The lines are untouched, but adding Chinese made them wrong.
