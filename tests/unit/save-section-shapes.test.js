@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame } from '../test-utils.js';
 import { createDefaultDialogueState } from '@game/state/state-defaults.js';
 
 const REFUSED = {
@@ -78,6 +78,117 @@ describe('Save section shapes on load', () => {
     expect(loadWith((s) => (s.player.finance.lastBorrowDay = 'x'))).toEqual(
       REFUSED
     );
+  });
+
+  it('refuses story records of the wrong type', () => {
+    const withRecord = (key, value) =>
+      loadWith((s) => (s.world.narrativeEvents[key] = value));
+    expect(withRecord('dockedSystems', 'x')).toEqual(REFUSED);
+    expect(withRecord('flags', null)).toEqual(REFUSED);
+    expect(withRecord('cooldowns', null)).toEqual(REFUSED);
+    expect(withRecord('cooldowns', { dock_sol_first: 'x' })).toEqual(REFUSED);
+    expect(loadWith((s) => (s.world.narrativeEvents = 'x'))).toEqual(REFUSED);
+  });
+
+  it('refuses claimed rep gains that are not a list', () => {
+    const withClaims = (value) =>
+      loadWith((s) => {
+        s.npcs.chen_barnards = {
+          rep: 0,
+          lastInteraction: 0,
+          flags: [],
+          interactions: 0,
+          repGainsClaimed: value,
+        };
+      });
+    expect(withClaims(['greeting:0']).success).toBe(true);
+    expect(withClaims(null).success).toBe(true);
+    expect(withClaims(5)).toEqual(REFUSED);
+  });
+
+  it('refuses a completed run that is not a record with a day', () => {
+    const withRun = (run) =>
+      loadWith((s) => (s.missions.completionHistory = [run]));
+    expect(withRun({ from: 0, to: 1, day: 3 }).success).toBe(true);
+    expect(withRun(null)).toEqual(REFUSED);
+    expect(withRun({ from: 0, to: 1, day: 'x' })).toEqual(REFUSED);
+  });
+
+  it('refuses a job whose id, space, or rewards the game cannot use', () => {
+    const source = createRealGame();
+    const job = {
+      ...coleFavorMission(source, 'cole_passenger'),
+      rewards: { credits: 100, faction: { traders: 2 }, rep: { cole_sol: 1 } },
+    };
+    const inEachPlace = (edit) => {
+      const bad = structuredClone(job);
+      edit(bad);
+      return [
+        loadWith((s) => {
+          s.missions.active = [{ ...bad, deadlineDay: 20 }];
+        }),
+        loadWith((s) => (s.missions.board = [bad])),
+        loadWith((s) => {
+          s.player.finance.pendingFavor = { mission: bad, mandatory: true };
+        }),
+      ];
+    };
+    const allRefused = [REFUSED, REFUSED, REFUSED];
+
+    expect(inEachPlace(() => {}).map((r) => r.success)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    // A favor made before favors paid standing lacks it
+    expect(
+      inEachPlace((m) => delete m.coleRepReward).map((r) => r.success)
+    ).toEqual([true, true, true]);
+    expect(inEachPlace((m) => (m.id = 5))).toEqual(allRefused);
+    expect(inEachPlace((m) => (m.requirements.cargoSpace = 'x'))).toEqual(
+      allRefused
+    );
+    expect(inEachPlace((m) => (m.coleRepReward = 'x'))).toEqual(allRefused);
+    expect(inEachPlace((m) => delete m.rewards)).toEqual(allRefused);
+    expect(inEachPlace((m) => delete m.rewards.credits)).toEqual(allRefused);
+    expect(inEachPlace((m) => (m.rewards.credits = 'x'))).toEqual(allRefused);
+    expect(inEachPlace((m) => (m.rewards.faction.traders = 'x'))).toEqual(
+      allRefused
+    );
+    expect(inEachPlace((m) => (m.rewards.rep.cole_sol = 'x'))).toEqual(
+      allRefused
+    );
+  });
+
+  it('refuses an NPC loan or favor date that is not a number', () => {
+    const withField = (key, value) =>
+      loadWith((s) => {
+        s.npcs.chen_barnards = {
+          rep: 0,
+          lastInteraction: 0,
+          flags: [],
+          interactions: 0,
+          [key]: value,
+        };
+      });
+    for (const key of [
+      'lastTipDay',
+      'lastFavorDay',
+      'loanAmount',
+      'loanDay',
+      'lastFreeRepairDay',
+    ]) {
+      expect(withField(key, 5).success, key).toBe(true);
+      expect(withField(key, null).success, key).toBe(true);
+      expect(withField(key, 'x'), key).toEqual(REFUSED);
+    }
+  });
+
+  // JSON drops what is written to a list under a name, so the next save would
+  // lose it
+  it('refuses a list where records are kept by id', () => {
+    expect(loadWith((s) => (s.npcs = []))).toEqual(REFUSED);
+    expect(loadWith((s) => (s.world.priceKnowledge = []))).toEqual(REFUSED);
   });
 
   // Load replaces the saved dialogue, so its shape can't break anything

@@ -8,7 +8,7 @@ import { MIGRATABLE_VERSIONS } from '@game/state/save-migrations.js';
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame } from '../test-utils.js';
 
 /**
  * Validates: docs/plans/2026-02-24-restore-state-design.md#any-stored-data-loads-as-a-valid-game-or-is-refused
@@ -67,7 +67,98 @@ function loadsSafely(raw) {
       game.getState().world.marketConditions
     )
   );
-  return prices.every(Number.isFinite);
+  return prices.every(Number.isFinite) && playsOn(game);
+}
+
+const NPC = 'chen_barnards';
+
+/** @returns {boolean} Whether every number in a JSON value is finite */
+const allFinite = (value) =>
+  typeof value === 'number'
+    ? Number.isFinite(value)
+    : value === null ||
+      typeof value !== 'object' ||
+      Object.values(value).every(allFinite);
+
+/**
+ * Plays a loaded game through what reads the rest of its save: docking, its
+ * stories, jobs, debts, and the days that pass. Throws if the game does.
+ * Returns whether the game that leaves can be saved and loaded again.
+ */
+function playsOn(game) {
+  const answerStories = () => {
+    // A chained story shows its next step at once
+    for (let i = 0; i < 5 && game.getCurrentNarrative(); i++) {
+      const step = game.getCurrentNarrative();
+      game.resolveNarrativeChoice(step, step.content.choices[0]);
+    }
+  };
+  game.dock();
+  answerStories();
+  game.makeDebtPayment(100);
+  game.refreshMissionBoard();
+  game.claimNPCRepGain(NPC, 'another');
+  game.repayLoan(NPC);
+  if (!Number.isFinite(game.getCargoRemaining())) return false;
+  for (const job of game.getState().missions.active) {
+    game.undock();
+    game.updateLocation(job.requirements.destination);
+    game.dock();
+    answerStories();
+    game.getCompletableMissions();
+    game.completeMission(job.id);
+  }
+  for (const days of [1, 6, 30]) {
+    game.updateTime(game.getDaysElapsed() + days);
+    answerStories();
+  }
+  if (!allFinite(game.state)) return false;
+  return checkSave(JSON.parse(JSON.stringify(game.state)), STAR_DATA).valid;
+}
+
+/** @returns {object} The save of a game some way in, with every section used */
+function saveInProgress() {
+  const game = createRealGame({ seed: 'in-progress' });
+  const { state } = game;
+  const offered = coleFavorMission(game, 'cole_courier');
+  const taken = ['cole_passenger', 'cole_intimidation'].map((id) => ({
+    ...coleFavorMission(game, id),
+    rewards: { credits: 200, faction: { traders: 2 }, rep: { [NPC]: 3 } },
+    acceptedDay: 40,
+    deadlineDay: 61,
+  }));
+  state.player.daysElapsed = 40;
+  state.player.credits = 50000;
+  state.player.finance.nextCheckpoint = 45;
+  state.player.finance.pendingFavor = { mission: offered, mandatory: false };
+  state.missions.active.push(...taken);
+  state.missions.completionHistory.push({ from: 0, to: 1, day: 38 });
+  Object.assign(state.world.narrativeEvents, {
+    dockedSystems: [1],
+    flags: { met_someone: true },
+    cooldowns: { dock_cheap_fuel: 41 },
+  });
+  game.claimNPCRepGain(NPC, 'greeting:0');
+  Object.assign(state.npcs[NPC], {
+    lastTipDay: 30,
+    lastFavorDay: 35,
+    loanAmount: 5000,
+    loanDay: 35,
+    lastFreeRepairDay: 30,
+  });
+  // A game lacks both until something is sold or an event starts
+  state.world.marketConditions = { [SOL.id]: { grain: 5 } };
+  state.world.activeEvents = [
+    {
+      id: 'event_1',
+      type: 'mining_strike',
+      systemId: SOL.id,
+      startDay: 38,
+      endDay: 50,
+      modifiers: { ore: 1.5 },
+    },
+  ];
+  return JSON.parse(JSON.stringify(state));
 }
 
 const SOL = STAR_DATA.find((s) => s.id === SOL_SYSTEM_ID);
@@ -92,22 +183,7 @@ describe('the save loader on any stored data', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    if (!validSave) {
-      validSave = JSON.parse(JSON.stringify(createRealGame().state));
-      // A new game has neither yet, which would leave nothing inside them to
-      // replace
-      validSave.world.marketConditions = { [SOL.id]: { grain: 5 } };
-      validSave.world.activeEvents = [
-        {
-          id: 'event_1',
-          type: 'mining_strike',
-          systemId: SOL.id,
-          startDay: 0,
-          endDay: 9,
-          modifiers: { ore: 1.5 },
-        },
-      ];
-    }
+    validSave ??= saveInProgress();
   });
 
   afterEach(() => {
@@ -119,6 +195,26 @@ describe('the save loader on any stored data', () => {
     expect(loadsSafely(JSON.stringify(validSave))).toBe(true);
     store = { [SAVE_KEY]: JSON.stringify(validSave) };
     expect(freshGame().loadGame()).not.toBeNull();
+  });
+
+  // The random values below seldom land on a given field, so these are tried on
+  // every one
+  it('a valid save with any one field replaced by a plain wrong value loads and plays, or is refused cleanly', () => {
+    const wrong = [null, 'x', -1, -1e300, {}, []];
+    const unplayable = [];
+    for (const path of pathsOf(validSave)) {
+      for (const value of wrong) {
+        const raw = JSON.stringify(setAt(validSave, path, value));
+        let problem = null;
+        try {
+          if (!loadsSafely(raw)) problem = 'spoiled';
+        } catch (error) {
+          problem = error.message;
+        }
+        if (problem) unplayable.push([path.join('.'), value, problem]);
+      }
+    }
+    expect(unplayable).toEqual([]);
   });
 
   it('arbitrary text never throws and never changes the stored save', () => {

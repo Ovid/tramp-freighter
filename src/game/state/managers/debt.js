@@ -535,9 +535,10 @@ export class DebtManager extends BaseManager {
     // does leave less than a full interval to pay before the next; that's its
     // cost.
     const interval = this.getCheckpointInterval();
-    let next = finance.nextCheckpoint + interval;
-    while (next <= daysElapsed) next += interval;
-    finance.nextCheckpoint = next;
+    const missed = Math.floor(
+      (daysElapsed - finance.nextCheckpoint) / interval
+    );
+    finance.nextCheckpoint += (missed + 1) * interval;
 
     const tier = this.getHeatTier();
     const requiresFavor = tier === 'high' || tier === 'critical';
