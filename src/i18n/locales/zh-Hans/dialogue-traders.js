@@ -255,7 +255,7 @@ const ZH_HANS = {
     '那就仔细听好。海盗挑选猎物，而不是偶然撞上。{systems}一带的航线最安全，不过即便那里，也没有绝对的把握。距太阳系{distance, number}光年以内，其余都是争议区域，海盗时常出猎。再往外，便是海盗的天下。',
   'dialogue.whisper_sirius.threats_out_there.whatElse': '还有什么会引来他们？',
   'dialogue.whisper_sirius.what_draws_them':
-    '他们会看货物清单：满舱货物价值{low}，会引来他们的目光；价值{high}，会让他们移不开眼。引擎低于{engine, number}%，等于告诉他们{register, select, tu {你} other {您}}跑不掉。而货舱里若有低调运送的货……他们似乎总能知道。好的传感器阵列有帮助：先看见他们，才不会先被他们看见。与法外之徒为伍，航线会变得友善；赢得当局的信赖，巡逻队便不会离得太远。',
+    '他们会看货物清单：舱里的货价值{low}，会引来他们的目光；价值{high}，会让他们移不开眼。引擎低于{engine, number}%，等于告诉他们{register, select, tu {你} other {您}}跑不掉。而货舱里若有低调运送的货……他们似乎总能知道。好的传感器阵列有帮助：先看见他们，才不会先被他们看见。与法外之徒为伍，航线会变得友善；赢得当局的信赖，巡逻队便不会离得太远。',
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     '那我就知道该提防什么了。',
   'dialogue.whisper_sirius.mixed_reputation_comment':
