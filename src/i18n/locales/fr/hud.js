@@ -17,7 +17,8 @@ const FR = {
   'hud.activeMissions.abandon.keep': 'Garder la mission',
   'hud.activeMissions.abandon.question': 'Abandonner « {title} » ?',
   'hud.activeMissions.abandon.message': '{question} {terms}.',
-  'hud.activeMissions.abandon.twoTerms': '{first} et {second}',
+  'hud.activeMissions.abandon.nextTerm': '{first}, {second}',
+  'hud.activeMissions.abandon.lastTerm': '{first} et {second}',
   'hud.activeMissions.abandon.fee':
     'vous paierez {fee} de pénalité de rupture de contrat',
   'hud.activeMissions.abandon.ban':

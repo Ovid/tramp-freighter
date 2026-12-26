@@ -34,6 +34,10 @@ const RULES = [
   ],
   [(t) => /(?<!—)—(?!—)/u.test(t), 'a single dash (use ——)'],
   [
+    (t) => /\p{Script=Han} [-–] | [-–] \p{Script=Han}/u.test(t),
+    'a spaced hyphen (use ——)',
+  ],
+  [
     (t) =>
       /[ \u00a0][，。；：！？、）”…]|[，。；：！？、（“…][ \u00a0]/u.test(t),
     'a space beside full-width punctuation',
@@ -66,6 +70,7 @@ describe('Simplified Chinese typography', () => {
       '等…',
       '等...',
       '船—货',
+      '交易 - {system}',
       '好。 走',
       '好 走',
       '{a, select, x {好?} other {好？}}',

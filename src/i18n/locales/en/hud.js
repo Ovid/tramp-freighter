@@ -15,7 +15,8 @@ export default {
   'hud.activeMissions.abandon.keep': 'Keep Job',
   'hud.activeMissions.abandon.question': 'Abandon "{title}"?',
   'hud.activeMissions.abandon.message': '{question} {terms}.',
-  'hud.activeMissions.abandon.twoTerms': '{first}, and {second}',
+  'hud.activeMissions.abandon.nextTerm': '{first}, {second}',
+  'hud.activeMissions.abandon.lastTerm': '{first}, and {second}',
   'hud.activeMissions.abandon.fee': "You'll pay a {fee} contract-breaking fee",
   'hud.activeMissions.abandon.ban':
     "{giver} won't offer you work for {days, plural, one {# day} other {# days}}",

@@ -78,4 +78,16 @@ describe('Simplified Chinese glossary', () => {
       'title.gameName',
     ]);
   });
+
+  // The button pays what the player has, which may be far less than the debt
+  it('promises to clear the debt only once it is cleared', () => {
+    expect(ZH_HANS['finance.panel.payAll']).not.toMatch(/还清/u);
+    expect(ZH_HANS['finance.panel.payAllWithFee']).not.toMatch(/还清/u);
+  });
+
+  // The outcome panel shows these beside a label that already names the thing
+  it('does not name the resource twice in an outcome', () => {
+    expect(ZH_HANS['danger.outcome.fuelChange']).not.toMatch(/燃料/u);
+    expect(ZH_HANS['danger.outcome.cargoChange']).not.toMatch(/货物/u);
+  });
 });

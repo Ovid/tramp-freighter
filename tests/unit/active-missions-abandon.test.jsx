@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
+import { setLocale } from '@i18n/index.js';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -228,5 +229,41 @@ describe('ActiveMissions abandon button', () => {
         'Abandon "Cargo Run: Registered Freight to Wolf 359"? Your authorities standing drops by 5.'
       )
     ).toBeInTheDocument();
+  });
+
+  // Whole clauses: Chinese joins them with commas, and 、 and 和 only join nouns
+  it.each([
+    [
+      'en',
+      "You'll pay a ₡320 contract-breaking fee, Sol won't offer you work for 30 days, and your traders standing drops by 2.",
+    ],
+    [
+      'zh-Hans',
+      '你要支付₡320违约金，太阳系在30天内不会再给你委托，并且你在商人中的声望降低2。',
+    ],
+  ])('joins three penalties as clauses in %s', (lang, terms) => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    setLocale(lang);
+    const game = createRealGame({ seed: 'hud-abandon' });
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
+        giverSystem: 0,
+        rewards: { credits: 3200 },
+        penalties: { failure: { faction: { traders: -2 } } },
+        deadlineDay: game.state.player.daysElapsed + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Abandon|放弃/ }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent(terms);
   });
 });

@@ -336,8 +336,8 @@ const ZH_HANS = {
   'danger.outcome.daysChange':
     '{sign, select, plus {+} other {}}{days, plural, other {#天}}',
   'danger.outcome.holdEmptied': '货舱已空',
-  'danger.outcome.cargoChange': '货物-{percent}%',
-  'danger.outcome.fuelChange': '燃料{change, number, ::+!}',
+  'danger.outcome.cargoChange': '-{percent}%',
+  'danger.outcome.fuelChange': '{change, number, ::+!}',
   'danger.outcome.percentChange': '{change, number, ::+!}%',
   'danger.outcome.moralHeading': '道德评价',
   'danger.outcome.factionHeading': '派系声望',

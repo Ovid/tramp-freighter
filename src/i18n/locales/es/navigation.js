@@ -26,7 +26,7 @@ const ES = {
   'navigation.mobileToolbar.findPlaceholder': 'Buscar…',
   'navigation.mobileToolbar.findStar': 'Buscar estrella',
   'navigation.regionLegend.label': 'Regiones',
-  'navigation.regionLegend.untinted': 'o sin región',
+  'navigation.regionLegend.untinted': '{region} (o sin región)',
   'navigation.systemPanel.stars': 'Estrellas:',
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Salto fallido: {reason}',

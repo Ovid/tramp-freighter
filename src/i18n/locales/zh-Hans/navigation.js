@@ -25,7 +25,7 @@ const ZH_HANS = {
   'navigation.mobileToolbar.findPlaceholder': '查找……',
   'navigation.mobileToolbar.findStar': '查找恒星',
   'navigation.regionLegend.label': '星域',
-  'navigation.regionLegend.untinted': '或不属于任何星域',
+  'navigation.regionLegend.untinted': '{region}（或不属于任何星域）',
   'navigation.systemPanel.stars': '恒星：',
   'navigation.systemPanel.starEntry': '{name}：{type}，{kind}',
   'navigation.systemPanel.jumpFailed': '跃迁失败：{reason}',

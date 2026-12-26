@@ -33,4 +33,10 @@ describe('System panel CSS accessibility', () => {
   it('focus scrolling clears the sticky header', () => {
     expect(rule('.system-panel')).toMatch(/scroll-padding-top:/);
   });
+
+  // Chinese breaks between any two characters, so a long value beside it
+  // squeezed a label to one character a line
+  it('keeps a label in one piece', () => {
+    expect(rule('.system-property .label')).toMatch(/word-break:\s*keep-all/);
+  });
 });

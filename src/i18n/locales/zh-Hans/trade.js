@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ZH_HANS = {
   'trade.panel.close': '关闭交易面板',
-  'trade.panel.title': '交易 - {system}',
+  'trade.panel.title': '交易——{system}',
   'trade.panel.eventName': '{name}：',
   'trade.panel.eventDetail': '{description}（{timeLeft}）',
   'trade.panel.marketGoods': '市场商品',

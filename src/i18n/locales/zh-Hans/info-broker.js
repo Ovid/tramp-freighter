@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ZH_HANS = {
   'infoBroker.panel.close': '关闭情报商面板',
-  'infoBroker.panel.title': '情报商 - {systemName}',
+  'infoBroker.panel.title': '情报商——{systemName}',
   'infoBroker.panel.sections': '情报商栏目',
   'infoBroker.panel.purchaseTab': '购买情报',
   'infoBroker.panel.marketDataTab': '市场数据',

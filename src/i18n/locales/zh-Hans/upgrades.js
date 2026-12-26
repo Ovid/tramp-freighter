@@ -57,7 +57,7 @@ const ZH_HANS = {
   'upgrade.range_extender.description': '单程跃迁至虫洞网络之外的孔雀座δ。',
   'upgrade.range_extender.tradeoff': '只能使用一次。有去无回。',
   'upgrades.panel.close': '关闭升级面板',
-  'upgrades.panel.title': '飞船升级 - {system}',
+  'upgrades.panel.title': '飞船升级——{system}',
   'upgrades.panel.credits': '信用点：',
   'upgrades.panel.available': '可用升级',
   'upgrades.panel.allInstalled': '已安装全部升级',

@@ -16,7 +16,8 @@ const ZH_HANS = {
   'hud.activeMissions.abandon.keep': '保留委托',
   'hud.activeMissions.abandon.question': '要放弃“{title}”吗？',
   'hud.activeMissions.abandon.message': '{question}{terms}。',
-  'hud.activeMissions.abandon.twoTerms': '{first}，并且{second}',
+  'hud.activeMissions.abandon.nextTerm': '{first}，{second}',
+  'hud.activeMissions.abandon.lastTerm': '{first}，并且{second}',
   'hud.activeMissions.abandon.fee': '你要支付{fee}违约金',
   'hud.activeMissions.abandon.ban':
     '{giver}在{days, plural, other {#天}}内不会再给你委托',

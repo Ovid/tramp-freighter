@@ -297,7 +297,7 @@ fails if this table and the code disagree.
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
-| `src/features/hud/ActiveMissions.jsx` | Capitalizes and joins the costs of abandoning a job | Same |
+| `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
 | `src/features/danger/NegotiationPanel.jsx` | Capitalizes the same line on the option card | Same |
 | `src/game/state/managers/ship.js` | Lower-cases a good's name mid-sentence in `game.ship.cargo.notEnoughGood` | Wrong for German, whose nouns keep their capital |
