@@ -50,7 +50,7 @@ const ZH_HANS = {
   'title.shipNaming.confirm': '确认',
   'common.ok': '确定',
   'common.cancel': '取消',
-  'nav.distance': '{distance, number, ::.0}',
+  'nav.distance': '{distance, number, ::.0}{unit}',
   'nav.distanceLy': '{distance, number, ::.0}光年',
   'nav.lightYears': '光年',
   'nav.lightYearsAbbr': '光年',

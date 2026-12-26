@@ -60,7 +60,7 @@ export default {
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
-  'nav.distance': '{distance, number, ::.0}',
+  'nav.distance': '{distance, number, ::.0} {unit}',
   'nav.distanceLy': '{distance, number, ::.0} LY',
   'nav.lightYears': 'light-years',
   'nav.lightYearsAbbr': 'LY',

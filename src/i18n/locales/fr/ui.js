@@ -62,7 +62,7 @@ const FR = {
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
-  'nav.distance': '{distance, number, ::.0}',
+  'nav.distance': '{distance, number, ::.0} {unit}',
   'nav.distanceLy': '{distance, number, ::.0} al',
   'nav.lightYears': 'années-lumière',
   'nav.lightYearsAbbr': 'al',

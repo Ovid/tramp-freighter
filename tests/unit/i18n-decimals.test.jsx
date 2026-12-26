@@ -6,7 +6,7 @@ import { GameProvider } from '@context/GameContext.jsx';
 import { StarmapProvider } from '@context/StarmapContext.jsx';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { setLocale, t } from '@i18n/index.js';
+import { LOCALES, setLocale, t } from '@i18n/index.js';
 
 import { LocationDisplay } from '@features/hud/LocationDisplay.jsx';
 import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
@@ -69,7 +69,23 @@ describe('decimals in French', () => {
     expect(screen.getByText(`${frenchDistance} al`)).toBeInTheDocument();
   });
 
-  it('system panel distance from Sol', () => {
+  it('ship condition percent', () => {
+    render(<ShipStatusPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    expect(screen.getAllByText('100 %').length).toBeGreaterThan(0);
+  });
+});
+
+// The panel marks the unit with <abbr>, so it can't use the HUD's message
+describe('system panel distances', () => {
+  afterEach(cleanup);
+
+  it.each(Object.keys(LOCALES))('are written as in the HUD in %s', (lang) => {
+    const game = createRealGame();
+    const distance = calculateDistanceFromSol(barnards);
+    setLocale(lang);
+    // Seen from Sol, the jump distance is the distance from Sol
     const { container } = render(
       <GameProvider game={game}>
         <StarmapProvider value={noopStarmap}>
@@ -82,13 +98,10 @@ describe('decimals in French', () => {
         </StarmapProvider>
       </GameProvider>
     );
-    expect(container.textContent).toContain(`${frenchDistance}\u00a0al`);
-  });
-
-  it('ship condition percent', () => {
-    render(<ShipStatusPanel onClose={() => {}} />, {
-      wrapper: createWrapper(game),
-    });
-    expect(screen.getAllByText('100 %').length).toBeGreaterThan(0);
+    const shown = [...container.querySelectorAll('abbr')].map(
+      (unit) => unit.parentElement.textContent
+    );
+    const expected = t('nav.distanceLy', { distance });
+    expect(shown).toEqual([expected, expected]);
   });
 });
