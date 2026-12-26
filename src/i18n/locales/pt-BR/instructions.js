@@ -31,7 +31,7 @@ const PT_BR = {
   'instructions.stations.dock':
     'Em um sistema com estação, clique no botão {dock} no painel de acesso rápido para entrar nela. Lá você pode negociar mercadorias, abastecer e reparar a nave. Cada sistema tem preços diferentes — compre barato, venda caro.',
   'instructions.stations.infoBroker':
-    'A seção {infoBroker} vende inteligência de mercado — boatos e preços dos sistemas próximos. Vale os créditos se você quer negociar com inteligência em vez de voar às cegas.',
+    'A seção {infoBroker} vende informações de mercado — boatos e preços dos sistemas próximos. Vale os créditos se você quer negociar com inteligência em vez de voar às cegas.',
   'instructions.stations.jobBoard':
     'O {jobBoard} oferece transporte de carga e contratos de passageiros. Os trabalhos pagam na entrega e não custam nada adiantado — uma boa renda extra ao lado do comércio.',
   'instructions.stations.people':

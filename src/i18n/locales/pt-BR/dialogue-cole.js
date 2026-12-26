@@ -10,11 +10,11 @@ const PT_BR = {
   'dialogue.cole_sol.greeting.heatCritical':
     'Você sabe por que estou aqui. Chega de joguinhos. Chega de desculpas. Você vai fazer exatamente o que eu disser, ou recupero meu investimento por outros meios. Sente-se.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    'Seu tempo está acabando. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o da sua está para vencer. Tenho um trabalho para você.',
+    'Seu tempo está acabando. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o seu está para vencer. Tenho um trabalho para você.',
   'dialogue.cole_sol.greeting.heatHigh':
     'Eu avisei. Avisei, e você não me deu ouvidos. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Tenho acompanhado seus números. Você promete, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
+    'Tenho acompanhado seus números. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade. Precisamos discutir seu cronograma de pagamentos.',
   'dialogue.cole_sol.greeting.heatMedium':
@@ -248,7 +248,7 @@ const PT_BR = {
     'O combustível parece pesar nas rotas longas.',
   'dialogue.vasquez_epsilon.trading_talk.thanks': 'Valeu pela explicação.',
   'dialogue.vasquez_epsilon.route_advice':
-    'Boa pergunta! O triângulo Sol–Alfa Centauri–Ross 154 é uma aposta segura pra quem está começando. Saltos curtos, boas margens. Quando você tiver capital, a rota de medicamentos do Sol pra Alfa Centauri paga bem. Mas olho no combustível — não há nada pior do que ficar à deriva entre dois sistemas.',
+    'Boa pergunta! O triângulo Sol–Alfa Centauri–Ross 154 é uma aposta segura pra quem está começando. Saltos curtos, boas margens. Quando você tiver capital, a rota de medicamentos da Estação Sol pra Alfa Centauri paga bem. Mas olho no combustível — não há nada pior do que ficar à deriva entre dois sistemas.',
   'dialogue.vasquez_epsilon.route_advice.avoid': 'Alguma rota a evitar?',
   'dialogue.vasquez_epsilon.route_advice.thanks': 'Agradeço o conselho.',
   'dialogue.vasquez_epsilon.fuel_costs':

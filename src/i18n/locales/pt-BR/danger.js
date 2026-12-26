@@ -15,7 +15,7 @@ const PT_BR = {
   'danger.combat.threatLabel': 'Ameaça:',
   'danger.combat.statusDescription':
     'Sua nave está em combate. Escolha com cuidado sua resposta tática.',
-  'danger.combat.conditionHeading': 'Condição da nave',
+  'danger.combat.conditionHeading': 'Estado da nave',
   'danger.combat.hullLabel': 'Integridade do casco:',
   'danger.combat.hullReduced': 'Capacidade de manobra reduzida',
   'danger.combat.hullNormal': 'Operação normal',
@@ -37,7 +37,7 @@ const PT_BR = {
   'danger.combat.successLabel': 'Sucesso:',
   'danger.combat.failureLabel': 'Fracasso:',
   'danger.combat.evasiveSuccess':
-    'Você escapa do combate, -{fuel} de combustível, -{engine}% de condição do motor',
+    'Você escapa do combate, -{fuel} de combustível, -{engine}% no estado do motor',
   'danger.combat.hullDamageOutcome': 'O casco sofre danos (-{damage}%)',
   'danger.combat.returnFireName': 'Revidar',
   'danger.combat.returnFireType': 'Ofensiva',
@@ -279,9 +279,9 @@ const PT_BR = {
     'Tente religar o motor com os protocolos de emergência. Arriscado, mas rápido.',
   'danger.failure.engineWearLabel': 'Desgaste do motor:',
   'danger.failure.restartSuccess':
-    'O motor volta a funcionar, -{engine}% de condição do motor',
+    'O motor volta a funcionar, -{engine}% no estado do motor',
   'danger.failure.restartFailure':
-    'O motor continua parado, -{engine}% de condição do motor',
+    'O motor continua parado, -{engine}% no estado do motor',
   'danger.failure.helpName': 'Pedir ajuda',
   'danger.failure.helpType': 'Reparo profissional',
   'danger.failure.helpDescription':
@@ -294,9 +294,9 @@ const PT_BR = {
   'danger.failure.juryRigDescription':
     'Tente um reparo improvisado com as peças e as ferramentas à mão.',
   'danger.failure.juryRigSuccess':
-    'Motor operante, -{engine}% de condição do motor',
+    'Motor operante, -{engine}% no estado do motor',
   'danger.failure.juryRigFailure':
-    'O reparo fracassa, -{engine}% de condição do motor',
+    'O reparo fracassa, -{engine}% no estado do motor',
   'danger.failure.breachName': 'Danos do rombo no casco',
   'danger.failure.breachType': 'Automático',
   'danger.failure.breachDescription':
@@ -379,7 +379,7 @@ const PT_BR = {
   'danger.outcome.consequencesHeading': 'Consequências',
   'danger.outcome.resourcesHeading': 'Nave e recursos',
   'danger.outcome.resource':
-    '{resource, select, hull {Integridade do casco} engine {Condição do motor} fuel {Combustível} lifeSupport {Suporte de vida} credits {Créditos} debt {A mais na dívida} cargo {Carga} days {Atraso} other {{resource}}}',
+    '{resource, select, hull {Integridade do casco} engine {Estado do motor} fuel {Combustível} lifeSupport {Suporte de vida} credits {Créditos} debt {A mais na dívida} cargo {Carga} days {Atraso} other {{resource}}}',
   'danger.outcome.daysChange':
     '{sign, select, plus {+} other {}}{days, plural, one {# dia} other {# dias}}',
   'danger.outcome.holdEmptied': 'Porão esvaziado',
@@ -417,7 +417,7 @@ const PT_BR = {
     'Tente escapar com manobras evasivas e a potência do motor.',
   'danger.pirate.evasiveChanceLabel': 'Sucesso na evasão:',
   'danger.pirate.fleeSuccess':
-    'Sucesso: você escapa em segurança, -{fuel} de combustível, -{engine}% de condição do motor',
+    'Sucesso: você escapa em segurança, -{fuel} de combustível, -{engine}% no estado do motor',
   'danger.pirate.fleeFailure':
     'Fracasso: danos ao casco (-{hull}%), e o combate continua',
   'danger.pirate.negotiateName': 'Negociar',
