@@ -318,6 +318,31 @@ describe('CustomSelect', () => {
       expect(onChange).toHaveBeenCalledWith('2');
     });
 
+    // An input method uses these keys to choose a word and to cancel it
+    it('leaves the keys to an input method that is composing a word', () => {
+      const onPanelKey = vi.fn();
+      render(
+        <div onKeyDown={onPanelKey}>
+          <CustomSelect
+            options={options}
+            onChange={onChange}
+            value=""
+            filterable
+            aria-label="Find star"
+          />
+        </div>
+      );
+      open();
+      const box = screen.getByRole('textbox', { name: 'Filter' });
+      for (const key of ['Enter', 'Escape', 'ArrowDown', 'Tab']) {
+        fireEvent.keyDown(box, { key, isComposing: true });
+      }
+      expect(onChange).not.toHaveBeenCalled();
+      expect(box).toBeInTheDocument();
+      // Escape would close the panel the list is in
+      expect(onPanelKey).not.toHaveBeenCalled();
+    });
+
     it('says so when nothing matches, and Enter picks nothing', () => {
       renderFilterable();
       open();

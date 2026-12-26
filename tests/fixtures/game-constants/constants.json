@@ -569,6 +569,7 @@
       "INTELLIGENCE_BROKER": "intelligence_broker"
     }
   },
+  "IME_KEY_CODE": 229,
   "JUMP_EFFECTS_CONFIG": {
     "REFERENCE_DISTANCE": 100,
     "RENDER_ORDER": 0.5,

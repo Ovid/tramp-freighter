@@ -40,6 +40,18 @@ describe('ShipNamingDialog', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
+  // Chinese and Japanese are typed through an input method, where Enter accepts
+  // a word. Safari reports that Enter only by its old key code.
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    'does not submit on the Enter that accepts a typed word: %o',
+    (init) => {
+      const onSubmit = vi.fn();
+      render(<ShipNamingDialog onSubmit={onSubmit} />);
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', ...init });
+      expect(onSubmit).not.toHaveBeenCalled();
+    }
+  );
+
   // A browser scrolls to the field that takes focus, past the story
   it('opens at the top on a small screen, with the name field focused', () => {
     const focus = vi
