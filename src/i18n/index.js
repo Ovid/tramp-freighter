@@ -107,10 +107,8 @@ export function unitList(lang = locale) {
  * @param {...string} sentences
  */
 export function joinSentences(...sentences) {
-  // A narrow unit list is joined by a space, or by nothing in Chinese
-  return new Intl.ListFormat(locale, { type: 'unit', style: 'narrow' }).format(
-    sentences
-  );
+  // Not Intl.ListFormat: German and Georgian put commas in even a narrow list
+  return sentences.join(locale === 'zh-Hans' ? '' : ' ');
 }
 
 /**

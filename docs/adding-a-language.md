@@ -292,7 +292,7 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so Chinese uses type `conjunction` (A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in Chinese; check what it does in the new language. |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so Chinese uses type `conjunction` (A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in Chinese. Add any other language that has no space there, such as Japanese, to its check. |
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
@@ -448,7 +448,7 @@ the decision in section 2.
 - Chinese and Japanese share character codes but draw some differently. The
   browser chooses by `<html lang>`, which the game sets. Check the star labels
   too: they are drawn on a canvas that isn't in the page.
-- Check `joinSentences()` and give `unitList()` a `、`
+- Add Japanese to the check in `joinSentences()`, and give `unitList()` a `、`
   ([section 5](#5-code-that-depends-on-the-language)). Typing is taken care of.
 - Politeness has more than two levels, and pronouns and sentence endings carry a
   character's voice. Two values may be enough to mark the change at the family
