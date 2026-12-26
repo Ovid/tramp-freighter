@@ -1,5 +1,6 @@
 /** @fileoverview Upgrades saves from older versions, one version at a time. */
 
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import {
   SAVE_FORMAT_VERSION,
@@ -53,6 +54,7 @@ const MIGRATIONS = [
   ['4.1.0', migrateFromV4_1ToV5],
   ['5.0.0', migrateFromV5ToV6],
   ['6.0.0', migrateFromV6ToV7],
+  ['7.0.0', migrateFromV7ToV7_1],
 ];
 
 /** @internal */
@@ -396,4 +398,39 @@ function originAsId(stack, starData) {
     const star = starData.find((s) => english(keyOf('star', s.id)) === name);
     if (star) stack.buySystem = star.id;
   }
+}
+
+/**
+ * Replaces each passenger's saved name with the ids of its two parts, so it can
+ * be written in the player's language. A name not made of two known parts stays
+ * as text.
+ *
+ * @param {VersionedSave} state
+ * @returns {VersionedSave}
+ * @internal
+ */
+export function migrateFromV7ToV7_1(state) {
+  devLog('Migrating save from v7.0.0 to v7.1.0');
+  const { missions } = state;
+  for (const job of [
+    ...listOrEmpty(missions?.active),
+    ...listOrEmpty(missions?.board),
+    ...listOrEmpty(missions?.pendingFailureNotices),
+  ]) {
+    const passenger = job?.passenger;
+    if (typeof passenger?.name !== 'string') continue;
+    const [first, last, ...rest] = passenger.name.split(' ');
+    const firstName = PASSENGER_CONFIG.FIRST_NAMES.find(
+      (id) => EN[keyOf('passenger.firstName', id)] === first
+    );
+    const lastName = PASSENGER_CONFIG.LAST_NAMES.find(
+      (id) => EN[keyOf('passenger.lastName', id)] === last
+    );
+    if (!firstName || !lastName || rest.length > 0) continue;
+    delete passenger.name;
+    passenger.firstName = firstName;
+    passenger.lastName = lastName;
+  }
+  state.meta.version = '7.1.0';
+  return state;
 }

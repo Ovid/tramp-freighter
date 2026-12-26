@@ -19,8 +19,9 @@
  * - 5.0.0: Mission system
  * - 6.0.0: Every credit amount x10
  * - 7.0.0: Ids, not display text, so a save reads in any language
+ * - 7.1.0: Passenger names as ids too
  */
-export const SAVE_FORMAT_VERSION = '7.0.0';
+export const SAVE_FORMAT_VERSION = '7.1.0';
 
 // What the v5 -> v6 migration multiplies saved credits by. It records what that
 // release did to old saves, so tuning prices must not change it.

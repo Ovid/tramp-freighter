@@ -45,9 +45,8 @@ const NOT_SHOWN =
     // Reputation reasons, claim keys, and guard labels are logged or stored,
     // never shown
     'CallExpression[callee.property.name=/^(modifyRep|modifyRepRaw|modifyFactionRep|claimNPCRepGain|guarded)$/]',
-    // Generated passenger names and the ship's default name are names, kept
-    // in every language; the ship's name is also saved
-    'Property[key.name=/^(FIRST_NAMES|LAST_NAMES|DEFAULT_NAME)$/]',
+    // The ship's default name is the same in every language, and is saved
+    'Property[key.name="DEFAULT_NAME"]',
     // Notes for writers on how an NPC talks; nothing displays them
     'Property[key.name="speechStyle"]',
     // Keys, id lists and DOM selectors built from pieces

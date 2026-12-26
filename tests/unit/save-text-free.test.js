@@ -9,7 +9,7 @@ import { createRealGame, acceptJob } from '../test-utils.js';
 // A save holds ids and parameters, never text meant for the player: text is
 // built when shown, in the language the player has then.
 
-/** String fields a save may hold: ids, types, and names, never prose */
+/** String fields a save may hold: ids, types, and the ship's name, never prose */
 const ALLOWED = [
   /^meta\.(version|seed)$/,
   /^ship\.name$/,
@@ -18,7 +18,7 @@ const ALLOWED = [
   /\.templateId$/,
   /\.source$/,
   /\.giver$/,
-  /\.passenger\.name$/,
+  /\.passenger\.(firstName|lastName)$/,
   /\.good$/,
   /\.missionId$/,
   /^ship\.quirks\[\]$/,

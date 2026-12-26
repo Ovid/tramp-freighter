@@ -287,7 +287,13 @@ export interface Mission {
   /** Favor missions set null rather than omitting it */
   missionCargo?: { good: GoodId; quantity: number } | null;
   passenger?: {
-    /** A generated passenger's name; a Cole favor's comes from its template */
+    /**
+     * With lastName, a generated passenger's name, as ids from
+     * PASSENGER_CONFIG; a Cole favor's comes from its template
+     */
+    firstName?: string;
+    lastName?: string;
+    /** Instead of the ids, an older save's name that matches none of them */
     name?: string;
     type: string;
     /** 0 to 100 */

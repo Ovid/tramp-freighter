@@ -85,7 +85,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
     const loadedState = game.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('7.0.0');
+    expect(loadedState.meta.version).toBe('7.1.0');
 
     expect(loadedState.npcs.wei_chen_sol.rep).toBe(25);
     expect(loadedState.npcs.wei_chen_sol.lastInteraction).toBe(10);
@@ -200,7 +200,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
     const loadedState = game.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('7.0.0');
+    expect(loadedState.meta.version).toBe('7.1.0');
 
     const weiChen = loadedState.npcs.wei_chen_sol;
     expect(weiChen.lastTipDay).toBe(25);
@@ -275,7 +275,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
     const loadedState = game.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('7.0.0');
+    expect(loadedState.meta.version).toBe('7.1.0');
 
     expect(loadedState.npcs).toEqual({});
   });

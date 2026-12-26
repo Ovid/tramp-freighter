@@ -6,6 +6,7 @@ import {
   migrateFromV4_1ToV5,
   migrateFromV5ToV6,
   migrateFromV6ToV7,
+  migrateFromV7ToV7_1,
 } from '@game/state/save-migrations.js';
 
 // Simulates the next save-format bump before its migration step exists. Each
@@ -33,6 +34,12 @@ describe('migration chain after a save-format bump', () => {
     const result = migrateFromV6ToV7({ meta: { version: '6.0.0' } }, STAR_DATA);
 
     expect(result.meta.version).toBe('7.0.0');
+  });
+
+  it('the v7 step stamps 7.1.0, not the current version', () => {
+    const result = migrateFromV7ToV7_1({ meta: { version: '7.0.0' } });
+
+    expect(result.meta.version).toBe('7.1.0');
   });
 
   it('refuses a save the chain cannot bring to the current version', () => {

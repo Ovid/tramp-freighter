@@ -945,7 +945,8 @@
       "Dubois",
       "Holm",
       "Sharma"
-    ]
+    ],
+    "EAST_ASIAN_NAMES": ["jun", "chen", "tanaka", "kim", "nguyen"]
   },
   "PIRATE_CREDIT_DEMAND_CONFIG": {
     "MIN_CREDIT_DEMAND": 1500,
@@ -1094,7 +1095,7 @@
     "crosshairGap": 5
   },
   "SAVE_FAILED_NOTICE_COOLDOWN_MS": 10000,
-  "SAVE_FORMAT_VERSION": "7.0.0",
+  "SAVE_FORMAT_VERSION": "7.1.0",
   "SAVE_KEY": "trampFreighterSave",
   "SAVE_V6_CREDIT_MULTIPLIER": 10,
   "SEEDED_RANDOM_CONFIG": {

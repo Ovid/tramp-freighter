@@ -37,17 +37,17 @@ describe('Migration Registry', () => {
     };
 
     const result = gsm._applyMigrations(v1State);
-    expect(result.meta.version).toBe('7.0.0');
+    expect(result.meta.version).toBe('7.1.0');
   });
 
-  it('migrates a v5.0.0 save to 7.0.0', () => {
+  it('migrates a v5.0.0 save to 7.1.0', () => {
     const v5State = {
       meta: { version: '5.0.0', timestamp: Date.now() },
       player: { credits: 1000 },
     };
 
     const result = gsm._applyMigrations(v5State);
-    expect(result.meta.version).toBe('7.0.0');
+    expect(result.meta.version).toBe('7.1.0');
     expect(result.player.credits).toBe(10000);
   });
 });

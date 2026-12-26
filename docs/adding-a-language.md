@@ -71,12 +71,28 @@ catalog.
 | Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
-sign, generated passenger names, the default ship name, and Dev Admin's labels.
+sign, the default ship name, and Dev Admin's labels.
 
-Passenger names (`src/game/constants/missions.js`) and the default ship name
-(`src/game/constants/ship.js`) are Latin-script text stored in the save. They
-appear in Latin letters inside Chinese sentences, and will in Japanese and
-Georgian ones.
+The default ship name (`src/game/constants/ship.js`) is Latin-script text stored
+in the save. It appears in Latin letters inside Chinese sentences, and will in
+Japanese and Georgian ones.
+
+Generated passenger names are translated. A save holds the ids of the first and
+last name (`src/game/constants/missions.js`), and each catalog's `missions.js`
+spells them, as `passenger.firstName.<id>` and `passenger.lastName.<id>`. Two
+messages join the parts:
+
+- `passenger.fullName.eastAsian`, when both parts are in `EAST_ASIAN_NAMES`.
+  Chinese puts the surname first with no dot: "Jun Tanaka" → 田中纯.
+- `passenger.fullName`, for every other name. Chinese keeps the Western order
+  with a dot: "Ava Amir" → 艾娃·阿米尔. That includes a mixed name, because a
+  person with one Western name is written the Western way: "Ava Tanaka" →
+  艾娃·田中, "Jun Petrov" → 纯·彼得罗夫.
+
+A language in Latin script spells the names as English does, and uses
+`{first} {last}` for both messages. A surname an NPC also has is written the same
+way in both places (Tanaka is 田中, Chen is 陈, Kim is 金). A name in an older
+save that matches no id is shown as it was saved.
 
 ## 3. Steps
 
@@ -454,7 +470,7 @@ the decision in section 2.
   one. Use a noun that takes the ending ("the system {system}").
 - No grammatical gender, so the player needs no special care.
 - Form of address: შენ and თქვენ fit the French data.
-- Decide whether NPC and star names are transliterated.
+- Decide whether NPC, passenger, and star names are transliterated.
 - Browsers are unlikely to hyphenate it. Check long words at 375 px.
 
 ### Japanese (`ja`)
