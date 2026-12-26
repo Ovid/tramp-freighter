@@ -30,6 +30,14 @@ const ENCOUNTER_TYPE_SET = {
   distress_call: true,
 };
 const ENCOUNTER_TYPES = Object.keys(ENCOUNTER_TYPE_SET);
+// An NPC record holds null in each until it happens, and older saves lack them
+const NPC_NUMBERS = /** @type {const} */ ([
+  'lastTipDay',
+  'lastFavorDay',
+  'loanAmount',
+  'loanDay',
+  'lastFreeRepairDay',
+]);
 // Only a pirate leaves 'initial', so its phases are every phase there is
 const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
 
@@ -274,11 +282,15 @@ export function findStructureProblem(state) {
     }
   }
 
+  if (!isAbsentOr(state.world.narrativeEvents, isValidNarrativeEvents)) {
+    return 'world.narrativeEvents is malformed';
+  }
+
   const worldFieldProblem = optionalFieldProblem(state, 'world');
   if (worldFieldProblem) return worldFieldProblem;
 
   if (state.world.priceKnowledge !== undefined) {
-    if (typeof state.world.priceKnowledge !== 'object') {
+    if (!isAbsentOr(state.world.priceKnowledge, isPlainObject)) {
       return 'world.priceKnowledge is not an object';
     }
 
@@ -308,7 +320,7 @@ export function findStructureProblem(state) {
   if (metaFieldProblem) return metaFieldProblem;
 
   if (state.npcs !== undefined) {
-    if (typeof state.npcs !== 'object' || state.npcs === null) {
+    if (!isPlainObject(state.npcs)) {
       return 'npcs is not an object';
     }
 
@@ -328,6 +340,14 @@ export function findStructureProblem(state) {
       const { storedCargo } = npcState;
       if (!isAbsentOr(storedCargo, Array.isArray)) {
         return `${at}.storedCargo is not an array`;
+      }
+      for (const key of NPC_NUMBERS) {
+        if (!isAbsentOr(npcState[key], isNumber)) {
+          return `${at}.${key} is not a number`;
+        }
+      }
+      if (!isAbsentOr(npcState.repGainsClaimed, Array.isArray)) {
+        return `${at}.repGainsClaimed is not an array`;
       }
       const problem = findHoldProblem(storedCargo, `${at}.storedCargo`);
       if (problem) return problem;
@@ -602,6 +622,11 @@ function isValidMissions(missions) {
         isPlainObject(bans) &&
         Object.values(/** @type {object} */ (bans)).every(isNumber)
     ) &&
+    isOptional(missions.completionHistory, (runs) =>
+      /** @type {unknown[]} */ (runs).every(
+        (run) => isPlainObject(run) && isNumber(run.day)
+      )
+    ) &&
     // Accepting a job sets its deadline day, and the HUD reads it every render
     isOptional(missions.active, (active) =>
       /** @type {unknown[]} */ (active).every(
@@ -609,12 +634,18 @@ function isValidMissions(missions) {
       )
     ) &&
     // Completing a job throws on a reward name the game doesn't know, which
-    // would leave the job stuck active
+    // would leave the job stuck active, and a bad amount would spoil a total
     ['active', 'board'].every((key) =>
       isOptional(missions[key], (jobs) =>
         /** @type {unknown[]} */ (jobs).every(
-          (job) => hasKnownRewardNames(job) && hasSoundPassenger(job)
+          (job) => hasUsableTerms(job) && hasSoundPassenger(job)
         )
+      )
+    ) &&
+    // Accepting a job puts its cargo in the hold, which throws on a bad stack
+    isOptional(missions.board, (jobs) =>
+      /** @type {Record<string, unknown>[]} */ (jobs).every((job) =>
+        isAbsentOr(job.missionCargo, isStowable)
       )
     ) &&
     // The board, HUD, and notices throw on a mission they cannot name, and the
@@ -658,13 +689,15 @@ function missionTextProblem(job) {
 }
 
 /**
- * Returns whether what a trip reads of a job's passenger is there. Every
- * emergency patch, and every jump with low life support, throws otherwise.
+ * Returns whether what the game reads of a job's passenger is there. Otherwise
+ * every emergency patch, every jump with low life support, and docking at the
+ * destination would throw.
  * @param {unknown} job
  */
 function hasSoundPassenger(job) {
-  if (!isPlainObject(job) || !job.passenger) return true;
+  if (!isPlainObject(job)) return true;
   const { passenger } = job;
+  if (!passenger) return job.type !== 'passenger';
   return (
     isPlainObject(passenger) &&
     isNumber(passenger.satisfaction) &&
@@ -673,23 +706,57 @@ function hasSoundPassenger(job) {
   );
 }
 
-/** @param {unknown} job */
-function hasKnownRewardNames(job) {
-  if (!isPlainObject(job) || !isPlainObject(job.rewards)) return true;
-  const { faction, rep } = job.rewards;
+/**
+ * Returns whether the game can take a job on, carry it, pay it out, and fail
+ * it: its id tags its cargo, and its amounts are added to the day, the hold,
+ * credits, and standing.
+ * @param {unknown} job
+ */
+function hasUsableTerms(job) {
+  if (!isPlainObject(job)) return false;
+  const { requirements, rewards } = job;
+  if (!isPlainObject(requirements) || !isPlainObject(rewards)) return false;
+  const { credits, faction, rep } = rewards;
   return (
-    isOptional(
-      faction,
-      (f) => isPlainObject(f) && Object.keys(f).every(isFaction)
-    ) &&
-    isOptional(
-      rep,
-      (r) =>
-        isPlainObject(r) &&
-        Object.keys(r).every((id) => ALL_NPCS.some((npc) => npc.id === id))
+    isString(job.id) &&
+    isAbsentOr(requirements.cargoSpace, isNumber) &&
+    isAbsentOr(requirements.deadline, isNumber) &&
+    isAbsentOr(job.coleRepReward, isNumber) &&
+    isAbsentOr(rewards.karma, isNumber) &&
+    isAbsentOr(job.penalties, hasUsablePenalties) &&
+    // A fare is worked out from the credits, so a passenger job must have them
+    (job.type === 'passenger'
+      ? isNumber(credits)
+      : isAbsentOr(credits, isNumber)) &&
+    isOptional(faction, (f) => isAmounts(f, isFaction)) &&
+    isOptional(rep, (r) =>
+      isAmounts(r, (id) => ALL_NPCS.some((npc) => npc.id === id))
     )
   );
 }
+
+// Amounts only: failMission skips a name it doesn't know, and real old jobs
+// name the station_master
+/** @param {unknown} penalties */
+const hasUsablePenalties = (penalties) =>
+  isPlainObject(penalties) &&
+  isAbsentOr(
+    penalties.failure,
+    (failure) =>
+      isPlainObject(failure) &&
+      isAbsentOr(failure.karma, isNumber) &&
+      [failure.faction, failure.rep].every((amounts) =>
+        isAbsentOr(amounts, (a) => isAmounts(a, () => true))
+      )
+  );
+
+/**
+ * @param {unknown} amounts
+ * @param {(id: string) => boolean} isKnown
+ */
+const isAmounts = (amounts, isKnown) =>
+  isPlainObject(amounts) &&
+  Object.entries(amounts).every(([id, n]) => isKnown(id) && isNumber(n));
 
 // Counters are checked only where present: a save from before one was added
 // lacks it
@@ -742,14 +809,13 @@ function isValidPreferences(preferences) {
 }
 
 // The dock offer reads these fields, and a throw there costs the player that
-// dock's narrative every time the offer comes up. Its reward names and text are
-// checked as an active job's are, since taking the favor makes it one. Its cargo
-// is checked only here.
+// dock's narrative every time the offer comes up. Its terms and text are
+// checked as an active job's are, since taking the favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
     isPlainObject(mission) &&
-    hasKnownRewardNames(mission) &&
+    hasUsableTerms(mission) &&
     COLE_FAVOR_MISSIONS.some((t) => t.id === mission.templateId) &&
     isPlainObject(mission.destination) &&
     isNumber(mission.destination.systemId) &&
@@ -774,6 +840,22 @@ function isStowable(cargo) {
       { good: cargo.good, qty: cargo.quantity, buyPrice: 0 },
       'missionCargo'
     ) === null
+  );
+}
+
+// addStateDefaults replaces a pending or fired list that is not a list, so
+// neither is checked
+/** @param {unknown} records */
+function isValidNarrativeEvents(records) {
+  return (
+    isPlainObject(records) &&
+    isOptional(records.dockedSystems, Array.isArray) &&
+    isOptional(records.flags, isPlainObject) &&
+    isOptional(
+      records.cooldowns,
+      (cooldowns) =>
+        isPlainObject(cooldowns) && Object.values(cooldowns).every(isNumber)
+    )
   );
 }
 

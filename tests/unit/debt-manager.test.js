@@ -520,6 +520,19 @@ describe('Cole Debt System', () => {
     });
 
     describe('checkCheckpoint', () => {
+      it('puts the next check-in within one interval of today, however old the last', () => {
+        const { finance } = gsm.state.player;
+        gsm.state.player.daysElapsed = 40;
+        for (const due of [40, 39, 11, 10, 9, -500, -1e15]) {
+          finance.nextCheckpoint = due;
+          debtManager.checkCheckpoint();
+          const interval = debtManager.getCheckpointInterval();
+          const wait = finance.nextCheckpoint - 40;
+          expect(wait, `due ${due}`).toBeGreaterThan(0);
+          expect(wait, `due ${due}`).toBeLessThanOrEqual(interval);
+        }
+      });
+
       it('does not trigger before checkpoint day', () => {
         gsm.state.player.finance.nextCheckpoint = 30;
         gsm.state.player.daysElapsed = 29;

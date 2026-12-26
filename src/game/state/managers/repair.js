@@ -212,7 +212,7 @@ export class RepairManager extends BaseManager {
         sum + Math.max(0, SHIP_CONFIG.CONDITION_BOUNDS.MAX - condition[sys]),
       0
     );
-    return Math.ceil(
+    return ceilCredits(
       totalAmount * REPAIR_CONFIG.COST_PER_PERCENT * (1 - this.#discount())
     );
   }

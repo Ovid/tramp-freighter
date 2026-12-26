@@ -48,7 +48,7 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughC
 
 ### Numeric Display
 **Round at the calculation layer, not the display layer.** Utility functions must return integers — never raw floating-point values that will be displayed to the player.
-- **Credits (costs):** `Math.ceil()` — always round up so the player never pays less than the true cost.
+- **Credits (costs):** `ceilCredits()` (`src/game/utils/credits.js`) — always round up so the player never pays less than the true cost. Not a bare `Math.ceil()`, which charges a credit too many when float error lands a hair above a whole number.
 - **Percentages (conditions, capacities):** `Math.round()` — standard rounding for display clarity.
 - Never interpolate a calculation result directly into JSX without ensuring the underlying function already rounds.
 

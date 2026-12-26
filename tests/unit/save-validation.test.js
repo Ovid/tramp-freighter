@@ -142,6 +142,7 @@ describe('State Validators Module', () => {
             deadlineDay: 12,
             missionCargo: { good: 'registered_freight', quantity: 5 },
             requirements: { destination: 0, deadline: 7 },
+            rewards: { credits: 100 },
           },
         ],
       };

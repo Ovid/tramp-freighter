@@ -211,7 +211,8 @@ export class EncounterTriggerManager extends BaseManager {
 
   /**
    * Checks `eventType` events, falling back to condition events when none
-   * fires, and dispatches the winner.
+   * fires, and dispatches the winner. Does nothing once the game is won, or
+   * while an encounter is open.
    *
    * @param {string} eventType - 'dock' | 'time' | 'condition'
    * @param {TriggerContext} context
@@ -221,6 +222,9 @@ export class EncounterTriggerManager extends BaseManager {
     // Loading a won game emits TIME_CHANGED, and an event then would interrupt
     // the ending
     if (!state || state.meta?.victory) return;
+    // Loading emits it with an encounter open too, and a story would cover the
+    // encounter. A skipped story can still come at the next check.
+    if (state.world.openEncounter) return;
 
     let event = this.check(eventType, context);
     if (!event && eventType !== 'condition') {

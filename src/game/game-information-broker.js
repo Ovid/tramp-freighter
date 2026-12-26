@@ -11,6 +11,7 @@ import { COMMODITY_TYPES, INTELLIGENCE_CONFIG } from './constants/economy.js';
 import { ENDGAME_CONFIG } from './constants/narrative.js';
 import { EconomicEventsSystem } from './game-events.js';
 import { TradingSystem } from './game-trading.js';
+import { ceilCredits } from './utils/credits.js';
 import { starName } from './utils/display-names.js';
 import { SeededRandom, withGameSeed } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
@@ -25,7 +26,7 @@ export class InformationBroker {
    * @returns {number}
    */
   static getIntelligenceCost(systemId, priceKnowledge, discount = 0) {
-    return Math.ceil(
+    return ceilCredits(
       InformationBroker.getBaseIntelligenceCost(systemId, priceKnowledge) *
         (1 - discount)
     );

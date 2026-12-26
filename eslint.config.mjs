@@ -257,9 +257,9 @@ export default [
           groups: [
             // Packages, excluding our aliases
             [
-              '^(?!@(game|i18n|hooks|context|components|features|assets|css)(/|$))@?\\w',
+              '^(?!@(game|i18n|hooks|context|components|features|css)(/|$))@?\\w',
             ],
-            ['^@/', '^@(game|hooks|i18n|context|assets)(/|$)'],
+            ['^@/', '^@(game|hooks|i18n|context)(/|$)'],
             ['^@(components|features)(/|$)'],
             ['^\\.'],
             // Side-effect CSS last; side-effect imports keep their written order

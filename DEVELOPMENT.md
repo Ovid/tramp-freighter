@@ -240,7 +240,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | NPCManager | NPC presence, reputation, tips, and discounts | `npc.js` |
 | NPCFavorsManager | NPC loans, stored cargo, and Father Okonkwo's gift | `npc-favors.js` |
 | DialogueManager | Dialogue tree state | `dialogue.js` |
-| MissionManager | Generated cargo missions | `mission.js` |
+| MissionManager | Jobs: the board, Cole's favors, passengers, payment, and failure | `mission.js` |
 | QuestManager | Runs hand-written quests: stages, requirements, and rewards | `quest-manager.js` |
 | TanakaManager | The Tanaka quest's supplies and HUD line | `tanaka.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
@@ -253,7 +253,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | TutorialManager | Which first-run tutorial step is current and what completes it | `tutorial.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
-| InitializationManager | New-game and load-game initialization | `initialization.js` |
+| InitializationManager | A new game's starting state | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
 
 Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `EventSystemManager` and `InitializationManager` do not), and every manager receives a **capabilities** object (not the full GameCoordinator) — each manager file declares its own `*Capabilities` typedef, the getters and mutators it may call, and `tests/unit/capabilities-colocated.test.js` keeps each one there. This is how cross-manager reads and writes stay explicit rather than turning into a god object. A manager writes its own slice through `getOwnState`, and other slices only through their owners' setter capabilities (`updateCredits`, `updateCargo`, ...). `BaseManager` makes every other capability return a read-only view, whatever its name, and so do the functions of an API object such as `dialogueApi`. A direct write to another slice throws. A record built from a view or an event payload and kept in state has to be a plain copy (`JSON.parse(JSON.stringify(...))` or a spread of primitives), or later writes to it throw; `tests/integration/no-views-in-state.integration.test.js` fails on any view left in state.
@@ -328,7 +328,7 @@ The save system is the only place game progress is kept. Treat it as load-bearin
 - Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` and a manager's `log` are for optional dev output; real problems use `console.warn`/`console.error`, or a manager's `warn`/`error`, which always print, so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
 - Save failures log via the manager's `error()` method and emit `EVENT_NAMES.SAVE_FAILED` at most once per `SAVE_FAILED_NOTICE_COOLDOWN_MS` (`src/game/constants/game.js`); failures inside that window are only logged. The game does not stop.
 - Load failures are reported, never patched over. Any rejected save (unreadable JSON, incompatible version, failed validation, or a throw during restore) makes `loadGame()` return `null` and record the reason in English, for the log and bug reports, readable via `game.getLoadError()`. `game.getLoadErrorKind()` names the failure as a `LoadErrorKind` (`corrupted`, `incompatible`, `invalid` or `unreadable`), which the title screen translates; both read null once a save is written. Boot then starts a fresh in-memory game, but the save in `localStorage` is left untouched: the title screen hides Continue, shows its translated message for the kind instead of the reason, and warns that New Game will replace the save. The refused save is also copied, byte for byte, to `REJECTED_SAVE_KEY`, so New Game's first write doesn't destroy it. The title screen offers that copy as a download on every visit while it exists, not only while the load error stands, with a confirmed discard that deletes it (`game.getRejectedSave()`, `game.discardRejectedSave()`). Only the latest refused save is kept. If storage is too full to copy it, the older copy is deleted too, so it is never offered as this save. If a step after `restoreState` installs the new state throws, the coordinator puts the previous state back. State events are emitted last, so a throw before them leaves subscribers untouched; a throw while emitting re-emits the previous state's events.
-- A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences, `player.finance`, `world.activeEvents` or `world.marketConditions` section, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, and for a job or failure notice of an unknown type or whose text can't be built. A section that is missing or null is still filled by `addStateDefaults` (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod` and `lastBorrowDay`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `resetNullNumbers` (`save-repairs.js`) resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
+- A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences, `player.finance`, `world.activeEvents`, `world.marketConditions` or `world.narrativeEvents` section (a `pending` or `fired` list that is not a list becomes an empty one), an NPC record or job whose fields have the wrong type, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, for a passenger job with no passenger, and for a job or failure notice of an unknown type or whose text can't be built. `save-loader-any-input.property.test.js` puts a wrong value in each field of a game in progress, then plays on; a new saved field belongs in its `saveInProgress`. A section that is missing or null is still filled by `addStateDefaults`, except that a null `world.dangerFlags` is refused, and so is a null `npcs` or `player.factions` from version 4.0.0 on (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod`, `debtClearedBonusGiven`, `lastBorrowDay` and `pendingFavor`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `resetNullNumbers` (`save-repairs.js`) resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
 - Load repairs are reported, not silent. When `restoreState` accepts a save but drops or resets part of it (null credits or stats, an unknown quirk or upgrade), it adds a `LoadRepair` id (`src/game/state/game-state.d.ts`) to the `repairs` it returns. `loadGame()` keeps them for `game.getLoadRepairs()`, and the title screen lists them until the player continues or starts a new game. A Continue that finds a repair not yet on screen stays on the title screen to show it. A new kind of repair needs all four: the id in `LoadRepair`, a `title.loadRepair.*` key in every catalog, its entry in `LOAD_REPAIR_KEYS` (`src/features/title-screen/TitleScreen.jsx`), and the `repairs.add(...)` call where the data is fixed.
 
 **Wiping a save during development:**
@@ -453,18 +453,21 @@ project-root/
 │   ├── main.jsx                  # React entry
 │   ├── App.jsx                   # View mode state machine
 │   ├── view-modes.js             # VIEW_MODES and page titles
-│   │
-│   ├── assets/                   # Images and static resources
+│   ├── error-reporting.js        # Errors no handler or error boundary caught
+│   ├── persistence-lifecycle.js  # Saves when the page hides or closes; notices another tab's save
+│   ├── globals.d.ts              # Types for the globals the build defines
 │   │
 │   ├── components/               # Shared UI primitives
 │   │   ├── Button.jsx
-│   │   ├── Card.jsx
-│   │   ├── CustomSelect.jsx
-│   │   ├── ErrorBoundary.jsx
+│   │   ├── CustomSelect.jsx / LanguageSelect.jsx
+│   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
-│   │   ├── NotificationContainer.jsx
+│   │   ├── NotificationContainer.jsx / NotificationList.jsx
+│   │   ├── first-click.js        # Stops a double-click or held Enter pressing an unchosen button
+│   │   ├── message-text.js       # Text for a message held in component state
 │   │   ├── ui-config.js          # UI-only settings (timings, breakpoint, status thresholds)
 │   │   ├── condition-class.js    # Condition % → status CSS class
+│   │   ├── styles/               # CSS modules that several components share
 │   │   └── portraits/            # Portrait, GoodIcon, portrait URLs (used by most features)
 │   │
 │   ├── context/
@@ -473,15 +476,17 @@ project-root/
 │   │   ├── MobileContext.jsx     # Viewport / mobile layout
 │   │   └── NotificationContext.jsx
 │   │
-│   ├── hooks/                    # Key ones:
+│   ├── hooks/
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
 │   │   ├── useEncounterOrchestration.js   # Shows the open encounter
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
 │   │   ├── useGameSound.js       # Sounds for clicks, docking, and screens
+│   │   ├── useLocale.js          # useT(): the active language's translator
+│   │   ├── useFocusTrap.js       # Keyboard focus for dialogs
 │   │   ├── useNotification.js
-│   │   └── useMobileLayout.js / useClickOutside.js
+│   │   └── useMobileLayout.js / useMediaQuery.js / useClickOutside.js
 │   │
 │   ├── features/                 # Feature modules (component + utils co-located)
 │   │   ├── achievements/         # Achievement tracking and display
@@ -514,6 +519,13 @@ project-root/
 │   │   ├── recipes.js            # Config module: defaults, numbers, and recipes
 │   │   └── sound-engine.js / sound-settings.js / jump-sound.js
 │   │
+│   ├── i18n/                     # Player-facing text (see docs/adding-a-language.md)
+│   │   ├── index.js              # t(), the active language, and the message keys
+│   │   ├── catalog-loaders.js    # Downloads the translations
+│   │   ├── keyed-text.js         # Text held as a key and parameters, translated when drawn
+│   │   ├── with-elements.jsx     # React elements inside a translated sentence
+│   │   └── locales/              # The catalogs: en/, es/, fr/
+│   │
 │   └── game/                     # Pure game logic — no React
 │       ├── constants/            # Game rules and tuning numbers, one file per domain
 │       ├── render-config.js      # Starmap rendering settings
@@ -522,10 +534,13 @@ project-root/
 │       ├── event-conditions.js
 │       ├── game-trading.js / game-navigation.js / game-events.js
 │       ├── game-dialogue.js / game-npcs.js / game-information-broker.js
-│       ├── mission-generator.js
+│       ├── mission-generator.js / mission-text.js   # Makes jobs / words them from their ids
 │       │
 │       ├── state/
 │       │   ├── game-coordinator.js  # The facade singleton
+│       │   ├── game-state.d.ts      # The shared types
+│       │   ├── read-only-view.js    # Game state that throws when written to
+│       │   ├── live-fields.js       # Lets a manager treat state spread over the tree as one object
 │       │   ├── save-load.js
 │       │   ├── state-defaults.js    # New-game sections, also used to fill and migrate saves
 │       │   ├── cargo-stack-check.js # The cargo stack rule, shared by the loader and cargo writes
@@ -537,17 +552,22 @@ project-root/
 │       │
 │       ├── engine/                  # Three.js
 │       │   ├── scene.js
-│       │   ├── stars.js
+│       │   ├── stars.js / star-visuals.js   # The stars / each spectral type's colour and size
 │       │   ├── wormholes.js
+│       │   ├── region-tint.js       # Colours for the Regions view
+│       │   ├── starmap-math.js      # Click, label and rotation geometry; draws nothing
+│       │   ├── jump-effects.js      # The light effects of a jump
 │       │   ├── interaction.js
 │       │   └── game-animation.js
 │       │
 │       ├── data/                    # Static game data
 │       │   ├── star-data.js         # 135 stars in 99 systems
-│       │   ├── wormhole-data.js
+│       │   ├── wormhole-data.js / region-data.js
 │       │   ├── economic-events.js   # Each economic event's duration, price effects and odds
 │       │   ├── dialogue-trees.js / dialogue/
 │       │   ├── danger-events.js / narrative-events.js
+│       │   ├── narrative-text.js    # keyedContent and keyedChoice
+│       │   ├── news-snippets.js     # The newsfeed's interchangeable parts
 │       │   ├── npc-data.js
 │       │   ├── achievements-data.js
 │       │   ├── cole-missions.js / quest-definitions.js
@@ -556,12 +576,23 @@ project-root/
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
 │           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
+│           ├── credits.js           # Rounding and arithmetic on whole credits
+│           ├── cargo-space.js       # The hold-space rule
+│           ├── refuel-limits.js     # How much fuel a refuel can take
+│           ├── npc-loans.js         # When an NPC's loan is due and in default
+│           ├── ship-effects.js / ship-capabilities.js   # What quirks and upgrades do / the capacities they give
+│           ├── encounter-costs.js / taken-costs.js      # What a result charges / limited to what the player has
+│           ├── black-market.js      # What fences pay, and what it costs in standing
+│           ├── refusal.js           # The shape of a refused action
+│           ├── display-names.js / npc-text.js   # Names in the active language
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
 │           ├── ship-name.js / string-utils.js / wormhole-graph.js
-│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
+│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js / regions.js
 │
-├── scripts/                      # Build and deploy: the code map, and the deploy check
+├── scripts/                      # The code map, the CSS lints, the portrait build, and the deploy check
+├── images/                       # Source art, which build-portraits.sh turns into public/portraits/
+├── public/                       # Files served as they are
 │
 ├── css/                          # The only global stylesheets
 │   └── base.css / variables.css  # Resets and element rules / design tokens
@@ -572,7 +603,7 @@ project-root/
     ├── integration/              # Integration tests
     ├── setup.js
     ├── react-test-utils.jsx
-    └── test-utils.js / test-data.js
+    └── test-utils.js / test-data.js / ...   # Shared helpers
 ```
 
 ### Path Aliases
@@ -588,7 +619,6 @@ Defined in `shared-config.js` and used by both Vite and Vitest:
 | `@context` | `src/context/` |
 | `@game` | `src/game/` |
 | `@i18n` | `src/i18n/` |
-| `@assets` | `src/assets/` |
 | `@css` | `css/` (root) |
 
 ## Coding Standards

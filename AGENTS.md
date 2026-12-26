@@ -18,6 +18,7 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 - Start development server: `npm run dev`
 - Run tests: `npm test`
 - Run linter: `npm run lint`
+- Run every check, once the work is finished: `make all`
 - Build for production: `npm run build`
 - Preview production build: `npm run preview`
 
@@ -32,13 +33,14 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 - Use descriptive, domain-specific naming (avoid generic terms like `data`, `item`, `handler`)
 
 ### React Patterns
-- Functional components with hooks only (no class components)
+- Functional components with hooks only (no class components, except error boundaries, which React requires to be classes)
 - Use Bridge Pattern for all game state access:
-  - `useGameEvent()` for subscribing to state changes
+  - `useInGameEvent()` for subscribing to state changes in a component that renders only during a game; `useGameEvent()` where there may be no game yet, or for an event that carries its own data
   - `game.<action>()` on `useGame()` for triggering game actions; the coordinator gates them
-  - Never call `GameCoordinator.getState()` directly in components
+  - Never call `GameCoordinator.getState()` directly in components, or copy game state into `useState`
 - Custom hooks for reusable logic
 - React Context for dependency injection
+- Player-facing text comes from the catalogs in `src/i18n/locales/` through `useT()`, or `t()` outside components; see `docs/adding-a-language.md`
 
 ### Performance Rules
 - **CRITICAL:** Never create objects in hot loops (animation frames, frequent events)
@@ -59,7 +61,8 @@ src/
 │   ├── engine/        # THREE.js scene management
 │   ├── data/          # Static game data
 │   └── utils/         # Pure utility functions
-└── assets/            # Static resources
+├── i18n/              # Player-facing text and its translations
+└── sound/             # Synthesized sound
 ```
 
 ## Testing Instructions
@@ -93,32 +96,11 @@ For new functionality, follow RED/GREEN/REFACTOR:
 
 ### State Management
 - **GameCoordinator:** Single source of truth for all game state, now organized with focused managers
-- **Manager Architecture:** Specialized managers handle specific domains:
-  - **EventSystemManager:** Event subscription and emission for Bridge Pattern integration
-  - **StateManager:** Core state access and mutation operations for player, ship, and cargo
-  - **InitializationManager:** Game initialization and state creation
-  - **SaveLoadManager:** Save/load operations with debouncing, validation, and migration
-  - **TradingManager:** Trading operations, market conditions, price knowledge
-  - **ShipManager:** Ship condition, quirks, upgrades, cargo management
-  - **NPCManager:** NPC reputation and benefits
-  - **NPCFavorsManager:** NPC loans, stored cargo, and Father Okonkwo's gift
-  - **TanakaManager:** The Tanaka quest's supplies and HUD line
-  - **NavigationManager:** Location tracking, docking operations
-  - **RefuelManager:** Fuel pricing and refueling operations
-  - **RepairManager:** Ship repair operations and costs
-  - **DialogueManager:** Dialogue state management
-  - **EventsManager:** Economic events and time advancement coordination
-  - **InfoBrokerManager:** Intelligence trading system
-  - **DangerManager:** Danger zones, karma, faction reputation, encounter probability calculations
-  - **CombatManager:** Pirate combat resolution (evasive, return fire, dump cargo, distress call)
-  - **NegotiationManager:** Pirate negotiation resolution (counter-proposal, medicine, intel, surrender)
-  - **InspectionManager:** Customs inspection resolution (cooperate, bribe, flee)
-  - **DistressManager:** Civilian distress call encounters (respond, ignore, loot)
-  - **MechanicalFailureManager:** Ship system failure checks and repair options
+- **Managers:** Each domain has its own manager in `src/game/state/managers/`; the table in `DEVELOPMENT.md` (The domain managers) says what each does
 - **Save Pattern:** Managers call `markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces with 500ms trailing timer.
-- **Encounter RNG:** Combat/encounter paths use `SeededRandom` with deterministic seeds (`gameDay_systemId_encounterType`). Do not use `Math.random()` in gameplay paths.
+- **Encounter RNG:** Combat/encounter paths use `SeededRandom` with seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters. Do not use `Math.random()` in gameplay paths.
 - **Bridge Pattern:** React components never duplicate game state
-- **Event System:** Components subscribe to state changes via `useGameEvent()`
+- **Event System:** Components subscribe to state changes via `useInGameEvent()`
 - **Actions:** Components trigger changes by calling the coordinator's methods on `useGame()`
 
 ### Key Systems
@@ -146,7 +128,7 @@ Game rules live in `src/game/constants/<domain>.js` (`economy`, `ship`, `navigat
 - [ ] Components use Bridge Pattern (no direct state access)
 - [ ] All constants defined in their domain file in `game/constants/`
 - [ ] Tests produce clean output (no stderr)
-- [ ] Property tests include universal quantification ("for all")
+- [ ] Property tests carry a tag that resolves
 - [ ] Input validation with descriptive error messages
 - [ ] JSDoc explains WHY, not WHAT
 
@@ -177,8 +159,7 @@ Target modern browsers:
 ## Debugging Tips
 
 - Use browser DevTools Performance tab for profiling
-- Check `GameCoordinator.isTestEnvironment` for test-specific behavior
-- Console logs are suppressed in tests but available in development
+- An unmocked `console.warn` or `console.error` fails the test (`tests/setup.js`)
 - THREE.js objects must be disposed to prevent memory leaks
 - Use React DevTools for component debugging
 
@@ -186,39 +167,24 @@ Target modern browsers:
 
 ### Adding New Game Features
 1. Define constants in their domain file in `game/constants/`
-2. Add state fields to appropriate manager or GameCoordinator
-3. Implement game logic methods in the relevant manager
+2. Add a saved field as DEVELOPMENT.md's save section describes (its type, new-game value, and load check)
+3. Implement and gate the action in the relevant manager, with a delegating method on GameCoordinator
 4. Create React components with Bridge Pattern
 5. Add comprehensive tests
-6. Update save/load migration if needed
+6. Add a save migration only when data that saves already hold must change (ADR 0014)
 
 ### Manager Architecture
-The GameCoordinator has been refactored into focused managers:
+GameCoordinator is a facade over the managers. Each manager gets a capabilities object holding only the functions it needs, typed by the `*Capabilities` typedef in its own file, and never the coordinator itself:
 
 ```javascript
-// Manager initialization in GameCoordinator constructor
-this.eventSystemManager = new EventSystemManager(this);
-this.stateManager = new StateManager(this);
-this.initializationManager = new InitializationManager(this);
-this.saveLoadManager = new SaveLoadManager(this);
-this.tradingManager = new TradingManager(this);
-this.shipManager = new ShipManager(this);
-this.npcManager = new NPCManager(this);
-this.navigationManager = new NavigationManager(this, this.starData);
-this.refuelManager = new RefuelManager(this);
-this.repairManager = new RepairManager(this);
-this.dialogueManager = new DialogueManager(this);
-this.eventsManager = new EventsManager(this);
-this.infoBrokerManager = new InfoBrokerManager(this);
-this.dangerManager = new DangerManager(this);
-this.combatManager = new CombatManager(this);
-this.negotiationManager = new NegotiationManager(this);
-this.inspectionManager = new InspectionManager(this);
-this.distressManager = new DistressManager(this);
-this.mechanicalFailureManager = new MechanicalFailureManager(this);
+// In the GameCoordinator constructor
+this.initializationManager = new InitializationManager({
+  assignShipQuirks: (rng) => this.shipManager.assignShipQuirks(rng),
+  starData: this.starData,
+});
 ```
 
-Each manager handles a specific domain and maintains the same public API through delegation methods in GameCoordinator.
+The UI reaches a manager only through GameCoordinator's delegating methods.
 
 ### Property-Based Testing
 ```javascript
@@ -227,10 +193,8 @@ it('should maintain invariant across all inputs', () => {
   fc.assert(
     fc.property(
       arbGenerator(),
-      (input) => {
-        // Test universal property
-        expect(result).toSatisfy(invariant);
-      }
+      // Return whether the property holds for this input
+      (input) => invariant(run(input))
     ),
     { numRuns: 100 }
   );
@@ -241,7 +205,7 @@ it('should maintain invariant across all inputs', () => {
 ```javascript
 // Component using Bridge Pattern
 function MyComponent() {
-  const credits = useGameEvent('creditsChanged');
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const game = useGame(); // writes: game.buyGood(goodType, qty)
   
   return <div>{credits}</div>;

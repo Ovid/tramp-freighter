@@ -100,6 +100,42 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     });
   });
 
+  it('rounds a fraction of a credit up in both prices, never to nearest', () => {
+    // 0.3% missing * 50 = 15; 15 * 0.88 = 13.2
+    state.discount = 0.12;
+    Object.assign(state, { hull: 99.7, engine: 100, lifeSupport: 100 });
+    expect(manager.getRepairAllCost()).toBe(14);
+    expect(manager.getRepairCost('hull', 0.3, 99.7)).toBe(14);
+  });
+
+  it('prices one damaged system the same as its Full repair', () => {
+    const dearer = [];
+    for (const discount of [0, 0.05, 0.1, 0.15, 0.2]) {
+      for (let tenths = 0; tenths < 1000; tenths++) {
+        const lifeSupport = tenths / 10;
+        Object.assign(state, { discount, hull: 100, engine: 100, lifeSupport });
+        const full = manager.getRepairCost(
+          'lifeSupport',
+          100 - lifeSupport,
+          lifeSupport
+        );
+        const all = manager.getRepairAllCost();
+        if (all !== full) dearer.push({ discount, lifeSupport, full, all });
+      }
+    }
+    expect(dearer).toEqual([]);
+  });
+
+  it('charges exactly what Repair All quoted', () => {
+    Object.assign(state, { hull: 81.3, engine: 64.9, lifeSupport: 97.3 });
+    state.credits = 10000;
+    const quote = manager.getRepairAllCost();
+
+    expect(manager.repairAll().success).toBe(true);
+
+    expect(state.credits).toBe(10000 - quote);
+  });
+
   it('treats a standard repair as unaffordable when no offered repair amount fits the budget', () => {
     // One point is affordable, but not the smallest repair the panel sells
     state.hull = 20;

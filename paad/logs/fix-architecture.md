@@ -625,3 +625,46 @@ Guidance for this config:
 - When a flaw says that nothing checks something, write the check before the fix. For F-14 it found a second file the report did not name.
 
 Also in this batch: 0a685be2 makes the load check cover the entries of saved events and market conditions.
+
+## 2026-12-26 — `2026-12-26-tramp-freighter-architecture-report.md`, branch `ovid/architecture-2026-12-26`, commit e77e4498
+
+Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net came first: `tests/unit/loaded-save-plays-on.test.js`, and cases added to `repair-all.test.js` and `failed-action-undone.test.js`.
+
+### F-1 — A Cole passenger job from an older save crashes the game when the player docks at its destination
+
+- **Options:** fill in the passenger at load (recommended at first), a migration to save version 8.0.0, or let the payment code accept the job. The user ran `/rethink`, which added refusing the save at load (chosen).
+- **Claims that failed:** "saves made between 83881cb5 and b389a1a4 can hold a `cole_passenger` job" is false: `checkCheckpoint` made the favor and its callers dropped it (`debt.js:427`, `game-coordinator.js:305`, and `events.js:136` at b389a1a4^). All three first options rested on it. They were checked for how they behave, and never for whether the flaw could be reached.
+- **Surprises during the fix:** none. The full suite in two shards took as long as in one run, because Vitest already uses the cores.
+- **Outcome:** fixed, by the commit that adds this entry. Impact corrected to Low in the report.
+
+### F-2 — Reloading during an encounter can put a low-fuel story on top of it
+
+- **Options:** no story check while an encounter is open (recommended, chosen); no story check during any load (passed over: it also delays warnings when no encounter is open); hold the checks in the load only when an encounter is open (passed over: it protects only loads).
+- **Claims that failed:** mine, that the story "still showed at the next dock". The probe counted any story there. The station's own story came first at that dock in all 80 cases; the low-fuel one shows at a later check.
+- **Surprises during the fix:** the test's first version failed for the same reason, which is how the claim was caught.
+- **Outcome:** fixed, by the commit that adds this entry. The backlog entry about a failed load re-running the time trigger stays open.
+
+### F-3 — Repair All can cost ₡1 more than Full repair for the same damage
+
+- **Options:** `ceilCredits` for Repair All and the four other charges that used bare `Math.ceil` (recommended, chosen); Repair All only.
+- **Claims that failed:** none. The four other charges were measured and never overcharge at today's rates and prices, so those edits change no price.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed, by the commit that adds this entry.
+
+### F-5 — A story whose choice throws comes back at every dock
+
+- **Options:** skip the story until the next load (recommended, chosen); record it as seen in the save (passed over: it could lose `tanaka_intro`, and so the ending, for good, and it misses stories with no cooldown); leave it.
+- **Claims that failed:** none.
+- **Surprises during the fix:** a story that fires at a dock is a read-only view, so the test had to take the choice from the shown step. Its first red run failed in the setup and proved nothing, so red was redone.
+- **Outcome:** fixed, by the commit that adds this entry.
+
+### One flaw from the local security file
+
+- **Outcome:** fixed. Its options, claims, and commit are in that file, which is not committed.
+
+Guidance for this config:
+
+- Before writing options, show that the flaw can be reached in play, and not only with a save edited by hand. F-1 could not be, and three options were offered for it.
+- When a probe checks that something is shown, compare its id. "Some story showed" was reported as "the story showed" (F-2).
+- After a red run, read the assertion message. F-5's first red failed in the test's setup.
+- Splitting the Vitest suite into shards on this machine saves no time (138 s and 140 s, against 128 s whole). `make all`'s other checks can run beside the coverage run.

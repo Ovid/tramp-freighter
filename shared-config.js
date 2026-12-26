@@ -58,9 +58,5 @@ export const aliases = [
   },
   { find: '@game', replacement: path.resolve(process.cwd(), './src/game') },
   { find: '@i18n', replacement: path.resolve(process.cwd(), './src/i18n') },
-  {
-    find: '@assets',
-    replacement: path.resolve(process.cwd(), './src/assets'),
-  },
   { find: '@css', replacement: path.resolve(process.cwd(), './css') },
 ];
