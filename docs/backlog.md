@@ -856,12 +856,11 @@ The new-player run of 2026-12-24 didn't try the sound switches. Two fixes from t
 
 Possible fix: include them in the next UAT run.
 
-## Dialogue toasts and the critical-damage refusal hold translated text
+## A toast stays in its old language after a switch
 
-Left over from the 2026-12-21 architecture review. Neither mixes languages on screen today:
+Left over from the 2026-12-21 architecture review. A toast holds text, so one already up when the player switches language keeps the old one until it fades, 2 to 3 seconds for most. It never mixes two languages.
 
-- `DialoguePanel.jsx` shows `result.warning` and `result.message` from `selectDialogueChoice` as text the game translated. A toast already up when the player switches language stays in the old one until it fades.
-- `game.nav.criticalDamage` (`src/game/game-navigation.js`) gets its list of damaged systems as text in `reasonParams`. No panel keeps that refusal to redraw it, but one that did would mix the two languages.
+Possible fix: have `NotificationList.jsx` draw each toast with `messageText`, and every caller of `showError`, `showSuccess`, and `showInfo` pass a key. For dialogue that means changing what the loan, storage, and Vasquez actions return, and keeping the conversation's form of address with the key. Probably not worth it for the time a toast is up.
 
 ## Faction reward numbers in local object literals in the mission generator
 
