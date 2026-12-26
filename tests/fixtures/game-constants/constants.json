@@ -619,7 +619,7 @@
   },
   "LABEL_CONFIG": {
     "maxFontSize": 18,
-    "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+    "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace",
     "color": "#ffffff",
     "outlineColor": "rgba(0, 0, 0, 0.85)",
     "outlineWidth": 4,
