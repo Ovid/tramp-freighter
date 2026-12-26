@@ -42,7 +42,7 @@ const ZH_HANS = {
   'title.shipNaming.suggestion.cosmic_drifter': '宇宙浪客',
   'title.shipNaming.title': '为飞船命名',
   'title.shipNaming.story':
-    '你跑了多年货运，已经累了。你只想攒够信用点，找个清静的地方退休。可你的船又老又旧，你还欠着马库斯·科尔{debt}，利息一天天在涨。',
+    '你跑了多年货运，已经累了。你只想攒够信用点，找个清静的地方退休。可你的船又老又旧，你还欠着马库斯·科尔{debt}，利息越滚越多。',
   'title.shipNaming.description': '你要给它起什么名字？',
   'title.shipNaming.placeholder': '输入船名……',
   'title.shipNaming.inputLabel': '船名',

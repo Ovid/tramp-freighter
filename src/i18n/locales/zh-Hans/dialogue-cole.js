@@ -127,20 +127,20 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.greeting.friendly':
     '我亲爱的朋友！{register, select, tu {你} other {您}}一来，这座空间站都亮堂了。今天我能为{register, select, tu {你} other {您}}做些什么？身心都还安好吗？',
   'dialogue.okonkwo_ross154.greeting.warm':
-    '欢迎回来，孩子。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
+    '欢迎回来，朋友。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.greeting.neutral':
     '愿平安与{register, select, tu {你} other {您}}同在，远行的人。看{register, select, tu {你} other {您}}一路风尘，想必累了。请歇一歇吧。我能帮{register, select, tu {你} other {您}}什么？',
   'dialogue.okonkwo_ross154.greeting.cold':
     '在这里，迷途的人也受欢迎。无论{register, select, tu {你} other {您}}背负着什么重担，救赎的希望总是在的。',
   'dialogue.okonkwo_ross154.greeting.hostile':
-    '我在{register, select, tu {你} other {您}}眼中看见了痛苦，孩子。这里是疗愈之地。无论什么黑暗跟随着{register, select, tu {你} other {您}}，都进不了这扇门。',
+    '我在{register, select, tu {你} other {您}}眼中看见了痛苦，朋友。这里是疗愈之地。无论什么黑暗跟随着{register, select, tu {你} other {您}}，都进不了这扇门。',
   'dialogue.okonkwo_ross154.greeting.askFaith':
     '说说{captainRegister, select, tu {你} other {您}}的信仰吧。',
   'dialogue.okonkwo_ross154.greeting.askHelp': '我需要一些帮助。',
   'dialogue.okonkwo_ross154.greeting.leave':
     '只是路过。谢谢{captainRegister, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.faith_talk':
-    '信仰就像导航，孩子。迷失在群星间的黑暗里时，总要有什么来指引归途。对有些人来说，是仪器和星图。对另一些人来说，是内心的光。两者都能带{register, select, tu {你} other {您}}平安归港。',
+    '信仰就像导航，朋友。迷失在群星间的黑暗里时，总要有什么来指引归途。对有些人来说，是仪器和星图。对另一些人来说，是内心的光。两者都能带{register, select, tu {你} other {您}}平安归港。',
   'dialogue.okonkwo_ross154.faith_talk.beautiful': '这话说得真美。',
   'dialogue.okonkwo_ross154.faith_talk.instruments': '我更愿意相信仪器。',
   'dialogue.okonkwo_ross154.faith_talk.think': '我会想想的。',
@@ -151,12 +151,12 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.agree.gift':
     '{captainRegister, select, tu {你} other {您}}真会说话，神父。',
   'dialogue.okonkwo_ross154.skeptical':
-    '这也是一种智慧，孩子。好仪器能救命。可是，再好的导航计算机，也说不出这趟旅程为何重要。那要靠每个灵魂自己去寻找。',
+    '这也是一种智慧，朋友。好仪器能救命。可是，再好的导航计算机，也说不出这趟旅程为何重要。那要靠每个灵魂自己去寻找。',
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
     '也许{captainRegister, select, tu {你} other {您}}说得对。',
   'dialogue.okonkwo_ross154.skeptical.ownWay': '我想，人人都会找到自己的路。',
   'dialogue.okonkwo_ross154.help':
-    '当然，亲爱的孩子。这座空间站服务于所有穿越虚空的人。药品，心灵的慰藉，风暴中的避风港。是什么压在{register, select, tu {你} other {您}}的心上？',
+    '当然，亲爱的朋友。这座空间站服务于所有穿越虚空的人。药品，心灵的慰藉，风暴中的避风港。是什么压在{register, select, tu {你} other {您}}的心上？',
   'dialogue.okonkwo_ross154.help.whatHelp':
     '{captainRegister, select, tu {你} other {您}}能提供什么样的帮助？',
   'dialogue.okonkwo_ross154.help.knowing':
@@ -168,7 +168,7 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.help_details.remember':
     '谢谢{captainRegister, select, tu {你} other {您}}，神父。我会记住的。',
   'dialogue.okonkwo_ross154.region_talk':
-    '半人马星群是农家之地，孩子。那里的人借着别处的光播种、收割，收成丰厚，谷物的价格便减了几分。可田里长不出电路，电子产品的价格便添了几分。每个地方都得了一样恩赐，也都得学会少一样。',
+    '半人马星群是农家之地，朋友。这里的人借着别处的光播种、收割，收成丰厚，谷物的价格便减了几分。可田里长不出电路，电子产品的价格便添了几分。每个地方都得了一样恩赐，也都得学会少一样。',
   'dialogue.vasquez_epsilon.greeting.family':
     '哎呀，是家里人来了！来，陪我坐坐。我正想着从前的日子呢，那时候商人们都互相照应。你的船待你怎么样？',
   'dialogue.vasquez_epsilon.greeting.trusted':
@@ -339,7 +339,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.tanaka_advice.keepBringing':
     '“我会继续给她带物资。”',
   'dialogue.vasquez_epsilon.tanaka_patience':
-    '“要赢得田中那种人的信任，得花时间。常去露面，继续帮她做研究。有机会就带点物资——电子产品，药品。跟倔脾气的人打交道，就得这样。”',
+    '“要让田中这样的人信任你，得花时间。常去露面，继续帮她做研究。有机会就带点物资——电子产品，药品。跟倔脾气的人打交道，就得这样。”',
   'dialogue.vasquez_epsilon.tanaka_patience.hearYou':
     '“耐心不是我的强项，不过我听进去了。”',
   'dialogue.vasquez_epsilon.tanaka_patience.keepAt': '“我会坚持的。”',

@@ -248,7 +248,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.risk_philosophy.courage': '这需要真正的勇气。',
   'dialogue.liu_wolf359.risk_philosophy.goBroke': '听起来很容易倾家荡产。',
   'dialogue.liu_wolf359.right_moment':
-    '哈！没人会敲钟提醒你，年轻人。得自己看。数数你知道什么，猜猜他们知道什么，再瞧瞧谁在冒汗。胜算不错，别人又还没注意到——那就是你的时机。要是人人都在议论，你上桌就晚了。',
+    '哈！没人会敲钟提醒你，年轻人。得自己看。想清楚你知道什么，猜猜他们知道什么，再瞧瞧谁在冒汗。胜算不错，别人又还没注意到——那就是你的时机。要是人人都在议论，你上桌就晚了。',
   'dialogue.liu_wolf359.right_moment.earlyOrOut': '要么趁早，要么别碰。',
   'dialogue.liu_wolf359.odds_discussion':
     '计算胜算？大多数人就错在这儿——他们只看数字。真正的胜算，还包括那些没法量化的东西：绝望、贪婪、恐惧、时机。一趟账面上必亏的货运，要是你知道谁正急得火烧眉毛，说不定就是一座金矿。',

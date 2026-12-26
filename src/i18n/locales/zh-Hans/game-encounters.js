@@ -32,7 +32,7 @@ const ZH_HANS = {
   'game.inspection.cooperate':
     '{finding, select, hidden {他们发现了暗舱。这下要破费了。} restricted {检查员的脸色沉了下来。管制货物。罚款是免不了了。} other {检查完毕。一切正常。检查员赞许地点了点头。}}',
   'game.inspection.bribeAccepted':
-    '检查员收下你的信用点，挥手放行。你怀疑这事不会真的不留记录。',
+    '检查员收下你的信用点，挥手放行。不过你总觉得，这事迟早会留下记录。',
   'game.inspection.bribeRefused':
     '检查员拒绝了你的信用点，以企图行贿对你处以罚款，并下令全面检查。{finding, select, hidden {他们发现了暗舱。这下要破费了。} restricted {检查员的脸色沉了下来。管制货物。罚款是免不了了。} other {没有查出别的问题。}}',
   'game.inspection.flee':
@@ -43,8 +43,7 @@ const ZH_HANS = {
   'game.distress.noLifeSupport': '维生系统余量不足，无法前往救援',
   'game.distress.respond':
     '你帮助遇险船只修好了引擎。对方十分感激，并为你的援助支付了报酬。',
-  'game.distress.ignore':
-    '你无视了求救信号，继续赶路。这个决定压在你的良心上。',
+  'game.distress.ignore': '你无视了求救信号，继续赶路。这个决定让你良心不安。',
   'game.distress.loot': '你把遇险船只的零件拆了个精光。船员们会记住你的背叛。',
   'game.outcome.holdFull': '货舱已满——没能打捞到任何东西。',
   'game.outcome.partialFit':

@@ -25,6 +25,8 @@ const REJECTED = [
   [/航程扩展|航程延伸/u, '增程器 (Range Extender)'],
   [/泊船费|码头费/u, '停靠费 (docking fee)'],
   [/科尔(?:的)?扣款/u, '科尔抽成 (Cole’s cut)'],
+  // Cole adds interest every 30 days
+  [/利息(?:每天|每日|天天|一天天)/u, 'wording that doesn’t say daily'],
   // Words of Taiwan or Hong Kong that a mainland player would stumble on
   [/资讯|网路|滑鼠|软体|程式|萤幕|品质/u, 'the mainland word'],
   // Internet slang dates quickly and other readers may not know it
@@ -88,6 +90,16 @@ describe('Simplified Chinese glossary', () => {
         .filter(([, count]) => count)
     );
     expect(found).toEqual(TANAKA_PRONOUNS);
+  });
+
+  // An elder who says 孩子 (child) says 你, but he says 您 until the family tier
+  it('has Father Okonkwo call the player 朋友, not 孩子', () => {
+    const found = Object.keys(ZH_HANS).filter(
+      (key) =>
+        key.startsWith('dialogue.okonkwo_ross154.') &&
+        ZH_HANS[key].includes('孩子')
+    );
+    expect(found).toEqual([]);
   });
 
   it('leaves no English sentence untranslated', () => {

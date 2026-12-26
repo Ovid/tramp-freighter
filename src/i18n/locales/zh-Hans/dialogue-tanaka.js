@@ -42,7 +42,7 @@ const ZH_HANS = {
     '“单程？这可是个重大的决定。”',
   'dialogue.tanaka_barnards.range_extender.leave': '“很有意思。我该走了。”',
   'dialogue.tanaka_barnards.why_pavonis':
-    '“数据显示那里具备宜居条件。但不止如此——我姐姐去了那里。十年前，乘殖民船子午线号。有去无回。”她移开了目光。“我想找到她。”',
+    '“数据显示那里具备宜居条件。但不止如此——我姐姐去了那里。十年前，乘殖民船子午线号。单程。”她移开了目光。“我想找到她。”',
   'dialogue.tanaka_barnards.why_pavonis.hopeYouFind':
     '“希望{captainRegister, select, tu {你} other {您}}能找到她。”',
   'dialogue.tanaka_barnards.why_pavonis.mightNot': '“这么久了。她也许已经不——”',
@@ -120,7 +120,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere':
     '“我暂时不往那边去。”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory':
-    '“由美是——曾经是——一位生物学家。才华横溢。十年前，她加入了子午线号的殖民任务。前往孔雀座δ，有去无回。”田中小心地控制着自己的声音。“她没有道别就走了。只留下一张字条。”一阵停顿。“这封信里，是我从没对她说过的一切。如果巴斯克斯能想办法送到殖民地……”她的声音渐渐低了下去。“这对我很重要。比驱动器重要。比这一切都重要。”',
+    '“由美是——曾经是——一位生物学家。才华横溢。十年前，她加入了子午线号的殖民任务。单程前往孔雀座δ。”田中小心地控制着自己的声音。“她没有道别就走了。只留下一张字条。”一阵停顿。“这封信里，是我从没对她说过的一切。如果巴斯克斯能想办法送到殖民地……”她的声音渐渐低了下去。“这对我很重要。比驱动器重要。比这一切都重要。”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.getItThere':
     '“我会送到的。”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt':

@@ -48,7 +48,7 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.ship_care.team': '我和我的船是一个团队。',
   'dialogue.rodriguez_procyon.ship_care.deserves': '她值得我尽全力照顾。',
   'dialogue.rodriguez_procyon.maintenance_matters':
-    '没错！定期保养不光是为了不出故障——当然那也重要。关键是要摸清你这艘船的节奏。引擎的声音变了，船体受力时弯了，维生系统的循环不一样了。在外头，懂得多才活得久。',
+    '没错！定期保养不光是为了不出故障——当然那也重要。关键是要摸清你这艘船的节奏。引擎的声音变了，船体受力时微微变形，维生系统的循环不一样了。在外头，懂得多才活得久。',
   'dialogue.rodriguez_procyon.maintenance_matters.whatToWatch':
     '具体该留意些什么？',
   'dialogue.rodriguez_procyon.maintenance_matters.thanks': '好建议。谢谢。',
@@ -259,7 +259,7 @@ const ZH_HANS = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     '那我就知道该提防什么了。',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。在我这一行，这让{register, select, tu {你} other {您}}非常有意思。',
+    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。在我这一行，像{register, select, tu {你} other {您}}这样的人，格外值得留意。',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     '我尽量给自己留好每一条路。',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':
