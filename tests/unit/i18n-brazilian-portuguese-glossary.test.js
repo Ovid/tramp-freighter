@@ -75,6 +75,21 @@ const FORMAL_IDS = ALL_NPCS.filter((npc) => npc.register === 'vous').map(
   (npc) => npc.id
 );
 
+// What formal characters say outside a conversation
+const ALSO_SPOKEN = {
+  cole_sol: [
+    'game.mission.cole.',
+    'narrative.time_debt_warning.',
+    'narrative.cole_first_payment_hint.',
+  ],
+  okonkwo_ross154: ['game.config.okonkwo.'],
+  tanaka_barnards: [
+    'narrative.tanaka_intro.',
+    'endgame.pavonisRun.',
+    'epilogue.tanaka.',
+  ],
+};
+
 const keysMatching = (pattern, keys = Object.keys(PT_BR)) =>
   keys.filter((key) => pattern.test(PT_BR[key]));
 
@@ -95,12 +110,19 @@ describe('Brazilian Portuguese wording', () => {
   // the player a gender. So a formal character sounds formal by the wording.
   it.each(FORMAL_IDS)('%s uses no casual contractions', (id) => {
     const playerLines = playerLineKeys(PT_BR);
-    const spoken = Object.keys(PT_BR).filter(
-      (key) =>
-        !playerLines.has(key) &&
-        (key.startsWith(`dialogue.${id}.`) || key.startsWith(`npc.${id}.tip.`))
+    const prefixes = [
+      `dialogue.${id}.`,
+      `npc.${id}.tip.`,
+      ...(ALSO_SPOKEN[id] ?? []),
+    ];
+    const lines = prefixes.map((prefix) =>
+      Object.keys(PT_BR).filter(
+        (key) => key.startsWith(prefix) && !playerLines.has(key)
+      )
     );
-    expect(spoken.length).toBeGreaterThan(0);
+    // A prefix that matches nothing would quietly check nothing
+    expect(prefixes.filter((_, i) => lines[i]?.length === 0)).toEqual([]);
+    const spoken = lines.flat();
     expect(keysMatching(CASUAL, spoken)).toEqual([]);
   });
 
