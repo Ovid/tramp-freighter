@@ -121,6 +121,15 @@ describe('Simplified Chinese typography', () => {
     ).toEqual([]);
   });
 
+  // The rules above fill every placeholder alike, so they can't tell that this one
+  // holds a Chinese word
+  it('puts no space before the name of a good', () => {
+    const spaced = Object.keys(ZH_HANS).filter((key) =>
+      /[ \u00a0]\{good\}/u.test(ZH_HANS[key])
+    );
+    expect(spaced).toEqual([]);
+  });
+
   it('holds in every message', () => {
     const problems = Object.entries(ZH_HANS).flatMap(([key, message]) =>
       typographyProblems(message)

@@ -7,7 +7,7 @@ const ZH_HANS = {
   'hud.activeMissions.quest': '任务',
   'hud.activeMissions.ongoing': '进行中',
   'hud.activeMissions.rumors': '流言正在扩散',
-  'hud.activeMissions.cargoProgress': '{held}/{needed} {good}',
+  'hud.activeMissions.cargoProgress': '{held}/{needed}单位{good}',
   'hud.activeMissions.daysRemaining': '剩余{days}天',
   'hud.activeMissions.dueToday': '今日到期',
   'hud.activeMissions.expired': '已过期',
