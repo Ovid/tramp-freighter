@@ -2341,8 +2341,9 @@ export class GameCoordinator {
 
   /**
    * As EventEngineManager.resolveChoice, except that when a choice throws, what
-   * it had changed is undone and its story closes. Left open, the story would
-   * throw on every try, and on every reload.
+   * it had changed is undone, and its story closes and is not offered again until
+   * a game is next loaded or started. Left open, the story would throw on every
+   * try, and on every reload.
    *
    * @type {EventEngineManager['resolveChoice']}
    */
@@ -2353,7 +2354,7 @@ export class GameCoordinator {
       );
     } catch (error) {
       if (this.getCurrentNarrative() === event) {
-        this.eventEngineManager.finishHead();
+        this.eventEngineManager.dropFailedHead();
       }
       throw error;
     }

@@ -149,7 +149,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `getRepairAllCost` rounds with `ceilCredits`, as `getRepairCost` does, and a test compares the two at 1,000 damage levels and five discounts. Before the fix, 569 of those 5,000 prices were ₡1 too high. The four other charges that used bare `Math.ceil` (Cole's interest, market information, the half-price fuel offer, and the pirates' counter-offer) now use `ceilCredits` too. None of them overcharged.
 - **Status date:** 2026-12-26 07:30 UTC
-- **Status commit:** recorded in the next commit
+- **Status commit:** a799af5e
 
 ### [F-4] The life support failure card doesn't mention the 5 points it costs
 - **Category:** 13 Inconsistent boundaries
@@ -165,6 +165,10 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** After the undo, the story is closed but recorded neither as fired nor on cooldown, so the next check picks it again. While it has the highest priority, it also holds back the others. The behavior came in with the fix for F-19 of the 2026-12-21 report. Reproduced with an injected fault: a once-only story reappeared on three docks in a row.
 - **Evidence:** `src/game/state/game-coordinator.js:2349-2360` (`resolveNarrativeChoice`), excerpt: "if (this.getCurrentNarrative() === event) { this.eventEngineManager.finishHead(); }"
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The event engine remembers, in memory only, which story's choice threw, and `checkEvents` passes it over until a game is next loaded or started. The stories behind it get their turn. It is not saved as seen, because a once-only story would then be lost for good, and `tanaka_intro` sets the flag the ending depends on. All 48 choices of the 26 stories that can be built in a new game were tried, and none throws today.
+- **Status date:** 2026-12-26 07:35 UTC
+- **Status commit:** recorded in the next commit
 
 ### [F-6] Sound failures and failed language switches leave no log in production
 - **Category:** 34 Inconsistent error/logging conventions

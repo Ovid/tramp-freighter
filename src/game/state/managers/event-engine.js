@@ -68,15 +68,23 @@ export class EventEngineManager extends BaseManager {
      * @type {NarrativeStep|null}
      */
     this.shown = null;
+    /**
+     * Stories whose choice threw. Not saved, so a story is offered again once
+     * the game is reloaded, perhaps with its fault fixed.
+     * @type {Set<string>}
+     */
+    this.failed = new Set();
   }
 
   /**
-   * Removes all registered events, and the steps built from them. Registering
-   * the same events again without this duplicates them.
+   * Removes all registered events, the steps built from them, and the record of
+   * which failed. Registering the same events again without this duplicates
+   * them.
    */
   clearEvents() {
     this.events = [];
     this.steps.clear();
+    this.failed.clear();
     this.shown = null;
   }
 
@@ -117,6 +125,7 @@ export class EventEngineManager extends BaseManager {
 
     const eligible = this.events.filter((event) => {
       if (event.type !== eventType) return false;
+      if (this.failed.has(event.id)) return false;
 
       if (
         event.trigger.system != null &&
@@ -325,6 +334,17 @@ export class EventEngineManager extends BaseManager {
     if (id !== undefined) this.steps.delete(id);
     this.capabilities.markDirty();
     this.announce();
+  }
+
+  /**
+   * As finishHead, for a head whose choice threw: checkEvents passes it over
+   * until events are next cleared, or it would come back at every check and
+   * hold back the stories behind it.
+   */
+  dropFailedHead() {
+    const [id] = this.capabilities.getOwnState().pending;
+    if (id !== undefined) this.failed.add(id);
+    this.finishHead();
   }
 
   /**

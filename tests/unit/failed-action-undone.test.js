@@ -118,6 +118,53 @@ describe('an action that throws partway leaves the game as it was', () => {
     expect(flags.went_on).toBe(true);
   });
 
+  describe('a story whose choice threw', () => {
+    // Ahead of every authored story, so nothing else decides which shows
+    const FIRST = 9999;
+    let failing;
+
+    beforeEach(() => {
+      game.registerEvents([
+        story('broken', {
+          priority: FIRST,
+          content: { text: ['Test'], choices: [wait] },
+        }),
+        story('behind_it', {
+          priority: FIRST - 1,
+          content: { text: ['Next'], choices: [wait] },
+        }),
+      ]);
+      failing = breakDailyJobs();
+      game.dock();
+      const step = game.getCurrentNarrative();
+      expect(step.id).toBe('broken');
+      expect(() =>
+        game.resolveNarrativeChoice(step, step.content.choices[0])
+      ).toThrow('daily job failed');
+    });
+
+    it('gives way to the next story at the next dock', () => {
+      game.undock();
+      game.dock();
+
+      expect(game.getCurrentNarrative()?.id).toBe('behind_it');
+    });
+
+    it('is offered again once a game is loaded', () => {
+      failing.mockRestore();
+      const { broken } = Object.fromEntries(
+        game.eventEngineManager.events.map((event) => [event.id, event])
+      );
+      expect(game.restoreState(structuredClone(game.state)).success).toBe(true);
+      // Loading registers only the authored stories
+      game.registerEvents([broken]);
+
+      game.dock();
+
+      expect(game.getCurrentNarrative()?.id).toBe('broken');
+    });
+  });
+
   it('a choice from a story no longer showing, which leaves the one that is', () => {
     const offstage = story('offstage', {
       content: { text: ['Gone'], choices: [wait] },

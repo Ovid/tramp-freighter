@@ -650,3 +650,10 @@ Batch: F-1, F-2, F-3, F-5, and one from the local security file. The safety net 
 - **Claims that failed:** none. The four other charges were measured and never overcharge at today's rates and prices, so those edits change no price.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed, by the commit that adds this entry.
+
+### F-5 — A story whose choice throws comes back at every dock
+
+- **Options:** skip the story until the next load (recommended, chosen); record it as seen in the save (passed over: it could lose `tanaka_intro`, and so the ending, for good, and it misses stories with no cooldown); leave it.
+- **Claims that failed:** none.
+- **Surprises during the fix:** a story that fires at a dock is a read-only view, so the test had to take the choice from the shown step. Its first red run failed in the setup and proved nothing, so red was redone.
+- **Outcome:** fixed, by the commit that adds this entry.
