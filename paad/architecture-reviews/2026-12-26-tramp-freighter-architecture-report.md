@@ -205,7 +205,10 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The directory tree lists `Card.jsx`, which `23111b0e` removed, and omits ten modules, several of which hold shared rules: `cargo-space`, `encounter-costs`, `taken-costs`, `ship-effects`, `ship-capabilities`, `npc-loans`, `refuel-limits`, `jump-effects`, `region-tint`, and `starmap-math`. The load rules name two finance fields that may be non-numeric, and the code allows four.
 - **Evidence:** `DEVELOPMENT.md:461`, excerpt: "├── Card.jsx"; `DEVELOPMENT.md:331`, excerpt: "(apart from `borrowedThisPeriod` and `lastBorrowDay`)"; `src/game/state/save-structure.js:781-797` (`isValidFinance`), excerpt: "if (key === 'borrowedThisPeriod' || key === 'debtClearedBonusGiven')"
 - **Found by:** Structure & Boundaries, Integration & Data
-- **Note:** the finance half is fixed (2026-12-26): `DEVELOPMENT.md` names all four fields. The directory tree is still out of date.
+- **Status:** Fixed
+- **Status reason:** `DEVELOPMENT.md` names all four finance fields (f4a8502e), and its directory tree matches the code. The tree also listed `src/assets/`, which is gone, and left out all of `src/i18n/`.
+- **Status date:** 2026-12-26 08:13 UTC
+- **Status commit:** 8979159e
 
 ### [F-11] Undo-on-throw covers four actions, so other multi-step actions can keep half their work
 - **Category:** 26 Poor transactional boundaries
