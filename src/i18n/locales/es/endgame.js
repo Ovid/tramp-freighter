@@ -18,6 +18,7 @@ const ES = {
   'endgame.credits.artDirector': 'Dirección artística',
   'endgame.credits.conceptArt': 'Arte conceptual y fondos pintados',
   'endgame.credits.chatgpt': 'ChatGPT',
+  'endgame.credits.gemini': 'Gemini',
   'endgame.credits.soundDesign': 'Diseño de sonido',
   'endgame.credits.void': 'El vacío del espacio',
   'endgame.credits.engineering': 'INGENIERÍA',

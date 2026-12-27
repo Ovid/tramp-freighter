@@ -40,6 +40,7 @@ Chat: https://chatgpt.com/c/6b071393-8210-83eb-8bda-7b5bc77b83b5
 | `npc/tanaka_barnards_arrived.png` | tanaka_barnards_arrived |
 
 Filenames are lookup keys: `npc/<npcId>`, `pirate/<threatLevel>`,
-`encounter/<type>`, `narrative/<file name from docs/extra-npcs.md>`, and
+`encounter/<type>`, `narrative/<file name from docs/extra-npcs.md>`,
+`scene/station_<star id>` (one for each reachable station), and
 `ship/`, `scene/`, `keyart/` as named in docs/new-images.md.
 Run `scripts/build-portraits.sh` after adding or replacing art.

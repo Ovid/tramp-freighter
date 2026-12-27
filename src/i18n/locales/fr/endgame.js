@@ -18,6 +18,7 @@ const FR = {
   'endgame.credits.artDirector': 'Direction artistique',
   'endgame.credits.conceptArt': 'Concept art et décors peints',
   'endgame.credits.chatgpt': 'ChatGPT',
+  'endgame.credits.gemini': 'Gemini',
   'endgame.credits.soundDesign': 'Conception sonore',
   'endgame.credits.void': 'Le vide spatial',
   'endgame.credits.engineering': 'INGÉNIERIE',

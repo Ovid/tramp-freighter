@@ -173,7 +173,11 @@ export function EndCredits({ onCreditsComplete }) {
         return (
           <div key={idx} className={styles.creditsRole}>
             <div className={styles.creditsRoleTitle}>{section.lines[0]}</div>
-            <div className={styles.creditsRoleName}>{section.lines[1]}</div>
+            {section.lines.slice(1).map((name) => (
+              <div key={name} className={styles.creditsRoleName}>
+                {name}
+              </div>
+            ))}
           </div>
         );
       case 'credit-pair':

@@ -580,12 +580,18 @@ Use the scene base prompt with the tint from the table.
 
 ## Tier 4: the station
 
-**Status: done.** All 11 images ship and are wired in. The station and
-service scenes show as a 3:1 banner (`.scene-banner`) under the panel
-heading, so the build script makes them 768 px rather than 384 px to keep
-the crop sharp. The rumour and job-failed icons show as 48 px thumbnails.
+**Status: done.** All the images ship and are wired in. The service scenes
+show as a 3:1 banner (`.scene-banner`) under the panel heading, and the
+docked screen shows the station whole and large (`.station-art`), so the
+build script makes both 768 px rather than 384 px to keep them sharp. The
+rumour and job-failed icons show as 48 px thumbnails.
 
 ### Station exteriors
+
+**Superseded.** Every reachable station now has its own image,
+`scene/station_<system id>`. Of the three zone images below, `station_safe`
+became Sol (0), `station_contested` became Wolf 359 (5), and
+`station_dangerous` was redrawn for L 722-22 (78).
 
 `StationMenu.jsx` showed `<h2>{system.name} Station</h2>` and no art. The
 game has **no station names or station data**: `star-data.js` only counts
@@ -934,8 +940,9 @@ Scenes with a person in them).
 
 ## Not proposed
 
-- **Every system's station.** 83 systems have stations and there are no
-  station names to work from. The three zone exteriors cover them all.
+- **The 36 stations nobody can reach.** 83 systems have stations, but
+  wormholes connect only 47 of them to Sol, and each of those has its own
+  image (see [Station exteriors](#station-exteriors)).
 - **Commodity price trends** or other charts. The UI already does this in
   text and bars; art adds nothing.
 - **Tanaka quest stage cards.** `quest-definitions.js` names each stage

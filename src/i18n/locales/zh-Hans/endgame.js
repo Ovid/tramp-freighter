@@ -18,6 +18,7 @@ const ZH_HANS = {
   'endgame.credits.artDirector': '美术指导',
   'endgame.credits.conceptArt': '概念美术与场景绘制',
   'endgame.credits.chatgpt': 'ChatGPT',
+  'endgame.credits.gemini': 'Gemini',
   'endgame.credits.soundDesign': '音效设计',
   'endgame.credits.void': '虚空',
   'endgame.credits.engineering': '工程',
