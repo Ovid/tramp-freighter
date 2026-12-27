@@ -42,9 +42,10 @@
 }
 
 .mobile-hud-resources {
-  /* Gives way before the ship name: the warnings stack first, and the name is
-     cut only after that */
-  flex: 0 1000 auto;
+  /* Gives way before the ship name. Shrink is shared, and a name that loses
+     even a hundredth of a pixel is cut by whole letters, so the name's share
+     must round to nothing */
+  flex: 0 100000 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

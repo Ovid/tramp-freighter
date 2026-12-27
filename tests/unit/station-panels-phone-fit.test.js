@@ -278,7 +278,7 @@ describe('station panels fit a 375px phone', () => {
   it('Status bar: two warnings stack when one line is too narrow', () => {
     const css = 'src/features/hud/MobileHUD.module.css';
     const warnings = rule(css, 'mobile-hud-resources');
-    expect(warnings).toMatch(/flex:\s*0 1000 auto/);
+    expect(warnings).toMatch(/flex:\s*0 100000 auto/);
     expect(warnings).toMatch(/flex-wrap:\s*wrap/);
     expect(rule(css, 'mobile-hud-indicator')).toMatch(/white-space:\s*nowrap/);
   });
