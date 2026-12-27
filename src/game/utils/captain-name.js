@@ -15,7 +15,7 @@ import { refusal } from '@game/utils/refusal.js';
 const UNSAFE = /[\p{Cc}\p{Zl}\p{Zp}\p{Co}\p{Cs}]|(?![\u200C\u200D])\p{Cf}/u;
 
 // U+2800 is a Braille pattern with no dots
-const VISIBLE = /[^\s\u2800\p{Default_Ignorable_Code_Point}]/u;
+export const VISIBLE = /[^\s\u2800\p{Default_Ignorable_Code_Point}]/u;
 
 // For browsers without Intl.Segmenter, such as Firefox 124: a flag, or any
 // character with what attaches to it. Close enough to count with, as the name

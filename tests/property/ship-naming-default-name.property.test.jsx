@@ -32,7 +32,11 @@ describe('Property: A ship name with nothing in it is refused', () => {
           '\r\n',
           '  \t  ',
           '\t\n\r',
-          '     \n     '
+          '     \n     ',
+          // Invisible, though trim() keeps them
+          '\u200B',
+          '\u2800',
+          '\u3164'
         ),
         (emptyInput) => {
           cleanup();

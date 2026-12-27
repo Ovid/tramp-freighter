@@ -117,7 +117,7 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 ### Interface
 
-- **The ship is always named before the game starts**, since it can't be renamed later. Enter in the captain's field checks that name and moves to the ship's field. A ship name that is blank, or has nothing left once its tags are removed, is refused with an explanation. "Serendipity" is only a suggestion.
+- **The ship is always named before the game starts**, since it can't be renamed later. Enter in the captain's field checks that name and moves to the ship's field. A ship name that is blank, or has nothing visible left once its tags are removed, is refused with an explanation. "Serendipity" is only a suggestion.
 - The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms.
 
 Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, settings, dialogue, and epilogue, at desktop width and at 320 px (dialogue at 375 px). The name wraps or fits everywhere and nothing overflows, so the limit stays at 12.
