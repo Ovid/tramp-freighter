@@ -102,7 +102,7 @@ export default {
   'dialogue.chen_barnards.greeting.warm':
     "Oh, it's you. How's business? Ship holding together?",
   'dialogue.chen_barnards.greeting.neutral':
-    'Another trader. Docking fees paid? Good. What you need{captainForm, select, masculine {, mister} feminine {, miss} other {}}?',
+    "Another trader. Docking fees paid? Good. What you need{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}?",
   'dialogue.chen_barnards.greeting.cold':
     'You again. Keep your business quick. Got work to do.',
   'dialogue.chen_barnards.greeting.hostile':

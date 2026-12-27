@@ -119,9 +119,9 @@ const ZH_HANS = {
   'dialogue.osman_luyten.repay_loan.pay': '信用点在这儿。谢谢你借我本钱。',
   'dialogue.osman_luyten.repay_loan.later': '我还需要时间凑钱。',
   'dialogue.osman_luyten.greeting.family':
-    '嘿，{captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {帅哥} feminine {美女} other {搭档}}}}！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {老弟} feminine {妹子} other {搭档}}}}！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
   'dialogue.osman_luyten.greeting.trusted':
-    '哎哟！瞧瞧谁回来了。做买卖这一套，你是真上手了，对吧？今天打算怎么干，{captainForm, select, masculine {帅哥} feminine {美女} other {高手}}？',
+    '哎哟{captainForm, select, masculine {，帅哥} feminine {，美女} other {}}！瞧瞧谁回来了。做买卖这一套，你是真上手了，对吧？今天打算怎么干，高手？',
   'dialogue.osman_luyten.greeting.friendly':
     '嘿，又见到你了，真好！你开始摸到市场的脉搏了。我就喜欢这样的商人。今天怎么过来了？',
   'dialogue.osman_luyten.greeting.warm':
@@ -273,7 +273,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.greeting.trusted':
     '哎哟！瞧瞧谁学会看赔率了。你玩出瘾来了，对吧？什么风把你吹到好运刘这儿来了？',
   'dialogue.liu_wolf359.greeting.friendly':
-    '嘿，{captainForm, select, masculine {老兄} feminine {大姐} other {朋友}}！见到不怕碰运气的人，真高兴。庄家永远赢，可聪明的玩家知道什么时候该下大注。你打算怎么玩？',
+    '嘿，{captainForm, select, masculine {老弟} feminine {妹子} other {朋友}}！见到不怕碰运气的人，真高兴。庄家永远赢，可聪明的玩家知道什么时候该下大注。你打算怎么玩？',
   'dialogue.liu_wolf359.greeting.warm':
     '又想来玩两把？我就喜欢这样的商人。俗话说，好运偏爱胆大的人。好运刘能帮你什么？',
   'dialogue.liu_wolf359.greeting.neutral':
@@ -287,7 +287,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.request_loan':
     '急着借钱？*（往椅背上一靠）*{amount, number}信用点……这就有意思了。来找我的，大多是要赌本，不是借钱。不过我喜欢你的作风——有时候筹码不够，就得加倍下注。{days, number}天还清，标准条件。干不干？',
   'dialogue.liu_wolf359.repay_loan':
-    '来还钱？*（咧嘴一笑，翻了翻账本）*{amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏{captainForm, select, masculine {，老兄} feminine {，大姐} other {}}——不光是赢大的，还得一直留在桌上。',
+    '来还钱？*（咧嘴一笑，翻了翻账本）*{amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏{captainForm, select, masculine {，老弟} feminine {，妹子} other {}}——不光是赢大的，还得一直留在桌上。',
   'dialogue.liu_wolf359.request_storage':
     '存货？没问题，朋友。后头有块安全的地方——最多{limit, number}单位，没人顺手牵羊，也没人偷看。就当是玩家之间帮个忙。下一场大赌局之前，总得先把赢来的藏好，对吧？',
   'dialogue.liu_wolf359.request_storage.confirm': '那对我的牌局可大有帮助。',

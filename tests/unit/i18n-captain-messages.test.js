@@ -48,18 +48,18 @@ const FEMININE = {
 const GENDERED = {
   en: {
     masculine:
-      /\b(?:man|gentleman|sir|mister|dude|king|brother|son|he|his|himself)\b/iu,
+      /\b(?:man|gentleman|sir|dude|king|brother|son|he|his|himself)\b/iu,
     feminine:
-      /\b(?:woman|lady|ma'am|madam|miss|girl|queen|sister|daughter|she|her|herself)\b/iu,
+      /\b(?:woman|lady|ma'am|madam|girl|queen|sister|daughter|she|her|herself)\b/iu,
   },
   de: {
     masculine:
-      /(?<!\p{L})(?:Mann|Herr|Alter|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
+      /(?<!\p{L})(?:Mann|Herr|Junge|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
     feminine:
       /(?<!\p{L})(?:Frau|Dame|Mädel|Schwester|Tochter|(?:König|Chef|Kolleg|Partner|Freund|Feind|Kund|Händler|Spieler)in)(?!\p{L})/u,
   },
   'zh-Hans': {
-    masculine: /先生|老弟|老兄|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
+    masculine: /先生|老弟|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
     feminine: /女士|妹子|大姐|姊妹|姑娘|美女|赌后|女人|她/u,
   },
 };
@@ -335,6 +335,18 @@ describe('the captain in the catalogs', () => {
         );
       }
     });
+  });
+
+  it('never says du beside mein Herr or meine Dame in German', () => {
+    const mixed = CAPTAINS.flatMap((captain) =>
+      aboutCaptain(CATALOGS.de)
+        .filter(([, message]) => message.includes('register, select'))
+        .filter(([, message]) =>
+          /mein Herr|meine Dame/.test(format(message, 'de', captain, 'tu', 2))
+        )
+        .map(([key]) => key)
+    );
+    expect(mixed).toEqual([]);
   });
 
   it('says capitán only to a man and capitana only to a woman in Spanish', () => {

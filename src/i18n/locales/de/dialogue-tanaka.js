@@ -254,7 +254,7 @@ const DE = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '„Sie ist auf deinem Schiff, du Genie.\u00a0… Moment, kommt sie danach etwa nicht mit dir\u00a0…? Oh Mann, ich rede mal mit dem Entwicklerteam.“',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '„{captainForm, select, masculine {Alter, du} feminine {Mädel, du} other {Du}} bist noch da? Der Abspann ist gelaufen. Die Geschichte ist vorbei. Was genau erwartest du?“',
+    '„{captainForm, select, masculine {Junge, du} feminine {Mädel, du} other {Du}} bist noch da? Der Abspann ist gelaufen. Die Geschichte ist vorbei. Was genau erwartest du?“',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '„Oh, du schon wieder. Die meisten verstehen den Wink, wenn der Abspann läuft. Du bist offenbar nicht wie die meisten.“',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':

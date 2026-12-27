@@ -258,7 +258,7 @@ const ES = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“Está en tu nave, lumbrera. …Un momento, ¿no va contigo después de…? Uf, voy a hablar con los desarrolladores”.',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '“{captainForm, select, masculine {Hijo mío, ¿sigues} feminine {Hija mía, ¿sigues} other {¿Sigues}} aquí? Ya salieron los créditos. La historia terminó. ¿Qué esperas exactamente?”',
+    '“{captainForm, select, masculine {Amigo, ¿sigues} feminine {Amiga, ¿sigues} other {¿Sigues}} aquí? Ya salieron los créditos. La historia terminó. ¿Qué esperas exactamente?”',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '“Ah, has vuelto. Casi todo el mundo capta la indirecta cuando salen los créditos. Por lo visto, tú no eres casi todo el mundo”.',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':
