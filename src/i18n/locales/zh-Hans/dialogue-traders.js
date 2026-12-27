@@ -13,12 +13,12 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.request_storage.confirm': '那可帮了大忙了。',
   'dialogue.rodriguez_procyon.request_storage.decline': '心领了，老锈。',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    '取货？没问题，船长。*（往后头走去）*你的东西都好好的。我这就给你装回船上。要是货舱挤不下，说一声——咱们总有办法。',
+    '取货？没问题，{captainName}。*（往后头走去）*你的东西都好好的。我这就给你装回船上。要是货舱挤不下，说一声——咱们总有办法。',
   'dialogue.rodriguez_procyon.retrieve_cargo.decline': '我先腾点地方。',
   'dialogue.rodriguez_procyon.greeting.family':
-    '哎哟！瞧瞧谁回来了。你的船最近对你不错吧？她是个好姑娘——看你怎么照顾她，我就知道。今天老锈能帮你点什么？',
+    '哎哟{captainNamed, select, yes {，{captainName}} other {}}！瞧瞧谁回来了。你的船最近对你不错吧？她是个好姑娘——看你怎么照顾她，我就知道。今天老锈能帮你点什么？',
   'dialogue.rodriguez_procyon.greeting.trusted':
-    '又见面了，船长。每次见到你的船，她都更精神了。你学会怎么好好待她了。今天来我铺子有什么事？',
+    '又见面了，{captainName}。每次见到你的船，她都更精神了。你学会怎么好好待她了。今天来我铺子有什么事？',
   'dialogue.rodriguez_procyon.greeting.friendly':
     '嘿！你的船还听话吧？船长懂不懂行，我一眼就看得出来。要我帮什么忙？',
   'dialogue.rodriguez_procyon.greeting.warm':
@@ -70,13 +70,13 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.request_loan.accept': '我接受这些条件。谢谢。',
   'dialogue.rodriguez_procyon.request_loan.think': '让我先想想。',
   'dialogue.rodriguez_procyon.repay_loan':
-    '来还钱？*（在工装上擦了擦手）*说话算话，好样的，船长。{amount, number}信用点，对吧？你的船会为你骄傲的——她喜欢靠得住的船长。',
+    '来还钱？*（在工装上擦了擦手）*说话算话，好样的，{captainName}。{amount, number}信用点，对吧？你的船会为你骄傲的——她就喜欢靠得住的人。',
   'dialogue.rodriguez_procyon.repay_loan.pay': '钱在这儿。谢谢你帮忙。',
   'dialogue.rodriguez_procyon.repay_loan.moreTime': '我还需要点时间凑钱。',
   'dialogue.rodriguez_procyon.region_talk':
     '这儿是太阳星域，年轻人。核心地带挤得要命，规矩比船壳还厚。好处是有大实验室——药品便宜，正好把医药箱塞满。坏处是谷物贵得很。人太多，连一块农田都看不见。运谷物进来的船，走的时候轻了一大截，钱袋可鼓了一大截。',
   'dialogue.chen_barnards.greeting.friendly':
-    '嘿，朋友！又见面了，真好。船还听话吧？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {朋友}}！又见面了，真好。船还听话吧？',
   'dialogue.chen_barnards.greeting.warm': '哦，是你。生意咋样？船没散架吧？',
   'dialogue.chen_barnards.greeting.neutral':
     '又一个跑买卖的。停靠费交了？行。要啥？',
@@ -174,7 +174,7 @@ const ZH_HANS = {
     '取回货物……是的，{register, select, tu {你} other {您}}的东西都妥善保管着。我这就让人转回船上。请留意，如果货舱已满，有些东西可能得继续寄存。',
   'dialogue.whisper_sirius.retrieve_cargo.decline': '我先腾些空间。',
   'dialogue.whisper_sirius.greeting.trusted':
-    '我一直在等{register, select, tu {你} other {您}}。我们需要谈谈。',
+    '我一直在等{register, select, tu {你} other {您}}{captainNamed, select, yes {，{captainName}} other {}}。我们需要谈谈。',
   'dialogue.whisper_sirius.greeting.friendly':
     '很高兴见到{register, select, tu {你} other {您}}。我有些有意思的东西。',
   'dialogue.whisper_sirius.greeting.warm': '啊，一张熟面孔。来找情报？',

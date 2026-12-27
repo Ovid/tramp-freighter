@@ -50,7 +50,7 @@ const ZH_HANS = {
   'dialogue.kim_tau_ceti.repay_loan.pay': '信用点在这儿。',
   'dialogue.kim_tau_ceti.repay_loan.later': '我还需要时间筹钱。',
   'dialogue.kim_tau_ceti.greeting.family':
-    '欢迎回来！和你这样专业的商人合作，总是一件愉快的事。你的运营水准堪称典范。今天有什么可以帮你的？',
+    '欢迎回来{captainNamed, select, yes {，{captainName}} other {}}！和你这样专业的商人合作，总是一件愉快的事。你的运营水准堪称典范。今天有什么可以帮你的？',
   'dialogue.kim_tau_ceti.greeting.trusted':
     '很高兴再次见到您。您一贯遵守本站规程，我们已记录在案，并深表赞赏。有什么可以帮您的？',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -119,7 +119,7 @@ const ZH_HANS = {
   'dialogue.osman_luyten.repay_loan.pay': '信用点在这儿。谢谢你借我本钱。',
   'dialogue.osman_luyten.repay_loan.later': '我还需要时间凑钱。',
   'dialogue.osman_luyten.greeting.family':
-    '嘿，搭档！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {搭档}}！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
   'dialogue.osman_luyten.greeting.trusted':
     '哎哟！瞧瞧谁回来了。做买卖这一套，你是真上手了，对吧？今天打算怎么干，高手？',
   'dialogue.osman_luyten.greeting.friendly':
@@ -201,7 +201,7 @@ const ZH_HANS = {
     '信用点在这儿。谢谢{captainRegister, select, tu {你} other {您}}借钱给我。',
   'dialogue.kowalski_alpha_centauri.repay_loan.later': '我还需要时间凑齐全款。',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    '瞧，谁回来了！船长，你已经证明了自己是真正的行家。有你这样的商人，这座空间站运转得更好。需要什么？',
+    '瞧，谁回来了！{captainName}，你已经证明了自己是真正的行家。有你这样的商人，这座空间站运转得更好。需要什么？',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     '很高兴再见到您，船长。您在站里办事专业，我记着呢。今天有什么能帮您的？',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -269,7 +269,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.repay_loan.pay': '信用点在这儿。谢谢你的赌本。',
   'dialogue.liu_wolf359.repay_loan.later': '我还需要时间凑齐全款。',
   'dialogue.liu_wolf359.greeting.family':
-    '嘿，大玩家！欢迎回到我的赌桌。你现在有胆子上大场面了。今天玩什么，搭档？',
+    '嘿，大玩家！欢迎回到我的赌桌。你现在有胆子上大场面了。今天玩什么，{captainNamed, select, yes {{captainName}} other {搭档}}？',
   'dialogue.liu_wolf359.greeting.trusted':
     '哎哟！瞧瞧谁学会看赔率了。你玩出瘾来了，对吧？什么风把你吹到好运刘这儿来了？',
   'dialogue.liu_wolf359.greeting.friendly':

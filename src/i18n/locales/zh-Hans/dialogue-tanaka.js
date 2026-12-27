@@ -112,7 +112,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.mission_3_complete.nameIt': '“请说。”',
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut': '“我听着。”',
   'dialogue.tanaka_barnards.mission_4_offer':
-    '“波江座ε的巴斯克斯船长认识我姐姐。很多年前，两人曾一起共事。”她犹豫了——这是你第一次见她拿不定主意。“我写了一封信。给由美的。万一……万一我们到达时，她在那里。能请{register, select, tu {你} other {您}}把信交给巴斯克斯吗？船长会知道该怎么做。”',
+    '“波江座ε的巴斯克斯船长认识我姐姐。很多年前，两人曾一起共事。”她犹豫了——这是你第一次见她拿不定主意。“我写了一封信。给由美的。万一……万一我们到达时，她在那里。能请{register, select, tu {你} other {您}}把信交给巴斯克斯吗？巴斯克斯会知道该怎么做。”',
   'dialogue.tanaka_barnards.mission_4_offer.deliverPersonally':
     '“当然。我会亲手送到。”',
   'dialogue.tanaka_barnards.mission_4_offer.takeCare': '“交给我吧。”',
@@ -152,9 +152,9 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
     '“信送到了。谢谢{register, select, tu {你} other {您}}。”她的声音平稳，眼神却诉说着更多。“等{register, select, tu {你} other {您}}可以着手最后的准备了，我们再谈。”',
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
-    '“给巴斯克斯船长的信——{register, select, tu {你} other {您}}送到了吗？”她短暂地与你对视。“船长在波江枢纽站。波江座ε。”',
+    '“给巴斯克斯船长的信——{register, select, tu {你} other {您}}送到了吗？”她短暂地与你对视。“巴斯克斯在波江枢纽站。波江座ε。”',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '“原型机运行稳定。”她放下工具。“关于那个私人请求，船长……”',
+    '“原型机运行稳定。”她放下工具。“关于那个私人请求，{captainName}……”',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '“原型机已整合完毕。诊断结果没有问题。”她停顿了一下。“我还有一个请求。私人的。”',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':

@@ -8,6 +8,20 @@ const ZH_HANS = {
   'components.languageSelect.label': '语言',
   'components.languageSelect.failed':
     '无法加载{language}。请检查网络连接后重试。如果仍然失败，请重新加载页面。',
+  'components.captainName.label': '船长的名字',
+  'components.captainName.hint':
+    '选填，最多{max, number}个字符。留空则称呼你为“船长”。',
+  'components.captainName.tooLong':
+    '这个名字有{count, number}个字符，最多只能用{max, number}个。',
+  'components.captainName.invalid':
+    '这个名字含有隐藏字符或控制字符。请重新输入，或换一个名字。',
+  'components.captainName.save': '保存名字',
+  'components.captainName.saved': '名字已保存。',
+  'components.captainForm.label': '你希望游戏如何称呼你？',
+  'components.captainForm.neutral': '避免带性别色彩的用语',
+  'components.captainForm.masculine': '阳性形式',
+  'components.captainForm.feminine': '阴性形式',
+  'components.captainForm.hint': '这只影响游戏对你的称呼方式，随时可以更改。',
   'components.errorBoundary.heading': '出了点问题',
   'components.errorBoundary.message':
     '程序发生错误。你可以尝试重新加载页面来恢复。',
