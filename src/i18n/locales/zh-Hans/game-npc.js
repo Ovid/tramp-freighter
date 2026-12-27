@@ -72,7 +72,7 @@ const ZH_HANS = {
   'game.broker.rumor.event':
     '我听说{system}{event, select, mining_strike {正在闹劳工纠纷} medical_emergency {正面临健康危机} festival {正在举行节日庆典} other {的市场行情有些反常}}。也许值得去看看。',
   'game.broker.rumor.price':
-    '有消息说，{system}现在的{good, select, grain {谷物} ore {矿石} tritium {氚} parts {零件} medicine {药品} electronics {电子产品} other {{good}}}价格相当不错。',
+    '有消息说，{system}现在的{good, select, grain {谷物} ore {矿石} tritium {氚} parts {零件} medicine {药品} electronics {电子产品} other {{good}}}特别便宜。',
   'game.broker.rumor.generic': '市场总在变化。睁大眼睛，留意机会。',
   'game.npc.tier.hostile': '敌对',
   'game.npc.tier.cold': '冷淡',

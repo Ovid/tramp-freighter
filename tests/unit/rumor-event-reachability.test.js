@@ -149,7 +149,7 @@ describe('paid rumors never name the system the player is in', () => {
   });
 
   it('the best-price hint names somewhere other than where the player is', () => {
-    const named = /prices are pretty good at (.+) right now/;
+    const named = /you can buy .+ cheap at (.+) right now/;
     let checked = 0;
     for (let day = 0; day < 200; day++) {
       const elsewhere = rumorText(

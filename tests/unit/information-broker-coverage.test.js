@@ -169,7 +169,7 @@ describe('InformationBroker coverage', () => {
         InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
       );
       expect(rumor).toMatch(
-        /prices are pretty good|markets are always changing/
+        /you can buy .+ cheap at|markets are always changing/
       );
     });
 
