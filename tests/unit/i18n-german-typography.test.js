@@ -31,7 +31,7 @@ const RULES = [
   [(t) => /\s[;:!?,.]/u.test(t), 'a space before punctuation'],
   [(t) => / …/u.test(t), 'an ordinary space before …'],
   [(t) => /[^\u00a0]%/u.test(t), 'no no-break space before %'],
-  [(t) => /[\d\p{L} ]₡/u.test(t), 'no no-break space before ₡'],
+  [(t) => /(?<!\u00a0)₡|₡\s*\d/u.test(t), 'no no-break space before ₡'],
   [(t) => /[^\u00a0(]Lj(?!\p{L})/u.test(t), 'no no-break space before Lj'],
   [(t) => /\d\.\d(?!\d\d)/u.test(t), 'a decimal point (use a comma)'],
 ];
@@ -62,6 +62,8 @@ describe('German typography', () => {
       '50 %',
       '{n, number}%',
       '{n, number}₡',
+      '₡{n, number}',
+      '₡500',
       '{n, number} Lj',
       '2.3 Stunden',
       // Each option of a choice counts, not only its first
