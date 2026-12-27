@@ -339,7 +339,10 @@ write a `neutral` option, and keep whole phrases together, not endings:
 
 - **Use the name in the same lines as the English.** A test compares them.
   Elsewhere the title stays: officials, enforcers, and strangers keep the rank,
-  and Cole always does.
+  and Cole always does. So do three warm lines:
+  `dialogue.yumi_delta_pavonis.r3_meridian`, where it is teasing, and
+  `dialogue.kowalski_alpha_centauri.greeting.trusted` and
+  `dialogue.tanaka_barnards.greeting.line.friendly`, from two formal people.
 - **A name replaces the title and never joins it**, since a player may type
   "Captain Reyes". Use it once in a message at most.
 - **A name is any text**, up to 12 characters, in any script, with spaces or
@@ -466,6 +469,7 @@ look for:
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
 | `tests/unit/danger-display-utils.test.js` | Add how the language writes a range of credits to `RANGE`. The test fails until it has it. |
+| `tests/unit/i18n-captain-messages.test.js` | Add the language's word for the title to `TITLE`, and, if it has forms of address, what a feminine word ends in to `FEMININE`. If it spells Vasquez in another script, add that to the test that looks for the name. Each test fails until it has its entry. The rest needs no change: the name is in the same lines as the English, once each and never beside a title, and only a language in `CAPTAIN_FORMS` uses forms, each with its own gender. |
 | `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
 
 ### Write these for the language
@@ -489,7 +493,6 @@ only what the new language changes in code.
 |---|---|
 | `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, and that the folders match `LOCALES` |
 | `tests/unit/i18n-captain.test.js` | How the name and form reach a message, and what storing, changing, and clearing them does (French and Spanish stand in for any language) |
-| `tests/unit/i18n-captain-messages.test.js` | The name is in the same lines as the English, once each and never beside a title or a word that depends on it, and only a language in `CAPTAIN_FORMS` uses forms |
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
@@ -502,12 +505,11 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Eight of these read `LOCALES`, so they check a new language with no change:
+Seven of these read `LOCALES`, so they check a new language with no change:
 `save-text-free.test.js`, `dialogue-tree-structure.test.js`,
 `dynamic-rumor.test.js`, and
 `i18n-decimals.test.jsx` directly, and
-`i18n-catalogs.test.js`, `i18n-captain-messages.test.js`,
-`i18n-star-names.test.js`, and
+`i18n-catalogs.test.js`, `i18n-star-names.test.js`, and
 `station-panels-phone-fit.test.js` through `tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages

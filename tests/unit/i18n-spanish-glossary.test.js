@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { translatorFor } from '@i18n/index.js';
-import ALL_FORMS from '@i18n/locales/es/index.js';
+import ES from '@i18n/locales/es/index.js';
 
-import { catalogFor } from '../captain-forms.js';
+import { CAPTAINS, catalogFor } from '../captain-forms.js';
 
-// What a captain with no name reads by default: capitán and capitana are only
-// for a player who asks for them
-const ES = catalogFor(ALL_FORMS);
+// What each captain reads
+const VERSIONS = CAPTAINS.map((captain) => catalogFor(ES, captain));
 
 /**
  * One game term, one Spanish word, so the player recognises in dialogue what
@@ -16,7 +15,6 @@ const ES = catalogFor(ALL_FORMS);
  * uses. Vocabulary is neutral Latin American.
  */
 const REJECTED = [
-  [/capit[aá]n(?:a|es|as)?(?!\p{L})/iu, 'comandante, which has no gender'],
   [/(?<!\p{L})barcos?(?!\p{L})/iu, 'nave (ship)'],
   [/(?<!\p{L})buques?(?!\p{L})/iu, 'nave (ship)'],
   [/(?<!\p{L})fuselaje/iu, 'casco (hull)'],
@@ -105,7 +103,9 @@ const SUBJECT_NAME = /^\{name\} \p{L}|(?:,|(?<!\p{L})que) \{name\}/iu;
 const FIXED_SUBJECT = ['hud.activeMissions.abandon.npc'];
 
 const keysMatching = (pattern) =>
-  Object.keys(ES).filter((key) => pattern.test(ES[key]));
+  Object.keys(ES).filter((key) =>
+    VERSIONS.some((catalog) => pattern.test(catalog[key]))
+  );
 
 describe('Spanish wording', () => {
   it.each(REJECTED)('never uses %s: the game says %s', (pattern) => {

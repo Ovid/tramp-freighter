@@ -24,6 +24,35 @@ const TITLE = {
   'zh-Hans': '船长',
 };
 
+/**
+ * What the feminine of a word that agrees with the player ends in, and the
+ * masculine never does, in each language with forms of address
+ */
+const FEMININE = {
+  es: /as?$/u,
+  fr: /^(?:la|ma|sa)$|(?<!^l)e$/u,
+  'pt-BR': /(?:[aà]s?|ã)$/u,
+};
+
+/** The words of a message, with an article apart from its preposition */
+const wordsOf = (message) =>
+  message
+    .toLowerCase()
+    .replace(/(?<!\p{L})del(?!\p{L})/gu, 'de el')
+    .replace(/(?<!\p{L})du(?!\p{L})/gu, 'de le')
+    .match(/\p{L}+/gu) ?? [];
+
+/** Where the two forms differ, each masculine word with its feminine */
+function formPairs(message) {
+  const masculine = wordsOf(messageFor(message, { form: 'masculine' }));
+  const feminine = wordsOf(messageFor(message, { form: 'feminine' }));
+  // Forms that don't line up word for word can't be compared this way
+  expect(feminine.length, message).toBe(masculine.length);
+  return masculine
+    .map((word, i) => [word, feminine[i]])
+    .filter(([m, f]) => m !== f);
+}
+
 /** The messages that read differently for some captain */
 const aboutCaptain = (catalog) =>
   Object.entries(catalog).filter(([, message]) =>
@@ -114,6 +143,21 @@ describe('the captain in the catalogs', () => {
       }
     });
 
+    it.runIf(captainForms(lang).length)(
+      'has the masculine wording in masculine and the feminine in feminine',
+      () => {
+        const ending = FEMININE[lang];
+        expect(ending, 'an entry in FEMININE').toBeDefined();
+        const pairs = Object.entries(catalog).flatMap(([key, message]) =>
+          formPairs(message).map(([m, f]) => ({ key, m, f }))
+        );
+        expect(pairs.length).toBeGreaterThan(0);
+        expect(
+          pairs.filter(({ m, f }) => ending.test(m) || !ending.test(f))
+        ).toEqual([]);
+      }
+    );
+
     it.each(CAPTAINS)(
       'reads whole for every register and count ($form, named: $named)',
       (captain) => {
@@ -155,6 +199,8 @@ describe('the captain in the catalogs', () => {
       const about = Object.keys(catalog).filter(
         (key) => /Vasquez|巴斯克斯/.test(catalog[key]) && !isVasquezLine(key)
       );
+      // None found means the name is spelled another way here
+      expect(about).not.toEqual([]);
       for (const key of about) {
         expect(messageFor(catalog[key], { form: 'feminine' }), key).toBe(
           messageFor(catalog[key], { form: 'masculine' })
@@ -163,18 +209,19 @@ describe('the captain in the catalogs', () => {
     });
   });
 
-  // The glossary test reads the neutral text, so this holds the other half
   it('says capitán only to a man and capitana only to a woman in Spanish', () => {
     for (const [form, wrong] of [
       ['masculine', /capitana/iu],
       ['feminine', /capit[aá]n(?!a)/iu],
       ['neutral', /capit[aá]n/iu],
     ]) {
-      const catalog = catalogFor(ES, { form });
-      expect(
-        Object.keys(catalog).filter((key) => wrong.test(catalog[key])),
-        form
-      ).toEqual([]);
+      for (const captain of CAPTAINS.filter((c) => c.form === form)) {
+        const catalog = catalogFor(ES, captain);
+        expect(
+          Object.keys(catalog).filter((key) => wrong.test(catalog[key])),
+          `${form}, named: ${captain.named}`
+        ).toEqual([]);
+      }
     }
   });
 });

@@ -148,4 +148,5 @@ What the audits found:
 
 - **A name replaces the title, never joins it.** "Captain {captainName}" would double the title for a player who types "Captain Reyes".
 - **People close to the captain use it:** NPCs who say *tu* (`register` in `npc-data.js`) and anyone in their friendly, trusted, or family lines. Officials, enforcers, and strangers keep the rank: Cole always, customs, and the cold and neutral lines of everyone else.
+- **Three warm lines keep the title:** `dialogue.yumi_delta_pavonis.r3_meridian`, where Yumi's "Captain" is teasing, and `dialogue.kowalski_alpha_centauri.greeting.trusted` and `dialogue.tanaka_barnards.greeting.line.friendly`, where two formal people use the name only later, once it has been earned.
 - **At most one use per message**, and only where the source addresses the captain directly. Mentions of captains in general, Captain Vasquez, and the player's own replies to Vasquez don't change.

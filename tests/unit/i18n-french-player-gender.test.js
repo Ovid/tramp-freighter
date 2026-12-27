@@ -139,12 +139,13 @@ export function playerGenderProblems(message, isPlayerLine) {
 function genderOf(phrase) {
   const words = phrase.toLowerCase().match(/[\p{L}’]+/gu) ?? [];
   const last = words.at(-1) ?? '';
-  if (/^(?:capitaine|pilote|pro)$/u.test(last)) {
+  if (/^(?:capitaine|pilote|pro|pote)$/u.test(last)) {
     return words.some((w) => /^(?:une|la|ma|ta|sa|vraie)$/u.test(w))
       ? 'feminine'
       : 'masculine';
   }
-  // "ma belle", "vue", "prête", "sérieuse", but not "autre" or "libre"
+  // "ma belle", "vue", "prête", "sérieuse". It takes "autre" and "libre" for
+  // feminine too, but no pattern above ends on either
   return /(?:ée?s?)$/u.test(last)
     ? /ées?$/u.test(last)
       ? 'feminine'
@@ -264,6 +265,7 @@ describe('French never gives the player a gender', () => {
     ['vous êtes fatiguée', 'feminine'],
     ['ma grande', 'feminine'],
     ['mon vieux', 'masculine'],
+    ['mon pote', 'masculine'],
     ['t’ai vue', 'feminine'],
     ['un capitaine', 'masculine'],
     ['une autre pilote', 'feminine'],

@@ -147,6 +147,8 @@ function genderOf(phrase) {
       ? 'feminine'
       : 'masculine';
   }
+  // "Cara" as a form of address is a noun, and means a man
+  if (last === 'cara') return 'masculine';
   return /(?:as?|ã)$/u.test(last) ? 'feminine' : 'masculine';
 }
 
@@ -252,6 +254,7 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     ['conhecê-la', 'feminine'],
     [', campeã', 'feminine'],
     [', campeão', 'masculine'],
+    [', cara', 'masculine'],
     ['Obrigada', 'feminine'],
     ['a comandante', 'feminine'],
     ['do comandante', 'masculine'],
