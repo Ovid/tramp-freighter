@@ -897,3 +897,19 @@ With the game in German and Chrome in English, Chrome can translate the page bac
 Possible fix: set `document.documentElement.translate = false` beside `lang` while the language isn't English. Left on in English, it still lets a player translate the game into a language it lacks. Check that Chrome obeys it on `<html>`; if not, use `<meta name="google" content="notranslate">`.
 
 Found during UAT of `ovid/german` on 2026-12-27.
+
+## The Spanish and Chinese labels for the distress call bonus describe the wrong effect
+
+`game.ship.effect.distressChance` shows on the Sensitive Sensors quirk and in the combat panel. The effect raises the odds that the player's own distress call works in a fight (`calculateDistressCallOdds` in `src/game/state/managers/combat.js`). The Chinese says "chance of encountering distress signals", and the Spanish plural ("Probabilidad de llamadas de socorro") reads the same way. The German has the same fault, but that is part of the `ovid/german` review.
+
+Possible fix: 呼救成功率 and "Probabilidad de éxito de la llamada de socorro", each with a row in its glossary test. The review report `paad/code-reviews/ovid-german-2026-12-27-13-33-55-061025f1.md` has the code (OOSS1 and OOSS2).
+
+Found during the review of `ovid/german` on 2026-12-27 (`9a23c2d9` and `79306bbb` in `paad/code-reviews/backlog.md`).
+
+## The phone's map settings hang slightly off the left edge in three languages
+
+The settings popover (`.mobile-toolbar-popover` in `src/features/navigation/MobileCameraToolbar.module.css`) is placed against the toolbar, which can be narrower than the screen. The popover then runs off the left edge: by 15px in Spanish at 390px wide, 11px in Portuguese at 375px, and 1px in French at 375px. Its own padding hides nearly all of it, so at most about 2px of its content is cut.
+
+Possible fix: place the popover against the screen, not the toolbar.
+
+Found during the review of `ovid/german` on 2026-12-27.

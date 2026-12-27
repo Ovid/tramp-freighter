@@ -1419,3 +1419,25 @@ Changed:
 
 - **S2** is on a line this branch didn't touch. The verifier moved it in scope because the branch changed the English and left the Chinese behind.
 - **S1, S2, S3, S4, S8, and S9** were raised from medium to high confidence, because the verifier traced, measured, or ran them.
+
+## ovid/german @ 061025f1 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-13-33-55-061025f1.md`
+
+Rejected:
+
+- **Error Handling B 3**, `tests/unit/i18n-german-glossary.test.js:107`. Claim: the test against a singular verb after a good misses `{good, select, …}` and most verbs. The gap exists, but no message invites the mistake. In English a verb follows the good only in `danger.warning.restrictedGood`, whose form the pattern covers. The proposed pattern was never run.
+- **Error Handling B 4**, `tests/unit/i18n-german-player-gender.test.js:17`, `:23`, and `:33`. Claim: the test misses compounds ("Frachterpilot"), greetings with no comma ("Hallo Fremder!"), and "einem Händler wie dir". The test's header says that it catches the common shapes, not every one. No current line gives the player a gender.
+
+Rejected in part:
+
+- **Error Handling B 1**, `tests/unit/i18n-german-typography.test.js:44`. Claim: the number rule misses an English thousands comma ("100,000 Credits"). No English or German message holds a literal number like that; amounts come through `{n, number}`. The hyphen half is S4.
+- **Error Handling B 2**, `tests/unit/i18n-german-glossary.test.js:142`. Claim: the test should also catch the formal *Sie*, and "Schau", "Sieh", and "Nimm". Nothing in the guarded lines or their English suggests them, and a *Sie* check needs special cases for the start of a sentence. The rest is S5.
+- **`game.ship.effect.distressChance` in the other languages** (mentioned by Contract & Integration B and Language (de), and put to the verifier by the orchestrator): the English, French, and Portuguese are terse, not wrong. Each uses the singular name of the combat option. The review of 9b63ee6 rejected the French for the same reason (FR16). The Spanish and Chinese are OOSS2 and OOSS1.
+
+Changed or merged:
+
+- **S1** merges Logic & Correctness A 1, Error Handling A 2, and Contract & Integration A 1. Its minimum width is 220px, because the 11rem and 12rem two of them proposed are narrower than the Spanish list, which would still shrink.
+- **S2** merges Contract & Integration B 1 and Language (de) 1, which proposed the same text.
+- **I1**: Error Handling A proposed opening the list upward, or moving the picker to the top of the popover. The verifier made the popover scroll instead, which also helps when the popover is taller than the window.
+- **S3** was raised from 65 to 75, because the verifier traced all three callers of the luck roll.
