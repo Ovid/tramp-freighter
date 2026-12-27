@@ -161,3 +161,5 @@
 - **Long runs in one `javascript_tool` call:** start an async function without awaiting it, push results to a `window` array, and read them in a later call. The 45-second limit applies only to the call, not to the work.
 - **Silencing narratives for a script:** put every id from `NARRATIVE_EVENTS` in `world.narrativeEvents.fired`, and set each one's cooldown to day 9999, in the planted save. Then Dock always goes straight to the station.
 - **Yumi's later lines:** a planted save at Delta Pavonis doesn't show her. Use "Preview Epilogue" and skip the credits, then talk to her once per round; the Meridian question comes in the third.
+- **Port 5174 can hold a save too:** earlier sessions leave one there. Read `localStorage` before the first click, and if there's a `trampFreighterSave` you didn't make, use a port nobody has used (`npx vite --port 5197 --strictPort`). Clear its storage when you finish.
+- **Encounter previews on a phone:** the preview's tab bar covers the top half of the panel at 320px. Set the bar to `display: none` after picking a tab, then take the screenshot.
