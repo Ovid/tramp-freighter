@@ -51,6 +51,7 @@ const REJECTED = [
     /Zivilisten geplündert/iu,
     'ausgeplündert: plündern takes places, not people',
   ],
+  [/Ärger in .*Augen/iu, 'nach Ärger aussehen: Ärger in the eyes is annoyance'],
 ];
 
 const NAMES =

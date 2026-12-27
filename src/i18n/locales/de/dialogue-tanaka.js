@@ -276,7 +276,7 @@ const DE = {
   'dialogue.faction.karma.good.neutral':
     ' {register, select, tu {Du wirkst} other {Sie wirken}} zuverlässig.',
   'dialogue.faction.karma.veryBad.lawful':
-    ' Ich sehe Ärger in {register, select, tu {deinen} other {Ihren}} Augen.',
+    ' {register, select, tu {Du siehst} other {Sie sehen}} nach Ärger aus.',
   'dialogue.faction.karma.veryBad.chaotic':
     ' Endlich jemand, der weiß, wie der Sektor wirklich läuft.',
   'dialogue.faction.karma.veryBad.neutral':
