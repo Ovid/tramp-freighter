@@ -154,15 +154,20 @@
   padding: 0 8px;
 }
 
+/* Not relative, so the list is placed against the whole toolbar: from the
+   button's own edge, a long name runs off a 320px screen. */
+.toolbar {
+  position: static;
+}
+
 /* The mobile toolbar sits at the bottom of the screen, so its list opens
    upward instead of below the viewport. */
 .toolbar .custom-select-dropdown {
   top: auto;
   bottom: 100%;
-  right: auto;
   width: max-content;
-  min-width: 100%;
-  margin: 0 0 2px;
+  max-width: 100%;
+  margin: 0 auto 2px;
   max-height: 50vh;
 }
 
