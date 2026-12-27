@@ -68,7 +68,7 @@ catalog.
 | NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | "Padre Okonkwo". Nicknames stay in English, as in French and Spanish | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 | "Pater Okonkwo", "Stationsleiter Kowalski". Neither takes an article. Nicknames stay in English. The captain says *Herr Kowalski* |
 | Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | "Estrela de Barnard". Sirius and Procyon keep the spelling Brazilian astronomy uses. Sol takes its everyday article: "a 20 anos-luz do Sol". As a place it is "a Estação Sol" or "o sistema Sol", never "no Sol" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay | "Barnards Stern", "Luytens Stern", *Prokyon*, *Krüger 60*. A star takes *bei* ("bei Barnards Stern"), *nach*, or "im System {system}", never *auf* or *in* |
 | Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` | `tests/unit/i18n-brazilian-portuguese-glossary.test.js` | `tests/unit/i18n-simplified-chinese-glossary.test.js` | `tests/unit/i18n-german-glossary.test.js` |
-| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with the full stop inside when the quotes hold a whole sentence, and after them otherwise; a space on each side of —, and none before `%`; a no-break space before AL, as in every language that writes distances with a space | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD | „ “ with ‚ ‘ inside, ’, a spaced – for a dash, and a no-break space before `%`, `₡`, `Lj`, and an … that stands for whole words |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with the full stop inside when the quotes hold a whole sentence, and after them otherwise; a space on each side of —, and none before `%`; a no-break space before AL, as in every language that writes distances with a space | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD | „ “ with ‚ ‘ inside, ’, a spaced – for a dash, and a no-break space before `%`, `₡`, `Lj`, and an … that stands for whole words; upper-case headings turn `ß` into `SS`, which is accepted |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
 sign, the default ship name, and Dev Admin's labels.
@@ -149,8 +149,8 @@ it starts in it.
    English sentence untranslated" from
    `tests/unit/i18n-simplified-chinese-glossary.test.js`. It misses a message
    with only one English word, so read this list too.
-   Some are right: French, German, Spanish, and Portuguese have about 240 each, mostly star names,
-   personal names, and format-only messages. Chinese has fewer.
+   Some are right: French, Spanish, and Portuguese have about 240 each, and
+   German about 270, mostly star names, personal names, and format-only messages. Chinese has fewer.
 
    ```bash
    LANG_CODE=ja node --input-type=module -e "
@@ -185,6 +185,8 @@ it starts in it.
     a gap in a test, so fix the test too. Fix overflow with flexible widths and
     wrapping, or a shorter label, never smaller fonts. Two labels have little
     room at 375 px: `hud.mobile.fuel` and `hud.shipStatus.lifeSupport`.
+    `station-panels-phone-fit.test.js` holds the tested limits for others
+    ([section 6](#6-tests)).
 11. **Check the production build** (`npm run build && npm run preview`): the
     content security policy exists only there, and it blocks any font not served
     from the game's own origin.
@@ -421,7 +423,9 @@ only what the new language changes in code.
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
-| `tests/unit/station-panels-phone-fit.test.js` | The ship name placeholder is 20 characters or fewer, because its field cuts off the rest, and an abbreviated distance unit has a no-break space before it, not an ordinary one. The rest of the file checks CSS |
+| `tests/unit/station-panels-phone-fit.test.js` | The ship name placeholder is 20 characters or fewer, because its field cuts off the rest, and an abbreviated distance unit has a no-break space before it, not an ordinary one. Six Finance labels (`finance.panel.outstanding`, `withholding`, `interest`, `nextInterest`, `coleAttention`, and `nextCheckIn`) are 20 characters or fewer; no word of `danger.distress.fuelCostLabel` is over 16 characters, and none of `endgame.credits.filmedOnLocation` is over 17. The rest of the file checks CSS |
+| `tests/unit/dynamic-rumor.test.js` | The dockworker's tip names the good, not its English id |
+| `tests/unit/passenger-job-wording.test.js` | Texts shown for passenger jobs don't speak of goods, and the manifest doesn't count hold space as people. Its patterns name words in five languages; add the new language's |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
@@ -429,8 +433,9 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Six of these read `LOCALES`, so they check a new language with no change:
-`save-text-free.test.js`, `dialogue-tree-structure.test.js`, and
+Eight of these read `LOCALES`, so they check a new language with no change:
+`save-text-free.test.js`, `dialogue-tree-structure.test.js`,
+`dynamic-rumor.test.js`, `passenger-job-wording.test.js`, and
 `i18n-decimals.test.jsx` directly, and
 `i18n-catalogs.test.js`, `i18n-star-names.test.js`, and
 `station-panels-phone-fit.test.js` through `tests/translations.js`. There is one
