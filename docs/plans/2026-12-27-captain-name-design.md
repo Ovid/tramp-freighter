@@ -89,4 +89,50 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 ## Decisions
 
-(Filled in during step 1.)
+### How names and forms reach messages
+
+- **Three implicit parameters**, given to every message by `format()` in `src/i18n/index.js`: `captainName`, `captainNamed`, and `captainForm`. Callers never pass them. The catalogue test exempts exactly these three names from the English/translation placeholder match, and nothing else.
+- **`captainName`** is the custom name, or `common.captain` (the localised title in the current form) when there is none. A message where the title reads well in the same place needs no `select`.
+- **`captainNamed`** is `yes` or `no`, for messages whose unnamed wording differs: `{captainNamed, select, yes {{captainName}} other {captain}}`. English needs it for lower-case "captain".
+- **`captainForm`** is `masculine`, `feminine`, or `neutral`. Messages write `{captainForm, select, masculine {…} feminine {…} other {…}}`, so neutral and any unknown value take `other`.
+- **The game pushes the name.** The coordinator hands every `captainNameChanged` event to `setCaptainName()`. New games, loads, failed-load rollbacks, and undone actions all re-emit every state event, so no path can leave the previous game's name behind. It is the first event in `EVENT_STATE_MAP`, so later listeners already see it.
+- **Components follow through `useT()`**, whose snapshot is the translator itself. A name or form change drops the memoised translators and tells the subscribers, so each component gets a new function. An open conversation is retold on a new translator, as it already was on a new language.
+- **Claims are built by `inEnglish(() => t(key))`**, and `inEnglish()` now also suspends the name and form. The other `translatorFor('en')` use, the 6.x star-name migration, changes to it too, so nothing stored or compared can hold a name.
+
+### Storage
+
+- **Name:** `player.captainName` in the save, `''` when unset. The save format version stays 7.1.0: a new field needs only a default. An older save has none and gets `''`. A malformed name (not a string, too long, unsafe characters) becomes `''` instead of making the save unloadable: a name is worth less than a game.
+- **Form:** `trampFreighterAddressForms` in `localStorage`, a JSON object by locale, such as `{"es":"feminine"}`. Writing one locale rereads the stored object first and keeps the rest, including entries this version doesn't know. Neutral is stored by removing the locale's entry. If storage fails, the choice lasts until the page closes.
+
+### Name rules (`src/game/utils/captain-name.js`)
+
+- **At most 12 grapheme clusters**, counted with `Intl.Segmenter`. Without it, an approximate pattern counts a base with its marks, joiners, skin tones, and flag pairs as one. The name is only ever counted, never cut, so an imperfect count cannot split a grapheme.
+- **Each cluster holds at most 10 code points**, the length of the longest standard emoji sequence. Otherwise one "character" could be a thousand stacked marks.
+- **Refused:** control and format characters (including directional marks, overrides, and isolates), private-use characters, lone surrogates, line and paragraph separators, and a name with nothing visible in it. ZWJ and ZWNJ are allowed, since emoji, Persian, and Indic scripts need them. Refusing with an explanation was chosen over stripping, which would change the name without saying so.
+- **Everything else is literal**, `*`, `{`, `<`, and `'` included. ICU never parses a parameter's value and React escapes it.
+- **Asterisks** in a name get an invisible word joiner after them when formatted, and `withEmphasis()` ignores an asterisk followed by one. The saved name is untouched. The mark for element slots is a private-use character, which a name cannot hold.
+- **A right-to-left name is wrapped in directional isolates** when formatted, so it can't reorder the punctuation or numbers around it.
+- **No `maxLength` on the field:** it counts UTF-16 units and cuts silently. The field accepts anything and says what is wrong.
+
+### Interface
+
+- The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms.
+
+### Forms per locale
+
+| Locale | Forms | Unnamed title |
+|---|---|---|
+| en | neutral only: no agreement | Captain |
+| fr | masculine, feminine | capitaine (all) |
+| es | masculine, feminine | comandante / capitán / capitana |
+| pt-BR | masculine, feminine | comandante (all) |
+| zh-Hans | neutral only: no agreement, no pronoun for the player | 船长 |
+| de | neutral only: an adjective after *du bist* doesn't agree | Captain |
+
+German shipped after this document was written, so it is a sixth catalogue. It gets the name in the same lines as the others. Leaving it out would make a named captain anonymous in one language.
+
+### Who uses the name
+
+- **A name replaces the title, never joins it.** "Captain {captainName}" would double the title for a player who types "Captain Reyes".
+- **People close to the captain use it:** NPCs who say *tu* (`register` in `npc-data.js`) and anyone in their friendly, trusted, or family lines. Officials, enforcers, and strangers keep the rank: Cole always, customs, and the cold and neutral lines of everyone else.
+- **At most one use per message**, and only where the source addresses the captain directly. Mentions of captains in general, Captain Vasquez, and the player's own replies to Vasquez don't change.

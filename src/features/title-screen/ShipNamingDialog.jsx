@@ -1,17 +1,20 @@
 /**
- * @fileoverview The dialog where a new game's ship gets its name. It suggests
- * names, and sanitizes what the player types.
+ * @fileoverview The dialog where a new game's ship gets its name, and its
+ * captain may get one. It suggests ship names, and sanitizes the one the player
+ * types.
  */
 
 import { useEffect, useRef, useState } from 'react';
 
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
+import { readCaptainName } from '@game/utils/captain-name.js';
 import { sanitizeShipName } from '@game/utils/ship-name.js';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';
 
+import { CaptainNameField } from '@components/CaptainNameField.jsx';
 import { firstClickOnly } from '@components/first-click.js';
 import { isComposing } from '@components/ime.js';
 import modalStyles from '@components/styles/modal.module.css';
@@ -20,25 +23,34 @@ import styles from './ShipNamingDialog.module.css';
 
 /**
  * @param {Object} props
- * @param {(sanitizedName: string) => void} props.onSubmit - Given
- *   SHIP_CONFIG.DEFAULT_NAME when the player enters no name
+ * @param {(shipName: string, captainName: string) => void} props.onSubmit -
+ *   Given SHIP_CONFIG.DEFAULT_NAME when the player names no ship, and '' when
+ *   they name no captain
  * @returns {JSX.Element}
  */
 export function ShipNamingDialog({ onSubmit }) {
   const t = useT();
   const [shipName, setShipName] = useState('');
+  const [captainName, setCaptainName] = useState('');
+  const [captainProblem, setCaptainProblem] = useState(
+    /** @type {import('@components/message-text.js').StoredMessage} */ (null)
+  );
   const dialogRef = useRef(null);
   const contentRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(dialogRef);
-  // Focusing the name field scrolls a small screen past the story. This must
-  // run after the trap, which focuses the field again.
+  // The trap focuses the first field, which scrolls a small screen past the
+  // story, so this must run after it
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, []);
 
   const handleSubmit = () => {
-    const sanitized = sanitizeShipName(shipName);
-    onSubmit(sanitized);
+    const captain = readCaptainName(captainName);
+    if (!captain.success) {
+      setCaptainProblem(captain);
+      return;
+    }
+    onSubmit(sanitizeShipName(shipName), captain.name);
   };
 
   /** @param {import('react').KeyboardEvent} e */
@@ -75,6 +87,16 @@ export function ShipNamingDialog({ onSubmit }) {
               }),
             })}
           </p>
+          <CaptainNameField
+            value={captainName}
+            onChange={(typed) => {
+              setCaptainName(typed);
+              setCaptainProblem(null);
+            }}
+            onEnter={handleSubmit}
+            problem={captainProblem}
+          />
+
           <p className={styles.modalDescription}>
             {t('title.shipNaming.description')}
           </p>
@@ -88,9 +110,6 @@ export function ShipNamingDialog({ onSubmit }) {
               onKeyDown={handleKeyDown}
               placeholder={t('title.shipNaming.placeholder')}
               maxLength={SHIP_CONFIG.MAX_NAME_LENGTH}
-              // A dialog moves focus to its first field (WAI-ARIA dialog pattern)
-              // eslint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus
               aria-label={t('title.shipNaming.inputLabel')}
             />
           </div>

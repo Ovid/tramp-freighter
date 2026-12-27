@@ -20,6 +20,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 import { getLocale } from '@i18n/index.js';
 
+import { CaptainNameSetting } from '@components/CaptainNameSetting.jsx';
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { Portrait } from '@components/portraits/Portrait';
@@ -66,6 +67,9 @@ export function CameraControls({
   const starData = useStarData();
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const captainName = useInGameEvent(EVENT_NAMES.CAPTAIN_NAME_CHANGED);
+  /** @param {string} typed */
+  const renameCaptain = (typed) => game.updateCaptainName(typed);
   const currentLocation = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // The jump would carry on under the code viewer, and end in an encounter
@@ -188,6 +192,8 @@ export function CameraControls({
             onShowAchievements={() => setShowAchievements(true)}
             onOpenMatrix={onOpenMatrix}
             matrixDisabled={isJumping}
+            captainName={captainName}
+            onRenameCaptain={renameCaptain}
           />
         )}
         <InstructionsModal
@@ -378,6 +384,7 @@ export function CameraControls({
             )}
 
             <div className={styles.settingsDivider} />
+            <CaptainNameSetting name={captainName} onRename={renameCaptain} />
             <LanguageSelect />
           </div>
         </div>

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
 import { translatorFor } from '@i18n/index.js';
-import ES from '@i18n/locales/es/index.js';
+import ALL_FORMS from '@i18n/locales/es/index.js';
+
+import { catalogFor } from '../captain-forms.js';
+
+// What a captain with no name reads by default: capitán and capitana are only
+// for a player who asks for them
+const ES = catalogFor(ALL_FORMS);
 
 /**
  * One game term, one Spanish word, so the player recognises in dialogue what

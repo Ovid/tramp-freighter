@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import PT_BR from '@i18n/locales/pt-BR/index.js';
 
+import { CAPTAINS, catalogFor } from '../captain-forms.js';
 import { shownTexts } from '../message-texts.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
  * The player has no gender in the game, so no Portuguese line may give them
- * one: "bem-vindo", "você está pronto", and the player's own "obrigado" all
+ * one unless they ask for masculine or feminine forms: "bem-vindo", "você está pronto", and the player's own "obrigado" all
  * assume a man. Captain Vasquez has none either. Heuristic: it catches the
  * common shapes, not every one; a line that trips it but is fine goes in
  * ALLOWED.
@@ -135,6 +136,20 @@ function playerGenderProblems(message, isPlayerLine, saidByVasquez = false) {
   return [...new Set(found)];
 }
 
+/** Which gender a phrase found above gives, by its article or its last word */
+function genderOf(phrase) {
+  const words = phrase.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const last = words.at(-1) ?? '';
+  if (/^comandante$/u.test(last)) {
+    return words.some((w) =>
+      /^(?:uma|outra|a|da|na|à|pela|pra|cara|minha)$/u.test(w)
+    )
+      ? 'feminine'
+      : 'masculine';
+  }
+  return /(?:as?|ã)$/u.test(last) ? 'feminine' : 'masculine';
+}
+
 // Lines the heuristic flags that do not describe the player, each with why
 const ALLOWED = new Map([
   ['game.config.okonkwo.gaveExtra.0', 'O Senhor is God'],
@@ -194,18 +209,54 @@ describe('Brazilian Portuguese never gives the player a gender', () => {
     }
   });
 
-  it('holds in every message', () => {
+  // What each captain reads; one who asked for no form is given no gender,
+  // with or without a name
+  const problemsFor = (captain) => {
     const playerLines = playerLineKeys(PT_BR);
-    const problems = Object.entries(PT_BR)
+    return Object.entries(catalogFor(PT_BR, captain))
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
+        // Vasquez, like the player, may not say "I am" with a gender
         playerGenderProblems(
           message,
           playerLines.has(key),
           isVasquezLine(key)
-        ).map((p) => `${key}: ${p}`)
+        ).map((problem) => ({ key, problem }))
       );
-    expect(problems).toEqual([]);
+  };
+
+  it.each(CAPTAINS.filter(({ form }) => form === 'neutral'))(
+    'holds in every message by default (named: $named)',
+    (captain) => {
+      expect(problemsFor(captain)).toEqual([]);
+    }
+  );
+
+  it.each(CAPTAINS.filter(({ form }) => form !== 'neutral'))(
+    'keeps to the $form forms once the player asks for them (named: $named)',
+    (captain) => {
+      const other = captain.form === 'masculine' ? 'feminine' : 'masculine';
+      expect(
+        problemsFor(captain).filter(
+          ({ problem }) =>
+            // Vasquez has no gender whatever the player's is
+            /Vasquez/.test(problem) || genderOf(problem) === other
+        )
+      ).toEqual([]);
+    }
+  );
+
+  it.each([
+    ['Você está pronto', 'masculine'],
+    ['Você está pronta', 'feminine'],
+    ['conhecê-la', 'feminine'],
+    [', campeã', 'feminine'],
+    [', campeão', 'masculine'],
+    ['Obrigada', 'feminine'],
+    ['a comandante', 'feminine'],
+    ['do comandante', 'masculine'],
+  ])('tells that "%s" is %s', (phrase, gender) => {
+    expect(genderOf(phrase)).toBe(gender);
   });
 
   it('allows only lines that still need it', () => {

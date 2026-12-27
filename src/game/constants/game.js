@@ -25,6 +25,13 @@ export const NEW_GAME_DEFAULTS = {
   STARTING_SHIP_NAME: SHIP_CONFIG.DEFAULT_NAME,
 };
 
+// In characters as the player sees them (grapheme clusters). The second is the
+// length of the longest standard emoji; more is a stack of marks, not a letter.
+export const CAPTAIN_NAME = {
+  MAX_CHARACTERS: 12,
+  MAX_CODE_POINTS_PER_CHARACTER: 10,
+};
+
 /**
  * Preferences are saved with the game, so each game has its own.
  */

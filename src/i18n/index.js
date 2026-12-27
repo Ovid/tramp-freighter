@@ -25,8 +25,23 @@ export const LOCALES = {
   'zh-Hans': '简体中文',
 };
 
-// Not part of the save: the language belongs to the browser, not the game
+/** @typedef {'neutral' | 'masculine' | 'feminine'} CaptainForm */
+
+/**
+ * The forms a player may ask to be addressed in, for the languages whose
+ * grammar has them. Neutral is always there, and is the default.
+ * @type {Partial<Record<Locale, readonly CaptainForm[]>>}
+ */
+const CAPTAIN_FORMS = {
+  es: ['masculine', 'feminine'],
+  fr: ['masculine', 'feminine'],
+  'pt-BR': ['masculine', 'feminine'],
+};
+
+// Not part of the save: the language belongs to the browser, not the game, and
+// so does the form of address, which only some languages have
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
+const FORMS_STORAGE_KEY = 'trampFreighterAddressForms';
 
 /**
  * The languages downloaded so far. A language becomes active only once it is
@@ -70,8 +85,29 @@ function readStoredLocale() {
   }
 }
 
+/**
+ * The stored form of each language, as it is: a value may be for a language or
+ * a form this version doesn't have. Null if there is nothing to read.
+ * @returns {Record<string, unknown> | null}
+ */
+function readStoredForms() {
+  try {
+    const stored = JSON.parse(
+      globalThis.localStorage?.getItem(FORMS_STORAGE_KEY) ?? 'null'
+    );
+    return typeof stored === 'object' && !Array.isArray(stored) ? stored : null;
+  } catch {
+    // Storage can be disabled, and its text can be damaged
+    return null;
+  }
+}
+
 /** @type {Locale} */
 let locale = 'en';
+// The current game's, '' for none. The game sets it whenever it changes.
+let captainName = '';
+/** @type {Record<string, unknown>} */
+let forms = {};
 // Counts the switches asked for. Only the latest may change the language or
 // report a failure, even when an earlier one asked for the same language.
 let latestSwitch = 0;
@@ -81,11 +117,12 @@ const listeners = new Set();
 const formatters = new Map();
 /** @type {Map<Locale, Translator>} */
 const translators = new Map();
-/** @type {Record<string, unknown>} */
-const NO_PARAMS = {};
+/** @type {Map<Locale, Record<string, unknown>>} */
+let captainParams = new Map();
 // Added to every message formatted inside withParams(), so a conversation's
 // form of address reaches every line its data files build with t()
-let sharedParams = NO_PARAMS;
+/** @type {Record<string, unknown>} */
+let sharedParams = {};
 
 /** @returns {Locale} */
 export function getLocale() {
@@ -145,6 +182,7 @@ async function load(lang) {
  * runs in English and the stored choice waits for the next visit.
  */
 export async function initLocale() {
+  forms = readStoredForms() ?? {};
   const lang = readStoredLocale();
   try {
     await load(lang);
@@ -196,6 +234,102 @@ function activate(next) {
   for (const listener of listeners) listener();
 }
 
+/**
+ * The forms of address to choose from besides neutral; none in a language whose
+ * grammar has no use for them.
+ * @param {Locale} lang
+ */
+export function captainForms(lang) {
+  return CAPTAIN_FORMS[lang] ?? [];
+}
+
+/**
+ * The form the player chose for the language, or neutral
+ * @param {Locale} [lang]
+ * @returns {CaptainForm}
+ */
+export function getCaptainForm(lang = locale) {
+  const chosen = Object.hasOwn(forms, lang) ? forms[lang] : undefined;
+  return captainForms(lang).find((form) => form === chosen) ?? 'neutral';
+}
+
+/**
+ * Sets how the active language addresses the player, at once and for the next
+ * visit. The other languages keep theirs. Throws if the language doesn't have
+ * the form.
+ * @param {string} form
+ */
+export function setCaptainForm(form) {
+  if (form !== 'neutral' && !captainForms(locale).some((f) => f === form)) {
+    throw new Error(`Unknown form of address in ${locale}: ${form}`);
+  }
+  const changed = form !== getCaptainForm();
+  // Read again, as another tab may have stored a choice since
+  forms = { ...forms, ...readStoredForms(), [locale]: form };
+  if (form === 'neutral') delete forms[locale];
+  try {
+    globalThis.localStorage?.setItem(FORMS_STORAGE_KEY, JSON.stringify(forms));
+  } catch {
+    // As with the language: only the next visit forgets it
+  }
+  if (changed) captainChanged();
+}
+
+/**
+ * Sets the name every message is given. Only the game calls it, with the name
+ * it keeps, so that it is always the current game's.
+ * @param {string} name - '' for none
+ */
+export function setCaptainName(name) {
+  if (name === captainName) return;
+  captainName = name;
+  captainChanged();
+}
+
+/** Every message may read differently now, so components need new translators */
+function captainChanged() {
+  captainParams.clear();
+  translators.clear();
+  for (const listener of listeners) listener();
+}
+
+// Hebrew, Arabic, and the other scripts written right to left
+const RIGHT_TO_LEFT =
+  /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+
+/**
+ * The name as a message shows it. What is added is invisible: a word joiner
+ * marks each asterisk as the player's own, as the dialogue panel reads a pair
+ * of them as emphasis, and isolates keep a right-to-left name from reordering
+ * the text around it.
+ */
+function shownCaptainName() {
+  const name = captainName.replaceAll('*', '*\u2060');
+  return RIGHT_TO_LEFT.test(name) ? `\u2068${name}\u2069` : name;
+}
+
+/**
+ * What every message is given about the captain, whoever asks for it: the name,
+ * or the title when there is none; whether there is one; and the form of
+ * address.
+ * @param {Locale} lang
+ */
+function captainParamsFor(lang) {
+  let params = captainParams.get(lang);
+  if (!params) {
+    const captainForm = getCaptainForm(lang);
+    params = {
+      captainForm,
+      captainNamed: captainName ? 'yes' : 'no',
+      captainName: captainName
+        ? shownCaptainName()
+        : formatWith(lang, 'common.captain', { captainForm }),
+    };
+    captainParams.set(lang, params);
+  }
+  return params;
+}
+
 /** @param {() => void} listener @returns {() => void} */
 export function subscribe(listener) {
   listeners.add(listener);
@@ -208,6 +342,19 @@ export function subscribe(listener) {
  * @param {Record<string, unknown>} [params]
  */
 function format(lang, key, params) {
+  return formatWith(lang, key, {
+    ...captainParamsFor(lang),
+    ...sharedParams,
+    ...params,
+  });
+}
+
+/**
+ * @param {Locale} lang
+ * @param {MessageKey} key
+ * @param {Record<string, unknown>} values - Every parameter there is
+ */
+function formatWith(lang, key, values) {
   // A test keeps every translation complete, so the English fallback is only a
   // safety net
   const catalog = CATALOGS[lang];
@@ -221,8 +368,6 @@ function format(lang, key, params) {
     formatter = new IntlMessageFormat(message, lang);
     formatters.set(cacheKey, formatter);
   }
-  const values =
-    sharedParams === NO_PARAMS ? params : { ...sharedParams, ...params };
   // A word joiner, invisible: without it a browser may leave the sign at the
   // end of a line, and a loss then reads as a plain amount
   return String(formatter.format(values)).replace(/([-−+])₡/g, '$1\u2060₡');
@@ -252,20 +397,23 @@ export function withParams(params, fn) {
 }
 
 /**
- * Returns what fn returns, with t() in English while it runs. For a check that
- * must not depend on the player's language; subscribers aren't told.
+ * Returns what fn returns, with t() in English and the captain unnamed while it
+ * runs. For a check, or a key to store or compare, that must not depend on
+ * the player's settings; subscribers aren't told.
  * Only fn's synchronous part runs in English.
  * @template T
  * @param {() => T} fn
  * @returns {T}
  */
 export function inEnglish(fn) {
-  const active = locale;
+  const active = { locale, captainName, captainParams };
   locale = 'en';
+  captainName = '';
+  captainParams = new Map();
   try {
     return fn();
   } finally {
-    locale = active;
+    ({ locale, captainName, captainParams } = active);
   }
 }
 
@@ -281,7 +429,9 @@ export function hasMessage(key) {
 /**
  * Text in the active language. React components use useT() instead, so
  * they re-render on a switch. Throws if English lacks the key, or if the
- * message uses a parameter that neither `params` nor withParams gives.
+ * message uses a parameter that neither `params` nor withParams gives; those
+ * about the captain (`captainName`, `captainNamed`, `captainForm`) are always
+ * there.
  * @param {MessageKey} key
  * @param {Record<string, unknown>} [params]
  */
@@ -290,8 +440,9 @@ export function t(key, params) {
 }
 
 /**
- * A translator bound to one language, with one identity per language, so
- * a hook's dependents re-run on a switch and on nothing else.
+ * A translator bound to one language. Its identity is new when the language, the
+ * captain's name, or the form of address changes, and at no other time, so
+ * a hook's dependents re-run whenever a message may read differently.
  * @param {Locale} lang
  * @returns {Translator}
  */
@@ -302,6 +453,11 @@ export function translatorFor(lang) {
     translators.set(lang, translator);
   }
   return translator;
+}
+
+/** The active language's translator, for useT(). */
+export function getTranslator() {
+  return translatorFor(locale);
 }
 
 /**

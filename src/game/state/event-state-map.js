@@ -14,6 +14,8 @@ import { EVENT_NAMES } from '@game/event-names.js';
  * @satisfies {Record<string, (state: import('@game/state/game-state').GameState) => unknown>}
  */
 export const EVENT_STATE_MAP = {
+  // First, because the messages that later events lead to may hold the name
+  [EVENT_NAMES.CAPTAIN_NAME_CHANGED]: (state) => state.player.captainName,
   [EVENT_NAMES.CREDITS_CHANGED]: (state) => state.player.credits,
   [EVENT_NAMES.DEBT_CHANGED]: (state) => state.player.debt,
   [EVENT_NAMES.FINANCE_CHANGED]: (state) => state.player.finance || null,

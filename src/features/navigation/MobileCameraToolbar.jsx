@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useT } from '@hooks/useLocale.js';
 
+import { CaptainNameSetting } from '@components/CaptainNameSetting.jsx';
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { Portrait } from '@components/portraits/Portrait';
@@ -46,6 +47,8 @@ const TOGGLE_LABELS = {
  * @param {() => void} [props.onShowAchievements]
  * @param {() => void} [props.onOpenMatrix]
  * @param {boolean} [props.matrixDisabled]
+ * @param {string} [props.captainName]
+ * @param {import('@game/state/game-coordinator.js').GameCoordinator['updateCaptainName']} [props.onRenameCaptain]
  */
 export function MobileCameraToolbar({
   onZoomIn,
@@ -62,6 +65,8 @@ export function MobileCameraToolbar({
   onShowAchievements,
   onOpenMatrix,
   matrixDisabled = false,
+  captainName = '',
+  onRenameCaptain,
 }) {
   const t = useT();
   const [showSettings, setShowSettings] = useState(false);
@@ -198,6 +203,9 @@ export function MobileCameraToolbar({
             >
               {t('matrix.open')}
             </button>
+          )}
+          {onRenameCaptain && (
+            <CaptainNameSetting name={captainName} onRename={onRenameCaptain} />
           )}
           <LanguageSelect />
         </div>

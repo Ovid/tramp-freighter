@@ -16,13 +16,13 @@ export default {
   'dialogue.rodriguez_procyon.request_storage.decline':
     'I appreciate the offer, Rusty.',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    "Retrieve your cargo? Sure thing, captain. *heads to the back* Got your stuff safe and sound. Let me get it loaded back onto your ship. If your hold's getting tight, just say the word - we can work something out.",
+    "Retrieve your cargo? Sure thing, {captainNamed, select, yes {{captainName}} other {captain}}. *heads to the back* Got your stuff safe and sound. Let me get it loaded back onto your ship. If your hold's getting tight, just say the word - we can work something out.",
   'dialogue.rodriguez_procyon.retrieve_cargo.decline':
     'Let me make some room first.',
   'dialogue.rodriguez_procyon.greeting.family':
-    "Well, well! Look who's back. Your ship's been treating you right, I hope? She's a good one - I can tell by how you care for her. What can old Rusty do for you today?",
+    "Well, well{captainNamed, select, yes {, {captainName}} other {}}! Look who's back. Your ship's been treating you right, I hope? She's a good one - I can tell by how you care for her. What can old Rusty do for you today?",
   'dialogue.rodriguez_procyon.greeting.trusted':
-    "Good to see you again, captain. Your ship's looking better each time I see her. You're learning to treat her right. What brings you to my shop?",
+    "Good to see you again, {captainNamed, select, yes {{captainName}} other {captain}}. Your ship's looking better each time I see her. You're learning to treat her right. What brings you to my shop?",
   'dialogue.rodriguez_procyon.greeting.friendly':
     "Hey there! Your ship's been behaving herself, I hope? I can always tell when a captain knows what they're doing. How can I help you?",
   'dialogue.rodriguez_procyon.greeting.warm':
@@ -89,7 +89,7 @@ export default {
   'dialogue.rodriguez_procyon.request_loan.think':
     'Let me think about it first.',
   'dialogue.rodriguez_procyon.repay_loan':
-    "Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. {amount, number} credits, right? Your ship'll be proud - she likes it when her captain's reliable.",
+    "Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, {captainNamed, select, yes {{captainName}} other {captain}}. {amount, number} credits, right? Your ship'll be proud - she likes it when her captain's reliable.",
   'dialogue.rodriguez_procyon.repay_loan.pay':
     'Here are the credits. Thanks for the help.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
@@ -98,7 +98,7 @@ export default {
     "Sol Sphere, kid. Crowded core, regulations thicker than hull plating. Upside is the big labs - medicine's cheap, so stock your med kit. Downside, grain costs plenty. Too many people, not a farm in sight. A ship that hauls grain in here leaves a whole lot lighter and a whole lot richer.",
 
   'dialogue.chen_barnards.greeting.friendly':
-    'Hey there, friend! Good to see you again. Ship treating you well?',
+    'Hey there, {captainNamed, select, yes {{captainName}} other {friend}}! Good to see you again. Ship treating you well?',
   'dialogue.chen_barnards.greeting.warm':
     "Oh, it's you. How's business? Ship holding together?",
   'dialogue.chen_barnards.greeting.neutral':
@@ -220,7 +220,7 @@ export default {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Let me make some space first.',
   'dialogue.whisper_sirius.greeting.trusted':
-    "I've been expecting you. We need to talk.",
+    "I've been expecting you{captainNamed, select, yes {, {captainName}} other {}}. We need to talk.",
   'dialogue.whisper_sirius.greeting.friendly':
     'Good to see you. I have something interesting.',
   'dialogue.whisper_sirius.greeting.warm':

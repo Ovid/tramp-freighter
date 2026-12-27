@@ -10,7 +10,7 @@ import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display';
 import { useGameEvent } from '@hooks/useGameEvent.js';
-import { useLocale } from '@hooks/useLocale.js';
+import { useT } from '@hooks/useLocale.js';
 import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
@@ -68,8 +68,8 @@ function drawOutcome({
 export function useEncounterOrchestration(game, notificationCtx) {
   const openEncounter = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED);
   // The outcome is kept as the game reported it and drawn each render, so
-  // its text follows a language switch
-  useLocale();
+  // its text follows a language switch and a new name
+  useT();
   const [outcomeScreen, setOutcomeScreen] = useState(
     /** @type {OutcomeScreen|null} */ (null)
   );

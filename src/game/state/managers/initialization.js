@@ -76,6 +76,7 @@ export class InitializationManager {
   /** @returns {import('@game/state/game-state').PlayerState} */
   initializePlayerState() {
     return {
+      captainName: '',
       credits: NEW_GAME_DEFAULTS.STARTING_CREDITS,
       debt: NEW_GAME_DEFAULTS.STARTING_DEBT,
       currentSystem: SOL_SYSTEM_ID,

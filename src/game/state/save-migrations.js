@@ -8,7 +8,7 @@ import {
 } from '@game/save-format.js';
 import { createDefaultMissionState } from '@game/state/state-defaults.js';
 import { devLog } from '@game/utils/dev-logger.js';
-import { keyOf, translatorFor } from '@i18n/index.js';
+import { inEnglish, keyOf, t } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
 /**
@@ -346,7 +346,9 @@ function dropMissionText(job) {
   // from, but its id always begins with it
   if (job.source === 'cole' && job.templateId === undefined) {
     const id = String(job.id);
-    const template = COLE_FAVOR_MISSIONS.find((t) => id.startsWith(`${t.id}_`));
+    const template = COLE_FAVOR_MISSIONS.find((favor) =>
+      id.startsWith(`${favor.id}_`)
+    );
     if (template) job.templateId = template.id;
   }
   delete job.title;
@@ -394,8 +396,9 @@ function originAsId(stack, starData) {
   if (name === 'Salvaged') {
     stack.salvaged = true;
   } else if (stack.buySystem === undefined) {
-    const english = translatorFor('en');
-    const star = starData.find((s) => english(keyOf('star', s.id)) === name);
+    const star = inEnglish(() =>
+      starData.find((s) => t(keyOf('star', s.id)) === name)
+    );
     if (star) stack.buySystem = star.id;
   }
 }

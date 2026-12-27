@@ -1,0 +1,172 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { setCaptainName, setLocale, t } from '@i18n/index.js';
+
+import { LanguageSelect } from '@components/LanguageSelect.jsx';
+import { CameraControls } from '@features/navigation/CameraControls.jsx';
+import { ShipNamingDialog } from '@features/title-screen/ShipNamingDialog.jsx';
+
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
+
+const FIELD = { name: "Captain's name" };
+
+afterEach(() => {
+  cleanup();
+  setLocale('en');
+  setCaptainName('');
+});
+
+describe('naming the captain with the ship', () => {
+  const open = () => {
+    const onSubmit = vi.fn();
+    render(<ShipNamingDialog onSubmit={onSubmit} />);
+    return onSubmit;
+  };
+  const confirm = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+  it('is optional, and says what a blank means and how long a name can be', () => {
+    const onSubmit = open();
+    const field = screen.getByRole('textbox', FIELD);
+    expect(field).not.toBeRequired();
+    expect(field).toHaveAccessibleDescription(
+      'Optional, up to 12 characters. Leave blank to be addressed as Captain.'
+    );
+    confirm();
+    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), '');
+  });
+
+  it('hands over the name beside the ship’s', () => {
+    const onSubmit = open();
+    fireEvent.change(screen.getByRole('textbox', FIELD), {
+      target: { value: ' Reyes ' },
+    });
+    confirm();
+    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), 'Reyes');
+  });
+
+  it('says what is wrong, on the field, and keeps what was typed', () => {
+    const onSubmit = open();
+    const field = screen.getByRole('textbox', FIELD);
+    fireEvent.change(field, { target: { value: 'Bartholomew-Jo' } });
+    confirm();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'That name is 14 characters long. Use 12 or fewer.'
+    );
+    expect(field).toBeInvalid();
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('Bartholomew-Jo');
+    expect(field).toHaveAccessibleDescription(/14 characters long/);
+
+    fireEvent.change(field, { target: { value: 'Bart' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), 'Bart');
+  });
+
+  it('leaves Enter to the input method while it is composing', () => {
+    const onSubmit = open();
+    fireEvent.keyDown(screen.getByRole('textbox', FIELD), {
+      key: 'Enter',
+      isComposing: true,
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([
+  ['the desktop menu', false, 'Toggle settings'],
+  ['the phone menu', true, 'Settings'],
+])('renaming in %s', (_, mobile, toggle) => {
+  const open = () => {
+    const game = createRealGame();
+    game.updateCaptainName('Reyes');
+    render(<CameraControls />, {
+      wrapper: createWrapper(game, {
+        starmap: noopStarmap,
+        isMobile: mobile,
+      }),
+    });
+    fireEvent.click(screen.getByLabelText(toggle));
+    return { game, field: screen.getByRole('textbox', FIELD) };
+  };
+
+  it('shows the name, saves a new one, and says so', () => {
+    const { game, field } = open();
+    expect(field).toHaveValue('Reyes');
+    fireEvent.change(field, { target: { value: 'Okoro' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
+    expect(game.getPlayer().captainName).toBe('Okoro');
+    expect(screen.getByRole('status')).toHaveTextContent('Name saved.');
+  });
+
+  it('saves on Enter, and a blank clears the name', () => {
+    const { game, field } = open();
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(game.getPlayer().captainName).toBe('');
+    expect(field).toHaveAttribute('placeholder', 'Captain');
+  });
+
+  it('explains a refusal in the language it switches to', () => {
+    const { game, field } = open();
+    fireEvent.change(field, { target: { value: 'A'.repeat(13) } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(game.getPlayer().captainName).toBe('Reyes');
+    expect(screen.getByRole('alert')).toHaveTextContent('13 characters');
+    act(() => setLocale('es'));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      t('components.captainName.tooLong', { count: 13, max: 12 })
+    );
+  });
+});
+
+describe('choosing a form of address', () => {
+  const group = () => screen.queryByRole('radiogroup');
+
+  it('is not offered where the language has no use for it', () => {
+    render(<LanguageSelect />);
+    for (const lang of ['en', 'de', 'zh-Hans']) {
+      act(() => setLocale(lang));
+      expect(group(), lang).toBeNull();
+    }
+  });
+
+  it('is offered under the language, neutral first and chosen', () => {
+    render(<LanguageSelect />);
+    act(() => setLocale('es'));
+    expect(group()).toHaveAccessibleName(t('components.captainForm.label'));
+    expect(group()).toHaveAccessibleDescription(
+      t('components.captainForm.hint')
+    );
+    const [neutral, masculine, feminine] =
+      within(group()).getAllByRole('radio');
+    expect(neutral).toBeChecked();
+    expect(masculine).not.toBeChecked();
+    expect(feminine).toHaveAccessibleName(t('components.captainForm.feminine'));
+  });
+
+  it('applies at once, and stays with its language', () => {
+    render(<LanguageSelect />);
+    act(() => setLocale('es'));
+    fireEvent.click(within(group()).getAllByRole('radio')[2]);
+    expect(within(group()).getAllByRole('radio')[2]).toBeChecked();
+    expect(t('common.captain')).toBe('Capitana');
+    act(() => setLocale('fr'));
+    expect(within(group()).getAllByRole('radio')[0]).toBeChecked();
+    act(() => setLocale('es'));
+    expect(within(group()).getAllByRole('radio')[2]).toBeChecked();
+    fireEvent.click(within(group()).getAllByRole('radio')[0]);
+    expect(t('common.captain')).toBe('Comandante');
+  });
+});

@@ -7,6 +7,21 @@ export default {
   'components.languageSelect.label': 'Language',
   'components.languageSelect.failed':
     "Couldn't load {language}. Check your connection and try again. If it still fails, reload the page.",
+  'components.captainName.label': "Captain's name",
+  'components.captainName.hint':
+    'Optional, up to {max, number} characters. Leave blank to be addressed as Captain.',
+  'components.captainName.tooLong':
+    'That name is {count, number} characters long. Use {max, number} or fewer.',
+  'components.captainName.invalid':
+    'That name has hidden or control characters. Type it again, or choose another.',
+  'components.captainName.save': 'Save name',
+  'components.captainName.saved': 'Name saved.',
+  'components.captainForm.label': 'How would you like to be addressed?',
+  'components.captainForm.neutral': 'Avoid gendered language',
+  'components.captainForm.masculine': 'Masculine forms',
+  'components.captainForm.feminine': 'Feminine forms',
+  'components.captainForm.hint':
+    'This only affects how the game refers to you. You can change it at any time.',
   'components.errorBoundary.heading': 'Something went wrong',
   'components.errorBoundary.message':
     'An error occurred in the application. You can try reloading the page to recover.',

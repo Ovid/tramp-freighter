@@ -81,11 +81,11 @@ export default {
   'epilogue.arrival':
     'Delta Pavonis fills your viewport — an orange sun, warmer than Sol, somehow welcoming despite the impossible distance. The Range Extender sputters and dies, its single purpose spent. Twenty light-years from everything you knew.',
   'epilogue.tanaka.family':
-    'Tanaka\'s voice comes through the comm, steady as ever. "We made it." A pause — the longest you\'ve ever heard from her. "Thank you. For everything." You can hear the smile she\'d never show.',
+    'Tanaka\'s voice comes through the comm, steady as ever. "We made it." A pause — the longest you\'ve ever heard from her. "Thank you{captainNamed, select, yes {, {captainName}} other {}}. For everything." You can hear the smile she\'d never show.',
   'epilogue.tanaka.trusted':
     '"Successful jump confirmed," Tanaka reports from the engineering bay. Professional as always. But when you turn, she\'s staring out the viewport with tears in her eyes. "My sister is down there. Somewhere."',
   'epilogue.reputation.remembered':
-    "Word spreads fast, even 20 light-years from Sol. They remember you in the network — the trader who kept their word, who helped when it mattered. You're not forgotten.",
+    "Word spreads fast, even 20 light-years from Sol. They remember {captainNamed, select, yes {the name {captainName}} other {you}} in the network — the trader who kept their word, who helped when it mattered. You're not forgotten.",
   'epilogue.reputation.free':
     "You made it. That's what matters. The network moves on without you. Ships dock and undock. Traders come and go. Your name fades. But you're here. You're free. That's enough.",
   'epilogue.reputation.default':

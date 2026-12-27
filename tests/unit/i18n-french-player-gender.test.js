@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import FR from '@i18n/locales/fr/index.js';
 
+import { CAPTAINS, catalogFor } from '../captain-forms.js';
 import { shownTexts } from '../message-texts.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
- * The player has no gender in the game, so no French line may give them one.
+ * The player has no gender in the game, so no French line may give them one
+ * unless they ask for masculine or feminine forms.
  * French marks gender on adjectives, past participles, articles, and forms of
  * address, so a careless "tu es prêt" or "mon pote" tells a female captain the
  * game assumed she is a man. Captain Vasquez has none either. Heuristic: it
@@ -133,6 +135,25 @@ export function playerGenderProblems(message, isPlayerLine) {
   return [...new Set(found)];
 }
 
+/** Which gender a phrase found above gives, by its article or its last word */
+function genderOf(phrase) {
+  const words = phrase.toLowerCase().match(/[\p{L}’]+/gu) ?? [];
+  const last = words.at(-1) ?? '';
+  if (/^(?:capitaine|pilote|pro)$/u.test(last)) {
+    return words.some((w) => /^(?:une|la|vraie)$/u.test(w))
+      ? 'feminine'
+      : 'masculine';
+  }
+  // "ma belle", "vue", "prête", "sérieuse", but not "autre" or "libre"
+  return /(?:ée?s?)$/u.test(last)
+    ? /ées?$/u.test(last)
+      ? 'feminine'
+      : 'masculine'
+    : /(?:te|de|le|ve|se|ne|ue|re|che|ie)s?$/u.test(last)
+      ? 'feminine'
+      : 'masculine';
+}
+
 // Lines the heuristic flags that do not describe the player, each with why
 /** @type {Map<string, string>} */
 const ALLOWED = new Map();
@@ -196,18 +217,55 @@ describe('French never gives the player a gender', () => {
     );
   });
 
-  it('holds in every French message', () => {
+  // What each captain reads; one who asked for no form is given no gender,
+  // with or without a name
+  const problemsFor = (captain) => {
     const playerLines = playerLineKeys(FR);
-    const problems = Object.entries(FR)
+    return Object.entries(catalogFor(FR, captain))
       .filter(([key]) => !ALLOWED.has(key))
       .flatMap(([key, message]) =>
         // Vasquez, like the player, may not say "I am" with a gender
         playerGenderProblems(
           message,
           playerLines.has(key) || isVasquezLine(key)
-        ).map((p) => `${key}: ${p}`)
+        ).map((problem) => ({ key, problem }))
       );
-    expect(problems).toEqual([]);
+  };
+
+  it.each(CAPTAINS.filter(({ form }) => form === 'neutral'))(
+    'holds in every message by default (named: $named)',
+    (captain) => {
+      expect(problemsFor(captain)).toEqual([]);
+    }
+  );
+
+  it.each(CAPTAINS.filter(({ form }) => form !== 'neutral'))(
+    'keeps to the $form forms once the player asks for them (named: $named)',
+    (captain) => {
+      const other = captain.form === 'masculine' ? 'feminine' : 'masculine';
+      expect(
+        problemsFor(captain).filter(
+          ({ problem }) =>
+            // Vasquez has no gender whatever the player's is
+            /Vasquez/.test(problem) || genderOf(problem) === other
+        )
+      ).toEqual([]);
+    }
+  );
+
+  it.each([
+    ['tu es prêt', 'masculine'],
+    ['tu es prête', 'feminine'],
+    ['vous êtes sérieuse', 'feminine'],
+    ['vous êtes fatigué', 'masculine'],
+    ['vous êtes fatiguée', 'feminine'],
+    ['ma grande', 'feminine'],
+    ['mon vieux', 'masculine'],
+    ['t’ai vue', 'feminine'],
+    ['un capitaine', 'masculine'],
+    ['une autre pilote', 'feminine'],
+  ])('tells that "%s" is %s', (phrase, gender) => {
+    expect(genderOf(phrase)).toBe(gender);
   });
 
   it('checks the answer to Tanaka before the Pavonis run as the player', () => {

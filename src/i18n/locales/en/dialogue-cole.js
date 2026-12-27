@@ -127,7 +127,7 @@ export default {
     'The Sol Sphere. Crowded, regulated, and very well funded. The big labs here turn out medicine by the crate, so it sells cheap. Grain is another matter: every mouth in the core must be fed by someone else, and hungry markets pay. That is worth noting. I noted it.',
 
   'dialogue.okonkwo_ross154.greeting.friendly':
-    'My dear friend! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?',
+    '{captainNamed, select, yes {{captainName}, my} other {My}} dear friend! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?',
   'dialogue.okonkwo_ross154.greeting.warm':
     "Welcome back, child. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here.",
   'dialogue.okonkwo_ross154.greeting.neutral':
@@ -170,15 +170,15 @@ export default {
     'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous, so grain has a little taken off its price. But fields cannot grow circuitry, so electronics have a little added. Every place is given one blessing and asked to go without another.',
 
   'dialogue.vasquez_epsilon.greeting.family':
-    "Well hello there, family! Come, sit with me. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?",
+    "Well hello there, family! Come, sit with me{captainNamed, select, yes {, {captainName}} other {}}. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?",
   'dialogue.vasquez_epsilon.greeting.trusted':
-    "My trusted friend! Good to see you again. You know, I've been around these routes for decades, and I can tell you're one of the good ones. What brings you by?",
+    "{captainNamed, select, yes {{captainName}, my} other {My}} trusted friend! Good to see you again. You know, I've been around these routes for decades, and I can tell you're one of the good ones. What brings you by?",
   'dialogue.vasquez_epsilon.greeting.friendly':
-    "Hey there, friend! Always a pleasure to see a fellow trader. You're looking more confident each time I see you. Ship running well?",
+    "Hey there, {captainNamed, select, yes {{captainName}} other {friend}}! Always a pleasure to see a fellow trader. You're looking more confident each time I see you. Ship running well?",
   'dialogue.vasquez_epsilon.greeting.warm':
     "Oh, it's you again! Good to see you're still out there making runs. How's the trading life treating you?",
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
-    "Welcome back, captain. Yuki's letter is safe with me. What can I do for you?",
+    "Welcome back, {captainNamed, select, yes {{captainName}} other {captain}}. Yuki's letter is safe with me. What can I do for you?",
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Welcome back, captain. What can I do for you?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
@@ -307,7 +307,7 @@ export default {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     'It just feels right to help when I can.',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    "I can see the weight in your eyes, captain. The sector can be cruel, and sometimes it forces us into corners we never wanted to be in. I've seen good traders make bad choices just to survive. The important thing is remembering who you want to be.",
+    "I can see the weight in your eyes, {captainNamed, select, yes {{captainName}} other {captain}}. The sector can be cruel, and sometimes it forces us into corners we never wanted to be in. I've seen good traders make bad choices just to survive. The important thing is remembering who you want to be.",
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     'I do what I have to do to survive.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':

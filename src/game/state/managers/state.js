@@ -1,9 +1,10 @@
 /**
- * @fileoverview Owns the player's credits and lifetime statistics, and hands
- * out read-only views of the state.
+ * @fileoverview Owns the player's credits, name, and lifetime statistics, and
+ * hands out read-only views of the state.
  */
 
 import { EVENT_NAMES } from '@game/event-names.js';
+import { readCaptainName } from '@game/utils/captain-name.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -13,7 +14,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(number): void} setPlayerCredits
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  * @property {() => import('@game/state/game-state').ShipState} getShip
- * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
+ * @property {() => {stats: import('@game/state/game-state').Stats, captainName: string}} getOwnState
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
@@ -65,6 +66,20 @@ export class StateManager extends BaseManager {
     this.capabilities.setPlayerCredits(newCredits);
     this.capabilities.emit(EVENT_NAMES.CREDITS_CHANGED, newCredits);
     this.capabilities.markDirty();
+  }
+
+  /**
+   * Names the captain, or clears the name if `typed` is blank. Refuses a name
+   * readCaptainName does, and keeps the one there was.
+   * @param {string} typed
+   */
+  updateCaptainName(typed) {
+    const checked = readCaptainName(typed);
+    if (!checked.success) return checked;
+    this.capabilities.getOwnState().captainName = checked.name;
+    this.capabilities.emit(EVENT_NAMES.CAPTAIN_NAME_CHANGED, checked.name);
+    this.capabilities.markDirty();
+    return { success: /** @type {const} */ (true), reason: null };
   }
 
   /**

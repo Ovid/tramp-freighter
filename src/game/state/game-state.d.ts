@@ -79,6 +79,8 @@ export type Faction = 'authorities' | 'traders' | 'outlaws' | 'civilians';
 export type Factions = Record<Faction, number>;
 
 export interface PlayerState {
+  /** As readCaptainName took it; '' for a player who gave none */
+  captainName: string;
   credits: number;
   debt: number;
   currentSystem: number;

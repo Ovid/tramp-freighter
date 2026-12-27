@@ -60,6 +60,8 @@ export default {
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
+  // What a captain with no name is called
+  'common.captain': 'Captain',
   'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
   'nav.distanceLy': '{distance, number, ::.0}\u00a0LY',
   'nav.lightYears': 'light-years',
