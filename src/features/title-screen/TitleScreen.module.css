@@ -2,14 +2,13 @@
 
 .title-screen {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  /* Not 100vh: a phone browser's address bar covers part of that, and the end
+     of the menu would scroll under it */
+  inset: 0;
+  overflow-y: auto;
   background-color: rgba(0, 0, 0, 0.95);
   display: flex;
   justify-content: center;
-  align-items: center;
   z-index: var(--z-title-screen);
 }
 
@@ -21,13 +20,14 @@
 }
 
 .title-screen:has(> .title-screen-art) .menu-content {
+  margin-block: 0;
   padding-block: 20px;
 }
 
 /* The ship sits right of centre; on a narrow portrait screen a centred
    crop would cut it off */
 .title-screen-art {
-  position: absolute;
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -37,6 +37,9 @@
 
 .menu-content {
   position: relative;
+  /* Centres it only where it fits; align-items: center would put the top of a
+     taller one out of scroll reach */
+  margin-block: auto;
   text-align: center;
   padding: 40px;
   background-color: rgba(0, 0, 0, 0.75);
