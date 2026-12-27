@@ -1398,3 +1398,24 @@ Changed or merged:
 
 - **S2** merges Logic & Correctness A 1, Error Handling B 1, and Spec Compliance A 1. The verifier added the Chinese words for handing over goods, and let the pattern match with any space or none before the noun.
 - **S1, S2, and S6** were raised from medium to high confidence, because the verifier reproduced the first two and checked the third against the official rules.
+
+## ovid/german @ deded04d — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-12-59-23-deded04d.md`
+
+Rejected:
+
+- **Language (de) 2**, `src/i18n/locales/de/dialogue-station.js:120` (`dialogue.osman_luyten.market_unpredictable.diversify`). Claim: "Breit aufstellen, klingt vernünftig." has a wrong comma and lacks "sich". It is also correct as spoken German: the player echoes Zara's advice and comments on it, with "das" left out. The claim holds only if the infinitive is read as the subject. This was the closer call of the two.
+- **Language (de) 4**, `src/i18n/locales/de/dialogue-station.js:168` (`dialogue.osman_luyten.region_talk`). Claim: "Für Medikamente zahlen sie drauf" can mean that they lose money on medicine. Duden's first sense of "draufzahlen" is "drauflegen", the verb proposed instead, and making a loss goes with "bei", not "für".
+
+Rejected in part:
+
+- **Spec Compliance A 1**: a guide row saying that the test passes without the language. S9 makes the test fail instead.
+- **Spec Compliance B 1**: the claim that the typography test has no way to exempt a line. Its last test already filters by key.
+- **Error Handling A 1**: the right edge given for Portuguese (about 319px at 320px). The verifier measured 327px. Three redundant declarations were dropped from the fix.
+- **Contract & Integration B 1**: the wording "der Frachtraum hat sich ins All entleert". S1 uses the German reviewer's text, which is more natural and stays true when the hold is empty.
+
+Changed:
+
+- **S2** is on a line this branch didn't touch. The verifier moved it in scope because the branch changed the English and left the Chinese behind.
+- **S1, S2, S3, S4, S8, and S9** were raised from medium to high confidence, because the verifier traced, measured, or ran them.
