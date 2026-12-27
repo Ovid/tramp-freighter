@@ -9,7 +9,7 @@ const MAX = CAPTAIN_NAME.MAX_CHARACTERS;
 /** What each name comes to, with and without Intl.Segmenter */
 function onEveryBrowser(check) {
   check();
-  // Firefox 88 has no Intl.Segmenter
+  // Firefox 124 has no Intl.Segmenter
   vi.stubGlobal('Intl', { ...Intl, Segmenter: undefined });
   check();
 }

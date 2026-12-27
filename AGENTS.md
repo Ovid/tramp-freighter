@@ -143,10 +143,12 @@ Game rules live in `src/game/constants/<domain>.js` (`economy`, `ship`, `navigat
 ## Browser Compatibility
 
 Target modern browsers:
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
+- Chrome 98+
+- Firefox 94+
+- Safari 15.4+
+- Edge 98+
+
+These are the first versions with `structuredClone`, the newest API the game can't run without.
 
 ## Performance Targets
 

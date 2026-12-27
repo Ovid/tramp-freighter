@@ -55,7 +55,7 @@ Preserve English source keys, strict placeholder checks (with narrow exceptions 
 - **Emphasis.** `DialoguePanel.jsx` splits finished text on `*...*`, so an asterisk in a name would become markup.
 - **Element slots.** `with-elements.jsx` marks slots with a private-use character that a name must not imitate.
 - **Ship names.** `sanitizeShipName()` strips tags and truncates. Do not reuse it.
-- **Graphemes.** `Intl.Segmenter` is missing from some supported browsers, such as Firefox 88. Do not crash or split a grapheme there.
+- **Graphemes.** `Intl.Segmenter` is missing from some supported browsers, such as Firefox 124. Do not crash or split a grapheme there.
 - **Player-gender tests.** They read every select option. Keep the full guarantee on neutral text, check the other forms for wrong agreement, and add no broad exemptions.
 
 ## Dialogue and translation
@@ -102,7 +102,7 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 ### Storage
 
 - **Name:** `player.captainName` in the save, `''` when unset. The save format version stays 7.1.0: a new field needs only a default. An older save has none and gets `''`. A malformed name (not a string, too long, unsafe characters) becomes `''` instead of making the save unloadable: a name is worth less than a game.
-- **Form:** `trampFreighterAddressForms` in `localStorage`, a JSON object by locale, such as `{"es":"feminine"}`. Writing one locale rereads the stored object first and keeps the rest, including entries this version doesn't know. Neutral is stored by removing the locale's entry. If storage fails, the choice lasts until the page closes.
+- **Form:** `trampFreighterAddressForms` in `localStorage`, a JSON object by locale, such as `{"es":"feminine"}`. Writing one locale rereads the stored object first and keeps the rest, including entries this version doesn't know, unless an earlier write failed: then this page's choices are the newer ones. Neutral is stored by removing the locale's entry. If storage fails, the choice lasts until the page closes.
 
 ### Name rules (`src/game/utils/captain-name.js`)
 
@@ -111,6 +111,7 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 - **Refused:** control and format characters (including directional marks, overrides, and isolates), private-use characters, lone surrogates, line and paragraph separators, and a name with nothing visible in it. ZWJ and ZWNJ are allowed, since emoji, Persian, and Indic scripts need them. Refusing with an explanation was chosen over stripping, which would change the name without saying so.
 - **Everything else is literal**, `*`, `{`, `<`, and `'` included. ICU never parses a parameter's value and React escapes it.
 - **Asterisks** in a name get an invisible word joiner after them when formatted, and `withEmphasis()` ignores an asterisk followed by one. The saved name is untouched. The mark for element slots is a private-use character, which a name cannot hold.
+- **A name that ends in a full stop** ("Reyes Jr.") takes the place of the sentence's own, so there is one, not two.
 - **A right-to-left name is wrapped in directional isolates** when formatted, so it can't reorder the punctuation or numbers around it.
 - **No `maxLength` on the field:** it counts UTF-16 units and cuts silently. The field accepts anything and says what is wrong.
 
