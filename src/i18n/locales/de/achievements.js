@@ -31,7 +31,7 @@ const DE = {
   'achievements.stats.piratesFought': 'Piraten bekämpft',
   'achievements.stats.piratesNegotiated': 'Mit Piraten verhandelt',
   'achievements.stats.civiliansSaved': 'Zivilisten gerettet',
-  'achievements.stats.civiliansLooted': 'Zivilisten geplündert',
+  'achievements.stats.civiliansLooted': 'Zivilisten ausgeplündert',
   'achievements.stats.inspectionsPassed': 'Kontrollen bestanden',
   'achievements.stats.inspectionsBribed': 'Bei Kontrollen bestochen',
   'achievements.stats.inspectionsFled': 'Vor Kontrollen geflohen',

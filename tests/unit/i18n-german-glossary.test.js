@@ -47,6 +47,10 @@ const REJECTED = [
     /Fracht wurde ins All/iu,
     'Was im Frachtraum war: a hull breach spares the hidden compartment',
   ],
+  [
+    /Zivilisten geplündert/iu,
+    'ausgeplündert: plündern takes places, not people',
+  ],
 ];
 
 const NAMES =
