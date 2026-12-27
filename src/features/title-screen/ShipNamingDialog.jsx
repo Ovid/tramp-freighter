@@ -15,7 +15,7 @@ import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';
 
 import { CaptainNameField } from '@components/CaptainNameField.jsx';
-import { firstClickOnly } from '@components/first-click.js';
+import { isLaterClick } from '@components/first-click.js';
 import { isComposing } from '@components/ime.js';
 import modalStyles from '@components/styles/modal.module.css';
 import validationStyles from '@components/styles/validation.module.css';
@@ -171,7 +171,9 @@ export function ShipNamingDialog({ onSubmit }) {
           >
             <button
               className={modalStyles.modalConfirm}
-              onClick={firstClickOnly(handleSubmit)}
+              onClick={(e) => {
+                if (!isLaterClick(e)) handleSubmit();
+              }}
             >
               {t('title.shipNaming.confirm')}
             </button>
