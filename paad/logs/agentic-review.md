@@ -1622,3 +1622,24 @@ Rejected in part:
 Considered and not reported:
 
 - **Verifier**, src/i18n/locales/de/dialogue-cole.js:20 (`dialogue.cole_sol.greeting.heatLowWarm`): the forms say "mein zuverlässigster Kunde" and neutral "auf Sie ist wenigstens Verlass". Both praise reliability and differ only in degree.
+
+## ovid/normalize-languages @ 5cbe5f2e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-normalize-languages-2026-12-27-23-48-37-5cbe5f2e.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic-A 1**, tests/unit/i18n-captain-messages.test.js:264-277 (S1).
+   - Claim: the sibling tests in the file format each line with the register.
+   - Reason: only some do. The others read both wordings on purpose, because they look for a wrong word in any of them. The finding stands.
+2. **Spec-A 1**, same lines (S1).
+   - Claim: it deviates from the spec.
+   - Reason: every line in the game meets the spec, and only the test that guards it is weak. Merged under Logic.
+
+Considered and not reported:
+
+- **Verifier**, src/game/data/npc-data.js:348 (`formsOfAddress`), with Cole's warmer greetings and his favor offers.
+  - Claim: from reputation 90 he says *tu*, and most of those lines then ignore the form in de, es, and fr, even for a captain he has never met.
+  - Reason: he starts at -20, and getting to 90 without once talking to him isn't realistic. *Tu* leaves out the formal term on purpose.
