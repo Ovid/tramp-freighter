@@ -6,19 +6,19 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ZH_HANS = {
   'dialogue.cole_sol.greeting.debtCleared':
-    '{register, select, tu {你} other {您}}让我意外了。大多数人走不到这一步。{register, select, tu {你} other {您}}的账目，归零了。我本来没想到{register, select, tu {你} other {您}}有这个本事。',
+    '{register, select, tu {你} other {您}}让我意外了{captainForm, select, masculine {，先生} feminine {，女士} other {}}。大多数人走不到这一步。{register, select, tu {你} other {您}}的账目，归零了。我本来没想到{register, select, tu {你} other {您}}有这个本事。',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {你} other {您}}知道我为何而来。别再耍花样。别再找借口。{register, select, tu {你} other {您}}要照我说的做，一字不差。否则，我会用别的办法收回投资。坐下。',
+    '{register, select, tu {你} other {您}}知道我为何而来{captainForm, select, masculine {，先生} feminine {，女士} other {}}。别再耍花样。别再找借口。{register, select, tu {你} other {您}}要照我说的做，一字不差。否则，我会用别的办法收回投资。坐下。',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    '{register, select, tu {你} other {您}}的时间不多了。我一直很有耐心。非常有耐心。但耐心是有价的，{register, select, tu {你} other {您}}那份快到期了。我有件差事给{register, select, tu {你} other {您}}。',
+    '{register, select, tu {你} other {您}}的时间不多了{captainForm, select, masculine {，先生} feminine {，女士} other {}}。我一直很有耐心。非常有耐心。但耐心是有价的，{register, select, tu {你} other {您}}那份快到期了。我有件差事给{register, select, tu {你} other {您}}。',
   'dialogue.cole_sol.greeting.heatHigh':
-    '我警告过{register, select, tu {你} other {您}}。我警告过，{register, select, tu {你} other {您}}不听。现在，按我的规矩来。我有件差事给{register, select, tu {你} other {您}}。{register, select, tu {你} other {您}}会接的。',
+    '我警告过{register, select, tu {你} other {您}}。我警告过，{register, select, tu {你} other {您}}不听{captainForm, select, masculine {，先生} feminine {，女士} other {}}。现在，按我的规矩来。我有件差事给{register, select, tu {你} other {您}}。{register, select, tu {你} other {您}}会接的。',
   'dialogue.cole_sol.greeting.heatMediumWarm':
     '我一直在看{register, select, tu {你} other {您}}的数字。{register, select, tu {你} other {您}}有潜力，但债务的走向令我担忧。别逼我调整条款。',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    '{register, select, tu {你} other {您}}的账目，开始显出一种规律。我不喜欢的那种。我们得谈谈还款安排。',
+    '{register, select, tu {你} other {您}}的账目，开始显出一种规律。我不喜欢的那种{captainForm, select, masculine {，先生} feminine {，女士} other {}}。我们得谈谈还款安排。',
   'dialogue.cole_sol.greeting.heatMedium':
-    '{register, select, tu {你} other {您}}的账目，走势不对。这种事我会注意到。什么事我都会注意到。该谈谈{register, select, tu {你} other {您}}的义务了。',
+    '{register, select, tu {你} other {您}}的账目，走势不对。这种事我会注意到。什么事我都会注意到{captainForm, select, masculine {，先生} feminine {，女士} other {}}。该谈谈{register, select, tu {你} other {您}}的义务了。',
   'dialogue.cole_sol.greeting.heatLowWarm':
     '啊，{captainForm, select, masculine {先生，} feminine {女士，} other {}}我最可靠的客户。账目一切正常。今天有何贵干？',
   'dialogue.cole_sol.greeting.heatLowNeutral':

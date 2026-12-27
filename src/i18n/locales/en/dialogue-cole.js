@@ -6,19 +6,19 @@
 
 export default {
   'dialogue.cole_sol.greeting.debtCleared':
-    "You surprised me. Most don't make it this far. Your account reads zero. I wasn't sure you had it in you.",
+    "You surprised me{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Most don't make it this far. Your account reads zero. I wasn't sure you had it in you.",
   'dialogue.cole_sol.greeting.heatCritical':
-    'You know why I am here. No more games. No more excuses. You will do exactly as I say, or I will recoup my investment through other means. Sit down.',
+    'You know why I am here{captainForm, select, masculine {, sir} feminine {, madam} other {}}. No more games. No more excuses. You will do exactly as I say, or I will recoup my investment through other means. Sit down.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    "You're running out of time. I've been patient. More than patient. But patience has a price, and yours is coming due. I have a job for you.",
+    "You're running out of time{captainForm, select, masculine {, sir} feminine {, madam} other {}}. I've been patient. More than patient. But patience has a price, and yours is coming due. I have a job for you.",
   'dialogue.cole_sol.greeting.heatHigh':
-    'I warned you. I warned you and you did not listen. Now we do things my way. I have a job for you, and you will take it.',
+    'I warned you. I warned you and you did not listen{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Now we do things my way. I have a job for you, and you will take it.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
     "I've been watching your numbers. You show promise, but your debt trajectory concerns me. Don't make me adjust the terms.",
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    "I see a pattern forming in your account. It's not one I like. We need to discuss your repayment schedule.",
+    "I see a pattern forming in your account. It's not one I like{captainForm, select, masculine {, sir} feminine {, madam} other {}}. We need to discuss your repayment schedule.",
   'dialogue.cole_sol.greeting.heatMedium':
-    'Your account is trending in the wrong direction. I notice these things. I notice everything. We should talk about your obligations.',
+    'Your account is trending in the wrong direction. I notice these things. I notice everything{captainForm, select, masculine {, sir} feminine {, madam} other {}}. We should talk about your obligations.',
   'dialogue.cole_sol.greeting.heatLowWarm':
     'Ah, {captainForm, select, masculine {the gentleman who always pays} feminine {the lady who always pays} other {my most reliable client}}. Your account is in order. How may I assist you today?',
   'dialogue.cole_sol.greeting.heatLowNeutral':

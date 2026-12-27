@@ -3,19 +3,19 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const DE = {
   'dialogue.cole_sol.greeting.debtCleared':
-    '{register, select, tu {Du hast} other {Sie haben}} mich überrascht. Die meisten kommen nicht so weit. {register, select, tu {Dein} other {Ihr}} Konto steht auf null. Ich war nicht sicher, ob {register, select, tu {du} other {Sie}} das Zeug dazu {register, select, tu {hast} other {haben}}.',
+    '{register, select, tu {Du hast} other {Sie haben}} mich überrascht{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Die meisten kommen nicht so weit. {register, select, tu {Dein} other {Ihr}} Konto steht auf null. Ich war nicht sicher, ob {register, select, tu {du} other {Sie}} das Zeug dazu {register, select, tu {hast} other {haben}}.',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {Du weißt} other {Sie wissen}}, warum wir reden. Keine Spielchen mehr. Keine Ausreden. {register, select, tu {Du tust} other {Sie tun}} genau, was ich sage, oder ich hole mir mein Geld auf anderem Weg zurück. {register, select, tu {Setz dich} other {Setzen Sie sich}}.',
+    '{register, select, tu {Du weißt} other {Sie wissen}}, warum wir reden{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Keine Spielchen mehr. Keine Ausreden. {register, select, tu {Du tust} other {Sie tun}} genau, was ich sage, oder ich hole mir mein Geld auf anderem Weg zurück. {register, select, tu {Setz dich} other {Setzen Sie sich}}.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    '{register, select, tu {Dir} other {Ihnen}} läuft die Zeit davon. Ich war geduldig. Mehr als geduldig. Aber Geduld hat ihren Preis, und der wird jetzt fällig. Ich habe einen Auftrag für {register, select, tu {dich} other {Sie}}.',
+    '{register, select, tu {Dir} other {Ihnen}} läuft die Zeit davon{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Ich war geduldig. Mehr als geduldig. Aber Geduld hat ihren Preis, und der wird jetzt fällig. Ich habe einen Auftrag für {register, select, tu {dich} other {Sie}}.',
   'dialogue.cole_sol.greeting.heatHigh':
-    'Ich habe {register, select, tu {dich} other {Sie}} gewarnt. Ich habe gewarnt, und {register, select, tu {du hast} other {Sie haben}} nicht zugehört. Jetzt läuft es nach meinen Regeln. Ich habe einen Auftrag, und {register, select, tu {du nimmst} other {Sie nehmen}} ihn an.',
+    'Ich habe {register, select, tu {dich} other {Sie}} gewarnt. Ich habe gewarnt, und {register, select, tu {du hast} other {Sie haben}} nicht zugehört{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Jetzt läuft es nach meinen Regeln. Ich habe einen Auftrag, und {register, select, tu {du nimmst} other {Sie nehmen}} ihn an.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
     'Ich habe {register, select, tu {deine} other {Ihre}} Zahlen im Blick. {register, select, tu {Du hast} other {Sie haben}} Potenzial, aber die Entwicklung {register, select, tu {deiner} other {Ihrer}} Schulden macht mir Sorgen. {register, select, tu {Zwing} other {Zwingen Sie}} mich nicht, die Bedingungen anzupassen.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    'Ich erkenne auf {register, select, tu {deinem} other {Ihrem}} Konto ein Muster. Es gefällt mir nicht. Wir müssen über {register, select, tu {deine} other {Ihre}} Rückzahlungen sprechen.',
+    'Ich erkenne auf {register, select, tu {deinem} other {Ihrem}} Konto ein Muster. Es gefällt mir nicht{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir müssen über {register, select, tu {deine} other {Ihre}} Rückzahlungen sprechen.',
   'dialogue.cole_sol.greeting.heatMedium':
-    '{register, select, tu {Dein} other {Ihr}} Konto entwickelt sich in die falsche Richtung. So etwas fällt mir auf. Mir fällt alles auf. Wir sollten über {register, select, tu {deine} other {Ihre}} Verpflichtungen reden.',
+    '{register, select, tu {Dein} other {Ihr}} Konto entwickelt sich in die falsche Richtung. So etwas fällt mir auf. Mir fällt alles auf{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir sollten über {register, select, tu {deine} other {Ihre}} Verpflichtungen reden.',
   'dialogue.cole_sol.greeting.heatLowWarm':
     'Ah, {captainForm, select, masculine {mein zuverlässigster Kunde} feminine {meine zuverlässigste Kundin} other {auf {register, select, tu {dich} other {Sie}} ist wenigstens Verlass}}. {register, select, tu {Dein} other {Ihr}} Konto ist in Ordnung. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun?',
   'dialogue.cole_sol.greeting.heatLowNeutral':

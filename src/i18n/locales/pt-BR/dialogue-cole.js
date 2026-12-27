@@ -6,19 +6,19 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const PT_BR = {
   'dialogue.cole_sol.greeting.debtCleared':
-    'Você me surpreendeu. A maioria não chega até aqui. Sua conta está zerada. Eu não sabia se você seria capaz.',
+    'Você me surpreendeu{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. A maioria não chega até aqui. Sua conta está zerada. Eu não sabia se você seria capaz.',
   'dialogue.cole_sol.greeting.heatCritical':
-    'Você sabe por que estou aqui. Chega de joguinhos. Chega de desculpas. Você vai fazer exatamente o que eu disser, ou recupero meu investimento por outros meios. Sente-se.',
+    'Você sabe por que estou aqui{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Chega de joguinhos. Chega de desculpas. Você vai fazer exatamente o que eu disser, ou recupero meu investimento por outros meios. Sente-se.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    'Seu tempo está acabando. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o seu está para vencer. Tenho um trabalho para você.',
+    'Seu tempo está acabando{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o seu está para vencer. Tenho um trabalho para você.',
   'dialogue.cole_sol.greeting.heatHigh':
-    'Eu avisei. Avisei, e você não me deu ouvidos. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
+    'Eu avisei. Avisei, e você não me deu ouvidos{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
     'Tenho acompanhado seus números. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade. Precisamos discutir seu cronograma de pagamentos.',
+    'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Precisamos discutir seu cronograma de pagamentos.',
   'dialogue.cole_sol.greeting.heatMedium':
-    'Sua conta está indo na direção errada. Eu percebo essas coisas. Eu percebo tudo. Precisamos conversar sobre as suas obrigações.',
+    'Sua conta está indo na direção errada. Eu percebo essas coisas. Eu percebo tudo{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Precisamos conversar sobre as suas obrigações.',
   'dialogue.cole_sol.greeting.heatLowWarm':
     'Ah, {captainForm, select, masculine {meu cliente mais confiável. Sua conta está em ordem.} feminine {minha cliente mais confiável. Sua conta está em ordem.} other {a conta mais confiável da minha carteira. Tudo em ordem.}} Em que posso ajudar hoje?',
   'dialogue.cole_sol.greeting.heatLowNeutral':

@@ -65,23 +65,43 @@ const GENDERED = {
 };
 
 /**
- * What each NPC says when they first meet the captain. Tanaka says what the
- * captain still lacks for her first job, which for a new one is her trust.
+ * Everything an NPC may say first to a captain who hasn't talked to them. Cole
+ * has several: his greeting follows heat and debt, which change without him,
+ * and he may send a message before they meet.
  */
 const FIRST_LINES = {
-  chen_barnards: 'greeting.neutral',
-  cole_sol: 'greeting.heatLowCold',
-  okonkwo_ross154: 'greeting.neutral',
-  whisper_sirius: 'greeting.neutral',
-  vasquez_epsilon: 'greeting.firstMeeting',
-  kim_tau_ceti: 'greeting.neutral',
-  rodriguez_procyon: 'greeting.neutral',
-  osman_luyten: 'greeting.neutral',
-  kowalski_alpha_centauri: 'greeting.neutral',
-  liu_wolf359: 'greeting.neutral',
-  tanaka_barnards: 'hint.rep',
-  yumi_delta_pavonis: 'greeting.line.round0',
+  chen_barnards: ['dialogue.chen_barnards.greeting.neutral'],
+  cole_sol: [
+    'dialogue.cole_sol.greeting.heatLowCold',
+    'dialogue.cole_sol.greeting.heatMedium',
+    'dialogue.cole_sol.greeting.heatMediumNeutral',
+    'dialogue.cole_sol.greeting.heatHigh',
+    'dialogue.cole_sol.greeting.heatHighNeutral',
+    'dialogue.cole_sol.greeting.heatCritical',
+    'dialogue.cole_sol.greeting.debtCleared',
+    'narrative.time_debt_warning.1',
+    'narrative.cole_first_payment_hint.1',
+  ],
+  okonkwo_ross154: ['dialogue.okonkwo_ross154.greeting.neutral'],
+  whisper_sirius: ['dialogue.whisper_sirius.greeting.neutral'],
+  vasquez_epsilon: ['dialogue.vasquez_epsilon.greeting.firstMeeting'],
+  kim_tau_ceti: ['dialogue.kim_tau_ceti.greeting.neutral'],
+  rodriguez_procyon: ['dialogue.rodriguez_procyon.greeting.neutral'],
+  osman_luyten: ['dialogue.osman_luyten.greeting.neutral'],
+  kowalski_alpha_centauri: [
+    'dialogue.kowalski_alpha_centauri.greeting.neutral',
+  ],
+  liu_wolf359: ['dialogue.liu_wolf359.greeting.neutral'],
+  tanaka_barnards: [
+    'narrative.tanaka_intro.1',
+    'dialogue.tanaka_barnards.hint.rep',
+  ],
+  yumi_delta_pavonis: ['dialogue.yumi_delta_pavonis.greeting.line.round0'],
 };
+
+/** The bare words for a man and a woman, which say nothing of the rank */
+const MAN_OR_WOMAN =
+  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher)(?!\p{L})|男人|女人/iu;
 
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
@@ -196,10 +216,10 @@ describe('the captain in the catalogs', () => {
     });
 
     // The first thing each NPC says is where a new captain looks for the choice
-    it.each(Object.entries(FIRST_LINES))(
-      'has %s greet a stranger differently for each form, named or not',
-      (npc, line) => {
-        const message = catalog[`dialogue.${npc}.${line}`];
+    it.each(Object.values(FIRST_LINES).flat())(
+      'greets a stranger differently for each form in %s, named or not',
+      (key) => {
+        const message = catalog[key];
         for (const named of ['yes', 'no']) {
           const said = CAPTAIN_FORMS.map((form) =>
             messageFor(message, { form, named })
@@ -208,6 +228,23 @@ describe('the captain in the catalogs', () => {
         }
       }
     );
+
+    it('never makes a captain only a man or a woman', () => {
+      const title = new RegExp(TITLE[lang], 'iu');
+      const demoted = Object.entries(catalog).flatMap(([key, message]) =>
+        formChoices(message)
+          .filter(
+            ({ other, masculine, feminine }) =>
+              title.test(other) &&
+              [masculine, feminine].some(
+                (text) =>
+                  MAN_OR_WOMAN.test(text) && !/captained|船长/.test(text)
+              )
+          )
+          .map(() => key)
+      );
+      expect(demoted).toEqual([]);
+    });
 
     it('has a way to tell the forms apart in the test', () => {
       expect(lang in FEMININE !== lang in GENDERED).toBe(true);

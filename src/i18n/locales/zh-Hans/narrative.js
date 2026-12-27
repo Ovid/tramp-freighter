@@ -96,10 +96,10 @@ const ZH_HANS = {
   'narrative.jump_strange_signal.choice.log': '记下坐标，继续前进。',
   'narrative.jump_strange_signal.choice.ignore': '不去管它。不关你的事。',
   'narrative.time_debt_warning.1':
-    '“您还欠着我钱。利息每月都在涨。债没还清之前，您赚的每一笔都有我一份。”',
+    '“您还欠着我钱{captainForm, select, masculine {，先生} feminine {，女士} other {}}。利息每月都在涨。债没还清之前，您赚的每一笔都有我一份。”',
   'narrative.time_debt_warning.choice.delete': '删除消息。',
   'narrative.cole_first_payment_hint.1':
-    '“很好。您开窍了。”一阵停顿。“不过，还我钱只是第一步——真正脱离这种生活的船长？他们一路上都交对了朋友。”',
+    '“很好。您开窍了{captainForm, select, masculine {，先生} feminine {，女士} other {}}。”一阵停顿。“不过，还我钱只是第一步——真正脱离这种生活的船长？他们一路上都交对了朋友。”',
   'narrative.cole_first_payment_hint.choice.keepInMind': '“我会记住的。”',
   'narrative.cole_favor_offer.0': '马库斯·科尔的一条消息正等着你。',
   'narrative.cole_favor_offer.choice.take': '接下这活儿。',
@@ -150,7 +150,8 @@ const ZH_HANS = {
     '“明白。我先多跑些地方。”',
   'narrative.tanaka_intro.0':
     '一名身穿工程师工装的女子看着你的船停靠。你走出气闸时，她迎了上来。',
-  'narrative.tanaka_intro.1': '“田中驱动器。如果我没看错，是Ⅲ型。”',
+  'narrative.tanaka_intro.1':
+    '“田中驱动器。如果我没看错，是Ⅲ型{captainForm, select, masculine {，先生} feminine {，女士} other {}}。”',
   'narrative.tanaka_intro.2': '她绕着你的船走了一圈，手轻轻抚过船体。',
   'narrative.tanaka_intro.3':
     '“我是田中由纪。这台驱动器是我设计的。准确地说，是家父设计的。我做了改进。”',

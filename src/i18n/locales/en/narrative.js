@@ -132,11 +132,11 @@ export default {
   'narrative.jump_strange_signal.choice.ignore': 'Ignore it. Not your problem.',
 
   'narrative.time_debt_warning.1':
-    '"You still owe me. Interest builds every month, and I keep my share of what you earn until the debt is gone."',
+    '"You still owe me{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Interest builds every month, and I keep my share of what you earn until the debt is gone."',
   'narrative.time_debt_warning.choice.delete': 'Delete message.',
 
   'narrative.cole_first_payment_hint.1':
-    '"Good. You\'re learning." A pause. "But paying me back is just the first step — the captains who really get out of this life? They made the right friends along the way."',
+    '"Good. You\'re learning{captainForm, select, masculine {, sir} feminine {, madam} other {}}." A pause. "But paying me back is just the first step — the captains who really get out of this life? They made the right friends along the way."',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '"I\'ll keep that in mind."',
 
@@ -211,7 +211,8 @@ export default {
 
   'narrative.tanaka_intro.0':
     "A woman in engineer's coveralls watches your ship dock. She approaches as you exit the airlock.",
-  'narrative.tanaka_intro.1': '"Tanaka drive. Mark III, if I\'m not mistaken."',
+  'narrative.tanaka_intro.1':
+    '"Tanaka drive. Mark III, if I\'m not mistaken{captainForm, select, masculine {, sir} feminine {, madam} other {}}."',
   'narrative.tanaka_intro.2':
     'She circles your ship, running a hand along the hull.',
   'narrative.tanaka_intro.3':
