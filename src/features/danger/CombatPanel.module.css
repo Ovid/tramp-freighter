@@ -409,6 +409,18 @@
     max-width: none;
   }
 
+  .combat-threat {
+    flex-wrap: wrap;
+  }
+
+  /* Counted at its narrowest, so the badge drops below only when it can't fit
+     beside a label on two lines */
+  .threat-label {
+    width: min-content;
+    max-width: max-content;
+    flex-grow: 1;
+  }
+
   .probability-breakdown {
     font-size: var(--font-size-small);
   }

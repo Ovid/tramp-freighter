@@ -519,6 +519,12 @@
     max-width: none;
   }
 
+  .cost-label {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    hyphenate-limit-chars: 14;
+  }
+
   .reputation-grid {
     grid-template-columns: 1fr;
   }

@@ -329,6 +329,12 @@
     max-width: none;
   }
 
+  .panel h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    hyphenate-limit-chars: 14;
+  }
+
   .option-dialogue {
     font-size: var(--font-size-medium);
   }

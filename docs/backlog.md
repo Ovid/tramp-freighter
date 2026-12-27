@@ -905,17 +905,3 @@ The settings popover (`.mobile-toolbar-popover` in `src/features/navigation/Mobi
 Possible fix: place the popover against the screen, not the toolbar.
 
 Found during the review of `ovid/german` on 2026-12-27.
-
-## Encounter labels run past their boxes on a 320px phone
-
-At 320px wide, some labels in the encounter panels are wider than the box they sit in. The option cards are fine. The overflow is at most 36px, and the text can still be read, but it crosses the box's border:
-
-- **Threat level:** the badge in Combat sticks out in German, Spanish, and Portuguese ("MODERADA"), and by 4px in Pirate Encounter in Spanish. `.combat-threat` in `src/features/danger/CombatPanel.module.css` and `.threat-level` in `PirateEncounterPanel.module.css` are flex rows that don't wrap.
-- **Failure type:** "Triebwerksausfall" (`.failure-type` in `MechanicalFailurePanel.module.css`).
-- **Jump warning:** the heading "Risikoeinschätzung" and the risk cards under it (`.risk-grid` in `DangerWarningDialog.module.css`).
-- **Negotiation:** the heading "Gesprächsoptionen".
-- **Distress call:** the cost box, because of "Lebenserhaltung:".
-
-Possible fix: let the two threat rows wrap, and give the encounter panels one shared `hyphens: auto; overflow-wrap: anywhere;`. `break-word` isn't enough, because it doesn't let a flex or grid child shrink.
-
-Found during UAT of `ovid/personalization` on 2026-12-27.
