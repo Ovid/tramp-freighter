@@ -73,6 +73,7 @@ describe('a job due where a story scene is waiting', () => {
     game = createRealGame();
     render(<App />);
     fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Serendipity'));
     fireEvent.click(await screen.findByText('Confirm'));
     fireEvent.click(await screen.findByText('Skip tutorial'));
     game.state.player.currentSystem = BARNARDS_STAR;

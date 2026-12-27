@@ -282,6 +282,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
+      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
