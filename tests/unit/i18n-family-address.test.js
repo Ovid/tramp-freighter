@@ -42,6 +42,14 @@ const ADDRESS = {
     familiar:
       /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|pareces|inspiras|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
   },
+  id: {
+    quotes: ['“', '”'],
+    formal: /(?<!\p{L})Anda(?!\p{L})/u,
+    // -mu is "your" and "you" on the end of a word; the lookahead lists words
+    // that only happen to end in it
+    familiar:
+      /(?<!\p{L})(?:kamu|kau|(?!(?:ilmu|tamu|jamu|semu|(?:ber|ke)?temu)(?!\p{L}))\p{L}+mu)(?!\p{L})/iu,
+  },
   'zh-Hans': {
     quotes: ['“', '”'],
     formal: /您/u,

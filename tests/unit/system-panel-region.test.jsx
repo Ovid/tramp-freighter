@@ -74,6 +74,7 @@ describe('System panel region line', () => {
     de: 'Regionaler Rabatt: Getreide. Regionaler Aufschlag: Elektronik.',
     es: 'Descuento regional: Grano. Recargo regional: Electrónica.',
     fr: 'Remise régionale : Céréales. Majoration régionale : Électronique.',
+    id: 'Diskon wilayah: Gandum. Tambahan harga wilayah: Elektronik.',
     'pt-BR': 'Desconto regional: Grãos. Acréscimo regional: Eletrônicos.',
     'zh-Hans': '本地折价：谷物。本地溢价：电子产品。',
   };

@@ -1,0 +1,97 @@
+import { IntlMessageFormat } from 'intl-messageformat';
+import { describe, expect, it } from 'vitest';
+
+import ID from '@i18n/locales/id/index.js';
+
+import { CAPTAINS, catalogFor } from '../captain-forms.js';
+import { shownTexts } from '../message-texts.js';
+
+/**
+ * The player has no gender in the game, so by default no Indonesian line may
+ * give them one. Indonesian marks it only in nouns and terms of address
+ * (Pak, Bu, Mas, Mbak), and dia is anyone. Pak and Bu are also formal, so
+ * they never stand in a line that says kamu.
+ */
+
+const GENDERED =
+  /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu|Mas|Mbak|Bang|Kak|Tuan|Nyonya|Nona|pria|wanita|laki-laki|perempuan|putraku|putriku|saudaraku|saudariku|raja|ratu)(?!\p{L})/gu;
+
+// People other than the player, whose gender the game gives
+const OTHERS =
+  /(?:Pak|Tuan|Tn\.) (?:Cole|Lisle)|(?:Seorang|seorang) (?:perempuan|laki-laki)/gu;
+
+/** The words in one message that give someone a gender */
+export const genderProblems = (message) => [
+  ...new Set(
+    shownTexts(message, 'id').flatMap(
+      (text) => text.replace(OTHERS, '').match(GENDERED) ?? []
+    )
+  ),
+];
+
+// Lines that name a gender but not the player's, each with why
+/** @type {Map<string, string>} */
+const ALLOWED = new Map([
+  ['components.captainForm.masculine', 'names the form in the picker'],
+  ['components.captainForm.feminine', 'names the form in the picker'],
+]);
+
+const neutral = CAPTAINS.filter(({ form }) => form === 'neutral');
+
+const FORMAL_ADDRESS = /(?<!\p{L})(?:Pak|Bu)(?! (?:Bos|Cole))(?!\p{L})/u;
+const FAMILIAR =
+  /(?<!\p{L})(?:kamu|(?!(?:ilmu|tamu|(?:ber|ke)?temu)(?!\p{L}))\p{L}+mu)(?!\p{L})/iu;
+
+const format = (message, register) =>
+  String(
+    new IntlMessageFormat(message, 'id').format(
+      new Proxy(
+        { register, captainRegister: register },
+        { has: () => true, get: (given, name) => given[name] ?? 2 }
+      )
+    )
+  );
+
+describe('Indonesian never gives the player a gender', () => {
+  it('catches each shape, and lets other people have one', () => {
+    expect(genderProblems('Selamat datang, Pak.')).toEqual(['Pak']);
+    expect(genderProblems('{a, select, x {Halo, Mbak} other {Halo}}')).toEqual([
+      'Mbak',
+    ]);
+    expect(genderProblems('Pak Cole dan seorang perempuan.')).toEqual([]);
+    expect(genderProblems('Dia membawa masker, Kapten.')).toEqual([]);
+  });
+
+  it.each(neutral)('holds in every message (named: $named)', (captain) => {
+    expect(
+      Object.entries(catalogFor(ID, captain))
+        .filter(([key]) => !ALLOWED.has(key))
+        .flatMap(([key, message]) =>
+          genderProblems(message).map((word) => `${key}: ${word}`)
+        )
+    ).toEqual([]);
+  });
+
+  it('allows only lines that still need it', () => {
+    const catalog = catalogFor(ID, neutral[0]);
+    expect(
+      [...ALLOWED.keys()].filter((key) => !genderProblems(catalog[key]).length)
+    ).toEqual([]);
+  });
+});
+
+describe('Indonesian terms of address', () => {
+  it.each(CAPTAINS.filter(({ form }) => form !== 'neutral'))(
+    'never puts Pak or Bu in a line that says kamu ($form, named: $named)',
+    (captain) => {
+      const mixed = Object.entries(catalogFor(ID, captain)).flatMap(
+        ([key, message]) =>
+          ['tu', 'vous']
+            .map((register) => format(message, register))
+            .filter((text) => FORMAL_ADDRESS.test(text) && FAMILIAR.test(text))
+            .map((text) => `${key}: ${text}`)
+      );
+      expect(mixed).toEqual([]);
+    }
+  );
+});

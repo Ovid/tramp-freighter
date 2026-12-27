@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
+import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
+import { translatorFor } from '@i18n/index.js';
+import ID from '@i18n/locales/id/index.js';
+
+import { shownTexts } from '../message-texts.js';
+import { playerLineKeys } from '../player-lines.js';
+
+/**
+ * One game term, one word, so the player recognises in dialogue what the
+ * panels name. Each row is a rejected translation and the one the game uses.
+ */
+const REJECTED = [
+  [/(?<!\p{L})(?:hutang|piutang)/iu, 'utang (debt)'],
+  [/(?<!\p{L})badan kapal/iu, 'lambung (hull)'],
+  [/(?:pendukung|penyokong) (?:ke)?hidup/iu, 'penunjang kehidupan'],
+  [/lubang (?:ulat|hitam)/iu, 'lubang cacing (wormhole)'],
+  [/(?<!\p{L})(?:bajak|pembajak)/iu, 'perompak (pirates)'],
+  [/barang(?: yang)? terbatas/iu, 'barang yang dibatasi (restricted)'],
+  [/(?<!\p{L})(?:lintah darat|tengkulak)/iu, 'rentenir (loan shark)'],
+  [/(?<!\p{L})(?:broker|perantara) informasi/iu, 'makelar informasi'],
+  [/(?<!\p{L})(?:upgrade|di-?upgrade)/iu, 'peningkatan (upgrade)'],
+  [/(?<!\p{L})(?:cargo|wormhole|fuel)(?!\p{L})/iu, 'the Indonesian word'],
+  [/(?<!\p{L})(?:merapat|biaya dok)/iu, 'berlabuh, biaya labuh (docking)'],
+  // Malaysian Malay, and Malay senses of words Indonesian also has
+  [
+    /(?<!\p{L})(?:kerana|cuba|mencuba|beza|berbeza|wang|polis|bilik|kereta|syarikat|tarikh|tetapan|perisian|kakitangan|pejabat|cakap|bercakap|sahaja|awak (?:mahu|punya|boleh)|mahu|hendaklah|muat turun|laman web|tandas|percuma|senarai|pautan|semasa ini|manakala|bateri|enjin|ubat|hospital|doktor|nombor|kualiti|aktiviti|universiti)(?!\p{L})/iu,
+    'the Indonesian word, not the Malay',
+  ],
+  // Jakarta slang
+  [
+    /(?<!\p{L})(?:gue|gua|gw|lu|lo|elo|elu|bokap|nyokap|cuy|anjir)(?!\p{L})/iu,
+    'aku and kamu: nobody here is from Jakarta',
+  ],
+  // Common misspellings
+  [
+    /(?<!\p{L})(?:di (?:ambil|beli|jual|buat|kirim|pakai)|resiko|ijin|nasehat|praktek|sekedar|hembus|jaman|analisa|aktifitas|kwalitas|faham|antri|milyar)(?!\p{L})/iu,
+    'the standard spelling',
+  ],
+];
+
+/** Colloquial words that formal characters never say */
+const CASUAL =
+  /(?<!\p{L})(?:nggak|enggak|gak|ga|udah|aja|gimana|kayak|makasih|banget|bikin|nih|dong|deh|sih|tuh|aku)(?!\p{L})/iu;
+const FORMAL_IDS = ALL_NPCS.filter((npc) => npc.register === 'vous').map(
+  (npc) => npc.id
+);
+
+// What formal characters say outside a conversation
+const ALSO_SPOKEN = {
+  cole_sol: [
+    'game.mission.cole.',
+    'narrative.time_debt_warning.',
+    'narrative.cole_first_payment_hint.',
+  ],
+  okonkwo_ross154: ['game.config.okonkwo.'],
+  tanaka_barnards: [
+    'narrative.tanaka_intro.',
+    'endgame.pavonisRun.',
+    'epilogue.tanaka.',
+  ],
+};
+
+// The texts, not the message, whose placeholders have English names
+const keysMatching = (pattern, keys = Object.keys(ID)) =>
+  keys.filter((key) =>
+    shownTexts(ID[key], 'id').some((text) => pattern.test(text))
+  );
+
+describe('Indonesian wording', () => {
+  it.each(REJECTED)('never uses %s: the game says %s', (pattern) => {
+    expect(keysMatching(pattern)).toEqual([]);
+  });
+
+  it.each(FORMAL_IDS)('%s uses no casual words, and says saya', (id) => {
+    const playerLines = playerLineKeys(ID);
+    const prefixes = [
+      `dialogue.${id}.`,
+      `npc.${id}.tip.`,
+      ...(ALSO_SPOKEN[id] ?? []),
+    ];
+    const lines = prefixes.map((prefix) =>
+      Object.keys(ID).filter(
+        (key) => key.startsWith(prefix) && !playerLines.has(key)
+      )
+    );
+    // A prefix that matches nothing would quietly check nothing
+    expect(prefixes.filter((_, i) => lines[i]?.length === 0)).toEqual([]);
+    expect(keysMatching(CASUAL, lines.flat())).toEqual([]);
+  });
+
+  it('has the captain call Father Okonkwo Pastor, never Anda or kamu', () => {
+    const lines = [...playerLineKeys(ID)].filter((key) =>
+      key.startsWith(`dialogue.${FATHER_OKONKWO.id}.`)
+    );
+    expect(lines.length).toBeGreaterThan(0);
+    expect(
+      keysMatching(/(?<!\p{L})(?:Anda|kamu|Bapak)(?!\p{L})/iu, lines)
+    ).toEqual([]);
+  });
+
+  it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
+    'calls a %s passenger the same on the job board and in the manifest',
+    (type) => {
+      const t = translatorFor('id');
+      expect(t('cargo.manifest.passengerType', { type })).toBe(
+        t('jobs.board.passengerType', { type })
+      );
+    }
+  );
+});

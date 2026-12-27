@@ -56,6 +56,7 @@ describe('the captain in messages', () => {
     ['de', ['Captain', 'Captain', 'Captain']],
     ['es', ['Comandante', 'Capitán', 'Capitana']],
     ['fr', ['Capitaine', 'Capitaine', 'Capitaine']],
+    ['id', ['Kapten', 'Kapten', 'Kapten']],
     ['pt-BR', ['Comandante', 'Comandante', 'Comandante']],
     ['zh-Hans', ['船长', '船长', '船长']],
   ])('has a title in %s', (lang, expected) => {

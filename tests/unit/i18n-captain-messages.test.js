@@ -27,6 +27,7 @@ const TITLE = {
   de: 'captain',
   es: 'comandante|capitán|capitana',
   fr: 'capitaine',
+  id: 'kapten',
   'pt-BR': 'comandante|capitão|capitã',
   'zh-Hans': '船长',
 };
@@ -57,6 +58,12 @@ const GENDERED = {
       /(?<!\p{L})(?:Mann|Herr|Junge|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
     feminine:
       /(?<!\p{L})(?:Frau|Dame|Mädel|Schwester|Tochter|(?:König|Chef|Kolleg|Partner|Freund|Feind|Kund|Händler|Spieler)in)(?!\p{L})/u,
+  },
+  id: {
+    masculine:
+      /(?<!\p{L})(?:Pak|Bapak|Mas|pria|putraku|saudara(?:ku)?|raja)(?!\p{L})/iu,
+    feminine:
+      /(?<!\p{L})(?:Bu|Ibu|Mbak|wanita|putriku|saudari(?:ku)?|ratu)(?!\p{L})/iu,
   },
   'zh-Hans': {
     masculine: /先生|老弟|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
@@ -109,7 +116,7 @@ const FIRST_LINES = {
 
 /** The bare words for a man and a woman, which say nothing of the rank */
 const MAN_OR_WOMAN =
-  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher)(?!\p{L})|男人|女人/iu;
+  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher|pria|wanita)(?!\p{L})|男人|女人/iu;
 
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
@@ -290,7 +297,8 @@ describe('the captain in the catalogs', () => {
               title.test(other) &&
               [masculine, feminine].some(
                 (text) =>
-                  MAN_OR_WOMAN.test(text) && !/captained|船长/.test(text)
+                  MAN_OR_WOMAN.test(text) &&
+                  !/captained|menjadi kapten|船长/.test(text)
               )
           )
           .map(() => key)

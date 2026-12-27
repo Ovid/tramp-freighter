@@ -21,6 +21,7 @@ export const LOCALES = {
   de: 'Deutsch',
   es: 'Español',
   fr: 'Français',
+  id: 'Bahasa Indonesia',
   'pt-BR': 'Português (Brasil)',
   'zh-Hans': '简体中文',
 };

@@ -120,6 +120,18 @@ describe('t', () => {
     }
   );
 
+  it.each(['id', 'id-ID'])(
+    'starts in Indonesian for a browser in %s',
+    async (tag) => {
+      localStorage.removeItem('trampFreighterLocale');
+      const languages = vi
+        .spyOn(navigator, 'languages', 'get')
+        .mockReturnValue([tag, 'en']);
+      expect(await startingLocale()).toBe('id');
+      languages.mockRestore();
+    }
+  );
+
   // European readers get Brazilian until the game has both
   it.each(['pt', 'pt-BR', 'pt-PT'])(
     'starts in Brazilian Portuguese for a browser in %s',

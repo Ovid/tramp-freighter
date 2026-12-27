@@ -12,6 +12,7 @@ const WRONG = {
   en: { people: /1\s?passengers/, goods: /delivery/i },
   es: { people: /1\s?pasajeros/, goods: /entrega/i },
   fr: { people: /1\s?passagers/, goods: /livraison/i },
+  id: { people: /1\s?penumpang/, goods: /pengiriman|kiriman|diantar/i },
   'pt-BR': { people: /1\s?passageiros/, goods: /entrega/i },
   'zh-Hans': { people: /1\s?[名位个]?乘客/, goods: /交付|交货|送货/ },
 };

@@ -12,6 +12,7 @@ export const CATALOG_LOADERS = {
   de: () => import('./locales/de/index.js'),
   es: () => import('./locales/es/index.js'),
   fr: () => import('./locales/fr/index.js'),
+  id: () => import('./locales/id/index.js'),
   'pt-BR': () => import('./locales/pt-BR/index.js'),
   'zh-Hans': () => import('./locales/zh-Hans/index.js'),
 };
