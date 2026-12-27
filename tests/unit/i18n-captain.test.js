@@ -105,6 +105,40 @@ describe('the captain in messages', () => {
     );
   });
 
+  it('ends a sentence once after a name that ends in a full stop', () => {
+    const shown = (key) => t(key).replaceAll('\u2060', '');
+    setCaptainName('Reyes Jr.');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      'again, Reyes Jr. Your ship'
+    );
+    expect(shown('dialogue.chen_barnards.greeting.friendly')).toContain(
+      'Reyes Jr.!'
+    );
+    // An ellipsis is not the end of the sentence
+    expect(
+      shown('dialogue.tanaka_barnards.greeting.line.stage3Claimed')
+    ).toContain('Reyes Jr...."');
+    setCaptainName('د.');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      '\u2068د.\u2069 Your ship'
+    );
+  });
+
+  it('names the captain in English when a translation is missing', async () => {
+    const key = 'dialogue.rodriguez_procyon.greeting.trusted';
+    const i18n = await reload();
+    await i18n.setLocale('es');
+    const { default: ES } = await import('@i18n/locales/es/index.js');
+    delete ES[key];
+    for (const form of ['neutral', 'feminine']) {
+      i18n.setCaptainForm(form);
+      i18n.setCaptainName('');
+      expect(i18n.t(key)).toMatch(/^Good to see you again, captain\./);
+      i18n.setCaptainName('Reyes');
+      expect(i18n.t(key)).toMatch(/^Good to see you again, Reyes\./);
+    }
+  });
+
   it('still throws when a caller forgets a parameter', () => {
     setCaptainName('Reyes');
     expect(() => t('common.credits')).toThrow();

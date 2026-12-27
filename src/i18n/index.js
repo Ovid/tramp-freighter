@@ -305,11 +305,12 @@ const RIGHT_TO_LEFT =
 /**
  * The name as a message shows it. What is added is invisible: a word joiner
  * marks each asterisk as the player's own, as the dialogue panel reads a pair
- * of them as emphasis, and isolates keep a right-to-left name from reordering
- * the text around it.
+ * of them as emphasis; one after a final full stop lets formatWith() tell it
+ * from the sentence's own; and isolates keep a right-to-left name from
+ * reordering the text around it.
  */
 function shownCaptainName() {
-  const name = captainName.replaceAll('*', '*\u2060');
+  const name = captainName.replaceAll('*', '*\u2060').replace(/\.$/, '.\u2060');
   return RIGHT_TO_LEFT.test(name) ? `\u2068${name}\u2069` : name;
 }
 
@@ -373,9 +374,14 @@ function formatWith(lang, key, values) {
     formatter = new IntlMessageFormat(message, lang);
     formatters.set(cacheKey, formatter);
   }
-  // A word joiner, invisible: without it a browser may leave the sign at the
-  // end of a line, and a loss then reads as a plain amount
-  return String(formatter.format(values)).replace(/([-−+])₡/g, '$1\u2060₡');
+  return (
+    String(formatter.format(values))
+      // A word joiner, invisible: without it a browser may leave the sign at
+      // the end of a line, and a loss then reads as a plain amount
+      .replace(/([-−+])₡/g, '$1\u2060₡')
+      // "Reyes Jr." ends the sentence too, but not one that trails off in "..."
+      .replace(/\.\u2060(\u2069?)\.(?!\.)/g, '.$1')
+  );
 }
 
 /**
