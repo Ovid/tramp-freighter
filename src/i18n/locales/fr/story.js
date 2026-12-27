@@ -84,7 +84,7 @@ const FR = {
   'epilogue.tanaka.trusted':
     '« Saut réussi, confirmé », annonce Tanaka depuis la salle des machines. Professionnelle, comme toujours. Mais quand vous vous retournez, elle fixe le hublot, les larmes aux yeux. « Ma sœur est là, en bas. Quelque part. »',
   'epilogue.reputation.remembered':
-    'Les nouvelles vont vite, même à 20 années-lumière de Sol. Dans le réseau, {captainNamed, select, yes {le nom {captainName} reste dans les mémoires} other {on se souvient de vous}} — {captainForm, select, masculine {le capitaine} feminine {la capitaine} other {l’équipage}} qui tenait parole, qui aidait quand ça comptait. On ne vous oubliera pas.',
+    'Les nouvelles vont vite, même à 20 années-lumière de Sol. Dans le réseau, {captainNamed, select, yes {le nom {captainName} reste dans les mémoires} other {on se souvient de vous}} — {captainForm, select, masculine {le capitaine} feminine {la capitaine} other {quelqu’un du métier}} qui tenait parole, qui aidait quand ça comptait. On ne vous oubliera pas.',
   'epilogue.reputation.free':
     'Vous avez réussi. C’est tout ce qui compte. Le réseau continue sans vous. Les vaisseaux accostent et repartent. Les marchands vont et viennent. Votre nom s’efface. Mais vous êtes là. Libre. Ça suffit.',
   'epilogue.reputation.default':
