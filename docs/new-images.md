@@ -580,10 +580,11 @@ Use the scene base prompt with the tint from the table.
 
 ## Tier 4: the station
 
-**Status: done.** All 11 images ship and are wired in. The station and
-service scenes show as a 3:1 banner (`.scene-banner`) under the panel
-heading, so the build script makes them 768 px rather than 384 px to keep
-the crop sharp. The rumour and job-failed icons show as 48 px thumbnails.
+**Status: done.** All the images ship and are wired in. The service scenes
+show as a 3:1 banner (`.scene-banner`) under the panel heading, and the
+docked screen shows the station whole and large (`.station-art`), so the
+build script makes both 768 px rather than 384 px to keep them sharp. The
+rumour and job-failed icons show as 48 px thumbnails.
 
 ### Station exteriors
 

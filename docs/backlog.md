@@ -877,7 +877,3 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 ## `app.devAdminLabel` ships in the production locale chunk
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
-
-## `docs/new-images.md` calls the station image a banner
-
-Found by the agentic review of `ovid/station-images` on 2026-12-27 (out of scope, `7f84d37e` in `paad/code-reviews/backlog.md`). The Tier 4 status says the station and service scenes show as a 3:1 banner. The docked screen has shown the station whole since `105f7287`; only the service scenes are banners.
