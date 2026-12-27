@@ -89,6 +89,13 @@ describe('German wording', () => {
     expect(keysMatching(ARTICLE_GOOD)).toEqual([]);
   });
 
+  // Medikamente and Ersatzteile are plural
+  it('gives an inserted good no singular verb', () => {
+    expect(
+      keysMatching(/\{good\}:? (?:kann|wird|ist|hat|war)(?!\p{L})/u)
+    ).toEqual([]);
+  });
+
   it('never puts anyone on or in a star', () => {
     expect(ON_OR_IN_STAR.test('auf Delta Pavonis')).toBe(true);
     expect(ON_OR_IN_STAR.test('in {system}')).toBe(true);

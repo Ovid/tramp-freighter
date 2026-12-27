@@ -105,7 +105,7 @@ const DE = {
     'Dein schlechter Ruf bei den Gesetzlosen macht Piraten aggressiver',
   'danger.warning.restrictedHeading': 'Am Ziel reguliert',
   'danger.warning.restrictedGood':
-    '{good}: kann bei einer Zollkontrolle beschlagnahmt werden',
+    '{good}: Der Zoll kann diese Ware bei einer Kontrolle beschlagnahmen',
   'danger.warning.recommendationsHeading': 'Empfehlungen',
   'danger.warning.dangerousRec':
     'Gefährliche Zone – mit vielen Piraten ist zu rechnen',
