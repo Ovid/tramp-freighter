@@ -481,7 +481,7 @@ describe('CargoManifestPanel', () => {
 
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    expect(screen.getByText(/10 cargo \+ 1 passengers/)).toBeTruthy();
+    expect(screen.getByText(/cargo: 10 \+ passengers: 1/)).toBeTruthy();
   });
 
   it('renders multiple cargo items correctly', () => {
