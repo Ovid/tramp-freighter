@@ -64,20 +64,23 @@ const GENDERED = {
   },
 };
 
-/** What each NPC says when they first meet the captain */
+/**
+ * What each NPC says when they first meet the captain. Tanaka says what the
+ * captain still lacks for her first job, which for a new one is her trust.
+ */
 const FIRST_LINES = {
-  chen_barnards: 'neutral',
-  cole_sol: 'heatLowCold',
-  okonkwo_ross154: 'neutral',
-  whisper_sirius: 'neutral',
-  vasquez_epsilon: 'firstMeeting',
-  kim_tau_ceti: 'neutral',
-  rodriguez_procyon: 'neutral',
-  osman_luyten: 'neutral',
-  kowalski_alpha_centauri: 'neutral',
-  liu_wolf359: 'neutral',
-  tanaka_barnards: 'line.stranger',
-  yumi_delta_pavonis: 'line.round0',
+  chen_barnards: 'greeting.neutral',
+  cole_sol: 'greeting.heatLowCold',
+  okonkwo_ross154: 'greeting.neutral',
+  whisper_sirius: 'greeting.neutral',
+  vasquez_epsilon: 'greeting.firstMeeting',
+  kim_tau_ceti: 'greeting.neutral',
+  rodriguez_procyon: 'greeting.neutral',
+  osman_luyten: 'greeting.neutral',
+  kowalski_alpha_centauri: 'greeting.neutral',
+  liu_wolf359: 'greeting.neutral',
+  tanaka_barnards: 'hint.rep',
+  yumi_delta_pavonis: 'greeting.line.round0',
 };
 
 /** The words of a message, with an article apart from its preposition */
@@ -196,7 +199,7 @@ describe('the captain in the catalogs', () => {
     it.each(Object.entries(FIRST_LINES))(
       'has %s greet a stranger differently for each form, named or not',
       (npc, line) => {
-        const message = catalog[`dialogue.${npc}.greeting.${line}`];
+        const message = catalog[`dialogue.${npc}.${line}`];
         for (const named of ['yes', 'no']) {
           const said = CAPTAIN_FORMS.map((form) =>
             messageFor(message, { form, named })

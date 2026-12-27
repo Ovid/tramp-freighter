@@ -188,7 +188,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.hint.credits':
     '“我的计划并不便宜。至少要有{credits, number}信用点，我们才能继续。”她瞥了一眼你的船。“继续做贸易吧。”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“我欣赏{register, select, tu {你} other {您}}，船长。但对接下来的事而言，我对{register, select, tu {你} other {您}}还不够了解。”她转回去继续工作。“常来。会有那一天的。”她瞥了一眼日渐空荡的货架。“电子产品消耗得比我申领的还快。药品也是。随便哪种，{quantity, number}单位只够我用{days, number}天。”',
+    '“我欣赏{register, select, tu {你} other {您}}，船长。但对接下来的事而言，我对{register, select, tu {你} other {您}}还不够了解。”她转回去继续工作。“常来{captainForm, select, masculine {，先生} feminine {，女士} other {}}。会有那一天的。”她瞥了一眼日渐空荡的货架。“电子产品消耗得比我申领的还快。药品也是。随便哪种，{quantity, number}单位只够我用{days, number}天。”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“每次送来物资，都让我离目标更近一步。我不会忘记的。”',
   'dialogue.tanaka_barnards.research_supply.line.high2':
