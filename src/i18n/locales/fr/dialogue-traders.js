@@ -29,7 +29,7 @@ const FR = {
   'dialogue.rodriguez_procyon.greeting.warm':
     'Encore toi, hein ? Ton vaisseau a l’air correct. Mieux que certains tas de rouille qui arrivent ici en boitant. Il te faut quoi ?',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    'Encore un vaisseau, encore un équipage. Laisse-moi deviner : un truc est cassé et il te le faut réparé pour hier. C’est quoi, le problème ?',
+    'Encore un vaisseau, {captainForm, select, masculine {encore un marchand} feminine {encore une marchande} other {encore un équipage}}. Laisse-moi deviner : un truc est cassé et il te le faut réparé pour hier. C’est quoi, le problème ?',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*À propos de ce prêt, capitaine… {amount, number} crédits, à rembourser aujourd’hui. Ta belle a besoin que tu sois fiable.*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -231,7 +231,7 @@ const FR = {
   'dialogue.whisper_sirius.greeting.warm':
     '{register, select, tu {Ah, un visage familier. Tu cherches des renseignements ?} other {Ah, un visage familier. Vous cherchez des renseignements ?}}',
   'dialogue.whisper_sirius.greeting.neutral':
-    '{register, select, tu {Bienvenue. Je fais commerce d’informations. Que te faut-il ?} other {Bienvenue. Je fais commerce d’informations. Que vous faut-il ?}}',
+    '{register, select, tu {Bienvenue. Je fais commerce d’informations. Que te faut-il ?} other {Bienvenue{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Je fais commerce d’informations. Que vous faut-il ?}}',
   'dialogue.whisper_sirius.greeting.cold': 'L’information se paie en crédits.',
   'dialogue.whisper_sirius.greeting.wanted':
     '{register, select, tu {On me dit que les autorités s’intéressent à toi.} other {On me dit que les autorités s’intéressent à vous.}}',

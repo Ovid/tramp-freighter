@@ -24,7 +24,7 @@ export default {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     "{captainForm, select, masculine {A punctual man.} feminine {A punctual woman.} other {You're punctual.}} I appreciate that in a debtor. What brings you to my office?",
   'dialogue.cole_sol.greeting.heatLowCold':
-    'Your debt remains outstanding. I trust you have good news for me.',
+    'Your debt remains outstanding. I trust you have good news for me{captainForm, select, masculine {, sir} feminine {, madam} other {}}.',
   'dialogue.cole_sol.greeting.heatLow':
     'You have considerable nerve{captainForm, select, masculine {, sir,} feminine {, madam,} other {}} showing your face here. This had better be about payment.',
   'dialogue.cole_sol.greeting.askOpportunity':
@@ -131,7 +131,7 @@ export default {
   'dialogue.okonkwo_ross154.greeting.warm':
     "Welcome back, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here.",
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'Peace be with you, traveler. You look weary from your journey. Please, rest a moment. How can I help you?',
+    'Peace be with you, {captainForm, select, masculine {my son} feminine {my daughter} other {traveler}}. You look weary from your journey. Please, rest a moment. How can I help you?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Even the lost are welcome in this place. Whatever burdens you carry, there is always hope for redemption.',
   'dialogue.okonkwo_ross154.greeting.hostile':
@@ -182,7 +182,7 @@ export default {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Welcome back, {captainNamed, select, yes {{captainName}} other {captain}}. What can I do for you?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    "Welcome, captain. I'm Vasquez - used to run freight through these systems myself. What can I do for you?",
+    "Welcome, captain. I'm Vasquez - used to run freight through these systems myself. What can I do for you{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}?",
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     "I can see you're {captainForm, select, masculine {a good man} feminine {a good woman} other {one of the good ones}} - the sector needs more traders like you.",
   'dialogue.vasquez_epsilon.greeting.badKarma':

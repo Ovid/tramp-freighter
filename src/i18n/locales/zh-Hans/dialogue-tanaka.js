@@ -178,7 +178,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '“又是{register, select, tu {你} other {您}}。”她没有抬头，但也没有转过身去。“{register, select, tu {你} other {您}}送来的东西……还算合用。”',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '“田中。工程师。”她伸出手，又收了回去。“我还有工作要做。除非{register, select, tu {你} other {您}}有正事？”',
+    '“田中。工程师。”她伸出手，又收了回去。“我还有工作要做。除非{register, select, tu {你} other {您}}有正事{captainForm, select, masculine {，先生} feminine {，女士} other {}}？”',
   'dialogue.tanaka_barnards.hint.engine':
     '“{register, select, tu {你} other {您}}的驱动器运转不稳。引擎是这种状况，我不放心装上我的固件。”她瞥了一眼你的船。“调校好了，我们再谈。”',
   'dialogue.tanaka_barnards.hint.hull':

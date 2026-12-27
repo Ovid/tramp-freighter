@@ -64,6 +64,22 @@ const GENDERED = {
   },
 };
 
+/** What each NPC says when they first meet the captain */
+const FIRST_LINES = {
+  chen_barnards: 'neutral',
+  cole_sol: 'heatLowCold',
+  okonkwo_ross154: 'neutral',
+  whisper_sirius: 'neutral',
+  vasquez_epsilon: 'firstMeeting',
+  kim_tau_ceti: 'neutral',
+  rodriguez_procyon: 'neutral',
+  osman_luyten: 'neutral',
+  kowalski_alpha_centauri: 'neutral',
+  liu_wolf359: 'neutral',
+  tanaka_barnards: 'line.stranger',
+  yumi_delta_pavonis: 'line.round0',
+};
+
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
   message
@@ -126,6 +142,12 @@ describe('the captain in the catalogs', () => {
     expect(Object.keys(TITLE).sort()).toEqual(Object.keys(LOCALES).sort());
   });
 
+  it('has a first line in the test for every NPC', () => {
+    expect(Object.keys(FIRST_LINES).sort()).toEqual(
+      ALL_NPCS.map(({ id }) => id).sort()
+    );
+  });
+
   it('is never named in a reply, whose English is a rep-gain claim', () => {
     const replies = playerLineKeys(EN);
     expect(
@@ -170,24 +192,16 @@ describe('the captain in the catalogs', () => {
       }
     });
 
-    // A choice that changed nothing here would be no choice at all
-    it.each(ALL_NPCS.map(({ id }) => id))(
-      'has %s speak differently for each form, named or not',
-      (npc) => {
-        const replies = playerLineKeys(EN);
-        const lines = Object.keys(catalog).filter(
-          (key) => key.startsWith(`dialogue.${npc}.`) && !replies.has(key)
-        );
+    // The first thing each NPC says is where a new captain looks for the choice
+    it.each(Object.entries(FIRST_LINES))(
+      'has %s greet a stranger differently for each form, named or not',
+      (npc, line) => {
+        const message = catalog[`dialogue.${npc}.greeting.${line}`];
         for (const named of ['yes', 'no']) {
-          const differs = lines.filter(
-            (key) =>
-              new Set(
-                CAPTAIN_FORMS.map((form) =>
-                  messageFor(catalog[key], { form, named })
-                )
-              ).size === CAPTAIN_FORMS.length
+          const said = CAPTAIN_FORMS.map((form) =>
+            messageFor(message, { form, named })
           );
-          expect(differs, `named: ${named}`).not.toEqual([]);
+          expect(new Set(said).size, message).toBe(CAPTAIN_FORMS.length);
         }
       }
     );

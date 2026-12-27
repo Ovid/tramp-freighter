@@ -24,7 +24,7 @@ const ES = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {Cumples con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué te trae a mi oficina?} other {Cumple con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae a mi oficina?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente. Confío en que me traiga buenas noticias.}}',
+    '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Confío en que me traiga buenas noticias.}}',
   'dialogue.cole_sol.greeting.heatLow':
     '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí. Más le vale que se trate de un pago.}}',
   'dialogue.cole_sol.greeting.askOpportunity':

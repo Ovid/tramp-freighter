@@ -318,7 +318,7 @@ export default {
   'dialogue.liu_wolf359.greeting.warm':
     'Back for more action, eh? I like that in a trader. Fortune favors the bold, as they say. What can Lucky do for you?',
   'dialogue.liu_wolf359.greeting.neutral':
-    "Another player at the table. Question is - you here to play, or just watch from the sidelines? What's your game, captain?",
+    "Another {captainForm, select, masculine {gentleman} feminine {lady} other {player}} at the table. Question is - you here to play, or just watch from the sidelines? What's your game, captain?",
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*About that stake I fronted you - {amount, number} credits, due today, and the house always collects. Time to settle up, sport.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':

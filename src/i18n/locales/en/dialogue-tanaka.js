@@ -187,7 +187,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '"You again." She doesn\'t look up, but she doesn\'t turn away either. "Your deliveries have been... adequate."',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '"Tanaka. Engineer." She extends a hand, then withdraws it. "I have work to do. Unless you have business?"',
+    '"Tanaka. Engineer." She extends a hand, then withdraws it. "I have work to do. Unless you have business{captainForm, select, masculine {, sir} feminine {, madam} other {}}?"',
   'dialogue.tanaka_barnards.hint.engine':
     '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."',
   'dialogue.tanaka_barnards.hint.hull':

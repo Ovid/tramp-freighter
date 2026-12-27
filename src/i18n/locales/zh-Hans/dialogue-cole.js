@@ -24,7 +24,7 @@ const ZH_HANS = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {你} other {您}}很准时{captainForm, select, masculine {，先生} feminine {，女士} other {}}。欠债的人能这样，我欣赏。来我办公室，有什么事？',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '债务仍未还清。想必{register, select, tu {你} other {您}}带来了好消息。',
+    '债务仍未还清{captainForm, select, masculine {，先生} feminine {，女士} other {}}。想必{register, select, tu {你} other {您}}带来了好消息。',
   'dialogue.cole_sol.greeting.heatLow':
     '{register, select, tu {你} other {您}}还敢在这儿露面，胆子不小{captainForm, select, masculine {，先生} feminine {，女士} other {}}。最好是来还钱的。',
   'dialogue.cole_sol.greeting.askOpportunity':
@@ -129,7 +129,7 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.greeting.warm':
     '欢迎回来，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    '愿平安与{register, select, tu {你} other {您}}同在，远行的人。看{register, select, tu {你} other {您}}一路风尘，想必累了。请歇一歇吧。我能帮{register, select, tu {你} other {您}}什么？',
+    '愿平安与{register, select, tu {你} other {您}}同在，{captainForm, select, masculine {远行的弟兄} feminine {远行的姊妹} other {远行的人}}。看{register, select, tu {你} other {您}}一路风尘，想必累了。请歇一歇吧。我能帮{register, select, tu {你} other {您}}什么？',
   'dialogue.okonkwo_ross154.greeting.cold':
     '在这里，迷途的人也受欢迎。无论{register, select, tu {你} other {您}}背负着什么重担，救赎的希望总是在的。',
   'dialogue.okonkwo_ross154.greeting.hostile':
@@ -182,7 +182,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     '欢迎回来，{captainNamed, select, yes {{captainName}} other {船长}}。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    '欢迎，船长。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
+    '欢迎，{captainForm, select, masculine {老弟} feminine {妹子} other {船长}}。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     '看得出来，{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}你是个好人——这片星区需要更多你这样的商人。',
   'dialogue.vasquez_epsilon.greeting.badKarma':

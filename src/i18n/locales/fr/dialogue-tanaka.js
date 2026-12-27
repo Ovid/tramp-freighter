@@ -196,7 +196,7 @@ const FR = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '{register, select, tu {« Encore toi. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Tes livraisons ont été… satisfaisantes. »} other {« Encore vous. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Vos livraisons ont été… satisfaisantes. »}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '{register, select, tu {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que tu ne viennes pour affaires ? »} other {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires ? »}}',
+    '{register, select, tu {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que tu ne viennes pour affaires ? »} other {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires{captainForm, select, masculine {, monsieur} feminine {, madame} other {}} ? »}}',
   'dialogue.tanaka_barnards.hint.engine':
     '{register, select, tu {« Ton propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Fais-le régler, et nous en reparlerons. »} other {« Votre propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Faites-le régler, et nous en reparlerons. »}}',
   'dialogue.tanaka_barnards.hint.hull':

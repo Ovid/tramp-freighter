@@ -26,7 +26,7 @@ const FR = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {Tu es à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui t’amène à mon bureau ?} other {Vous êtes à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui vous amène à mon bureau ?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Ta dette reste impayée. J’ose espérer que tu m’apportes de bonnes nouvelles.} other {Votre dette reste impayée. J’ose espérer que vous m’apportez de bonnes nouvelles.}}',
+    '{register, select, tu {Ta dette reste impayée. J’ose espérer que tu m’apportes de bonnes nouvelles.} other {Votre dette reste impayée{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. J’ose espérer que vous m’apportez de bonnes nouvelles.}}',
   'dialogue.cole_sol.greeting.heatLow':
     '{register, select, tu {Tu ne manques pas d’aplomb pour te montrer ici. J’espère pour toi qu’il s’agit d’un paiement.} other {Vous ne manquez pas d’aplomb pour vous montrer ici. J’espère pour vous qu’il s’agit d’un paiement.}}',
   'dialogue.cole_sol.greeting.askOpportunity':
@@ -197,7 +197,7 @@ const FR = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Bienvenue, capitaine. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
+    'Bienvenue, {captainForm, select, masculine {mon cher capitaine} feminine {ma chère capitaine} other {capitaine}}. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Je vois bien que tu fais partie des gens bien — le secteur a besoin de plus de marchands de ta trempe.',
   'dialogue.vasquez_epsilon.greeting.badKarma':

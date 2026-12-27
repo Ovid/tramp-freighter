@@ -190,7 +190,7 @@ const DE = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '„Schon wieder {register, select, tu {du} other {Sie, Captain}}.“ Sie blickt nicht auf, wendet sich aber auch nicht ab. „{register, select, tu {Deine} other {Ihre}} Lieferungen waren\u00a0… angemessen.“',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '„Tanaka. Ingenieurin.“ Sie streckt die Hand aus und zieht sie wieder zurück. „Ich habe zu tun. Oder gibt es etwas Geschäftliches?“',
+    '„Tanaka. Ingenieurin.“ Sie streckt die Hand aus und zieht sie wieder zurück. „Ich habe zu tun. Oder gibt es etwas Geschäftliches{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}?“',
   'dialogue.tanaka_barnards.hint.engine':
     '„{register, select, tu {Dein} other {Ihr}} Triebwerk läuft unrund. In dem Zustand würde ich ihm meine Firmware nicht anvertrauen.“ Sie blickt zu deinem Schiff. „{register, select, tu {Lass} other {Lassen Sie}} es überholen, dann reden wir.“',
   'dialogue.tanaka_barnards.hint.hull':

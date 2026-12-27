@@ -21,7 +21,7 @@ const DE = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{captainForm, select, masculine {Ein pünktlicher Mann.} feminine {Eine pünktliche Frau.} other {Pünktlich.}} Das schätze ich bei Leuten, die mir Geld schulden. Was führt {register, select, tu {dich} other {Sie}} in mein Büro?',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten.',
+    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.',
   'dialogue.cole_sol.greeting.heatLow':
     '{register, select, tu {Du hast Nerven, dich} other {Sie haben Nerven, sich}} hier blicken zu lassen. Ich hoffe, es geht um eine Zahlung{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.',
   'dialogue.cole_sol.greeting.askOpportunity':
@@ -136,7 +136,7 @@ const DE = {
   'dialogue.okonkwo_ross154.greeting.warm':
     'Willkommen zurück{register, select, tu {{captainForm, select, masculine {, mein Sohn} feminine {, meine Tochter} other {, mein Kind}}} other {{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}}}. Es tut meinem Herzen gut, {register, select, tu {dich} other {Sie}} wohlauf zu sehen. Zwischen den Sternen kann es einsam sein. Hier {register, select, tu {bist du} other {sind Sie}} immer willkommen.',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'Friede sei mit {register, select, tu {dir} other {Ihnen}}. {register, select, tu {Du siehst} other {Sie sehen}} müde aus von der Reise. {register, select, tu {Ruh dich} other {Ruhen Sie sich}} einen Moment aus. Wie kann ich helfen?',
+    'Friede sei mit {register, select, tu {dir} other {Ihnen}}{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. {register, select, tu {Du siehst} other {Sie sehen}} müde aus von der Reise. {register, select, tu {Ruh dich} other {Ruhen Sie sich}} einen Moment aus. Wie kann ich helfen?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Auch die Verlorenen sind an diesem Ort willkommen. Welche Last {register, select, tu {du} other {Sie}} auch {register, select, tu {trägst} other {tragen}}, es gibt immer Hoffnung auf Erlösung.',
   'dialogue.okonkwo_ross154.greeting.hostile':
@@ -191,7 +191,7 @@ const DE = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Willkommen zurück, {captainNamed, select, yes {{captainName}} other {Captain}}. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
+    'Willkommen, {captainForm, select, masculine {Kollege} feminine {Kollegin} other {Captain}}. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Ich sehe, {captainForm, select, masculine {du bist ein guter Mann} feminine {du bist eine gute Frau} other {du gehörst zu den Guten}}. Der Sektor braucht mehr Leute wie dich.',
   'dialogue.vasquez_epsilon.greeting.badKarma':

@@ -187,7 +187,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '“Você de novo.” Ela não ergue os olhos, mas também não vira as costas. “Suas entregas têm sido… adequadas.”',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '“Tanaka. Engenheira.” Ela estende a mão, depois a recolhe. “Tenho trabalho a fazer. A menos que você tenha algum assunto a tratar?”',
+    '“Tanaka. Engenheira.” Ela estende a mão, depois a recolhe. “Tenho trabalho a fazer. A menos que {captainForm, select, masculine {você esteja interessado em algum negócio} feminine {você esteja interessada em algum negócio} other {você tenha algum assunto a tratar}}?”',
   'dialogue.tanaka_barnards.hint.engine':
     '“Seu propulsor está falhando. Eu não confiaria meu firmware a um motor nesse estado.” Ela olha de relance para a sua nave. “Mande regular o motor e conversaremos.”',
   'dialogue.tanaka_barnards.hint.hull':

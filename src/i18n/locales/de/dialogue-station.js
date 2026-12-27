@@ -319,7 +319,7 @@ const DE = {
   'dialogue.liu_wolf359.greeting.warm':
     'Du willst noch eine Runde, was? Gefällt mir. Wer wagt, gewinnt, sagt man. Was kann Lucky für dich tun?',
   'dialogue.liu_wolf359.greeting.neutral':
-    'Noch jemand am Tisch. Die Frage ist: Willst du mitspielen oder nur zuschauen? Was ist dein Spiel, Captain?',
+    '{captainForm, select, masculine {Noch ein Spieler} feminine {Noch eine Spielerin} other {Noch jemand}} am Tisch. Die Frage ist: Willst du mitspielen oder nur zuschauen? Was ist dein Spiel, Captain?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*Wegen dem Einsatz, den ich dir vorgestreckt hab: {amount, number} Credits, heute fällig. Und die Bank kassiert immer. Zeit abzurechnen.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':

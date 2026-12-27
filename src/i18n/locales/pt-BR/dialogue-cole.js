@@ -24,7 +24,7 @@ const PT_BR = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     'Pontualidade. Aprecio isso {captainForm, select, masculine {em um devedor} feminine {em uma devedora} other {em quem me deve}}. O que traz você ao meu escritório?',
   'dialogue.cole_sol.greeting.heatLowCold':
-    'Sua dívida continua em aberto. Espero que você me traga boas notícias.',
+    'Sua dívida continua em aberto{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Espero que você me traga boas notícias.',
   'dialogue.cole_sol.greeting.heatLow':
     'É preciso muita audácia para aparecer aqui. É melhor que seja para pagar.',
   'dialogue.cole_sol.greeting.askOpportunity':
@@ -137,7 +137,7 @@ const PT_BR = {
   'dialogue.okonkwo_ross154.greeting.warm':
     'Que bom ter você de volta, {captainForm, select, masculine {meu filho. Alegra meu coração ver você são e salvo.} feminine {minha filha. Alegra meu coração ver você sã e salva.} other {alma querida. Alegra meu coração ver que nada de mau lhe aconteceu.}} O vazio entre as estrelas pode ser solitário — {captainForm, select, masculine {aqui você é sempre bem-vindo} feminine {aqui você é sempre bem-vinda} other {aqui as portas estão sempre abertas para você}}.',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'A paz esteja com você, viajante. Vejo no seu rosto o cansaço da viagem. Por favor, descanse um momento. Como posso ajudar?',
+    'A paz esteja com você, {captainForm, select, masculine {meu filho} feminine {minha filha} other {viajante}}. Vejo no seu rosto o cansaço da viagem. Por favor, descanse um momento. Como posso ajudar?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Até quem se perdeu encontra acolhida neste lugar. Qualquer que seja o fardo que você carrega, sempre há esperança de redenção.',
   'dialogue.okonkwo_ross154.greeting.hostile':
