@@ -222,7 +222,7 @@ const DE = {
   'dialogue.yumi_delta_pavonis.greeting.secretEnding':
     '„Gibt es ein geheimes Ende?“',
   'dialogue.yumi_delta_pavonis.greeting.colony':
-    '„Wie ist es auf Delta Pavonis so?“',
+    '„Wie ist es hier bei Delta Pavonis so?“',
   'dialogue.yumi_delta_pavonis.greeting.sister':
     '„{captainRegister, select, tu {Deine} other {Ihre}} Schwester redet viel von {captainRegister, select, tu {dir} other {Ihnen}}.“',
   'dialogue.yumi_delta_pavonis.greeting.job':

@@ -51,6 +51,15 @@ const GENITIVE_NAME = new RegExp(String.raw`\{(?:${NAMES})\}(?:s|’)`, 'u');
 const ARTICLE_GOOD =
   /(?<!\p{L})(?:der|die|das|den|dem|des|diese[mnrs]?|k?eine?[mnrs]?|\p{L}+(?:er|es)) \{good\}/iu;
 
+// A star takes "bei", "nach", or "im System {system}"
+const STAR_NAMES = Object.keys(DE)
+  .filter((key) => key.startsWith('star.'))
+  .map((key) => DE[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const ON_OR_IN_STAR = new RegExp(
+  String.raw`(?<!\p{L})(?:auf|in|im) (?:\{(?:system|systemName|destination|station|giver)\}|(?:${STAR_NAMES.join('|')})(?!\p{L}))`,
+  'iu'
+);
+
 const keysMatching = (pattern) =>
   Object.keys(DE).filter((key) => pattern.test(DE[key]));
 
@@ -68,6 +77,13 @@ describe('German wording', () => {
     expect(ARTICLE_GOOD.test('Nicht genug vom {good}')).toBe(false);
     expect(ARTICLE_GOOD.test('eine {good} abwerfen')).toBe(true);
     expect(keysMatching(ARTICLE_GOOD)).toEqual([]);
+  });
+
+  it('never puts anyone on or in a star', () => {
+    expect(ON_OR_IN_STAR.test('auf Delta Pavonis')).toBe(true);
+    expect(ON_OR_IN_STAR.test('in {system}')).toBe(true);
+    expect(ON_OR_IN_STAR.test('im System {system}')).toBe(false);
+    expect(keysMatching(ON_OR_IN_STAR)).toEqual([]);
   });
 
   // "Die Piraten haben Herr Lisle entführt" needs "Herrn", so the name has to
