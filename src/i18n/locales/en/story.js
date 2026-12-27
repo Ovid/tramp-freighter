@@ -85,7 +85,7 @@ export default {
   'epilogue.tanaka.trusted':
     '"Successful jump confirmed," Tanaka reports from the engineering bay. Professional as always. But when you turn, she\'s staring out the viewport with tears in her eyes. "My sister is down there. Somewhere."',
   'epilogue.reputation.remembered':
-    "Word spreads fast, even 20 light-years from Sol. They remember {captainNamed, select, yes {the name {captainName}} other {you}} in the network — the trader who kept their word, who helped when it mattered. You're not forgotten.",
+    "Word spreads fast, even 20 light-years from Sol. They remember {captainNamed, select, yes {the name {captainName}} other {you}} in the network — the trader who kept {captainForm, select, masculine {his} feminine {her} other {their}} word, who helped when it mattered. You're not forgotten.",
   'epilogue.reputation.free':
     "You made it. That's what matters. The network moves on without you. Ships dock and undock. Traders come and go. Your name fades. But you're here. You're free. That's enough.",
   'epilogue.reputation.default':
@@ -95,5 +95,5 @@ export default {
   'epilogue.reflection.bad':
     "You survived. In the void between stars, survival is its own morality. Every choice you made kept you flying. And now you've flown further than anyone thought possible.",
   'epilogue.reflection.neutral':
-    "Neither saint nor villain — just a freighter captain who did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
+    "Neither saint nor villain — just {captainForm, select, masculine {a man who captained a freighter and} feminine {a woman who captained a freighter and} other {a freighter captain who}} did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
 };

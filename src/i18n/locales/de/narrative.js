@@ -122,10 +122,10 @@ const DE = {
   'narrative.jump_strange_signal.choice.ignore':
     'Ignorieren. Nicht dein Problem.',
   'narrative.time_debt_warning.1':
-    '„Sie schulden mir noch etwas. Die Zinsen wachsen jeden Monat, und ich behalte meinen Anteil an Ihren Einnahmen, bis die Schulden beglichen sind.“',
+    '„Sie schulden mir noch etwas{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}. Die Zinsen wachsen jeden Monat, und ich behalte meinen Anteil an Ihren Einnahmen, bis die Schulden beglichen sind.“',
   'narrative.time_debt_warning.choice.delete': 'Nachricht löschen.',
   'narrative.cole_first_payment_hint.1':
-    '„Gut. Sie lernen dazu.“ Eine Pause. „Aber mich zu bezahlen, ist nur der erste Schritt. Wer diesem Leben wirklich entkommt, hat unterwegs die richtigen Freundschaften geschlossen.“',
+    '„Gut. Sie lernen dazu{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.“ Eine Pause. „Aber mich zu bezahlen, ist nur der erste Schritt. Wer diesem Leben wirklich entkommt, hat unterwegs die richtigen Freundschaften geschlossen.“',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '„Ich werde es mir merken.“',
   'narrative.cole_favor_offer.0':
@@ -193,7 +193,7 @@ const DE = {
   'narrative.tanaka_intro.0':
     'Eine Frau im Ingenieursoverall beobachtet dein Andockmanöver. Als du aus der Luftschleuse trittst, kommt sie auf dich zu.',
   'narrative.tanaka_intro.1':
-    '„Tanaka-Antrieb. Mark III, wenn ich mich nicht irre.“',
+    '„Tanaka-Antrieb. Mark III, wenn ich mich nicht irre{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.“',
   'narrative.tanaka_intro.2':
     'Sie geht um dein Schiff herum und lässt die Hand über die Hülle gleiten.',
   'narrative.tanaka_intro.3':

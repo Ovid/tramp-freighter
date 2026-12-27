@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import DE from '@i18n/locales/de/index.js';
 
+import { CAPTAINS, catalogFor } from '../captain-forms.js';
 import { shownTexts } from '../message-texts.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
- * The player has no gender in the game, so no German line may give them one.
+ * The player has no gender in the game, so by default no German line may give
+ * them one, and a line may only show the one they asked for.
  * An adjective after "du bist" never agrees, so the risk is in nouns ("mein
  * Freund", "ein guter Händler") and in the article of "Captain". Captain
  * Vasquez has no gender either. Heuristic: it catches the common shapes, not
@@ -57,12 +59,19 @@ export function playerGenderProblems(message, isPlayerLine) {
 /** @type {Map<string, string>} */
 const ALLOWED = new Map();
 
-const problemsIn = (key) =>
-  playerGenderProblems(
-    DE[key],
+/** What each captain reads that has a gender */
+const problemsFor = (captain) => {
+  const playerLines = playerLineKeys(DE);
+  return Object.entries(catalogFor(DE, captain)).flatMap(([key, message]) =>
     // Vasquez, like the player, may not say "I am" with a gender
-    playerLineKeys(DE).has(key) || isVasquezLine(key)
+    playerGenderProblems(
+      message,
+      playerLines.has(key) || isVasquezLine(key)
+    ).map((problem) => ({ key, problem }))
   );
+};
+const byForm = (chosen) =>
+  CAPTAINS.filter(({ form }) => (form === 'neutral') !== chosen);
 
 describe('German never gives the player a gender', () => {
   it('catches each shape', () => {
@@ -98,18 +107,31 @@ describe('German never gives the player a gender', () => {
     expect(npc('Du bist bereit, Captain. Willkommen!')).toEqual([]);
   });
 
-  it('holds in every German message', () => {
-    const problems = Object.keys(DE)
-      .filter((key) => !ALLOWED.has(key))
-      .flatMap((key) => problemsIn(key).map((p) => `${key}: ${p}`));
-    expect(problems).toEqual([]);
-  });
+  it.each(byForm(false))(
+    'holds in every message by default (named: $named)',
+    (captain) => {
+      expect(
+        problemsFor(captain).filter(({ key }) => !ALLOWED.has(key))
+      ).toEqual([]);
+    }
+  );
+
+  it.each(byForm(true))(
+    'gives Captain no article, and Vasquez no gender, in $form (named: $named)',
+    (captain) => {
+      expect(
+        problemsFor(captain).filter(
+          ({ key, problem }) =>
+            !ALLOWED.has(key) && /Captain|Vasquez/.test(problem)
+        )
+      ).toEqual([]);
+    }
+  );
 
   it('allows only lines that still need it', () => {
-    expect(
-      [...ALLOWED.keys()].filter(
-        (key) => !(key in DE) || problemsIn(key).length === 0
-      )
-    ).toEqual([]);
+    const found = new Set(
+      byForm(false).flatMap((c) => problemsFor(c).map(({ key }) => key))
+    );
+    expect([...ALLOWED.keys()].filter((key) => !found.has(key))).toEqual([]);
   });
 });

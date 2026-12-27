@@ -94,7 +94,7 @@ const ZH_HANS = {
     '“扫描器会接入飞船的传感器。停靠偏远空间站时，一旦有可用的样本，它就会发出提醒。”她停顿了一下。“完成后的报酬：三万信用点，以及高级传感器升级。”',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem': '“我会找到的。”',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '“五份样本都齐了。同位素特征……”她逐一仔细检查。“完美。它们将构成增程器反应工质的核心。”她为你的船装上了传感器升级。“这是{register, select, tu {你} other {您}}应得的。”',
+    '“五份样本都齐了。同位素特征……”她逐一仔细检查。“完美。它们将构成增程器反应工质的核心。”她为你的船装上了传感器升级。“这是{register, select, tu {你} other {您}}应得的{captainForm, select, masculine {，先生} feminine {，女士} other {}}。”',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '“下一步是什么？”',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -178,7 +178,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '“又是{register, select, tu {你} other {您}}。”她没有抬头，但也没有转过身去。“{register, select, tu {你} other {您}}送来的东西……还算合用。”',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '“田中。工程师。”她伸出手，又收了回去。“我还有工作要做。除非{register, select, tu {你} other {您}}有正事？”',
+    '“田中。工程师。”她伸出手，又收了回去。“我还有工作要做。除非{register, select, tu {你} other {您}}有正事{captainForm, select, masculine {，先生} feminine {，女士} other {}}？”',
   'dialogue.tanaka_barnards.hint.engine':
     '“{register, select, tu {你} other {您}}的驱动器运转不稳。引擎是这种状况，我不放心装上我的固件。”她瞥了一眼你的船。“调校好了，我们再谈。”',
   'dialogue.tanaka_barnards.hint.hull':
@@ -188,7 +188,7 @@ const ZH_HANS = {
   'dialogue.tanaka_barnards.hint.credits':
     '“我的计划并不便宜。至少要有{credits, number}信用点，我们才能继续。”她瞥了一眼你的船。“继续做贸易吧。”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“我欣赏{register, select, tu {你} other {您}}，船长。但对接下来的事而言，我对{register, select, tu {你} other {您}}还不够了解。”她转回去继续工作。“常来。会有那一天的。”她瞥了一眼日渐空荡的货架。“电子产品消耗得比我申领的还快。药品也是。随便哪种，{quantity, number}单位只够我用{days, number}天。”',
+    '“我欣赏{register, select, tu {你} other {您}}，船长。但对接下来的事而言，我对{register, select, tu {你} other {您}}还不够了解。”她转回去继续工作。“常来{captainForm, select, masculine {，先生} feminine {，女士} other {}}。会有那一天的。”她瞥了一眼日渐空荡的货架。“电子产品消耗得比我申领的还快。药品也是。随便哪种，{quantity, number}单位只够我用{days, number}天。”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“每次送来物资，都让我离目标更近一步。我不会忘记的。”',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -237,7 +237,7 @@ const ZH_HANS = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“她就在你船上啊，天才。……等等，她之后不跟你一起——？唉，我去跟开发者说说。”',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '“你还在啊？片尾名单都放完了。故事结束了。你到底在等什么？”',
+    '“{captainForm, select, masculine {大哥，} feminine {大姐，} other {}}你还在啊？片尾名单都放完了。故事结束了。你到底在等什么？”',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '“哦，你又来了。片尾名单一放，大多数人都懂该走了。看来你不是大多数人。”',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':
@@ -260,7 +260,8 @@ const ZH_HANS = {
     '{register, select, tu {你} other {您}}看起来挺可靠。',
   'dialogue.faction.karma.veryBad.lawful':
     '看{register, select, tu {你} other {您}}的眼神，就知道是个会惹麻烦的人。',
-  'dialogue.faction.karma.veryBad.chaotic': '这才是真正懂得星区门道的人。',
+  'dialogue.faction.karma.veryBad.chaotic':
+    '这才是真正懂得星区门道的{captainForm, select, masculine {男人} feminine {女人} other {人}}。',
   'dialogue.faction.karma.veryBad.neutral':
     '{register, select, tu {你} other {您}}看起来有点危险。',
   'dialogue.faction.karma.bad.lawful':
@@ -270,7 +271,7 @@ const ZH_HANS = {
   'dialogue.faction.karma.bad.neutral':
     '{register, select, tu {你} other {您}}看起来经历过一些苦日子。',
   'dialogue.faction.attitude.veryHigh':
-    '{register, select, tu {你} other {您}}是我们事业真正的朋友。',
+    '{register, select, tu {你} other {您}}是我们事业真正的{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。',
   'dialogue.faction.attitude.high':
     '感谢{register, select, tu {你} other {您}}的支持。',
   'dialogue.faction.attitude.extremeLow':

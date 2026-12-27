@@ -195,7 +195,7 @@ const ES = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '{register, select, tu {“Tú otra vez”. No levanta la vista, pero tampoco te da la espalda. “Tus entregas han sido… adecuadas”.} other {“Usted otra vez”. No levanta la vista, pero tampoco te da la espalda. “Sus entregas han sido… adecuadas”.}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '{register, select, tu {“Tanaka. Ingeniera”. Extiende una mano y luego la retira. “Tengo trabajo. ¿O vienes por algún asunto?”} other {“Tanaka. Ingeniera”. Extiende una mano y luego la retira. “Tengo trabajo. ¿O viene por algún asunto?”}}',
+    '{register, select, tu {“Tanaka. Ingeniera”. Extiende una mano y luego la retira. “Tengo trabajo. ¿O vienes por algún asunto?”} other {“Tanaka. Ingeniera”. Extiende una mano y luego la retira. “Tengo trabajo. ¿O viene por algún asunto{captainForm, select, masculine {, señor} feminine {, señora} other {}}?”}}',
   'dialogue.tanaka_barnards.hint.engine':
     '{register, select, tu {“Tu propulsor suena mal. Yo no confiaría mi firmware a un motor en ese estado”. Mira de reojo tu nave. “Ponlo a punto y hablamos”.} other {“Su propulsor suena mal. Yo no confiaría mi firmware a un motor en ese estado”. Mira de reojo tu nave. “Póngalo a punto y hablamos”.}}',
   'dialogue.tanaka_barnards.hint.hull':
@@ -258,7 +258,7 @@ const ES = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“Está en tu nave, lumbrera. …Un momento, ¿no va contigo después de…? Uf, voy a hablar con los desarrolladores”.',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '“¿Sigues aquí? Ya salieron los créditos. La historia terminó. ¿Qué esperas exactamente?”',
+    '“{captainForm, select, masculine {Amigo, ¿sigues} feminine {Amiga, ¿sigues} other {¿Sigues}} aquí? Ya salieron los créditos. La historia terminó. ¿Qué esperas exactamente?”',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '“Ah, has vuelto. Casi todo el mundo capta la indirecta cuando salen los créditos. Por lo visto, tú no eres casi todo el mundo”.',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':

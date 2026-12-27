@@ -1,11 +1,18 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
-import { captainForms, LOCALES } from '@i18n/index.js';
+import { CAPTAIN_FORMS, LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 import ES from '@i18n/locales/es/index.js';
 
-import { CAPTAINS, catalogFor, messageFor } from '../captain-forms.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
+
+import {
+  CAPTAINS,
+  catalogFor,
+  formChoices,
+  messageFor,
+} from '../captain-forms.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -26,13 +33,83 @@ const TITLE = {
 
 /**
  * What the feminine of a word that agrees with the player ends in, and the
- * masculine never does, in each language with forms of address
+ * masculine never does, in the languages where words agree with a person
  */
 const FEMININE = {
   es: /as?$/u,
   fr: /^(?:la|ma|sa)$|(?<!^l)e$/u,
-  'pt-BR': /(?:[aà]s?|ã)$/u,
+  'pt-BR': /(?:[aà]s?|ã)$|^mulher$/u,
 };
+
+/**
+ * The words that show a man and those that show a woman, in the languages where
+ * few or no words agree with a person. A new term of address goes here.
+ */
+const GENDERED = {
+  en: {
+    masculine:
+      /\b(?:man|gentleman|sir|dude|king|brother|son|he|his|himself)\b/iu,
+    feminine:
+      /\b(?:woman|lady|ma'am|madam|girl|queen|sister|daughter|she|her|herself)\b/iu,
+  },
+  de: {
+    masculine:
+      /(?<!\p{L})(?:Mann|Herr|Junge|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
+    feminine:
+      /(?<!\p{L})(?:Frau|Dame|Mädel|Schwester|Tochter|(?:König|Chef|Kolleg|Partner|Freund|Feind|Kund|Händler|Spieler)in)(?!\p{L})/u,
+  },
+  'zh-Hans': {
+    masculine: /先生|老弟|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
+    feminine: /女士|妹子|大姐|姊妹|姑娘|美女|赌后|女人|她/u,
+  },
+};
+
+/**
+ * Everything an NPC may say first to a captain who hasn't talked to them. Cole
+ * has several: his greeting follows heat, debt, and what he thinks of the
+ * captain, which all change without a meeting, and he may send a message
+ * before they meet.
+ */
+const FIRST_LINES = {
+  chen_barnards: ['dialogue.chen_barnards.greeting.neutral'],
+  cole_sol: [
+    'dialogue.cole_sol.greeting.heatLow',
+    'dialogue.cole_sol.greeting.heatLowCold',
+    'dialogue.cole_sol.greeting.heatLowNeutral',
+    'dialogue.cole_sol.greeting.heatLowWarm',
+    'dialogue.cole_sol.greeting.heatMedium',
+    'dialogue.cole_sol.greeting.heatMediumNeutral',
+    'dialogue.cole_sol.greeting.heatMediumWarm',
+    'dialogue.cole_sol.greeting.heatHigh',
+    'dialogue.cole_sol.greeting.heatHighNeutral',
+    'dialogue.cole_sol.greeting.heatCritical',
+    'dialogue.cole_sol.greeting.debtCleared',
+    'narrative.time_debt_warning.1',
+    'narrative.cole_first_payment_hint.1',
+    'game.mission.cole.cole_courier.offer',
+    'game.mission.cole.cole_passenger.offer',
+    'game.mission.cole.cole_intimidation.offer',
+  ],
+  okonkwo_ross154: ['dialogue.okonkwo_ross154.greeting.neutral'],
+  whisper_sirius: ['dialogue.whisper_sirius.greeting.neutral'],
+  vasquez_epsilon: ['dialogue.vasquez_epsilon.greeting.firstMeeting'],
+  kim_tau_ceti: ['dialogue.kim_tau_ceti.greeting.neutral'],
+  rodriguez_procyon: ['dialogue.rodriguez_procyon.greeting.neutral'],
+  osman_luyten: ['dialogue.osman_luyten.greeting.neutral'],
+  kowalski_alpha_centauri: [
+    'dialogue.kowalski_alpha_centauri.greeting.neutral',
+  ],
+  liu_wolf359: ['dialogue.liu_wolf359.greeting.neutral'],
+  tanaka_barnards: [
+    'narrative.tanaka_intro.1',
+    'dialogue.tanaka_barnards.hint.rep',
+  ],
+  yumi_delta_pavonis: ['dialogue.yumi_delta_pavonis.greeting.line.round0'],
+};
+
+/** The bare words for a man and a woman, which say nothing of the rank */
+const MAN_OR_WOMAN =
+  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher)(?!\p{L})|男人|女人/iu;
 
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
@@ -96,6 +173,12 @@ describe('the captain in the catalogs', () => {
     expect(Object.keys(TITLE).sort()).toEqual(Object.keys(LOCALES).sort());
   });
 
+  it('has a first line in the test for every NPC', () => {
+    expect(Object.keys(FIRST_LINES).sort()).toEqual(
+      ALL_NPCS.map(({ id }) => id).sort()
+    );
+  });
+
   it('is never named in a reply, whose English is a rep-gain claim', () => {
     const replies = playerLineKeys(EN);
     expect(
@@ -123,32 +206,128 @@ describe('the captain in the catalogs', () => {
     expect(named(EN)).not.toContain(key);
   });
 
+  // A form changes how the captain is addressed, not what they are told
+  it.each([
+    [
+      'pt-BR',
+      'dialogue.tanaka_barnards.hint.rep',
+      /“Continue vindo[^.]*\. Chegaremos lá/,
+    ],
+    [
+      'en',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /a real professional/,
+    ],
+    [
+      'de',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /was Professionalität heißt/,
+    ],
+    [
+      'pt-BR',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /profissional/,
+    ],
+    [
+      'zh-Hans',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /真正的行家/,
+    ],
+    [
+      'de',
+      'dialogue.rodriguez_procyon.greeting.friendly',
+      /wenn jemand weiß, was er tut/,
+    ],
+    ['en', 'dialogue.cole_sol.greeting.heatLowWarm', /my most reliable client/],
+  ])('says the same to every captain in %s %s', (lang, key, kept) => {
+    for (const captain of CAPTAINS) {
+      expect(messageFor(CATALOGS[lang][key], captain)).toMatch(kept);
+    }
+  });
+
   describe.each(Object.entries(CATALOGS))('%s', (lang, catalog) => {
     it('uses the name in the lines the English does', () => {
       expect(named(EN).length).toBeGreaterThan(0);
       expect(named(catalog).sort()).toEqual(named(EN).sort());
     });
 
-    it('asks for a form only if it has them, and then for each one', () => {
+    it('has wording for every form wherever it has a choice', () => {
       for (const [key, message] of Object.entries(catalog)) {
-        const selects = message.split(/\{\s*captainForm\s*,\s*select\s*,/);
-        for (const options of selects.slice(1)) {
-          for (const form of captainForms(lang)) {
-            expect(options, key).toMatch(new RegExp(`\\b${form}\\s*\\{`));
-          }
-          expect(options, key).toMatch(/\bother\s*\{/);
-        }
-        if (captainForms(lang).length === 0) {
-          expect(selects.length, key).toBe(1);
+        for (const choice of formChoices(message)) {
+          expect(Object.keys(choice).sort(), key).toEqual(
+            CAPTAIN_FORMS.map((f) => (f === 'neutral' ? 'other' : f)).sort()
+          );
+          expect(new Set(Object.values(choice)).size, key).toBe(3);
         }
       }
     });
 
-    it.runIf(captainForms(lang).length)(
+    // The first thing each NPC says is where a new captain looks for the choice.
+    // Read as a stranger hears it, since a form in the wording for the other
+    // register would never be seen.
+    it.each(
+      ALL_NPCS.flatMap(({ id, register }) =>
+        (FIRST_LINES[id] ?? []).map((key) => [key, register])
+      )
+    )(
+      'greets a stranger differently for each form in %s, named or not',
+      (key, register) => {
+        for (const named of ['yes', 'no']) {
+          const said = CAPTAIN_FORMS.map((form) =>
+            format(catalog[key], lang, { form, named }, register, 2)
+          );
+          expect(new Set(said).size, said[0]).toBe(CAPTAIN_FORMS.length);
+        }
+      }
+    );
+
+    it('never makes a captain only a man or a woman', () => {
+      const title = new RegExp(TITLE[lang], 'iu');
+      const demoted = Object.entries(catalog).flatMap(([key, message]) =>
+        formChoices(message)
+          .filter(
+            ({ other, masculine, feminine }) =>
+              title.test(other) &&
+              [masculine, feminine].some(
+                (text) =>
+                  MAN_OR_WOMAN.test(text) && !/captained|船长/.test(text)
+              )
+          )
+          .map(() => key)
+      );
+      expect(demoted).toEqual([]);
+    });
+
+    it('has a way to tell the forms apart in the test', () => {
+      expect(lang in FEMININE !== lang in GENDERED).toBe(true);
+    });
+
+    it.runIf(lang in GENDERED)(
+      'says a man’s words only in masculine and a woman’s only in feminine',
+      () => {
+        const { masculine, feminine } = GENDERED[lang];
+        const choices = Object.entries(catalog).flatMap(([key, message]) =>
+          formChoices(message).map((choice) => ({ key, ...choice }))
+        );
+        expect(choices.length).toBeGreaterThan(0);
+        expect(
+          choices.filter(
+            (c) =>
+              !masculine.test(c.masculine) ||
+              feminine.test(c.masculine) ||
+              !feminine.test(c.feminine) ||
+              masculine.test(c.feminine) ||
+              masculine.test(c.other) ||
+              feminine.test(c.other)
+          )
+        ).toEqual([]);
+      }
+    );
+
+    it.runIf(lang in FEMININE)(
       'has the masculine wording in masculine and the feminine in feminine',
       () => {
         const ending = FEMININE[lang];
-        expect(ending, 'an entry in FEMININE').toBeDefined();
         const pairs = Object.entries(catalog).flatMap(([key, message]) =>
           formPairs(message).map(([m, f]) => ({ key, m, f }))
         );
@@ -208,6 +387,18 @@ describe('the captain in the catalogs', () => {
         );
       }
     });
+  });
+
+  it('never says du beside mein Herr or meine Dame in German', () => {
+    const mixed = CAPTAINS.flatMap((captain) =>
+      aboutCaptain(CATALOGS.de)
+        .filter(([, message]) => message.includes('register, select'))
+        .filter(([, message]) =>
+          /mein Herr|meine Dame/.test(format(message, 'de', captain, 'tu', 2))
+        )
+        .map(([key]) => key)
+    );
+    expect(mixed).toEqual([]);
   });
 
   it('says capitán only to a man and capitana only to a woman in Spanish', () => {

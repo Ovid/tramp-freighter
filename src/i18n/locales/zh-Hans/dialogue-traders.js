@@ -20,11 +20,11 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.greeting.trusted':
     '又见面了，{captainName}。每次见到你的船，她都更精神了。你学会怎么好好待她了。今天来我铺子有什么事？',
   'dialogue.rodriguez_procyon.greeting.friendly':
-    '嘿！你的船还听话吧？船长懂不懂行，我一眼就看得出来。要我帮什么忙？',
+    '嘿{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}！你的船还听话吧？船长懂不懂行，我一眼就看得出来。要我帮什么忙？',
   'dialogue.rodriguez_procyon.greeting.warm':
     '又来了啊？你的船看着还行。比那些一瘸一拐挪进来的破铜烂铁强。要点什么？',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    '又一艘船，又一个船长。让我猜猜——有东西坏了，还恨不得昨天就修好。出什么毛病了？',
+    '又一艘船，又一个船长。让我猜猜{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}——有东西坏了，还恨不得昨天就修好。出什么毛病了？',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*那笔借款，船长……{amount, number}信用点，今天到期。你的船需要你说话算话。*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -44,7 +44,7 @@ const ZH_HANS = {
     '对我来说，它就是台机器。',
   'dialogue.rodriguez_procyon.ship_talk.interesting': '这想法挺有意思。',
   'dialogue.rodriguez_procyon.ship_care':
-    '这话我爱听！懂得尊重自己船的船长。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——你跟她是搭档。',
+    '这话我爱听{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}！懂得尊重自己船的船长。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——你跟她是搭档。',
   'dialogue.rodriguez_procyon.ship_care.team': '我和我的船是一个团队。',
   'dialogue.rodriguez_procyon.ship_care.deserves': '她值得我尽全力照顾。',
   'dialogue.rodriguez_procyon.maintenance_matters':
@@ -62,7 +62,7 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     '对我来说还是台机器。',
   'dialogue.rodriguez_procyon.ask_tip':
-    '没问题，{captainNamed, select, yes {{captainName}} other {船长}}。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话，说不定以后能给你省点麻烦……',
+    '没问题，{captainNamed, select, yes {{captainName}} other {船长}}。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}，说不定以后能给你省点麻烦……',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble': '这能给我省不少麻烦。',
   'dialogue.rodriguez_procyon.ask_tip.thanks': '谢谢你的保养建议。',
   'dialogue.rodriguez_procyon.request_loan':
@@ -76,10 +76,10 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.region_talk':
     '这儿是太阳星域，年轻人。核心地带挤得要命，规矩比船壳还厚。好处是有大实验室——药品便宜，正好把医药箱塞满。坏处是谷物贵得很。人太多，连一块农田都看不见。运谷物进来的船，走的时候轻了一大截，钱袋可鼓了一大截。',
   'dialogue.chen_barnards.greeting.friendly':
-    '嘿，{captainNamed, select, yes {{captainName}} other {朋友}}！又见面了，真好。船还听话吧？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {老弟} feminine {妹子} other {朋友}}}}！又见面了，真好。船还听话吧？',
   'dialogue.chen_barnards.greeting.warm': '哦，是你。生意咋样？船没散架吧？',
   'dialogue.chen_barnards.greeting.neutral':
-    '又一个跑买卖的。停靠费交了？行。要啥？',
+    '又一个跑买卖的。停靠费交了？行。要啥{captainForm, select, masculine {，老弟} feminine {，妹子} other {}}？',
   'dialogue.chen_barnards.greeting.cold': '又是你。有事快说。我还得干活。',
   'dialogue.chen_barnards.greeting.hostile': '不想惹麻烦。有事说事，说完走人。',
   'dialogue.chen_barnards.greeting.smallTalk': '就是聊聊。活儿怎么样？',
@@ -174,12 +174,12 @@ const ZH_HANS = {
     '取回货物……是的，{register, select, tu {你} other {您}}的东西都妥善保管着。我这就让人转回船上。请留意，如果货舱已满，有些东西可能得继续寄存。',
   'dialogue.whisper_sirius.retrieve_cargo.decline': '我先腾些空间。',
   'dialogue.whisper_sirius.greeting.trusted':
-    '我一直在等{register, select, tu {你} other {您}}{captainNamed, select, yes {，{captainName}} other {}}。我们需要谈谈。',
+    '我一直在等{register, select, tu {你} other {您}}{captainNamed, select, yes {，{captainName}} other {{captainForm, select, masculine {，先生} feminine {，女士} other {}}}}。我们需要谈谈。',
   'dialogue.whisper_sirius.greeting.friendly':
     '很高兴见到{register, select, tu {你} other {您}}。我有些有意思的东西。',
   'dialogue.whisper_sirius.greeting.warm': '啊，一张熟面孔。来找情报？',
   'dialogue.whisper_sirius.greeting.neutral':
-    '欢迎。我经营的是情报。{register, select, tu {你} other {您}}需要什么？',
+    '欢迎{captainForm, select, masculine {，先生} feminine {，女士} other {}}。我经营的是情报。{register, select, tu {你} other {您}}需要什么？',
   'dialogue.whisper_sirius.greeting.cold': '情报是要花信用点的。',
   'dialogue.whisper_sirius.greeting.wanted':
     '听说，当局对{register, select, tu {你} other {您}}产生了兴趣。',
@@ -259,7 +259,7 @@ const ZH_HANS = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     '那我就知道该提防什么了。',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。在我这一行，像{register, select, tu {你} other {您}}这样的人，格外值得留意。',
+    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。{captainForm, select, masculine {有人说：“他是朋友。”也有人说：“他是敌人。”} feminine {有人说：“她是朋友。”也有人说：“她是敌人。”} other {有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。}}在我这一行，像{register, select, tu {你} other {您}}这样的人，格外值得留意。',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     '我尽量给自己留好每一条路。',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

@@ -187,7 +187,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '“Você de novo.” Ela não ergue os olhos, mas também não vira as costas. “Suas entregas têm sido… adequadas.”',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '“Tanaka. Engenheira.” Ela estende a mão, depois a recolhe. “Tenho trabalho a fazer. A menos que você tenha algum assunto a tratar?”',
+    '“Tanaka. Engenheira.” Ela estende a mão, depois a recolhe. “Tenho trabalho a fazer. A menos que {captainForm, select, masculine {você esteja interessado em algum negócio} feminine {você esteja interessada em algum negócio} other {você tenha algum assunto a tratar}}?”',
   'dialogue.tanaka_barnards.hint.engine':
     '“Seu propulsor está falhando. Eu não confiaria meu firmware a um motor nesse estado.” Ela olha de relance para a sua nave. “Mande regular o motor e conversaremos.”',
   'dialogue.tanaka_barnards.hint.hull':
@@ -197,7 +197,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.hint.credits':
     '“O que tenho em mente não é barato. Você precisará de pelo menos {credits, number} créditos antes de prosseguirmos.” Ela olha de relance para a sua nave. “Continue comerciando.”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“Simpatizo com você, comandante. Mas ainda não conheço você o bastante para o que vem a seguir.” Ela volta ao trabalho. “Continue vindo. Chegaremos lá.” Ela olha de relance para uma prateleira quase vazia. “Gasto eletrônicos mais rápido do que consigo requisitá-los. Medicamentos também. {quantity, plural, one {# unidade} other {# unidades}} de um ou de outro me {quantity, plural, one {dura} other {duram}} {days, plural, one {# dia} other {# dias}}.”',
+    '“Simpatizo com você, comandante. Mas ainda não conheço você o bastante para o que vem a seguir.” Ela volta ao trabalho. “Continue vindo{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Chegaremos lá.” Ela olha de relance para uma prateleira quase vazia. “Gasto eletrônicos mais rápido do que consigo requisitá-los. Medicamentos também. {quantity, plural, one {# unidade} other {# unidades}} de um ou de outro me {quantity, plural, one {dura} other {duram}} {days, plural, one {# dia} other {# dias}}.”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“Cada entrega me deixa mais perto. Não vou me esquecer disso.”',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -249,7 +249,7 @@ const PT_BR = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“Ela tá na sua nave, gênio. …Peraí, ela não vem com você depois do…? Aff, vou falar com os desenvolvedores.”',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '“Você ainda tá aqui? Os créditos já subiram. A história acabou. O que exatamente você tá esperando?”',
+    '“{captainForm, select, masculine {Meu filho, você} feminine {Minha filha, você} other {Você}} ainda tá aqui? Os créditos já subiram. A história acabou. O que exatamente você tá esperando?”',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '“Ah, você voltou. A maioria se toca quando os créditos sobem. Pelo visto, você não é a maioria.”',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':

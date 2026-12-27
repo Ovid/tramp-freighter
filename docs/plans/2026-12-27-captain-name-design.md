@@ -118,7 +118,7 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 ### Interface
 
 - **The ship is always named before the game starts**, since it can't be renamed later. Enter in the captain's field checks that name and moves to the ship's field. A ship name that is blank, or has nothing visible left once its tags are removed, is refused with an explanation. "Serendipity" is only a suggestion.
-- The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms.
+- The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms (*later:* for every language, see "Forms per locale").
 
 Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, settings, dialogue, and epilogue, at desktop width and at 320 px (dialogue at 375 px). The name wraps or fits everywhere and nothing overflows, so the limit stays at 12.
 
@@ -132,6 +132,8 @@ Some layout work uses neither feature. All of it makes room for long words, and 
 - **The station service buttons** share the People list's row, which no longer has an empty third column. Their thumbnails now shrink on a phone, as the portraits do, so a long service name fits.
 
 ### Forms per locale
+
+*Later (2026-12-27):* every language now offers all three forms, and the control always shows. See the [design for a form of address in every language](../superpowers/specs/2026-12-27-form-of-address-every-language-design.md). The table is what this design first gave each language.
 
 | Locale | Forms | Unnamed title |
 |---|---|---|

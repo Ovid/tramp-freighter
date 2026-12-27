@@ -56,13 +56,13 @@ const FR = {
   'dialogue.kim_tau_ceti.greeting.family':
     'Ravie de te revoir{captainNamed, select, yes {, {captainName}} other {}} ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Tes standards opérationnels sont exemplaires. Comment puis-je t’aider aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.trusted':
-    'Ravie de vous revoir. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
+    'Ravie de vous revoir{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Bonjour ! Votre approche professionnelle des opérations de la station est rafraîchissante. Comment vont vos affaires ?',
   'dialogue.kim_tau_ceti.greeting.warm':
     'Vous revoilà à la station Tau de la Baleine. J’ai remarqué votre souci des procédures en bonne et due forme. Qu’est-ce qui vous amène aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Bienvenue à la station Tau de la Baleine. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
+    'Bienvenue à la station Tau de la Baleine{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '{register, select, tu {*Conformément au règlement financier 12-A, ton prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*} other {*Conformément au règlement financier 12-A, votre prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*}}',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -143,7 +143,7 @@ const FR = {
   'dialogue.osman_luyten.greeting.warm':
     'De retour pour un peu d’action, hein ? Je respecte ça. Les marchés ont été intéressants, ces temps-ci. C’est quoi, ton plan ?',
   'dialogue.osman_luyten.greeting.neutral':
-    'Encore quelqu’un qui vient faire fortune dans le commerce. Le secteur a de la place pour tout le monde… si on sait ce qu’on fait. Qu’est-ce qu’il te faut ?',
+    '{captainForm, select, masculine {Encore un marchand} feminine {Encore une marchande} other {Encore quelqu’un}} qui vient faire fortune dans le commerce. Le secteur a de la place pour tout le monde… si on sait ce qu’on fait. Qu’est-ce qu’il te faut ?',
   'dialogue.osman_luyten.greeting.loanDueToday':
     '*Hé, pour ce prêt : {amount, number} crédits, et c’est pour aujourd’hui. L’heure de régler, partenaire.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
@@ -232,7 +232,7 @@ const FR = {
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     'Encore vous, à ce que je vois. Vous apprenez comment ça marche, ici. C’est bien. Qu’est-ce qu’il vous faut ?',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    'Encore un vaisseau marchand. Frais d’amarrage réglés ? Bien. Restons professionnels et on n’aura pas de problème. Vous venez pour quoi ?',
+    '{captainForm, select, masculine {Encore un négociant} feminine {Encore une négociante} other {Encore un vaisseau marchand}}. Frais d’amarrage réglés ? Bien. Restons professionnels et on n’aura pas de problème. Vous venez pour quoi ?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
     '{register, select, tu {*Ton prêt de {amount, number} crédits arrive à échéance aujourd’hui, capitaine. Le règlement de la station exige le remboursement avant la fin de la journée.*} other {*Votre prêt de {amount, number} crédits arrive à échéance aujourd’hui, capitaine. Le règlement de la station exige le remboursement avant la fin de la journée.*}}',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
@@ -321,7 +321,7 @@ const FR = {
   'dialogue.liu_wolf359.greeting.warm':
     'De retour pour un peu d’action, hein ? J’aime ça. La fortune sourit aux audacieux, comme on dit. Qu’est-ce que Lucky peut faire pour toi ?',
   'dialogue.liu_wolf359.greeting.neutral':
-    'Une nouvelle tête à la table. Reste à savoir : tu viens jouer, ou juste regarder depuis la touche ? C’est quoi, ton jeu, capitaine ?',
+    '{captainForm, select, masculine {Un nouveau joueur} feminine {Une nouvelle joueuse} other {Une nouvelle tête}} à la table. Reste à savoir : tu viens jouer, ou juste regarder depuis la touche ? C’est quoi, ton jeu, capitaine ?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*À propos de la mise que je t’ai avancée : {amount, number} crédits, à rendre aujourd’hui, et la maison encaisse toujours. L’heure de régler, partenaire.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':

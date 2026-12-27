@@ -196,7 +196,7 @@ const FR = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '{register, select, tu {« Encore toi. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Tes livraisons ont été… satisfaisantes. »} other {« Encore vous. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Vos livraisons ont été… satisfaisantes. »}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '{register, select, tu {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que tu ne viennes pour affaires ? »} other {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires ? »}}',
+    '{register, select, tu {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que tu ne viennes pour affaires ? »} other {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires{captainForm, select, masculine {, monsieur} feminine {, madame} other {}} ? »}}',
   'dialogue.tanaka_barnards.hint.engine':
     '{register, select, tu {« Ton propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Fais-le régler, et nous en reparlerons. »} other {« Votre propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Faites-le régler, et nous en reparlerons. »}}',
   'dialogue.tanaka_barnards.hint.hull':
@@ -206,7 +206,7 @@ const FR = {
   'dialogue.tanaka_barnards.hint.credits':
     '{register, select, tu {« Ce que j’ai en tête n’est pas donné. Il te faudra au moins {credits, number} crédits avant d’aller plus loin. » Elle jette un œil à votre vaisseau. « Continue à commercer. »} other {« Ce que j’ai en tête n’est pas donné. Il vous faudra au moins {credits, number} crédits avant d’aller plus loin. » Elle jette un œil à votre vaisseau. « Continuez à commercer. »}}',
   'dialogue.tanaka_barnards.hint.rep':
-    '{register, select, tu {« Je t’apprécie, capitaine. Mais je ne te connais pas encore assez pour la suite. » Elle se remet au travail. « Reviens me voir. Nous y arriverons. » Elle jette un œil à une étagère qui se vide. « J’use l’électronique plus vite que je ne peux en commander. Les médicaments aussi. {quantity, number} unités de l’un ou de l’autre me durent {days, number} jours. »} other {« Je vous apprécie, capitaine. Mais je ne vous connais pas encore assez pour la suite. » Elle se remet au travail. « Revenez me voir. Nous y arriverons. » Elle jette un œil à une étagère qui se vide. « J’use l’électronique plus vite que je ne peux en commander. Les médicaments aussi. {quantity, number} unités de l’un ou de l’autre me durent {days, number} jours. »}}',
+    '{register, select, tu {« Je t’apprécie, capitaine. Mais je ne te connais pas encore assez pour la suite. » Elle se remet au travail. « Reviens me voir. Nous y arriverons. » Elle jette un œil à une étagère qui se vide. « J’use l’électronique plus vite que je ne peux en commander. Les médicaments aussi. {quantity, number} unités de l’un ou de l’autre me durent {days, number} jours. »} other {« Je vous apprécie, capitaine. Mais je ne vous connais pas encore assez pour la suite. » Elle se remet au travail. « Revenez me voir{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Nous y arriverons. » Elle jette un œil à une étagère qui se vide. « J’use l’électronique plus vite que je ne peux en commander. Les médicaments aussi. {quantity, number} unités de l’un ou de l’autre me durent {days, number} jours. »}}',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '« Chaque livraison me rapproche du but. Je ne l’oublierai pas. »',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -260,7 +260,7 @@ const FR = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '« Elle est sur ton vaisseau, génie. …Attends, elle vient pas avec toi après— ? Pff, je vais en parler aux développeurs. »',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '« T’es encore là ? Le générique est passé. L’histoire est finie. Tu t’attends à quoi, au juste ? »',
+    '« {captainForm, select, masculine {Mon grand, t’es} feminine {Ma grande, t’es} other {T’es}} encore là ? Le générique est passé. L’histoire est finie. Tu t’attends à quoi, au juste ? »',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '« Oh, te revoilà. La plupart des gens comprennent le message quand le générique défile. Toi, apparemment, t’es pas comme la plupart des gens. »',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':

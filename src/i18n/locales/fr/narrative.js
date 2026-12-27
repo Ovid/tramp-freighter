@@ -134,11 +134,11 @@ const FR = {
     'L’ignorer. Pas votre problème.',
 
   'narrative.time_debt_warning.1':
-    '« Vous me devez toujours de l’argent. Les intérêts s’ajoutent chaque mois, et je garde ma part de vos gains jusqu’à ce que la dette disparaisse. »',
+    '« Vous me devez toujours de l’argent{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Les intérêts s’ajoutent chaque mois, et je garde ma part de vos gains jusqu’à ce que la dette disparaisse. »',
   'narrative.time_debt_warning.choice.delete': 'Supprimer le message.',
 
   'narrative.cole_first_payment_hint.1':
-    '« Bien. Vous apprenez. » Un silence. « Mais me rembourser n’est que le premier pas — les capitaines qui sortent vraiment de cette vie ? Ils ont rencontré les bonnes personnes en chemin. »',
+    '« Bien. Vous apprenez{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. » Un silence. « Mais me rembourser n’est que le premier pas — les capitaines qui sortent vraiment de cette vie ? Ils ont rencontré les bonnes personnes en chemin. »',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '« Je m’en souviendrai. »',
 
@@ -215,7 +215,7 @@ const FR = {
   'narrative.tanaka_intro.0':
     'Une femme en combinaison d’ingénieur regarde votre vaisseau s’amarrer. Elle s’approche quand vous sortez du sas.',
   'narrative.tanaka_intro.1':
-    '« Un propulseur Tanaka. Mark III, si je ne m’abuse. »',
+    '« Un propulseur Tanaka. Mark III, si je ne m’abuse{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. »',
   'narrative.tanaka_intro.2':
     'Elle fait le tour de votre vaisseau en passant la main sur la coque.',
   'narrative.tanaka_intro.3':

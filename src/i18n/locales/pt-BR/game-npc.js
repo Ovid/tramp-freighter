@@ -25,11 +25,11 @@ const PT_BR = {
   'game.mission.notFound': 'Esse trabalho não está entre os ativos.',
   'game.mission.notAbandonable': 'Este trabalho não pode ser abandonado.',
   'game.mission.cole.cole_courier.offer':
-    '“Um pacote pequeno. Vai para onde eu mandar, chega lacrado, e você nunca se pergunta o que há dentro.”',
+    '“Um pacote pequeno{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Vai para onde eu mandar, chega lacrado, e você nunca se pergunta o que há dentro.”',
   'game.mission.cole.cole_passenger.offer':
-    '“Um amigo meu precisa de transporte. Ele gosta de silêncio. Eu também.”',
+    '“Um amigo meu precisa de transporte{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Ele gosta de silêncio. Eu também.”',
   'game.mission.cole.cole_intimidation.offer':
-    '“Nada para carregar. Apenas atraque onde eu disser. Eles saberão quem mandou você.”',
+    '“Nada para carregar{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Apenas atraque onde eu disser. Eles saberão quem mandou você.”',
   'game.mission.cole.accept': 'Aceitar o trabalho.',
   'game.mission.cole.decline': 'Desta vez, não.',
   'game.mission.cole.declineCost':

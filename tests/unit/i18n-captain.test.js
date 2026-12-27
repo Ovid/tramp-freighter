@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  captainForms,
+  CAPTAIN_FORMS,
   getCaptainForm,
   getLocale,
   inEnglish,
@@ -27,19 +27,20 @@ async function reload() {
 
 /** How each language calls a captain with no name */
 const titles = (lang) =>
-  ['neutral', 'masculine', 'feminine'].map((form) => {
+  CAPTAIN_FORMS.map((form) => {
     setLocale(lang);
-    if (captainForms(lang).length) setCaptainForm(form);
+    setCaptainForm(form);
     return t('common.captain');
   });
 
 describe('the captain in messages', () => {
   afterEach(() => {
     setCaptainName('');
-    for (const lang of ['es', 'fr', 'pt-BR']) {
+    for (const lang of Object.keys(LOCALES)) {
       setLocale(lang);
       setCaptainForm('neutral');
     }
+    setLocale('en');
   });
 
   it('gives every message the name, without its caller passing one', () => {
@@ -83,6 +84,11 @@ describe('the captain in messages', () => {
   it('leaves the captain out of what inEnglish builds', () => {
     const key = 'dialogue.chen_barnards.greeting.friendly';
     const claim = inEnglish(() => t(key));
+    // English has forms too, and the claim must not follow one
+    setCaptainForm('feminine');
+    expect(t(key)).not.toBe(claim);
+    expect(inEnglish(() => t(key))).toBe(claim);
+    expect(t(key)).not.toBe(claim);
     setLocale('es');
     setCaptainName('Reyes');
     setCaptainForm('feminine');
@@ -155,11 +161,16 @@ describe('the captain in messages', () => {
 describe('the form of address', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('is offered only where the language has one', () => {
-    const offered = Object.keys(LOCALES).filter((l) => captainForms(l).length);
-    expect(offered).toEqual(['es', 'fr', 'pt-BR']);
-    for (const lang of offered) {
-      expect(captainForms(lang)).toEqual(['masculine', 'feminine']);
+  it('changes what each language says, from the first visit', async () => {
+    const key = 'dialogue.okonkwo_ross154.greeting.friendly';
+    for (const lang of Object.keys(LOCALES)) {
+      const i18n = await reload();
+      await i18n.setLocale(lang);
+      const said = CAPTAIN_FORMS.map((form) => {
+        i18n.setCaptainForm(form);
+        return i18n.t(key, { register: 'vous', captainRegister: 'vous' });
+      });
+      expect(new Set(said).size, lang).toBe(CAPTAIN_FORMS.length);
     }
   });
 
@@ -196,12 +207,6 @@ describe('the form of address', () => {
     const i18n = await reload();
     expect(i18n.getCaptainForm()).toBe('neutral');
     expect(i18n.t('common.captain')).toBe('Comandante');
-  });
-
-  it('is neutral for a language that has none, whatever is stored', async () => {
-    localStorage.setItem(FORMS_KEY, '{"en":"feminine"}');
-    localStorage.setItem('trampFreighterLocale', 'en');
-    expect((await reload()).getCaptainForm()).toBe('neutral');
   });
 
   it("leaves the other languages' choices as they are, even unknown ones", async () => {
@@ -276,9 +281,9 @@ describe('the form of address', () => {
     });
   });
 
-  it('refuses a form the language does not have', () => {
+  it('refuses a form the game does not have', () => {
     setLocale('en');
-    expect(() => setCaptainForm('feminine')).toThrow('Unknown form');
+    expect(() => setCaptainForm('royal')).toThrow('Unknown form');
     expect(getLocale()).toBe('en');
     expect(getCaptainForm()).toBe('neutral');
   });

@@ -141,7 +141,7 @@ const PT_BR = {
   'dialogue.osman_luyten.greeting.warm':
     'Voltou querendo mais, é? Respeito isso. O mercado anda interessante. Qual é o seu plano?',
   'dialogue.osman_luyten.greeting.neutral':
-    'Mais alguém atrás de fortuna. No setor tem lugar pra todo mundo… que sabe o que faz. Do que você precisa?',
+    '{captainForm, select, masculine {Mais um comerciante} feminine {Mais uma comerciante} other {Mais alguém}} atrás de fortuna. No setor tem lugar pra todo mundo… que sabe o que faz. Do que você precisa?',
   'dialogue.osman_luyten.greeting.loanDueToday':
     '*Ei, sobre aquele empréstimo: são {amount, number} créditos, e vence hoje. Hora de acertar as contas, {captainForm, select, masculine {parceiro} feminine {parceira} other {craque}}.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
@@ -221,7 +221,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Ora, vejam quem voltou! Você provou que é profissional de verdade, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
+    'Ora, vejam quem voltou! {captainForm, select, masculine {Você provou que é um verdadeiro profissional} feminine {Você provou que é uma verdadeira profissional} other {Você provou que é profissional de verdade}}, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'É bom ver você de novo, comandante. Seu profissionalismo com as operações da estação não passou despercebido. Como posso ajudar hoje?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -229,7 +229,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     'De volta, pelo que vejo. Você está aprendendo como as coisas funcionam por aqui. Isso é bom. Do que precisa?',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    'Mais um cargueiro. Taxa de atracação paga? Ótimo. Mantenha o profissionalismo e não teremos problemas. O que veio fazer aqui?',
+    '{captainForm, select, masculine {Mais um comerciante} feminine {Mais uma comerciante} other {Mais um cargueiro}}. Taxa de atracação paga? Ótimo. Mantenha o profissionalismo e não teremos problemas. O que veio fazer aqui?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
     '*Seu empréstimo de {amount, number} créditos vence hoje, comandante. As normas da estação exigem o pagamento antes do fim do dia.*',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
@@ -312,15 +312,15 @@ const PT_BR = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.liu_wolf359.greeting.family':
-    'Olha aí quem aposta alto! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, {captainNamed, select, yes {{captainName}} other {fera}}?',
+    'Olha aí {captainForm, select, masculine {o rei das apostas} feminine {a rainha das apostas} other {quem aposta alto}}! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, {captainNamed, select, yes {{captainName}} other {fera}}?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Ora, ora! Olha quem aprendeu a jogar com as chances. Você tá tomando gosto pelo jogo, hein? O que te traz ao cantinho do Lucky?',
   'dialogue.liu_wolf359.greeting.friendly':
-    'E aí, fera! Bom ver gente que não tem medo de arriscar. A banca sempre ganha, mas quem joga bem sabe a hora de apostar alto. Qual é a sua jogada?',
+    'E aí, {captainForm, select, masculine {parceiro} feminine {parceira} other {fera}}! Bom ver gente que não tem medo de arriscar. A banca sempre ganha, mas quem joga bem sabe a hora de apostar alto. Qual é a sua jogada?',
   'dialogue.liu_wolf359.greeting.warm':
     'Voltou querendo mais, é? Gosto disso em quem negocia. A sorte favorece a ousadia, como dizem. O que o Lucky pode fazer por você?',
   'dialogue.liu_wolf359.greeting.neutral':
-    'Mais gente na mesa. A questão é: você veio jogar ou só ficar olhando? Qual é o seu jogo, comandante?',
+    '{captainForm, select, masculine {Mais um jogador} feminine {Mais uma jogadora} other {Mais gente}} na mesa. A questão é: você veio jogar ou só ficar olhando? Qual é o seu jogo, comandante?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*Sobre aquele cacife que eu te adiantei: são {amount, number} créditos, vence hoje, e a banca sempre cobra. Hora de acertar as contas, fera.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':

@@ -59,3 +59,20 @@ export const catalogFor = (catalog, captain) =>
       messageFor(message, captain),
     ])
   );
+
+/**
+ * What each choice of a form says, wherever it stands in the message
+ * @param {string} message
+ * @returns {Record<string, string>[]}
+ */
+export function formChoices(message) {
+  return [...message.matchAll(/\{\s*captainForm\s*,\s*select\s*,/g)].map(
+    (found) =>
+      optionsOf(
+        message.slice(
+          found.index + found[0].length,
+          closing(message, found.index)
+        )
+      )
+  );
+}

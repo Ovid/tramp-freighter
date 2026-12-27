@@ -103,7 +103,7 @@ const PT_BR = {
   'dialogue.chen_barnards.greeting.warm':
     'Ah, é você. Como vão os negócios? Nave tá aguentando?',
   'dialogue.chen_barnards.greeting.neutral':
-    'Mais um cargueiro. Taxa de atracação paga? Ótimo. Precisa de quê?',
+    '{captainForm, select, masculine {Mais um comerciante} feminine {Mais uma comerciante} other {Mais um cargueiro}}. Taxa de atracação paga? Ótimo. Precisa de quê?',
   'dialogue.chen_barnards.greeting.cold':
     'Você de novo. Seja breve. Tenho trabalho.',
   'dialogue.chen_barnards.greeting.hostile':

@@ -50,15 +50,15 @@ const ZH_HANS = {
   'dialogue.kim_tau_ceti.repay_loan.pay': '信用点在这儿。',
   'dialogue.kim_tau_ceti.repay_loan.later': '我还需要时间筹钱。',
   'dialogue.kim_tau_ceti.greeting.family':
-    '欢迎回来{captainNamed, select, yes {，{captainName}} other {}}！和你这样专业的商人合作，总是一件愉快的事。你的运营水准堪称典范。今天有什么可以帮你的？',
+    '欢迎回来{captainNamed, select, yes {，{captainName}} other {{captainForm, select, masculine {，先生} feminine {，女士} other {}}}}！和你这样专业的商人合作，总是一件愉快的事。你的运营水准堪称典范。今天有什么可以帮你的？',
   'dialogue.kim_tau_ceti.greeting.trusted':
-    '很高兴再次见到您。您一贯遵守本站规程，我们已记录在案，并深表赞赏。有什么可以帮您的？',
+    '很高兴再次见到您{captainForm, select, masculine {，先生} feminine {，女士} other {}}。您一贯遵守本站规程，我们已记录在案，并深表赞赏。有什么可以帮您的？',
   'dialogue.kim_tau_ceti.greeting.friendly':
     '您好！您在空间站事务上的专业态度，令人耳目一新。近来一切可好？',
   'dialogue.kim_tau_ceti.greeting.warm':
     '欢迎再次来到鲸鱼座τ站。我注意到您很重视规范程序。今天来此有何事务？',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    '欢迎来到鲸鱼座τ站。请确保所有文件齐备。请问您需要办理什么事务？',
+    '欢迎来到鲸鱼座τ站{captainForm, select, masculine {，先生} feminine {，女士} other {}}。请确保所有文件齐备。请问您需要办理什么事务？',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*根据第12-A号财务条例，{register, select, tu {你} other {您}}的{amount}借款今日到期。请于今日之内归还。*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -119,15 +119,15 @@ const ZH_HANS = {
   'dialogue.osman_luyten.repay_loan.pay': '信用点在这儿。谢谢你借我本钱。',
   'dialogue.osman_luyten.repay_loan.later': '我还需要时间凑钱。',
   'dialogue.osman_luyten.greeting.family':
-    '嘿，{captainNamed, select, yes {{captainName}} other {搭档}}！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {老弟} feminine {妹子} other {搭档}}}}！在生意场上见到自家人，总是高兴。我这边生意挺稳——你呢？准备好一起赚大钱了吗？',
   'dialogue.osman_luyten.greeting.trusted':
-    '哎哟！瞧瞧谁回来了。做买卖这一套，你是真上手了，对吧？今天打算怎么干，高手？',
+    '哎哟{captainForm, select, masculine {，帅哥} feminine {，美女} other {}}！瞧瞧谁回来了。做买卖这一套，你是真上手了，对吧？今天打算怎么干，高手？',
   'dialogue.osman_luyten.greeting.friendly':
     '嘿，又见到你了，真好！你开始摸到市场的脉搏了。我就喜欢这样的商人。今天怎么过来了？',
   'dialogue.osman_luyten.greeting.warm':
     '又想来赚一笔？佩服。最近的行情挺有意思。你有什么打算？',
   'dialogue.osman_luyten.greeting.neutral':
-    '又一个想发财的商人。这片星区容得下所有人……只要你懂行。需要什么？',
+    '又一个想发财的商人。这片星区容得下所有人……只要你懂行。需要什么{captainForm, select, masculine {，帅哥} feminine {，美女} other {}}？',
   'dialogue.osman_luyten.greeting.loanDueToday':
     '*嘿，那笔借款——{amount, number}信用点，今天到期。该结账了，搭档。*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
@@ -135,7 +135,7 @@ const ZH_HANS = {
   'dialogue.osman_luyten.greeting.loanActive':
     '*哦，你还欠我{amount, number}信用点——还剩{days}。*',
   'dialogue.osman_luyten.market_intel':
-    '两条路，朋友。飞过去，自己看价格牌——什么都比不上亲眼所见。要是没法同时到处跑，就找情报商买。不管哪条，记得看日期。超过{days, number}天的价格不叫情报，那叫历史。',
+    '两条路，{captainForm, select, masculine {帅哥} feminine {美女} other {朋友}}。飞过去，自己看价格牌——什么都比不上亲眼所见。要是没法同时到处跑，就找情报商买。不管哪条，记得看日期。超过{days, number}天的价格不叫情报，那叫历史。',
   'dialogue.osman_luyten.price_crashes':
     '简单——我不在崩盘的时候卖！往一个市场里倒太多货，价格就垮。可市场会恢复：过剩的货每天大约消化{percent, number}%。不过，要是灌得太狠，价格会在谷底趴上一阵才往上爬。所以，要么捂着货等它恢复，要么运到还缺货的地方去。慌里慌张抛货，那是外行干的事。',
   'dialogue.osman_luyten.request_loan':
@@ -201,7 +201,7 @@ const ZH_HANS = {
     '信用点在这儿。谢谢{captainRegister, select, tu {你} other {您}}借钱给我。',
   'dialogue.kowalski_alpha_centauri.repay_loan.later': '我还需要时间凑齐全款。',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    '瞧，谁回来了！{captainName}，你已经证明了自己是真正的行家。有你这样的商人，这座空间站运转得更好。需要什么？',
+    '瞧，谁回来了！{captainName}，你已经证明了自己是真正的行家。有你这样的商人，这座空间站运转得更好。需要什么{captainForm, select, masculine {，先生} feminine {，女士} other {}}？',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     '很高兴再见到您，船长。您在站里办事专业，我记着呢。今天有什么能帮您的？',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -209,7 +209,7 @@ const ZH_HANS = {
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     '又来了。这里的规矩，您慢慢摸清了。很好。需要什么？',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    '又一个商人。停靠费交了吗？好。公事公办，我们就不会有麻烦。您来办什么事？',
+    '又一个商人。停靠费交了吗{captainForm, select, masculine {，先生} feminine {，女士} other {}}？好。公事公办，我们就不会有麻烦。您来办什么事？',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
     '*船长，{register, select, tu {你} other {您}}的{amount, number}信用点借款今天到期。按空间站规定，今天之内必须还清。*',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
@@ -269,15 +269,15 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.repay_loan.pay': '信用点在这儿。谢谢你的赌本。',
   'dialogue.liu_wolf359.repay_loan.later': '我还需要时间凑齐全款。',
   'dialogue.liu_wolf359.greeting.family':
-    '嘿，大玩家！欢迎回到我的赌桌。你现在有胆子上大场面了。今天玩什么，{captainNamed, select, yes {{captainName}} other {搭档}}？',
+    '嘿，{captainForm, select, masculine {赌王驾到} feminine {赌后驾到} other {大玩家}}！欢迎回到我的赌桌。你现在有胆子上大场面了。今天玩什么，{captainNamed, select, yes {{captainName}} other {搭档}}？',
   'dialogue.liu_wolf359.greeting.trusted':
     '哎哟！瞧瞧谁学会看赔率了。你玩出瘾来了，对吧？什么风把你吹到好运刘这儿来了？',
   'dialogue.liu_wolf359.greeting.friendly':
-    '嘿，朋友！见到不怕碰运气的人，真高兴。庄家永远赢，可聪明的玩家知道什么时候该下大注。你打算怎么玩？',
+    '嘿，{captainForm, select, masculine {老弟} feminine {妹子} other {朋友}}！见到不怕碰运气的人，真高兴。庄家永远赢，可聪明的玩家知道什么时候该下大注。你打算怎么玩？',
   'dialogue.liu_wolf359.greeting.warm':
     '又想来玩两把？我就喜欢这样的商人。俗话说，好运偏爱胆大的人。好运刘能帮你什么？',
   'dialogue.liu_wolf359.greeting.neutral':
-    '桌上又来了个玩家。问题是——你是来玩的，还是只在边上看热闹？你玩什么，船长？',
+    '桌上又来了个玩家。问题是——{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}你是来玩的，还是只在边上看热闹？你玩什么，船长？',
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*我垫给你的那笔赌本——{amount, number}信用点，今天到期，庄家收账从不手软。该结清了，朋友。*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':
@@ -287,7 +287,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.request_loan':
     '急着借钱？*（往椅背上一靠）*{amount, number}信用点……这就有意思了。来找我的，大多是要赌本，不是借钱。不过我喜欢你的作风——有时候筹码不够，就得加倍下注。{days, number}天还清，标准条件。干不干？',
   'dialogue.liu_wolf359.repay_loan':
-    '来还钱？*（咧嘴一笑，翻了翻账本）*{amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏——不光是赢大的，还得一直留在桌上。',
+    '来还钱？*（咧嘴一笑，翻了翻账本）*{amount, number}信用点，正好按时。知道什么时候收手、把账结清，我就喜欢这样的玩家。说明你懂这个游戏{captainForm, select, masculine {，老弟} feminine {，妹子} other {}}——不光是赢大的，还得一直留在桌上。',
   'dialogue.liu_wolf359.request_storage':
     '存货？没问题，朋友。后头有块安全的地方——最多{limit, number}单位，没人顺手牵羊，也没人偷看。就当是玩家之间帮个忙。下一场大赌局之前，总得先把赢来的藏好，对吧？',
   'dialogue.liu_wolf359.request_storage.confirm': '那对我的牌局可大有帮助。',

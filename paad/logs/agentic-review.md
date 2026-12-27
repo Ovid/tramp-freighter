@@ -1553,3 +1553,93 @@ Merged and split:
 
 - **S1** merges Contract & Integration B 1 and Spec Compliance B 1.
 - **OOSA1** and **OOSA2** split Spec Compliance A 1. **OOSA2** also merges Spec Compliance B 2.
+
+## ovid/normalize-languages @ 7cb3e1c0 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-normalize-languages-2026-12-27-23-13-16-7cb3e1c0.md`
+
+Rejected:
+1. **Spec-A 5**, src/i18n/locales/{en,de,zh-Hans}/narrative.js and `title.shipNaming.story`.
+   - Claim: narrative events and opening text never reflect the choice in en, de, and zh-Hans.
+   - Reason: the spec limits the work to "characters, passengers, factions, and the epilogue", and the finding itself says the user should decide which reading holds. Narrative events have no forms in French either, and only one line each in Spanish and Portuguese. The one real breach, `tanaka_intro`, is I2.
+2. **Spec-B 6**, src/i18n/locales/en/missions.js:22-31 (`passenger.*.line.*`), also de and zh-Hans.
+   - Claim: ordinary passengers ignore the choice.
+   - Reason: no language has forms in those lines, so no player gets less than another. The spec doesn't require every passenger line to change, and the Cole passenger's line does.
+3. **Language (de) 4**, src/i18n/locales/de/story.js:95 (`epilogue.reflection.neutral`).
+   - Claim: German drops the captain's rank in the forms.
+   - Reason: the German neutral option ("Du hast einen Frachter geflogen") doesn't say "Captain" either, so a form costs nothing and the rule isn't broken. "Ein Mann, der seinen Frachter flog" is a correct rendering.
+4. **Language (fr) 2**, src/i18n/locales/fr/dialogue-traders.js:109 (`dialogue.chen_barnards.greeting.neutral`).
+   - Claim: "Encore un marchand" loses Chen's habit of dropping articles.
+   - Reason: it is the natural, correct French for "Another trader.", and she keeps articles in other lines. "Nouveau marchand" could also mean someone new to the trade.
+5. **Language (pt-BR) 2**, src/i18n/locales/pt-BR/dialogue-tanaka.js:190 (`dialogue.tanaka_barnards.greeting.line.stranger`).
+   - Claim: "esteja interessado em algum negócio" means a deal, not a matter to raise.
+   - Reason: "business" allows both readings, *negócio* covers both, and she is talking to a trader. The current translation is also correct.
+6. **Language (zh-Hans) 8**, src/i18n/locales/zh-Hans/dialogue-tanaka.js:97 (`dialogue.tanaka_barnards.mission_2_complete`).
+   - Claim: Chinese should add "a man/woman of your word" as English does.
+   - Reason: the Chinese keeps the meaning and changes only the term of address, which is what the spec asks. English and German are the deviation (S9). 你 with 先生/女士 is ordinary Chinese.
+7. **Language (zh-Hans) 9**, src/i18n/locales/zh-Hans/dialogue-tanaka.js:274 (`dialogue.faction.attitude.veryHigh`).
+   - Claim: 事业真正的弟兄/姊妹 is a literal copy and out of voice.
+   - Reason: 弟兄 and 姊妹 are normal for comrades in a cause, and the structure matches the accepted neutral line, so this is a preference. The proposed 好兄弟 contains 兄弟, which the guide and the glossary test ban.
+
+Rejected in part:
+8. **Logic-A 1, Logic-B 4, Spec-A 2, Spec-B 1**, src/i18n/locales/en/dialogue-traders.js:80 and src/i18n/locales/de/dialogue-traders.js:28 and :79 (`ask_tip`, `greeting.neutral`; not every lens named all three lines).
+   - Claim: sir/ma'am and Chef/Chefin cost the captain their rank.
+   - Reason: both show as much respect as the title. The rule forbids only a bare man/woman, and the guide lists Chef/Chefin as an approved term. The junior or peer terms went to S1.
+9. **Logic-B 6, Spec-A 3, Spec-B 4**, src/i18n/locales/en/dialogue-tanaka.js:254 (`dialogue.yumi_delta_pavonis.greeting.line.round0`).
+   - Claim: English "Dude" / "Girl" are unequal.
+   - Reason: as an opening exclamation, "Girl," is peer slang and matches "Dude," in tone and age. Three of the reports that raise it concede this. Removing `girl` from `GENDERED` is rejected with it. The German pair is S4.
+10. **Spec-B 2**, src/i18n/locales/zh-Hans/dialogue-traders.js:177 (`dialogue.whisper_sirius.greeting.trusted`).
+    - Claim: 你 with 先生/女士 clashes as the German does.
+    - Reason: 先生 and 女士 are commonly used with 你. Unlike "mein Herr", they don't require the formal pronoun.
+11. **Language (zh-Hans) 7**, src/i18n/locales/zh-Hans/dialogue-station.js:130 and :138 (`dialogue.osman_luyten.greeting.neutral`, `.market_intel`).
+    - Claim: 帅哥/美女 should be 哥们儿/姐们儿.
+    - Reason: 帅哥/美女 is an ordinary address from a trader, the guide lists it, and nothing is lost in these lines. The replacement is banned in all four lines. Lines 122 and 124 survive as S7 with other wording.
+12. **Language (zh-Hans) 1**, src/i18n/locales/zh-Hans/story.js:69: only the proposed 男商人/女商人 is replaced (see I3). The finding stands.
+13. **Logic-B 6**, src/i18n/locales/de/dialogue-tanaka.js:257: only the proposed "Großer/Große" is demoted to an alternative (see S4). The finding stands.
+
+## ovid/normalize-languages @ 12e3db6e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-normalize-languages-2026-12-27-23-33-26-12e3db6e.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic-B 1, Error-B 1**, src/i18n/locales/en/game-npc.js:36 and the other five catalogs (`game.mission.cole.mandatory`).
+   - Claim: this line needs the form too.
+   - Reason: `buildColeFavorOffer` always puts it last in the same message, after the offer, so it can't be the first thing Cole says.
+2. **Six of the seven lenses behind I1**, src/i18n/locales/es/game-npc.js:31 (`game.mission.cole.cole_intimidation.offer`).
+   - Claim: all three offers need a term of address in all six catalogs.
+   - Reason: this one already differs by form, through *lo/la/le* with *usted*. 17 lines change, not 18.
+3. **Spec-A 1**, tests/unit/i18n-captain-messages.test.js:74-84 (S1).
+   - Claim: it is Important, or else the spec and the test comment could be narrowed.
+   - Reason: a message that has forms comes first unless the player pays and meets Cole in the same docking, so it is a Suggestion. The spec states the intent plainly, and the insertions are small.
+4. **Spec-B 2**, `dialogue.kowalski_alpha_centauri.greeting.family` (S3).
+   - Claim: a gendered noun for "professional" would do in every language.
+   - Reason: English *professional* and German *Profi* have one form. Only pt-BR takes the noun.
+5. **Language (de) 1**, src/i18n/locales/de/dialogue-traders.js:24 (S4): only the proposed "Wie kann ich helfen, Chef?" is replaced, by the address in the greeting. The finding stands.
+
+Considered and not reported:
+
+- **Verifier**, src/i18n/locales/de/dialogue-cole.js:20 (`dialogue.cole_sol.greeting.heatLowWarm`): the forms say "mein zuverlässigster Kunde" and neutral "auf Sie ist wenigstens Verlass". Both praise reliability and differ only in degree.
+
+## ovid/normalize-languages @ 5cbe5f2e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-normalize-languages-2026-12-27-23-48-37-5cbe5f2e.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic-A 1**, tests/unit/i18n-captain-messages.test.js:264-277 (S1).
+   - Claim: the sibling tests in the file format each line with the register.
+   - Reason: only some do. The others read both wordings on purpose, because they look for a wrong word in any of them. The finding stands.
+2. **Spec-A 1**, same lines (S1).
+   - Claim: it deviates from the spec.
+   - Reason: every line in the game meets the spec, and only the test that guards it is weak. Merged under Logic.
+
+Considered and not reported:
+
+- **Verifier**, src/game/data/npc-data.js:348 (`formsOfAddress`), with Cole's warmer greetings and his favor offers.
+  - Claim: from reputation 90 he says *tu*, and most of those lines then ignore the form in de, es, and fr, even for a captain he has never met.
+  - Reason: he starts at -20, and getting to 90 without once talking to him isn't realistic. *Tu* leaves out the formal term on purpose.

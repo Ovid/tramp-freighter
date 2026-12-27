@@ -120,10 +120,10 @@ const ES = {
   'narrative.jump_strange_signal.choice.ignore':
     'Ignorarla. No es tu problema.',
   'narrative.time_debt_warning.1':
-    '“Sigue en deuda conmigo. Los intereses se suman cada mes, y yo me quedo con mi parte de lo que gana hasta que la deuda desaparezca”.',
+    '“Sigue en deuda conmigo{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Los intereses se suman cada mes, y yo me quedo con mi parte de lo que gana hasta que la deuda desaparezca”.',
   'narrative.time_debt_warning.choice.delete': 'Borrar el mensaje.',
   'narrative.cole_first_payment_hint.1':
-    '“Bien. Va aprendiendo”. Una pausa. “Pero pagarme es solo el primer paso. ¿Los comandantes que de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',
+    '“Bien. Va aprendiendo{captainForm, select, masculine {, señor} feminine {, señora} other {}}”. Una pausa. “Pero pagarme es solo el primer paso. ¿Los comandantes que de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '“Lo tendré en cuenta”.',
   'narrative.cole_favor_offer.0': 'Te espera un mensaje de Marcus Cole.',
@@ -189,7 +189,7 @@ const ES = {
   'narrative.tanaka_intro.0':
     'Una mujer con overol de ingeniera observa cómo atraca tu nave. Se acerca cuando sales de la esclusa.',
   'narrative.tanaka_intro.1':
-    '“Propulsor Tanaka. Mark III, si no me equivoco”.',
+    '“Propulsor Tanaka. Mark III, si no me equivoco{captainForm, select, masculine {, señor} feminine {, señora} other {}}”.',
   'narrative.tanaka_intro.2': 'Rodea tu nave pasando una mano por el casco.',
   'narrative.tanaka_intro.3':
     '“Soy Yuki Tanaka. Yo diseñé ese propulsor. Bueno, lo diseñó mi padre. Yo lo mejoré”.',

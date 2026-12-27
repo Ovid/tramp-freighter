@@ -3,27 +3,27 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const DE = {
   'dialogue.cole_sol.greeting.debtCleared':
-    '{register, select, tu {Du hast} other {Sie haben}} mich überrascht. Die meisten kommen nicht so weit. {register, select, tu {Dein} other {Ihr}} Konto steht auf null. Ich war nicht sicher, ob {register, select, tu {du} other {Sie}} das Zeug dazu {register, select, tu {hast} other {haben}}.',
+    '{register, select, tu {Du hast} other {Sie haben}} mich überrascht{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Die meisten kommen nicht so weit. {register, select, tu {Dein} other {Ihr}} Konto steht auf null. Ich war nicht sicher, ob {register, select, tu {du} other {Sie}} das Zeug dazu {register, select, tu {hast} other {haben}}.',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {Du weißt} other {Sie wissen}}, warum wir reden. Keine Spielchen mehr. Keine Ausreden. {register, select, tu {Du tust} other {Sie tun}} genau, was ich sage, oder ich hole mir mein Geld auf anderem Weg zurück. {register, select, tu {Setz dich} other {Setzen Sie sich}}.',
+    '{register, select, tu {Du weißt} other {Sie wissen}}, warum wir reden{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Keine Spielchen mehr. Keine Ausreden. {register, select, tu {Du tust} other {Sie tun}} genau, was ich sage, oder ich hole mir mein Geld auf anderem Weg zurück. {register, select, tu {Setz dich} other {Setzen Sie sich}}.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    '{register, select, tu {Dir} other {Ihnen}} läuft die Zeit davon. Ich war geduldig. Mehr als geduldig. Aber Geduld hat ihren Preis, und der wird jetzt fällig. Ich habe einen Auftrag für {register, select, tu {dich} other {Sie}}.',
+    '{register, select, tu {Dir} other {Ihnen}} läuft die Zeit davon{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Ich war geduldig. Mehr als geduldig. Aber Geduld hat ihren Preis, und der wird jetzt fällig. Ich habe einen Auftrag für {register, select, tu {dich} other {Sie}}.',
   'dialogue.cole_sol.greeting.heatHigh':
-    'Ich habe {register, select, tu {dich} other {Sie}} gewarnt. Ich habe gewarnt, und {register, select, tu {du hast} other {Sie haben}} nicht zugehört. Jetzt läuft es nach meinen Regeln. Ich habe einen Auftrag, und {register, select, tu {du nimmst} other {Sie nehmen}} ihn an.',
+    'Ich habe {register, select, tu {dich} other {Sie}} gewarnt. Ich habe gewarnt, und {register, select, tu {du hast} other {Sie haben}} nicht zugehört{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Jetzt läuft es nach meinen Regeln. Ich habe einen Auftrag, und {register, select, tu {du nimmst} other {Sie nehmen}} ihn an.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Ich habe {register, select, tu {deine} other {Ihre}} Zahlen im Blick. {register, select, tu {Du hast} other {Sie haben}} Potenzial, aber die Entwicklung {register, select, tu {deiner} other {Ihrer}} Schulden macht mir Sorgen. {register, select, tu {Zwing} other {Zwingen Sie}} mich nicht, die Bedingungen anzupassen.',
+    'Ich habe {register, select, tu {deine} other {Ihre}} Zahlen im Blick{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. {register, select, tu {Du hast} other {Sie haben}} Potenzial, aber die Entwicklung {register, select, tu {deiner} other {Ihrer}} Schulden macht mir Sorgen. {register, select, tu {Zwing} other {Zwingen Sie}} mich nicht, die Bedingungen anzupassen.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    'Ich erkenne auf {register, select, tu {deinem} other {Ihrem}} Konto ein Muster. Es gefällt mir nicht. Wir müssen über {register, select, tu {deine} other {Ihre}} Rückzahlungen sprechen.',
+    'Ich erkenne auf {register, select, tu {deinem} other {Ihrem}} Konto ein Muster. Es gefällt mir nicht{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir müssen über {register, select, tu {deine} other {Ihre}} Rückzahlungen sprechen.',
   'dialogue.cole_sol.greeting.heatMedium':
-    '{register, select, tu {Dein} other {Ihr}} Konto entwickelt sich in die falsche Richtung. So etwas fällt mir auf. Mir fällt alles auf. Wir sollten über {register, select, tu {deine} other {Ihre}} Verpflichtungen reden.',
+    '{register, select, tu {Dein} other {Ihr}} Konto entwickelt sich in die falsche Richtung. So etwas fällt mir auf. Mir fällt alles auf{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir sollten über {register, select, tu {deine} other {Ihre}} Verpflichtungen reden.',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    'Ah, auf {register, select, tu {dich} other {Sie}} ist wenigstens Verlass. {register, select, tu {Dein} other {Ihr}} Konto ist in Ordnung. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun?',
+    'Ah, {captainForm, select, masculine {mein zuverlässigster Kunde} feminine {meine zuverlässigste Kundin} other {auf {register, select, tu {dich} other {Sie}} ist wenigstens Verlass}}. {register, select, tu {Dein} other {Ihr}} Konto ist in Ordnung. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun?',
   'dialogue.cole_sol.greeting.heatLowNeutral':
-    'Pünktlich. Das schätze ich bei Leuten, die mir Geld schulden. Was führt {register, select, tu {dich} other {Sie}} in mein Büro?',
+    '{captainForm, select, masculine {Ein pünktlicher Mann.} feminine {Eine pünktliche Frau.} other {Pünktlich.}} Das schätze ich bei Leuten, die mir Geld schulden. Was führt {register, select, tu {dich} other {Sie}} in mein Büro?',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten.',
+    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}.',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Du hast Nerven, dich} other {Sie haben Nerven, sich}} hier blicken zu lassen. Ich hoffe, es geht um eine Zahlung.',
+    '{register, select, tu {Du hast Nerven, dich} other {Sie haben Nerven, sich}} hier blicken zu lassen. Ich hoffe, es geht um eine Zahlung{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}.',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {Du hast} other {Sie haben}} erwähnt, dass sich etwas für mich lohnen könnte?',
   'dialogue.cole_sol.greeting.aboutDebt': 'Wegen meiner Schulden\u00a0…',
@@ -132,22 +132,22 @@ const DE = {
   'dialogue.cole_sol.region_talk':
     'Die Sol-Sphäre. Überfüllt, reguliert und sehr gut finanziert. Die großen Labore hier stellen kistenweise Medikamente her, also sind sie billig. Getreide ist etwas anderes: Der Kern kann sich nicht selbst ernähren, und hungrige Märkte zahlen. Das sollte man sich merken. Ich habe es mir gemerkt.',
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '{captainNamed, select, yes {{captainName}, wie schön!} other {Wie schön!}} Mit {register, select, tu {dir} other {Ihnen}} kommt Licht in diese Station. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun? Geht es {register, select, tu {dir} other {Ihnen}} gut, an Leib und Seele?',
+    '{captainNamed, select, yes {{captainName}, wie schön!} other {Wie schön!}}{captainForm, select, masculine { Mein lieber Bruder!} feminine { Meine liebe Schwester!} other {}} Mit {register, select, tu {dir} other {Ihnen}} kommt Licht in diese Station. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun? Geht es {register, select, tu {dir} other {Ihnen}} gut, an Leib und Seele?',
   'dialogue.okonkwo_ross154.greeting.warm':
-    'Willkommen zurück{register, select, tu {, mein Kind} other {}}. Es tut meinem Herzen gut, {register, select, tu {dich} other {Sie}} wohlauf zu sehen. Zwischen den Sternen kann es einsam sein. Hier {register, select, tu {bist du} other {sind Sie}} immer willkommen.',
+    'Willkommen zurück{register, select, tu {{captainForm, select, masculine {, mein Sohn} feminine {, meine Tochter} other {, mein Kind}}} other {{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}}}. Es tut meinem Herzen gut, {register, select, tu {dich} other {Sie}} wohlauf zu sehen. Zwischen den Sternen kann es einsam sein. Hier {register, select, tu {bist du} other {sind Sie}} immer willkommen.',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'Friede sei mit {register, select, tu {dir} other {Ihnen}}. {register, select, tu {Du siehst} other {Sie sehen}} müde aus von der Reise. {register, select, tu {Ruh dich} other {Ruhen Sie sich}} einen Moment aus. Wie kann ich helfen?',
+    'Friede sei mit {register, select, tu {dir} other {Ihnen}}{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. {register, select, tu {Du siehst} other {Sie sehen}} müde aus von der Reise. {register, select, tu {Ruh dich} other {Ruhen Sie sich}} einen Moment aus. Wie kann ich helfen?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Auch die Verlorenen sind an diesem Ort willkommen. Welche Last {register, select, tu {du} other {Sie}} auch {register, select, tu {trägst} other {tragen}}, es gibt immer Hoffnung auf Erlösung.',
   'dialogue.okonkwo_ross154.greeting.hostile':
-    'Ich sehe Schmerz in {register, select, tu {deinen} other {Ihren}} Augen. Dies ist ein Ort der Heilung. Welche Dunkelheit {register, select, tu {dir} other {Ihnen}} auch folgt, hier kommt sie nicht herein.',
+    'Ich sehe Schmerz in {register, select, tu {deinen} other {Ihren}} Augen{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. Dies ist ein Ort der Heilung. Welche Dunkelheit {register, select, tu {dir} other {Ihnen}} auch folgt, hier kommt sie nicht herein.',
   'dialogue.okonkwo_ross154.greeting.askFaith':
     '{captainRegister, select, tu {Erzähl} other {Erzählen Sie}} mir von {captainRegister, select, tu {deinem} other {Ihrem}} Glauben.',
   'dialogue.okonkwo_ross154.greeting.askHelp': 'Ich könnte Hilfe gebrauchen.',
   'dialogue.okonkwo_ross154.greeting.leave':
     'Ich bin nur auf der Durchreise. Danke.',
   'dialogue.okonkwo_ross154.faith_talk':
-    'Glaube ist wie Navigation. Wer sich im Dunkel zwischen den Sternen verirrt, braucht etwas, das ihn nach Hause führt. Für manche sind es Instrumente und Karten. Für andere ist es das Licht im Inneren. Beides kann {register, select, tu {dich} other {Sie}} sicher in den Hafen bringen.',
+    'Glaube ist wie Navigation{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. Wer sich im Dunkel zwischen den Sternen verirrt, braucht etwas, das ihn nach Hause führt. Für manche sind es Instrumente und Karten. Für andere ist es das Licht im Inneren. Beides kann {register, select, tu {dich} other {Sie}} sicher in den Hafen bringen.',
   'dialogue.okonkwo_ross154.faith_talk.beautiful':
     'Das {captainRegister, select, tu {hast du} other {haben Sie}} schön gesagt.',
   'dialogue.okonkwo_ross154.faith_talk.instruments':
@@ -159,7 +159,7 @@ const DE = {
   'dialogue.okonkwo_ross154.agree.gift':
     '{captainRegister, select, tu {Du kannst} other {Sie können}} gut mit Worten umgehen, Pater.',
   'dialogue.okonkwo_ross154.skeptical':
-    'Auch darin liegt Weisheit. Gute Instrumente retten Leben. Aber selbst der beste Navigationscomputer kann {register, select, tu {dir} other {Ihnen}} nicht sagen, warum die Reise wichtig ist. Das muss jede Seele selbst herausfinden.',
+    'Auch darin liegt Weisheit{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. Gute Instrumente retten Leben. Aber selbst der beste Navigationscomputer kann {register, select, tu {dir} other {Ihnen}} nicht sagen, warum die Reise wichtig ist. Das muss jede Seele selbst herausfinden.',
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
     'Vielleicht {captainRegister, select, tu {hast du} other {haben Sie}} recht.',
   'dialogue.okonkwo_ross154.skeptical.ownWay':
@@ -177,9 +177,9 @@ const DE = {
   'dialogue.okonkwo_ross154.help_details.remember':
     'Danke, Pater. Das vergesse ich nicht.',
   'dialogue.okonkwo_ross154.region_talk':
-    'Der Centauri-Cluster ist Bauernland. Die Menschen säen und ernten unter geborgtem Licht, und die Ernte ist reich. Darum kostet Getreide hier etwas weniger. Doch auf Feldern wachsen keine Schaltkreise, darum kostet Elektronik etwas mehr. Jedem Ort wird ein Segen geschenkt, und auf einen anderen muss er verzichten.',
+    'Der Centauri-Cluster ist Bauernland{captainForm, select, masculine {, Bruder} feminine {, Schwester} other {}}. Die Menschen säen und ernten unter geborgtem Licht, und die Ernte ist reich. Darum kostet Getreide hier etwas weniger. Doch auf Feldern wachsen keine Schaltkreise, darum kostet Elektronik etwas mehr. Jedem Ort wird ein Segen geschenkt, und auf einen anderen muss er verzichten.',
   'dialogue.vasquez_epsilon.greeting.family':
-    'Na so was, die Familie ist da! Komm, setz dich zu mir{captainNamed, select, yes {, {captainName}} other {}}. Ich musste gerade an die alten Zeiten denken, als wir im Handel noch aufeinander aufgepasst haben. Wie läuft dein Schiff?',
+    'Na so was, {captainForm, select, masculine {mein Bruder ist da} feminine {meine Schwester ist da} other {die Familie ist da}}! Komm, setz dich zu mir{captainNamed, select, yes {, {captainName}} other {}}. Ich musste gerade an die alten Zeiten denken, als wir im Handel noch aufeinander aufgepasst haben. Wie läuft dein Schiff?',
   'dialogue.vasquez_epsilon.greeting.trusted':
     'Wie schön, dich wiederzusehen{captainNamed, select, yes {, {captainName}} other {}}! Weißt du, ich kenne diese Routen seit Jahrzehnten, und ich merke, dass du zu den Guten gehörst. Was führt dich her?',
   'dialogue.vasquez_epsilon.greeting.friendly':
@@ -191,9 +191,9 @@ const DE = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Willkommen zurück, {captainNamed, select, yes {{captainName}} other {Captain}}. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
+    'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun{captainForm, select, masculine {, Kollege} feminine {, Kollegin} other {}}?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
-    'Ich sehe, du gehörst zu den Guten. Der Sektor braucht mehr Leute wie dich.',
+    'Ich sehe, {captainForm, select, masculine {du bist ein guter Mann} feminine {du bist eine gute Frau} other {du gehörst zu den Guten}}. Der Sektor braucht mehr Leute wie dich.',
   'dialogue.vasquez_epsilon.greeting.badKarma':
     'Du bist härter geworden. Das macht der Sektor mit einem.',
   'dialogue.vasquez_epsilon.greeting.civilianFriend':
@@ -344,7 +344,7 @@ const DE = {
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
     '„Danke für den Tipp, Captain.“',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint':
-    'Du bist deine Schulden los? Das ist hier draußen keine Kleinigkeit. Hör zu, du solltest jemanden kennenlernen. Bei Barnards Stern arbeitet eine Ingenieurin namens Tanaka an einem experimentellen Sprungantrieb. Sie braucht jemanden am Steuer, dem sie vertrauen kann. Ohne Schulden bist du genau die Person, die sie sucht.',
+    'Du bist deine Schulden los? Das ist hier draußen keine Kleinigkeit. Hör zu, du solltest jemanden kennenlernen. Bei Barnards Stern arbeitet eine Ingenieurin namens Tanaka an einem experimentellen Sprungantrieb. Sie braucht jemanden am Steuer, dem sie vertrauen kann. Ohne Schulden bist du genau {captainForm, select, masculine {der Mann, den sie sucht} feminine {die Frau, die sie sucht} other {die Person, die sie sucht}}.',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.checkOut':
     '„Klingt interessant. Ich sehe es mir an.“',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.why':

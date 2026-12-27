@@ -21,11 +21,11 @@ const DE = {
   'dialogue.rodriguez_procyon.greeting.trusted':
     'Schön, dich wiederzusehen, {captainName}. Dein Schiff sieht jedes Mal besser aus. Du lernst langsam, wie man’s behandelt. Was führt dich in meine Werkstatt?',
   'dialogue.rodriguez_procyon.greeting.friendly':
-    'Na, da bist du ja! Hat sich dein Schiff gut benommen? Ich merk immer gleich, wenn jemand weiß, was er tut. Wie kann ich helfen?',
+    'Na, da bist du ja{captainForm, select, masculine {, Chef} feminine {, Chefin} other {}}! Hat sich dein Schiff gut benommen? Ich merk immer gleich, wenn jemand weiß, was er tut. Wie kann ich helfen?',
   'dialogue.rodriguez_procyon.greeting.warm':
     'Schon wieder da, was? Dein Schiff sieht ganz ordentlich aus. Besser als manche Rostlaube, die hier reinhumpelt. Was brauchst du?',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    'Noch ein Schiff mit Problemen. Lass mich raten, Captain: Irgendwas ist kaputt und soll bis gestern fertig sein. Wo klemmt’s?',
+    'Noch ein Schiff mit Problemen. Lass mich raten, {captainForm, select, masculine {Chef} feminine {Chefin} other {Captain}}: Irgendwas ist kaputt und soll bis gestern fertig sein. Wo klemmt’s?',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*Wegen dem Kredit, Captain\u00a0… {amount, number} Credits, und zwar heute. Dein Schiff braucht jemanden, auf den Verlass ist.*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -53,7 +53,7 @@ const DE = {
   'dialogue.rodriguez_procyon.ship_talk.interesting':
     'So kann man es auch sehen.',
   'dialogue.rodriguez_procyon.ship_care':
-    'So was hör ich gern! Endlich mal jemand mit Respekt vorm eigenen Schiff. Es wird sich dran erinnern, wenn’s da draußen ungemütlich wird. Ich hab Schiffe gesehen, die für ihre Crew weit über ihre Grenzen gegangen sind, weil man sie gut behandelt hat. Das ist nicht bloß Wartung. Das ist Partnerschaft.',
+    'So was hör ich gern! {captainForm, select, masculine {Ein Mann} feminine {Eine Frau} other {Endlich mal jemand}} mit Respekt vorm eigenen Schiff. Es wird sich dran erinnern, wenn’s da draußen ungemütlich wird. Ich hab Schiffe gesehen, die für ihre Crew weit über ihre Grenzen gegangen sind, weil man sie gut behandelt hat. Das ist nicht bloß Wartung. Das ist Partnerschaft.',
   'dialogue.rodriguez_procyon.ship_care.team':
     'Mein Schiff und ich sind ein Team.',
   'dialogue.rodriguez_procyon.ship_care.deserves':
@@ -76,7 +76,7 @@ const DE = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Für mich bleibt es eine Maschine.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Klar doch, {captainNamed, select, yes {{captainName}} other {Captain}}. Ich schraub seit zwanzig Jahren an Schiffen und hab das eine oder andere gelernt. Hier, das erspart dir vielleicht mal Ärger\u00a0…',
+    'Klar doch, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Chef} feminine {Chefin} other {Captain}}}}. Ich schraub seit zwanzig Jahren an Schiffen und hab das eine oder andere gelernt. Hier, das erspart dir vielleicht mal Ärger\u00a0…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Das könnte mir viel Ärger ersparen.',
   'dialogue.rodriguez_procyon.ask_tip.thanks': 'Danke für den Wartungstipp.',
@@ -94,11 +94,11 @@ const DE = {
   'dialogue.rodriguez_procyon.region_talk':
     'Sol-Sphäre, Captain. Überfüllter Kern, Vorschriften dicker als jede Hülle. Das Gute sind die großen Labore: Medikamente sind billig, also füll die Bordapotheke auf. Der Haken: Getreide kostet. Zu viele Leute und weit und breit keine Farm. Wer hier Getreide reinbringt, fliegt mit deutlich weniger Gewicht und deutlich mehr Geld wieder ab.',
   'dialogue.chen_barnards.greeting.friendly':
-    '{captainNamed, select, yes {He, {captainName}, da} other {He, da}} bist du ja! Schön, dich zu sehen. Schiff läuft gut?',
+    '{captainNamed, select, yes {He, {captainName}, da} other {{captainForm, select, masculine {He, Kollege, da} feminine {He, Kollegin, da} other {He, da}}}} bist du ja! Schön, dich zu sehen. Schiff läuft gut?',
   'dialogue.chen_barnards.greeting.warm':
     'Ach, du. Geschäft läuft? Schiff hält noch zusammen?',
   'dialogue.chen_barnards.greeting.neutral':
-    'Noch jemand mit Fracht. Andockgebühr bezahlt? Gut. Was brauchst du?',
+    '{captainForm, select, masculine {Noch ein Händler.} feminine {Noch eine Händlerin.} other {Noch jemand mit Fracht.}} Andockgebühr bezahlt? Gut. Was brauchst du?',
   'dialogue.chen_barnards.greeting.cold':
     'Schon wieder du. Mach’s kurz. Hab zu tun.',
   'dialogue.chen_barnards.greeting.hostile':
@@ -214,13 +214,13 @@ const DE = {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Ich schaffe erst etwas Platz.',
   'dialogue.whisper_sirius.greeting.trusted':
-    'Ich habe {register, select, tu {dich} other {Sie}} erwartet{captainNamed, select, yes {, {captainName}} other {}}. Wir müssen reden.',
+    'Ich habe {register, select, tu {dich} other {Sie}} erwartet{captainNamed, select, yes {, {captainName}} other {{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}}}. Wir müssen reden.',
   'dialogue.whisper_sirius.greeting.friendly':
     'Schön, {register, select, tu {dich} other {Sie}} zu sehen. Ich habe etwas Interessantes.',
   'dialogue.whisper_sirius.greeting.warm':
     'Ah, ein bekanntes Gesicht. {register, select, tu {Suchst du} other {Suchen Sie}} Informationen?',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Willkommen. Ich handle mit Informationen. Was {register, select, tu {brauchst du} other {brauchen Sie}}?',
+    'Willkommen{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Ich handle mit Informationen. Was {register, select, tu {brauchst du} other {brauchen Sie}}?',
   'dialogue.whisper_sirius.greeting.cold': 'Informationen kosten Credits.',
   'dialogue.whisper_sirius.greeting.wanted':
     'Wie ich höre, interessieren sich die Behörden für {register, select, tu {dich} other {Sie}}.',
@@ -313,7 +313,7 @@ const DE = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Dann weiß ich, worauf ich achten muss.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    'In der Tat. Informationen kommen aus allen Winkeln des Sektors. {register, select, tu {Dein} other {Ihr}}\u00a0… vielschichtiger Ruf öffnet Türen, die anderen verschlossen bleiben. Für manche {register, select, tu {stehst du} other {stehen Sie}} auf ihrer Seite, für andere auf der des Feindes. In meinem Geschäft macht {register, select, tu {dich} other {Sie}} das sehr interessant.',
+    'In der Tat. Informationen kommen aus allen Winkeln des Sektors. {register, select, tu {Dein} other {Ihr}}\u00a0… vielschichtiger Ruf öffnet Türen, die anderen verschlossen bleiben. {captainForm, select, masculine {Die einen nennen {register, select, tu {dich} other {Sie}} einen Freund, die anderen einen Feind.} feminine {Die einen nennen {register, select, tu {dich} other {Sie}} eine Freundin, die anderen eine Feindin.} other {Für manche {register, select, tu {stehst du} other {stehen Sie}} auf ihrer Seite, für andere auf der des Feindes.}} In meinem Geschäft macht {register, select, tu {dich} other {Sie}} das sehr interessant.',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'Ich halte mir gern alle Möglichkeiten offen.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

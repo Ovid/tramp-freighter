@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { setCaptainName, setLocale, t } from '@i18n/index.js';
+import { LOCALES, setCaptainName, setLocale, t } from '@i18n/index.js';
 
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { CameraControls } from '@features/navigation/CameraControls.jsx';
@@ -169,12 +169,13 @@ describe.each([
 describe('choosing a form of address', () => {
   const group = () => screen.queryByRole('radiogroup');
 
-  it('is not offered where the language has no use for it', () => {
+  it.each(Object.keys(LOCALES))('is offered in %s', async (lang) => {
     render(<LanguageSelect />);
-    for (const lang of ['en', 'de', 'zh-Hans']) {
-      act(() => setLocale(lang));
-      expect(group(), lang).toBeNull();
-    }
+    await act(async () => setLocale(lang));
+    const names = within(group())
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label').textContent);
+    expect(new Set(names).size).toBe(3);
   });
 
   it('is offered under the language, neutral first and chosen', () => {

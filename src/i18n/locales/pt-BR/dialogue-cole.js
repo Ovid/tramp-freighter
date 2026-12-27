@@ -6,27 +6,27 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const PT_BR = {
   'dialogue.cole_sol.greeting.debtCleared':
-    'Você me surpreendeu. A maioria não chega até aqui. Sua conta está zerada. Eu não sabia se você seria capaz.',
+    'Você me surpreendeu{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. A maioria não chega até aqui. Sua conta está zerada. Eu não sabia se você seria capaz.',
   'dialogue.cole_sol.greeting.heatCritical':
-    'Você sabe por que estou aqui. Chega de joguinhos. Chega de desculpas. Você vai fazer exatamente o que eu disser, ou recupero meu investimento por outros meios. Sente-se.',
+    'Você sabe por que estou aqui{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Chega de joguinhos. Chega de desculpas. Você vai fazer exatamente o que eu disser, ou recupero meu investimento por outros meios. Sente-se.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    'Seu tempo está acabando. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o seu está para vencer. Tenho um trabalho para você.',
+    'Seu tempo está acabando{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Tenho sido paciente. Mais que paciente. Mas a paciência tem um preço, e o seu está para vencer. Tenho um trabalho para você.',
   'dialogue.cole_sol.greeting.heatHigh':
-    'Eu avisei. Avisei, e você não me deu ouvidos. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
+    'Eu avisei. Avisei, e você não me deu ouvidos{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Tenho acompanhado seus números. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
+    'Tenho acompanhado seus números{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade. Precisamos discutir seu cronograma de pagamentos.',
+    'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Precisamos discutir seu cronograma de pagamentos.',
   'dialogue.cole_sol.greeting.heatMedium':
-    'Sua conta está indo na direção errada. Eu percebo essas coisas. Eu percebo tudo. Precisamos conversar sobre as suas obrigações.',
+    'Sua conta está indo na direção errada. Eu percebo essas coisas. Eu percebo tudo{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Precisamos conversar sobre as suas obrigações.',
   'dialogue.cole_sol.greeting.heatLowWarm':
     'Ah, {captainForm, select, masculine {meu cliente mais confiável. Sua conta está em ordem.} feminine {minha cliente mais confiável. Sua conta está em ordem.} other {a conta mais confiável da minha carteira. Tudo em ordem.}} Em que posso ajudar hoje?',
   'dialogue.cole_sol.greeting.heatLowNeutral':
     'Pontualidade. Aprecio isso {captainForm, select, masculine {em um devedor} feminine {em uma devedora} other {em quem me deve}}. O que traz você ao meu escritório?',
   'dialogue.cole_sol.greeting.heatLowCold':
-    'Sua dívida continua em aberto. Espero que você me traga boas notícias.',
+    'Sua dívida continua em aberto{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Espero que você me traga boas notícias.',
   'dialogue.cole_sol.greeting.heatLow':
-    'É preciso muita audácia para aparecer aqui. É melhor que seja para pagar.',
+    'É preciso muita audácia para aparecer aqui{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. É melhor que seja para pagar.',
   'dialogue.cole_sol.greeting.askOpportunity':
     'Você falou de algo que poderia me interessar?',
   'dialogue.cole_sol.greeting.aboutDebt': 'Sobre a minha dívida…',
@@ -137,7 +137,7 @@ const PT_BR = {
   'dialogue.okonkwo_ross154.greeting.warm':
     'Que bom ter você de volta, {captainForm, select, masculine {meu filho. Alegra meu coração ver você são e salvo.} feminine {minha filha. Alegra meu coração ver você sã e salva.} other {alma querida. Alegra meu coração ver que nada de mau lhe aconteceu.}} O vazio entre as estrelas pode ser solitário — {captainForm, select, masculine {aqui você é sempre bem-vindo} feminine {aqui você é sempre bem-vinda} other {aqui as portas estão sempre abertas para você}}.',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'A paz esteja com você, viajante. Vejo no seu rosto o cansaço da viagem. Por favor, descanse um momento. Como posso ajudar?',
+    'A paz esteja com você, {captainForm, select, masculine {meu filho} feminine {minha filha} other {viajante}}. Vejo no seu rosto o cansaço da viagem. Por favor, descanse um momento. Como posso ajudar?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Até quem se perdeu encontra acolhida neste lugar. Qualquer que seja o fardo que você carrega, sempre há esperança de redenção.',
   'dialogue.okonkwo_ross154.greeting.hostile':

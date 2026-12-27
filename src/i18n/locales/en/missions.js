@@ -31,7 +31,7 @@ export default {
   'passenger.family.line.1': 'The children are excited.',
   'mission.cole.cole_passenger.passengerName': 'Mr. Lisle',
   'mission.cole.cole_passenger.passengerLine':
-    "Mr. Cole said you'd be discreet.",
+    "Mr. Cole said {captainForm, select, masculine {you were a discreet man} feminine {you were a discreet woman} other {you'd be discreet}}.",
   'passenger.fullName': '{first} {last}',
   'passenger.fullName.eastAsian': '{first} {last}',
   'passenger.firstName.ava': 'Ava',

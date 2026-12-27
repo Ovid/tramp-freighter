@@ -82,7 +82,7 @@ const DE = {
   'epilogue.tanaka.trusted':
     '„Sprung erfolgreich“, meldet Tanaka aus dem Triebwerksraum. Professionell wie immer. Doch als du dich umdrehst, starrt sie mit Tränen in den Augen aus dem Sichtfenster. „Meine Schwester ist da unten. Irgendwo.“',
   'epilogue.reputation.remembered':
-    'So etwas spricht sich herum, selbst 20 Lichtjahre von Sol entfernt. Im Netz erinnert man sich an {captainNamed, select, yes {den Namen {captainName}} other {dich}}: an dein Wort, das immer galt, und an deine Hilfe, wenn es darauf ankam. Du bist nicht vergessen.',
+    'So etwas spricht sich herum, selbst 20 Lichtjahre von Sol entfernt. Im Netz erinnert man sich an {captainNamed, select, yes {den Namen {captainName}} other {dich}}: {captainForm, select, masculine {an den Händler, der immer Wort hielt und half, wenn es darauf ankam} feminine {an die Händlerin, die immer Wort hielt und half, wenn es darauf ankam} other {an dein Wort, das immer galt, und an deine Hilfe, wenn es darauf ankam}}. Du bist nicht vergessen.',
   'epilogue.reputation.free':
     'Du hast es geschafft. Nur das zählt. Das Netz macht ohne dich weiter. Schiffe docken an und ab. Händler kommen und gehen. Dein Name verblasst. Aber du bist hier. Du bist frei. Das genügt.',
   'epilogue.reputation.default':
@@ -92,6 +92,6 @@ const DE = {
   'epilogue.reflection.bad':
     'Du hast überlebt. In der Leere zwischen den Sternen hat das Überleben seine eigene Moral. Jede deiner Entscheidungen hat dich im Flug gehalten. Und jetzt bist du weiter geflogen, als irgendwer für möglich hielt.',
   'epilogue.reflection.neutral':
-    'Weder heilig noch böse. Du hast einen Frachter geflogen und getan, was getan werden musste. Die Sterne erinnern sich nicht an dich. Die Menschen dazwischen vielleicht schon. Und jetzt steht ein neuer Stern am Himmel.',
+    'Weder heilig noch böse. {captainForm, select, masculine {Nur ein Mann, der seinen Frachter flog und tat, was getan werden musste.} feminine {Nur eine Frau, die ihren Frachter flog und tat, was getan werden musste.} other {Du hast einen Frachter geflogen und getan, was getan werden musste.}} Die Sterne erinnern sich nicht an dich. Die Menschen dazwischen vielleicht schon. Und jetzt steht ein neuer Stern am Himmel.',
 };
 export default DE;

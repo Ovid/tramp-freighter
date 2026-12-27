@@ -8,27 +8,27 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.cole_sol.greeting.debtCleared':
-    '{register, select, tu {Tu m’as surpris. La plupart n’arrivent jamais jusque-là. Ton compte affiche zéro. Je ne t’en croyais pas capable.} other {Vous m’avez surpris. La plupart n’arrivent jamais jusque-là. Votre compte affiche zéro. Je ne vous en croyais pas capable.}}',
+    '{register, select, tu {Tu m’as surpris. La plupart n’arrivent jamais jusque-là. Ton compte affiche zéro. Je ne t’en croyais pas capable.} other {Vous m’avez surpris{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. La plupart n’arrivent jamais jusque-là. Votre compte affiche zéro. Je ne vous en croyais pas capable.}}',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {Tu sais pourquoi je suis là. Fini les jeux. Fini les excuses. Tu feras exactement ce que je dis, ou je récupérerai mon investissement par d’autres moyens. Assieds-toi.} other {Vous savez pourquoi je suis là. Fini les jeux. Fini les excuses. Vous ferez exactement ce que je dis, ou je récupérerai mon investissement par d’autres moyens. Asseyez-vous.}}',
+    '{register, select, tu {Tu sais pourquoi je suis là. Fini les jeux. Fini les excuses. Tu feras exactement ce que je dis, ou je récupérerai mon investissement par d’autres moyens. Assieds-toi.} other {Vous savez pourquoi je suis là{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Fini les jeux. Fini les excuses. Vous ferez exactement ce que je dis, ou je récupérerai mon investissement par d’autres moyens. Asseyez-vous.}}',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    '{register, select, tu {Le temps t’est compté. J’ai été patient. Plus que patient. Mais la patience a un prix, et le tien arrive à échéance. J’ai un travail pour toi.} other {Le temps vous est compté. J’ai été patient. Plus que patient. Mais la patience a un prix, et le vôtre arrive à échéance. J’ai un travail pour vous.}}',
+    '{register, select, tu {Le temps t’est compté. J’ai été patient. Plus que patient. Mais la patience a un prix, et le tien arrive à échéance. J’ai un travail pour toi.} other {Le temps vous est compté{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. J’ai été patient. Plus que patient. Mais la patience a un prix, et le vôtre arrive à échéance. J’ai un travail pour vous.}}',
   'dialogue.cole_sol.greeting.heatHigh':
     '{register, select, tu {{captainForm, select, masculine {Je t’avais prévenu. Je t’avais prévenu} feminine {Je t’avais prévenue. Je t’avais prévenue} other {J’ai été clair. J’ai été clair}}, et tu n’as pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour toi, et tu vas l’accepter.} other {{captainForm, select, masculine {Je vous avais prévenu. Je vous avais prévenu} feminine {Je vous avais prévenue. Je vous avais prévenue} other {J’ai été clair. J’ai été clair}}, et vous n’avez pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour vous, et vous allez l’accepter.}}',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    '{register, select, tu {J’ai observé tes chiffres. Tu as du potentiel, mais la trajectoire de ta dette m’inquiète. Ne m’oblige pas à revoir les conditions.} other {J’ai observé vos chiffres. Vous avez du potentiel, mais la trajectoire de votre dette m’inquiète. Ne m’obligez pas à revoir les conditions.}}',
+    '{register, select, tu {J’ai observé tes chiffres. Tu as du potentiel, mais la trajectoire de ta dette m’inquiète. Ne m’oblige pas à revoir les conditions.} other {J’ai observé vos chiffres{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Vous avez du potentiel, mais la trajectoire de votre dette m’inquiète. Ne m’obligez pas à revoir les conditions.}}',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    '{register, select, tu {Je vois une tendance se dessiner sur ton compte. Elle ne me plaît pas. Nous devons parler de ton calendrier de remboursement.} other {Je vois une tendance se dessiner sur votre compte. Elle ne me plaît pas. Nous devons parler de votre calendrier de remboursement.}}',
+    '{register, select, tu {Je vois une tendance se dessiner sur ton compte. Elle ne me plaît pas. Nous devons parler de ton calendrier de remboursement.} other {Je vois une tendance se dessiner sur votre compte{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Elle ne me plaît pas. Nous devons parler de votre calendrier de remboursement.}}',
   'dialogue.cole_sol.greeting.heatMedium':
-    '{register, select, tu {Ton compte évolue dans la mauvaise direction. Je remarque ces choses-là. Je remarque tout. Parlons de tes obligations.} other {Votre compte évolue dans la mauvaise direction. Je remarque ces choses-là. Je remarque tout. Parlons de vos obligations.}}',
+    '{register, select, tu {Ton compte évolue dans la mauvaise direction. Je remarque ces choses-là. Je remarque tout. Parlons de tes obligations.} other {Votre compte évolue dans la mauvaise direction{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Je remarque ces choses-là. Je remarque tout. Parlons de vos obligations.}}',
   'dialogue.cole_sol.greeting.heatLowWarm':
     '{register, select, tu {Ah, {captainForm, select, masculine {mon client le plus fiable} feminine {ma cliente la plus fiable} other {mon meilleur dossier}}. Ton compte est en ordre. En quoi puis-je t’être utile aujourd’hui ?} other {Ah, {captainForm, select, masculine {mon client le plus fiable} feminine {ma cliente la plus fiable} other {mon meilleur dossier}}. Votre compte est en ordre. En quoi puis-je vous être utile aujourd’hui ?}}',
   'dialogue.cole_sol.greeting.heatLowNeutral':
-    '{register, select, tu {Tu es à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui t’amène à mon bureau ?} other {Vous êtes à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui vous amène à mon bureau ?}}',
+    '{register, select, tu {Tu es à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui t’amène à mon bureau ?} other {Vous êtes à l’heure{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui vous amène à mon bureau ?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Ta dette reste impayée. J’ose espérer que tu m’apportes de bonnes nouvelles.} other {Votre dette reste impayée. J’ose espérer que vous m’apportez de bonnes nouvelles.}}',
+    '{register, select, tu {Ta dette reste impayée. J’ose espérer que tu m’apportes de bonnes nouvelles.} other {Votre dette reste impayée{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. J’ose espérer que vous m’apportez de bonnes nouvelles.}}',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Tu ne manques pas d’aplomb pour te montrer ici. J’espère pour toi qu’il s’agit d’un paiement.} other {Vous ne manquez pas d’aplomb pour vous montrer ici. J’espère pour vous qu’il s’agit d’un paiement.}}',
+    '{register, select, tu {Tu ne manques pas d’aplomb pour te montrer ici. J’espère pour toi qu’il s’agit d’un paiement.} other {Vous ne manquez pas d’aplomb pour vous montrer ici{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. J’espère pour vous qu’il s’agit d’un paiement.}}',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {Tu disais que quelque chose pourrait valoir le détour ?} other {Vous disiez que quelque chose pourrait valoir le détour ?}}',
   'dialogue.cole_sol.greeting.aboutDebt': 'À propos de ma dette…',
@@ -197,7 +197,7 @@ const FR = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Bienvenue, capitaine. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
+    'Bienvenue, {captainForm, select, masculine {mon cher capitaine} feminine {ma chère capitaine} other {capitaine}}. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Je vois bien que tu fais partie des gens bien — le secteur a besoin de plus de marchands de ta trempe.',
   'dialogue.vasquez_epsilon.greeting.badKarma':

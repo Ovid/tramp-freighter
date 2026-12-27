@@ -23,11 +23,11 @@ const ZH_HANS = {
   'game.mission.notFound': '进行中的委托里没有这一项。',
   'game.mission.notAbandonable': '这项委托不能放弃。',
   'game.mission.cole.cole_courier.offer':
-    '“一个小包裹。送到我说的地方，到的时候封条完好，里面是什么，{register, select, tu {你} other {您}}从不好奇。”',
+    '“一个小包裹{captainForm, select, masculine {，先生} feminine {，女士} other {}}。送到我说的地方，到的时候封条完好，里面是什么，{register, select, tu {你} other {您}}从不好奇。”',
   'game.mission.cole.cole_passenger.offer':
-    '“我有位朋友要搭船。他喜欢清静，我也一样。”',
+    '“我有位朋友要搭船{captainForm, select, masculine {，先生} feminine {，女士} other {}}。他喜欢清静，我也一样。”',
   'game.mission.cole.cole_intimidation.offer':
-    '“什么都不用带。停靠在我说的地方就行。他们会知道是谁派{register, select, tu {你} other {您}}去的。”',
+    '“什么都不用带{captainForm, select, masculine {，先生} feminine {，女士} other {}}。停靠在我说的地方就行。他们会知道是谁派{register, select, tu {你} other {您}}去的。”',
   'game.mission.cole.accept': '接下这活儿。',
   'game.mission.cole.decline': '这次不了。',
   'game.mission.cole.declineCost': '关注度+{heat} · 科尔好感度−{rep}',

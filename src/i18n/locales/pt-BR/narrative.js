@@ -119,10 +119,10 @@ const PT_BR = {
     'Registrar as coordenadas e seguir viagem.',
   'narrative.jump_strange_signal.choice.ignore': 'Ignorar. Não é problema seu.',
   'narrative.time_debt_warning.1':
-    '“Você ainda me deve. Os juros se acumulam todo mês, e eu fico com a minha parte do que você ganha até a dívida acabar.”',
+    '“Você ainda me deve{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Os juros se acumulam todo mês, e eu fico com a minha parte do que você ganha até a dívida acabar.”',
   'narrative.time_debt_warning.choice.delete': 'Apagar a mensagem.',
   'narrative.cole_first_payment_hint.1':
-    '“Ótimo. Você está aprendendo.” Uma pausa. “Mas me pagar é só o primeiro passo — os comandantes que saem mesmo desta vida? Fizeram as amizades certas pelo caminho.”',
+    '“Ótimo. Você está aprendendo{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}.” Uma pausa. “Mas me pagar é só o primeiro passo — os comandantes que saem mesmo desta vida? Fizeram as amizades certas pelo caminho.”',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '“Vou me lembrar disso.”',
   'narrative.cole_favor_offer.0':
@@ -191,7 +191,8 @@ const PT_BR = {
     '“Entendi. Primeiro vou explorar mais.”',
   'narrative.tanaka_intro.0':
     'Uma mulher de macacão de engenheira observa sua nave atracar. Ela se aproxima quando você sai da eclusa de ar.',
-  'narrative.tanaka_intro.1': '“Propulsor Tanaka. Mark III, se não me engano.”',
+  'narrative.tanaka_intro.1':
+    '“Propulsor Tanaka. Mark III, se não me engano{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}.”',
   'narrative.tanaka_intro.2':
     'Ela dá a volta na nave, passando a mão pelo casco.',
   'narrative.tanaka_intro.3':

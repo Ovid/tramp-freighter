@@ -95,7 +95,7 @@ export default {
     '"The scanner integrates with your ship\'s sensors. When you dock at distant stations, it will alert you to any viable samples." She pauses. "Payment upon completion: thirty thousand credits and an advanced sensor upgrade."',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem': '"I\'ll find them."',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '"All five samples. The isotope signatures are..." She checks each one carefully. "Perfect. These will form the core of the Range Extender\'s reaction mass." She installs the sensor upgrade on your ship. "You have earned this."',
+    '"All five samples. The isotope signatures are..." She checks each one carefully. "Perfect. These will form the core of the Range Extender\'s reaction mass." She installs the sensor upgrade on your ship. "You have earned this{captainForm, select, masculine {, sir} feminine {, madam} other {}}."',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '"What comes next?"',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -187,7 +187,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '"You again." She doesn\'t look up, but she doesn\'t turn away either. "Your deliveries have been... adequate."',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '"Tanaka. Engineer." She extends a hand, then withdraws it. "I have work to do. Unless you have business?"',
+    '"Tanaka. Engineer." She extends a hand, then withdraws it. "I have work to do. Unless you have business{captainForm, select, masculine {, sir} feminine {, madam} other {}}?"',
   'dialogue.tanaka_barnards.hint.engine':
     '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."',
   'dialogue.tanaka_barnards.hint.hull':
@@ -197,7 +197,7 @@ export default {
   'dialogue.tanaka_barnards.hint.credits':
     '"What I have in mind isn\'t cheap. You\'ll need at least {credits, number} credits before we proceed." She glances at your ship. "Keep trading."',
   'dialogue.tanaka_barnards.hint.rep':
-    '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. We\'ll get there." She glances at a thinning shelf. "I go through electronics faster than I can requisition them. Medicine too. {quantity, number} units of either lasts me {days, number} days."',
+    '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting{captainForm, select, masculine {, sir} feminine {, madam} other {}}. We\'ll get there." She glances at a thinning shelf. "I go through electronics faster than I can requisition them. Medicine too. {quantity, number} units of either lasts me {days, number} days."',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '"Every delivery gets me closer. I won\'t forget that."',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -251,7 +251,7 @@ export default {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '"She\'s on your ship, genius. ...Wait, does she not come with you after—? Ugh, I\'ll talk to the developers."',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '"You\'re still here? The credits rolled. The story\'s over. What exactly are you expecting?"',
+    '"You\'re still here? {captainForm, select, masculine {Dude, the} feminine {Girl, the} other {The}} credits rolled. The story\'s over. What exactly are you expecting?"',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '"Oh, you\'re back. Most people take the hint when the credits roll. You\'re not most people, apparently."',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':
@@ -271,7 +271,7 @@ export default {
   'dialogue.faction.karma.good.neutral': ' You seem reliable.',
   'dialogue.faction.karma.veryBad.lawful': ' I can see trouble in your eyes.',
   'dialogue.faction.karma.veryBad.chaotic':
-    " Now here's someone who knows how the sector really works.",
+    " Now here's {captainForm, select, masculine {a man} feminine {a woman} other {someone}} who knows how the sector really works.",
   'dialogue.faction.karma.veryBad.neutral':
     ' You have a dangerous look about you.',
   'dialogue.faction.karma.bad.lawful':
@@ -280,7 +280,8 @@ export default {
     ' You look like you know how to bend the rules.',
   'dialogue.faction.karma.bad.neutral':
     " You seem like you've seen some rough times.",
-  'dialogue.faction.attitude.veryHigh': " You're a true friend to our cause.",
+  'dialogue.faction.attitude.veryHigh':
+    " You're a true {captainForm, select, masculine {brother} feminine {sister} other {friend}} to our cause.",
   'dialogue.faction.attitude.high': ' We appreciate your support.',
   'dialogue.faction.attitude.extremeLow':
     " Your reputation precedes you, and it's not good.",

@@ -18,8 +18,8 @@ export default {
   'components.captainName.saved': 'Name saved.',
   'components.captainForm.label': 'How would you like to be addressed?',
   'components.captainForm.neutral': 'Avoid gendered language',
-  'components.captainForm.masculine': 'Masculine forms',
-  'components.captainForm.feminine': 'Feminine forms',
+  'components.captainForm.masculine': 'Masculine forms (sir, he)',
+  'components.captainForm.feminine': "Feminine forms (ma'am, she)",
   'components.captainForm.hint':
     'This only affects how the game refers to you. You can change it at any time.',
   'components.errorBoundary.heading': 'Something went wrong',

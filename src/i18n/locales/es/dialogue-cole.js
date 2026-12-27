@@ -6,27 +6,27 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.cole_sol.greeting.debtCleared':
-    '{register, select, tu {Me has sorprendido. La mayoría no llega tan lejos. Tu cuenta marca cero. No sabía si serías capaz.} other {Me ha sorprendido. La mayoría no llega tan lejos. Su cuenta marca cero. No sabía si sería capaz.}}',
+    '{register, select, tu {Me has sorprendido. La mayoría no llega tan lejos. Tu cuenta marca cero. No sabía si serías capaz.} other {Me ha sorprendido{captainForm, select, masculine {, señor} feminine {, señora} other {}}. La mayoría no llega tan lejos. Su cuenta marca cero. No sabía si sería capaz.}}',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {Sabes por qué estoy aquí. Se acabaron los juegos. Se acabaron las excusas. Harás exactamente lo que yo diga, o recuperaré mi inversión por otros medios. Siéntate.} other {Sabe por qué estoy aquí. Se acabaron los juegos. Se acabaron las excusas. Hará exactamente lo que yo diga, o recuperaré mi inversión por otros medios. Siéntese.}}',
+    '{register, select, tu {Sabes por qué estoy aquí. Se acabaron los juegos. Se acabaron las excusas. Harás exactamente lo que yo diga, o recuperaré mi inversión por otros medios. Siéntate.} other {Sabe por qué estoy aquí{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Se acabaron los juegos. Se acabaron las excusas. Hará exactamente lo que yo diga, o recuperaré mi inversión por otros medios. Siéntese.}}',
   'dialogue.cole_sol.greeting.heatHighNeutral':
-    '{register, select, tu {Se te acaba el tiempo. He tenido paciencia. Más que paciencia. Pero la paciencia tiene un precio, y el tuyo está por vencer. Tengo un trabajo para ti.} other {Se le acaba el tiempo. He tenido paciencia. Más que paciencia. Pero la paciencia tiene un precio, y el suyo está por vencer. Tengo un trabajo para usted.}}',
+    '{register, select, tu {Se te acaba el tiempo. He tenido paciencia. Más que paciencia. Pero la paciencia tiene un precio, y el tuyo está por vencer. Tengo un trabajo para ti.} other {Se le acaba el tiempo{captainForm, select, masculine {, señor} feminine {, señora} other {}}. He tenido paciencia. Más que paciencia. Pero la paciencia tiene un precio, y el suyo está por vencer. Tengo un trabajo para usted.}}',
   'dialogue.cole_sol.greeting.heatHigh':
-    '{register, select, tu {Te lo advertí. Te lo advertí y no escuchaste. Ahora se hará a mi manera. Tengo un trabajo para ti, y lo vas a aceptar.} other {Se lo advertí. Se lo advertí y no escuchó. Ahora se hará a mi manera. Tengo un trabajo para usted, y lo va a aceptar.}}',
+    '{register, select, tu {Te lo advertí. Te lo advertí y no escuchaste. Ahora se hará a mi manera. Tengo un trabajo para ti, y lo vas a aceptar.} other {Se lo advertí. Se lo advertí y no escuchó{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Ahora se hará a mi manera. Tengo un trabajo para usted, y lo va a aceptar.}}',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    '{register, select, tu {He estado observando tus números. Prometes, pero la trayectoria de tu deuda me preocupa. No me obligues a ajustar las condiciones.} other {He estado observando sus números. Promete, pero la trayectoria de su deuda me preocupa. No me obligue a ajustar las condiciones.}}',
+    '{register, select, tu {He estado observando tus números. Prometes, pero la trayectoria de tu deuda me preocupa. No me obligues a ajustar las condiciones.} other {He estado observando sus números{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Promete, pero la trayectoria de su deuda me preocupa. No me obligue a ajustar las condiciones.}}',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
-    '{register, select, tu {Veo que se forma un patrón en tu cuenta. No me gusta. Tenemos que hablar de tu calendario de pagos.} other {Veo que se forma un patrón en su cuenta. No me gusta. Tenemos que hablar de su calendario de pagos.}}',
+    '{register, select, tu {Veo que se forma un patrón en tu cuenta. No me gusta. Tenemos que hablar de tu calendario de pagos.} other {Veo que se forma un patrón en su cuenta{captainForm, select, masculine {, señor} feminine {, señora} other {}}. No me gusta. Tenemos que hablar de su calendario de pagos.}}',
   'dialogue.cole_sol.greeting.heatMedium':
-    '{register, select, tu {Tu cuenta va en la dirección equivocada. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de tus obligaciones.} other {Su cuenta va en la dirección equivocada. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de sus obligaciones.}}',
+    '{register, select, tu {Tu cuenta va en la dirección equivocada. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de tus obligaciones.} other {Su cuenta va en la dirección equivocada{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de sus obligaciones.}}',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    '{register, select, tu {Ah, mi cliente más fiable. Tu cuenta está en orden. ¿En qué puedo ayudarte hoy?} other {Ah, mi cliente más fiable. Su cuenta está en orden. ¿En qué puedo ayudarle hoy?}}',
+    '{register, select, tu {Ah, mi cliente más fiable. Tu cuenta está en orden. ¿En qué puedo ayudarte hoy?} other {Ah, mi cliente más fiable{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Su cuenta está en orden. ¿En qué puedo ayudarle hoy?}}',
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {Cumples con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué te trae a mi oficina?} other {Cumple con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae a mi oficina?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente. Confío en que me traiga buenas noticias.}}',
+    '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Confío en que me traiga buenas noticias.}}',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí. Más le vale que se trate de un pago.}}',
+    '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Más le vale que se trate de un pago.}}',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {¿Mencionaste algo que podría interesarme?} other {¿Mencionó algo que podría interesarme?}}',
   'dialogue.cole_sol.greeting.aboutDebt': 'Sobre mi deuda…',
