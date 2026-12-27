@@ -53,7 +53,7 @@ const DE = {
   'dialogue.rodriguez_procyon.ship_talk.interesting':
     'So kann man es auch sehen.',
   'dialogue.rodriguez_procyon.ship_care':
-    'So was hör ich gern! Endlich mal {captainForm, select, masculine {ein Mann} feminine {eine Frau} other {jemand}} mit Respekt vorm eigenen Schiff. Es wird sich dran erinnern, wenn’s da draußen ungemütlich wird. Ich hab Schiffe gesehen, die für ihre Crew weit über ihre Grenzen gegangen sind, weil man sie gut behandelt hat. Das ist nicht bloß Wartung. Das ist Partnerschaft.',
+    'So was hör ich gern! {captainForm, select, masculine {Ein Mann} feminine {Eine Frau} other {Endlich mal jemand}} mit Respekt vorm eigenen Schiff. Es wird sich dran erinnern, wenn’s da draußen ungemütlich wird. Ich hab Schiffe gesehen, die für ihre Crew weit über ihre Grenzen gegangen sind, weil man sie gut behandelt hat. Das ist nicht bloß Wartung. Das ist Partnerschaft.',
   'dialogue.rodriguez_procyon.ship_care.team':
     'Mein Schiff und ich sind ein Team.',
   'dialogue.rodriguez_procyon.ship_care.deserves':

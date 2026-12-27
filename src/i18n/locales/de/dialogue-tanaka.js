@@ -101,7 +101,7 @@ const DE = {
     '„Der Scanner arbeitet mit {register, select, tu {deinen} other {Ihren}} Schiffssensoren zusammen. Wenn {register, select, tu {du} other {Sie}} an einer fernen Station {register, select, tu {andockst} other {andocken}}, meldet er jede brauchbare Probe.“ Sie hält inne. „Bezahlung nach Abschluss: dreißigtausend Credits und ein Satz verbesserter Sensoren.“',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem': '„Ich finde sie.“',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '„Alle fünf Proben. Die Isotopensignaturen sind\u00a0…“ Sie prüft jede einzelne sorgfältig. „Perfekt. Daraus entsteht die Reaktionsmasse für den Reichweitenverstärker.“ Sie baut die verbesserten Sensoren in dein Schiff ein. „{captainForm, select, masculine {{register, select, tu {Du bist} other {Sie sind}} ein Mann, der Wort hält. } feminine {{register, select, tu {Du bist} other {Sie sind}} eine Frau, die Wort hält. } other {}}Die {register, select, tu {hast du dir} other {haben Sie sich}} verdient.“',
+    '„Alle fünf Proben. Die Isotopensignaturen sind\u00a0…“ Sie prüft jede einzelne sorgfältig. „Perfekt. Daraus entsteht die Reaktionsmasse für den Reichweitenverstärker.“ Sie baut die verbesserten Sensoren in dein Schiff ein. „Die {register, select, tu {hast du dir verdient} other {haben Sie sich verdient{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}.“',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '„Was kommt als Nächstes?“',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -278,7 +278,7 @@ const DE = {
   'dialogue.faction.karma.veryBad.lawful':
     ' {register, select, tu {Du siehst} other {Sie sehen}} nach Ärger aus.',
   'dialogue.faction.karma.veryBad.chaotic':
-    ' Endlich {captainForm, select, masculine {ein Mann, der weiß} feminine {eine Frau, die weiß} other {jemand, der weiß}}, wie der Sektor wirklich läuft.',
+    ' {captainForm, select, masculine {Das ist ein Mann, der weiß} feminine {Das ist eine Frau, die weiß} other {Endlich jemand, der weiß}}, wie der Sektor wirklich läuft.',
   'dialogue.faction.karma.veryBad.neutral':
     ' {register, select, tu {Du hast} other {Sie haben}} etwas Gefährliches an {register, select, tu {dir} other {sich}}.',
   'dialogue.faction.karma.bad.lawful':

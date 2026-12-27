@@ -95,7 +95,7 @@ export default {
     '"The scanner integrates with your ship\'s sensors. When you dock at distant stations, it will alert you to any viable samples." She pauses. "Payment upon completion: thirty thousand credits and an advanced sensor upgrade."',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem': '"I\'ll find them."',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '"All five samples. The isotope signatures are..." She checks each one carefully. "Perfect. These will form the core of the Range Extender\'s reaction mass." She installs the sensor upgrade on your ship. "{captainForm, select, masculine {You are a man of your word. You have earned this.} feminine {You are a woman of your word. You have earned this.} other {You have earned this.}}"',
+    '"All five samples. The isotope signatures are..." She checks each one carefully. "Perfect. These will form the core of the Range Extender\'s reaction mass." She installs the sensor upgrade on your ship. "You have earned this{captainForm, select, masculine {, sir} feminine {, madam} other {}}."',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '"What comes next?"',
   'dialogue.tanaka_barnards.mission_3_offer':
