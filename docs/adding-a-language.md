@@ -348,7 +348,8 @@ write a `neutral` option, and keep whole phrases together, not endings:
 - **A name is any text**, up to 12 characters, in any script, with spaces or
   not. Put it where nothing around it depends on its first letter, its last
   letter, or its gender: no elision (*d'*, *l'*), no contraction, no article, no
-  case ending. "Le nom {captainName}" is safe.
+  case ending. "Le nom {captainName}" is safe. If the name ends in a full stop,
+  the game drops a "." that follows it, but no other mark, such as 。.
 - **`common.captain` starts a sentence or stands alone.** A language that writes
   the title in lower case needs the title in the message:
   `{captainNamed, select, yes {{captainName}} other {capitaine}}`.

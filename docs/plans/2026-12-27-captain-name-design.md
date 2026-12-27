@@ -111,7 +111,7 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 - **Refused:** control and format characters (including directional marks, overrides, and isolates), private-use characters, lone surrogates, line and paragraph separators, and a name with nothing visible in it. ZWJ and ZWNJ are allowed, since emoji, Persian, and Indic scripts need them. Refusing with an explanation was chosen over stripping, which would change the name without saying so.
 - **Everything else is literal**, `*`, `{`, `<`, and `'` included. ICU never parses a parameter's value and React escapes it.
 - **Asterisks** in a name get an invisible word joiner after them when formatted, and `withEmphasis()` ignores an asterisk followed by one. The saved name is untouched. The mark for element slots is a private-use character, which a name cannot hold.
-- **A name that ends in a full stop** ("Reyes Jr.") takes the place of the sentence's own, so there is one, not two.
+- **A name that ends in a full stop** ("Reyes Jr.") takes the place of the sentence's own, so there is one, not two. Only for a sentence that ends in the same mark: Chinese keeps its 。 after the name's own (Reyes Jr.。), as the two are different marks.
 - **A right-to-left name is wrapped in directional isolates** when formatted, so it can't reorder the punctuation or numbers around it.
 - **No `maxLength` on the field:** it counts UTF-16 units and cuts silently. The field accepts anything and says what is wrong.
 

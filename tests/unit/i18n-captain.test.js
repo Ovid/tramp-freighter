@@ -105,7 +105,7 @@ describe('the captain in messages', () => {
     );
   });
 
-  it('ends a sentence once after a name that ends in a full stop', () => {
+  it('ends a sentence once after a name that ends in a full stop', async () => {
     const shown = (key) => t(key).replaceAll('\u2060', '');
     setCaptainName('Reyes Jr.');
     expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
@@ -118,6 +118,12 @@ describe('the captain in messages', () => {
     expect(
       shown('dialogue.tanaka_barnards.greeting.line.stage3Claimed')
     ).toContain('Reyes Jr...."');
+    // Chinese ends in a different mark, so both stay
+    await setLocale('zh-Hans');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      'Reyes Jr.。'
+    );
+    await setLocale('en');
     setCaptainName('د.');
     expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
       '\u2068د.\u2069 Your ship'
