@@ -126,7 +126,7 @@ const ES = {
   'game.ship.effect.evasiveChance':
     'Probabilidad de escapar de los piratas o la aduana: {value, number, ::sign-except-zero} %',
   'game.ship.effect.distressChance':
-    'Probabilidad de llamadas de socorro: {value, number, ::sign-except-zero} %',
+    'Probabilidad de éxito de la llamada de socorro: {value, number, ::sign-except-zero} %',
   'game.ship.effect.combatHullDamage':
     'Daño al casco en combate: {value, number, ::sign-except-zero} %',
   'game.ship.effect.luckyNegate':
