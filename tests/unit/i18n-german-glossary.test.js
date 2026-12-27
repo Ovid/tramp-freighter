@@ -49,7 +49,7 @@ const GENITIVE_NAME = new RegExp(String.raw`\{(?:${NAMES})\}(?:s|’)`, 'u');
 
 // The article or adjective would need the gender of an unknown good
 const ARTICLE_GOOD =
-  /(?<!\p{L})(?:der|die|das|den|dem|des|diese[mnrs]?|k?eine?[mnrs]?|\p{L}+(?:er|es)) \{good\}/iu;
+  /(?<!\p{L})(?:der|die|das|den|dem|des|vom|zum|zur|beim|im|am|ins|diese[mnrs]?|[dkms]?eine?[mnrs]?|\p{L}+(?:e|en|em|er|es)) \{good[,}]/iu;
 
 // A star takes "bei", "nach", or "im System {system}"
 const STAR_NAMES = Object.keys(DE)
@@ -74,7 +74,13 @@ describe('German wording', () => {
   });
 
   it('gives an inserted good no article or adjective', () => {
-    expect(ARTICLE_GOOD.test('Nicht genug vom {good}')).toBe(false);
+    expect(ARTICLE_GOOD.test('Nicht genug vom {good}')).toBe(true);
+    expect(ARTICLE_GOOD.test('mit frischen {good}')).toBe(true);
+    expect(ARTICLE_GOOD.test('dein {good}')).toBe(true);
+    expect(ARTICLE_GOOD.test('das {good, select, ore {Erz} other {X}}')).toBe(
+      true
+    );
+    expect(ARTICLE_GOOD.test('Nicht genug {good}')).toBe(false);
     expect(ARTICLE_GOOD.test('eine {good} abwerfen')).toBe(true);
     expect(keysMatching(ARTICLE_GOOD)).toEqual([]);
   });
