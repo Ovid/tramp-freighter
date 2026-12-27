@@ -225,7 +225,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 
 | Manager | Responsibility | File |
 |---------|----------------|------|
-| StateManager | Credits, lifetime stats, read-only state views | `state.js` |
+| StateManager | Credits, the captain's name, lifetime stats, read-only state views | `state.js` |
 | ShipManager | The whole ship: condition, fuel, cargo, upgrades, quirks | `ship.js` |
 | TradingManager | Prices, market conditions, price knowledge | `trading.js` |
 | NavigationManager | Jumps, current system, visited systems | `navigation.js` |
@@ -267,7 +267,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 | Manager | Owned state paths |
 |---|---|
 | ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
-| StateManager | `player.credits`, `stats.*` |
+| StateManager | `player.credits`, `player.captainName`, `stats.*` |
 | NPCManager | `npcs.*`, except the fields NPCFavorsManager owns |
 | NPCFavorsManager | `loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo` of each `npcs.*` record |
 | TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
@@ -285,7 +285,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 
 Shared top-level keys:
 
-- `state.player` is fragmented: credits (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
+- `state.player` is fragmented: credits and captainName (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
 - `state.world` is fragmented: priceKnowledge/marketConditions/currentSystemPrices (TradingManager), activeEvents (EventsManager), narrativeEvents (EventEngineManager), visitedSystems (NavigationManager), dangerFlags and openEncounter (DangerManager)
 
 #### Save pattern
