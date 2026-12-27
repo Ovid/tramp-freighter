@@ -1354,3 +1354,30 @@ Changed or merged:
 Report: `paad/code-reviews/ovid-station-images-2026-12-27-09-49-35-908ee6e8.md`
 
 Rejected: none. The agents raised one finding, and the verifier confirmed it.
+
+## ovid/german @ 77dd43cb — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-11-40-04-77dd43cb.md`
+
+Rejected:
+
+- **Language (de) 6**, `src/i18n/locales/de/achievements.js:49` (`achievements.factionStanding.suspicious`). Claim: "Verdächtig" should be "Misstrauisch", because it makes the faction look suspect. The current word is also correct: the label gives the player's standing, as "Geachtet" and "Gern gesehen" do in the same list, and Chinese reads it the same way.
+- **Language (de) 8**, `src/i18n/locales/de/game-ship.js:12` (`game.trade.noFence`). Claim: "Kein Hehler hier kauft das" copies the English word order. It is grammatical German, so this is a preference between two good translations.
+- **Spec Compliance B 4**, `src/i18n/locales/de/narrative.js:27` (`narrative.dock_generic_rumor.tip`). Claim: the dockworker shortens words, but the guide names only Rusty, Wei Chen, Zara, and Lucky. The guide doesn't say that only those four do. Its firm rule, that nobody who says *Sie* does, holds.
+
+Rejected in part:
+
+- **Logic & Correctness A 1**, `src/features/hud/MobileHUD.module.css:45`. Claim: the branch needlessly clips the ship name in languages that already worked. In all 96 measured cases it shows at least as much of the name as main did. S2 keeps the wasted space. The second suggested fix, a large shrink on the ship name, is dropped: the warnings still stack, and the name drops to as little as 0px.
+- **Logic & Correctness B 2**, `tests/unit/i18n-german-player-gender.test.js:39-42`. Claim: allow two adjectives before "Captain". That falsely flags `dialogue.tanaka_barnards.greeting.line.stage4Pending`.
+- **Error Handling B 2**, the English `jobs.board.onTimeBonus`. "If delivered on time" can be said of people.
+
+Changed or merged:
+
+- **I1** merges Contract & Integration B 1 and Language (de) 1 and 2, with the language reviewer's wording, which fits both messages.
+- **S3** was not reproduced by its lens. The verifier reproduced it by marking the text as a language with no dictionary. Only `.rec-text` overflowed; `.factor-text` has the same gap.
+- **S5, OOSS1, and OOSS2** split Error Handling B 2 into the German wording and the same fault in older languages. Its "die Frist für {destination}" is replaced, because it reads oddly before a star's name.
+- **S7** merges Spec Compliance B 1 and Language (de) 5, with the "hier" of the second.
+- **S9** merges Contract & Integration A 1 and Spec Compliance A 1.
+- **S10** merges Contract & Integration A 2 and Spec Compliance A 3.
+- **S13** merges Logic & Correctness B 2 and Spec Compliance B 3.
+- **Backlog IDs:** the verifier hashed them with SHA-256. They are recomputed with SHA-1, as the format says.

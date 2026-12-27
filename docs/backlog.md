@@ -897,3 +897,19 @@ With the game in German and Chrome in English, Chrome can translate the page bac
 Possible fix: set `document.documentElement.translate = false` beside `lang` while the language isn't English. Left on in English, it still lets a player translate the game into a language it lacks. Check that Chrome obeys it on `<html>`; if not, use `<meta name="google" content="notranslate">`.
 
 Found during UAT of `ovid/german` on 2026-12-27.
+
+## A late passenger job is reported as a failed delivery
+
+`station.jobFailed.late` covers every expired job, so a passenger job reads "Passenger: Ava Chen to Sol — delivery to Sol was not completed in time." French, Spanish, and Brazilian Portuguese also use a word for goods.
+
+Possible fix: wording that suits every job, such as "{title} — the deadline has passed (destination: {destination}).", in `src/i18n/locales/{en,es,fr,pt-BR}/station.js`.
+
+Found during the agentic review of `ovid/german` on 2026-12-27 (`7c1d4d02` in `paad/code-reviews/backlog.md`; remove both entries when it is fixed).
+
+## The Spanish on-time bonus speaks of goods on a passenger job
+
+`jobs.board.onTimeBonus` shows only on passenger jobs, but `src/i18n/locales/es/jobs.js` says "si se entrega a tiempo", which is said of goods.
+
+Possible fix: "si llega a tiempo".
+
+Found during the agentic review of `ovid/german` on 2026-12-27 (`81d294ea` in `paad/code-reviews/backlog.md`; remove both entries when it is fixed).

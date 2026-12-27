@@ -25,3 +25,39 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `7c1d4d02` — A late passenger job is reported as a failed delivery
+- **File (at first sighting):** `src/i18n/locales/en/station.js`
+- **Symbol:** `station.jobFailed.late`
+- **Bug class:** Error Handling
+- **Description:**
+```text
+StationMenu.jsx jobFailedText() uses station.jobFailed.late for every expired job, passenger jobs included. The text then reads "Passenger: Ava Chen to Sol — delivery to Sol was not completed in time." The French, Spanish, and Brazilian Portuguese messages use a goods-delivery word too.
+```
+- **Suggested fix:**
+```text
+Use wording that fits every job type, such as "{title} — the deadline has passed (destination: {destination}).", and change the fr, es, and pt-BR entries to match, keeping both placeholders.
+```
+- **Confidence:** Medium
+- **Found by:** Error Handling & Edge Cases (`claude-opus-5-6`)
+- **First seen:** 2026-12-27 on branch `ovid/german` at `77dd43cb`
+- **Last seen:** 2026-12-27 on branch `ovid/german` at `77dd43cb`
+- **Severity:** Suggestion
+
+## `81d294ea` — Spanish on-time bonus speaks of handing over goods on a passenger job
+- **File (at first sighting):** `src/i18n/locales/es/jobs.js`
+- **Symbol:** `jobs.board.onTimeBonus`
+- **Bug class:** Error Handling
+- **Description:**
+```text
+MissionBoardPanel.jsx shows jobs.board.onTimeBonus only on passenger jobs, but the Spanish says "si se entrega a tiempo", which is said of goods. French ("en cas d'arrivée à l'heure") and Brazilian Portuguese ("se chegar no prazo") speak of arriving.
+```
+- **Suggested fix:**
+```text
+Replace "si se entrega a tiempo" with "si llega a tiempo", keeping the no-break space before %.
+```
+- **Confidence:** Medium
+- **Found by:** Error Handling & Edge Cases (`claude-opus-5-6`)
+- **First seen:** 2026-12-27 on branch `ovid/german` at `77dd43cb`
+- **Last seen:** 2026-12-27 on branch `ovid/german` at `77dd43cb`
+- **Severity:** Suggestion
