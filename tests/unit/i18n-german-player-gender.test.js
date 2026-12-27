@@ -16,16 +16,16 @@ import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 // Nouns for a person that have a masculine and a feminine form
 const PERSON = String.raw`(?:Freund|Partner|Händler|Pilot(?:en)?|Spieler|Kunde|Klient(?:en)?|Schuldner|Kollege|Fremde[rn]?|Anfänger|Raumfahrer|Held(?:en)?|Schmuggler|Reisende[rn]?|Schurke|Neuling|Profi|Kumpel|Kerl|Mann)(?:in)?(?!\p{L})`;
 
-const ARTICLE = String.raw`(?:der|die|den|dem|des|ein|eine[mnrs]?|kein|keine[mnrs]?|mein|meine[mnrs]?|jede[mnrs]?|unser|unsere[mnrs]?)`;
+const ARTICLE = String.raw`(?:der|die|den|dem|des|vom|zum|zur|beim|ein|eine[mnrs]?|kein|keine[mnrs]?|mein|meine[mnrs]?|dein|deine[mnrs]?|ihr|ihre[mnrs]?|jede[mnrs]?|diese[mnrs]?|unser|unsere[mnrs]?)`;
 
 // "du bist ein echter Profi", "Sie sind die Händlerin"
 const YOU_ARE = String.raw`(?:du bist|bist du|du wärst|du warst|Sie sind|sind Sie|Sie waren)`;
 const TO_PLAYER = new RegExp(
-  String.raw`(?<!\p{L})${YOU_ARE}(?: \p{L}+){0,3} ${PERSON}`,
+  String.raw`(?<!\p{L})${YOU_ARE}(?: [\p{L}’]+){0,3} ${PERSON}`,
   'giu'
 );
 const I_AM = new RegExp(
-  String.raw`(?<!\p{L})(?:ich bin|bin ich|ich war)(?: \p{L}+){0,3} ${PERSON}`,
+  String.raw`(?<!\p{L})(?:ich bin|bin ich|ich war)(?: [\p{L}’]+){0,3} ${PERSON}`,
   'giu'
 );
 
@@ -37,7 +37,7 @@ const ADDRESS = new RegExp(
 
 // "der Captain", "ein guter Captain": an article genders the player and Vasquez
 const CAPTAIN = new RegExp(
-  String.raw`(?<!\p{L})${ARTICLE} (?:\p{L}+ )?Captain(?!\p{L})|(?<!\p{L})(?:der|die|den|dem|des) Vasquez(?!\p{L})`,
+  String.raw`(?<!\p{L})${ARTICLE} (?:\p{L}+ )?Captain(?!\p{L})|(?<!\p{L})(?:des|(?:ein|kein|mein|dein|ihr|jed|dies|unser)es) (?:\p{L}+ )?Captains(?!\p{L})|(?<!\p{L})(?:der|die|den|dem|des|vom|zum|zur|beim) (?:\p{L}+ )?Vasquez(?!\p{L})`,
   'giu'
 );
 
@@ -74,9 +74,21 @@ describe('German never gives the player a gender', () => {
     expect(npc('Alles klar, Kumpel?')).toEqual([', Kumpel']);
     expect(npc('Einer wie du schafft das.')).toEqual(['Einer wie du']);
     expect(npc('Das Wort eines Captains, der Captain.')).toEqual([
+      'eines Captains',
       'der Captain',
     ]);
+    expect(npc('Zum Captain, dein Captain, dieser Captain')).toEqual([
+      'Zum Captain',
+      'dein Captain',
+      'dieser Captain',
+    ]);
+    expect(npc('Du bist ’n guter Händler.')).toEqual([
+      'Du bist ’n guter Händler',
+    ]);
+    // The plural is safe
+    expect(npc('Bewährte Captains, die Captains.')).toEqual([]);
     expect(npc('Sprich mit dem Vasquez.')).toEqual(['dem Vasquez']);
+    expect(npc('Bei dem alten Vasquez.')).toEqual(['dem alten Vasquez']);
     expect(playerGenderProblems('Ich bin kein Anfänger.', true)).toEqual([
       'Ich bin kein Anfänger',
     ]);
