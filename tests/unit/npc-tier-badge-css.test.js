@@ -23,24 +23,17 @@ describe('every reputation tier has a People-list badge style', () => {
   );
 });
 
-// "De confianza" is twice as wide as "Trusted". A name column that can shrink
-// to nothing lets "Rodriguez" run into the badge.
-it('wraps a long badge before the name runs into it', () => {
-  const rule = css.match(/\n\.npc-btn\s*\{([^}]*)\}/);
-  expect(rule?.[1]).toMatch(
-    /grid-template-columns:\s*auto minmax\(min-content, 1fr\) auto/
-  );
-});
-
-// Portrait, longest word, and badge are wider together than a 360px phone
-it('puts the badge under the role on a phone', () => {
-  const phone = css.slice(css.indexOf('@media (max-width: 600px)'));
+// Beside the name, a long word in each ("Stationsleiter" and "Wohlgesinnt") is
+// wider together than the People column, and splitting a badge reads badly.
+it('puts the badge under the role at every width', () => {
+  const [wide, phone] = css.split('@media (max-width: 600px)');
   const rule = (name) =>
-    phone.match(new RegExp(`\n  \\.${name}\\s*\\{([^}]*)\\}`))?.[1];
+    wide.match(new RegExp(`\n\\.${name}\\s*\\{([^}]*)\\}`))?.[1];
   expect(rule('npc-btn')).toMatch(
     /grid-template-columns:\s*auto minmax\(0, 1fr\);/
   );
   expect(rule('npc-tier')).toMatch(/grid-column:\s*2;/);
   expect(rule('npc-tier')).toMatch(/grid-row:\s*3;/);
   expect(rule('npc-portrait')).toMatch(/grid-row:\s*1 \/ span 3;/);
+  expect(phone).not.toMatch(/grid-(template|column|row)/);
 });
