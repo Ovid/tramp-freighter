@@ -164,3 +164,13 @@
     align-self: flex-end;
   }
 }
+
+@media (max-width: 600px) {
+  .options-list {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    /* Ordinary words fit, and hyphens in them only make the text harder to
+       read. Safari ignores this and hyphenates them too. */
+    hyphenate-limit-chars: 14;
+  }
+}
