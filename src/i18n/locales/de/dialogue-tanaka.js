@@ -166,7 +166,7 @@ const DE = {
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '„Meine Nachricht an Captain Vasquez\u00a0… {register, select, tu {hast du} other {haben Sie}} sie schon überbracht?“ Sie sieht dir kurz in die Augen. „Am Eridani-Hub. Epsilon Eridani.“',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '„Der Prototyp läuft stabil.“ Sie legt ihr Werkzeug weg. „Wegen der persönlichen Bitte, Captain\u00a0…“',
+    '„Der Prototyp läuft stabil.“ Sie legt ihr Werkzeug weg. „Wegen der persönlichen Bitte, {captainName}\u00a0…“',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '„Der Prototyp ist vollständig eingebaut. Die Diagnose zeigt keine Fehler.“ Sie hält inne. „Ich habe noch eine Bitte. Eine persönliche.“',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':

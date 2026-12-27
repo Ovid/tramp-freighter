@@ -60,6 +60,7 @@ const DE = {
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',
+  'common.captain': 'Captain',
   'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
   'nav.distanceLy': '{distance, number, ::.0}\u00a0Lj',
   'nav.lightYears': 'Lichtjahre',

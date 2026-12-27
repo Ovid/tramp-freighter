@@ -13,13 +13,13 @@ const DE = {
   'dialogue.rodriguez_procyon.request_storage.decline':
     'Danke für das Angebot, Rusty.',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    'Deine Fracht abholen? Alles klar, Captain. *geht nach hinten* Hier, alles heil und vollzählig. Ich lad’s dir wieder ins Schiff. Wenn’s im Frachtraum eng wird, sag Bescheid, dann finden wir schon was.',
+    'Deine Fracht abholen? Alles klar, {captainName}. *geht nach hinten* Hier, alles heil und vollzählig. Ich lad’s dir wieder ins Schiff. Wenn’s im Frachtraum eng wird, sag Bescheid, dann finden wir schon was.',
   'dialogue.rodriguez_procyon.retrieve_cargo.decline':
     'Ich schaffe erst mal Platz.',
   'dialogue.rodriguez_procyon.greeting.family':
-    'Na, wen haben wir denn da! Dein Schiff benimmt sich hoffentlich? Ist ’n gutes. Man sieht, wie du dich drum kümmerst. Was kann der alte Rusty heute für dich tun?',
+    '{captainNamed, select, yes {Na, {captainName}, da bist du ja wieder!} other {Na, wen haben wir denn da!}} Dein Schiff benimmt sich hoffentlich? Ist ’n gutes. Man sieht, wie du dich drum kümmerst. Was kann der alte Rusty heute für dich tun?',
   'dialogue.rodriguez_procyon.greeting.trusted':
-    'Schön, dich wiederzusehen, Captain. Dein Schiff sieht jedes Mal besser aus. Du lernst langsam, wie man’s behandelt. Was führt dich in meine Werkstatt?',
+    'Schön, dich wiederzusehen, {captainName}. Dein Schiff sieht jedes Mal besser aus. Du lernst langsam, wie man’s behandelt. Was führt dich in meine Werkstatt?',
   'dialogue.rodriguez_procyon.greeting.friendly':
     'Na, da bist du ja! Hat sich dein Schiff gut benommen? Ich merk immer gleich, wenn jemand weiß, was er tut. Wie kann ich helfen?',
   'dialogue.rodriguez_procyon.greeting.warm':
@@ -86,7 +86,7 @@ const DE = {
   'dialogue.rodriguez_procyon.request_loan.think':
     'Darüber muss ich erst nachdenken.',
   'dialogue.rodriguez_procyon.repay_loan':
-    'Kredit zurückzahlen? *wischt sich die Hände am Overall ab* Schön, dass du Wort hältst, Captain. {amount, number} Credits, richtig? Dein Schiff wird stolz auf dich sein. Es mag Leute, auf die Verlass ist.',
+    'Kredit zurückzahlen? *wischt sich die Hände am Overall ab* Schön, dass du Wort hältst, {captainName}. {amount, number} Credits, richtig? Dein Schiff wird stolz auf dich sein. Es mag Leute, auf die Verlass ist.',
   'dialogue.rodriguez_procyon.repay_loan.pay':
     'Hier sind die Credits. Danke für die Hilfe.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
@@ -94,7 +94,7 @@ const DE = {
   'dialogue.rodriguez_procyon.region_talk':
     'Sol-Sphäre, Captain. Überfüllter Kern, Vorschriften dicker als jede Hülle. Das Gute sind die großen Labore: Medikamente sind billig, also füll die Bordapotheke auf. Der Haken: Getreide kostet. Zu viele Leute und weit und breit keine Farm. Wer hier Getreide reinbringt, fliegt mit deutlich weniger Gewicht und deutlich mehr Geld wieder ab.',
   'dialogue.chen_barnards.greeting.friendly':
-    'He, da bist du ja! Schön, dich zu sehen. Schiff läuft gut?',
+    '{captainNamed, select, yes {He, {captainName}, da} other {He, da}} bist du ja! Schön, dich zu sehen. Schiff läuft gut?',
   'dialogue.chen_barnards.greeting.warm':
     'Ach, du. Geschäft läuft? Schiff hält noch zusammen?',
   'dialogue.chen_barnards.greeting.neutral':
@@ -214,7 +214,7 @@ const DE = {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Ich schaffe erst etwas Platz.',
   'dialogue.whisper_sirius.greeting.trusted':
-    'Ich habe {register, select, tu {dich} other {Sie}} erwartet. Wir müssen reden.',
+    'Ich habe {register, select, tu {dich} other {Sie}} erwartet{captainNamed, select, yes {, {captainName}} other {}}. Wir müssen reden.',
   'dialogue.whisper_sirius.greeting.friendly':
     'Schön, {register, select, tu {dich} other {Sie}} zu sehen. Ich habe etwas Interessantes.',
   'dialogue.whisper_sirius.greeting.warm':

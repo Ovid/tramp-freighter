@@ -78,11 +78,11 @@ const DE = {
   'epilogue.arrival':
     'Delta Pavonis füllt dein Sichtfenster: eine orangefarbene Sonne, wärmer als Sol und trotz der unfassbaren Entfernung irgendwie einladend. Der Reichweitenverstärker stottert und verstummt, sein einziger Zweck ist erfüllt. Zwanzig Lichtjahre trennen dich von allem, was du kanntest.',
   'epilogue.tanaka.family':
-    'Tanakas Stimme kommt über Funk, ruhig wie immer. „Wir haben es geschafft.“ Eine Pause, die längste, die du je von ihr gehört hast. „Danke. Für alles.“ Du hörst das Lächeln, das sie nie zeigen würde.',
+    'Tanakas Stimme kommt über Funk, ruhig wie immer. „Wir haben es geschafft.“ Eine Pause, die längste, die du je von ihr gehört hast. „Danke{captainNamed, select, yes {, {captainName}} other {}}. Für alles.“ Du hörst das Lächeln, das sie nie zeigen würde.',
   'epilogue.tanaka.trusted':
     '„Sprung erfolgreich“, meldet Tanaka aus dem Triebwerksraum. Professionell wie immer. Doch als du dich umdrehst, starrt sie mit Tränen in den Augen aus dem Sichtfenster. „Meine Schwester ist da unten. Irgendwo.“',
   'epilogue.reputation.remembered':
-    'So etwas spricht sich herum, selbst 20 Lichtjahre von Sol entfernt. Im Netz erinnert man sich an dich: an dein Wort, das immer galt, und an deine Hilfe, wenn es darauf ankam. Du bist nicht vergessen.',
+    'So etwas spricht sich herum, selbst 20 Lichtjahre von Sol entfernt. Im Netz erinnert man sich an {captainNamed, select, yes {den Namen {captainName}} other {dich}}: an dein Wort, das immer galt, und an deine Hilfe, wenn es darauf ankam. Du bist nicht vergessen.',
   'epilogue.reputation.free':
     'Du hast es geschafft. Nur das zählt. Das Netz macht ohne dich weiter. Schiffe docken an und ab. Händler kommen und gehen. Dein Name verblasst. Aber du bist hier. Du bist frei. Das genügt.',
   'epilogue.reputation.default':
