@@ -147,7 +147,7 @@ const DE = {
   'dialogue.chen_barnards.honest_work_story.holdYou':
     'Na gut. Ich nehme dich beim Wort.',
   'dialogue.chen_barnards.backstory.trusted':
-    'Wenn du schon fragst\u00a0… war früher selbst Captain. Eigenes Schiff, die ‚Lucky Strike‘. Hielt mich für schlau, weil ich mehr riskiert hab als andere. Ein schlechtes Geschäft mit den falschen Leuten, und\u00a0… tja, jetzt arbeite ich an den Docks. Schiff weg, Crew in alle Winde verstreut. Aber ich bin noch da.',
+    'Wenn du schon fragst\u00a0… war früher selbst Captain. Eigenes Schiff, die „Lucky Strike“. Hielt mich für schlau, weil ich mehr riskiert hab als andere. Ein schlechtes Geschäft mit den falschen Leuten, und\u00a0… tja, jetzt arbeite ich an den Docks. Schiff weg, Crew in alle Winde verstreut. Aber ich bin noch da.',
   'dialogue.chen_barnards.backstory.other':
     'Hatte mal ein eigenes Schiff. Schlechtes Geschäft gemacht, falschen Leuten vertraut. Alles verloren. Ist aber lange her. Docks sind gut zu mir.',
   'dialogue.chen_barnards.backstory.sorry': 'Das tut mir leid für dich.',
