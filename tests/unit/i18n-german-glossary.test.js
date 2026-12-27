@@ -104,6 +104,18 @@ describe('German wording', () => {
     }
   });
 
+  it('speaks to the pirates as a group', () => {
+    const toOne = Object.keys(DE).filter(
+      (key) =>
+        key.startsWith('danger.negotiation.') &&
+        key.endsWith('Quote') &&
+        /(?<!\p{L})(?:Hör zu|du|dich|dir|deine?[mnrs]?)(?!\p{L})/iu.test(
+          DE[key]
+        )
+    );
+    expect(toOne).toEqual([]);
+  });
+
   it('counts one salvaged unit with a singular verb', () => {
     const t = translatorFor('de');
     expect(t('game.outcome.partialFit', { fitted: 1, total: 3 })).toBe(

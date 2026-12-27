@@ -340,7 +340,7 @@ const DE = {
   'danger.negotiation.counterName': 'Gegenangebot',
   'danger.negotiation.counterType': 'Feilschen',
   'danger.negotiation.counterQuote':
-    '„Hör zu, ich verstehe ja, dass ihr von etwas leben müsst, aber der Preis ist happig. Wie wär’s mit etwas Vernünftigerem?“',
+    '„Hört zu, ich verstehe ja, dass ihr von etwas leben müsst, aber der Preis ist happig. Wie wär’s mit etwas Vernünftigerem?“',
   'danger.negotiation.sympathyChanceLabel': 'Chance auf Mitgefühl:',
   'danger.negotiation.requiresLabel': 'Voraussetzung:',
   'danger.negotiation.medicineName': 'Auf Medikamente verweisen',
