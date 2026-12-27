@@ -396,7 +396,7 @@ look for:
 | `tests/unit/i18n-family-address.test.js` | If the language uses `register`, add its quote marks and its familiar and formal words to `ADDRESS`. It checks familiar speech at the family tier, and formal speech below it from NPCs who are formal. |
 | `tests/unit/i18n-core.test.js` | Uses `nl-NL` as a language the game doesn't have, in two tests. Adding Dutch breaks both; use another code. |
 | `tests/unit/tanaka-supply-runs.test.js` | Add the language's words for units and days to `WORDS`. The test fails until it has them. |
-| `tests/unit/passenger-job-wording.test.js` | Add the language's words for a delivery of goods and for passengers to its two patterns. The test passes without them, so nothing reminds you. |
+| `tests/unit/passenger-job-wording.test.js` | Add the language's words for passengers and for a delivery of goods to `WRONG`. The test fails until it has them. |
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
 | `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
