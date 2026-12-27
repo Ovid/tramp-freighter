@@ -825,7 +825,7 @@ Found during UAT of `ovid/uat` on 2026-12-24.
 
 ## The far stations have nobody to talk to
 
-The sample hunt sends the player to six or so Dangerous stations beyond 15 LY. They share one picture and have no NPCs, so the best stretch of exploring has no one in it.
+The sample hunt sends the player to six or so Dangerous stations beyond 15 LY. Each has its own picture but no NPCs, so the best stretch of exploring has no one in it.
 
 Possible fix: one memorable person at some of them. `docs/extra-npcs.md` may have candidates.
 

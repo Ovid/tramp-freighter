@@ -588,8 +588,9 @@ the crop sharp. The rumour and job-failed icons show as 48 px thumbnails.
 ### Station exteriors
 
 **Superseded.** Every reachable station now has its own image,
-`scene/station_<system id>`. The three zone images below became Sol (0),
-Wolf 359 (5), and L 722-22 (78).
+`scene/station_<system id>`. Of the three zone images below, `station_safe`
+became Sol (0), `station_contested` became Wolf 359 (5), and
+`station_dangerous` was redrawn for L 722-22 (78).
 
 `StationMenu.jsx` showed `<h2>{system.name} Station</h2>` and no art. The
 game has **no station names or station data**: `star-data.js` only counts
