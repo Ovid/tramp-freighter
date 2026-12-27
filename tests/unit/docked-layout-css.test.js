@@ -102,14 +102,15 @@ describe('docked screen and its map: nothing covers anything', () => {
     expect(rule(COLONY, '.station-actions')).toMatch(/margin-top:\s*20px/);
   });
 
-  it("a long role wraps instead of pushing the badge out of a person's row", () => {
+  // "Ravitaillement" and "Stationsleiter" need the width at 320px
+  it('a long name or role fits its row', () => {
     expect(rule(PEOPLE, '.station-row')).toMatch(
-      /grid-template-columns:\s*auto minmax\(0, 1fr\) auto/
+      /grid-template-columns:\s*auto minmax\(0, 1fr\);/
     );
     expect(rule(PEOPLE, '.npc-btn .npc-role')).toMatch(
       /overflow-wrap:\s*anywhere/
     );
-    expect(rule(media(PEOPLE, '(max-width: 600px)'), '.npc-portrait')).toMatch(
+    expect(rule(media(PEOPLE, '(max-width: 600px)'), '.row-art')).toMatch(
       /width:\s*48px/
     );
   });

@@ -29,7 +29,7 @@ it('puts the badge under the role at every width', () => {
   const [wide, phone] = css.split('@media (max-width: 600px)');
   const rule = (name) =>
     wide.match(new RegExp(`\n\\.${name}\\s*\\{([^}]*)\\}`))?.[1];
-  expect(rule('npc-btn')).toMatch(
+  expect(rule('station-row')).toMatch(
     /grid-template-columns:\s*auto minmax\(0, 1fr\);/
   );
   expect(rule('npc-tier')).toMatch(/grid-column:\s*2;/);
