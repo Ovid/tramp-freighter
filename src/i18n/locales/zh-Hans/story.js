@@ -76,6 +76,6 @@ const ZH_HANS = {
   'epilogue.reflection.bad':
     '你活了下来。在群星之间的虚空里，生存本身就是一种道德。你做的每一个选择，都让你继续飞行。如今，你飞到了谁也不曾想过的远方。',
   'epilogue.reflection.neutral':
-    '既非圣人，也非恶棍——只是{captainForm, select, masculine {一个开着货船、做了该做之事的男人} feminine {一个开着货船、做了该做之事的女人} other {一个做了该做之事的货船船长}}。群星不会记得你。但群星之间的人，也许会。而现在，你的头顶有了一颗新的恒星。',
+    '既非圣人，也非恶棍——只是{captainForm, select, masculine {一个当着货船船长、做了该做之事的男人} feminine {一个当着货船船长、做了该做之事的女人} other {一个做了该做之事的货船船长}}。群星不会记得你。但群星之间的人，也许会。而现在，你的头顶有了一颗新的恒星。',
 };
 export default ZH_HANS;

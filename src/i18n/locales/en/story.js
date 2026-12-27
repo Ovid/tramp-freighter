@@ -95,5 +95,5 @@ export default {
   'epilogue.reflection.bad':
     "You survived. In the void between stars, survival is its own morality. Every choice you made kept you flying. And now you've flown further than anyone thought possible.",
   'epilogue.reflection.neutral':
-    "Neither saint nor villain — just {captainForm, select, masculine {a man with a freighter who} feminine {a woman with a freighter who} other {a freighter captain who}} did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
+    "Neither saint nor villain — just {captainForm, select, masculine {a man who captained a freighter and} feminine {a woman who captained a freighter and} other {a freighter captain who}} did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
 };

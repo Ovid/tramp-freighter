@@ -8,7 +8,7 @@ The game asks how the player would like to be addressed (neutral, masculine, or 
 
 - Every language offers all three forms. `CAPTAIN_FORMS` is one list, not a map by language, so a new language can't leave them out.
 - English, German, and Chinese get masculine and feminine wording where characters, passengers, factions, and the epilogue speak to or about the captain.
-- **Every NPC says something different** for each form, in every language, in a line of their own and not only in a reply. A test holds this. French lacked it for Kim and Yumi, and Portuguese for Kowalski, Liu, and Yumi, so they gain lines too.
+- **The first thing every NPC says to a stranger** differs for each form, in every language, whether or not the captain has a name. A test holds this. Spanish, French, and Portuguese gain lines too, because some NPCs there ignored the choice.
 - Neutral stays the default, and its wording does not change.
 
 ## Rules for the wording

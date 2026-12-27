@@ -371,10 +371,12 @@ Give an example in each label (*sir, he*), so the choice is clear in a language
 whose grammar has no gender.
 
 **Every language offers every form, and each must change what is said.** A test
-checks that every NPC says something different for each form, in a line of their
-own and not only in a reply, whether or not the captain has a name. So give each
-NPC at least one form outside the `captainNamed` choice. In English, a reply
-takes no form, because its English text is the key of a reputation claim.
+checks that the first thing each NPC says to a stranger differs for each form,
+whether or not the captain has a name, so put that form outside the
+`captainNamed` choice. A form never costs the captain their rank: if the neutral
+line says "captain", the others may not make them *a man* or *a woman* only. In
+English, a reply takes no form, because its English text is the key of a
+reputation claim.
 
 ### Voice
 
@@ -477,7 +479,7 @@ look for:
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
 | `tests/unit/danger-display-utils.test.js` | Add how the language writes a range of credits to `RANGE`. The test fails until it has it. |
-| `tests/unit/i18n-captain-messages.test.js` | Add the language's word for the title to `TITLE`, and either what a feminine word ends in to `FEMININE`, if words agree with the player, or its words for men and for women to `GENDERED`. If it spells Vasquez in another script, add that to the test that looks for the name. Each test fails until it has its entry. The rest needs no change: the name is in the same lines as the English, once each and never beside a title, every NPC speaks differently for each form, and each form has its own gender. |
+| `tests/unit/i18n-captain-messages.test.js` | Add the language's word for the title to `TITLE`, and either what a feminine word ends in to `FEMININE`, if words agree with the player, or its words for men and for women to `GENDERED`. If it spells Vasquez in another script, add that to the test that looks for the name. Each test fails until it has its entry. The rest needs no change: the name is in the same lines as the English, once each and never beside a title, every NPC's first words differ for each form, and each form has its own gender. A new NPC needs an entry in `FIRST_LINES`. |
 | `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
 
 ### Write these for the language
