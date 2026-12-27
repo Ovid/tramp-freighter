@@ -396,6 +396,7 @@ look for:
 | `tests/unit/i18n-family-address.test.js` | If the language uses `register`, add its quote marks and its familiar and formal words to `ADDRESS`. It checks familiar speech at the family tier, and formal speech below it from NPCs who are formal. |
 | `tests/unit/i18n-core.test.js` | Uses `nl-NL` as a language the game doesn't have, in two tests. Adding Dutch breaks both; use another code. |
 | `tests/unit/tanaka-supply-runs.test.js` | Add the language's words for units and days to `WORDS`. The test fails until it has them. |
+| `tests/unit/passenger-job-wording.test.js` | Add the language's words for a delivery of goods and for passengers to its two patterns. The test passes without them, so nothing reminds you. |
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
 | `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
@@ -425,7 +426,6 @@ only what the new language changes in code.
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
 | `tests/unit/station-panels-phone-fit.test.js` | The ship name placeholder is 20 characters or fewer, because its field cuts off the rest, and an abbreviated distance unit has a no-break space before it, not an ordinary one. Six Finance labels (`finance.panel.outstanding`, `withholding`, `interest`, `nextInterest`, `coleAttention`, and `nextCheckIn`) are 20 characters or fewer; no word of `danger.distress.fuelCostLabel` is over 16 characters, and none of `endgame.credits.filmedOnLocation` is over 17. The rest of the file checks CSS |
 | `tests/unit/dynamic-rumor.test.js` | The dockworker's tip names the good, not its English id |
-| `tests/unit/passenger-job-wording.test.js` | Texts shown for passenger jobs don't speak of goods, and the manifest doesn't count hold space as people. Its patterns name words in five languages; add the new language's |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |
 | `tests/unit/i18n-key-types.test.js` | `tsc` rejects a key English doesn't have |
@@ -433,9 +433,9 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Eight of these read `LOCALES`, so they check a new language with no change:
+Seven of these read `LOCALES`, so they check a new language with no change:
 `save-text-free.test.js`, `dialogue-tree-structure.test.js`,
-`dynamic-rumor.test.js`, `passenger-job-wording.test.js`, and
+`dynamic-rumor.test.js`, and
 `i18n-decimals.test.jsx` directly, and
 `i18n-catalogs.test.js`, `i18n-star-names.test.js`, and
 `station-panels-phone-fit.test.js` through `tests/translations.js`. There is one
