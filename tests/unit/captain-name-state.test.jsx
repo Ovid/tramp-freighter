@@ -4,13 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
-import {
-  inEnglish,
-  setCaptainForm,
-  setCaptainName,
-  setLocale,
-  t,
-} from '@i18n/index.js';
+import { setCaptainForm, setCaptainName, setLocale, t } from '@i18n/index.js';
 
 import { DialoguePanel } from '@features/dialogue/DialoguePanel.jsx';
 
@@ -180,16 +174,20 @@ describe('rep-gain claims', () => {
     setLocale('en');
   });
 
-  it('are keyed on the same text with a name as without one', () => {
-    const texts = () =>
-      Object.values(ALL_DIALOGUE_TREES).flatMap((tree) =>
-        Object.values(tree).flatMap(({ choices }) =>
-          choices.map((c) => inEnglish(() => t(c.textKey)))
-        )
-      );
-    const unnamed = texts();
-    setCaptainName('Reyes');
-    expect(texts()).toEqual(unnamed);
+  it('leave the name out, even of a choice whose English says it', () => {
+    const choice = ALL_DIALOGUE_TREES[npcId][nodeId].choices[index];
+    const { textKey } = choice;
+    choice.textKey = FRIENDLY;
+    try {
+      const game = createRealGame({ seed: 'claims' });
+      placeAtNPC(game, npcId);
+      expect(pick(game)).toBeGreaterThan(0);
+      game.updateCaptainName('Reyes');
+      expect(t(FRIENDLY)).toContain('Reyes');
+      expect(pick(game)).toBe(0);
+    } finally {
+      choice.textKey = textKey;
+    }
   });
 });
 
