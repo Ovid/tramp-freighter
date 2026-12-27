@@ -1490,3 +1490,23 @@ Changed or merged:
 - **S4** merges Contract & Integration B 2 and Spec Compliance B 2. The verifier lowered it from important to suggestion, because no text is wrong today.
 - **S7** is the branch's part of Error Handling A 3. The older part, at line 55, is OOSS1.
 - **S8** merges Error Handling A 4 and Spec Compliance A 5.
+
+## ovid/personalization @ f600df35 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-15-58-06-f600df35.md`
+
+Rejected:
+
+- **Contract & Integration A 2** and **Spec Compliance A 3**, `docs/specs/react-migration/tasks.md:157,170-172`, `docs/specs/ship-personality/requirements.md:68,147`, and `docs/specs/ship-personality/design.md:625,737`. Claim: these still say a blank ship name becomes "Serendipity". This is true, but they record finished work: `DEVELOPMENT.md` calls `docs/specs/` "older feature specs" and `react-migration` "historical". The branch did update the requirement and the property that the ship-naming test cites.
+- **Spec Compliance A 2**, `src/game/state/managers/ship.js:229-235` (`updateShipName`). Claim: a blank ship name is refused only in the dialog, against the rule to gate actions in the manager. No failure is reachable: `App.handleShipNamed` is the only caller and passes a checked name. The manager stores the default for a blank, as its comment says, and a new game already starts with that name. Making it refuse is a design choice.
+
+Rejected in part:
+
+- **Logic & Correctness A 1**, **Contract & Integration B 1**, and **Spec Compliance A 1**, `src/i18n/index.js:383` (`formatWith`): the proposed code change to treat 。 like ".". The dot belongs to the name and 。 ends the Chinese sentence, so they are different marks. This rests on the Chinese reviewer's reading of CY/T 154-2017 and the verifier's judgment, not on a clause about this exact case.
+- **Contract & Integration B 1**, same line. Claim: a name typed with a Chinese full stop (雷耶斯。) gives 。。. The verifier reproduced it, but no real name or abbreviation ends in 。, and the design keeps a name as typed.
+- **Spec Compliance B 1**, `dialogue.tanaka_barnards.hint.rep`. Claim: players blocked at stages 4 and 5 often see the line. The rewards of the stages before already reach those thresholds, so it returns there only if reputation drops.
+
+Merged:
+
+- **S2** merges Logic & Correctness A 2, Error Handling B 1, and Spec Compliance B 2.
+- **S4** merges Logic & Correctness A 1, Contract & Integration B 1, and Spec Compliance A 1.
