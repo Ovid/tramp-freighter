@@ -11,7 +11,7 @@ const DE = {
   'dialogue.cole_sol.greeting.heatHigh':
     'Ich habe {register, select, tu {dich} other {Sie}} gewarnt. Ich habe gewarnt, und {register, select, tu {du hast} other {Sie haben}} nicht zugehört{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Jetzt läuft es nach meinen Regeln. Ich habe einen Auftrag, und {register, select, tu {du nimmst} other {Sie nehmen}} ihn an.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Ich habe {register, select, tu {deine} other {Ihre}} Zahlen im Blick. {register, select, tu {Du hast} other {Sie haben}} Potenzial, aber die Entwicklung {register, select, tu {deiner} other {Ihrer}} Schulden macht mir Sorgen. {register, select, tu {Zwing} other {Zwingen Sie}} mich nicht, die Bedingungen anzupassen.',
+    'Ich habe {register, select, tu {deine} other {Ihre}} Zahlen im Blick{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. {register, select, tu {Du hast} other {Sie haben}} Potenzial, aber die Entwicklung {register, select, tu {deiner} other {Ihrer}} Schulden macht mir Sorgen. {register, select, tu {Zwing} other {Zwingen Sie}} mich nicht, die Bedingungen anzupassen.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     'Ich erkenne auf {register, select, tu {deinem} other {Ihrem}} Konto ein Muster. Es gefällt mir nicht{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir müssen über {register, select, tu {deine} other {Ihre}} Rückzahlungen sprechen.',
   'dialogue.cole_sol.greeting.heatMedium':

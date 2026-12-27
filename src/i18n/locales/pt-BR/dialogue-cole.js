@@ -14,7 +14,7 @@ const PT_BR = {
   'dialogue.cole_sol.greeting.heatHigh':
     'Eu avisei. Avisei, e você não me deu ouvidos{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Agora as coisas serão do meu jeito. Tenho um trabalho para você, e você vai aceitar.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Tenho acompanhado seus números. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
+    'Tenho acompanhado seus números{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Você tem potencial, mas o rumo da sua dívida me preocupa. Não me obrigue a rever as condições.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     'Vejo um padrão se formando na sua conta. Não é um padrão que me agrade{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Precisamos discutir seu cronograma de pagamentos.',
   'dialogue.cole_sol.greeting.heatMedium':
@@ -26,7 +26,7 @@ const PT_BR = {
   'dialogue.cole_sol.greeting.heatLowCold':
     'Sua dívida continua em aberto{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Espero que você me traga boas notícias.',
   'dialogue.cole_sol.greeting.heatLow':
-    'É preciso muita audácia para aparecer aqui. É melhor que seja para pagar.',
+    'É preciso muita audácia para aparecer aqui{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. É melhor que seja para pagar.',
   'dialogue.cole_sol.greeting.askOpportunity':
     'Você falou de algo que poderia me interessar?',
   'dialogue.cole_sol.greeting.aboutDebt': 'Sobre a minha dívida…',

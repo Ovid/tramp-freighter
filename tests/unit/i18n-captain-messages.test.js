@@ -66,15 +66,20 @@ const GENDERED = {
 
 /**
  * Everything an NPC may say first to a captain who hasn't talked to them. Cole
- * has several: his greeting follows heat and debt, which change without him,
- * and he may send a message before they meet.
+ * has several: his greeting follows heat, debt, and what he thinks of the
+ * captain, which all change without a meeting, and he may send a message
+ * before they meet.
  */
 const FIRST_LINES = {
   chen_barnards: ['dialogue.chen_barnards.greeting.neutral'],
   cole_sol: [
+    'dialogue.cole_sol.greeting.heatLow',
     'dialogue.cole_sol.greeting.heatLowCold',
+    'dialogue.cole_sol.greeting.heatLowNeutral',
+    'dialogue.cole_sol.greeting.heatLowWarm',
     'dialogue.cole_sol.greeting.heatMedium',
     'dialogue.cole_sol.greeting.heatMediumNeutral',
+    'dialogue.cole_sol.greeting.heatMediumWarm',
     'dialogue.cole_sol.greeting.heatHigh',
     'dialogue.cole_sol.greeting.heatHighNeutral',
     'dialogue.cole_sol.greeting.heatCritical',

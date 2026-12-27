@@ -14,7 +14,7 @@ const ZH_HANS = {
   'dialogue.cole_sol.greeting.heatHigh':
     '我警告过{register, select, tu {你} other {您}}。我警告过，{register, select, tu {你} other {您}}不听{captainForm, select, masculine {，先生} feminine {，女士} other {}}。现在，按我的规矩来。我有件差事给{register, select, tu {你} other {您}}。{register, select, tu {你} other {您}}会接的。',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    '我一直在看{register, select, tu {你} other {您}}的数字。{register, select, tu {你} other {您}}有潜力，但债务的走向令我担忧。别逼我调整条款。',
+    '我一直在看{register, select, tu {你} other {您}}的数字{captainForm, select, masculine {，先生} feminine {，女士} other {}}。{register, select, tu {你} other {您}}有潜力，但债务的走向令我担忧。别逼我调整条款。',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     '{register, select, tu {你} other {您}}的账目，开始显出一种规律。我不喜欢的那种{captainForm, select, masculine {，先生} feminine {，女士} other {}}。我们得谈谈还款安排。',
   'dialogue.cole_sol.greeting.heatMedium':

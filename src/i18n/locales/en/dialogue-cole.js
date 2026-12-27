@@ -14,7 +14,7 @@ export default {
   'dialogue.cole_sol.greeting.heatHigh':
     'I warned you. I warned you and you did not listen{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Now we do things my way. I have a job for you, and you will take it.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    "I've been watching your numbers. You show promise, but your debt trajectory concerns me. Don't make me adjust the terms.",
+    "I've been watching your numbers{captainForm, select, masculine {, sir} feminine {, madam} other {}}. You show promise, but your debt trajectory concerns me. Don't make me adjust the terms.",
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     "I see a pattern forming in your account. It's not one I like{captainForm, select, masculine {, sir} feminine {, madam} other {}}. We need to discuss your repayment schedule.",
   'dialogue.cole_sol.greeting.heatMedium':

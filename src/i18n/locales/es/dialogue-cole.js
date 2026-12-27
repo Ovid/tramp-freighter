@@ -14,19 +14,19 @@ const ES = {
   'dialogue.cole_sol.greeting.heatHigh':
     '{register, select, tu {Te lo advertí. Te lo advertí y no escuchaste. Ahora se hará a mi manera. Tengo un trabajo para ti, y lo vas a aceptar.} other {Se lo advertí. Se lo advertí y no escuchó{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Ahora se hará a mi manera. Tengo un trabajo para usted, y lo va a aceptar.}}',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    '{register, select, tu {He estado observando tus números. Prometes, pero la trayectoria de tu deuda me preocupa. No me obligues a ajustar las condiciones.} other {He estado observando sus números. Promete, pero la trayectoria de su deuda me preocupa. No me obligue a ajustar las condiciones.}}',
+    '{register, select, tu {He estado observando tus números. Prometes, pero la trayectoria de tu deuda me preocupa. No me obligues a ajustar las condiciones.} other {He estado observando sus números{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Promete, pero la trayectoria de su deuda me preocupa. No me obligue a ajustar las condiciones.}}',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     '{register, select, tu {Veo que se forma un patrón en tu cuenta. No me gusta. Tenemos que hablar de tu calendario de pagos.} other {Veo que se forma un patrón en su cuenta{captainForm, select, masculine {, señor} feminine {, señora} other {}}. No me gusta. Tenemos que hablar de su calendario de pagos.}}',
   'dialogue.cole_sol.greeting.heatMedium':
     '{register, select, tu {Tu cuenta va en la dirección equivocada. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de tus obligaciones.} other {Su cuenta va en la dirección equivocada{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Me fijo en esas cosas. Me fijo en todo. Deberíamos hablar de sus obligaciones.}}',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    '{register, select, tu {Ah, mi cliente más fiable. Tu cuenta está en orden. ¿En qué puedo ayudarte hoy?} other {Ah, mi cliente más fiable. Su cuenta está en orden. ¿En qué puedo ayudarle hoy?}}',
+    '{register, select, tu {Ah, mi cliente más fiable. Tu cuenta está en orden. ¿En qué puedo ayudarte hoy?} other {Ah, mi cliente más fiable{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Su cuenta está en orden. ¿En qué puedo ayudarle hoy?}}',
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {Cumples con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué te trae a mi oficina?} other {Cumple con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae a mi oficina?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
     '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Confío en que me traiga buenas noticias.}}',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí. Más le vale que se trate de un pago.}}',
+    '{register, select, tu {Hace falta descaro para aparecerte por aquí. Más te vale que se trate de un pago.} other {Hace falta descaro para aparecerse por aquí{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Más le vale que se trate de un pago.}}',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {¿Mencionaste algo que podría interesarme?} other {¿Mencionó algo que podría interesarme?}}',
   'dialogue.cole_sol.greeting.aboutDebt': 'Sobre mi deuda…',
