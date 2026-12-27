@@ -52,7 +52,12 @@ export function CaptainNameField({ value, onChange, onEnter, problem }) {
         aria-describedby={problem ? `${problemId} ${hintId}` : hintId}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !isComposing(e)) onEnter();
+          if (isComposing(e)) {
+            // A menu around the field would close on the word's Escape
+            e.stopPropagation();
+            return;
+          }
+          if (e.key === 'Enter') onEnter();
         }}
       />
       {problem && (

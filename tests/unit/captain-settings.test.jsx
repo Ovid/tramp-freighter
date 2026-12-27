@@ -118,6 +118,19 @@ describe.each([
     expect(field).toHaveAttribute('placeholder', 'Captain');
   });
 
+  // An input method takes Escape to cancel one word, not the whole menu
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    'stays open on the Escape that cancels a word being composed: %o',
+    (init) => {
+      const { field } = open();
+      fireEvent.change(field, { target: { value: 'Oko' } });
+      fireEvent.keyDown(field, { key: 'Escape', ...init });
+      expect(screen.getByRole('textbox', FIELD)).toHaveValue('Oko');
+      fireEvent.keyDown(field, { key: 'Escape' });
+      expect(screen.queryByRole('textbox', FIELD)).toBeNull();
+    }
+  );
+
   it('explains a refusal in the language it switches to', () => {
     const { game, field } = open();
     fireEvent.change(field, { target: { value: 'A'.repeat(13) } });
