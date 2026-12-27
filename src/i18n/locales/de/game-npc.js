@@ -130,9 +130,9 @@ const DE = {
   'game.negotiation.medicineSympathy':
     'Die Piraten hatten Mitgefühl mit deinem medizinischen Auftrag und haben dich ziehen lassen.',
   'game.negotiation.medicineThenDemand':
-    'Die Piraten haben die Medikamente gesehen, wollten aber trotzdem Geld. {demand}',
+    'Die Piraten haben die Medikamente gesehen, wollten aber trotzdem ihren Tribut. {demand}',
   'game.negotiation.medicineDemand':
-    'Die Piraten haben die Medikamente gesehen, wollten aber trotzdem Geld.',
+    'Die Piraten haben die Medikamente gesehen, wollten aber trotzdem ihren Tribut.',
   'game.negotiation.tributePaid':
     'Du hast den Piraten ihren Tribut gezahlt und bist sicher weitergeflogen.',
   'game.negotiation.creditDemand':

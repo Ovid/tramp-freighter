@@ -81,6 +81,13 @@ describe('German wording', () => {
     ).toContain('Herr Lisle wurde');
   });
 
+  // They take cargo, and credits only when there is none
+  it('says pirates who saw the medicine want tribute, not money', () => {
+    for (const key of ['medicineDemand', 'medicineThenDemand']) {
+      expect(DE[`game.negotiation.${key}`]).toContain('ihren Tribut');
+    }
+  });
+
   it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
     'calls a %s passenger the same on the job board and in the manifest',
     (type) => {
