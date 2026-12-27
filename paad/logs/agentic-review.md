@@ -1348,3 +1348,9 @@ Changed or merged:
 - **OOSS1 and OOSS2** merge Error Handling B 1, Contract & Integration B 1, and Spec Compliance B 2, split by language.
 - **OOSS1 and OOSS2 moved out of scope:** Error Handling B anchored its finding on the new glossary rows. It is now on the messages, which this branch didn't touch. The refugee and wealthy portraits were already women on main, though `ad70b92d` now gives those types more women's names.
 - **Test patterns:** Error Handling B's `el`, `le`, and `au` are left out. Nothing matches them today, and they can be ordinary generic uses.
+
+## ovid/station-images @ 908ee6e8 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-station-images-2026-12-27-09-49-35-908ee6e8.md`
+
+Rejected: none. The agents raised one finding, and the verifier confirmed it.

@@ -25,3 +25,21 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `7f84d37e` — The image doc says the station scene shows as a 3:1 banner
+- **File (at first sighting):** `docs/new-images.md:583`
+- **Symbol:** `<file-scope>`
+- **Bug class:** Spec Compliance
+- **Description:**
+```text
+The Tier 4 status says "The station and service scenes show as a 3:1 banner (.scene-banner)". Since 105f7287 (2026-12-22) the docked screen shows the station whole, with .station-art. Only the service scenes are banners.
+```
+- **Suggested fix:**
+```text
+Say that the service scenes show as a 3:1 banner, and that the station shows whole and large on the docked screen. Both still need 768 px.
+```
+- **Confidence:** High
+- **Found by:** Verifier (`claude-opus-5-6`)
+- **First seen:** 2026-12-27 on branch `ovid/station-images` at `908ee6e8`
+- **Last seen:** 2026-12-27 on branch `ovid/station-images` at `908ee6e8`
+- **Severity:** Suggestion
