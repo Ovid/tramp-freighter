@@ -189,7 +189,7 @@ const DE = {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     'Willkommen zurück, {captainName}. Yukis Brief ist bei mir in guten Händen. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Willkommen zurück, Captain. Was kann ich für dich tun?',
+    'Willkommen zurück, {captainNamed, select, yes {{captainName}} other {Captain}}. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':

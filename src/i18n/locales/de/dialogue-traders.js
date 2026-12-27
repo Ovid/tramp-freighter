@@ -68,7 +68,7 @@ const DE = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Ich behalte die Anzeigen im Auge.',
   'dialogue.rodriguez_procyon.just_machine':
-    'Nur eine Maschine? *schüttelt den Kopf* Da liegst du falsch, Captain. Maschinen entwickeln keine Macken, die dir das Leben retten. Maschinen gehen nicht über ihre Grenzen, wenn’s drauf ankommt. Dein Schiff ist mehr als Metall und Kabel. Dein Leben hängt dran. Also behandel’s auch so.',
+    'Nur eine Maschine? *schüttelt den Kopf* Da liegst du falsch, {captainNamed, select, yes {{captainName}} other {Captain}}. Maschinen entwickeln keine Macken, die dir das Leben retten. Maschinen gehen nicht über ihre Grenzen, wenn’s drauf ankommt. Dein Schiff ist mehr als Metall und Kabel. Dein Leben hängt dran. Also behandel’s auch so.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     'Vielleicht hast du recht.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -76,7 +76,7 @@ const DE = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Für mich bleibt es eine Maschine.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Klar doch, Captain. Ich schraub seit zwanzig Jahren an Schiffen und hab das eine oder andere gelernt. Hier, das erspart dir vielleicht mal Ärger\u00a0…',
+    'Klar doch, {captainNamed, select, yes {{captainName}} other {Captain}}. Ich schraub seit zwanzig Jahren an Schiffen und hab das eine oder andere gelernt. Hier, das erspart dir vielleicht mal Ärger\u00a0…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Das könnte mir viel Ärger ersparen.',
   'dialogue.rodriguez_procyon.ask_tip.thanks': 'Danke für den Wartungstipp.',

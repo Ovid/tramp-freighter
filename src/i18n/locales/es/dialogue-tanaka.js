@@ -296,7 +296,7 @@ const ES = {
   'dialogue.faction.attitude.high':
     '{register, select, tu { Agradecemos tu apoyo.} other { Agradecemos su apoyo.}}',
   'dialogue.faction.attitude.extremeLow':
-    '{register, select, tu { Tu reputación te precede, y no es buena.} other { Su reputación le precede, y no es buena.}}',
+    '{register, select, tu { Tu reputación te precede, y no es buena.} other { Su reputación {captainForm, select, masculine {lo} feminine {la} other {le}} precede, y no es buena.}}',
   'dialogue.faction.attitude.veryLow':
     '{register, select, tu { Tenemos… reservas sobre tus actividades.} other { Tenemos… reservas sobre sus actividades.}}',
 };

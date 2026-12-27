@@ -72,7 +72,7 @@ const ES = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'No perderé de vista sus indicadores.',
   'dialogue.rodriguez_procyon.just_machine':
-    '¿Solo una máquina? *niega con la cabeza* Ahí te equivocas, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Las máquinas no desarrollan peculiaridades que te salvan la vida. Las máquinas no dan más de lo que pone el manual cuando más las necesitas. Tu nave es más que metal y circuitos: es tu cuerda de salvamento. Más vale que empieces a tratarla como tal.',
+    '¿Solo una máquina? *niega con la cabeza* Ahí te equivocas, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. Las máquinas no desarrollan peculiaridades que te salvan la vida. Las máquinas no dan más de lo que pone el manual cuando más las necesitas. Tu nave es más que metal y circuitos: es tu cuerda de salvamento. Más vale que empieces a tratarla como tal.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     'Puede que tengas razón en eso.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -80,7 +80,7 @@ const ES = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Para mí sigue siendo solo una máquina.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Claro que sí, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Llevo veinte años trabajando con naves y algo he aprendido sobre mantenerlas sanas. Aquí va algo que puede ahorrarte problemas más adelante…',
+    'Claro que sí, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. Llevo veinte años trabajando con naves y algo he aprendido sobre mantenerlas sanas. Aquí va algo que puede ahorrarte problemas más adelante…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Eso podría ahorrarme muchos problemas.',
   'dialogue.rodriguez_procyon.ask_tip.thanks':

@@ -180,7 +180,7 @@ export default {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     "Welcome back, {captainNamed, select, yes {{captainName}} other {captain}}. Yuki's letter is safe with me. What can I do for you?",
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Welcome back, captain. What can I do for you?',
+    'Welcome back, {captainNamed, select, yes {{captainName}} other {captain}}. What can I do for you?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     "Welcome, captain. I'm Vasquez - used to run freight through these systems myself. What can I do for you?",
   'dialogue.vasquez_epsilon.greeting.goodKarma':

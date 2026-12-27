@@ -69,7 +69,7 @@ export default {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     "I'll keep an eye on her gauges.",
   'dialogue.rodriguez_procyon.just_machine':
-    "Just a machine? *shakes head* That's where you're wrong, captain. Machines don't develop quirks that save your life. Machines don't push past their specs when you need 'em most. Your ship's more than metal and circuits - she's your lifeline. Better start treating her like one.",
+    "Just a machine? *shakes head* That's where you're wrong, {captainNamed, select, yes {{captainName}} other {captain}}. Machines don't develop quirks that save your life. Machines don't push past their specs when you need 'em most. Your ship's more than metal and circuits - she's your lifeline. Better start treating her like one.",
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     "Maybe you're right about that.",
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -77,7 +77,7 @@ export default {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Still just a machine to me.',
   'dialogue.rodriguez_procyon.ask_tip':
-    "Sure thing, captain. Been working on ships for twenty years - learned a thing or two about keeping 'em healthy. Here's something that might save you some trouble down the line...",
+    "Sure thing, {captainNamed, select, yes {{captainName}} other {captain}}. Been working on ships for twenty years - learned a thing or two about keeping 'em healthy. Here's something that might save you some trouble down the line...",
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'That could save me a lot of trouble.',
   'dialogue.rodriguez_procyon.ask_tip.thanks':

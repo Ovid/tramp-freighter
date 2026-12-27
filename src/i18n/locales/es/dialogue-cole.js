@@ -190,7 +190,7 @@ const ES = {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     'Qué bueno verte de vuelta, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. La carta de Yuki está a salvo conmigo. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Qué bueno verte de vuelta, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. ¿Qué puedo hacer por ti?',
+    'Qué bueno verte de vuelta, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     '{captainForm, select, masculine {Bienvenido, capitán} feminine {Bienvenida, capitana} other {Saludos, comandante}}. Soy Vasquez; yo también movía carga por estos sistemas. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':

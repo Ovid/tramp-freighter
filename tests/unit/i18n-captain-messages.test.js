@@ -74,6 +74,25 @@ describe('the captain in the catalogs', () => {
     ).toEqual([]);
   });
 
+  // Each of them uses it in another line that says much the same
+  it.each([
+    'dialogue.rodriguez_procyon.just_machine',
+    'dialogue.rodriguez_procyon.ask_tip',
+    'dialogue.vasquez_epsilon.greeting.metBefore',
+  ])('is named in %s', (key) => {
+    expect(named(EN)).toContain(key);
+  });
+
+  // The guide lists these as exceptions to the rule for who uses the name
+  it.each([
+    'dialogue.yumi_delta_pavonis.r3_meridian',
+    'dialogue.kowalski_alpha_centauri.greeting.trusted',
+    'dialogue.tanaka_barnards.greeting.line.friendly',
+  ])('keeps the title in %s', (key) => {
+    expect(EN[key]).toMatch(/captain/i);
+    expect(named(EN)).not.toContain(key);
+  });
+
   describe.each(Object.entries(CATALOGS))('%s', (lang, catalog) => {
     it('uses the name in the lines the English does', () => {
       expect(named(EN).length).toBeGreaterThan(0);

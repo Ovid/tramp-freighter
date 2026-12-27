@@ -72,7 +72,7 @@ const PT_BR = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Vou ficar de olho nos medidores dela.',
   'dialogue.rodriguez_procyon.just_machine':
-    'Só uma máquina? *balança a cabeça* É aí que você se engana, comandante. Máquina não cria peculiaridade que salva a sua vida. Máquina não vai além das especificações na hora em que você mais precisa. Sua nave é mais do que metal e circuito — é ela que te mantém respirando. Melhor começar a tratar ela como merece.',
+    'Só uma máquina? *balança a cabeça* É aí que você se engana, {captainNamed, select, yes {{captainName}} other {comandante}}. Máquina não cria peculiaridade que salva a sua vida. Máquina não vai além das especificações na hora em que você mais precisa. Sua nave é mais do que metal e circuito — é ela que te mantém respirando. Melhor começar a tratar ela como merece.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     'Talvez você tenha razão nisso.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -80,7 +80,7 @@ const PT_BR = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Para mim, continua sendo só uma máquina.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Claro, comandante. Trabalho com naves há vinte anos — aprendi uma coisinha ou outra sobre como manter elas saudáveis. Esta aqui pode te poupar uma dor de cabeça mais pra frente…',
+    'Claro, {captainNamed, select, yes {{captainName}} other {comandante}}. Trabalho com naves há vinte anos — aprendi uma coisinha ou outra sobre como manter elas saudáveis. Esta aqui pode te poupar uma dor de cabeça mais pra frente…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Isso pode me poupar muita dor de cabeça.',
   'dialogue.rodriguez_procyon.ask_tip.thanks': 'Valeu pela dica de manutenção.',

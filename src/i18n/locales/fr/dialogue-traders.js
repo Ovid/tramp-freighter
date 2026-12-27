@@ -73,7 +73,7 @@ const FR = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Je garderai un œil sur ses jauges.',
   'dialogue.rodriguez_procyon.just_machine':
-    'Qu’une machine ? *secoue la tête* C’est là que tu te trompes, capitaine. Une machine, ça ne se découvre pas des manies qui te sauvent la vie. Une machine, ça ne dépasse pas ses specs quand t’en as le plus besoin. Ta belle, c’est plus que du métal et des circuits : c’est ta bouée de sauvetage. Commence à la traiter comme telle.',
+    'Qu’une machine ? *secoue la tête* C’est là que tu te trompes, {captainNamed, select, yes {{captainName}} other {capitaine}}. Une machine, ça ne se découvre pas des manies qui te sauvent la vie. Une machine, ça ne dépasse pas ses specs quand t’en as le plus besoin. Ta belle, c’est plus que du métal et des circuits : c’est ta bouée de sauvetage. Commence à la traiter comme telle.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     'T’as peut-être raison.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -81,7 +81,7 @@ const FR = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Pour moi, ça reste une machine.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Bien sûr, capitaine. Vingt ans que je bosse sur des vaisseaux : j’ai appris deux-trois trucs pour les garder en forme. Voilà de quoi t’éviter des ennuis plus tard…',
+    'Bien sûr, {captainNamed, select, yes {{captainName}} other {capitaine}}. Vingt ans que je bosse sur des vaisseaux : j’ai appris deux-trois trucs pour les garder en forme. Voilà de quoi t’éviter des ennuis plus tard…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Ça pourrait m’éviter bien des ennuis.',
   'dialogue.rodriguez_procyon.ask_tip.thanks':

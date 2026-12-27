@@ -195,7 +195,7 @@ const FR = {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. La lettre de Yuki est en sécurité chez moi. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Te revoilà, capitaine. Qu’est-ce que je peux faire pour toi ?',
+    'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     'Bienvenue, capitaine. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':

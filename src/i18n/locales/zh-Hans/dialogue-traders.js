@@ -56,13 +56,13 @@ const ZH_HANS = {
     '三个数，背熟了。船体低于{hull, number}%，她可能跃迁到一半就裂开——货全得丢进真空。引擎低于{engine, number}%，她可能在两个星系之间撂挑子。维生系统低于{lifeSupport, number}%，她就要让你喘不上气了。三样都别掉到这些数以下，她绝不会辜负你。',
   'dialogue.rodriguez_procyon.what_to_watch.gauges': '我会盯着她的仪表。',
   'dialogue.rodriguez_procyon.just_machine':
-    '就是台机器？*（摇摇头）*这你就错了，船长。机器可不会长出救你一命的怪癖。机器可不会在你最需要的时候硬撑过极限。你的船不只是金属和电路——她是你的命根子。最好从现在起就这么待她。',
+    '就是台机器？*（摇摇头）*这你就错了，{captainNamed, select, yes {{captainName}} other {船长}}。机器可不会长出救你一命的怪癖。机器可不会在你最需要的时候硬撑过极限。你的船不只是金属和电路——她是你的命根子。最好从现在起就这么待她。',
   'dialogue.rodriguez_procyon.just_machine.maybeRight': '也许你说得对。',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt': '我会想想你说的话。',
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     '对我来说还是台机器。',
   'dialogue.rodriguez_procyon.ask_tip':
-    '没问题，船长。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话，说不定以后能给你省点麻烦……',
+    '没问题，{captainNamed, select, yes {{captainName}} other {船长}}。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话，说不定以后能给你省点麻烦……',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble': '这能给我省不少麻烦。',
   'dialogue.rodriguez_procyon.ask_tip.thanks': '谢谢你的保养建议。',
   'dialogue.rodriguez_procyon.request_loan':

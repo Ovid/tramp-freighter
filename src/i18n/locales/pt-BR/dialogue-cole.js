@@ -191,7 +191,7 @@ const PT_BR = {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     'Que bom ter você de volta, {captainNamed, select, yes {{captainName}} other {comandante}}. A carta de Yuki está bem guardada comigo. O que posso fazer por você?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Que bom ter você de volta, comandante. O que posso fazer por você?',
+    'Que bom ter você de volta, {captainNamed, select, yes {{captainName}} other {comandante}}. O que posso fazer por você?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     '{captainForm, select, masculine {Bem-vindo} feminine {Bem-vinda} other {Boas-vindas}}, comandante. Meu nome é Vasquez — eu também já transportei carga por estes sistemas. O que posso fazer por você?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':

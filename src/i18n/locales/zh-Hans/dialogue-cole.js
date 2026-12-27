@@ -180,7 +180,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
     '欢迎回来，{captainName}。由纪的信在我这儿，放心吧。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    '欢迎回来，船长。我能帮你什么？',
+    '欢迎回来，{captainNamed, select, yes {{captainName}} other {船长}}。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     '欢迎，船长。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
