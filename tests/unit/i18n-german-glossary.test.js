@@ -42,6 +42,7 @@ const REJECTED = [
     /abgebrochene[nrs]? Vertrag/iu,
     'nicht erfüllt: a late or lost job closes the board too',
   ],
+  [/mehr Strafe/iu, 'höhere Strafe, als du bezahlen kannst'],
 ];
 
 const NAMES =

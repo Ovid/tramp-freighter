@@ -14,7 +14,7 @@ const DE = {
     'Wenn du deine Schulden loswirst, hat der Sektor vielleicht {more}.',
   'instructions.goal.clearDebtMore': 'mehr zu bieten, als du ahnst',
   'instructions.goal.cargo':
-    'In deinem Frachtraum liegen 20 Einheiten Getreide. Das reicht für den Anfang, aber Rohstoffe wie Getreide und Erz bringen wenig ein. Das große Geld steckt in Fertigwaren: {electronics}, {parts}, {medicine}. Manche Waren sind in manchen Systemen reguliert. Der Zoll kann sie beschlagnahmen und dir mehr Strafe aufbrummen, als du hast. Achte also vor dem Kauf auf den Hinweis {restricted} und sieh vor dem Sprung in die Systemansicht. Unter {manifest} siehst du, was du geladen hast.',
+    'In deinem Frachtraum liegen 20 Einheiten Getreide. Das reicht für den Anfang, aber Rohstoffe wie Getreide und Erz bringen wenig ein. Das große Geld steckt in Fertigwaren: {electronics}, {parts}, {medicine}. Manche Waren sind in manchen Systemen reguliert. Der Zoll kann sie beschlagnahmen und dir eine höhere Strafe aufbrummen, als du bezahlen kannst. Achte also vor dem Kauf auf den Hinweis {restricted} und sieh vor dem Sprung in die Systemansicht. Unter {manifest} siehst du, was du geladen hast.',
   'instructions.goal.electronics': 'Elektronik',
   'instructions.goal.parts': 'Ersatzteile',
   'instructions.goal.medicine': 'Medikamente',
