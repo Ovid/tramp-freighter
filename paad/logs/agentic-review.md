@@ -1596,3 +1596,29 @@ Rejected in part:
     - Reason: 帅哥/美女 is an ordinary address from a trader, the guide lists it, and nothing is lost in these lines. The replacement is banned in all four lines. Lines 122 and 124 survive as S7 with other wording.
 12. **Language (zh-Hans) 1**, src/i18n/locales/zh-Hans/story.js:69: only the proposed 男商人/女商人 is replaced (see I3). The finding stands.
 13. **Logic-B 6**, src/i18n/locales/de/dialogue-tanaka.js:257: only the proposed "Großer/Große" is demoted to an alternative (see S4). The finding stands.
+
+## ovid/normalize-languages @ 12e3db6e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-normalize-languages-2026-12-27-23-33-26-12e3db6e.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic-B 1, Error-B 1**, src/i18n/locales/en/game-npc.js:36 and the other five catalogs (`game.mission.cole.mandatory`).
+   - Claim: this line needs the form too.
+   - Reason: `buildColeFavorOffer` always puts it last in the same message, after the offer, so it can't be the first thing Cole says.
+2. **Six of the seven lenses behind I1**, src/i18n/locales/es/game-npc.js:31 (`game.mission.cole.cole_intimidation.offer`).
+   - Claim: all three offers need a term of address in all six catalogs.
+   - Reason: this one already differs by form, through *lo/la/le* with *usted*. 17 lines change, not 18.
+3. **Spec-A 1**, tests/unit/i18n-captain-messages.test.js:74-84 (S1).
+   - Claim: it is Important, or else the spec and the test comment could be narrowed.
+   - Reason: a message that has forms comes first unless the player pays and meets Cole in the same docking, so it is a Suggestion. The spec states the intent plainly, and the insertions are small.
+4. **Spec-B 2**, `dialogue.kowalski_alpha_centauri.greeting.family` (S3).
+   - Claim: a gendered noun for "professional" would do in every language.
+   - Reason: English *professional* and German *Profi* have one form. Only pt-BR takes the noun.
+5. **Language (de) 1**, src/i18n/locales/de/dialogue-traders.js:24 (S4): only the proposed "Wie kann ich helfen, Chef?" is replaced, by the address in the greeting. The finding stands.
+
+Considered and not reported:
+
+- **Verifier**, src/i18n/locales/de/dialogue-cole.js:20 (`dialogue.cole_sol.greeting.heatLowWarm`): the forms say "mein zuverlässigster Kunde" and neutral "auf Sie ist wenigstens Verlass". Both praise reliability and differ only in degree.
