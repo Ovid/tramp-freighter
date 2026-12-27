@@ -6,7 +6,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
-    '“Es la hora del Salto a Pavonis”.',
+    '“{captainForm, select, masculine {Estoy listo para el Salto a Pavonis} feminine {Estoy lista para el Salto a Pavonis} other {Es la hora del Salto a Pavonis}}”.',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
     '{captainRegister, select, tu {“Háblame de los preparativos finales”.} other {“Hábleme de los preparativos finales”.}}',
   'dialogue.tanaka_barnards.greeting.vasquezUnderstood':
@@ -16,7 +16,7 @@ const ES = {
   'dialogue.tanaka_barnards.greeting.impressiveWork':
     '{captainRegister, select, tu {“Tu trabajo es impresionante, Tanaka. La nave se siente distinta”.} other {“Su trabajo es impresionante, Tanaka. La nave se siente distinta”.}}',
   'dialogue.tanaka_barnards.greeting.readyPrototype':
-    '“Podemos instalar el prototipo cuando sea”.',
+    '“{captainForm, select, masculine {Estoy listo para instalar el prototipo} feminine {Estoy lista para instalar el prototipo} other {Podemos instalar el prototipo cuando sea}}”.',
   'dialogue.tanaka_barnards.greeting.worthTheTrip':
     '“Hubo que buscar un poco, pero valió la pena el viaje”.',
   'dialogue.tanaka_barnards.greeting.whatDoYouNeed':
@@ -63,7 +63,7 @@ const ES = {
   'dialogue.tanaka_barnards.backstory':
     '“Mi padre fue Kenji Tanaka. Inventó el propulsor que lleva nuestro nombre. Murió en un vuelo de prueba cuando yo tenía doce años”. Habla sin sentimentalismo. “Continué su trabajo. Mejoré la eficiencia un treinta y dos por ciento. Pero el extensor de alcance es diseño mío”.',
   'dialogue.tanaka_barnards.backstory.proud':
-    '{captainRegister, select, tu {“Tu padre sentiría orgullo de ti”.} other {“Su padre sentiría orgullo de usted”.}}',
+    '{captainRegister, select, tu {“Tu padre estaría orgulloso de ti”.} other {“Su padre estaría orgulloso de usted”.}}',
   'dialogue.tanaka_barnards.backstory.askSister':
     '{captainRegister, select, tu {“¿Qué le pasó a tu hermana?”} other {“¿Qué le pasó a su hermana?”}}',
   'dialogue.tanaka_barnards.backstory.thanks':
@@ -146,22 +146,24 @@ const ES = {
     '{captainRegister, select, tu {“Ella querría saber de ti”.} other {“Ella querría saber de usted”.}}',
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
     '“Me alegra haber ayudado”.',
-  'dialogue.tanaka_barnards.mission_5_offer.ready': '“Adelante. Hagámoslo”.',
+  'dialogue.tanaka_barnards.mission_5_offer.ready':
+    '“{captainForm, select, masculine {Estoy listo} feminine {Estoy lista} other {Adelante}}. Hagámoslo”.',
   'dialogue.tanaka_barnards.mission_5_offer.moreTime':
     '“Necesito más tiempo para prepararme”.',
   'dialogue.tanaka_barnards.mission_5_accepted':
-    '{register, select, tu {“El extensor de alcance está totalmente calibrado. He instalado los últimos componentes”. Da un paso atrás para admirar su trabajo. “Este es el legado de mi padre. Y el mío. Y ahora el tuyo”. Te entrega la llave de activación. “Cuando des la orden, volaremos a Delta Pavonis. En equipo”.} other {“El extensor de alcance está totalmente calibrado. He instalado los últimos componentes”. Da un paso atrás para admirar su trabajo. “Este es el legado de mi padre. Y el mío. Y ahora el suyo”. Te entrega la llave de activación. “Cuando dé la orden, volaremos a Delta Pavonis. En equipo”.}}',
-  'dialogue.tanaka_barnards.mission_5_accepted.together': '“En equipo”.',
+    '{register, select, tu {“El extensor de alcance está totalmente calibrado. He instalado los últimos componentes”. Da un paso atrás para admirar su trabajo. “Este es el legado de mi padre. Y el mío. Y ahora el tuyo”. Te entrega la llave de activación. “{captainForm, select, masculine {Cuando estés listo} feminine {Cuando estés lista} other {Cuando des la orden}}, volaremos a Delta Pavonis. {captainForm, select, masculine {Juntos} feminine {Juntas} other {Tú y yo}}”.} other {“El extensor de alcance está totalmente calibrado. He instalado los últimos componentes”. Da un paso atrás para admirar su trabajo. “Este es el legado de mi padre. Y el mío. Y ahora el suyo”. Te entrega la llave de activación. “{captainForm, select, masculine {Cuando esté listo} feminine {Cuando esté lista} other {Cuando dé la orden}}, volaremos a Delta Pavonis. {captainForm, select, masculine {Juntos} feminine {Juntas} other {Usted y yo}}”.}}',
+  'dialogue.tanaka_barnards.mission_5_accepted.together':
+    '{captainForm, select, masculine {“Juntos”} feminine {“Juntas”} other {{captainRegister, select, tu {“Tú y yo”} other {“Usted y yo”}}}}.',
   'dialogue.tanaka_barnards.research_supply.gladToHelp': '“Me alegra ayudar”.',
   'dialogue.tanaka_barnards.pavonis_ready':
-    '“Las coordenadas están fijadas. Delta Pavonis. Diecinueve coma ochenta y nueve años luz”. Está de pie junto a la esclusa. “Una vez que activemos el extensor de alcance, no hay vuelta atrás. El salto es solo de ida”. Su voz es perfectamente firme. {register, select, tu {“¿Es tu decisión final?”} other {“¿Es su decisión final?”}}',
+    '“Las coordenadas están fijadas. Delta Pavonis. Diecinueve coma ochenta y nueve años luz”. Está de pie junto a la esclusa. “Una vez que activemos el extensor de alcance, no hay vuelta atrás. El salto es solo de ida”. Su voz es perfectamente firme. {register, select, tu {{captainForm, select, masculine {“¿Estás seguro?”} feminine {“¿Estás segura?”} other {“¿Es tu decisión final?”}}} other {{captainForm, select, masculine {“¿Está seguro?”} feminine {“¿Está segura?”} other {“¿Es su decisión final?”}}}}',
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '“A volar”.',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '“Aún no. Necesito más tiempo”.',
   'dialogue.tanaka_barnards.greeting.line.noContext':
     'Tanaka saluda con un gesto de la cabeza.',
   'dialogue.tanaka_barnards.greeting.line.ready':
-    '{register, select, tu {“Todo está en su sitio. El extensor de alcance está calibrado. Tu nave está a punto”. Te mira a los ojos. “¿Y tú?”} other {“Todo está en su sitio. El extensor de alcance está calibrado. Su nave está a punto”. Te mira a los ojos. “¿Y usted?”}}',
+    '{register, select, tu {“Todo está en su sitio. El extensor de alcance está calibrado. Tu nave está lista”. Te mira a los ojos. “¿Y tú?”} other {“Todo está en su sitio. El extensor de alcance está calibrado. Su nave está lista”. Te mira a los ojos. “¿Y usted?”}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Claimed':
     '{register, select, tu {“Vasquez tiene mi mensaje. Con eso basta”. Se vuelve hacia los esquemas del propulsor. “Cuando quieras empezar los preparativos finales, deberíamos hablar”.} other {“Vasquez tiene mi mensaje. Con eso basta”. Se vuelve hacia los esquemas del propulsor. “Cuando quiera empezar los preparativos finales, deberíamos hablar”.}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
@@ -169,7 +171,7 @@ const ES = {
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '{register, select, tu {“Mi mensaje para Vasquez… ¿ya lo entregaste?” Te mira un instante a los ojos. “Está en el Nodo Eridani. Épsilon Eridani”.} other {“Mi mensaje para Vasquez… ¿ya lo entregó?” Te mira un instante a los ojos. “Está en el Nodo Eridani. Épsilon Eridani”.}}',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '“El prototipo se mantiene estable”. Deja las herramientas. “Sobre esa petición personal, comandante…”',
+    '“El prototipo se mantiene estable”. Deja las herramientas. “Sobre esa petición personal, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}…”',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '“La integración del prototipo está completa. Los diagnósticos salieron limpios”. Hace una pausa. “Tengo una petición más. Una petición personal”.',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
@@ -185,11 +187,11 @@ const ES = {
   'dialogue.tanaka_barnards.greeting.line.stage1Progress':
     '“La prueba de campo está en curso. {remaining, plural, one {Falta # salto} other {Faltan # saltos}} para calibrar los armónicos del propulsor”. Estudia sus lecturas con atención.',
   'dialogue.tanaka_barnards.greeting.line.friendly':
-    '{register, select, tu {“Comandante”. Un breve gesto de la cabeza. “Agradezco que sigas viniendo. Hay mucho trabajo por hacer”.} other {“Comandante”. Un breve gesto de la cabeza. “Agradezco que siga viniendo. Hay mucho trabajo por hacer”.}}',
+    '{register, select, tu {“{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}”. Un breve gesto de la cabeza. “Agradezco que sigas viniendo. Hay mucho trabajo por hacer”.} other {“{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}”. Un breve gesto de la cabeza. “Agradezco que siga viniendo. Hay mucho trabajo por hacer”.}}',
   'dialogue.tanaka_barnards.greeting.line.warm':
     '{register, select, tu {“Tu nave me interesa. El propulsor Tanaka Mark III es uno de mis mejores diseños”. Te estudia. “Quizá podamos ayudarnos”.} other {“Su nave me interesa. El propulsor Tanaka Mark III es uno de mis mejores diseños”. Te estudia. “Quizá podamos ayudarnos”.}}',
   'dialogue.tanaka_barnards.greeting.line.neutralHigh':
-    '{register, select, tu {“Comandante”. Levanta la vista del trabajo. “Sigues trayendo suministros. No pides nada a cambio”. Una pausa. “Puede que esa constancia me sea útil”.} other {“Comandante”. Levanta la vista del trabajo. “Sigue trayendo suministros. No pide nada a cambio”. Una pausa. “Puede que esa constancia me sea útil”.}}',
+    '{register, select, tu {“{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}”. Levanta la vista del trabajo. “Sigues trayendo suministros. No pides nada a cambio”. Una pausa. “Puede que esa constancia me sea útil”.} other {“{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}”. Levanta la vista del trabajo. “Sigue trayendo suministros. No pide nada a cambio”. Una pausa. “Puede que esa constancia me sea útil”.}}',
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '{register, select, tu {“Tú otra vez”. No levanta la vista, pero tampoco te da la espalda. “Tus entregas han sido… adecuadas”.} other {“Usted otra vez”. No levanta la vista, pero tampoco te da la espalda. “Sus entregas han sido… adecuadas”.}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
@@ -199,11 +201,11 @@ const ES = {
   'dialogue.tanaka_barnards.hint.hull':
     '{register, select, tu {“Tu casco ha recibido una paliza. Arréglalo antes de que hablemos de los próximos pasos”. Pasa una mano por una abolladura en las placas de tu nave.} other {“Su casco ha recibido una paliza. Arréglelo antes de que hablemos de los próximos pasos”. Pasa una mano por una abolladura en las placas de tu nave.}}',
   'dialogue.tanaka_barnards.hint.debt':
-    '{register, select, tu {“Cole aún te tiene en el bolsillo. Resuelve eso primero”. Se cruza de brazos. “No trabajo con gente que tiene ataduras”.} other {“Cole aún le tiene en el bolsillo. Resuelva eso primero”. Se cruza de brazos. “No trabajo con gente que tiene ataduras”.}}',
+    '{register, select, tu {“Cole aún te tiene en el bolsillo. Resuelve eso primero”. Se cruza de brazos. “No trabajo con gente que tiene ataduras”.} other {“Cole aún {captainForm, select, masculine {lo} feminine {la} other {le}} tiene en el bolsillo. Resuelva eso primero”. Se cruza de brazos. “No trabajo con gente que tiene ataduras”.}}',
   'dialogue.tanaka_barnards.hint.credits':
     '{register, select, tu {“Lo que tengo en mente no es barato. Necesitarás al menos {credits, number} créditos antes de que sigamos”. Mira de reojo tu nave. “Sigue comerciando”.} other {“Lo que tengo en mente no es barato. Necesitará al menos {credits, number} créditos antes de que sigamos”. Mira de reojo tu nave. “Siga comerciando”.}}',
   'dialogue.tanaka_barnards.hint.rep':
-    '{register, select, tu {“Me caes bien, comandante. Pero aún no te conozco lo suficiente para lo que viene”. Vuelve a su trabajo. “Sigue viniendo. Ya llegaremos”. Mira un estante medio vacío. “Gasto la electrónica más rápido de lo que puedo solicitarla. Los medicamentos también. {quantity, number} unidades de lo uno o de lo otro me duran {days, number} días”.} other {“Me cae bien, comandante. Pero aún no le conozco lo suficiente para lo que viene”. Vuelve a su trabajo. “Siga viniendo. Ya llegaremos”. Mira un estante medio vacío. “Gasto la electrónica más rápido de lo que puedo solicitarla. Los medicamentos también. {quantity, number} unidades de lo uno o de lo otro me duran {days, number} días”.}}',
+    '{register, select, tu {“Me caes bien, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Pero aún no te conozco lo suficiente para lo que viene”. Vuelve a su trabajo. “Sigue viniendo. Ya llegaremos”. Mira un estante medio vacío. “Gasto la electrónica más rápido de lo que puedo solicitarla. Los medicamentos también. {quantity, number} unidades de lo uno o de lo otro me duran {days, number} días”.} other {“Me cae bien, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Pero aún no {captainForm, select, masculine {lo} feminine {la} other {le}} conozco lo suficiente para lo que viene”. Vuelve a su trabajo. “Siga viniendo. Ya llegaremos”. Mira un estante medio vacío. “Gasto la electrónica más rápido de lo que puedo solicitarla. Los medicamentos también. {quantity, number} unidades de lo uno o de lo otro me duran {days, number} días”.}}',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“Cada entrega me acerca más. No lo olvidaré”.',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -230,7 +232,7 @@ const ES = {
   'dialogue.yumi_delta_pavonis.greeting.job':
     '{captainRegister, select, tu {“¿Y qué haces aquí exactamente?”} other {“¿Y qué hace aquí exactamente?”}}',
   'dialogue.yumi_delta_pavonis.greeting.advice':
-    '“¿Algún consejo para alguien al mando de un carguero?”',
+    '“¿Algún consejo para {captainForm, select, masculine {un capitán de carguero} feminine {una capitana de carguero} other {alguien al mando de un carguero}}?”',
   'dialogue.yumi_delta_pavonis.greeting.like': '“Me gusta este lugar”.',
   'dialogue.yumi_delta_pavonis.greeting.meridian':
     '{captainRegister, select, tu {“Háblame del viaje de la Meridian”.} other {“Hábleme del viaje de la Meridian”.}}',
@@ -252,7 +254,7 @@ const ES = {
   'dialogue.yumi_delta_pavonis.r3_like':
     '“Aquí no hay literalmente nada. Soy un PNJ en una escena poscréditos. Toda mi existencia es esta conversación. Sal a que te dé el aire”.',
   'dialogue.yumi_delta_pavonis.r3_meridian':
-    '“Diez años en una nave colonial. ¿Sabes en qué consistía el entretenimiento? Una base de datos de películas del siglo XX y un hombre llamado Doug que sabía trucos de cartas. He visto todos los trucos de cartas, comandante”.',
+    '“Diez años en una nave colonial. ¿Sabes en qué consistía el entretenimiento? Una base de datos de películas del siglo XX y un hombre llamado Doug que sabía trucos de cartas. He visto todos los trucos de cartas, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}”.',
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“Está en tu nave, lumbrera. …Un momento, ¿no va contigo después de…? Uf, voy a hablar con los desarrolladores”.',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
@@ -290,7 +292,7 @@ const ES = {
   'dialogue.faction.karma.bad.neutral':
     '{register, select, tu { Parece que has pasado malos momentos.} other { Parece que ha pasado malos momentos.}}',
   'dialogue.faction.attitude.veryHigh':
-    '{register, select, tu { Nuestra causa tiene en ti una amistad de verdad.} other { Nuestra causa tiene en usted una amistad de verdad.}}',
+    '{register, select, tu {{captainForm, select, masculine { Eres un verdadero amigo de nuestra causa.} feminine { Eres una verdadera amiga de nuestra causa.} other { Nuestra causa siempre ha podido contar contigo.}}} other {{captainForm, select, masculine { Es un verdadero amigo de nuestra causa.} feminine { Es una verdadera amiga de nuestra causa.} other { Nuestra causa siempre ha podido contar con usted.}}}}',
   'dialogue.faction.attitude.high':
     '{register, select, tu { Agradecemos tu apoyo.} other { Agradecemos su apoyo.}}',
   'dialogue.faction.attitude.extremeLow':

@@ -28,7 +28,7 @@ const ES = {
   'game.mission.cole.cole_passenger.offer':
     '“Un amigo mío necesita un viaje. Le gusta el silencio, y a mí también”.',
   'game.mission.cole.cole_intimidation.offer':
-    '{register, select, tu {“Nada que transportar. Solo atraca donde yo te diga. Sabrán quién te envía”.} other {“Nada que transportar. Solo atraque donde yo le diga. Sabrán quién le envía”.}}',
+    '{register, select, tu {“Nada que transportar. Solo atraca donde yo te diga. Sabrán quién te envía”.} other {“Nada que transportar. Solo atraque donde yo le diga. Sabrán quién {captainForm, select, masculine {lo} feminine {la} other {le}} envía”.}}',
   'game.mission.cole.accept': 'Aceptar el trabajo.',
   'game.mission.cole.decline': 'Esta vez no.',
   'game.mission.cole.declineCost':

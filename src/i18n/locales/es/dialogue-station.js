@@ -53,15 +53,15 @@ const ES = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Necesito más tiempo para reunir los créditos.',
   'dialogue.kim_tau_ceti.greeting.family':
-    '¡Qué alegría verte de vuelta! Siempre es un placer trabajar con alguien tan profesional. Tus estándares operativos son ejemplares. ¿En qué puedo ayudarte hoy?',
+    '¡Qué alegría verte de vuelta{captainNamed, select, yes {, {captainName}} other {}}! Siempre es un placer trabajar con alguien tan profesional. Tus estándares operativos son ejemplares. ¿En qué puedo ayudarte hoy?',
   'dialogue.kim_tau_ceti.greeting.trusted':
-    'Me alegra verle otra vez. Su respeto constante a los protocolos de la estación queda anotado, y se agradece. ¿En qué puedo ayudarle?',
+    'Me alegra {captainForm, select, masculine {verlo} feminine {verla} other {verle}} otra vez. Su respeto constante a los protocolos de la estación queda anotado, y se agradece. ¿En qué puedo ayudarle?',
   'dialogue.kim_tau_ceti.greeting.friendly':
     '¡Hola! Su actitud profesional ante el funcionamiento de la estación ha sido un soplo de aire fresco. ¿Cómo le va todo?',
   'dialogue.kim_tau_ceti.greeting.warm':
-    'Le doy de nuevo la bienvenida a la estación Tau Ceti. He notado su atención a los procedimientos correctos. ¿Qué le trae hoy por aquí?',
+    '{captainForm, select, masculine {Bienvenido de nuevo} feminine {Bienvenida de nuevo} other {Le doy de nuevo la bienvenida}} a la estación Tau Ceti. He notado su atención a los procedimientos correctos. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae hoy por aquí?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Le doy la bienvenida a la estación Tau Ceti. Asegúrese de tener toda la documentación en regla. ¿En qué puedo orientarle?',
+    '{captainForm, select, masculine {Bienvenido} feminine {Bienvenida} other {Le doy la bienvenida}} a la estación Tau Ceti. Asegúrese de tener toda la documentación en regla. ¿En qué puedo {captainForm, select, masculine {orientarlo} feminine {orientarla} other {orientarle}}?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '{register, select, tu {*Según el Reglamento Financiero 12-A, tu préstamo de {amount} vence hoy. El pago debe realizarse antes de que acabe el día.*} other {*Según el Reglamento Financiero 12-A, su préstamo de {amount} vence hoy. El pago debe realizarse antes de que acabe el día.*}}',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -136,23 +136,23 @@ const ES = {
   'dialogue.osman_luyten.repay_loan.later':
     'Necesito más tiempo para reunir los créditos.',
   'dialogue.osman_luyten.greeting.family':
-    '¡Hola, colega del alma! Siempre es bueno ver a la familia del oficio. El negocio va firme. Y a ti, ¿cómo te va? ¿Vamos a ganar créditos de los buenos?',
+    '¡Hola, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {socio} feminine {socia} other {colega del alma}}}}! Siempre es bueno ver a la familia del oficio. El negocio va firme. Y a ti, ¿cómo te va? ¿Vamos a ganar créditos de los buenos?',
   'dialogue.osman_luyten.greeting.trusted':
-    '¡Vaya, vaya! Mira quién ha vuelto. Ya le agarraste el truco a esto del comercio, ¿verdad? ¿Cuál es la jugada de hoy?',
+    '¡Vaya, vaya! Mira quién ha vuelto. Ya le agarraste el truco a esto del comercio, ¿verdad? ¿Cuál es la jugada de hoy{captainForm, select, masculine {, campeón} feminine {, campeona} other {}}?',
   'dialogue.osman_luyten.greeting.friendly':
     '¡Hola, qué bueno verte otra vez! Empiezas a tener olfato para el mercado. Eso me gusta. ¿Qué te trae por aquí?',
   'dialogue.osman_luyten.greeting.warm':
     '¿Vienes por más acción? Eso lo respeto. Los mercados han estado interesantes últimamente. ¿Por dónde vas a entrar?',
   'dialogue.osman_luyten.greeting.neutral':
-    'Más gente en busca de fortuna. En el sector hay sitio para cualquiera… si sabe lo que hace. ¿Qué necesitas?',
+    '{captainForm, select, masculine {Otro comerciante} feminine {Otra comerciante} other {Más gente}} en busca de fortuna. En el sector hay sitio para cualquiera… si sabe lo que hace. ¿Qué necesitas?',
   'dialogue.osman_luyten.greeting.loanDueToday':
-    '*Oye, sobre ese préstamo: {amount, number} créditos, y vence hoy. Hora de saldar cuentas, colega.*',
+    '*Oye, sobre ese préstamo: {amount, number} créditos, y vence hoy. Hora de saldar cuentas, {captainForm, select, masculine {socio} feminine {socia} other {colega}}.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
     '*Recordatorio rápido: me debes {amount, number} créditos, y vencen en {days}. Que no se te pase, ¿sí?*',
   'dialogue.osman_luyten.greeting.loanActive':
     '*Ah, y aún me debes {amount, number} créditos. Reloj en marcha: {days}.*',
   'dialogue.osman_luyten.market_intel':
-    'Hay dos formas, colega. Vuelas hasta allá y lees el tablero de precios: nada le gana a tus propios ojos. O se lo compras a un traficante de información cuando no puedes estar en todas partes a la vez. En cualquier caso, mira la fecha. Los precios de más de {days, number} días no son información, son historia.',
+    'Hay dos formas, {captainForm, select, masculine {amigo} feminine {amiga} other {colega}}. Vuelas hasta allá y lees el tablero de precios: nada le gana a tus propios ojos. O se lo compras a un traficante de información cuando no puedes estar en todas partes a la vez. En cualquier caso, mira la fecha. Los precios de más de {days, number} días no son información, son historia.',
   'dialogue.osman_luyten.price_crashes':
     'Fácil: ¡no vendo cuando se hunden! Suelta demasiada carga en un solo mercado y el precio se desploma. Pero los mercados se curan: cada día se absorbe cerca del {percent, number} % del exceso. Eso sí, si inundas uno de verdad, el precio se queda por los suelos un buen rato antes de empezar a subir. Así que aguanta la carga y deja que se recupere, o llévala adonde todavía haya hambre. Vender por pánico es de aficionados.',
   'dialogue.osman_luyten.request_loan':
@@ -165,7 +165,7 @@ const ES = {
   'dialogue.osman_luyten.request_storage.decline':
     'Se agradece la cortesía profesional.',
   'dialogue.osman_luyten.retrieve_cargo':
-    '¿Recoger tu carga? Sin problema, colega. *va hacia el depósito* Tus cosas están bajo llave: clima controlado, vigilancia, el paquete completo. Deja que las transfiera a tu nave. Si te aprieta la bodega, lo arreglamos.',
+    '¿Recoger tu carga? Sin problema, {captainForm, select, masculine {campeón} feminine {campeona} other {colega}}. *va hacia el depósito* Tus cosas están bajo llave: clima controlado, vigilancia, el paquete completo. Deja que las transfiera a tu nave. Si te aprieta la bodega, lo arreglamos.',
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Primero déjame hacer espacio.',
   'dialogue.osman_luyten.region_talk':
@@ -224,17 +224,17 @@ const ES = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Necesito más tiempo para reunir la cantidad completa.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    '¡Vaya, mira quién ha vuelto! Has demostrado verdadero profesionalismo, comandante. Esta estación funciona mejor con comerciantes como tú. ¿Qué necesitas?',
+    '¡Vaya, mira quién ha vuelto! Has demostrado {captainForm, select, masculine {ser todo un profesional} feminine {ser toda una profesional} other {verdadero profesionalismo}}, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. Esta estación funciona mejor con comerciantes como tú. ¿Qué necesitas?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
-    'Me alegra verle otra vez, comandante. Su actitud profesional con la estación no pasa inadvertida. ¿En qué puedo ayudarle hoy?',
+    'Me alegra {captainForm, select, masculine {verlo} feminine {verla} other {verle}} otra vez, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Su actitud profesional con la estación no pasa inadvertida. ¿En qué puedo ayudarle hoy?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
-    'Ya es una cara habitual por aquí. Aprecio a los comerciantes que siguen los procedimientos y respetan la estación. ¿Qué le trae por aquí?',
+    'Ya es una cara habitual por aquí. Aprecio a los comerciantes que siguen los procedimientos y respetan la estación. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae por aquí?',
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     'Otra vez por aquí, veo. Va aprendiendo cómo funcionan las cosas. Eso está bien. ¿Qué necesita?',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    'Más comerciantes. ¿Tarifa de atraque pagada? Bien. Compórtese con profesionalismo y no tendremos problemas. ¿Qué le trae?',
+    '{captainForm, select, masculine {Otro comerciante} feminine {Otra comerciante} other {Más comerciantes}}. ¿Tarifa de atraque pagada? Bien. Compórtese con profesionalismo y no tendremos problemas. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
-    '{register, select, tu {*Tu préstamo de {amount, number} créditos vence hoy, comandante. Las normas de la estación exigen el pago antes de que acabe el día.*} other {*Su préstamo de {amount, number} créditos vence hoy, comandante. Las normas de la estación exigen el pago antes de que acabe el día.*}}',
+    '{register, select, tu {*Tu préstamo de {amount, number} créditos vence hoy, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Las normas de la estación exigen el pago antes de que acabe el día.*} other {*Su préstamo de {amount, number} créditos vence hoy, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Las normas de la estación exigen el pago antes de que acabe el día.*}}',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
     '{register, select, tu {*Recordatorio: tu préstamo de {amount, number} créditos vence en {days}. Normas de la estación: sin prórrogas.*} other {*Recordatorio: su préstamo de {amount, number} créditos vence en {days}. Normas de la estación: sin prórrogas.*}}',
   'dialogue.kowalski_alpha_centauri.greeting.loanActive':
@@ -282,7 +282,7 @@ const ES = {
   'dialogue.liu_wolf359.risk_philosophy.goBroke':
     'Suena a una buena manera de acabar en la ruina.',
   'dialogue.liu_wolf359.right_moment':
-    '¡Ja! Nadie toca una campana, colega. Hay que leerlo. Cuenta lo que sabes, adivina lo que saben los demás y mira quién está sudando. Cuando las probabilidades son buenas y nadie más se ha dado cuenta… ese es tu momento. Si ya habla de ello todo el mundo, llegaste tarde a la mesa.',
+    '¡Ja! Nadie toca una campana, {captainForm, select, masculine {muchacho} feminine {muchacha} other {colega}}. Hay que leerlo. Cuenta lo que sabes, adivina lo que saben los demás y mira quién está sudando. Cuando las probabilidades son buenas y nadie más se ha dado cuenta… ese es tu momento. Si ya habla de ello todo el mundo, llegaste tarde a la mesa.',
   'dialogue.liu_wolf359.right_moment.earlyOrOut':
     'Llegar antes que nadie, o quedarse fuera.',
   'dialogue.liu_wolf359.odds_discussion':
@@ -316,17 +316,17 @@ const ES = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Necesito más tiempo para reunir la cantidad completa.',
   'dialogue.liu_wolf359.greeting.family':
-    '¡Hola, leyenda de las apuestas! Qué bueno tenerte otra vez en mi mesa. Ya tienes agallas para jugar en las grandes ligas. ¿Qué acción hay hoy, colega?',
+    '¡Hola, leyenda de las apuestas! Qué bueno tenerte otra vez en mi mesa. Ya tienes agallas para jugar en las grandes ligas. ¿Qué acción hay hoy, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {socio} feminine {socia} other {colega}}}}?',
   'dialogue.liu_wolf359.greeting.trusted':
     '¡Vaya, vaya! Mira quién aprendió a jugar con las probabilidades. Le estás tomando el gusto al juego, ¿verdad? ¿Qué te trae al rincón de Lucky?',
   'dialogue.liu_wolf359.greeting.friendly':
-    '¡Hola, colega! Qué bueno ver a alguien que no teme arriesgarse. La casa siempre gana, pero quien juega con cabeza sabe cuándo apostar fuerte. ¿Cuál es tu jugada?',
+    '¡Hola, {captainForm, select, masculine {campeón} feminine {campeona} other {colega}}! Qué bueno ver a alguien que no teme arriesgarse. La casa siempre gana, pero quien juega con cabeza sabe cuándo apostar fuerte. ¿Cuál es tu jugada?',
   'dialogue.liu_wolf359.greeting.warm':
     '¿Vienes por más acción? Eso me gusta. La fortuna favorece a los audaces, como dicen. ¿Qué puede hacer Lucky por ti?',
   'dialogue.liu_wolf359.greeting.neutral':
-    'Más gente en la mesa. La pregunta es: ¿vienes a jugar o solo a mirar? ¿Cuál es tu juego, comandante?',
+    '{captainForm, select, masculine {Otro jugador} feminine {Otra jugadora} other {Más gente}} en la mesa. La pregunta es: ¿vienes a jugar o solo a mirar? ¿Cuál es tu juego, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
-    '*Sobre esas fichas que te adelanté: {amount, number} créditos, vencen hoy, y la casa siempre cobra. Hora de saldar cuentas, colega.*',
+    '*Sobre esas fichas que te adelanté: {amount, number} créditos, vencen hoy, y la casa siempre cobra. Hora de saldar cuentas, {captainForm, select, masculine {campeón} feminine {campeona} other {colega}}.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':
     '*Recordatorio rápido sobre tus fichas: {amount, number} créditos, vencen en {days}. No lo dejes correr demasiado, ¿sí?*',
   'dialogue.liu_wolf359.greeting.loanActive':
@@ -336,15 +336,15 @@ const ES = {
   'dialogue.liu_wolf359.repay_loan':
     '¿Vienes a pagar el préstamo? *sonríe y consulta su libro de cuentas* {amount, number} créditos, justo a tiempo. Me gusta la gente que sabe cuándo cobrar sus fichas y saldar sus deudas. Demuestra que entiendes el juego: no se trata solo de ganar a lo grande, se trata de seguir en la partida.',
   'dialogue.liu_wolf359.request_storage':
-    '¿Guardar carga? Claro que sí, colega. Tengo espacio seguro en la trastienda: hasta {limit, number} unidades, a salvo de manos largas y de curiosos. Tómalo como un favor entre gente que juega. A veces hay que esconder las ganancias antes de la próxima gran partida, ¿no?',
+    '¿Guardar carga? Claro que sí, {captainForm, select, masculine {campeón} feminine {campeona} other {colega}}. Tengo espacio seguro en la trastienda: hasta {limit, number} unidades, a salvo de manos largas y de curiosos. Tómalo como un favor entre gente que juega. A veces hay que esconder las ganancias antes de la próxima gran partida, ¿no?',
   'dialogue.liu_wolf359.request_storage.confirm':
     'Eso ayudaría mucho a mi juego.',
   'dialogue.liu_wolf359.request_storage.decline':
-    'Gracias por cuidar de alguien que también juega.',
+    'Gracias por cuidar de {captainForm, select, masculine {otro jugador} feminine {otra jugadora} other {alguien que también juega}}.',
   'dialogue.liu_wolf359.retrieve_cargo':
-    '¿Recoger tu botín? *va hacia la trastienda* Sin problema, colega. Tus cosas están bajo llave: mejor seguridad que en la mayoría de los bancos, y el doble de discreción. Deja que transfiera la carga a tu nave. Si te queda poco sitio en la bodega, vemos los detalles.',
+    '¿Recoger tu botín? *va hacia la trastienda* Sin problema, {captainForm, select, masculine {campeón} feminine {campeona} other {colega}}. Tus cosas están bajo llave: mejor seguridad que en la mayoría de los bancos, y el doble de discreción. Deja que transfiera la carga a tu nave. Si te queda poco sitio en la bodega, vemos los detalles.',
   'dialogue.liu_wolf359.retrieve_cargo.decline': 'Primero déjame hacer sitio.',
   'dialogue.liu_wolf359.region_talk':
-    '¡Pacto de Sirio, colega! Gente rica que quiere vivir para siempre y paga un extra por los medicamentos para intentarlo. ¿Electrónica? Rebajada, la fabrican a montones. Descuento en los chips, propina en la cura. Reglas de la casa.',
+    '¡Pacto de Sirio, {captainForm, select, masculine {amigo} feminine {amiga} other {colega}}! Gente rica que quiere vivir para siempre y paga un extra por los medicamentos para intentarlo. ¿Electrónica? Rebajada, la fabrican a montones. Descuento en los chips, propina en la cura. Reglas de la casa.',
 };
 export default ES;

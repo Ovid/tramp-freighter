@@ -52,7 +52,7 @@ const ES = {
   'title.shipNaming.suggestion.cosmic_drifter': 'Deriva Cósmica',
   'title.shipNaming.title': 'Ponle nombre a tu nave',
   'title.shipNaming.story':
-    'Llevas años transportando carga, y el cansancio pesa. Solo quieres créditos suficientes para retirarte a un lugar tranquilo. Pero tu nave es vieja y le debes {debt} a Marcus Cole. Los intereses corren.',
+    'Llevas años transportando carga, {captainForm, select, masculine {y estás cansado} feminine {y estás cansada} other {y el cansancio pesa}}. Solo quieres créditos suficientes para retirarte a un lugar tranquilo. Pero tu nave es vieja y le debes {debt} a Marcus Cole. Los intereses corren.',
   'title.shipNaming.description': '¿Cómo se llamará tu nave?',
   'title.shipNaming.placeholder': 'Escribe un nombre…',
   'title.shipNaming.inputLabel': 'Nombre de la nave',
@@ -60,6 +60,8 @@ const ES = {
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'Aceptar',
   'common.cancel': 'Cancelar',
+  'common.captain':
+    '{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}',
   'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
   'nav.distanceLy': '{distance, number, ::.0}\u00a0al',
   'nav.lightYears': 'años luz',
