@@ -277,7 +277,7 @@ const ZH_HANS = {
   'dialogue.liu_wolf359.greeting.warm':
     '又想来玩两把？我就喜欢这样的商人。俗话说，好运偏爱胆大的人。好运刘能帮你什么？',
   'dialogue.liu_wolf359.greeting.neutral':
-    '桌上又来了个玩家。问题是——你是来玩的，还是只在边上看热闹？你玩什么，{captainForm, select, masculine {老兄} feminine {大姐} other {船长}}？',
+    '桌上又来了个玩家。问题是——{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}你是来玩的，还是只在边上看热闹？你玩什么，船长？',
   'dialogue.liu_wolf359.greeting.loanDueToday':
     '*我垫给你的那笔赌本——{amount, number}信用点，今天到期，庄家收账从不手软。该结清了，朋友。*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':

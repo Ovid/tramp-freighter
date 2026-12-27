@@ -191,7 +191,7 @@ const DE = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Willkommen zurück, {captainNamed, select, yes {{captainName}} other {Captain}}. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Willkommen, {captainForm, select, masculine {Kollege} feminine {Kollegin} other {Captain}}. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
+    'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun{captainForm, select, masculine {, Kollege} feminine {, Kollegin} other {}}?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Ich sehe, {captainForm, select, masculine {du bist ein guter Mann} feminine {du bist eine gute Frau} other {du gehörst zu den Guten}}. Der Sektor braucht mehr Leute wie dich.',
   'dialogue.vasquez_epsilon.greeting.badKarma':

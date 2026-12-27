@@ -29,7 +29,7 @@ const FR = {
   'dialogue.rodriguez_procyon.greeting.warm':
     'Encore toi, hein ? Ton vaisseau a l’air correct. Mieux que certains tas de rouille qui arrivent ici en boitant. Il te faut quoi ?',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    'Encore un vaisseau, {captainForm, select, masculine {encore un marchand} feminine {encore une marchande} other {encore un équipage}}. Laisse-moi deviner : un truc est cassé et il te le faut réparé pour hier. C’est quoi, le problème ?',
+    'Encore un vaisseau, {captainForm, select, masculine {encore un capitaine} feminine {encore une capitaine} other {encore un équipage}}. Laisse-moi deviner : un truc est cassé et il te le faut réparé pour hier. C’est quoi, le problème ?',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*À propos de ce prêt, capitaine… {amount, number} crédits, à rembourser aujourd’hui. Ta belle a besoin que tu sois fiable.*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':

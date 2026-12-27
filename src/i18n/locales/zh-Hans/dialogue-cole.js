@@ -182,7 +182,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     '欢迎回来，{captainNamed, select, yes {{captainName}} other {船长}}。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    '欢迎，{captainForm, select, masculine {老弟} feminine {妹子} other {船长}}。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
+    '欢迎，船长。我是巴斯克斯——以前也在这些星系跑货运。{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     '看得出来，{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}你是个好人——这片星区需要更多你这样的商人。',
   'dialogue.vasquez_epsilon.greeting.badKarma':

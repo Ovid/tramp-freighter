@@ -44,7 +44,7 @@ const ZH_HANS = {
     '对我来说，它就是台机器。',
   'dialogue.rodriguez_procyon.ship_talk.interesting': '这想法挺有意思。',
   'dialogue.rodriguez_procyon.ship_care':
-    '这话我爱听！懂得尊重自己船的{captainForm, select, masculine {男人} feminine {女人} other {船长}}。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——你跟她是搭档。',
+    '这话我爱听{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}！懂得尊重自己船的船长。等外头情况不妙的时候，她会记得你的好。我见过有些船，为了善待她们的船长，硬是撑过了极限。这不光是保养——你跟她是搭档。',
   'dialogue.rodriguez_procyon.ship_care.team': '我和我的船是一个团队。',
   'dialogue.rodriguez_procyon.ship_care.deserves': '她值得我尽全力照顾。',
   'dialogue.rodriguez_procyon.maintenance_matters':
@@ -62,7 +62,7 @@ const ZH_HANS = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     '对我来说还是台机器。',
   'dialogue.rodriguez_procyon.ask_tip':
-    '没问题，{captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {小伙子} feminine {姑娘} other {船长}}}}。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话，说不定以后能给你省点麻烦……',
+    '没问题，{captainNamed, select, yes {{captainName}} other {船长}}。修了二十年船，怎么让她们健健康康的，我多少懂一点。有句话{captainForm, select, masculine {，小伙子} feminine {，姑娘} other {}}，说不定以后能给你省点麻烦……',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble': '这能给我省不少麻烦。',
   'dialogue.rodriguez_procyon.ask_tip.thanks': '谢谢你的保养建议。',
   'dialogue.rodriguez_procyon.request_loan':

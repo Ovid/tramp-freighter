@@ -24,7 +24,7 @@ export default {
   'dialogue.rodriguez_procyon.greeting.trusted':
     "Good to see you again, {captainNamed, select, yes {{captainName}} other {captain}}. Your ship's looking better each time I see her. You're learning to treat her right. What brings you to my shop?",
   'dialogue.rodriguez_procyon.greeting.friendly':
-    "Hey there! Your ship's been behaving herself, I hope? I can always tell when {captainForm, select, masculine {a man knows what he's doing} feminine {a woman knows what she's doing} other {a captain knows what they're doing}}. How can I help you?",
+    "Hey there! Your ship's been behaving herself, I hope? I can always tell when a captain knows what {captainForm, select, masculine {he's} feminine {she's} other {they're}} doing. How can I help you?",
   'dialogue.rodriguez_procyon.greeting.warm':
     "Back again, eh? Your ship's looking decent. Better than some of the rust buckets that limp in here. What do you need?",
   'dialogue.rodriguez_procyon.greeting.neutral':
@@ -54,7 +54,7 @@ export default {
   'dialogue.rodriguez_procyon.ship_talk.interesting':
     'Interesting perspective.',
   'dialogue.rodriguez_procyon.ship_care':
-    "Now that's what I like to hear! {captainForm, select, masculine {A man who respects his ship.} feminine {A woman who respects her ship.} other {A captain who respects their ship.}} She'll remember that kindness when things get rough out there. I've seen ships push beyond their limits for captains who treated 'em right. It's not just maintenance - it's partnership.",
+    "Now that's what I like to hear! A captain who respects {captainForm, select, masculine {his} feminine {her} other {their}} ship. She'll remember that kindness when things get rough out there. I've seen ships push beyond their limits for captains who treated 'em right. It's not just maintenance - it's partnership.",
   'dialogue.rodriguez_procyon.ship_care.team': 'My ship and I are a team.',
   'dialogue.rodriguez_procyon.ship_care.deserves':
     'She deserves the best care I can give.',
