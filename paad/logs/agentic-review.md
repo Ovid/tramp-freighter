@@ -1523,3 +1523,16 @@ Rejected in part:
 
 - **Error Handling B 1**, `src/features/station/StationPeople.module.css:58-62`: the proposed fix, `hyphens: auto; overflow-wrap: anywhere` on the badge, is only the second choice in S1. It stops the overflow, but splits words that fit today. The verifier also corrected the default-size overflow from 7.6px to 3.6px, because the game's scrollbars are 11px wide, not 15px.
 - **Language (fr) 1**, `epilogue.reputation.remembered`: the wording "quelqu’un" alone. It drops "trader"; S2 uses "quelqu’un du métier".
+
+## ovid/personalization @ 292be214 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-18-59-20-292be214.md`
+
+Rejected:
+
+- **Spec Compliance B 3**, `src/i18n/locales/fr/dialogue-traders.js:102` and `src/i18n/locales/de/dialogue-traders.js:95` (`dialogue.rodriguez_procyon.region_talk`). Claim: Rusty calls a named captain "capitaine" or "Captain" here, and neither the design nor the guide lists the line as an exception. The documents allow it. The guide says to use the name in the same lines as the English and to keep the title elsewhere, and the English here is "Sol Sphere, kid", with no name or title. The design's exceptions are for lines whose English has the title. The French word was chosen on purpose in the review of `b823aac6` (S3), and the French and German reviewers both call the current text correct.
+
+Rejected in part:
+
+- **Error Handling B 1**, `src/components/CaptainNameField.jsx:32-35`: the possible fix of `scroll-margin-bottom` on the captain's field, which the reviewer already doubted. Measured, it shows the message after a click on Confirm, but not after Enter.
+- **Spec Compliance B 2**, `docs/plans/2026-12-27-captain-name-design.md:129`. Claim: `.outcome-label` in `OptionCard.module.css` got no wrapping change. It inherits `overflow-wrap: anywhere` on a phone.
