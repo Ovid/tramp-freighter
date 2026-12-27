@@ -67,7 +67,7 @@ const DE = {
   'dialogue.kim_tau_ceti.greeting.loanActive':
     '*Offener Kredit: {amount}. Verbleibende Frist laut Vereinbarung: {days}.*',
   'dialogue.kim_tau_ceti.request_loan':
-    'Ein Notkredit\u00a0… Laut Finanzvorschrift 12-A darf ich vertrauenswürdigen Captains mit einwandfreier Akte {amount, number} Credits bewilligen. Es gilt die übliche Frist von {days, plural, one {# Tag} other {# Tagen}}.',
+    'Ein Notkredit\u00a0… Laut Finanzvorschrift 12-A darf ich vertrauenswürdigen Captains mit nachgewiesener Erfahrung {amount, number} Credits bewilligen. Es gilt die übliche Frist von {days, plural, one {# Tag} other {# Tagen}}.',
   'dialogue.kim_tau_ceti.repay_loan':
     'Rückzahlung wird verbucht\u00a0… Laut Finanzvorschrift 12-A bestätige ich den Eingang von {amount, number} Credits. {register, select, tu {Dein} other {Ihr}} Konto ist damit ausgeglichen. Vielen Dank für die pünktliche Zahlung.',
   'dialogue.kim_tau_ceti.request_storage':
