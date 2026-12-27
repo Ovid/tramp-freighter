@@ -124,10 +124,12 @@ Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, setti
 
 ### Other work on this branch
 
-Two pieces of layout work use neither feature. Both make room for long translated words, and were kept here on purpose:
+Some layout work uses neither feature. All of it makes room for long words, and was kept here on purpose:
 
 - **Encounter option cards** share one stylesheet, `OptionCard.module.css`. Long words break inside a card on a phone. On the result screen (`OutcomePanel.module.css`), a long label wraps on a narrow phone.
+- **Encounter labels** stay inside their boxes on a phone. Long words break in the headings of the jump warning and negotiation panels, the risk cards, the distress call's cost labels, and the failure type. In the combat and pirate panels, the threat badge drops below its label when it can't fit beside it.
 - **The station People list** puts a person's standing under their role at every width. Beside the name, a long name and a long standing didn't both fit in German.
+- **The station service buttons** share the People list's row, which no longer has an empty third column. Their thumbnails now shrink on a phone, as the portraits do, so a long service name fits.
 
 ### Forms per locale
 
