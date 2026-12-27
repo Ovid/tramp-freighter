@@ -24,6 +24,8 @@
 
 .achievement-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -39,6 +41,7 @@
 }
 
 .achievement-progress-text {
+  margin-left: auto;
   font-family: var(--font-family-mono);
   font-size: var(--font-size-normal);
   color: var(--color-secondary);

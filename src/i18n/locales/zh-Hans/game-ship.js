@@ -105,7 +105,7 @@ const ZH_HANS = {
   'game.ship.effect.evasiveChance':
     '甩掉海盗或海关的几率：{value, number, ::sign-except-zero}%',
   'game.ship.effect.distressChance':
-    '遇到求救信号的几率：{value, number, ::sign-except-zero}%',
+    '呼救成功率：{value, number, ::sign-except-zero}%',
   'game.ship.effect.combatHullDamage':
     '战斗船体损伤：{value, number, ::sign-except-zero}%',
   'game.ship.effect.luckyNegate':

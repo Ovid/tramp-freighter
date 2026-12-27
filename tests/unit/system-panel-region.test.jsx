@@ -71,6 +71,7 @@ describe('System panel region line', () => {
   // regional factor, so Alpha Centauri pays below average for electronics
   const GOODS = {
     en: 'Regional discount: Grain. Regional premium: Electronics.',
+    de: 'Regionaler Rabatt: Getreide. Regionaler Aufschlag: Elektronik.',
     es: 'Descuento regional: Grano. Recargo regional: Electrónica.',
     fr: 'Remise régionale : Céréales. Majoration régionale : Électronique.',
     'pt-BR': 'Desconto regional: Grãos. Acréscimo regional: Eletrônicos.',

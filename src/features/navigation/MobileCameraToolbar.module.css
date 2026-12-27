@@ -58,6 +58,13 @@
   margin-bottom: 4px;
   width: max-content;
   max-width: calc(100vw - 8px);
+  /* Scrolls, so that the language list, which opens below the last item, can
+     be reached. 68px is the toolbar's height and gaps. dvh, because a phone
+     browser's address bar covers part of 100vh. */
+  max-height: calc(
+    100dvh - var(--mobile-hud-height, 48px) - 68px - var(--safe-bottom, 0px)
+  );
+  overflow-y: auto;
   box-sizing: border-box;
 }
 

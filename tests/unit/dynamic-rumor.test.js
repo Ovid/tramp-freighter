@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { LOCALES, translatorFor } from '@i18n/index.js';
 
 describe('dock_generic_rumor', () => {
   const rumor = NARRATIVE_EVENTS.find((e) => e.id === 'dock_generic_rumor');
@@ -112,4 +113,22 @@ describe('dock_generic_rumor', () => {
     const fullText = content.text.join(' ');
     expect(fullText).toBeTruthy();
   });
+
+  // The tip gets the good's id. English shows it as it is, but in another
+  // language "electronics" is a word left in English
+  it.each(Object.keys(LOCALES).filter((lang) => lang !== 'en'))(
+    'names the good in %s, not by its English id',
+    (lang) => {
+      const shown = ['grain', 'ore', 'parts', 'medicine', 'electronics'].filter(
+        (good) =>
+          new RegExp(String.raw`\b${good}\b`).test(
+            translatorFor(lang)('narrative.dock_generic_rumor.tip', {
+              good,
+              system: 'Sol',
+            })
+          )
+      );
+      expect(shown).toEqual([]);
+    }
+  );
 });

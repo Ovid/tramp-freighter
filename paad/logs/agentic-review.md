@@ -1354,3 +1354,110 @@ Changed or merged:
 Report: `paad/code-reviews/ovid-station-images-2026-12-27-09-49-35-908ee6e8.md`
 
 Rejected: none. The agents raised one finding, and the verifier confirmed it.
+
+## ovid/german @ 77dd43cb — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-11-40-04-77dd43cb.md`
+
+Rejected:
+
+- **Language (de) 6**, `src/i18n/locales/de/achievements.js:49` (`achievements.factionStanding.suspicious`). Claim: "Verdächtig" should be "Misstrauisch", because it makes the faction look suspect. The current word is also correct: the label gives the player's standing, as "Geachtet" and "Gern gesehen" do in the same list, and Chinese reads it the same way.
+- **Language (de) 8**, `src/i18n/locales/de/game-ship.js:12` (`game.trade.noFence`). Claim: "Kein Hehler hier kauft das" copies the English word order. It is grammatical German, so this is a preference between two good translations.
+- **Spec Compliance B 4**, `src/i18n/locales/de/narrative.js:27` (`narrative.dock_generic_rumor.tip`). Claim: the dockworker shortens words, but the guide names only Rusty, Wei Chen, Zara, and Lucky. The guide doesn't say that only those four do. Its firm rule, that nobody who says *Sie* does, holds.
+
+Rejected in part:
+
+- **Logic & Correctness A 1**, `src/features/hud/MobileHUD.module.css:45`. Claim: the branch needlessly clips the ship name in languages that already worked. In all 96 measured cases it shows at least as much of the name as main did. S2 keeps the wasted space. The second suggested fix, a large shrink on the ship name, is dropped: the warnings still stack, and the name drops to as little as 0px.
+- **Logic & Correctness B 2**, `tests/unit/i18n-german-player-gender.test.js:39-42`. Claim: allow two adjectives before "Captain". That falsely flags `dialogue.tanaka_barnards.greeting.line.stage4Pending`.
+- **Error Handling B 2**, the English `jobs.board.onTimeBonus`. "If delivered on time" can be said of people.
+
+Changed or merged:
+
+- **I1** merges Contract & Integration B 1 and Language (de) 1 and 2, with the language reviewer's wording, which fits both messages.
+- **S3** was not reproduced by its lens. The verifier reproduced it by marking the text as a language with no dictionary. Only `.rec-text` overflowed; `.factor-text` has the same gap.
+- **S5, OOSS1, and OOSS2** split Error Handling B 2 into the German wording and the same fault in older languages. Its "die Frist für {destination}" is replaced, because it reads oddly before a star's name.
+- **S7** merges Spec Compliance B 1 and Language (de) 5, with the "hier" of the second.
+- **S9** merges Contract & Integration A 1 and Spec Compliance A 1.
+- **S10** merges Contract & Integration A 2 and Spec Compliance A 3.
+- **S13** merges Logic & Correctness B 2 and Spec Compliance B 3.
+- **Backlog IDs:** the verifier hashed them with SHA-256. They are recomputed with SHA-1, as the format says.
+
+## ovid/german @ a9abcb6d — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-12-13-05-a9abcb6d.md`
+
+Rejected: no finding was rejected whole.
+
+Rejected in part:
+
+- **Language (de) 1**, `src/i18n/locales/de/cargo.js:28-31` (`cargo.manifest.illegal` and `cargo.manifest.restricted`). Claim: "wird … beschlagnahmt" and "kann … beschlagnahmt werden" clash with the plural good drawn above them. The current text is also correct: each is a note on its own line with its own label, and leaving out "die Ware" there is normal German. S5 keeps `danger.warning.restrictedGood`, where the good's name is in the sentence.
+- **Language (de) 2**, `src/i18n/locales/de/narrative.js:152` (`narrative.cond_debt_free.3`). Claim: "Zeit herauszufinden, was …" needs a comma after "Zeit". Duden (D 124) counts an infinitive as extended only when something comes before it, so the comma is recommended there, not required. S6 keeps the other four lines.
+- **Spec Compliance A 1**, `src/i18n/locales/zh-Hans/station.js:23` and `jobs.board.onTimeBonus`. Claim: 送达 may be a word for goods only. The Chinese reviewer confirmed that it is said of people too, and neither sentence names an object. S2 records that in a comment.
+
+Changed or merged:
+
+- **S2** merges Logic & Correctness A 1, Error Handling B 1, and Spec Compliance A 1. The verifier added the Chinese words for handing over goods, and let the pattern match with any space or none before the noun.
+- **S1, S2, and S6** were raised from medium to high confidence, because the verifier reproduced the first two and checked the third against the official rules.
+
+## ovid/german @ deded04d — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-12-59-23-deded04d.md`
+
+Rejected:
+
+- **Language (de) 2**, `src/i18n/locales/de/dialogue-station.js:120` (`dialogue.osman_luyten.market_unpredictable.diversify`). Claim: "Breit aufstellen, klingt vernünftig." has a wrong comma and lacks "sich". It is also correct as spoken German: the player echoes Zara's advice and comments on it, with "das" left out. The claim holds only if the infinitive is read as the subject. This was the closer call of the two.
+- **Language (de) 4**, `src/i18n/locales/de/dialogue-station.js:168` (`dialogue.osman_luyten.region_talk`). Claim: "Für Medikamente zahlen sie drauf" can mean that they lose money on medicine. Duden's first sense of "draufzahlen" is "drauflegen", the verb proposed instead, and making a loss goes with "bei", not "für".
+
+Rejected in part:
+
+- **Spec Compliance A 1**: a guide row saying that the test passes without the language. S9 makes the test fail instead.
+- **Spec Compliance B 1**: the claim that the typography test has no way to exempt a line. Its last test already filters by key.
+- **Error Handling A 1**: the right edge given for Portuguese (about 319px at 320px). The verifier measured 327px. Three redundant declarations were dropped from the fix.
+- **Contract & Integration B 1**: the wording "der Frachtraum hat sich ins All entleert". S1 uses the German reviewer's text, which is more natural and stays true when the hold is empty.
+
+Changed:
+
+- **S2** is on a line this branch didn't touch. The verifier moved it in scope because the branch changed the English and left the Chinese behind.
+- **S1, S2, S3, S4, S8, and S9** were raised from medium to high confidence, because the verifier traced, measured, or ran them.
+
+## ovid/german @ 061025f1 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-13-33-55-061025f1.md`
+
+Rejected:
+
+- **Error Handling B 3**, `tests/unit/i18n-german-glossary.test.js:107`. Claim: the test against a singular verb after a good misses `{good, select, …}` and most verbs. The gap exists, but no message invites the mistake. In English a verb follows the good only in `danger.warning.restrictedGood`, whose form the pattern covers. The proposed pattern was never run.
+- **Error Handling B 4**, `tests/unit/i18n-german-player-gender.test.js:17`, `:23`, and `:33`. Claim: the test misses compounds ("Frachterpilot"), greetings with no comma ("Hallo Fremder!"), and "einem Händler wie dir". The test's header says that it catches the common shapes, not every one. No current line gives the player a gender.
+
+Rejected in part:
+
+- **Error Handling B 1**, `tests/unit/i18n-german-typography.test.js:44`. Claim: the number rule misses an English thousands comma ("100,000 Credits"). No English or German message holds a literal number like that; amounts come through `{n, number}`. The hyphen half is S4.
+- **Error Handling B 2**, `tests/unit/i18n-german-glossary.test.js:142`. Claim: the test should also catch the formal *Sie*, and "Schau", "Sieh", and "Nimm". Nothing in the guarded lines or their English suggests them, and a *Sie* check needs special cases for the start of a sentence. The rest is S5.
+- **`game.ship.effect.distressChance` in the other languages** (mentioned by Contract & Integration B and Language (de), and put to the verifier by the orchestrator): the English, French, and Portuguese are terse, not wrong. Each uses the singular name of the combat option. The review of 9b63ee6 rejected the French for the same reason (FR16). The Spanish and Chinese are OOSS2 and OOSS1.
+
+Changed or merged:
+
+- **S1** merges Logic & Correctness A 1, Error Handling A 2, and Contract & Integration A 1. Its minimum width is 220px, because the 11rem and 12rem two of them proposed are narrower than the Spanish list, which would still shrink.
+- **S2** merges Contract & Integration B 1 and Language (de) 1, which proposed the same text.
+- **I1**: Error Handling A proposed opening the list upward, or moving the picker to the top of the popover. The verifier made the popover scroll instead, which also helps when the popover is taller than the window.
+- **S3** was raised from 65 to 75, because the verifier traced all three callers of the luck roll.
+
+## ovid/german @ 19614e76 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-13-59-51-19614e76.md`
+
+Rejected:
+
+- **Language (de) 2**, `src/i18n/locales/de/tutorial.js:26-27` (`tutorial.buyRestricted`). Claim: "In jedem System sind andere Waren reguliert" wrongly says that every system has its own list. It is also correct: "in jedem … andere" is the ordinary German way to say that something varies from place to place. The English generalizes as loosely, because two systems in the same zone restrict the same goods. The Chinese also says that they all differ. The advice, to check before every jump, is right.
+
+Rejected in part:
+
+- **Error Handling B 1**, `game.broker.rumor.price`: the alternative fix "die Preise gerade richtig gut sind". It would bring the doubt in the English (OOSS1) into the German.
+- **Language (de) 1**, the same message: the wording "die Preise … richtig günstig". A price is *niedrig*; a good is *günstig*.
+- **Language (de) 3**, `dialogue.kim_tau_ceti.request_loan`: the wording "nachweislicher Erfahrung". S3 uses "nachgewiesener", which is more usual.
+
+Changed or merged:
+
+- **I1** merges Error Handling B 1 and Language (de) 1.
+- **S2** was raised from 72 to 80, because the verifier traced the value, and the list on the same panel already calls it "Einheiten".
+- **OOSS1** was not raised by a reviewer. It came from the orchestrator's question about the English behind I1.

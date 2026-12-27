@@ -42,10 +42,21 @@
 }
 
 .mobile-hud-resources {
-  flex: 0 0 auto;
+  /* Gives way before the ship name. Shrink is shared, and a name that loses
+     even a hundredth of a pixel is cut by whole letters, so the name's share
+     must round to nothing */
+  flex: 0 100000 auto;
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 8px;
   margin-left: 8px;
+  /* Two stacked warnings must fit the bar's height */
+  line-height: 1.1;
+}
+
+.mobile-hud-indicator {
+  white-space: nowrap;
 }
 
 /* The gauges' levels and colours, from condition-bar.module.css */

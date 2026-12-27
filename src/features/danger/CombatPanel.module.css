@@ -483,12 +483,16 @@
   }
 
   .panel .condition-item {
-    grid-template-columns: 1fr auto;
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .panel .condition-value {
+    margin-left: auto;
   }
 
   .panel .condition-impact {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     text-align: left;
     margin-top: 5px;
   }

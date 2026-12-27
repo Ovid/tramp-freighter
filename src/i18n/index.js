@@ -18,6 +18,7 @@ import EN from './locales/en/index.js';
 /** Each language named in its own language, so a player can find theirs. */
 export const LOCALES = {
   en: 'English',
+  de: 'Deutsch',
   es: 'Español',
   fr: 'Français',
   'pt-BR': 'Português (Brasil)',

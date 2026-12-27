@@ -9,6 +9,7 @@
  * @type {Record<Exclude<Locale, 'en'>, () => Promise<{ default: Partial<Record<MessageKey, string>> }>>}
  */
 export const CATALOG_LOADERS = {
+  de: () => import('./locales/de/index.js'),
   es: () => import('./locales/es/index.js'),
   fr: () => import('./locales/fr/index.js'),
   'pt-BR': () => import('./locales/pt-BR/index.js'),

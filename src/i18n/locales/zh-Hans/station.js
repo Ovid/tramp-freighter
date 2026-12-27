@@ -20,7 +20,7 @@ const ZH_HANS = {
   'station.jobFailed.title': '委托失败',
   'station.jobFailed.cargoLost': '{title}——委托货物已丢失。',
   'station.jobFailed.kidnapped': '{title}——海盗掳走了你的乘客。',
-  'station.jobFailed.late': '{title}——未能按时送达{destination}。',
+  'station.jobFailed.late': '{title}——已超过期限（目的地：{destination}）。',
   'station.jobFailed.fee': '你支付了{fee}违约金。',
   'station.jobFailed.ban':
     '{station}在{days, plural, other {#天}}内不会再给你委托。',

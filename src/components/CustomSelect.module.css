@@ -154,12 +154,23 @@
   padding: 0 8px;
 }
 
+/* Not relative, so the list is placed against the whole toolbar: from the
+   button's own edge, a long name runs off a 320px screen. */
+.toolbar {
+  position: static;
+}
+
 /* The mobile toolbar sits at the bottom of the screen, so its list opens
    upward instead of below the viewport. */
 .toolbar .custom-select-dropdown {
   top: auto;
   bottom: 100%;
-  margin: 0 0 2px;
+  /* The list holds only the matches, so without a minimum the filter box
+     shrinks as the player types */
+  min-width: 220px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 2px;
   max-height: 50vh;
 }
 
@@ -167,4 +178,7 @@
    mobile value of --font-size-normal is 16px. */
 .toolbar .custom-select-filter {
   font-size: var(--font-size-normal);
+  /* Fills the list without widening it past the star names; 8px is its margin */
+  width: 0;
+  min-width: calc(100% - 8px);
 }

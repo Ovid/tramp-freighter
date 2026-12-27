@@ -20,7 +20,7 @@ const ES = {
     'Sobran transportistas en esta ruta — paga reducida',
   'jobs.board.saturatedLabel':
     'Paga reducida: sobran transportistas en esta ruta',
-  'jobs.board.onTimeBonus': '+{percent} % si se entrega a tiempo',
+  'jobs.board.onTimeBonus': '+{percent} % si llega a tiempo',
   'jobs.board.failureCost':
     'Si no cumples el plazo o abandonas: penalización de {fee}, sin trabajo aquí durante {days, plural, one {# día} other {# días}}.',
   'jobs.board.accept': 'Aceptar',

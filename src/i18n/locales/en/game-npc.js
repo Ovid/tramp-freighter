@@ -75,7 +75,7 @@ export default {
   'game.broker.rumor.event':
     'I heard {system} is experiencing {event, select, mining_strike {labor troubles} medical_emergency {a health crisis} festival {celebrations} other {unusual market conditions}}. Might be worth checking out.',
   'game.broker.rumor.price':
-    'Word on the street is that {good, select, grain {grain} ore {ore} tritium {tritium} parts {parts} medicine {medicine} electronics {electronics} other {{good}}} prices are pretty good at {system} right now.',
+    'Word on the street is that you can buy {good, select, grain {grain} ore {ore} tritium {tritium} parts {parts} medicine {medicine} electronics {electronics} other {{good}}} cheap at {system} right now.',
   'game.broker.rumor.generic':
     'The markets are always changing. Keep your eyes open for opportunities.',
   'game.npc.tier.hostile': 'Hostile',

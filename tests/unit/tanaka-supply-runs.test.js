@@ -25,6 +25,7 @@ describe("Tanaka's low-trust line", () => {
   // How each language counts the goods and the wait
   const WORDS = {
     en: ['units', 'days'],
+    de: ['Einheiten', 'Tage'],
     es: ['unidades', 'días'],
     fr: ['unités', 'jours'],
     'pt-BR': ['unidades', 'dias'],

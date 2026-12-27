@@ -6,7 +6,7 @@ import {
   getReputationTier,
   previewStandingChange,
 } from '@features/danger/dangerDisplayUtils.js';
-import { hasMessage, setLocale } from '@i18n/index.js';
+import { hasMessage, LOCALES, setLocale } from '@i18n/index.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 
 describe('previewStandingChange', () => {
@@ -70,14 +70,18 @@ describe('danger labels in French', () => {
 describe('creditDemandRangeText', () => {
   afterEach(() => setLocale('en'));
 
-  it.each([
-    ['en', '₡1,500–₡2,500'],
-    ['es', 'de ₡1500 a ₡2500'],
-    ['fr', 'de 1\u202f500 à 2\u202f500\u00a0₡'],
-    ['pt-BR', 'de ₡1.500 a ₡2.500'],
-    ['zh-Hans', '₡1,500～₡2,500'],
-  ])('writes the range the way %s does', (lang, expected) => {
+  /** The same range in each language; a new language adds its own */
+  const RANGE = {
+    de: '1.500–2.500\u00a0₡',
+    en: '₡1,500–₡2,500',
+    es: 'de ₡1500 a ₡2500',
+    fr: 'de 1\u202f500 à 2\u202f500\u00a0₡',
+    'pt-BR': 'de ₡1.500 a ₡2.500',
+    'zh-Hans': '₡1,500～₡2,500',
+  };
+
+  it.each(Object.keys(LOCALES))('writes the range the way %s does', (lang) => {
     setLocale(lang);
-    expect(creditDemandRangeText()).toBe(expected);
+    expect(creditDemandRangeText()).toBe(RANGE[lang]);
   });
 });

@@ -28,6 +28,23 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'value')).toMatch(/margin-left:\s*auto/);
   });
 
+  // These labels never break (see .label), so a longer one leaves its box
+  it.each(
+    [
+      'outstanding',
+      'withholding',
+      'interest',
+      'nextInterest',
+      'coleAttention',
+      'nextCheckIn',
+    ].map((id) => `finance.panel.${id}`)
+  )('Finance: %s fits its box in every language', (key) => {
+    const tooLong = [EN, ...Object.values(TRANSLATIONS)]
+      .map((catalog) => catalog[key])
+      .filter((label) => label.length > 20);
+    expect(tooLong).toEqual([]);
+  });
+
   it('Finance: a payment label keeps clear of the button border', () => {
     const css = 'src/features/finance/FinancePanel.module.css';
     expect(rule(css, 'finance-btn')).toMatch(/padding:\s*\d+px [1-9]\d*px/);
@@ -95,6 +112,12 @@ describe('station panels fit a 375px phone', () => {
     expect(css).toMatch(
       /\.refuel-input-group input\s*\{[^}]*flex:\s*1 1 120px/
     );
+  });
+
+  it('Refuel: the total moves under its label when both do not fit', () => {
+    const css = 'src/features/refuel/RefuelPanel.module.css';
+    expect(rule(css, 'cost-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, 'cost-value')).toMatch(/margin-left:\s*auto/);
   });
 
   it('Repairs: an NPC status line wraps', () => {
@@ -179,6 +202,98 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(distress, 'signal-strength')).toMatch(/flex-wrap:\s*wrap/);
     expect(rule(distress, 'call-type')).toMatch(/flex-wrap:\s*wrap/);
   });
+
+  // "Lebenserhaltung:" beside its value is wider than the row on a phone
+  it('Combat: a ship condition moves under its label when both do not fit', () => {
+    const small = readFileSync(
+      'src/features/danger/CombatPanel.module.css',
+      'utf-8'
+    ).split('@media (max-width: 900px)')[1];
+    expect(small).toMatch(
+      /\.panel \.condition-item \{\s*display: flex;\s*flex-wrap: wrap;/
+    );
+    expect(small).toMatch(/\.panel \.condition-value \{\s*margin-left: auto;/);
+  });
+
+  // A label is one line of its cost row, so a single word can't be longer
+  it.each(Object.entries(TRANSLATIONS))(
+    'Distress call: no word of the fuel label is wider than the row in %s',
+    (_lang, catalog) => {
+      const words = catalog['danger.distress.fuelCostLabel'].split(' ');
+      expect(Math.max(...words.map((w) => w.length))).toBeLessThanOrEqual(16);
+    }
+  );
+
+  // At the toolbar button's width, four stars all read "Lalande 2..."
+  it('Star finder: the list is as wide as its longest name', () => {
+    const css = readFileSync('src/components/CustomSelect.module.css', 'utf-8');
+    expect(css).toMatch(
+      /\.toolbar \.custom-select-dropdown \{[^}]*min-width: 220px;\s*width: max-content;\s*max-width: 100%;\s*margin: 0 auto 2px;/
+    );
+    // Placed from the button's own edge, the Spanish list runs off a 320px
+    // screen
+    expect(css).toMatch(/\.toolbar \{\s*position: static;/);
+    // An input is about 20 characters wide unless told otherwise, which would
+    // push the list off the screen
+    expect(css).toMatch(
+      /\.toolbar \.custom-select-filter \{[^}]*width: 0;\s*min-width: calc\(100% - 8px\);/
+    );
+  });
+
+  // "Handelsimperium" and "3.828/1.000.000" don't share a phone's line
+  it('Achievements: the progress moves under a long name', () => {
+    const css = 'src/features/achievements/AchievementsList.module.css';
+    expect(rule(css, 'achievement-header')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, 'achievement-progress-text')).toMatch(
+      /margin-left:\s*auto/
+    );
+  });
+
+  // At 10rem the slider covers the end of "Lautstärke"
+  it('Sound: the slider leaves room for its label', () => {
+    expect(
+      rule('src/features/sound/SoundModal.module.css', 'volume-input')
+    ).toMatch(/flex:\s*0 1 min\(10rem, 40%\)/);
+  });
+
+  // "Erfolgschance: Unterschiedlich", shown to a player with nothing to give
+  it('Pirates: the odds move under their label when both do not fit', () => {
+    const css = 'src/features/danger/PirateEncounterPanel.module.css';
+    expect(rule(css, 'probability-display')).toMatch(
+      /flex-wrap:\s*wrap;\s*column-gap:/
+    );
+  });
+
+  // "Sicherheitsstufe: UMKÄMPFT" and "Wurmlochverbindungen" are too wide
+  it('Jump warning: the security level wraps and long advice breaks', () => {
+    const css = 'src/features/danger/DangerWarningDialog.module.css';
+    expect(rule(css, 'danger-classification')).toMatch(/flex-wrap:\s*wrap/);
+    for (const text of ['factor-text', 'rec-text']) {
+      // A browser with no German dictionary can't hyphenate
+      expect(rule(css, text)).toMatch(
+        /min-width:\s*0;\s*hyphens:\s*auto;\s*overflow-wrap:\s*anywhere/
+      );
+    }
+  });
+
+  // "Triebwerk 15 %" beside "Hülle 15 %" would run off the screen, hiding the
+  // second of the two worst systems
+  it('Status bar: two warnings stack when one line is too narrow', () => {
+    const css = 'src/features/hud/MobileHUD.module.css';
+    const warnings = rule(css, 'mobile-hud-resources');
+    expect(warnings).toMatch(/flex:\s*0 100000 auto/);
+    expect(warnings).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(css, 'mobile-hud-indicator')).toMatch(/white-space:\s*nowrap/);
+  });
+
+  // A heading wraps between words, so one word can't be wider than the phone
+  it.each(Object.entries(TRANSLATIONS))(
+    'End credits: the location heading fits in %s',
+    (_lang, catalog) => {
+      const words = catalog['endgame.credits.filmedOnLocation'].split(' ');
+      expect(Math.max(...words.map((w) => w.length))).toBeLessThanOrEqual(17);
+    }
+  );
 
   it('Endgame: the panel gives its padding to the statistics', () => {
     const css = readFileSync(

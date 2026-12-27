@@ -58,4 +58,13 @@ describe('Mobile camera toolbar CSS', () => {
     const toggle = css.match(/\.mobile-toolbar-toggle\s*\{[^}]*\}/s)?.[0];
     expect(toggle).not.toMatch(/white-space:\s*nowrap/);
   });
+
+  // The language list opens below the popover's last item, where the toolbar
+  // leaves room for three languages
+  it('scrolls the settings popover to reach every language', () => {
+    const css = readFileSync(resolve(cssPath), 'utf-8');
+    const pop = css.match(/\.mobile-toolbar-popover\s*\{[^}]*\}/s)?.[0];
+    expect(pop).toMatch(/max-height:\s*calc\(\s*100dvh - /);
+    expect(pop).toMatch(/overflow-y:\s*auto/);
+  });
 });
