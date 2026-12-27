@@ -221,7 +221,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Ora, vejam quem voltou! Você provou que é profissional de verdade, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
+    'Ora, vejam quem voltou! {captainForm, select, masculine {Você provou que é um homem de palavra} feminine {Você provou que é uma mulher de palavra} other {Você provou que é profissional de verdade}}, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'É bom ver você de novo, comandante. Seu profissionalismo com as operações da estação não passou despercebido. Como posso ajudar hoje?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -312,11 +312,11 @@ const PT_BR = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.liu_wolf359.greeting.family':
-    'Olha aí quem aposta alto! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, {captainNamed, select, yes {{captainName}} other {fera}}?',
+    'Olha aí {captainForm, select, masculine {o rei das apostas} feminine {a rainha das apostas} other {quem aposta alto}}! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, {captainNamed, select, yes {{captainName}} other {fera}}?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Ora, ora! Olha quem aprendeu a jogar com as chances. Você tá tomando gosto pelo jogo, hein? O que te traz ao cantinho do Lucky?',
   'dialogue.liu_wolf359.greeting.friendly':
-    'E aí, fera! Bom ver gente que não tem medo de arriscar. A banca sempre ganha, mas quem joga bem sabe a hora de apostar alto. Qual é a sua jogada?',
+    'E aí, {captainForm, select, masculine {parceiro} feminine {parceira} other {fera}}! Bom ver gente que não tem medo de arriscar. A banca sempre ganha, mas quem joga bem sabe a hora de apostar alto. Qual é a sua jogada?',
   'dialogue.liu_wolf359.greeting.warm':
     'Voltou querendo mais, é? Gosto disso em quem negocia. A sorte favorece a ousadia, como dizem. O que o Lucky pode fazer por você?',
   'dialogue.liu_wolf359.greeting.neutral':

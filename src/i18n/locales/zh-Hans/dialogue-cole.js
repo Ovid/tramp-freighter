@@ -20,13 +20,13 @@ const ZH_HANS = {
   'dialogue.cole_sol.greeting.heatMedium':
     '{register, select, tu {你} other {您}}的账目，走势不对。这种事我会注意到。什么事我都会注意到。该谈谈{register, select, tu {你} other {您}}的义务了。',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    '啊，我最可靠的客户。账目一切正常。今天有何贵干？',
+    '啊，{captainForm, select, masculine {先生，} feminine {女士，} other {}}我最可靠的客户。账目一切正常。今天有何贵干？',
   'dialogue.cole_sol.greeting.heatLowNeutral':
-    '{register, select, tu {你} other {您}}很准时。欠债的人能这样，我欣赏。来我办公室，有什么事？',
+    '{register, select, tu {你} other {您}}很准时{captainForm, select, masculine {，先生} feminine {，女士} other {}}。欠债的人能这样，我欣赏。来我办公室，有什么事？',
   'dialogue.cole_sol.greeting.heatLowCold':
     '债务仍未还清。想必{register, select, tu {你} other {您}}带来了好消息。',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {你} other {您}}还敢在这儿露面，胆子不小。最好是来还钱的。',
+    '{register, select, tu {你} other {您}}还敢在这儿露面，胆子不小{captainForm, select, masculine {，先生} feminine {，女士} other {}}。最好是来还钱的。',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {你} other {您}}说过，有件事也许值得我花时间？',
   'dialogue.cole_sol.greeting.aboutDebt': '关于我的债务……',
@@ -125,22 +125,22 @@ const ZH_HANS = {
   'dialogue.cole_sol.region_talk':
     '太阳星域。拥挤，管制严格，资金雄厚。这里的大实验室成箱地生产药品，所以卖得便宜。谷物是另一回事：核心地带的每张嘴，都得靠别人来喂，而饥饿的市场肯出钱。这值得记下。我记下了。',
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '{captainNamed, select, yes {{captainName}，} other {}}我亲爱的朋友！{register, select, tu {你} other {您}}一来，这座空间站都亮堂了。今天我能为{register, select, tu {你} other {您}}做些什么？身心都还安好吗？',
+    '{captainNamed, select, yes {{captainName}，} other {}}我亲爱的{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}！{register, select, tu {你} other {您}}一来，这座空间站都亮堂了。今天我能为{register, select, tu {你} other {您}}做些什么？身心都还安好吗？',
   'dialogue.okonkwo_ross154.greeting.warm':
-    '欢迎回来，朋友。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
+    '欢迎回来，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.greeting.neutral':
     '愿平安与{register, select, tu {你} other {您}}同在，远行的人。看{register, select, tu {你} other {您}}一路风尘，想必累了。请歇一歇吧。我能帮{register, select, tu {你} other {您}}什么？',
   'dialogue.okonkwo_ross154.greeting.cold':
     '在这里，迷途的人也受欢迎。无论{register, select, tu {你} other {您}}背负着什么重担，救赎的希望总是在的。',
   'dialogue.okonkwo_ross154.greeting.hostile':
-    '我在{register, select, tu {你} other {您}}眼中看见了痛苦，朋友。这里是疗愈之地。无论什么黑暗跟随着{register, select, tu {你} other {您}}，都进不了这扇门。',
+    '我在{register, select, tu {你} other {您}}眼中看见了痛苦，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。这里是疗愈之地。无论什么黑暗跟随着{register, select, tu {你} other {您}}，都进不了这扇门。',
   'dialogue.okonkwo_ross154.greeting.askFaith':
     '说说{captainRegister, select, tu {你} other {您}}的信仰吧。',
   'dialogue.okonkwo_ross154.greeting.askHelp': '我需要一些帮助。',
   'dialogue.okonkwo_ross154.greeting.leave':
     '只是路过。谢谢{captainRegister, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.faith_talk':
-    '信仰就像导航，朋友。迷失在群星间的黑暗里时，总要有什么来指引归途。对有些人来说，是仪器和星图。对另一些人来说，是内心的光。两者都能带{register, select, tu {你} other {您}}平安归港。',
+    '信仰就像导航，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。迷失在群星间的黑暗里时，总要有什么来指引归途。对有些人来说，是仪器和星图。对另一些人来说，是内心的光。两者都能带{register, select, tu {你} other {您}}平安归港。',
   'dialogue.okonkwo_ross154.faith_talk.beautiful': '这话说得真美。',
   'dialogue.okonkwo_ross154.faith_talk.instruments': '我更愿意相信仪器。',
   'dialogue.okonkwo_ross154.faith_talk.think': '我会想想的。',
@@ -151,7 +151,7 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.agree.gift':
     '{captainRegister, select, tu {你} other {您}}口才真好，神父。',
   'dialogue.okonkwo_ross154.skeptical':
-    '这也是一种智慧，朋友。好仪器能救命。可是，再好的导航计算机，也说不出这趟旅程为何重要。那要靠每个灵魂自己去寻找。',
+    '这也是一种智慧，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。好仪器能救命。可是，再好的导航计算机，也说不出这趟旅程为何重要。那要靠每个灵魂自己去寻找。',
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
     '也许{captainRegister, select, tu {你} other {您}}说得对。',
   'dialogue.okonkwo_ross154.skeptical.ownWay': '我想，人人都会找到自己的路。',
@@ -168,9 +168,9 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.help_details.remember':
     '谢谢{captainRegister, select, tu {你} other {您}}，神父。我会记住的。',
   'dialogue.okonkwo_ross154.region_talk':
-    '半人马星群是农家之地，朋友。这里的人借着别处的光播种、收割，收成丰厚，谷物的价格便减了几分。可田里长不出电路，电子产品的价格便添了几分。每个地方都得了一样恩赐，也都得学会少一样。',
+    '半人马星群是农家之地，{captainForm, select, masculine {弟兄} feminine {姊妹} other {朋友}}。这里的人借着别处的光播种、收割，收成丰厚，谷物的价格便减了几分。可田里长不出电路，电子产品的价格便添了几分。每个地方都得了一样恩赐，也都得学会少一样。',
   'dialogue.vasquez_epsilon.greeting.family':
-    '哎呀，是家里人来了！来，{captainNamed, select, yes {{captainName}，} other {}}陪我坐坐。我正想着从前的日子呢，那时候商人们都互相照应。你的船待你怎么样？',
+    '哎呀，{captainForm, select, masculine {是老弟你来了} feminine {是妹子你来了} other {是家里人来了}}！来，{captainNamed, select, yes {{captainName}，} other {}}陪我坐坐。我正想着从前的日子呢，那时候商人们都互相照应。你的船待你怎么样？',
   'dialogue.vasquez_epsilon.greeting.trusted':
     '{captainNamed, select, yes {{captainName}，} other {}}我信得过的朋友！又见到你了，真好。知道吗，这些航线我跑了几十年，看得出来，你是个好人。今天怎么过来了？',
   'dialogue.vasquez_epsilon.greeting.friendly':
@@ -184,7 +184,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     '欢迎，船长。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
-    '看得出来，你是个好人——这片星区需要更多你这样的商人。',
+    '看得出来，{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}你是个好人——这片星区需要更多你这样的商人。',
   'dialogue.vasquez_epsilon.greeting.badKarma':
     '你身上多了股狠劲儿。这片星区能把人变成这样。',
   'dialogue.vasquez_epsilon.greeting.civilianFriend':
@@ -319,7 +319,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
     '“谢谢{captainRegister, select, tu {你} other {您}}的消息，船长。”',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint':
-    '你把债还清了？在这一带，这可不是小事。听着，有个人你该见见。巴纳德星有位姓田中的工程师。她在研究一种实验性跃迁驱动器——需要一位信得过的飞行员。你现在无债一身轻，正是她要找的那种人。',
+    '你把债还清了？在这一带，这可不是小事。听着，{captainForm, select, masculine {老弟，} feminine {妹子，} other {}}有个人你该见见。巴纳德星有位姓田中的工程师。她在研究一种实验性跃迁驱动器——需要一位信得过的飞行员。你现在无债一身轻，正是她要找的那种人。',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.checkOut':
     '“听起来有意思。我去看看。”',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.why':

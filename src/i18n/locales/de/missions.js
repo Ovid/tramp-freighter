@@ -29,7 +29,7 @@ const DE = {
   'passenger.family.line.1': 'Die Kinder sind ganz aufgeregt.',
   'mission.cole.cole_passenger.passengerName': 'Herr Lisle',
   'mission.cole.cole_passenger.passengerLine':
-    'Herr Cole sagte, Sie seien diskret.',
+    'Herr Cole sagte, {captainForm, select, masculine {Sie seien ein diskreter Mann} feminine {Sie seien eine diskrete Frau} other {Sie seien diskret}}.',
   'passenger.fullName': '{first} {last}',
   'passenger.fullName.eastAsian': '{first} {last}',
   'passenger.firstName.ava': 'Ava',

@@ -51,15 +51,15 @@ export default {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'I need more time to gather the credits.',
   'dialogue.kim_tau_ceti.greeting.family':
-    "Welcome back{captainNamed, select, yes {, {captainName}} other {}}! It's always a pleasure to work with such a professional trader. Your operational standards are exemplary. How may I assist you today?",
+    "Welcome back{captainNamed, select, yes {, {captainName}} other {{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}}}! It's always a pleasure to work with such a professional trader. Your operational standards are exemplary. How may I assist you today?",
   'dialogue.kim_tau_ceti.greeting.trusted':
-    'Good to see you again. Your consistent adherence to station protocols is noted and appreciated. What can I help you with?',
+    "Good to see you again{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}. Your consistent adherence to station protocols is noted and appreciated. What can I help you with?",
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Hello there! Your professional approach to station operations has been refreshing. How are things going for you?',
   'dialogue.kim_tau_ceti.greeting.warm':
     "Welcome back to Tau Ceti Station. I've noticed your attention to proper procedures. What brings you by today?",
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Welcome to Tau Ceti Station. Please ensure all documentation is in order. How may I direct you?',
+    "Welcome to Tau Ceti Station{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}. Please ensure all documentation is in order. How may I direct you?",
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*Per Financial Regulation 12-A, your loan of {amount} is due today. Repayment is required by end of day.*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -133,15 +133,15 @@ export default {
   'dialogue.osman_luyten.repay_loan.later':
     'I need more time to get the credits together.',
   'dialogue.osman_luyten.greeting.family':
-    'Hey there, {captainNamed, select, yes {{captainName}} other {partner}}! Always good to see family in the trade. Business has been solid - how about you? Ready to make some serious credits together?',
+    'Hey there, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {brother} feminine {sister} other {partner}}}}! Always good to see family in the trade. Business has been solid - how about you? Ready to make some serious credits together?',
   'dialogue.osman_luyten.greeting.trusted':
-    "Well, well! Look who's back. You've really got the hang of this trading game, haven't you? What's the play today, hotshot?",
+    "Well, well! Look who's back. You've really got the hang of this trading game, haven't you? What's the play today, {captainForm, select, masculine {boss man} feminine {boss lady} other {hotshot}}?",
   'dialogue.osman_luyten.greeting.friendly':
     "Hey, good to see you again! You're starting to get a real feel for the markets. I like that in a trader. What brings you by?",
   'dialogue.osman_luyten.greeting.warm':
     "Back for more action, eh? I can respect that. The markets have been interesting lately. What's your angle?",
   'dialogue.osman_luyten.greeting.neutral':
-    "Another trader looking to make their fortune. The sector's got room for everyone... if you know what you're doing. What do you need?",
+    "Another trader looking to make {captainForm, select, masculine {his} feminine {her} other {their}} fortune. The sector's got room for everyone... if you know what you're doing. What do you need?",
   'dialogue.osman_luyten.greeting.loanDueToday':
     "*Hey, about that loan - {amount, number} credits, and it's due today. Time to settle up, partner.*",
   'dialogue.osman_luyten.greeting.loanDueSoon':
@@ -149,7 +149,7 @@ export default {
   'dialogue.osman_luyten.greeting.loanActive':
     '*Oh, and you still owe me {amount, number} credits - {days} left on the clock.*',
   'dialogue.osman_luyten.market_intel':
-    "Two ways, friend. Fly there and read the price board yourself - nothing beats your own eyes. Or buy it from an information broker when you can't be everywhere at once. Either way, check the date. Prices more than {days, number} days old aren't intel, they're history.",
+    "Two ways, {captainForm, select, masculine {brother} feminine {sister} other {friend}}. Fly there and read the price board yourself - nothing beats your own eyes. Or buy it from an information broker when you can't be everywhere at once. Either way, check the date. Prices more than {days, number} days old aren't intel, they're history.",
   'dialogue.osman_luyten.price_crashes':
     "Easy - I don't sell into one! Dump too much cargo in one market and the price tanks. But markets heal: about {percent, number}% of the glut clears every day. Flood one hard enough, though, and the price sits at rock bottom for a while before it starts climbing. So sit on your cargo and let it recover, or haul it somewhere that's still hungry. Panic selling is for amateurs.",
   'dialogue.osman_luyten.request_loan':
@@ -223,7 +223,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'I need more time to gather the full amount.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    "Well, look who's back! You've proven yourself a real professional, {captainNamed, select, yes {{captainName}} other {captain}}. This station runs better with traders like you. What do you need?",
+    "Well, look who's back! {captainForm, select, masculine {You've proven yourself a man of your word} feminine {You've proven yourself a woman of your word} other {You've proven yourself a real professional}}, {captainNamed, select, yes {{captainName}} other {captain}}. This station runs better with traders like you. What do you need?",
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Good to see you again, captain. Your professional approach to station operations is noted. How can I help you today?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -231,7 +231,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     "Back again, I see. You're learning how things work around here. That's good. What do you need?",
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    "Another trader. Docking fees paid? Good. Keep it professional and we won't have problems. What's your business?",
+    "Another trader. Docking fees paid{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}? Good. Keep it professional and we won't have problems. What's your business?",
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
     '*Your loan of {amount, number} credits is due today, captain. Station policy requires repayment before the day is out.*',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
@@ -310,11 +310,11 @@ export default {
   'dialogue.liu_wolf359.repay_loan.later':
     'I need more time to get the full amount.',
   'dialogue.liu_wolf359.greeting.family':
-    "Hey, high roller! Welcome back to my table. You've got the stones to play in the big leagues now. What's the action today, {captainNamed, select, yes {{captainName}} other {partner}}?",
+    "Hey, {captainForm, select, masculine {it's the king himself} feminine {it's the queen herself} other {high roller}}! Welcome back to my table. You've got the stones to play in the big leagues now. What's the action today, {captainNamed, select, yes {{captainName}} other {partner}}?",
   'dialogue.liu_wolf359.greeting.trusted':
     "Well, well! Look who's learned to play the odds. You're developing a real taste for the game, aren't you? What brings you to Lucky's corner?",
   'dialogue.liu_wolf359.greeting.friendly':
-    "Hey there, sport! Good to see someone who's not afraid to take a chance. The house always wins, but smart players know when to bet big. What's your play?",
+    "Hey there, sport! Good to see {captainForm, select, masculine {a man} feminine {a woman} other {someone}} who's not afraid to take a chance. The house always wins, but smart players know when to bet big. What's your play?",
   'dialogue.liu_wolf359.greeting.warm':
     'Back for more action, eh? I like that in a trader. Fortune favors the bold, as they say. What can Lucky do for you?',
   'dialogue.liu_wolf359.greeting.neutral':
@@ -328,7 +328,7 @@ export default {
   'dialogue.liu_wolf359.request_loan':
     "Emergency loan? *leans back in chair* {amount, number} credits... Now that's interesting. Most people come to me for stakes, not loans. But I like your style - sometimes you gotta double down when you're short on chips. {days, number} days to pay it back, standard terms. You in?",
   'dialogue.liu_wolf359.repay_loan':
-    "Loan repayment? *grins and checks his ledger* {amount, number} credits, right on schedule. I like a player who knows when to cash out and settle their debts. Shows you understand the game - it's not just about the big wins, it's about staying in action.",
+    "Loan repayment? *grins and checks his ledger* {amount, number} credits, right on schedule. I like a player who knows when to cash out and settle {captainForm, select, masculine {his} feminine {her} other {their}} debts. Shows you understand the game - it's not just about the big wins, it's about staying in action.",
   'dialogue.liu_wolf359.request_storage':
     'Cargo storage? Sure thing, sport. I got secure space in the back - up to {limit, number} units, safe from sticky fingers and prying eyes. Consider it a favor between players. Sometimes you gotta stash your winnings before the next big game, right?',
   'dialogue.liu_wolf359.request_storage.confirm':

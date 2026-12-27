@@ -19,8 +19,8 @@ const DE = {
   'components.captainName.saved': 'Name gespeichert.',
   'components.captainForm.label': 'Wie möchtest du angesprochen werden?',
   'components.captainForm.neutral': 'Ohne Geschlecht',
-  'components.captainForm.masculine': 'Männliche Formen',
-  'components.captainForm.feminine': 'Weibliche Formen',
+  'components.captainForm.masculine': 'Männliche Formen (Händler, Kollege)',
+  'components.captainForm.feminine': 'Weibliche Formen (Händlerin, Kollegin)',
   'components.captainForm.hint':
     'Das ändert nur, wie das Spiel dich anspricht. Du kannst es jederzeit ändern.',
   'components.errorBoundary.heading': 'Etwas ist schiefgegangen',

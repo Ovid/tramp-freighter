@@ -249,7 +249,7 @@ const PT_BR = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '“Ela tá na sua nave, gênio. …Peraí, ela não vem com você depois do…? Aff, vou falar com os desenvolvedores.”',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '“Você ainda tá aqui? Os créditos já subiram. A história acabou. O que exatamente você tá esperando?”',
+    '“{captainForm, select, masculine {Meu filho, você} feminine {Minha filha, você} other {Você}} ainda tá aqui? Os créditos já subiram. A história acabou. O que exatamente você tá esperando?”',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '“Ah, você voltou. A maioria se toca quando os créditos sobem. Pelo visto, você não é a maioria.”',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':

@@ -24,11 +24,11 @@ export default {
   'dialogue.rodriguez_procyon.greeting.trusted':
     "Good to see you again, {captainNamed, select, yes {{captainName}} other {captain}}. Your ship's looking better each time I see her. You're learning to treat her right. What brings you to my shop?",
   'dialogue.rodriguez_procyon.greeting.friendly':
-    "Hey there! Your ship's been behaving herself, I hope? I can always tell when a captain knows what they're doing. How can I help you?",
+    "Hey there! Your ship's been behaving herself, I hope? I can always tell when {captainForm, select, masculine {a man knows what he's doing} feminine {a woman knows what she's doing} other {a captain knows what they're doing}}. How can I help you?",
   'dialogue.rodriguez_procyon.greeting.warm':
     "Back again, eh? Your ship's looking decent. Better than some of the rust buckets that limp in here. What do you need?",
   'dialogue.rodriguez_procyon.greeting.neutral':
-    "Another ship, another captain. Let me guess - something's broken and you need it fixed yesterday. What's the problem?",
+    "Another ship, another captain. Let me guess{captainForm, select, masculine {, sir} feminine {, ma'am} other {}} - something's broken and you need it fixed yesterday. What's the problem?",
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     "\n\n*About that loan, captain... {amount, number} credits, and it's due today. Your ship needs you to be reliable.*",
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -54,7 +54,7 @@ export default {
   'dialogue.rodriguez_procyon.ship_talk.interesting':
     'Interesting perspective.',
   'dialogue.rodriguez_procyon.ship_care':
-    "Now that's what I like to hear! A captain who respects their ship. She'll remember that kindness when things get rough out there. I've seen ships push beyond their limits for captains who treated 'em right. It's not just maintenance - it's partnership.",
+    "Now that's what I like to hear! {captainForm, select, masculine {A man who respects his ship.} feminine {A woman who respects her ship.} other {A captain who respects their ship.}} She'll remember that kindness when things get rough out there. I've seen ships push beyond their limits for captains who treated 'em right. It's not just maintenance - it's partnership.",
   'dialogue.rodriguez_procyon.ship_care.team': 'My ship and I are a team.',
   'dialogue.rodriguez_procyon.ship_care.deserves':
     'She deserves the best care I can give.',
@@ -77,7 +77,7 @@ export default {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Still just a machine to me.',
   'dialogue.rodriguez_procyon.ask_tip':
-    "Sure thing, {captainNamed, select, yes {{captainName}} other {captain}}. Been working on ships for twenty years - learned a thing or two about keeping 'em healthy. Here's something that might save you some trouble down the line...",
+    "Sure thing, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {sir} feminine {ma'am} other {captain}}}}. Been working on ships for twenty years - learned a thing or two about keeping 'em healthy. Here's something that might save you some trouble down the line...",
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'That could save me a lot of trouble.',
   'dialogue.rodriguez_procyon.ask_tip.thanks':
@@ -98,11 +98,11 @@ export default {
     "Sol Sphere, kid. Crowded core, regulations thicker than hull plating. Upside is the big labs - medicine's cheap, so stock your med kit. Downside, grain costs plenty. Too many people, not a farm in sight. A ship that hauls grain in here leaves a whole lot lighter and a whole lot richer.",
 
   'dialogue.chen_barnards.greeting.friendly':
-    'Hey there, {captainNamed, select, yes {{captainName}} other {friend}}! Good to see you again. Ship treating you well?',
+    'Hey there, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {brother} feminine {sister} other {friend}}}}! Good to see you again. Ship treating you well?',
   'dialogue.chen_barnards.greeting.warm':
     "Oh, it's you. How's business? Ship holding together?",
   'dialogue.chen_barnards.greeting.neutral':
-    'Another trader. Docking fees paid? Good. What you need?',
+    'Another trader. Docking fees paid? Good. What you need{captainForm, select, masculine {, mister} feminine {, miss} other {}}?',
   'dialogue.chen_barnards.greeting.cold':
     'You again. Keep your business quick. Got work to do.',
   'dialogue.chen_barnards.greeting.hostile':
@@ -220,13 +220,13 @@ export default {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Let me make some space first.',
   'dialogue.whisper_sirius.greeting.trusted':
-    "I've been expecting you{captainNamed, select, yes {, {captainName}} other {}}. We need to talk.",
+    "I've been expecting you{captainNamed, select, yes {, {captainName}} other {{captainForm, select, masculine {, sir} feminine {, madam} other {}}}}. We need to talk.",
   'dialogue.whisper_sirius.greeting.friendly':
     'Good to see you. I have something interesting.',
   'dialogue.whisper_sirius.greeting.warm':
     'Ah, a familiar face. Looking for intel?',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Welcome. I deal in information. What do you need?',
+    'Welcome{captainForm, select, masculine {, sir} feminine {, madam} other {}}. I deal in information. What do you need?',
   'dialogue.whisper_sirius.greeting.cold': 'Information costs credits.',
   'dialogue.whisper_sirius.greeting.wanted':
     'I hear the authorities have taken an interest in you.',
@@ -314,7 +314,7 @@ export default {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Then I know what to watch for.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    'Indeed. Information flows from all corners of the sector. Your... complex reputation opens doors that remain closed to others. Some see you as a friend, others as an enemy. In my business, that makes you very interesting.',
+    'Indeed. Information flows from all corners of the sector. Your... complex reputation opens doors that remain closed to others. {captainForm, select, masculine {Some say he is a friend, others that he is an enemy.} feminine {Some say she is a friend, others that she is an enemy.} other {Some see you as a friend, others as an enemy.}} In my business, that makes you very interesting.',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'I try to keep all my options open.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

@@ -26,7 +26,8 @@ const ZH_HANS = {
   'passenger.family.line.0': '我们到了吗？',
   'passenger.family.line.1': '孩子们可兴奋了。',
   'mission.cole.cole_passenger.passengerName': '莱尔先生',
-  'mission.cole.cole_passenger.passengerLine': '科尔先生说你嘴很严。',
+  'mission.cole.cole_passenger.passengerLine':
+    '科尔先生说{captainForm, select, masculine {你是位嘴很严的先生} feminine {你是位嘴很严的女士} other {你嘴很严}}。',
   'passenger.fullName': '{first}·{last}',
   'passenger.fullName.eastAsian': '{last}{first}',
   'passenger.firstName.ava': '艾娃',

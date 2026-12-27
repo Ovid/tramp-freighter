@@ -51,15 +51,15 @@ const DE = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Ich brauche mehr Zeit, um die Credits aufzutreiben.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Willkommen zurück{captainNamed, select, yes {, {captainName}} other {}}! Mit dir zu arbeiten, ist immer eine Freude, so professionell, wie du vorgehst. Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
+    'Willkommen zurück{captainNamed, select, yes {, {captainName}} other {}}! {captainForm, select, masculine {Mit einem so professionellen Händler zu arbeiten, ist immer eine Freude.} feminine {Mit einer so professionellen Händlerin zu arbeiten, ist immer eine Freude.} other {Mit dir zu arbeiten, ist immer eine Freude, so professionell, wie du vorgehst.}} Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
   'dialogue.kim_tau_ceti.greeting.trusted':
-    'Schön, Sie wiederzusehen. Dass Sie sich stets an die Stationsregeln halten, wird hier sehr geschätzt. Wie kann ich Ihnen helfen?',
+    'Schön, Sie wiederzusehen{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}. Dass Sie sich stets an die Stationsregeln halten, wird hier sehr geschätzt. Wie kann ich Ihnen helfen?',
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Guten Tag! Ihre professionelle Art ist eine erfrischende Abwechslung. Wie läuft es bei Ihnen?',
   'dialogue.kim_tau_ceti.greeting.warm':
     'Willkommen zurück auf der Station Tau Ceti. Mir ist aufgefallen, dass Sie auf korrekte Abläufe achten. Was führt Sie heute zu uns?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Willkommen auf der Station Tau Ceti. Bitte sorgen Sie dafür, dass Ihre Unterlagen vollständig sind. Womit kann ich Ihnen weiterhelfen?',
+    'Willkommen auf der Station Tau Ceti{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}. Bitte sorgen Sie dafür, dass Ihre Unterlagen vollständig sind. Womit kann ich Ihnen weiterhelfen?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*Laut Finanzvorschrift 12-A ist {register, select, tu {dein} other {Ihr}} Kredit über {amount} heute fällig. Die Rückzahlung muss bis Tagesende erfolgen.*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -133,15 +133,15 @@ const DE = {
   'dialogue.osman_luyten.repay_loan.later':
     'Ich brauche mehr Zeit, um die Credits zusammenzukriegen.',
   'dialogue.osman_luyten.greeting.family':
-    '{captainNamed, select, yes {Hey, {captainName}, da} other {Hey, da}} bist du ja! Immer schön, Familie im Geschäft zu sehen. Bei mir läuft’s, und bei dir? Bereit, zusammen richtig Credits zu machen?',
+    '{captainNamed, select, yes {Hey, {captainName}, da} other {{captainForm, select, masculine {Hey, Partner, da} feminine {Hey, Partnerin, da} other {Hey, da}}}} bist du ja! Immer schön, Familie im Geschäft zu sehen. Bei mir läuft’s, und bei dir? Bereit, zusammen richtig Credits zu machen?',
   'dialogue.osman_luyten.greeting.trusted':
-    'Sieh an, wer wieder da ist! Du hast den Dreh mit dem Handel echt raus, oder? Was liegt heute an?',
+    'Sieh an, wer wieder da ist! Du hast den Dreh mit dem Handel echt raus, oder? Was liegt heute an{captainForm, select, masculine {, Chef} feminine {, Chefin} other {}}?',
   'dialogue.osman_luyten.greeting.friendly':
     'Hey, schön, dich zu sehen! Du kriegst langsam ein Gespür für die Märkte. Gefällt mir. Was führt dich her?',
   'dialogue.osman_luyten.greeting.warm':
     'Du kannst nicht genug kriegen, was? Respekt. Die Märkte sind gerade spannend. Was hast du vor?',
   'dialogue.osman_luyten.greeting.neutral':
-    'Noch jemand auf der Jagd nach dem großen Geld. Der Sektor hat Platz für alle\u00a0… wenn sie wissen, was sie tun. Was brauchst du?',
+    '{captainForm, select, masculine {Noch ein Händler} feminine {Noch eine Händlerin} other {Noch jemand}} auf der Jagd nach dem großen Geld. Der Sektor hat Platz für alle\u00a0… wenn sie wissen, was sie tun. Was brauchst du?',
   'dialogue.osman_luyten.greeting.loanDueToday':
     '*Hey, wegen dem Kredit: {amount, number} Credits, und zwar heute. Zeit abzurechnen.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
@@ -149,7 +149,7 @@ const DE = {
   'dialogue.osman_luyten.greeting.loanActive':
     '*Ach, und du schuldest mir noch {amount, number} Credits. Die Uhr tickt: {days}.*',
   'dialogue.osman_luyten.market_intel':
-    'Es gibt zwei Wege. Flieg hin und lies die Preistafel selbst, nichts schlägt die eigenen Augen. Oder kauf die Infos beim Infobroker, wenn du nicht überall gleichzeitig sein kannst. So oder so: Schau aufs Datum. Preise, die älter als {days, plural, one {# Tag} other {# Tage}} sind, sind keine Infos mehr, sondern Geschichte.',
+    'Es gibt zwei Wege{captainForm, select, masculine {, Partner} feminine {, Partnerin} other {}}. Flieg hin und lies die Preistafel selbst, nichts schlägt die eigenen Augen. Oder kauf die Infos beim Infobroker, wenn du nicht überall gleichzeitig sein kannst. So oder so: Schau aufs Datum. Preise, die älter als {days, plural, one {# Tag} other {# Tage}} sind, sind keine Infos mehr, sondern Geschichte.',
   'dialogue.osman_luyten.price_crashes':
     'Ganz einfach: Ich verkaufe nicht in den Absturz! Wirf zu viel Fracht auf einen Markt, und der Preis geht in den Keller. Aber Märkte erholen sich: Jeden Tag verschwinden rund {percent, number}\u00a0% vom Überschuss. Hast du’s richtig übertrieben, bleibt der Preis erst mal eine Weile ganz unten. Also warte ab, oder flieg dahin, wo noch Hunger herrscht. Panikverkäufe sind was für Amateure.',
   'dialogue.osman_luyten.request_loan':
@@ -220,7 +220,7 @@ const DE = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Ich brauche mehr Zeit für den vollen Betrag.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Na, sieh mal an, wer wieder da ist! Du hast gezeigt, was Professionalität heißt, {captainName}. Mit Leuten wie dir läuft diese Station besser. Was brauchst du?',
+    'Na, sieh mal an, wer wieder da ist! {captainForm, select, masculine {Du bist ein Mann, der Wort hält} feminine {Du bist eine Frau, die Wort hält} other {Du hast gezeigt, was Professionalität heißt}}, {captainName}. Mit Leuten wie dir läuft diese Station besser. Was brauchst du?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Schön, Sie wiederzusehen, Captain. Ihre professionelle Art fällt hier auf. Wie kann ich Ihnen heute helfen?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -228,7 +228,7 @@ const DE = {
   'dialogue.kowalski_alpha_centauri.greeting.warm':
     'Wieder da, wie ich sehe. Sie lernen, wie es hier läuft. Gut so. Was brauchen Sie?',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
-    'Noch ein Frachter. Andockgebühr bezahlt? Gut. Bleiben Sie professionell, dann haben wir keine Probleme. Was wollen Sie?',
+    '{captainForm, select, masculine {Noch ein Händler.} feminine {Noch eine Händlerin.} other {Noch ein Frachter.}} Andockgebühr bezahlt? Gut. Bleiben Sie professionell, dann haben wir keine Probleme. Was wollen Sie?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
     '*{register, select, tu {Dein} other {Ihr}} Kredit über {amount, number} Credits ist heute fällig, Captain. Laut Stationsregeln muss er noch heute zurückgezahlt werden.*',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
@@ -311,11 +311,11 @@ const DE = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Ich brauche mehr Zeit für den vollen Betrag.',
   'dialogue.liu_wolf359.greeting.family':
-    'Hey, jetzt wird um richtig viel gespielt! Willkommen zurück an meinem Tisch{captainNamed, select, yes {, {captainName}} other {}}. Du hast jetzt den Mumm für die ganz großen Runden. Was spielen wir heute?',
+    'Hey, {captainForm, select, masculine {der König persönlich} feminine {die Königin persönlich} other {jetzt wird um richtig viel gespielt}}! Willkommen zurück an meinem Tisch{captainNamed, select, yes {, {captainName}} other {}}. Du hast jetzt den Mumm für die ganz großen Runden. Was spielen wir heute?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Sieh an, da hat jemand gelernt, die Quoten zu lesen! Du kommst richtig auf den Geschmack, oder? Was führt dich in Luckys Ecke?',
   'dialogue.liu_wolf359.greeting.friendly':
-    'Hallo, hallo! Schön, jemanden zu sehen, der keine Angst vorm Risiko hat. Die Bank gewinnt immer, aber wer clever ist, weiß, wann man groß setzt. Was spielst du?',
+    'Hallo, hallo! Schön, {captainForm, select, masculine {einen Mann zu sehen, der} feminine {eine Frau zu sehen, die} other {jemanden zu sehen, der}} keine Angst vorm Risiko hat. Die Bank gewinnt immer, aber wer clever ist, weiß, wann man groß setzt. Was spielst du?',
   'dialogue.liu_wolf359.greeting.warm':
     'Du willst noch eine Runde, was? Gefällt mir. Wer wagt, gewinnt, sagt man. Was kann Lucky für dich tun?',
   'dialogue.liu_wolf359.greeting.neutral':
@@ -329,7 +329,7 @@ const DE = {
   'dialogue.liu_wolf359.request_loan':
     'Notkredit? *lehnt sich im Stuhl zurück* {amount, number} Credits\u00a0… Interessant. Die meisten wollen von mir Geld zum Zocken, keinen Notkredit. Aber mir gefällt dein Stil. Manchmal musst du verdoppeln, wenn dir die Chips ausgehen. {days, plural, one {# Tag} other {# Tage}} zum Zurückzahlen, übliche Bedingungen. Bist du dabei?',
   'dialogue.liu_wolf359.repay_loan':
-    'Kredit zurückzahlen? *schaut grinsend in seine Bücher* {amount, number} Credits, ganz pünktlich. Ich mag Leute, die wissen, wann man aussteigt und seine Schulden begleicht. Du hast das Spiel verstanden: Es geht nicht nur um den großen Gewinn, sondern darum, im Spiel zu bleiben.',
+    'Kredit zurückzahlen? *schaut grinsend in seine Bücher* {amount, number} Credits, ganz pünktlich. Ich mag {captainForm, select, masculine {einen Spieler, der weiß} feminine {eine Spielerin, die weiß} other {Leute, die wissen}}, wann man aussteigt und seine Schulden begleicht. Du hast das Spiel verstanden: Es geht nicht nur um den großen Gewinn, sondern darum, im Spiel zu bleiben.',
   'dialogue.liu_wolf359.request_storage':
     'Fracht einlagern? Na klar. Hinten hab ich sicheren Platz für bis zu {limit, number} Einheiten, geschützt vor langen Fingern und neugierigen Blicken. Sieh’s als Gefallen unter Zockern. Manchmal muss man seinen Gewinn vor der nächsten großen Partie wegpacken, stimmt’s?',
   'dialogue.liu_wolf359.request_storage.confirm':

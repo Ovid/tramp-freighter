@@ -25,21 +25,20 @@ export const LOCALES = {
   'zh-Hans': '简体中文',
 };
 
-/** @typedef {'neutral' | 'masculine' | 'feminine'} CaptainForm */
-
 /**
- * The forms a player may ask to be addressed in, for the languages whose
- * grammar has them. Neutral is always there, and is the default.
- * @type {Partial<Record<Locale, readonly CaptainForm[]>>}
+ * The forms a player may ask to be addressed in, in every language. Neutral is
+ * the default.
  */
-const CAPTAIN_FORMS = {
-  es: ['masculine', 'feminine'],
-  fr: ['masculine', 'feminine'],
-  'pt-BR': ['masculine', 'feminine'],
-};
+export const CAPTAIN_FORMS = /** @type {const} */ ([
+  'neutral',
+  'masculine',
+  'feminine',
+]);
+
+/** @typedef {typeof CAPTAIN_FORMS[number]} CaptainForm */
 
 // Not part of the save: the language belongs to the browser, not the game, and
-// so does the form of address, which only some languages have
+// so does the form of address, which a player may want different in each
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
 const FORMS_STORAGE_KEY = 'trampFreighterAddressForms';
 
@@ -237,33 +236,23 @@ function activate(next) {
 }
 
 /**
- * The forms of address to choose from besides neutral; none in a language whose
- * grammar has no use for them.
- * @param {Locale} lang
- */
-export function captainForms(lang) {
-  return CAPTAIN_FORMS[lang] ?? [];
-}
-
-/**
  * The form the player chose for the language, or neutral
  * @param {Locale} [lang]
  * @returns {CaptainForm}
  */
 export function getCaptainForm(lang = locale) {
   const chosen = Object.hasOwn(forms, lang) ? forms[lang] : undefined;
-  return captainForms(lang).find((form) => form === chosen) ?? 'neutral';
+  return CAPTAIN_FORMS.find((form) => form === chosen) ?? 'neutral';
 }
 
 /**
  * Sets how the active language addresses the player, at once and for the next
- * visit. The other languages keep theirs. Throws if the language doesn't have
- * the form.
+ * visit. The other languages keep theirs. Throws if there is no such form.
  * @param {string} form
  */
 export function setCaptainForm(form) {
-  if (form !== 'neutral' && !captainForms(locale).some((f) => f === form)) {
-    throw new Error(`Unknown form of address in ${locale}: ${form}`);
+  if (!CAPTAIN_FORMS.some((f) => f === form)) {
+    throw new Error(`Unknown form of address: ${form}`);
   }
   const changed = form !== getCaptainForm();
   // Read again, as another tab may have stored or removed a choice since
@@ -408,8 +397,8 @@ export function withParams(params, fn) {
 }
 
 /**
- * Returns what fn returns, with t() in English and the captain unnamed while it
- * runs. For a check, or a key to store or compare, that must not depend on
+ * Returns what fn returns, with t() in English and the captain unnamed and
+ * addressed in neutral form while it runs. For a check, or a key to store or compare, that must not depend on
  * the player's settings; subscribers aren't told.
  * Only fn's synchronous part runs in English.
  * @template T
@@ -417,14 +406,15 @@ export function withParams(params, fn) {
  * @returns {T}
  */
 export function inEnglish(fn) {
-  const active = { locale, captainName, captainParams };
+  const active = { locale, captainName, captainParams, forms };
   locale = 'en';
   captainName = '';
+  forms = {};
   captainParams = new Map();
   try {
     return fn();
   } finally {
-    ({ locale, captainName, captainParams } = active);
+    ({ locale, captainName, captainParams, forms } = active);
   }
 }
 

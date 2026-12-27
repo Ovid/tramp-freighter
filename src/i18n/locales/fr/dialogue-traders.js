@@ -106,7 +106,7 @@ const FR = {
   'dialogue.chen_barnards.greeting.warm':
     'Oh, c’est toi. Affaires, ça va ? Vaisseau tient le coup ?',
   'dialogue.chen_barnards.greeting.neutral':
-    'Nouvel arrivage. Frais d’amarrage réglés ? Bien. Besoin de quoi ?',
+    '{captainForm, select, masculine {Encore un marchand} feminine {Encore une marchande} other {Nouvel arrivage}}. Frais d’amarrage réglés ? Bien. Besoin de quoi ?',
   'dialogue.chen_barnards.greeting.cold':
     'Encore toi. Fais vite. Boulot qui attend.',
   'dialogue.chen_barnards.greeting.hostile':

@@ -101,7 +101,7 @@ const DE = {
     '„Der Scanner arbeitet mit {register, select, tu {deinen} other {Ihren}} Schiffssensoren zusammen. Wenn {register, select, tu {du} other {Sie}} an einer fernen Station {register, select, tu {andockst} other {andocken}}, meldet er jede brauchbare Probe.“ Sie hält inne. „Bezahlung nach Abschluss: dreißigtausend Credits und ein Satz verbesserter Sensoren.“',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem': '„Ich finde sie.“',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '„Alle fünf Proben. Die Isotopensignaturen sind\u00a0…“ Sie prüft jede einzelne sorgfältig. „Perfekt. Daraus entsteht die Reaktionsmasse für den Reichweitenverstärker.“ Sie baut die verbesserten Sensoren in dein Schiff ein. „Die {register, select, tu {hast du dir} other {haben Sie sich}} verdient.“',
+    '„Alle fünf Proben. Die Isotopensignaturen sind\u00a0…“ Sie prüft jede einzelne sorgfältig. „Perfekt. Daraus entsteht die Reaktionsmasse für den Reichweitenverstärker.“ Sie baut die verbesserten Sensoren in dein Schiff ein. „{captainForm, select, masculine {{register, select, tu {Du bist} other {Sie sind}} ein Mann, der Wort hält. } feminine {{register, select, tu {Du bist} other {Sie sind}} eine Frau, die Wort hält. } other {}}Die {register, select, tu {hast du dir} other {haben Sie sich}} verdient.“',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '„Was kommt als Nächstes?“',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -254,7 +254,7 @@ const DE = {
   'dialogue.yumi_delta_pavonis.r3_tanaka':
     '„Sie ist auf deinem Schiff, du Genie.\u00a0… Moment, kommt sie danach etwa nicht mit dir\u00a0…? Oh Mann, ich rede mal mit dem Entwicklerteam.“',
   'dialogue.yumi_delta_pavonis.greeting.line.round0':
-    '„Du bist noch da? Der Abspann ist gelaufen. Die Geschichte ist vorbei. Was genau erwartest du?“',
+    '„{captainForm, select, masculine {Alter, du} feminine {Mädel, du} other {Du}} bist noch da? Der Abspann ist gelaufen. Die Geschichte ist vorbei. Was genau erwartest du?“',
   'dialogue.yumi_delta_pavonis.greeting.line.round1':
     '„Oh, du schon wieder. Die meisten verstehen den Wink, wenn der Abspann läuft. Du bist offenbar nicht wie die meisten.“',
   'dialogue.yumi_delta_pavonis.greeting.line.round2':
@@ -278,7 +278,7 @@ const DE = {
   'dialogue.faction.karma.veryBad.lawful':
     ' {register, select, tu {Du siehst} other {Sie sehen}} nach Ärger aus.',
   'dialogue.faction.karma.veryBad.chaotic':
-    ' Endlich jemand, der weiß, wie der Sektor wirklich läuft.',
+    ' Endlich {captainForm, select, masculine {ein Mann, der weiß} feminine {eine Frau, die weiß} other {jemand, der weiß}}, wie der Sektor wirklich läuft.',
   'dialogue.faction.karma.veryBad.neutral':
     ' {register, select, tu {Du hast} other {Sie haben}} etwas Gefährliches an {register, select, tu {dir} other {sich}}.',
   'dialogue.faction.karma.bad.lawful':
@@ -288,7 +288,7 @@ const DE = {
   'dialogue.faction.karma.bad.neutral':
     ' {register, select, tu {Du siehst} other {Sie sehen}} aus, als {register, select, tu {hättest du} other {hätten Sie}} harte Zeiten hinter {register, select, tu {dir} other {sich}}.',
   'dialogue.faction.attitude.veryHigh':
-    ' {register, select, tu {Du stehst} other {Sie stehen}} wirklich auf unserer Seite.',
+    ' {captainForm, select, masculine {{register, select, tu {Du bist} other {Sie sind}} ein wahrer Freund unserer Sache.} feminine {{register, select, tu {Du bist} other {Sie sind}} eine wahre Freundin unserer Sache.} other {{register, select, tu {Du stehst} other {Sie stehen}} wirklich auf unserer Seite.}}',
   'dialogue.faction.attitude.high':
     ' Wir wissen {register, select, tu {deine} other {Ihre}} Unterstützung zu schätzen.',
   'dialogue.faction.attitude.extremeLow':

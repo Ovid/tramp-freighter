@@ -56,7 +56,7 @@ const FR = {
   'dialogue.kim_tau_ceti.greeting.family':
     'Ravie de te revoir{captainNamed, select, yes {, {captainName}} other {}} ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Tes standards opérationnels sont exemplaires. Comment puis-je t’aider aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.trusted':
-    'Ravie de vous revoir. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
+    'Ravie de vous revoir{captainForm, select, masculine {, monsieur} feminine {, madame} other {}}. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Bonjour ! Votre approche professionnelle des opérations de la station est rafraîchissante. Comment vont vos affaires ?',
   'dialogue.kim_tau_ceti.greeting.warm':

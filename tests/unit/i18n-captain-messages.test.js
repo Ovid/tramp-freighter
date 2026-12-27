@@ -1,11 +1,18 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
-import { captainForms, LOCALES } from '@i18n/index.js';
+import { CAPTAIN_FORMS, LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 import ES from '@i18n/locales/es/index.js';
 
-import { CAPTAINS, catalogFor, messageFor } from '../captain-forms.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
+
+import {
+  CAPTAINS,
+  catalogFor,
+  formChoices,
+  messageFor,
+} from '../captain-forms.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -26,12 +33,35 @@ const TITLE = {
 
 /**
  * What the feminine of a word that agrees with the player ends in, and the
- * masculine never does, in each language with forms of address
+ * masculine never does, in the languages where words agree with a person
  */
 const FEMININE = {
   es: /as?$/u,
   fr: /^(?:la|ma|sa)$|(?<!^l)e$/u,
-  'pt-BR': /(?:[aà]s?|ã)$/u,
+  'pt-BR': /(?:[aà]s?|ã)$|^mulher$/u,
+};
+
+/**
+ * The words that show a man and those that show a woman, in the languages where
+ * few or no words agree with a person. A new term of address goes here.
+ */
+const GENDERED = {
+  en: {
+    masculine:
+      /\b(?:man|gentleman|sir|mister|dude|king|brother|son|he|his|himself)\b/iu,
+    feminine:
+      /\b(?:woman|lady|ma'am|madam|miss|girl|queen|sister|daughter|she|her|herself)\b/iu,
+  },
+  de: {
+    masculine:
+      /(?<!\p{L})(?:Mann|Herr|Alter|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
+    feminine:
+      /(?<!\p{L})(?:Frau|Dame|Mädel|Schwester|Tochter|(?:König|Chef|Kolleg|Partner|Freund|Feind|Kund|Händler|Spieler)in)(?!\p{L})/u,
+  },
+  'zh-Hans': {
+    masculine: /先生|老弟|老兄|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
+    feminine: /女士|妹子|大姐|姊妹|姑娘|美女|赌后|女人|她/u,
+  },
 };
 
 /** The words of a message, with an article apart from its preposition */
@@ -129,26 +159,69 @@ describe('the captain in the catalogs', () => {
       expect(named(catalog).sort()).toEqual(named(EN).sort());
     });
 
-    it('asks for a form only if it has them, and then for each one', () => {
+    it('has wording for every form wherever it has a choice', () => {
       for (const [key, message] of Object.entries(catalog)) {
-        const selects = message.split(/\{\s*captainForm\s*,\s*select\s*,/);
-        for (const options of selects.slice(1)) {
-          for (const form of captainForms(lang)) {
-            expect(options, key).toMatch(new RegExp(`\\b${form}\\s*\\{`));
-          }
-          expect(options, key).toMatch(/\bother\s*\{/);
-        }
-        if (captainForms(lang).length === 0) {
-          expect(selects.length, key).toBe(1);
+        for (const choice of formChoices(message)) {
+          expect(Object.keys(choice).sort(), key).toEqual(
+            CAPTAIN_FORMS.map((f) => (f === 'neutral' ? 'other' : f)).sort()
+          );
+          expect(new Set(Object.values(choice)).size, key).toBe(3);
         }
       }
     });
 
-    it.runIf(captainForms(lang).length)(
+    // A choice that changed nothing here would be no choice at all
+    it.each(ALL_NPCS.map(({ id }) => id))(
+      'has %s speak differently for each form, named or not',
+      (npc) => {
+        const replies = playerLineKeys(EN);
+        const lines = Object.keys(catalog).filter(
+          (key) => key.startsWith(`dialogue.${npc}.`) && !replies.has(key)
+        );
+        for (const named of ['yes', 'no']) {
+          const differs = lines.filter(
+            (key) =>
+              new Set(
+                CAPTAIN_FORMS.map((form) =>
+                  messageFor(catalog[key], { form, named })
+                )
+              ).size === CAPTAIN_FORMS.length
+          );
+          expect(differs, `named: ${named}`).not.toEqual([]);
+        }
+      }
+    );
+
+    it('has a way to tell the forms apart in the test', () => {
+      expect(lang in FEMININE !== lang in GENDERED).toBe(true);
+    });
+
+    it.runIf(lang in GENDERED)(
+      'says a man’s words only in masculine and a woman’s only in feminine',
+      () => {
+        const { masculine, feminine } = GENDERED[lang];
+        const choices = Object.entries(catalog).flatMap(([key, message]) =>
+          formChoices(message).map((choice) => ({ key, ...choice }))
+        );
+        expect(choices.length).toBeGreaterThan(0);
+        expect(
+          choices.filter(
+            (c) =>
+              !masculine.test(c.masculine) ||
+              feminine.test(c.masculine) ||
+              !feminine.test(c.feminine) ||
+              masculine.test(c.feminine) ||
+              masculine.test(c.other) ||
+              feminine.test(c.other)
+          )
+        ).toEqual([]);
+      }
+    );
+
+    it.runIf(lang in FEMININE)(
       'has the masculine wording in masculine and the feminine in feminine',
       () => {
         const ending = FEMININE[lang];
-        expect(ending, 'an entry in FEMININE').toBeDefined();
         const pairs = Object.entries(catalog).flatMap(([key, message]) =>
           formPairs(message).map(([m, f]) => ({ key, m, f }))
         );

@@ -66,7 +66,7 @@ const ZH_HANS = {
   'epilogue.tanaka.trusted':
     '“跃迁成功，已确认。”田中从工程舱报告，一如既往地专业。但当你转过身，她正凝视着舷窗外，眼里含着泪水。“我姐姐就在下面。在某个地方。”',
   'epilogue.reputation.remembered':
-    '消息传得很快，即使距太阳系二十光年也一样。虫洞网络里的人们记得{captainNamed, select, yes {{captainName}这个名字} other {你}}——那个信守诺言、在关键时刻伸出援手的商人。你没有被遗忘。',
+    '消息传得很快，即使距太阳系二十光年也一样。虫洞网络里的人们记得{captainNamed, select, yes {{captainName}这个名字} other {你}}——{captainForm, select, masculine {他信守诺言，在关键时刻伸出了援手。} feminine {她信守诺言，在关键时刻伸出了援手。} other {那个信守诺言、在关键时刻伸出援手的商人。}}你没有被遗忘。',
   'epilogue.reputation.free':
     '你做到了。这才是最重要的。没有你，虫洞网络照样运转。船只停靠又离去。商人来来往往。你的名字渐渐淡去。但你在这里。你自由了。这就够了。',
   'epilogue.reputation.default':
@@ -76,6 +76,6 @@ const ZH_HANS = {
   'epilogue.reflection.bad':
     '你活了下来。在群星之间的虚空里，生存本身就是一种道德。你做的每一个选择，都让你继续飞行。如今，你飞到了谁也不曾想过的远方。',
   'epilogue.reflection.neutral':
-    '既非圣人，也非恶棍——只是一个做了该做之事的货船船长。群星不会记得你。但群星之间的人，也许会。而现在，你的头顶有了一颗新的恒星。',
+    '既非圣人，也非恶棍——只是{captainForm, select, masculine {一个开着货船、做了该做之事的男人} feminine {一个开着货船、做了该做之事的女人} other {一个做了该做之事的货船船长}}。群星不会记得你。但群星之间的人，也许会。而现在，你的头顶有了一颗新的恒星。',
 };
 export default ZH_HANS;

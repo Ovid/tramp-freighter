@@ -20,13 +20,13 @@ export default {
   'dialogue.cole_sol.greeting.heatMedium':
     'Your account is trending in the wrong direction. I notice these things. I notice everything. We should talk about your obligations.',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    'Ah, my most reliable client. Your account is in order. How may I assist you today?',
+    'Ah, {captainForm, select, masculine {the gentleman who always pays} feminine {the lady who always pays} other {my most reliable client}}. Your account is in order. How may I assist you today?',
   'dialogue.cole_sol.greeting.heatLowNeutral':
-    "You're punctual. I appreciate that in a debtor. What brings you to my office?",
+    "{captainForm, select, masculine {A punctual man.} feminine {A punctual woman.} other {You're punctual.}} I appreciate that in a debtor. What brings you to my office?",
   'dialogue.cole_sol.greeting.heatLowCold':
     'Your debt remains outstanding. I trust you have good news for me.',
   'dialogue.cole_sol.greeting.heatLow':
-    'You have considerable nerve showing your face here. This had better be about payment.',
+    'You have considerable nerve{captainForm, select, masculine {, sir,} feminine {, madam,} other {}} showing your face here. This had better be about payment.',
   'dialogue.cole_sol.greeting.askOpportunity':
     'You mentioned something might be worth my time?',
   'dialogue.cole_sol.greeting.aboutDebt': 'About my debt...',
@@ -127,20 +127,20 @@ export default {
     'The Sol Sphere. Crowded, regulated, and very well funded. The big labs here turn out medicine by the crate, so it sells cheap. Grain is another matter: every mouth in the core must be fed by someone else, and hungry markets pay. That is worth noting. I noted it.',
 
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '{captainNamed, select, yes {{captainName}, my} other {My}} dear friend! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?',
+    '{captainNamed, select, yes {{captainName}, my} other {My}} dear {captainForm, select, masculine {brother} feminine {sister} other {friend}}! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?',
   'dialogue.okonkwo_ross154.greeting.warm':
-    "Welcome back, child. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here.",
+    "Welcome back, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here.",
   'dialogue.okonkwo_ross154.greeting.neutral':
     'Peace be with you, traveler. You look weary from your journey. Please, rest a moment. How can I help you?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Even the lost are welcome in this place. Whatever burdens you carry, there is always hope for redemption.',
   'dialogue.okonkwo_ross154.greeting.hostile':
-    'I see pain in your eyes, child. This is a place of healing. Whatever darkness follows you, it cannot enter here.',
+    'I see pain in your eyes, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. This is a place of healing. Whatever darkness follows you, it cannot enter here.',
   'dialogue.okonkwo_ross154.greeting.askFaith': 'Tell me about your faith.',
   'dialogue.okonkwo_ross154.greeting.askHelp': 'I could use some help.',
   'dialogue.okonkwo_ross154.greeting.leave': 'Just passing through. Thank you.',
   'dialogue.okonkwo_ross154.faith_talk':
-    "Faith is like navigation, child. When you're lost in the dark between stars, you need something to guide you home. For some, it's instruments and charts. For others, it's the light within. Both can lead you safely to port.",
+    "Faith is like navigation, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. When you're lost in the dark between stars, you need something to guide you home. For some, it's instruments and charts. For others, it's the light within. Both can lead you safely to port.",
   'dialogue.okonkwo_ross154.faith_talk.beautiful':
     "That's a beautiful way to put it.",
   'dialogue.okonkwo_ross154.faith_talk.instruments':
@@ -151,7 +151,7 @@ export default {
   'dialogue.okonkwo_ross154.agree.thanks': 'Thank you for that perspective.',
   'dialogue.okonkwo_ross154.agree.gift': 'You have a gift for words, Father.',
   'dialogue.okonkwo_ross154.skeptical':
-    "And there's wisdom in that too, child. Good instruments save lives. But even the best navigation computer can't tell you why the journey matters. That's something each soul must discover for themselves.",
+    "And there's wisdom in that too, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. Good instruments save lives. But even the best navigation computer can't tell you why the journey matters. That's something each soul must discover for themselves.",
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
     "Maybe you're right about that.",
   'dialogue.okonkwo_ross154.skeptical.ownWay':
@@ -167,10 +167,10 @@ export default {
   'dialogue.okonkwo_ross154.help_details.remember':
     "Thank you, Father. I'll remember that.",
   'dialogue.okonkwo_ross154.region_talk':
-    'The Centauri Cluster is farm country, child. Its people sow and reap under borrowed light, and the harvest is generous, so grain has a little taken off its price. But fields cannot grow circuitry, so electronics have a little added. Every place is given one blessing and asked to go without another.',
+    'The Centauri Cluster is farm country, {captainForm, select, masculine {my son} feminine {my daughter} other {child}}. Its people sow and reap under borrowed light, and the harvest is generous, so grain has a little taken off its price. But fields cannot grow circuitry, so electronics have a little added. Every place is given one blessing and asked to go without another.',
 
   'dialogue.vasquez_epsilon.greeting.family':
-    "Well hello there, family! Come, sit with me{captainNamed, select, yes {, {captainName}} other {}}. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?",
+    "Well hello there, {captainForm, select, masculine {brother} feminine {sister} other {family}}! Come, sit with me{captainNamed, select, yes {, {captainName}} other {}}. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?",
   'dialogue.vasquez_epsilon.greeting.trusted':
     "{captainNamed, select, yes {{captainName}, my} other {My}} trusted friend! Good to see you again. You know, I've been around these routes for decades, and I can tell you're one of the good ones. What brings you by?",
   'dialogue.vasquez_epsilon.greeting.friendly':
@@ -184,7 +184,7 @@ export default {
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     "Welcome, captain. I'm Vasquez - used to run freight through these systems myself. What can I do for you?",
   'dialogue.vasquez_epsilon.greeting.goodKarma':
-    "I can see you're one of the good ones - the sector needs more traders like you.",
+    "I can see you're {captainForm, select, masculine {a good man} feminine {a good woman} other {one of the good ones}} - the sector needs more traders like you.",
   'dialogue.vasquez_epsilon.greeting.badKarma':
     "You've got a hard edge to you now. The sector can do that to people.",
   'dialogue.vasquez_epsilon.greeting.civilianFriend':
@@ -330,7 +330,7 @@ export default {
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
     '"Thanks for the tip, Captain."',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint':
-    "You cleared your debt? That's no small thing out here. Listen, there's someone you should meet. Engineer named Tanaka at Barnard's Star. She's been working on an experimental jump drive — needs a pilot she can trust. With your slate clean, you're exactly the kind of person she's looking for.",
+    "You cleared your debt? That's no small thing out here. Listen, there's someone you should meet. Engineer named Tanaka at Barnard's Star. She's been working on an experimental jump drive — needs a pilot she can trust. With your slate clean, you're exactly the kind of {captainForm, select, masculine {man} feminine {woman} other {person}} she's looking for.",
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.checkOut':
     '"Sounds interesting. I\'ll check it out."',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.why':
