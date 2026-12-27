@@ -205,7 +205,7 @@ const DE = {
   'danger.inspection.concealedItems':
     '{count, plural, one {# versteckter Posten} other {# versteckte Posten}}',
   'danger.inspection.discoveryRiskLabel': 'Entdeckungsrisiko:',
-  'danger.inspection.restrictedItemsLabel': 'Regulierte Posten:',
+  'danger.inspection.restrictedItemsLabel': 'Regulierte Einheiten:',
   'danger.inspection.securityLevel':
     '{level, select, maximum {Maximal} high {Hoch} standard {Normal} minimal {Minimal} other {Niedrig}}',
   'danger.inspection.authorityStandingLabel': 'Ansehen bei den Behörden:',

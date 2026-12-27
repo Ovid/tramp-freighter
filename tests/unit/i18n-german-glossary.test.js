@@ -67,6 +67,7 @@ const REJECTED = [
     /Frachtraum ist leer/iu,
     'nichts abzuwerfen: half of a single unit is nothing to jettison',
   ],
+  [/Regulierte Posten/iu, 'Regulierte Einheiten: a Posten is a whole stack'],
 ];
 
 const NAMES =
