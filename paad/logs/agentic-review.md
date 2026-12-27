@@ -1441,3 +1441,23 @@ Changed or merged:
 - **S2** merges Contract & Integration B 1 and Language (de) 1, which proposed the same text.
 - **I1**: Error Handling A proposed opening the list upward, or moving the picker to the top of the popover. The verifier made the popover scroll instead, which also helps when the popover is taller than the window.
 - **S3** was raised from 65 to 75, because the verifier traced all three callers of the luck roll.
+
+## ovid/german @ 19614e76 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-13-59-51-19614e76.md`
+
+Rejected:
+
+- **Language (de) 2**, `src/i18n/locales/de/tutorial.js:26-27` (`tutorial.buyRestricted`). Claim: "In jedem System sind andere Waren reguliert" wrongly says that every system has its own list. It is also correct: "in jedem … andere" is the ordinary German way to say that something varies from place to place. The English generalizes as loosely, because two systems in the same zone restrict the same goods. The Chinese also says that they all differ. The advice, to check before every jump, is right.
+
+Rejected in part:
+
+- **Error Handling B 1**, `game.broker.rumor.price`: the alternative fix "die Preise gerade richtig gut sind". It would bring the doubt in the English (OOSS1) into the German.
+- **Language (de) 1**, the same message: the wording "die Preise … richtig günstig". A price is *niedrig*; a good is *günstig*.
+- **Language (de) 3**, `dialogue.kim_tau_ceti.request_loan`: the wording "nachweislicher Erfahrung". S3 uses "nachgewiesener", which is more usual.
+
+Changed or merged:
+
+- **I1** merges Error Handling B 1 and Language (de) 1.
+- **S2** was raised from 72 to 80, because the verifier traced the value, and the list on the same panel already calls it "Einheiten".
+- **OOSS1** was not raised by a reviewer. It came from the orchestrator's question about the English behind I1.

@@ -905,3 +905,13 @@ The settings popover (`.mobile-toolbar-popover` in `src/features/navigation/Mobi
 Possible fix: place the popover against the screen, not the toolbar.
 
 Found during the review of `ovid/german` on 2026-12-27.
+
+## The paid price rumor doesn't say whether to buy or to sell
+
+The Information Broker's price rumor names the system where a good is cheapest, but says only that its "prices are pretty good" there. A trader can read that as a good place to sell, and would then sell at the worst price on the network. The Chinese (价格相当不错) is as unclear.
+
+The text is `game.broker.rumor.price` in `src/i18n/locales/*/game-npc.js`.
+
+Possible fix: say that the good is cheap: "you can buy {good} cheap at {system} right now", and 特别便宜 in Chinese. `information-broker-coverage.test.js` and `rumor-event-reachability.test.js` match the English words.
+
+Found during the review of `ovid/german` on 2026-12-27 (`5b2ce9e7` in `paad/code-reviews/backlog.md`).
