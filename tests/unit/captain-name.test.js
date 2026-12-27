@@ -78,6 +78,7 @@ describe('readCaptainName', () => {
     ['half a surrogate pair', 'Ana\uD83D'],
     ['nothing visible', '\u200D'],
     ['a filler that looks blank', '\u3164'],
+    ['a Braille pattern with no dots', '\u2800'],
     ['a stack of marks', `a${'\u0301'.repeat(40)}`],
   ])('refuses %s', (_, typed) => {
     onEveryBrowser(() =>
