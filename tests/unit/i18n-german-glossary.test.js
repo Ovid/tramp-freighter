@@ -54,6 +54,14 @@ const REJECTED = [
   [/Ärger in .*Augen/iu, 'nach Ärger aussehen: Ärger in the eyes is annoyance'],
   [/Bis \{distance[^}]*\} Lichtjahren? um/iu, 'im Umkreis von … um'],
   [/Karten für dich liegen/iu, 'die Karten stehen gut für dich'],
+  [
+    /Chance auf Notrufe/iu,
+    'Erfolgschance beim Notruf: the call is the player’s own',
+  ],
+  [
+    /Niederlage im Kampf/iu,
+    'Fehlschlag im Kampf: luck also saves a failed escape',
+  ],
 ];
 
 const NAMES =

@@ -122,11 +122,11 @@ const DE = {
   'game.ship.effect.evasiveChance':
     'Chance, Piraten oder Zoll zu entkommen: {value, number, ::sign-except-zero}\u00a0%',
   'game.ship.effect.distressChance':
-    'Chance auf Notrufe: {value, number, ::sign-except-zero}\u00a0%',
+    'Erfolgschance beim Notruf: {value, number, ::sign-except-zero}\u00a0%',
   'game.ship.effect.combatHullDamage':
     'Hüllenschaden im Kampf: {value, number, ::sign-except-zero}\u00a0%',
   'game.ship.effect.luckyNegate':
-    'Chance, eine Niederlage im Kampf oder eine Panne abzuwenden: {value, number, ::sign-except-zero}\u00a0%, je nach Karma',
+    'Chance, einen Fehlschlag im Kampf oder eine Panne abzuwenden: {value, number, ::sign-except-zero}\u00a0%, je nach Karma',
   'game.ship.effect.pirateEncounterChance':
     'Risiko, auf Piraten zu treffen: {value, number, ::sign-except-zero}\u00a0%',
   'game.ship.effect.salvageChance':
