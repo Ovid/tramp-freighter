@@ -117,6 +117,7 @@ describe('the captain in the catalogs', () => {
     'dialogue.yumi_delta_pavonis.r3_meridian',
     'dialogue.kowalski_alpha_centauri.greeting.trusted',
     'dialogue.tanaka_barnards.greeting.line.friendly',
+    'dialogue.tanaka_barnards.hint.rep',
   ])('keeps the title in %s', (key) => {
     expect(EN[key]).toMatch(/captain/i);
     expect(named(EN)).not.toContain(key);

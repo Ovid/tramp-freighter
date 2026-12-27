@@ -339,10 +339,13 @@ write a `neutral` option, and keep whole phrases together, not endings:
 
 - **Use the name in the same lines as the English.** A test compares them.
   Elsewhere the title stays: officials, enforcers, and strangers keep the rank,
-  and Cole always does. So do three warm lines:
+  and Cole always does. So do four warm lines:
   `dialogue.yumi_delta_pavonis.r3_meridian`, where it is teasing, and
   `dialogue.kowalski_alpha_centauri.greeting.trusted` and
-  `dialogue.tanaka_barnards.greeting.line.friendly`, from two formal people.
+  `dialogue.tanaka_barnards.greeting.line.friendly`, from two formal people, and
+  `dialogue.tanaka_barnards.hint.rep`, where she doesn't know the captain well
+  enough yet. The notices that a loan is due (`greeting.loanDueToday`) keep the
+  title too, since they follow a greeting that may already use the name.
 - **A name replaces the title and never joins it**, since a player may type
   "Captain Reyes". Use it once in a message at most.
 - **A name is any text**, up to 12 characters, in any script, with spaces or
