@@ -314,7 +314,7 @@ export default {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Then I know what to watch for.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    'Indeed. Information flows from all corners of the sector. Your... complex reputation opens doors that remain closed to others. {captainForm, select, masculine {Some say he is a friend, others that he is an enemy.} feminine {Some say she is a friend, others that she is an enemy.} other {Some see you as a friend, others as an enemy.}} In my business, that makes you very interesting.',
+    'Indeed. Information flows from all corners of the sector. Your... complex reputation opens doors that remain closed to others. {captainForm, select, masculine {"He\'s a friend," some say. "He\'s an enemy," say others.} feminine {"She\'s a friend," some say. "She\'s an enemy," say others.} other {Some see you as a friend, others as an enemy.}} In my business, that makes you very interesting.',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'I try to keep all my options open.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

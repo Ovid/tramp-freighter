@@ -214,13 +214,13 @@ const DE = {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Ich schaffe erst etwas Platz.',
   'dialogue.whisper_sirius.greeting.trusted':
-    'Ich habe {register, select, tu {dich} other {Sie}} erwartet{captainNamed, select, yes {, {captainName}} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Wir müssen reden.',
+    'Ich habe {register, select, tu {dich} other {Sie}} erwartet{captainNamed, select, yes {, {captainName}} other {{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}}}. Wir müssen reden.',
   'dialogue.whisper_sirius.greeting.friendly':
     'Schön, {register, select, tu {dich} other {Sie}} zu sehen. Ich habe etwas Interessantes.',
   'dialogue.whisper_sirius.greeting.warm':
     'Ah, ein bekanntes Gesicht. {register, select, tu {Suchst du} other {Suchen Sie}} Informationen?',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Willkommen{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}. Ich handle mit Informationen. Was {register, select, tu {brauchst du} other {brauchen Sie}}?',
+    'Willkommen{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Ich handle mit Informationen. Was {register, select, tu {brauchst du} other {brauchen Sie}}?',
   'dialogue.whisper_sirius.greeting.cold': 'Informationen kosten Credits.',
   'dialogue.whisper_sirius.greeting.wanted':
     'Wie ich höre, interessieren sich die Behörden für {register, select, tu {dich} other {Sie}}.',

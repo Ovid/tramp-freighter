@@ -21,9 +21,9 @@ const DE = {
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{captainForm, select, masculine {Ein pünktlicher Mann.} feminine {Eine pünktliche Frau.} other {Pünktlich.}} Das schätze ich bei Leuten, die mir Geld schulden. Was führt {register, select, tu {dich} other {Sie}} in mein Büro?',
   'dialogue.cole_sol.greeting.heatLowCold':
-    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.',
+    '{register, select, tu {Deine} other {Ihre}} Schulden sind weiter offen. Ich nehme an, {register, select, tu {du hast} other {Sie haben}} gute Neuigkeiten{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}.',
   'dialogue.cole_sol.greeting.heatLow':
-    '{register, select, tu {Du hast Nerven, dich} other {Sie haben Nerven, sich}} hier blicken zu lassen. Ich hoffe, es geht um eine Zahlung{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}.',
+    '{register, select, tu {Du hast Nerven, dich} other {Sie haben Nerven, sich}} hier blicken zu lassen. Ich hoffe, es geht um eine Zahlung{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}.',
   'dialogue.cole_sol.greeting.askOpportunity':
     '{captainRegister, select, tu {Du hast} other {Sie haben}} erwähnt, dass sich etwas für mich lohnen könnte?',
   'dialogue.cole_sol.greeting.aboutDebt': 'Wegen meiner Schulden\u00a0…',

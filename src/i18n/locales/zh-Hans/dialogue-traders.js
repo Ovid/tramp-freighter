@@ -259,7 +259,7 @@ const ZH_HANS = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     '那我就知道该提防什么了。',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。{captainForm, select, masculine {有人说他是朋友，有人说他是敌人。} feminine {有人说她是朋友，有人说她是敌人。} other {有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。}}在我这一行，像{register, select, tu {你} other {您}}这样的人，格外值得留意。',
+    '的确如此。情报从星区的每个角落流来。{register, select, tu {你} other {您}}那……复杂的名声，能打开对别人紧闭的门。{captainForm, select, masculine {有人说：“他是朋友。”也有人说：“他是敌人。”} feminine {有人说：“她是朋友。”也有人说：“她是敌人。”} other {有人视{register, select, tu {你} other {您}}为朋友，有人视{register, select, tu {你} other {您}}为敌人。}}在我这一行，像{register, select, tu {你} other {您}}这样的人，格外值得留意。',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     '我尽量给自己留好每一条路。',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':
