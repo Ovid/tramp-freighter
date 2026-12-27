@@ -228,7 +228,7 @@ describe('station panels fit a 375px phone', () => {
   it('Star finder: the list is as wide as its longest name', () => {
     const css = readFileSync('src/components/CustomSelect.module.css', 'utf-8');
     expect(css).toMatch(
-      /\.toolbar \.custom-select-dropdown \{[^}]*width: max-content;\s*max-width: 100%;\s*margin: 0 auto 2px;/
+      /\.toolbar \.custom-select-dropdown \{[^}]*min-width: 220px;\s*width: max-content;\s*max-width: 100%;\s*margin: 0 auto 2px;/
     );
     // Placed from the button's own edge, the Spanish list runs off a 320px
     // screen

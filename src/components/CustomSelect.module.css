@@ -165,6 +165,9 @@
 .toolbar .custom-select-dropdown {
   top: auto;
   bottom: 100%;
+  /* The list holds only the matches, so without a minimum the filter box
+     shrinks as the player types */
+  min-width: 220px;
   width: max-content;
   max-width: 100%;
   margin: 0 auto 2px;
