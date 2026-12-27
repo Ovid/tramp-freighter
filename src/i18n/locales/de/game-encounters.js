@@ -2,8 +2,7 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const DE = {
-  'game.combat.nothingToJettison':
-    'Der Frachtraum ist leer, es gibt nichts abzuwerfen',
+  'game.combat.nothingToJettison': 'Im Frachtraum gibt es nichts abzuwerfen',
   'game.combat.modifier.poorEngine': 'Schlechtes Triebwerk',
   'game.combat.modifier.goodKarma': 'Gutes Karma',
   'game.combat.modifier.badKarma': 'Schlechtes Karma',
