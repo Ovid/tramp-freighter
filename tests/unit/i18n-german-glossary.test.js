@@ -56,7 +56,7 @@ const STAR_NAMES = Object.keys(DE)
   .filter((key) => key.startsWith('star.'))
   .map((key) => DE[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const ON_OR_IN_STAR = new RegExp(
-  String.raw`(?<!\p{L})(?:auf|in|im) (?:\{(?:system|systemName|destination|station|giver)\}|(?:${STAR_NAMES.join('|')})(?!\p{L}))`,
+  String.raw`(?<!\p{L})(?:auf|in|im) (?:\{(?:system|systemName|destination|station|giver)\}|(?:${STAR_NAMES.join('|')})(?!-?\p{L}))`,
   'iu'
 );
 
@@ -89,6 +89,7 @@ describe('German wording', () => {
     expect(ON_OR_IN_STAR.test('auf Delta Pavonis')).toBe(true);
     expect(ON_OR_IN_STAR.test('in {system}')).toBe(true);
     expect(ON_OR_IN_STAR.test('im System {system}')).toBe(false);
+    expect(ON_OR_IN_STAR.test('im Sirius-Pakt')).toBe(false);
     expect(keysMatching(ON_OR_IN_STAR)).toEqual([]);
   });
 
