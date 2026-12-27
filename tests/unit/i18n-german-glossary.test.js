@@ -143,15 +143,15 @@ describe('German wording', () => {
   });
 
   it('speaks to the pirates as a group', () => {
-    const toOne = Object.keys(DE).filter(
-      (key) =>
-        key.startsWith('danger.negotiation.') &&
-        key.endsWith('Quote') &&
-        /(?<!\p{L})(?:Hör zu|du|dich|dir|deine?[mnrs]?)(?!\p{L})/iu.test(
-          DE[key]
-        )
-    );
-    expect(toOne).toEqual([]);
+    const toOne =
+      /(?<!\p{L})(?:Hör|Warte|Lass|du|dich|dir|deine?[mnrs]?)(?!\p{L})/iu;
+    expect(toOne.test('„Warte! Ich habe Medikamente an Bord.“')).toBe(true);
+    expect(toOne.test('„Aber dann lass mich weiterfliegen.“')).toBe(true);
+    expect(
+      keysMatching(toOne).filter((key) =>
+        /^danger\.negotiation\..*Quote$/u.test(key)
+      )
+    ).toEqual([]);
   });
 
   it('counts one salvaged unit with a singular verb', () => {
