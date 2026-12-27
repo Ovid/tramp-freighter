@@ -122,6 +122,13 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, settings, dialogue, and epilogue, at desktop width and at 320 px (dialogue at 375 px). The name wraps or fits everywhere and nothing overflows, so the limit stays at 12.
 
+### Other work on this branch
+
+Two pieces of layout work use neither feature. Both make room for long translated words, and were kept here on purpose:
+
+- **Encounter option cards** share one stylesheet, `OptionCard.module.css`. Long words break inside a card on a phone, and a long outcome label wraps.
+- **The station People list** puts a person's standing under their role at every width. Beside the name, a long name and a long standing didn't both fit in German.
+
 ### Forms per locale
 
 | Locale | Forms | Unnamed title |
