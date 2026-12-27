@@ -19,7 +19,7 @@ const DE = {
   'jobs.board.saturatedTitle': 'Viele Frachter auf dieser Route – weniger Lohn',
   'jobs.board.saturatedLabel':
     'Weniger Lohn: Auf dieser Route sind viele Frachter unterwegs',
-  'jobs.board.onTimeBonus': '+{percent}\u00a0% bei pünktlicher Lieferung',
+  'jobs.board.onTimeBonus': '+{percent}\u00a0% bei pünktlicher Ankunft',
   'jobs.board.failureCost':
     'Bei Verspätung oder Abbruch: {fee} Vertragsstrafe, {days, plural, one {# Tag} other {# Tage}} lang keine Arbeit hier.',
   'jobs.board.accept': 'Annehmen',

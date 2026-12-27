@@ -22,7 +22,7 @@ const ES = {
   'station.jobFailed.kidnapped':
     '{title} — los piratas se llevaron a quien viajaba contigo.',
   'station.jobFailed.late':
-    '{title} — la entrega en el sistema {destination} no se completó a tiempo.',
+    '{title} — el plazo ha vencido (destino: {destination}).',
   'station.jobFailed.fee':
     'Pagaste una penalización de {fee} por romper el contrato.',
   'station.jobFailed.ban':

@@ -23,7 +23,7 @@ export default {
   'station.jobFailed.cargoLost': '{title} — its cargo was lost.',
   'station.jobFailed.kidnapped': '{title} — pirates took your passenger.',
   'station.jobFailed.late':
-    '{title} — delivery to {destination} was not completed in time.',
+    '{title} — the deadline has passed (destination: {destination}).',
   'station.jobFailed.fee': 'You paid a {fee} contract-breaking fee.',
   'station.jobFailed.ban':
     "{station} won't offer you work for {days, plural, one {# day} other {# days}}.",
