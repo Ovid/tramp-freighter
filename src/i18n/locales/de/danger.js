@@ -211,12 +211,12 @@ const DE = {
   'danger.inspection.authorityStandingLabel': 'Ansehen bei den Behörden:',
   'danger.inspection.optionsHeading': 'Deine Möglichkeiten',
   'danger.inspection.cooperateName': 'Kooperieren',
-  'danger.inspection.cooperateType': 'Regelkonform',
+  'danger.inspection.cooperateType': 'Einlenken',
   'danger.inspection.cooperateDescription':
     'Lass dich kontrollieren und melde deine gesamte Fracht ehrlich an.',
   'danger.inspection.outcomeLabel': 'Ergebnis:',
   'danger.inspection.cooperateOutcome':
-    '{outcome, select, restricted {Regelkonform – Strafe für regulierte Waren} hidden {Regelkonform – das Geheimfach kann auffliegen} other {Garantierter Erfolg}}',
+    '{outcome, select, restricted {Kooperation – Strafe für regulierte Waren} hidden {Kooperation – das Geheimfach kann auffliegen} other {Garantierter Erfolg}}',
   'danger.inspection.detectedLabel': 'Regulierte Waren gefunden:',
   'danger.inspection.hiddenDiscoveryLabel': 'Geheimfach entdeckt:',
   'danger.inspection.chance': '{value}\u00a0% Chance',
