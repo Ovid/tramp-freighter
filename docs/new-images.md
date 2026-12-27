@@ -939,8 +939,9 @@ Scenes with a person in them).
 
 ## Not proposed
 
-- **Every system's station.** 83 systems have stations and there are no
-  station names to work from. The three zone exteriors cover them all.
+- **The 36 stations nobody can reach.** 83 systems have stations, but
+  wormholes connect only 47 of them to Sol, and each of those has its own
+  image (see [Station exteriors](#station-exteriors)).
 - **Commodity price trends** or other charts. The UI already does this in
   text and bars; art adds nothing.
 - **Tanaka quest stage cards.** `quest-definitions.js` names each stage
