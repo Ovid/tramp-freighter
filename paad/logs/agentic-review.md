@@ -1381,3 +1381,20 @@ Changed or merged:
 - **S10** merges Contract & Integration A 2 and Spec Compliance A 3.
 - **S13** merges Logic & Correctness B 2 and Spec Compliance B 3.
 - **Backlog IDs:** the verifier hashed them with SHA-256. They are recomputed with SHA-1, as the format says.
+
+## ovid/german @ a9abcb6d — 2026-12-27
+
+Report: `paad/code-reviews/ovid-german-2026-12-27-12-13-05-a9abcb6d.md`
+
+Rejected: no finding was rejected whole.
+
+Rejected in part:
+
+- **Language (de) 1**, `src/i18n/locales/de/cargo.js:28-31` (`cargo.manifest.illegal` and `cargo.manifest.restricted`). Claim: "wird … beschlagnahmt" and "kann … beschlagnahmt werden" clash with the plural good drawn above them. The current text is also correct: each is a note on its own line with its own label, and leaving out "die Ware" there is normal German. S5 keeps `danger.warning.restrictedGood`, where the good's name is in the sentence.
+- **Language (de) 2**, `src/i18n/locales/de/narrative.js:152` (`narrative.cond_debt_free.3`). Claim: "Zeit herauszufinden, was …" needs a comma after "Zeit". Duden (D 124) counts an infinitive as extended only when something comes before it, so the comma is recommended there, not required. S6 keeps the other four lines.
+- **Spec Compliance A 1**, `src/i18n/locales/zh-Hans/station.js:23` and `jobs.board.onTimeBonus`. Claim: 送达 may be a word for goods only. The Chinese reviewer confirmed that it is said of people too, and neither sentence names an object. S2 records that in a comment.
+
+Changed or merged:
+
+- **S2** merges Logic & Correctness A 1, Error Handling B 1, and Spec Compliance A 1. The verifier added the Chinese words for handing over goods, and let the pattern match with any space or none before the noun.
+- **S1, S2, and S6** were raised from medium to high confidence, because the verifier reproduced the first two and checked the third against the official rules.
