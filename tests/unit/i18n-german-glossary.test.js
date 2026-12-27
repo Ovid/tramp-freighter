@@ -88,6 +88,16 @@ describe('German wording', () => {
     }
   });
 
+  it('counts one salvaged unit with a singular verb', () => {
+    const t = translatorFor('de');
+    expect(t('game.outcome.partialFit', { fitted: 1, total: 3 })).toBe(
+      'Nur 1 von 3 Einheiten hatte Platz.'
+    );
+    expect(t('game.outcome.partialFit', { fitted: 2, total: 3 })).toBe(
+      'Nur 2 von 3 Einheiten hatten Platz.'
+    );
+  });
+
   it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
     'calls a %s passenger the same on the job board and in the manifest',
     (type) => {

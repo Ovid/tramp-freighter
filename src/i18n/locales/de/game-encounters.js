@@ -55,7 +55,7 @@ const DE = {
     'Du hast das Schiff in Not ausgeschlachtet. Die Crew wird deinen Verrat nicht vergessen.',
   'game.outcome.holdFull': 'Dein Frachtraum ist voll – nichts geborgen.',
   'game.outcome.partialFit':
-    'Nur {fitted, number} von {total, number} {total, plural, one {Einheit} other {Einheiten}} hatten Platz.',
+    'Nur {fitted, number} von {total, number} {total, plural, one {Einheit} other {Einheiten}} {fitted, plural, one {hatte} other {hatten}} Platz.',
   'game.save.suspended':
     'Der Spielstand wurde in einem anderen Tab geändert, daher speichert dieser Tab nicht mehr. Lade die Seite neu, um hier weiterzuspielen.',
   'game.save.failed':
