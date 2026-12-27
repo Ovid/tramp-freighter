@@ -154,3 +154,6 @@
 - **The jump warning is an `alertdialog`:** a helper that finds the topmost dialog by `[role=dialog]` misses it and scans the map behind it instead. Use `#danger-warning-dialog`. Sol to Sirius always shows it.
 - **Scan encounters with an empty hold and 0 credits too:** the pirate panel then shows different rows, and its longest one overflowed only there. Also damage two systems, because the phone status bar shows a second warning only then. Set the damage with `game.updateShipCondition`: writing to the state directly doesn't redraw the bar.
 - **A clean scan with no buttons is not a clean scan:** print the number of visible buttons beside the result. When a helper goes stale after a hot reload, it finds nothing and reports no problems.
+- **Test on port 5174 when the user has the game open:** "Game open in another tab" on your first click means they are playing on 5173, and both tabs share one save. Run `npx vite --port 5174 --strictPort` and test there: another port has its own localStorage.
+- **Keep each `javascript_tool` call under 45 seconds:** each iframe scenario (plant, load, continue, dock) takes about 4 seconds, so run at most six in one call.
+- **After a grid or flex fix, measure at 320 and 360px too:** a change that stops text from overlapping on a desktop can push a badge out of its button on a phone.
