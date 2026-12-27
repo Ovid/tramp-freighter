@@ -92,7 +92,7 @@ describe('t', () => {
     localStorage.removeItem('trampFreighterLocale');
     const languages = vi
       .spyOn(navigator, 'languages', 'get')
-      .mockReturnValue(['de-DE']);
+      .mockReturnValue(['nl-NL']);
     expect(await startingLocale()).toBe('en');
     languages.mockRestore();
   });
@@ -101,7 +101,7 @@ describe('t', () => {
     localStorage.removeItem('trampFreighterLocale');
     const languages = vi
       .spyOn(navigator, 'languages', 'get')
-      .mockReturnValue(['de-DE', 'fr-CA', 'en']);
+      .mockReturnValue(['nl-NL', 'fr-CA', 'en']);
     // The first one the game has wins; a region such as -CA is ignored
     expect(await startingLocale()).toBe('fr');
     languages.mockRestore();
@@ -146,6 +146,7 @@ describe('t', () => {
 describe('joining', () => {
   it('separates the items of a list in every language', () => {
     expect(unitList('en').format(['A', 'B', 'C'])).toBe('A, B, C');
+    expect(unitList('de').format(['A', 'B', 'C'])).toBe('A, B und C');
     expect(unitList('fr').format(['A', 'B', 'C'])).toBe('A, B et C');
     expect(unitList('zh-Hans').format(['A', 'B', 'C'])).toBe('A、B和C');
   });

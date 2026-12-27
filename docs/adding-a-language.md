@@ -4,8 +4,8 @@ What it takes to add a language to the game: the steps, the rules a translation
 must follow, the code that assumes something about the language, and what each planned
 language needs beyond that.
 
-English, French, Spanish, Brazilian Portuguese, and Simplified Chinese ship
-today. Japanese, German, and Georgian are planned. Why the system works this way is in
+English, French, German, Spanish, Brazilian Portuguese, and Simplified Chinese
+ship today. Japanese and Georgian are planned. Why the system works this way is in
 `docs/plans/2026-12-15-i18n-design.md`.
 
 **Contents**
@@ -55,20 +55,20 @@ messages are dialogue.
 Settle these before translating. Changing one later means rereading the whole
 catalog.
 
-| Decision | Notes | French chose | Spanish chose | Brazilian Portuguese chose | Simplified Chinese chose |
-|---|---|---|---|---|---|
-| Language code | A bare language subtag, such as `ja`, `de`, or `ka`, or one with a script or region, such as `zh-Hans` or `pt-BR`. `browserLocale()` compares only the part before the hyphen, so a player in Taiwan (`zh-TW`) starts in Simplified Chinese, the only Chinese that ships, and `i18n-catalogs.test.js` fails if two codes share that part. To ship a second variant (`zh-Hant`, or `pt-PT` beside `pt-BR`), first make `browserLocale()` compare script and region. | `fr` | `es` | `pt-BR`. A player in Portugal (`pt-PT`) starts in it, the only Portuguese that ships | `zh-Hans` |
-| Its name in the picker | In the language itself | Français | Español | Português (Brasil) | 简体中文 |
-| Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain | Standard Brazilian: gerunds (*está fazendo*), Brazilian spelling, and no word confined to one region | Contemporary standard written Mandarin, with the terms mainland players know; no internet slang, and no word confined to one region |
-| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French | *você* from everyone. The formal *o senhor* and *a senhora* would give the player a gender, so a formal character sounds formal by the wording: no contractions (*tá*, *pra*, *cê*) and no *te* beside *você*. The catalog doesn't use `register`. The captain says *você* too, except to Father Okonkwo, who is always *o senhor* | 你 or 您, the same split as French |
-| How narration and the interface address the player | One form everywhere | *vous* | *tú* | *você*, in standard written Portuguese | 你 |
-| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* | Reworded: *boas-vindas*, not *bem-vindo*. The player never says *obrigado* or *obrigada*, but *valeu* or *agradeço* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 |
-| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine | *Comandante*, because *capitão* has a feminine | 船长, which has no gender |
-| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject | Repeats the name or drops the subject, with no article: "Vasquez", never "o Vasquez" | Repeats the name or drops the subject |
-| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | "Padre Okonkwo". Nicknames stay in English, as in French and Spanish | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 |
-| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | "Estrela de Barnard". Sirius and Procyon keep the spelling Brazilian astronomy uses. Sol takes its everyday article: "a 20 anos-luz do Sol". As a place it is "a Estação Sol" or "o sistema Sol", never "no Sol" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay |
-| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` | `tests/unit/i18n-brazilian-portuguese-glossary.test.js` | `tests/unit/i18n-simplified-chinese-glossary.test.js` |
-| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with the full stop inside when the quotes hold a whole sentence, and after them otherwise; a space on each side of —, and none before `%`; a no-break space before AL, as in every language that writes distances with a space | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD |
+| Decision | Notes | French chose | Spanish chose | Brazilian Portuguese chose | Simplified Chinese chose | German chose |
+|---|---|---|---|---|---|---|
+| Language code | A bare language subtag, such as `ja`, `de`, or `ka`, or one with a script or region, such as `zh-Hans` or `pt-BR`. `browserLocale()` compares only the part before the hyphen, so a player in Taiwan (`zh-TW`) starts in Simplified Chinese, the only Chinese that ships, and `i18n-catalogs.test.js` fails if two codes share that part. To ship a second variant (`zh-Hant`, or `pt-PT` beside `pt-BR`), first make `browserLocale()` compare script and region. | `fr` | `es` | `pt-BR`. A player in Portugal (`pt-PT`) starts in it, the only Portuguese that ships | `zh-Hans` | `de` |
+| Its name in the picker | In the language itself | Français | Español | Português (Brasil) | 简体中文 | Deutsch |
+| Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain | Standard Brazilian: gerunds (*está fazendo*), Brazilian spelling, and no word confined to one region | Contemporary standard written Mandarin, with the terms mainland players know; no internet slang, and no word confined to one region | Contemporary standard German of Germany, with the words German gamers use (*Quest*, *Upgrade*, *NPC*), and no word confined to Austria or Switzerland |
+| How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French | *você* from everyone. The formal *o senhor* and *a senhora* would give the player a gender, so a formal character sounds formal by the wording: no contractions (*tá*, *pra*, *cê*) and no *te* beside *você*. The catalog doesn't use `register`. The captain says *você* too, except to Father Okonkwo, who is always *o senhor* | 你 or 您, the same split as French | *du* or *Sie*, the same split as French. Rusty, Wei Chen, Zara, and Lucky also shorten words (*hab*, *’nen*), and nobody who says *Sie* does |
+| How narration and the interface address the player | One form everywhere | *vous* | *tú* | *você*, in standard written Portuguese | 你 | *du*, lower case |
+| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* | Reworded: *boas-vindas*, not *bem-vindo*. The player never says *obrigado* or *obrigada*, but *valeu* or *agradeço* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 | An adjective after *du bist* doesn't agree, so only nouns and articles need care: no *Händler*, *Freund*, *Partner*, or *Pilot* for the player, but *Leute*, *jemand*, or a plural |
+| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine | *Comandante*, because *capitão* has a feminine | 船长, which has no gender | *Captain*, as German science fiction says, because *Kapitän* has a feminine. Never with an article: "Schön, Sie zu sehen, Captain". The plural *Captains* is safe |
+| The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject | Repeats the name or drops the subject, with no article: "Vasquez", never "o Vasquez" | Repeats the name or drops the subject | Repeats the name or drops the subject, with no article |
+| NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | "Padre Okonkwo". Nicknames stay in English, as in French and Spanish | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 | "Pater Okonkwo", "Stationsleiter Kowalski". Neither takes an article. Nicknames stay in English. The captain says *Herr Kowalski* |
+| Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | "Estrela de Barnard". Sirius and Procyon keep the spelling Brazilian astronomy uses. Sol takes its everyday article: "a 20 anos-luz do Sol". As a place it is "a Estação Sol" or "o sistema Sol", never "no Sol" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay | "Barnards Stern", "Luytens Stern", *Prokyon*, *Krüger 60*. A star takes *bei* ("bei Barnards Stern"), *nach*, or "im System {system}", never *auf* or *in* |
+| Glossary | One word per game term, before the first panel | `tests/unit/i18n-french-glossary.test.js` | `tests/unit/i18n-spanish-glossary.test.js` | `tests/unit/i18n-brazilian-portuguese-glossary.test.js` | `tests/unit/i18n-simplified-chinese-glossary.test.js` | `tests/unit/i18n-german-glossary.test.js` |
+| Typography | Quote marks, apostrophes, ellipses, spaces around punctuation | « », ’, no-break spaces | “ ” with the full stop after them, except around a placeholder that holds a whole sentence, which takes a dash or a colon instead; ¿ ¡, a no-break space before `%` | “ ” with the full stop inside when the quotes hold a whole sentence, and after them otherwise; a space on each side of —, and none before `%`; a no-break space before AL, as in every language that writes distances with a space | “ ” with ‘ ’ inside, full-width punctuation, …… and ——, and no space between Chinese and digits or Latin letters, except between a label and its value in the mobile HUD | „ “ with ‚ ‘ inside, ’, a spaced – for a dash, and a no-break space before `%`, `₡`, `Lj`, and an … that stands for whole words |
 
 These stay the same in every language: the title *Tramp Freighter Blues*, the ₡
 sign, the default ship name, and Dev Admin's labels.
@@ -96,7 +96,7 @@ save that matches no id is shown as it was saved.
 
 ## 3. Steps
 
-`de` stands for the new code throughout. Work on a branch: once a language is in
+`ja` stands for the new code throughout. Work on a branch: once a language is in
 `LOCALES`, every player sees it in the picker, and anyone whose browser prefers
 it starts in it.
 
@@ -108,13 +108,13 @@ it starts in it.
    `tsc` catches a misspelled key:
 
    ```js
-   /** @fileoverview German messages for shared components. */
+   /** @fileoverview Japanese messages for shared components. */
 
    /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
-   const DE = {
+   const JA = {
      'common.ok': 'OK',
    };
-   export default DE;
+   export default JA;
    ```
 
    A code with a hyphen, such as `zh-Hans`, is `ZH_HANS` here.
@@ -123,7 +123,7 @@ it starts in it.
    with its own name for itself). The picker, `<html lang>`, browser detection,
    and validation all read `LOCALES`.
 3. **Add its download to `CATALOG_LOADERS`** in `src/i18n/catalog-loaders.js`:
-   `de: () => import('./locales/de/index.js')`. `tsc` fails until it is there.
+   `ja: () => import('./locales/ja/index.js')`. `tsc` fails until it is there.
    The build needs no change: each language gets its own file, about 275 kB
    (80 kB gzipped).
 
@@ -149,11 +149,11 @@ it starts in it.
    English sentence untranslated" from
    `tests/unit/i18n-simplified-chinese-glossary.test.js`. It misses a message
    with only one English word, so read this list too.
-   Some are right: French, Spanish, and Portuguese have about 240 each, mostly star names,
+   Some are right: French, German, Spanish, and Portuguese have about 240 each, mostly star names,
    personal names, and format-only messages. Chinese has fewer.
 
    ```bash
-   LANG_CODE=de node --input-type=module -e "
+   LANG_CODE=ja node --input-type=module -e "
    const load = async (l) =>
      (await import(process.cwd() + '/src/i18n/locales/' + l + '/index.js')).default;
    const [en, tr] = [await load('en'), await load(process.env.LANG_CODE)];
@@ -193,7 +193,7 @@ it starts in it.
 
 12. **Update the documents**: the feature list in `README.md`, the list of
     locale folders in `CLAUDE.md` and `.github/copilot-instructions.md`
-    (`{en,es,fr,pt-BR,zh-Hans}`), and this guide. Move the
+    (`{de,en,es,fr,pt-BR,zh-Hans}`), and this guide. Move the
     language out of section 7 and record its decisions in section 2. Add the
     language to `matrix.region.language.about` in every catalog: that message
     names the languages the game speaks.
@@ -254,6 +254,12 @@ Okonkwo" but not for "Wei Chen".
 A participle or adjective next to `{good}` has to agree with a noun of unknown
 gender and number. Use a noun instead: "precio de compra: {price}", not
 "comprado a {price}".
+
+Case is the same trap. German writes "Nicht kritisch beschädigt: {system}" with a
+colon where a sentence would need *die Hülle* or *das Triebwerk*, and "Rabatt von
+{npc}", never a genitive -s. A duration changes with the preposition: "noch 3
+Tage", but "in 3 Tagen". `{days}` sometimes arrives already translated, as "3
+Tage", so put it after a colon: "Verbleibende Frist: {days}".
 
 ### Form of address
 
@@ -386,7 +392,7 @@ look for:
 | Test | Change |
 |---|---|
 | `tests/unit/i18n-family-address.test.js` | If the language uses `register`, add its quote marks and its familiar and formal words to `ADDRESS`. It checks familiar speech at the family tier, and formal speech below it from NPCs who are formal. |
-| `tests/unit/i18n-core.test.js` | Uses `de-DE` as a language the game doesn't have, in two tests. Adding German breaks both; use another code. |
+| `tests/unit/i18n-core.test.js` | Uses `nl-NL` as a language the game doesn't have, in two tests. Adding Dutch breaks both; use another code. |
 | `tests/unit/tanaka-supply-runs.test.js` | Add the language's words for units and days to `WORDS`. The test fails until it has them. |
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
@@ -399,9 +405,9 @@ Write the ones that apply, before translating:
 
 | Tests to copy | For the new language |
 |---|---|
-| `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-brazilian-portuguese-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
-| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-brazilian-portuguese-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
-| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender. Needed for German. `tests/player-lines.js` picks the lines that speak to or about the player. They cover Vasquez too, and so does the Chinese glossary test. |
+| `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-german-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-brazilian-portuguese-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
+| `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-german-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-brazilian-portuguese-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
+| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-german-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender. `tests/player-lines.js` picks the lines that speak to or about the player. They cover Vasquez too, and so does the Chinese glossary test. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
 text from the catalog. That holds for any language, so don't copy them. Test
@@ -449,24 +455,8 @@ the decision in section 2.
 
 | | Plurals | 12345.6 | Main work |
 |---|---|---|---|
-| German | `one`, `other` | 12.345,6 | Length, cases, capitals |
 | Georgian | `one`, `other` | 12 345,6 | Font, no capitals, cases |
 | Japanese | `other` | 12,345.6 | Font, politeness, line breaks, typing |
-
-### German (`de`)
-
-- Text is often much longer, with long compound words. Check buttons, tabs, and
-  the HUD at 375 px.
-- Cases: articles and adjectives around `{good}` and `{system}` depend on the
-  noun's gender, so use the pattern in
-  [Grammar around inserted names](#grammar-around-inserted-names).
-- Form of address: *du* and *Sie* fit the French data. Check each character.
-- Gender: "the captain" is *Kapitän* or *Kapitänin*, so the captain's title needs
-  a decision.
-- `unitList()` gives "A, B und C", as it does in French.
-- Upper-case headings turn `ß` into `SS`, which is accepted.
-- Typography: „ “ quote marks, and a no-break space before `%`.
-- Change the `de-DE` tests in `tests/unit/i18n-core.test.js`.
 
 ### Georgian (`ka`)
 

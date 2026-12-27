@@ -1,0 +1,60 @@
+/** @fileoverview German messages for the HUD. */
+
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const DE = {
+  'hud.activeMissions.heading': 'Aktive Aufträge',
+  'hud.activeMissions.destination': '→ {destination}',
+  'hud.activeMissions.quest': 'Quest',
+  'hud.activeMissions.ongoing': 'Laufend',
+  'hud.activeMissions.rumors': 'Gerüchte gehen um',
+  'hud.activeMissions.cargoProgress': '{held}/{needed} {good}',
+  'hud.activeMissions.daysRemaining':
+    '{days, plural, one {noch # Tag} other {noch # Tage}}',
+  'hud.activeMissions.dueToday': 'Heute fällig',
+  'hud.activeMissions.expired': 'ABGELAUFEN',
+  'hud.activeMissions.abandon.title': 'Auftrag abbrechen?',
+  'hud.activeMissions.abandon.confirm': 'Auftrag abbrechen',
+  'hud.activeMissions.abandon.keep': 'Auftrag behalten',
+  'hud.activeMissions.abandon.question': '„{title}“ abbrechen?',
+  'hud.activeMissions.abandon.message': '{question} {terms}.',
+  'hud.activeMissions.abandon.nextTerm': '{first}, {second}',
+  'hud.activeMissions.abandon.lastTerm': '{first} und {second}',
+  'hud.activeMissions.abandon.fee': 'du zahlst {fee} Vertragsstrafe',
+  'hud.activeMissions.abandon.ban':
+    '{days, plural, one {# Tag} other {# Tage}} lang gibt es im System {giver} keine Arbeit für dich',
+  'hud.activeMissions.abandon.faction':
+    'dein Ansehen bei {faction, select, authorities {den Behörden} traders {den Händlern} outlaws {den Gesetzlosen} civilians {den Zivilisten} other {{faction}}} {direction, select, drops {sinkt} other {steigt}} um {amount}',
+  'hud.activeMissions.abandon.npc':
+    'dein Ruf bei {name} {direction, select, drops {sinkt} other {steigt}} um {amount}',
+  'hud.activeMissions.abandon.karma':
+    'dein Karma {direction, select, drops {sinkt} other {steigt}} um {amount}',
+  'hud.date.label': 'Datum:',
+  'hud.location.system': 'System:',
+  'hud.location.distanceFromSol': 'Entfernung zu Sol:',
+  'hud.resources.credits': 'Credits:',
+  'hud.resources.debt': 'Schulden:',
+  'hud.rumorAlert.message': 'Deine illegale Fracht spricht sich herum\u00a0…',
+  'hud.quickAccess.label': 'Schnellzugriff:',
+  'hud.quickAccess.dock': 'Andocken',
+  'hud.quickAccess.systemInfo': 'Routen',
+  'hud.shipStatus.fuel': 'Treibstoff:',
+  'hud.shipStatus.fuelMeter': 'Treibstoff',
+  'hud.shipStatus.fuelValueText': '{fuel} von {capacity} Treibstoff',
+  'hud.shipStatus.fuelAmount': '{fuel} / {capacity}',
+  'hud.shipStatus.hull': 'Hülle:',
+  'hud.shipStatus.hullMeter': 'Hülle',
+  'hud.shipStatus.engine': 'Triebwerk:',
+  'hud.shipStatus.engineMeter': 'Triebwerk',
+  'hud.shipStatus.lifeSupport': 'Lebenserh.:',
+  'hud.shipStatus.lifeSupportMeter': 'Lebenserhaltung',
+  'hud.shipStatus.cargo': 'Fracht:',
+  'hud.shipStatus.cargoAmount': '{used}/{capacity}',
+  'hud.mobile.fuel': 'Tank {value}',
+  'hud.mobile.hull': 'Hülle {value, number}\u00a0%',
+  'hud.mobile.engine': 'Triebwerk {value, number}\u00a0%',
+  'hud.mobile.lifeSupport': 'Lebenserh. {value, number}\u00a0%',
+  'hud.mobile.collapse': 'Anzeige einklappen',
+  'hud.mobile.expand': 'Anzeige ausklappen',
+  'hud.mobile.details': 'Schiffsstatus im Detail',
+};
+export default DE;

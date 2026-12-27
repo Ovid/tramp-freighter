@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+
+import { PASSENGER_CONFIG } from '@game/constants/missions.js';
+import { translatorFor } from '@i18n/index.js';
+import DE from '@i18n/locales/de/index.js';
+
+/**
+ * One game term, one German word, so the player recognises in dialogue what
+ * the panels name. Each row is a rejected translation and the one the game
+ * uses.
+ */
+const REJECTED = [
+  [/Kapitän/iu, 'Captain, which has no feminine'],
+  [/(?<!\p{L})(?:Schiffs)?rumpf/iu, 'Hülle (hull)'],
+  [/(?<!\p{L})(?:Motor|Maschinenraum)/iu, 'Triebwerk (engine)'],
+  [/Kraftstoff|Brennstoff/iu, 'Treibstoff (fuel)'],
+  [/Laderaum|Ladebucht/iu, 'Frachtraum (hold)'],
+  [/Ladeliste|Ladungsliste|manifest(?!\})/iu, 'Frachtliste (cargo manifest)'],
+  [/Darlehen/iu, 'Kredit (loan)'],
+  [/Zollinspektion|Zollprüfung|Durchsuchung/iu, 'Zollkontrolle (inspection)'],
+  [
+    /(?<!\p{L})(?:Zoll)?(?:Inspektor|Beamter|Beamte|Beamten)(?!\p{L})/iu,
+    'Inspektorin, Beamtin: the portrait is a woman',
+  ],
+  [/Hilferuf/iu, 'Notruf (distress call)'],
+  [/Lebenserhaltungssystem|Lebensunterstützung/iu, 'Lebenserhaltung'],
+  [/Sternkarte/iu, 'Sternenkarte (starmap)'],
+  [/(?<!\p{L})Jobs?(?!\p{L}|\}|, select)/iu, 'Auftrag (job)'],
+  [
+    /Liegegebühr|Hafengebühr|(?<!\p{L})Dockgebühr/iu,
+    'Andockgebühr (docking fee)',
+  ],
+  [/(?<!\p{L})NSCs?(?!\p{L})/u, 'NPC'],
+  [/beschränkt/iu, 'reguliert (restricted); beschränkt also means dim'],
+  [/Range Extender|Reichweitenverlänger/iu, 'Reichweitenverstärker'],
+  [/(?<!\p{L})Medizin(?!\p{L})/iu, 'Medikamente (medicine)'],
+  [/Informationshändler|Infohändler/iu, 'Infobroker'],
+  [/(?<!\p{L})Procyon/iu, 'Prokyon'],
+  [/(?<!\p{L})(?:LJ|LY)(?!\p{L})/u, 'Lj (light-years)'],
+  [/Außenregion|Äußere Weite/iu, 'Äußerer Rand (the Outer Reach)'],
+];
+
+const NAMES =
+  'npc|npcName|name|system|systemName|destination|giver|station|good';
+
+// "Barnards Sterns", "Dr. Sarah Kims", "Lisles": a genitive -s is wrong on
+// some name of every family, so "von {npc}" instead
+const GENITIVE_NAME = new RegExp(String.raw`\{(?:${NAMES})\}(?:s|’)`, 'u');
+
+// The article or adjective would need the gender of an unknown good
+const ARTICLE_GOOD =
+  /(?<!\p{L})(?:der|die|das|den|dem|des|diese[mnrs]?|k?eine?[mnrs]?|\p{L}+(?:er|es)) \{good\}/iu;
+
+const keysMatching = (pattern) =>
+  Object.keys(DE).filter((key) => pattern.test(DE[key]));
+
+describe('German wording', () => {
+  it.each(REJECTED)('never uses %s: the game says %s', (pattern) => {
+    expect(keysMatching(pattern)).toEqual([]);
+  });
+
+  it('puts no genitive ending on an inserted name', () => {
+    expect(GENITIVE_NAME.test('{npc}s Rabatt')).toBe(true);
+    expect(keysMatching(GENITIVE_NAME)).toEqual([]);
+  });
+
+  it('gives an inserted good no article or adjective', () => {
+    expect(ARTICLE_GOOD.test('Nicht genug vom {good}')).toBe(false);
+    expect(ARTICLE_GOOD.test('eine {good} abwerfen')).toBe(true);
+    expect(keysMatching(ARTICLE_GOOD)).toEqual([]);
+  });
+
+  it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
+    'calls a %s passenger the same on the job board and in the manifest',
+    (type) => {
+      const t = translatorFor('de');
+      expect(t('cargo.manifest.passengerType', { type })).toBe(
+        t('jobs.board.passengerType', { type })
+      );
+    }
+  );
+});

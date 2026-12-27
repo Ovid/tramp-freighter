@@ -32,6 +32,7 @@ describe('RegionLegend', () => {
   // Reach would place Proxima Centauri there
   const LAST_ENTRY = {
     en: 'Outer Reach (or no region)',
+    de: 'Äußerer Rand (oder keine Region)',
     es: 'Confín Exterior (o sin región)',
     fr: 'Confins (ou sans région)',
     'pt-BR': 'Confins Exteriores (ou sem região)',

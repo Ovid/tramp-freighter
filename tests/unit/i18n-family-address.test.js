@@ -17,6 +17,14 @@ import { TRANSLATIONS } from '../translations.js';
  * speaker says. A language that doesn't use register has no entry.
  */
 const ADDRESS = {
+  de: {
+    quotes: ['„', '“'],
+    // At the start of a sentence Sie and Ihr can also mean she, they, or her,
+    // so they count only after another word. Ihnen counts anywhere
+    formal:
+      /(?<=[\p{L}\d,;–] )(?:Sie|Ihnen|Ihr(?:e[mnrs]?)?)(?!\p{L})|(?<!\p{L})Ihnen(?!\p{L})/u,
+    familiar: /(?<!\p{L})(?:du|dich|dir|dein(?:e[mnrs]?)?|euch)(?!\p{L})/iu,
+  },
   fr: {
     quotes: ['«', '»'],
     // A bare imperative ("Laissez-moi") is vous without saying the word, so
