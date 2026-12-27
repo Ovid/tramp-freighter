@@ -15,7 +15,7 @@ export default {
   'cargo.stack.qtyAndPrice': 'Qty: {qty} | Bought at: {price}/unit',
   'cargo.manifest.close': 'Close cargo manifest',
   'cargo.manifest.title': 'CARGO MANIFEST — {ship}',
-  'cargo.manifest.capacitySplit': '({cargo} cargo + {passengers} passengers)',
+  'cargo.manifest.capacitySplit': '(cargo: {cargo} + passengers: {passengers})',
   'cargo.manifest.passengers': 'Passengers',
   'cargo.manifest.type': 'Type:',
   'cargo.manifest.passengerType':

@@ -13,7 +13,8 @@ const DE = {
   'cargo.stack.qtyAndPrice': 'Menge: {qty} | Kaufpreis: {price}/Einheit',
   'cargo.manifest.close': 'Frachtliste schließen',
   'cargo.manifest.title': 'FRACHTLISTE – {ship}',
-  'cargo.manifest.capacitySplit': '({cargo} Fracht + {passengers} Passagiere)',
+  'cargo.manifest.capacitySplit':
+    '(Fracht: {cargo} + Passagiere: {passengers})',
   'cargo.manifest.passengers': 'Passagiere',
   'cargo.manifest.type': 'Typ:',
   'cargo.manifest.passengerType':
