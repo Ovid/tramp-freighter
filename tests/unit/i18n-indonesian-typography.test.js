@@ -24,6 +24,11 @@ const RULES = [
   [(t) => /\s—|—\s/u.test(t), 'a space around an em dash'],
   [(t) => /\d\.\d(?!\d\d)/u.test(t), 'a decimal point (use a comma)'],
   [(t) => /\d ?₡/u.test(t), 'the ₡ after the amount'],
+  // A register choice in mid-sentence is easily copied to the start of one
+  [
+    (t) => /(?:^\s*|[.!?*]”? )“?kamu(?!\p{L})/u.test(t),
+    'a small letter at the start of a sentence',
+  ],
   // Buku-buku, never the shorthand buku2
   [(t) => /\p{L}2(?!\p{L}|\d)/u.test(t), 'a 2 for a doubled word'],
 ];
@@ -36,6 +41,9 @@ function typographyProblems(message) {
   );
 }
 
+// The game puts these clauses into a sentence and capitalizes the first
+const CLAUSE = /^hud\.activeMissions\.abandon\./;
+
 describe('Indonesian typography', () => {
   it.each([
     ['Dia bilang "tidak"', 'a straight quote (use “ ” or ’)'],
@@ -47,6 +55,10 @@ describe('Indonesian typography', () => {
     ['Tunggu — jangan', 'a space around an em dash'],
     ['2.3 jam', 'a decimal point (use a comma)'],
     ['100₡', 'the ₡ after the amount'],
+    [
+      'Siap? {register, select, tu {kamu} other {Anda}} yakin?',
+      'a small letter at the start of a sentence',
+    ],
     ['kapal2 lain', 'a 2 for a doubled word'],
     ['{a, select, x {“Ya} other {“Ya”}}', 'unpaired “ ”'],
   ])('catches %s', (message, problem) => {
@@ -62,9 +74,11 @@ describe('Indonesian typography', () => {
   });
 
   it('holds in every message', () => {
-    const problems = Object.entries(ID).flatMap(([key, message]) =>
-      typographyProblems(message).map((p) => `${key}: ${p}`)
-    );
+    const problems = Object.entries(ID)
+      .filter(([key]) => !CLAUSE.test(key))
+      .flatMap(([key, message]) =>
+        typographyProblems(message).map((p) => `${key}: ${p}`)
+      );
     expect(problems).toEqual([]);
   });
 });

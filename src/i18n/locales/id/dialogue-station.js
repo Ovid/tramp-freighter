@@ -20,7 +20,7 @@ const ID = {
   'dialogue.kim_tau_ceti.station_operations.understand':
     'Saya mengerti. Terima kasih.',
   'dialogue.kim_tau_ceti.procedures_important':
-    'Tepat sekali! {register, select, tu {kamu} other {Anda}} memahami pentingnya operasional yang sistematis. Peraturan 23-C menyatakan dengan jelas bahwa prosedur yang benar mencegah 94% insiden operasional. Pedagang profesional {register, select, tu {sepertimu} other {seperti Anda}} sangat memudahkan pekerjaan saya.',
+    'Tepat sekali! {register, select, tu {Kamu} other {Anda}} memahami pentingnya operasional yang sistematis. Peraturan 23-C menyatakan dengan jelas bahwa prosedur yang benar mencegah 94% insiden operasional. Pedagang profesional {register, select, tu {sepertimu} other {seperti Anda}} sangat memudahkan pekerjaan saya.',
   'dialogue.kim_tau_ceti.procedures_important.wellRun':
     'Saya suka stasiun yang dikelola dengan baik.',
   'dialogue.kim_tau_ceti.procedures_important.goodSystems':
@@ -130,7 +130,7 @@ const ID = {
   'dialogue.osman_luyten.repay_loan.later':
     'Aku butuh waktu lagi buat mengumpulkan kreditnya.',
   'dialogue.osman_luyten.greeting.family':
-    'Hei, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Rekan}}}}! Selalu senang ketemu keluarga sesama pedagang. Bisnisku lancar. Kamu gimana? Siap cari untung besar bareng?',
+    'Hei, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Rekan}}}}! Selalu senang ketemu sesama pedagang yang sudah kayak keluarga. Bisnisku lancar. Kamu gimana? Siap cari untung besar bareng?',
   'dialogue.osman_luyten.greeting.trusted':
     'Wah, wah! Lihat siapa yang balik. Kamu sudah benar-benar menguasai permainan dagang ini, ya? Apa rencananya hari ini, {captainForm, select, masculine {Pak Bos} feminine {Bu Bos} other {Jagoan}}?',
   'dialogue.osman_luyten.greeting.friendly':
@@ -197,7 +197,7 @@ const ID = {
   'dialogue.kowalski_alpha_centauri.bureaucracy_response':
     'Birokrasi? *menyipitkan mata* Begitulah amatiran menyebut prosedur yang benar. Kalau penunjang kehidupan kapal{register, select, tu {mu} other { Anda}} rusak dan {register, select, tu {kamu} other {Anda}} harus berlabuh darurat, {register, select, tu {kamu} other {Anda}} akan bersyukur ada “birokrasi” kami. Itulah yang membuat stasiun ini tetap jalan ketika yang lain kacau balau.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize':
-    '{captainRegister, select, tu {kamu} other {Anda}} benar. Maaf atas ucapan saya tadi.',
+    '{captainRegister, select, tu {Kamu} other {Anda}} benar. Maaf atas ucapan saya tadi.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive':
     'Saya tidak bermaksud meremehkan.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.redTape':
@@ -217,13 +217,13 @@ const ID = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Saya butuh waktu lagi untuk mengumpulkan seluruh jumlahnya.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Nah, lihat siapa yang kembali! {register, select, tu {kamu} other {Anda}} sudah terbukti sebagai profesional sejati, {captainName}. Stasiun ini berjalan lebih baik dengan pedagang {register, select, tu {sepertimu} other {seperti Anda}}. Perlu apa{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}?',
+    'Nah, lihat siapa yang kembali! {register, select, tu {Kamu} other {Anda}} sudah terbukti sebagai profesional sejati, {captainName}. Stasiun ini berjalan lebih baik dengan pedagang {register, select, tu {sepertimu} other {seperti Anda}}. Perlu apa{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Senang bertemu lagi, Kapten. Sikap profesional{register, select, tu {mu} other { Anda}} terhadap operasional stasiun sudah saya catat. Apa yang bisa saya bantu hari ini?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
-    '{register, select, tu {kamu} other {Anda}} mulai jadi langganan di sini. Saya menghargai pedagang yang mengikuti prosedur dan menghormati stasiun. Ada keperluan apa?',
+    '{register, select, tu {Kamu} other {Anda}} mulai jadi langganan di sini. Saya menghargai pedagang yang mengikuti prosedur dan menghormati stasiun. Ada keperluan apa?',
   'dialogue.kowalski_alpha_centauri.greeting.warm':
-    'Kembali lagi rupanya. {register, select, tu {kamu} other {Anda}} mulai paham cara kerja di sini. Bagus. Perlu apa?',
+    'Kembali lagi rupanya. {register, select, tu {Kamu} other {Anda}} mulai paham cara kerja di sini. Bagus. Perlu apa?',
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
     'Pedagang lagi. Biaya labuh sudah dibayar{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}? Bagus. Bersikaplah profesional dan kita tidak akan punya masalah. Apa urusannya?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':

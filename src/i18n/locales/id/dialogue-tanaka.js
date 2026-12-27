@@ -21,7 +21,7 @@ const ID = {
   'dialogue.tanaka_barnards.greeting.dataWorkedOut':
     '“Syukurlah datanya berguna. Kapalnya gesit di luar sana.”',
   'dialogue.tanaka_barnards.greeting.fieldTest':
-    '“{captainRegister, select, tu {kamu} other {Anda}} pernah bilang butuh uji lapangan?”',
+    '“{captainRegister, select, tu {Kamu} other {Anda}} pernah bilang butuh uji lapangan?”',
   'dialogue.tanaka_barnards.greeting.bringSupplies':
     '“Saya membawa bahan untuk penelitian{captainRegister, select, tu {mu} other { Anda}}.”',
   'dialogue.tanaka_barnards.greeting.askWork':
@@ -100,7 +100,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_2_accepted.findThem':
     '“Pasti saya temukan.”',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '“Kelima sampel lengkap. Ciri isotopnya…” Dia memeriksanya satu per satu dengan teliti. “Sempurna. Ini akan menjadi inti massa reaksi Penambah Jangkauan.” Dia memasang peningkatan sensornya. “{register, select, tu {kamu} other {Anda}} layak mendapatkannya{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}.”',
+    '“Kelima sampel lengkap. Ciri isotopnya…” Dia memeriksanya satu per satu dengan teliti. “Sempurna. Ini akan menjadi inti massa reaksi Penambah Jangkauan.” Dia memasang peningkatan sensornya. “{register, select, tu {Kamu} other {Anda}} layak mendapatkannya{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}.”',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '“Apa selanjutnya?”',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -137,7 +137,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_4_accepted.makeSure':
     '“Akan saya pastikan sampai.”',
   'dialogue.tanaka_barnards.mission_4_complete':
-    '“{register, select, tu {kamu} other {Anda}} sudah mengantarkannya.” Suaranya pelan. “Pesan itu… berarti segalanya.” Dia menenangkan diri. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
+    '“{register, select, tu {Kamu} other {Anda}} sudah mengantarkannya.” Suaranya pelan. “Pesan itu… berarti segalanya.” Dia menenangkan diri. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
   'dialogue.tanaka_barnards.mission_4_complete.wantToHear':
     '“Dia pasti ingin mendengar kabar {register, select, tu {darimu} other {dari Anda}}.”',
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
@@ -152,7 +152,7 @@ const ID = {
   'dialogue.tanaka_barnards.research_supply.gladToHelp':
     '“Senang bisa membantu.”',
   'dialogue.tanaka_barnards.pavonis_ready':
-    '“Koordinatnya sudah terkunci. Delta Pavonis. Sembilan belas koma delapan sembilan tahun cahaya.” Dia berdiri di pintu kedap. “Begitu Penambah Jangkauan diaktifkan, tidak ada jalan pulang. Lompatannya hanya satu arah.” Suaranya benar-benar tenang. “{register, select, tu {kamu} other {Anda}} yakin?”',
+    '“Koordinatnya sudah terkunci. Delta Pavonis. Sembilan belas koma delapan sembilan tahun cahaya.” Dia berdiri di pintu kedap. “Begitu Penambah Jangkauan diaktifkan, tidak ada jalan pulang. Lompatannya hanya satu arah.” Suaranya benar-benar tenang. “{register, select, tu {Kamu} other {Anda}} yakin?”',
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '“Ayo terbang.”',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '“Belum. Saya butuh waktu lagi.”',
@@ -162,7 +162,7 @@ const ID = {
   'dialogue.tanaka_barnards.greeting.line.stage4Claimed':
     '“Pesan saya sudah di tangan Vasquez. Itu cukup.” Dia beralih ke skema penggerak. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
-    '“{register, select, tu {kamu} other {Anda}} sudah mengantarkan pesannya. Terima kasih.” Suaranya tenang, tetapi matanya berkata lebih banyak. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
+    '“{register, select, tu {Kamu} other {Anda}} sudah mengantarkan pesannya. Terima kasih.” Suaranya tenang, tetapi matanya berkata lebih banyak. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '“Pesan saya untuk Kapten Vasquez, sudah {register, select, tu {kamu} other {Anda}} antarkan?” Dia menatap matamu sekilas. “Vasquez ada di Simpul Eridani. Epsilon Eridani.”',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
@@ -172,7 +172,7 @@ const ID = {
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
     '“Sampelnya tetap stabil. Massa reaksinya siap.” Dia melirik kapalmu. “Berikutnya prototipe.”',
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
-    '“{register, select, tu {kamu} other {Anda}} menemukan semua {needed, number} sampel. Kerja yang luar biasa.” Dia memeriksanya dengan teliti. “Rasio isotopnya sempurna. Kita bisa lanjut.”',
+    '“{register, select, tu {Kamu} other {Anda}} menemukan semua {needed, number} sampel. Kerja yang luar biasa.” Dia memeriksanya dengan teliti. “Rasio isotopnya sempurna. Kita bisa lanjut.”',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
     '“Pencarian materi eksotis masih berjalan. Sejauh ini ada {found, number} dari {needed, number} sampel.” Dia memeriksa instrumennya. “Teruslah mencari di stasiun yang lebih dari {distance, number} tahun cahaya dari Sol.”',
   'dialogue.tanaka_barnards.greeting.line.stage1Claimed':
@@ -186,9 +186,9 @@ const ID = {
   'dialogue.tanaka_barnards.greeting.line.warm':
     '“Kapal{register, select, tu {mu} other { Anda}} menarik bagi saya. Penggerak Tanaka Mark III termasuk rancangan saya yang lebih baik.” Dia mengamatimu. “Mungkin kita bisa saling membantu.”',
   'dialogue.tanaka_barnards.greeting.line.neutralHigh':
-    '“Kapten.” Dia mengangkat wajah dari pekerjaannya. “{register, select, tu {kamu} other {Anda}} terus membawakan bahan. {register, select, tu {kamu} other {Anda}} tidak meminta apa-apa sebagai balasan.” Jeda. “Orang yang bisa diandalkan seperti itu mungkin berguna bagi saya.”',
+    '“Kapten.” Dia mengangkat wajah dari pekerjaannya. “{register, select, tu {Kamu} other {Anda}} terus membawakan bahan. {register, select, tu {Kamu} other {Anda}} tidak meminta apa-apa sebagai balasan.” Jeda. “Orang yang bisa diandalkan seperti itu mungkin berguna bagi saya.”',
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
-    '“{register, select, tu {kamu} other {Anda}} lagi.” Dia tidak mengangkat wajah, tetapi juga tidak berpaling. “Kiriman{register, select, tu {mu} other { Anda}} selama ini… memadai.”',
+    '“{register, select, tu {Kamu} other {Anda}} lagi.” Dia tidak mengangkat wajah, tetapi juga tidak berpaling. “Kiriman{register, select, tu {mu} other { Anda}} selama ini… memadai.”',
   'dialogue.tanaka_barnards.greeting.line.stranger':
     '“Tanaka. Insinyur.” Dia mengulurkan tangan, lalu menariknya kembali. “Saya ada pekerjaan. Kecuali ada keperluan{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}?”',
   'dialogue.tanaka_barnards.hint.engine':
@@ -196,9 +196,9 @@ const ID = {
   'dialogue.tanaka_barnards.hint.hull':
     '“Lambung kapal{register, select, tu {mu} other { Anda}} babak belur. Tambal dulu sebelum kita membahas langkah berikutnya.” Dia menyusurkan tangan di penyok pada pelat kapalmu.',
   'dialogue.tanaka_barnards.hint.debt':
-    '“{register, select, tu {kamu} other {Anda}} masih dalam genggaman Cole. Bereskan itu dulu.” Dia bersedekap. “Saya tidak bekerja dengan orang yang lehernya masih terikat tali orang lain.”',
+    '“{register, select, tu {Kamu} other {Anda}} masih dalam genggaman Cole. Bereskan itu dulu.” Dia bersedekap. “Saya tidak bekerja dengan orang yang lehernya masih terikat tali orang lain.”',
   'dialogue.tanaka_barnards.hint.credits':
-    '“Rencana saya tidak murah. {register, select, tu {kamu} other {Anda}} perlu paling sedikit {credits, number} kredit sebelum kita lanjut.” Dia melirik kapalmu. “Teruslah berdagang.”',
+    '“Rencana saya tidak murah. {register, select, tu {Kamu} other {Anda}} perlu paling sedikit {credits, number} kredit sebelum kita lanjut.” Dia melirik kapalmu. “Teruslah berdagang.”',
   'dialogue.tanaka_barnards.hint.rep':
     '“Saya suka {register, select, tu {padamu} other {pada Anda}}, Kapten. Tapi saya belum cukup mengenal{register, select, tu {mu} other { Anda}} untuk langkah berikutnya.” Dia kembali ke pekerjaannya. “Teruslah berkunjung{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Nanti juga sampai ke sana.” Dia melirik rak yang mulai kosong. “Elektronik saya habis lebih cepat daripada yang bisa saya ajukan. Obat-obatan juga. {quantity, number} unit, yang mana saja, cukup untuk {days, number} hari.”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
@@ -206,7 +206,7 @@ const ID = {
   'dialogue.tanaka_barnards.research_supply.line.high2':
     '“Persis mutu yang saya butuhkan. Berguna untuk rumah penahannya. Terima kasih.”',
   'dialogue.tanaka_barnards.research_supply.line.mid1':
-    '“{register, select, tu {kamu} other {Anda}} tidak harus melakukan ini. Tapi saya tidak akan pura-pura bahwa ini tidak membantu.”',
+    '“{register, select, tu {Kamu} other {Anda}} tidak harus melakukan ini. Tapi saya tidak akan pura-pura bahwa ini tidak membantu.”',
   'dialogue.tanaka_barnards.research_supply.line.mid2':
     '“Ini menghemat berminggu-minggu urusan surat permintaan barang. Terima kasih.”',
   'dialogue.tanaka_barnards.research_supply.line.low1':
@@ -266,7 +266,7 @@ const ID = {
   'dialogue.faction.karma.veryGood.lawful':
     ' Kelihatannya {register, select, tu {kamu} other {Anda}} orang jujur.',
   'dialogue.faction.karma.veryGood.chaotic':
-    ' {register, select, tu {kamu} other {Anda}} kelihatan… terlalu bersih untuk daerah sini.',
+    ' {register, select, tu {Kamu} other {Anda}} kelihatan… terlalu bersih untuk daerah sini.',
   'dialogue.faction.karma.veryGood.neutral':
     ' Ada sesuatu pada diri{register, select, tu {mu} other { Anda}} yang bisa dipercaya.',
   'dialogue.faction.karma.good.lawful':
@@ -288,7 +288,7 @@ const ID = {
   'dialogue.faction.karma.bad.neutral':
     ' Kelihatannya {register, select, tu {kamu} other {Anda}} pernah melewati masa-masa berat.',
   'dialogue.faction.attitude.veryHigh':
-    ' {register, select, tu {kamu} other {Anda}} {captainForm, select, masculine {saudara seperjuangan} feminine {saudari seperjuangan} other {kawan seperjuangan}} kami yang sejati.',
+    ' {register, select, tu {Kamu} other {Anda}} {captainForm, select, masculine {saudara seperjuangan} feminine {saudari seperjuangan} other {kawan seperjuangan}} kami yang sejati.',
   'dialogue.faction.attitude.high':
     ' Kami menghargai dukungan{register, select, tu {mu} other { Anda}}.',
   'dialogue.faction.attitude.extremeLow':

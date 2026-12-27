@@ -53,7 +53,7 @@ const ID = {
   'title.shipNaming.title': 'Beri Nama Kapalmu',
   'title.shipNaming.story':
     'Sudah bertahun-tahun kamu mengangkut kargo, dan kamu lelah. Yang kamu inginkan hanyalah cukup kredit untuk pensiun di tempat yang tenang. Tapi kapalmu sudah tua, dan kamu berutang {debt} kepada Marcus Cole, dengan bunga yang terus berjalan.',
-  'title.shipNaming.description': 'Mau kamu beri nama apa?',
+  'title.shipNaming.description': 'Kapalnya mau kamu beri nama apa?',
   'title.shipNaming.placeholder': 'Nama kapal…',
   'title.shipNaming.inputLabel': 'Nama kapal',
   'title.shipNaming.blank':

@@ -5,13 +5,13 @@ const ID = {
   'dialogue.cole_sol.greeting.debtCleared':
     '{register, select, tu {Kamu mengejutkan} other {Anda mengejutkan}} saya{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Kebanyakan tidak sampai sejauh ini. Saldo utang{register, select, tu {mu} other { Anda}} nol. Saya sempat ragu {register, select, tu {kamu} other {Anda}} sanggup.',
   'dialogue.cole_sol.greeting.heatCritical':
-    '{register, select, tu {kamu} other {Anda}} tahu kenapa kita bicara{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Tidak ada main-main lagi. Tidak ada alasan lagi. {register, select, tu {Lakukan} other {Anda akan melakukan}} persis apa yang saya katakan, atau modal saya akan saya tarik kembali dengan cara lain. Duduk.',
+    '{register, select, tu {Kamu} other {Anda}} tahu kenapa kita bicara{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Tidak ada main-main lagi. Tidak ada alasan lagi. {register, select, tu {Lakukan} other {Anda akan melakukan}} persis apa yang saya katakan, atau modal saya akan saya tarik kembali dengan cara lain. Duduk.',
   'dialogue.cole_sol.greeting.heatHighNeutral':
     'Waktu{register, select, tu {mu} other { Anda}} hampir habis{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Saya sudah bersabar. Lebih dari bersabar. Tetapi kesabaran ada harganya, dan tagihannya segera jatuh tempo. Saya punya pekerjaan untuk{register, select, tu {mu} other { Anda}}.',
   'dialogue.cole_sol.greeting.heatHigh':
     'Saya sudah memperingatkan{register, select, tu {mu} other { Anda}}. Sudah saya peringatkan, dan {register, select, tu {kamu} other {Anda}} tidak mendengarkan{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Sekarang kita pakai cara saya. Saya punya pekerjaan untuk{register, select, tu {mu} other { Anda}}, dan {register, select, tu {kamu} other {Anda}} akan mengambilnya.',
   'dialogue.cole_sol.greeting.heatMediumWarm':
-    'Saya memperhatikan angka-angka{register, select, tu {mu} other { Anda}}{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. {register, select, tu {kamu} other {Anda}} punya potensi, tetapi arah utang{register, select, tu {mu} other { Anda}} membuat saya khawatir. Jangan paksa saya mengubah syaratnya.',
+    'Saya memperhatikan angka-angka{register, select, tu {mu} other { Anda}}{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. {register, select, tu {Kamu} other {Anda}} punya potensi, tetapi arah utang{register, select, tu {mu} other { Anda}} membuat saya khawatir. Jangan paksa saya mengubah syaratnya.',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
     'Saya melihat pola di rekening{register, select, tu {mu} other { Anda}}. Bukan pola yang saya sukai{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Kita perlu membahas jadwal pembayaran{register, select, tu {mu} other { Anda}}.',
   'dialogue.cole_sol.greeting.heatMedium':
@@ -25,7 +25,7 @@ const ID = {
   'dialogue.cole_sol.greeting.heatLow':
     'Berani juga {register, select, tu {kamu} other {Anda}} menampakkan muka di sini{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Sebaiknya ini soal pembayaran.',
   'dialogue.cole_sol.greeting.askOpportunity':
-    '{captainRegister, select, tu {kamu} other {Anda}} pernah menyebut ada sesuatu yang mungkin layak saya lirik?',
+    '{captainRegister, select, tu {Kamu} other {Anda}} pernah menyebut ada sesuatu yang mungkin layak saya lirik?',
   'dialogue.cole_sol.greeting.aboutDebt': 'Soal utang saya…',
   'dialogue.cole_sol.greeting.askTip': 'Ada kiat keuangan untuk saya?',
   'dialogue.cole_sol.greeting.discussBusiness':
@@ -57,13 +57,13 @@ const ID = {
   'dialogue.cole_sol.payment_plan.thanks': 'Terima kasih atas pengertiannya.',
   'dialogue.cole_sol.payment_plan.doBest': 'Akan saya usahakan sebaik mungkin.',
   'dialogue.cole_sol.defiant_response.heated':
-    'Membangkang. Menyegarkan sekali. Dan bodoh sekali. {register, select, tu {kamu} other {Anda}} rupanya lupa siapa yang memegang buku utang. Satu panggilan dari saya, dan setiap stasiun di sektor ini akan membekukan rekening{register, select, tu {mu} other { Anda}}. Pilih kata-kata{register, select, tu {mu} other { Anda}} berikutnya dengan sangat hati-hati.',
+    'Membangkang. Menyegarkan sekali. Dan bodoh sekali. {register, select, tu {Kamu} other {Anda}} rupanya lupa siapa yang memegang buku utang. Satu panggilan dari saya, dan setiap stasiun di sektor ini akan membekukan rekening{register, select, tu {mu} other { Anda}}. Pilih kata-kata{register, select, tu {mu} other { Anda}} berikutnya dengan sangat hati-hati.',
   'dialogue.cole_sol.defiant_response.neutral':
     'Ancaman? Saya bicara fakta. Fakta: {register, select, tu {kamu} other {Anda}} berutang kepada saya. Fakta: saya punya sumber daya yang tidak {register, select, tu {kamu} other {Anda}} miliki. Fakta: kerja sama lebih baik bagi kita berdua daripada perselisihan. Pertimbangkan posisi{register, select, tu {mu} other { Anda}} baik-baik.',
   'dialogue.cole_sol.defiant_response.cold':
     'Ancaman? Dari{register, select, tu {mu} other { Anda}}? Saya sudah menghancurkan orang-orang dengan kredit lebih banyak dan koneksi lebih luas daripada yang akan pernah {register, select, tu {kamu} other {Anda}} miliki. Kerja sama adalah satu-satunya pilihan{register, select, tu {mu} other { Anda}} yang masuk akal. Pertimbangkan baik-baik.',
   'dialogue.cole_sol.defiant_response.apologize':
-    '{captainRegister, select, tu {kamu} other {Anda}} benar. Saya minta maaf.',
+    '{captainRegister, select, tu {Kamu} other {Anda}} benar. Saya minta maaf.',
   'dialogue.cole_sol.defiant_response.remember': 'Akan saya ingat itu.',
   'dialogue.cole_sol.business':
     'Bisnis. Ya. Saya menghargai orang yang langsung ke pokoknya. Saya punya koneksi di seluruh sektor. Informasi. Peluang. Untuk klien yang tepat, saya bisa memberi… arahan.',
@@ -97,7 +97,7 @@ const ID = {
   'dialogue.cole_sol.refuse_job.willDo': 'Baiklah. Saya kerjakan.',
   'dialogue.cole_sol.refuse_job.saidNo': 'Saya bilang tidak.',
   'dialogue.cole_sol.cole_demand':
-    'Ini bukan permintaan. Ini bukan perundingan. Ada paket yang harus {register, select, tu {kamu} other {Anda}} antar. {register, select, tu {kamu} other {Anda}} akan mengantarnya. Tujuan dan tenggatnya tidak bisa ditawar. Kalau gagal, saya mulai menyita aset{register, select, tu {mu} other { Anda}}. Dimulai dari kapal{register, select, tu {mu} other { Anda}}.',
+    'Ini bukan permintaan. Ini bukan perundingan. Ada paket yang harus {register, select, tu {kamu} other {Anda}} antar. {register, select, tu {Kamu} other {Anda}} akan mengantarnya. Tujuan dan tenggatnya tidak bisa ditawar. Kalau gagal, saya mulai menyita aset{register, select, tu {mu} other { Anda}}. Dimulai dari kapal{register, select, tu {mu} other { Anda}}.',
   'dialogue.cole_sol.cole_demand.willHandle': 'Saya mengerti. Akan saya urus.',
   'dialogue.cole_sol.cole_demand.cannotTakeShip':
     'Kapal saya tidak boleh diambil.',
@@ -119,11 +119,11 @@ const ID = {
   'dialogue.cole_sol.tanaka_detail.why':
     'Kenapa {captainRegister, select, tu {kamu} other {Anda}} memberi tahu saya?',
   'dialogue.cole_sol.tanaka_motive':
-    'Sebut saja sopan santun antarprofesional. {register, select, tu {kamu} other {Anda}} membayar utang. Itu layak mendapat… pertimbangan. Lagi pula, kalau proyeknya berhasil, ada uang di situ. Saya selalu punya kepentingan.',
+    'Sebut saja sopan santun antarprofesional. {register, select, tu {Kamu} other {Anda}} membayar utang. Itu layak mendapat… pertimbangan. Lagi pula, kalau proyeknya berhasil, ada uang di situ. Saya selalu punya kepentingan.',
   'dialogue.cole_sol.tanaka_motive.ofCourse':
     'Tentu saja. Terima kasih infonya.',
   'dialogue.cole_sol.future_business':
-    'Mungkin. {register, select, tu {kamu} other {Anda}} sudah terbukti bisa diandalkan. Itu bernilai dalam bidang saya. Kalau ada peluang, saya tahu harus mencari{register, select, tu {mu} other { Anda}} di mana.',
+    'Mungkin. {register, select, tu {Kamu} other {Anda}} sudah terbukti bisa diandalkan. Itu bernilai dalam bidang saya. Kalau ada peluang, saya tahu harus mencari{register, select, tu {mu} other { Anda}} di mana.',
   'dialogue.cole_sol.future_business.keepInMind': 'Akan saya ingat.',
   'dialogue.cole_sol.future_business.ratherNot': 'Lebih baik tidak.',
   'dialogue.cole_sol.region_talk':
@@ -133,7 +133,7 @@ const ID = {
   'dialogue.okonkwo_ross154.greeting.warm':
     'Selamat datang kembali, {captainForm, select, masculine {putraku} feminine {putriku} other {anakku}}. Hati saya senang melihat{register, select, tu {mu} other { Anda}} selamat. Kehampaan di antara bintang bisa terasa sepi. Pintu ini selalu terbuka untuk{register, select, tu {mu} other { Anda}}.',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    'Damai beserta{register, select, tu {mu} other { Anda}}, {captainForm, select, masculine {putraku} feminine {putriku} other {musafir}}. {register, select, tu {kamu} other {Anda}} tampak lelah sesudah perjalanan. Mari, beristirahatlah sejenak. Apa yang bisa saya bantu?',
+    'Damai beserta{register, select, tu {mu} other { Anda}}, {captainForm, select, masculine {putraku} feminine {putriku} other {musafir}}. {register, select, tu {Kamu} other {Anda}} tampak lelah sesudah perjalanan. Mari, beristirahatlah sejenak. Apa yang bisa saya bantu?',
   'dialogue.okonkwo_ross154.greeting.cold':
     'Yang tersesat pun diterima di tempat ini. Beban apa pun yang {register, select, tu {kamu} other {Anda}} pikul, selalu ada harapan akan penebusan.',
   'dialogue.okonkwo_ross154.greeting.hostile':
@@ -235,7 +235,7 @@ const ID = {
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     'Saya kosongkan tempat dulu.',
   'dialogue.vasquez_epsilon.trading_talk':
-    'Ah, dagang! Tiga puluh tahun kujalani sebelum pensiun. Sektor ini pondasinya bagus: rutenya bisa diandalkan, permintaannya stabil. Kuncinya, pahami kebutuhan tiap sistem. Stasiun tambang selalu mau barang jadi, dan sistem pusat yang padat berani bayar mahal buat gandum.',
+    'Ah, dagang! Tiga puluh tahun kujalani sebelum pensiun. Sektor ini fondasinya bagus: rutenya bisa diandalkan, permintaannya stabil. Kuncinya, pahami kebutuhan tiap sistem. Stasiun tambang selalu mau barang jadi, dan sistem pusat yang padat berani bayar mahal buat gandum.',
   'dialogue.vasquez_epsilon.trading_talk.routes':
     'Rute mana yang {captainRegister, select, tu {kamu} other {Anda}} sarankan?',
   'dialogue.vasquez_epsilon.trading_talk.fuel':
@@ -282,7 +282,7 @@ const ID = {
   'dialogue.vasquez_epsilon.retirement_story.mistakes':
     'Kesalahan apa yang harus saya hindari?',
   'dialogue.vasquez_epsilon.retirement_story.generous':
-    '{captainRegister, select, tu {kamu} other {Anda}} murah hati sekali.',
+    '{captainRegister, select, tu {Kamu} other {Anda}} murah hati sekali.',
   'dialogue.vasquez_epsilon.routes_to_avoid':
     'Dihindari? Tergantung seberapa besar nyalimu! {safeSystems} itu yang paling aman, perompak jarang mengusiknya. Tempat lain dalam radius {distance, number} tahun cahaya dari Sol masih diperebutkan, dan perompaknya cukup banyak, jadi perhitungkan itu. Lewat dari {distance, number} tahun cahaya, itu wilayah perompak. Uangnya bagus di sana, tapi berangkatlah dengan tangki penuh dan kargo yang kamu rela kehilangan.',
   'dialogue.vasquez_epsilon.routes_to_avoid.closeToHome':
