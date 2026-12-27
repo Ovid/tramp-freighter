@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { ConfirmModal } from '../../src/components/Modal.jsx';
 import { CargoManifestPanel } from '../../src/features/cargo/CargoManifestPanel.jsx';
@@ -120,6 +120,8 @@ it.each([
 ])('%s takes no second tap', (_name, label, dialog) => {
   const onConfirm = vi.fn();
   show(dialog(onConfirm));
+  const shipName = screen.queryByRole('textbox', { name: 'Ship name' });
+  if (shipName) fireEvent.change(shipName, { target: { value: 'Rocinante' } });
   const confirm = screen.getByRole('button', { name: label });
 
   tapBesideOpener(confirm);

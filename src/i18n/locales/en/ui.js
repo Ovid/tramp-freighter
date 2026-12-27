@@ -56,6 +56,8 @@ export default {
   'title.shipNaming.description': 'What will you call her?',
   'title.shipNaming.placeholder': 'Enter ship name...',
   'title.shipNaming.inputLabel': 'Ship name',
+  'title.shipNaming.blank':
+    'Your ship needs a name. Type one, or pick a suggestion.',
   'title.shipNaming.suggestions': 'Suggestions:',
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',

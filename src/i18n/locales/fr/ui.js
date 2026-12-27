@@ -58,6 +58,8 @@ const FR = {
     'Quel nom allez-vous donner à votre vaisseau ?',
   'title.shipNaming.placeholder': 'Nom du vaisseau…',
   'title.shipNaming.inputLabel': 'Nom du vaisseau',
+  'title.shipNaming.blank':
+    'Votre vaisseau a besoin d’un nom. Saisissez-en un ou choisissez une suggestion.',
   'title.shipNaming.suggestions': 'Suggestions :',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',

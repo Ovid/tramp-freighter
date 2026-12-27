@@ -46,6 +46,7 @@ const ZH_HANS = {
   'title.shipNaming.description': '你要给它起什么名字？',
   'title.shipNaming.placeholder': '输入船名……',
   'title.shipNaming.inputLabel': '船名',
+  'title.shipNaming.blank': '飞船还没有名字。请输入一个，或选用推荐船名。',
   'title.shipNaming.suggestions': '推荐船名：',
   'title.shipNaming.confirm': '确认',
   'common.ok': '确定',

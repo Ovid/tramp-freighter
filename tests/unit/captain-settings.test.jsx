@@ -29,6 +29,9 @@ describe('naming the captain with the ship', () => {
   const open = () => {
     const onSubmit = vi.fn();
     render(<ShipNamingDialog onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Ship name' }), {
+      target: { value: 'Rocinante' },
+    });
     return onSubmit;
   };
   const confirm = () =>
@@ -58,7 +61,7 @@ describe('naming the captain with the ship', () => {
     const onSubmit = open();
     const field = screen.getByRole('textbox', FIELD);
     fireEvent.change(field, { target: { value: 'Bartholomew-Jo' } });
-    confirm();
+    fireEvent.keyDown(field, { key: 'Enter' });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'That name is 14 characters long. Use 12 or fewer.'
@@ -70,17 +73,16 @@ describe('naming the captain with the ship', () => {
 
     fireEvent.change(field, { target: { value: 'Bart' } });
     expect(screen.queryByRole('alert')).toBeNull();
-    fireEvent.keyDown(field, { key: 'Enter' });
-    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), 'Bart');
+    confirm();
+    expect(onSubmit).toHaveBeenCalledWith('Rocinante', 'Bart');
   });
 
   it('leaves Enter to the input method while it is composing', () => {
-    const onSubmit = open();
-    fireEvent.keyDown(screen.getByRole('textbox', FIELD), {
-      key: 'Enter',
-      isComposing: true,
-    });
-    expect(onSubmit).not.toHaveBeenCalled();
+    open();
+    const field = screen.getByRole('textbox', FIELD);
+    field.focus();
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    expect(field).toHaveFocus();
   });
 });
 

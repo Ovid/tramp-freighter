@@ -56,6 +56,8 @@ const ES = {
   'title.shipNaming.description': '¿Cómo se llamará tu nave?',
   'title.shipNaming.placeholder': 'Escribe un nombre…',
   'title.shipNaming.inputLabel': 'Nombre de la nave',
+  'title.shipNaming.blank':
+    'Tu nave necesita un nombre. Escribe uno o elige una sugerencia.',
   'title.shipNaming.suggestions': 'Sugerencias:',
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'Aceptar',

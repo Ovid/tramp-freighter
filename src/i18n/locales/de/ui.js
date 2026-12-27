@@ -56,6 +56,8 @@ const DE = {
   'title.shipNaming.description': 'Wie soll es heißen?',
   'title.shipNaming.placeholder': 'Schiffsname\u00a0…',
   'title.shipNaming.inputLabel': 'Schiffsname',
+  'title.shipNaming.blank':
+    'Dein Schiff braucht einen Namen. Gib einen ein oder nimm einen Vorschlag.',
   'title.shipNaming.suggestions': 'Vorschläge:',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',

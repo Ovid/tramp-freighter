@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
-import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
+import { cleanShipName } from '../../src/game/utils/ship-name.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -21,7 +20,7 @@ afterEach(() => {
  * Validates: Requirements 48.4
  */
 describe('Property: Ship name sanitization', () => {
-  it('should sanitize ship names using sanitizeShipName function when submitted', () => {
+  it('should sanitize ship names using cleanShipName when submitted', () => {
     fc.assert(
       fc.property(
         fc.oneof(
@@ -66,23 +65,15 @@ describe('Property: Ship name sanitization', () => {
 
           fireEvent.click(confirmButton);
 
-          const expectedSanitized = sanitizeShipName(inputName);
-          expect(submittedName).toBe(expectedSanitized);
-
-          if (!inputName || inputName.trim().length === 0) {
-            expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
-          }
+          // A name with nothing left in it is refused
+          expect(submittedName).toBe(cleanShipName(inputName) || null);
+          if (submittedName === null) return;
 
           expect(/<[^>]*>/.test(submittedName)).toBe(false);
 
           expect(submittedName).toBe(submittedName.trim());
 
           expect(submittedName.length).toBeLessThanOrEqual(50);
-
-          const sanitizedWithoutTags = inputName.replace(/<[^>]*>/g, '').trim();
-          if (sanitizedWithoutTags.length === 0) {
-            expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
-          }
         }
       ),
       { numRuns: 100 }
@@ -123,8 +114,7 @@ describe('Property: Ship name sanitization', () => {
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          const expectedSanitized = sanitizeShipName(inputName);
-          expect(submittedName).toBe(expectedSanitized);
+          expect(submittedName).toBe(cleanShipName(inputName) || null);
         }
       ),
       { numRuns: 100 }
@@ -133,10 +123,10 @@ describe('Property: Ship name sanitization', () => {
 
   it('should handle specific edge cases correctly', () => {
     const testCases = [
-      { input: '', expected: SHIP_CONFIG.DEFAULT_NAME },
-      { input: '   ', expected: SHIP_CONFIG.DEFAULT_NAME },
-      { input: '\t\n', expected: SHIP_CONFIG.DEFAULT_NAME },
-      { input: '<div></div>', expected: SHIP_CONFIG.DEFAULT_NAME },
+      { input: '', expected: null },
+      { input: '   ', expected: null },
+      { input: '\t\n', expected: null },
+      { input: '<div></div>', expected: null },
       { input: '<script>alert("xss")</script>', expected: 'alert("xss")' },
       { input: 'Millennium Falcon', expected: 'Millennium Falcon' },
       { input: '<b>Serenity</b>', expected: 'Serenity' },

@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import {
+  cleanShipName,
+  sanitizeShipName,
+} from '../../src/game/utils/ship-name.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -25,7 +28,7 @@ describe('Property: Enter key submits ship name', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
 
@@ -65,7 +68,7 @@ describe('Property: Enter key submits ship name', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         fc.constantFrom(
           { key: 'Enter', code: 'Enter' },
           { key: 'Enter', code: 'Enter', keyCode: 13 },
@@ -111,7 +114,7 @@ describe('Property: Enter key submits ship name', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         fc.constantFrom(
           { key: 'Escape', code: 'Escape' },
           { key: 'Tab', code: 'Tab' },
@@ -158,7 +161,7 @@ describe('Property: Enter key submits ship name', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
 

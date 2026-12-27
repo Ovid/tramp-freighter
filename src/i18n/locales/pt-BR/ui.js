@@ -56,6 +56,8 @@ const PT_BR = {
   'title.shipNaming.description': 'Como ela vai se chamar?',
   'title.shipNaming.placeholder': 'Nome da nave…',
   'title.shipNaming.inputLabel': 'Nome da nave',
+  'title.shipNaming.blank':
+    'Sua nave precisa de um nome. Digite um ou escolha uma sugestão.',
   'title.shipNaming.suggestions': 'Sugestões:',
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'OK',

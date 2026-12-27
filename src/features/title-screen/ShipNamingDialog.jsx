@@ -1,15 +1,15 @@
 /**
  * @fileoverview The dialog where a new game's ship gets its name, and its
- * captain may get one. It suggests ship names, and sanitizes the one the player
- * types.
+ * captain may get one. It suggests ship names, cleans the one the player types,
+ * and refuses a blank one.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { readCaptainName } from '@game/utils/captain-name.js';
-import { sanitizeShipName } from '@game/utils/ship-name.js';
+import { cleanShipName } from '@game/utils/ship-name.js';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 import { keyOf } from '@i18n/index.js';
@@ -18,14 +18,14 @@ import { CaptainNameField } from '@components/CaptainNameField.jsx';
 import { firstClickOnly } from '@components/first-click.js';
 import { isComposing } from '@components/ime.js';
 import modalStyles from '@components/styles/modal.module.css';
+import validationStyles from '@components/styles/validation.module.css';
 
 import styles from './ShipNamingDialog.module.css';
 
 /**
  * @param {Object} props
  * @param {(shipName: string, captainName: string) => void} props.onSubmit -
- *   Given SHIP_CONFIG.DEFAULT_NAME when the player names no ship, and '' when
- *   they name no captain
+ *   The ship's name is never blank; the captain's is '' when they name none
  * @returns {JSX.Element}
  */
 export function ShipNamingDialog({ onSubmit }) {
@@ -35,6 +35,9 @@ export function ShipNamingDialog({ onSubmit }) {
   const [captainProblem, setCaptainProblem] = useState(
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
+  const [shipUnnamed, setShipUnnamed] = useState(false);
+  const shipProblemId = useId();
+  const shipInputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const dialogRef = useRef(null);
   const contentRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(dialogRef);
@@ -44,13 +47,29 @@ export function ShipNamingDialog({ onSubmit }) {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, []);
 
-  const handleSubmit = () => {
+  /** Returns the captain's name, or null after saying why it can't be used */
+  const checkCaptain = () => {
     const captain = readCaptainName(captainName);
-    if (!captain.success) {
-      setCaptainProblem(captain);
+    if (captain.success) return captain.name;
+    setCaptainProblem(captain);
+    return null;
+  };
+
+  // The ship can't be renamed later, so Enter here must not start the game
+  const handleCaptainEnter = () => {
+    if (checkCaptain() !== null) shipInputRef.current?.focus();
+  };
+
+  const handleSubmit = () => {
+    const captain = checkCaptain();
+    if (captain === null) return;
+    const ship = cleanShipName(shipName);
+    if (!ship) {
+      setShipUnnamed(true);
+      shipInputRef.current?.focus();
       return;
     }
-    onSubmit(sanitizeShipName(shipName), captain.name);
+    onSubmit(ship, captain);
   };
 
   /** @param {import('react').KeyboardEvent} e */
@@ -59,8 +78,9 @@ export function ShipNamingDialog({ onSubmit }) {
   };
 
   /** @param {string} name */
-  const handleSuggestionClick = (name) => {
+  const handleShipNameChange = (name) => {
     setShipName(name);
+    setShipUnnamed(false);
   };
 
   return (
@@ -93,7 +113,7 @@ export function ShipNamingDialog({ onSubmit }) {
               setCaptainName(typed);
               setCaptainProblem(null);
             }}
-            onEnter={handleSubmit}
+            onEnter={handleCaptainEnter}
             problem={captainProblem}
           />
 
@@ -103,15 +123,27 @@ export function ShipNamingDialog({ onSubmit }) {
 
           <div className={styles.shipNamingInputGroup}>
             <input
+              ref={shipInputRef}
               type="text"
               className={styles.shipNameInput}
               value={shipName}
-              onChange={(e) => setShipName(e.target.value)}
+              onChange={(e) => handleShipNameChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('title.shipNaming.placeholder')}
               maxLength={SHIP_CONFIG.MAX_NAME_LENGTH}
               aria-label={t('title.shipNaming.inputLabel')}
+              aria-invalid={shipUnnamed}
+              aria-describedby={shipUnnamed ? shipProblemId : undefined}
             />
+            {shipUnnamed && (
+              <div
+                id={shipProblemId}
+                role="alert"
+                className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+              >
+                {t('title.shipNaming.blank')}
+              </div>
+            )}
           </div>
 
           <div className={styles.shipNameSuggestions}>
@@ -125,7 +157,7 @@ export function ShipNamingDialog({ onSubmit }) {
                   <button
                     key={id}
                     className={styles.suggestionBtn}
-                    onClick={() => handleSuggestionClick(name)}
+                    onClick={() => handleShipNameChange(name)}
                   >
                     {name}
                   </button>
