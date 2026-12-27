@@ -14,6 +14,14 @@ import { shownTexts } from '../message-texts.js';
 
 const count = (text, char) => text.split(char).length - 1;
 
+// "Dir zu helfen ist gut" at the start of a sentence. After "wo", "was", or
+// "wenn" the same words mean "is to be ...ed" ("Wo Erz zu holen ist"), and that
+// takes no comma. A rule of thumb: it wrongly flags "Schwer zu finden ist sie
+// nicht", and misses verbs other than "sein". Case counts, so that a noun such
+// as "Das Hinzufügen" is not taken for a verb.
+const BARE_INFINITIVE_CLAUSE =
+  /(?:^|[.!?:„“])(?!\s*(?:(?:Und|Aber|Doch|Denn) )?(?:[Aa]ls|[Dd]a(?:ss)?|[Ff]alls|[Oo]b|[Ss]o(?:bald|lange)?|[Ww](?:as|eil|enn|er|ie|o)|[Zz]u) )[^.!?:,;…„“]*(?<!\p{L})(?:zu \p{Ll}+|\p{Ll}+zu\p{Ll}+)n (?:ist|war|wäre)\s/u;
+
 /** Each rule: whether a text breaks it, and what it means */
 const RULES = [
   [(t) => /['"]/u.test(t), 'a straight quote (use „ “ or ’)'],
@@ -35,7 +43,7 @@ const RULES = [
   [(t) => /[^\u00a0(]Lj(?!\p{L})/u.test(t), 'no no-break space before Lj'],
   [(t) => /\d\.\d(?!\d\d)/u.test(t), 'a decimal point (use a comma)'],
   [
-    (t) => /(?<!\p{L})zu \p{Ll}+n (?:ist|war|wäre)\s/u.test(t),
+    (t) => BARE_INFINITIVE_CLAUSE.test(t),
     'no comma after an infinitive clause',
   ],
 ];
@@ -71,6 +79,7 @@ describe('German typography', () => {
       '{n, number} Lj',
       '2.3 Stunden',
       'Dir zu helfen ist gut',
+      'Schön. Dich wiederzusehen ist gut',
       // Each option of a choice counts, not only its first
       '{a, select, x {Ja} other {Ja...}}',
     ]) {
@@ -82,6 +91,16 @@ describe('German typography', () => {
       )
     ).toEqual([]);
     expect(typographyProblems('1.500–2.500\u00a0₡')).toEqual([]);
+    for (const right of [
+      'Dir zu helfen, ist gut',
+      'Wo Erz zu holen ist und wo nicht, weiß Zara.',
+      'Frag Zara. Wo Erz zu holen ist und wo nicht, weiß sie.',
+      'Und wenn nichts mehr zu retten ist\u00a0…',
+      'So leicht zu finden ist sie nicht.',
+      'Das Hinzufügen ist teuer.',
+    ]) {
+      expect(typographyProblems(right), right).toEqual([]);
+    }
   });
 
   it('holds in every German message', () => {
