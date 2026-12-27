@@ -22,11 +22,11 @@ const DE = {
   'game.mission.notFound': 'Dieser Auftrag ist nicht aktiv.',
   'game.mission.notAbandonable': 'Dieser Auftrag lässt sich nicht abbrechen.',
   'game.mission.cole.cole_courier.offer':
-    '„Ein kleines Paket. Es geht, wohin ich sage, es kommt versiegelt an, und {register, select, tu {du fragst dich} other {Sie fragen sich}} nie, was darin ist.“',
+    '„Ein kleines Paket{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Es geht, wohin ich sage, es kommt versiegelt an, und {register, select, tu {du fragst dich} other {Sie fragen sich}} nie, was darin ist.“',
   'game.mission.cole.cole_passenger.offer':
-    '„Ein Freund von mir braucht eine Mitfluggelegenheit. Er mag es ruhig. Ich auch.“',
+    '„Ein Freund von mir braucht eine Mitfluggelegenheit{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. Er mag es ruhig. Ich auch.“',
   'game.mission.cole.cole_intimidation.offer':
-    '„Nichts zu transportieren. {register, select, tu {Dock} other {Docken Sie}} einfach dort an, wo ich es {register, select, tu {dir} other {Ihnen}} sage. Man wird wissen, wer {register, select, tu {dich} other {Sie}} geschickt hat.“',
+    '„Nichts zu transportieren{register, select, tu {} other {{captainForm, select, masculine {, mein Herr} feminine {, meine Dame} other {}}}}. {register, select, tu {Dock} other {Docken Sie}} einfach dort an, wo ich es {register, select, tu {dir} other {Ihnen}} sage. Man wird wissen, wer {register, select, tu {dich} other {Sie}} geschickt hat.“',
   'game.mission.cole.accept': 'Den Auftrag annehmen.',
   'game.mission.cole.decline': 'Diesmal nicht.',
   'game.mission.cole.declineCost':

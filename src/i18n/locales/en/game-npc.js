@@ -23,11 +23,11 @@ export default {
   'game.mission.notFound': 'Job not found in active jobs.',
   'game.mission.notAbandonable': 'This job cannot be abandoned.',
   'game.mission.cole.cole_courier.offer':
-    '"A small package. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
+    '"A small package{captainForm, select, masculine {, sir} feminine {, madam} other {}}. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
   'game.mission.cole.cole_passenger.offer':
-    '"A friend of mine needs a ride. He likes quiet, and so do I."',
+    '"A friend of mine needs a ride{captainForm, select, masculine {, sir} feminine {, madam} other {}}. He likes quiet, and so do I."',
   'game.mission.cole.cole_intimidation.offer':
-    '"Nothing to carry. Just dock where I tell you. They\'ll know who sent you."',
+    '"Nothing to carry{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Just dock where I tell you. They\'ll know who sent you."',
   'game.mission.cole.accept': 'Take the job.',
   'game.mission.cole.decline': 'Not this time.',
   'game.mission.cole.declineCost': '+{heat} heat · Cole rep −{rep}',

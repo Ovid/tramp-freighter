@@ -24,9 +24,9 @@ const ES = {
   'game.mission.notFound': 'Ese trabajo no está entre los activos.',
   'game.mission.notAbandonable': 'Este trabajo no se puede abandonar.',
   'game.mission.cole.cole_courier.offer':
-    '{register, select, tu {“Un paquete pequeño. Va adonde yo diga, llega sellado y tú nunca te preguntas qué hay dentro”.} other {“Un paquete pequeño. Va adonde yo diga, llega sellado y usted nunca se pregunta qué hay dentro”.}}',
+    '{register, select, tu {“Un paquete pequeño. Va adonde yo diga, llega sellado y tú nunca te preguntas qué hay dentro”.} other {“Un paquete pequeño{captainForm, select, masculine {, señor} feminine {, señora} other {}}. Va adonde yo diga, llega sellado y usted nunca se pregunta qué hay dentro”.}}',
   'game.mission.cole.cole_passenger.offer':
-    '“Un amigo mío necesita un viaje. Le gusta el silencio, y a mí también”.',
+    '“Un amigo mío necesita un viaje{register, select, tu {} other {{captainForm, select, masculine {, señor} feminine {, señora} other {}}}}. Le gusta el silencio, y a mí también”.',
   'game.mission.cole.cole_intimidation.offer':
     '{register, select, tu {“Nada que transportar. Solo atraca donde yo te diga. Sabrán quién te envía”.} other {“Nada que transportar. Solo atraque donde yo le diga. Sabrán quién {captainForm, select, masculine {lo} feminine {la} other {le}} envía”.}}',
   'game.mission.cole.accept': 'Aceptar el trabajo.',
