@@ -30,6 +30,7 @@ import { failedJobsPreview } from './dangerDisplayUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './MechanicalFailurePanel.module.css';
+import cardStyles from './OptionCard.module.css';
 
 /**
  * @param {Object} props
@@ -183,7 +184,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
         {!failure.luckyNegated && (
           <div className={`${styles.failureSection} ${styles.repairOptions}`}>
             <h3>{t('danger.failure.optionsHeading')}</h3>
-            <div className={styles.optionsList}>
+            <div className={cardStyles.optionsList}>
               {failure.type === 'engine_failure' && (
                 <>
                   <button
@@ -191,14 +192,13 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     onClick={() => onChoice('emergency_restart')}
                   >
                     <OptionHeader
-                      styles={styles}
                       name={t('danger.failure.restartName')}
                       type={t('danger.failure.restartType')}
                     />
-                    <div className={styles.optionDescription}>
+                    <div className={cardStyles.optionDescription}>
                       {t('danger.failure.restartDescription')}
                     </div>
-                    <div className={styles.optionAnalysis}>
+                    <div className={cardStyles.optionAnalysis}>
                       <ProbabilityRow
                         styles={styles}
                         label={t('danger.combat.successRateLabel')}
@@ -221,10 +221,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                       </div>
                     </div>
-                    <div className={styles.optionOutcomes}>
+                    <div className={cardStyles.optionOutcomes}>
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.success}
+                        kind={cardStyles.success}
                         label={t('danger.combat.successLabel')}
                       >
                         {t('danger.failure.restartSuccess', {
@@ -232,8 +231,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         })}
                       </OutcomeLine>
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.failure}
+                        kind={cardStyles.failure}
                         label={t('danger.combat.failureLabel')}
                       >
                         {t('danger.failure.restartFailure', {
@@ -254,20 +252,19 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     onClick={() => onChoice('call_for_help')}
                   >
                     <OptionHeader
-                      styles={styles}
                       name={t('danger.failure.helpName')}
                       type={t('danger.failure.helpType')}
                     />
-                    <div className={styles.optionDescription}>
+                    <div className={cardStyles.optionDescription}>
                       {t('danger.failure.helpDescription')}
                     </div>
-                    <div className={styles.optionAnalysis}>
+                    <div className={cardStyles.optionAnalysis}>
                       <div className={styles.guaranteedSuccess}>
-                        <span className={styles.probLabel}>
+                        <span className={cardStyles.probLabel}>
                           {t('danger.combat.successRateLabel')}
                         </span>
                         <span
-                          className={`${styles.probValue} ${styles.guaranteed}`}
+                          className={`${cardStyles.probValue} ${cardStyles.guaranteed}`}
                         >
                           {t('common.percent', { value: 100 })}
                         </span>
@@ -308,10 +305,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </div>
                       )}
                     </div>
-                    <div className={styles.optionOutcomes}>
+                    <div className={cardStyles.optionOutcomes}>
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.guaranteed}
+                        kind={cardStyles.guaranteed}
                         label={t('danger.combat.guaranteedLabel')}
                       >
                         {t('danger.failure.helpOutcome', {
@@ -327,14 +323,13 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     onClick={() => onChoice('jury_rig')}
                   >
                     <OptionHeader
-                      styles={styles}
                       name={t('danger.failure.juryRigName')}
                       type={t('danger.failure.juryRigType')}
                     />
-                    <div className={styles.optionDescription}>
+                    <div className={cardStyles.optionDescription}>
                       {t('danger.failure.juryRigDescription')}
                     </div>
-                    <div className={styles.optionAnalysis}>
+                    <div className={cardStyles.optionAnalysis}>
                       <ProbabilityRow
                         styles={styles}
                         label={t('danger.combat.successRateLabel')}
@@ -356,10 +351,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                       </div>
                     </div>
-                    <div className={styles.optionOutcomes}>
+                    <div className={cardStyles.optionOutcomes}>
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.success}
+                        kind={cardStyles.success}
                         label={t('danger.combat.successLabel')}
                       >
                         {t('danger.failure.juryRigSuccess', {
@@ -367,8 +361,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         })}
                       </OutcomeLine>
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.failure}
+                        kind={cardStyles.failure}
                         label={t('danger.combat.failureLabel')}
                       >
                         {t('danger.failure.juryRigFailure', {
@@ -385,17 +378,15 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   className={`${styles.repairOption} ${styles.hullBreachInfo}`}
                 >
                   <OptionHeader
-                    styles={styles}
                     name={t('danger.failure.breachName')}
                     type={t('danger.failure.breachType')}
                   />
-                  <div className={styles.optionDescription}>
+                  <div className={cardStyles.optionDescription}>
                     {t('danger.failure.breachDescription')}
                   </div>
-                  <div className={styles.optionOutcomes}>
+                  <div className={cardStyles.optionOutcomes}>
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.damage}
+                      kind={cardStyles.damage}
                       label={t('danger.failure.immediateEffectsLabel')}
                     >
                       {t('danger.failure.breachEffects', {
@@ -404,16 +395,14 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     </OutcomeLine>
                     {jobsLostToBreach.length > 0 && (
                       <OutcomeLine
-                        styles={styles}
-                        kind={styles.damage}
+                        kind={cardStyles.damage}
                         label={t('danger.combat.jobsFailedLabel')}
                       >
                         {list.format(jobsLostToBreach)}
                       </OutcomeLine>
                     )}
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.warning}
+                      kind={cardStyles.warning}
                       label={t('danger.failure.recommendationLabel')}
                     >
                       {t('danger.failure.breachRecommendation')}
@@ -427,24 +416,21 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   className={`${styles.repairOption} ${styles.lifeSupportInfo}`}
                 >
                   <OptionHeader
-                    styles={styles}
                     name={t('danger.failure.lifeSupportName')}
                     type={t('danger.failure.lifeSupportType')}
                   />
-                  <div className={styles.optionDescription}>
+                  <div className={cardStyles.optionDescription}>
                     {t('danger.failure.lifeSupportDescription')}
                   </div>
-                  <div className={styles.optionOutcomes}>
+                  <div className={cardStyles.optionOutcomes}>
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.critical}
+                      kind={cardStyles.critical}
                       label={t('danger.failure.actionRequiredLabel')}
                     >
                       {t('danger.failure.lifeSupportAction')}
                     </OutcomeLine>
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.warning}
+                      kind={cardStyles.warning}
                       label={t('danger.failure.riskLabel')}
                     >
                       {t('danger.failure.lifeSupportRisk')}

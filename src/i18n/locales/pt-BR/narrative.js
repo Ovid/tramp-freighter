@@ -9,7 +9,7 @@ const PT_BR = {
   'narrative.dock_sol_first.0': 'Estação Sol. O coração da civilização humana.',
   'narrative.dock_sol_first.1': 'Imensa. Reluzente. Cara.',
   'narrative.dock_sol_first.2':
-    'Você se sente insignificante, e sem um tostão no bolso.',
+    'Você se sente {captainForm, select, masculine {muito pequeno, e muito pobre} feminine {muito pequena, e muito pobre} other {insignificante, e sem um tostão no bolso}}.',
   'narrative.dock_sol_first.choice.work': 'Hora de trabalhar.',
   'narrative.dock_barnards_first.0':
     'As garras de atracação se fecham com um tranco.',
@@ -150,7 +150,7 @@ const PT_BR = {
     'O peso some. Pela primeira vez desde que comprou esta nave, você consegue respirar.',
   'narrative.cond_debt_free.3':
     'Talvez seja hora de ver que oportunidades as próximas estações têm a oferecer.',
-  'narrative.cond_debt_free.choice.free': 'Enfim, a liberdade.',
+  'narrative.cond_debt_free.choice.free': 'Estou livre.',
   'narrative.passenger_complaint_comfort.0':
     'Quem viaja com você reclama do aperto na cabine.',
   'narrative.passenger_complaint_comfort.1': 'O desconforto é evidente.',

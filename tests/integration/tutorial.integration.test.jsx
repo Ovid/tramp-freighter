@@ -76,6 +76,7 @@ describe('the tutorial box', () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(QUIET_JUMP_SEED);
     fireEvent.click(screen.getByText('New Game'));
     clock.mockRestore();
+    fireEvent.click(await screen.findByText('Serendipity'));
     fireEvent.click(await screen.findByText('Confirm'));
     // The map lets the player in once the naming dialog is gone
     await screen.findByLabelText('First run', BOX);
@@ -355,6 +356,7 @@ describe('the tutorial box', () => {
     expect(region).toBeEmptyDOMElement();
 
     fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Serendipity'));
     fireEvent.click(await screen.findByText('Confirm'));
     await screen.findByLabelText('First run', BOX);
     expect(region).toHaveTextContent('1 of 7');

@@ -132,7 +132,7 @@ const DE = {
   'dialogue.cole_sol.region_talk':
     'Die Sol-Sphäre. Überfüllt, reguliert und sehr gut finanziert. Die großen Labore hier stellen kistenweise Medikamente her, also sind sie billig. Getreide ist etwas anderes: Der Kern kann sich nicht selbst ernähren, und hungrige Märkte zahlen. Das sollte man sich merken. Ich habe es mir gemerkt.',
   'dialogue.okonkwo_ross154.greeting.friendly':
-    'Wie schön! Mit {register, select, tu {dir} other {Ihnen}} kommt Licht in diese Station. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun? Geht es {register, select, tu {dir} other {Ihnen}} gut, an Leib und Seele?',
+    '{captainNamed, select, yes {{captainName}, wie schön!} other {Wie schön!}} Mit {register, select, tu {dir} other {Ihnen}} kommt Licht in diese Station. Was kann ich heute für {register, select, tu {dich} other {Sie}} tun? Geht es {register, select, tu {dir} other {Ihnen}} gut, an Leib und Seele?',
   'dialogue.okonkwo_ross154.greeting.warm':
     'Willkommen zurück{register, select, tu {, mein Kind} other {}}. Es tut meinem Herzen gut, {register, select, tu {dich} other {Sie}} wohlauf zu sehen. Zwischen den Sternen kann es einsam sein. Hier {register, select, tu {bist du} other {sind Sie}} immer willkommen.',
   'dialogue.okonkwo_ross154.greeting.neutral':
@@ -179,17 +179,17 @@ const DE = {
   'dialogue.okonkwo_ross154.region_talk':
     'Der Centauri-Cluster ist Bauernland. Die Menschen säen und ernten unter geborgtem Licht, und die Ernte ist reich. Darum kostet Getreide hier etwas weniger. Doch auf Feldern wachsen keine Schaltkreise, darum kostet Elektronik etwas mehr. Jedem Ort wird ein Segen geschenkt, und auf einen anderen muss er verzichten.',
   'dialogue.vasquez_epsilon.greeting.family':
-    'Na so was, die Familie ist da! Komm, setz dich zu mir. Ich musste gerade an die alten Zeiten denken, als wir im Handel noch aufeinander aufgepasst haben. Wie läuft dein Schiff?',
+    'Na so was, die Familie ist da! Komm, setz dich zu mir{captainNamed, select, yes {, {captainName}} other {}}. Ich musste gerade an die alten Zeiten denken, als wir im Handel noch aufeinander aufgepasst haben. Wie läuft dein Schiff?',
   'dialogue.vasquez_epsilon.greeting.trusted':
-    'Wie schön, dich wiederzusehen! Weißt du, ich kenne diese Routen seit Jahrzehnten, und ich merke, dass du zu den Guten gehörst. Was führt dich her?',
+    'Wie schön, dich wiederzusehen{captainNamed, select, yes {, {captainName}} other {}}! Weißt du, ich kenne diese Routen seit Jahrzehnten, und ich merke, dass du zu den Guten gehörst. Was führt dich her?',
   'dialogue.vasquez_epsilon.greeting.friendly':
-    'Ah, da bist du ja! Leute vom Fach sehe ich immer gern. Du wirkst jedes Mal sicherer. Läuft dein Schiff gut?',
+    '{captainNamed, select, yes {Ah, {captainName}, da} other {Ah, da}} bist du ja! Leute vom Fach sehe ich immer gern. Du wirkst jedes Mal sicherer. Läuft dein Schiff gut?',
   'dialogue.vasquez_epsilon.greeting.warm':
     'Ach, du bist’s wieder! Schön, dass du noch da draußen unterwegs bist. Wie bekommt dir das Händlerleben?',
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
-    'Willkommen zurück, Captain. Yukis Brief ist bei mir in guten Händen. Was kann ich für dich tun?',
+    'Willkommen zurück, {captainName}. Yukis Brief ist bei mir in guten Händen. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Willkommen zurück, Captain. Was kann ich für dich tun?',
+    'Willkommen zurück, {captainNamed, select, yes {{captainName}} other {Captain}}. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     'Willkommen, Captain. Ich bin Vasquez. Bin früher selbst Fracht durch diese Systeme geflogen. Was kann ich für dich tun?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
@@ -321,7 +321,7 @@ const DE = {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     'Es fühlt sich einfach richtig an zu helfen.',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    'Ich sehe die Last in deinen Augen, Captain. Der Sektor kann grausam sein, und manchmal drängt er uns in Ecken, in die wir nie wollten. Ich habe gute Leute schlechte Entscheidungen treffen sehen, nur um zu überleben. Wichtig ist, dass du nicht vergisst, wer du sein willst.',
+    'Ich sehe die Last in deinen Augen, {captainName}. Der Sektor kann grausam sein, und manchmal drängt er uns in Ecken, in die wir nie wollten. Ich habe gute Leute schlechte Entscheidungen treffen sehen, nur um zu überleben. Wichtig ist, dass du nicht vergisst, wer du sein willst.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     'Ich tue, was ich tun muss, um zu überleben.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':

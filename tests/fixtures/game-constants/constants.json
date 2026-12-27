@@ -115,6 +115,10 @@
     "FENCE_MAX_MULTIPLIER": 2,
     "FENCE_UNITS_PER_AUTHORITY_POINT": 5
   },
+  "CAPTAIN_NAME": {
+    "MAX_CHARACTERS": 12,
+    "MAX_CODE_POINTS_PER_CHARACTER": 10
+  },
   "COLE_DEBT_CONFIG": {
     "INTEREST_RATE": 0.03,
     "INTEREST_RATE_LOW": 0.03,
@@ -386,6 +390,7 @@
     "INFO_BROKER_TANAKA_CHANCE": 0.3
   },
   "EVENT_NAMES": {
+    "CAPTAIN_NAME_CHANGED": "captainNameChanged",
     "CREDITS_CHANGED": "creditsChanged",
     "DEBT_CHANGED": "debtChanged",
     "DEBT_CLEARED": "debtCleared",

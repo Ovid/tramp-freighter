@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 
-import { setLocale } from '@i18n/index.js';
+import { setCaptainName, setLocale, t } from '@i18n/index.js';
 import { AchievementToast } from '@features/achievements/AchievementToast.jsx';
 import { AchievementsList } from '@features/achievements/AchievementsList.jsx';
 import { Epilogue } from '@features/endgame/Epilogue.jsx';
@@ -47,6 +47,19 @@ describe('Story content in French', () => {
     expect(
       screen.getByText(/^Delta du Paon emplit votre hublot/)
     ).toBeInTheDocument();
+  });
+
+  // The words after the dash describe the captain, and a person is not a crew
+  it.each(['', 'Reyes'])('the epilogue remembers one trader (%j)', (name) => {
+    setLocale('fr');
+    setCaptainName(name);
+    try {
+      expect(t('epilogue.reputation.remembered')).toContain(
+        '— quelqu’un du métier qui tenait parole'
+      );
+    } finally {
+      setCaptainName('');
+    }
   });
 
   it('quest stage names are in French', () => {

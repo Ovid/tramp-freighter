@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 /**
- * Feature: react-migration, Property 58: Default ship name on empty input
+ * Feature: react-migration, Property 58: A ship name with nothing in it is refused
  * Validates: Requirements 48.5
  */
-describe('Property: Default ship name on empty input', () => {
-  it('should use default ship name when submitting empty string', () => {
+describe('Property: A ship name with nothing in it is refused', () => {
+  it('should refuse an empty string', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -32,7 +32,11 @@ describe('Property: Default ship name on empty input', () => {
           '\r\n',
           '  \t  ',
           '\t\n\r',
-          '     \n     '
+          '     \n     ',
+          // Invisible, though trim() keeps them
+          '\u200B',
+          '\u2800',
+          '\u3164'
         ),
         (emptyInput) => {
           cleanup();
@@ -63,14 +67,15 @@ describe('Property: Default ship name on empty input', () => {
 
           fireEvent.click(confirmButton);
 
-          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
+          expect(submittedName).toBeNull();
+          expect(container.querySelector('[role="alert"]')).toBeTruthy();
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should use default ship name when submitting via Enter key with empty input', () => {
+  it('should refuse empty input via Enter key', () => {
     fc.assert(
       fc.property(
         fc.constantFrom('', '   ', '\t\n', '  \t  '),
@@ -100,14 +105,15 @@ describe('Property: Default ship name on empty input', () => {
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
+          expect(submittedName).toBeNull();
+          expect(container.querySelector('[role="alert"]')).toBeTruthy();
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should use default ship name when input contains only HTML tags', () => {
+  it('should refuse input that contains only HTML tags', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -149,14 +155,15 @@ describe('Property: Default ship name on empty input', () => {
 
           fireEvent.click(confirmButton);
 
-          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
+          expect(submittedName).toBeNull();
+          expect(container.querySelector('[role="alert"]')).toBeTruthy();
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should handle specific edge cases for default name', () => {
+  it('should refuse specific edge cases', () => {
     const testCases = [
       { input: '', description: 'empty string' },
       { input: '   ', description: 'spaces only' },
@@ -191,11 +198,12 @@ describe('Property: Default ship name on empty input', () => {
       const confirmButton = container.querySelector('.modal-confirm');
       fireEvent.click(confirmButton);
 
-      expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
+      expect(submittedName).toBeNull();
+      expect(container.querySelector('[role="alert"]')).toBeTruthy();
     });
   });
 
-  it('should not use default name when input has valid content', () => {
+  it('should submit input that has valid content', () => {
     fc.assert(
       fc.property(
         fc.string({ minLength: 1, maxLength: 50 }).filter((s) => {

@@ -22,7 +22,7 @@ const ES = {
   'dialogue.cole_sol.greeting.heatLowWarm':
     '{register, select, tu {Ah, mi cliente más fiable. Tu cuenta está en orden. ¿En qué puedo ayudarte hoy?} other {Ah, mi cliente más fiable. Su cuenta está en orden. ¿En qué puedo ayudarle hoy?}}',
   'dialogue.cole_sol.greeting.heatLowNeutral':
-    '{register, select, tu {Cumples con puntualidad. Lo aprecio en quien me debe dinero. ¿Qué te trae a mi oficina?} other {Cumple con puntualidad. Lo aprecio en quien me debe dinero. ¿Qué le trae a mi oficina?}}',
+    '{register, select, tu {Cumples con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué te trae a mi oficina?} other {Cumple con puntualidad. Lo aprecio {captainForm, select, masculine {en un deudor} feminine {en una deudora} other {en quien me debe dinero}}. ¿Qué {captainForm, select, masculine {lo} feminine {la} other {le}} trae a mi oficina?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
     '{register, select, tu {Tu deuda sigue pendiente. Confío en que me traigas buenas noticias.} other {Su deuda sigue pendiente. Confío en que me traiga buenas noticias.}}',
   'dialogue.cole_sol.greeting.heatLow':
@@ -38,7 +38,7 @@ const ES = {
     '{captainRegister, select, tu {Te escucho.} other {Le escucho.}}',
   'dialogue.cole_sol.greeting.leave': 'Solo pasaba a saludar. Ya me voy.',
   'dialogue.cole_sol.debt_talk.critical':
-    '{register, select, tu {Tu deuda ya no es un tema de negociación. Es un hecho. Y los hechos tienen consecuencias. La única pregunta es si esas consecuencias te favorecen o te perjudican.} other {Su deuda ya no es un tema de negociación. Es un hecho. Y los hechos tienen consecuencias. La única pregunta es si esas consecuencias le favorecen o le perjudican.}}',
+    '{register, select, tu {Tu deuda ya no es un tema de negociación. Es un hecho. Y los hechos tienen consecuencias. La única pregunta es si esas consecuencias te favorecen o te perjudican.} other {Su deuda ya no es un tema de negociación. Es un hecho. Y los hechos tienen consecuencias. La única pregunta es si esas consecuencias {captainForm, select, masculine {lo favorecen o lo perjudican} feminine {la favorecen o la perjudican} other {le favorecen o le perjudican}}.}}',
   'dialogue.cole_sol.debt_talk.highNeutral':
     '{register, select, tu {Tu saldo crece y tus pagos se estancan. He sido más que justo. No confundas mi compostura con debilidad.} other {Su saldo crece y sus pagos se estancan. He sido más que justo. No confunda mi compostura con debilidad.}}',
   'dialogue.cole_sol.debt_talk.high':
@@ -80,7 +80,7 @@ const ES = {
     '¿Cómo me gano esa confianza?',
   'dialogue.cole_sol.business_details.keepInMind': 'Lo tendré en cuenta.',
   'dialogue.cole_sol.earning_trust':
-    '{register, select, tu {Es simple. Cumple en cada control. Paga lo que debes: me fijo en cada crédito, y me fijo más cuando el saldo llega a cero. Falta a un control, o niégame un favor cuando te lo pida, y también me fijaré. La confianza es un libro de cuentas, comandante. Mantén el tuyo sin números rojos.} other {Es simple. Cumpla en cada control. Pague lo que debe: me fijo en cada crédito, y me fijo más cuando el saldo llega a cero. Falte a un control, o niégueme un favor cuando se lo pida, y también me fijaré. La confianza es un libro de cuentas, comandante. Mantenga el suyo sin números rojos.}}',
+    '{register, select, tu {Es simple. Cumple en cada control. Paga lo que debes: me fijo en cada crédito, y me fijo más cuando el saldo llega a cero. Falta a un control, o niégame un favor cuando te lo pida, y también me fijaré. La confianza es un libro de cuentas, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Mantén el tuyo sin números rojos.} other {Es simple. Cumpla en cada control. Pague lo que debe: me fijo en cada crédito, y me fijo más cuando el saldo llega a cero. Falte a un control, o niégueme un favor cuando se lo pida, y también me fijaré. La confianza es un libro de cuentas, {captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}. Mantenga el suyo sin números rojos.}}',
   'dialogue.cole_sol.earning_trust.understood':
     'Entendido. Pagar a tiempo y cumplir mi palabra.',
   'dialogue.cole_sol.ask_tip':
@@ -128,45 +128,45 @@ const ES = {
     '{register, select, tu {Llámalo cortesía profesional. Pagaste tu deuda. Eso merece cierta… consideración. Además, si su proyecto sale bien, hay dinero que ganar. Yo siempre tengo un interés.} other {Llámelo cortesía profesional. Pagó su deuda. Eso merece cierta… consideración. Además, si su proyecto sale bien, hay dinero que ganar. Yo siempre tengo un interés.}}',
   'dialogue.cole_sol.tanaka_motive.ofCourse': 'Cómo no. Gracias por el dato.',
   'dialogue.cole_sol.future_business':
-    '{register, select, tu {Tal vez. Has demostrado que cumples. Eso tiene valor en mi oficio. Cuando surjan oportunidades, sabré dónde encontrarte.} other {Tal vez. Ha demostrado que cumple. Eso tiene valor en mi oficio. Cuando surjan oportunidades, sabré dónde encontrarle.}}',
+    '{register, select, tu {Tal vez. Has demostrado que cumples. Eso tiene valor en mi oficio. Cuando surjan oportunidades, sabré dónde encontrarte.} other {Tal vez. Ha demostrado que cumple. Eso tiene valor en mi oficio. Cuando surjan oportunidades, sabré dónde {captainForm, select, masculine {encontrarlo} feminine {encontrarla} other {encontrarle}}.}}',
   'dialogue.cole_sol.future_business.keepInMind': 'Lo tendré en cuenta.',
   'dialogue.cole_sol.future_business.ratherNot': 'Preferiría que no.',
   'dialogue.cole_sol.region_talk':
     'La Esfera de Sol. Abarrotada, regulada y muy bien financiada. Los grandes laboratorios de aquí producen medicamentos a cajas, así que se venden baratos. El grano es otra cosa: a cada boca del núcleo tiene que alimentarla alguien de fuera, y los mercados hambrientos pagan. Vale la pena anotarlo. Yo lo anoté.',
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '{register, select, tu {¡Alma querida! Tu presencia trae luz a esta estación. ¿En qué puedo servirte hoy? ¿Estás bien de cuerpo y espíritu?} other {¡Alma querida! Su presencia trae luz a esta estación. ¿En qué puedo servirle hoy? ¿Está bien de cuerpo y espíritu?}}',
+    '{register, select, tu {¡{captainNamed, select, yes {{captainName}, {captainForm, select, masculine {mi querido amigo} feminine {mi querida amiga} other {alma querida}}} other {{captainForm, select, masculine {Mi querido amigo} feminine {Mi querida amiga} other {Alma querida}}}}! Tu presencia trae luz a esta estación. ¿En qué puedo servirte hoy? ¿Estás bien de cuerpo y espíritu?} other {¡{captainNamed, select, yes {{captainName}, {captainForm, select, masculine {mi querido amigo} feminine {mi querida amiga} other {alma querida}}} other {{captainForm, select, masculine {Mi querido amigo} feminine {Mi querida amiga} other {Alma querida}}}}! Su presencia trae luz a esta estación. ¿En qué puedo servirle hoy? ¿Está bien de cuerpo y espíritu?}}',
   'dialogue.okonkwo_ross154.greeting.warm':
-    '{register, select, tu {Qué alegría que hayas vuelto, criatura. Me reconforta el corazón verte a salvo. El vacío entre las estrellas puede ser solitario; aquí siempre tendrás las puertas abiertas.} other {Qué alegría que haya vuelto, criatura. Me reconforta el corazón verle a salvo. El vacío entre las estrellas puede ser solitario; aquí siempre tendrá las puertas abiertas.}}',
+    '{register, select, tu {Qué alegría que hayas vuelto, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Me reconforta el corazón verte a salvo. El vacío entre las estrellas puede ser solitario; aquí siempre tendrás las puertas abiertas.} other {Qué alegría que haya vuelto, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Me reconforta el corazón {captainForm, select, masculine {verlo} feminine {verla} other {verle}} a salvo. El vacío entre las estrellas puede ser solitario; aquí siempre tendrá las puertas abiertas.}}',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    '{register, select, tu {La paz sea contigo, alma viajera. Se te nota el cansancio del viaje. Por favor, descansa un momento. ¿En qué puedo ayudarte?} other {La paz sea con usted, alma viajera. Se le nota el cansancio del viaje. Por favor, descanse un momento. ¿En qué puedo ayudarle?}}',
+    '{register, select, tu {La paz sea contigo, {captainForm, select, masculine {viajero} feminine {viajera} other {alma viajera}}. Se te nota el cansancio del viaje. Por favor, descansa un momento. ¿En qué puedo ayudarte?} other {La paz sea con usted, {captainForm, select, masculine {viajero} feminine {viajera} other {alma viajera}}. Se le nota el cansancio del viaje. Por favor, descanse un momento. ¿En qué puedo ayudarle?}}',
   'dialogue.okonkwo_ross154.greeting.cold':
     '{register, select, tu {Hasta las almas perdidas tienen su sitio en este lugar. Sean cuales sean las cargas que llevas, siempre hay esperanza de redención.} other {Hasta las almas perdidas tienen su sitio en este lugar. Sean cuales sean las cargas que lleva, siempre hay esperanza de redención.}}',
   'dialogue.okonkwo_ross154.greeting.hostile':
-    '{register, select, tu {Veo dolor en tus ojos, criatura. Este es un lugar de curación. Sea cual sea la oscuridad que te sigue, aquí no puede entrar.} other {Veo dolor en sus ojos, criatura. Este es un lugar de curación. Sea cual sea la oscuridad que le sigue, aquí no puede entrar.}}',
+    '{register, select, tu {Veo dolor en tus ojos, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Este es un lugar de curación. Sea cual sea la oscuridad que te sigue, aquí no puede entrar.} other {Veo dolor en sus ojos, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Este es un lugar de curación. Sea cual sea la oscuridad que {captainForm, select, masculine {lo} feminine {la} other {le}} sigue, aquí no puede entrar.}}',
   'dialogue.okonkwo_ross154.greeting.askFaith':
     '{captainRegister, select, tu {Háblame de tu fe.} other {Hábleme de su fe.}}',
   'dialogue.okonkwo_ross154.greeting.askHelp': 'Me vendría bien algo de ayuda.',
   'dialogue.okonkwo_ross154.greeting.leave': 'Solo estoy de paso. Gracias.',
   'dialogue.okonkwo_ross154.faith_talk':
-    '{register, select, tu {La fe es como la navegación, criatura. Cuando te pierdes en la oscuridad entre las estrellas, necesitas algo que te guíe a casa. Para unos, son los instrumentos y los mapas. Para otros, la luz interior. Ambos pueden llevarte a buen puerto.} other {La fe es como la navegación, criatura. Cuando se pierde en la oscuridad entre las estrellas, necesita algo que le guíe a casa. Para unos, son los instrumentos y los mapas. Para otros, la luz interior. Ambos pueden llevarle a buen puerto.}}',
+    '{register, select, tu {La fe es como la navegación, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Cuando te pierdes en la oscuridad entre las estrellas, necesitas algo que te guíe a casa. Para unos, son los instrumentos y los mapas. Para otros, la luz interior. Ambos pueden llevarte a buen puerto.} other {La fe es como la navegación, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Cuando se pierde en la oscuridad entre las estrellas, necesita algo que {captainForm, select, masculine {lo} feminine {la} other {le}} guíe a casa. Para unos, son los instrumentos y los mapas. Para otros, la luz interior. Ambos pueden {captainForm, select, masculine {llevarlo} feminine {llevarla} other {llevarle}} a buen puerto.}}',
   'dialogue.okonkwo_ross154.faith_talk.beautiful':
     'Es una forma hermosa de decirlo.',
   'dialogue.okonkwo_ross154.faith_talk.instruments':
     'Yo prefiero confiar en los instrumentos.',
   'dialogue.okonkwo_ross154.faith_talk.think': 'Pensaré en ello.',
   'dialogue.okonkwo_ross154.agree':
-    '{register, select, tu {Hay sabiduría en ti, alma querida. El universo es inmenso y está lleno de maravillas. Hallemos sentido en la danza de los planetas o en la bondad de un extraño, lo que importa es que lo hallemos. Vínculo. Propósito. Amor.} other {Hay sabiduría en usted, alma querida. El universo es inmenso y está lleno de maravillas. Hallemos sentido en la danza de los planetas o en la bondad de un extraño, lo que importa es que lo hallemos. Vínculo. Propósito. Amor.}}',
+    '{register, select, tu {Hay sabiduría en ti, {captainForm, select, masculine {amigo mío} feminine {amiga mía} other {alma querida}}. El universo es inmenso y está lleno de maravillas. Hallemos sentido en la danza de los planetas o en la bondad de un extraño, lo que importa es que lo hallemos. Vínculo. Propósito. Amor.} other {Hay sabiduría en usted, {captainForm, select, masculine {amigo mío} feminine {amiga mía} other {alma querida}}. El universo es inmenso y está lleno de maravillas. Hallemos sentido en la danza de los planetas o en la bondad de un extraño, lo que importa es que lo hallemos. Vínculo. Propósito. Amor.}}',
   'dialogue.okonkwo_ross154.agree.thanks': 'Gracias por esa perspectiva.',
   'dialogue.okonkwo_ross154.agree.gift':
     '{captainRegister, select, tu {Tienes un don para las palabras, padre.} other {Tiene un don para las palabras, padre.}}',
   'dialogue.okonkwo_ross154.skeptical':
-    '{register, select, tu {Y en eso también hay sabiduría, criatura. Los buenos instrumentos salvan vidas. Pero ni la mejor computadora de navegación puede decirte por qué importa el viaje. Eso debe descubrirlo cada alma por sí misma.} other {Y en eso también hay sabiduría, criatura. Los buenos instrumentos salvan vidas. Pero ni la mejor computadora de navegación puede decirle por qué importa el viaje. Eso debe descubrirlo cada alma por sí misma.}}',
+    '{register, select, tu {Y en eso también hay sabiduría, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Los buenos instrumentos salvan vidas. Pero ni la mejor computadora de navegación puede decirte por qué importa el viaje. Eso debe descubrirlo cada alma por sí misma.} other {Y en eso también hay sabiduría, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Los buenos instrumentos salvan vidas. Pero ni la mejor computadora de navegación puede decirle por qué importa el viaje. Eso debe descubrirlo cada alma por sí misma.}}',
   'dialogue.okonkwo_ross154.skeptical.maybeRight':
     '{captainRegister, select, tu {Quizá tengas razón en eso.} other {Quizá tenga razón en eso.}}',
   'dialogue.okonkwo_ross154.skeptical.ownWay':
     'Supongo que cada quien encuentra su camino.',
   'dialogue.okonkwo_ross154.help':
-    '{register, select, tu {Por supuesto, alma querida. Esta estación sirve a todos los que cruzan el vacío. Suministros médicos, consejo espiritual, un puerto seguro en la tormenta. ¿Qué te pesa en el corazón?} other {Por supuesto, alma querida. Esta estación sirve a todos los que cruzan el vacío. Suministros médicos, consejo espiritual, un puerto seguro en la tormenta. ¿Qué le pesa en el corazón?}}',
+    '{register, select, tu {Por supuesto, {captainForm, select, masculine {hijo mío} feminine {hija mía} other {alma querida}}. Esta estación sirve a todos los que cruzan el vacío. Suministros médicos, consejo espiritual, un puerto seguro en la tormenta. ¿Qué te pesa en el corazón?} other {Por supuesto, {captainForm, select, masculine {hijo mío} feminine {hija mía} other {alma querida}}. Esta estación sirve a todos los que cruzan el vacío. Suministros médicos, consejo espiritual, un puerto seguro en la tormenta. ¿Qué le pesa en el corazón?}}',
   'dialogue.okonkwo_ross154.help.whatHelp':
     '{captainRegister, select, tu {¿Qué clase de ayuda ofreces?} other {¿Qué clase de ayuda ofrece?}}',
   'dialogue.okonkwo_ross154.help.knowing':
@@ -178,21 +178,21 @@ const ES = {
   'dialogue.okonkwo_ross154.help_details.remember':
     'Gracias, padre. Lo recordaré.',
   'dialogue.okonkwo_ross154.region_talk':
-    'El Cúmulo de Centauri es tierra de granjas, criatura. Su gente siembra y cosecha bajo luz prestada, y la cosecha es generosa, así que al grano se le quita un poco del precio. Pero los campos no dan circuitos, así que a la electrónica se le añade un poco. A cada lugar se le concede una bendición y se le pide que se arregle sin otra.',
+    'El Cúmulo de Centauri es tierra de granjas, {captainForm, select, masculine {hijo} feminine {hija} other {criatura}}. Su gente siembra y cosecha bajo luz prestada, y la cosecha es generosa, así que al grano se le quita un poco del precio. Pero los campos no dan circuitos, así que a la electrónica se le añade un poco. A cada lugar se le concede una bendición y se le pide que se arregle sin otra.',
   'dialogue.vasquez_epsilon.greeting.family':
-    '¡Pero si es alguien de la familia! Ven, siéntate conmigo. Justo pensaba en los viejos tiempos, cuando los comerciantes nos cuidábamos unos a otros. ¿Qué tal te trata tu nave?',
+    '¡Pero si es alguien de la familia! Ven, siéntate conmigo{captainNamed, select, yes {, {captainName}} other {}}. Justo pensaba en los viejos tiempos, cuando los comerciantes nos cuidábamos unos a otros. ¿Qué tal te trata tu nave?',
   'dialogue.vasquez_epsilon.greeting.trusted':
-    '¡Una de mis amistades de confianza! Qué bueno verte otra vez. Llevo décadas en estas rutas y sé reconocer a la buena gente cuando la veo. ¿Qué te trae por aquí?',
+    '{captainNamed, select, yes {{captainForm, select, masculine {¡{captainName}, mi buen amigo!} feminine {¡{captainName}, mi buena amiga!} other {¡{captainName}! ¡Una cara amiga y de confianza!}}} other {{captainForm, select, masculine {¡Mi buen amigo!} feminine {¡Mi buena amiga!} other {¡Una cara amiga y de confianza!}}}} Qué bueno verte otra vez. Llevo décadas en estas rutas y sé reconocer a la buena gente cuando la veo. ¿Qué te trae por aquí?',
   'dialogue.vasquez_epsilon.greeting.friendly':
-    '¡Hola, colega! Siempre es un placer ver a alguien del oficio. Cada vez que te veo se te nota más confianza. ¿La nave va bien?',
+    '¡Hola, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {amigo} feminine {amiga} other {colega}}}}! Siempre es un placer ver a alguien del oficio. Cada vez que te veo se te nota más confianza. ¿La nave va bien?',
   'dialogue.vasquez_epsilon.greeting.warm':
     '¡Ah, tú otra vez! Me alegra ver que sigues ahí fuera haciendo viajes. ¿Qué tal te trata la vida del comercio?',
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
-    'Qué bueno verte de vuelta, comandante. La carta de Yuki está a salvo conmigo. ¿Qué puedo hacer por ti?',
+    'Qué bueno verte de vuelta, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. La carta de Yuki está a salvo conmigo. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Qué bueno verte de vuelta, comandante. ¿Qué puedo hacer por ti?',
+    'Qué bueno verte de vuelta, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Saludos, comandante. Soy Vasquez; yo también movía carga por estos sistemas. ¿Qué puedo hacer por ti?',
+    '{captainForm, select, masculine {Bienvenido, capitán} feminine {Bienvenida, capitana} other {Saludos, comandante}}. Soy Vasquez; yo también movía carga por estos sistemas. ¿Qué puedo hacer por ti?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Veo que eres buena gente. El sector necesita más comerciantes como tú.',
   'dialogue.vasquez_epsilon.greeting.badKarma':
@@ -200,7 +200,7 @@ const ES = {
   'dialogue.vasquez_epsilon.greeting.civilianFriend':
     'Dicen que has estado ayudando a la gente ahí fuera. Ese es el espíritu del oficio que yo recuerdo.',
   'dialogue.vasquez_epsilon.greeting.loanDueToday':
-    '*Comandante, tu préstamo de {amount} vence hoy. Confío en que no se te haya olvidado.*',
+    '*{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}, tu préstamo de {amount} vence hoy. Confío en que no se te haya olvidado.*',
   'dialogue.vasquez_epsilon.greeting.loanDueSoon':
     '*Solo un recordatorio amistoso: tu préstamo de {amount} vence en {days}.*',
   'dialogue.vasquez_epsilon.greeting.loanOwed':
@@ -219,7 +219,7 @@ const ES = {
   'dialogue.vasquez_epsilon.greeting.debtCleared':
     '“Saldé mi deuda. ¿Y ahora qué?”',
   'dialogue.vasquez_epsilon.greeting.stillGreen':
-    '“Aún me falta mucha experiencia ahí fuera”.',
+    '“Aún estoy bastante verde en esto”.',
   'dialogue.vasquez_epsilon.greeting.askBarnards':
     '{captainRegister, select, tu {“¿Conoces a alguien interesante en la Estrella de Barnard?”} other {“¿Conoce a alguien interesante en la Estrella de Barnard?”}}',
   'dialogue.vasquez_epsilon.greeting.metEngineer':
@@ -227,7 +227,7 @@ const ES = {
   'dialogue.vasquez_epsilon.greeting.tanakaTrust':
     '“¿Algún consejo para ganarme la confianza de Tanaka?”',
   'dialogue.vasquez_epsilon.greeting.tanakaReady':
-    '“Tanaka dice que solo falta que yo dé el paso”.',
+    '“Tanaka dice que estará lista cuando yo lo esté”.',
   'dialogue.vasquez_epsilon.greeting.leave':
     '{captainRegister, select, tu {Solo pasaba a saludar. Cuídate, comandante.} other {Solo pasaba a saludar. Cuídese, comandante.}}',
   'dialogue.vasquez_epsilon.greeting.goodKarmaTalk':
@@ -322,7 +322,7 @@ const ES = {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     'Siento que está bien ayudar cuando puedo.',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    'Veo el peso en tus ojos, comandante. El sector puede ser cruel, y a veces nos arrincona donde nunca quisimos estar. He visto a buenos comerciantes tomar malas decisiones solo para sobrevivir. Lo importante es recordar quién quieres ser.',
+    'Veo el peso en tus ojos, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {capitán} feminine {capitana} other {comandante}}}}. El sector puede ser cruel, y a veces nos arrincona donde nunca quisimos estar. He visto a buenos comerciantes tomar malas decisiones solo para sobrevivir. Lo importante es recordar quién quieres ser.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     'Hago lo que tengo que hacer para sobrevivir.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':
@@ -334,7 +334,7 @@ const ES = {
   'dialogue.vasquez_epsilon.tanaka_message.nod': 'Asentir y despedirse.',
   'dialogue.vasquez_epsilon.tanaka_message.delivered': 'Mensaje entregado.',
   'dialogue.vasquez_epsilon.explore_more':
-    '“Aún te falta recorrido. Visita unos cuantos sistemas más y mira cómo se mueve la red. Hay gente interesante ahí fuera, pero primero quiere ver que te has ganado los galones”.',
+    '“Aún estás verde. Visita unos cuantos sistemas más y mira cómo se mueve la red. Hay gente interesante ahí fuera, pero primero quiere ver que te has ganado los galones”.',
   'dialogue.vasquez_epsilon.explore_more.recommend':
     '“¿Algún sistema que valga la pena?”',
   'dialogue.vasquez_epsilon.explore_more.getOut': '“Iré a ver mundo”.',
@@ -370,7 +370,7 @@ const ES = {
     '{captainRegister, select, tu {“La paciencia no es mi fuerte, pero te entiendo”.} other {“La paciencia no es mi fuerte, pero le entiendo”.}}',
   'dialogue.vasquez_epsilon.tanaka_patience.keepAt': '“Seguiré en ello”.',
   'dialogue.vasquez_epsilon.pavonis_prep':
-    '“Ella solo espera tu decisión. Pero un viaje así… necesitarás la nave en plena forma. El casco sólido, el motor casi perfecto, créditos suficientes para combustible y suministros, y ninguna deuda pendiente. Primero pon tu casa en orden”.',
+    '“Ella estará lista cuando tú lo estés. Pero un viaje así… necesitarás la nave en plena forma. El casco sólido, el motor casi perfecto, créditos suficientes para combustible y suministros, y ninguna deuda pendiente. Primero pon tu casa en orden”.',
   'dialogue.vasquez_epsilon.pavonis_prep.squaredAway':
     '“Me aseguraré de tenerlo todo en regla”.',
   'dialogue.vasquez_epsilon.pavonis_prep.howMany':

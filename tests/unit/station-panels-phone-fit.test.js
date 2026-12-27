@@ -264,6 +264,18 @@ describe('station panels fit a 375px phone', () => {
     );
   });
 
+  // "Behelfsreparatur" and "Beschlagnahmungen" are too wide at 320px
+  it('Encounters: a long word breaks inside its option card', () => {
+    const phone = readFileSync(
+      'src/features/danger/OptionCard.module.css',
+      'utf-8'
+    ).split('@media (max-width: 600px)')[1];
+    // A browser with no German dictionary can't hyphenate
+    expect(phone).toMatch(
+      /\.options-list \{\s*hyphens:\s*auto;\s*overflow-wrap:\s*anywhere/
+    );
+  });
+
   // "Sicherheitsstufe: UMKÄMPFT" and "Wurmlochverbindungen" are too wide
   it('Jump warning: the security level wraps and long advice breaks', () => {
     const css = 'src/features/danger/DangerWarningDialog.module.css';

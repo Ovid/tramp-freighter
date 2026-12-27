@@ -124,6 +124,7 @@ const CALLS = {
   setDebt: { call: (g) => g.setDebt(4321) },
   setFuel: { call: (g) => g.setFuel(12) },
   updateTime: { call: (g) => g.updateTime(g.state.player.daysElapsed + 1) },
+  updateCaptainName: { call: (g) => g.updateCaptainName('Reyes') },
   updateShipName: { call: (g) => g.updateShipName('Renamed') },
   updateShipCondition: { call: (g) => g.updateShipCondition(50, 60, 70) },
   updateMarketConditions: {

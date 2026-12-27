@@ -56,10 +56,14 @@ export default {
   'title.shipNaming.description': 'What will you call her?',
   'title.shipNaming.placeholder': 'Enter ship name...',
   'title.shipNaming.inputLabel': 'Ship name',
+  'title.shipNaming.blank':
+    'Your ship needs a name. Type one, or pick a suggestion.',
   'title.shipNaming.suggestions': 'Suggestions:',
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
+  // What a captain with no name is called
+  'common.captain': 'Captain',
   'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
   'nav.distanceLy': '{distance, number, ::.0}\u00a0LY',
   'nav.lightYears': 'light-years',

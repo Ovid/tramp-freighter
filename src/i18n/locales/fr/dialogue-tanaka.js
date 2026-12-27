@@ -6,7 +6,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
-    '« On peut tenter le saut vers Pavonis. »',
+    '« {captainForm, select, masculine {Je suis prêt pour le saut} feminine {Je suis prête pour le saut} other {On peut tenter le saut}} vers Pavonis. »',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
     '« Parle-moi des derniers préparatifs. »',
   'dialogue.tanaka_barnards.greeting.vasquezUnderstood':
@@ -16,7 +16,7 @@ const FR = {
   'dialogue.tanaka_barnards.greeting.impressiveWork':
     '{captainRegister, select, tu {« Ton travail est impressionnant, Tanaka. Le vaisseau n’est plus le même. »} other {« Votre travail est impressionnant, Tanaka. Le vaisseau n’est plus le même. »}}',
   'dialogue.tanaka_barnards.greeting.readyPrototype':
-    '« On peut installer le prototype. »',
+    '« {captainForm, select, masculine {Je suis prêt pour l’installation du prototype} feminine {Je suis prête pour l’installation du prototype} other {On peut installer le prototype}}. »',
   'dialogue.tanaka_barnards.greeting.worthTheTrip':
     '« Il a fallu chercher, mais le voyage en valait la peine. »',
   'dialogue.tanaka_barnards.greeting.whatDoYouNeed':
@@ -78,7 +78,8 @@ const FR = {
     '« Yumi. Trois ans de plus que moi. Biologiste brillante. Elle s’est engagée dans la mission coloniale du Meridian sans prévenir personne. Elle a laissé un mot. » La mâchoire de Tanaka se crispe. « Je ne lui ai pas parlé depuis dix ans. Le Meridian n’a aucun relais de communication vers Sol. »',
   'dialogue.tanaka_barnards.sister.reachPavonis':
     '{captainRegister, select, tu {« C’est pour ça que tu veux atteindre Delta du Paon. »} other {« C’est pour ça que vous voulez atteindre Delta du Paon. »}}',
-  'dialogue.tanaka_barnards.sister.sympathy': '« Je compatis. »',
+  'dialogue.tanaka_barnards.sister.sympathy':
+    '« {captainForm, select, masculine {Je suis désolé.} feminine {Je suis désolée.} other {Ça a dû être dur.}} »',
   'dialogue.tanaka_barnards.mission_1_offer':
     '{register, select, tu {« J’ai besoin de quelqu’un pour tester en conditions réelles mon dernier étalonnage du propulseur. Trois sauts avec le micrologiciel modifié. Ton vaisseau, ton itinéraire. Il me faut seulement les données de télémétrie. » Elle brandit une puce de données. « Rémunération : dix mille crédits et une remise à neuf complète du moteur. »} other {« J’ai besoin de quelqu’un pour tester en conditions réelles mon dernier étalonnage du propulseur. Trois sauts avec le micrologiciel modifié. Votre vaisseau, votre itinéraire. Il me faut seulement les données de télémétrie. » Elle brandit une puce de données. « Rémunération : dix mille crédits et une remise à neuf complète du moteur. »}}',
   'dialogue.tanaka_barnards.mission_1_offer.accept':
@@ -149,15 +150,15 @@ const FR = {
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
     '« C’était la moindre des choses. »',
   'dialogue.tanaka_barnards.mission_5_offer.ready':
-    '« Allons-y. C’est le moment. »',
+    '« {captainForm, select, masculine {Je suis prêt. Allons-y.} feminine {Je suis prête. Allons-y.} other {Allons-y. C’est le moment.}} »',
   'dialogue.tanaka_barnards.mission_5_offer.moreTime':
     '« Il me faut plus de temps pour me préparer. »',
   'dialogue.tanaka_barnards.mission_5_accepted':
-    '{register, select, tu {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le tien. » Elle vous tend la clé d’activation. « Quand tu voudras, nous partirons pour Delta du Paon. Ensemble. »} other {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le vôtre. » Elle vous tend la clé d’activation. « Quand vous voudrez, nous partirons pour Delta du Paon. Ensemble. »}}',
+    '{register, select, tu {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le tien. » Elle vous tend la clé d’activation. « Quand {captainForm, select, masculine {tu seras prêt} feminine {tu seras prête} other {tu voudras}}, nous partirons pour Delta du Paon. Ensemble. »} other {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le vôtre. » Elle vous tend la clé d’activation. « Quand {captainForm, select, masculine {vous serez prêt} feminine {vous serez prête} other {vous voudrez}}, nous partirons pour Delta du Paon. Ensemble. »}}',
   'dialogue.tanaka_barnards.mission_5_accepted.together': '« Ensemble. »',
   'dialogue.tanaka_barnards.research_supply.gladToHelp': '« Avec plaisir. »',
   'dialogue.tanaka_barnards.pavonis_ready':
-    '« Coordonnées verrouillées. Delta du Paon. Dix-neuf virgule quatre-vingt-neuf années-lumière. » Elle se tient au sas. « Une fois l’extenseur de portée activé, il n’y aura pas de retour. Le saut est un aller simple. » Sa voix est parfaitement calme. {register, select, tu {« C’est ton dernier mot ? »} other {« C’est votre dernier mot ? »}}',
+    '« Coordonnées verrouillées. Delta du Paon. Dix-neuf virgule quatre-vingt-neuf années-lumière. » Elle se tient au sas. « Une fois l’extenseur de portée activé, il n’y aura pas de retour. Le saut est un aller simple. » Sa voix est parfaitement calme. {register, select, tu {« {captainForm, select, masculine {Tu en es certain ?} feminine {Tu en es certaine ?} other {C’est vraiment ce que tu veux ?}} »} other {« {captainForm, select, masculine {Vous en êtes certain ?} feminine {Vous en êtes certaine ?} other {C’est vraiment ce que vous voulez ?}} »}}',
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '« En route. »',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '« Pas encore. Il me faut plus de temps. »',
@@ -171,7 +172,7 @@ const FR = {
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '{register, select, tu {« Mon message pour Vasquez — l’as-tu remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »} other {« Mon message pour Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '« Le prototype tient bon. » Elle pose ses outils. « À propos de cette requête personnelle, capitaine… »',
+    '« Le prototype tient bon. » Elle pose ses outils. « À propos de cette requête personnelle, {captainNamed, select, yes {{captainName}} other {capitaine}}… »',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '« L’intégration du prototype est terminée. Les diagnostics sont bons. » Elle marque une pause. « J’ai une dernière requête. Une requête personnelle. »',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
@@ -233,7 +234,7 @@ const FR = {
   'dialogue.yumi_delta_pavonis.greeting.job':
     '{captainRegister, select, tu {« Et tu fais quoi, au juste, ici ? »} other {« Et vous faites quoi, au juste, ici ? »}}',
   'dialogue.yumi_delta_pavonis.greeting.advice':
-    '« Un conseil pour qui pilote un cargo ? »',
+    '« {captainForm, select, masculine {Un conseil pour un capitaine de cargo ?} feminine {Un conseil pour une capitaine de cargo ?} other {Un conseil pour les capitaines de cargo ?}} »',
   'dialogue.yumi_delta_pavonis.greeting.like': '« Je me plais bien ici. »',
   'dialogue.yumi_delta_pavonis.greeting.meridian':
     '{captainRegister, select, tu {« Parle-moi du voyage du Meridian. »} other {« Parlez-moi du voyage du Meridian. »}}',
@@ -275,7 +276,7 @@ const FR = {
   'dialogue.faction.karma.veryGood.neutral':
     '{register, select, tu { Tu inspires confiance.} other { Vous inspirez confiance.}}',
   'dialogue.faction.karma.good.lawful':
-    '{register, select, tu { Tu m’as l’air d’une personne correcte.} other { Vous m’avez l’air d’une personne correcte.}}',
+    '{register, select, tu { Tu m’as l’air de quelqu’un de bien.} other { Vous m’avez l’air de quelqu’un de bien.}}',
   'dialogue.faction.karma.good.chaotic':
     '{register, select, tu { Tu as l’air de suivre les règles.} other { Vous avez l’air de suivre les règles.}}',
   'dialogue.faction.karma.good.neutral':
@@ -293,7 +294,7 @@ const FR = {
   'dialogue.faction.karma.bad.neutral':
     '{register, select, tu { Tu sembles en avoir vu de dures.} other { Vous semblez en avoir vu de dures.}}',
   'dialogue.faction.attitude.veryHigh':
-    '{register, select, tu { Notre cause n’a pas de meilleur soutien que toi.} other { Notre cause n’a pas de meilleur soutien que vous.}}',
+    '{register, select, tu { {captainForm, select, masculine {Tu es un véritable ami de notre cause.} feminine {Tu es une véritable amie de notre cause.} other {Notre cause n’a pas de meilleur soutien que toi.}}} other { {captainForm, select, masculine {Vous êtes un véritable ami de notre cause.} feminine {Vous êtes une véritable amie de notre cause.} other {Notre cause n’a pas de meilleur soutien que vous.}}}}',
   'dialogue.faction.attitude.high':
     '{register, select, tu { Nous apprécions ton soutien.} other { Nous apprécions votre soutien.}}',
   'dialogue.faction.attitude.extremeLow':

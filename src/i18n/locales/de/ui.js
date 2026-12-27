@@ -56,10 +56,13 @@ const DE = {
   'title.shipNaming.description': 'Wie soll es heißen?',
   'title.shipNaming.placeholder': 'Schiffsname\u00a0…',
   'title.shipNaming.inputLabel': 'Schiffsname',
+  'title.shipNaming.blank':
+    'Dein Schiff braucht einen Namen. Gib einen ein oder nimm einen Vorschlag.',
   'title.shipNaming.suggestions': 'Vorschläge:',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',
+  'common.captain': 'Captain',
   'nav.distance': '{distance, number, ::.0}\u00a0{unit}',
   'nav.distanceLy': '{distance, number, ::.0}\u00a0Lj',
   'nav.lightYears': 'Lichtjahre',

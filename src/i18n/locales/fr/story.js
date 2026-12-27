@@ -80,11 +80,11 @@ const FR = {
   'epilogue.arrival':
     'Delta du Paon emplit votre hublot — un soleil orange, plus chaud que Sol, étrangement accueillant malgré l’impossible distance. L’extenseur de portée crachote et s’éteint, son unique mission accomplie. Vingt années-lumière vous séparent de tout ce que vous connaissiez.',
   'epilogue.tanaka.family':
-    'La voix de Tanaka passe dans la radio, toujours aussi posée. « On a réussi. » Un silence — le plus long que vous lui ayez jamais entendu. « Merci. Pour tout. » Vous devinez le sourire qu’elle ne montrerait jamais.',
+    'La voix de Tanaka passe dans la radio, toujours aussi posée. « On a réussi. » Un silence — le plus long que vous lui ayez jamais entendu. « Merci{captainNamed, select, yes {, {captainName}} other {}}. Pour tout. » Vous devinez le sourire qu’elle ne montrerait jamais.',
   'epilogue.tanaka.trusted':
     '« Saut réussi, confirmé », annonce Tanaka depuis la salle des machines. Professionnelle, comme toujours. Mais quand vous vous retournez, elle fixe le hublot, les larmes aux yeux. « Ma sœur est là, en bas. Quelque part. »',
   'epilogue.reputation.remembered':
-    'Les nouvelles vont vite, même à 20 années-lumière de Sol. Dans le réseau, on se souvient de vous — l’équipage qui tenait parole, qui aidait quand ça comptait. On ne vous oubliera pas.',
+    'Les nouvelles vont vite, même à 20 années-lumière de Sol. Dans le réseau, {captainNamed, select, yes {le nom {captainName} reste dans les mémoires} other {on se souvient de vous}} — {captainForm, select, masculine {le capitaine} feminine {la capitaine} other {quelqu’un du métier}} qui tenait parole, qui aidait quand ça comptait. On ne vous oubliera pas.',
   'epilogue.reputation.free':
     'Vous avez réussi. C’est tout ce qui compte. Le réseau continue sans vous. Les vaisseaux accostent et repartent. Les marchands vont et viennent. Votre nom s’efface. Mais vous êtes là. Libre. Ça suffit.',
   'epilogue.reputation.default':
@@ -94,7 +94,7 @@ const FR = {
   'epilogue.reflection.bad':
     'Vous avez survécu. Dans le vide entre les étoiles, la survie est une morale en soi. Chacun de vos choix vous a permis de continuer à voler. Et vous avez volé plus loin que quiconque ne l’aurait cru possible.',
   'epilogue.reflection.neutral':
-    'Ni ange ni démon — juste quelqu’un aux commandes d’un cargo, qui a fait ce qu’il fallait. Les étoiles ne se souviendront pas de vous. Les gens qui vivent entre elles, peut-être. Et désormais, une nouvelle étoile brille au-dessus de vous.',
+    'Ni ange ni démon — {captainForm, select, masculine {juste un capitaine de cargo qui} feminine {juste une capitaine de cargo qui} other {juste quelqu’un aux commandes d’un cargo, qui}} a fait ce qu’il fallait. Les étoiles ne se souviendront pas de vous. Les gens qui vivent entre elles, peut-être. Et désormais, une nouvelle étoile brille au-dessus de vous.',
 };
 
 export default FR;

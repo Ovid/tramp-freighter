@@ -8,6 +8,21 @@ const PT_BR = {
   'components.languageSelect.label': 'Idioma',
   'components.languageSelect.failed':
     'Não foi possível carregar o idioma {language}. Verifique sua conexão e tente de novo. Se continuar falhando, recarregue a página.',
+  'components.captainName.label': 'Nome de comandante',
+  'components.captainName.hint':
+    'Opcional, até {max, plural, one {# caractere} other {# caracteres}}. Deixe em branco para que chamem você de “Comandante”.',
+  'components.captainName.tooLong':
+    'Esse nome tem {count, plural, one {# caractere} other {# caracteres}}. Use no máximo {max, number}.',
+  'components.captainName.invalid':
+    'Esse nome contém caracteres ocultos ou de controle. Digite-o de novo ou escolha outro.',
+  'components.captainName.save': 'Salvar nome',
+  'components.captainName.saved': 'Nome salvo.',
+  'components.captainForm.label': 'Que forma de tratamento você prefere?',
+  'components.captainForm.neutral': 'Evitar indicar gênero',
+  'components.captainForm.masculine': 'No masculino (obrigado)',
+  'components.captainForm.feminine': 'No feminino (obrigada)',
+  'components.captainForm.hint':
+    'Isto afeta apenas a forma como o jogo se refere a você. Você pode mudar quando quiser.',
   'components.errorBoundary.heading': 'Algo deu errado',
   'components.errorBoundary.message':
     'Ocorreu um erro no aplicativo. Tente recarregar a página para recuperá-lo.',

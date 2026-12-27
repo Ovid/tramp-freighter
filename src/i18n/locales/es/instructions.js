@@ -2,14 +2,15 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ES = {
-  'instructions.modal.title': 'Informe de mando',
+  'instructions.modal.title':
+    '{captainForm, select, masculine {Informe para el capitán} feminine {Informe para la capitana} other {Informe de mando}}',
   'instructions.goal.heading': 'Tu objetivo',
   'instructions.goal.retire':
-    'Llevas años transportando carga por las rutas de agujeros de gusano del Sector Sol. Los malos negocios, los encuentros difíciles y el costo implacable de mantener una nave en marcha te han pasado factura. El cansancio pesa. Solo quieres créditos suficientes para retirarte a un lugar tranquilo y no volver a ver un manifiesto de carga en tu vida.',
+    'Llevas años transportando carga por las rutas de agujeros de gusano del Sector Sol. Los malos negocios, los encuentros difíciles y el costo implacable de mantener una nave en marcha te han pasado factura. {captainForm, select, masculine {Estás cansado} feminine {Estás cansada} other {El cansancio pesa}}. Solo quieres créditos suficientes para retirarte a un lugar tranquilo y no volver a ver un manifiesto de carga en tu vida.',
   'instructions.goal.debt':
     'Solo hay un problema: le debes cien mil créditos a Marcus Cole, y la paciencia no es lo suyo. Los intereses corren. Te conviene revisar el menú {finance} en cualquier estación antes de que las condiciones te sorprendan.',
   'instructions.goal.reputation':
-    'Comercia con cabeza, paga la deuda y lábrate una reputación. Los comerciantes que más duran por aquí no solo son ricos: conocen a la gente adecuada. Corren rumores de rutas más allá de las conocidas, pero nadie va a contárselas a alguien de fuera. Gánate el sitio.',
+    'Comercia con cabeza, paga la deuda y lábrate una reputación. Los comerciantes que más duran por aquí no solo son ricos: conocen a la gente adecuada. Corren rumores de rutas más allá de las conocidas, pero nadie va a contárselas a {captainForm, select, masculine {un desconocido} feminine {una desconocida} other {alguien de fuera}}. Gánate el sitio.',
   'instructions.goal.clearDebt':
     'Salda tu deuda y puede que el sector tenga {more}.',
   'instructions.goal.clearDebtMore': 'más que ofrecer de lo que esperas',

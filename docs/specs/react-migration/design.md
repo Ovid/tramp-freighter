@@ -1136,8 +1136,8 @@ Property 57: Ship name sanitization
 _For any_ ship name submission, the name should be sanitized using the existing sanitizeShipName function
 **Validates: Requirements 48.4**
 
-Property 58: Default ship name on empty input
-_For any_ empty ship name submission, the default ship name from SHIP_CONFIG should be used
+Property 58: A ship name with nothing in it is refused
+_For any_ empty ship name submission, the dialog should stay open and say that the ship needs a name
 **Validates: Requirements 48.5**
 
 Property 59: Enter key submits ship name

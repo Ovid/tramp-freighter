@@ -1,21 +1,28 @@
 /**
- * @fileoverview The repeated parts of an encounter option card. Each takes the
- * panel's own CSS Module as `styles`, so every panel keeps its own look.
+ * @fileoverview The repeated parts of an encounter option card. The card's own
+ * box is its panel's, so this file has no component for it.
  */
+
+import cardStyles from './OptionCard.module.css';
 
 /**
  * The option's name and, beside it, what kind of option it is.
  *
  * @param {Object} props
- * @param {CSSModuleClasses} props.styles - Needs `optionHeader`, `optionName`, and `optionType`
  * @param {import('react').ReactNode} props.name
  * @param {import('react').ReactNode} props.type
+ * @param {boolean} [props.conditional] - The option is offered only because of
+ *   something the player has, and its type is colored to show it
  */
-export function OptionHeader({ styles, name, type }) {
+export function OptionHeader({ name, type, conditional = false }) {
   return (
-    <div className={styles.optionHeader}>
-      <span className={styles.optionName}>{name}</span>
-      <span className={styles.optionType}>{type}</span>
+    <div className={cardStyles.optionHeader}>
+      <span className={cardStyles.optionName}>{name}</span>
+      <span
+        className={`${cardStyles.optionType}${conditional ? ` ${cardStyles.conditional}` : ''}`}
+      >
+        {type}
+      </span>
     </div>
   );
 }
@@ -24,17 +31,16 @@ export function OptionHeader({ styles, name, type }) {
  * One labelled consequence of an option.
  *
  * @param {Object} props
- * @param {CSSModuleClasses} props.styles - Needs `outcome`, `outcomeLabel`, and `outcomeText`
- * @param {string | undefined} props.kind - The panel's class for this outcome,
- *   such as `styles.success`; a CSS Module types every class as possibly missing
+ * @param {string | undefined} props.kind - A class from OptionCard.module.css,
+ *   such as `cardStyles.success`; a CSS Module types every class as possibly missing
  * @param {import('react').ReactNode} props.label
  * @param {import('react').ReactNode} props.children - The consequence
  */
-export function OutcomeLine({ styles, kind, label, children }) {
+export function OutcomeLine({ kind, label, children }) {
   return (
-    <div className={`${styles.outcome} ${kind}`}>
-      <span className={styles.outcomeLabel}>{label}</span>
-      <span className={styles.outcomeText}>{children}</span>
+    <div className={`${cardStyles.outcome} ${kind}`}>
+      <span className={cardStyles.outcomeLabel}>{label}</span>
+      <span className={cardStyles.outcomeText}>{children}</span>
     </div>
   );
 }
@@ -43,15 +49,16 @@ export function OutcomeLine({ styles, kind, label, children }) {
  * A labelled chance of success.
  *
  * @param {Object} props
- * @param {CSSModuleClasses} props.styles - Needs `probabilityDisplay`, `probLabel`, and `probValue`
+ * @param {CSSModuleClasses} props.styles - The panel's own module; needs
+ *   `probabilityDisplay`
  * @param {import('react').ReactNode} props.label
  * @param {import('react').ReactNode} props.children - The chance, as displayed
  */
 export function ProbabilityRow({ styles, label, children }) {
   return (
     <div className={styles.probabilityDisplay}>
-      <span className={styles.probLabel}>{label}</span>
-      <span className={styles.probValue}>{children}</span>
+      <span className={cardStyles.probLabel}>{label}</span>
+      <span className={cardStyles.probValue}>{children}</span>
     </div>
   );
 }

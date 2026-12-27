@@ -163,7 +163,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '"My message for Captain Vasquez — have you delivered it yet?" She meets your eyes briefly. "They\'re at Eridani Hub. Epsilon Eridani."',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '"The prototype is holding steady." She sets down her tools. "About that personal request, captain..."',
+    '"The prototype is holding steady." She sets down her tools. "About that personal request, {captainNamed, select, yes {{captainName}} other {captain}}..."',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '"The prototype integration is complete. The diagnostics came back clean." She pauses. "I have one more request. A personal one."',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':

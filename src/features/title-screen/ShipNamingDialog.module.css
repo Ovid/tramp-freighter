@@ -50,6 +50,12 @@
   border-radius: var(--button-border-radius);
   color: var(--color-text);
   box-sizing: border-box;
+  /* Focus scrolls to it before the message under it is drawn */
+  scroll-margin-bottom: 120px;
+}
+
+.ship-name-input[aria-invalid='true'] {
+  border-color: #ff6b6b;
 }
 
 .ship-name-input:focus {

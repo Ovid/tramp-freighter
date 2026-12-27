@@ -23,6 +23,7 @@ import {
   createDefaultQuestState,
   createDefaultStats,
 } from '@game/state/state-defaults.js';
+import { readCaptainName } from '@game/utils/captain-name.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
@@ -167,6 +168,9 @@ export function resetNullNumbers(state) {
  */
 export function addStateDefaults(state, systemData, repairs) {
   fillOptionalFields(state);
+  // Older saves have none, and a damaged one isn't worth refusing the save for
+  const captain = readCaptainName(state.player.captainName ?? '');
+  state.player.captainName = captain.success ? captain.name : '';
 
   // Validation accepts the old field names and absent metadata in every
   // hold, so every hold is normalized

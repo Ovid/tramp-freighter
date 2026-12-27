@@ -1461,3 +1461,95 @@ Changed or merged:
 - **I1** merges Error Handling B 1 and Language (de) 1.
 - **S2** was raised from 72 to 80, because the verifier traced the value, and the list on the same panel already calls it "Einheiten".
 - **OOSS1** was not raised by a reviewer. It came from the orchestrator's question about the English behind I1.
+
+## ovid/personalization @ c52f7385 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-15-07-00-c52f7385.md`
+
+Rejected:
+
+- **Logic & Correctness A 3** and **Error Handling A 2**, `src/game/utils/captain-name.js:15` (`UNSAFE`). Claim: names with the flags of England, Scotland, or Wales are refused, though other emoji are accepted. This is true, but the design doc's "Name rules" refuse format characters and allow only ZWJ and ZWNJ, and the code does exactly that.
+- **Error Handling B 5**, `src/components/CaptainNameSetting.jsx:21-25`. Claim: a name typed in the settings menu is lost without notice when the menu closes. The field has its own "Save name" button, so closing the menu without it discards the edit, as is usual. Saving on blur is a design preference. The loss the player doesn't choose is I2.
+- **Contract & Integration B 4**, `tests/unit/i18n-french-player-gender.test.js:223-258`, `tests/unit/i18n-spanish-player-gender.test.js:168-203`, and `tests/unit/i18n-brazilian-portuguese-player-gender.test.js:212-248`. Claim: the same 35 lines are copied into three tests. It is a matter of style: the copies agree, and the guide tells translators to copy these files.
+- **Language (es) 2**, `src/i18n/locales/es/narrative.js:110` (`narrative.jump_quiet_moment.2`). Claim: "comandantes de carguero" should become "capitanes" once the player chooses a form. The current text is correct: the design leaves mentions of captains in general alone, and *comandante* is the glossary's term.
+
+Rejected in part:
+
+- **Spec Compliance B 1**, `epilogue.reputation.remembered`. Claim: it breaks the design by using the name in third-person narration. The narrator addresses the player as "you", and the name stands in for that "you".
+- **Logic & Correctness B 3**, **Contract & Integration B 3**, and **Spec Compliance B 1**: strangers' lines (`vasquez_epsilon.greeting.firstMeeting`, `liu_wolf359.greeting.neutral`) and loan notices (`greeting.loanDueToday`) are arguable, not clear violations of the name rule. S2 lists them apart.
+- **Contract & Integration A 1**, **Concurrency & State B 1**, and **Spec Compliance A 1**: the fix `readStoredForms() ?? forms`. When a write fails and storage has no value for the language, it loses a choice that the current code keeps.
+- **Logic & Correctness A 1** and **Error Handling A 1**: the fix of storing `'neutral'`. It doesn't cover a failed write.
+- **Error Handling B 1**: both proposed fixes. `overflow-y: auto` on the title screen alone scrolls the art away, and a scroller on `.menu-content` clips the open language list.
+
+Changed or merged:
+
+- **I2** merges Logic & Correctness B 1 and Error Handling B 2.
+- **S1** merges Logic & Correctness A 1 and 2, Error Handling A 1, Contract & Integration A 1, Concurrency & State A 1 and 2, Concurrency & State B 1, and Spec Compliance A 1.
+- **S2** merges Logic & Correctness B 3, Contract & Integration B 3, and Spec Compliance B 1. The verifier lowered it from important to suggestion.
+- **S3** merges Logic & Correctness B 2 and Error Handling B 3.
+- **S4** merges Contract & Integration B 2 and Spec Compliance B 2. The verifier lowered it from important to suggestion, because no text is wrong today.
+- **S7** is the branch's part of Error Handling A 3. The older part, at line 55, is OOSS1.
+- **S8** merges Error Handling A 4 and Spec Compliance A 5.
+
+## ovid/personalization @ f600df35 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-15-58-06-f600df35.md`
+
+Rejected:
+
+- **Contract & Integration A 2** and **Spec Compliance A 3**, `docs/specs/react-migration/tasks.md:157,170-172`, `docs/specs/ship-personality/requirements.md:68,147`, and `docs/specs/ship-personality/design.md:625,737`. Claim: these still say a blank ship name becomes "Serendipity". This is true, but they record finished work: `DEVELOPMENT.md` calls `docs/specs/` "older feature specs" and `react-migration` "historical". The branch did update the requirement and the property that the ship-naming test cites.
+- **Spec Compliance A 2**, `src/game/state/managers/ship.js:229-235` (`updateShipName`). Claim: a blank ship name is refused only in the dialog, against the rule to gate actions in the manager. No failure is reachable: `App.handleShipNamed` is the only caller and passes a checked name. The manager stores the default for a blank, as its comment says, and a new game already starts with that name. Making it refuse is a design choice.
+
+Rejected in part:
+
+- **Logic & Correctness A 1**, **Contract & Integration B 1**, and **Spec Compliance A 1**, `src/i18n/index.js:383` (`formatWith`): the proposed code change to treat 。 like ".". The dot belongs to the name and 。 ends the Chinese sentence, so they are different marks. This rests on the Chinese reviewer's reading of CY/T 154-2017 and the verifier's judgment, not on a clause about this exact case.
+- **Contract & Integration B 1**, same line. Claim: a name typed with a Chinese full stop (雷耶斯。) gives 。。. The verifier reproduced it, but no real name or abbreviation ends in 。, and the design keeps a name as typed.
+- **Spec Compliance B 1**, `dialogue.tanaka_barnards.hint.rep`. Claim: players blocked at stages 4 and 5 often see the line. The rewards of the stages before already reach those thresholds, so it returns there only if reputation drops.
+
+Merged:
+
+- **S2** merges Logic & Correctness A 2, Error Handling B 1, and Spec Compliance B 2.
+- **S4** merges Logic & Correctness A 1, Contract & Integration B 1, and Spec Compliance A 1.
+
+## ovid/personalization @ 3899265e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-18-20-08-3899265e.md`
+
+Rejected:
+
+- **Spec Compliance A 2**, `src/game/state/game-coordinator.js:852` (`restoreState`). Claim: when the first load fails after the state events have begun, the failed save's captain name stays in the message layer. The verifier reproduced it in a scratch test, but no player can reach it. The only first load is in `initializeGame()`, which calls `initNewGame()` before React renders, and that clears the name. The title screen's Continue button loads only when a game already exists. The design doc's sentence is about the previous game's name, and here there is none.
+
+Rejected in part:
+
+- **Error Handling B 1**, `src/features/station/StationPeople.module.css:58-62`: the proposed fix, `hyphens: auto; overflow-wrap: anywhere` on the badge, is only the second choice in S1. It stops the overflow, but splits words that fit today. The verifier also corrected the default-size overflow from 7.6px to 3.6px, because the game's scrollbars are 11px wide, not 15px.
+- **Language (fr) 1**, `epilogue.reputation.remembered`: the wording "quelqu’un" alone. It drops "trader"; S2 uses "quelqu’un du métier".
+
+## ovid/personalization @ 292be214 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-18-59-20-292be214.md`
+
+Rejected:
+
+- **Spec Compliance B 3**, `src/i18n/locales/fr/dialogue-traders.js:102` and `src/i18n/locales/de/dialogue-traders.js:95` (`dialogue.rodriguez_procyon.region_talk`). Claim: Rusty calls a named captain "capitaine" or "Captain" here, and neither the design nor the guide lists the line as an exception. The documents allow it. The guide says to use the name in the same lines as the English and to keep the title elsewhere, and the English here is "Sol Sphere, kid", with no name or title. The design's exceptions are for lines whose English has the title. The French word was chosen on purpose in the review of `b823aac6` (S3), and the French and German reviewers both call the current text correct.
+
+Rejected in part:
+
+- **Error Handling B 1**, `src/components/CaptainNameField.jsx:32-35`: the possible fix of `scroll-margin-bottom` on the captain's field, which the reviewer already doubted. Measured, it shows the message after a click on Confirm, but not after Enter.
+- **Spec Compliance B 2**, `docs/plans/2026-12-27-captain-name-design.md:129`. Claim: `.outcome-label` in `OptionCard.module.css` got no wrapping change. It inherits `overflow-wrap: anywhere` on a phone.
+
+## ovid/personalization @ 635566da — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-22-29-37-635566da.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+- **Spec Compliance B 1**, `docs/plans/2026-12-27-captain-name-design.md:125-130`: parts of the proposed wording. "Service rows share the row shape" isn't new, since `main` already had one shape for people and services. "Encounter labels (…) wrap or break" is too broad: only the distress call's cost labels changed, and only the headings of the jump warning and negotiation panels.
+- **Contract & Integration B 1**, same lines: parts of the proposed wording. The threat badge drops below its label only when it can't fit beside it. The labels are outside the option cards, so they need their own bullet.
+- **Spec Compliance A 1**: moving both commits to their own branch as an equal choice. `4175c480` can't move cleanly without the People list commits.
+
+Merged and split:
+
+- **S1** merges Contract & Integration B 1 and Spec Compliance B 1.
+- **OOSA1** and **OOSA2** split Spec Compliance A 1. **OOSA2** also merges Spec Compliance B 2.

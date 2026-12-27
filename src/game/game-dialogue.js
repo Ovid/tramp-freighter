@@ -5,7 +5,7 @@
  */
 
 import { reasonOf } from '@game/utils/refusal.js';
-import { t, translatorFor, withParams } from '@i18n/index.js';
+import { inEnglish, t, withParams } from '@i18n/index.js';
 
 import { FACTION_CONFIG } from './constants/danger.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
@@ -351,8 +351,9 @@ function applyChoice(npcId, choiceIndex, game, options) {
     )
       return true;
     // Keyed on the English text, so a claim survives reordered choices, a
-    // language switch, and 6.x saves; rewording a choice pays it once more
-    const english = translatorFor('en')(choice.textKey);
+    // language switch, a renamed captain, and 6.x saves; rewording a choice
+    // pays it once more
+    const english = inEnglish(() => t(choice.textKey));
     return game.claimNPCRepGain(id, `${currentNodeId}:${english}`);
   };
 

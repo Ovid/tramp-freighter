@@ -84,6 +84,10 @@ function addressParams(key) {
   return passed.test(key) ? ['register'] : [];
 }
 
+// What t() gives every message about the captain, so a translation may use one
+// where the English doesn't, and the other way around
+const CAPTAIN = ['captainName', 'captainNamed', 'captainForm'];
+
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
   return readdirSync(dir, { withFileTypes: true })
@@ -126,9 +130,11 @@ describe('catalogs', () => {
       for (const [key, message] of Object.entries(catalog)) {
         expect(EN, key).toHaveProperty([key]);
         const names = [...argumentNames(ast(message, lang))];
-        const address = addressParams(key);
-        expect(names.filter((n) => !address.includes(n)).sort(), key).toEqual(
-          [...argumentNames(ast(EN[key], 'en'))].sort()
+        const supplied = [...addressParams(key), ...CAPTAIN];
+        expect(names.filter((n) => !supplied.includes(n)).sort(), key).toEqual(
+          [...argumentNames(ast(EN[key], 'en'))]
+            .filter((n) => !CAPTAIN.includes(n))
+            .sort()
         );
       }
     });

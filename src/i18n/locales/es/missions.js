@@ -29,7 +29,7 @@ const ES = {
   'passenger.family.line.1': 'Los niños están emocionados.',
   'mission.cole.cole_passenger.passengerName': 'Sr. Lisle',
   'mission.cole.cole_passenger.passengerLine':
-    'El Sr. Cole dijo que habría discreción.',
+    'El Sr. Cole {captainForm, select, masculine {dijo que usted sería discreto} feminine {dijo que usted sería discreta} other {me prometió discreción}}.',
   'passenger.fullName': '{first} {last}',
   'passenger.fullName.eastAsian': '{first} {last}',
   'passenger.firstName.ava': 'Ava',

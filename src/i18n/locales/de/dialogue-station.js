@@ -51,7 +51,7 @@ const DE = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Ich brauche mehr Zeit, um die Credits aufzutreiben.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Willkommen zurück! Mit dir zu arbeiten, ist immer eine Freude, so professionell, wie du vorgehst. Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
+    'Willkommen zurück{captainNamed, select, yes {, {captainName}} other {}}! Mit dir zu arbeiten, ist immer eine Freude, so professionell, wie du vorgehst. Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Schön, Sie wiederzusehen. Dass Sie sich stets an die Stationsregeln halten, wird hier sehr geschätzt. Wie kann ich Ihnen helfen?',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -133,7 +133,7 @@ const DE = {
   'dialogue.osman_luyten.repay_loan.later':
     'Ich brauche mehr Zeit, um die Credits zusammenzukriegen.',
   'dialogue.osman_luyten.greeting.family':
-    'Hey, da bist du ja! Immer schön, Familie im Geschäft zu sehen. Bei mir läuft’s, und bei dir? Bereit, zusammen richtig Credits zu machen?',
+    '{captainNamed, select, yes {Hey, {captainName}, da} other {Hey, da}} bist du ja! Immer schön, Familie im Geschäft zu sehen. Bei mir läuft’s, und bei dir? Bereit, zusammen richtig Credits zu machen?',
   'dialogue.osman_luyten.greeting.trusted':
     'Sieh an, wer wieder da ist! Du hast den Dreh mit dem Handel echt raus, oder? Was liegt heute an?',
   'dialogue.osman_luyten.greeting.friendly':
@@ -220,7 +220,7 @@ const DE = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Ich brauche mehr Zeit für den vollen Betrag.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Na, sieh mal an, wer wieder da ist! Du hast gezeigt, was Professionalität heißt, Captain. Mit Leuten wie dir läuft diese Station besser. Was brauchst du?',
+    'Na, sieh mal an, wer wieder da ist! Du hast gezeigt, was Professionalität heißt, {captainName}. Mit Leuten wie dir läuft diese Station besser. Was brauchst du?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Schön, Sie wiederzusehen, Captain. Ihre professionelle Art fällt hier auf. Wie kann ich Ihnen heute helfen?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -311,7 +311,7 @@ const DE = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Ich brauche mehr Zeit für den vollen Betrag.',
   'dialogue.liu_wolf359.greeting.family':
-    'Hey, jetzt wird um richtig viel gespielt! Willkommen zurück an meinem Tisch. Du hast jetzt den Mumm für die ganz großen Runden. Was spielen wir heute?',
+    'Hey, jetzt wird um richtig viel gespielt! Willkommen zurück an meinem Tisch{captainNamed, select, yes {, {captainName}} other {}}. Du hast jetzt den Mumm für die ganz großen Runden. Was spielen wir heute?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Sieh an, da hat jemand gelernt, die Quoten zu lesen! Du kommst richtig auf den Geschmack, oder? Was führt dich in Luckys Ecke?',
   'dialogue.liu_wolf359.greeting.friendly':

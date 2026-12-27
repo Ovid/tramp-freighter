@@ -24,6 +24,10 @@ import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.j
 
 import styles from './DialoguePanel.module.css';
 
+// An asterisk with a word joiner after it is part of the captain's name, not an
+// end of the emphasis (shownCaptainName in src/i18n/index.js)
+const EMPHASIS = /\*(?!\u2060)((?:[^*]|\*\u2060)+)\*(?!\u2060)/;
+
 /**
  * Returns dialogue text as React children, with each `*...*` as emphasis.
  *
@@ -32,7 +36,7 @@ import styles from './DialoguePanel.module.css';
 function withEmphasis(text) {
   // Splitting on a group puts what it matched at the odd indexes
   return text
-    .split(/\*([^*]+)\*/)
+    .split(EMPHASIS)
     .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
 }
 

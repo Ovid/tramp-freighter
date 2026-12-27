@@ -333,9 +333,13 @@ export default function App({ devMode = false }) {
     }
   };
 
-  /** @param {string} newName */
-  const handleShipNamed = (newName) => {
+  /**
+   * @param {string} newName
+   * @param {string} captainName
+   */
+  const handleShipNamed = (newName, captainName) => {
     game.updateShipName(newName);
+    game.updateCaptainName(captainName);
     setViewMode(VIEW_MODES.ORBIT);
     game.startTutorial();
   };

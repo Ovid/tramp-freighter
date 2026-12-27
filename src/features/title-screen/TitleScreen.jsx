@@ -110,71 +110,73 @@ export function TitleScreen({ onStartGame }) {
         src={getPortraitUrl('keyart', 'title')}
         className={styles.titleScreenArt}
       />
-      <div className={styles.menuContent}>
-        <h1 className={styles.menuTitle}>{t('title.gameName')}</h1>
-        <div className={styles.menuSubtitle}>{t('title.subtitle')}</div>
+      <div className={styles.menuScroller}>
+        <div className={styles.menuContent}>
+          <h1 className={styles.menuTitle}>{t('title.gameName')}</h1>
+          <div className={styles.menuSubtitle}>{t('title.subtitle')}</div>
 
-        {loadError && (
-          <div className={styles.menuLoadError} role="alert">
-            <p>{t('title.loadError')}</p>
-            {loadErrorKind && <p>{t(LOAD_ERROR_KIND_KEYS[loadErrorKind])}</p>}
-          </div>
-        )}
+          {loadError && (
+            <div className={styles.menuLoadError} role="alert">
+              <p>{t('title.loadError')}</p>
+              {loadErrorKind && <p>{t(LOAD_ERROR_KIND_KEYS[loadErrorKind])}</p>}
+            </div>
+          )}
 
-        {/* Offered on every visit, not only while the load error stands: New
+          {/* Offered on every visit, not only while the load error stands: New
             Game's first save clears that error, and the player may want the
             old save back later */}
-        {rejectedSave !== null && (
-          <div className={styles.menuRejectedSave}>
-            <p>
-              {t('title.loadError.copyKept')}
-              <a
-                href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave.replace(LONE_SURROGATE, '\uFFFD'))}`}
-                download={REJECTED_SAVE_FILENAME}
-              >
-                {t('title.loadError.download')}
-              </a>
-            </p>
-            <button type="button" onClick={() => setConfirmDiscard(true)}>
-              {t('title.rejectedSave.discard')}
-            </button>
-          </div>
-        )}
-
-        {loadRepairs.length > 0 && (
-          <div className={styles.menuLoadRepair} role="status">
-            <p>{t('title.loadRepair.heading')}</p>
-            <ul>
-              {loadRepairs.map((repair) => (
-                <li key={repair}>{t(LOAD_REPAIR_KEYS[repair])}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className={styles.menuButtons} data-title-menu ref={menuRef}>
-          {hasSave && !loadError && (
-            <button className={buttonStyles.menuBtn} onClick={handleContinue}>
-              {t('title.continueGame')}
-            </button>
+          {rejectedSave !== null && (
+            <div className={styles.menuRejectedSave}>
+              <p>
+                {t('title.loadError.copyKept')}
+                <a
+                  href={`data:application/json;charset=utf-8,${encodeURIComponent(rejectedSave.replace(LONE_SURROGATE, '\uFFFD'))}`}
+                  download={REJECTED_SAVE_FILENAME}
+                >
+                  {t('title.loadError.download')}
+                </a>
+              </p>
+              <button type="button" onClick={() => setConfirmDiscard(true)}>
+                {t('title.rejectedSave.discard')}
+              </button>
+            </div>
           )}
-          <button className={buttonStyles.menuBtn} onClick={handleNewGame}>
-            {t('title.newGame')}
+
+          {loadRepairs.length > 0 && (
+            <div className={styles.menuLoadRepair} role="status">
+              <p>{t('title.loadRepair.heading')}</p>
+              <ul>
+                {loadRepairs.map((repair) => (
+                  <li key={repair}>{t(LOAD_REPAIR_KEYS[repair])}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className={styles.menuButtons} data-title-menu ref={menuRef}>
+            {hasSave && !loadError && (
+              <button className={buttonStyles.menuBtn} onClick={handleContinue}>
+                {t('title.continueGame')}
+              </button>
+            )}
+            <button className={buttonStyles.menuBtn} onClick={handleNewGame}>
+              {t('title.newGame')}
+            </button>
+          </div>
+
+          <LanguageSelect />
+          <button
+            type="button"
+            className={styles.menuSound}
+            onClick={() => setShowSound(true)}
+          >
+            {t('sound.open')}
           </button>
-        </div>
 
-        <LanguageSelect />
-        <button
-          type="button"
-          className={styles.menuSound}
-          onClick={() => setShowSound(true)}
-        >
-          {t('sound.open')}
-        </button>
-
-        <div className={styles.menuFooter}>
-          <div className={styles.menuVersion}>
-            {t('title.version', { version: __APP_VERSION__ })}
+          <div className={styles.menuFooter}>
+            <div className={styles.menuVersion}>
+              {t('title.version', { version: __APP_VERSION__ })}
+            </div>
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const PT_BR = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
-    '“Chegou a hora do salto para Pavonis.”',
+    '“{captainForm, select, masculine {Estou pronto. É hora do salto para Pavonis} feminine {Estou pronta. É hora do salto para Pavonis} other {Chegou a hora do salto para Pavonis}}.”',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
     '“Fale dos preparativos finais.”',
   'dialogue.tanaka_barnards.greeting.vasquezUnderstood':
@@ -13,7 +13,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.greeting.impressiveWork':
     '“Seu trabalho impressiona, Tanaka. A nave parece outra.”',
   'dialogue.tanaka_barnards.greeting.readyPrototype':
-    '“Tudo pronto para instalar o protótipo.”',
+    '“{captainForm, select, masculine {Estou pronto} feminine {Estou pronta} other {Tudo pronto}} para instalar o protótipo.”',
   'dialogue.tanaka_barnards.greeting.worthTheTrip':
     '“Deu trabalho procurar, mas a viagem valeu a pena.”',
   'dialogue.tanaka_barnards.greeting.whatDoYouNeed': '“Do que você precisa?”',
@@ -58,7 +58,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.backstory.askSister':
     '“O que aconteceu com a sua irmã?”',
   'dialogue.tanaka_barnards.backstory.thanks':
-    '“Entendo. Agradeço por me contar.”',
+    '“Entendo. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}} por me contar.”',
   'dialogue.tanaka_barnards.proud':
     'Ela fica em silêncio por um longo momento. “Talvez. Ele valorizava resultados, não sentimentos. Eu faço o mesmo.” Mas algo na expressão dela sugere o contrário.',
   'dialogue.tanaka_barnards.proud.peopleMatter':
@@ -106,7 +106,8 @@ const PT_BR = {
     '“Antes preciso deixar minha nave em melhor estado.”',
   'dialogue.tanaka_barnards.mission_3_accepted':
     '“Instalação concluída. O extensor de alcance permanece inativo até ser acionado. Não vai interferir nas operações normais.” Ela limpa as mãos. “Preciso de um momento para rodar os diagnósticos. Depois conversamos.”',
-  'dialogue.tanaka_barnards.mission_3_accepted.thankYou': '“Agradeço, Tanaka.”',
+  'dialogue.tanaka_barnards.mission_3_accepted.thankYou':
+    '“{captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}, Tanaka.”',
   'dialogue.tanaka_barnards.mission_3_complete':
     '“Todas as leituras normais. O protótipo está estável.” Ela transfere o seu pagamento e agora olha para você de outro jeito, com algo próximo da confiança. “Há mais uma coisa de que preciso. Uma coisa pessoal.”',
   'dialogue.tanaka_barnards.mission_3_complete.nameIt': '“É só dizer.”',
@@ -137,12 +138,13 @@ const PT_BR = {
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
     '“Que bom que pude ajudar.”',
   'dialogue.tanaka_barnards.mission_5_offer.ready':
-    '“Tudo pronto. Vamos em frente.”',
+    '“{captainForm, select, masculine {Estou pronto} feminine {Estou pronta} other {Tudo pronto}}. Vamos em frente.”',
   'dialogue.tanaka_barnards.mission_5_offer.moreTime':
     '“Preciso de mais tempo para me preparar.”',
   'dialogue.tanaka_barnards.mission_5_accepted':
-    '“O extensor de alcance está totalmente calibrado. Instalei os últimos componentes.” Ela recua um passo para admirar o próprio trabalho. “Este é o legado do meu pai. E o meu. E, agora, o seu.” Ela entrega a você a chave de ativação. “Quando você quiser, voamos para Delta Pavonis. Você e eu.”',
-  'dialogue.tanaka_barnards.mission_5_accepted.together': '“Você e eu.”',
+    '“O extensor de alcance está totalmente calibrado. Instalei os últimos componentes.” Ela recua um passo para admirar o próprio trabalho. “Este é o legado do meu pai. E o meu. E, agora, o seu.” Ela entrega a você a chave de ativação. “{captainForm, select, masculine {Quando você estiver pronto} feminine {Quando você estiver pronta} other {Quando você quiser}}, voamos para Delta Pavonis. {captainForm, select, masculine {Juntos} feminine {Juntas} other {Você e eu}}.”',
+  'dialogue.tanaka_barnards.mission_5_accepted.together':
+    '“{captainForm, select, masculine {Juntos} feminine {Juntas} other {Você e eu}}.”',
   'dialogue.tanaka_barnards.research_supply.gladToHelp':
     '“É um prazer ajudar.”',
   'dialogue.tanaka_barnards.pavonis_ready':
@@ -161,7 +163,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
     '“Minha mensagem para Comandante Vasquez… você já a entregou?” Ela olha nos seus olhos por um instante. “O destino é o Polo Eridani. Épsilon Eridani.”',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
-    '“O protótipo continua estável.” Ela pousa as ferramentas. “Sobre aquele pedido pessoal, comandante…”',
+    '“O protótipo continua estável.” Ela pousa as ferramentas. “Sobre aquele pedido pessoal, {captainNamed, select, yes {{captainName}} other {comandante}}…”',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '“A integração do protótipo está concluída. Os diagnósticos não acusaram nada.” Ela faz uma pausa. “Tenho mais um pedido. Um pedido pessoal.”',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
@@ -221,7 +223,7 @@ const PT_BR = {
     '“Sua irmã fala muito de você.”',
   'dialogue.yumi_delta_pavonis.greeting.job': '“Afinal, o que você faz aqui?”',
   'dialogue.yumi_delta_pavonis.greeting.advice':
-    '“Algum conselho para quem comanda um cargueiro?”',
+    '“Algum conselho {captainForm, select, masculine {para um comandante de cargueiro} feminine {para uma comandante de cargueiro} other {para quem comanda um cargueiro}}?”',
   'dialogue.yumi_delta_pavonis.greeting.like': '“Gosto daqui.”',
   'dialogue.yumi_delta_pavonis.greeting.meridian':
     '“Fale da viagem da Meridian.”',
@@ -276,7 +278,7 @@ const PT_BR = {
   'dialogue.faction.karma.bad.neutral':
     ' Você tem cara de quem já passou por maus bocados.',
   'dialogue.faction.attitude.veryHigh':
-    ' Nossa causa tem em você uma amizade de verdade.',
+    ' {captainForm, select, masculine {Você é um verdadeiro amigo da nossa causa.} feminine {Você é uma verdadeira amiga da nossa causa.} other {Nossa causa sabe que pode contar com você.}}',
   'dialogue.faction.attitude.high': ' Agradecemos o seu apoio.',
   'dialogue.faction.attitude.extremeLow':
     ' Sua reputação chegou antes de você, e não é boa.',

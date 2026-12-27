@@ -28,11 +28,11 @@ describe('labels keep their distance from their values', () => {
     );
   });
 
-  // XXX: .change-item wraps, so the badge moves to its own line before the label
-  // would shrink, and this rule prevents nothing
-  it('outcome change labels do not shrink', () => {
+  // "Intégrité de la coque :" is wider than a 320px phone's row, and a label
+  // that can't shrink doesn't wrap
+  it('outcome change labels can wrap', () => {
     expect(
       rule('src/features/danger/OutcomePanel.module.css', '.change-label')
-    ).toMatch(/flex-shrink:\s*0;/);
+    ).not.toMatch(/flex-shrink:\s*0;/);
   });
 });

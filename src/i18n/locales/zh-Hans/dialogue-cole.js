@@ -125,7 +125,7 @@ const ZH_HANS = {
   'dialogue.cole_sol.region_talk':
     '太阳星域。拥挤，管制严格，资金雄厚。这里的大实验室成箱地生产药品，所以卖得便宜。谷物是另一回事：核心地带的每张嘴，都得靠别人来喂，而饥饿的市场肯出钱。这值得记下。我记下了。',
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '我亲爱的朋友！{register, select, tu {你} other {您}}一来，这座空间站都亮堂了。今天我能为{register, select, tu {你} other {您}}做些什么？身心都还安好吗？',
+    '{captainNamed, select, yes {{captainName}，} other {}}我亲爱的朋友！{register, select, tu {你} other {您}}一来，这座空间站都亮堂了。今天我能为{register, select, tu {你} other {您}}做些什么？身心都还安好吗？',
   'dialogue.okonkwo_ross154.greeting.warm':
     '欢迎回来，朋友。看到{register, select, tu {你} other {您}}平安，我满心欢喜。群星之间的虚空有时很孤独——这里永远欢迎{register, select, tu {你} other {您}}。',
   'dialogue.okonkwo_ross154.greeting.neutral':
@@ -170,17 +170,17 @@ const ZH_HANS = {
   'dialogue.okonkwo_ross154.region_talk':
     '半人马星群是农家之地，朋友。这里的人借着别处的光播种、收割，收成丰厚，谷物的价格便减了几分。可田里长不出电路，电子产品的价格便添了几分。每个地方都得了一样恩赐，也都得学会少一样。',
   'dialogue.vasquez_epsilon.greeting.family':
-    '哎呀，是家里人来了！来，陪我坐坐。我正想着从前的日子呢，那时候商人们都互相照应。你的船待你怎么样？',
+    '哎呀，是家里人来了！来，{captainNamed, select, yes {{captainName}，} other {}}陪我坐坐。我正想着从前的日子呢，那时候商人们都互相照应。你的船待你怎么样？',
   'dialogue.vasquez_epsilon.greeting.trusted':
-    '我信得过的朋友！又见到你了，真好。知道吗，这些航线我跑了几十年，看得出来，你是个好人。今天怎么过来了？',
+    '{captainNamed, select, yes {{captainName}，} other {}}我信得过的朋友！又见到你了，真好。知道吗，这些航线我跑了几十年，看得出来，你是个好人。今天怎么过来了？',
   'dialogue.vasquez_epsilon.greeting.friendly':
-    '嘿，朋友！见到同行总是高兴。每次见你，都比上次更有底气了。船跑得还顺吧？',
+    '嘿，{captainNamed, select, yes {{captainName}} other {朋友}}！见到同行总是高兴。每次见你，都比上次更有底气了。船跑得还顺吧？',
   'dialogue.vasquez_epsilon.greeting.warm':
     '哦，又是你！看到你还在外面跑，真好。买卖做得怎么样？',
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
-    '欢迎回来，船长。由纪的信在我这儿，放心吧。我能帮你什么？',
+    '欢迎回来，{captainName}。由纪的信在我这儿，放心吧。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    '欢迎回来，船长。我能帮你什么？',
+    '欢迎回来，{captainNamed, select, yes {{captainName}} other {船长}}。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     '欢迎，船长。我是巴斯克斯——以前也在这些星系跑货运。我能帮你什么？',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
@@ -296,7 +296,7 @@ const ZH_HANS = {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     '能帮就帮，我觉得这才对。',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    '看得出你眼里的沉重，船长。这片星区有时很残酷，会把我们逼进从没想过要进的死角。我见过好商人为了活下去，做了坏选择。重要的是，别忘了你想成为什么样的人。',
+    '看得出你眼里的沉重，{captainName}。这片星区有时很残酷，会把我们逼进从没想过要进的死角。我见过好商人为了活下去，做了坏选择。重要的是，别忘了你想成为什么样的人。',
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     '为了活下去，该做的我就得做。',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':

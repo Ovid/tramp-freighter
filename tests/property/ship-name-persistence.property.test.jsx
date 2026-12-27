@@ -5,7 +5,10 @@ import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDial
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import {
+  cleanShipName,
+  sanitizeShipName,
+} from '../../src/game/utils/ship-name.js';
 import { saveGame, loadGame } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -34,7 +37,7 @@ describe('Property: Ship name persists after submission', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -80,7 +83,7 @@ describe('Property: Ship name persists after submission', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -129,7 +132,7 @@ describe('Property: Ship name persists after submission', () => {
       fc.property(
         fc
           .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => s.trim().length > 0),
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -170,60 +173,12 @@ describe('Property: Ship name persists after submission', () => {
     );
   });
 
-  it('should persist default ship name when submitting empty input', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom('', '   ', '\t', '\n', '  \t  '),
-        (emptyInput) => {
-          cleanup();
-          localStorage.clear();
-
-          const game = createRealGame();
-
-          const wrapper = createWrapper(game);
-
-          const onSubmit = (name) => {
-            game.updateShipName(name);
-            saveGame(game.getState());
-          };
-
-          const { container } = render(
-            <ShipNamingDialog onSubmit={onSubmit} />,
-            {
-              wrapper,
-            }
-          );
-
-          const input = container.querySelector('.ship-name-input');
-          expect(input).toBeTruthy();
-
-          fireEvent.change(input, { target: { value: emptyInput } });
-
-          const confirmButton = container.querySelector('.modal-confirm');
-          expect(confirmButton).toBeTruthy();
-
-          fireEvent.click(confirmButton);
-
-          const savedState = loadGame();
-          expect(savedState).toBeTruthy();
-
-          const expectedName = sanitizeShipName(emptyInput);
-          const savedName = savedState.ship.name;
-
-          expect(savedName).toBe(expectedName);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('should allow loading saved game with persisted ship name', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }).filter((s) => {
-          const sanitized = sanitizeShipName(s);
-          return sanitized.trim().length > 0;
-        }),
+        fc
+          .string({ minLength: 1, maxLength: 50 })
+          .filter((s) => cleanShipName(s)),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();

@@ -50,6 +50,7 @@ import {
 import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
 
 import styles from './CombatPanel.module.css';
+import cardStyles from './OptionCard.module.css';
 
 // Effects that change a fight's odds or damage; Dump Cargo's card already
 // counts dumpCargoFuel in its fuel cost
@@ -286,27 +287,25 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
         <div className={`${styles.combatSection} ${styles.combatOptions}`}>
           <h3>{t('danger.combat.optionsHeading')}</h3>
-          <div className={styles.optionsList}>
+          <div className={cardStyles.optionsList}>
             <button
               className={styles.combatOption}
               onClick={() => onChoice('evasive')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.combat.evasiveName')}
                 type={t('danger.combat.evasiveType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.combat.evasiveDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.EVASIVE.BASE_CHANCE}
                 odds={combatAnalysis.evasive}
               />
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.combat.evasiveSuccess', {
@@ -315,8 +314,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.combat.hullDamageOutcome', {
@@ -331,21 +329,19 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               onClick={() => onChoice('return_fire')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.combat.returnFireName')}
                 type={t('danger.combat.returnFireType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.combat.returnFireDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE}
                 odds={combatAnalysis.returnFire}
               />
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.combat.returnFireSuccess', {
@@ -358,8 +354,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {jobsLostToBoarding.length > 0
@@ -388,14 +383,13 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               onClick={() => onChoice('dump_cargo')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.combat.dumpCargoName')}
                 type={t('danger.combat.dumpCargoType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.combat.dumpCargoDescription')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <div className={styles.probabilityBreakdown}>
                   <div className={styles.guaranteedSuccess}>
                     <span className={styles.breakdownLabel}>
@@ -420,10 +414,9 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   </div>
                 </div>
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.guaranteed}
+                  kind={cardStyles.guaranteed}
                   label={t('danger.combat.guaranteedLabel')}
                 >
                   {t('danger.combat.dumpCargoOutcome', {
@@ -432,8 +425,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 </OutcomeLine>
                 {jobsLostToDump.length > 0 && (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.failure}
+                    kind={cardStyles.failure}
                     label={t('danger.combat.jobsFailedLabel')}
                   >
                     {list.format(
@@ -454,21 +446,19 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               onClick={() => onChoice('distress_call')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.combat.distressName')}
                 type={t('danger.combat.distressType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.combat.distressDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE}
                 odds={combatAnalysis.distressCall}
               />
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.combat.distressSuccess', {
@@ -480,8 +470,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.combat.distressFailure', {
@@ -505,7 +494,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 function ProbabilityBreakdown({ baseChance, odds }) {
   const t = useT();
   return (
-    <div className={styles.optionAnalysis}>
+    <div className={cardStyles.optionAnalysis}>
       <div className={styles.probabilityBreakdown}>
         <div className={styles.baseChance}>
           <span className={styles.breakdownLabel}>

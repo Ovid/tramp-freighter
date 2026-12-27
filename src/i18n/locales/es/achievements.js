@@ -35,13 +35,15 @@ const ES = {
   'achievements.stats.inspectionsPassed': 'Inspecciones superadas',
   'achievements.stats.inspectionsBribed': 'Inspecciones con soborno',
   'achievements.stats.inspectionsFled': 'Inspecciones eludidas',
-  'achievements.karma.saint': 'Ejemplar',
+  'achievements.karma.saint':
+    '{captainForm, select, masculine {Santo} feminine {Santa} other {Ejemplar}}',
   'achievements.karma.virtuous': 'Noble',
   'achievements.karma.decent': 'Decente',
   'achievements.karma.neutral': 'Neutral',
   'achievements.karma.shady': 'Poco fiable',
   'achievements.karma.ruthless': 'Implacable',
-  'achievements.karma.villain': 'Infame',
+  'achievements.karma.villain':
+    '{captainForm, select, masculine {Villano} feminine {Villana} other {Infame}}',
   'achievements.factionStanding.allied': 'Alianza',
   'achievements.factionStanding.respected': 'Respeto',
   'achievements.factionStanding.favorable': 'Favorable',

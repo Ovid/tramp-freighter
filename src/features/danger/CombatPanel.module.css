@@ -246,12 +246,6 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.options-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .combat-option {
   font: inherit;
   color: inherit;
@@ -284,49 +278,6 @@
   color: #ff6b6b;
   font-weight: bold;
   text-align: center;
-}
-
-.option-header {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.option-name {
-  color: var(--color-text);
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
-}
-
-.option-type {
-  letter-spacing: 1px;
-  color: #ffaa00;
-  font-size: var(--font-size-normal);
-  text-transform: uppercase;
-  background-color: rgba(255, 170, 0, 0.2);
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-
-.option-description {
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 10px;
-  font-size: var(--font-size-medium);
-}
-
-.option-analysis {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  margin-bottom: 12px;
-  padding: 10px;
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 3px;
 }
 
 .probability-breakdown {
@@ -421,57 +372,6 @@
   font-size: var(--font-size-large);
 }
 
-.option-outcomes {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.outcome {
-  flex-direction: column;
-  display: flex;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 3px;
-  font-size: var(--font-size-normal);
-  border: 1px solid;
-}
-
-.outcome.success {
-  background: rgba(var(--success-rgb), 0.1);
-  border: 1px solid var(--color-success);
-  background-color: rgba(var(--success-rgb), 0.1);
-  border-color: var(--color-success);
-}
-
-.outcome.failure {
-  background: rgba(255, 107, 107, 0.1);
-  border: 1px solid var(--color-danger);
-  background-color: rgba(255, 107, 107, 0.1);
-  border-color: #ff6b6b;
-}
-
-.outcome.guaranteed {
-  background: rgba(var(--success-rgb), 0.15);
-  border: 1px solid var(--color-success);
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: #ffaa00;
-}
-
-.outcome-label {
-  font-size: var(--font-size-normal);
-  text-transform: uppercase;
-  color: var(--color-text);
-  font-weight: bold;
-  min-width: 70px;
-}
-
-.outcome-text {
-  font-size: var(--font-size-medium);
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.3;
-}
-
 @media (max-width: 900px) {
   .panel {
     width: 90vw;
@@ -500,15 +400,6 @@
   .modifiers-grid {
     grid-template-columns: 1fr;
   }
-
-  .option-header {
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .option-type {
-    align-self: flex-end;
-  }
 }
 
 @media (max-width: 600px) {
@@ -516,6 +407,18 @@
   .panel {
     width: 100%;
     max-width: none;
+  }
+
+  .combat-threat {
+    flex-wrap: wrap;
+  }
+
+  /* Counted at its narrowest, so the badge drops below only when it can't fit
+     beside a label on two lines */
+  .threat-label {
+    width: min-content;
+    max-width: max-content;
+    flex-grow: 1;
   }
 
   .probability-breakdown {

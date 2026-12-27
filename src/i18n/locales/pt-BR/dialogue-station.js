@@ -8,7 +8,8 @@ const PT_BR = {
   'dialogue.kim_tau_ceti.greeting.requestLoan':
     'Preciso de um empréstimo de emergência.',
   'dialogue.kim_tau_ceti.greeting.repayLoan': 'Quero pagar meu empréstimo.',
-  'dialogue.kim_tau_ceti.greeting.leave': 'Nada por enquanto. Agradeço.',
+  'dialogue.kim_tau_ceti.greeting.leave':
+    'Nada por enquanto. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}.',
   'dialogue.kim_tau_ceti.station_operations':
     'A Estação Tau Ceti opera sob protocolos rigorosos de eficiência, conforme o Regulamento 47-B. Mantemos os mais altos padrões em movimentação de carga, trâmites de alfândega e manutenção de naves. Documentação correta e respeito aos procedimentos garantem uma operação tranquila para todos.',
   'dialogue.kim_tau_ceti.station_operations.proceduresSafety':
@@ -17,7 +18,8 @@ const PT_BR = {
     'No comércio, eficiência conta.',
   'dialogue.kim_tau_ceti.station_operations.regulationsSlow':
     'Às vezes os regulamentos atrasam as coisas.',
-  'dialogue.kim_tau_ceti.station_operations.understand': 'Entendo. Agradeço.',
+  'dialogue.kim_tau_ceti.station_operations.understand':
+    'Entendo. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}.',
   'dialogue.kim_tau_ceti.procedures_important':
     'Exatamente! Você compreende a importância de uma operação sistemática. O Regulamento 23-C é claro: procedimentos adequados evitam 94% dos incidentes operacionais. Profissionais do comércio como você facilitam muito o meu trabalho.',
   'dialogue.kim_tau_ceti.procedures_important.wellRun':
@@ -49,15 +51,15 @@ const PT_BR = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Preciso de mais tempo para juntar os créditos.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Que bom ter você de volta! É sempre um prazer trabalhar com alguém tão profissional. Seus padrões operacionais são exemplares. Em que posso ajudar hoje?',
+    'Que bom ter você de volta{captainNamed, select, yes {, {captainName}} other {}}! É sempre um prazer trabalhar com alguém tão profissional. Seus padrões operacionais são exemplares. Em que posso ajudar hoje?',
   'dialogue.kim_tau_ceti.greeting.trusted':
     'É bom ver você de novo. Seu respeito constante aos protocolos da estação foi notado, e eu agradeço. Em que posso ajudar?',
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Olá! Sua postura profissional nas operações da estação tem sido um alívio. Como vão as coisas?',
   'dialogue.kim_tau_ceti.greeting.warm':
-    'Boas-vindas de volta à Estação Tau Ceti. Notei a sua atenção aos procedimentos. O que traz você aqui hoje?',
+    '{captainForm, select, masculine {Bem-vindo de volta} feminine {Bem-vinda de volta} other {É bom ter você de volta}} à Estação Tau Ceti. Notei a sua atenção aos procedimentos. O que traz você aqui hoje?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Boas-vindas à Estação Tau Ceti. Certifique-se de que toda a documentação esteja em ordem. A que setor devo encaminhar você?',
+    '{captainForm, select, masculine {Bem-vindo} feminine {Bem-vinda} other {Boas-vindas}} à Estação Tau Ceti. Certifique-se de que toda a documentação esteja em ordem. A que setor devo encaminhar você?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*Conforme o Regulamento Financeiro 12-A, seu empréstimo de {amount} vence hoje. O pagamento deve ser feito até o fim do dia.*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -131,7 +133,7 @@ const PT_BR = {
   'dialogue.osman_luyten.repay_loan.later':
     'Preciso de mais tempo para juntar os créditos.',
   'dialogue.osman_luyten.greeting.family':
-    'Olha quem apareceu! É sempre bom ver gente da família no ramo. Os negócios vão bem, e os seus? Bora fazer uma bela grana, você e eu?',
+    '{captainNamed, select, yes {E aí, {captainName}!} other {{captainForm, select, masculine {E aí, parceiro!} feminine {E aí, parceira!} other {Olha quem apareceu!}}}} É sempre bom ver gente da família no ramo. Os negócios vão bem, e os seus? Bora fazer uma bela grana, você e eu?',
   'dialogue.osman_luyten.greeting.trusted':
     'Ora, ora! Olha quem voltou. Você pegou mesmo o jeito desse jogo, hein? Qual é a jogada de hoje, craque?',
   'dialogue.osman_luyten.greeting.friendly':
@@ -141,13 +143,13 @@ const PT_BR = {
   'dialogue.osman_luyten.greeting.neutral':
     'Mais alguém atrás de fortuna. No setor tem lugar pra todo mundo… que sabe o que faz. Do que você precisa?',
   'dialogue.osman_luyten.greeting.loanDueToday':
-    '*Ei, sobre aquele empréstimo: são {amount, number} créditos, e vence hoje. Hora de acertar as contas, craque.*',
+    '*Ei, sobre aquele empréstimo: são {amount, number} créditos, e vence hoje. Hora de acertar as contas, {captainForm, select, masculine {parceiro} feminine {parceira} other {craque}}.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
     '*Só lembrando: você me deve {amount, number} créditos, e o prazo vence em {days}. Não vai esquecer, hein?*',
   'dialogue.osman_luyten.greeting.loanActive':
     '*Ah, e você ainda me deve {amount, number} créditos. O relógio tá correndo: {days}.*',
   'dialogue.osman_luyten.market_intel':
-    'Tem dois jeitos. Voa até lá e lê a tabela de preços por conta própria: nada supera os seus olhos. Ou compra de um negociante de informações, quando não dá pra estar em todo lugar ao mesmo tempo. Seja como for, confere a data. Preço com mais de {days, number} dias não é informação, é história.',
+    '{captainForm, select, masculine {Tem dois jeitos, amigo.} feminine {Tem dois jeitos, amiga.} other {Tem dois jeitos.}} Voa até lá e lê a tabela de preços por conta própria: nada supera os seus olhos. Ou compra de um negociante de informações, quando não dá pra estar em todo lugar ao mesmo tempo. Seja como for, confere a data. Preço com mais de {days, number} dias não é informação, é história.',
   'dialogue.osman_luyten.price_crashes':
     'Fácil: não vendo na queda! Despeja carga demais num mercado só e o preço desaba. Mas o mercado se cura: uns {percent, number}% do excesso somem por dia. Só que, se você inundar pra valer, o preço fica no fundo do poço um bom tempo antes de começar a subir. Então segura a carga e deixa o mercado se recuperar, ou leva pra algum lugar que ainda tenha fome. Vender no pânico é coisa de amador.',
   'dialogue.osman_luyten.request_loan':
@@ -173,7 +175,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.greeting.repayLoan':
     'Quero pagar meu empréstimo.',
   'dialogue.kowalski_alpha_centauri.greeting.leave':
-    'Nada por enquanto. Agradeço, chefe.',
+    'Nada por enquanto. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}, chefe.',
   'dialogue.kowalski_alpha_centauri.station_business':
     'Comandar uma estação não tem glamour, mas é trabalho importante. Mantemos as luzes acesas, o ar circulando e as docas livres. Comerciantes vêm e vão, a estação fica. Exige competência, disciplina e respeito aos procedimentos. Aqui não há lugar para caubóis nem para exibidos.',
   'dialogue.kowalski_alpha_centauri.station_business.competence':
@@ -183,7 +185,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.station_business.bureaucracy':
     'Parece burocracia demais.',
   'dialogue.kowalski_alpha_centauri.station_business.understand':
-    'Entendo. Agradeço.',
+    'Entendo. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}.',
   'dialogue.kowalski_alpha_centauri.competence_matters':
     'Exato. Não me importa se a pessoa é jovem ou velha, humana ou não. Sabe atracar sem raspar o casco? Segue os protocolos de segurança? Paga as taxas em dia? É isso que importa. Por aqui, competência conquista respeito.',
   'dialogue.kowalski_alpha_centauri.competence_matters.professional':
@@ -215,11 +217,11 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.request_loan.consider':
     'Quero avaliar as condições primeiro.',
   'dialogue.kowalski_alpha_centauri.repay_loan.pay':
-    'Aqui estão os créditos. Agradeço o empréstimo.',
+    'Aqui estão os créditos. {captainForm, select, masculine {Obrigado pelo empréstimo} feminine {Obrigada pelo empréstimo} other {Agradeço o empréstimo}}.',
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Ora, vejam quem voltou! Você provou que é profissional de verdade, comandante. Esta estação funciona melhor com gente como você. Do que precisa?',
+    'Ora, vejam quem voltou! Você provou que é profissional de verdade, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'É bom ver você de novo, comandante. Seu profissionalismo com as operações da estação não passou despercebido. Como posso ajudar hoje?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -310,7 +312,7 @@ const PT_BR = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.liu_wolf359.greeting.family':
-    'Olha aí quem aposta alto! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, fera?',
+    'Olha aí quem aposta alto! Que bom te ver de volta na minha mesa. Agora você tem peito pra jogar com os grandes. Qual vai ser a aposta de hoje, {captainNamed, select, yes {{captainName}} other {fera}}?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Ora, ora! Olha quem aprendeu a jogar com as chances. Você tá tomando gosto pelo jogo, hein? O que te traz ao cantinho do Lucky?',
   'dialogue.liu_wolf359.greeting.friendly':

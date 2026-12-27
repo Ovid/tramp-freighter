@@ -14,7 +14,9 @@
   gap: 8px;
 }
 
-/* One row shape for people and services: a thumbnail, then the name */
+/* One row shape for people and services: a thumbnail, then the name. No
+   column for a person's standing: beside "Stationsleiter", "Wohlgesinnt"
+   would stick out of the button */
 .station-row {
   width: 100%;
   min-height: 56px;
@@ -29,7 +31,7 @@
     border-color 0.2s,
     color 0.2s;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 14px;
   padding: 8px 12px 8px 8px;
@@ -61,15 +63,7 @@
 
 .npc-portrait {
   composes: row-art;
-}
-
-/* --breakpoint-mobile. The name, role, and standing
-   need the width more than the portrait does. */
-@media (max-width: 600px) {
-  .npc-portrait {
-    width: 48px;
-    height: 48px;
-  }
+  grid-row: 1 / span 3;
 }
 
 .npc-btn:hover .npc-name {
@@ -93,14 +87,24 @@
 }
 
 .npc-tier {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  align-self: center;
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+  margin-top: 4px;
   font-size: var(--font-size-small);
   padding: 2px 6px;
   border-radius: 3px;
   text-transform: uppercase;
   font-weight: bold;
+}
+
+/* --breakpoint-mobile. The text needs the width more than the thumbnail
+   does. */
+@media (max-width: 600px) {
+  .row-art {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .npc-tier.tier-hostile {

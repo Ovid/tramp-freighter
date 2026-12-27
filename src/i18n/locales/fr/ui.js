@@ -53,15 +53,18 @@ const FR = {
   'title.shipNaming.suggestion.cosmic_drifter': 'Dérive cosmique',
   'title.shipNaming.title': 'Baptisez votre vaisseau',
   'title.shipNaming.story':
-    'Voilà des années que vous transportez des marchandises, et vous êtes à bout. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
+    'Voilà des années que vous transportez des marchandises, et vous êtes {captainForm, select, masculine {fatigué} feminine {fatiguée} other {à bout}}. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
   'title.shipNaming.description':
     'Quel nom allez-vous donner à votre vaisseau ?',
   'title.shipNaming.placeholder': 'Nom du vaisseau…',
   'title.shipNaming.inputLabel': 'Nom du vaisseau',
+  'title.shipNaming.blank':
+    'Votre vaisseau a besoin d’un nom. Saisissez-en un ou choisissez une suggestion.',
   'title.shipNaming.suggestions': 'Suggestions :',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
+  'common.captain': 'Capitaine',
   'nav.distance': '{distance, number, ::.0} {unit}',
   'nav.distanceLy': '{distance, number, ::.0} al',
   'nav.lightYears': 'années-lumière',

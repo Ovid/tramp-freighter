@@ -17,13 +17,13 @@ const FR = {
   'dialogue.rodriguez_procyon.request_storage.decline':
     'Merci pour la proposition, Rusty.',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    'Récupérer ta cargaison ? Pas de souci, capitaine. *file vers l’arrière-boutique* Tes affaires sont au chaud, intactes. Je te recharge tout ça à bord. Si ta soute commence à être juste, dis-le-moi : on trouvera un arrangement.',
+    'Récupérer ta cargaison ? Pas de souci, {captainNamed, select, yes {{captainName}} other {capitaine}}. *file vers l’arrière-boutique* Tes affaires sont au chaud, intactes. Je te recharge tout ça à bord. Si ta soute commence à être juste, dis-le-moi : on trouvera un arrangement.',
   'dialogue.rodriguez_procyon.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.rodriguez_procyon.greeting.family':
-    'Tiens, tiens ! Regarde qui revoilà. Ta belle te traite bien, j’espère ? C’est un sacré bon vaisseau, je le vois à la façon dont tu en prends soin. Qu’est-ce que le vieux Rusty peut faire pour toi aujourd’hui ?',
+    'Tiens, tiens{captainNamed, select, yes {, {captainName}} other {}} ! Regarde qui revoilà. Ta belle te traite bien, j’espère ? C’est un sacré bon vaisseau, je le vois à la façon dont tu en prends soin. Qu’est-ce que le vieux Rusty peut faire pour toi aujourd’hui ?',
   'dialogue.rodriguez_procyon.greeting.trusted':
-    'Content de te revoir, capitaine. Ta belle a meilleure mine à chaque passage. Tu apprends à la traiter comme il faut. Qu’est-ce qui t’amène à l’atelier ?',
+    'Content de te revoir, {captainNamed, select, yes {{captainName}} other {capitaine}}. Ta belle a meilleure mine à chaque passage. Tu apprends à la traiter comme il faut. Qu’est-ce qui t’amène à l’atelier ?',
   'dialogue.rodriguez_procyon.greeting.friendly':
     'Salut ! Ta belle se tient sage, j’espère ? Je vois toujours tout de suite quand on a affaire à quelqu’un qui connaît son métier. Je peux t’aider ?',
   'dialogue.rodriguez_procyon.greeting.warm':
@@ -73,7 +73,7 @@ const FR = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Je garderai un œil sur ses jauges.',
   'dialogue.rodriguez_procyon.just_machine':
-    'Qu’une machine ? *secoue la tête* C’est là que tu te trompes, capitaine. Une machine, ça ne se découvre pas des manies qui te sauvent la vie. Une machine, ça ne dépasse pas ses specs quand t’en as le plus besoin. Ta belle, c’est plus que du métal et des circuits : c’est ta bouée de sauvetage. Commence à la traiter comme telle.',
+    'Qu’une machine ? *secoue la tête* C’est là que tu te trompes, {captainNamed, select, yes {{captainName}} other {capitaine}}. Une machine, ça ne se découvre pas des manies qui te sauvent la vie. Une machine, ça ne dépasse pas ses specs quand t’en as le plus besoin. Ta belle, c’est plus que du métal et des circuits : c’est ta bouée de sauvetage. Commence à la traiter comme telle.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight':
     'T’as peut-être raison.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
@@ -81,7 +81,7 @@ const FR = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Pour moi, ça reste une machine.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Bien sûr, capitaine. Vingt ans que je bosse sur des vaisseaux : j’ai appris deux-trois trucs pour les garder en forme. Voilà de quoi t’éviter des ennuis plus tard…',
+    'Bien sûr, {captainNamed, select, yes {{captainName}} other {capitaine}}. Vingt ans que je bosse sur des vaisseaux : j’ai appris deux-trois trucs pour les garder en forme. Voilà de quoi t’éviter des ennuis plus tard…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Ça pourrait m’éviter bien des ennuis.',
   'dialogue.rodriguez_procyon.ask_tip.thanks':
@@ -93,16 +93,16 @@ const FR = {
   'dialogue.rodriguez_procyon.request_loan.think':
     'Laisse-moi d’abord y réfléchir.',
   'dialogue.rodriguez_procyon.repay_loan':
-    'Un remboursement ? *s’essuie les mains sur sa combinaison* Ça fait plaisir de voir que tu tiens parole, capitaine. {amount, number} crédits, c’est ça ? Ta belle sera fière : elle aime quand on peut compter sur son capitaine.',
+    'Un remboursement ? *s’essuie les mains sur sa combinaison* Ça fait plaisir de voir que tu tiens parole, {captainNamed, select, yes {{captainName}} other {capitaine}}. {amount, number} crédits, c’est ça ? Ta belle sera fière : {captainForm, select, masculine {elle aime pouvoir compter sur son capitaine} feminine {elle aime pouvoir compter sur sa capitaine} other {elle aime pouvoir compter sur toi}}.',
   'dialogue.rodriguez_procyon.repay_loan.pay':
     'Voilà les crédits. Merci pour le coup de main.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Il me faut encore un peu de temps pour réunir les crédits.',
   'dialogue.rodriguez_procyon.region_talk':
-    'La Sphère de Sol, capitaine. Des systèmes centraux bondés, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
+    'La Sphère de Sol, {captainForm, select, masculine {gamin} feminine {gamine} other {capitaine}}. Des systèmes centraux bondés, des règlements plus épais qu’un blindage de coque. Le bon côté, c’est les grands labos : les médicaments sont pas chers, alors remplis ta trousse. Le mauvais côté, les céréales coûtent une fortune. Trop de monde, pas une ferme en vue. Un vaisseau qui arrive ici chargé de céréales repart bien plus léger, et bien plus riche.',
 
   'dialogue.chen_barnards.greeting.friendly':
-    'Hé, salut ! Contente de te revoir. Vaisseau te traite bien ?',
+    'Hé, salut{captainNamed, select, yes {, {captainName}} other {{captainForm, select, masculine {, l’ami} feminine {, l’amie} other {}}}} ! Contente de te revoir. Vaisseau te traite bien ?',
   'dialogue.chen_barnards.greeting.warm':
     'Oh, c’est toi. Affaires, ça va ? Vaisseau tient le coup ?',
   'dialogue.chen_barnards.greeting.neutral':
@@ -157,7 +157,7 @@ const FR = {
   'dialogue.chen_barnards.backstory.other':
     'Avais mon propre vaisseau, avant. Mauvaise affaire, mauvaises personnes. Tout perdu. Mais c’est de l’histoire ancienne. Quais me traitent bien.',
   'dialogue.chen_barnards.backstory.sorry':
-    'Je regrette que ça te soit arrivé.',
+    '{captainForm, select, masculine {Je suis désolé que} feminine {Je suis désolée que} other {Je regrette que}} ça te soit arrivé.',
   'dialogue.chen_barnards.backstory.whatDeal':
     'Quel genre de mauvaise affaire ?',
   'dialogue.chen_barnards.backstory.mistakes':
@@ -225,7 +225,7 @@ const FR = {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.whisper_sirius.greeting.trusted':
-    '{register, select, tu {Je t’attendais. Nous devons parler.} other {Je vous attendais. Nous devons parler.}}',
+    '{register, select, tu {Je t’attendais{captainNamed, select, yes {, {captainName}} other {}}. Nous devons parler.} other {Je vous attendais{captainNamed, select, yes {, {captainName}} other {}}. Nous devons parler.}}',
   'dialogue.whisper_sirius.greeting.friendly':
     '{register, select, tu {Un plaisir de te voir. J’ai quelque chose d’intéressant.} other {Un plaisir de vous voir. J’ai quelque chose d’intéressant.}}',
   'dialogue.whisper_sirius.greeting.warm':
@@ -323,7 +323,7 @@ const FR = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Alors je sais quoi surveiller.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    '{register, select, tu {En effet. L’information vient de tous les coins du secteur. Ta… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, tu es un appui ; pour d’autres, une menace. Dans mon métier, cela fait de toi une personne très intéressante.} other {En effet. L’information vient de tous les coins du secteur. Votre… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, vous êtes un appui ; pour d’autres, une menace. Dans mon métier, cela fait de vous une personne très intéressante.}}',
+    '{register, select, tu {En effet. L’information vient de tous les coins du secteur. Ta… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, tu es {captainForm, select, masculine {un ami ; pour d’autres, un ennemi} feminine {une amie ; pour d’autres, une ennemie} other {un appui ; pour d’autres, une menace}}. Dans mon métier, cela fait de toi une personne très intéressante.} other {En effet. L’information vient de tous les coins du secteur. Votre… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, vous êtes {captainForm, select, masculine {un ami ; pour d’autres, un ennemi} feminine {une amie ; pour d’autres, une ennemie} other {un appui ; pour d’autres, une menace}}. Dans mon métier, cela fait de vous une personne très intéressante.}}',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'J’essaie de garder toutes les portes ouvertes.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

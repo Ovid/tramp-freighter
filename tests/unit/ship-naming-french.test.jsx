@@ -22,7 +22,9 @@ describe('Ship naming in French', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Coup de chance' }));
 
-    expect(screen.getByRole('textbox')).toHaveValue('Coup de chance');
+    expect(
+      screen.getByRole('textbox', { name: 'Nom du vaisseau' })
+    ).toHaveValue('Coup de chance');
     expect(screen.queryByText('Lucky Break')).not.toBeInTheDocument();
   });
 });

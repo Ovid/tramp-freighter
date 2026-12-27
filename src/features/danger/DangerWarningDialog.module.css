@@ -350,6 +350,18 @@
     max-width: none;
   }
 
+  .panel h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    hyphenate-limit-chars: 14;
+  }
+
+  .risk-item {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    hyphenate-limit-chars: 14;
+  }
+
   .warning-actions {
     flex-direction: column;
     align-items: stretch;

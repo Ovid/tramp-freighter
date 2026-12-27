@@ -14,7 +14,7 @@ const FR = {
   'dialogue.cole_sol.greeting.heatHighNeutral':
     '{register, select, tu {Le temps t’est compté. J’ai été patient. Plus que patient. Mais la patience a un prix, et le tien arrive à échéance. J’ai un travail pour toi.} other {Le temps vous est compté. J’ai été patient. Plus que patient. Mais la patience a un prix, et le vôtre arrive à échéance. J’ai un travail pour vous.}}',
   'dialogue.cole_sol.greeting.heatHigh':
-    '{register, select, tu {J’ai été clair. J’ai été clair, et tu n’as pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour toi, et tu vas l’accepter.} other {J’ai été clair. J’ai été clair, et vous n’avez pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour vous, et vous allez l’accepter.}}',
+    '{register, select, tu {{captainForm, select, masculine {Je t’avais prévenu. Je t’avais prévenu} feminine {Je t’avais prévenue. Je t’avais prévenue} other {J’ai été clair. J’ai été clair}}, et tu n’as pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour toi, et tu vas l’accepter.} other {{captainForm, select, masculine {Je vous avais prévenu. Je vous avais prévenu} feminine {Je vous avais prévenue. Je vous avais prévenue} other {J’ai été clair. J’ai été clair}}, et vous n’avez pas écouté. Désormais, nous faisons les choses à ma manière. J’ai un travail pour vous, et vous allez l’accepter.}}',
   'dialogue.cole_sol.greeting.heatMediumWarm':
     '{register, select, tu {J’ai observé tes chiffres. Tu as du potentiel, mais la trajectoire de ta dette m’inquiète. Ne m’oblige pas à revoir les conditions.} other {J’ai observé vos chiffres. Vous avez du potentiel, mais la trajectoire de votre dette m’inquiète. Ne m’obligez pas à revoir les conditions.}}',
   'dialogue.cole_sol.greeting.heatMediumNeutral':
@@ -22,7 +22,7 @@ const FR = {
   'dialogue.cole_sol.greeting.heatMedium':
     '{register, select, tu {Ton compte évolue dans la mauvaise direction. Je remarque ces choses-là. Je remarque tout. Parlons de tes obligations.} other {Votre compte évolue dans la mauvaise direction. Je remarque ces choses-là. Je remarque tout. Parlons de vos obligations.}}',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    '{register, select, tu {Ah, mon meilleur dossier. Ton compte est en ordre. En quoi puis-je t’être utile aujourd’hui ?} other {Ah, mon meilleur dossier. Votre compte est en ordre. En quoi puis-je vous être utile aujourd’hui ?}}',
+    '{register, select, tu {Ah, {captainForm, select, masculine {mon client le plus fiable} feminine {ma cliente la plus fiable} other {mon meilleur dossier}}. Ton compte est en ordre. En quoi puis-je t’être utile aujourd’hui ?} other {Ah, {captainForm, select, masculine {mon client le plus fiable} feminine {ma cliente la plus fiable} other {mon meilleur dossier}}. Votre compte est en ordre. En quoi puis-je vous être utile aujourd’hui ?}}',
   'dialogue.cole_sol.greeting.heatLowNeutral':
     '{register, select, tu {Tu es à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui t’amène à mon bureau ?} other {Vous êtes à l’heure. J’apprécie cela chez ceux qui me doivent de l’argent. Qu’est-ce qui vous amène à mon bureau ?}}',
   'dialogue.cole_sol.greeting.heatLowCold':
@@ -138,11 +138,11 @@ const FR = {
     'La Sphère de Sol. Dense, réglementée, et fort bien financée. Les grands laboratoires y produisent des médicaments par caisses entières, qui se vendent donc à bas prix. Les céréales, c’est une autre affaire : chaque bouche des systèmes centraux doit être nourrie par d’autres, et un marché affamé paie. Cela mérite d’être noté. Je l’ai noté.',
 
   'dialogue.okonkwo_ross154.greeting.friendly':
-    '{register, select, tu {Quelle joie de te revoir ! Ta présence illumine cette station. Comment puis-je te servir aujourd’hui ? Ton corps et ton esprit se portent-ils bien ?} other {Quelle joie de vous revoir ! Votre présence illumine cette station. Comment puis-je vous servir aujourd’hui ? Votre corps et votre esprit se portent-ils bien ?}}',
+    '{register, select, tu {{captainForm, select, masculine {{captainNamed, select, yes {{captainName}, mon} other {Mon}} cher ami, quelle joie de te revoir !} feminine {{captainNamed, select, yes {{captainName}, ma} other {Ma}} chère amie, quelle joie de te revoir !} other {{captainNamed, select, yes {{captainName}, quelle} other {Quelle}} joie de te revoir !}} Ta présence illumine cette station. Comment puis-je te servir aujourd’hui ? Ton corps et ton esprit se portent-ils bien ?} other {{captainForm, select, masculine {{captainNamed, select, yes {{captainName}, mon} other {Mon}} cher ami, quelle joie de vous revoir !} feminine {{captainNamed, select, yes {{captainName}, ma} other {Ma}} chère amie, quelle joie de vous revoir !} other {{captainNamed, select, yes {{captainName}, quelle} other {Quelle}} joie de vous revoir !}} Votre présence illumine cette station. Comment puis-je vous servir aujourd’hui ? Votre corps et votre esprit se portent-ils bien ?}}',
   'dialogue.okonkwo_ross154.greeting.warm':
-    '{register, select, tu {Te voilà de retour, mon enfant. Cela me réchauffe le cœur de te savoir en sécurité. Le vide entre les étoiles peut être bien solitaire — ici, tu trouveras toujours une porte ouverte.} other {Vous voilà de retour, mon enfant. Cela me réchauffe le cœur de vous savoir en sécurité. Le vide entre les étoiles peut être bien solitaire — ici, vous trouverez toujours une porte ouverte.}}',
+    '{register, select, tu {Te voilà de retour, mon enfant. Cela me réchauffe le cœur de te savoir en sécurité. Le vide entre les étoiles peut être bien solitaire — ici, {captainForm, select, masculine {tu seras toujours le bienvenu} feminine {tu seras toujours la bienvenue} other {tu trouveras toujours une porte ouverte}}.} other {Vous voilà de retour, mon enfant. Cela me réchauffe le cœur de vous savoir en sécurité. Le vide entre les étoiles peut être bien solitaire — ici, {captainForm, select, masculine {vous serez toujours le bienvenu} feminine {vous serez toujours la bienvenue} other {vous trouverez toujours une porte ouverte}}.}}',
   'dialogue.okonkwo_ross154.greeting.neutral':
-    '{register, select, tu {La paix soit avec toi. Le voyage te pèse, je le vois. Je t’en prie, repose-toi un instant. Que puis-je faire pour toi ?} other {La paix soit avec vous. Le voyage vous pèse, je le vois. Je vous en prie, reposez-vous un instant. Que puis-je faire pour vous ?}}',
+    '{register, select, tu {La paix soit avec toi{captainForm, select, masculine {, voyageur. Tu sembles épuisé par la route.} feminine {, voyageuse. Tu sembles épuisée par la route.} other {. Le voyage te pèse, je le vois.}} Je t’en prie, repose-toi un instant. Que puis-je faire pour toi ?} other {La paix soit avec vous{captainForm, select, masculine {, voyageur. Vous semblez épuisé par la route.} feminine {, voyageuse. Vous semblez épuisée par la route.} other {. Le voyage vous pèse, je le vois.}} Je vous en prie, reposez-vous un instant. Que puis-je faire pour vous ?}}',
   'dialogue.okonkwo_ross154.greeting.cold':
     '{register, select, tu {Même les âmes égarées sont accueillies ici. Quel que soit le fardeau que tu portes, l’espoir de rédemption demeure toujours.} other {Même les âmes égarées sont accueillies ici. Quel que soit le fardeau que vous portez, l’espoir de rédemption demeure toujours.}}',
   'dialogue.okonkwo_ross154.greeting.hostile':
@@ -159,7 +159,7 @@ const FR = {
     'Je préfère me fier à mes instruments.',
   'dialogue.okonkwo_ross154.faith_talk.think': 'J’y réfléchirai.',
   'dialogue.okonkwo_ross154.agree':
-    '{register, select, tu {Il y a de la sagesse en toi. L’univers est vaste et rempli de merveilles. Que l’on trouve un sens dans la danse des planètes ou dans la bonté des inconnus, l’essentiel est de le trouver. Le lien. Un but. L’amour.} other {Il y a de la sagesse en vous. L’univers est vaste et rempli de merveilles. Que l’on trouve un sens dans la danse des planètes ou dans la bonté des inconnus, l’essentiel est de le trouver. Le lien. Un but. L’amour.}}',
+    '{register, select, tu {Il y a de la sagesse en toi{captainForm, select, masculine {, mon ami} feminine {, mon amie} other {}}. L’univers est vaste et rempli de merveilles. Que l’on trouve un sens dans la danse des planètes ou dans la bonté des inconnus, l’essentiel est de le trouver. Le lien. Un but. L’amour.} other {Il y a de la sagesse en vous{captainForm, select, masculine {, mon ami} feminine {, mon amie} other {}}. L’univers est vaste et rempli de merveilles. Que l’on trouve un sens dans la danse des planètes ou dans la bonté des inconnus, l’essentiel est de le trouver. Le lien. Un but. L’amour.}}',
   'dialogue.okonkwo_ross154.agree.thanks': 'Merci pour ce regard.',
   'dialogue.okonkwo_ross154.agree.gift':
     '{captainRegister, select, tu {Tu as le don des mots, mon Père.} other {Vous avez le don des mots, mon Père.}}',
@@ -176,7 +176,7 @@ const FR = {
   'dialogue.okonkwo_ross154.help.knowing':
     '{captainRegister, select, tu {Savoir que tu es là, cela m’aide déjà.} other {Savoir que vous êtes là, cela m’aide déjà.}}',
   'dialogue.okonkwo_ross154.help_details':
-    '{register, select, tu {Des soins pour le corps, des conseils pour l’esprit, et parfois simplement une oreille attentive. Le vide entre les étoiles est froid, mais la bonté humaine peut réchauffer le plus sombre des voyages. Tu n’auras jamais à affronter tes épreuves sans personne à tes côtés.} other {Des soins pour le corps, des conseils pour l’esprit, et parfois simplement une oreille attentive. Le vide entre les étoiles est froid, mais la bonté humaine peut réchauffer le plus sombre des voyages. Vous n’aurez jamais à affronter vos épreuves sans personne à vos côtés.}}',
+    '{register, select, tu {Des soins pour le corps, des conseils pour l’esprit, et parfois simplement une oreille attentive. Le vide entre les étoiles est froid, mais la bonté humaine peut réchauffer le plus sombre des voyages. {captainForm, select, masculine {Tu n’auras jamais à affronter tes épreuves seul.} feminine {Tu n’auras jamais à affronter tes épreuves seule.} other {Dans l’épreuve, il y aura toujours quelqu’un à tes côtés.}}} other {Des soins pour le corps, des conseils pour l’esprit, et parfois simplement une oreille attentive. Le vide entre les étoiles est froid, mais la bonté humaine peut réchauffer le plus sombre des voyages. {captainForm, select, masculine {Vous n’aurez jamais à affronter vos épreuves seul.} feminine {Vous n’aurez jamais à affronter vos épreuves seule.} other {Dans l’épreuve, il y aura toujours quelqu’un à vos côtés.}}}}',
   'dialogue.okonkwo_ross154.help_details.meansMore':
     '{captainRegister, select, tu {Cela compte plus que tu ne le penses.} other {Cela compte plus que vous ne le pensez.}}',
   'dialogue.okonkwo_ross154.help_details.remember':
@@ -185,17 +185,17 @@ const FR = {
     'L’Amas du Centaure est une terre de fermes, mon enfant. Ses gens sèment et récoltent sous une lumière empruntée, et la moisson est généreuse, ce qui allège un peu le prix des céréales. Mais les champs ne font pas pousser de circuits, ce qui alourdit un peu celui de l’électronique. Chaque lieu reçoit une bénédiction et doit se passer d’une autre.',
 
   'dialogue.vasquez_epsilon.greeting.family':
-    'Tiens, voilà la famille ! Viens, assieds-toi avec moi. Je repensais justement au bon vieux temps, quand les marchands se serraient les coudes. Comment se porte ton vaisseau ?',
+    'Tiens, voilà la famille ! Viens, assieds-toi avec moi{captainNamed, select, yes {, {captainName}} other {}}. Je repensais justement au bon vieux temps, quand les marchands se serraient les coudes. Comment se porte ton vaisseau ?',
   'dialogue.vasquez_epsilon.greeting.trusted':
-    'Te voilà, toi ! Ça fait plaisir de te revoir. Tu sais, ça fait des décennies que je sillonne ces routes, et je reconnais les gens bien. Tu en fais partie. Qu’est-ce qui t’amène ?',
+    '{captainForm, select, masculine {{captainNamed, select, yes {{captainName}, mon} other {Mon}} fidèle ami !} feminine {{captainNamed, select, yes {{captainName}, ma} other {Ma}} fidèle amie !} other {Te voilà, {captainNamed, select, yes {{captainName}} other {toi}} !}} Ça fait plaisir de te revoir. Tu sais, ça fait des décennies que je sillonne ces routes, et je reconnais les gens bien. Tu en fais partie. Qu’est-ce qui t’amène ?',
   'dialogue.vasquez_epsilon.greeting.friendly':
-    'Salut à toi ! Toujours un plaisir de voir quelqu’un du métier. Tu prends de l’assurance à chaque visite. Le vaisseau tourne bien ?',
+    'Salut{captainNamed, select, yes {, {captainName}} other {{captainForm, select, masculine {, mon ami} feminine {, mon amie} other { à toi}}}} ! Toujours un plaisir de voir quelqu’un du métier. Tu prends de l’assurance à chaque visite. Le vaisseau tourne bien ?',
   'dialogue.vasquez_epsilon.greeting.warm':
     'Oh, c’est encore toi ! Ça fait plaisir de voir que tu fais toujours tes rotations. Alors, le commerce, ça te réussit ?',
   'dialogue.vasquez_epsilon.greeting.letterDelivered':
-    'Te revoilà, capitaine. La lettre de Yuki est en sécurité chez moi. Qu’est-ce que je peux faire pour toi ?',
+    'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. La lettre de Yuki est en sécurité chez moi. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.metBefore':
-    'Te revoilà, capitaine. Qu’est-ce que je peux faire pour toi ?',
+    'Te revoilà, {captainNamed, select, yes {{captainName}} other {capitaine}}. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
     'Bienvenue, capitaine. Moi, c’est Vasquez — j’ai longtemps transporté du fret dans ces systèmes. Qu’est-ce que je peux faire pour toi ?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
@@ -328,7 +328,7 @@ const FR = {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     'Aider quand je peux, ça me semble juste.',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    'Je vois le poids dans ton regard, capitaine. Le secteur peut être cruel, et parfois il nous pousse dans des coins où on n’aurait jamais voulu se trouver. J’ai vu de bons marchands faire de mauvais choix juste pour survivre. L’important, c’est de te rappeler qui tu veux être.',
+    'Je vois le poids dans ton regard, {captainNamed, select, yes {{captainName}} other {capitaine}}. Le secteur peut être cruel, et parfois il nous pousse dans des coins où on n’aurait jamais voulu se trouver. J’ai vu de bons marchands faire de mauvais choix juste pour survivre. L’important, c’est de te rappeler qui tu veux être.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     'Je fais ce qu’il faut pour survivre.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':
@@ -360,7 +360,7 @@ const FR = {
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.think':
     '« Merci, Capitaine. J’y réfléchirai. »',
   'dialogue.vasquez_epsilon.tanaka_recommendation':
-    'Parce que j’ai vu comment tu pilotes. Tu réponds présent, tu livres, tu traites les gens correctement. Ça compte plus que les diplômes, par ici. Tanaka ne fait pas facilement confiance, mais si tu lui apportes ce dont elle a besoin — de l’électronique, des médicaments — elle finira par s’ouvrir. Il faut juste de la patience.',
+    'Parce que {captainForm, select, masculine {je t’ai vu piloter} feminine {je t’ai vue piloter} other {j’ai vu comment tu pilotes}}. Tu réponds présent, tu livres, tu traites les gens correctement. Ça compte plus que les diplômes, par ici. Tanaka ne fait pas facilement confiance, mais si tu lui apportes ce dont elle a besoin — de l’électronique, des médicaments — elle finira par s’ouvrir. Il faut juste de la patience.',
   'dialogue.vasquez_epsilon.tanaka_recommendation.confidence':
     '« Merci pour cette marque de confiance. »',
   'dialogue.vasquez_epsilon.tanaka_recommendation.headThere':

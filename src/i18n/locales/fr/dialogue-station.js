@@ -54,7 +54,7 @@ const FR = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Il me faut plus de temps pour réunir les crédits.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Ravie de te revoir ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Tes standards opérationnels sont exemplaires. Comment puis-je t’aider aujourd’hui ?',
+    'Ravie de te revoir{captainNamed, select, yes {, {captainName}} other {}} ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Tes standards opérationnels sont exemplaires. Comment puis-je t’aider aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Ravie de vous revoir. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -135,7 +135,7 @@ const FR = {
   'dialogue.osman_luyten.repay_loan.later':
     'Il me faut plus de temps pour réunir les crédits.',
   'dialogue.osman_luyten.greeting.family':
-    'Salut, partenaire ! Ça fait toujours plaisir de voir la famille dans le métier. Les affaires tournent bien… et toi ? On se fait un bon paquet de crédits ensemble ?',
+    'Salut, {captainNamed, select, yes {{captainName}} other {partenaire}} ! Ça fait toujours plaisir de voir la famille dans le métier. Les affaires tournent bien… et toi ? On se fait un bon paquet de crédits ensemble ?',
   'dialogue.osman_luyten.greeting.trusted':
     'Tiens, tiens ! Regarde qui revoilà. Tu as vraiment pris le coup de main pour le commerce, hein ? Alors, c’est quoi le plan aujourd’hui, l’as du commerce ?',
   'dialogue.osman_luyten.greeting.friendly':
@@ -151,7 +151,7 @@ const FR = {
   'dialogue.osman_luyten.greeting.loanActive':
     '*Ah, et tu me dois toujours {amount, number} crédits. Il te reste {days} au compteur.*',
   'dialogue.osman_luyten.market_intel':
-    'Deux options. Tu y vas et tu lis le tableau des prix toi-même : rien ne vaut tes propres yeux. Ou tu achètes l’info à un courtier quand tu peux pas être partout à la fois. Dans les deux cas, vérifie la date. Des prix de plus de {days, plural, one {# jour} other {# jours}}, c’est plus de l’info, c’est de l’histoire.',
+    'Deux options, {captainForm, select, masculine {mon ami} feminine {mon amie} other {partenaire}}. Tu y vas et tu lis le tableau des prix toi-même : rien ne vaut tes propres yeux. Ou tu achètes l’info à un courtier quand tu peux pas être partout à la fois. Dans les deux cas, vérifie la date. Des prix de plus de {days, plural, one {# jour} other {# jours}}, c’est plus de l’info, c’est de l’histoire.',
   'dialogue.osman_luyten.price_crashes':
     'Facile : je vends jamais en pleine chute ! Si tu déverses trop de cargaison sur un marché, le prix s’effondre. Mais les marchés guérissent : environ {percent, number} % de l’excédent se résorbe chaque jour. Par contre, si tu en inondes un assez fort, le prix reste au plancher un moment avant de remonter. Alors garde ta cargaison et laisse le marché se remettre, ou va la vendre là où on en a encore faim. Vendre dans la panique, c’est pour les amateurs.',
   'dialogue.osman_luyten.request_loan':
@@ -165,7 +165,7 @@ const FR = {
   'dialogue.osman_luyten.request_storage.decline':
     'Merci pour la courtoisie professionnelle.',
   'dialogue.osman_luyten.retrieve_cargo':
-    'Récupérer ta cargaison ? Pas de souci. *se dirige vers l’entrepôt* Tes affaires sont bien bouclées : climatisées, sous surveillance, la totale. Je te fais transférer tout ça sur ton vaisseau. Si ta soute est à l’étroit, on peut s’arranger.',
+    'Récupérer ta cargaison ? Pas de souci{captainForm, select, masculine {, champion} feminine {, championne} other {}}. *se dirige vers l’entrepôt* Tes affaires sont bien bouclées : climatisées, sous surveillance, la totale. Je te fais transférer tout ça sur ton vaisseau. Si ta soute est à l’étroit, on peut s’arranger.',
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.osman_luyten.region_talk':
@@ -224,7 +224,7 @@ const FR = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Il me faut plus de temps pour réunir la somme.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Tiens, regarde qui revoilà ! Tu as prouvé ton professionnalisme, capitaine. Cette station tourne mieux avec des gens comme toi. Qu’est-ce qu’il te faut ?',
+    'Tiens, regarde qui revoilà ! {captainForm, select, masculine {Tu as prouvé que tu étais un vrai professionnel} feminine {Tu as prouvé que tu étais une vraie professionnelle} other {Tu as prouvé ton professionnalisme}}, {captainNamed, select, yes {{captainName}} other {capitaine}}. Cette station tourne mieux avec des gens comme toi. Qu’est-ce qu’il te faut ?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Content de vous revoir, capitaine. Votre approche professionnelle des opérations de la station est notée. Que puis-je faire pour vous aujourd’hui ?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -279,7 +279,7 @@ const FR = {
   'dialogue.liu_wolf359.risk_philosophy.courage': 'Faut du cran.',
   'dialogue.liu_wolf359.risk_philosophy.goBroke': 'Bon moyen de tout perdre.',
   'dialogue.liu_wolf359.right_moment':
-    'Ha ! Personne sonne la cloche, partenaire. Ça se lit. Compte ce que tu sais, devine ce qu’ils savent, et regarde qui transpire. Quand les cotes sont bonnes et que personne l’a encore remarqué : c’est ton moment. Si tout le monde en parle déjà, t’arrives trop tard à la table.',
+    'Ha ! Personne sonne la cloche, {captainForm, select, masculine {gamin} feminine {gamine} other {partenaire}}. Ça se lit. Compte ce que tu sais, devine ce qu’ils savent, et regarde qui transpire. Quand les cotes sont bonnes et que personne l’a encore remarqué : c’est ton moment. Si tout le monde en parle déjà, t’arrives trop tard à la table.',
   'dialogue.liu_wolf359.right_moment.earlyOrOut':
     'Arriver tôt, ou pas du tout.',
   'dialogue.liu_wolf359.odds_discussion':
@@ -313,7 +313,7 @@ const FR = {
   'dialogue.liu_wolf359.repay_loan.later':
     'Il me faut plus de temps pour réunir la somme.',
   'dialogue.liu_wolf359.greeting.family':
-    'Hé, l’as des tables ! Te revoilà à ma table. T’as maintenant le cran de jouer dans la cour des grands. Qu’est-ce qu’on joue aujourd’hui, partenaire ?',
+    'Hé, {captainForm, select, masculine {le flambeur} feminine {la flambeuse} other {l’as des tables}} ! Te revoilà à ma table. T’as maintenant le cran de jouer dans la cour des grands. Qu’est-ce qu’on joue aujourd’hui, {captainNamed, select, yes {{captainName}} other {partenaire}} ?',
   'dialogue.liu_wolf359.greeting.trusted':
     'Tiens, tiens ! Regarde qui a appris à jouer les probabilités. Tu y prends vraiment goût, au jeu, pas vrai ? Qu’est-ce qui t’amène dans le coin de Lucky ?',
   'dialogue.liu_wolf359.greeting.friendly':

@@ -9,7 +9,7 @@ import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 import { useInGameEvent } from './useGameEvent.js';
-import { useLocale } from './useLocale.js';
+import { useT } from './useLocale.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 
@@ -22,14 +22,15 @@ export function useDialogue() {
   const game = useGame();
   const dialogueState = useInGameEvent(EVENT_NAMES.DIALOGUE_CHANGED);
 
-  // The open node's text was built in the language it opened in
-  const locale = useLocale();
-  const toldIn = useRef(locale);
+  // The open node's text was built when it opened, for the language, name, and
+  // form of address of that moment
+  const t = useT();
+  const toldWith = useRef(t);
   useEffect(() => {
-    if (toldIn.current === locale) return;
-    toldIn.current = locale;
+    if (toldWith.current === t) return;
+    toldWith.current = t;
     game.retellDialogue();
-  }, [game, locale]);
+  }, [game, t]);
 
   const startDialogue = useCallback(
     /**

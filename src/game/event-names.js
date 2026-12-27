@@ -4,6 +4,7 @@
  */
 
 export const EVENT_NAMES = Object.freeze({
+  CAPTAIN_NAME_CHANGED: 'captainNameChanged',
   CREDITS_CHANGED: 'creditsChanged',
   DEBT_CHANGED: 'debtChanged',
   DEBT_CLEARED: 'debtCleared',

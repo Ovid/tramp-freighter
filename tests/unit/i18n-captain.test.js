@@ -1,0 +1,285 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  captainForms,
+  getCaptainForm,
+  getLocale,
+  inEnglish,
+  LOCALES,
+  setCaptainForm,
+  setCaptainName,
+  setLocale,
+  subscribe,
+  t,
+  translatorFor,
+  withParams,
+} from '@i18n/index.js';
+
+const FORMS_KEY = 'trampFreighterAddressForms';
+
+/** A freshly loaded game, with whatever localStorage holds */
+async function reload() {
+  vi.resetModules();
+  const i18n = await import('@i18n/index.js');
+  await i18n.initLocale();
+  return i18n;
+}
+
+/** How each language calls a captain with no name */
+const titles = (lang) =>
+  ['neutral', 'masculine', 'feminine'].map((form) => {
+    setLocale(lang);
+    if (captainForms(lang).length) setCaptainForm(form);
+    return t('common.captain');
+  });
+
+describe('the captain in messages', () => {
+  afterEach(() => {
+    setCaptainName('');
+    for (const lang of ['es', 'fr', 'pt-BR']) {
+      setLocale(lang);
+      setCaptainForm('neutral');
+    }
+  });
+
+  it('gives every message the name, without its caller passing one', () => {
+    const key = 'dialogue.chen_barnards.greeting.friendly';
+    const unnamed = t(key);
+    setCaptainName('Reyes');
+    expect(t(key)).not.toBe(unnamed);
+    expect(t(key)).toContain('Reyes');
+  });
+
+  it.each([
+    ['en', ['Captain', 'Captain', 'Captain']],
+    ['de', ['Captain', 'Captain', 'Captain']],
+    ['es', ['Comandante', 'Capitán', 'Capitana']],
+    ['fr', ['Capitaine', 'Capitaine', 'Capitaine']],
+    ['pt-BR', ['Comandante', 'Comandante', 'Comandante']],
+    ['zh-Hans', ['船长', '船长', '船长']],
+  ])('has a title in %s', (lang, expected) => {
+    expect(titles(lang)).toEqual(expected);
+  });
+
+  it('gives components a new translator when the name or form changes', () => {
+    setLocale('es');
+    const calls = vi.fn();
+    const off = subscribe(calls);
+    const first = translatorFor('es');
+    expect(translatorFor('es')).toBe(first);
+    setCaptainName('Reyes');
+    const second = translatorFor('es');
+    expect(second).not.toBe(first);
+    setCaptainForm('feminine');
+    expect(translatorFor('es')).not.toBe(second);
+    expect(calls).toHaveBeenCalledTimes(2);
+    // The same again changes nothing
+    setCaptainName('Reyes');
+    setCaptainForm('feminine');
+    off();
+    expect(calls).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the captain out of what inEnglish builds', () => {
+    const key = 'dialogue.chen_barnards.greeting.friendly';
+    const claim = inEnglish(() => t(key));
+    setLocale('es');
+    setCaptainName('Reyes');
+    setCaptainForm('feminine');
+    expect(inEnglish(() => t(key))).toBe(claim);
+    expect(t(key)).toContain('Reyes');
+  });
+
+  it('takes a name as text, never as ICU, a tag, or a key', () => {
+    const key = 'dialogue.chen_barnards.greeting.friendly';
+    for (const name of ["{x} '{", '<b>x</b>', 'common.ok', '#']) {
+      setCaptainName(name);
+      expect(t(key)).toContain(name);
+    }
+  });
+
+  it('keeps a right-to-left name from reordering the line around it', () => {
+    setCaptainName('محمد');
+    expect(t('dialogue.chen_barnards.greeting.friendly')).toContain(
+      '\u2068محمد\u2069'
+    );
+  });
+
+  it('ends a sentence once after a name that ends in a full stop', async () => {
+    const shown = (key) => t(key).replaceAll('\u2060', '');
+    setCaptainName('Reyes Jr.');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      'again, Reyes Jr. Your ship'
+    );
+    expect(shown('dialogue.chen_barnards.greeting.friendly')).toContain(
+      'Reyes Jr.!'
+    );
+    // An ellipsis is not the end of the sentence
+    expect(
+      shown('dialogue.tanaka_barnards.greeting.line.stage3Claimed')
+    ).toContain('Reyes Jr...."');
+    // Chinese ends in a different mark, so both stay
+    await setLocale('zh-Hans');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      'Reyes Jr.。'
+    );
+    await setLocale('en');
+    setCaptainName('د.');
+    expect(shown('dialogue.rodriguez_procyon.greeting.trusted')).toContain(
+      '\u2068د.\u2069 Your ship'
+    );
+  });
+
+  it('names the captain in English when a translation is missing', async () => {
+    const key = 'dialogue.rodriguez_procyon.greeting.trusted';
+    const i18n = await reload();
+    await i18n.setLocale('es');
+    const { default: ES } = await import('@i18n/locales/es/index.js');
+    delete ES[key];
+    for (const form of ['neutral', 'feminine']) {
+      i18n.setCaptainForm(form);
+      i18n.setCaptainName('');
+      expect(i18n.t(key)).toMatch(/^Good to see you again, captain\./);
+      i18n.setCaptainName('Reyes');
+      expect(i18n.t(key)).toMatch(/^Good to see you again, Reyes\./);
+    }
+  });
+
+  it('still throws when a caller forgets a parameter', () => {
+    setCaptainName('Reyes');
+    expect(() => t('common.credits')).toThrow();
+    expect(() => withParams({ a: 1 }, () => t('common.credits'))).toThrow();
+  });
+});
+
+describe('the form of address', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is offered only where the language has one', () => {
+    const offered = Object.keys(LOCALES).filter((l) => captainForms(l).length);
+    expect(offered).toEqual(['es', 'fr', 'pt-BR']);
+    for (const lang of offered) {
+      expect(captainForms(lang)).toEqual(['masculine', 'feminine']);
+    }
+  });
+
+  it('is kept for each language apart, and comes back with it', async () => {
+    const i18n = await reload();
+    await i18n.setLocale('es');
+    i18n.setCaptainForm('feminine');
+    await i18n.setLocale('fr');
+    expect(i18n.getCaptainForm()).toBe('neutral');
+    i18n.setCaptainForm('masculine');
+    await i18n.setLocale('es');
+    expect(i18n.getCaptainForm()).toBe('feminine');
+
+    const next = await reload();
+    expect(next.getLocale()).toBe('es');
+    expect(next.getCaptainForm()).toBe('feminine');
+    await next.setLocale('fr');
+    expect(next.getCaptainForm()).toBe('masculine');
+    await next.setLocale('en');
+    expect(next.getCaptainForm()).toBe('neutral');
+  });
+
+  it.each([
+    ['nothing', null],
+    ['no JSON', '{oops'],
+    ['a list', '["feminine"]'],
+    ['null', 'null'],
+    ['a value the game has no form for', '{"es":"royal"}'],
+    ['a value that is no text', '{"es":{"a":1}}'],
+    ['an inherited property', '{"es":"toString"}'],
+  ])('is neutral when storage holds %s', async (_, stored) => {
+    if (stored !== null) localStorage.setItem(FORMS_KEY, stored);
+    localStorage.setItem('trampFreighterLocale', 'es');
+    const i18n = await reload();
+    expect(i18n.getCaptainForm()).toBe('neutral');
+    expect(i18n.t('common.captain')).toBe('Comandante');
+  });
+
+  it('is neutral for a language that has none, whatever is stored', async () => {
+    localStorage.setItem(FORMS_KEY, '{"en":"feminine"}');
+    localStorage.setItem('trampFreighterLocale', 'en');
+    expect((await reload()).getCaptainForm()).toBe('neutral');
+  });
+
+  it("leaves the other languages' choices as they are, even unknown ones", async () => {
+    localStorage.setItem(
+      FORMS_KEY,
+      '{"es":"feminine","it":"feminine","fr":"royal"}'
+    );
+    localStorage.setItem('trampFreighterLocale', 'pt-BR');
+    const i18n = await reload();
+    i18n.setCaptainForm('masculine');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      es: 'feminine',
+      it: 'feminine',
+      fr: 'royal',
+      'pt-BR': 'masculine',
+    });
+    i18n.setCaptainForm('neutral');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      es: 'feminine',
+      it: 'feminine',
+      fr: 'royal',
+    });
+  });
+
+  it('lasts until the page closes when the browser stores nothing', async () => {
+    localStorage.setItem('trampFreighterLocale', 'es');
+    const i18n = await reload();
+    const refuse = () => {
+      throw new Error('SecurityError');
+    };
+    vi.spyOn(localStorage, 'getItem').mockImplementation(refuse);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(refuse);
+    i18n.setCaptainForm('feminine');
+    await i18n.setLocale('fr');
+    i18n.setCaptainForm('masculine');
+    await i18n.setLocale('es');
+    expect(i18n.getCaptainForm()).toBe('feminine');
+  });
+
+  it('takes a reset to neutral from another tab', async () => {
+    localStorage.setItem(FORMS_KEY, '{"es":"feminine"}');
+    localStorage.setItem('trampFreighterLocale', 'fr');
+    const i18n = await reload();
+    localStorage.setItem(FORMS_KEY, '{}');
+    i18n.setCaptainForm('masculine');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      fr: 'masculine',
+    });
+  });
+
+  it('keeps every choice of the visit when storage can be read but not written', async () => {
+    localStorage.setItem(FORMS_KEY, '{"es":"masculine"}');
+    localStorage.setItem('trampFreighterLocale', 'es');
+    const i18n = await reload();
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    i18n.setCaptainForm('feminine');
+    await i18n.setLocale('fr');
+    i18n.setCaptainForm('masculine');
+    await i18n.setLocale('es');
+    expect(i18n.getCaptainForm()).toBe('feminine');
+
+    // Once it can be written again, all of them are stored
+    full.mockRestore();
+    await i18n.setLocale('pt-BR');
+    i18n.setCaptainForm('feminine');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      es: 'feminine',
+      fr: 'masculine',
+      'pt-BR': 'feminine',
+    });
+  });
+
+  it('refuses a form the language does not have', () => {
+    setLocale('en');
+    expect(() => setCaptainForm('feminine')).toThrow('Unknown form');
+    expect(getLocale()).toBe('en');
+    expect(getCaptainForm()).toBe('neutral');
+  });
+});

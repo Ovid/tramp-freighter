@@ -29,7 +29,7 @@ const PT_BR = {
   'passenger.family.line.1': 'As crianças estão animadas.',
   'mission.cole.cole_passenger.passengerName': 'Sr. Lisle',
   'mission.cole.cole_passenger.passengerLine':
-    'O Sr. Cole disse que haveria discrição.',
+    'O Sr. Cole disse que eu podia contar com a sua discrição.',
   'passenger.fullName': '{first} {last}',
   'passenger.fullName.eastAsian': '{first} {last}',
   'passenger.firstName.ava': 'Ava',

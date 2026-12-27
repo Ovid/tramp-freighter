@@ -225,7 +225,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 
 | Manager | Responsibility | File |
 |---------|----------------|------|
-| StateManager | Credits, lifetime stats, read-only state views | `state.js` |
+| StateManager | Credits, the captain's name, lifetime stats, read-only state views | `state.js` |
 | ShipManager | The whole ship: condition, fuel, cargo, upgrades, quirks | `ship.js` |
 | TradingManager | Prices, market conditions, price knowledge | `trading.js` |
 | NavigationManager | Jumps, current system, visited systems | `navigation.js` |
@@ -267,7 +267,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 | Manager | Owned state paths |
 |---|---|
 | ShipManager | `ship.*` (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...) |
-| StateManager | `player.credits`, `stats.*` |
+| StateManager | `player.credits`, `player.captainName`, `stats.*` |
 | NPCManager | `npcs.*`, except the fields NPCFavorsManager owns |
 | NPCFavorsManager | `loanAmount`, `loanDay`, `lastFavorDay`, and `storedCargo` of each `npcs.*` record |
 | TradingManager | `world.priceKnowledge`, `world.marketConditions`, `world.currentSystemPrices` |
@@ -285,7 +285,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 
 Shared top-level keys:
 
-- `state.player` is fragmented: credits (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
+- `state.player` is fragmented: credits and captainName (StateManager), karma/factions (DangerManager), currentSystem, pendingArrival and docked (NavigationManager), daysElapsed (TimeManager), debt and finance (DebtManager)
 - `state.world` is fragmented: priceKnowledge/marketConditions/currentSystemPrices (TradingManager), activeEvents (EventsManager), narrativeEvents (EventEngineManager), visitedSystems (NavigationManager), dangerFlags and openEncounter (DangerManager)
 
 #### Save pattern
@@ -316,7 +316,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 ### Save System
 
-The save system is the only place game progress is kept. Treat it as load-bearing. The language and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale` and `trampFreighterSound`) outside the save.
+The save system is the only place game progress is kept. Treat it as load-bearing. The language, form of address, and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale`, `trampFreighterAddressForms`, and `trampFreighterSound`) outside the save. The captain's name belongs to the game, so it is saved, as `player.captainName`; a save from before names loads with none.
 
 **Backend:** `localStorage`, key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). A second key, `'trampFreighterSave.rejected'` (`REJECTED_SAVE_KEY`), holds a copy of the last save a load refused (see Error handling). No remote sync, no IndexedDB. The only file export is the download of that refused copy. Private browsing breaks saves.
 
@@ -460,6 +460,7 @@ project-root/
 │   ├── components/               # Shared UI primitives
 │   │   ├── Button.jsx
 │   │   ├── CustomSelect.jsx / LanguageSelect.jsx
+│   │   ├── CaptainNameField.jsx / CaptainNameSetting.jsx / CaptainFormSelect.jsx   # The captain's name and grammatical form
 │   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
 │   │   ├── NotificationContainer.jsx / NotificationList.jsx
@@ -587,7 +588,7 @@ project-root/
 │           ├── display-names.js / npc-text.js   # Names in the active language
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
-│           ├── ship-name.js / string-utils.js / wormhole-graph.js
+│           ├── captain-name.js / ship-name.js / string-utils.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js / regions.js
 │
 ├── scripts/                      # The code map, the CSS lints, the portrait build, and the deploy check

@@ -5,7 +5,7 @@ const PT_BR = {
   'instructions.modal.title': 'Instruções de comando',
   'instructions.goal.heading': 'Seu objetivo',
   'instructions.goal.retire':
-    'Você passou anos levando carga pelas rotas de buracos de minhoca do Setor Sol. Maus negócios, encontros difíceis e o custo implacável de manter uma nave voando cobraram seu preço. O cansaço pesa. Tudo o que você quer é juntar créditos suficientes para se aposentar em algum lugar tranquilo e nunca mais olhar para um manifesto de carga.',
+    'Você passou anos levando carga pelas rotas de buracos de minhoca do Setor Sol. Maus negócios, encontros difíceis e o custo implacável de manter uma nave voando cobraram seu preço. {captainForm, select, masculine {Você está cansado.} feminine {Você está cansada.} other {O cansaço pesa.}} Tudo o que você quer é juntar créditos suficientes para se aposentar em algum lugar tranquilo e nunca mais olhar para um manifesto de carga.',
   'instructions.goal.debt':
     'Só há um problema: você deve cem mil créditos a Marcus Cole — e paciência não é o forte dele. Os juros estão correndo. É bom consultar o menu {finance} em qualquer estação antes que as condições surpreendam você.',
   'instructions.goal.reputation':

@@ -51,7 +51,7 @@ export default {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'I need more time to gather the credits.',
   'dialogue.kim_tau_ceti.greeting.family':
-    "Welcome back! It's always a pleasure to work with such a professional trader. Your operational standards are exemplary. How may I assist you today?",
+    "Welcome back{captainNamed, select, yes {, {captainName}} other {}}! It's always a pleasure to work with such a professional trader. Your operational standards are exemplary. How may I assist you today?",
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Good to see you again. Your consistent adherence to station protocols is noted and appreciated. What can I help you with?',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -133,7 +133,7 @@ export default {
   'dialogue.osman_luyten.repay_loan.later':
     'I need more time to get the credits together.',
   'dialogue.osman_luyten.greeting.family':
-    'Hey there, partner! Always good to see family in the trade. Business has been solid - how about you? Ready to make some serious credits together?',
+    'Hey there, {captainNamed, select, yes {{captainName}} other {partner}}! Always good to see family in the trade. Business has been solid - how about you? Ready to make some serious credits together?',
   'dialogue.osman_luyten.greeting.trusted':
     "Well, well! Look who's back. You've really got the hang of this trading game, haven't you? What's the play today, hotshot?",
   'dialogue.osman_luyten.greeting.friendly':
@@ -223,7 +223,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'I need more time to gather the full amount.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    "Well, look who's back! You've proven yourself a real professional, captain. This station runs better with traders like you. What do you need?",
+    "Well, look who's back! You've proven yourself a real professional, {captainNamed, select, yes {{captainName}} other {captain}}. This station runs better with traders like you. What do you need?",
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Good to see you again, captain. Your professional approach to station operations is noted. How can I help you today?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':
@@ -310,7 +310,7 @@ export default {
   'dialogue.liu_wolf359.repay_loan.later':
     'I need more time to get the full amount.',
   'dialogue.liu_wolf359.greeting.family':
-    "Hey, high roller! Welcome back to my table. You've got the stones to play in the big leagues now. What's the action today, partner?",
+    "Hey, high roller! Welcome back to my table. You've got the stones to play in the big leagues now. What's the action today, {captainNamed, select, yes {{captainName}} other {partner}}?",
   'dialogue.liu_wolf359.greeting.trusted':
     "Well, well! Look who's learned to play the odds. You're developing a real taste for the game, aren't you? What brings you to Lucky's corner?",
   'dialogue.liu_wolf359.greeting.friendly':

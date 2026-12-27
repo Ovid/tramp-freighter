@@ -21,6 +21,7 @@ import { inCooldown, now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { requireDevBuild } from '@game/utils/dev-mode.js';
 import { refusal } from '@game/utils/refusal.js';
+import { setCaptainName } from '@i18n/index.js';
 
 import { EVENT_STATE_MAP } from './event-state-map.js';
 import { liveFields } from './live-fields.js';
@@ -109,6 +110,9 @@ export class GameCoordinator {
     this.eventSystemManager = new EventSystemManager({
       onSubscriberError: () => this.reportUnexpectedError(),
     });
+    // Every way a state is installed emits this, so messages never hold the
+    // name of a game that is gone
+    this.subscribe(EVENT_NAMES.CAPTAIN_NAME_CHANGED, setCaptainName);
     /** @type {StateManager} */
     this.stateManager = new StateManager({
       setPlayerCredits: (value) => {
@@ -116,7 +120,11 @@ export class GameCoordinator {
       },
       getPlayer: () => requireView().player,
       getShip: () => requireView().ship,
-      getOwnState: () => liveFields(root, { stats: 'stats' }),
+      getOwnState: () =>
+        liveFields(root, {
+          stats: 'stats',
+          captainName: 'player.captainName',
+        }),
       getState: readState,
       emit: (...args) => this.emit(...args),
       markDirty: () => this.markDirty(),
@@ -1133,6 +1141,11 @@ export class GameCoordinator {
   updateTime(newDays) {
     requireDevBuild('updateTime');
     return this.timeManager.updateTime(newDays);
+  }
+
+  /** @type {StateManager['updateCaptainName']} */
+  updateCaptainName(typed) {
+    return this.stateManager.updateCaptainName(typed);
   }
 
   /** @type {ShipManager['updateShipName']} */

@@ -101,8 +101,10 @@ const FR = {
   'endgame.pavonisRun.warning':
     '« Une fois lancé, on ne revient pas en arrière. L’extenseur de portée ne fonctionne qu’à l’aller. Tu atteindras Delta du Paon, mais tu ne retrouveras pas le réseau. À moins qu’ils n’y aient construit des infrastructures de trous de ver. »',
   'endgame.pavonisRun.pauses': 'Elle marque une pause.',
-  'endgame.pavonisRun.areYouSure': '« C’est ton dernier mot ? »',
-  'endgame.pavonisRun.confirm': 'OUI, ALLONS-Y',
+  'endgame.pavonisRun.areYouSure':
+    '« {captainForm, select, masculine {Tu es sûr ?} feminine {Tu es sûre ?} other {C’est vraiment ce que tu veux ?}} »',
+  'endgame.pavonisRun.confirm':
+    'OUI, {captainForm, select, masculine {JE SUIS PRÊT} feminine {JE SUIS PRÊTE} other {ALLONS-Y}}',
   'endgame.pavonisRun.notYet': 'PAS ENCORE',
   'endgame.pavonisRun.continue': 'Continuer',
   'endgame.pavonisRun.arrive': 'Arriver à Delta du Paon',

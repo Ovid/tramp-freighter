@@ -10,7 +10,7 @@ const ES = {
     'Estación Sol. El corazón de la civilización humana.',
   'narrative.dock_sol_first.1': 'Enorme. Reluciente. Cara.',
   'narrative.dock_sol_first.2':
-    'Te sientes muy poca cosa, y con muy poco dinero.',
+    'Te sientes {captainForm, select, masculine {muy pequeño} feminine {muy pequeña} other {muy poca cosa}}, y muy pobre.',
   'narrative.dock_sol_first.choice.work': 'Hora de ponerse a trabajar.',
   'narrative.dock_barnards_first.0':
     'Las abrazaderas de atraque se cierran con una sacudida.',
@@ -79,7 +79,7 @@ const ES = {
   'narrative.dock_region_eridani_federation.0':
     'Los piquetes del sindicato rodean la puerta del astillero. No la bloquean exactamente; solo están muy cerca.',
   'narrative.dock_region_eridani_federation.1':
-    'Una mujer con casco de obra señala tu nave. “Los astilleros de la Federación están en huelga. Respeta el piquete”.',
+    'Una mujer con casco de obra señala tu nave. “Los astilleros de la Federación están en huelga. Respeta el piquete, navegante”.',
   'narrative.dock_region_eridani_federation.choice.respect':
     'Respetar el piquete y esperar.',
   'narrative.dock_region_eridani_federation.choice.cross':
@@ -107,7 +107,7 @@ const ES = {
   'narrative.jump_quiet_moment.1':
     'Por un momento, las estrellas de fuera parecen casi en paz.',
   'narrative.jump_quiet_moment.2':
-    'Te preguntas cuánta gente más estará ahora mismo ahí fuera, al mando de un carguero, a solas con sus pensamientos.',
+    'Te preguntas cuántos comandantes de carguero más estarán ahora mismo ahí fuera, a solas con sus pensamientos.',
   'narrative.jump_quiet_moment.choice.enjoy': 'Disfrutar del silencio.',
   'narrative.jump_quiet_moment.choice.work': 'De vuelta al trabajo.',
   'narrative.jump_strange_signal.0':
@@ -123,7 +123,7 @@ const ES = {
     '“Sigue en deuda conmigo. Los intereses se suman cada mes, y yo me quedo con mi parte de lo que gana hasta que la deuda desaparezca”.',
   'narrative.time_debt_warning.choice.delete': 'Borrar el mensaje.',
   'narrative.cole_first_payment_hint.1':
-    '“Bien. Va aprendiendo”. Una pausa. “Pero pagarme es solo el primer paso. ¿Quienes de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',
+    '“Bien. Va aprendiendo”. Una pausa. “Pero pagarme es solo el primer paso. ¿Los comandantes que de verdad salen de esta vida? Hicieron las amistades adecuadas por el camino”.',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '“Lo tendré en cuenta”.',
   'narrative.cole_favor_offer.0': 'Te espera un mensaje de Marcus Cole.',
@@ -148,7 +148,7 @@ const ES = {
     'El peso desaparece. Por primera vez desde que compraste esta nave, puedes respirar.',
   'narrative.cond_debt_free.3':
     'Quizá sea hora de ver qué oportunidades ofrecen las próximas estaciones.',
-  'narrative.cond_debt_free.choice.free': 'Por fin, la libertad.',
+  'narrative.cond_debt_free.choice.free': 'Soy libre.',
   'narrative.passenger_complaint_comfort.0':
     'Quien viaja contigo se queja de lo estrecho de los camarotes.',
   'narrative.passenger_complaint_comfort.1':
