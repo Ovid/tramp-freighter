@@ -42,7 +42,9 @@
 }
 
 .mobile-hud-resources {
-  flex: 0 1 auto;
+  /* Gives way before the ship name: the warnings stack first, and the name is
+     cut only after that */
+  flex: 0 1000 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

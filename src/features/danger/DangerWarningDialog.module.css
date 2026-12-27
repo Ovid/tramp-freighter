@@ -236,6 +236,7 @@
 .factor-text {
   min-width: 0;
   hyphens: auto;
+  overflow-wrap: anywhere;
   color: rgba(255, 255, 255, 0.9);
   font-size: var(--font-size-normal);
 }
@@ -281,6 +282,7 @@
 .rec-text {
   min-width: 0;
   hyphens: auto;
+  overflow-wrap: anywhere;
   color: rgba(255, 255, 255, 0.9);
   font-size: var(--font-size-medium);
 }

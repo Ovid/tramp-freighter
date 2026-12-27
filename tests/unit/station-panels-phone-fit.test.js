@@ -266,7 +266,10 @@ describe('station panels fit a 375px phone', () => {
     const css = 'src/features/danger/DangerWarningDialog.module.css';
     expect(rule(css, 'danger-classification')).toMatch(/flex-wrap:\s*wrap/);
     for (const text of ['factor-text', 'rec-text']) {
-      expect(rule(css, text)).toMatch(/min-width:\s*0;\s*hyphens:\s*auto/);
+      // A browser with no German dictionary can't hyphenate
+      expect(rule(css, text)).toMatch(
+        /min-width:\s*0;\s*hyphens:\s*auto;\s*overflow-wrap:\s*anywhere/
+      );
     }
   });
 
@@ -275,7 +278,7 @@ describe('station panels fit a 375px phone', () => {
   it('Status bar: two warnings stack when one line is too narrow', () => {
     const css = 'src/features/hud/MobileHUD.module.css';
     const warnings = rule(css, 'mobile-hud-resources');
-    expect(warnings).toMatch(/flex:\s*0 1 auto/);
+    expect(warnings).toMatch(/flex:\s*0 1000 auto/);
     expect(warnings).toMatch(/flex-wrap:\s*wrap/);
     expect(rule(css, 'mobile-hud-indicator')).toMatch(/white-space:\s*nowrap/);
   });
