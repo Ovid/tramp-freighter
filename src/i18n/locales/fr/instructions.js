@@ -2,10 +2,11 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
-  'instructions.modal.title': 'Briefing de commandement',
+  'instructions.modal.title':
+    '{captainForm, select, masculine {Briefing du capitaine} feminine {Briefing de la capitaine} other {Briefing de commandement}}',
   'instructions.goal.heading': 'Votre objectif',
   'instructions.goal.retire':
-    'Voilà des années que vous transportez des marchandises par les couloirs de trous de ver du secteur Sol. Les mauvaises affaires, les rencontres musclées et le coût implacable de l’entretien d’un vaisseau ont fini par peser. Vous êtes à bout. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille et ne plus jamais voir un manifeste de cargaison.',
+    'Voilà des années que vous transportez des marchandises par les couloirs de trous de ver du secteur Sol. Les mauvaises affaires, les rencontres musclées et le coût implacable de l’entretien d’un vaisseau ont fini par peser. Vous êtes {captainForm, select, masculine {fatigué} feminine {fatiguée} other {à bout}}. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille et ne plus jamais voir un manifeste de cargaison.',
   'instructions.goal.debt':
     'Seul problème : vous devez cent mille crédits à Marcus Cole, et la patience n’est pas son fort. Les intérêts courent. Consultez le menu {finance} dans n’importe quelle station avant que les conditions ne vous prennent de court.',
   'instructions.goal.reputation':
