@@ -47,6 +47,12 @@ ship today. Japanese and Georgian are planned. Why the system works this way is 
   kept, so picking the language again switches at once. If the player picks two languages quickly, the
   last one wins.
 
+- **The captain can have a name and a grammatical form**, and every message can
+  use them without being passed anything. The name belongs to the game and is
+  saved with it (`player.captainName`). The form belongs to the browser, one
+  choice per language, in `localStorage` under `trampFreighterAddressForms`.
+  See [The captain's name and form](#the-captains-name-and-form).
+
 The English catalog has about 2,700 messages and 22,600 words. About 720 of the
 messages are dialogue.
 
@@ -62,8 +68,9 @@ catalog.
 | Which variety | One, for vocabulary and grammar alike | France | Neutral Latin American: *ustedes*, never *vosotros*; no word confined to Spain | Standard Brazilian: gerunds (*está fazendo*), Brazilian spelling, and no word confined to one region | Contemporary standard written Mandarin, with the terms mainland players know; no internet slang, and no word confined to one region | Contemporary standard German of Germany, with the words German gamers use (*Quest*, *Upgrade*, *NPC*), and no word confined to Austria or Switzerland |
 | How characters address the captain | See [Form of address](#form-of-address) | *tu* or *vous*, per character | *tú* or *usted*, the same split as French | *você* from everyone. The formal *o senhor* and *a senhora* would give the player a gender, so a formal character sounds formal by the wording: no contractions (*tá*, *pra*, *cê*) and no *te* beside *você*. The catalog doesn't use `register`. The captain says *você* too, except to Father Okonkwo, who is always *o senhor* | 你 or 您, the same split as French | *du* or *Sie*, the same split as French. Rusty, Wei Chen, Zara, and Lucky also shorten words (*hab*, *’nen*), and nobody who says *Sie* does |
 | How narration and the interface address the player | One form everywhere | *vous* | *tú* | *você*, in standard written Portuguese | 你 | *du*, lower case |
-| The player's gender | The game never states one, so no line may imply one. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la* | Reworded: *boas-vindas*, not *bem-vindo*. The player never says *obrigado* or *obrigada*, but *valeu* or *agradeço* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 | An adjective after *du bist* doesn't agree, so only nouns and articles need care: no *Händler*, *Freund*, *Partner*, or *Pilot* for the player, but *Leute*, *jemand*, or a plural |
-| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either | « Capitaine », which has one form | *Comandante*, because *capitán* has a feminine | *Comandante*, because *capitão* has a feminine | 船长, which has no gender | *Captain*, as German science fiction says, because *Kapitän* has a feminine. Never with an article: "Schön, Sie zu sehen, Captain". The plural *Captains* is safe |
+| The player's gender | The game never states one, so by default no line may imply one. Players may choose masculine or feminine wording instead, in a language that offers it (next row), and only those options may show a gender. Adjectives, participles, titles, and object pronouns can all give one away. | Reworded to avoid agreement | Reworded; a polite object is *le*, never *lo* or *la*, by default | Reworded: *boas-vindas*, not *bem-vindo*. By default the player never says *obrigado* or *obrigada*, but *valeu* or *agradeço* | Drops the pronoun or repeats the name: never 他 or 她 for the player, and no 兄弟 or 哥们 | An adjective after *du bist* doesn't agree, so only nouns and articles need care: no *Händler*, *Freund*, *Partner*, or *Pilot* for the player, but *Leute*, *jemand*, or a plural |
+| Forms the player can choose | Offer masculine and feminine only if agreement or forms of address with the player depend on them. A language that doesn't need them stays out of `CAPTAIN_FORMS` in `src/i18n/index.js`, and its players see no choice. | Masculine and feminine, for adjectives, participles, and terms of address (*mon ami*, *mon amie*) | Masculine and feminine, for the same, for the title, and for the polite object *lo* or *la* | Masculine and feminine, for the same as French, and for *obrigado* and *obrigada*. *O senhor* and *a senhora* are still never used for the player | None: nothing agrees with the player | None: an adjective after *du bist* doesn't agree |
+| The word for "Captain" | It names the player as well as Vasquez, so a word that has a gender won't do for either by default | « Capitaine », which has one form when used to address someone. With an article or a possessive it takes a gender (*son capitaine*, *sa capitaine*), so use one only inside a form option | *Comandante*, because *capitán* has a feminine. A player who chooses a form is *capitán* or *capitana*; Vasquez stays "comandante Vasquez" | *Comandante*, because *capitão* has a feminine | 船长, which has no gender | *Captain*, as German science fiction says, because *Kapitän* has a feminine. Never with an article: "Schön, Sie zu sehen, Captain". The plural *Captains* is safe |
 | The characters' gender | Each NPC's pronouns are in `docs/npcs.md`. Captain Vasquez is they/them, so no line may give Vasquez a gender. A character with no pronouns there takes the gender of the portrait. | Repeats the name: "Vasquez se penche vers vous" | Repeats the name or drops the subject | Repeats the name or drops the subject, with no article: "Vasquez", never "o Vasquez" | Repeats the name or drops the subject | Repeats the name or drops the subject, with no article |
 | NPC names | Personal names and nicknames stay; titles are translated. A language in another script must choose between Latin and transliterated names. | "Father Okonkwo" → "Père Okonkwo" | "Padre Okonkwo" | "Padre Okonkwo". Nicknames stay in English, as in French and Spanish | Transliterated: "Father Okonkwo" → 奥孔克沃神父. The Tanakas take their kanji: 田中由纪. Nicknames and Whisper's alias are translated by meaning: 老锈, 好运, 低语者 | "Pater Okonkwo", "Stationsleiter Kowalski". Neither takes an article. Nicknames stay in English. The captain says *Herr Kowalski* |
 | Star names | Use the established name if there is one, else keep the English | "Barnard's Star" → "Étoile de Barnard" | "Estrella de Barnard" | "Estrela de Barnard". Sirius and Procyon keep the spelling Brazilian astronomy uses. Sol takes its everyday article: "a 20 anos-luz do Sol". As a place it is "a Estação Sol" or "o sistema Sol", never "no Sol" | 巴纳德星. Catalog names keep their number with no space: 沃尔夫359. Codes such as "GJ 1061" stay | "Barnards Stern", "Luytens Stern", *Prokyon*, *Krüger 60*. A star takes *bei* ("bei Barnards Stern"), *nach*, or "im System {system}", never *auf* or *in* |
@@ -208,8 +215,9 @@ From then on, every new or changed English message needs that language too.
 
 - **Keep every placeholder, and add none.** A test compares the names with the
   English. If the language doesn't need a `{count, plural, …}`, it still has to
-  use `{count}` somewhere. The two exceptions are `register` and
-  `captainRegister`, below.
+  use `{count}` somewhere. The exceptions are `register` and
+  `captainRegister`, and `captainName`, `captainNamed`, and `captainForm`, all
+  described below.
 - **Translate the text in a `plural` or `select`, never the option names**:
   `{zone, select, safe {Sûr} other {…}}`. Every one needs an `other`.
 - **Use the plural categories the language has**, whatever the English uses.
@@ -300,6 +308,63 @@ line is shown, which can crash the screen.
 `mission.cole.<id>.description` is part of that offer too, but the job panels
 also show it without the parameters, so it must not use them.
 
+### The captain's name and form
+
+`src/i18n/index.js` gives these three to every message, so no caller passes them:
+
+| Parameter | Value |
+|---|---|
+| `captainName` | The name the player chose, or the title in `common.captain` if they chose none |
+| `captainNamed` | `yes` or `no` |
+| `captainForm` | `masculine`, `feminine`, or `neutral`. Always `neutral` in a language that offers no forms |
+
+Where the line already says "Captain", the name takes the title's place:
+
+```
+Good to see you again, {captainName}.
+```
+
+Where it uses another word, or none, choose by `captainNamed`:
+
+```
+Hey there, {captainNamed, select, yes {{captainName}} other {friend}}!
+```
+
+Where the wording depends on the form, the neutral wording is `other`. Don't
+write a `neutral` option, and keep whole phrases together, not endings:
+
+```
+{captainForm, select, masculine {Je suis prêt.} feminine {Je suis prête.} other {Allons-y.}}
+```
+
+- **Use the name in the same lines as the English.** A test compares them.
+  Elsewhere the title stays: officials, enforcers, and strangers keep the rank,
+  and Cole always does.
+- **A name replaces the title and never joins it**, since a player may type
+  "Captain Reyes". Use it once in a message at most.
+- **A name is any text**, up to 12 characters, in any script, with spaces or
+  not. Put it where nothing around it depends on its first letter, its last
+  letter, or its gender: no elision (*d'*, *l'*), no contraction, no article, no
+  case ending. "Le nom {captainName}" is safe.
+- **`common.captain` starts a sentence or stands alone.** A language that writes
+  the title in lower case needs the title in the message:
+  `{captainNamed, select, yes {{captainName}} other {capitaine}}`.
+- **The neutral wording is the default**, not a fallback, so it has to read as
+  well as the other two. If a line is odd only because it avoids a gender, fix
+  the neutral wording too.
+- **A form says nothing about anyone else.** Captain Vasquez is they/them, so a
+  line that speaks to or about Vasquez takes no form for them.
+- **`inEnglish()` builds English that goes into a save**, and leaves out the name
+  and form, or a claim would stop matching when the player changes either.
+
+The interface for both is `components.captainName.*` and
+`components.captainForm.*`. The labels of the options must not use a word the
+player-gender test rejects, because the label is itself a default message.
+Translate them even if the language offers no forms.
+
+To offer forms, add the language to `CAPTAIN_FORMS`. The choice then appears
+under the language picker, on the title screen and in the settings.
+
 ### Voice
 
 Each NPC's voice is described in `speechStyle` in `src/game/data/npc-data.js`
@@ -326,10 +391,11 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so Chinese uses type `conjunction` (A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in Chinese. Add any other language that has no space there, such as Japanese, to its check. |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `CAPTAIN_FORMS`, `unitList()` | Register it, and list it in `CAPTAIN_FORMS` if it [offers forms](#the-captains-name-and-form). `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so Chinese uses type `conjunction` (A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in Chinese. Add any other language that has no space there, such as Japanese, to its check. |
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
+| `src/game/utils/captain-name.js` | Counts the characters in a captain's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
 | `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
@@ -411,7 +477,7 @@ Write the ones that apply, before translating:
 |---|---|
 | `tests/unit/i18n-french-typography.test.js`, `tests/unit/i18n-german-typography.test.js`, `tests/unit/i18n-spanish-typography.test.js`, `tests/unit/i18n-brazilian-portuguese-typography.test.js`, `tests/unit/i18n-simplified-chinese-typography.test.js` | Its quote marks, apostrophes, and spacing. Every language needs one. |
 | `tests/unit/i18n-french-glossary.test.js`, `tests/unit/i18n-german-glossary.test.js`, `tests/unit/i18n-spanish-glossary.test.js`, `tests/unit/i18n-brazilian-portuguese-glossary.test.js`, `tests/unit/i18n-simplified-chinese-glossary.test.js` | Rejected translations of game terms, and names used where they'd need an article, a case, or an ending. Every language needs one; add a row each time a review finds a second word for a term. For a language in another script, copy the Chinese check for untranslated English too. |
-| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-german-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender. `tests/player-lines.js` picks the lines that speak to or about the player. They cover Vasquez too, and so does the Chinese glossary test. |
+| `tests/unit/i18n-french-player-gender.test.js`, `tests/unit/i18n-german-player-gender.test.js`, `tests/unit/i18n-spanish-player-gender.test.js`, `tests/unit/i18n-brazilian-portuguese-player-gender.test.js` | No line gives the player a gender by default, and a chosen form has the right one. `tests/captain-forms.js` reads a message as each captain gets it. `tests/player-lines.js` picks the lines that speak to or about the player. They cover Vasquez too, and so does the Chinese glossary test. |
 
 The many `*-french.test.*` files in `tests/unit/` prove each screen reads its
 text from the catalog. That holds for any language, so don't copy them. Test
@@ -422,6 +488,8 @@ only what the new language changes in code.
 | Test | What it covers |
 |---|---|
 | `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, and that the folders match `LOCALES` |
+| `tests/unit/i18n-captain.test.js` | How the name and form reach a message, and what storing, changing, and clearing them does (French and Spanish stand in for any language) |
+| `tests/unit/i18n-captain-messages.test.js` | The name is in the same lines as the English, once each and never beside a title or a word that depends on it, and only a language in `CAPTAIN_FORMS` uses forms |
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
@@ -434,11 +502,12 @@ only what the new language changes in code.
 | `tests/unit/i18n-decimals.test.jsx` | Decimals go through ICU (French stands in for any language), and the system panel writes a distance as the HUD does in every language: `nav.distance` must match `nav.distanceLy`, down to the kind of space |
 | `tests/unit/i18n-language-guide.test.js` | This guide names the files it should |
 
-Seven of these read `LOCALES`, so they check a new language with no change:
+Eight of these read `LOCALES`, so they check a new language with no change:
 `save-text-free.test.js`, `dialogue-tree-structure.test.js`,
 `dynamic-rumor.test.js`, and
 `i18n-decimals.test.jsx` directly, and
-`i18n-catalogs.test.js`, `i18n-star-names.test.js`, and
+`i18n-catalogs.test.js`, `i18n-captain-messages.test.js`,
+`i18n-star-names.test.js`, and
 `station-panels-phone-fit.test.js` through `tests/translations.js`. There is one
 exception. The plural check in
 `i18n-catalogs.test.js` has two lists to extend. `NO_MANY` holds the languages

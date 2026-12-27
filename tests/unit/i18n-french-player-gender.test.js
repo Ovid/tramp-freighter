@@ -109,7 +109,7 @@ const VOCATIVE =
 // "A captain", "a fellow player", "a real pro": the article or adjective
 // genders the player
 const TRADE =
-  /(?<![\p{L}])(?:(?:un|une) (?:autre )?(?:capitaine|pilote|inconnue?|joueur|joueuse)|(?:le|la|du|au) capitaine|vraie? pro)(?![\p{L}])/giu;
+  /(?<![\p{L}])(?:(?:un|une) (?:autre )?(?:capitaine|pilote|inconnue?|joueur|joueuse)|(?:le|la|du|au|mon|ma|ton|ta|son|sa) capitaine|vraie? pro)(?![\p{L}])/giu;
 
 /** Every word in text that agrees with whoever a verb in pattern describes */
 const agreeing = (pattern, text) =>
@@ -140,7 +140,7 @@ function genderOf(phrase) {
   const words = phrase.toLowerCase().match(/[\p{L}’]+/gu) ?? [];
   const last = words.at(-1) ?? '';
   if (/^(?:capitaine|pilote|pro)$/u.test(last)) {
-    return words.some((w) => /^(?:une|la|vraie)$/u.test(w))
+    return words.some((w) => /^(?:une|la|ma|ta|sa|vraie)$/u.test(w))
       ? 'feminine'
       : 'masculine';
   }
@@ -176,6 +176,9 @@ describe('French never gives the player a gender', () => {
     expect(
       playerGenderProblems('Un conseil pour un capitaine ?', false)
     ).toEqual(['un capitaine']);
+    expect(
+      playerGenderProblems('Elle compte sur son capitaine.', false)
+    ).toEqual(['son capitaine']);
     expect(playerGenderProblems('La parole du capitaine.', false)).toEqual([
       'du capitaine',
     ]);

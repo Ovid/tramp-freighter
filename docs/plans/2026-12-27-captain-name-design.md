@@ -131,6 +131,15 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 German shipped after this document was written, so it is a sixth catalogue. It gets the name in the same lines as the others. Leaving it out would make a named captain anonymous in one language.
 
+What the audits found:
+
+- **French:** « capitaine » has one form only as a form of address. With an article or a possessive it has a gender, and one line had already slipped through (« compter sur son capitaine »). The gender test now looks for possessives too.
+- **Spanish:** *capitán* or *capitana* beside "comandante Vasquez" was kept. No line compares the two, merchant and airline usage overlaps them, and Vasquez is the senior of the two anyway. In military usage *comandante* outranks *capitán*, so a native speaker should confirm it. Polite lines use *lo* or *la* in the chosen forms, but "ayudarle" stays in all of them.
+- **Brazilian Portuguese:** no line needed *o senhor* or *a senhora* for the player, since *você* already carries every formal character.
+- **Chinese:** no line needed a form. In two of Tanaka's lines a bare 船长 meant Vasquez but could have meant the player, so they now say 巴斯克斯.
+- **German:** no line needed a form.
+- **Lines that mention Vasquez take no form**, unless Vasquez says them, because the gender tests can't tell whom a form describes there.
+
 ### Who uses the name
 
 - **A name replaces the title, never joins it.** "Captain {captainName}" would double the title for a player who types "Captain Reyes".

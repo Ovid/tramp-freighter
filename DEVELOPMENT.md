@@ -316,7 +316,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 ### Save System
 
-The save system is the only place game progress is kept. Treat it as load-bearing. The language and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale` and `trampFreighterSound`) outside the save.
+The save system is the only place game progress is kept. Treat it as load-bearing. The language, form of address, and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale`, `trampFreighterAddressForms`, and `trampFreighterSound`) outside the save. The captain's name belongs to the game, so it is saved, as `player.captainName`; a save from before names loads with none.
 
 **Backend:** `localStorage`, key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). A second key, `'trampFreighterSave.rejected'` (`REJECTED_SAVE_KEY`), holds a copy of the last save a load refused (see Error handling). No remote sync, no IndexedDB. The only file export is the download of that refused copy. Private browsing breaks saves.
 
@@ -460,6 +460,7 @@ project-root/
 │   ├── components/               # Shared UI primitives
 │   │   ├── Button.jsx
 │   │   ├── CustomSelect.jsx / LanguageSelect.jsx
+│   │   ├── CaptainNameField.jsx / CaptainNameSetting.jsx / CaptainFormSelect.jsx   # The captain's name and grammatical form
 │   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
 │   │   ├── NotificationContainer.jsx / NotificationList.jsx
@@ -587,7 +588,7 @@ project-root/
 │           ├── display-names.js / npc-text.js   # Names in the active language
 │           ├── restricted-goods.js / inspection-rules.js / pirate-rules.js / encounter-odds.js
 │           ├── standing.js / date-utils.js / mission-deadlines.js
-│           ├── ship-name.js / string-utils.js / wormhole-graph.js
+│           ├── captain-name.js / ship-name.js / string-utils.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js / regions.js
 │
 ├── scripts/                      # The code map, the CSS lints, the portrait build, and the deploy check

@@ -17,8 +17,9 @@ claim in an existing save, keyed on English text, would stop matching.
 
 Anything compared, stored or used as a key is an id or a catalog key, never
 text from `t()`. Where an existing save already keys on English text, the
-key is built from the English message (`translatorFor('en')(key)`), which
-gives the same string as before and needs no migration. Dialogue rep-gain
+key is built from the English message (`inEnglish(() => t(key))`), which
+gives the same string as before and needs no migration. `inEnglish()` also
+leaves out the captain's name and form, so changing either changes no key. Dialogue rep-gain
 claims do this.
 
 ## Alternatives rejected
