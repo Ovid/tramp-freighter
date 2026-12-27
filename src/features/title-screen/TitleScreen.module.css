@@ -5,34 +5,40 @@
   /* Not 100vh: a phone browser's address bar covers part of that, and the end
      of the menu would scroll under it */
   inset: 0;
-  overflow-y: auto;
   background-color: rgba(0, 0, 0, 0.95);
-  display: flex;
-  justify-content: center;
   z-index: var(--z-title-screen);
-}
-
-/* The menu sits in the art's empty upper sky so it doesn't cover the ship */
-.title-screen:has(> .title-screen-art) {
-  align-items: flex-start;
-  box-sizing: border-box;
-  padding-top: 3vh;
-}
-
-.title-screen:has(> .title-screen-art) .menu-content {
-  margin-block: 0;
-  padding-block: 20px;
 }
 
 /* The ship sits right of centre; on a narrow portrait screen a centred
    crop would cut it off */
 .title-screen-art {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 58% center;
+}
+
+/* Beside the art, which would cover the scrollbar from inside */
+.menu-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* The menu sits in the art's empty upper sky so it doesn't cover the ship */
+.title-screen-art + .menu-scroller {
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding-top: 3vh;
+}
+
+.title-screen-art + .menu-scroller .menu-content {
+  margin-block: 0;
+  padding-block: 20px;
 }
 
 .menu-content {
