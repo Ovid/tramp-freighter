@@ -24,10 +24,13 @@ with differing definitions. Design:
   child's internals becomes a variant in the child's module, selected by a
   prop.
 - A markup-only helper can take its caller's module as a `styles` prop
-  (`src/features/danger/OptionCard.jsx`, shared by five encounter panels), so
-  each panel keeps its own look without a shared module. The usage guard
-  follows `styles={name}` into the helper and counts its `styles.key` reads
-  against the caller's module.
+  (`ProbabilityRow` in `src/features/danger/OptionCard.jsx`), so each panel
+  keeps its own look without a shared module. The usage guard follows
+  `styles={name}` into the helper and counts its `styles.key` reads against
+  the caller's module. Once every caller's copy of a rule is the same, the rule
+  moves to the helper's own module, as the rest of `OptionCard.jsx` did
+  (2026-12-27); panels import that module for the card markup they write
+  themselves.
 - CSS doesn't style by id. Panels keep their ids for ARIA and tests.
 - JS never selects elements by class name. Runtime lookups use `data-*`
   attributes or ids, because production hashes module class names.

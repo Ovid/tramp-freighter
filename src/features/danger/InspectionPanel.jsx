@@ -40,6 +40,7 @@ import {
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './InspectionPanel.module.css';
+import cardStyles from './OptionCard.module.css';
 
 /**
  * The jobs whose cargo is among `stacks`, since losing it fails the job, in
@@ -298,22 +299,21 @@ export function InspectionPanel({ inspection, onChoice }) {
           className={`${styles.inspectionSection} ${styles.inspectionOptions}`}
         >
           <h3>{t('danger.inspection.optionsHeading')}</h3>
-          <div className={styles.optionsList}>
+          <div className={cardStyles.optionsList}>
             <button
               className={styles.inspectionOption}
               onClick={() => onChoice('cooperate')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.inspection.cooperateName')}
                 type={t('danger.inspection.cooperateType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.inspection.cooperateDescription')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <div className={styles.guaranteedOutcome}>
-                  <span className={styles.outcomeLabel}>
+                  <span className={cardStyles.outcomeLabel}>
                     {t('danger.inspection.outcomeLabel')}
                   </span>
                   <span
@@ -349,10 +349,9 @@ export function InspectionPanel({ inspection, onChoice }) {
                   </div>
                 )}
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.base}
+                  kind={cardStyles.base}
                   label={t('danger.inspection.baseResultLabel')}
                 >
                   {t('danger.inspection.cooperateRep', {
@@ -361,8 +360,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                 </OutcomeLine>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.penalty}
+                    kind={cardStyles.penalty}
                     label={t('danger.inspection.restrictedGoodsLabel')}
                   >
                     {t('danger.inspection.restrictedPenalty', {
@@ -376,8 +374,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                 )}
                 {jobsLostToConfiscation.length > 0 && (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.penalty}
+                    kind={cardStyles.penalty}
                     label={t('danger.combat.jobsFailedLabel')}
                   >
                     {list.format(jobsLostToConfiscation)}
@@ -385,8 +382,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                 )}
                 {hiddenCargo && hiddenCargo.length > 0 && (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.risk}
+                    kind={cardStyles.risk}
                     label={t('danger.inspection.hiddenFoundLabel')}
                   >
                     {t('danger.inspection.hiddenPenalty', {
@@ -410,14 +406,13 @@ export function InspectionPanel({ inspection, onChoice }) {
               onClick={() => onChoice('bribe')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.inspection.bribeName')}
                 type={t('danger.inspection.bribeType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.inspection.bribeDescription')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <ProbabilityRow
                   styles={styles}
                   label={t('danger.inspection.successChanceLabel')}
@@ -442,10 +437,9 @@ export function InspectionPanel({ inspection, onChoice }) {
                   </div>
                 )}
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.inspection.bribeSuccess', {
@@ -454,8 +448,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                   })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.inspection.bribeFailure', {
@@ -472,14 +465,13 @@ export function InspectionPanel({ inspection, onChoice }) {
               onClick={() => onChoice('flee')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.inspection.fleeName')}
                 type={t('danger.inspection.fleeType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.inspection.fleeDescription')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <ProbabilityRow
                   styles={styles}
                   label={t('danger.inspection.successChanceLabel')}
@@ -489,17 +481,15 @@ export function InspectionPanel({ inspection, onChoice }) {
                   })}
                 </ProbabilityRow>
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.guaranteed}
+                  kind={cardStyles.guaranteed}
                   label={t('danger.inspection.immediateLabel')}
                 >
                   {t('danger.inspection.fleeRep', { rep: fleeRep })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.inspection.burnLabel')}
                 >
                   {t('danger.inspection.fleeCost', {
@@ -508,15 +498,13 @@ export function InspectionPanel({ inspection, onChoice }) {
                   })}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {t('danger.inspection.fleeSuccess')}
                 </OutcomeLine>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {t('danger.inspection.fleeFailure', {

@@ -34,6 +34,7 @@ import {
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './NegotiationPanel.module.css';
+import cardStyles from './OptionCard.module.css';
 
 /**
  * @param {Object} props
@@ -155,20 +156,19 @@ export function NegotiationPanel({ encounter, onChoice }) {
           className={`${styles.negotiationSection} ${styles.optionsSection}`}
         >
           <h3>{t('danger.negotiation.optionsHeading')}</h3>
-          <div className={styles.optionsList}>
+          <div className={cardStyles.optionsList}>
             <button
               className={styles.negotiationOption}
               onClick={() => onChoice('counter_proposal')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.negotiation.counterName')}
                 type={t('danger.negotiation.counterType')}
               />
               <div className={styles.optionDialogue}>
                 {t('danger.negotiation.counterQuote')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <ProbabilityRow
                   styles={styles}
                   label={t('danger.inspection.successChanceLabel')}
@@ -195,26 +195,23 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   </div>
                 ))}
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.success}
+                  kind={cardStyles.success}
                   label={t('danger.combat.successLabel')}
                 >
                   {counterSuccessText}
                 </OutcomeLine>
                 {!counterTakesCargo && (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.failure}
+                    kind={cardStyles.failure}
                     label={t('danger.negotiation.cantPayLabel')}
                   >
                     {t('danger.negotiation.cantPayOutcome')}
                   </OutcomeLine>
                 )}
                 <OutcomeLine
-                  styles={styles}
-                  kind={styles.failure}
+                  kind={cardStyles.failure}
                   label={t('danger.combat.failureLabel')}
                 >
                   {capitalizeFirst(
@@ -230,14 +227,14 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 onClick={() => onChoice('medicine_claim')}
               >
                 <OptionHeader
-                  styles={styles}
+                  conditional
                   name={t('danger.negotiation.medicineName')}
                   type={t('danger.negotiation.medicineType')}
                 />
                 <div className={styles.optionDialogue}>
                   {t('danger.negotiation.medicineQuote')}
                 </div>
-                <div className={styles.optionAnalysis}>
+                <div className={cardStyles.optionAnalysis}>
                   <ProbabilityRow
                     styles={styles}
                     label={t('danger.negotiation.sympathyChanceLabel')}
@@ -257,17 +254,15 @@ export function NegotiationPanel({ encounter, onChoice }) {
                     </span>
                   </div>
                 </div>
-                <div className={styles.optionOutcomes}>
+                <div className={cardStyles.optionOutcomes}>
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.success}
+                    kind={cardStyles.success}
                     label={t('danger.combat.successLabel')}
                   >
                     {t('danger.negotiation.medicineSuccess')}
                   </OutcomeLine>
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.failure}
+                    kind={cardStyles.failure}
                     label={t('danger.combat.failureLabel')}
                   >
                     {t('danger.negotiation.medicineFailure')}
@@ -281,7 +276,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
               onClick={() => onChoice('accept_demand')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.negotiation.acceptName')}
                 type={t('danger.inspection.cooperateType')}
               />
@@ -290,15 +284,15 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   ? t('danger.negotiation.acceptCargoQuote')
                   : t('danger.negotiation.acceptCreditsQuote')}
               </div>
-              <div className={styles.optionAnalysis}>
+              <div className={cardStyles.optionAnalysis}>
                 <div
                   className={`${styles.probabilityDisplay}${hasTradeCargo ? ` ${styles.guaranteed}` : ''}`}
                 >
-                  <span className={styles.probLabel}>
+                  <span className={cardStyles.probLabel}>
                     {t('danger.combat.successRateLabel')}
                   </span>
                   <span
-                    className={`${styles.probValue}${hasTradeCargo ? ` ${styles.guaranteed}` : ''}`}
+                    className={`${cardStyles.probValue}${hasTradeCargo ? ` ${cardStyles.guaranteed}` : ''}`}
                   >
                     {hasTradeCargo
                       ? t('common.percent', { value: 100 })
@@ -306,11 +300,10 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   </span>
                 </div>
               </div>
-              <div className={styles.optionOutcomes}>
+              <div className={cardStyles.optionOutcomes}>
                 {hasTradeCargo ? (
                   <OutcomeLine
-                    styles={styles}
-                    kind={styles.guaranteed}
+                    kind={cardStyles.guaranteed}
                     label={t('danger.combat.guaranteedLabel')}
                   >
                     {t('danger.negotiation.acceptOutcome', {
@@ -320,15 +313,13 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 ) : (
                   <>
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.guaranteed}
+                      kind={cardStyles.guaranteed}
                       label={t('danger.negotiation.creditDemandLabel')}
                     >
                       {creditDemandRangeText()}
                     </OutcomeLine>
                     <OutcomeLine
-                      styles={styles}
-                      kind={styles.failure}
+                      kind={cardStyles.failure}
                       label={t('danger.negotiation.cantPayLabel')}
                     >
                       {t('danger.negotiation.cantPayOutcome')}

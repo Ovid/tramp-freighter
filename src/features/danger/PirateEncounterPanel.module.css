@@ -195,12 +195,6 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.options-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .tactical-option {
   font: inherit;
   color: inherit;
@@ -242,38 +236,6 @@
   background-color: rgba(0, 0, 0, 0.3);
 }
 
-.option-header {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.option-name {
-  color: var(--color-text);
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
-}
-
-.option-type {
-  letter-spacing: 1px;
-  color: #ffaa00;
-  font-size: var(--font-size-normal);
-  text-transform: uppercase;
-  background-color: rgba(255, 170, 0, 0.2);
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-
-.option-description {
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 10px;
-  font-size: var(--font-size-medium);
-}
-
 .option-probabilities {
   display: flex;
   flex-wrap: wrap;
@@ -286,18 +248,6 @@
   align-items: center;
   flex-wrap: wrap;
   column-gap: 8px;
-}
-
-.prob-label {
-  font-weight: bold;
-  color: var(--color-text);
-  font-size: var(--font-size-normal);
-}
-
-.prob-value {
-  color: var(--color-primary);
-  font-weight: bold;
-  font-size: var(--font-size-medium);
 }
 
 .option-consequences {
@@ -352,15 +302,6 @@
     flex-direction: column;
     gap: 8px;
   }
-
-  .option-header {
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .option-type {
-    align-self: flex-end;
-  }
 }
 
 @media (max-width: 600px) {
@@ -368,10 +309,5 @@
   .panel {
     width: 100%;
     max-width: none;
-  }
-
-  .option-header {
-    flex-direction: column;
-    gap: 5px;
   }
 }

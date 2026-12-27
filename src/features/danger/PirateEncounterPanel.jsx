@@ -42,6 +42,7 @@ import {
 } from './dangerDisplayUtils';
 import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
 
+import cardStyles from './OptionCard.module.css';
 import styles from './PirateEncounterPanel.module.css';
 
 // Fight only opens combat, so its card previews return fire, one of the
@@ -209,17 +210,16 @@ export function PirateEncounterPanel({
 
         <div className={`${styles.encounterSection} ${styles.tacticalOptions}`}>
           <h3>{t('danger.pirate.optionsHeading')}</h3>
-          <div className={styles.optionsList}>
+          <div className={cardStyles.optionsList}>
             <button
               className={styles.tacticalOption}
               onClick={() => onChoice('fight')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.pirate.fightName')}
                 type={t('danger.pirate.fightType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.pirate.fightDescription')}
               </div>
               <div className={styles.optionProbabilities}>
@@ -259,11 +259,10 @@ export function PirateEncounterPanel({
               onClick={() => onChoice('flee')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.inspection.fleeName')}
                 type={t('danger.inspection.fleeType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.pirate.fleeDescription')}
               </div>
               <div className={styles.optionProbabilities}>
@@ -301,11 +300,10 @@ export function PirateEncounterPanel({
               onClick={() => onChoice('negotiate')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.pirate.negotiateName')}
                 type={t('danger.pirate.negotiateType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {t('danger.pirate.negotiateDescription')}
               </div>
               <div className={styles.optionProbabilities}>
@@ -364,11 +362,10 @@ export function PirateEncounterPanel({
               onClick={() => onChoice('surrender')}
             >
               <OptionHeader
-                styles={styles}
                 name={t('danger.pirate.surrenderName')}
                 type={t('danger.inspection.cooperateType')}
               />
-              <div className={styles.optionDescription}>
+              <div className={cardStyles.optionDescription}>
                 {hasTradeCargo
                   ? t('danger.pirate.surrenderCargoDescription')
                   : t('danger.pirate.surrenderCreditsDescription')}
