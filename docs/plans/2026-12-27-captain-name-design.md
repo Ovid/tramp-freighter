@@ -126,7 +126,7 @@ Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, setti
 
 Two pieces of layout work use neither feature. Both make room for long translated words, and were kept here on purpose:
 
-- **Encounter option cards** share one stylesheet, `OptionCard.module.css`. Long words break inside a card on a phone, and a long outcome label wraps.
+- **Encounter option cards** share one stylesheet, `OptionCard.module.css`. Long words break inside a card on a phone. On the result screen (`OutcomePanel.module.css`), a long label wraps on a narrow phone.
 - **The station People list** puts a person's standing under their role at every width. Beside the name, a long name and a long standing didn't both fit in German.
 
 ### Forms per locale
