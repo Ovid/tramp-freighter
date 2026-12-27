@@ -220,7 +220,7 @@ const DE = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Ich brauche mehr Zeit für den vollen Betrag.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Na, sieh mal an, wer wieder da ist! {captainForm, select, masculine {Du bist ein Mann, der Wort hält} feminine {Du bist eine Frau, die Wort hält} other {Du hast gezeigt, was Professionalität heißt}}, {captainName}. Mit Leuten wie dir läuft diese Station besser. Was brauchst du?',
+    'Na, sieh mal an, wer wieder da ist! Du hast gezeigt, was Professionalität heißt, {captainName}. Mit {captainForm, select, masculine {einem Händler wie dir} feminine {einer Händlerin wie dir} other {Leuten wie dir}} läuft diese Station besser. Was brauchst du?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Schön, Sie wiederzusehen, Captain. Ihre professionelle Art fällt hier auf. Wie kann ich Ihnen heute helfen?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':

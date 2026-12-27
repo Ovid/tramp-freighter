@@ -206,6 +206,45 @@ describe('the captain in the catalogs', () => {
     expect(named(EN)).not.toContain(key);
   });
 
+  // A form changes how the captain is addressed, not what they are told
+  it.each([
+    [
+      'pt-BR',
+      'dialogue.tanaka_barnards.hint.rep',
+      /“Continue vindo[^.]*\. Chegaremos lá/,
+    ],
+    [
+      'en',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /a real professional/,
+    ],
+    [
+      'de',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /was Professionalität heißt/,
+    ],
+    [
+      'pt-BR',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /profissional/,
+    ],
+    [
+      'zh-Hans',
+      'dialogue.kowalski_alpha_centauri.greeting.family',
+      /真正的行家/,
+    ],
+    [
+      'de',
+      'dialogue.rodriguez_procyon.greeting.friendly',
+      /wenn jemand weiß, was er tut/,
+    ],
+    ['en', 'dialogue.cole_sol.greeting.heatLowWarm', /my most reliable client/],
+  ])('says the same to every captain in %s %s', (lang, key, kept) => {
+    for (const captain of CAPTAINS) {
+      expect(messageFor(CATALOGS[lang][key], captain)).toMatch(kept);
+    }
+  });
+
   describe.each(Object.entries(CATALOGS))('%s', (lang, catalog) => {
     it('uses the name in the lines the English does', () => {
       expect(named(EN).length).toBeGreaterThan(0);

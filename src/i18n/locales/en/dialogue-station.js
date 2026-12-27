@@ -223,7 +223,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'I need more time to gather the full amount.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    "Well, look who's back! {captainForm, select, masculine {You've proven yourself a man of your word} feminine {You've proven yourself a woman of your word} other {You've proven yourself a real professional}}, {captainNamed, select, yes {{captainName}} other {captain}}. This station runs better with traders like you. What do you need?",
+    "Well, look who's back! You've proven yourself a real professional, {captainNamed, select, yes {{captainName}} other {captain}}. This station runs better with traders like you. What do you need{captainForm, select, masculine {, sir} feminine {, ma'am} other {}}?",
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Good to see you again, captain. Your professional approach to station operations is noted. How can I help you today?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':

@@ -201,7 +201,7 @@ const ZH_HANS = {
     '信用点在这儿。谢谢{captainRegister, select, tu {你} other {您}}借钱给我。',
   'dialogue.kowalski_alpha_centauri.repay_loan.later': '我还需要时间凑齐全款。',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    '瞧，谁回来了！{captainName}，{captainForm, select, masculine {你是个说话算话的男人} feminine {你是个说话算话的女人} other {你已经证明了自己是真正的行家}}。有你这样的商人，这座空间站运转得更好。需要什么？',
+    '瞧，谁回来了！{captainName}，你已经证明了自己是真正的行家。有你这样的商人，这座空间站运转得更好。需要什么{captainForm, select, masculine {，先生} feminine {，女士} other {}}？',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     '很高兴再见到您，船长。您在站里办事专业，我记着呢。今天有什么能帮您的？',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':

@@ -20,7 +20,7 @@ export default {
   'dialogue.cole_sol.greeting.heatMedium':
     'Your account is trending in the wrong direction. I notice these things. I notice everything{captainForm, select, masculine {, sir} feminine {, madam} other {}}. We should talk about your obligations.',
   'dialogue.cole_sol.greeting.heatLowWarm':
-    'Ah, {captainForm, select, masculine {the gentleman who always pays} feminine {the lady who always pays} other {my most reliable client}}. Your account is in order. How may I assist you today?',
+    'Ah, my most reliable client{captainForm, select, masculine {, sir} feminine {, madam} other {}}. Your account is in order. How may I assist you today?',
   'dialogue.cole_sol.greeting.heatLowNeutral':
     "{captainForm, select, masculine {A punctual man.} feminine {A punctual woman.} other {You're punctual.}} I appreciate that in a debtor. What brings you to my office?",
   'dialogue.cole_sol.greeting.heatLowCold':

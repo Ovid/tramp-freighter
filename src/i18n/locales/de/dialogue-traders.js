@@ -21,7 +21,7 @@ const DE = {
   'dialogue.rodriguez_procyon.greeting.trusted':
     'Schön, dich wiederzusehen, {captainName}. Dein Schiff sieht jedes Mal besser aus. Du lernst langsam, wie man’s behandelt. Was führt dich in meine Werkstatt?',
   'dialogue.rodriguez_procyon.greeting.friendly':
-    'Na, da bist du ja! Hat sich dein Schiff gut benommen? Ich merk immer gleich, {captainForm, select, masculine {wenn ein Mann weiß, was er tut} feminine {wenn eine Frau weiß, was sie tut} other {wenn jemand weiß, was er tut}}. Wie kann ich helfen?',
+    'Na, da bist du ja{captainForm, select, masculine {, Chef} feminine {, Chefin} other {}}! Hat sich dein Schiff gut benommen? Ich merk immer gleich, wenn jemand weiß, was er tut. Wie kann ich helfen?',
   'dialogue.rodriguez_procyon.greeting.warm':
     'Schon wieder da, was? Dein Schiff sieht ganz ordentlich aus. Besser als manche Rostlaube, die hier reinhumpelt. Was brauchst du?',
   'dialogue.rodriguez_procyon.greeting.neutral':

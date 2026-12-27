@@ -221,7 +221,7 @@ const PT_BR = {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Preciso de mais tempo para juntar o valor total.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Ora, vejam quem voltou! {captainForm, select, masculine {Você provou que é um homem de palavra} feminine {Você provou que é uma mulher de palavra} other {Você provou que é profissional de verdade}}, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
+    'Ora, vejam quem voltou! {captainForm, select, masculine {Você provou que é um verdadeiro profissional} feminine {Você provou que é uma verdadeira profissional} other {Você provou que é profissional de verdade}}, {captainNamed, select, yes {{captainName}} other {comandante}}. Esta estação funciona melhor com gente como você. Do que precisa?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'É bom ver você de novo, comandante. Seu profissionalismo com as operações da estação não passou despercebido. Como posso ajudar hoje?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':

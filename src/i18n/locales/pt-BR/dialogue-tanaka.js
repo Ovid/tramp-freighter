@@ -197,7 +197,7 @@ const PT_BR = {
   'dialogue.tanaka_barnards.hint.credits':
     '“O que tenho em mente não é barato. Você precisará de pelo menos {credits, number} créditos antes de prosseguirmos.” Ela olha de relance para a sua nave. “Continue comerciando.”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“Simpatizo com você, comandante. Mas ainda não conheço você o bastante para o que vem a seguir.” Ela volta ao trabalho. “{captainForm, select, masculine {Continue me visitando. Você é bem-vindo aqui.} feminine {Continue me visitando. Você é bem-vinda aqui.} other {Continue vindo.}} Chegaremos lá.” Ela olha de relance para uma prateleira quase vazia. “Gasto eletrônicos mais rápido do que consigo requisitá-los. Medicamentos também. {quantity, plural, one {# unidade} other {# unidades}} de um ou de outro me {quantity, plural, one {dura} other {duram}} {days, plural, one {# dia} other {# dias}}.”',
+    '“Simpatizo com você, comandante. Mas ainda não conheço você o bastante para o que vem a seguir.” Ela volta ao trabalho. “Continue vindo{captainForm, select, masculine {, meu caro} feminine {, minha cara} other {}}. Chegaremos lá.” Ela olha de relance para uma prateleira quase vazia. “Gasto eletrônicos mais rápido do que consigo requisitá-los. Medicamentos também. {quantity, plural, one {# unidade} other {# unidades}} de um ou de outro me {quantity, plural, one {dura} other {duram}} {days, plural, one {# dia} other {# dias}}.”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“Cada entrega me deixa mais perto. Não vou me esquecer disso.”',
   'dialogue.tanaka_barnards.research_supply.line.high2':
