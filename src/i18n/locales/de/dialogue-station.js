@@ -271,7 +271,7 @@ const DE = {
   'dialogue.liu_wolf359.gambling_talk.interesting':
     'So kann man es auch sehen.',
   'dialogue.liu_wolf359.risk_philosophy':
-    'Meine Philosophie? Ganz einfach: Wer Angst um sein Geld hat, macht keins. Du musst bereit sein, alles zu verlieren, um groß zu gewinnen. Aber jetzt kommt’s: Es geht nicht darum, leichtsinnig zu sein. Du musst wissen, wann die Karten für dich liegen, und dann den Mumm haben, all-in zu gehen.',
+    'Meine Philosophie? Ganz einfach: Wer Angst um sein Geld hat, macht keins. Du musst bereit sein, alles zu verlieren, um groß zu gewinnen. Aber jetzt kommt’s: Es geht nicht darum, leichtsinnig zu sein. Du musst wissen, wann die Karten gut für dich stehen, und dann den Mumm haben, all-in zu gehen.',
   'dialogue.liu_wolf359.risk_philosophy.rightMoment':
     'Woran erkennst du den richtigen Moment?',
   'dialogue.liu_wolf359.risk_philosophy.courage': 'Dazu gehört echter Mut.',

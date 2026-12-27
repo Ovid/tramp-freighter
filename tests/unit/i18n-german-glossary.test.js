@@ -53,6 +53,7 @@ const REJECTED = [
   ],
   [/Ärger in .*Augen/iu, 'nach Ärger aussehen: Ärger in the eyes is annoyance'],
   [/Bis \{distance[^}]*\} Lichtjahren? um/iu, 'im Umkreis von … um'],
+  [/Karten für dich liegen/iu, 'die Karten stehen gut für dich'],
 ];
 
 const NAMES =
