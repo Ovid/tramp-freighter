@@ -79,9 +79,10 @@
 
 .danger-classification {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 4px 10px;
 }
 
 .classification-label {
@@ -233,6 +234,8 @@
 }
 
 .factor-text {
+  min-width: 0;
+  hyphens: auto;
   color: rgba(255, 255, 255, 0.9);
   font-size: var(--font-size-normal);
 }
@@ -276,6 +279,8 @@
 }
 
 .rec-text {
+  min-width: 0;
+  hyphens: auto;
   color: rgba(255, 255, 255, 0.9);
   font-size: var(--font-size-medium);
 }

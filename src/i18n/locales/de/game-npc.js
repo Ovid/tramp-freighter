@@ -138,7 +138,7 @@ const DE = {
   'game.negotiation.creditDemand':
     'Mit deiner Fracht können die Piraten nichts anfangen. Sie haben stattdessen {amount} verlangt.',
   'game.negotiation.passengerSeized':
-    'Du konntest nicht zahlen. Die Piraten haben {name} von deinem Schiff entführt.',
+    'Du konntest nicht zahlen. {name} wurde von den Piraten entführt.',
   'game.negotiation.shipDamaged':
     'Du konntest nicht zahlen. Vor dem Abflug haben die Piraten noch dein Schiff beschädigt: {system, select, hull {Hülle} engine {Triebwerk} lifeSupport {Lebenserhaltung} other {{system}}}.',
 };

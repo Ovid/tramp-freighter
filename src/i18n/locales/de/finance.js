@@ -16,7 +16,7 @@ const DE = {
     '{percent, number}\u00a0% {period, plural, one {jeden Tag} other {alle # Tage}} (−{discount, number}\u00a0%, Coles Wohlwollen)',
   'finance.panel.nextInterest': 'Nächste Zinsen:',
   'finance.panel.notApplicable': '–',
-  'finance.panel.coleAttention': 'Coles Interesse an dir:',
+  'finance.panel.coleAttention': 'Coles Interesse:',
   'finance.panel.heatLow': 'Gering',
   'finance.panel.heatMedium': 'Mittel',
   'finance.panel.heatHigh': 'Hoch',

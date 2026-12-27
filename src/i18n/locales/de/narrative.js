@@ -24,7 +24,7 @@ const DE = {
   'narrative.dock_barnards_first.choice.ignore':
     'Sie ignorieren und die Frachtliste prüfen.',
   'narrative.dock_generic_rumor.tip':
-    '„Hab gehört, die Preise bei {system} gehen durch die Decke. Die Ware? {good}. Ich mein ja nur.“',
+    '„Hab gehört, die Preise bei {system} gehen durch die Decke. Die Ware? {good, select, grain {Getreide} ore {Erz} tritium {Tritium} parts {Ersatzteile} medicine {Medikamente} electronics {Elektronik} other {{good}}}. Ich mein ja nur.“',
   'narrative.dock_generic_rumor.vague':
     '„Da draußen tut sich was auf den Märkten. Halt die Augen offen.“',
   'narrative.dock_generic_rumor.choice.thanks': '„Danke für den Tipp.“',

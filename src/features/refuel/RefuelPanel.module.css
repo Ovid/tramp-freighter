@@ -135,6 +135,7 @@
 
 .cost-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
 }
@@ -146,6 +147,7 @@
 }
 
 .cost-value {
+  margin-left: auto;
   color: var(--color-text);
   font-size: var(--font-size-xxlarge);
   font-weight: bold;

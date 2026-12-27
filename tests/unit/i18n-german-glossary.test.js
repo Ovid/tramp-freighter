@@ -70,6 +70,17 @@ describe('German wording', () => {
     expect(keysMatching(ARTICLE_GOOD)).toEqual([]);
   });
 
+  // "Die Piraten haben Herr Lisle entführt" needs "Herrn", so the name has to
+  // be the subject
+  it('keeps the kidnapped passenger in the nominative', () => {
+    const t = translatorFor('de');
+    expect(
+      t('game.negotiation.passengerSeized', {
+        name: t('mission.cole.cole_passenger.passengerName'),
+      })
+    ).toContain('Herr Lisle wurde');
+  });
+
   it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
     'calls a %s passenger the same on the job board and in the manifest',
     (type) => {

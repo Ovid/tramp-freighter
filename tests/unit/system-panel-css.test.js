@@ -39,4 +39,12 @@ describe('System panel CSS accessibility', () => {
   it('keeps a label in one piece', () => {
     expect(rule('.system-property .label')).toMatch(/word-break:\s*keep-all/);
   });
+
+  // "Spektralklasse: G2 (Hauptreihenstern)" is wider than the panel, and
+  // ran past its edge
+  it('moves a value under its label when both do not fit', () => {
+    expect(rule('.system-property')).toMatch(/flex-wrap:\s*wrap/);
+    // A wrapped value stays right-aligned with the values above it
+    expect(rule('.system-property .value')).toMatch(/margin-left:\s*auto/);
+  });
 });

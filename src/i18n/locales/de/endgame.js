@@ -41,7 +41,7 @@ const DE = {
   'endgame.credits.proxima': 'Proxima Centauri – 4,25\u00a0Lj',
   'endgame.credits.longestRoute': 'Längste Route',
   'endgame.credits.solToPavonis': 'Sol nach Delta Pavonis – 19,89\u00a0Lj',
-  'endgame.credits.filmedOnLocation': 'GEDREHT AN ORIGINALSCHAUPLÄTZEN',
+  'endgame.credits.filmedOnLocation': 'GEDREHT VOR ORT',
   'endgame.credits.location1': 'Sol · Alpha Centauri · Barnards Stern',
   'endgame.credits.location2': 'Sirius · Wolf 359 · Tau Ceti',
   'endgame.credits.location3': 'Epsilon Eridani · Prokyon · Ross 154',

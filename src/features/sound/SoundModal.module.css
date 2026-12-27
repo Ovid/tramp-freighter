@@ -18,7 +18,7 @@
 }
 
 .volume-input {
-  flex: 0 1 10rem;
+  flex: 0 1 min(10rem, 40%);
   min-width: 0;
   /* Fills the row, padding included, so a finger needn't hit the thin track */
   height: 44px;

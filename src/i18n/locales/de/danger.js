@@ -157,7 +157,7 @@ const DE = {
   'danger.distress.resourceCostsHeading': 'Kosten:',
   'danger.distress.timeDelayLabel': 'Zeitverlust:',
   'danger.distress.daysDelay': '+{days, plural, one {# Tag} other {# Tage}}',
-  'danger.distress.fuelCostLabel': 'Treibstoffverbrauch:',
+  'danger.distress.fuelCostLabel': 'Verbrauch:',
   'danger.distress.fuelCost': '-{fuel} Treibstoff',
   'danger.distress.lifeSupportCostLabel': 'Lebenserhaltung:',
   'danger.distress.percentCost': '-{value}\u00a0%',

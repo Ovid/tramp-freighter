@@ -159,6 +159,9 @@
 .toolbar .custom-select-dropdown {
   top: auto;
   bottom: 100%;
+  right: auto;
+  width: max-content;
+  min-width: 100%;
   margin: 0 0 2px;
   max-height: 50vh;
 }
@@ -167,4 +170,7 @@
    mobile value of --font-size-normal is 16px. */
 .toolbar .custom-select-filter {
   font-size: var(--font-size-normal);
+  /* Fills the list without widening it past the star names; 8px is its margin */
+  width: 0;
+  min-width: calc(100% - 8px);
 }
