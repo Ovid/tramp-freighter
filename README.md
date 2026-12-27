@@ -32,7 +32,7 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 - Pirate encounters, customs inspections, distress calls, and mechanical failures
 - Delivery, fetch, and passenger contracts
 - A multi-stage quest line with an endgame and epilogue
-- Fully playable in English, French, German, Spanish, Brazilian Portuguese, and Simplified Chinese, with more languages planned
+- Fully playable in English, French, German, Spanish, Brazilian Portuguese, Indonesian, and Simplified Chinese, with more languages planned
 
 ## Play It
 
