@@ -1510,3 +1510,16 @@ Merged:
 
 - **S2** merges Logic & Correctness A 2, Error Handling B 1, and Spec Compliance B 2.
 - **S4** merges Logic & Correctness A 1, Contract & Integration B 1, and Spec Compliance A 1.
+
+## ovid/personalization @ 3899265e — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-18-20-08-3899265e.md`
+
+Rejected:
+
+- **Spec Compliance A 2**, `src/game/state/game-coordinator.js:852` (`restoreState`). Claim: when the first load fails after the state events have begun, the failed save's captain name stays in the message layer. The verifier reproduced it in a scratch test, but no player can reach it. The only first load is in `initializeGame()`, which calls `initNewGame()` before React renders, and that clears the name. The title screen's Continue button loads only when a game already exists. The design doc's sentence is about the previous game's name, and here there is none.
+
+Rejected in part:
+
+- **Error Handling B 1**, `src/features/station/StationPeople.module.css:58-62`: the proposed fix, `hyphens: auto; overflow-wrap: anywhere` on the badge, is only the second choice in S1. It stops the overflow, but splits words that fit today. The verifier also corrected the default-size overflow from 7.6px to 3.6px, because the game's scrollbars are 11px wide, not 15px.
+- **Language (fr) 1**, `epilogue.reputation.remembered`: the wording "quelqu’un" alone. It drops "trader"; S2 uses "quelqu’un du métier".
