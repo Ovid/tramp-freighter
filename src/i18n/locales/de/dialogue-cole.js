@@ -46,7 +46,7 @@ const DE = {
   'dialogue.cole_sol.debt_talk.lowWarm':
     '{register, select, tu {Dein} other {Ihr}} Konto weist keinen Rückstand auf. Es bleibt bei den vereinbarten Bedingungen. {register, select, tu {Zahl} other {Zahlen Sie}} weiter regelmäßig, und wir bekommen keine Schwierigkeiten.',
   'dialogue.cole_sol.debt_talk.lowNeutral':
-    'Hunderttausend Credits. Plus Zinsen. Die Bedingungen waren bei der Unterschrift klar. Ich erwarte regelmäßige Zahlungen. Nicht zu zahlen wäre\u00a0… unklug.',
+    'Hunderttausend Credits. Plus Zinsen. Die Bedingungen waren bei der Unterschrift klar. Ich erwarte regelmäßige Zahlungen. Nicht zu zahlen, wäre\u00a0… unklug.',
   'dialogue.cole_sol.debt_talk.low':
     '{register, select, tu {Deine} other {Ihre}} Schulden sind beträchtlich, {register, select, tu {deine} other {Ihre}} Zahlungsmoral ist es nicht. Ich rate {register, select, tu {dir} other {Ihnen}}, das zu ändern. Ich bin kein geduldiger Mann.',
   'dialogue.cole_sol.debt_talk.moreTime': 'Ich brauche mehr Zeit zum Zahlen.',
@@ -315,7 +315,7 @@ const DE = {
   'dialogue.vasquez_epsilon.repay_loan.moreTime':
     'Ich brauche noch etwas Zeit, um die Credits aufzutreiben.',
   'dialogue.vasquez_epsilon.good_karma_discussion':
-    'So was höre ich gern! Zu meiner Zeit haben wir aufeinander aufgepasst. Anderen zu helfen war nicht nur gut fürs Geschäft, es war einfach richtig. Mit Leuten wie dir da draußen ist der Sektor ein besserer Ort.',
+    'So was höre ich gern! Zu meiner Zeit haben wir aufeinander aufgepasst. Anderen zu helfen, war nicht nur gut fürs Geschäft, es war einfach richtig. Mit Leuten wie dir da draußen ist der Sektor ein besserer Ort.',
   'dialogue.vasquez_epsilon.good_karma_discussion.together':
     'Wir müssen alle zusammenhalten.',
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':

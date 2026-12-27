@@ -51,7 +51,7 @@ const DE = {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Ich brauche mehr Zeit, um die Credits aufzutreiben.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Willkommen zurück! Mit dir zu arbeiten ist immer eine Freude, so professionell, wie du vorgehst. Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
+    'Willkommen zurück! Mit dir zu arbeiten, ist immer eine Freude, so professionell, wie du vorgehst. Deine Arbeitsweise ist vorbildlich. Wie kann ich dir heute helfen?',
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Schön, Sie wiederzusehen. Dass Sie sich stets an die Stationsregeln halten, wird hier sehr geschätzt. Wie kann ich Ihnen helfen?',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -178,7 +178,7 @@ const DE = {
   'dialogue.kowalski_alpha_centauri.greeting.leave':
     'Im Moment nichts. Danke, {captainRegister, select, tu {Kowalski} other {Herr Kowalski}}.',
   'dialogue.kowalski_alpha_centauri.station_business':
-    'Eine Station zu leiten ist nicht glamourös, aber wichtig. Wir sorgen für Licht, für Luft und für freie Docks. Schiffe kommen und gehen, die Station bleibt. Dafür braucht es Können, Disziplin und Respekt vor den Regeln. Für Draufgänger und Hitzköpfe ist hier kein Platz.',
+    'Eine Station zu leiten, ist nicht glamourös, aber wichtig. Wir sorgen für Licht, für Luft und für freie Docks. Schiffe kommen und gehen, die Station bleibt. Dafür braucht es Können, Disziplin und Respekt vor den Regeln. Für Draufgänger und Hitzköpfe ist hier kein Platz.',
   'dialogue.kowalski_alpha_centauri.station_business.competence':
     'Was zählt, ist Können.',
   'dialogue.kowalski_alpha_centauri.station_business.standardsSafety':

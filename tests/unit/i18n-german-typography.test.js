@@ -34,6 +34,10 @@ const RULES = [
   [(t) => /(?<!\u00a0)₡|₡\s*\d/u.test(t), 'no no-break space before ₡'],
   [(t) => /[^\u00a0(]Lj(?!\p{L})/u.test(t), 'no no-break space before Lj'],
   [(t) => /\d\.\d(?!\d\d)/u.test(t), 'a decimal point (use a comma)'],
+  [
+    (t) => /(?<!\p{L})zu \p{Ll}+n (?:ist|war|wäre)\s/u.test(t),
+    'no comma after an infinitive clause',
+  ],
 ];
 
 /** German problems in one message, as readable descriptions */
@@ -66,6 +70,7 @@ describe('German typography', () => {
       '₡500',
       '{n, number} Lj',
       '2.3 Stunden',
+      'Dir zu helfen ist gut',
       // Each option of a choice counts, not only its first
       '{a, select, x {Ja} other {Ja...}}',
     ]) {

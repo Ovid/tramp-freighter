@@ -125,7 +125,7 @@ const DE = {
     '„Sie schulden mir noch etwas. Die Zinsen wachsen jeden Monat, und ich behalte meinen Anteil an Ihren Einnahmen, bis die Schulden beglichen sind.“',
   'narrative.time_debt_warning.choice.delete': 'Nachricht löschen.',
   'narrative.cole_first_payment_hint.1':
-    '„Gut. Sie lernen dazu.“ Eine Pause. „Aber mich zu bezahlen ist nur der erste Schritt. Wer diesem Leben wirklich entkommt, hat unterwegs die richtigen Freundschaften geschlossen.“',
+    '„Gut. Sie lernen dazu.“ Eine Pause. „Aber mich zu bezahlen, ist nur der erste Schritt. Wer diesem Leben wirklich entkommt, hat unterwegs die richtigen Freundschaften geschlossen.“',
   'narrative.cole_first_payment_hint.choice.keepInMind':
     '„Ich werde es mir merken.“',
   'narrative.cole_favor_offer.0':
