@@ -399,6 +399,7 @@ look for:
 | `tests/unit/passenger-job-wording.test.js` | Add the language's words for passengers and for a delivery of goods to `WRONG`. The test fails until it has them. |
 | `tests/unit/system-panel-region.test.jsx` | Add the region line to `GOODS`. The test fails until it has it. |
 | `tests/unit/region-legend.test.jsx` | Add the legend's last entry to `LAST_ENTRY`. The test fails until it has it. |
+| `tests/unit/danger-display-utils.test.js` | Add how the language writes a range of credits to `RANGE`. The test fails until it has it. |
 | `tests/unit/i18n-core.test.js`, `tests/unit/passenger-names.test.js` | Each has a test that leaves out only Chinese. If the language puts no space between sentences, or spells passenger names its own way, leave it out there too. |
 
 ### Write these for the language
