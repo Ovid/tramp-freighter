@@ -237,17 +237,25 @@ describe('the simulation', () => {
       setCaptainForm(form);
       const game = createRealGame({ seed: 'same' });
       game.updateCaptainName(name);
-      game.dock();
-      game.buyGood('grain', 5);
+      expect(game.dock().success).toBe(true);
+      expect(game.buyGood('grain', 5).success).toBe(true);
       game.refreshMissionBoard();
       placeAtNPC(game, CHEN);
       game.startDialogue(CHEN, 'greeting');
-      game.selectDialogueChoice(CHEN, 0);
+      expect(game.selectDialogueChoice(CHEN, 0).success).toBe(true);
       game.clearDialogueState();
+      const outcomes = [];
       for (let i = 0; i < 3; i++) {
         const [next] = game.getConnectedSystems(game.getPlayer().currentSystem);
-        await game.executeJump(next);
+        expect((await game.executeJump(next)).success).toBe(true);
+        // An open encounter refuses the next jump
+        if (game.getOpenEncounter()) {
+          const result = game.chooseEncounterOption('flee');
+          expect(result.kind).toBe('resolved');
+          outcomes.push(result);
+        }
       }
+      expect(outcomes).not.toEqual([]);
       game.saveGame();
       const save = stored();
       expect(save.player.captainName).toBe(name);
@@ -255,7 +263,7 @@ describe('the simulation', () => {
       delete save.meta.timestamp;
       setCaptainForm('neutral');
       setLocale('en');
-      return save;
+      return { save, outcomes };
     };
     const unnamed = await play('', 'en', 'neutral');
     expect(await play('Reyes', 'en', 'neutral')).toEqual(unnamed);
