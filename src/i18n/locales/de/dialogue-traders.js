@@ -305,7 +305,7 @@ const DE = {
   'dialogue.whisper_sirius.outlaw_intel.ignorance':
     'Vielleicht lebt es sich unwissend sicherer.',
   'dialogue.whisper_sirius.threats_out_there':
-    'Dann {register, select, tu {hör} other {hören Sie}} gut zu. Piraten wählen ihre Beute, sie stolpern nicht darüber. Am sichersten sind {systems}, doch selbst dort gibt es keine Garantie. Bis {distance, number} Lichtjahre um Sol ist der Raum umkämpft, und Piraten jagen dort oft. Alles dahinter gehört ihnen.',
+    'Dann {register, select, tu {hör} other {hören Sie}} gut zu. Piraten wählen ihre Beute, sie stolpern nicht darüber. Am sichersten sind {systems}, doch selbst dort gibt es keine Garantie. Im Umkreis von {distance, number} Lichtjahren um Sol ist der Raum umkämpft, und Piraten jagen dort oft. Alles dahinter gehört ihnen.',
   'dialogue.whisper_sirius.threats_out_there.whatElse':
     'Was lockt sie noch an?',
   'dialogue.whisper_sirius.what_draws_them':

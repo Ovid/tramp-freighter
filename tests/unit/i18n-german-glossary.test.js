@@ -52,6 +52,7 @@ const REJECTED = [
     'ausgeplündert: plündern takes places, not people',
   ],
   [/Ärger in .*Augen/iu, 'nach Ärger aussehen: Ärger in the eyes is annoyance'],
+  [/Bis \{distance[^}]*\} Lichtjahren? um/iu, 'im Umkreis von … um'],
 ];
 
 const NAMES =

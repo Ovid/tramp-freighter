@@ -292,7 +292,7 @@ const DE = {
   'dialogue.vasquez_epsilon.retirement_story.generous':
     'Das ist sehr großzügig von {captainRegister, select, tu {dir} other {Ihnen}}.',
   'dialogue.vasquez_epsilon.routes_to_avoid':
-    'Meiden? Kommt drauf an, wie mutig du bist! Am sichersten sind {safeSystems}. Da machen Piraten selten Ärger. Alles andere bis {distance, number} Lichtjahre um Sol ist umkämpft, da musst du mit ihnen rechnen. Jenseits von {distance, number} Lichtjahren ist Piratenland. Da lässt sich gut verdienen, aber flieg nur mit vollem Tank und mit Fracht, deren Verlust du verkraftest.',
+    'Meiden? Kommt drauf an, wie mutig du bist! Am sichersten sind {safeSystems}. Da machen Piraten selten Ärger. Alles andere im Umkreis von {distance, number} Lichtjahren um Sol ist umkämpft, da musst du mit ihnen rechnen. Jenseits von {distance, number} Lichtjahren ist Piratenland. Da lässt sich gut verdienen, aber flieg nur mit vollem Tank und mit Fracht, deren Verlust du verkraftest.',
   'dialogue.vasquez_epsilon.routes_to_avoid.closeToHome':
     'Dann bleibe ich vorerst in der Nähe von Sol.',
   'dialogue.vasquez_epsilon.profitable_routes':
