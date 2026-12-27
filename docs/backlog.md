@@ -905,3 +905,11 @@ The settings popover (`.mobile-toolbar-popover` in `src/features/navigation/Mobi
 Possible fix: place the popover against the screen, not the toolbar.
 
 Found during the review of `ovid/german` on 2026-12-27.
+
+## The game doesn't start on the oldest browsers `AGENTS.md` lists
+
+`AGENTS.md` lists Chrome 90, Firefox 88, and Safari 14, but `isLocale` in `src/i18n/index.js` calls `Object.hasOwn`, which those browsers lack. If the game has the player's language, `initLocale()` rejects, and `src/main.jsx` awaits it outside its `try`, so the page stays blank, without the failure screen. This was traced by reading, not tried in an old browser.
+
+Possible fix: raise the versions in `AGENTS.md`. The game also uses `Array.prototype.at` and `structuredClone`, so it probably needs about Chrome 98, Firefox 94, and Safari 15.4 (check these before writing them down). Otherwise, use `Object.prototype.hasOwnProperty.call` here and in `getCaptainForm`, and replace the other two as well.
+
+Found during the review of `ovid/personalization` on 2026-12-27 (`e214c6ac` in `paad/code-reviews/backlog.md`).

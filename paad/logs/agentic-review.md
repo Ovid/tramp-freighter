@@ -1461,3 +1461,32 @@ Changed or merged:
 - **I1** merges Error Handling B 1 and Language (de) 1.
 - **S2** was raised from 72 to 80, because the verifier traced the value, and the list on the same panel already calls it "Einheiten".
 - **OOSS1** was not raised by a reviewer. It came from the orchestrator's question about the English behind I1.
+
+## ovid/personalization @ c52f7385 — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-15-07-00-c52f7385.md`
+
+Rejected:
+
+- **Logic & Correctness A 3** and **Error Handling A 2**, `src/game/utils/captain-name.js:15` (`UNSAFE`). Claim: names with the flags of England, Scotland, or Wales are refused, though other emoji are accepted. This is true, but the design doc's "Name rules" refuse format characters and allow only ZWJ and ZWNJ, and the code does exactly that.
+- **Error Handling B 5**, `src/components/CaptainNameSetting.jsx:21-25`. Claim: a name typed in the settings menu is lost without notice when the menu closes. The field has its own "Save name" button, so closing the menu without it discards the edit, as is usual. Saving on blur is a design preference. The loss the player doesn't choose is I2.
+- **Contract & Integration B 4**, `tests/unit/i18n-french-player-gender.test.js:223-258`, `tests/unit/i18n-spanish-player-gender.test.js:168-203`, and `tests/unit/i18n-brazilian-portuguese-player-gender.test.js:212-248`. Claim: the same 35 lines are copied into three tests. It is a matter of style: the copies agree, and the guide tells translators to copy these files.
+- **Language (es) 2**, `src/i18n/locales/es/narrative.js:110` (`narrative.jump_quiet_moment.2`). Claim: "comandantes de carguero" should become "capitanes" once the player chooses a form. The current text is correct: the design leaves mentions of captains in general alone, and *comandante* is the glossary's term.
+
+Rejected in part:
+
+- **Spec Compliance B 1**, `epilogue.reputation.remembered`. Claim: it breaks the design by using the name in third-person narration. The narrator addresses the player as "you", and the name stands in for that "you".
+- **Logic & Correctness B 3**, **Contract & Integration B 3**, and **Spec Compliance B 1**: strangers' lines (`vasquez_epsilon.greeting.firstMeeting`, `liu_wolf359.greeting.neutral`) and loan notices (`greeting.loanDueToday`) are arguable, not clear violations of the name rule. S2 lists them apart.
+- **Contract & Integration A 1**, **Concurrency & State B 1**, and **Spec Compliance A 1**: the fix `readStoredForms() ?? forms`. When a write fails and storage has no value for the language, it loses a choice that the current code keeps.
+- **Logic & Correctness A 1** and **Error Handling A 1**: the fix of storing `'neutral'`. It doesn't cover a failed write.
+- **Error Handling B 1**: both proposed fixes. `overflow-y: auto` on the title screen alone scrolls the art away, and a scroller on `.menu-content` clips the open language list.
+
+Changed or merged:
+
+- **I2** merges Logic & Correctness B 1 and Error Handling B 2.
+- **S1** merges Logic & Correctness A 1 and 2, Error Handling A 1, Contract & Integration A 1, Concurrency & State A 1 and 2, Concurrency & State B 1, and Spec Compliance A 1.
+- **S2** merges Logic & Correctness B 3, Contract & Integration B 3, and Spec Compliance B 1. The verifier lowered it from important to suggestion.
+- **S3** merges Logic & Correctness B 2 and Error Handling B 3.
+- **S4** merges Contract & Integration B 2 and Spec Compliance B 2. The verifier lowered it from important to suggestion, because no text is wrong today.
+- **S7** is the branch's part of Error Handling A 3. The older part, at line 55, is OOSS1.
+- **S8** merges Error Handling A 4 and Spec Compliance A 5.
