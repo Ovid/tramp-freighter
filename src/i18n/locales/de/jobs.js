@@ -24,7 +24,7 @@ const DE = {
     'Bei Verspätung oder Abbruch: {fee} Vertragsstrafe, {days, plural, one {# Tag} other {# Tage}} lang keine Arbeit hier.',
   'jobs.board.accept': 'Annehmen',
   'jobs.board.banned':
-    'Die Stationsleitung hat deinen abgebrochenen Vertrag nicht vergessen. Hier gibt es noch {days, plural, one {# Tag} other {# Tage}} lang keine Arbeit für dich.',
+    'Die Stationsleitung hat nicht vergessen, dass du deinen Vertrag nicht erfüllt hast. Hier gibt es noch {days, plural, one {# Tag} other {# Tage}} lang keine Arbeit für dich.',
   'jobs.board.empty': 'Keine Aufträge verfügbar. Schau morgen wieder vorbei.',
   'jobs.board.back': 'Zurück zur Station',
   'jobs.route.direct': '1 Sprung – Direktverbindung',

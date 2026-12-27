@@ -38,6 +38,10 @@ const REJECTED = [
   [/(?<!\p{L})Procyon/iu, 'Prokyon'],
   [/(?<!\p{L})(?:LJ|LY)(?!\p{L})/u, 'Lj (light-years)'],
   [/Außenregion|Äußere Weite/iu, 'Äußerer Rand (the Outer Reach)'],
+  [
+    /abgebrochene[nrs]? Vertrag/iu,
+    'nicht erfüllt: a late or lost job closes the board too',
+  ],
 ];
 
 const NAMES =
