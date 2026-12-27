@@ -43,6 +43,10 @@ const REJECTED = [
     'nicht erfüllt: a late or lost job closes the board too',
   ],
   [/mehr Strafe/iu, 'höhere Strafe, als du bezahlen kannst'],
+  [
+    /Fracht wurde ins All/iu,
+    'Was im Frachtraum war: a hull breach spares the hidden compartment',
+  ],
 ];
 
 const NAMES =

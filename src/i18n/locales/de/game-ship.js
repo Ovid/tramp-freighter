@@ -90,7 +90,7 @@ const DE = {
   'game.ship.failure.callForHelpCredits':
     'Nicht genug Credits, um Hilfe zu rufen',
   'game.ship.failure.hullBreach':
-    'Hüllenbruch! Die Notschotts sind dicht, aber die Fracht wurde ins All gesogen.',
+    'Hüllenbruch! Die Notschotts sind dicht, aber was im Frachtraum war, wurde ins All gesogen.',
   'game.ship.failure.restartSuccess':
     'Notstart geglückt! Das Triebwerk läuft wieder, ist aber in schlechterem Zustand.',
   'game.ship.failure.restartFailed':

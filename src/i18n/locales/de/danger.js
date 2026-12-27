@@ -300,7 +300,7 @@ const DE = {
   'danger.failure.breachName': 'Hüllenbruch',
   'danger.failure.breachType': 'Automatisch',
   'danger.failure.breachDescription':
-    'Der Hüllenbruch hat sofort Schaden angerichtet, und die Fracht wurde ins All gesogen.',
+    'Der Hüllenbruch hat sofort Schaden angerichtet. Was im Frachtraum war, wurde ins All gesogen.',
   'danger.failure.immediateEffectsLabel': 'Sofortige Folgen:',
   'danger.failure.breachEffects':
     '-{hull}\u00a0% Hülle, Fracht im Frachtraum ans All verloren',
