@@ -108,6 +108,8 @@ let locale = 'en';
 let captainName = '';
 /** @type {Record<string, unknown>} */
 let forms = {};
+// Whether `forms` holds a choice that storage refused
+let formsUnsaved = false;
 // Counts the switches asked for. Only the latest may change the language or
 // report a failure, even when an earlier one asked for the same language.
 let latestSwitch = 0;
@@ -264,13 +266,16 @@ export function setCaptainForm(form) {
     throw new Error(`Unknown form of address in ${locale}: ${form}`);
   }
   const changed = form !== getCaptainForm();
-  // Read again, as another tab may have stored a choice since
-  forms = { ...forms, ...readStoredForms(), [locale]: form };
+  // Read again, as another tab may have stored or removed a choice since
+  const known = formsUnsaved ? forms : (readStoredForms() ?? forms);
+  forms = { ...known, [locale]: form };
   if (form === 'neutral') delete forms[locale];
   try {
     globalThis.localStorage?.setItem(FORMS_STORAGE_KEY, JSON.stringify(forms));
+    formsUnsaved = false;
   } catch {
     // As with the language: only the next visit forgets it
+    formsUnsaved = true;
   }
   if (changed) captainChanged();
 }

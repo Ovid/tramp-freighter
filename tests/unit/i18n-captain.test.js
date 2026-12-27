@@ -201,6 +201,41 @@ describe('the form of address', () => {
     expect(i18n.getCaptainForm()).toBe('feminine');
   });
 
+  it('takes a reset to neutral from another tab', async () => {
+    localStorage.setItem(FORMS_KEY, '{"es":"feminine"}');
+    localStorage.setItem('trampFreighterLocale', 'fr');
+    const i18n = await reload();
+    localStorage.setItem(FORMS_KEY, '{}');
+    i18n.setCaptainForm('masculine');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      fr: 'masculine',
+    });
+  });
+
+  it('keeps every choice of the visit when storage can be read but not written', async () => {
+    localStorage.setItem(FORMS_KEY, '{"es":"masculine"}');
+    localStorage.setItem('trampFreighterLocale', 'es');
+    const i18n = await reload();
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    i18n.setCaptainForm('feminine');
+    await i18n.setLocale('fr');
+    i18n.setCaptainForm('masculine');
+    await i18n.setLocale('es');
+    expect(i18n.getCaptainForm()).toBe('feminine');
+
+    // Once it can be written again, all of them are stored
+    full.mockRestore();
+    await i18n.setLocale('pt-BR');
+    i18n.setCaptainForm('feminine');
+    expect(JSON.parse(localStorage.getItem(FORMS_KEY))).toEqual({
+      es: 'feminine',
+      fr: 'masculine',
+      'pt-BR': 'feminine',
+    });
+  });
+
   it('refuses a form the language does not have', () => {
     setLocale('en');
     expect(() => setCaptainForm('feminine')).toThrow('Unknown form');
