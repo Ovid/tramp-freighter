@@ -62,6 +62,7 @@ const REJECTED = [
     /Niederlage im Kampf/iu,
     'Fehlschlag im Kampf: luck also saves a failed escape',
   ],
+  [/gutes Geld verdienen/iu, 'günstig zu haben: the rumor names a low price'],
 ];
 
 const NAMES =

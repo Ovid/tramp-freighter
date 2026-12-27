@@ -79,7 +79,7 @@ const DE = {
   'game.broker.rumor.event':
     'Im System {system} gibt es wohl {event, select, mining_strike {einen Arbeitskampf} medical_emergency {eine Gesundheitskrise} festival {etwas zu feiern} other {ungewöhnliche Marktbedingungen}}. Könnte einen Abstecher wert sein.',
   'game.broker.rumor.price':
-    'Man erzählt sich, dass sich im System {system} gerade gutes Geld verdienen lässt, und zwar mit dieser Ware: {good, select, grain {Getreide} ore {Erz} tritium {Tritium} parts {Ersatzteile} medicine {Medikamente} electronics {Elektronik} other {{good}}}.',
+    'Man erzählt sich, dass im System {system} gerade eine Ware besonders günstig zu haben ist: {good, select, grain {Getreide} ore {Erz} tritium {Tritium} parts {Ersatzteile} medicine {Medikamente} electronics {Elektronik} other {{good}}}.',
   'game.broker.rumor.generic':
     'Die Märkte sind immer in Bewegung. Augen auf, dann ergibt sich etwas.',
   'game.npc.tier.hostile': 'Feindselig',
