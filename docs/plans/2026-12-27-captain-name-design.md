@@ -118,6 +118,8 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 - The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms.
 
+Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, settings, dialogue, and epilogue, at desktop width and at 320 px (dialogue at 375 px). The name wraps or fits everywhere and nothing overflows, so the limit stays at 12.
+
 ### Forms per locale
 
 | Locale | Forms | Unnamed title |

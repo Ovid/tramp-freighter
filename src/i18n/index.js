@@ -445,6 +445,7 @@ export function t(key, params) {
  * a hook's dependents re-run whenever a message may read differently.
  * @param {Locale} lang
  * @returns {Translator}
+ * @internal
  */
 export function translatorFor(lang) {
   let translator = translators.get(lang);
