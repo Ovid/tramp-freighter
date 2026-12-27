@@ -29,9 +29,13 @@ export function CaptainNameField({ value, onChange, onEnter, problem }) {
   const hintId = `${id}-hint`;
   const problemId = `${id}-problem`;
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
-  // The button that refused the name can be out of sight of it
+  const problemRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+  // The button that refused the name can be out of sight of it. Focus scrolls
+  // to the input only, which can leave the message under it out of sight.
   useEffect(() => {
-    if (problem) inputRef.current?.focus();
+    if (!problem) return;
+    inputRef.current?.focus();
+    problemRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [problem]);
 
   return (
@@ -63,6 +67,7 @@ export function CaptainNameField({ value, onChange, onEnter, problem }) {
       {problem && (
         <div
           id={problemId}
+          ref={problemRef}
           role="alert"
           className={`${validationStyles.validationMessage} ${validationStyles.error}`}
         >

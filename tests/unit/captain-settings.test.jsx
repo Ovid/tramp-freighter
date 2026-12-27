@@ -77,6 +77,26 @@ describe('naming the captain with the ship', () => {
     expect(onSubmit).toHaveBeenCalledWith('Rocinante', 'Bart');
   });
 
+  // In a short window the message was drawn behind the Confirm bar
+  it('scrolls each refusal into view', () => {
+    const scrolled = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.getAttribute('role'));
+    };
+    try {
+      open();
+      fireEvent.change(screen.getByRole('textbox', FIELD), {
+        target: { value: 'Bartholomew-Jo' },
+      });
+      confirm();
+      confirm();
+      expect(scrolled).toEqual(['alert', 'alert']);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('leaves Enter to the input method while it is composing', () => {
     open();
     const field = screen.getByRole('textbox', FIELD);
