@@ -262,16 +262,21 @@ describe('the captain in the catalogs', () => {
       }
     });
 
-    // The first thing each NPC says is where a new captain looks for the choice
-    it.each(Object.values(FIRST_LINES).flat())(
+    // The first thing each NPC says is where a new captain looks for the choice.
+    // Read as a stranger hears it, since a form in the wording for the other
+    // register would never be seen.
+    it.each(
+      ALL_NPCS.flatMap(({ id, register }) =>
+        (FIRST_LINES[id] ?? []).map((key) => [key, register])
+      )
+    )(
       'greets a stranger differently for each form in %s, named or not',
-      (key) => {
-        const message = catalog[key];
+      (key, register) => {
         for (const named of ['yes', 'no']) {
           const said = CAPTAIN_FORMS.map((form) =>
-            messageFor(message, { form, named })
+            format(catalog[key], lang, { form, named }, register, 2)
           );
-          expect(new Set(said).size, message).toBe(CAPTAIN_FORMS.length);
+          expect(new Set(said).size, said[0]).toBe(CAPTAIN_FORMS.length);
         }
       }
     );
