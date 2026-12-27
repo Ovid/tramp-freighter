@@ -57,19 +57,12 @@
 
 .npc-btn {
   composes: station-row;
+  /* A long standing, such as "De confianza", wraps before the name overflows */
+  grid-template-columns: auto minmax(min-content, 1fr) auto;
 }
 
 .npc-portrait {
   composes: row-art;
-}
-
-/* --breakpoint-mobile. The name, role, and standing
-   need the width more than the portrait does. */
-@media (max-width: 600px) {
-  .npc-portrait {
-    width: 48px;
-    height: 48px;
-  }
 }
 
 .npc-btn:hover .npc-name {
@@ -96,11 +89,34 @@
   grid-column: 3;
   grid-row: 1 / span 2;
   align-self: center;
+  text-align: center;
   font-size: var(--font-size-small);
   padding: 2px 6px;
   border-radius: 3px;
   text-transform: uppercase;
   font-weight: bold;
+}
+
+/* --breakpoint-mobile. The name, role, and standing
+   need the width more than the portrait does, and side by side
+   they are still too wide for a 360px phone. */
+@media (max-width: 600px) {
+  .npc-btn {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .npc-portrait {
+    grid-row: 1 / span 3;
+    width: 48px;
+    height: 48px;
+  }
+
+  .npc-tier {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 4px;
+  }
 }
 
 .npc-tier.tier-hostile {
