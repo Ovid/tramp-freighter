@@ -1536,3 +1536,20 @@ Rejected in part:
 
 - **Error Handling B 1**, `src/components/CaptainNameField.jsx:32-35`: the possible fix of `scroll-margin-bottom` on the captain's field, which the reviewer already doubted. Measured, it shows the message after a click on Confirm, but not after Enter.
 - **Spec Compliance B 2**, `docs/plans/2026-12-27-captain-name-design.md:129`. Claim: `.outcome-label` in `OptionCard.module.css` got no wrapping change. It inherits `overflow-wrap: anywhere` on a phone.
+
+## ovid/personalization @ 635566da — 2026-12-27
+
+Report: `paad/code-reviews/ovid-personalization-2026-12-27-22-29-37-635566da.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+- **Spec Compliance B 1**, `docs/plans/2026-12-27-captain-name-design.md:125-130`: parts of the proposed wording. "Service rows share the row shape" isn't new, since `main` already had one shape for people and services. "Encounter labels (…) wrap or break" is too broad: only the distress call's cost labels changed, and only the headings of the jump warning and negotiation panels.
+- **Contract & Integration B 1**, same lines: parts of the proposed wording. The threat badge drops below its label only when it can't fit beside it. The labels are outside the option cards, so they need their own bullet.
+- **Spec Compliance A 1**: moving both commits to their own branch as an equal choice. `4175c480` can't move cleanly without the People list commits.
+
+Merged and split:
+
+- **S1** merges Contract & Integration B 1 and Spec Compliance B 1.
+- **OOSA1** and **OOSA2** split Spec Compliance A 1. **OOSA2** also merges Spec Compliance B 2.
