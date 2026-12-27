@@ -27,6 +27,8 @@ const REJECTED = [
   [/科尔(?:的)?扣款/u, '科尔抽成 (Cole’s cut)'],
   // Cole adds interest every 30 days
   [/利息(?:每天|每日|天天|一天天)/u, 'wording that doesn’t say daily'],
+  // One of Cole's jobs has nothing to deliver, and it can be late too
+  [/未能按时送达/u, '已超过期限 (the deadline has passed)'],
   // Words of Taiwan or Hong Kong that a mainland player would stumble on
   [/资讯|网路|滑鼠|软体|程式|萤幕|品质/u, 'the mainland word'],
   // Internet slang dates quickly and other readers may not know it
