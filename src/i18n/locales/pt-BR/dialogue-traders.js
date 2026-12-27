@@ -16,19 +16,19 @@ const PT_BR = {
   'dialogue.rodriguez_procyon.request_storage.decline':
     'Agradeço a oferta, Rusty.',
   'dialogue.rodriguez_procyon.retrieve_cargo':
-    'Veio buscar a carga? É pra já, comandante. *vai até os fundos* Suas coisas tão aqui, sãs e salvas. Deixa eu botar tudo de volta na sua nave. Se o porão estiver ficando apertado, é só falar — a gente dá um jeito.',
+    'Veio buscar a carga? É pra já, {captainNamed, select, yes {{captainName}} other {comandante}}. *vai até os fundos* Suas coisas tão aqui, sãs e salvas. Deixa eu botar tudo de volta na sua nave. Se o porão estiver ficando apertado, é só falar — a gente dá um jeito.',
   'dialogue.rodriguez_procyon.retrieve_cargo.decline':
     'Vou abrir um espaço primeiro.',
   'dialogue.rodriguez_procyon.greeting.family':
-    'Ora, ora! Olha só quem voltou. Sua nave tem tratado você bem, espero? Ela é das boas — dá pra ver pelo jeito como você cuida dela. O que o velho Rusty pode fazer por você hoje?',
+    'Ora, ora{captainNamed, select, yes {, {captainName}} other {}}! Olha só quem voltou. Sua nave tem tratado você bem, espero? Ela é das boas — dá pra ver pelo jeito como você cuida dela. O que o velho Rusty pode fazer por você hoje?',
   'dialogue.rodriguez_procyon.greeting.trusted':
-    'Que bom ver você de novo, comandante. Sua nave tá mais bonita cada vez que eu vejo. Você tá aprendendo a tratar ela direito. O que te traz à minha oficina?',
+    'Que bom ver você de novo, {captainNamed, select, yes {{captainName}} other {comandante}}. Sua nave tá mais bonita cada vez que eu vejo. Você tá aprendendo a tratar ela direito. O que te traz à minha oficina?',
   'dialogue.rodriguez_procyon.greeting.friendly':
     'Opa! Sua nave tem se comportado, espero? Eu sempre percebo quando alguém entende do que faz. Como posso ajudar?',
   'dialogue.rodriguez_procyon.greeting.warm':
     'De volta, é? Sua nave tá decente. Melhor que umas latas-velhas que chegam aqui se arrastando. Do que você precisa?',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    'Mais uma nave, mais alguém no comando. Deixa eu adivinhar: quebrou alguma coisa, e o conserto é pra ontem. Qual é o problema?',
+    'Mais uma nave, {captainForm, select, masculine {mais um comandante} feminine {mais uma comandante} other {mais alguém no comando}}. Deixa eu adivinhar: quebrou alguma coisa, e o conserto é pra ontem. Qual é o problema?',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*Sobre aquele empréstimo, comandante… {amount, plural, one {# crédito} other {# créditos}}, e o prazo acaba hoje. Sua nave precisa que você cumpra a palavra.*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -56,7 +56,7 @@ const PT_BR = {
   'dialogue.rodriguez_procyon.ship_talk.interesting':
     'Um ponto de vista interessante.',
   'dialogue.rodriguez_procyon.ship_care':
-    'É isso que eu gosto de ouvir! Alguém que respeita a própria nave. Ela vai se lembrar desse carinho quando a coisa ficar feia lá fora. Já vi nave ir além do limite por quem tratava ela bem. Não é só manutenção — é parceria.',
+    'É isso que eu gosto de ouvir! {captainForm, select, masculine {Um comandante que respeita} feminine {Uma comandante que respeita} other {Alguém que respeita}} a própria nave. Ela vai se lembrar desse carinho quando a coisa ficar feia lá fora. Já vi nave ir além do limite por quem tratava ela bem. Não é só manutenção — é parceria.',
   'dialogue.rodriguez_procyon.ship_care.team':
     'Minha nave e eu somos uma equipe.',
   'dialogue.rodriguez_procyon.ship_care.deserves':
@@ -90,16 +90,16 @@ const PT_BR = {
     'Aceito as condições. Valeu.',
   'dialogue.rodriguez_procyon.request_loan.think': 'Vou pensar um pouco antes.',
   'dialogue.rodriguez_procyon.repay_loan':
-    'Veio pagar o empréstimo? *limpa as mãos no macacão* Bom ver que você cumpre a palavra, comandante. {amount, plural, one {# crédito} other {# créditos}}, certo? Sua nave vai ficar orgulhosa — ela gosta de poder confiar em quem comanda.',
+    'Veio pagar o empréstimo? *limpa as mãos no macacão* Bom ver que você cumpre a palavra, {captainNamed, select, yes {{captainName}} other {comandante}}. {amount, plural, one {# crédito} other {# créditos}}, certo? Sua nave vai ficar orgulhosa — ela gosta de poder confiar em quem comanda.',
   'dialogue.rodriguez_procyon.repay_loan.pay':
     'Aqui estão os créditos. Valeu pela ajuda.',
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Preciso de um pouco mais de tempo para juntar os créditos.',
   'dialogue.rodriguez_procyon.region_talk':
-    'Esfera do Sol, jovem. Núcleo lotado, regulamento mais grosso que chapa de casco. O lado bom são os grandes laboratórios: medicamento sai barato, então enche o seu kit médico. O lado ruim é que grão custa os olhos da cara. Gente demais, e nenhuma fazenda à vista. Nave que traz grãos pra cá vai embora bem mais leve e bem mais rica.',
+    'Esfera do Sol, {captainForm, select, masculine {garoto} feminine {garota} other {jovem}}. Núcleo lotado, regulamento mais grosso que chapa de casco. O lado bom são os grandes laboratórios: medicamento sai barato, então enche o seu kit médico. O lado ruim é que grão custa os olhos da cara. Gente demais, e nenhuma fazenda à vista. Nave que traz grãos pra cá vai embora bem mais leve e bem mais rica.',
 
   'dialogue.chen_barnards.greeting.friendly':
-    'Opa, gente boa! Bom te ver de novo. Nave tá se comportando?',
+    'Opa, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {amigo} feminine {amiga} other {gente boa}}}}! Bom te ver de novo. Nave tá se comportando?',
   'dialogue.chen_barnards.greeting.warm':
     'Ah, é você. Como vão os negócios? Nave tá aguentando?',
   'dialogue.chen_barnards.greeting.neutral':
@@ -220,13 +220,13 @@ const PT_BR = {
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Vou abrir um espaço primeiro.',
   'dialogue.whisper_sirius.greeting.trusted':
-    'Eu esperava por você. Precisamos conversar.',
+    'Eu esperava por você{captainNamed, select, yes {, {captainName}} other {}}. Precisamos conversar.',
   'dialogue.whisper_sirius.greeting.friendly':
     'É bom ver você. Tenho algo interessante.',
   'dialogue.whisper_sirius.greeting.warm':
     'Ah, um rosto conhecido. Procura informações?',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Boas-vindas. Eu negocio informações. Do que precisa?',
+    '{captainForm, select, masculine {Bem-vindo} feminine {Bem-vinda} other {Boas-vindas}}. Eu negocio informações. Do que precisa?',
   'dialogue.whisper_sirius.greeting.cold': 'Informação custa créditos.',
   'dialogue.whisper_sirius.greeting.wanted':
     'Soube que as autoridades passaram a se interessar por você.',
@@ -285,7 +285,8 @@ const PT_BR = {
   'dialogue.whisper_sirius.ask_tip':
     'Conhecimento compartilhado é conhecimento multiplicado. Tenho algo que pode interessar a você…',
   'dialogue.whisper_sirius.ask_tip.appreciate': 'Agradeço a informação.',
-  'dialogue.whisper_sirius.ask_tip.useful': 'Útil. Agradeço.',
+  'dialogue.whisper_sirius.ask_tip.useful':
+    'Útil. {captainForm, select, masculine {Obrigado} feminine {Obrigada} other {Agradeço}}.',
   'dialogue.whisper_sirius.request_loan':
     'Um empréstimo de emergência… {amount, plural, one {# crédito é uma quantia considerável} other {# créditos são uma quantia considerável}}. Mas a confiança, uma vez estabelecida, deve ser honrada. Posso providenciar, desde que fique entendido que espero o pagamento em até {days, plural, one {# dia} other {# dias}}.',
   'dialogue.whisper_sirius.request_loan.accept': 'Aceito as condições.',
@@ -316,7 +317,7 @@ const PT_BR = {
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Então já sei com o que tomar cuidado.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    'De fato. A informação chega de todos os cantos do setor. Sua… complexa reputação abre portas que permanecem fechadas para outros. Alguns veem em você um rosto amigo; outros, um rosto inimigo. No meu ramo, isso torna você muito interessante.',
+    'De fato. A informação chega de todos os cantos do setor. Sua… complexa reputação abre portas que permanecem fechadas para outros. {captainForm, select, masculine {Alguns veem você como amigo; outros, como inimigo.} feminine {Alguns veem você como amiga; outros, como inimiga.} other {Alguns veem em você um rosto amigo; outros, uma ameaça.}} No meu ramo, isso torna você muito interessante.',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'Tento manter todas as opções em aberto.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':

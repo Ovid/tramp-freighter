@@ -96,7 +96,8 @@ const PT_BR = {
     '“Depois que fizermos isto, não haverá volta. O extensor de alcance é só de ida. Você chegará a Delta Pavonis, mas não retornará à rede. A menos que tenham construído infraestrutura de buracos de minhoca por lá.”',
   'endgame.pavonisRun.pauses': 'Ela faz uma pausa.',
   'endgame.pavonisRun.areYouSure': '“Você tem certeza?”',
-  'endgame.pavonisRun.confirm': 'SIM, VAMOS',
+  'endgame.pavonisRun.confirm':
+    '{captainForm, select, masculine {SIM, ESTOU PRONTO} feminine {SIM, ESTOU PRONTA} other {SIM, VAMOS}}',
   'endgame.pavonisRun.notYet': 'AINDA NÃO',
   'endgame.pavonisRun.continue': 'Continuar',
   'endgame.pavonisRun.arrive': 'Chegar a Delta Pavonis',
