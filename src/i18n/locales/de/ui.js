@@ -45,7 +45,7 @@ const DE = {
     'Seit Jahren fliegst du Fracht, und du hast genug davon. Du willst nur noch genügend Credits, um dich irgendwo zur Ruhe zu setzen. Aber dein Schiff ist alt, und du schuldest Marcus Cole {debt}. Die Zinsen laufen.',
   'title.shipNaming.inputLabel': 'Name deines Schiffs',
   'title.shipNaming.hint':
-    'Freiwillig, höchstens {max, number} Zeichen. Bleibt das Feld leer, heißt es {name}.',
+    'Freiwillig, höchstens {max, number} Zeichen. Bleibt das Feld leer, heißt dein Schiff {name}.',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',

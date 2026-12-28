@@ -46,7 +46,7 @@ const FR = {
     'Voilà des années que vous transportez des marchandises, et vous êtes {captainForm, select, masculine {fatigué} feminine {fatiguée} other {à bout}}. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
   'title.shipNaming.inputLabel': 'Nom de votre vaisseau',
   'title.shipNaming.hint':
-    'Facultatif, {max, number} caractères au maximum. Si vous laissez vide, il s’appellera {name}.',
+    'Facultatif, {max, number} caractères au maximum. Si vous laissez ce champ vide, votre vaisseau s’appellera {name}.',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
