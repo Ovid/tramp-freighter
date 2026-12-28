@@ -15,11 +15,11 @@ import { shownTexts } from '../message-texts.js';
  */
 
 const GENDERED =
-  /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu|Mas|Mbak|Bang|Kak|Tuan|Nyonya|Nona|pria|wanita|laki-laki|perempuan|putraku|putriku|saudaraku|saudariku|raja|ratu)(?!\p{L})/gu;
+  /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu|Mas|Mbak|Bang|Kak|Tuan|Nyonya|Nona|pria|wanita|laki-laki|lelaki|perempuan|putra(?:ku)?|putri(?:ku)?|saudara(?:ku)?|saudari(?:ku)?|raja|ratu)(?!\p{L})/giu;
 
 // People other than the player, whose gender the game gives
 const OTHERS =
-  /(?:Pak|Tuan|Tn\.) (?:Cole|Lisle)|(?:Seorang|seorang) (?:perempuan|laki-laki)/gu;
+  /(?:Pak|Tuan|Tn\.) (?:Cole|Lisle)|seorang (?:perempuan|laki-laki)|putri perancangnya/giu;
 
 /** The words in one message that give someone a gender */
 export const genderProblems = (message) => [
@@ -39,7 +39,8 @@ const ALLOWED = new Map([
 
 const neutral = CAPTAINS.filter(({ form }) => form === 'neutral');
 
-const FORMAL_ADDRESS = /(?<!\p{L})(?:Pak|Bu)(?! (?:Bos|Cole))(?!\p{L})/u;
+const FORMAL_ADDRESS =
+  /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu)(?! (?:Bos|Cole))(?!\p{L})/u;
 const FAMILIAR =
   /(?<!\p{L})(?:kamu|(?!(?:ilmu|tamu|(?:ber|ke)?temu)(?!\p{L}))\p{L}+mu)(?!\p{L})/iu;
 
@@ -59,6 +60,8 @@ describe('Indonesian never gives the player a gender', () => {
     expect(genderProblems('{a, select, x {Halo, Mbak} other {Halo}}')).toEqual([
       'Mbak',
     ]);
+    expect(genderProblems('Saudaraku, masuklah.')).toEqual(['Saudaraku']);
+    expect(genderProblems('Kamu lelaki jujur.')).toEqual(['lelaki']);
     expect(genderProblems('Pak Cole dan seorang perempuan.')).toEqual([]);
     expect(genderProblems('Dia membawa masker, Kapten.')).toEqual([]);
   });
@@ -82,6 +85,10 @@ describe('Indonesian never gives the player a gender', () => {
 });
 
 describe('Indonesian terms of address', () => {
+  it.each(['Pak', 'Bapak', 'Bu', 'Ibu'])('counts %s as formal', (word) => {
+    expect(`Kamu siap, ${word}?`).toMatch(FORMAL_ADDRESS);
+  });
+
   // The game joins some of these lines to others that say kamu
   it('gives casual characters Mas and Mbak, never Pak or Bu', () => {
     const casual = ALL_NPCS.filter((npc) => npc.register === 'tu');

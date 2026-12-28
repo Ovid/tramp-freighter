@@ -13,11 +13,11 @@ import { playerLineKeys } from '../player-lines.js';
  * panels name. Each row is a rejected translation and the one the game uses.
  */
 const REJECTED = [
-  [/(?<!\p{L})(?:hutang|piutang)/iu, 'utang (debt)'],
+  [/hutang|piutang/iu, 'utang (debt)'],
   [/(?<!\p{L})badan kapal/iu, 'lambung (hull)'],
   [/(?:pendukung|penyokong) (?:ke)?hidup/iu, 'penunjang kehidupan'],
   [/lubang (?:ulat|hitam)/iu, 'lubang cacing (wormhole)'],
-  [/(?<!\p{L})(?:bajak|pembajak)/iu, 'perompak (pirates)'],
+  [/bajak/iu, 'perompak (pirates)'],
   [/barang(?: yang)? terbatas/iu, 'barang yang dibatasi (restricted)'],
   [/(?<!\p{L})(?:lintah darat|tengkulak)/iu, 'rentenir (loan shark)'],
   [/(?<!\p{L})(?:broker|perantara) informasi/iu, 'makelar informasi'],
@@ -43,7 +43,7 @@ const REJECTED = [
 
 /** Colloquial words that formal characters never say */
 const CASUAL =
-  /(?<!\p{L})(?:nggak|enggak|gak|ga|udah|aja|gimana|kayak|makasih|banget|bikin|nih|dong|deh|sih|tuh|aku)(?!\p{L})/iu;
+  /(?<!\p{L})(?:nggak|enggak|gak|ga|udah|aja|gimana|kayak|makasih|banget|bikin|nih|dong|deh|sih|tuh|aku|ku(?:ambil|antar|atur|awasi|bagikan|bantu|bawa|bayar|beri|buat|dengar|hitung|ingat|jaga|jamin|kasih|kenal|kira|lihat|mau|pegang|pikir|pinjami|tahu|talangi|tanya|tebak|urus)\p{L}*)(?!\p{L})/iu;
 const FORMAL_IDS = ALL_NPCS.filter((npc) => npc.register === 'vous').map(
   (npc) => npc.id
 );
@@ -70,6 +70,19 @@ const keysMatching = (pattern, keys = Object.keys(ID)) =>
   );
 
 describe('Indonesian wording', () => {
+  // Indonesian puts prefixes on verbs, and ku- is aku on the front of one
+  it.each(['Kamu berhutang ₡500.', 'Kapal itu dibajak.'])(
+    'rejects %s, whatever the prefix',
+    (text) => {
+      expect(REJECTED.some(([pattern]) => pattern.test(text))).toBe(true);
+    }
+  );
+
+  it('counts ku- as aku, but not every word in ku-', () => {
+    expect('Ada yang bisa kubantu?').toMatch(CASUAL);
+    expect('Kunjungan itu kurang lama, kuncinya hilang.').not.toMatch(CASUAL);
+  });
+
   it.each(REJECTED)('never uses %s: the game says %s', (pattern) => {
     expect(keysMatching(pattern)).toEqual([]);
   });
