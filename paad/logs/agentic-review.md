@@ -1775,3 +1775,25 @@ Rejected in part:
 | Spec A 3, Spec B 5 | `dialogue-station.js:144` | Change Zara's line to 兄さん / 姉さん | The English is a joking "boss man / boss lady", and the current words fit it. The guide is what needs the exception. |
 | Spec B 2 | `matrix.js:60-61` | Severity Important, the length argument, and 依存先 / 依存元 as the fix | It affects only the code viewer. Length alone is not a bug. 依存元 is itself ambiguous. |
 | Spec B 7 | `upgrades.js:39` onward | Alternative fix: change the strings to です・ます | Plain item text is standard in Japanese games. Only the guide needs the change. |
+
+## ovid/japanese @ 95f8f9f8 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-13-13-34-95f8f9f8.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract A, finding 2 | `css/variables.css:206-210`; `src/components/LanguageSelect.jsx:16-20`; `src/components/CustomSelect.jsx:296` | The picker draws 日本語 in a Chinese font on other pages, and 简体中文 in a Japanese font on a Japanese page | Both labels were rendered with both font lists on macOS. At 16 px they look the same, and at 60 px the difference is barely visible. Every character is correct and readable. |
+| Spec A, finding 1 | `docs/adding-a-language.md:99-105`; `missions.js` (`passenger.fullName.eastAsian`); `src/game/mission-text.js:140-147` | The 田中 `select` contradicts ADR 0019 and `CLAUDE.md`, and the guide's reason is only partly true | It is the author's recorded decision after the last review. The guide names the ADR and says why the case is safe, and `passenger-names.test.js` pins 田中ジュン. The reason holds: `i18n-catalogs.test.js` requires the English placeholders, so an id needs one in every language or a new exemption. |
+| Spec B, finding 1 | `src/i18n/locales/ja/npcs.js:6`; `dialogue-traders.js:137, 184, 187`; `docs/adding-a-language.md:75, 99-100` | ウェイ・チェン should be チェン・ウェイ, or the guide should limit the surname-first rule | The guide's NPC row records ウェイ・チェン as the choice, and the surname-first rule is in the passage on generated passenger names. A katakana name in Western order with a dot is normal for a character known by an English-order name. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 2 | `i18n-japanese-glossary.test.js:95` | Widening only the lookahead catches `tu {行くわ}` | く isn't in the class before わ. The fix in S2 widens that class too. |
+| Logic A, finding 3; Error A, finding 1 | `tests/japanese-address.js:22-24` | Their separate patterns | Replaced by one merged pattern, which also fixes また？ and どうぞ。 |
+| Contract A, finding 1 | `TradePanel.module.css:399` | Alternative fix: `overflow-wrap: anywhere` | Not needed. With the rule deleted, nothing overflows in any language from 320 to 430 px. |
+| Error B, finding 1 | `dialogue-tanaka.js:192` (`stage2Done`) | Change its つ to 個 for consistency | The value is always 5, and 5つ is correct. |
+| Language (ja), finding 2 | `story.js:8, 10` | 15の星系 and 30の星系 are wrong | Both are normal Japanese at 10 and above. A change there is only for consistency. |
