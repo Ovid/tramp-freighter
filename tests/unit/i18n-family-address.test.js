@@ -162,6 +162,18 @@ describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
     }
   );
 
+  // The Pavonis run opens only at the family tier, and its screen passes no
+  // register, so the catalog itself must hold the familiar form
+  it('Tanaka is familiar on the last screen before the run', () => {
+    const said = ['warning', 'areYouSure'].map((line) =>
+      speech(
+        format(catalog[`endgame.pavonisRun.${line}`], lang, 'tu'),
+        r.quotes
+      )
+    );
+    expect(said.filter((text) => r.formal.test(text))).toEqual([]);
+  });
+
   it.each([
     ['tu', r.formal],
     ['vous', r.familiar],

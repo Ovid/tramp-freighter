@@ -93,9 +93,9 @@ const ID = {
   'endgame.pavonisRun.tanakaStands':
     'Tanaka berdiri di samping kapalmu dengan perkakas di tangan.',
   'endgame.pavonisRun.warning':
-    '“Begitu kita melakukannya, tidak ada jalan pulang. Penambah Jangkauan ini hanya sekali jalan. Anda akan sampai di Delta Pavonis, tetapi tidak akan kembali ke jaringan. Kecuali mereka sudah membangun infrastruktur lubang cacing di sana.”',
+    '“Begitu kita melakukannya, tidak ada jalan pulang. Penambah Jangkauan ini hanya sekali jalan. Kamu akan sampai di Delta Pavonis, tetapi tidak akan kembali ke jaringan. Kecuali mereka sudah membangun infrastruktur lubang cacing di sana.”',
   'endgame.pavonisRun.pauses': 'Dia terdiam sejenak.',
-  'endgame.pavonisRun.areYouSure': '“Anda yakin?”',
+  'endgame.pavonisRun.areYouSure': '“Kamu yakin?”',
   'endgame.pavonisRun.confirm': 'YA, SAYA SIAP',
   'endgame.pavonisRun.notYet': 'BELUM',
   'endgame.pavonisRun.continue': 'Lanjut',
