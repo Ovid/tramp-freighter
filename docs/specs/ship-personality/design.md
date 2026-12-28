@@ -336,6 +336,8 @@ function recordCargoPurchase(good, qty, price, gameState) {
 
 ### Ship Naming System
 
+*Later (2026-12-28):* replaced by Requirement 48 in `docs/specs/react-migration/requirements.md`. There are no suggestions, the limit is 18 characters, a blank name becomes "Rocinante", and a name is kept as typed or refused.
+
 #### Name Validation and Sanitization
 
 ```javascript
@@ -622,6 +624,8 @@ _For any_ quirk, upgrade, or cargo item displayed in the UI, all required fields
 
 ### Property 10: Ship Name Sanitization
 
+*Later (2026-12-28):* replaced by Requirement 48 in `docs/specs/react-migration/requirements.md`. There are no suggestions, the limit is 18 characters, a blank name becomes "Rocinante", and a name is kept as typed or refused.
+
 _For any_ ship name input, the sanitized result should have HTML tags removed and be limited to 50 characters, with empty inputs defaulting to "Serendipity".
 
 **Validates: Requirements 4.2, 4.3, 10.3, 10.5**
@@ -731,7 +735,7 @@ Unit tests will verify specific behaviors and edge cases:
    - Transfer respects capacity limits
    - Transfer requires Smuggler's Panels
 
-4. **Ship Name Sanitization**
+4. **Ship Name Sanitization** (*later:* replaced, see the note under "Ship Naming System")
    - HTML tags removed
    - Length limited to 50 characters
    - Empty input defaults to "Serendipity"
