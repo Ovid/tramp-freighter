@@ -114,7 +114,7 @@ describe('CombatPanel Return Fire job warning', () => {
       ],
     });
     expect(screen.getByText(/lose the hold's cargo and/).textContent).toMatch(
-      /, jobs failed: Cargo Run: Unmarked Crates to Sol \(-2 Traders reputation\)$/
+      /; jobs failed — Cargo Run: Unmarked Crates to Sol \(-2 Traders reputation\)$/
     );
   });
 });

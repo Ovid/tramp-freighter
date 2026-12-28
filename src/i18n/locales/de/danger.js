@@ -49,7 +49,7 @@ const DE = {
   'danger.combat.returnFireFailure':
     'Schwerer Schaden (-{hull}\u00a0% Hülle), Fracht im Frachtraum und {credits} verloren',
   'danger.combat.returnFireFailureJobs':
-    'Schwerer Schaden (-{hull}\u00a0% Hülle), Fracht im Frachtraum und {credits} verloren, gescheiterte Aufträge: {jobs}',
+    'Schwerer Schaden (-{hull}\u00a0% Hülle), Fracht im Frachtraum und {credits} verloren; gescheiterte Aufträge – {jobs}',
   'danger.combat.dumpCargoName': 'Fracht abwerfen',
   'danger.combat.dumpCargoType': 'Opfer',
   'danger.combat.dumpCargoDescription':
@@ -225,10 +225,10 @@ const DE = {
     '{rep} Ruf bei den Behörden für Kooperation',
   'danger.inspection.restrictedGoodsLabel': 'Regulierte Waren:',
   'danger.inspection.restrictedPenalty':
-    '{fine} Strafe, {rep} Ruf bei den Behörden, Waren beschlagnahmt{hasDebt, select, yes { (Schulden +{debt})} other {}}',
+    '{fine} Strafe{hasDebt, select, yes { (Schulden +{debt})} other {}}, {rep} Ruf bei den Behörden, Waren beschlagnahmt',
   'danger.inspection.hiddenFoundLabel': 'Falls das Geheimfach auffliegt:',
   'danger.inspection.hiddenPenalty':
-    '{fine} Strafe, {authorityRep} Ruf bei den Behörden, {outlawRep} Ruf bei Gesetzlosen, versteckte Fracht beschlagnahmt{hasJobs, select, yes {, gescheiterte Aufträge: {jobs}} other {}}{hasDebt, select, yes { (Schulden +{debt})} other {}}',
+    '{fine} Strafe{hasDebt, select, yes { (Schulden +{debt})} other {}}, {authorityRep} Ruf bei den Behörden, {outlawRep} Ruf bei Gesetzlosen, versteckte Fracht beschlagnahmt{hasJobs, select, yes {; gescheiterte Aufträge – {jobs}} other {}}',
   'danger.inspection.bribeName': 'Bestechen',
   'danger.inspection.bribeType': 'Korruption',
   'danger.inspection.bribeDescription':

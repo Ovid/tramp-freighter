@@ -234,6 +234,10 @@ From then on, every new or changed English message needs that language too.
 - **Punctuation is part of the message**: colons, quote marks, percent signs,
   and slashes (`common.percent`, `common.credits`). Give each its form in the
   language.
+- **Don't put a colon before a job title.** Most titles have one already
+  ("Cargo Run: Ore to Sirius"), so use the language's dash: "Accepted —
+  {title}". After a list with commas, put a semicolon before the clause: "…
+  and {credits}; jobs failed — {jobs}".
 - **Dates** come from `game.ship.date`, with `{year}`, `{month}`, and `{day}` as
   zero-padded strings.
 - **`*action*` asterisks** in dialogue stay, in pairs: the dialogue panel draws
@@ -505,7 +509,7 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, that the folders match `LOCALES`, that the captain's own lines never choose by `register`, and that a line the game shows beside a colon has none of its own |
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, that the folders match `LOCALES`, that the captain's own lines never choose by `register`, and that no line in its `BESIDE_COLON` list has a colon of its own. The list is kept by hand: add a line that shows a job title, or that the game puts beside a colon |
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |

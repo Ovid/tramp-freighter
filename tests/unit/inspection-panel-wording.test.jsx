@@ -72,7 +72,7 @@ describe('InspectionPanel wording', () => {
 
     expect(
       screen.getByText('Restricted Goods:').nextSibling.textContent
-    ).toMatch(/\(₡6,000 added to debt\)/);
+    ).toMatch(/^₡10,000 fine \(₡6,000 added to debt\), /);
   });
 
   it('says how much of a failed bribe goes onto the debt', () => {
@@ -97,6 +97,6 @@ describe('InspectionPanel wording', () => {
 
     expect(
       screen.getByText('If Hidden Cargo Found:').nextSibling.textContent
-    ).toMatch(/\(₡5,000 added to debt\)/);
+    ).toMatch(/^₡20,000 fine \(₡5,000 added to debt\), /);
   });
 });

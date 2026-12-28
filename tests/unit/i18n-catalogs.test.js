@@ -93,7 +93,7 @@ const CAPTAIN = ['captainName', 'captainNamed', 'captainForm'];
 // The game shows each of these beside a job title or a name that has a colon, or
 // puts a colon after it, so a second colon reads as a mistake
 const BESIDE_COLON =
-  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|app\.encounterOutcome\.job(?:Failed|Kidnapped)|jobs\.board\.accepted|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
+  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|app\.encounterOutcome\.job(?:Failed|Kidnapped)|jobs\.board\.accepted|danger\.(?:combat\.returnFireFailureJobs|inspection\.hiddenPenalty)|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
 
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
@@ -216,6 +216,8 @@ describe('catalogs', () => {
       expect(keys).toContain('station.jobFailed.late');
       expect(keys).toContain('event.mining_strike.description');
       expect(keys).toContain('game.combat.modifier.source');
+      expect(keys).toContain('danger.combat.returnFireFailureJobs');
+      expect(keys).toContain('danger.inspection.hiddenPenalty');
       // One in brackets belongs to the brackets
       const outside = (text) => text.replace(/[(（][^)）]*[)）]/gu, '');
       expect(

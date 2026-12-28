@@ -903,11 +903,3 @@ At 320px wide, three rows run past their panel by 6 to 42px: "Next check-in" or 
 Possible fix: let the row or the button group wrap, and check German at 320px, which is the widest.
 
 Found during UAT of `ovid/indonesian` on 2026-12-28.
-
-## Two encounter previews put a job title after a second colon
-
-If returning fire or cooperating with an inspection could lose a job, the option says "jobs failed: Cargo Run: Ore to Sirius". The encounter's result has a dash there instead. The text is `danger.combat.returnFireFailureJobs` and `danger.inspection.hiddenPenalty` in every language's `danger.js`. In the second, any debt also comes after the last job's cost, though it belongs to the fine.
-
-Possible fix: write "; jobs failed — {jobs}" with each language's own dash, move the debt beside the fine, and add both keys to `BESIDE_COLON` in `tests/unit/i18n-catalogs.test.js`. That check covers every language, so change all seven at once. The wording for each is in `paad/code-reviews/ovid-indonesian-2026-12-28-10-02-57-d6c3e6c2.md`.
-
-Found during the review of `ovid/indonesian` on 2026-12-28 (`9b180fd9` in `paad/code-reviews/backlog.md`).

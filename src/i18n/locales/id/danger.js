@@ -48,7 +48,7 @@ const ID = {
   'danger.combat.returnFireFailure':
     'Rusak berat (-{hull}% lambung), kehilangan isi ruang kargo dan {credits}',
   'danger.combat.returnFireFailureJobs':
-    'Rusak berat (-{hull}% lambung), kehilangan isi ruang kargo dan {credits}, pekerjaan gagal: {jobs}',
+    'Rusak berat (-{hull}% lambung), kehilangan isi ruang kargo dan {credits}; pekerjaan gagal—{jobs}',
   'danger.combat.dumpCargoName': 'Buang Kargo',
   'danger.combat.dumpCargoType': 'Pengorbanan',
   'danger.combat.dumpCargoDescription':
@@ -225,10 +225,10 @@ const ID = {
     '{rep} reputasi di mata aparat karena bekerja sama',
   'danger.inspection.restrictedGoodsLabel': 'Barang yang Dibatasi:',
   'danger.inspection.restrictedPenalty':
-    'Denda {fine}, {rep} reputasi di mata aparat, barang disita{hasDebt, select, yes { ({debt} ditambahkan ke utang)} other {}}',
+    'Denda {fine}{hasDebt, select, yes { ({debt} ditambahkan ke utang)} other {}}, {rep} reputasi di mata aparat, barang disita',
   'danger.inspection.hiddenFoundLabel': 'Jika Kargo Tersembunyi Ditemukan:',
   'danger.inspection.hiddenPenalty':
-    'Denda {fine}, {authorityRep} reputasi di mata aparat, {outlawRep} reputasi di mata kaum kriminal, kargo tersembunyi disita{hasJobs, select, yes {, pekerjaan gagal: {jobs}} other {}}{hasDebt, select, yes { ({debt} ditambahkan ke utang)} other {}}',
+    'Denda {fine}{hasDebt, select, yes { ({debt} ditambahkan ke utang)} other {}}, {authorityRep} reputasi di mata aparat, {outlawRep} reputasi di mata kaum kriminal, kargo tersembunyi disita{hasJobs, select, yes {; pekerjaan gagal—{jobs}} other {}}',
   'danger.inspection.bribeName': 'Coba Menyuap',
   'danger.inspection.bribeType': 'Korupsi',
   'danger.inspection.bribeDescription':

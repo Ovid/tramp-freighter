@@ -48,7 +48,7 @@ const PT_BR = {
   'danger.combat.returnFireFailure':
     'Danos pesados (-{hull}% de casco), você perde a carga do porão e {credits}',
   'danger.combat.returnFireFailureJobs':
-    'Danos pesados (-{hull}% de casco), você perde a carga do porão e {credits}, trabalhos fracassados: {jobs}',
+    'Danos pesados (-{hull}% de casco), você perde a carga do porão e {credits}; trabalhos fracassados — {jobs}',
   'danger.combat.dumpCargoName': 'Descartar carga',
   'danger.combat.dumpCargoType': 'Sacrifício',
   'danger.combat.dumpCargoDescription':
@@ -224,10 +224,10 @@ const PT_BR = {
     '{rep} de reputação com as autoridades por cooperar',
   'danger.inspection.restrictedGoodsLabel': 'Mercadorias restritas:',
   'danger.inspection.restrictedPenalty':
-    'Multa de {fine}, {rep} de reputação com as autoridades, mercadorias confiscadas{hasDebt, select, yes { ({debt} a mais na dívida)} other {}}',
+    'Multa de {fine}{hasDebt, select, yes { ({debt} a mais na dívida)} other {}}, {rep} de reputação com as autoridades, mercadorias confiscadas',
   'danger.inspection.hiddenFoundLabel': 'Se a carga oculta for encontrada:',
   'danger.inspection.hiddenPenalty':
-    'Multa de {fine}, {authorityRep} de reputação com as autoridades, {outlawRep} de reputação com os foras da lei, carga oculta confiscada{hasJobs, select, yes {, trabalhos fracassados: {jobs}} other {}}{hasDebt, select, yes { ({debt} a mais na dívida)} other {}}',
+    'Multa de {fine}{hasDebt, select, yes { ({debt} a mais na dívida)} other {}}, {authorityRep} de reputação com as autoridades, {outlawRep} de reputação com os foras da lei, carga oculta confiscada{hasJobs, select, yes {; trabalhos fracassados — {jobs}} other {}}',
   'danger.inspection.bribeName': 'Tentar suborno',
   'danger.inspection.bribeType': 'Corrupção',
   'danger.inspection.bribeDescription':
