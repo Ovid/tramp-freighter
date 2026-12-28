@@ -100,6 +100,9 @@ The application has no router. `App.jsx` manages a single state machine over eig
        │      └────┬─────────────┘
        │           │ return to title
        └───────────┘
+
+  ORBIT or ENCOUNTER ──► SHIP_LOST ──► STATION (rescued, once acknowledged)
+                         (derived) ──► TITLE   (hard mode: the captain died)
 ```
 
 Key transitions (all live in `src/App.jsx`):

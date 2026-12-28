@@ -168,7 +168,7 @@ The rescue was measured the same day, applied once at the first dock on or after
 
 - After the change, run `make balance`. Its existing bands must still hold in normal mode.
 - Add a check that a bot which repairs early and refuses fatal forecasts loses its ship in fewer than 1 career in 20. **(call)**
-- Add a check that a rescue doesn't end a career: of `mixed` bot careers rescued at the first dock on or after day 100, at least 8 in 10 pay off Cole within 500 days. **(call)**
+- Add a check that a rescue doesn't end a career: of `mixed` bot careers whose ship is wrecked on the first jump on or after day 100, at least 8 in 10 pay off Cole within 500 days. **(call)**
 - If life support still rarely matters, raise its own multiplier rather than the shared one.
 
 ## Documentation
