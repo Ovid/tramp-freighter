@@ -64,6 +64,9 @@ const ZH_HANS = {
   'danger.combat.finalRateLabel': '最终成功率：',
   'danger.warning.closeLabel': '关闭跃迁警告',
   'danger.warning.title': '跃迁警告',
+  'danger.warning.shipHeading': '你的飞船',
+  'danger.warning.shipCritical': '任何一个系统降到0%，飞船就会失事。',
+  'danger.warning.shipFatal': '你的飞船撑不过这次跃迁。',
   'danger.warning.destinationHeading': '目的地',
   'danger.warning.securityLabel': '安全等级：',
   'danger.warning.zoneName':

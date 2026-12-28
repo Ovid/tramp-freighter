@@ -53,6 +53,11 @@ const ES = {
   'navigation.systemPanel.fuelCost': 'Costo de combustible:',
   'navigation.systemPanel.jumpTime': 'Duración del salto:',
   'navigation.systemPanel.customsChance': 'Inspección de aduana:',
+  'navigation.systemPanel.onArrival': 'Al llegar:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0% (crítico)',
   'navigation.systemPanel.jump': 'Saltar al sistema',
   'navigation.systemPanel.connections': 'Conexiones por agujero de gusano',
   'navigation.systemPanel.noConnections':

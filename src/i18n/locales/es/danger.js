@@ -73,6 +73,10 @@ const ES = {
   'danger.combat.finalRateLabel': 'Probabilidad de éxito final:',
   'danger.warning.closeLabel': 'Cerrar el aviso de salto',
   'danger.warning.title': 'Aviso de salto',
+  'danger.warning.shipHeading': 'Tu nave',
+  'danger.warning.shipCritical':
+    'Si un sistema llega al 0\u00a0%, la nave se pierde.',
+  'danger.warning.shipFatal': 'Tu nave no sobrevivirá a este salto.',
   'danger.warning.destinationHeading': 'Destino',
   'danger.warning.securityLabel': 'Nivel de seguridad:',
   'danger.warning.zoneName':

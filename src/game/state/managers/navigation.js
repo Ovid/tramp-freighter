@@ -171,12 +171,15 @@ export class NavigationManager extends BaseManager {
     const ship = this.capabilities.getShip();
     const worn = this.#wearAfter(jumpTime);
     /** @param {import('@game/state/game-state').ShipSystem} id */
-    const forecast = (id) => ({
-      now: Math.round(ship[id]),
-      after: Math.round(worn[id]),
-      critical:
-        Math.min(ship[id], worn[id]) <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD,
-    });
+    const forecast = (id) => {
+      const now = Math.round(ship[id]);
+      const after = Math.round(worn[id]);
+      return {
+        now,
+        after,
+        critical: after <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD,
+      };
+    };
     return {
       systems: {
         hull: forecast('hull'),

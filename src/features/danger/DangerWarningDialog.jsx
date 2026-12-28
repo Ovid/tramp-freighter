@@ -1,6 +1,6 @@
 /**
- * @fileoverview The warning shown before a jump into a risky system, with the
- * odds of meeting pirates or customs there.
+ * @fileoverview The warning shown before a jump into a risky system, or in a
+ * ship that may not survive it.
  */
 
 import { useEffect, useRef } from 'react';
@@ -17,6 +17,7 @@ import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 
+import { ArrivalConditions } from '@components/ArrivalConditions.jsx';
 import { firstClickOnly } from '@components/first-click.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -80,12 +81,16 @@ const FACTOR_LINES = [
  * @param {Object} props
  * @param {number} props.destinationSystemId
  * @param {string} props.destinationSystemName
+ * @param {import('@game/state/game-state').JumpForecast|null} [props.forecast]
+ * @param {boolean} [props.showDanger] - False leaves only the ship's part
  * @param {() => void} props.onProceed
  * @param {() => void} props.onCancel - Also runs on Escape
  */
 export function DangerWarningDialog({
   destinationSystemId,
   destinationSystemName,
+  forecast = null,
+  showDanger = true,
   onProceed,
   onCancel,
 }) {
@@ -129,6 +134,9 @@ export function DangerWarningDialog({
     onProceed();
   };
 
+  const shipAtRisk =
+    forecast !== null &&
+    Object.values(forecast.systems).some(({ critical }) => critical);
   const zoneColor = getZoneColor(dangerZone);
 
   // The backdrop keeps stars from being clicked mid-decision, and is
@@ -143,6 +151,7 @@ export function DangerWarningDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="danger-warning-title"
+        aria-describedby={shipAtRisk ? 'danger-warning-ship-text' : undefined}
       >
         <button
           className={styles.closeBtn}
@@ -154,182 +163,220 @@ export function DangerWarningDialog({
         <h2 id="danger-warning-title">{t('danger.warning.title')}</h2>
 
         <div className={styles.warningContent}>
-          <div className={`${styles.warningSection} ${styles.destinationInfo}`}>
-            <h3>{t('danger.warning.destinationHeading')}</h3>
-            <div className={portraitStyles.portraitRow}>
-              <Portrait
-                src={getPortraitUrl('scene', `warning_${dangerZone}`)}
-              />
-              <div className={styles.destinationDetails}>
-                <div className={styles.destinationName}>
-                  {destinationSystemName}
-                </div>
-                <div className={styles.dangerClassification}>
-                  <span className={styles.classificationLabel}>
-                    {t('danger.warning.securityLabel')}
-                  </span>
-                  <span
-                    className={`${styles.classificationValue} ${styles[dangerZone]}`}
-                    style={{ color: zoneColor }}
-                  >
-                    {t('danger.warning.zoneName', { zone: dangerZone })}
-                  </span>
-                </div>
-                <div className={styles.zoneDescription}>
-                  {t('danger.warning.zoneDescription', { zone: dangerZone })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${styles.warningSection} ${styles.riskAssessment}`}>
-            <h3>{t('danger.warning.riskHeading')}</h3>
-            <div className={styles.riskGrid}>
-              <div className={styles.riskItem}>
-                <div className={styles.riskHeader}>
-                  <span className={styles.riskLabel}>
-                    {t('danger.warning.pirateLabel')}
-                  </span>
-                  <span
-                    className={`${styles.riskValue} ${styles[getRiskLevel(pirateChance)]}`}
-                  >
-                    {t('common.percent', { value: toPercent(pirateChance) })}
-                  </span>
-                </div>
-                <div className={styles.riskDescription}>
-                  {t('danger.warning.pirateDescription')}
-                </div>
-              </div>
-
-              <div className={styles.riskItem}>
-                <div className={styles.riskHeader}>
-                  <span className={styles.riskLabel}>
-                    {t('danger.warning.inspectionLabel')}
-                  </span>
-                  <span
-                    className={`${styles.riskValue} ${styles[getRiskLevel(inspectionChance)]}`}
-                  >
-                    {t('common.percent', {
-                      value: toPercent(inspectionChance),
-                    })}
-                  </span>
-                </div>
-                <div className={styles.riskDescription}>
-                  {t('danger.warning.inspectionDescription')}
-                </div>
-              </div>
-            </div>
-
-            {pirateFactors.length > 0 && (
-              <div className={styles.riskFactors}>
-                <h4>{t('danger.warning.modifiersHeading')}</h4>
-                <div className={styles.factorsList}>
-                  {FACTOR_LINES.filter(({ id }) =>
-                    pirateFactors.includes(id)
-                  ).map(({ id, icon, tone, key }) => (
-                    <div
-                      key={id}
-                      className={
-                        tone ? `${styles.factor} ${tone}` : styles.factor
-                      }
-                    >
-                      <span className={styles.factorIcon} aria-hidden="true">
-                        {icon}
-                      </span>
-                      <span className={styles.factorText}>{t(key)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {restricted.length > 0 && (
+          {shipAtRisk && (
             <section
               className={styles.warningSection}
-              aria-labelledby="danger-warning-restricted"
+              aria-labelledby="danger-warning-ship"
             >
-              <h3 id="danger-warning-restricted">
-                {t('danger.warning.restrictedHeading')}
+              <h3 id="danger-warning-ship">
+                {t('danger.warning.shipHeading')}
               </h3>
-              <div className={styles.factorsList}>
-                {restricted.map((good) => (
-                  <div
-                    key={good}
-                    className={`${styles.factor} ${styles.warning}`}
-                  >
-                    <span className={styles.factorIcon} aria-hidden="true">
-                      🚫
-                    </span>
-                    <span className={styles.factorText}>
-                      {t('danger.warning.restrictedGood', {
-                        good: goodName(good),
-                      })}
-                    </span>
-                  </div>
-                ))}
+              <div id="danger-warning-ship-text">
+                <p>
+                  {t(
+                    forecast.fatal
+                      ? 'danger.warning.shipFatal'
+                      : 'danger.warning.shipCritical'
+                  )}
+                </p>
+                <ArrivalConditions forecast={forecast} criticalOnly />
               </div>
             </section>
           )}
 
-          {dangerZone !== 'safe' && (
-            <div
-              className={`${styles.warningSection} ${styles.safetyRecommendations}`}
-            >
-              <h3>{t('danger.warning.recommendationsHeading')}</h3>
-              <div className={styles.recommendationsList}>
-                {dangerZone === 'dangerous' && (
-                  <>
-                    <div
-                      className={`${styles.recommendation} ${styles.critical}`}
-                    >
+          {showDanger && (
+            <>
+              <div
+                className={`${styles.warningSection} ${styles.destinationInfo}`}
+              >
+                <h3>{t('danger.warning.destinationHeading')}</h3>
+                <div className={portraitStyles.portraitRow}>
+                  <Portrait
+                    src={getPortraitUrl('scene', `warning_${dangerZone}`)}
+                  />
+                  <div className={styles.destinationDetails}>
+                    <div className={styles.destinationName}>
+                      {destinationSystemName}
+                    </div>
+                    <div className={styles.dangerClassification}>
+                      <span className={styles.classificationLabel}>
+                        {t('danger.warning.securityLabel')}
+                      </span>
+                      <span
+                        className={`${styles.classificationValue} ${styles[dangerZone]}`}
+                        style={{ color: zoneColor }}
+                      >
+                        {t('danger.warning.zoneName', { zone: dangerZone })}
+                      </span>
+                    </div>
+                    <div className={styles.zoneDescription}>
+                      {t('danger.warning.zoneDescription', {
+                        zone: dangerZone,
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`${styles.warningSection} ${styles.riskAssessment}`}
+              >
+                <h3>{t('danger.warning.riskHeading')}</h3>
+                <div className={styles.riskGrid}>
+                  <div className={styles.riskItem}>
+                    <div className={styles.riskHeader}>
+                      <span className={styles.riskLabel}>
+                        {t('danger.warning.pirateLabel')}
+                      </span>
+                      <span
+                        className={`${styles.riskValue} ${styles[getRiskLevel(pirateChance)]}`}
+                      >
+                        {t('common.percent', {
+                          value: toPercent(pirateChance),
+                        })}
+                      </span>
+                    </div>
+                    <div className={styles.riskDescription}>
+                      {t('danger.warning.pirateDescription')}
+                    </div>
+                  </div>
+
+                  <div className={styles.riskItem}>
+                    <div className={styles.riskHeader}>
+                      <span className={styles.riskLabel}>
+                        {t('danger.warning.inspectionLabel')}
+                      </span>
+                      <span
+                        className={`${styles.riskValue} ${styles[getRiskLevel(inspectionChance)]}`}
+                      >
+                        {t('common.percent', {
+                          value: toPercent(inspectionChance),
+                        })}
+                      </span>
+                    </div>
+                    <div className={styles.riskDescription}>
+                      {t('danger.warning.inspectionDescription')}
+                    </div>
+                  </div>
+                </div>
+
+                {pirateFactors.length > 0 && (
+                  <div className={styles.riskFactors}>
+                    <h4>{t('danger.warning.modifiersHeading')}</h4>
+                    <div className={styles.factorsList}>
+                      {FACTOR_LINES.filter(({ id }) =>
+                        pirateFactors.includes(id)
+                      ).map(({ id, icon, tone, key }) => (
+                        <div
+                          key={id}
+                          className={
+                            tone ? `${styles.factor} ${tone}` : styles.factor
+                          }
+                        >
+                          <span
+                            className={styles.factorIcon}
+                            aria-hidden="true"
+                          >
+                            {icon}
+                          </span>
+                          <span className={styles.factorText}>{t(key)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {restricted.length > 0 && (
+                <section
+                  className={styles.warningSection}
+                  aria-labelledby="danger-warning-restricted"
+                >
+                  <h3 id="danger-warning-restricted">
+                    {t('danger.warning.restrictedHeading')}
+                  </h3>
+                  <div className={styles.factorsList}>
+                    {restricted.map((good) => (
+                      <div
+                        key={good}
+                        className={`${styles.factor} ${styles.warning}`}
+                      >
+                        <span className={styles.factorIcon} aria-hidden="true">
+                          🚫
+                        </span>
+                        <span className={styles.factorText}>
+                          {t('danger.warning.restrictedGood', {
+                            good: goodName(good),
+                          })}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {dangerZone !== 'safe' && (
+                <div
+                  className={`${styles.warningSection} ${styles.safetyRecommendations}`}
+                >
+                  <h3>{t('danger.warning.recommendationsHeading')}</h3>
+                  <div className={styles.recommendationsList}>
+                    {dangerZone === 'dangerous' && (
+                      <>
+                        <div
+                          className={`${styles.recommendation} ${styles.critical}`}
+                        >
+                          <span className={styles.recIcon} aria-hidden="true">
+                            ⚠️
+                          </span>
+                          <span className={styles.recText}>
+                            {t('danger.warning.dangerousRec')}
+                          </span>
+                        </div>
+                        <div className={styles.recommendation}>
+                          <span className={styles.recIcon} aria-hidden="true">
+                            🔧
+                          </span>
+                          <span className={styles.recText}>
+                            {t('danger.warning.conditionRec')}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    {dangerZone === 'contested' && (
+                      <div
+                        className={`${styles.recommendation} ${styles.warning}`}
+                      >
+                        <span className={styles.recIcon} aria-hidden="true">
+                          ⚠️
+                        </span>
+                        <span className={styles.recText}>
+                          {t('danger.warning.contestedRec')}
+                        </span>
+                      </div>
+                    )}
+                    <div className={styles.recommendation}>
                       <span className={styles.recIcon} aria-hidden="true">
-                        ⚠️
+                        💰
                       </span>
                       <span className={styles.recText}>
-                        {t('danger.warning.dangerousRec')}
+                        {t('danger.warning.cargoRec')}
                       </span>
                     </div>
                     <div className={styles.recommendation}>
                       <span className={styles.recIcon} aria-hidden="true">
-                        🔧
+                        🛣️
                       </span>
                       <span className={styles.recText}>
-                        {t('danger.warning.conditionRec')}
+                        {t('danger.warning.routeRec', {
+                          routes: t('hud.quickAccess.systemInfo'),
+                        })}
                       </span>
                     </div>
-                  </>
-                )}
-                {dangerZone === 'contested' && (
-                  <div className={`${styles.recommendation} ${styles.warning}`}>
-                    <span className={styles.recIcon} aria-hidden="true">
-                      ⚠️
-                    </span>
-                    <span className={styles.recText}>
-                      {t('danger.warning.contestedRec')}
-                    </span>
                   </div>
-                )}
-                <div className={styles.recommendation}>
-                  <span className={styles.recIcon} aria-hidden="true">
-                    💰
-                  </span>
-                  <span className={styles.recText}>
-                    {t('danger.warning.cargoRec')}
-                  </span>
                 </div>
-                <div className={styles.recommendation}>
-                  <span className={styles.recIcon} aria-hidden="true">
-                    🛣️
-                  </span>
-                  <span className={styles.recText}>
-                    {t('danger.warning.routeRec', {
-                      routes: t('hud.quickAccess.systemInfo'),
-                    })}
-                  </span>
-                </div>
-              </div>
-            </div>
+              )}
+            </>
           )}
         </div>
 
@@ -339,12 +386,13 @@ export function DangerWarningDialog({
             // A small screen can put this where the jump button was
             onClick={firstClickOnly(handleProceedClick)}
           >
-            {dangerZone === 'dangerous'
+            {shipAtRisk || (showDanger && dangerZone === 'dangerous')
               ? t('danger.warning.acceptRisk')
               : t('danger.warning.proceed')}
           </button>
           <button
             className={`${styles.warningBtn} ${styles.secondary}`}
+            data-autofocus={forecast?.fatal ? true : undefined}
             onClick={onCancel}
           >
             {t('danger.warning.cancel')}

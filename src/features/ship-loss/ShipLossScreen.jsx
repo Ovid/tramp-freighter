@@ -37,12 +37,6 @@ const CAUSE_KEYS = /** @type {const} */ ({
   flee_customs: 'shipLoss.cause.fleeCustoms',
 });
 
-const SYSTEM_KEYS = /** @type {const} */ ({
-  hull: 'repair.system.hull',
-  engine: 'repair.system.engine',
-  lifeSupport: 'repair.system.lifeSupport',
-});
-
 const SYSTEM_ART = {
   hull: 'failure_hull_breach',
   engine: 'failure_engine_failure',
@@ -137,7 +131,7 @@ function Rescue({ rescue, onContinue }) {
               percent: SHIP_LOSS_CONFIG.RESCUED_CONDITION,
             })}
           >
-            {list.format(rescue.raised.map((id) => t(SYSTEM_KEYS[id])))}
+            {list.format(rescue.raised.map((id) => t(`repair.system.${id}`)))}
           </Row>
         )}
       </div>

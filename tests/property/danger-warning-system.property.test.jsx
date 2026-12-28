@@ -184,6 +184,56 @@ describe('Danger Warning System Properties', () => {
     });
   });
 
+  /**
+   * Validates: docs/superpowers/specs/2026-12-28-ship-loss-design.md#before-a-jump
+   */
+  describe('Property: A Worn Ship Always Asks', () => {
+    it('asks when warnings cover the zone, or a system is critical or doomed', () => {
+      fc.assert(
+        fc.property(
+          arbSystemId(),
+          arbSystemId(),
+          fc.record({
+            hull: fc.integer({ min: 1, max: 60 }),
+            engine: fc.integer({ min: 1, max: 60 }),
+            lifeSupport: fc.integer({ min: 1, max: 60 }),
+          }),
+          fc.boolean(),
+          (from, pick, condition, warnings) => {
+            game.updateLocation(from);
+            const targets = game.getConnectedSystems(from);
+            fc.pre(targets.length > 0);
+            const to = targets[pick % targets.length];
+            game.updateFuel(100);
+            game.updateShipCondition(
+              condition.hull,
+              condition.engine,
+              condition.lifeSupport
+            );
+            game.setPreference('jumpWarningsEnabled', warnings);
+            const { valid, forecast } = game.previewJump(to);
+            fc.pre(valid);
+
+            const onClose = vi.fn();
+            const { unmount } = renderSystemPanel(to, { onClose });
+            try {
+              fireEvent.click(screen.getByText('Jump to System'));
+              const asks =
+                (warnings && game.dangerManager.getDangerZone(to) !== 'safe') ||
+                Math.min(...Object.values(condition)) <= 20 ||
+                forecast.fatal !== null;
+              expect(screen.queryByText('Jump Warning') !== null).toBe(asks);
+            } finally {
+              unmount();
+              game = createRealGame();
+            }
+          }
+        ),
+        { numRuns: 100 }
+      );
+    });
+  });
+
   describe('Property: Risk Assessment Accuracy', () => {
     it('should display risk percentages within valid range [0, 100]', () => {
       fc.assert(
@@ -241,7 +291,9 @@ describe('Danger Warning System Properties', () => {
 
                   const dangerWarning = screen.queryByText('Jump Warning');
                   if (dangerWarning) {
-                    const percentageElements = screen.getAllByText(/%$/);
+                    const percentageElements =
+                      document.querySelectorAll('.risk-value');
+                    expect(percentageElements).toHaveLength(2);
 
                     percentageElements.forEach((element) => {
                       const percentText = element.textContent;

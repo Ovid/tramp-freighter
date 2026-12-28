@@ -53,6 +53,11 @@ const PT_BR = {
   'navigation.systemPanel.fuelCost': 'Custo de combustível:',
   'navigation.systemPanel.jumpTime': 'Tempo do salto:',
   'navigation.systemPanel.customsChance': 'Inspeção da alfândega:',
+  'navigation.systemPanel.onArrival': 'Na chegada:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (crítico)',
   'navigation.systemPanel.jump': 'Saltar para o sistema',
   'navigation.systemPanel.connections': 'Conexões por buraco de minhoca',
   'navigation.systemPanel.noConnections':

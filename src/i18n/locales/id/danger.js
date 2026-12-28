@@ -72,6 +72,10 @@ const ID = {
   'danger.combat.finalRateLabel': 'Peluang Akhir:',
   'danger.warning.closeLabel': 'Tutup peringatan lompatan',
   'danger.warning.title': 'Peringatan Lompatan',
+  'danger.warning.shipHeading': 'Kapalmu',
+  'danger.warning.shipCritical':
+    'Jika ada sistem yang jatuh ke 0%, kapal akan hilang.',
+  'danger.warning.shipFatal': 'Kapalmu tidak akan selamat dari lompatan ini.',
   'danger.warning.destinationHeading': 'Tujuan',
   'danger.warning.securityLabel': 'Tingkat Keamanan:',
   'danger.warning.zoneName':

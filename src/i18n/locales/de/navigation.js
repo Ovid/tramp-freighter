@@ -53,6 +53,11 @@ const DE = {
   'navigation.systemPanel.fuelCost': 'Treibstoffverbrauch:',
   'navigation.systemPanel.jumpTime': 'Sprungdauer:',
   'navigation.systemPanel.customsChance': 'Zollkontrolle:',
+  'navigation.systemPanel.onArrival': 'Bei Ankunft:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0% (kritisch)',
   'navigation.systemPanel.jump': 'Ins System springen',
   'navigation.systemPanel.connections': 'Wurmlochverbindungen',
   'navigation.systemPanel.noConnections': 'Keine Wurmlochverbindungen',

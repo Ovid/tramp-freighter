@@ -9,6 +9,7 @@ import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
 import { REGION_TRADE } from '@game/constants/economy.js';
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
@@ -31,6 +32,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
+import { ArrivalConditions } from '@components/ArrivalConditions.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
@@ -64,6 +66,22 @@ function SystemStars({ star, starData }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Whether the player must confirm a jump whatever their settings: the ship
+ * leaves with a system in critical condition, or won't survive.
+ *
+ * @param {import('@game/state/game-state').JumpForecast|null} forecast
+ */
+function needsConfirming(forecast) {
+  if (!forecast) return false;
+  return (
+    forecast.fatal !== null ||
+    Object.values(forecast.systems).some(
+      ({ now }) => now <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    )
   );
 }
 
@@ -142,13 +160,14 @@ export function SystemPanel({
 
   const isCurrentSystem = viewingSystemId === currentSystemId;
 
+  const isDangerous = dangerZone === 'contested' || dangerZone === 'dangerous';
+  const warnsOfDanger = isDangerous && jumpWarningsEnabled;
+
   const handleJump = async () => {
     if (!validation.valid) return;
 
-    const isDangerous =
-      dangerZone === 'contested' || dangerZone === 'dangerous';
-
-    if (isDangerous && jumpWarningsEnabled) {
+    // Turning jump warnings off is about pirates and customs, not the ship
+    if (warnsOfDanger || needsConfirming(validation.forecast)) {
       setShowDangerWarning(true);
       return;
     }
@@ -197,6 +216,8 @@ export function SystemPanel({
         <DangerWarningDialog
           destinationSystemId={viewingSystemId}
           destinationSystemName={starName(viewingSystemId)}
+          forecast={validation.forecast}
+          showDanger={warnsOfDanger}
           onProceed={handleDangerWarningProceed}
           onCancel={handleDangerWarningCancel}
         />
@@ -408,6 +429,16 @@ function JumpSection({ validation, onJump, destinationId, dangerZone }) {
               {t('common.percent', { value: toPercent(inspectionChance) })}
             </span>
           </div>
+          {validation.forecast && (
+            <div className={styles.jumpInfoRow}>
+              <span className={styles.label}>
+                {t('navigation.systemPanel.onArrival')}
+              </span>
+              <div className={`${styles.value} ${styles.arrival}`}>
+                <ArrivalConditions forecast={validation.forecast} />
+              </div>
+            </div>
+          )}
           {restricted.map((good) => (
             <div key={good} className={styles.restrictedGood}>
               {t('danger.warning.restrictedGood', { good: goodName(good) })}

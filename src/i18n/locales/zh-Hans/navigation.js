@@ -51,6 +51,11 @@ const ZH_HANS = {
   'navigation.systemPanel.fuelCost': '燃料消耗：',
   'navigation.systemPanel.jumpTime': '跃迁时间：',
   'navigation.systemPanel.customsChance': '海关检查：',
+  'navigation.systemPanel.onArrival': '抵达时：',
+  'navigation.systemPanel.arrivalCondition':
+    '{system}：{now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system}：{now, number}% → {after, number}%（危急）',
   'navigation.systemPanel.jump': '跃迁至该星系',
   'navigation.systemPanel.connections': '虫洞连接',
   'navigation.systemPanel.noConnections': '没有虫洞连接',

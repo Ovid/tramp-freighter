@@ -68,6 +68,9 @@ const JA = {
   'danger.combat.finalRateLabel': '最終成功率：',
   'danger.warning.closeLabel': 'ジャンプ警告を閉じる',
   'danger.warning.title': 'ジャンプ警告',
+  'danger.warning.shipHeading': 'あなたの船',
+  'danger.warning.shipCritical': 'どれか1つでも0%になると、船は失われます。',
+  'danger.warning.shipFatal': 'あなたの船はこのジャンプに耐えられません。',
   'danger.warning.destinationHeading': '目的地',
   'danger.warning.securityLabel': '治安：',
   'danger.warning.zoneName':

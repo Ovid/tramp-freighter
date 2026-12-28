@@ -73,6 +73,10 @@ const FR = {
   'danger.combat.finalRateLabel': 'Taux de réussite final :',
   'danger.warning.closeLabel': 'Fermer l’alerte de saut',
   'danger.warning.title': 'Alerte de saut',
+  'danger.warning.shipHeading': 'Votre vaisseau',
+  'danger.warning.shipCritical':
+    'Si un système tombe à 0 %, le vaisseau est perdu.',
+  'danger.warning.shipFatal': 'Votre vaisseau ne survivra pas à ce saut.',
   'danger.warning.destinationHeading': 'Destination',
   'danger.warning.securityLabel': 'Niveau de sécurité :',
   'danger.warning.zoneName':

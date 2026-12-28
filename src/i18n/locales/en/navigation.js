@@ -54,6 +54,11 @@ export default {
   'navigation.systemPanel.fuelCost': 'Fuel Cost:',
   'navigation.systemPanel.jumpTime': 'Jump Time:',
   'navigation.systemPanel.customsChance': 'Customs Inspection:',
+  'navigation.systemPanel.onArrival': 'On arrival:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (critical)',
   'navigation.systemPanel.jump': 'Jump to System',
   'navigation.systemPanel.connections': 'Wormhole Connections',
   'navigation.systemPanel.noConnections': 'No wormhole connections',

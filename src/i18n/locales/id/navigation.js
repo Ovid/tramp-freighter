@@ -52,6 +52,11 @@ const ID = {
   'navigation.systemPanel.fuelCost': 'Bahan Bakar:',
   'navigation.systemPanel.jumpTime': 'Waktu Lompatan:',
   'navigation.systemPanel.customsChance': 'Pemeriksaan Bea Cukai:',
+  'navigation.systemPanel.onArrival': 'Saat tiba:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (kritis)',
   'navigation.systemPanel.jump': 'Lompat ke Sistem Ini',
   'navigation.systemPanel.connections': 'Koneksi Lubang Cacing',
   'navigation.systemPanel.noConnections': 'Tidak ada koneksi lubang cacing',

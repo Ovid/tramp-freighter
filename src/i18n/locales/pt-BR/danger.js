@@ -72,6 +72,9 @@ const PT_BR = {
   'danger.combat.finalRateLabel': 'Taxa de sucesso final:',
   'danger.warning.closeLabel': 'Fechar o aviso de salto',
   'danger.warning.title': 'Aviso de salto',
+  'danger.warning.shipHeading': 'Sua nave',
+  'danger.warning.shipCritical': 'Se um sistema chegar a 0%, a nave se perde.',
+  'danger.warning.shipFatal': 'Sua nave não vai resistir a este salto.',
   'danger.warning.destinationHeading': 'Destino',
   'danger.warning.securityLabel': 'Nível de segurança:',
   'danger.warning.zoneName':

@@ -52,6 +52,11 @@ const JA = {
   'navigation.systemPanel.fuelCost': '消費燃料：',
   'navigation.systemPanel.jumpTime': '所要日数：',
   'navigation.systemPanel.customsChance': '税関検査：',
+  'navigation.systemPanel.onArrival': '到着時：',
+  'navigation.systemPanel.arrivalCondition':
+    '{system}：{now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system}：{now, number}% → {after, number}%（危険）',
   'navigation.systemPanel.jump': 'この星系へジャンプ',
   'navigation.systemPanel.connections': 'ワームホール接続',
   'navigation.systemPanel.noConnections': 'ワームホール接続なし',

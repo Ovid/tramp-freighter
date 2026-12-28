@@ -74,6 +74,11 @@ const DE = {
   'danger.combat.finalRateLabel': 'Endgültige Chance:',
   'danger.warning.closeLabel': 'Sprungwarnung schließen',
   'danger.warning.title': 'Sprungwarnung',
+  'danger.warning.shipHeading': 'Dein Schiff',
+  'danger.warning.shipCritical':
+    'Fällt ein System bis zur Ankunft auf 0\u00a0%, ist das Schiff verloren.',
+  'danger.warning.shipFatal':
+    'Dein Schiff wird diesen Sprung nicht überstehen.',
   'danger.warning.destinationHeading': 'Ziel',
   'danger.warning.securityLabel': 'Sicherheitsstufe:',
   'danger.warning.zoneName':

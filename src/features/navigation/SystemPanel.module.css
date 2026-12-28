@@ -184,6 +184,10 @@
   color: var(--color-text);
 }
 
+.arrival {
+  text-align: right;
+}
+
 .restricted-good {
   color: var(--color-secondary);
 }

@@ -70,6 +70,10 @@ export default {
   'danger.combat.finalRateLabel': 'Final Success Rate:',
   'danger.warning.closeLabel': 'Close jump warning',
   'danger.warning.title': 'Jump Warning',
+  'danger.warning.shipHeading': 'Your Ship',
+  'danger.warning.shipCritical':
+    'A system at 0% on arrival means the ship is lost.',
+  'danger.warning.shipFatal': 'Your ship will not survive this jump.',
   'danger.warning.destinationHeading': 'Destination',
   'danger.warning.securityLabel': 'Security Level:',
   'danger.warning.zoneName':
