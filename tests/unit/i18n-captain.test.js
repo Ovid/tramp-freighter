@@ -25,6 +25,17 @@ async function reload() {
   return i18n;
 }
 
+/** The title in each language: neutral, masculine, feminine */
+const TITLES = {
+  en: ['Captain', 'Captain', 'Captain'],
+  de: ['Captain', 'Captain', 'Captain'],
+  es: ['Comandante', 'Capitán', 'Capitana'],
+  fr: ['Capitaine', 'Capitaine', 'Capitaine'],
+  id: ['Kapten', 'Kapten', 'Kapten'],
+  'pt-BR': ['Comandante', 'Comandante', 'Comandante'],
+  'zh-Hans': ['船长', '船长', '船长'],
+};
+
 /** How each language calls a captain with no name */
 const titles = (lang) =>
   CAPTAIN_FORMS.map((form) => {
@@ -51,16 +62,8 @@ describe('the captain in messages', () => {
     expect(t(key)).toContain('Reyes');
   });
 
-  it.each([
-    ['en', ['Captain', 'Captain', 'Captain']],
-    ['de', ['Captain', 'Captain', 'Captain']],
-    ['es', ['Comandante', 'Capitán', 'Capitana']],
-    ['fr', ['Capitaine', 'Capitaine', 'Capitaine']],
-    ['id', ['Kapten', 'Kapten', 'Kapten']],
-    ['pt-BR', ['Comandante', 'Comandante', 'Comandante']],
-    ['zh-Hans', ['船长', '船长', '船长']],
-  ])('has a title in %s', (lang, expected) => {
-    expect(titles(lang)).toEqual(expected);
+  it.each(Object.keys(LOCALES))('has a title in %s', (lang) => {
+    expect(titles(lang)).toEqual(TITLES[lang]);
   });
 
   it('gives components a new translator when the name or form changes', () => {

@@ -115,8 +115,15 @@ const FIRST_LINES = {
 };
 
 /** The bare words for a man and a woman, which say nothing of the rank */
-const MAN_OR_WOMAN =
-  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher|pria|wanita)(?!\p{L})|男人|女人/iu;
+const MAN_OR_WOMAN = {
+  en: /(?<!\p{L})(?:man|woman)(?!\p{L})/iu,
+  de: /(?<!\p{L})(?:Mann|Frau)(?!\p{L})/iu,
+  es: /(?<!\p{L})(?:hombre|mujer)(?!\p{L})/iu,
+  fr: /(?<!\p{L})(?:homme|femme)(?!\p{L})/iu,
+  id: /(?<!\p{L})(?:pria|wanita)(?!\p{L})/iu,
+  'pt-BR': /(?<!\p{L})(?:homem|mulher)(?!\p{L})/iu,
+  'zh-Hans': /男人|女人/u,
+};
 
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
@@ -178,6 +185,12 @@ describe('messageFor', () => {
 describe('the captain in the catalogs', () => {
   it('has a title in the test for every language', () => {
     expect(Object.keys(TITLE).sort()).toEqual(Object.keys(LOCALES).sort());
+  });
+
+  it('has the words for a man and a woman in the test for every language', () => {
+    expect(Object.keys(MAN_OR_WOMAN).sort()).toEqual(
+      Object.keys(LOCALES).sort()
+    );
   });
 
   it('has a first line in the test for every NPC', () => {
@@ -297,7 +310,7 @@ describe('the captain in the catalogs', () => {
               title.test(other) &&
               [masculine, feminine].some(
                 (text) =>
-                  MAN_OR_WOMAN.test(text) &&
+                  MAN_OR_WOMAN[lang].test(text) &&
                   !/captained|menjadi kapten|船长/.test(text)
               )
           )
