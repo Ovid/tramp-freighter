@@ -180,6 +180,8 @@ export async function runCareer({
     const wrecked = day >= rescueDue;
     if (wrecked) {
       rescueDue = Infinity;
+      // The band asks whether a career recovers, so an earlier payoff is no answer
+      result.payoffDay = null;
       const { engine, lifeSupport } = game.getShip();
       game.updateShipCondition(WRECKED_HULL, engine, lifeSupport);
     }

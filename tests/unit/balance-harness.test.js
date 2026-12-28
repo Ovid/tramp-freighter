@@ -339,6 +339,31 @@ describe('balance harness', () => {
     expect(result.shipLosses).toBe(0);
   });
 
+  it('does not count a payoff from before the wreck as a recovery', async () => {
+    let paid = false;
+    /** @type {typeof wanderer} */
+    const earlyPayer = {
+      ...wanderer,
+      stationBusiness(game) {
+        if (paid) return;
+        paid = true;
+        const { debt } = game.getDebtInfo();
+        game.setCredits(debt + 5000);
+        game.makeDebtPayment(debt);
+        expect(game.getDebtInfo().debt).toBe(0);
+      },
+    };
+
+    const result = await runCareer({
+      seed: 'b1',
+      bot: earlyPayer,
+      maxDays: 60,
+      rescueOnDay: 10,
+    });
+
+    expect(result.payoffDay).toBeNull();
+  });
+
   it('never takes a jump the ship would not survive', () => {
     const game = createRealGame({ seed: 'b1' });
     game.undock();
