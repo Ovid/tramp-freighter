@@ -428,6 +428,9 @@ export class GameCoordinator {
       },
       resolveCombatChoice: (encounter, choice, phase) =>
         this.combatManager.resolveCombatChoice(encounter, choice, phase),
+      validateCombatChoice: (choice) =>
+        this.combatManager.validateCombatChoice(choice),
+      getCombatHullDamage: () => this.combatManager.getCombatHullDamage(),
       resolveNegotiation: (encounter, choice) =>
         this.negotiationManager.resolveNegotiation(encounter, choice),
       resolveInspection: (choice) =>
@@ -2201,6 +2204,11 @@ export class GameCoordinator {
 
   getCombatHullDamage() {
     return this.combatManager.getCombatHullDamage();
+  }
+
+  /** @type {DangerManager['getChoiceRisks']} */
+  getChoiceRisks() {
+    return this.dangerManager.getChoiceRisks();
   }
 
   /** @type {OutcomeManager['previewSalvageFit']} */

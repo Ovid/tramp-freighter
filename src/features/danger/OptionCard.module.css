@@ -46,6 +46,13 @@
   font-size: var(--font-size-medium);
 }
 
+.ship-risk {
+  margin-bottom: 10px;
+  color: #ff6b6b;
+  font-size: var(--font-size-medium);
+  font-weight: bold;
+}
+
 .option-analysis {
   display: flex;
   flex-direction: column;

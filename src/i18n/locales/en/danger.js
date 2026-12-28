@@ -5,7 +5,6 @@ export default {
   'danger.signedPercent': '{value, number, ::+?}%',
   'danger.threatLevel':
     '{level, select, weak {Weak} moderate {Moderate} strong {Strong} dangerous {Dangerous} other {{level}}}',
-  'danger.combat.fleeLabel': 'Flee combat',
   'danger.combat.title': 'Combat Resolution',
   'danger.combat.fleeFailedTitle': 'EVASION FAILED — YOU COULD NOT FLEE',
   'danger.combat.fleeFailedDamage':
@@ -113,6 +112,8 @@ export default {
   'danger.warning.acceptRisk': 'Accept Risk & Proceed',
   'danger.warning.proceed': 'Proceed',
   'danger.warning.cancel': 'Cancel Jump',
+  'danger.risk.destroys': 'Could destroy your ship',
+  'danger.risk.leadsToLoss': 'If this fails, you may not survive the fight',
   'danger.distress.passengersLabel': 'Passengers:',
   'danger.distress.lowerFare': 'Lower fare',
   'danger.distress.ignoreLabel': 'Ignore distress call',
@@ -323,7 +324,6 @@ export default {
   'danger.negotiation.counterCargo':
     'Pay only {percent}% of cargo instead of {demand}%',
   'danger.negotiation.counterCredits': 'Reduced credit demand ({credits})',
-  'danger.negotiation.fleeLabel': 'Flee negotiation',
   'danger.negotiation.title': 'Negotiation',
   'danger.negotiation.situationHeading': 'Situation',
   'danger.negotiation.demandLabel': 'Pirate Demand:',
@@ -387,7 +387,6 @@ export default {
   'danger.outcome.currentStandingLabel': 'Current Standing:',
   'danger.outcome.effectsHeading': 'Additional Effects',
   'danger.outcome.close': 'Close',
-  'danger.pirate.fleeLabel': 'Flee encounter',
   'danger.pirate.title': 'Pirate Encounter',
   'danger.pirate.threatHeading': 'Threat Assessment',
   'danger.pirate.hullCause': "They've seen your damaged hull.",

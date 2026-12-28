@@ -1053,13 +1053,8 @@
   },
   "PIRATE_PHASE_CHOICES": {
     "initial": ["fight", "negotiate", "surrender", "flee"],
-    "combat": ["evasive", "return_fire", "dump_cargo", "distress_call", "flee"],
-    "negotiation": [
-      "counter_proposal",
-      "medicine_claim",
-      "accept_demand",
-      "flee"
-    ]
+    "combat": ["evasive", "return_fire", "dump_cargo", "distress_call"],
+    "negotiation": ["counter_proposal", "medicine_claim", "accept_demand"]
   },
   "REGION_TRADE": {
     "sol_sphere": {

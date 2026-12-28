@@ -3,6 +3,8 @@
  * box is its panel's, so this file has no component for it.
  */
 
+import { useT } from '@hooks/useLocale.js';
+
 import cardStyles from './OptionCard.module.css';
 
 /**
@@ -59,6 +61,24 @@ export function ProbabilityRow({ styles, label, children }) {
     <div className={styles.probabilityDisplay}>
       <span className={cardStyles.probLabel}>{label}</span>
       <span className={cardStyles.probValue}>{children}</span>
+    </div>
+  );
+}
+
+/**
+ * Warns that an option could lose the ship. Nothing for one that can't.
+ *
+ * @param {{ risk: import('@game/state/managers/danger.js').ChoiceRisk | undefined }} props
+ */
+export function RiskLine({ risk }) {
+  const t = useT();
+  if (!risk) return null;
+  return (
+    <div className={cardStyles.shipRisk}>
+      <span aria-hidden="true">⚠ </span>
+      {t(
+        risk === 'destroys' ? 'danger.risk.destroys' : 'danger.risk.leadsToLoss'
+      )}
     </div>
   );
 }

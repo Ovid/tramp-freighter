@@ -6,7 +6,6 @@ const ZH_HANS = {
   'danger.signedPercent': '{value, number, ::+?}%',
   'danger.threatLevel':
     '{level, select, weak {弱} moderate {中等} strong {强} dangerous {危险} other {{level}}}',
-  'danger.combat.fleeLabel': '逃离战斗',
   'danger.combat.title': '战斗',
   'danger.combat.fleeFailedTitle': '规避失败——你没能逃脱',
   'danger.combat.fleeFailedDamage':
@@ -100,6 +99,8 @@ const ZH_HANS = {
   'danger.warning.acceptRisk': '接受风险并继续',
   'danger.warning.proceed': '继续',
   'danger.warning.cancel': '取消跃迁',
+  'danger.risk.destroys': '可能会毁掉你的飞船',
+  'danger.risk.leadsToLoss': '如果失败，你可能无法在战斗中活下来',
   'danger.distress.passengersLabel': '乘客：',
   'danger.distress.lowerFare': '船费减少',
   'danger.distress.ignoreLabel': '无视求救信号',
@@ -289,7 +290,6 @@ const ZH_HANS = {
     '你的贸易货物太少，海盗转而索要信用点。',
   'danger.negotiation.counterCargo': '只交{percent}%货物，而非{demand}%',
   'danger.negotiation.counterCredits': '信用点要价降低（{credits}）',
-  'danger.negotiation.fleeLabel': '逃离谈判',
   'danger.negotiation.title': '谈判',
   'danger.negotiation.situationHeading': '局势',
   'danger.negotiation.demandLabel': '海盗的要求：',
@@ -349,7 +349,6 @@ const ZH_HANS = {
   'danger.outcome.currentStandingLabel': '当前声望：',
   'danger.outcome.effectsHeading': '其他影响',
   'danger.outcome.close': '关闭',
-  'danger.pirate.fleeLabel': '逃离遭遇',
   'danger.pirate.title': '遭遇海盗',
   'danger.pirate.threatHeading': '威胁评估',
   'danger.pirate.hullCause': '他们看到了你受损的船体。',

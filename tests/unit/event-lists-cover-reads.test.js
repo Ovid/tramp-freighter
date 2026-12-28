@@ -6,6 +6,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { ENCOUNTER_RISK_EVENTS } from '@game/state/managers/danger.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
@@ -149,6 +150,18 @@ const LISTS = {
       g.getCombatOdds({ threatLevel: 'moderate' });
       g.getCombatHullDamage();
       g.validateCombatChoice('evasive');
+    },
+  ],
+  ENCOUNTER_RISK_EVENTS: [
+    ENCOUNTER_RISK_EVENTS,
+    (g) => {
+      g.startEncounter({
+        type: 'pirate',
+        encounter: { type: 'pirate', systemId: 0, threatLevel: 'moderate' },
+      });
+      g.getChoiceRisks();
+      g.dangerManager.setEncounterPhase('combat');
+      g.getChoiceRisks();
     },
   ],
   NEGOTIATION_ODDS_EVENTS: [

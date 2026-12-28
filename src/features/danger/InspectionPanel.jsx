@@ -9,6 +9,7 @@ import { useMemo } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ENCOUNTER_RISK_EVENTS } from '@game/state/managers/danger.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
@@ -37,7 +38,12 @@ import {
   cooperateRepPreview,
   fineDebtPreview,
 } from './inspectionUtils.js';
-import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
+import {
+  OptionHeader,
+  OutcomeLine,
+  ProbabilityRow,
+  RiskLine,
+} from './OptionCard.jsx';
 
 import styles from './InspectionPanel.module.css';
 import cardStyles from './OptionCard.module.css';
@@ -73,6 +79,8 @@ export function InspectionPanel({ inspection, onChoice }) {
   const fleeBurn = game.previewTakenCosts(customsBurnCosts());
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  useGameEvents(ENCOUNTER_RISK_EVENTS);
+  const risks = game.getChoiceRisks();
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
@@ -471,6 +479,7 @@ export function InspectionPanel({ inspection, onChoice }) {
               <div className={cardStyles.optionDescription}>
                 {t('danger.inspection.fleeDescription')}
               </div>
+              <RiskLine risk={risks.flee} />
               <div className={cardStyles.optionAnalysis}>
                 <ProbabilityRow
                   styles={styles}

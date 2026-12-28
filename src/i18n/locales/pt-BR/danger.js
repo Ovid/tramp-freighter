@@ -6,7 +6,6 @@ const PT_BR = {
   'danger.signedPercent': '{value, number, ::+?}%',
   'danger.threatLevel':
     '{level, select, weak {Fraca} moderate {Moderada} strong {Forte} dangerous {Perigosa} other {{level}}}',
-  'danger.combat.fleeLabel': 'Fugir do combate',
   'danger.combat.title': 'Resolução do combate',
   'danger.combat.fleeFailedTitle': 'EVASÃO FRACASSADA — NÃO DEU PARA FUGIR',
   'danger.combat.fleeFailedDamage':
@@ -120,6 +119,9 @@ const PT_BR = {
   'danger.warning.acceptRisk': 'Aceitar o risco e prosseguir',
   'danger.warning.proceed': 'Prosseguir',
   'danger.warning.cancel': 'Cancelar o salto',
+  'danger.risk.destroys': 'Pode destruir sua nave',
+  'danger.risk.leadsToLoss':
+    'Se isso falhar, você pode não sobreviver ao combate',
   'danger.distress.passengersLabel': 'Passageiros:',
   'danger.distress.lowerFare': 'Tarifa menor',
   'danger.distress.ignoreLabel': 'Ignorar o pedido de socorro',
@@ -331,7 +333,6 @@ const PT_BR = {
     'Você paga só {percent}% da carga em vez de {demand}%',
   'danger.negotiation.counterCredits':
     'Exigência de créditos reduzida ({credits})',
-  'danger.negotiation.fleeLabel': 'Fugir da negociação',
   'danger.negotiation.title': 'Negociação',
   'danger.negotiation.situationHeading': 'Situação',
   'danger.negotiation.demandLabel': 'Exigência dos piratas:',
@@ -396,7 +397,6 @@ const PT_BR = {
   'danger.outcome.currentStandingLabel': 'Reputação atual:',
   'danger.outcome.effectsHeading': 'Outros efeitos',
   'danger.outcome.close': 'Fechar',
-  'danger.pirate.fleeLabel': 'Fugir do encontro',
   'danger.pirate.title': 'Encontro com piratas',
   'danger.pirate.threatHeading': 'Avaliação da ameaça',
   'danger.pirate.hullCause': 'Eles viram o estado do seu casco danificado.',

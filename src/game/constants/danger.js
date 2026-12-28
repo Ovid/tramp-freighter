@@ -11,13 +11,11 @@ export const PIRATE_PHASE_CHOICES = Object.freeze({
     'return_fire',
     'dump_cargo',
     'distress_call',
-    'flee',
   ]),
   negotiation: Object.freeze([
     'counter_proposal',
     'medicine_claim',
     'accept_demand',
-    'flee',
   ]),
 });
 

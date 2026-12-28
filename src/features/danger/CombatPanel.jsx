@@ -14,6 +14,7 @@ import {
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { ENCOUNTER_RISK_EVENTS } from '@game/state/managers/danger.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
@@ -47,7 +48,7 @@ import {
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
-import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
+import { OptionHeader, OutcomeLine, RiskLine } from './OptionCard.jsx';
 
 import styles from './CombatPanel.module.css';
 import cardStyles from './OptionCard.module.css';
@@ -64,7 +65,7 @@ const COMBAT_EFFECT_KEYS = [
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.combat
- * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
+ * @param {(choice: string) => void} props.onChoice
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
@@ -80,6 +81,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   useGameEvents(COMBAT_DISPLAY_EVENTS);
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
+  useGameEvents(ENCOUNTER_RISK_EVENTS);
+  const risks = game.getChoiceRisks();
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
@@ -143,13 +146,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
       aria-modal="true"
       aria-labelledby="combat-panel-title"
     >
-      <button
-        className={styles.closeBtn}
-        onClick={() => onChoice('flee')}
-        aria-label={t('danger.combat.fleeLabel')}
-      >
-        ×
-      </button>
       <h2 id="combat-panel-title">{t('danger.combat.title')}</h2>
 
       <div className={styles.combatContent}>
@@ -299,6 +295,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <div className={cardStyles.optionDescription}>
                 {t('danger.combat.evasiveDescription')}
               </div>
+              <RiskLine risk={risks.evasive} />
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.EVASIVE.BASE_CHANCE}
                 odds={combatAnalysis.evasive}
@@ -335,6 +332,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <div className={cardStyles.optionDescription}>
                 {t('danger.combat.returnFireDescription')}
               </div>
+              <RiskLine risk={risks.return_fire} />
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE}
                 odds={combatAnalysis.returnFire}
@@ -452,6 +450,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <div className={cardStyles.optionDescription}>
                 {t('danger.combat.distressDescription')}
               </div>
+              <RiskLine risk={risks.distress_call} />
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE}
                 odds={combatAnalysis.distressCall}
