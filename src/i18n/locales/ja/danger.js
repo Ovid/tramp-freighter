@@ -323,19 +323,19 @@ const JA = {
   'danger.negotiation.counterName': '逆提案',
   'danger.negotiation.counterType': '駆け引き',
   'danger.negotiation.counterQuote':
-    '「なあ、そっちにも暮らしがあるのは分かる。でも、その額はきつい。もう少し手頃なところで手を打たないか？」',
+    '「聞いて。そっちにも暮らしがあるのは分かる。でも、その額はきつい。もう少し手頃なところで手を打てない？」',
   'danger.negotiation.sympathyChanceLabel': '同情を得る確率：',
   'danger.negotiation.requiresLabel': '条件：',
   'danger.negotiation.medicineName': '医薬品の輸送を訴える',
   'danger.negotiation.medicineType': '人道的',
   'danger.negotiation.medicineQuote':
-    '「待ってくれ！　外縁の星系の民間人に、医療物資を運んでいるんだ。これが届かなければ、人が死ぬ」',
+    '「待って！　外縁の星系の民間人に、医療物資を運んでいるんだ。これが届かなければ、人が死ぬ」',
   'danger.negotiation.medicineRequirement': '積荷に医薬品があること',
   'danger.negotiation.medicineSuccess': '海賊が同情し、見逃してくれる',
   'danger.negotiation.medicineFailure': '海賊は信じず、元の貢ぎ物を要求する',
   'danger.negotiation.acceptName': '要求をのむ',
   'danger.negotiation.acceptCargoQuote':
-    '「分かった、降参だ。貢ぎ物は払う。だから商売を続けさせてくれ」',
+    '「分かった、降参だ。貢ぎ物は払う。だから商売を続けさせてほしい」',
   'danger.negotiation.acceptCreditsQuote':
     '「わざわざ奪うほどの物は積んでいない。でも、クレジットなら払える……」',
   'danger.negotiation.varies': '状況による',

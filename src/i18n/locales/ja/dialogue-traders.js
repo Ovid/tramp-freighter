@@ -195,7 +195,7 @@ const JA = {
   'dialogue.chen_barnards.tanaka_progress.headsUp':
     '「教えてくれてありがとう」',
   'dialogue.chen_barnards.region_talk':
-    '太陽系圏。人だらけ、規則だらけ、検査官だらけ。ただ、でかい研究所があるから医薬品は安い。穀物？　穀物は高いよ。口が多すぎて、土が足りない。',
+    '太陽系圏。人だらけ、規則だらけ、検査官だらけ。ただ、でかい研究所があるから医薬品は安い。穀物？　穀物は高いよ。食わせる口が多すぎて、畑が足りない。',
   'dialogue.whisper_sirius.request_storage':
     '{register, select, tu {貨物の預かりね……大切な相手のために、安全な保管庫を用意してあるの。{limit, number}ユニットまで、戻る日まで確かに預かるわ。仲間内のサービスと思って。} other {貨物の預かりですか……大切なお客様のために、安全な保管庫を用意しております。{limit, number}ユニットまで、お戻りになる日まで確かにお預かりします。仲間内のサービスとお考えください。}}',
   'dialogue.whisper_sirius.request_storage.confirm':

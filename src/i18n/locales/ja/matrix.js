@@ -29,7 +29,7 @@ const JA = {
   'matrix.figures': '数値',
   'matrix.figure.files': 'コードファイル',
   'matrix.figure.testFiles': 'テストファイル',
-  'matrix.figure.coverage': '命令網羅率',
+  'matrix.figure.coverage': 'ステートメントカバレッジ',
   'matrix.figure.decisions': '記録された設計判断',
   'matrix.figure.untested': 'テストが直接読み込まないファイル',
   'matrix.figure.untestedNote':
@@ -43,7 +43,7 @@ const JA = {
   'matrix.lines': '{count, plural, other {#行}}',
   'matrix.fileCount': '{count, plural, other {#ファイル}}',
   'matrix.linkCount': '{count, plural, other {リンク#件}}',
-  'matrix.weak.leastCovered': '網羅率の低いファイル',
+  'matrix.weak.leastCovered': 'カバレッジの低いファイル',
   'matrix.weak.notMeasured':
     'このビルドではカバレッジを計測していないため、正直に見せられるものがありません。',
   'matrix.weak.largest': '大きいファイル',
@@ -57,8 +57,8 @@ const JA = {
   'matrix.region.files': 'ファイル',
   'matrix.region.links': 'つながりのある領域',
   'matrix.region.noLinks': '他の領域はありません。',
-  'matrix.file.uses': '使用しているファイル',
-  'matrix.file.usedBy': '使用されているファイル',
+  'matrix.file.uses': 'これが使うファイル',
+  'matrix.file.usedBy': 'これを使うファイル',
   'matrix.file.noLinks': 'このマップ上のファイルはありません。',
   'matrix.file.tests': 'これを読み込むテスト',
   'matrix.file.noTests':

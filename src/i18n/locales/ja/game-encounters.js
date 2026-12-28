@@ -10,7 +10,7 @@ const JA = {
   'game.combat.modifier.goodKarma': '善いカルマ',
   'game.combat.modifier.badKarma': '悪いカルマ',
   'game.combat.modifier.crew':
-    '{tier, select, weak {弱い一味} moderate {並の一味} strong {手ごわい一味} other {危険な一味}}',
+    '{tier, select, weak {弱い一味} moderate {中程度の一味} strong {強い一味} other {危険な一味}}',
   'game.combat.modifier.source':
     '{name}（{kind, select, quirk {癖} other {アップグレード}}）',
   'game.combat.evasive.success': '回避機動で海賊を振り切りました。',
@@ -23,7 +23,7 @@ const JA = {
   'game.combat.returnFire.lucky':
     '幸運の船の本領発揮です。戦いの流れがこちらに傾きました。',
   'game.combat.returnFire.failure':
-    '反撃は失敗しました。海賊が乗り込み、貨物室を根こそぎ奪っていきました。',
+    '反撃は失敗しました。海賊が乗り込み、貨物室の積荷を根こそぎ奪っていきました。',
   'game.combat.dumpCargo':
     '貨物を投棄して海賊の気をそらし、無事に逃げ切りました。',
   'game.combat.distressCall.success':

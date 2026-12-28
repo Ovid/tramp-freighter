@@ -207,7 +207,7 @@ const JA = {
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
     '{register, select, tu {「また来たのね」} other {「またいらしたのですか」}}顔は上げないが、背を向けもしない。{register, select, tu {「あなたの届け物は……悪くないわ」} other {「あなたの届け物は……悪くありません」}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '{register, select, tu {「田中。エンジニアよ」} other {「田中。エンジニアです」}}手を差し出しかけて、引っ込める。{register, select, tu {「仕事があるの。用件がないなら{captainForm, select, masculine {、ミスター} feminine {、マダム} other {これで}}」} other {「仕事があります。ご用件がないのでしたら{captainForm, select, masculine {、ミスター} feminine {、マダム} other {これで}}」}}',
+    '{register, select, tu {「田中。エンジニアよ」} other {「田中。エンジニアです」}}手を差し出しかけて、引っ込める。{register, select, tu {「仕事があるの。用件がないなら、これで{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」} other {「仕事があります。ご用件がないのでしたら、これで{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」}}',
   'dialogue.tanaka_barnards.hint.engine':
     '{register, select, tu {「ドライブの調子が悪いわね。そんな状態のエンジンに、私のファームウェアは任せられない」} other {「ドライブの調子が悪いようです。そんな状態のエンジンに、私のファームウェアは任せられません」}}船をちらりと見る。{register, select, tu {「整備してきて。話はそれから」} other {「整備してきてください。お話はそれからです」}}',
   'dialogue.tanaka_barnards.hint.hull':

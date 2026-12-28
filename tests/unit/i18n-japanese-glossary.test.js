@@ -37,6 +37,13 @@ const REJECTED = [
   [/クレジット(?:ポイント|額)/u, 'クレジット (credits)'],
   [/くじゃく座|孔雀座/u, 'パヴォニス (Pavonis)'],
   [/ケンタウルス/u, 'ケンタウリ (Centauri)'],
+  // Everyday Japanese uses this word for a common-law marriage
+  [/内縁/u, '中核 (inner)'],
+  // Pirates take a few percent off one system; this says it is destroyed
+  [/破壊/u, '損傷 (damage)'],
+  // An X with 評判が悪い has a bad name of its own
+  [/(?<!から)の評判[がを]/u, 'からの評判 (standing with someone)'],
+  [/網羅率/u, 'カバレッジ (coverage)'],
   // Internet slang dates quickly and other readers may not know it
   [/ガチ|エモい|草生え|ワンチャン/u, 'plain wording'],
 ];
@@ -81,10 +88,11 @@ describe('Japanese glossary', () => {
     expect(found).toEqual(OTHERS_PRONOUNS);
   });
 
-  // 俺 and 僕 are a man's words for himself, and あたし and a final わ a woman's
+  // 俺 and 僕 are a man's words for himself, and あたし and a final わ a woman's.
+  // なあ, 〜てくれ, and またな are a man's way to open, ask, and part
   it('gives the player no gender in what they say', () => {
     const found = [...playerLineKeys(JA)].filter((key) =>
-      /俺|僕|あたし|(?:だ|る|い|た)わ(?:よ|ね)?(?=[。！？…」\u3000]|$)|かしら|(?:だ|る|い)ぜ/u.test(
+      /俺|僕|あたし|(?:だ|る|い|た)わ(?:よ|ね)?(?=[。！？…」\u3000]|$)|かしら|(?:だ|る|い)ぜ|なあ、|[てで]くれ(?=[。！？…」\u3000]|$)|またな/u.test(
         messageFor(JA[key])
       )
     );
@@ -103,6 +111,25 @@ describe('Japanese glossary', () => {
       'endgame.credits.title',
       'title.gameName',
     ]);
+  });
+
+  // Yumi is Yuki Tanaka's older sister. English says only "sister"
+  it('calls nobody but Yuki Tanaka a younger sister', () => {
+    const found = Object.keys(JA).filter(
+      (key) =>
+        /妹/u.test(JA[key].replaceAll('姉妹', '')) &&
+        !key.startsWith('dialogue.yumi_delta_pavonis.')
+    );
+    expect(found).toEqual([]);
+  });
+
+  // 借金 is Cole's debt, which the player may still have after repaying a friend
+  it("does not call a character's loan the debt to Cole", () => {
+    const loans = Object.keys(JA).filter((key) =>
+      /^game\.npc\.(?:loan|noLoan)/.test(key)
+    );
+    expect(loans.length).toBeGreaterThan(0);
+    expect(loans.filter((key) => JA[key].includes('借金'))).toEqual([]);
   });
 
   // The button pays what the player has, which may be far less than the debt

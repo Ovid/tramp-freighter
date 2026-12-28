@@ -263,7 +263,7 @@ const JA = {
   'dialogue.liu_wolf359.greeting.askTip': '賭けに出るコツ、何かない？',
   'dialogue.liu_wolf359.greeting.requestLoan': '緊急に金を借りたい。',
   'dialogue.liu_wolf359.greeting.repayLoan': '借りた金を返したい。',
-  'dialogue.liu_wolf359.greeting.leave': '今は特にない。またな、ラッキー。',
+  'dialogue.liu_wolf359.greeting.leave': '今は特にない。またね、ラッキー。',
   'dialogue.liu_wolf359.gambling_talk':
     'ギャンブル？　よせよ、そいつは素人の呼び方だ。俺に言わせりゃ「利益の見込める計算ずくのリスク評価」さ。たいていの連中は安全に張る。小さく賭けて、堅いとこを選んで、地道に稼ぐ。だが本当の金はどこにあると思う？　みんながビビって手を出せねえ勝ち目を読むことさ。でかく張って、でかく勝つんだよ！',
   'dialogue.liu_wolf359.gambling_talk.philosophy':
@@ -303,7 +303,7 @@ const JA = {
   'dialogue.liu_wolf359.ask_tip.thanks':
     'ギャンブルの知恵をありがとう、ラッキー。',
   'dialogue.liu_wolf359.request_loan.accept':
-    '決まりだ。元手を恩に着るよ、ラッキー。',
+    '決まりだ。元手を貸してくれて恩に着るよ、ラッキー。',
   'dialogue.liu_wolf359.request_loan.thinkOdds': '先に勝ち目を考えさせて。',
   'dialogue.liu_wolf359.repay_loan.pay':
     'これがその金だ。元手を貸してくれてありがとう。',

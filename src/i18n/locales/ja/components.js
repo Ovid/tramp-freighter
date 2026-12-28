@@ -18,7 +18,7 @@ const JA = {
   'components.captainName.save': '名前を保存',
   'components.captainName.saved': '名前を保存しました。',
   'components.captainForm.label': 'どのように呼ばれたいですか？',
-  'components.captainForm.neutral': '中立',
+  'components.captainForm.neutral': 'ニュートラル',
   'components.captainForm.masculine': '男性としての呼び方（ミスター、兄さん）',
   'components.captainForm.feminine': '女性としての呼び方（マダム、姉さん）',
   'components.captainForm.hint':

@@ -58,7 +58,7 @@ const JA = {
   'dialogue.cole_sol.debt_talk.moreTime':
     '{captainRegister, select, tu {返すのに、もう少し時間が要る。} other {返すのに、もう少し時間が必要です。}}',
   'dialogue.cole_sol.debt_talk.defiant':
-    '{captainRegister, select, tu {返せるときに返す。脅すのはやめてくれ。} other {返せるときに返します。脅すのはやめてください。}}',
+    '{captainRegister, select, tu {返せるときに返す。脅すのはやめてほしい。} other {返せるときに返します。脅すのはやめてください。}}',
   'dialogue.cole_sol.debt_talk.working':
     '{captainRegister, select, tu {分かってる。何とかしているところだ。} other {分かりました。何とかしているところです。}}',
   'dialogue.cole_sol.payment_plan':
@@ -70,7 +70,7 @@ const JA = {
   'dialogue.cole_sol.defiant_response.heated':
     '{register, select, tu {反抗。新鮮だ。そして愚かだ。帳簿を握っているのが誰か、忘れたらしい。私が一本連絡を入れれば、宙域中のステーションが口座を凍結する。次の言葉は、よくよく選ぶことだ。} other {反抗。新鮮です。そして愚かです。帳簿を握っているのが誰か、お忘れのようです。私が一本連絡を入れれば、宙域中のステーションが口座を凍結します。次の言葉は、よくよくお選びください。}}',
   'dialogue.cole_sol.defiant_response.neutral':
-    '{register, select, tu {脅し？　私が扱うのは事実だ。事実、私に借金がある。事実、私にはそちらにない力がある。事実、対立するより協力するほうが、互いのためになる。自分の立場をよく考えることだ。} other {脅し？　私が扱うのは事実です。事実、私に借金がある。事実、私にはそちらにない力がある。事実、対立するより協力するほうが、互いのためになる。ご自分の立場を、よくお考えください。}}',
+    '{register, select, tu {脅し？　私が扱うのは事実だ。事実、そちらは私に借金がある。事実、私にはそちらにない力がある。事実、対立するより協力するほうが、互いのためになる。自分の立場をよく考えることだ。} other {脅し？　私が扱うのは事実です。事実、そちらは私に借金がある。事実、私にはそちらにない力がある。事実、対立するより協力するほうが、互いのためになる。ご自分の立場を、よくお考えください。}}',
   'dialogue.cole_sol.defiant_response.cold':
     '{register, select, tu {脅し？　その身で、私を？　もっと金を持ち、もっと顔の利く者たちを、私は何人も破滅させてきた。残された道は協力だけだ。よく考えることだ。} other {脅し？　その身で、私を？　もっと金を持ち、もっと顔の利く者たちを、私は何人も破滅させてきました。残された道は協力だけです。よくお考えください。}}',
   'dialogue.cole_sol.defiant_response.apologize':
@@ -391,7 +391,7 @@ const JA = {
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.think':
     '{captainRegister, select, tu {「ありがとう、船長。考えてみる」} other {「ありがとうございます、船長。考えてみます」}}',
   'dialogue.vasquez_epsilon.tanaka_recommendation':
-    'ずっと飛びぶりを見てきたからさ。ちゃんと現れて、ちゃんと届けて、人にまともに接している。このあたりじゃ、肩書きよりそれが物を言うんだ。田中はなかなか人を信じない。でも、必要なものを持っていけば打ち解けてくれるよ。電子機器とか、医薬品とかね。とにかく辛抱強くいくことだ。',
+    'ずっと飛びっぷりを見てきたからさ。ちゃんと現れて、ちゃんと届けて、人にまともに接している。このあたりじゃ、肩書きよりそれが物を言うんだ。田中はなかなか人を信じない。でも、必要なものを持っていけば打ち解けてくれるよ。電子機器とか、医薬品とかね。とにかく辛抱強くいくことだ。',
   'dialogue.vasquez_epsilon.tanaka_recommendation.confidence':
     '{captainRegister, select, tu {「信じてくれてありがとう」} other {「信じてくださってありがとうございます」}}',
   'dialogue.vasquez_epsilon.tanaka_recommendation.headThere':

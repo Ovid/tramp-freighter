@@ -44,8 +44,7 @@ const JA = {
     'ドッキング中、整備士がこちらの燃料計に目を留めた。',
   'narrative.dock_cheap_fuel.1':
     '「ほとんど空じゃないか。帳簿に載せずに入れてやれるぞ。半額だ。詮索はなし」',
-  'narrative.dock_cheap_fuel.choice.deal':
-    '「乗った。燃料{fuel}まで入れてくれ」',
+  'narrative.dock_cheap_fuel.choice.deal': '「乗った。燃料{fuel}まで入れて」',
   'narrative.dock_cheap_fuel.choice.no':
     '「やめておく。スリルがある暮らしが好きなんだ」',
   'narrative.dock_region_sol_sphere.0':
@@ -126,7 +125,7 @@ const JA = {
   'narrative.cond_low_fuel.choice.topOff': 'そろそろ燃料を満タンにしよう。',
   'narrative.cond_hull_damage.0': '低いうめきが船体に響き渡る。',
   'narrative.cond_hull_damage.1':
-    '前回の継ぎ当てはまだ持っている。かろうじて。',
+    '前回の継ぎ当ては、まだもっている。かろうじて。',
   'narrative.cond_hull_damage.2':
     'もう一度強くぶつければ、真空を吸うことになる。',
   'narrative.cond_hull_damage.choice.repair':
@@ -190,7 +189,7 @@ const JA = {
   'news.listen': '聞き続ける。',
   'news.off': '切る。',
   'news.snippet.tradeDisputes':
-    '「……内縁と外縁の植民地の貿易紛争は、今も続いています。商品相場は依然として不安定です……」',
+    '「……中核と外縁の植民地の貿易紛争は、今も続いています。商品相場は依然として不安定です……」',
   'news.snippet.solAssembly':
     '「……太陽系議会は、採決を行うかどうかの採決を延期することを、今年4度目となる採決で決めました……」',
   'news.snippet.altairChoir':
@@ -228,7 +227,7 @@ const JA = {
   'news.snippet.comet':
     '「……へびつかい座70番星のアマチュア天文クラブが、新しい彗星を発見したと発表しました。よく調べたところ、望遠鏡の汚れでした。クラブは発表を撤回しない方針です……」',
   'news.snippet.postal':
-    '「……内縁星系郵便局からのお知らせです。宛先が『植民地』とだけ書かれた小包は、差出人にお返しします……」',
+    '「……中核星系郵便局からのお知らせです。宛先が『植民地』とだけ書かれた小包は、差出人にお返しします……」',
   'news.snippet.danceFestival':
     '「……グルームブリッジ1618の無重力ダンス祭は、過去最多の来場者を記録しました。帰り道で足首を捻挫した人の数も、過去最多でした……」',
   'news.snippet.coffee':
@@ -238,7 +237,7 @@ const JA = {
   'news.snippet.robot':
     '「……ステーションの学校の生徒たちが、教室の廃材から動くロボットを組み立てました。ロボットは早速、廃材について苦情を申し立てています……」',
   'news.snippet.plugs':
-    '「……長年の協議の末、内縁と外縁の植民地が、電源プラグの形を統一することで合意しました。双方が勝利を宣言しています……」',
+    '「……長年の協議の末、中核と外縁の植民地が、電源プラグの形を統一することで合意しました。双方が勝利を宣言しています……」',
   'news.snippet.longestShift':
     '「……シリウスの居住区で働く技術者が、連続勤務の最長記録を72時間に更新しました。上司たちは、その方法と、そもそもの理由を調べています……」',
   'news.snippet.vacuumOde':

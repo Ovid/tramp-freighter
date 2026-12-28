@@ -60,7 +60,7 @@ const JA = {
   'endgame.credits.thanksCaptains2': '飛び続けたすべての貨物船の船長たちに。',
   'endgame.credits.humor1': 'このゲームの製作中に傷つけられたNPCはいません。',
   'endgame.credits.humor2':
-    '（海賊によるものを除く。税関職員も除く。ときどき、あなたも除く）',
+    '（海賊によるものは除く。税関職員によるものも。ときには、あなたによるものも）',
   'endgame.credits.disclaimer1':
     'この作品に登場する人物はすべて架空のものです。',
   'endgame.credits.disclaimer2':
@@ -96,7 +96,7 @@ const JA = {
     '「始めたら、もう戻れない。レンジエクステンダーは片道よ。デルタ・パヴォニスには着ける。でも、ワームホール網には帰れない。向こうにワームホール設備ができていないかぎりは」',
   'endgame.pavonisRun.pauses': '少し間を置く。',
   'endgame.pavonisRun.areYouSure': '「本当にいいのね？」',
-  'endgame.pavonisRun.confirm': 'ああ、行こう',
+  'endgame.pavonisRun.confirm': '準備はできてる',
   'endgame.pavonisRun.notYet': 'まだ行けない',
   'endgame.pavonisRun.continue': '次へ',
   'endgame.pavonisRun.arrive': 'デルタ・パヴォニスに到着する',
