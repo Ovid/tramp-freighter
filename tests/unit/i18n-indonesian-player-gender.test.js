@@ -1,6 +1,7 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
+import { ALL_NPCS } from '@game/data/npc-data.js';
 import ID from '@i18n/locales/id/index.js';
 
 import { CAPTAINS, catalogFor } from '../captain-forms.js';
@@ -81,6 +82,18 @@ describe('Indonesian never gives the player a gender', () => {
 });
 
 describe('Indonesian terms of address', () => {
+  // The game joins some of these lines to others that say kamu
+  it('gives casual characters Mas and Mbak, never Pak or Bu', () => {
+    const casual = ALL_NPCS.filter((npc) => npc.register === 'tu');
+    expect(
+      Object.keys(ID).filter(
+        (key) =>
+          casual.some((npc) => key.startsWith(`dialogue.${npc.id}.`)) &&
+          shownTexts(ID[key], 'id').some((text) => FORMAL_ADDRESS.test(text))
+      )
+    ).toEqual([]);
+  });
+
   it.each(CAPTAINS.filter(({ form }) => form !== 'neutral'))(
     'never puts Pak or Bu in a line that says kamu ($form, named: $named)',
     (captain) => {

@@ -185,7 +185,7 @@ const ID = {
   'dialogue.vasquez_epsilon.greeting.metBefore':
     'Selamat datang lagi, {captainName}. Ada yang bisa kubantu?',
   'dialogue.vasquez_epsilon.greeting.firstMeeting':
-    'Selamat datang, Kapten. Aku Vasquez. Dulu aku juga mengangkut kargo lewat sistem-sistem ini. Ada yang bisa kubantu{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}?',
+    'Selamat datang, Kapten. Aku Vasquez. Dulu aku juga mengangkut kargo lewat sistem-sistem ini. Ada yang bisa kubantu{captainForm, select, masculine {, Mas} feminine {, Mbak} other {}}?',
   'dialogue.vasquez_epsilon.greeting.goodKarma':
     'Aku bisa lihat kamu {captainForm, select, masculine {pria yang baik} feminine {wanita yang baik} other {orang baik}}. Sektor ini butuh lebih banyak pedagang sepertimu.',
   'dialogue.vasquez_epsilon.greeting.badKarma':

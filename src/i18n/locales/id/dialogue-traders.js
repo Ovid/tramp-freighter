@@ -22,11 +22,11 @@ const ID = {
   'dialogue.rodriguez_procyon.greeting.trusted':
     'Senang ketemu lagi, {captainName}. Tiap kali kulihat, kapalmu makin cakep. Kamu mulai paham cara memperlakukannya. Ada perlu apa ke bengkelku?',
   'dialogue.rodriguez_procyon.greeting.friendly':
-    'Hei, halo{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}! Kapalnya nggak rewel, kan? Aku selalu tahu kalau seorang kapten paham kerjaannya. Ada yang bisa kubantu?',
+    'Hei, halo{captainForm, select, masculine {, Mas} feminine {, Mbak} other {}}! Kapalnya nggak rewel, kan? Aku selalu tahu kalau seorang kapten paham kerjaannya. Ada yang bisa kubantu?',
   'dialogue.rodriguez_procyon.greeting.warm':
     'Balik lagi, ya? Kapalmu lumayan juga. Lebih mending daripada kaleng karatan yang suka terseok-seok masuk sini. Butuh apa?',
   'dialogue.rodriguez_procyon.greeting.neutral':
-    'Kapal lain, kapten lain. Biar kutebak{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}: ada yang rusak dan maunya beres kemarin. Apa masalahnya?',
+    'Kapal lagi, kapten lagi. Biar kutebak{captainForm, select, masculine {, Mas} feminine {, Mbak} other {}}: ada yang rusak dan maunya beres kemarin. Apa masalahnya?',
   'dialogue.rodriguez_procyon.greeting.loanDueToday':
     '\n\n*Soal pinjaman itu, Kapten… {amount, number} kredit, dan jatuh temponya hari ini. Kapalmu butuh kapten yang bisa dipegang omongannya.*',
   'dialogue.rodriguez_procyon.greeting.loanDueSoon':
@@ -74,7 +74,7 @@ const ID = {
   'dialogue.rodriguez_procyon.just_machine.stillMachine':
     'Buatku tetap cuma mesin.',
   'dialogue.rodriguez_procyon.ask_tip':
-    'Beres, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Pak} feminine {Bu} other {Kapten}}}}. Dua puluh tahun mengurus kapal, ada juga yang kupelajari soal menjaga mereka tetap sehat. Nih, siapa tahu bisa bikin urusan ke depannya lebih gampang…',
+    'Beres, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Kapten}}}}. Dua puluh tahun mengurus kapal, ada juga yang kupelajari soal menjaga mereka tetap sehat. Nih, siapa tahu bisa bikin urusan ke depannya lebih gampang…',
   'dialogue.rodriguez_procyon.ask_tip.saveTrouble':
     'Itu bisa menghindarkanku dari banyak masalah.',
   'dialogue.rodriguez_procyon.ask_tip.thanks': 'Makasih nasihat perawatannya.',
