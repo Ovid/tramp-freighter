@@ -98,6 +98,41 @@ describe('a ship lost in normal mode', () => {
     expect(rescue.cargo).toEqual([]);
   });
 
+  it('says what an encounter took before the ship was lost', () => {
+    game.setDebt(100000);
+    const step = game.shipLossManager.beginStep();
+    game.updateCredits(1000);
+    game.updateDebt(114000);
+
+    const { rescue } = game.shipLossManager.loseShip(
+      { system: 'hull', cause: 'flee_customs' },
+      step
+    );
+
+    expect(rescue).toMatchObject({ credits: 49000, fine: 14000, interest: 0 });
+    expect(100000 + rescue.fine + rescue.tow + rescue.stake).toBe(rescue.debt);
+  });
+
+  it('counts the interest and the check-in of the jump that lost the ship', () => {
+    game.setDebt(100000);
+    game.state.player.finance.nextCheckpoint = 30;
+    game.state.player.daysElapsed = 27;
+    const step = game.shipLossManager.beginStep();
+    game._updateTimeWithChecksHeld(31);
+    const interest = game.state.player.debt - 100000;
+    // Then none falls due while the crew tows the ship
+    game.state.player.finance.nextCheckpoint = 200;
+    expect(interest).toBeGreaterThan(0);
+
+    const { rescue } = lose(step);
+
+    expect(rescue).toMatchObject({ missedCheckIn: true, credits: 0, fine: 0 });
+    expect(rescue.interest).toBeGreaterThanOrEqual(interest);
+    expect(100000 + rescue.interest + rescue.tow + rescue.stake).toBe(
+      rescue.debt
+    );
+  });
+
   it('takes over the notices queued since the step began, and no older ones', () => {
     const run = generateCargoRun(0, STAR_DATA, WORMHOLE_DATA);
     const notice = (id) => ({ ...run, id, bannedFrom: null });
@@ -343,6 +378,8 @@ describe('a saved ship loss', () => {
     ['cargo', [{ good: 'unobtainium', qty: 1 }]],
     ['failedJobs', undefined],
     ['failedJobs', [{}]],
+    ['credits', undefined],
+    ['fine', undefined],
     ['defaultedLoans', undefined],
     ['defaultedLoans', ['nobody']],
     ['raised', undefined],
@@ -353,6 +390,21 @@ describe('a saved ship loss', () => {
   ])('is refused with a rescue whose %s is %j', (field, value) => {
     saved.world.shipLoss.rescue[field] = value;
     expect(findStructureProblem(saved)).toBe('world.shipLoss is malformed');
+  });
+
+  it('is refused with a job banned from something that is no system', () => {
+    const { rescue } = saved.world.shipLoss;
+    rescue.failedJobs = [
+      { ...generateCargoRun(0, STAR_DATA, WORMHOLE_DATA), id: 'run' },
+    ];
+    for (const allowed of [null, undefined, 0]) {
+      rescue.failedJobs[0].bannedFrom = allowed;
+      expect(checkSave(saved, STAR_DATA)).toMatchObject({ valid: true });
+    }
+    for (const bad of [99999, 'x', {}]) {
+      rescue.failedJobs[0].bannedFrom = bad;
+      expect(checkSave(saved, STAR_DATA)).toMatchObject({ valid: false });
+    }
   });
 
   it('is refused at a system the map does not have', () => {

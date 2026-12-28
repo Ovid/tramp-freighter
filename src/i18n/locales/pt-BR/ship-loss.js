@@ -19,6 +19,8 @@ const PT_BR = {
   'shipLoss.bill.cargo': 'Carga perdida:',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Trabalhos fracassados:',
+  'shipLoss.bill.credits': 'Créditos perdidos:',
+  'shipLoss.bill.fine': 'Multa somada à sua dívida:',
   'shipLoss.bill.time': 'Tempo perdido:',
   'shipLoss.bill.interest': 'Juros somados:',
   'shipLoss.bill.tow': 'Reboque:',

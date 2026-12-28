@@ -123,6 +123,16 @@ function Rescue({ rescue, onContinue }) {
             ))}
           </Row>
         )}
+        {rescue.credits > 0 && (
+          <Row label={t('shipLoss.bill.credits')}>
+            {formatCredits(rescue.credits)}
+          </Row>
+        )}
+        {rescue.fine > 0 && (
+          <Row label={t('shipLoss.bill.fine')}>
+            {formatCredits(rescue.fine)}
+          </Row>
+        )}
         <Row label={t('shipLoss.bill.time')}>
           {t('common.days', { count: rescue.days })}
         </Row>

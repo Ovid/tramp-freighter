@@ -203,6 +203,8 @@ function saveInProgress() {
     rescue: {
       cargo: [{ good: 'grain', qty: 5 }],
       failedJobs: [{ ...cargoRun, bannedFrom: SOL.id, fee: 100 }],
+      credits: 1000,
+      fine: 200,
       days: 21,
       interest: 300,
       missedCheckIn: true,

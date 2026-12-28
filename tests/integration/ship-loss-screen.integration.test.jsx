@@ -197,6 +197,22 @@ describe('the loss screen', () => {
     expect(text).not.toMatch(/Cargo lost|Jobs failed|Lent to you/);
   });
 
+  it('lists the credits and the fine the encounter took', () => {
+    continueGame();
+    act(() => {
+      const step = game.shipLossManager.beginStep();
+      game.updateCredits(game.state.player.credits - 1234);
+      game.updateDebt(game.state.player.debt + 5678);
+      game.shipLossManager.loseShip(
+        { system: 'hull', cause: 'flee_customs' },
+        step
+      );
+    });
+
+    expect(screen.getByText('₡1,234')).toBeInTheDocument();
+    expect(screen.getByText('₡5,678')).toBeInTheDocument();
+  });
+
   it('says what the days brought', async () => {
     continueGame();
     act(() => {

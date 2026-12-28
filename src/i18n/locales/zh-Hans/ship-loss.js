@@ -16,6 +16,8 @@ const ZH_HANS = {
   'shipLoss.bill.cargo': '损失的货物：',
   'shipLoss.bill.cargoItem': '{good}×{qty, number}',
   'shipLoss.bill.jobs': '失败的委托：',
+  'shipLoss.bill.credits': '损失的信用点：',
+  'shipLoss.bill.fine': '加入债务的罚款：',
   'shipLoss.bill.time': '耽误的时间：',
   'shipLoss.bill.interest': '新增利息：',
   'shipLoss.bill.tow': '拖船费：',

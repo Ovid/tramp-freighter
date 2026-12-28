@@ -19,6 +19,8 @@ const ES = {
   'shipLoss.bill.cargo': 'Carga perdida:',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Trabajos fallidos:',
+  'shipLoss.bill.credits': 'Créditos perdidos:',
+  'shipLoss.bill.fine': 'Multa sumada a tu deuda:',
   'shipLoss.bill.time': 'Tiempo perdido:',
   'shipLoss.bill.interest': 'Intereses sumados:',
   'shipLoss.bill.tow': 'Remolque:',

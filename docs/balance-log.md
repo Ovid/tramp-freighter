@@ -334,7 +334,7 @@ A third of all strikes and emergencies used to happen where no player could go. 
 
 ## 2026-12-28: A ship can be lost
 
-**Change to the game:** a ship is lost when its hull, engine, or life support reaches 0%, and is rescued for a price in a normal game. The jump lock at 20% is gone, and systems at or below 60% and 20% wear faster (`docs/superpowers/specs/2026-12-28-ship-loss-design.md`).
+**Change to the game:** a ship is lost when its hull, engine, or life support reaches 0%, and is rescued for a price in a normal game. The jump lock at 20% is gone, and a system at or below 20% wears three times as fast (`docs/superpowers/specs/2026-12-28-ship-loss-design.md`).
 
 **Changes to the harness:** bots pass over a jump the forecast calls fatal. A career counts the ships it loses, and a new band wants fewer than 5% of careers to lose one. A new row, `rescued`, is the mixed bot with its ship wrecked on the first jump on or after day 100, played to day 500; at least 80% must pay off Cole.
 

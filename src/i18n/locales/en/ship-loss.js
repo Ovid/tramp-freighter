@@ -18,6 +18,8 @@ export default {
   'shipLoss.bill.cargo': 'Cargo lost:',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Jobs failed:',
+  'shipLoss.bill.credits': 'Credits taken:',
+  'shipLoss.bill.fine': 'Fine added to your debt:',
   'shipLoss.bill.time': 'Time lost:',
   'shipLoss.bill.interest': 'Interest added:',
   'shipLoss.bill.tow': 'Tow:',

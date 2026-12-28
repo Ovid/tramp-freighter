@@ -19,6 +19,8 @@ const ID = {
   'shipLoss.bill.cargo': 'Kargo hilang:',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Pekerjaan gagal:',
+  'shipLoss.bill.credits': 'Kredit hilang:',
+  'shipLoss.bill.fine': 'Denda ditambahkan ke utang:',
   'shipLoss.bill.time': 'Waktu terbuang:',
   'shipLoss.bill.interest': 'Bunga bertambah:',
   'shipLoss.bill.tow': 'Biaya derek:',

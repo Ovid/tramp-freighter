@@ -190,7 +190,12 @@ export interface RescueBill {
   /** Job cargo is left out: its job is in failedJobs */
   cargo: Array<{ good: string; qty: number }>;
   failedJobs: MissionState['pendingFailureNotices'];
+  /** Taken by the encounter that lost the ship */
+  credits: number;
+  /** The part of that encounter's fine added to the debt */
+  fine: number;
   days: number;
+  /** Of the rescue's days, and of the jump that lost the ship */
   interest: number;
   missedCheckIn: boolean;
   /** An offered favor of Cole's went unanswered */
@@ -774,7 +779,7 @@ export interface JumpForecast {
     {
       now: number;
       after: number;
-      /** At or below the critical line, now or on arrival, before rounding */
+      /** At or below the critical line, now or on arrival */
       critical: boolean;
     }
   >;

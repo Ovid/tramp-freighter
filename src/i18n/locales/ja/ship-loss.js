@@ -18,6 +18,8 @@ const JA = {
   'shipLoss.bill.cargo': '失った貨物：',
   'shipLoss.bill.cargoItem': '{good}×{qty, number}',
   'shipLoss.bill.jobs': '失敗した依頼：',
+  'shipLoss.bill.credits': '失ったクレジット：',
+  'shipLoss.bill.fine': '借金に加わった罰金：',
   'shipLoss.bill.time': '経過した日数：',
   'shipLoss.bill.interest': '増えた利息：',
   'shipLoss.bill.tow': '曳航費：',

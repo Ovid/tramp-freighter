@@ -20,6 +20,8 @@ const FR = {
   'shipLoss.bill.cargo': 'Cargaison perdue :',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Missions échouées :',
+  'shipLoss.bill.credits': 'Crédits perdus :',
+  'shipLoss.bill.fine': 'Amende ajoutée à votre dette :',
   'shipLoss.bill.time': 'Temps perdu :',
   'shipLoss.bill.interest': 'Intérêts ajoutés :',
   'shipLoss.bill.tow': 'Remorquage :',

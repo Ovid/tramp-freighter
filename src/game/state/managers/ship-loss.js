@@ -34,15 +34,19 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  *
- * What the player had before the step that may lose the ship
- * @typedef {{cargo: RescueBill['cargo'], noticeIds: string[], heat: number}} LossStep
+ * What the player has and owes at one moment
+ * @typedef {{credits: number, debt: number, finance: import('@game/state/game-state').PlayerState['finance'], lenders: string[]}} Accounts
+ *
+ * The same before the step that may lose the ship
+ * @typedef {Accounts & {cargo: RescueBill['cargo'], noticeIds: string[]}} LossStep
  */
 
 /** @extends {BaseManager<ShipLossCapabilities>} */
 export class ShipLossManager extends BaseManager {
   /**
    * Call before a jump's or an encounter choice's costs, which can take cargo
-   * and fail jobs that the loss screen must still list.
+   * and money, fail jobs, and bring a check-in that the loss screen must still
+   * list.
    *
    * @returns {LossStep}
    */
@@ -58,7 +62,7 @@ export class ShipLossManager extends BaseManager {
       noticeIds: this.capabilities
         .getMissions()
         .pendingFailureNotices.map(({ id }) => id),
-      heat: this.capabilities.getPlayer().finance.heat,
+      ...this.#accounts(),
     };
   }
 
@@ -78,7 +82,7 @@ export class ShipLossManager extends BaseManager {
       cause,
       systemId: currentSystem,
       day: daysElapsed,
-      rescue: mode === 'hard' ? null : this.#rescue(step),
+      rescue: mode === 'hard' ? null : this.#rescue(step, cause),
     };
     // Parts of it are read-only views, which would make later writes throw
     /** @type {ShipLoss} */
@@ -110,15 +114,16 @@ export class ShipLossManager extends BaseManager {
 
   /**
    * @param {LossStep} step
+   * @param {ShipLoss['cause']} cause
    * @returns {RescueBill}
    */
-  #rescue(step) {
+  #rescue(step, cause) {
     const caps = this.capabilities;
     // Before the days pass, or a job would also be charged as expired
     const failedJobs = caps.failAllForLoss(step.noticeIds);
     caps.updateCargo([]);
     caps.clearHiddenCargo();
-    const days = this.#passDays();
+    const days = this.#passDays(step, cause);
     // After them, so no interest or check-in applies to the tow
     const stake = caps.addTow();
     const raised = this.#raiseSystems();
@@ -131,34 +136,55 @@ export class ShipLossManager extends BaseManager {
       tow: SHIP_LOSS_CONFIG.TOW_COST,
       stake,
       debt,
-      heatBefore: step.heat,
+      heatBefore: step.finance.heat,
       heatAfter: finance.heat,
       raised,
     };
   }
 
-  /** Lets the rescue's days pass, and says what they brought. */
-  #passDays() {
+  /**
+   * Lets the rescue's days pass, and says what they and the step brought.
+   *
+   * @param {LossStep} step
+   * @param {ShipLoss['cause']} cause
+   */
+  #passDays(step, cause) {
     const caps = this.capabilities;
-    const { debt, daysElapsed } = caps.getPlayer();
-    const before = { ...caps.getPlayer().finance };
-    const lenders = this.#lenders();
+    const lost = this.#accounts();
+    caps.advanceTime(
+      caps.getPlayer().daysElapsed + SHIP_LOSS_CONFIG.RESCUE_DAYS
+    );
+    const rescued = this.#accounts();
 
-    caps.advanceTime(daysElapsed + SHIP_LOSS_CONFIG.RESCUE_DAYS);
-
-    const player = caps.getPlayer();
-    const { nextCheckpoint, pendingFavor } = player.finance;
-    // With no debt the date moves on every day, with no check-in held
-    const checkedIn = debt > 0 && nextCheckpoint !== before.nextCheckpoint;
-    const owing = this.#lenders();
+    // Days pass on a jump, but not in an encounter, whose fine is the only
+    // thing that adds to the debt
+    const added = lost.debt - step.debt;
+    const fine = cause === 'jump' ? 0 : added;
+    const checkIns = [checkIn(step, lost), checkIn(lost, rescued)];
     return {
       days: SHIP_LOSS_CONFIG.RESCUE_DAYS,
-      interest: player.debt - debt,
-      missedCheckIn:
-        checkedIn && before.totalRepaid <= before.lastCheckpointRepaid,
-      favorLapsed: checkedIn && Boolean(before.pendingFavor),
-      favorOffered: checkedIn && Boolean(pendingFavor),
-      defaultedLoans: lenders.filter((id) => !owing.includes(id)),
+      credits: Math.max(0, step.credits - rescued.credits),
+      fine,
+      interest: rescued.debt - step.debt - fine,
+      missedCheckIn: checkIns.some(({ missed }) => missed),
+      favorLapsed: checkIns.some(({ lapsed }) => lapsed),
+      favorOffered:
+        checkIns.some(({ held }) => held) &&
+        Boolean(rescued.finance.pendingFavor),
+      defaultedLoans: step.lenders.filter(
+        (id) => !rescued.lenders.includes(id)
+      ),
+    };
+  }
+
+  /** @returns {Accounts} */
+  #accounts() {
+    const { credits, debt, finance } = this.capabilities.getPlayer();
+    return {
+      credits,
+      debt,
+      finance: { ...finance },
+      lenders: this.#lenders(),
     };
   }
 
@@ -183,4 +209,21 @@ export class ShipLossManager extends BaseManager {
       (id) => condition[id] < RESCUED_CONDITION
     );
   }
+}
+
+/**
+ * What a check-in with Cole between two moments did, if one was held.
+ *
+ * @param {Accounts} before
+ * @param {Accounts} after
+ */
+function checkIn({ debt, finance }, after) {
+  // With no debt the date moves on every day, with no check-in held
+  const held =
+    debt > 0 && after.finance.nextCheckpoint !== finance.nextCheckpoint;
+  return {
+    held,
+    missed: held && finance.totalRepaid <= finance.lastCheckpointRepaid,
+    lapsed: held && Boolean(finance.pendingFavor),
+  };
 }

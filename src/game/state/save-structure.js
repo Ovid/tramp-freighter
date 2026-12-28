@@ -201,13 +201,23 @@ export function checkSave(state, starData) {
       reason: `${structureFailure}: favor destination ${favorDestination} is not in the star map`,
     };
   }
-  // The loss screen names where the ship was lost
-  const lossSystem = state.world.shipLoss?.systemId;
-  if (lossSystem !== undefined && !starData.some((s) => s.id === lossSystem)) {
-    return {
-      valid: false,
-      reason: `${structureFailure}: ship loss system ${lossSystem} is not in the star map`,
-    };
+  // The loss screen names where the ship was lost, and who banned the player
+  const loss = state.world.shipLoss;
+  const lossSystems = loss
+    ? [
+        loss.systemId,
+        ...(loss.rescue?.failedJobs ?? []).flatMap(
+          ({ bannedFrom }) => bannedFrom ?? []
+        ),
+      ]
+    : [];
+  for (const id of lossSystems) {
+    if (!starData.some((s) => s.id === id)) {
+      return {
+        valid: false,
+        reason: `${structureFailure}: ship loss system ${id} is not in the star map`,
+      };
+    }
   }
   return { valid: true, state };
 }
@@ -471,10 +481,18 @@ function isValidRescue(rescue) {
         isNumber(lost.qty) &&
         Object.hasOwn(BASE_PRICES, String(lost.good))
     ) &&
-    isListOf(rescue.failedJobs, hasMissionText) &&
+    isListOf(
+      rescue.failedJobs,
+      (job) =>
+        hasMissionText(job) &&
+        isPlainObject(job) &&
+        (job.bannedFrom == null || isNumber(job.bannedFrom))
+    ) &&
     isListOf(rescue.defaultedLoans, isNpcId) &&
     isListOf(rescue.raised, isShipSystem) &&
     [
+      rescue.credits,
+      rescue.fine,
       rescue.days,
       rescue.interest,
       rescue.tow,
