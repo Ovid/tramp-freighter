@@ -1797,3 +1797,21 @@ Rejected in part:
 | Contract A, finding 1 | `TradePanel.module.css:399` | Alternative fix: `overflow-wrap: anywhere` | Not needed. With the rule deleted, nothing overflows in any language from 320 to 430 px. |
 | Error B, finding 1 | `dialogue-tanaka.js:192` (`stage2Done`) | Change its つ to 個 for consistency | The value is always 5, and 5つ is correct. |
 | Language (ja), finding 2 | `story.js:8, 10` | 15の星系 and 30の星系 are wrong | Both are normal Japanese at 10 and above. A change there is only for consistency. |
+
+## ovid/japanese @ 399f3db5 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-13-46-32-399f3db5.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `src/game/data/dialogue/captain-vasquez.js:76-107` | The example that joins Vasquez's `metBefore` greeting with `goodKarma` | The code never makes that pair: `metBefore` is used only below warm, and `goodKarma` only at warm or better. The `warm`, `friendly`, and `family` greetings do show the fault. |
+| Logic B, finding 1 | `src/game/data/dialogue/whisper.js:62-90` | Whisper has the fault at warm or better | Only the `warm` greeting ends in ？. `friendly` and `trusted` end in 。 and join correctly. |
+| Logic B, finding 1; Error A, finding 2 | `dialogue.faction.karma.*`, `dialogue.faction.attitude.*` in the other catalogs | Fix: drop the leading space in every catalog | With `trim()` in `joinSentences()`, the other seven languages stay the same, and no catalog or existing test has to change. |
+| Logic A, finding 2; Contract A, finding 1; Spec A, finding 1 | `docs/adding-a-language.md:596-599` | Alternative fix: narrow the wording to "compares `getLocale()` with one language" | It leaves `css/base.css` out of a table that claims to list every such file. One pattern and one row fix both. |
+| Logic A, finding 2; Contract A, finding 1 | `tests/unit/i18n-language-guide.test.js:25-26` | The pattern also misses `locale === 'ja'`, `useLocale() === 'ja'`, and `getLocale() !== 'ja'` | True, but no file in `src/` has any of these today. S1's fix adds the first one only to `src/i18n/index.js`, which already has a row. |
+| Spec B, finding 1 | `docs/adding-a-language.md:78` | Alternative fix: record the exception in the guide and make the other lines match it | It would change eight correct lines to suit two. |
+| Language (ja), finding 2 | `src/i18n/locales/ja/dialogue-tanaka.js:297` | The polite wording `…目をしておいでです` | It is old-fashioned beside its siblings, which use いらっしゃる. The report uses `していらっしゃいます`. |
