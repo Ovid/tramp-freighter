@@ -149,6 +149,11 @@ describe('forms of address in Japanese', () => {
     '始めましょう',
     'ございました。',
     'いらっしゃいませ。',
+    '言っていましたね。',
+    'いい走りでしたよ。',
+    'お待ちくださいね。',
+    'そうですよね。',
+    '行きましたの？',
   ])('counts %s as polite and not plain', (text) => {
     expect(text).toMatch(JA_POLITE);
     expect(text).not.toMatch(JA_PLAIN);
@@ -170,6 +175,14 @@ describe('forms of address in Japanese', () => {
     '何が要らない？',
     'もう話したか？',
     '一人でいるのか？',
+    '行ったよ。',
+    '来たな。',
+    'もう着いたぞ。',
+    'いいね。',
+    '行くね。',
+    'だよね。',
+    'するの？',
+    '行ったの？',
   ])('counts %s as plain and not polite', (text) => {
     expect(text).toMatch(JA_PLAIN);
     expect(text).not.toMatch(JA_POLITE);
@@ -182,9 +195,19 @@ describe('forms of address in Japanese', () => {
     '本を読んだ。',
     'はい？',
     'あなた？',
+    'また？',
+    'またね。',
+    'どうぞ。',
+    'あなたの？',
   ])('counts %s as neither', (text) => {
     expect(text).not.toMatch(JA_PLAIN);
     expect(text).not.toMatch(JA_POLITE);
+  });
+
+  it('checks the ending of every quoted passage, not only the last', () => {
+    expect(
+      speech('「行くよ」田中は船を見る。「行きます」', ADDRESS.ja.quotes)
+    ).toMatch(JA_PLAIN);
   });
 });
 
