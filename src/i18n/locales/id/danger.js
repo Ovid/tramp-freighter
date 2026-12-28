@@ -128,7 +128,7 @@ const ID = {
     '{severity, select, routine {Rutin} moderate {Sedang} urgent {Mendesak} critical {Kritis} other {Tidak diketahui}}',
   'danger.distress.typeLabel': 'Jenis Keadaan Darurat:',
   'danger.distress.callType':
-    '{type, select, civilian_distress {Kesulitan Umum} other {Keadaan Darurat Tak Dikenal}}',
+    '{type, select, civilian_distress {Keadaan Darurat Umum} other {Keadaan Darurat Tak Dikenal}}',
   'danger.distress.transmissionLabel': 'Transmisi:',
   'danger.distress.vesselTypeLabel': 'Jenis Kapal:',
   'danger.distress.vesselType': 'Angkutan Sipil',
@@ -255,7 +255,7 @@ const ID = {
   'danger.failure.systemHeading': 'Kerusakan Sistem',
   'danger.failure.typeLabel': 'Jenis Kerusakan:',
   'danger.failure.type':
-    '{type, select, hull_breach {Lambung Jebol} engine_failure {Mesin Mati} life_support {Penunjang Kehidupan Darurat} other {Gangguan Sistem}}',
+    '{type, select, hull_breach {Lambung Jebol} engine_failure {Mesin Mati} life_support {Gangguan Penunjang Kehidupan} other {Gangguan Sistem}}',
   'danger.failure.severityLabel': 'Tingkat Keparahan:',
   'danger.failure.severity':
     '{severity, select, minor {Ringan} moderate {Sedang} serious {Serius} critical {Kritis} emergency {Darurat} other {Tidak diketahui}}',
@@ -305,7 +305,7 @@ const ID = {
   'danger.failure.recommendationLabel': 'Saran:',
   'danger.failure.breachRecommendation':
     'Cari perbaikan di stasiun terdekat agar kerusakan tidak makin parah',
-  'danger.failure.lifeSupportName': 'Penunjang Kehidupan Darurat',
+  'danger.failure.lifeSupportName': 'Gangguan Penunjang Kehidupan',
   'danger.failure.lifeSupportType': 'Kritis',
   'danger.failure.lifeSupportDescription':
     'Sistem penunjang kehidupan mulai gagal. Protokol darurat diaktifkan.',
@@ -393,7 +393,7 @@ const ID = {
   'danger.pirate.fleeLabel': 'Kabur dari perompak',
   'danger.pirate.title': 'Hadangan Perompak',
   'danger.pirate.threatHeading': 'Penilaian Ancaman',
-  'danger.pirate.hullCause': 'Mereka sudah melihat lambungmu yang rusak.',
+  'danger.pirate.hullCause': 'Mereka sudah melihat lambung kapalmu yang rusak.',
   'danger.pirate.cargoDescription':
     'Perompak menuntut {percent}% kargomu sebagai upeti.',
   'danger.pirate.hullLabel': 'Lambung:',

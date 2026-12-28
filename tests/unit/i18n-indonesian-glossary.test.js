@@ -24,9 +24,20 @@ const REJECTED = [
   [/(?<!\p{L})(?:upgrade|di-?upgrade)/iu, 'peningkatan (upgrade)'],
   [/(?<!\p{L})(?:cargo|wormhole|fuel)(?!\p{L})/iu, 'the Indonesian word'],
   [/(?<!\p{L})(?:merapat|biaya dok)/iu, 'berlabuh, biaya labuh (docking)'],
+  // Lambung is also the stomach
+  [/lambungmu/iu, 'lambung kapalmu (your hull)'],
+  [/penunjang kehidupan darurat/iu, 'gangguan penunjang kehidupan (failure)'],
+  [/beres-beres/iu, 'lunasi, bayar (settle a debt)'],
+  [/jalur kredit/iu, 'fasilitas kredit (a jalur is a wormhole lane)'],
+  [/tombol piala/iu, 'tombol medali: the button shows a medal'],
+  // English idioms copied word for word
+  [
+    /lebih sering daripada tidak|tumbuh di pohon|pilot hijau|menyegarkan|nyaris tidak(?!\p{L}| \p{L})|tip yang murah hati|mendengung hidup|tali nyawa|urusan rumah|(?<!\p{L})uang yang sebenarnya|jauh kurang/iu,
+    'what an Indonesian would say',
+  ],
   // Malaysian Malay, and Malay senses of words Indonesian also has
   [
-    /(?<!\p{L})(?:kerana|cuba|mencuba|beza|berbeza|wang|polis|bilik|kereta|syarikat|tarikh|tetapan|perisian|kakitangan|pejabat|cakap|bercakap|sahaja|awak (?:mahu|punya|boleh)|mahu|hendaklah|muat turun|laman web|tandas|percuma|senarai|pautan|semasa ini|manakala|bateri|enjin|ubat|hospital|doktor|nombor|kualiti|aktiviti|universiti)(?!\p{L})/iu,
+    /(?<!\p{L})(?:kerana|cuba|mencuba|beza|berbeza|wang|polis|bilik|kereta|syarikat|tarikh|tetapan|perisian|kakitangan|pejabat|cakap|bercakap|sahaja|taklimat|awak (?:mahu|punya|boleh)|mahu|hendaklah|muat turun|laman web|tandas|percuma|senarai|pautan|semasa ini|manakala|bateri|enjin|ubat|hospital|doktor|nombor|kualiti|aktiviti|universiti)(?!\p{L})/iu,
     'the Indonesian word, not the Malay',
   ],
   // Jakarta slang

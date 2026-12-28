@@ -5,7 +5,7 @@ const ID = {
   'danger.text.tier.authority.family': 'Teladan',
   'danger.text.tier.authority.trusted': 'Tepercaya',
   'danger.text.tier.authority.friendly': 'Dihormati',
-  'danger.text.tier.authority.warm': 'Bernama Baik',
+  'danger.text.tier.authority.warm': 'Reputasi Baik',
   'danger.text.tier.authority.neutral': 'Netral',
   'danger.text.tier.authority.cold': 'Dicurigai',
   'danger.text.tier.authority.hostile': 'Buronan',

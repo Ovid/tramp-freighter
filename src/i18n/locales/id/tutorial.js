@@ -36,12 +36,12 @@ const ID = {
   'tutorial.sell':
     'Jual kargomu di {trade}. Harga berbeda dari satu sistem ke sistem lain, dan dari selisih itulah kamu hidup. Selagi berlabuh, buka {refuel} dan cek {repairs}.',
   'tutorial.wrapUp':
-    'Sekarang kamu sudah paham caranya. Tombol piala menampilkan {achievements}. Tombol roda gigi membuka {settings}: suara, bahasa, peringatan lompatan, {instructions}, dan {replay}.',
+    'Sekarang kamu sudah paham caranya. Tombol medali menampilkan {achievements}. Tombol roda gigi membuka {settings}: suara, bahasa, peringatan lompatan, {instructions}, dan {replay}.',
   'tutorial.wrapUpOnMap': 'Kedua tombol itu ada di peta bintang.',
   'tutorial.wrapUpUndock':
     'Tekan {undock} untuk melihat kedua tombol itu di peta bintang.',
   'tutorial.skipped':
-    'Tombol piala menampilkan pencapaianmu. Tombol roda gigi membuka pengaturan, dan di sana kamu bisa mengulangi tutorial.',
+    'Tombol medali menampilkan pencapaianmu. Tombol roda gigi membuka pengaturan, dan di sana kamu bisa mengulangi tutorial.',
   'tutorial.skippedOnMap':
     'Pencapaian dan pengaturan ada di peta bintang. Kamu bisa mengulangi tutorial dari pengaturan.',
   'tutorial.skippedAtStation':

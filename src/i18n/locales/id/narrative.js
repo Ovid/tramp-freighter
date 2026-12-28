@@ -15,7 +15,7 @@ const ID = {
   'narrative.dock_barnards_first.1':
     'Stasiun Barnard lebih kecil daripada yang kamu bayangkan: anjungan tambang yang dirombak.',
   'narrative.dock_barnards_first.2':
-    'Seorang pekerja dermaga melambai dan mengarahkanmu ke Dermaga 3. Di baju terusannya tertera “CHEN” dengan cat sablon yang sudah pudar.',
+    'Seorang pekerja dermaga melambai dan mengarahkanmu ke Dermaga 3. Di baju kerjanya tertera “CHEN” dengan cat sablon yang sudah pudar.',
   'narrative.dock_barnards_first.choice.wave':
     'Balas melambai dan pergi ke pos dagang.',
   'narrative.dock_barnards_first.choice.introduce':
@@ -98,7 +98,7 @@ const ID = {
   'narrative.jump_salvage_result.0':
     'Kamu membongkar segelnya. Isinya sepeti suku cadang.',
   'narrative.jump_salvage_result.1':
-    'Hak penyelamatan. Siapa yang menemukan, dia yang punya.',
+    'Hak atas barang temuan. Siapa yang menemukan, dia yang punya.',
   'narrative.jump_salvage_result.choice.load': 'Angkut ke kapal.',
   'narrative.jump_quiet_moment.0':
     'Perjalanan di lubang cacing ini mulus. Mulusnya tidak biasa.',
@@ -120,7 +120,7 @@ const ID = {
     '“Anda masih berutang kepada saya{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}. Bunga bertambah setiap bulan, dan saya mengambil bagian saya dari penghasilan Anda sampai utang itu lunas.”',
   'narrative.time_debt_warning.choice.delete': 'Hapus pesan.',
   'narrative.cole_first_payment_hint.1':
-    '“Bagus. Anda mulai mengerti{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}.” Jeda sejenak. “Tetapi membayar utang kepada saya baru langkah pertama. Para kapten yang benar-benar lepas dari kehidupan ini? Mereka berteman dengan orang-orang yang tepat di sepanjang jalan.”',
+    '“Bagus. Anda mulai mengerti{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}.” Jeda sejenak. “Tetapi membayar utang kepada saya baru langkah pertama. Para kapten yang benar-benar bisa keluar dari hidup seperti ini? Mereka berteman dengan orang-orang yang tepat di sepanjang jalan.”',
   'narrative.cole_first_payment_hint.choice.keepInMind': '“Akan saya ingat.”',
   'narrative.cole_favor_offer.0': 'Ada pesan dari Marcus Cole menunggumu.',
   'narrative.cole_favor_offer.choice.take': 'Ambil pekerjaan itu.',
@@ -132,7 +132,7 @@ const ID = {
   'narrative.cond_low_fuel.choice.topOff': 'Saatnya mengisi tangki.',
   'narrative.cond_hull_damage.0': 'Erangan berat bergema di sepanjang lambung.',
   'narrative.cond_hull_damage.1':
-    'Tambalan yang kemarin masih bertahan, tetapi nyaris tidak.',
+    'Tambalan yang kemarin masih bertahan, tetapi sudah payah.',
   'narrative.cond_hull_damage.2':
     'Sekali lagi terbentur keras, kamu akan menghirup ruang hampa.',
   'narrative.cond_hull_damage.choice.repair':
@@ -155,7 +155,7 @@ const ID = {
   'narrative.passenger_complaint_comfort.choice.ignore': 'Abaikan keluhannya.',
   'narrative.passenger_wealthy_tip.0':
     'Penumpangmu yang kaya terkesan dengan layananmu.',
-  'narrative.passenger_wealthy_tip.1': 'Dia menawarkan tip yang murah hati.',
+  'narrative.passenger_wealthy_tip.1': 'Dia menawarkan tip yang besar.',
   'narrative.passenger_wealthy_tip.choice.accept': 'Terima dengan sopan.',
   'narrative.passenger_wealthy_tip.choice.decline': 'Tolak dengan halus.',
   'narrative.passenger_family_children.0': 'Anak-anak mulai gelisah.',
@@ -168,7 +168,7 @@ const ID = {
   'narrative.dock_barnards_pre_tanaka.0':
     'Kamu bertanya ke sana kemari tentang seorang insinyur yang menggarap modifikasi penggerak.',
   'narrative.dock_barnards_pre_tanaka.1':
-    'Seorang teknisi dermaga mengamatimu dari atas ke bawah. “Tanaka? Ya, dia di sini. Tapi dia nggak mau bicara sama pilot hijau.”',
+    'Seorang teknisi dermaga mengamatimu dari atas ke bawah. “Tanaka? Ya, dia di sini. Tapi dia nggak mau bicara sama pilot yang masih hijau.”',
   'narrative.dock_barnards_pre_tanaka.2':
     '“Dia maunya pilot yang sudah kenal sektor ini. Yang sudah mampir ke cukup banyak pelabuhan, bukan cuma bolak-balik di satu jalur.”',
   'narrative.dock_barnards_pre_tanaka.choice.howMany':
@@ -242,7 +242,7 @@ const ID = {
   'news.snippet.coffee':
     '“…menurut para peneliti medis, orang antariksa yang minum kopi daur ulang berumur sama panjangnya dengan yang tidak. Hanya terasa lebih lama…”',
   'news.snippet.oldestFreighter':
-    '“…kapal barang tertua yang masih beroperasi di ruang manusia genap seratus dua puluh tahun mengabdi. Kata pemiliknya, rahasianya adalah ‘kesabaran, tambalan, dan pura-pura tidak tahu’…”',
+    '“…kapal barang tertua yang masih beroperasi di wilayah manusia genap seratus dua puluh tahun mengabdi. Kata pemiliknya, rahasianya adalah ‘kesabaran, tambalan, dan pura-pura tidak tahu’…”',
   'news.snippet.robot':
     '“…para siswa sekolah stasiun berhasil merakit robot dari barang bekas di kelas. Robot itu sudah mengajukan keluhan soal barang bekasnya…”',
   'news.snippet.plugs':

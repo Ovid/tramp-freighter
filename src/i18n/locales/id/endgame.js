@@ -101,7 +101,7 @@ const ID = {
   'endgame.pavonisRun.continue': 'Lanjut',
   'endgame.pavonisRun.arrive': 'Tiba di Delta Pavonis',
   'endgame.pavonisRun.beatHum':
-    'Penambah Jangkauan mendengung hidup. Kapalmu bergetar dengan cara yang belum pernah kamu rasakan.',
+    'Penambah Jangkauan menyala sambil mendengung. Kapalmu bergetar dengan cara yang belum pernah kamu rasakan.',
   'endgame.pavonisRun.beatComm':
     'Suara Tanaka berderak lewat radio. “Koordinat terkunci. Delta Pavonis. 19,89 tahun cahaya. Lompatan dimulai dalam tiga… dua… satu…”',
   'endgame.pavonisRun.beatStretch':

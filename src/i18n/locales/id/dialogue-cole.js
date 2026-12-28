@@ -57,7 +57,7 @@ const ID = {
   'dialogue.cole_sol.payment_plan.thanks': 'Terima kasih atas pengertiannya.',
   'dialogue.cole_sol.payment_plan.doBest': 'Akan saya usahakan sebaik mungkin.',
   'dialogue.cole_sol.defiant_response.heated':
-    'Membangkang. Menyegarkan sekali. Dan bodoh sekali. {register, select, tu {Kamu} other {Anda}} rupanya lupa siapa yang memegang buku utang. Satu panggilan dari saya, dan setiap stasiun di sektor ini akan membekukan rekening{register, select, tu {mu} other { Anda}}. Pilih kata-kata{register, select, tu {mu} other { Anda}} berikutnya dengan sangat hati-hati.',
+    'Membangkang. Sungguh langka. Dan sungguh bodoh. {register, select, tu {Kamu} other {Anda}} rupanya lupa siapa yang memegang buku utang. Satu panggilan dari saya, dan setiap stasiun di sektor ini akan membekukan rekening{register, select, tu {mu} other { Anda}}. Pilih kata-kata{register, select, tu {mu} other { Anda}} berikutnya dengan sangat hati-hati.',
   'dialogue.cole_sol.defiant_response.neutral':
     'Ancaman? Saya bicara fakta. Fakta: {register, select, tu {kamu} other {Anda}} berutang kepada saya. Fakta: saya punya sumber daya yang tidak {register, select, tu {kamu} other {Anda}} miliki. Fakta: kerja sama lebih baik bagi kita berdua daripada perselisihan. Pertimbangkan posisi{register, select, tu {mu} other { Anda}} baik-baik.',
   'dialogue.cole_sol.defiant_response.cold':
@@ -84,7 +84,7 @@ const ID = {
   'dialogue.cole_sol.ask_tip.consider':
     'Akan saya pertimbangkan. Terima kasih.',
   'dialogue.cole_sol.cole_threat':
-    'Sebuah pengiriman. Cukup sederhana untuk orang dengan… kemampuan {register, select, tu {sepertimu} other {seperti Anda}}. Sebuah paket harus sampai di tempat tertentu dalam waktu tertentu. Selesaikan, dan utang{register, select, tu {mu} other { Anda}} saya kurangi. Tolak, dan keadaan{register, select, tu {mu} other { Anda}} akan jadi jauh kurang nyaman.',
+    'Sebuah pengiriman. Cukup sederhana untuk orang dengan… kemampuan {register, select, tu {sepertimu} other {seperti Anda}}. Sebuah paket harus sampai di tempat tertentu dalam waktu tertentu. Selesaikan, dan utang{register, select, tu {mu} other { Anda}} saya kurangi. Tolak, dan keadaan{register, select, tu {mu} other { Anda}} akan jauh dari nyaman.',
   'dialogue.cole_sol.cole_threat.take': 'Saya ambil pekerjaannya.',
   'dialogue.cole_sol.cole_threat.refuse': 'Saya bukan pesuruh siapa pun.',
   'dialogue.cole_sol.cole_threat.details': 'Bagaimana rinciannya?',
@@ -173,7 +173,7 @@ const ID = {
   'dialogue.okonkwo_ross154.region_talk':
     'Gugus Centauri adalah tanah pertanian, {captainForm, select, masculine {putraku} feminine {putriku} other {anakku}}. Penduduknya menabur dan menuai di bawah cahaya pinjaman, dan panennya melimpah, jadi harga gandum sedikit lebih murah. Tetapi ladang tidak bisa menumbuhkan sirkuit, jadi harga elektronik sedikit lebih mahal. Setiap tempat diberi satu berkat dan diminta hidup tanpa berkat yang lain.',
   'dialogue.vasquez_epsilon.greeting.family':
-    'Halo, {captainForm, select, masculine {saudaraku} feminine {saudariku} other {keluargaku}}! Sini, duduk sama aku{captainNamed, select, yes {, {captainName}} other {}}. Aku baru saja teringat masa lalu, waktu para pedagang masih saling menjaga. Bagaimana kapalmu?',
+    'Halo, {captainForm, select, masculine {saudaraku} feminine {saudariku} other {sahabatku}}! Sini, duduk sama aku{captainNamed, select, yes {, {captainName}} other {}}. Aku baru saja teringat masa lalu, waktu para pedagang masih saling menjaga. Bagaimana kapalmu?',
   'dialogue.vasquez_epsilon.greeting.trusted':
     '{captainName}, kawan kepercayaanku! Senang ketemu lagi. Puluhan tahun aku malang melintang di rute-rute ini, dan aku bisa lihat kamu termasuk orang baik. Ada apa ke sini?',
   'dialogue.vasquez_epsilon.greeting.friendly':
@@ -258,7 +258,7 @@ const ID = {
   'dialogue.vasquez_epsilon.ask_tip.helpful': 'Informasi itu sangat membantu.',
   'dialogue.vasquez_epsilon.ask_tip.thanks': 'Terima kasih infonya, Kapten.',
   'dialogue.vasquez_epsilon.backstory.trusted':
-    'Tiga puluh tahun mengangkut kargo di ruang yang dikenal. Mulai dari kapal angkut bobrok, pelan-pelan naik sampai punya kapal barang yang layak. Aku melihat sistem tumbuh lalu meredup, melihat rute dagang berubah. Tapi di luar sana masih ada ruang yang belum terjamah… tempat seperti Pavonis, yang memanggil para petualang.',
+    'Tiga puluh tahun mengangkut kargo di wilayah yang dikenal. Mulai dari kapal angkut bobrok, pelan-pelan naik sampai punya kapal barang yang layak. Aku melihat sistem tumbuh lalu meredup, melihat rute dagang berubah. Tapi di luar sana masih ada antariksa yang belum terjamah… tempat seperti Pavonis, yang memanggil para petualang.',
   'dialogue.vasquez_epsilon.backstory.other':
     'Aku sudah berdagang di rute-rute ini sejak sebagian stasiunnya belum dibangun. Mulai kecil-kecilan, kerja keras, setiap kredit ditabung. Pensiunku nyaman, tapi kadang aku rindu kebebasan di kehampaan. Debaran waktu perjalanan sukses, tahu kan rasanya?',
   'dialogue.vasquez_epsilon.backstory.pavonis': 'Ceritakan soal Pavonis.',
@@ -331,7 +331,7 @@ const ID = {
   'dialogue.vasquez_epsilon.explore_more.getOut':
     '“Saya akan mulai berkeliling.”',
   'dialogue.vasquez_epsilon.barnards_engineer':
-    '“Kapalmu pakai penggerak Tanaka Mark III, kan? Kudengar putri perancangnya kerja di Bintang Barnard. Insinyur, namanya Tanaka, menggarap modifikasi penggerak.” Vasquez mencondongkan badan. “Insinyur seperti itu nggak tumbuh di pohon. Ada baiknya kamu kenalan.”',
+    '“Kapalmu pakai penggerak Tanaka Mark III, kan? Kudengar putri perancangnya kerja di Bintang Barnard. Insinyur, namanya Tanaka, menggarap modifikasi penggerak.” Vasquez mencondongkan badan. “Insinyur seperti itu susah dicari. Ada baiknya kamu kenalan.”',
   'dialogue.vasquez_epsilon.barnards_engineer.lookUp':
     '“Akan saya cari dia kalau ke Bintang Barnard lagi.”',
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
@@ -362,7 +362,7 @@ const ID = {
     '“Sabar bukan keahlian saya, tapi saya mengerti.”',
   'dialogue.vasquez_epsilon.tanaka_patience.keepAt': '“Akan saya teruskan.”',
   'dialogue.vasquez_epsilon.pavonis_prep':
-    '“Dia siap kapan pun kamu siap. Tapi pelayaran seperti itu butuh kapal dalam kondisi puncak. Lambung kokoh, mesin nyaris sempurna, kredit cukup buat bahan bakar dan perbekalan, dan nggak ada utang yang membayangi. Bereskan dulu urusan rumahmu.”',
+    '“Dia siap kapan pun kamu siap. Tapi pelayaran seperti itu butuh kapal dalam kondisi puncak. Lambung kokoh, mesin nyaris sempurna, kredit cukup buat bahan bakar dan perbekalan, dan nggak ada utang yang membayangi. Bereskan dulu semua urusanmu.”',
   'dialogue.vasquez_epsilon.pavonis_prep.squaredAway':
     '“Akan saya pastikan semuanya beres.”',
   'dialogue.vasquez_epsilon.pavonis_prep.howMany':

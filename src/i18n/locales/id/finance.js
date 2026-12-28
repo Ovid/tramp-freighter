@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ID = {
   'finance.panel.close': 'Tutup panel keuangan',
-  'finance.panel.title': 'Jalur Kredit Cole',
+  'finance.panel.title': 'Fasilitas Kredit Cole',
   'finance.panel.debtOverview': 'Ringkasan Utang',
   'finance.panel.outstanding': 'Sisa utang:',
   'finance.panel.withholding': 'Potongan:',
@@ -32,10 +32,10 @@ const ID = {
     'Pembayaran lebih awal: dikenai biaya proses {percent, number}%.',
   'finance.panel.pay': 'Bayar {amount}',
   'finance.panel.payWithFee': 'Bayar {amount} {fee}',
-  'finance.panel.tierFee': '(+{fee} biaya)',
+  'finance.panel.tierFee': '(+ biaya {fee})',
   'finance.panel.payAll': 'Lunasi ({amount})',
   'finance.panel.payAllWithFee': 'Lunasi ({amount} {fee})',
-  'finance.panel.payAllFee': '+{fee} biaya',
+  'finance.panel.payAllFee': '+ biaya {fee}',
   'finance.panel.emergencyCredit': 'Kredit Darurat',
   'finance.panel.borrowWarning':
     'Meminjam menaikkan potongan dan menarik sorotan Cole.',
@@ -46,6 +46,6 @@ const ID = {
   'finance.panel.paidInFull': 'Utang lunas!',
   'finance.panel.paid': 'Membayar utang sebesar {amount}',
   'finance.panel.paidWithFee':
-    'Membayar utang sebesar {amount} (+ {fee} biaya)',
+    'Membayar utang sebesar {amount} (+ biaya {fee})',
 };
 export default ID;

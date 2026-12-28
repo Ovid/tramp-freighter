@@ -3,10 +3,8 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ID = {
   'dialogue.storage.storeAsk': 'Boleh titip kargo di sini?',
-  'dialogue.storage.retrieveAsk':
-    '{captainRegister, select, tu {Aku mau ambil kargo yang kutitipkan} other {Saya mau mengambil kargo yang saya titipkan}}.',
-  'dialogue.storage.retrieveConfirm':
-    'Biar {captainRegister, select, tu {kupilih} other {saya pilih}} dulu mana yang mau {captainRegister, select, tu {kubawa} other {saya bawa}}.',
+  'dialogue.storage.retrieveAsk': 'Mau ambil kargo titipan.',
+  'dialogue.storage.retrieveConfirm': 'Mau pilih dulu mana yang dibawa.',
   'dialogue.rodriguez_procyon.request_storage':
     'Titip kargo? Bisa, ada tempat aman di belakang bengkel. Sampai {limit, number} unit, aman dari cuaca dan mata usil. Anggap saja bantuan sesama orang kapal. Kita ini harus saling jaga, biarpun kamu bukan yang pegang kunci inggris.',
   'dialogue.rodriguez_procyon.request_storage.confirm':
@@ -67,7 +65,7 @@ const ID = {
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Bakal kuawasi terus penunjuknya.',
   'dialogue.rodriguez_procyon.just_machine':
-    'Cuma mesin? *menggeleng* Nah, di situ kamu salah, {captainName}. Mesin nggak punya tabiat yang bisa menyelamatkan nyawamu. Mesin nggak melampaui spesifikasinya di saat kamu paling butuh. Kapalmu itu lebih dari logam dan sirkuit. Dia tali nyawamu. Mulailah memperlakukannya begitu.',
+    'Cuma mesin? *menggeleng* Nah, di situ kamu salah, {captainName}. Mesin nggak punya tabiat yang bisa menyelamatkan nyawamu. Mesin nggak melampaui spesifikasinya di saat kamu paling butuh. Kapalmu itu lebih dari logam dan sirkuit. Nyawamu bergantung sama dia. Mulailah memperlakukannya begitu.',
   'dialogue.rodriguez_procyon.just_machine.maybeRight': 'Mungkin kamu benar.',
   'dialogue.rodriguez_procyon.just_machine.thinkAboutIt':
     'Akan kupikirkan kata-katamu.',
@@ -288,7 +286,7 @@ const ID = {
   'dialogue.whisper_sirius.repay_loan.moreTime':
     'Saya butuh waktu lagi untuk mengumpulkan kreditnya.',
   'dialogue.whisper_sirius.authority_intel':
-    'Pola patroli… Informasi yang peka. Tetapi bagi orang dalam posisi{register, select, tu {mu} other { Anda}}, bisa menentukan hidup mati. Aparat mengikuti rute yang bisa ditebak. Mereka terpaksa, demi efisiensi. Saya bisa membagikan yang saya tahu, tetapi informasi ini tidak murah.',
+    'Pola patroli… Informasi sensitif. Tetapi bagi orang dalam posisi{register, select, tu {mu} other { Anda}}, bisa menentukan hidup mati. Aparat mengikuti rute yang bisa ditebak. Mereka terpaksa, demi efisiensi. Saya bisa membagikan yang saya tahu, tetapi informasi ini tidak murah.',
   'dialogue.whisper_sirius.authority_intel.needHelp':
     'Saya butuh semua bantuan yang ada.',
   'dialogue.whisper_sirius.authority_intel.layLow':

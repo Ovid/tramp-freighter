@@ -2,10 +2,10 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ID = {
-  'instructions.modal.title': 'Taklimat Kapten',
+  'instructions.modal.title': 'Pengarahan untuk Kapten',
   'instructions.goal.heading': 'Tujuanmu',
   'instructions.goal.retire':
-    'Bertahun-tahun kamu mengangkut kargo lewat jalur lubang cacing di Sektor Sol. Kesepakatan buruk, pertemuan yang keras, dan biaya perawatan kapal yang tidak ada habisnya sudah meninggalkan bekas. Kamu lelah. Yang kamu inginkan hanyalah cukup kredit untuk pensiun di tempat yang tenang dan tidak pernah lagi melihat manifes kargo.',
+    'Bertahun-tahun kamu mengangkut kargo lewat jalur lubang cacing di Sektor Sol. Kesepakatan buruk, insiden berbahaya, dan biaya perawatan kapal yang tidak ada habisnya sudah meninggalkan bekas. Kamu lelah. Yang kamu inginkan hanyalah cukup kredit untuk pensiun di tempat yang tenang dan tidak pernah lagi melihat manifes kargo.',
   'instructions.goal.debt':
     'Hanya ada satu masalah: kamu berutang seratus ribu kredit kepada Marcus Cole, dan dia bukan orang yang sabar. Bunganya terus berjalan. Buka menu {finance} di stasiun mana pun sebelum syarat-syaratnya mengejutkanmu.',
   'instructions.goal.reputation':
@@ -15,7 +15,7 @@ const ID = {
   'instructions.goal.clearDebtMore':
     'menawarkan lebih banyak daripada yang kamu kira',
   'instructions.goal.cargo':
-    'Di ruang kargomu ada 20 unit gandum. Cukup untuk memulai, tetapi komoditas mentah seperti gandum dan bijih logam untungnya tipis. Uang yang sebenarnya ada di barang jadi: {electronics}, {parts}, {medicine}. Sebagian barang dibatasi di sistem tertentu; bea cukai bisa menyitanya dan mendendamu lebih dari uang yang kamu punya. Jadi, cari tanda {restricted} sebelum membeli dan periksa panel sistem sebelum melompat. {manifest} menunjukkan apa saja yang sedang kamu angkut.',
+    'Di ruang kargomu ada 20 unit gandum. Cukup untuk memulai, tetapi komoditas mentah seperti gandum dan bijih logam untungnya tipis. Untung besarnya ada di barang jadi: {electronics}, {parts}, {medicine}. Sebagian barang dibatasi di sistem tertentu; bea cukai bisa menyitanya dan mendendamu lebih dari uang yang kamu punya. Jadi, cari tanda {restricted} sebelum membeli dan periksa panel sistem sebelum melompat. {manifest} menunjukkan apa saja yang sedang kamu angkut.',
   'instructions.goal.electronics': 'elektronik',
   'instructions.goal.parts': 'suku cadang',
   'instructions.goal.medicine': 'obat-obatan',
@@ -23,7 +23,7 @@ const ID = {
   'instructions.navigation.travel':
     'Peta bintang menampilkan 135 bintang sungguhan di 99 sistem, yang terhubung oleh jalur lubang cacing. Untuk bepergian, klik tombol {systemInfo} di panel Akses Cepat untuk melihat rincian sebuah sistem, koneksi lubang cacingnya, dan pilihan untuk melompat ke sana. Setiap lompatan memakan bahan bakar dan waktu.',
   'instructions.navigation.buttons':
-    'Tombol piala menampilkan {achievements}. Tombol roda gigi membuka {settings}.',
+    'Tombol medali menampilkan {achievements}. Tombol roda gigi membuka {settings}.',
   'instructions.ship.heading': 'Kapalmu',
   'instructions.ship.defaultName': 'Kapalmu',
   'instructions.ship.quirks':

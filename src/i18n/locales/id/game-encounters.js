@@ -15,9 +15,9 @@ const ID = {
   'game.combat.evasive.lucky':
     'Sistem kapal mujurmu membantumu lolos dari perompak di detik terakhir.',
   'game.combat.evasive.failure':
-    'Manuver mengelak gagal. Tembakan perompak mengenai lambungmu.',
+    'Manuver mengelak gagal. Tembakan perompak mengenai lambung kapalmu.',
   'game.combat.returnFire.success':
-    'Kamu mengusir perompak, tetapi sempat terkena beberapa tembakan. Ada goresan baru di lambungmu.',
+    'Kamu mengusir perompak, tetapi sempat terkena beberapa tembakan. Ada goresan baru di lambung kapalmu.',
   'game.combat.returnFire.lucky':
     'Sistem kapal mujurmu membalikkan jalannya pertempuran sehingga kamu unggul.',
   'game.combat.returnFire.failure':
@@ -37,7 +37,7 @@ const ID = {
   'game.inspection.cooperate':
     '{finding, select, hidden {Mereka menemukan kompartemen tersembunyimu. Ini bakal mahal.} restricted {Raut wajah pemeriksa mengeras. Barang yang dibatasi. Pasti ada denda.} other {Pemeriksaan selesai. Semuanya beres. Pemeriksa mengangguk puas.}}',
   'game.inspection.bribeAccepted':
-    'Pemeriksa mengantongi kreditmu dan mempersilakanmu lewat. Kamu ragu hal ini tidak akan tercatat.',
+    'Pemeriksa mengantongi kreditmu dan mempersilakanmu lewat. Rasanya kejadian ini tetap akan tercatat di suatu tempat.',
   'game.inspection.bribeRefused':
     'Pemeriksa menolak kreditmu, mendendamu karena mencoba menyuap, dan memerintahkan pemeriksaan penuh. {finding, select, hidden {Mereka menemukan kompartemen tersembunyimu. Ini bakal mahal.} restricted {Raut wajah pemeriksa mengeras. Barang yang dibatasi. Pasti ada denda.} other {Tidak ada temuan lain.}}',
   'game.inspection.flee':

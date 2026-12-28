@@ -80,6 +80,6 @@ const ID = {
   'danger.distress.description':
     'Sebuah kapal sipil memancarkan sinyal darurat. Mesinnya mati dan awaknya butuh bantuan.',
   'danger.combat.fleeFailed':
-    'Manuver mengelak gagal. Tembakan perompak mengenai lambungmu.',
+    'Manuver mengelak gagal. Tembakan perompak mengenai lambung kapalmu.',
 };
 export default ID;

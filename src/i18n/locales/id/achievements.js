@@ -33,7 +33,7 @@ const ID = {
   'achievements.stats.civiliansSaved': 'Warga Sipil Diselamatkan',
   'achievements.stats.civiliansLooted': 'Warga Sipil Dijarah',
   'achievements.stats.inspectionsPassed': 'Pemeriksaan Dilalui',
-  'achievements.stats.inspectionsBribed': 'Pemeriksaan Disuap',
+  'achievements.stats.inspectionsBribed': 'Pemeriksa Disuap',
   'achievements.stats.inspectionsFled': 'Kabur dari Pemeriksaan',
   'achievements.karma.saint': 'Orang Suci',
   'achievements.karma.virtuous': 'Berbudi Luhur',

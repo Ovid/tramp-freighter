@@ -127,13 +127,13 @@ const ID = {
   'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere':
     '“Saya belum akan ke arah sana.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory':
-    '“Yumi adalah… dulu adalah… ahli biologi. Cemerlang. Dia ikut misi kolonisasi Meridian sepuluh tahun lalu. Sekali jalan.” Suara Tanaka terjaga. “Dia pergi tanpa pamit. Cuma sebuah catatan.” Jeda. “Pesan ini berisi semua yang tidak pernah saya katakan. Kalau Vasquez bisa mengirimkannya ke koloni…” Kalimatnya menggantung. “Ini penting bagi saya. Lebih dari penggerak itu. Lebih dari semua ini.”',
+    '“Yumi adalah… dulu adalah… ahli biologi. Cemerlang. Sepuluh tahun lalu dia ikut misi koloni Meridian, sekali jalan ke Delta Pavonis.” Suaranya dijaga datar. “Dia pergi tanpa pamit. Cuma catatan.” Jeda. “Pesan ini berisi semua yang tidak pernah saya katakan. Kalau Vasquez bisa mengirimnya ke koloni…” Kalimatnya menggantung. “Ini penting bagi saya. Lebih dari penggerak itu. Lebih dari semua ini.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.getItThere':
     '“Akan saya antarkan.”',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt':
     '“Saya butuh waktu untuk memikirkannya.”',
   'dialogue.tanaka_barnards.mission_4_accepted':
-    'Dia menyerahkan cip data yang tersegel. Tangannya sedikit gemetar. “Ini… cuma sepucuk surat. Sepuluh tahun hal-hal yang seharusnya saya katakan.” Dia menegakkan badan. “Vasquez ada di Simpul Eridani. Epsilon Eridani.”',
+    'Dia menyerahkan cip data yang tersegel. Tangannya sedikit gemetar. “Ini… cuma sepucuk surat. Isinya semua yang seharusnya saya katakan selama sepuluh tahun ini.” Dia menegakkan badan. “Vasquez ada di Simpul Eridani. Epsilon Eridani.”',
   'dialogue.tanaka_barnards.mission_4_accepted.makeSure':
     '“Akan saya pastikan sampai.”',
   'dialogue.tanaka_barnards.mission_4_complete':
@@ -147,7 +147,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_5_offer.moreTime':
     '“Saya butuh waktu lagi untuk bersiap.”',
   'dialogue.tanaka_barnards.mission_5_accepted':
-    '“Penambah Jangkauan sudah terkalibrasi penuh. Komponen terakhirnya sudah saya pasang.” Dia mundur selangkah untuk mengagumi hasil kerjanya. “Ini warisan ayah saya. Dan saya. Dan sekarang {register, select, tu {kamu} other {Anda}}.” Dia menyerahkan kunci aktivasi kepadamu. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap, kita terbang ke Delta Pavonis. Bersama-sama.”',
+    '“Penambah Jangkauan sudah terkalibrasi penuh. Komponen terakhirnya sudah saya pasang.” Dia mundur selangkah untuk mengagumi hasil kerjanya. “Ini warisan ayah saya. Warisan saya juga. Dan sekarang milik{register, select, tu {mu} other { Anda}}.” Dia menyerahkan kunci aktivasi kepadamu. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap, kita terbang ke Delta Pavonis. Bersama-sama.”',
   'dialogue.tanaka_barnards.mission_5_accepted.together': '“Bersama-sama.”',
   'dialogue.tanaka_barnards.research_supply.gladToHelp':
     '“Senang bisa membantu.”',
@@ -200,7 +200,7 @@ const ID = {
   'dialogue.tanaka_barnards.hint.credits':
     '“Rencana saya tidak murah. {register, select, tu {Kamu} other {Anda}} perlu paling sedikit {credits, number} kredit sebelum kita lanjut.” Dia melirik kapalmu. “Teruslah berdagang.”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“Saya suka {register, select, tu {padamu} other {pada Anda}}, Kapten. Tapi saya belum cukup mengenal{register, select, tu {mu} other { Anda}} untuk langkah berikutnya.” Dia kembali ke pekerjaannya. “Teruslah berkunjung{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Nanti juga sampai ke sana.” Dia melirik rak yang mulai kosong. “Elektronik saya habis lebih cepat daripada yang bisa saya ajukan. Obat-obatan juga. {quantity, number} unit, yang mana saja, cukup untuk {days, number} hari.”',
+    '“Saya suka {register, select, tu {padamu} other {pada Anda}}, Kapten. Tapi saya belum cukup mengenal{register, select, tu {mu} other { Anda}} untuk langkah berikutnya.” Dia kembali ke pekerjaannya. “Teruslah berkunjung{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Nanti juga sampai ke sana.” Dia melirik rak yang mulai kosong. “Elektronik saya habis sebelum permintaan berikutnya sempat saya ajukan. Obat-obatan juga. {quantity, number} unit, yang mana saja, cukup untuk {days, number} hari.”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“Setiap kiriman membuat saya makin dekat. Itu tidak akan saya lupakan.”',
   'dialogue.tanaka_barnards.research_supply.line.high2':

@@ -101,7 +101,7 @@ const ID = {
   'game.ship.failure.juryRigFailed':
     'Perbaikan seadanya gagal. Kondisi mesin memburuk dan kamu masih terdampar.',
   'game.ship.failure.lifeSupport':
-    'Penunjang kehidupan darurat! Sistem cadangan menyala, tetapi kondisi keseluruhannya menurun.',
+    'Penunjang kehidupan terganggu! Sistem cadangan menyala, tetapi kondisi keseluruhannya menurun.',
   'game.ship.effect.fuelConsumption':
     'Konsumsi bahan bakar: {value, number, ::sign-except-zero}%',
   'game.ship.effect.hullDegradation':

@@ -54,11 +54,11 @@ const ID = {
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Senang bertemu lagi{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Kepatuhan{register, select, tu {mu} other { Anda}} yang konsisten pada protokol stasiun kami catat dan kami hargai. Apa yang bisa saya bantu?',
   'dialogue.kim_tau_ceti.greeting.friendly':
-    'Halo! Sikap profesional{register, select, tu {mu} other { Anda}} terhadap operasional stasiun sungguh menyegarkan. Bagaimana kabar{register, select, tu {mu} other { Anda}}?',
+    'Halo! Jarang ada pedagang yang bersikap seprofesional {register, select, tu {kamu} other {Anda}} dalam urusan operasional stasiun. Bagaimana kabar{register, select, tu {mu} other { Anda}}?',
   'dialogue.kim_tau_ceti.greeting.warm':
     'Selamat datang kembali di Stasiun Tau Ceti. Saya perhatikan {register, select, tu {kamu} other {Anda}} teliti soal prosedur. Ada keperluan apa hari ini?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Selamat datang di Stasiun Tau Ceti{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Mohon pastikan semua dokumen lengkap. Ke mana saya bisa mengarahkan{register, select, tu {mu} other { Anda}}?',
+    'Selamat datang di Stasiun Tau Ceti{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Mohon pastikan semua dokumen lengkap. Apa keperluan{register, select, tu {mu} other { Anda}} di sini?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*Sesuai Peraturan Keuangan 12-A, pinjaman{register, select, tu {mu} other { Anda}} sebesar {amount} jatuh tempo hari ini. Pelunasan wajib dilakukan sebelum hari berakhir.*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
@@ -130,7 +130,7 @@ const ID = {
   'dialogue.osman_luyten.repay_loan.later':
     'Aku butuh waktu lagi buat mengumpulkan kreditnya.',
   'dialogue.osman_luyten.greeting.family':
-    'Hei, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Rekan}}}}! Selalu senang ketemu sesama pedagang yang sudah kayak keluarga. Bisnisku lancar. Kamu gimana? Siap cari untung besar bareng?',
+    'Hei, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Kawan}}}}! Selalu senang ketemu sesama pedagang yang sudah kayak keluarga. Bisnisku lancar. Kamu gimana? Siap cari untung besar bareng?',
   'dialogue.osman_luyten.greeting.trusted':
     'Wah, wah! Lihat siapa yang balik. Kamu sudah benar-benar menguasai permainan dagang ini, ya? Apa rencananya hari ini, {captainForm, select, masculine {Pak Bos} feminine {Bu Bos} other {Jagoan}}?',
   'dialogue.osman_luyten.greeting.friendly':
@@ -140,7 +140,7 @@ const ID = {
   'dialogue.osman_luyten.greeting.neutral':
     'Satu lagi pedagang yang mau kaya raya. Di sektor ini ada tempat buat siapa saja{captainForm, select, masculine {, Mas} feminine {, Mbak} other {}}… asal tahu caranya. Butuh apa?',
   'dialogue.osman_luyten.greeting.loanDueToday':
-    '*Hei, soal pinjaman itu: {amount, number} kredit, dan jatuh temponya hari ini. Waktunya beres-beres, Rekan.*',
+    '*Hei, soal pinjaman itu: {amount, number} kredit, dan jatuh temponya hari ini. Waktunya dilunasi, Kawan.*',
   'dialogue.osman_luyten.greeting.loanDueSoon':
     '*Cuma mengingatkan: kamu utang {amount, number} kredit, jatuh tempo dalam {days}. Jangan sampai kelewat, ya?*',
   'dialogue.osman_luyten.greeting.loanActive':
@@ -233,7 +233,7 @@ const ID = {
   'dialogue.kowalski_alpha_centauri.greeting.loanActive':
     '*Sisa pinjaman: {amount, number} kredit, tersisa {days} menurut aturan stasiun.*',
   'dialogue.kowalski_alpha_centauri.request_loan':
-    'Pinjaman darurat? {amount, number} kredit… *memeriksa catatan* Rekam operasional{register, select, tu {mu} other { Anda}} menunjukkan kecakapan dan bisa diandalkan. Dananya bisa saya setujui, tapi harus kembali dalam {days, number} hari. Aturan stasiun, tanpa pengecualian.',
+    'Pinjaman darurat? {amount, number} kredit… *memeriksa catatan* Rekam operasional{register, select, tu {mu} other { Anda}} menunjukkan kecakapan dan keandalan. Dananya bisa saya setujui, tapi harus kembali dalam {days, number} hari. Aturan stasiun, tanpa pengecualian.',
   'dialogue.kowalski_alpha_centauri.repay_loan':
     'Pelunasan pinjaman diterima. *memeriksa catatan stasiun* {amount, number} kredit, sesuai kesepakatan. Ketepatan {register, select, tu {waktumu} other {waktu Anda}} dalam urusan keuangan saya catat. Sikap profesional seperti ini yang membuat stasiun berjalan lancar.',
   'dialogue.kowalski_alpha_centauri.request_storage':
@@ -255,7 +255,7 @@ const ID = {
   'dialogue.liu_wolf359.greeting.leave':
     'Belum ada apa-apa. Sampai ketemu, Lucky.',
   'dialogue.liu_wolf359.gambling_talk':
-    'Judi? Ah, itu sebutan amatiran. Aku lebih suka “penilaian risiko terukur dengan potensi laba”. Kebanyakan orang main aman: taruhan kecil, yang pasti-pasti, hasil tetap. Tapi uang yang sebenarnya? Ada di peluang yang orang lain nggak berani sentuh. Risiko tinggi, hasil tinggi, Bos!',
+    'Judi? Ah, itu sebutan amatiran. Aku lebih suka “penilaian risiko terukur dengan potensi laba”. Kebanyakan orang main aman: taruhan kecil, yang pasti-pasti, hasil tetap. Tapi duit besarnya? Ada di peluang yang orang lain nggak berani sentuh. Risiko tinggi, hasil tinggi, Bos!',
   'dialogue.liu_wolf359.gambling_talk.philosophy':
     'Apa filosofimu soal mengambil risiko?',
   'dialogue.liu_wolf359.gambling_talk.calculateOdds':
@@ -315,7 +315,7 @@ const ID = {
   'dialogue.liu_wolf359.greeting.neutral':
     'Ada {captainForm, select, masculine {pria} feminine {wanita} other {pemain}} baru di meja ini. Pertanyaannya: mau ikut main, atau cuma nonton dari pinggir? Apa permainanmu, Kapten?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
-    '*Soal modal yang kutalangi itu: {amount, number} kredit, jatuh tempo hari ini, dan bandar selalu menagih. Waktunya beres-beres, Bos.*',
+    '*Soal modal yang kutalangi itu: {amount, number} kredit, jatuh tempo hari ini, dan bandar selalu menagih. Waktunya bayar, Bos.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':
     '*Cuma mengingatkan soal modalmu: {amount, number} kredit, jatuh tempo dalam {days}. Jangan dibiarkan kelamaan, ya?*',
   'dialogue.liu_wolf359.greeting.loanActive':
@@ -334,6 +334,6 @@ const ID = {
     'Mau ambil simpananmu? *berjalan ke ruang belakang* Gampang, Bos. Barangmu terkunci rapat. Lebih aman dari kebanyakan bank, dan dua kali lebih tutup mulut. Biar kupindahkan kargomu ke kapal. Kalau ruang kargomu mulai penuh, nanti kita atur.',
   'dialogue.liu_wolf359.retrieve_cargo.decline': 'Aku kosongkan tempat dulu.',
   'dialogue.liu_wolf359.region_talk':
-    'Pakta Sirius, Bos! Orang kaya yang mau hidup selamanya, dan mereka rela bayar lebih buat obat-obatan demi mencobanya. Elektronik? Harganya dibanting, produksinya jalan terus. Diskon buat cipnya, tip buat obatnya. Aturan bandar.',
+    'Pakta Sirius, Bos! Isinya orang kaya yang mau hidup selamanya, dan demi itu mereka rela bayar lebih buat obat-obatan. Elektronik? Harganya dibanting, produksinya jalan terus. Diskon buat cipnya, tip buat obatnya. Aturan bandar.',
 };
 export default ID;

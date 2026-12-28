@@ -10,7 +10,7 @@ const ID = {
   'quirk.hot_thruster.description':
     'Pendorong kirinya cepat panas. Boros bahan bakar, tetapi responsif.',
   'quirk.hot_thruster.flavor':
-    'Kata para teknisi, “masih dalam batas toleransi”. Nyaris tidak.',
+    'Kata para teknisi, “masih dalam batas toleransi”. Walau mepet sekali.',
   'quirk.sensitive_sensors.name': 'Sensor Peka',
   'quirk.sensitive_sensors.description':
     'Rangkaian sensornya menangkap apa saja. Puing, suar darurat, semuanya.',

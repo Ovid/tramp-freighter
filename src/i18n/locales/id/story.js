@@ -88,7 +88,7 @@ const ID = {
   'epilogue.reputation.default':
     'Jaringan terus berjalan tanpamu. Ada yang akan mengingat namamu, ada yang tidak. Tapi kamu sudah menyeberangi kehampaan. Kamu menempuh pelayaran yang mustahil. Dan itu tidak bisa dirampas siapa pun darimu.',
   'epilogue.reflection.good':
-    'Lebih sering daripada tidak, kamu memilih jalan yang lebih berat. Menolong ketika bisa berpaling. Memberi ketika bisa mengambil. Delta Pavonis terasa seperti sesuatu yang layak kamu dapatkan, bukan sekadar kamu capai.',
+    'Sering kali kamu memilih jalan yang lebih berat. Menolong ketika bisa berpaling. Memberi ketika bisa mengambil. Delta Pavonis terasa seperti sesuatu yang layak kamu dapatkan, bukan sekadar kamu capai.',
   'epilogue.reflection.bad':
     'Kamu bertahan hidup. Di kehampaan antarbintang, bertahan hidup punya moralnya sendiri. Setiap pilihanmu membuatmu tetap terbang. Dan kini kamu sudah terbang lebih jauh daripada yang dikira mungkin oleh siapa pun.',
   'epilogue.reflection.neutral':
