@@ -31,7 +31,7 @@ const JA = {
   'achievements.stats.piratesFought': '海賊との戦闘',
   'achievements.stats.piratesNegotiated': '海賊との交渉',
   'achievements.stats.civiliansSaved': '救助した民間人',
-  'achievements.stats.civiliansLooted': '略奪した民間人',
+  'achievements.stats.civiliansLooted': '民間人からの略奪',
   'achievements.stats.inspectionsPassed': '検査を通過',
   'achievements.stats.inspectionsBribed': '検査官を買収',
   'achievements.stats.inspectionsFled': '検査から逃走',
