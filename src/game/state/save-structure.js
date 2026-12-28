@@ -821,6 +821,8 @@ function hasUsableTerms(job) {
   const { credits, faction, rep } = rewards;
   return (
     isString(job.id) &&
+    // The star lookups that name it accept '0', but the ones that go there don't
+    isAbsentOr(requirements.destination, isNumber) &&
     isAbsentOr(requirements.cargoSpace, isNumber) &&
     isAbsentOr(requirements.deadline, isNumber) &&
     isAbsentOr(job.coleRepReward, isNumber) &&

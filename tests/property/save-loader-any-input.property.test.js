@@ -258,7 +258,7 @@ describe('the save loader on any stored data', () => {
   // The random values below seldom land on a given field, so these are tried on
   // every one
   it('a valid save with any one field replaced by a plain wrong value loads and plays, or is refused cleanly', () => {
-    const wrong = [null, 'x', -1, -1e300, {}, []];
+    const wrong = [null, 'x', '0', -1, -1e300, {}, []];
     const unplayable = [];
     for (const path of pathsOf(validSave)) {
       for (const value of wrong) {
