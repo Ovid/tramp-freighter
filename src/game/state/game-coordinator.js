@@ -786,6 +786,7 @@ export class GameCoordinator {
    */
   initNewGame(gameSeed = now().toString()) {
     this.saveLoadManager.clearLoadRepairs();
+    this.saveLoadManager.allowSaves();
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 
