@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 /**
- * Feature: react-migration, Property 57: Ship name sanitization
+ * Feature: react-migration, Property 57: A ship name is kept as typed, or refused
  * Validates: Requirements 48.4
  */
-describe('Property: Ship name sanitization', () => {
-  it('should sanitize ship names using readShipName when submitted', () => {
+describe('Property: A ship name is kept as typed, or refused', () => {
+  it('should keep or refuse a name when submitted', () => {
     fc.assert(
       fc.property(
         fc.oneof(
@@ -67,12 +67,12 @@ describe('Property: Ship name sanitization', () => {
           fireEvent.click(confirmButton);
 
           expect(submittedName).toBe(readShipName(inputName).name ?? null);
-          // Too long, so refused
+          // Refused
           if (submittedName === null) return;
 
-          expect(/<[^>]*>/.test(submittedName)).toBe(false);
-
-          expect(submittedName).toBe(submittedName.trim());
+          expect(submittedName).toBe(
+            inputName.trim() || SHIP_CONFIG.DEFAULT_NAME
+          );
 
           expect(submittedName.length).toBeLessThanOrEqual(
             SHIP_CONFIG.MAX_NAME_LENGTH
@@ -83,7 +83,7 @@ describe('Property: Ship name sanitization', () => {
     );
   });
 
-  it('should sanitize ship names when submitted via Enter key', () => {
+  it('should keep or refuse a name when submitted via Enter key', () => {
     fc.assert(
       fc.property(
         fc.oneof(
@@ -129,13 +129,13 @@ describe('Property: Ship name sanitization', () => {
       { input: '', expected: 'Rocinante' },
       { input: '   ', expected: 'Rocinante' },
       { input: '\t\n', expected: 'Rocinante' },
-      { input: '<div></div>', expected: 'Rocinante' },
-      { input: '<script>alert("xss")</script>', expected: 'alert("xss")' },
+      { input: '<div></div>', expected: '<div></div>' },
+      { input: '<script>alert("xss")</script>', expected: null },
       { input: 'Millennium Falcon', expected: 'Millennium Falcon' },
-      { input: '<b>Serenity</b>', expected: 'Serenity' },
+      { input: '<b>Serenity</b>', expected: '<b>Serenity</b>' },
       {
         input: 'Enterprise<script>bad()</script>',
-        expected: 'Enterprisebad()',
+        expected: null,
       },
       { input: '  Rocinante  ', expected: 'Rocinante' },
       {

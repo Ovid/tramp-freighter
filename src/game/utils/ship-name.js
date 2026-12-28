@@ -7,17 +7,14 @@ import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { readName } from '@game/utils/captain-name.js';
 
 /**
- * Returns the name without HTML tags or the space around it, the default name
- * for a blank one, or why it can't be used. A long name is refused, not cut.
+ * Returns the name without the space around it, the default name for a blank
+ * one, or why it can't be used.
  *
  * @param {string} typed
  * @returns {ReturnType<typeof readName>}
  */
 export function readShipName(typed) {
-  const read = readName(
-    typed.replace(/<[^>]*>/g, ''),
-    SHIP_CONFIG.MAX_NAME_LENGTH
-  );
+  const read = readName(typed, SHIP_CONFIG.MAX_NAME_LENGTH);
   return read.success && !read.name
     ? { success: true, name: SHIP_CONFIG.DEFAULT_NAME }
     : read;

@@ -107,55 +107,6 @@ describe('Property: A ship name with nothing in it becomes the default', () => {
     );
   });
 
-  it('should replace input that contains only HTML tags', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(
-          '<div></div>',
-          '<span></span>',
-          '<p></p>',
-          '<b></b>',
-          '<i></i>',
-          '<script></script>',
-          '<div><span></span></div>',
-          '  <div></div>  '
-        ),
-        (htmlOnlyInput) => {
-          cleanup();
-
-          const game = createRealGame();
-
-          const wrapper = createWrapper(game);
-
-          let submittedName = null;
-          const onSubmit = (name) => {
-            submittedName = name;
-          };
-
-          const { container } = render(
-            <ShipNamingDialog onSubmit={onSubmit} />,
-            {
-              wrapper,
-            }
-          );
-
-          const input = container.querySelector('#ship-name');
-          expect(input).toBeTruthy();
-
-          fireEvent.change(input, { target: { value: htmlOnlyInput } });
-
-          const confirmButton = container.querySelector('.modal-confirm');
-          expect(confirmButton).toBeTruthy();
-
-          fireEvent.click(confirmButton);
-
-          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('should replace specific edge cases', () => {
     const testCases = [
       { input: '', description: 'empty string' },
@@ -164,9 +115,6 @@ describe('Property: A ship name with nothing in it becomes the default', () => {
       { input: '\n', description: 'newline only' },
       { input: '\r\n', description: 'carriage return + newline' },
       { input: '  \t\n  ', description: 'mixed whitespace' },
-      { input: '<div></div>', description: 'empty HTML tags' },
-      { input: '<script></script>', description: 'empty script tags' },
-      { input: '  <div></div>  ', description: 'empty HTML with whitespace' },
     ];
 
     testCases.forEach(({ input }) => {

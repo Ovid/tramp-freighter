@@ -1132,8 +1132,8 @@ Property 56: Ship naming dialog displays
 _For any_ new game initialization, the ship naming dialog should be displayed
 **Validates: Requirements 48.1**
 
-Property 57: Ship name sanitization
-_For any_ ship name submission, the name should lose its HTML tags, and a name over the limit should be refused, not cut
+Property 57: A ship name is kept as typed, or refused
+_For any_ ship name submission, the name should be kept as typed, without the space around it, or refused, and never changed in any other way
 **Validates: Requirements 48.4**
 
 Property 58: A ship name with nothing in it becomes the default

@@ -29,10 +29,13 @@ describe('ShipManager', () => {
       expect(result).toBe(SHIP_CONFIG.DEFAULT_NAME);
     });
 
-    it('readShipName strips HTML tags', () => {
-      const result = readShipName('<script>alert("x")</script>MyShip').name;
-      expect(result).toBe('alert("x")MyShip');
-    });
+    it.each(['<Bebop>', '<3 Rosie >', '<b>Serenity</b>'])(
+      'keeps %s as it was typed',
+      (typed) => {
+        expect(gsm.updateShipName(typed).success).toBe(true);
+        expect(gsm.getShip().name).toBe(typed);
+      }
+    );
 
     // An emoji is one character to the player, though not to JavaScript
     it.each(['A', '👩‍🚀'])('takes 18 of %s, and refuses 19', (one) => {
