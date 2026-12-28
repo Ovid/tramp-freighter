@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { withJumpSound } from '@/sound/jump-sound.js';
 import { useGame } from '@context/GameContext';
 import { MS_PER_SECOND } from '@game/constants/game.js';
-import { JumpAnimationSystem } from '@game/engine/game-animation';
+import { JumpAnimationSystem, jumpReach } from '@game/engine/game-animation';
 import { createStarSelection } from '@game/engine/interaction';
 import {
   initScene,
@@ -359,16 +359,22 @@ export const StarMapCanvas = forwardRef(
         );
 
         // The game decides when a jump runs; the scene only plays it
-        game.setJumpAnimator((fromSystemId, toSystemId, onNearEnd) =>
-          withJumpSound(
-            animationSystem.secondsToArrival(fromSystemId, toSystemId),
-            () =>
-              animationSystem.playJumpAnimation(
-                fromSystemId,
-                toSystemId,
-                onNearEnd
-              )
-          )
+        game.setJumpAnimator(
+          (fromSystemId, toSystemId, onNearEnd, shipLost) => {
+            const reach = shipLost
+              ? jumpReach(fromSystemId, toSystemId, game.getDaysElapsed())
+              : 1;
+            return withJumpSound(
+              animationSystem.secondsToArrival(fromSystemId, toSystemId, reach),
+              () =>
+                animationSystem.playJumpAnimation(
+                  fromSystemId,
+                  toSystemId,
+                  onNearEnd,
+                  reach
+                )
+            );
+          }
         );
 
         sceneRef.current = {

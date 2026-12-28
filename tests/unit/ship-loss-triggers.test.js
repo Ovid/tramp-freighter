@@ -164,6 +164,21 @@ describe('an encounter choice', () => {
   });
 });
 
+describe('what the jump animation is told', () => {
+  it.each([
+    ['loses', 6, true],
+    ['survives', 100, false],
+  ])('a jump the ship %s (hull %i)', async (_, hull, lost) => {
+    const game = gameWith({ hull });
+    const animator = vi.fn().mockResolvedValue(undefined);
+    game.setJumpAnimator(animator);
+
+    await game.executeJump(1);
+
+    expect(animator).toHaveBeenCalledWith(0, 1, expect.any(Function), lost);
+  });
+});
+
 describe('what a loss does to the save', () => {
   const lossInSave = () =>
     JSON.parse(localStorage.getItem(SAVE_KEY)).world.shipLoss;

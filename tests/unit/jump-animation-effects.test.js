@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
-import { JumpAnimationSystem } from '../../src/game/engine/game-animation';
+import {
+  JumpAnimationSystem,
+  jumpReach,
+} from '../../src/game/engine/game-animation';
+import { ANIMATION_CONFIG } from '../../src/game/render-config.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 
 const FRAME_MS = 50;
@@ -76,5 +80,47 @@ describe('a whole jump', () => {
   it('takes its lights out of the scene when disposed', () => {
     system.dispose();
     expect(scene.children).toEqual([]);
+  });
+});
+
+describe('a jump that loses the ship', () => {
+  it('ends the flight part way, with no arrival ring and nothing left behind', async () => {
+    const { ship, ring } = system.effects;
+    const { x, y, z } = STAR_DATA[1];
+    const destination = new THREE.Vector3(x, y, z);
+    const lane = destination.distanceTo(new THREE.Vector3());
+    let closest = Infinity;
+    let rang = false;
+    system.controls.update = () => {
+      if (ship.visible) {
+        closest = Math.min(closest, ship.position.distanceTo(destination));
+      }
+      rang ||= ring.visible;
+    };
+
+    await system.playJumpAnimation(0, 1, null, 0.5);
+
+    expect(closest / lane).toBeCloseTo(0.5);
+    expect(rang).toBe(false);
+    expect(visibleObjects()).toEqual([]);
+  });
+
+  it('ends at a point that varies, never near either star', () => {
+    const { MIN_LOSS_REACH, MAX_LOSS_REACH } = ANIMATION_CONFIG;
+    const reaches = Array.from({ length: 100 }, (_, day) =>
+      jumpReach(0, 1, day)
+    );
+
+    expect(Math.min(...reaches)).toBeGreaterThanOrEqual(MIN_LOSS_REACH);
+    expect(Math.max(...reaches)).toBeLessThan(MAX_LOSS_REACH);
+    // Consecutive days must not all land in one part of the lane
+    const spread = Math.max(...reaches) - Math.min(...reaches);
+    expect(spread).toBeGreaterThan((MAX_LOSS_REACH - MIN_LOSS_REACH) / 2);
+  });
+
+  it('times the sound to the loss, not to the arrival', () => {
+    const flight = system.secondsToArrival(0, 1) - 1;
+
+    expect(system.secondsToArrival(0, 1, 0.5)).toBeCloseTo(1 + flight / 2);
   });
 });

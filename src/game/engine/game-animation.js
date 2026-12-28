@@ -9,6 +9,7 @@ import { MS_PER_SECOND } from '@game/constants/game.js';
 import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { devWarn } from '@game/utils/dev-logger.js';
 import { calculateDistanceBetween } from '@game/utils/navigation-formulas.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { JumpEffects } from './jump-effects.js';
 
@@ -58,6 +59,22 @@ export class AnimationTimingCalculator {
     const zoomOut = this.calculateZoomDuration();
     return zoomIn + travel + zoomOut;
   }
+}
+
+/**
+ * Returns how much of the lane the ship covers on a jump that loses it, as a
+ * fraction. The same jump on the same day always gives the same answer.
+ *
+ * @param {number} originSystemId
+ * @param {number} destinationSystemId
+ * @param {number} gameDay
+ * @returns {number}
+ */
+export function jumpReach(originSystemId, destinationSystemId, gameDay) {
+  const { MIN_LOSS_REACH, MAX_LOSS_REACH } = ANIMATION_CONFIG;
+  return new SeededRandom(
+    `loss_${gameDay}_${originSystemId}_${destinationSystemId}`
+  ).nextFloat(MIN_LOSS_REACH, MAX_LOSS_REACH);
 }
 
 class EasingFunctions {
@@ -333,9 +350,10 @@ export class JumpAnimationSystem {
    * @param {number} duration - Seconds
    * @param {(() => void)|null} onNearEnd - Called once, when the encounter reveal
    *   threshold is reached
+   * @param {number} [reach] - Fraction of the lane flown before the ship is lost
    * @returns {Promise<void>}
    */
-  animateShipTravel(originPos, destPos, duration, onNearEnd = null) {
+  animateShipTravel(originPos, destPos, duration, onNearEnd = null, reach = 1) {
     this.effects.start(originPos, destPos, this.camera);
     this._driftStart.subVectors(this.camera.position, this.controls.target);
     return new Promise((resolve, reject) => {
@@ -346,7 +364,7 @@ export class JumpAnimationSystem {
       const animateShipFrame = () => {
         try {
           const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
-          const progress = Math.min(elapsed / duration, 1.0);
+          const progress = Math.min(elapsed / duration, reach);
 
           if (
             !nearEndFired &&
@@ -372,7 +390,7 @@ export class JumpAnimationSystem {
             .applyAxisAngle(
               this._driftAxis,
               ANIMATION_CONFIG.TRAVEL_DRIFT_ANGLE *
-                EasingFunctions.easeInOutCubic(progress)
+                EasingFunctions.easeInOutCubic(progress / reach)
             )
             .add(this.controls.target);
           this.controls.update();
@@ -380,7 +398,7 @@ export class JumpAnimationSystem {
           // Not eased: the ship's speed is constant
           this.effects.updateTravel(progress, elapsed);
 
-          if (progress < 1.0) {
+          if (progress < reach) {
             requestAnimationFrame(animateShipFrame);
           } else {
             resolve();
@@ -452,15 +470,17 @@ export class JumpAnimationSystem {
   /**
    * @param {number} originSystemId
    * @param {number} destinationSystemId
+   * @param {number} [reach] - From jumpReach, for a jump that loses the ship
    * @returns {number|null} seconds from the start of the animation until the
-   *   ship arrives, or null when no animation will play
+   *   ship arrives or is lost, or null when no animation will play
    */
-  secondsToArrival(originSystemId, destinationSystemId) {
+  secondsToArrival(originSystemId, destinationSystemId, reach = 1) {
     if (this.isAnimating || this.prefersReducedMotion()) return null;
     const path = this._loadJumpPath(originSystemId, destinationSystemId);
     if (!path) return null;
     return (
-      AnimationTimingCalculator.calculateZoomDuration() + path.travelDuration
+      AnimationTimingCalculator.calculateZoomDuration() +
+      path.travelDuration * reach
     );
   }
 
@@ -475,13 +495,16 @@ export class JumpAnimationSystem {
    * @param {number} originSystemId
    * @param {number} destinationSystemId
    * @param {(() => void)|null} onTravelNearEnd - Called once, when the ship
-   *   reaches the encounter reveal threshold; never, if the animation fails first
+   *   reaches the encounter reveal threshold; never, if the animation fails or
+   *   the ship is lost first
+   * @param {number} [reach] - From jumpReach, for a jump that loses the ship
    * @returns {Promise<void>}
    */
   async playJumpAnimation(
     originSystemId,
     destinationSystemId,
-    onTravelNearEnd = null
+    onTravelNearEnd = null,
+    reach = 1
   ) {
     if (this.isAnimating) {
       devWarn('Animation already in progress, ignoring request');
@@ -530,7 +553,8 @@ export class JumpAnimationSystem {
         origin,
         destination,
         travelDuration,
-        onTravelNearEnd
+        onTravelNearEnd,
+        reach
       );
 
       phase = 'zoom-out';
@@ -540,7 +564,12 @@ export class JumpAnimationSystem {
           this.originalCameraState.position,
           this.originalCameraState.target,
           zoomDuration,
-          { onFrame: (elapsed) => this.effects.updateArrival(elapsed) }
+          {
+            onFrame: (elapsed) =>
+              reach < 1
+                ? this.effects.updateLoss(elapsed)
+                : this.effects.updateArrival(elapsed),
+          }
         );
       }
 

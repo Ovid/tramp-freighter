@@ -1037,10 +1037,12 @@ export interface AbandonPreview {
 /**
  * Plays a jump from one system to another and settles when it ends. Calls
  * onNearEnd once, when the ship nears its destination, so an encounter can be
- * revealed before the camera pulls back.
+ * revealed before the camera pulls back. A ship that is lost ends its flight
+ * before its destination.
  */
 export type JumpAnimator = (
   fromSystemId: number,
   toSystemId: number,
-  onNearEnd: () => void
+  onNearEnd: () => void,
+  shipLost: boolean
 ) => Promise<void>;

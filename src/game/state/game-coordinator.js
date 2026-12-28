@@ -1140,8 +1140,11 @@ export class GameCoordinator {
       if (!result.success || !animator) return result;
 
       this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
-      await animator(fromSystemId, targetSystemId, () =>
-        this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
+      await animator(
+        fromSystemId,
+        targetSystemId,
+        () => this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END),
+        Boolean(result.shipLost)
       );
       return result;
     } finally {

@@ -77,7 +77,8 @@ describe('executeJump near-end event', () => {
     expect(mockAnimationSystem.playJumpAnimation).toHaveBeenCalledWith(
       0,
       1,
-      expect.any(Function)
+      expect.any(Function),
+      false
     );
   });
 
