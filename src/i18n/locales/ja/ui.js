@@ -44,6 +44,12 @@ const JA = {
   'title.shipNaming.inputLabel': '船の名前',
   'title.shipNaming.hint':
     '省略可、{max, number}文字まで。空欄なら「{name}」になります。',
+  'gameMode.label': 'モード',
+  'gameMode.normal': 'ノーマル',
+  'gameMode.normal.hint':
+    '船を失っても救助されますが、大きな代償を払うことになります。',
+  'gameMode.hard': 'ハード',
+  'gameMode.hard.hint': '船を失うと死亡し、セーブデータは削除されます。',
   'title.shipNaming.confirm': '決定',
   'common.ok': 'OK',
   'common.cancel': 'キャンセル',

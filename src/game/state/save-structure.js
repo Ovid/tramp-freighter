@@ -4,6 +4,7 @@
  */
 
 import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
+import { GAME_MODES } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
@@ -410,6 +411,9 @@ const isBoolean = (value) => typeof value === 'boolean';
 /** @param {unknown} value */
 const isString = (value) => typeof value === 'string';
 
+/** @param {unknown} value */
+const isGameMode = (value) => GAME_MODES.some((mode) => mode === value);
+
 const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
 
 /**
@@ -433,6 +437,14 @@ export const OPTIONAL_SAVE_FIELDS = [
     problem: 'is not a string',
     nullable: true,
     fill: () => '',
+  },
+  // Null when the game was saved before the player chose, which is too late now
+  {
+    path: 'meta.mode',
+    check: isGameMode,
+    problem: 'is not a game mode',
+    nullable: true,
+    fill: () => 'normal',
   },
   {
     path: 'player.karma',

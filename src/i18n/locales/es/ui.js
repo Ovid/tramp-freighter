@@ -46,6 +46,13 @@ const ES = {
   'title.shipNaming.inputLabel': 'Nombre de tu nave',
   'title.shipNaming.hint':
     'Opcional, hasta {max, number} caracteres. Si lo dejas en blanco, se llamará {name}.',
+  'gameMode.label': 'Modo',
+  'gameMode.normal': 'Normal',
+  'gameMode.normal.hint':
+    'Si pierdes la nave, te rescatan, pero a un precio muy alto.',
+  'gameMode.hard': 'Difícil',
+  'gameMode.hard.hint':
+    'Si pierdes la nave, mueres. La partida guardada se borra.',
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'Aceptar',
   'common.cancel': 'Cancelar',

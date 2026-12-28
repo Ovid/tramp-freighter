@@ -1,12 +1,12 @@
 /**
- * @fileoverview The dialog where a new game's ship gets its name, and its
- * captain may get one. The form of address and sound settings are here too, to
+ * @fileoverview The dialog where a new game gets its mode, its ship gets its
+ * name, and its captain may get one. The form of address and sound settings are here too, to
  * keep them off the title screen. A ship left unnamed gets the default name.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
-import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
+import { GAME_MODES, NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { readCaptainName } from '@game/utils/captain-name.js';
 import { readShipName } from '@game/utils/ship-name.js';
@@ -26,7 +26,7 @@ const SHIP_FIELD_ID = 'ship-name';
 
 /**
  * @param {Object} props
- * @param {(shipName: string, captainName: string) => void} props.onSubmit -
+ * @param {(shipName: string, captainName: string, mode: import('@game/state/game-state').GameMode) => void} props.onSubmit -
  *   The ship's name is never blank; the captain's is '' when they name none
  * @returns {JSX.Element}
  */
@@ -34,6 +34,10 @@ export function ShipNamingDialog({ onSubmit }) {
   const t = useT();
   const [shipName, setShipName] = useState('');
   const [captainName, setCaptainName] = useState('');
+  const [mode, setMode] = useState(
+    /** @type {import('@game/state/game-state').GameMode} */ ('normal')
+  );
+  const modeId = useId();
   const [captainProblem, setCaptainProblem] = useState(
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
@@ -68,7 +72,7 @@ export function ShipNamingDialog({ onSubmit }) {
     const captain = checkCaptain();
     if (captain === null) return;
     const ship = readShipName(shipName);
-    if (ship.success) onSubmit(ship.name, captain);
+    if (ship.success) onSubmit(ship.name, captain, mode);
     else setShipProblem(ship);
   };
 
@@ -122,6 +126,25 @@ export function ShipNamingDialog({ onSubmit }) {
             onEnter={handleSubmit}
             problem={shipProblem}
           />
+
+          <fieldset className={styles.modes}>
+            <legend>{t('gameMode.label')}</legend>
+            {GAME_MODES.map((id) => (
+              <div key={id} className={styles.mode}>
+                <label>
+                  <input
+                    type="radio"
+                    name={modeId}
+                    checked={id === mode}
+                    aria-describedby={`${modeId}-${id}`}
+                    onChange={() => setMode(id)}
+                  />
+                  {t(`gameMode.${id}`)}
+                </label>
+                <p id={`${modeId}-${id}`}>{t(`gameMode.${id}.hint`)}</p>
+              </div>
+            ))}
+          </fieldset>
 
           <CaptainFormSelect />
           <button

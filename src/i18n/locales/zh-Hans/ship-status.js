@@ -4,6 +4,7 @@
 const ZH_HANS = {
   'shipStatus.panel.close': '关闭飞船状态面板',
   'shipStatus.panel.title': '飞船状态——{shipName}',
+  'shipStatus.panel.mode': '模式：{mode}',
   'shipStatus.panel.condition': '状况',
   'shipStatus.panel.hull': '船体',
   'shipStatus.panel.engine': '引擎',

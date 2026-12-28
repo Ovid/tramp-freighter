@@ -204,6 +204,7 @@ export class InitializationManager {
       version: SAVE_FORMAT_VERSION,
       timestamp: now(),
       seed: gameSeed,
+      mode: null,
     };
   }
 }

@@ -438,8 +438,14 @@ export interface GameState {
     victory?: boolean;
     /** Salts every seeded roll (withGameSeed); empty in saves from before games had one */
     seed: string;
+    /** null until the player names the ship; it can't change after that */
+    mode: GameMode | null;
   };
 }
+
+/** What losing the ship does: a rescue at a price, or the end of the career */
+export type GameMode =
+  (typeof import('@game/constants/game.js').GAME_MODES)[number];
 
 // Static data the managers read, from @game/data/star-data.js and
 // wormhole-data.js

@@ -46,7 +46,7 @@ describe('ShipNamingDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.keyUp(field(SHIP), { key: 'Enter' });
     fireEvent.keyDown(field(SHIP), { key: 'Enter' });
-    expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Rocinante', '', 'normal']]);
   });
 
   // The ship can't be renamed later, so nothing may start the game past it
@@ -73,7 +73,7 @@ describe('ShipNamingDialog', () => {
       'Optional, up to 18 characters. Leave blank to call it Rocinante.'
     );
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Rocinante', '', 'normal']]);
   });
 
   it('refuses a name that is too long, and never cuts it', () => {
@@ -94,7 +94,7 @@ describe('ShipNamingDialog', () => {
     nameShip('Serendipity');
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(onSubmit.mock.calls).toEqual([['Serendipity', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Serendipity', '', 'normal']]);
   });
 
   it.each(['\u200B', '\u2800', '\u3164', 'A\u202EB'])(

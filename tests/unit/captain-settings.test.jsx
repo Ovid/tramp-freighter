@@ -50,7 +50,7 @@ describe('naming the captain with the ship', () => {
       'Optional, up to 12 characters. Leave blank to be addressed as Captain.'
     );
     confirm();
-    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), '');
+    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), '', 'normal');
   });
 
   it('hands over the name beside the ship’s', () => {
@@ -59,7 +59,11 @@ describe('naming the captain with the ship', () => {
       target: { value: ' Reyes ' },
     });
     confirm();
-    expect(onSubmit).toHaveBeenCalledWith(expect.any(String), 'Reyes');
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.any(String),
+      'Reyes',
+      'normal'
+    );
   });
 
   it('says what is wrong, on the field, and keeps what was typed', () => {
@@ -79,7 +83,7 @@ describe('naming the captain with the ship', () => {
     fireEvent.change(field, { target: { value: 'Bart' } });
     expect(screen.queryByRole('alert')).toBeNull();
     confirm();
-    expect(onSubmit).toHaveBeenCalledWith('Persephone', 'Bart');
+    expect(onSubmit).toHaveBeenCalledWith('Persephone', 'Bart', 'normal');
   });
 
   // In a short window the message was drawn behind the Confirm bar

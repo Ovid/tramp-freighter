@@ -336,8 +336,10 @@ export default function App({ devMode = false }) {
   /**
    * @param {string} newName
    * @param {string} captainName
+   * @param {import('@game/state/game-state').GameMode} mode
    */
-  const handleShipNamed = (newName, captainName) => {
+  const handleShipNamed = (newName, captainName, mode) => {
+    game.chooseGameMode(mode);
     game.updateShipName(newName);
     game.updateCaptainName(captainName);
     setViewMode(VIEW_MODES.ORBIT);

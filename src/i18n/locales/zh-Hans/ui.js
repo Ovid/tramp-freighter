@@ -36,6 +36,11 @@ const ZH_HANS = {
   'title.shipNaming.inputLabel': '飞船的名字',
   'title.shipNaming.hint':
     '选填，最多{max, number}个字符。留空则命名为“{name}”。',
+  'gameMode.label': '模式',
+  'gameMode.normal': '普通',
+  'gameMode.normal.hint': '失去飞船后你会获救，但代价高昂。',
+  'gameMode.hard': '困难',
+  'gameMode.hard.hint': '失去飞船后你会死亡，存档会被删除。',
   'title.shipNaming.confirm': '确认',
   'common.ok': '确定',
   'common.cancel': '取消',

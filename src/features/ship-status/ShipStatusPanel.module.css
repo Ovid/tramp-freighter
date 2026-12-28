@@ -46,6 +46,12 @@
   color: var(--color-accent);
 }
 
+.game-mode {
+  margin: 0 0 var(--section-gap);
+  color: var(--color-muted);
+  text-align: center;
+}
+
 .ship-status-section {
   background-color: var(--bg-section-primary);
   border: var(--section-border-width) solid rgba(var(--chrome-rgb), 0.2);

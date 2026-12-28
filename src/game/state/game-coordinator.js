@@ -8,6 +8,7 @@ import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import {
   DEFAULT_PREFERENCES,
+  GAME_MODES,
   UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS,
 } from '@game/constants/game.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
@@ -1146,6 +1147,28 @@ export class GameCoordinator {
   /** @type {StateManager['updateCaptainName']} */
   updateCaptainName(typed) {
     return this.stateManager.updateCaptainName(typed);
+  }
+
+  /**
+   * Sets what losing the ship does. It can be chosen once per game; a loaded
+   * save has chosen already.
+   *
+   * @param {import('@game/state/game-state').GameMode} mode
+   * @returns {{success: boolean}} False for an unknown mode or a second choice
+   */
+  chooseGameMode(mode) {
+    const { meta } = this.requireState();
+    if (meta.mode !== null || !GAME_MODES.includes(mode)) {
+      return { success: false };
+    }
+    meta.mode = mode;
+    this.markDirty();
+    return { success: true };
+  }
+
+  /** @returns {import('@game/state/game-state').GameMode} Normal until chosen */
+  getGameMode() {
+    return this.requireState().meta.mode ?? 'normal';
   }
 
   /** @type {ShipManager['updateShipName']} */
