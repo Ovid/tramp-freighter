@@ -896,12 +896,10 @@ Possible fix: place the popover against the screen, not the toolbar.
 
 Found during the review of `ovid/german` on 2026-12-27.
 
-## A few station rows overflow on a 320px phone
+## A failed escape says the hull took "-18% damage"
 
-At 320px wide, UAT saw two rows run past their panel: "Next check-in" or "Next interest" in Finance, and the repair buttons in Repairs. It was in German, Spanish, and Indonesian, and all fit at 375px. The rows are `.info-row` in `FinancePanel.module.css` and `.repair-buttons` in `RepairPanel.module.css`.
+After a failed "Flee", the combat panel says "Hull took -18% damage during the failed escape attempt." The minus sign makes it read as a double negative. Every language does it, because `src/features/danger/CombatPanel.jsx` (around line 169) passes `-fleeContext.hullDamage` to `danger.combat.fleeFailedDamage`.
 
-Check this in the running game before fixing it. On 2026-12-28 neither row overflowed at 320px in any language, in a test page with the game's CSS and text but hand-made markup.
+Possible fix: pass the positive number, and check that each language's sentence still reads well with it.
 
-Possible fix: let the row or the button group wrap, and check German at 320px, which is the widest.
-
-Found during UAT of `ovid/indonesian` on 2026-12-28.
+Found during UAT of `ovid/japanese` on 2026-12-28.
