@@ -5,7 +5,7 @@ import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDial
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import { saveGame, loadGame } from '../../src/game/state/save-load.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -33,7 +33,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should update game state with submitted ship name', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -64,7 +64,7 @@ describe('Property: Ship name persists after submission', () => {
 
           fireEvent.click(confirmButton);
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           const actualName = game.getState().ship.name;
 
           expect(actualName).toBe(expectedName);
@@ -77,7 +77,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should persist ship name to localStorage after submission', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -111,7 +111,7 @@ describe('Property: Ship name persists after submission', () => {
           const savedState = loadGame();
           expect(savedState).toBeTruthy();
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           const savedName = savedState.ship.name;
 
           expect(savedName).toBe(expectedName);
@@ -124,7 +124,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should persist ship name via Enter key submission', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -155,7 +155,7 @@ describe('Property: Ship name persists after submission', () => {
           const savedState = loadGame();
           expect(savedState).toBeTruthy();
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           const savedName = savedState.ship.name;
 
           expect(savedName).toBe(expectedName);
@@ -168,7 +168,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should allow loading saved game with persisted ship name', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -202,7 +202,7 @@ describe('Property: Ship name persists after submission', () => {
           const loadedState = game2.loadGame();
           expect(loadedState).toBeTruthy();
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           const loadedName = loadedState.ship.name;
 
           expect(loadedName).toBe(expectedName);
@@ -223,7 +223,7 @@ describe('Property: Ship name persists after submission', () => {
       },
       { input: 'Name123', description: 'name with numbers' },
       { input: 'Name-With-Dashes', description: 'name with dashes' },
-      { input: 'Name_With_Underscores', description: 'name with underscores' },
+      { input: 'With_Underscores', description: 'name with underscores' },
       { input: 'Name.With.Dots', description: 'name with dots' },
       { input: 'A', description: 'single character' },
       {
@@ -256,7 +256,7 @@ describe('Property: Ship name persists after submission', () => {
       fireEvent.click(confirmButton);
 
       const savedState = loadGame();
-      const expectedName = expected || sanitizeShipName(input);
+      const expectedName = expected || readShipName(input).name;
       expect(savedState.ship.name).toBe(expectedName);
     });
   });

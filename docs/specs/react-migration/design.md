@@ -1133,7 +1133,7 @@ _For any_ new game initialization, the ship naming dialog should be displayed
 **Validates: Requirements 48.1**
 
 Property 57: Ship name sanitization
-_For any_ ship name submission, the name should be sanitized using the existing sanitizeShipName function
+_For any_ ship name submission, the name should lose its HTML tags, and a name over the limit should be refused, not cut
 **Validates: Requirements 48.4**
 
 Property 58: A ship name with nothing in it becomes the default

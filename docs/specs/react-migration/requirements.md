@@ -623,7 +623,7 @@ This document specifies the requirements for migrating the Tramp Freighter Blues
 1. WHEN a new game is started THEN the System SHALL display a ship naming dialog before showing the game
 2. WHEN the ship naming dialog is displayed THEN the System SHALL show an input field for the ship name
 3. WHEN the ship naming dialog is displayed THEN the System SHALL show the default ship name as the input's placeholder, and say that a blank name means the default
-4. WHEN the player enters a ship name THEN the System SHALL sanitize the input using the existing sanitizeShipName function
+4. WHEN the player enters a ship name THEN the System SHALL remove its HTML tags, and refuse a name over the limit with a message instead of cutting it
 5. WHEN the player submits an empty ship name THEN the System SHALL give the ship the default name
 6. WHEN the player presses Enter in the input field THEN the System SHALL submit the ship name
 7. WHEN the ship name is submitted THEN the System SHALL update the game state and transition to the game view

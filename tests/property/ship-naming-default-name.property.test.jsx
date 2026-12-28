@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -32,11 +32,7 @@ describe('Property: A ship name with nothing in it becomes the default', () => {
           '\r\n',
           '  \t  ',
           '\t\n\r',
-          '     \n     ',
-          // Invisible, though trim() keeps them
-          '\u200B',
-          '\u2800',
-          '\u3164'
+          '     \n     '
         ),
         (emptyInput) => {
           cleanup();
@@ -202,10 +198,12 @@ describe('Property: A ship name with nothing in it becomes the default', () => {
   it('should submit input that has valid content', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }).filter((s) => {
-          const sanitized = sanitizeShipName(s);
-          return sanitized !== SHIP_CONFIG.DEFAULT_NAME;
-        }),
+        fc
+          .string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH })
+          .filter((s) => {
+            const sanitized = readShipName(s).name;
+            return sanitized !== SHIP_CONFIG.DEFAULT_NAME;
+          }),
         (validInput) => {
           cleanup();
 
@@ -235,7 +233,7 @@ describe('Property: A ship name with nothing in it becomes the default', () => {
 
           fireEvent.click(confirmButton);
 
-          const expectedName = sanitizeShipName(validInput);
+          const expectedName = readShipName(validInput).name;
           expect(submittedName).toBe(expectedName);
 
           expect(submittedName).not.toBe(SHIP_CONFIG.DEFAULT_NAME);

@@ -1,6 +1,6 @@
-/** @fileoverview Look of the captain's name field. */
+/** @fileoverview Look of a name field. */
 
-.captain-name-field {
+.name-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -9,7 +9,7 @@
   font-size: var(--font-size-medium);
 }
 
-.captain-name-field input {
+.name-field input {
   width: 100%;
   /* A flex child is as wide as its text field wants to be without this */
   min-width: 0;
@@ -24,16 +24,16 @@
   color: var(--color-text);
 }
 
-.captain-name-field input:focus {
+.name-field input:focus {
   outline: 2px solid var(--border-emphasis);
   outline-offset: 1px;
 }
 
-.captain-name-field input[aria-invalid='true'] {
+.name-field input[aria-invalid='true'] {
   border-color: #ff6b6b;
 }
 
-.captain-name-field input::placeholder {
+.name-field input::placeholder {
   color: #8a8a8a;
 }
 

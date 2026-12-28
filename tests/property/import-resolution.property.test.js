@@ -17,7 +17,7 @@ import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import {
   saveGame,
   loadGame,
@@ -54,7 +54,7 @@ describe('Property 35: Import resolution correctness', () => {
 
   it('should resolve state management from src/game/state/', () => {
     expect(typeof GameCoordinator).toBe('function');
-    expect(typeof sanitizeShipName).toBe('function');
+    expect(typeof readShipName).toBe('function');
     expect(typeof saveGame).toBe('function');
     expect(typeof loadGame).toBe('function');
     expect(typeof hasSavedGame).toBe('function');
@@ -243,8 +243,8 @@ describe('Property 35: Import resolution correctness', () => {
 
   it('should sanitize ship names using function from new location', () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 100 }), (shipName) => {
-        const sanitized = sanitizeShipName(shipName);
+      fc.property(fc.string({ minLength: 1, maxLength: 18 }), (shipName) => {
+        const sanitized = readShipName(shipName).name;
 
         expect(typeof sanitized).toBe('string');
 

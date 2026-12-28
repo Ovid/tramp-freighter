@@ -19,7 +19,7 @@ import {
   getShipEffect,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import { sanitizeShipName } from '@game/utils/ship-name.js';
+import { readShipName } from '@game/utils/ship-name.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -224,14 +224,18 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * @param {string} newName - Stored as sanitizeShipName cleans it
+   * Names the ship. Refuses a name readShipName does, and keeps the one there
+   * was.
+   * @param {string} newName
    */
   updateShipName(newName) {
-    const sanitized = sanitizeShipName(newName);
+    const checked = readShipName(newName);
+    if (!checked.success) return checked;
     const ship = this.capabilities.getOwnState();
-    ship.name = sanitized;
-    this.capabilities.emit(EVENT_NAMES.SHIP_NAME_CHANGED, sanitized);
+    ship.name = checked.name;
+    this.capabilities.emit(EVENT_NAMES.SHIP_NAME_CHANGED, checked.name);
     this.capabilities.markDirty();
+    return { success: /** @type {const} */ (true), reason: null };
   }
 
   /**

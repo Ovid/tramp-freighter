@@ -4,7 +4,7 @@ import { render, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipStatusPanel } from '../../src/features/ship-status/ShipStatusPanel.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -211,8 +211,8 @@ describe('ShipStatusPanel Property Tests', () => {
     await fc.assert(
       fc.asyncProperty(
         fc
-          .string({ minLength: 3, maxLength: 20 })
-          .filter((s) => sanitizeShipName(s) !== SHIP_CONFIG.DEFAULT_NAME),
+          .string({ minLength: 3, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH })
+          .filter((s) => readShipName(s).name !== SHIP_CONFIG.DEFAULT_NAME),
         async (newName) => {
           cleanup();
 

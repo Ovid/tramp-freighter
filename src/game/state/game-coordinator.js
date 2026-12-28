@@ -1150,7 +1150,7 @@ export class GameCoordinator {
 
   /** @type {ShipManager['updateShipName']} */
   updateShipName(newName) {
-    this.shipManager.updateShipName(newName);
+    return this.shipManager.updateShipName(newName);
   }
 
   /** @type {ShipManager['updateShipCondition']} */

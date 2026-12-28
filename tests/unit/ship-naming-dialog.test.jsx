@@ -75,6 +75,27 @@ describe('ShipNamingDialog', () => {
     expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
   });
 
+  it('refuses a name that is too long, and never cuts it', () => {
+    const onSubmit = vi.fn();
+    render(<ShipNamingDialog onSubmit={onSubmit} />);
+    const long = 'Serendipity of Space';
+    expect(field(SHIP)).not.toHaveAttribute('maxlength');
+    nameShip(long);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'That name is 20 characters long. Use 18 or fewer.'
+    );
+    expect(field(SHIP)).toBeInvalid();
+    expect(field(SHIP)).toHaveFocus();
+    expect(field(SHIP)).toHaveValue(long);
+
+    nameShip('Serendipity');
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(onSubmit.mock.calls).toEqual([['Serendipity', '']]);
+  });
+
   it('is titled for the whole new game, not only the ship', () => {
     render(<ShipNamingDialog onSubmit={vi.fn()} />);
     expect(screen.getByRole('dialog', { name: 'New Game' })).toBeVisible();

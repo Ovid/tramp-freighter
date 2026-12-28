@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -56,7 +55,6 @@ describe('Property: Ship naming dialog displays', () => {
 
         expect(input.type).toBe('text');
         expect(input.placeholder).toBe('Rocinante');
-        expect(input.maxLength).toBe(SHIP_CONFIG.MAX_NAME_LENGTH);
 
         const confirmButton = container.querySelector('.modal-confirm');
         expect(confirmButton).toBeTruthy();

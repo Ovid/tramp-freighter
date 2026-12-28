@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -21,7 +21,7 @@ afterEach(() => {
  * Validates: Requirements 48.4
  */
 describe('Property: Ship name sanitization', () => {
-  it('should sanitize ship names using sanitizeShipName when submitted', () => {
+  it('should sanitize ship names using readShipName when submitted', () => {
     fc.assert(
       fc.property(
         fc.oneof(
@@ -66,7 +66,9 @@ describe('Property: Ship name sanitization', () => {
 
           fireEvent.click(confirmButton);
 
-          expect(submittedName).toBe(sanitizeShipName(inputName));
+          expect(submittedName).toBe(readShipName(inputName).name ?? null);
+          // Too long, so refused
+          if (submittedName === null) return;
 
           expect(/<[^>]*>/.test(submittedName)).toBe(false);
 
@@ -115,7 +117,7 @@ describe('Property: Ship name sanitization', () => {
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          expect(submittedName).toBe(sanitizeShipName(inputName));
+          expect(submittedName).toBe(readShipName(inputName).name ?? null);
         }
       ),
       { numRuns: 100 }
@@ -142,11 +144,11 @@ describe('Property: Ship name sanitization', () => {
       },
       {
         input: 'a'.repeat(60),
-        expected: 'a'.repeat(SHIP_CONFIG.MAX_NAME_LENGTH),
+        expected: null,
       },
       {
         input: '<div>' + 'a'.repeat(60) + '</div>',
-        expected: 'a'.repeat(SHIP_CONFIG.MAX_NAME_LENGTH),
+        expected: null,
       },
     ];
 

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -24,7 +24,7 @@ describe('Property: Enter key submits ship name', () => {
   it('should submit ship name when Enter key is pressed', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
 
@@ -51,7 +51,7 @@ describe('Property: Enter key submits ship name', () => {
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           expect(submittedName).toBe(expectedName);
         }
       ),
@@ -62,7 +62,7 @@ describe('Property: Enter key submits ship name', () => {
   it('should submit ship name when Enter key is pressed with various key event properties', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         fc.constantFrom(
           { key: 'Enter', code: 'Enter' },
           { key: 'Enter', code: 'Enter', keyCode: 13 },
@@ -95,7 +95,7 @@ describe('Property: Enter key submits ship name', () => {
 
           fireEvent.keyDown(input, keyEventProps);
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           expect(submittedName).toBe(expectedName);
         }
       ),
@@ -106,7 +106,7 @@ describe('Property: Enter key submits ship name', () => {
   it('should not submit ship name when other keys are pressed', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         fc.constantFrom(
           { key: 'Escape', code: 'Escape' },
           { key: 'Tab', code: 'Tab' },
@@ -151,7 +151,7 @@ describe('Property: Enter key submits ship name', () => {
   it('should submit ship name via Enter key and confirm button equivalently', () => {
     fc.assert(
       fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
+        fc.string({ minLength: 1, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH }),
         (shipNameInput) => {
           cleanup();
 
@@ -215,7 +215,7 @@ describe('Property: Enter key submits ship name', () => {
           'Ship "Quotes"',
           "Ship's Name",
           'Ship   Name',
-          '<script>alert("xss")</script>',
+          '<b>Serenity</b>',
           'Ship™',
           'Ship®',
           'Ship©'
@@ -246,7 +246,7 @@ describe('Property: Enter key submits ship name', () => {
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          const expectedName = sanitizeShipName(shipNameInput);
+          const expectedName = readShipName(shipNameInput).name;
           expect(submittedName).toBe(expectedName);
         }
       ),
@@ -264,7 +264,7 @@ describe('Property: Enter key submits ship name', () => {
       },
       { input: 'Name123', description: 'name with numbers' },
       { input: 'Name-With-Dashes', description: 'name with dashes' },
-      { input: 'Name_With_Underscores', description: 'name with underscores' },
+      { input: 'With_Underscores', description: 'name with underscores' },
       { input: 'Name.With.Dots', description: 'name with dots' },
       { input: 'A', description: 'single character' },
       {
@@ -293,7 +293,7 @@ describe('Property: Enter key submits ship name', () => {
       fireEvent.change(inputElement, { target: { value: input } });
       fireEvent.keyDown(inputElement, { key: 'Enter', code: 'Enter' });
 
-      const expectedName = sanitizeShipName(input);
+      const expectedName = readShipName(input).name;
       expect(submittedName).toBe(expectedName);
     });
   });
