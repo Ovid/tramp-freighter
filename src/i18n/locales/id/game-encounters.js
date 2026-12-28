@@ -7,9 +7,9 @@ const ID = {
   'game.combat.modifier.goodKarma': 'Karma Baik',
   'game.combat.modifier.badKarma': 'Karma Buruk',
   'game.combat.modifier.crew':
-    '{tier, select, weak {Awak Perompak: Lemah} moderate {Awak Perompak: Sedang} strong {Awak Perompak: Kuat} other {Awak Perompak: Berbahaya}}',
+    '{tier, select, weak {Awak Perompak Lemah} moderate {Awak Perompak Sedang} strong {Awak Perompak Kuat} other {Awak Perompak Berbahaya}}',
   'game.combat.modifier.source':
-    '{kind, select, quirk {Tabiat} other {Peningkatan}}: {name}',
+    '{name} ({kind, select, quirk {tabiat} other {peningkatan}})',
   'game.combat.evasive.success':
     'Kamu berhasil lolos dari perompak dengan manuver mengelak.',
   'game.combat.evasive.lucky':

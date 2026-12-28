@@ -263,7 +263,7 @@ const ES = {
     '“…y para terminar: estén en el sistema que estén esta noche, alguien ahí fuera mira hacia su estrella y se pregunta cómo será…”',
   'event.mining_strike.name': 'Huelga minera',
   'event.mining_strike.description':
-    'Huelga de trabajadores: escasean el mineral y el tritio',
+    'Los trabajadores están en huelga y escasean el mineral y el tritio',
   'event.medical_emergency.name': 'Emergencia médica',
   'event.medical_emergency.description':
     'Un brote exige medicamentos con urgencia',

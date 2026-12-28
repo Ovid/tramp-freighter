@@ -9,7 +9,7 @@ const PT_BR = {
   'game.combat.modifier.crew':
     '{tier, select, weak {Tripulação fraca} moderate {Tripulação moderada} strong {Tripulação forte} other {Tripulação perigosa}}',
   'game.combat.modifier.source':
-    '{kind, select, quirk {Peculiaridade} other {Melhoria}}: {name}',
+    '{name} ({kind, select, quirk {peculiaridade} other {melhoria}})',
   'game.combat.evasive.success':
     'Você escapou dos piratas com manobras evasivas.',
   'game.combat.evasive.lucky':

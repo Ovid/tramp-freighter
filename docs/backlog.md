@@ -911,11 +911,3 @@ Found during UAT of `ovid/indonesian` on 2026-12-28.
 Possible fix: name both lists in the guide's "Change these" table, or key `MAN_OR_WOMAN` by language and compare its keys with `LOCALES`.
 
 Found during the review of `ovid/indonesian` on 2026-12-28 (`5a19c588` in `paad/code-reviews/backlog.md`).
-
-## The Spanish mining-strike banner has two colons in a row
-
-The Trade panel prints the event's name and a colon, then the description, which has a colon of its own: "Huelga minera: Huelga de trabajadores: escasean el mineral y el tritio". The text is `event.mining_strike.description` in `src/i18n/locales/es/narrative.js`.
-
-Possible fix: "Los trabajadores están en huelga y escasean el mineral y el tritio".
-
-Found during the review of `ovid/indonesian` on 2026-12-28 (`b68ee906` in `paad/code-reviews/backlog.md`).

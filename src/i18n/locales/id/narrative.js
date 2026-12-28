@@ -259,9 +259,10 @@ const ID = {
     '“…dan yang terakhir: di sistem mana pun Anda berada malam ini, ada seseorang di luar sana yang sedang menatap bintang Anda dan bertanya-tanya seperti apa rasanya di sana…”',
   'event.mining_strike.name': 'Mogok Tambang',
   'event.mining_strike.description':
-    'Pekerja mogok: bijih logam dan tritium langka',
+    'Pekerja mogok sehingga bijih logam dan tritium langka',
   'event.medical_emergency.name': 'Darurat Medis',
-  'event.medical_emergency.description': 'Wabah: obat-obatan sangat dibutuhkan',
+  'event.medical_emergency.description':
+    'Wabah membuat obat-obatan sangat dibutuhkan',
   'event.festival.name': 'Festival Budaya',
   'event.festival.description':
     'Perayaan mendongkrak permintaan elektronik dan gandum',

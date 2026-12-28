@@ -18,10 +18,10 @@ const ID = {
   'station.menu.cargoManifest': 'Manifes Kargo',
   'station.menu.shipStatus': 'Status Kapal',
   'station.jobFailed.title': 'Pekerjaan Gagal',
-  'station.jobFailed.cargoLost': '{title}: kargonya hilang.',
-  'station.jobFailed.kidnapped': '{title}: penumpangmu diculik perompak.',
+  'station.jobFailed.cargoLost': '{title}. Kargonya hilang.',
+  'station.jobFailed.kidnapped': '{title}. Penumpangmu diculik perompak.',
   'station.jobFailed.late':
-    '{title}: sudah lewat tenggat (tujuan: {destination}).',
+    '{title}. Tenggatnya sudah lewat (tujuan: {destination}).',
   'station.jobFailed.fee': 'Kamu membayar denda pemutusan kontrak {fee}.',
   'station.jobFailed.ban':
     '{station} tidak akan memberimu pekerjaan selama {days, number} hari.',

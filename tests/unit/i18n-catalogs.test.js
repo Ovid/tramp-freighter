@@ -8,6 +8,7 @@ import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 import { LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
+import { shownTexts } from '../message-texts.js';
 import { TRANSLATIONS } from '../translations.js';
 
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
@@ -87,6 +88,11 @@ function addressParams(key) {
 // What t() gives every message about the captain, so a translation may use one
 // where the English doesn't, and the other way around
 const CAPTAIN = ['captainName', 'captainNamed', 'captainForm'];
+
+// The game shows each of these after a title or name that ends in a colon or
+// holds one, or puts a colon after it, so a second colon reads as a mistake
+const BESIDE_COLON =
+  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
 
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
@@ -191,6 +197,25 @@ describe('catalogs', () => {
         )
       );
       expect(missing).toEqual([]);
+    }
+  );
+
+  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
+    '%s: no colon of its own where the game already shows one',
+    (lang, catalog) => {
+      const keys = Object.keys(catalog).filter((key) => BESIDE_COLON.test(key));
+      expect(keys).toContain('station.jobFailed.late');
+      expect(keys).toContain('event.mining_strike.description');
+      expect(keys).toContain('game.combat.modifier.source');
+      // One in brackets belongs to the brackets
+      const outside = (text) => text.replace(/[(（][^)）]*[)）]/gu, '');
+      expect(
+        keys.filter((key) =>
+          shownTexts(catalog[key], lang).some((text) =>
+            /[:：]/u.test(outside(text))
+          )
+        )
+      ).toEqual([]);
     }
   );
 
