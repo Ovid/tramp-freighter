@@ -38,6 +38,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The message has a zero-width space after the star's name to break at */
+.station-interface h2:lang(ja) {
+  word-break: keep-all;
+}
+
 .station-info {
   display: flex;
   flex-wrap: wrap;

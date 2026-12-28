@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 
+import JA from '@i18n/locales/ja/index.js';
+
 const base = readFileSync('css/base.css', 'utf8');
 const upgrades = readFileSync(
   'src/features/upgrades/UpgradesPanel.module.css',
@@ -28,6 +30,24 @@ describe('Japanese line breaking', () => {
   it('still breaks a long upgrade name on a phone', () => {
     const [, body] = upgrades.match(/\.upgrade-name\s*\{([^}]*)\}/);
     expect(body).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
+  // Without the zero-width space the browser sees one phrase, and cuts
+  // ステーション in two on a phone
+  it('can break a station’s title after the name of the star', () => {
+    expect(JA['station.menu.title']).toBe('{system}\u200bステーション');
+  });
+
+  // Only Chrome and Edge know auto-phrase. The others would cut ステーション
+  // wherever the line is full
+  it('keeps the words of a station’s title whole in every browser', () => {
+    const css = readFileSync(
+      'src/features/station/StationMenu.module.css',
+      'utf8'
+    );
+    expect(css).toMatch(
+      /\.station-interface h2:lang\(ja\)\s*\{[^}]*word-break:\s*keep-all/
+    );
   });
 
   // word-break here would override the root's, and split a star's name

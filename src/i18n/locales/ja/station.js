@@ -5,7 +5,7 @@ const JA = {
   'station.menu.undock': '出港',
   'station.menu.services': 'サービス',
   'station.menu.backToStation': 'ステーションに戻る',
-  'station.menu.title': '{system}ステーション',
+  'station.menu.title': '{system}\u200bステーション',
   'station.menu.system': '星系：',
   'station.menu.distanceFromSol': '太陽系からの距離：',
   'station.menu.jobBoard': '依頼掲示板',

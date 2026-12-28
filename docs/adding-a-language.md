@@ -436,6 +436,7 @@ fails if this table and the code disagree.
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. Japanese shares character codes with Chinese but draws some differently, so `:root:lang(ja)` names its own fonts. |
 | `css/base.css` | With `:lang()`: turns off faked italics in Chinese and Japanese, sets how Japanese wraps, and leaves Chinese buttons out of the capitals | Does the script have italics, spaces between words, and capitals? See **Slanted text** and **Line breaks** below |
+| `src/features/station/StationMenu.module.css` | Keeps the words of a Japanese station's title whole, in browsers that don't know `auto-phrase` too | Does the title wrap inside a word on a phone? If the language has no spaces, add it here and put `\u200b` in `station.menu.title` |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily` and `fontFamilyJapanese`, the fonts of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep them in step with it (`tests/unit/japanese-font.test.js`) |
 | `src/game/engine/stars.js` | Chooses between those two fonts | Only a language that needs a font list of its own is named here |
 | `src/game/utils/captain-name.js` | Counts the characters in a captain's or ship's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
@@ -486,6 +487,11 @@ look for:
   longest phrase, such as an upgrade's name, needs `overflow-wrap: anywhere`
   itself. Never set that for the whole page: buttons that wrap to a new row at
   their `min-content` width would shrink instead, and break inside an amount.
+  A placeholder joined to a word counts as one phrase, and a phrase wider than
+  its box is cut anywhere: `{system}\u200bステーション` has a zero-width space
+  (`\u200b`), so a phone breaks the title there and not inside ステーション.
+  In Safari and Firefox that also needs `word-break: keep-all` on the element,
+  because they ignore `auto-phrase`.
 - **Ranges.** `common.creditRange` holds a whole range of credits, so each
   language chooses the words or the dash, and where `₡` goes. Don't join two
   amounts in code.
