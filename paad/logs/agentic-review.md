@@ -1693,3 +1693,61 @@ Rejected in part:
 2. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, the same keys in the six older languages
    - Claim: one fault of this branch, across seven catalogs.
    - Reason: those lines are older than the branch, and it doesn't change how they behave. They are out of scope, as `9b180fd9`.
+
+## ovid/clean-landing-page @ 4aad426d — 2026-12-28
+
+Report: `paad/code-reviews/ovid-clean-landing-page-2026-12-28-11-14-52-4aad426d.md`
+
+Rejected:
+
+1. **Logic & Correctness (B) 4**, tests/property/ship-name-sanitization-dialog.property.test.jsx:77-79 and tests/property/import-resolution.property.test.js:246-251
+   - Claim: they assert the length in UTF-16 units, not in characters as the player sees them.
+   - Reason: ship-manager.test.js:38-47 already pins the real rule with emoji. The generators make only printable ASCII, where the two counts are equal.
+2. **Contract & Integration (A) 2**, docs/specs/react-migration/design.md:523-570 and tasks.md:154, 156
+   - Claim: the `ShipNamingDialog` sample and the task list use names this branch removed, and contradict Properties 57 and 58.
+   - Reason: they are the plan of a finished migration and were already wrong on main. The branch updated the parts that set rules.
+3. **Language (pt-BR) 1**, `components.captainForm.neutral`
+   - Claim: "Neutro" should agree with "forma", as "Neutra".
+   - Reason: the current text is also correct. It names a grammatical gender, as "No masculino" and "No feminino" beside it do.
+
+Rejected in part:
+
+1. **Logic & Correctness (B) 2**, tests/unit/ship-naming-dialog.test.jsx:43, 48 and tests/property/ship-name-sanitization-dialog.property.test.jsx:140 (S9)
+   - Claim: typing the default name can't tell a submitted name from a lost one.
+   - Reason: other tests submit and trim names that aren't the default. Only the case in captain-settings.test.jsx stands.
+2. **Contract & Integration (A) 1**, docs/plans/2026-12-27-captain-name-design.md:57 (S5)
+   - Claim: the warning about `sanitizeShipName()` is stale.
+   - Reason: it describes the code as it was when the task was set, not a standing decision.
+3. **Security (A) 1**, src/game/utils/ship-name.js:18 (S2), the bug class and the fix
+   - Claim: the finding is a security one, and `/<[^<>]*>/g` fixes it.
+   - Reason: no attacker can supply a name, so it is Error Handling. The pattern leaves tag-shaped text from nested input, which an existing property test forbids.
+
+## ovid/clean-landing-page @ 2658803c — 2026-12-28
+
+Report: `paad/code-reviews/ovid-clean-landing-page-2026-12-28-11-34-37-2658803c.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Contract & Integration (A) 1 and Spec Compliance (B) 1**, src/features/title-screen/TitleScreen.jsx:165 (S1), the severity
+   - Claim: Important.
+   - Reason: the settings can still be reached from the colony with the HUD's Dock button, or on a phone turned to more than 600 px wide. Nothing is lost.
+2. **Contract & Integration (A) 1**, src/features/endgame/PostCreditsStation.jsx (S1)
+   - Claim: the colony has no undock and no map.
+   - Reason: the HUD's Dock button undocks there (src/App.jsx:351-352), and `undock()` has no check for the credits.
+3. **Spec Compliance (B) 1** (S1)
+   - Claim: a phone player can't turn Background off without starting a new game over the finished one.
+   - Reason: the same routes. Opening the naming dialog doesn't write a save either; Confirm does.
+4. **Spec Compliance (B) 1**, tests/unit/sound-modal.test.jsx:147 and tests/unit/captain-settings.test.jsx:186 (S1), as the place of the fault
+   - Claim: the tests pin the wrong behaviour.
+   - Reason: they pin a deliberate choice about the title screen. The gap is at the colony.
+5. **Contract & Integration (A) 1 and Spec Compliance (B) 1** (S1), the alternative fix
+   - Claim: show the controls on the title screen only when there is a save, or a finished one.
+   - Reason: it brings back what the branch removes on purpose. The colony is where they are missing.
+6. **Contract & Integration (B) 1**, notes/uat.md:127 (S2), the fix
+   - Claim: change "Serendipity" to "Rocinante".
+   - Reason: "Rocinante" is in no catalog, so the scan can't flag it. The warning should go.
+7. **Spec Compliance (A) 2**, docs/specs/ship-personality/requirements.md:68, :144-148 (S4)
+   - Claim: the branch made the blank-name rules (4.3 and 10.4) stale, and the requirements should be rewritten.
+   - Reason: main's dialog already refused a blank name. It is the spec of a finished feature, so a note is enough.

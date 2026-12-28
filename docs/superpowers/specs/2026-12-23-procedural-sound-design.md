@@ -88,7 +88,7 @@ SOUND                               x
   Background                 [off]
 ```
 
-- A "Sound..." button opens it from desktop Settings, phone Settings, and the title screen (beside the language picker). It uses the shared `Modal`, opened the way Instructions is.
+- A "Sound..." button opens it from desktop Settings, phone Settings, and the title screen (beside the language picker). It uses the shared `Modal`, opened the way Instructions is. *Later (2026-12-28):* the button is in the New Game dialog instead of on the title screen, and in the colony after the credits on a phone.
 - Switches are labelled checkboxes, styled like the ones in Settings. The volume slider announces a percentage.
 - Changes apply at once. There is no Save button.
 - Turning a switch on plays a sample of that sound once: the tick, the 3-second jump, the docking sound, or the alert. Turning Background on starts the current screen's background; on a silent screen it plays the orbit hum for 4 seconds and fades out.
@@ -144,11 +144,11 @@ Update `DEVELOPMENT.md` (architecture and file layout) and the config-module lis
 
 ## Calls made without asking
 
-- The title screen gets the Sound button, since it has no Settings.
+- The title screen gets the Sound button, since it has no Settings. *Later (2026-12-28):* it moved to the New Game dialog, to keep the title screen clean.
 - The volume slider is overall, not for each sound.
 - The colony after the credits uses the station background.
 - Links, checkboxes, and list options tick as well as buttons.
-- On a phone, Settings is hidden on the docked screen, so Sound is reached from the map. The colony after the credits has no map button, so there the player returns to the title screen first. Encounter panels may cover Settings too. Neither gets its own Sound button: the only continuous sound is one the player turned on.
+- On a phone, Settings is hidden on the docked screen, so Sound is reached from the map. The colony after the credits has no map button, so there the player returns to the title screen first. Encounter panels may cover Settings too. Neither gets its own Sound button: the only continuous sound is one the player turned on. *Later (2026-12-28):* the title screen no longer has the button, so on a phone the colony has its own, with the form of address beside it.
 - Jumping from the dock plays only the jump sound.
 - Choosing from a dropdown by keyboard makes no tick.
 

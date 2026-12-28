@@ -26,7 +26,7 @@ describe('Title screen mobile styles', () => {
     );
   });
 
-  // The body hides overflow, so nothing else can bring the Sound button up
+  // The body hides overflow, so nothing else can bring the end of it up
   it('scrolls a menu taller than the screen from its top', () => {
     expect(rule('\\.menu-scroller')).toMatch(/overflow-y:\s*auto/);
     // Centring with it would put the top out of scroll reach

@@ -5,7 +5,6 @@ const DE = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle':
     'Ein altes Schiff, hohe Schulden und ein ganzer Himmel vor dir',
-  'view.shipNaming': 'Schiffsname',
   'view.orbit': 'Sternenkarte',
   'view.station': 'Station',
   'view.encounter': 'Begegnung',
@@ -42,23 +41,11 @@ const DE = {
   'title.confirmNewGame.title': 'Neues Spiel starten',
   'title.confirmNewGame.message':
     'Ein neues Spiel überschreibt deinen Spielstand. Fortfahren?',
-  'title.shipNaming.suggestion.serendipity': 'Fügung',
-  'title.shipNaming.suggestion.lucky_break': 'Glückstreffer',
-  'title.shipNaming.suggestion.second_chance': 'Zweite Chance',
-  'title.shipNaming.suggestion.wanderer': 'Sternenstreuner',
-  'title.shipNaming.suggestion.free_spirit': 'Freigeist',
-  'title.shipNaming.suggestion.horizons_edge': 'Horizont',
-  'title.shipNaming.suggestion.stardust_runner': 'Sternenstaub',
-  'title.shipNaming.suggestion.cosmic_drifter': 'Treibgut',
-  'title.shipNaming.title': 'Gib deinem Schiff einen Namen',
   'title.shipNaming.story':
     'Seit Jahren fliegst du Fracht, und du hast genug davon. Du willst nur noch genügend Credits, um dich irgendwo zur Ruhe zu setzen. Aber dein Schiff ist alt, und du schuldest Marcus Cole {debt}. Die Zinsen laufen.',
-  'title.shipNaming.description': 'Wie soll es heißen?',
-  'title.shipNaming.placeholder': 'Schiffsname\u00a0…',
-  'title.shipNaming.inputLabel': 'Schiffsname',
-  'title.shipNaming.blank':
-    'Dein Schiff braucht einen Namen. Gib einen ein oder nimm einen Vorschlag.',
-  'title.shipNaming.suggestions': 'Vorschläge:',
+  'title.shipNaming.inputLabel': 'Name deines Schiffs',
+  'title.shipNaming.hint':
+    'Freiwillig, höchstens {max, number} Zeichen. Bleibt das Feld leer, heißt dein Schiff {name}.',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',

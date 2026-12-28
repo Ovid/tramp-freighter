@@ -370,10 +370,12 @@ write a `neutral` option, and keep whole phrases together, not endings:
   and form, or a claim would stop matching when the player changes either.
 
 The interface for both is `components.captainName.*` and
-`components.captainForm.*`. The labels of the options must not use a word the
-player-gender test rejects, because the label is itself a default message.
-Give an example in each label (*sir, he*), so the choice is clear in a language
-whose grammar has no gender.
+`components.captainForm.*`. `components.captainName.tooLong` and `.invalid` also
+appear under the ship's name, so they must say only "that name". The labels of
+the options must not use a word the player-gender test rejects, because the
+label is itself a default message. Give an example in the masculine and feminine
+labels (*sir, he*), so the choice is clear in a language whose grammar has no
+gender. The neutral label is only the word for "neutral".
 
 **Every language offers every form, and each must change what is said.** A test
 checks that everything an NPC may say first to a stranger differs for each form,
@@ -415,7 +417,7 @@ fails if this table and the code disagree.
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
-| `src/game/utils/captain-name.js` | Counts the characters in a captain's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
+| `src/game/utils/captain-name.js` | Counts the characters in a captain's or ship's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
 | `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
@@ -435,8 +437,8 @@ look for:
 - **Typing.** Languages typed through an input method (Japanese and Chinese)
   press Enter to accept a word. `isComposing()` in `src/components/ime.js` tells
   that Enter from one meant for the game. A text field that acts on a key must
-  ask it first, as `src/features/title-screen/ShipNamingDialog.jsx` and the
-  filter in `src/components/CustomSelect.jsx` do.
+  ask it first, as `src/components/NameField.jsx` and the filter in
+  `src/components/CustomSelect.jsx` do.
 - **Searching.** `foldForSearch()` in `src/components/CustomSelect.jsx` ignores
   accents and the kind of apostrophe. It does not match `ss` to `ß`, or Latin
   letters to another script.
@@ -513,7 +515,7 @@ only what the new language changes in code.
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |
-| `tests/unit/station-panels-phone-fit.test.js` | The ship name placeholder is 20 characters or fewer, because its field cuts off the rest, and an abbreviated distance unit has a no-break space before it, not an ordinary one. Six Finance labels (`finance.panel.outstanding`, `withholding`, `interest`, `nextInterest`, `coleAttention`, and `nextCheckIn`) are 20 characters or fewer; no word of `danger.distress.fuelCostLabel` is over 16 characters, and none of `endgame.credits.filmedOnLocation` is over 17. The rest of the file checks CSS |
+| `tests/unit/station-panels-phone-fit.test.js` | An abbreviated distance unit has a no-break space before it, not an ordinary one. Six Finance labels (`finance.panel.outstanding`, `withholding`, `interest`, `nextInterest`, `coleAttention`, and `nextCheckIn`) are 20 characters or fewer; no word of `danger.distress.fuelCostLabel` is over 16 characters, and none of `endgame.credits.filmedOnLocation` is over 17. The rest of the file checks CSS |
 | `tests/unit/dynamic-rumor.test.js` | The dockworker's tip names the good, not its English id |
 | `tests/unit/save-text-free.test.js` | A save is the same whatever the language |
 | `tests/unit/i18n-literal-locks.test.js` | No English, joining punctuation, or fixed-language formatting outside the catalogs |

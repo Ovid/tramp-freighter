@@ -41,7 +41,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 
@@ -109,7 +108,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 
@@ -159,7 +157,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 
@@ -217,7 +214,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 
@@ -253,7 +249,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 
@@ -298,7 +293,6 @@ describe('Panel Animation Hide Integration (React)', () => {
     await waitFor(() => {
       expect(screen.getByText('Confirm')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmBtn = screen.getByText('Confirm');
     fireEvent.click(confirmBtn);
 

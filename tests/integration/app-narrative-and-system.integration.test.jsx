@@ -92,7 +92,7 @@ describe('Narrative Events and System Panel Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+    const shipNameInput = screen.getByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(shipNameInput, { key: 'Enter' });
 
@@ -327,7 +327,7 @@ describe('Narrative Events and System Panel Integration', () => {
         </GameProvider>
       );
       fireEvent.click(screen.getByText('New Game'));
-      const nameInput = screen.getByPlaceholderText('Enter ship name...');
+      const nameInput = screen.getByPlaceholderText('Rocinante');
       fireEvent.change(nameInput, { target: { value: 'Test Ship' } });
       fireEvent.keyDown(nameInput, { key: 'Enter' });
       await screen.findByText('Skip tutorial');

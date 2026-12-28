@@ -5,7 +5,6 @@
 export default {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'An old ship, a deep debt, and a sky to cross',
-  'view.shipNaming': 'Name Your Ship',
   'view.orbit': 'Starmap',
   'view.station': 'Station',
   'view.encounter': 'Encounter',
@@ -42,23 +41,11 @@ export default {
   'title.confirmNewGame.title': 'Start New Game',
   'title.confirmNewGame.message':
     'Starting a new game will overwrite your existing save. Continue?',
-  'title.shipNaming.suggestion.serendipity': 'Serendipity',
-  'title.shipNaming.suggestion.lucky_break': 'Lucky Break',
-  'title.shipNaming.suggestion.second_chance': 'Second Chance',
-  'title.shipNaming.suggestion.wanderer': 'Wanderer',
-  'title.shipNaming.suggestion.free_spirit': 'Free Spirit',
-  'title.shipNaming.suggestion.horizons_edge': "Horizon's Edge",
-  'title.shipNaming.suggestion.stardust_runner': 'Stardust Runner',
-  'title.shipNaming.suggestion.cosmic_drifter': 'Cosmic Drifter',
-  'title.shipNaming.title': 'Name Your Ship',
   'title.shipNaming.story':
     "You've hauled cargo for years, and you're tired. All you want is enough credits to retire somewhere quiet. But your ship is old, and you owe Marcus Cole {debt}, with interest ticking.",
-  'title.shipNaming.description': 'What will you call her?',
-  'title.shipNaming.placeholder': 'Enter ship name...',
-  'title.shipNaming.inputLabel': 'Ship name',
-  'title.shipNaming.blank':
-    'Your ship needs a name. Type one, or pick a suggestion.',
-  'title.shipNaming.suggestions': 'Suggestions:',
+  'title.shipNaming.inputLabel': "Your ship's name",
+  'title.shipNaming.hint':
+    'Optional, up to {max, number} characters. Leave blank to call it {name}.',
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',

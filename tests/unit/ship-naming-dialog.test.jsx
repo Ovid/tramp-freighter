@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
+import { t } from '@i18n/index.js';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog.jsx';
 
 const field = (name) => screen.getByRole('textbox', { name });
+const SHIP = "Your ship's name";
 const nameShip = (value) =>
-  fireEvent.change(field('Ship name'), { target: { value } });
+  fireEvent.change(field(SHIP), { target: { value } });
 
 describe('ShipNamingDialog', () => {
   // Its backdrop only blocks the pointer; Tab must not reach the page behind.
@@ -29,7 +31,6 @@ describe('ShipNamingDialog', () => {
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
       `You've hauled cargo for years, and you're tired. All you want is enough credits to retire somewhere quiet. But your ship is old, and you owe Marcus Cole ₡${NEW_GAME_DEFAULTS.STARTING_DEBT.toLocaleString('en')}, with interest ticking.`
     );
-    expect(screen.getByText('What will you call her?')).toBeInTheDocument();
   });
 
   it('focuses its first field, which is in sight on a small screen', () => {
@@ -41,10 +42,10 @@ describe('ShipNamingDialog', () => {
     const onSubmit = vi.fn();
     render(<ShipNamingDialog onSubmit={onSubmit} />);
     nameShip('Rocinante');
-    fireEvent.keyDown(field('Ship name'), { key: 'Enter', repeat: true });
+    fireEvent.keyDown(field(SHIP), { key: 'Enter', repeat: true });
     expect(onSubmit).not.toHaveBeenCalled();
-    fireEvent.keyUp(field('Ship name'), { key: 'Enter' });
-    fireEvent.keyDown(field('Ship name'), { key: 'Enter' });
+    fireEvent.keyUp(field(SHIP), { key: 'Enter' });
+    fireEvent.keyDown(field(SHIP), { key: 'Enter' });
     expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
   });
 
@@ -55,37 +56,69 @@ describe('ShipNamingDialog', () => {
     nameShip('Rocinante');
     const captain = field("Captain's name");
     fireEvent.keyDown(captain, { key: 'Enter', repeat: true });
-    expect(field('Ship name')).not.toHaveFocus();
+    expect(field(SHIP)).not.toHaveFocus();
     fireEvent.keyUp(captain, { key: 'Enter' });
     fireEvent.keyDown(captain, { key: 'Enter' });
-    expect(field('Ship name')).toHaveFocus();
+    expect(field(SHIP)).toHaveFocus();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('says that the ship needs a name, until it gets one', () => {
+  // A name already filled in looks settled, so a player may not try to change it
+  it("leaves the ship's name blank, and says what a blank means", () => {
     const onSubmit = vi.fn();
     render(<ShipNamingDialog onSubmit={onSubmit} />);
-    const confirm = () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(field('Ship name')).toBeValid();
-    confirm();
+    expect(field(SHIP)).toHaveValue('');
+    expect(field(SHIP)).toHaveAttribute('placeholder', 'Rocinante');
+    expect(field(SHIP)).toHaveAccessibleDescription(
+      'Optional, up to 18 characters. Leave blank to call it Rocinante.'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
+  });
+
+  it('refuses a name that is too long, and never cuts it', () => {
+    const onSubmit = vi.fn();
+    render(<ShipNamingDialog onSubmit={onSubmit} />);
+    const long = 'Serendipity of Space';
+    expect(field(SHIP)).not.toHaveAttribute('maxlength');
+    nameShip(long);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Your ship needs a name. Type one, or pick a suggestion.'
+      'That name is 20 characters long. Use 18 or fewer.'
     );
-    expect(field('Ship name')).toBeInvalid();
-    expect(field('Ship name')).toHaveFocus();
-    expect(field('Ship name')).toHaveAccessibleDescription(/needs a name/);
+    expect(field(SHIP)).toBeInvalid();
+    expect(field(SHIP)).toHaveFocus();
+    expect(field(SHIP)).toHaveValue(long);
 
-    nameShip('R');
+    nameShip('Serendipity');
     expect(screen.queryByRole('alert')).toBeNull();
-
-    nameShip(' ');
-    confirm();
-    fireEvent.click(screen.getByRole('button', { name: 'Serendipity' }));
-    expect(screen.queryByRole('alert')).toBeNull();
-    confirm();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(onSubmit.mock.calls).toEqual([['Serendipity', '']]);
+  });
+
+  it.each(['\u200B', '\u2800', '\u3164', 'A\u202EB'])(
+    'refuses hidden characters: %j',
+    (hidden) => {
+      const onSubmit = vi.fn();
+      render(<ShipNamingDialog onSubmit={onSubmit} />);
+      nameShip(hidden);
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        t('components.captainName.invalid')
+      );
+    }
+  );
+
+  it('is titled for the whole new game, not only the ship', () => {
+    render(<ShipNamingDialog onSubmit={vi.fn()} />);
+    expect(screen.getByRole('dialog', { name: 'New Game' })).toBeVisible();
+  });
+
+  it('addresses the player neutrally until they choose otherwise', () => {
+    render(<ShipNamingDialog onSubmit={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: 'Neutral' })).toBeChecked();
   });
 
   // Chinese and Japanese are typed through an input method, where Enter accepts
@@ -96,7 +129,7 @@ describe('ShipNamingDialog', () => {
       const onSubmit = vi.fn();
       render(<ShipNamingDialog onSubmit={onSubmit} />);
       nameShip('Rocinante');
-      fireEvent.keyDown(field('Ship name'), {
+      fireEvent.keyDown(field(SHIP), {
         key: 'Enter',
         ...init,
       });

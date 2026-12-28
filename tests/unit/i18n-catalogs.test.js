@@ -67,7 +67,6 @@ const DYNAMIC = [
   'quirk.',
   'region.',
   'star.',
-  'title.shipNaming.suggestion.',
   'upgrade.',
 ];
 

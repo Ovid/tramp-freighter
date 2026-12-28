@@ -1,8 +1,8 @@
 /**
  * @fileoverview The rule for a captain's name, for the fields where the player
  * types one, the game that keeps it, and a save that holds one. It refuses a
- * name it can't take and says why; unlike the ship's name, it is never cut or
- * cleaned.
+ * name it can't take and says why, and never cuts one. The ship's name builds
+ * on the same rule (ship-name.js).
  */
 
 import { CAPTAIN_NAME } from '@game/constants/game.js';
@@ -15,7 +15,7 @@ import { refusal } from '@game/utils/refusal.js';
 const UNSAFE = /[\p{Cc}\p{Zl}\p{Zp}\p{Co}\p{Cs}]|(?![\u200C\u200D])\p{Cf}/u;
 
 // U+2800 is a Braille pattern with no dots
-export const VISIBLE = /[^\s\u2800\p{Default_Ignorable_Code_Point}]/u;
+const VISIBLE = /[^\s\u2800\p{Default_Ignorable_Code_Point}]/u;
 
 // For browsers without Intl.Segmenter, such as Firefox 124: a flag, or any
 // character with what attaches to it. Close enough to count with, as the name
@@ -42,9 +42,10 @@ function charactersOf(name) {
  * can't be used.
  *
  * @param {unknown} typed
+ * @param {number} maxCharacters - As the player sees them
  * @returns {{ success: true, name: string } | ({ success: false } & import('@game/utils/refusal.js').RefusalReason)}
  */
-export function readCaptainName(typed) {
+export function readName(typed, maxCharacters) {
   const invalid = () => ({
     success: /** @type {const} */ (false),
     ...refusal('components.captainName.invalid'),
@@ -54,19 +55,28 @@ export function readCaptainName(typed) {
   if (name === '') return { success: true, name };
   if (UNSAFE.test(name) || !VISIBLE.test(name)) return invalid();
 
-  const { MAX_CHARACTERS, MAX_CODE_POINTS_PER_CHARACTER } = CAPTAIN_NAME;
   const characters = charactersOf(name);
+  const { MAX_CODE_POINTS_PER_CHARACTER } = CAPTAIN_NAME;
   if (characters.some((c) => [...c].length > MAX_CODE_POINTS_PER_CHARACTER)) {
     return invalid();
   }
-  if (characters.length > MAX_CHARACTERS) {
+  if (characters.length > maxCharacters) {
     return {
       success: false,
       ...refusal('components.captainName.tooLong', {
         count: characters.length,
-        max: MAX_CHARACTERS,
+        max: maxCharacters,
       }),
     };
   }
   return { success: true, name };
+}
+
+/**
+ * readName, for the captain's.
+ *
+ * @param {unknown} typed
+ */
+export function readCaptainName(typed) {
+  return readName(typed, CAPTAIN_NAME.MAX_CHARACTERS);
 }

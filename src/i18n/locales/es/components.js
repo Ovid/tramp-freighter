@@ -19,7 +19,7 @@ const ES = {
   'components.captainName.save': 'Guardar el nombre',
   'components.captainName.saved': 'Nombre guardado.',
   'components.captainForm.label': '¿Cómo prefieres que se dirijan a ti?',
-  'components.captainForm.neutral': 'Evitar expresiones con género',
+  'components.captainForm.neutral': 'Neutro',
   'components.captainForm.masculine': 'Formas masculinas (listo, seguro)',
   'components.captainForm.feminine': 'Formas femeninas (lista, segura)',
   'components.captainForm.hint':

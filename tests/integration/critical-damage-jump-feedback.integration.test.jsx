@@ -193,7 +193,6 @@ describe('Integration: the critical damage warning in the app', () => {
     game = createRealGame();
     rtlRender(<App />, { wrapper: createWrapper(game) });
     fireEvent.click(screen.getByText('New Game'));
-    fireEvent.click(await screen.findByText('Serendipity'));
     fireEvent.click(await screen.findByText('Confirm'));
     fireEvent.click(await screen.findByText('Skip tutorial'));
     damageHull();

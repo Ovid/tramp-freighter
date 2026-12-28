@@ -33,11 +33,11 @@ describe('App follows the language', () => {
     );
     fireEvent.click(screen.getByText('New Game'));
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('Name Your Ship - Tramp Freighter Blues');
+    expect(document.title).toBe('New Game - Tramp Freighter Blues');
 
     act(() => setLocale('fr'));
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(document.title).toBe('Baptême du vaisseau - Tramp Freighter Blues');
+    expect(document.title).toBe('Nouvelle partie - Tramp Freighter Blues');
   });
 });

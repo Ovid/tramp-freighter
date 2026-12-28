@@ -4,30 +4,18 @@
  */
 
 import { SHIP_CONFIG } from '@game/constants/ship.js';
-import { VISIBLE } from '@game/utils/captain-name.js';
+import { readName } from '@game/utils/captain-name.js';
 
 /**
- * Returns the name the player typed without HTML tags, cut to MAX_NAME_LENGTH
- * and trimmed, or '' if nothing visible is left.
+ * Returns the name without the space around it, the default name for a blank
+ * one, or why it can't be used.
  *
- * @param {string} name
- * @returns {string}
+ * @param {string} typed
+ * @returns {ReturnType<typeof readName>}
  */
-export function cleanShipName(name) {
-  // Trimmed last, because a removed tag or the cut can leave a space at an end
-  const cleaned = name
-    .replace(/<[^>]*>/g, '')
-    .substring(0, SHIP_CONFIG.MAX_NAME_LENGTH)
-    .trim();
-  return VISIBLE.test(cleaned) ? cleaned : '';
-}
-
-/**
- * Returns what cleanShipName does, or the default name in place of ''.
- *
- * @param {string} name
- * @returns {string}
- */
-export function sanitizeShipName(name) {
-  return cleanShipName(name) || SHIP_CONFIG.DEFAULT_NAME;
+export function readShipName(typed) {
+  const read = readName(typed, SHIP_CONFIG.MAX_NAME_LENGTH);
+  return read.success && !read.name
+    ? { success: true, name: SHIP_CONFIG.DEFAULT_NAME }
+    : read;
 }

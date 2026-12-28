@@ -4,19 +4,10 @@
  */
 
 export const SHIP_CONFIG = {
-  DEFAULT_NAME: 'Serendipity',
-  MAX_NAME_LENGTH: 50,
-  // Ids; each name is the message title.shipNaming.suggestion.<id>
-  NAME_SUGGESTIONS: [
-    'serendipity',
-    'lucky_break',
-    'second_chance',
-    'wanderer',
-    'free_spirit',
-    'horizons_edge',
-    'stardust_runner',
-    'cosmic_drifter',
-  ],
+  DEFAULT_NAME: 'Rocinante',
+  // Latin letters mostly fit the phone HUD's one line; a wider name is cut
+  // there and shown whole in the opened HUD
+  MAX_NAME_LENGTH: 18,
   FUEL_CAPACITY: 100,
   // Percentage points of condition lost
   DEGRADATION: {

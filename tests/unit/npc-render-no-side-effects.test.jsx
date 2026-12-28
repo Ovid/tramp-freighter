@@ -4,6 +4,7 @@ import { StationMenu } from '../../src/features/station/StationMenu.jsx';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
 import { PostCreditsStation } from '../../src/features/endgame/PostCreditsStation.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 
 // Rendering must not create NPC records or schedule a save, and tier
@@ -32,7 +33,7 @@ describe('NPC tier display', () => {
     ],
   ])('rendering %s leaves NPC state untouched', (_name, element) => {
     const markDirty = vi.spyOn(game, 'markDirty');
-    render(<GameProvider game={game}>{element}</GameProvider>);
+    render(element, { wrapper: createWrapper(game) });
     expect(game.state.npcs).toEqual({});
     expect(markDirty).not.toHaveBeenCalled();
   });

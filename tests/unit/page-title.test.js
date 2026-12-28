@@ -21,7 +21,7 @@ describe('getPageTitle', () => {
 
   it('returns descriptive titles for the remaining view modes', () => {
     expect(getPageTitle('SHIP_NAMING')).toBe(
-      'Name Your Ship - Tramp Freighter Blues'
+      'New Game - Tramp Freighter Blues'
     );
     expect(getPageTitle('PAVONIS_RUN')).toBe(
       'Pavonis Run - Tramp Freighter Blues'

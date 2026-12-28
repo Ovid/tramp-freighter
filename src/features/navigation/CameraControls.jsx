@@ -20,6 +20,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 import { getLocale } from '@i18n/index.js';
 
+import { CaptainFormSelect } from '@components/CaptainFormSelect.jsx';
 import { CaptainNameSetting } from '@components/CaptainNameSetting.jsx';
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
@@ -386,6 +387,7 @@ export function CameraControls({
             <div className={styles.settingsDivider} />
             <CaptainNameSetting name={captainName} onRename={renameCaptain} />
             <LanguageSelect />
+            <CaptainFormSelect />
           </div>
         </div>
       )}

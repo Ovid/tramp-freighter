@@ -110,7 +110,7 @@ describe('App Notification Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+    const shipNameInput = screen.getByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(shipNameInput, { key: 'Enter' });
 
@@ -265,7 +265,7 @@ describe('App Notification Integration', () => {
         </GameProvider>
       );
       fireEvent.click(screen.getByText('New Game'));
-      const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+      const shipNameInput = screen.getByPlaceholderText('Rocinante');
       fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
       fireEvent.keyDown(shipNameInput, { key: 'Enter' });
 
@@ -280,7 +280,7 @@ describe('App Notification Integration', () => {
       try {
         renderApp();
         fireEvent.click(screen.getByText('New Game'));
-        const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+        const shipNameInput = screen.getByPlaceholderText('Rocinante');
         fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
         fireEvent.keyDown(shipNameInput, { key: 'Enter' });
 

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
-import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -46,33 +45,16 @@ describe('Property: Ship naming dialog displays', () => {
 
         const title = container.querySelector('.modal-title');
         expect(title).toBeTruthy();
-        expect(title.textContent).toBe('Name Your Ship');
+        expect(title.textContent).toBe('New Game');
 
-        const description = container.querySelector('.modal-description');
-        expect(description).toBeTruthy();
-        expect(description.textContent).toBe('What will you call her?');
+        const label = container.querySelector('label[for="ship-name"]');
+        expect(label.textContent).toBe("Your ship's name");
 
-        const input = container.querySelector('.ship-name-input');
+        const input = container.querySelector('#ship-name');
         expect(input).toBeTruthy();
 
         expect(input.type).toBe('text');
-        expect(input.placeholder).toBe('Enter ship name...');
-        expect(input.maxLength).toBe(SHIP_CONFIG.MAX_NAME_LENGTH);
-
-        const suggestionsSection = container.querySelector(
-          '.ship-name-suggestions'
-        );
-        expect(suggestionsSection).toBeTruthy();
-
-        const suggestionsLabel = container.querySelector('.suggestions-label');
-        expect(suggestionsLabel).toBeTruthy();
-        expect(suggestionsLabel.textContent).toBe('Suggestions:');
-
-        const suggestionsList = container.querySelector('.suggestions-list');
-        expect(suggestionsList).toBeTruthy();
-
-        const suggestionButtons = container.querySelectorAll('.suggestion-btn');
-        expect(suggestionButtons.length).toBeGreaterThan(0);
+        expect(input.placeholder).toBe('Rocinante');
 
         const confirmButton = container.querySelector('.modal-confirm');
         expect(confirmButton).toBeTruthy();
@@ -107,19 +89,11 @@ describe('Property: Ship naming dialog displays', () => {
         expect(modalContent).toBeTruthy();
 
         const title = modalContent.querySelector('.modal-title');
-        const description = modalContent.querySelector('.modal-description');
-        const inputGroup = modalContent.querySelector(
-          '.ship-naming-input-group'
-        );
-        const suggestions = modalContent.querySelector(
-          '.ship-name-suggestions'
-        );
+        const inputGroup = modalContent.querySelector('#ship-name');
         const actions = modalContent.querySelector('.modal-actions');
 
         expect(title).toBeTruthy();
-        expect(description).toBeTruthy();
         expect(inputGroup).toBeTruthy();
-        expect(suggestions).toBeTruthy();
         expect(actions).toBeTruthy();
       }),
       { numRuns: 100 }
@@ -144,7 +118,7 @@ describe('Property: Ship naming dialog displays', () => {
         const modalOverlay = container.querySelector('.modal-overlay');
         expect(modalOverlay).toBeTruthy();
 
-        const input = container.querySelector('.ship-name-input');
+        const input = container.querySelector('#ship-name');
         expect(input).toBeTruthy();
 
         const confirmButton = container.querySelector('.modal-confirm');

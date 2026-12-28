@@ -19,7 +19,7 @@ export const VIEW_MODES = {
 
 // TITLE has no entry: the title screen shows the bare game name.
 const VIEW_MODE_TITLE_KEYS = /** @type {const} */ ({
-  [VIEW_MODES.SHIP_NAMING]: 'view.shipNaming',
+  [VIEW_MODES.SHIP_NAMING]: 'title.newGame',
   [VIEW_MODES.ORBIT]: 'view.orbit',
   [VIEW_MODES.STATION]: 'view.station',
   [VIEW_MODES.ENCOUNTER]: 'view.encounter',

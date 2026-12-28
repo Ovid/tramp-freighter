@@ -94,7 +94,7 @@ describe('Ship status, finance, info broker, achievements and briefing in French
 
   it('ShipNamingDialog', () => {
     renderFr(<ShipNamingDialog onSubmit={() => {}} />);
-    expect(screen.getByText('Baptisez votre vaisseau')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Nom du vaisseau…')).toBeInTheDocument();
+    expect(screen.getByText('Nouvelle partie')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nom de votre vaisseau')).toBeInTheDocument();
   });
 });

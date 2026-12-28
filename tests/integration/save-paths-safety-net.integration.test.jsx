@@ -47,11 +47,11 @@ describe('Save paths safety net', () => {
     );
 
     fireEvent.click(screen.getByText('New Game'));
-    const input = await screen.findByLabelText('Ship name');
+    const input = await screen.findByLabelText("Your ship's name");
     fireEvent.change(input, { target: { value: 'Rusty Mule' } });
     fireEvent.click(screen.getByText('Confirm'));
     await waitFor(() =>
-      expect(screen.queryByText('Name Your Ship')).not.toBeInTheDocument()
+      expect(screen.queryByText('New Game')).not.toBeInTheDocument()
     );
 
     game.flushSave();

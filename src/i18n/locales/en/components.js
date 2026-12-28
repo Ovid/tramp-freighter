@@ -17,7 +17,7 @@ export default {
   'components.captainName.save': 'Save name',
   'components.captainName.saved': 'Name saved.',
   'components.captainForm.label': 'How would you like to be addressed?',
-  'components.captainForm.neutral': 'Avoid gendered language',
+  'components.captainForm.neutral': 'Neutral',
   'components.captainForm.masculine': 'Masculine forms (sir, he)',
   'components.captainForm.feminine': "Feminine forms (ma'am, she)",
   'components.captainForm.hint':

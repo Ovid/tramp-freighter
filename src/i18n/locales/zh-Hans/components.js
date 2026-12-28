@@ -18,7 +18,7 @@ const ZH_HANS = {
   'components.captainName.save': '保存名字',
   'components.captainName.saved': '名字已保存。',
   'components.captainForm.label': '你希望游戏如何称呼你？',
-  'components.captainForm.neutral': '不带性别的称呼',
+  'components.captainForm.neutral': '中性',
   'components.captainForm.masculine': '男性称呼（先生、他）',
   'components.captainForm.feminine': '女性称呼（女士、她）',
   'components.captainForm.hint': '这只影响游戏对你的称呼方式，随时可以更改。',

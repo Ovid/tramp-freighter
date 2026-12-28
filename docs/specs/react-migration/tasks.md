@@ -164,7 +164,7 @@
   - **Validates: Requirements 48.1**
 
 - [x] 4.15 Write property test for ship name sanitization
-  - **Property 57: Ship name sanitization**
+  - **Property 57: A ship name is kept as typed, or refused**
   - **Validates: Requirements 48.4**
 
 - [x] 4.16 Write property test for default ship name

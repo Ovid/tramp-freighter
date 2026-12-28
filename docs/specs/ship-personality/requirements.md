@@ -65,7 +65,7 @@ This specification defines the ship personality system for Tramp Freighter Blues
 
 1. WHEN starting a new game, THE Game SHALL prompt the player to enter a ship name
 2. WHEN the player provides a ship name, THE Game SHALL store the name in the game state
-3. WHEN the player does not provide a ship name, THE Game SHALL default to "Serendipity"
+3. WHEN the player does not provide a ship name, THE Game SHALL default to "Serendipity" (*later:* "Rocinante", see the note under Requirement 10)
 4. WHEN displaying ship-related interfaces, THE Game SHALL show the ship name in relevant UI elements
 5. WHEN the game is saved and loaded, THE Ship SHALL retain its assigned name
 
@@ -136,6 +136,8 @@ This specification defines the ship personality system for Tramp Freighter Blues
 5. WHEN the player cancels the purchase, THE Station SHALL close the dialog without making changes
 
 ### Requirement 10
+
+*Later (2026-12-28):* replaced by Requirement 48 in `docs/specs/react-migration/requirements.md`. There are no suggestions, the limit is 18 characters, a blank name becomes "Rocinante", and a name is kept as typed or refused.
 
 **User Story:** As a player, I want ship name suggestions during game creation, so that I have inspiration if I can't think of a name.
 

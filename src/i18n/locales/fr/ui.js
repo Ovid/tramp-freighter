@@ -4,7 +4,6 @@
 const FR = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Un vieux cargo, une lourde dette et un ciel à traverser',
-  'view.shipNaming': 'Baptême du vaisseau',
   'view.orbit': 'Carte stellaire',
   'view.station': 'Station',
   'view.encounter': 'Rencontre',
@@ -43,24 +42,11 @@ const FR = {
   'title.confirmNewGame.title': 'Nouvelle partie',
   'title.confirmNewGame.message':
     'Une nouvelle partie écrasera votre sauvegarde existante. Continuer ?',
-  'title.shipNaming.suggestion.serendipity': 'Sérendipité',
-  'title.shipNaming.suggestion.lucky_break': 'Coup de chance',
-  'title.shipNaming.suggestion.second_chance': 'Seconde Chance',
-  'title.shipNaming.suggestion.wanderer': 'Vagabonde',
-  'title.shipNaming.suggestion.free_spirit': 'Esprit libre',
-  'title.shipNaming.suggestion.horizons_edge': 'Bord de l’Horizon',
-  'title.shipNaming.suggestion.stardust_runner': 'Coureuse d’Étoiles',
-  'title.shipNaming.suggestion.cosmic_drifter': 'Dérive cosmique',
-  'title.shipNaming.title': 'Baptisez votre vaisseau',
   'title.shipNaming.story':
     'Voilà des années que vous transportez des marchandises, et vous êtes {captainForm, select, masculine {fatigué} feminine {fatiguée} other {à bout}}. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
-  'title.shipNaming.description':
-    'Quel nom allez-vous donner à votre vaisseau ?',
-  'title.shipNaming.placeholder': 'Nom du vaisseau…',
-  'title.shipNaming.inputLabel': 'Nom du vaisseau',
-  'title.shipNaming.blank':
-    'Votre vaisseau a besoin d’un nom. Saisissez-en un ou choisissez une suggestion.',
-  'title.shipNaming.suggestions': 'Suggestions :',
+  'title.shipNaming.inputLabel': 'Nom de votre vaisseau',
+  'title.shipNaming.hint':
+    'Facultatif, {max, number} caractères au maximum. Si vous laissez ce champ vide, votre vaisseau s’appellera {name}.',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',

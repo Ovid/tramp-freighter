@@ -36,6 +36,8 @@ In language settings, offer an optional, localised choice only where the locale 
 >
 > This only affects how the game refers to you. You can change it at any time.
 
+*Later (2026-12-28):* the default is labelled "Neutral".
+
 Use natural local wording, with short examples where helpful. Never label options as identities or infer a preference from a name. Both controls work by keyboard and on mobile. No mandatory onboarding.
 
 Store the preference locally, per locale, beside the language setting and outside saves. Restore it when the player switches back. Missing, invalid, inaccessible or unsupported values resolve to neutral without erasing other locales' choices. Changes apply immediately. Do not collect or transmit either setting.
@@ -54,7 +56,7 @@ Preserve English source keys, strict placeholder checks (with narrow exceptions 
 - **Memoised translations.** `translatorFor()` returns one function per language. A name or form change must also give components a new translator.
 - **Emphasis.** `DialoguePanel.jsx` splits finished text on `*...*`, so an asterisk in a name would become markup.
 - **Element slots.** `with-elements.jsx` marks slots with a private-use character that a name must not imitate.
-- **Ship names.** `sanitizeShipName()` strips tags and truncates. Do not reuse it.
+- **Ship names.** `sanitizeShipName()` strips tags and truncates. Do not reuse it. *Later (2026-12-28):* it is gone. `readShipName()` follows the captain's rule instead, and keeps `<` and `>`.
 - **Graphemes.** `Intl.Segmenter` is missing from some supported browsers, such as Firefox 124. Do not crash or split a grapheme there.
 - **Player-gender tests.** They read every select option. Keep the full guarantee on neutral text, check the other forms for wrong agreement, and add no broad exemptions.
 
@@ -117,8 +119,8 @@ Check agreement in adjectives, participles, titles, object pronouns, the player'
 
 ### Interface
 
-- **The ship is always named before the game starts**, since it can't be renamed later. Enter in the captain's field checks that name and moves to the ship's field. A ship name that is blank, or has nothing visible left once its tags are removed, is refused with an explanation. "Serendipity" is only a suggestion.
-- The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms (*later:* for every language, see "Forms per locale").
+- **The ship is always named before the game starts**, since it can't be renamed later. Enter in the captain's field checks that name and moves to the ship's field. A ship name that is blank, or has nothing visible left once its tags are removed, is refused with an explanation. "Serendipity" is only a suggestion. *Later (2026-12-28):* a blank ship name becomes the default, "Rocinante", and the field says so. Tags are kept as typed. There are no suggestions.
+- The name field is in the ship-naming dialog, above the ship name (below the suggestions it was out of sight at 1280×900, while the submit button never is), and in the desktop and mobile settings menus. The form of address sits under the language picker, so it is on the title screen as well, and appears only for a language that declares forms (*later:* for every language, see "Forms per locale"). *Later (2026-12-28):* the form of address is in the naming dialog instead of on the title screen, and still in the settings menus. With no suggestions, the captain's name is simply the first field.
 
 Checked in Chrome with 龘×12 and W×12: the naming dialog, title screen, settings, dialogue, and epilogue, at desktop width and at 320 px (dialogue at 375 px). The name wraps or fits everywhere and nothing overflows, so the limit stays at 12.
 

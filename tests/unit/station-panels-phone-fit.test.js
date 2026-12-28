@@ -177,11 +177,9 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
-  // Scrolling the suggestions alone leaves them no room under the story
   it('Ship naming: the whole dialog scrolls, with Confirm in sight', () => {
     const css = 'src/features/title-screen/ShipNamingDialog.module.css';
     expect(rule(css, 'ship-naming-content')).toMatch(/overflow-y:\s*auto/);
-    expect(rule(css, 'ship-name-suggestions')).not.toMatch(/overflow/);
     const actions = rule(css, 'ship-naming-actions');
     expect(actions).toMatch(/position:\s*sticky/);
     expect(actions).toMatch(/bottom:\s*0/);
@@ -410,14 +408,11 @@ describe('station panels fit a 375px phone', () => {
     }
   );
 
-  // The field holds about 20 characters and cuts the rest off
-  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
-    '%s: the ship name placeholder fits its field',
-    (_, catalog) => {
-      const text = catalog['title.shipNaming.placeholder'];
-      expect(text.length).toBeLessThanOrEqual(20);
-    }
-  );
+  // An older save can hold a name longer than the dialog now takes
+  it('desktop HUD: a long ship name in one word wraps', () => {
+    const css = 'src/features/hud/ShipStatus.module.css';
+    expect(rule(css, 'hud-ship-name')).toMatch(/overflow-wrap:\s*anywhere/);
+  });
 
   // Above the 600px breakpoint panels aren't full-screen, and a fixed 700px
   // put the close button past the edge of a small tablet

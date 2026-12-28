@@ -18,7 +18,7 @@ const DE = {
   'components.captainName.save': 'Name speichern',
   'components.captainName.saved': 'Name gespeichert.',
   'components.captainForm.label': 'Wie möchtest du angesprochen werden?',
-  'components.captainForm.neutral': 'Ohne Geschlecht',
+  'components.captainForm.neutral': 'Neutral',
   'components.captainForm.masculine': 'Männliche Formen (Händler, Kollege)',
   'components.captainForm.feminine': 'Weibliche Formen (Händlerin, Kollegin)',
   'components.captainForm.hint':

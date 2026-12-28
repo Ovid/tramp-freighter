@@ -12,6 +12,8 @@
   font-size: var(--font-size-xlarge);
   text-align: center;
   width: 100%;
+  /* An older save can hold a name longer than the limit */
+  overflow-wrap: anywhere;
 }
 
 /* The bar sits under its label and number, so it spans the HUD whatever

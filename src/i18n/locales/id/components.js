@@ -18,7 +18,7 @@ const ID = {
   'components.captainName.save': 'Simpan nama',
   'components.captainName.saved': 'Nama tersimpan.',
   'components.captainForm.label': 'Kamu ingin disapa bagaimana?',
-  'components.captainForm.neutral': 'Hindari sapaan yang menunjukkan gender',
+  'components.captainForm.neutral': 'Netral',
   'components.captainForm.masculine': 'Sapaan maskulin (Pak, Mas)',
   'components.captainForm.feminine': 'Sapaan feminin (Bu, Mbak)',
   'components.captainForm.hint':

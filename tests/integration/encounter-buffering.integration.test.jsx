@@ -96,7 +96,7 @@ describe('Encounter Buffering During Jump Animations', () => {
       seed === undefined ? null : vi.spyOn(Date, 'now').mockReturnValue(seed);
     fireEvent.click(newGameButton);
     clock?.mockRestore();
-    const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+    const shipNameInput = screen.getByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(shipNameInput, { key: 'Enter' });
     await waitFor(() => {

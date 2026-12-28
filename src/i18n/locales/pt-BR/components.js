@@ -18,7 +18,7 @@ const PT_BR = {
   'components.captainName.save': 'Salvar nome',
   'components.captainName.saved': 'Nome salvo.',
   'components.captainForm.label': 'Que forma de tratamento você prefere?',
-  'components.captainForm.neutral': 'Evitar indicar gênero',
+  'components.captainForm.neutral': 'Neutro',
   'components.captainForm.masculine': 'No masculino (obrigado)',
   'components.captainForm.feminine': 'No feminino (obrigada)',
   'components.captainForm.hint':

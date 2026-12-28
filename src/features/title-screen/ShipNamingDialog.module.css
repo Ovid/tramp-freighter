@@ -2,13 +2,23 @@
 
 .ship-naming-content {
   overflow-y: auto;
+  gap: 14px;
   /* Room for a focused button's outline, which the scroll box would clip */
   padding: 4px 4px 0;
-  /* A focused field or suggestion stops above Confirm */
+  /* A focused field stops above Confirm */
   scroll-padding-bottom: 72px;
 }
 
-/* In sight however long the text and suggestions above scroll */
+.ship-naming-content h2 {
+  margin: 0;
+}
+
+/* In line with the name fields */
+.ship-naming-content [role='radiogroup'] {
+  padding-inline: 0;
+}
+
+/* In sight however long the text and fields above scroll */
 .ship-naming-actions {
   position: sticky;
   bottom: 0;
@@ -25,91 +35,19 @@
   line-height: 1.5;
 }
 
-.modal-description {
-  color: var(--color-muted);
+.sound-button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: none;
+  color: var(--color-text);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-large);
-  margin: 0;
-  text-align: center;
-  line-height: 1.5;
-}
-
-.ship-naming-input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.ship-name-input {
-  width: 100%;
-  padding: var(--grid-gap-medium);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xlarge);
-  background-color: #0a0a0a;
-  border: var(--button-border-width) solid var(--border-primary);
-  border-radius: var(--button-border-radius);
-  color: var(--color-text);
-  box-sizing: border-box;
-  /* Focus scrolls to it before the message under it is drawn */
-  scroll-margin-bottom: 120px;
-}
-
-.ship-name-input[aria-invalid='true'] {
-  border-color: #ff6b6b;
-}
-
-.ship-name-input:focus {
-  outline: 2px solid transparent;
-  border-color: var(--border-emphasis);
-  box-shadow: var(--shadow-glow-primary);
-}
-
-.ship-name-input::placeholder {
-  color: #666666;
-}
-
-.ship-name-suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.suggestions-label {
-  color: var(--color-muted);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-small);
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.suggestions-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--grid-gap-small);
-}
-
-.suggestion-btn {
-  padding: var(--grid-gap-small) var(--grid-gap-xlarge);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-small);
-  background-color: transparent;
-  border: var(--section-border-width) solid var(--border-primary);
-  border-radius: 4px;
-  color: var(--color-primary);
   cursor: pointer;
-  transition: var(--transition-fast);
 }
 
-.suggestion-btn:hover {
-  background-color: rgba(var(--chrome-rgb), 0.1);
-  border-color: var(--border-emphasis);
+.sound-button:hover {
   color: var(--color-accent);
-}
-
-.suggestion-btn:focus {
-  outline: 2px solid var(--border-emphasis);
-  outline-offset: 2px;
 }
 
 /* The story and the name field in sight together on a small screen.
@@ -119,12 +57,7 @@
     gap: 10px;
   }
 
-  .ship-naming-content h2 {
-    margin: 0;
-  }
-
-  .story,
-  .modal-description {
+  .story {
     font-size: var(--font-size-small);
     line-height: 1.4;
   }

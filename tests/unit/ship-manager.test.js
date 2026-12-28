@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
+import { readShipName } from '../../src/game/utils/ship-name.js';
 
 describe('ShipManager', () => {
   let gsm;
@@ -19,29 +19,38 @@ describe('ShipManager', () => {
   });
 
   describe('Ship Name', () => {
-    it('sanitizeShipName returns default for empty string', () => {
-      const result = sanitizeShipName('');
+    it('readShipName returns default for empty string', () => {
+      const result = readShipName('').name;
       expect(result).toBe(SHIP_CONFIG.DEFAULT_NAME);
     });
 
-    it('sanitizeShipName returns default for whitespace-only', () => {
-      const result = sanitizeShipName('   ');
+    it('readShipName returns default for whitespace-only', () => {
+      const result = readShipName('   ').name;
       expect(result).toBe(SHIP_CONFIG.DEFAULT_NAME);
     });
 
-    it('sanitizeShipName strips HTML tags', () => {
-      const result = sanitizeShipName('<script>alert("x")</script>MyShip');
-      expect(result).toBe('alert("x")MyShip');
+    it.each(['<Bebop>', '<3 Rosie >', '<b>Serenity</b>'])(
+      'keeps %s as it was typed',
+      (typed) => {
+        expect(gsm.updateShipName(typed).success).toBe(true);
+        expect(gsm.getShip().name).toBe(typed);
+      }
+    );
+
+    // An emoji is one character to the player, though not to JavaScript
+    it.each(['A', '👩‍🚀'])('takes 18 of %s, and refuses 19', (one) => {
+      const { MAX_NAME_LENGTH } = SHIP_CONFIG;
+      const full = one.repeat(MAX_NAME_LENGTH);
+      expect(gsm.updateShipName(full).success).toBe(true);
+      expect(gsm.updateShipName(full + one)).toMatchObject({
+        success: false,
+        reasonParams: { count: MAX_NAME_LENGTH + 1, max: MAX_NAME_LENGTH },
+      });
+      expect(gsm.getShip().name).toBe(full);
     });
 
-    it('sanitizeShipName limits length to MAX_NAME_LENGTH', () => {
-      const longName = 'A'.repeat(SHIP_CONFIG.MAX_NAME_LENGTH + 20);
-      const result = sanitizeShipName(longName);
-      expect(result.length).toBe(SHIP_CONFIG.MAX_NAME_LENGTH);
-    });
-
-    it('sanitizeShipName trims whitespace', () => {
-      const result = sanitizeShipName('  Rusty Bucket  ');
+    it('readShipName trims whitespace', () => {
+      const result = readShipName('  Rusty Bucket  ').name;
       expect(result).toBe('Rusty Bucket');
     });
 

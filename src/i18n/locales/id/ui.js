@@ -4,7 +4,6 @@
 const ID = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Kapal tua, utang menumpuk, dan langit untuk diseberangi',
-  'view.shipNaming': 'Beri Nama Kapalmu',
   'view.orbit': 'Peta Bintang',
   'view.station': 'Stasiun',
   'view.encounter': 'Insiden',
@@ -42,23 +41,11 @@ const ID = {
   'title.confirmNewGame.title': 'Mulai Permainan Baru',
   'title.confirmNewGame.message':
     'Memulai permainan baru akan menimpa simpanan yang ada. Lanjutkan?',
-  'title.shipNaming.suggestion.serendipity': 'Kebetulan Indah',
-  'title.shipNaming.suggestion.lucky_break': 'Nasib Mujur',
-  'title.shipNaming.suggestion.second_chance': 'Kesempatan Kedua',
-  'title.shipNaming.suggestion.wanderer': 'Pengembara',
-  'title.shipNaming.suggestion.free_spirit': 'Jiwa Bebas',
-  'title.shipNaming.suggestion.horizons_edge': 'Tepi Cakrawala',
-  'title.shipNaming.suggestion.stardust_runner': 'Pelari Debu Bintang',
-  'title.shipNaming.suggestion.cosmic_drifter': 'Kelana Kosmis',
-  'title.shipNaming.title': 'Beri Nama Kapalmu',
   'title.shipNaming.story':
     'Sudah bertahun-tahun kamu mengangkut kargo, dan kamu lelah. Yang kamu inginkan hanyalah cukup kredit untuk pensiun di tempat yang tenang. Namun, kapalmu sudah tua, dan kamu berutang {debt} kepada Marcus Cole, dengan bunga yang terus berjalan.',
-  'title.shipNaming.description': 'Kapalnya mau kamu beri nama apa?',
-  'title.shipNaming.placeholder': 'Nama kapal…',
-  'title.shipNaming.inputLabel': 'Nama kapal',
-  'title.shipNaming.blank':
-    'Kapalmu perlu nama. Ketik sendiri, atau pilih dari saran.',
-  'title.shipNaming.suggestions': 'Saran:',
+  'title.shipNaming.inputLabel': 'Nama kapalmu',
+  'title.shipNaming.hint':
+    'Opsional, paling banyak {max, number} karakter. Jika dikosongkan, namanya {name}.',
   'title.shipNaming.confirm': 'Konfirmasi',
   'common.ok': 'Oke',
   'common.cancel': 'Batal',

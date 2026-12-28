@@ -266,7 +266,9 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       fireEvent.click(newGameBtn);
 
       await waitFor(() => {
-        expect(screen.getByText('Name Your Ship')).toBeInTheDocument();
+        expect(
+          screen.getByRole('dialog', { name: 'New Game' })
+        ).toBeInTheDocument();
       });
     });
 
@@ -282,7 +284,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const newGameBtn = screen.getByText('New Game');
       fireEvent.click(newGameBtn);
 
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -290,7 +291,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         // XXX: the HUD renders without WebGL, but this test never checks it,
         // so it passes if the HUD ignores the change
         expect(screen.queryByText('New Game')).not.toBeInTheDocument();
-        expect(screen.queryByText('Name Your Ship')).not.toBeInTheDocument();
       });
 
       game.updateCredits(1000);

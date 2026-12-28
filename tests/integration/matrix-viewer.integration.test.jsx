@@ -55,7 +55,6 @@ describe('visiting the code viewer during a game', () => {
       </GameProvider>
     );
     fireEvent.click(screen.getByText('New Game'));
-    fireEvent.click(await screen.findByText('Serendipity'));
     fireEvent.click(await screen.findByText('Confirm'));
     fireEvent.click(await screen.findByText('Skip tutorial'));
     fireEvent.click(screen.getByLabelText('Toggle settings'));

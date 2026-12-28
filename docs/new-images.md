@@ -184,7 +184,7 @@ credits). But they never see it. One painting fixes that in four places.
 - **Canon:** "second-hand — a Tanaka Mark III freighter"
   (`InstructionsModal.jsx`). Yuki Tanaka's father, Kenji, invented the
   Tanaka Drive (`tanaka-dialogue.js`, `backstory`). The default name is
-  *Serendipity*.
+  *Rocinante*.
 - **Where:**
   - `InstructionsModal.jsx`, "Your Ship" section
   - `ShipStatusPanel.jsx:111`, beside "SHIP STATUS — {shipName}"
@@ -950,7 +950,7 @@ Scenes with a person in them).
   "Final Preparations"), but no UI shows those names. Art would need a new
   screen first. If one is ever built, the Range Extender icon and
   `pavonis_hum` can be reused.
-- **Ship-naming suggestions.** `ShipNamingDialog.jsx` could show the Tier 1
+- **Ship naming.** `ShipNamingDialog.jsx` could show the Tier 1
   ship. That's free, so add it if you like, but it doesn't need new art.
 - **Captain's Briefing sections** other than "Your Ship". The ship image is
   enough; illustrating every section would turn the briefing into a
