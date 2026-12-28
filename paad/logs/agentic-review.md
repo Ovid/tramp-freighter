@@ -1878,3 +1878,19 @@ Rejected in part:
 | Lens | Location | Part rejected | Why |
 |---|---|---|---|
 | Logic B, finding 2 | `ship-loss.js:154`, `navigation.js:310` | Trading at the arrival prices after days have passed is wrong in itself | It is the documented rule: "Fixed on arrival until the ship leaves" (`game-state.d.ts:162`, ADR 0020), and the spec says that the 21 days count as any other days do. Only the disagreement between screens, and its new size, survive as S2. |
+
+## ovid/consequences @ 5f0e69a6 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-21-35-07-5f0e69a6.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Language (ja), finding 1 | `ja/ship-loss.js:16` `shipLoss.rescued.tow` | 返してもらうつもりです has no subject, so it can read as the speaker's own intention | The topic, 費用を払ったの ("the one who paid"), is identified as Cole and carries into the clause, and the narrator on this screen never speaks as "I". Naming コール again is a preference. It was also rejected at d9960d71. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 1 | `src/App.jsx:324-327` | Choosing a star in Find Star during a fatal flight opens the system panel, which shows the loss early | Every way to select a star returns on `isInputLocked` during a flight (`StarMapCanvas.jsx:319, 397`), and the lock is set in the same synchronous run as the loss. Confirmed by running. Only a map that crashes in mid-flight has no lock. The lane color survives as S1, with a different fix. |
