@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const DE = {
   'shipLoss.rescued.title': 'Gerettet',
-  'shipLoss.died.title': 'Mit dem Schiff verloren',
+  'shipLoss.died.title': 'Mit dem Schiff untergegangen',
   'shipLoss.system':
     '{system, select, hull {Die Hülle hat nachgegeben.} engine {Das Triebwerk ist ausgefallen.} other {Die Lebenserhaltung ist ausgefallen.}}',
   'shipLoss.cause.jump':
@@ -21,7 +21,7 @@ const DE = {
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
   'shipLoss.bill.jobs': 'Gescheiterte Aufträge:',
   'shipLoss.bill.credits': 'Verlorene Credits:',
-  'shipLoss.bill.fine': 'Strafe, neu in deinen Schulden:',
+  'shipLoss.bill.fine': 'Strafe, auf deine Schulden aufgeschlagen:',
   'shipLoss.bill.time': 'Verlorene Zeit:',
   'shipLoss.bill.interest': 'Aufgelaufene Zinsen:',
   'shipLoss.bill.tow': 'Abschleppen:',
@@ -31,7 +31,7 @@ const DE = {
   'shipLoss.bill.raised': 'Notdürftig repariert auf {percent, number}\u00a0%:',
   'shipLoss.bill.missedCheckIn': 'Du hast einen Zahltermin bei Cole verpasst.',
   'shipLoss.bill.favorLapsed':
-    'Auf den Gefallen, um den Cole dich gebeten hat, hast du nicht geantwortet.',
+    'Cole hat dich um einen Gefallen gebeten, und du hast nicht geantwortet.',
   'shipLoss.bill.favorOffered': 'Cole will einen Gefallen von dir.',
   'shipLoss.bill.defaulted':
     'Du hast deinen Kredit nicht rechtzeitig zurückgezahlt. Geliehen von: {npc}.',

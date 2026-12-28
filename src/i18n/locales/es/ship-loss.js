@@ -14,7 +14,7 @@ const ES = {
   'shipLoss.cause.fleeCustoms':
     'La nave se perdió al huir de la aduana (sistema: {system}).',
   'shipLoss.rescued.tow':
-    'Un equipo de rescate te remolcó. Marcus Cole pagó la cuenta y espera que se la devuelvas.',
+    'Un equipo de rescate te remolcó. Marcus Cole pagó la cuenta y espera que le devuelvas el dinero.',
   'shipLoss.bill.title': 'Lo que costó',
   'shipLoss.bill.cargo': 'Carga perdida:',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
@@ -27,14 +27,16 @@ const ES = {
   'shipLoss.bill.stake': 'Prestado para volver a empezar:',
   'shipLoss.bill.debt': 'Ahora le debes a Cole:',
   'shipLoss.bill.change': '{before, number} → {after, number}',
-  'shipLoss.bill.raised': 'Reparado hasta el {percent, number}\u00a0%:',
+  'shipLoss.bill.raised': 'Reparaciones hasta el {percent, number}\u00a0%:',
   'shipLoss.bill.missedCheckIn': 'Te saltaste un control de Cole.',
-  'shipLoss.bill.favorLapsed': 'No respondiste al favor que te pidió Cole.',
+  'shipLoss.bill.favorLapsed':
+    'Cole te pidió un favor y no le diste respuesta.',
   'shipLoss.bill.favorOffered': 'Cole quiere pedirte un favor.',
   'shipLoss.bill.defaulted':
     'No devolviste a tiempo tu préstamo. Te lo hizo: {npc}.',
   'shipLoss.died.ship': 'Nave:',
-  'shipLoss.died.captain': 'Comandante:',
+  'shipLoss.died.captain':
+    '{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}:',
   'shipLoss.died.system': 'Sistema:',
 };
 export default ES;

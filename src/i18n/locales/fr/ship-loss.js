@@ -2,8 +2,8 @@
 
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const FR = {
-  'shipLoss.rescued.title': 'Secours',
-  'shipLoss.died.title': 'Perte du vaisseau et de son équipage',
+  'shipLoss.rescued.title': 'Sauvetage',
+  'shipLoss.died.title': 'Vous avez péri avec le vaisseau',
   'shipLoss.system':
     '{system, select, hull {La coque a cédé.} engine {Le moteur a lâché.} other {Le support vital a lâché.}}',
   'shipLoss.cause.jump':
@@ -15,7 +15,7 @@ const FR = {
   'shipLoss.cause.fleeCustoms':
     'Le vaisseau a été perdu en fuyant la douane (système : {system}).',
   'shipLoss.rescued.tow':
-    'Une équipe de secours vous a remorqué jusqu’ici. Marcus Cole a payé la note et compte bien la récupérer.',
+    'Une équipe de secours a remorqué votre vaisseau jusqu’ici. Marcus Cole l’a payée et compte bien récupérer son argent.',
   'shipLoss.bill.title': 'Ce que cela a coûté',
   'shipLoss.bill.cargo': 'Cargaison perdue :',
   'shipLoss.bill.cargoItem': '{qty, number} × {good}',
@@ -28,10 +28,10 @@ const FR = {
   'shipLoss.bill.stake': 'Prêtés pour repartir :',
   'shipLoss.bill.debt': 'Votre dette envers Cole :',
   'shipLoss.bill.change': '{before, number} → {after, number}',
-  'shipLoss.bill.raised': 'Réparé jusqu’à {percent, number} % :',
+  'shipLoss.bill.raised': 'Réparations jusqu’à {percent, number} % :',
   'shipLoss.bill.missedCheckIn': 'Vous avez manqué une échéance de Cole.',
   'shipLoss.bill.favorLapsed':
-    'Vous n’avez pas répondu au service que Cole vous demandait.',
+    'Cole vous avait demandé un service, et vous ne lui avez pas répondu.',
   'shipLoss.bill.favorOffered': 'Cole a un service à vous demander.',
   'shipLoss.bill.defaulted':
     'Vous n’avez pas remboursé votre prêt à temps. Prêt accordé par : {npc}.',

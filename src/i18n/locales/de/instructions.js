@@ -28,7 +28,7 @@ const DE = {
   'instructions.ship.quirks':
     '{shipName} ist gebraucht: ein Tanaka-Frachter der Baureihe Mark III. Jedes gebrauchte Schiff hat seine Macken. Vielleicht ist deins besonders sparsam, vielleicht fliegt es sich wie ein Ziegelstein. Unter {shipStatus} siehst du, was du dir eingehandelt hast.',
   'instructions.ship.wear':
-    'Jeder Sprung nutzt das Schiff ab, und abgenutzte Systeme verschleißen schneller. Ab 20\u00a0% ist ein System kritisch: Reparier es, bevor du wieder springst. Fällt Hülle, Triebwerk oder Lebenserhaltung auf 0\u00a0%, ist das Schiff verloren. Im normalen Spiel wirst du gerettet, verlierst aber deine Fracht, deine Aufträge und drei Wochen, und Cole schlägt das Abschleppen auf deine Schulden auf. Im schweren Spiel stirbst du, und der Spielstand wird gelöscht.',
+    'Jeder Sprung nutzt das Schiff ab, und abgenutzte Systeme verschleißen schneller. Bei 20\u00a0% oder weniger ist ein System kritisch: Reparier es, bevor du wieder springst. Fällt Hülle, Triebwerk oder Lebenserhaltung auf 0\u00a0%, ist das Schiff verloren. Im normalen Spiel wirst du gerettet, verlierst aber deine Fracht, deine Aufträge und drei Wochen, und Cole schlägt das Abschleppen auf deine Schulden auf. Im schweren Spiel stirbst du, und der Spielstand wird gelöscht.',
   'instructions.stations.heading': 'Stationen',
   'instructions.stations.dock':
     'Gibt es in einem System eine Station, klick im Schnellzugriff auf {dock}, um an Bord zu gehen. Dort kannst du handeln, tanken und dein Schiff reparieren. Jedes System hat andere Preise: billig kaufen, teuer verkaufen.',

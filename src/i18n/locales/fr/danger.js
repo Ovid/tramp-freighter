@@ -74,7 +74,7 @@ const FR = {
   'danger.warning.title': 'Alerte de saut',
   'danger.warning.shipHeading': 'Votre vaisseau',
   'danger.warning.shipCritical':
-    'Si un système tombe à 0 %, le vaisseau est perdu.',
+    'Si un système est à 0 % à l’arrivée, le vaisseau est perdu.',
   'danger.warning.shipFatal': 'Votre vaisseau ne survivra pas à ce saut.',
   'danger.warning.destinationHeading': 'Destination',
   'danger.warning.securityLabel': 'Niveau de sécurité :',

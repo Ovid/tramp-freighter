@@ -87,7 +87,7 @@ const BY_PLAYER = after([
 
 // "I saw you": the participle agrees with the player as direct object. Only
 // verbs whose object is direct: "je t'ai dit" never agrees
-const SEEN = String.raw`${ADVERBS}\s+(?:vue?|eue?|prise?|surprise?|connue?|entendue?|attendue?|rencontrée?|reconnue?)(?![\p{L}])`;
+const SEEN = String.raw`${ADVERBS}\s+(?:vue?|eue?|prise?|surprise?|connue?|entendue?|attendue?|rencontrée?|reconnue?|remorquée?)(?![\p{L}])`;
 const ABOUT_PLAYER = new RegExp(
   String.raw`(?<![\p{L}])(?:t’|vous )(?:ai|a|ont|avait|avais)${SEEN}`,
   'giu'
@@ -200,6 +200,9 @@ describe('French never gives the player a gender', () => {
     expect(playerGenderProblems('Je suis désolée.', false)).toEqual([]);
     expect(playerGenderProblems('Je t’ai vu piloter.', false)).toEqual([
       't’ai vu',
+    ]);
+    expect(playerGenderProblems('Il vous a remorqué.', false)).toEqual([
+      'vous a remorqué',
     ]);
     expect(playerGenderProblems('Vous m’avez eu.', true)).toEqual([
       'm’avez eu',

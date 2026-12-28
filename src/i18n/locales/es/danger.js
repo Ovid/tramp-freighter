@@ -74,7 +74,7 @@ const ES = {
   'danger.warning.title': 'Aviso de salto',
   'danger.warning.shipHeading': 'Tu nave',
   'danger.warning.shipCritical':
-    'Si un sistema llega al 0\u00a0%, la nave se pierde.',
+    'Si un sistema está al 0\u00a0% al llegar, la nave se pierde.',
   'danger.warning.shipFatal': 'Tu nave no sobrevivirá a este salto.',
   'danger.warning.destinationHeading': 'Destino',
   'danger.warning.securityLabel': 'Nivel de seguridad:',

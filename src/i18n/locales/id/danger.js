@@ -73,7 +73,7 @@ const ID = {
   'danger.warning.title': 'Peringatan Lompatan',
   'danger.warning.shipHeading': 'Kapalmu',
   'danger.warning.shipCritical':
-    'Jika ada sistem yang jatuh ke 0%, kapal akan hilang.',
+    'Jika ada sistem yang kondisinya 0% saat tiba, kapal akan hilang.',
   'danger.warning.shipFatal': 'Kapalmu tidak akan selamat dari lompatan ini.',
   'danger.warning.destinationHeading': 'Tujuan',
   'danger.warning.securityLabel': 'Tingkat Keamanan:',

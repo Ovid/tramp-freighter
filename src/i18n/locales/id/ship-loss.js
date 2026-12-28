@@ -3,7 +3,7 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const ID = {
   'shipLoss.rescued.title': 'Diselamatkan',
-  'shipLoss.died.title': 'Hilang bersama kapal',
+  'shipLoss.died.title': 'Tewas bersama kapal',
   'shipLoss.system':
     '{system, select, hull {Lambung kapal jebol.} engine {Mesin kapal mati total.} other {Penunjang kehidupan mati total.}}',
   'shipLoss.cause.jump': 'Kapal hilang dalam lompatan ke {system}.',
