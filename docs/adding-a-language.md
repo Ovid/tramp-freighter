@@ -176,7 +176,8 @@ it starts in it.
 9. **Have it read by a language reviewer.** `/paad:agentic-review` sends one for
    every folder in `src/i18n/locales/` (`paad/config/agentic-review.md`), so the
    new language gets one without a change. Its first run reads the whole catalog.
-   A fluent human reader is worth more, if you can find one.
+   We have no native speakers to check it, so use your best judgment, and fix
+   what players report in tickets.
 10. **Play it**, with the `uat` skill, at desktop width and at 375 px:
     - the title screen, ship naming, the starmap and its labels, and the star
       finder;
