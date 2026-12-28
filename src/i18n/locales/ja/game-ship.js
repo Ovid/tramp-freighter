@@ -61,6 +61,7 @@ const JA = {
   'game.ship.cargo.noRegularSpace': '貨物室の空きが足りません',
   'game.ship.cargo.abandonMission': '代わりに依頼を放棄してください',
   'game.nav.alreadyJumping': 'すでにジャンプ中です',
+  'game.nav.shipLost': '船は失われました',
   'game.unexpectedError':
     '問題が発生しました。動作がおかしい場合は、ページを再読み込みしてください。',
   'game.nav.encounterBeforeJump': 'ジャンプの前に、遭遇を終わらせてください',

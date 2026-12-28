@@ -152,6 +152,10 @@ export function useEncounterOrchestration(game, notificationCtx) {
         // The game saved the failed flee on the open encounter
         showSalvage(result.applied);
         return;
+      case 'lost':
+        // The loss screen replaces the outcome
+        leaveEncounter();
+        return;
       case 'escalated':
         // Shows the pirate the player negotiated with, before escalation
         showOutcome({

@@ -962,6 +962,7 @@ export type EncounterChoiceResult =
       encounter: EncounterData;
     }
   | { kind: 'escalated'; outcome: ResolvedOutcome; encounter: EncounterData }
+  | { kind: 'lost'; loss: ShipLoss }
   | {
       kind: 'resolved';
       outcome: ResolvedOutcome;

@@ -66,6 +66,7 @@ const ID = {
   'game.ship.cargo.noRegularSpace': 'Ruang kargo biasa tidak cukup',
   'game.ship.cargo.abandonMission': 'Tinggalkan saja pekerjaannya',
   'game.nav.alreadyJumping': 'Sudah dalam lompatan',
+  'game.nav.shipLost': 'Kapalmu telah hilang',
   'game.unexpectedError':
     'Terjadi kesalahan. Jika permainan berjalan aneh, muat ulang halaman.',
   'game.nav.encounterBeforeJump': 'Selesaikan insidennya sebelum melompat',

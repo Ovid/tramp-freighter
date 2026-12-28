@@ -259,6 +259,9 @@ export class GameCoordinator {
       withTimeChecksHeld: (work) =>
         this.encounterTriggerManager.withTimeChecksHeld(work),
       completeJump: (systemId) => this.completeJump(systemId),
+      isShipLost: () => this.requireState().world.shipLoss !== null,
+      beginLossStep: () => this.shipLossManager.beginStep(),
+      loseShip: (...args) => this.shipLossManager.loseShip(...args),
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
@@ -435,6 +438,9 @@ export class GameCoordinator {
         this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       undoIfThrows: (work) => this._undoIfThrows(work),
+      getShipCondition: () => this.shipManager.getShipCondition(),
+      beginLossStep: () => this.shipLossManager.beginStep(),
+      loseShip: (...args) => this.shipLossManager.loseShip(...args),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -1103,7 +1109,7 @@ export class GameCoordinator {
    * alreadyJumping, so the caller doesn't finish the jump.
    *
    * @param {number} targetSystemId
-   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
+   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true, shipLost?: true}>}
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
@@ -1126,6 +1132,7 @@ export class GameCoordinator {
       const result = this._undoIfThrows(() =>
         this.navigationManager.executeJump(targetSystemId)
       );
+      if (result.shipLost) this._commitLoss();
       if (!result.success || !animator) return result;
 
       this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
@@ -2157,7 +2164,34 @@ export class GameCoordinator {
 
   /** @type {DangerManager['chooseEncounterOption']} */
   chooseEncounterOption(choice) {
-    return this.dangerManager.chooseEncounterOption(choice);
+    const result = this.dangerManager.chooseEncounterOption(choice);
+    if ('kind' in result && result.kind === 'lost') this._commitLoss();
+    return result;
+  }
+
+  /**
+   * Writes a rescue to the save, or deletes a dead captain's, at once, so a
+   * reload can't undo the loss. Call only once nothing left to do can throw: a
+   * deleted save can't be undone.
+   *
+   * @private
+   */
+  _commitLoss() {
+    if (this.getShipLoss()?.rescue) this.saveLoadManager.saveGame();
+    else this.saveLoadManager.endCareer();
+  }
+
+  /**
+   * @returns {import('@game/state/game-state').ShipLoss|null} The loss the
+   *   player has not continued from
+   */
+  getShipLoss() {
+    return readOnlyView(this.requireState().world.shipLoss);
+  }
+
+  /** @type {ShipLossManager['acknowledge']} */
+  acknowledgeShipLoss() {
+    return this.shipLossManager.acknowledge();
   }
 
   /** @type {CombatManager['getCombatOdds']} */

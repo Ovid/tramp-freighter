@@ -97,6 +97,7 @@ function playsOn(game) {
       game.resolveNarrativeChoice(step, step.content.choices[0]);
     }
   };
+  game.acknowledgeShipLoss();
   game.dock();
   answerStories();
   game.makeDebtPayment(100);

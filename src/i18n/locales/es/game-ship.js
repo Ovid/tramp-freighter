@@ -72,6 +72,7 @@ const ES = {
   'game.ship.cargo.noRegularSpace': 'No hay suficiente espacio de carga normal',
   'game.ship.cargo.abandonMission': 'Para eso, abandona el trabajo',
   'game.nav.alreadyJumping': 'Ya hay un salto en curso',
+  'game.nav.shipLost': 'Has perdido tu nave',
   'game.unexpectedError':
     'Algo salió mal. Si el juego se comporta de forma extraña, recarga la página.',
   'game.nav.encounterBeforeJump': 'Termina el encuentro antes de saltar',

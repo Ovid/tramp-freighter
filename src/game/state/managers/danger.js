@@ -26,6 +26,7 @@ import {
 } from '@game/utils/restricted-goods.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { assertFaction, standingChange } from '@game/utils/standing.js';
+import { systemLostTo } from '@game/utils/taken-costs.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -45,6 +46,9 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
  * @property {<T>(work: () => T) => T} undoIfThrows
+ * @property {import('@game/state/managers/ship.js').ShipManager['getShipCondition']} getShipCondition
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['beginStep']} beginLossStep
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['loseShip']} loseShip
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -56,6 +60,21 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
+
+/**
+ * Which risk the player took. Of the encounters that aren't pirates, only
+ * running from customs can lose the ship.
+ *
+ * @param {import('@game/state/game-state').EncounterData} data
+ * @param {string} choice
+ * @returns {import('@game/state/game-state').LossCause}
+ */
+function lossCause(data, choice) {
+  if (data.type !== 'pirate') return 'flee_customs';
+  return choice === 'flee' || choice === PIRATE_CHOICE_ALIASES.flee
+    ? 'flee_pirates'
+    : 'fight_pirates';
+}
 
 /** @extends {BaseManager<DangerCapabilities>} */
 export class DangerManager extends BaseManager {
@@ -472,15 +491,17 @@ export class DangerManager extends BaseManager {
     const caps = this.capabilities;
     switch (data.type) {
       case 'inspection':
-        return this._finish(data, caps.resolveInspection(choice));
+        return this._finish(data, choice, caps.resolveInspection(choice));
       case 'mechanical_failure':
         return this._finish(
           data,
+          choice,
           caps.resolveMechanicalFailure(data.encounter.type, choice)
         );
       case 'distress_call':
         return this._finish(
           data,
+          choice,
           caps.resolveDistressCall(data.encounter, choice)
         );
       case 'pirate':
@@ -521,6 +542,7 @@ export class DangerManager extends BaseManager {
       if (choice === 'surrender') {
         return this._finish(
           data,
+          choice,
           caps.resolveNegotiation(pirate, PIRATE_CHOICE_ALIASES.surrender)
         );
       }
@@ -531,8 +553,9 @@ export class DangerManager extends BaseManager {
         phase
       );
       if ('refused' in outcome) return outcome;
-      if (outcome.success) return this._finish(data, outcome);
-      const applied = caps.applyEncounterOutcome(outcome);
+      if (outcome.success) return this._finish(data, choice, outcome);
+      const { applied, loss } = this._applyOrLose(data, choice, outcome);
+      if (loss) return { kind: 'lost', loss };
       // Saved with the encounter, so a reload mid-combat still shows why
       // combat started and counts the flee's damage in the final outcome
       this._writeOpenEncounter({
@@ -546,12 +569,14 @@ export class DangerManager extends BaseManager {
     if (choice === 'flee') {
       return this._finish(
         data,
+        choice,
         caps.resolveCombatChoice(pirate, PIRATE_CHOICE_ALIASES.flee, phase)
       );
     }
     if (phase === 'combat') {
       return this._finish(
         data,
+        choice,
         caps.resolveCombatChoice(pirate, choice, phase)
       );
     }
@@ -560,21 +585,43 @@ export class DangerManager extends BaseManager {
       this.escalateOpenEncounter();
       return { kind: 'escalated', outcome, encounter: data };
     }
-    return this._finish(data, outcome);
+    return this._finish(data, choice, outcome);
   }
 
   /**
    * Applies a final outcome and closes the encounter; a refusal changes nothing.
    *
    * @param {import('@game/state/game-state').EncounterData} data
+   * @param {string} choice
    * @param {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome} outcome
    * @returns {import('@game/state/game-state').EncounterChoiceResult}
    */
-  _finish(data, outcome) {
+  _finish(data, choice, outcome) {
     if ('refused' in outcome) return outcome;
-    const applied = this.capabilities.applyEncounterOutcome(outcome);
+    const { applied, loss } = this._applyOrLose(data, choice, outcome);
     this.closeEncounter();
-    return { kind: 'resolved', outcome, applied, encounter: data };
+    return loss
+      ? { kind: 'lost', loss }
+      : { kind: 'resolved', outcome, applied, encounter: data };
+  }
+
+  /**
+   * Applies an outcome, and loses the ship if its damage destroys a system.
+   *
+   * @param {import('@game/state/game-state').EncounterData} data
+   * @param {string} choice
+   * @param {import('@game/state/game-state').ResolvedOutcome} outcome
+   * @returns {{applied: import('@game/state/game-state').AppliedOutcome, loss: import('@game/state/game-state').ShipLoss|null}}
+   */
+  _applyOrLose(data, choice, outcome) {
+    const caps = this.capabilities;
+    const step = caps.beginLossStep();
+    const system = systemLostTo(outcome.costs ?? {}, caps.getShipCondition());
+    const applied = caps.applyEncounterOutcome(outcome);
+    const loss = system
+      ? caps.loseShip({ system, cause: lossCause(data, choice) }, step)
+      : null;
+    return { applied, loss };
   }
 
   /** @param {import('@game/state/game-state').EncounterPhase} phase */

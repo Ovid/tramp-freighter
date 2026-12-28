@@ -65,6 +65,7 @@ const DE = {
   'game.ship.cargo.noRegularSpace': 'Nicht genug Platz im Frachtraum',
   'game.ship.cargo.abandonMission': 'Brich stattdessen den Auftrag ab',
   'game.nav.alreadyJumping': 'Der Sprung läuft bereits',
+  'game.nav.shipLost': 'Dein Schiff ist verloren',
   'game.unexpectedError':
     'Etwas ist schiefgegangen. Wenn das Spiel spinnt, lade die Seite neu.',
   'game.nav.encounterBeforeJump':

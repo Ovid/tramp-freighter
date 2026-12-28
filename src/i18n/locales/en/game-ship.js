@@ -61,6 +61,7 @@ export default {
   'game.ship.cargo.noRegularSpace': 'Not enough regular cargo space',
   'game.ship.cargo.abandonMission': 'Abandon the job instead',
   'game.nav.alreadyJumping': 'Already jumping',
+  'game.nav.shipLost': 'Your ship has been lost',
   'game.unexpectedError':
     'Something went wrong. If the game misbehaves, reload the page.',
   'game.nav.encounterBeforeJump': 'Finish the encounter before jumping',

@@ -69,6 +69,10 @@ import { BaseManager } from './base-manager.js';
  *   Call once DOCKED has been emitted and before markDocked; runs the dock
  *   checks
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
+ * @property {function(): boolean} isShipLost
+ *   Whether a loss is waiting for the player to continue
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['beginStep']} beginLossStep
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['loseShip']} loseShip
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
@@ -94,6 +98,7 @@ export const PREVIEW_JUMP_EVENTS = Object.freeze([
   EVENT_NAMES.QUIRKS_CHANGED,
   EVENT_NAMES.UPGRADES_CHANGED,
   EVENT_NAMES.ENCOUNTER_CHANGED,
+  EVENT_NAMES.SHIP_LOSS_CHANGED,
 ]);
 
 /**
@@ -140,6 +145,14 @@ export class NavigationManager extends BaseManager {
           ? this.#forecastWear(validation.jumpTime)
           : null,
     };
+    if (this.capabilities.isShipLost()) {
+      return {
+        ...preview,
+        valid: false,
+        ...refusal('game.nav.shipLost'),
+        code: 'ship_lost',
+      };
+    }
     // An encounter met on a jump opens while the map is still on screen, so the
     // Jump button there has to be refused too
     if (preview.valid && this.capabilities.hasOpenEncounter()) {
@@ -198,10 +211,11 @@ export class NavigationManager extends BaseManager {
    * Returns whether the ship jumped. A jump's fuel, time, location, and wear
    * are committed before any animation, so progress survives an interrupted
    * one. Encounters are rolled here too; the UI buffers them until the
-   * animation nears its end. A docked ship leaves the station first.
+   * animation nears its end. A docked ship leaves the station first. Wear that
+   * loses the ship ends the jump there: nothing meets it on arrival.
    *
    * @param {number} targetSystemId
-   * @returns {{success: boolean, reason?: string|null}}
+   * @returns {{success: boolean, reason?: string|null, shipLost?: true}}
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();
@@ -212,6 +226,7 @@ export class NavigationManager extends BaseManager {
     }
 
     if (this.isDocked()) this.undock();
+    const step = this.capabilities.beginLossStep();
 
     const degraded = this.capabilities.withTimeChecksHeld(() => {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
@@ -229,6 +244,11 @@ export class NavigationManager extends BaseManager {
       );
       return worn;
     });
+    const system = firstFailedSystem(degraded);
+    if (system) {
+      this.capabilities.loseShip({ system, cause: 'jump' }, step);
+      return { success: true, shipLost: true };
+    }
     if (
       degraded.lifeSupport <
       PASSENGER_CONFIG.SATISFACTION_IMPACTS.LIFE_SUPPORT_THRESHOLD
@@ -297,14 +317,21 @@ export class NavigationManager extends BaseManager {
   /**
    * Docks at the current system's station and records its prices as current.
    * The first dock after a jump is an arrival, which runs the per-arrival
-   * charges and perks; a redock is not. Refused while an encounter is open, or
-   * where there is no station.
+   * charges and perks; a redock is not. Refused while an encounter is open or a
+   * ship loss is pending, or where there is no station.
    *
    * @returns {{success: boolean, reason?: string, arrival: Arrival|null}}
    *   arrival is null unless this dock is the first since a jump
    * @throws {Error} If the current system is not in the star data
    */
   dock() {
+    if (this.capabilities.isShipLost()) {
+      return {
+        success: false,
+        ...refusal('game.nav.shipLost'),
+        arrival: null,
+      };
+    }
     if (this.capabilities.hasOpenEncounter()) {
       return {
         success: false,

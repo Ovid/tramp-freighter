@@ -68,6 +68,7 @@ const PT_BR = {
   'game.ship.cargo.noRegularSpace': 'Espaço insuficiente no porão',
   'game.ship.cargo.abandonMission': 'Em vez disso, abandone o trabalho',
   'game.nav.alreadyJumping': 'O salto já está em andamento',
+  'game.nav.shipLost': 'Você perdeu sua nave',
   'game.unexpectedError':
     'Algo deu errado. Se o jogo se comportar mal, recarregue a página.',
   'game.nav.encounterBeforeJump': 'Resolva o encontro antes de saltar',

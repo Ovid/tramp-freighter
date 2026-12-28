@@ -70,6 +70,7 @@ const FR = {
   'game.ship.cargo.noRegularSpace': 'Pas assez de place dans la soute normale',
   'game.ship.cargo.abandonMission': 'Abandonnez plutôt la mission',
   'game.nav.alreadyJumping': 'Saut déjà en cours',
+  'game.nav.shipLost': 'Votre vaisseau est perdu',
   'game.unexpectedError':
     'Une erreur est survenue. Si le jeu se comporte bizarrement, rechargez la page.',
   'game.nav.encounterBeforeJump': 'Terminez la rencontre avant de sauter',
