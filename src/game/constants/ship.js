@@ -5,7 +5,9 @@
 
 export const SHIP_CONFIG = {
   DEFAULT_NAME: 'Rocinante',
-  MAX_NAME_LENGTH: 18, // What the phone HUD fits on its one line
+  // Latin letters mostly fit the phone HUD's one line; a wider name is cut
+  // there and shown whole in the opened HUD
+  MAX_NAME_LENGTH: 18,
   FUEL_CAPACITY: 100,
   // Percentage points of condition lost
   DEGRADATION: {
