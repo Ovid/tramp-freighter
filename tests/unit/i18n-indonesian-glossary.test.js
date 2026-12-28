@@ -5,6 +5,7 @@ import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 import { translatorFor } from '@i18n/index.js';
 import ID from '@i18n/locales/id/index.js';
 
+import { FAMILIAR, FORMAL } from '../indonesian-address.js';
 import { shownTexts } from '../message-texts.js';
 import { playerLineKeys } from '../player-lines.js';
 
@@ -65,7 +66,7 @@ const REJECTED = [
 
 /** Colloquial words that formal characters never say */
 const CASUAL =
-  /(?<!\p{L})(?:nggak|enggak|gak|ga|udah|aja|gimana|kayak|makasih|banget|bikin|nih|dong|deh|sih|tuh|aku|ku(?:ambil|antar|atur|awasi|bagikan|bantu|bawa|bayar|beri|buat|dengar|hitung|ingat|jaga|jamin|kasih|kenal|kira|lihat|mau|pegang|pikir|pinjami|tahu|talangi|tanya|tebak|urus)\p{L}*)(?!\p{L})/iu;
+  /(?<!\p{L})(?:nggak|enggak|gak|ga|udah|aja|gimana|kayak|makasih|banget|bikin|nih|dong|deh|sih|tuh|mas|mbak|aku|ku(?:ambil|antar|atur|awasi|bagikan|bantu|bawa|bayar|beri|buat|dengar|hitung|ingat|jaga|jamin|kasih|kenal|kira|lihat|mau|pegang|pikir|pinjami|tahu|talangi|tanya|tebak|urus)\p{L}*)(?!\p{L})/iu;
 const FORMAL_IDS = ALL_NPCS.filter((npc) => npc.register === 'vous').map(
   (npc) => npc.id
 );
@@ -100,8 +101,10 @@ describe('Indonesian wording', () => {
     }
   );
 
-  it('counts ku- as aku, but not every word in ku-', () => {
+  it('counts ku- as aku, and Mas and Mbak, but not words that only look like them', () => {
     expect('Ada yang bisa kubantu?').toMatch(CASUAL);
+    expect('Silakan, Mbak.').toMatch(CASUAL);
+    expect('Logam mulia, emas.').not.toMatch(CASUAL);
     expect('Kunjungan itu kurang lama, kuncinya hilang.').not.toMatch(CASUAL);
   });
 
@@ -131,9 +134,9 @@ describe('Indonesian wording', () => {
       key.startsWith(`dialogue.${FATHER_OKONKWO.id}.`)
     );
     expect(lines.length).toBeGreaterThan(0);
-    expect(
-      keysMatching(/(?<!\p{L})(?:Anda|kamu|Bapak)(?!\p{L})/iu, lines)
-    ).toEqual([]);
+    for (const pattern of [FORMAL, FAMILIAR, /(?<!\p{L})Bapak(?!\p{L})/iu]) {
+      expect(keysMatching(pattern, lines)).toEqual([]);
+    }
   });
 
   // The notice shows one of these alone, so each must name what was offered

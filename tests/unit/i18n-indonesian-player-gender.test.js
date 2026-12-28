@@ -5,6 +5,7 @@ import { ALL_NPCS } from '@game/data/npc-data.js';
 import ID from '@i18n/locales/id/index.js';
 
 import { CAPTAINS, catalogFor } from '../captain-forms.js';
+import { FAMILIAR } from '../indonesian-address.js';
 import { shownTexts } from '../message-texts.js';
 
 /**
@@ -17,9 +18,10 @@ import { shownTexts } from '../message-texts.js';
 const GENDERED =
   /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu|Mas|Mbak|Bang|Kak|Tuan|Nyonya|Nona|pria|wanita|laki-laki|lelaki|perempuan|putra(?:ku)?|putri(?:ku)?|saudara(?:ku)?|saudari(?:ku)?|raja|ratu)(?!\p{L})/giu;
 
-// People other than the player, whose gender the game gives
+// People other than the player, whose gender the game gives. Each is named in
+// full, since a line could call the player "seorang perempuan" too
 const OTHERS =
-  /(?:Pak|Tuan|Tn\.) (?:Cole|Lisle)|seorang (?:perempuan|laki-laki)|putri perancangnya/giu;
+  /(?:Pak|Tuan|Tn\.) (?:Cole|Lisle)|seorang (?:perempuan ber(?:helm|baju)|laki-laki ber(?:nama|sandar))|putri perancangnya/giu;
 
 /** The words in one message that give someone a gender */
 export const genderProblems = (message) => [
@@ -41,8 +43,6 @@ const neutral = CAPTAINS.filter(({ form }) => form === 'neutral');
 
 const FORMAL_ADDRESS =
   /(?<!\p{L})(?:Pak|Bapak|Bu|Ibu)(?! (?:Bos|Cole))(?!\p{L})/u;
-const FAMILIAR =
-  /(?<!\p{L})(?:kamu|(?!(?:ilmu|tamu|(?:ber|ke)?temu)(?!\p{L}))\p{L}+mu)(?!\p{L})/iu;
 
 const format = (message, register) =>
   String(
@@ -62,7 +62,12 @@ describe('Indonesian never gives the player a gender', () => {
     ]);
     expect(genderProblems('Saudaraku, masuklah.')).toEqual(['Saudaraku']);
     expect(genderProblems('Kamu lelaki jujur.')).toEqual(['lelaki']);
-    expect(genderProblems('Pak Cole dan seorang perempuan.')).toEqual([]);
+    expect(genderProblems('Kamu seorang perempuan tangguh.')).toEqual([
+      'perempuan',
+    ]);
+    expect(
+      genderProblems('Pak Cole dan seorang perempuan berhelm proyek.')
+    ).toEqual([]);
     expect(genderProblems('Dia membawa masker, Kapten.')).toEqual([]);
   });
 
@@ -95,7 +100,11 @@ describe('Indonesian terms of address', () => {
     expect(
       Object.keys(ID).filter(
         (key) =>
-          casual.some((npc) => key.startsWith(`dialogue.${npc.id}.`)) &&
+          casual.some(
+            ({ id }) =>
+              key.startsWith(`dialogue.${id}.`) ||
+              key.startsWith(`npc.${id}.tip.`)
+          ) &&
           shownTexts(ID[key], 'id').some((text) => FORMAL_ADDRESS.test(text))
       )
     ).toEqual([]);

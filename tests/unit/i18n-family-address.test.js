@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 
+import { FAMILIAR, FORMAL } from '../indonesian-address.js';
 import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -44,11 +45,8 @@ const ADDRESS = {
   },
   id: {
     quotes: ['“', '”'],
-    formal: /(?<!\p{L})Anda(?!\p{L})/u,
-    // -mu is "your" and "you" on the end of a word; the lookahead lists words
-    // that only happen to end in it
-    familiar:
-      /(?<!\p{L})(?:kamu|kau|(?!(?:ilmu|tamu|jamu|semu|(?:ber|ke)?temu)(?!\p{L}))\p{L}+mu)(?!\p{L})/iu,
+    formal: FORMAL,
+    familiar: FAMILIAR,
   },
   'zh-Hans': {
     quotes: ['“', '”'],
@@ -117,6 +115,23 @@ const sharedLines = (catalog) =>
         /\{(?:register|captainRegister),/u.test(catalog[key])) &&
       !ALL_NPCS.some((npc) => spokenBy(npc.id, key))
   );
+
+describe('forms of address in Indonesian', () => {
+  it.each(['Andalah', 'Andakah', 'Andapun', 'Siapa Anda?'])(
+    'counts %s as formal',
+    (text) => expect(text).toMatch(FORMAL)
+  );
+
+  it.each(['kamulah', 'Kaukah', 'kapalmulah', 'kaulihat', 'ilmumu'])(
+    'counts %s as familiar',
+    (text) => expect(text).toMatch(FAMILIAR)
+  );
+
+  it.each(['tamunya', 'Bertemulah', 'ilmu semu', 'kaum', 'kausnya', 'kami'])(
+    'does not count %s',
+    (text) => expect(text).not.toMatch(FAMILIAR)
+  );
+});
 
 describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
   const catalog = TRANSLATIONS[lang];
