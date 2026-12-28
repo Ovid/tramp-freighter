@@ -244,7 +244,7 @@ const JA = {
   'dialogue.vasquez_epsilon.greeting.repayLoan':
     '{captainRegister, select, tu {借りたお金を返したい。} other {借りたお金を返したいんです。}}',
   'dialogue.vasquez_epsilon.greeting.yukiMessage':
-    '{captainRegister, select, tu {「田中ユキから伝言を預かってきた」} other {「田中ユキさんから伝言を預かってきました」}}',
+    '{captainRegister, select, tu {「田中ユキから手紙を預かってきた」} other {「田中ユキさんから手紙を預かってきました」}}',
   'dialogue.vasquez_epsilon.greeting.debtCleared':
     '{captainRegister, select, tu {「借金を完済した。次はどうしよう」} other {「借金を完済しました。次はどうすればいいでしょう」}}',
   'dialogue.vasquez_epsilon.greeting.stillGreen':
@@ -366,10 +366,10 @@ const JA = {
   'dialogue.vasquez_epsilon.bad_karma_discussion.noGoodChoices':
     '{captainRegister, select, tu {いい選択肢がないときもある。} other {いい選択肢がないときもあります。}}',
   'dialogue.vasquez_epsilon.tanaka_message':
-    'バスケスは伝言をゆっくりと読む。悲しみと理解のあいだのような何かが、その顔をよぎる。「田中のことは昔から知っているよ。妹が旅立つ前からね。伝えてほしい……諦めずにいてくれてうれしい、と」',
+    'バスケスは手紙をゆっくりと読む。悲しみと理解のあいだのような何かが、その顔をよぎる。「田中のことは昔から知っているよ。お姉さんが旅立つ前からね。伝えてほしい……諦めずにいてくれてうれしい、と」',
   'dialogue.vasquez_epsilon.tanaka_message.nod': 'うなずいて立ち去る。',
   'dialogue.vasquez_epsilon.tanaka_message.delivered':
-    '{captainRegister, select, tu {確かに伝えたよ。} other {確かにお伝えしました。}}',
+    '{captainRegister, select, tu {確かに届けたよ。} other {確かにお届けしました。}}',
   'dialogue.vasquez_epsilon.explore_more':
     '「まだ青いね。もういくつか星系を回って、航路網の流れをつかむといい。面白い連中はいるけど、まずは一人前になったところを見たがるものさ」',
   'dialogue.vasquez_epsilon.explore_more.recommend':
