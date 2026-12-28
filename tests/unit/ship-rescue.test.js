@@ -52,6 +52,30 @@ describe('a ship lost in normal mode', () => {
     });
   });
 
+  it('trades at the prices of the day it ends, as Market Data shows', () => {
+    game.updateActiveEvents([
+      {
+        id: 'over_before_the_tow',
+        type: 'mining_strike',
+        systemId: 0,
+        startDay: 0,
+        endDay: 5,
+        modifiers: { ore: 1.5 },
+      },
+    ]);
+    game.navigationManager.updateLocation(0);
+    const onArrival = { ...game.getCurrentSystemPrices() };
+
+    lose();
+    game.acknowledgeShipLoss();
+    expect(game.dock().success).toBe(true);
+
+    expect(game.getCurrentSystemPrices()).not.toEqual(onArrival);
+    expect(game.getCurrentSystemPrices()).toEqual(
+      game.getPriceKnowledge()[0].prices
+    );
+  });
+
   it('takes the cargo aboard, hidden or not, and leaves what an NPC stores', () => {
     game.updateCargo([stack('grain', 5), stack('ore', 2), stack('grain', 1)]);
     game.shipManager.updateHiddenCargo([stack('medicine', 3)]);

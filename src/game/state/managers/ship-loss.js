@@ -28,6 +28,8 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): void} clearHiddenCargo
  * @property {function(number): void} advanceTime
  *   Holds the time checks until the next passage of time or jump arrival
+ * @property {function(): void} lockPrices
+ *   Fixes the station's prices at the current day's
  * @property {function(): number} addTow
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(): void} closeEncounter
@@ -124,6 +126,8 @@ export class ShipLossManager extends BaseManager {
     caps.updateCargo([]);
     caps.clearHiddenCargo();
     const days = this.#passDays(step, cause);
+    // The hold is empty, so new prices can't make a round trip pay
+    caps.lockPrices();
     // After them, so no interest or check-in applies to the tow
     const stake = caps.addTow();
     const raised = this.#raiseSystems();

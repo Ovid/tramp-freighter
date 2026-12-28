@@ -265,7 +265,7 @@ export class NavigationManager extends BaseManager {
   /**
    * Puts the ship in a system and counts it as a completed jump. Prices are
    * fixed there until the ship leaves, so trading back and forth within one
-   * system can't pay.
+   * system can't pay. Only a rescue fixes them again.
    *
    * @param {number} newSystemId
    * @throws {Error} If the system is not in the star data
@@ -295,18 +295,7 @@ export class NavigationManager extends BaseManager {
       );
     }
 
-    const currentDay = this.capabilities.getDaysElapsed();
-    const activeEvents = this.capabilities.getActiveEvents();
-    const marketConditions = this.capabilities.getMarketConditions();
-
-    const snapshotPrices = TradingSystem.calculateSystemPrices(
-      system,
-      currentDay,
-      activeEvents,
-      marketConditions
-    );
-
-    this.capabilities.setCurrentSystemPrices(snapshotPrices);
+    this.lockPrices();
 
     this.capabilities.updateStats('jumpsCompleted', 1);
 
@@ -314,6 +303,32 @@ export class NavigationManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.JUMP_COMPLETED, newSystemId);
     this.capabilities.checkAchievements();
     this.capabilities.markDirty();
+  }
+
+  /**
+   * Fixes the current system's prices at today's. Never call it while the
+   * player can hold goods bought here, or trading back and forth could pay.
+   *
+   * @throws {Error} If the current system is not in the star data
+   */
+  lockPrices() {
+    const { currentSystem } = this.capabilities.getOwnState();
+    const system = this.capabilities.starData.find(
+      (s) => s.id === currentSystem
+    );
+    if (!system) {
+      throw new Error(
+        `Invalid game state: current system ID ${currentSystem} not found in star data`
+      );
+    }
+    this.capabilities.setCurrentSystemPrices(
+      TradingSystem.calculateSystemPrices(
+        system,
+        this.capabilities.getDaysElapsed(),
+        this.capabilities.getActiveEvents(),
+        this.capabilities.getMarketConditions()
+      )
+    );
   }
 
   /**

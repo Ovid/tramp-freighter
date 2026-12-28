@@ -159,7 +159,7 @@ export interface WorldState {
   activeEvents: EconomicEvent[];
   /** System id -> good -> net units the player's trades left (getLocalModifier) */
   marketConditions: Record<number, Record<string, number>>;
-  /** Fixed on arrival until the ship leaves */
+  /** Fixed on arrival until the ship leaves, and again after a rescue */
   currentSystemPrices: Record<string, number>;
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;

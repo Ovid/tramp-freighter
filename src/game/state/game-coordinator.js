@@ -677,6 +677,7 @@ export class GameCoordinator {
       updateCargo: (cargo) => this.shipManager.updateCargo(cargo),
       clearHiddenCargo: () => this.shipManager.clearHiddenCargo(),
       advanceTime: (newDays) => this._updateTimeWithChecksHeld(newDays),
+      lockPrices: () => this.navigationManager.lockPrices(),
       addTow: () => this.debtManager.addTow(),
       updateShipCondition: (...args) =>
         this.shipManager.updateShipCondition(...args),
