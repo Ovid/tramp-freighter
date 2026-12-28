@@ -402,12 +402,7 @@ describe('Property: System Panel', () => {
         state.ship?.engine ?? 100,
         game.applyQuirkModifiers.bind(game),
         quirks,
-        capabilities.fuelConsumption,
-        {
-          hull: state.ship.hull,
-          engine: state.ship.engine,
-          lifeSupport: state.ship.lifeSupport,
-        }
+        capabilities.fuelConsumption
       );
 
       // The panel also shows the distance from Sol

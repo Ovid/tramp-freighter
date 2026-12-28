@@ -45,12 +45,7 @@ describe('Jump execution safety net', () => {
       s.ship.engine,
       game.applyQuirkModifiers.bind(game),
       s.ship.quirks || [],
-      game.calculateShipCapabilities().fuelConsumption,
-      {
-        hull: s.ship.hull,
-        engine: s.ship.engine,
-        lifeSupport: s.ship.lifeSupport,
-      }
+      game.calculateShipCapabilities().fuelConsumption
     );
   };
 

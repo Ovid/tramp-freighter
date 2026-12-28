@@ -49,12 +49,7 @@ describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
             state.ship.engine,
             gsm.applyQuirkModifiers.bind(gsm),
             state.ship.quirks,
-            capabilities.fuelConsumption,
-            {
-              hull: state.ship.hull,
-              engine: state.ship.engine,
-              lifeSupport: state.ship.lifeSupport,
-            }
+            capabilities.fuelConsumption
           );
 
           const actualCost = navigationSystem.calculateFuelCostWithCondition(
