@@ -71,7 +71,7 @@ const OTHERS_PRONOUNS = {};
 // なあ, 〜てくれ, and またな are a man's way to open, ask, and part. A choice in
 // a select can end at its brace, with no final mark
 const GENDERED =
-  /俺|僕|あたし|[だるいたうくぐすつぬぶむ]わ(?:よ|ね)?(?=[。！？…―」}\u3000]|$)|かしら|(?:だ|る|い)ぜ|なあ、|[てで]くれ(?=[。！？…―」}\u3000]|$)|またな/u;
+  /俺|僕|あたし|[だるいたうくぐすつぬぶむ]わ(?:よ|ね)?(?=[。！？…―」}\u3000]|$)|かしら|[だるいたうくぐすつぬぶむ]ぜ|なあ、|[てで]くれよ?(?=[。！？…―」}\u3000]|$)|またな/u;
 
 describe('Japanese glossary', () => {
   it('uses one word per game term', () => {
@@ -117,6 +117,9 @@ describe('Japanese glossary', () => {
     '{captainRegister, select, tu {待ってくれ} other {お待ちください}}',
     '{captainRegister, select, tu {行くわ} other {行きます}}',
     '待ってくれ――',
+    '待ってくれよ。',
+    '行くぜ。',
+    'やったぜ！',
   ])('counts %s as gendered', (text) => expect(text).toMatch(GENDERED));
 
   it('leaves no English sentence untranslated', () => {
