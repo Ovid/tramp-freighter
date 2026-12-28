@@ -1721,3 +1721,33 @@ Rejected in part:
 3. **Security (A) 1**, src/game/utils/ship-name.js:18 (S2), the bug class and the fix
    - Claim: the finding is a security one, and `/<[^<>]*>/g` fixes it.
    - Reason: no attacker can supply a name, so it is Error Handling. The pattern leaves tag-shaped text from nested input, which an existing property test forbids.
+
+## ovid/clean-landing-page @ 2658803c — 2026-12-28
+
+Report: `paad/code-reviews/ovid-clean-landing-page-2026-12-28-11-34-37-2658803c.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Contract & Integration (A) 1 and Spec Compliance (B) 1**, src/features/title-screen/TitleScreen.jsx:165 (S1), the severity
+   - Claim: Important.
+   - Reason: the settings can still be reached from the colony with the HUD's Dock button, or on a phone turned to more than 600 px wide. Nothing is lost.
+2. **Contract & Integration (A) 1**, src/features/endgame/PostCreditsStation.jsx (S1)
+   - Claim: the colony has no undock and no map.
+   - Reason: the HUD's Dock button undocks there (src/App.jsx:351-352), and `undock()` has no check for the credits.
+3. **Spec Compliance (B) 1** (S1)
+   - Claim: a phone player can't turn Background off without starting a new game over the finished one.
+   - Reason: the same routes. Opening the naming dialog doesn't write a save either; Confirm does.
+4. **Spec Compliance (B) 1**, tests/unit/sound-modal.test.jsx:147 and tests/unit/captain-settings.test.jsx:186 (S1), as the place of the fault
+   - Claim: the tests pin the wrong behaviour.
+   - Reason: they pin a deliberate choice about the title screen. The gap is at the colony.
+5. **Contract & Integration (A) 1 and Spec Compliance (B) 1** (S1), the alternative fix
+   - Claim: show the controls on the title screen only when there is a save, or a finished one.
+   - Reason: it brings back what the branch removes on purpose. The colony is where they are missing.
+6. **Contract & Integration (B) 1**, notes/uat.md:127 (S2), the fix
+   - Claim: change "Serendipity" to "Rocinante".
+   - Reason: "Rocinante" is in no catalog, so the scan can't flag it. The warning should go.
+7. **Spec Compliance (A) 2**, docs/specs/ship-personality/requirements.md:68, :144-148 (S4)
+   - Claim: the branch made the blank-name rules (4.3 and 10.4) stale, and the requirements should be rewritten.
+   - Reason: main's dialog already refused a blank name. It is the spec of a finished feature, so a note is enough.
