@@ -1663,3 +1663,18 @@ Report: `paad/code-reviews/ovid-indonesian-2026-12-28-01-18-44-9a16f708.md`
 5. **Language (id) 42**, danger-text.js:6 `danger.text.tier.authority.trusted`
    - Claim: One tier name in two forms.
    - Reason: A different scale from the NPC tiers, with its own names (Teladan, Buronan); "Tepercaya" is correct and never shown as the NPC tier.
+
+## ovid/indonesian @ ee02bebe — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-09-30-21-ee02bebe.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Contract & Integration (B) 1**, game-encounters.js:11 `game.combat.modifier.source` (S3)
+   - Claim: "Tabiat: Sensor Peka: +5%" collides with the colon the panel adds.
+   - Reason: it reads as category, item, and value, and Brazilian Portuguese has the same form. Changing it is a preference.
+2. **Contract & Integration (B) 1**, app.js:45 `app.encounterOutcome.crewEscalates` (S3)
+   - Claim: "Gagal: awak perompak makin ganas: Kuat (…)" runs two colons together.
+   - Reason: the second colon introduces the new level after a full clause, so the sense is clear. German is built the same way.
