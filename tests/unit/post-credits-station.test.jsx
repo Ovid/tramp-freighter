@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import {
+  render,
+  screen,
+  cleanup,
+  act,
+  fireEvent,
+} from '@testing-library/react';
 import { PostCreditsStation } from '../../src/features/endgame/PostCreditsStation.jsx';
-import { GameProvider } from '../../src/context/GameContext.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 describe('PostCreditsStation', () => {
@@ -14,9 +20,8 @@ describe('PostCreditsStation', () => {
 
   it('should render Return to Title button with station-btn styling', () => {
     render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     const button = screen.getByText('Return to Title');
@@ -27,9 +32,8 @@ describe('PostCreditsStation', () => {
   it('shows the initial-rep tier for an NPC with no stored state', () => {
     delete game.state.npcs.yumi_delta_pavonis;
     render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     expect(screen.getByText('Yumi Tanaka')).toBeInTheDocument();
@@ -39,9 +43,8 @@ describe('PostCreditsStation', () => {
   it('shows the tier of an NPC with stored reputation', () => {
     game.npcManager.ensureNPCState('yumi_delta_pavonis').rep = 95;
     render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     expect(screen.getByText('Family')).toBeInTheDocument();
@@ -49,9 +52,8 @@ describe('PostCreditsStation', () => {
 
   it('shows the colony as a banner under the heading', () => {
     const { container } = render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     expect(
@@ -62,9 +64,8 @@ describe('PostCreditsStation', () => {
   // The square art's sun and moon sit near the top, so a centred crop loses them
   it('crops the colony banner toward the top of the art', () => {
     const { container } = render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     expect(
@@ -74,9 +75,8 @@ describe('PostCreditsStation', () => {
 
   it("shows Yumi's portrait thumbnail on her button", () => {
     render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
 
     const thumb = screen
@@ -90,11 +90,34 @@ describe('PostCreditsStation', () => {
 
   it('updates the tier badge when rep changes while open', () => {
     render(
-      <GameProvider game={game}>
-        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
-      </GameProvider>
+      <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />,
+      { wrapper: createWrapper(game) }
     );
     act(() => game.setNpcRep('yumi_delta_pavonis', 95));
     expect(screen.getByText('Family')).toBeInTheDocument();
   });
+
+  // A phone's colony covers the settings toolbar, and the title screen has
+  // neither control
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])(
+    'offers sound and the form of address where settings is hidden (phone: %s)',
+    (isMobile, count) => {
+      render(
+        <PostCreditsStation
+          onOpenPanel={() => {}}
+          onReturnToTitle={() => {}}
+        />,
+        { wrapper: createWrapper(game, { isMobile }) }
+      );
+      expect(screen.queryAllByRole('radiogroup')).toHaveLength(count);
+      const sound = screen.queryAllByRole('button', { name: 'Sound...' });
+      expect(sound).toHaveLength(count);
+      if (!isMobile) return;
+      fireEvent.click(sound[0]);
+      expect(screen.getByRole('slider', { name: 'Volume' })).toBeVisible();
+    }
+  );
 });
