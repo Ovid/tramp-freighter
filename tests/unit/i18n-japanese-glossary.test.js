@@ -54,6 +54,8 @@ const REJECTED = [
   [/number\}の星系/u, 'か所 (a count of systems)'],
   // Reads first as civilians who looted
   [/略奪した民間人/u, '民間人からの略奪 (civilians looted)'],
+  // 反応 is a chemical or nuclear reaction, not recoil
+  [/反応質量/u, '推進剤 (reaction mass)'],
   // Internet slang dates quickly and other readers may not know it
   [/ガチ|エモい|草生え|ワンチャン/u, 'plain wording'],
 ];

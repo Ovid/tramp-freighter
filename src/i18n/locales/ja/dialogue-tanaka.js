@@ -112,7 +112,7 @@ const JA = {
   'dialogue.tanaka_barnards.mission_2_accepted.findThem':
     '{captainRegister, select, tu {「見つけてくる」} other {「見つけてきます」}}',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '{register, select, tu {「サンプル5つ、全部ね。同位体の特性は……」} other {「サンプル5つ、確かに。同位体の特性は……」}}一つずつ念入りに確かめる。{register, select, tu {「完璧。これがレンジエクステンダーの反応質量の核になる」} other {「完璧です。これがレンジエクステンダーの反応質量の核になります」}}そして、船のセンサーを高性能なものに換装する。{register, select, tu {「あなたが勝ち取ったものよ{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」} other {「あなたが勝ち取ったものです{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」}}',
+    '{register, select, tu {「サンプル5つ、全部ね。同位体の特性は……」} other {「サンプル5つ、確かに。同位体の特性は……」}}一つずつ念入りに確かめる。{register, select, tu {「完璧。これがレンジエクステンダーの推進剤の核になる」} other {「完璧です。これがレンジエクステンダーの推進剤の核になります」}}そして、船のセンサーを高性能なものに換装する。{register, select, tu {「あなたが勝ち取ったものよ{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」} other {「あなたが勝ち取ったものです{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}」}}',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '{captainRegister, select, tu {「次はどうなる？」} other {「次はどうなりますか？」}}',
   'dialogue.tanaka_barnards.mission_3_offer':
@@ -187,7 +187,7 @@ const JA = {
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
     '{register, select, tu {「試作機の統合は完了。診断も異常なし」} other {「試作機の統合は完了しました。診断も異常ありません」}}少し間を置く。{register, select, tu {「もう一つ頼みがあるの。個人的な頼みよ」} other {「もう一つお願いがあります。個人的なお願いです」}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
-    '{register, select, tu {「サンプルは安定している。反応質量の用意もできたわ」} other {「サンプルは安定しています。反応質量の用意もできました」}}船のほうへちらりと目をやる。{register, select, tu {「次は試作機よ」} other {「次は試作機です」}}',
+    '{register, select, tu {「サンプルは安定している。推進剤の用意もできたわ」} other {「サンプルは安定しています。推進剤の用意もできました」}}船のほうへちらりと目をやる。{register, select, tu {「次は試作機よ」} other {「次は試作機です」}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
     '{register, select, tu {「サンプル{needed, number}つ、全部見つけたのね。見事だわ」} other {「サンプル{needed, number}つ、すべて見つけたのですね。お見事です」}}田中は丁寧に調べていく。{register, select, tu {「同位体比は完璧。先へ進めるわ」} other {「同位体比は完璧です。先へ進めます」}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
