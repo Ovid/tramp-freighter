@@ -22,6 +22,8 @@ const LANGUAGE_CODE = [
   /\bcapitalizeFirst\(/,
   // Chooses the letters a language can be drawn with
   /\bfontFamily:|--font-family-mono:/,
+  // Does something for one language only
+  /\bgetLocale\(\) ===/,
 ];
 
 export const isLanguageCode = (text) =>

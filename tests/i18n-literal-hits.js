@@ -57,7 +57,7 @@ const NOT_SHOWN =
     'CallExpression[callee.property.name="includes"][arguments.0.property.name="key"]',
     'BinaryExpression[left.property.name="key"]',
     'AssignmentExpression[left.property.name="font"]',
-    'Property[key.name="fontFamily"]',
+    'Property[key.name=/^fontFamily/]',
     'Property[key.name="transform"]',
     // Source code for the graphics card
     'Property[key.name=/^(vertexShader|fragmentShader)$/]',

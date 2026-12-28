@@ -20,7 +20,7 @@ const JA = {
   'narrative.dock_barnards_first.choice.introduce': '足を止めて自己紹介する。',
   'narrative.dock_barnards_first.choice.ignore': '無視して積荷目録を確認する。',
   'narrative.dock_generic_rumor.tip':
-    '「{system}じゃ{good}の値段が跳ね上がってるらしいぞ。まあ、聞いた話だけどな」',
+    '「{system}じゃ{good, select, grain {穀物} ore {鉱石} tritium {トリチウム} parts {部品} medicine {医薬品} electronics {電子機器} other {{good}}}の値段が跳ね上がってるらしいぞ。まあ、聞いた話だけどな」',
   'narrative.dock_generic_rumor.vague':
     '「あちこちで相場が動いてる。目を光らせておくことだな」',
   'narrative.dock_generic_rumor.choice.thanks': '「教えてくれてありがとう」',

@@ -16,6 +16,7 @@ import {
 import { devLog } from '@game/utils/dev-logger.js';
 import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems.js';
+import { getLocale } from '@i18n/index.js';
 
 import { regionTint } from './region-tint.js';
 import { declutterLabels } from './starmap-math.js';
@@ -137,7 +138,11 @@ export function createLabelTexture(text, fontSize) {
     throw new Error('Canvas 2D context not available');
   }
 
-  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
+  const fontFamily =
+    getLocale() === 'ja'
+      ? LABEL_CONFIG.fontFamilyJapanese
+      : LABEL_CONFIG.fontFamily;
+  ctx.font = `${fontSize}px ${fontFamily}`;
 
   const metrics = ctx.measureText(text);
   const textWidth = metrics.width;
@@ -147,7 +152,7 @@ export function createLabelTexture(text, fontSize) {
   canvas.height = textHeight + LABEL_CONFIG.paddingY;
 
   // Resizing a canvas resets its context
-  ctx.font = `${fontSize}px ${LABEL_CONFIG.fontFamily}`;
+  ctx.font = `${fontSize}px ${fontFamily}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 

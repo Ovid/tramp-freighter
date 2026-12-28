@@ -28,6 +28,7 @@ const TITLE = {
   es: 'comandante|capitán|capitana',
   fr: 'capitaine',
   id: 'kapten',
+  ja: '船長',
   'pt-BR': 'comandante|capitão|capitã',
   'zh-Hans': '船长',
 };
@@ -64,6 +65,13 @@ const GENDERED = {
       /(?<!\p{L})(?:Pak|Bapak|Mas|pria|putraku|saudara(?:ku)?|raja)(?!\p{L})/iu,
     feminine:
       /(?<!\p{L})(?:Bu|Ibu|Mbak|wanita|putriku|saudari(?:ku)?|ratu)(?!\p{L})/iu,
+  },
+  // 彼女 (she) begins with the character for he
+  ja: {
+    masculine:
+      /ミスター|サー(?![ァ-ヶー])|旦那|兄さん|兄ちゃん|兄弟|紳士|キング|男|彼(?!女)/u,
+    feminine:
+      /マダム|マム(?![ァ-ヶー])|姐さん|姉さん|姉ちゃん|姉妹|淑女|クイーン|女/u,
   },
   'zh-Hans': {
     masculine: /先生|老弟|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
@@ -121,6 +129,7 @@ const MAN_OR_WOMAN = {
   es: /(?<!\p{L})(?:hombre|mujer)(?!\p{L})/iu,
   fr: /(?<!\p{L})(?:homme|femme)(?!\p{L})/iu,
   id: /(?<!\p{L})(?:pria|wanita)(?!\p{L})/iu,
+  ja: /男|女/u,
   'pt-BR': /(?<!\p{L})(?:homem|mulher)(?!\p{L})/iu,
   'zh-Hans': /男人|女人/u,
 };
@@ -311,7 +320,7 @@ describe('the captain in the catalogs', () => {
               [masculine, feminine].some(
                 (text) =>
                   MAN_OR_WOMAN[lang].test(text) &&
-                  !/captained|menjadi kapten|船长/.test(text)
+                  !/captained|menjadi kapten|船长|船長/.test(text)
               )
           )
           .map(() => key)
@@ -398,7 +407,8 @@ describe('the captain in the catalogs', () => {
 
     it('leaves Vasquez, who has no gender, out of the form of address', () => {
       const about = Object.keys(catalog).filter(
-        (key) => /Vasquez|巴斯克斯/.test(catalog[key]) && !isVasquezLine(key)
+        (key) =>
+          /Vasquez|巴斯克斯|バスケス/.test(catalog[key]) && !isVasquezLine(key)
       );
       // None found means the name is spelled another way here
       expect(about).not.toEqual([]);

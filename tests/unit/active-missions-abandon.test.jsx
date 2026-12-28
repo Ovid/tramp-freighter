@@ -241,6 +241,10 @@ describe('ActiveMissions abandon button', () => {
       'zh-Hans',
       '你要支付₡320违约金，太阳系在30天内不会再给你委托，并且你在商人中的声望降低2。',
     ],
+    [
+      'ja',
+      '違約金として₡320を支払い、太陽系では30日間依頼を受けられなくなり、交易商からの評判が2下がります。',
+    ],
   ])('joins three penalties as clauses in %s', (lang, terms) => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     setLocale(lang);
@@ -262,7 +266,7 @@ describe('ActiveMissions abandon button', () => {
         <ActiveMissions />
       </GameProvider>
     );
-    fireEvent.click(screen.getByRole('button', { name: /Abandon|放弃/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Abandon|放弃|放棄/ }));
 
     expect(screen.getByRole('dialog')).toHaveTextContent(terms);
   });

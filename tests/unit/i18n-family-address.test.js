@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 
 import { FAMILIAR, FORMAL } from '../indonesian-address.js';
+import { JA_PLAIN, JA_POLITE } from '../japanese-address.js';
 import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -47,6 +48,12 @@ const ADDRESS = {
     quotes: ['“', '”'],
     formal: FORMAL,
     familiar: FAMILIAR,
+  },
+  // Politeness is in the verb, not in a word for "you"
+  ja: {
+    quotes: ['「', '」'],
+    formal: JA_POLITE,
+    familiar: JA_PLAIN,
   },
   'zh-Hans': {
     quotes: ['“', '”'],
@@ -130,6 +137,44 @@ describe('forms of address in Indonesian', () => {
   it.each(['tamunya', 'Bertemulah', 'ilmu semu', 'kaum', 'kausnya', 'kami'])(
     'does not count %s',
     (text) => expect(text).not.toMatch(FAMILIAR)
+  );
+});
+
+describe('forms of address in Japanese', () => {
+  it.each([
+    'そうです。',
+    '行きますか？',
+    '知りません',
+    'お待ちください。',
+    '始めましょう',
+    'ございました。',
+    'いらっしゃいませ。',
+  ])('counts %s as polite and not plain', (text) => {
+    expect(text).toMatch(JA_POLITE);
+    expect(text).not.toMatch(JA_PLAIN);
+  });
+
+  it.each([
+    'そうだ。',
+    '行くよ。',
+    '見てくれ！',
+    'お前か',
+    '君の船',
+    '何が要る？',
+    'いいか？',
+    '危ないぞ',
+    '分かってるな？',
+  ])('counts %s as plain and not polite', (text) => {
+    expect(text).toMatch(JA_PLAIN);
+    expect(text).not.toMatch(JA_POLITE);
+  });
+
+  it.each(['目を覚ます。', 'まだ。', '返済。今日。'])(
+    'counts %s as neither',
+    (text) => {
+      expect(text).not.toMatch(JA_PLAIN);
+      expect(text).not.toMatch(JA_POLITE);
+    }
   );
 });
 

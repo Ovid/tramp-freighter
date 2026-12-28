@@ -72,7 +72,7 @@ const ID = {
   'matrix.region.trade.about':
     'Membeli, menjual, kargo, dan utang yang sedang kamu coba lunasi itu. Kapalmu juga ada di sini: bahan bakar, perbaikan, dan peningkatan.',
   'matrix.region.language.about':
-    'Beginilah cara permainan ini berbicara dalam bahasa Inggris, Prancis, Jerman, Spanyol, Portugis, Mandarin, dan Indonesia. Semua suaranya juga dibuat di sini.',
+    'Beginilah cara permainan ini berbicara dalam bahasa Inggris, Prancis, Jerman, Spanyol, Portugis, Mandarin, Jepang, dan Indonesia. Semua suaranya juga dibuat di sini.',
   'matrix.region.state.about':
     'Semua yang diingat permainan tentang dirimu, beserta kode yang menyimpannya, memuatnya, dan memperbaikinya kalau ada yang salah.',
   'matrix.region.rules.about':

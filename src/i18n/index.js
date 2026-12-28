@@ -22,6 +22,7 @@ export const LOCALES = {
   es: 'Español',
   fr: 'Français',
   id: 'Bahasa Indonesia',
+  ja: '日本語',
   'pt-BR': 'Português (Brasil)',
   'zh-Hans': '简体中文',
 };
@@ -126,6 +127,10 @@ let captainParams = new Map();
 /** @type {Record<string, unknown>} */
 let sharedParams = {};
 
+// Chinese and Japanese run sentences and list items together
+/** @type {readonly Locale[]} */
+const WITHOUT_SPACES = ['ja', 'zh-Hans'];
+
 /** @returns {Locale} */
 export function getLocale() {
   return locale;
@@ -137,8 +142,9 @@ export function getLocale() {
  * @param {Locale} [lang] - React passes useLocale(), so it re-renders on a switch
  */
 export function unitList(lang = locale) {
-  // Chinese puts nothing at all between the items of a unit list
-  const type = lang === 'zh-Hans' ? 'conjunction' : 'unit';
+  // A unit list has only a space between its items in Japanese, and nothing at
+  // all in Chinese; a conjunction has 、 in both
+  const type = WITHOUT_SPACES.includes(lang) ? 'conjunction' : 'unit';
   return new Intl.ListFormat(lang, { type, style: 'short' });
 }
 
@@ -149,7 +155,7 @@ export function unitList(lang = locale) {
  */
 export function joinSentences(...sentences) {
   // Not Intl.ListFormat: German and Georgian put commas in even a narrow list
-  return sentences.join(locale === 'zh-Hans' ? '' : ' ');
+  return sentences.join(WITHOUT_SPACES.includes(locale) ? '' : ' ');
 }
 
 /**
