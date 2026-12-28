@@ -55,6 +55,12 @@ const REJECTED = [
  */
 const OTHERS_PRONOUNS = {};
 
+// 俺 and 僕 are a man's words for himself, and あたし and a final わ a woman's.
+// なあ, 〜てくれ, and またな are a man's way to open, ask, and part. A choice in
+// a select can end at its brace, with no final mark
+const GENDERED =
+  /俺|僕|あたし|[だるいたうくぐすつぬぶむ]わ(?:よ|ね)?(?=[。！？…―」}\u3000]|$)|かしら|(?:だ|る|い)ぜ|なあ、|[てで]くれ(?=[。！？…―」}\u3000]|$)|またな/u;
+
 describe('Japanese glossary', () => {
   it('uses one word per game term', () => {
     const problems = Object.entries(JA).flatMap(([key, message]) =>
@@ -88,16 +94,18 @@ describe('Japanese glossary', () => {
     expect(found).toEqual(OTHERS_PRONOUNS);
   });
 
-  // 俺 and 僕 are a man's words for himself, and あたし and a final わ a woman's.
-  // なあ, 〜てくれ, and またな are a man's way to open, ask, and part
   it('gives the player no gender in what they say', () => {
     const found = [...playerLineKeys(JA)].filter((key) =>
-      /俺|僕|あたし|(?:だ|る|い|た)わ(?:よ|ね)?(?=[。！？…」\u3000]|$)|かしら|(?:だ|る|い)ぜ|なあ、|[てで]くれ(?=[。！？…」\u3000]|$)|またな/u.test(
-        messageFor(JA[key])
-      )
+      GENDERED.test(messageFor(JA[key]))
     );
     expect(found).toEqual([]);
   });
+
+  it.each([
+    '{captainRegister, select, tu {待ってくれ} other {お待ちください}}',
+    '{captainRegister, select, tu {行くわ} other {行きます}}',
+    '待ってくれ――',
+  ])('counts %s as gendered', (text) => expect(text).toMatch(GENDERED));
 
   it('leaves no English sentence untranslated', () => {
     const latin = /[A-Za-z]{2,} [A-Za-z]{2,}/u;
