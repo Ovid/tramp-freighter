@@ -34,21 +34,6 @@ describe('useJumpValidation refreshes when what the preview reads changes', () =
     expect(hook.result.current.valid).toBe(false);
   });
 
-  it('shows the refusal once the hull is critically damaged', () => {
-    const { game, hook } = setup();
-    expect(hook.result.current.valid).toBe(true);
-
-    act(() =>
-      game.updateShipCondition(
-        10,
-        game.state.ship.engine,
-        game.state.ship.lifeSupport
-      )
-    );
-
-    expect(hook.result.current.valid).toBe(false);
-  });
-
   it('previews from the new system after the ship moves', () => {
     const { game, target, hook } = setup();
     expect(hook.result.current.valid).toBe(true);

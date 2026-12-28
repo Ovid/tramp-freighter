@@ -31,10 +31,6 @@ const ID = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Lompatan gagal: {reason}',
   'navigation.systemPanel.jumpError': 'Terjadi kesalahan saat melompat.',
-  'navigation.systemPanel.shipDamaged': 'Kapal Rusak',
-  'navigation.systemPanel.dockForRepairs':
-    'Berlabuhlah di stasiun untuk perbaikan sebelum mencoba melompat.',
-  'navigation.systemPanel.understood': 'Mengerti',
   'navigation.systemPanel.close': 'Tutup panel {name}',
   'navigation.systemPanel.spectralClass': 'Kelas Spektrum:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',

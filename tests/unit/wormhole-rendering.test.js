@@ -205,7 +205,7 @@ describe('Wormhole Rendering', () => {
       game.previewJump = () => ({
         fuelCost: 5,
         valid: false,
-        code: 'critical_damage',
+        code: 'ship_lost',
       });
 
       updateConnectionColors(game);

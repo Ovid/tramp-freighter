@@ -31,10 +31,6 @@ const ES = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Salto fallido: {reason}',
   'navigation.systemPanel.jumpError': 'Algo salió mal durante el salto.',
-  'navigation.systemPanel.shipDamaged': 'Nave dañada',
-  'navigation.systemPanel.dockForRepairs':
-    'Atraca en una estación para reparar antes de intentar un salto.',
-  'navigation.systemPanel.understood': 'Entendido',
   'navigation.systemPanel.close': 'Cerrar el panel del sistema {name}',
   'navigation.systemPanel.spectralClass': 'Clase espectral:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',

@@ -83,10 +83,6 @@ const ES = {
   'game.nav.invalidSystem': 'ID de sistema no válido',
   'game.nav.insufficientFuel':
     'Combustible insuficiente para este salto. Carga combustible en una estación.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Casco} engine {Motor} other {Soporte vital}} ({value} %)',
-  'game.nav.criticalDamage':
-    'Daños críticos: {systems}. Hay que reparar antes de partir.',
   'game.nav.starKind':
     '{kind, select, mainSequence {estrella de la secuencia principal} redDwarf {enana roja} whiteDwarf {enana blanca} brownDwarf {enana marrón} other {estrella}}',
   'game.ship.failure.notAChoice': '“{choice}” no es una opción aquí',

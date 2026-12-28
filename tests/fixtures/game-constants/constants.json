@@ -1191,7 +1191,8 @@
     "DEGRADATION": {
       "HULL_PER_JUMP": 2,
       "ENGINE_PER_JUMP": 1,
-      "LIFE_SUPPORT_PER_DAY": 0.5
+      "LIFE_SUPPORT_PER_DAY": 0.5,
+      "CRITICAL_WEAR_MULTIPLIER": 3
     },
     "CONDITION_BOUNDS": {
       "MIN": 0,

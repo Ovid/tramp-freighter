@@ -67,9 +67,6 @@ const ZH_HANS = {
   'game.nav.invalidSystem': '无效的星系编号',
   'game.nav.insufficientFuel':
     '燃料不足，无法进行此次跃迁。请到空间站加注燃料。',
-  'game.nav.criticalSystem':
-    '{system, select, hull {船体} engine {引擎} other {维生系统}}（{value}%）',
-  'game.nav.criticalDamage': '{systems}严重受损。出发前必须维修。',
   'game.nav.starKind':
     '{kind, select, mainSequence {主序星} redDwarf {红矮星} whiteDwarf {白矮星} brownDwarf {褐矮星} other {恒星}}',
   'game.ship.failure.notAChoice': '此处不能选择“{choice}”',

@@ -127,8 +127,7 @@ export class NavigationManager extends BaseManager {
       ship.engine,
       this.capabilities.applyQuirkModifiers,
       ship.quirks || [],
-      this.capabilities.calculateShipCapabilities().fuelConsumption,
-      { hull: ship.hull, engine: ship.engine, lifeSupport: ship.lifeSupport }
+      this.capabilities.calculateShipCapabilities().fuelConsumption
     );
     // An encounter met on a jump opens while the map is still on screen, so the
     // Jump button there has to be refused too

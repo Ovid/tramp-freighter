@@ -77,10 +77,6 @@ const ID = {
   'game.nav.invalidSystem': 'ID sistem tidak valid',
   'game.nav.insufficientFuel':
     'Bahan bakar tidak cukup untuk lompatan ini. Isi dulu di stasiun.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Lambung} engine {Mesin} other {Penunjang kehidupan}} ({value}%)',
-  'game.nav.criticalDamage':
-    'Rusak kritis: {systems}. Harus diperbaiki sebelum berangkat.',
   'game.nav.starKind':
     '{kind, select, mainSequence {bintang deret utama} redDwarf {katai merah} whiteDwarf {katai putih} brownDwarf {katai cokelat} other {bintang}}',
   'game.ship.failure.notAChoice': '“{choice}” bukan pilihan di sini',

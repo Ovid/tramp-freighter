@@ -79,10 +79,6 @@ const PT_BR = {
   'game.nav.invalidSystem': 'ID de sistema inválido',
   'game.nav.insufficientFuel':
     'Combustível insuficiente para este salto. Abasteça em uma estação.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Casco} engine {Motor} other {Suporte de vida}} ({value}%)',
-  'game.nav.criticalDamage':
-    'Danos críticos: {systems}. É preciso fazer reparos antes de partir.',
   'game.nav.starKind':
     '{kind, select, mainSequence {estrela da sequência principal} redDwarf {anã vermelha} whiteDwarf {anã branca} brownDwarf {anã marrom} other {estrela}}',
   'game.ship.failure.notAChoice': '“{choice}” não é uma opção aqui',

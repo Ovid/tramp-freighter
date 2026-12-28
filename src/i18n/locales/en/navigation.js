@@ -33,10 +33,6 @@ export default {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Jump failed: {reason}',
   'navigation.systemPanel.jumpError': 'Something went wrong during the jump.',
-  'navigation.systemPanel.shipDamaged': 'Ship Damaged',
-  'navigation.systemPanel.dockForRepairs':
-    'Dock at a station for repairs before attempting a jump.',
-  'navigation.systemPanel.understood': 'Understood',
   'navigation.systemPanel.close': 'Close {name} panel',
   'navigation.systemPanel.spectralClass': 'Spectral Class:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',

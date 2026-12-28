@@ -32,10 +32,6 @@ const DE = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Sprung gescheitert: {reason}',
   'navigation.systemPanel.jumpError': 'Beim Sprung ist etwas schiefgegangen.',
-  'navigation.systemPanel.shipDamaged': 'Schiff beschädigt',
-  'navigation.systemPanel.dockForRepairs':
-    'Dock an einer Station an und reparier dein Schiff, bevor du springst.',
-  'navigation.systemPanel.understood': 'Verstanden',
   'navigation.systemPanel.close': 'Systemansicht {name} schließen',
   'navigation.systemPanel.spectralClass': 'Spektralklasse:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',

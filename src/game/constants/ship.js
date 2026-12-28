@@ -14,6 +14,8 @@ export const SHIP_CONFIG = {
     HULL_PER_JUMP: 2,
     ENGINE_PER_JUMP: 1,
     LIFE_SUPPORT_PER_DAY: 0.5,
+    // For a system at or below CRITICAL_SYSTEM_THRESHOLD as the jump starts
+    CRITICAL_WEAR_MULTIPLIER: 3,
   },
   CONDITION_BOUNDS: {
     MIN: 0,
@@ -157,10 +159,10 @@ export const REPAIR_CONFIG = {
   // Credits, for any ship system
   COST_PER_PERCENT: 50,
 
-  // A system at or below this percentage blocks jumping
+  // At or below this percentage a system wears faster, and can be patched
   CRITICAL_SYSTEM_THRESHOLD: 20,
 
-  // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched ship can jump
+  // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched system wears normally
   EMERGENCY_PATCH_TARGET: 21,
 
   EMERGENCY_PATCH_DAYS_PENALTY: 3,

@@ -32,10 +32,6 @@ const FR = {
   'navigation.systemPanel.jumpFailed': 'Échec du saut : {reason}',
   'navigation.systemPanel.jumpError':
     'Un problème est survenu pendant le saut.',
-  'navigation.systemPanel.shipDamaged': 'Vaisseau endommagé',
-  'navigation.systemPanel.dockForRepairs':
-    'Accostez à une station pour réparer avant de tenter un saut.',
-  'navigation.systemPanel.understood': 'Compris',
   'navigation.systemPanel.close': 'Fermer le panneau {name}',
   'navigation.systemPanel.spectralClass': 'Classe spectrale :',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',

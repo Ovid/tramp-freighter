@@ -31,10 +31,6 @@ const JA = {
   'navigation.systemPanel.starEntry': '{name}：{type}、{kind}',
   'navigation.systemPanel.jumpFailed': 'ジャンプ失敗：{reason}',
   'navigation.systemPanel.jumpError': 'ジャンプ中に問題が発生しました。',
-  'navigation.systemPanel.shipDamaged': '船の損傷',
-  'navigation.systemPanel.dockForRepairs':
-    'ジャンプの前に、ステーションにドッキングして修理してください。',
-  'navigation.systemPanel.understood': '了解',
   'navigation.systemPanel.close': '{name}の画面を閉じる',
   'navigation.systemPanel.spectralClass': 'スペクトル型：',
   'navigation.systemPanel.spectralValue': '{type}（{kind}）',

@@ -58,23 +58,6 @@ describe('a refusal made before a language switch', () => {
       'game.mission.notEnoughCargo',
       () => game.removeCargoForMission('ore', 999),
     ],
-    [
-      'a jump with two damaged systems',
-      'game.nav.criticalDamage',
-      () => {
-        game.updateShipCondition(10, 5, 100);
-        return game.navigationSystem.validateJump(
-          BARNARDS,
-          SOL,
-          100,
-          5,
-          null,
-          [],
-          1,
-          game.getShipCondition()
-        );
-      },
-    ],
   ])('redraws whole in the new language: %s', (_label, key, refuse) => {
     const inEnglish = refuse();
     setLocale('zh-Hans');
