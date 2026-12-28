@@ -55,8 +55,10 @@ export const WHISPER_DIALOGUE = {
       }
 
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
-        const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
-        baseText += karmaModifier;
+        baseText = joinSentences(
+          baseText,
+          getKarmaFirstImpression(context.karma, 'neutral')
+        );
       }
 
       if (context) {

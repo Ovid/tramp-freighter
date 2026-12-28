@@ -185,6 +185,27 @@ describe('joining', () => {
       );
     }
   });
+
+  it('parts ！ and ？ from the next sentence in Japanese alone', () => {
+    setLocale('ja');
+    expect(joinSentences('甲？', '乙。', '丙！', '丁。')).toBe(
+      '甲？\u3000乙。丙！\u3000丁。'
+    );
+    setLocale('zh-Hans');
+    expect(joinSentences('甲？', '乙。')).toBe('甲？乙。');
+  });
+
+  it.each([
+    ['en', 'A?', 'B.', 'A? B.'],
+    ['ja', '甲？', '乙。', '甲？\u3000乙。'],
+  ])(
+    'skips an empty sentence and ignores spaces around one in %s',
+    (lang, first, last, joined) => {
+      setLocale(lang);
+      expect(joinSentences(first, '', ` ${last}`)).toBe(joined);
+      expect(joinSentences(first, '')).toBe(first);
+    }
+  );
 });
 
 describe('credits and day counts', () => {

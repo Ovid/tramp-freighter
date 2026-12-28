@@ -86,8 +86,10 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !metBefore) {
-        const karmaModifier = getKarmaFirstImpression(context.karma, 'lawful');
-        baseText += karmaModifier;
+        baseText = joinSentences(
+          baseText,
+          getKarmaFirstImpression(context.karma, 'lawful')
+        );
       }
 
       if (

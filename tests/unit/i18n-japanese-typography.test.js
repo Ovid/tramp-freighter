@@ -3,6 +3,12 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { KARMA_CONFIG } from '@game/constants/danger.js';
+import { REPUTATION_TIERS } from '@game/constants/npcs.js';
+import { CAPTAIN_VASQUEZ_DIALOGUE } from '@game/data/dialogue/captain-vasquez.js';
+import { WEI_CHEN_DIALOGUE } from '@game/data/dialogue/wei-chen.js';
+import { WHISPER_DIALOGUE } from '@game/data/dialogue/whisper.js';
+import { setLocale, withParams } from '@i18n/index.js';
 import JA from '@i18n/locales/ja/index.js';
 
 import { shownTexts } from '../message-texts.js';
@@ -207,5 +213,36 @@ describe('Japanese typography', () => {
         .map((p) => `${key}: ${p}`)
     );
     expect(problems).toEqual([]);
+  });
+
+  // Each message is right alone; the code adds a remark after the greeting
+  it.each([
+    ['Wei Chen', WEI_CHEN_DIALOGUE],
+    ['Whisper', WHISPER_DIALOGUE],
+    ['Vasquez', CAPTAIN_VASQUEZ_DIALOGUE],
+  ])('holds in every greeting of %s with a remark added', (_, tree) => {
+    setLocale('ja');
+    const { VERY_GOOD, GOOD, BAD, VERY_BAD } = KARMA_CONFIG.THRESHOLDS;
+    const standings = [
+      {},
+      { civilians: 100 },
+      { civilians: 60 },
+      { outlaws: 100 },
+      { authorities: 100 },
+      { authorities: -100 },
+    ];
+    const greetings = new Set();
+    for (const { min } of Object.values(REPUTATION_TIERS))
+      for (const karma of [VERY_GOOD, GOOD, 0, BAD, VERY_BAD])
+        for (const factionReps of standings)
+          for (const metBefore of [false, true])
+            greetings.add(
+              withParams({ register: 'tu', captainRegister: 'tu' }, () =>
+                tree.greeting.text(min, { karma, factionReps, metBefore })
+              )
+            );
+    expect(
+      [...greetings].filter((text) => typographyProblems(text).length > 0)
+    ).toEqual([]);
   });
 });

@@ -424,7 +424,7 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so both use type `conjunction` (A、B、C and A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in those two. Add any other language that has no space there to `WITHOUT_SPACES`, which both read. |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese, and nothing in Chinese, so both use type `conjunction` (A、B、C and A、B和C). `joinSentences()` puts a space between whole sentences, and nothing in those two, except a full-width space after ！ or ？ in Japanese. Add any other language that has no space there to `WITHOUT_SPACES`, which both read. |
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. Japanese shares character codes with Chinese but draws some differently, so `:root:lang(ja)` names its own fonts. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily` and `fontFamilyJapanese`, the fonts of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep them in step with it (`tests/unit/japanese-font.test.js`) |
@@ -455,9 +455,10 @@ look for:
   accents and the kind of apostrophe. It does not match `ss` to `ß`, or Latin
   letters to another script.
 - **Spaces between translated pieces.** Join whole sentences with
-  `joinSentences()`, never with a space in a template string: Japanese and
-  Chinese have none there. The literal lock doesn't flag a space. To find
-  template strings, use ``grep -rnE '[`}] \$\{t\(' src``. JSX `{' '}`
+  `joinSentences()`, never with `+=` or a space in a template string: Japanese
+  and Chinese have none there, except that Japanese puts a full-width space
+  after ！ or ？. The literal lock doesn't flag a space. To find template
+  strings, use ``grep -rnE '[`}] \$\{t\(' src``. JSX `{' '}`
   (`grep -rn "{' '}" src`) has the same fault after full-width punctuation, so a
   label ending in a colon, or a sentence before a link, carries its own space at
   the end of the message.

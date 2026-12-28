@@ -7,7 +7,7 @@
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
-import { t } from '@i18n/index.js';
+import { joinSentences, t } from '@i18n/index.js';
 
 import {
   getFactionAttitudeModifier,
@@ -52,12 +52,17 @@ export const WEI_CHEN_DIALOGUE = {
       }
 
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
-        const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
-        baseText += karmaModifier;
+        baseText = joinSentences(
+          baseText,
+          getKarmaFirstImpression(context.karma, 'neutral')
+        );
       }
 
       if (context && hasFactionRep('civilians', 50, context)) {
-        baseText += getFactionAttitudeModifier('civilians', context);
+        baseText = joinSentences(
+          baseText,
+          getFactionAttitudeModifier('civilians', context)
+        );
       }
 
       return baseText;

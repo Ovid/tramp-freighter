@@ -149,13 +149,23 @@ export function unitList(lang = locale) {
 }
 
 /**
- * The sentences run together, with a space between them only if the active
- * language uses one.
+ * The sentences run together, spaced as the active language does it. Empty ones
+ * are left out, and spaces around one are dropped.
  * @param {...string} sentences
  */
 export function joinSentences(...sentences) {
   // Not Intl.ListFormat: German and Georgian put commas in even a narrow list
-  return sentences.join(WITHOUT_SPACES.includes(locale) ? '' : ' ');
+  const space = WITHOUT_SPACES.includes(locale) ? '' : ' ';
+  return sentences
+    .map((sentence) => sentence.trim())
+    .filter(Boolean)
+    .map((sentence, i, { length }) => {
+      if (i === length - 1) return sentence;
+      // Japanese parts ！ and ？ from the next sentence
+      const mark = locale === 'ja' && /[！？]$/u.test(sentence);
+      return sentence + (mark ? '\u3000' : space);
+    })
+    .join('');
 }
 
 /**
