@@ -88,7 +88,7 @@ const ID = {
   'dialogue.rodriguez_procyon.repay_loan.moreTime':
     'Aku butuh waktu sedikit lagi buat mengumpulkan kreditnya.',
   'dialogue.rodriguez_procyon.region_talk':
-    'Lingkar Sol. Pusat yang sesak, aturannya lebih tebal dari pelat lambung. Enaknya, laboratorium besar semua di sini. Obat-obatan murah, jadi isi kotak P3K-mu. Nggak enaknya, gandum mahal. Kebanyakan orang, sepetak kebun pun nggak ada. Kapal yang bawa gandum ke sini pulangnya jauh lebih enteng dan jauh lebih kaya.',
+    'Lingkar Sol. Pusat yang sesak, aturannya lebih tebal dari pelat lambung. Enaknya, laboratorium besar semua di sini. Obat-obatan murah, jadi isi kotak P3K-mu. Nggak enaknya, gandum mahal. Terlalu banyak orang, sepetak kebun pun nggak ada. Kapal yang bawa gandum ke sini pulangnya jauh lebih enteng dan jauh lebih kaya.',
   'dialogue.chen_barnards.greeting.friendly':
     'Hei, {captainNamed, select, yes {{captainName}} other {{captainForm, select, masculine {Mas} feminine {Mbak} other {Kawan}}}}! Senang ketemu lagi. Kapal sehat?',
   'dialogue.chen_barnards.greeting.warm':
@@ -172,7 +172,7 @@ const ID = {
   'dialogue.chen_barnards.authority_advice.hardToStayClean':
     'Kadang mereka sendiri yang bikin susah jadi orang bersih.',
   'dialogue.chen_barnards.good_karma_response':
-    'Senang dengarnya. Sektor butuh lebih banyak orang begitu. Kebanyakan kapten cuma mikirin diri sendiri. Kalau kamu bantu orang, kabarnya menyebar. Ngaruh ke cara orang melihatmu.',
+    'Senang dengarnya. Sektor butuh lebih banyak orang begitu. Terlalu banyak kapten yang cuma mikirin diri sendiri. Kalau kamu bantu orang, kabarnya menyebar. Ngaruh ke cara orang melihatmu.',
   'dialogue.chen_barnards.good_karma_response.lookOut':
     'Kita semua harus saling jaga.',
   'dialogue.chen_barnards.good_karma_response.rightThing':
@@ -222,7 +222,7 @@ const ID = {
   'dialogue.whisper_sirius.greeting.outlaws':
     'Kabarnya {register, select, tu {kamu} other {Anda}} menjalin beberapa hubungan menarik di dunia bawah.',
   'dialogue.whisper_sirius.greeting.clean':
-    'Catatan bersih {register, select, tu {sepertimu} other {seperti milik Anda}} membuka pintu-pintu tertentu.',
+    'Catatan{register, select, tu {mu} other { Anda}} yang bersih membuka pintu-pintu tertentu.',
   'dialogue.whisper_sirius.greeting.loanDueToday':
     '\n\n*Pinjaman{register, select, tu {mu} other { Anda}} sebesar {credits} jatuh tempo hari ini. Pelunasannya saya nantikan.*',
   'dialogue.whisper_sirius.greeting.loanDueSoon':

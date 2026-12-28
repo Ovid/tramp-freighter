@@ -267,7 +267,7 @@ const ID = {
   'dialogue.vasquez_epsilon.backstory.career':
     'Perjalanan karier yang luar biasa.',
   'dialogue.vasquez_epsilon.pavonis_hints':
-    'Pavonis… sudah bertahun-tahun aku nggak menyebut nama itu. Letaknya di luar sana, melewati rute yang dikenal. Katanya kaya mineral langka, tapi perjalanannya… buat mencobanya saja kamu butuh Penambah Jangkauan. Kebanyakan pedagang mengira itu dongeng, tapi aku pernah lihat peta-peta lama. Suatu hari nanti, orang dengan peralatan yang tepat dan nyali yang cukup bakal menempuhnya.',
+    'Pavonis… sudah bertahun-tahun aku nggak menyebut nama itu. Letaknya jauh di sana, di luar rute yang dikenal. Katanya kaya mineral langka, tapi perjalanannya… buat mencobanya saja kamu butuh Penambah Jangkauan. Kebanyakan pedagang mengira itu dongeng, tapi aku pernah lihat peta-peta lama. Suatu hari nanti, orang dengan peralatan yang tepat dan nyali yang cukup bakal menempuhnya.',
   'dialogue.vasquez_epsilon.pavonis_hints.whereExtender':
     'Di mana saya bisa menemukan Penambah Jangkauan?',
   'dialogue.vasquez_epsilon.pavonis_hints.dangerous':

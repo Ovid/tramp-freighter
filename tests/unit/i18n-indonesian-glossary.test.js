@@ -35,6 +35,17 @@ const REJECTED = [
     /lebih sering daripada tidak|tumbuh di pohon|pilot hijau|menyegarkan|nyaris tidak(?!\p{L}| \p{L})|tip yang murah hati|mendengung hidup|tali nyawa|urusan rumah|(?<!\p{L})uang yang sebenarnya|jauh kurang/iu,
     'what an Indonesian would say',
   ],
+  // Good Indonesian that says something else than the English
+  [/hanya meleset/iu, 'meleset tidak sampai (within, an upper bound)'],
+  [
+    /kebanyakan (?:orang, sepetak|kapten cuma)/iu,
+    'terlalu banyak: kebanyakan before a noun is also "most"',
+  ],
+  [/catatan bersih seperti/iu, 'catatanmu yang bersih (your clean record)'],
+  [
+    /melewati rute yang dikenal/iu,
+    'di luar rute: melewati is also "by way of"',
+  ],
   // Malaysian Malay, and Malay senses of words Indonesian also has
   [
     /(?<!\p{L})(?:kerana|cuba|mencuba|beza|berbeza|wang|polis|bilik|kereta|syarikat|tarikh|tetapan|perisian|kakitangan|pejabat|cakap|bercakap|sahaja|taklimat|awak (?:mahu|punya|boleh)|mahu|hendaklah|muat turun|laman web|tandas|percuma|senarai|pautan|semasa ini|manakala|bateri|enjin|ubat|hospital|doktor|nombor|kualiti|aktiviti|universiti)(?!\p{L})/iu,
@@ -123,6 +134,15 @@ describe('Indonesian wording', () => {
     expect(
       keysMatching(/(?<!\p{L})(?:Anda|kamu|Bapak)(?!\p{L})/iu, lines)
     ).toEqual([]);
+  });
+
+  // The notice shows one of these alone, so each must name what was offered
+  it('has Father Okonkwo say in every refusal that the gift is medicine', () => {
+    const refusals = Object.keys(ID).filter((key) =>
+      key.startsWith('game.config.okonkwo.noRoom.')
+    );
+    expect(refusals.length).toBeGreaterThan(0);
+    expect(keysMatching(/obat-obatan/iu, refusals)).toEqual(refusals);
   });
 
   it.each(Object.keys(PASSENGER_CONFIG.TYPES))(

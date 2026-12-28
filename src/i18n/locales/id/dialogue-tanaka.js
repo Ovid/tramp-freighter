@@ -85,7 +85,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_1_accepted.done':
     '“Anggap saja sudah beres.”',
   'dialogue.tanaka_barnards.mission_1_complete':
-    '“Data yang luar biasa. Osilasi harmoniknya hanya meleset dua persen dari nilai prediksi.” Dia mengunduh telemetrinya dan mengirim bayaranmu. “Mesin{register, select, tu {mu} other { Anda}} sudah dipulihkan sepenuhnya, sesuai janji.”',
+    '“Data yang luar biasa. Osilasi harmoniknya meleset tidak sampai dua persen dari nilai prediksi.” Dia mengunduh telemetrinya dan mengirim bayaranmu. “Mesin{register, select, tu {mu} other { Anda}} sudah dipulihkan sepenuhnya, sesuai janji.”',
   'dialogue.tanaka_barnards.mission_1_complete.whatsNext': '“Selanjutnya apa?”',
   'dialogue.tanaka_barnards.mission_1_complete.pleasure':
     '“Senang berbisnis dengan{captainRegister, select, tu {mu} other { Anda}}.”',

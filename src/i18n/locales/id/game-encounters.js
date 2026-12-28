@@ -72,6 +72,6 @@ const ID = {
   'game.config.okonkwo.noRoom.0':
     'Saya punya obat-obatan untuk{register, select, tu {mu} other { Anda}}, tetapi ruang kargo{register, select, tu {mu} other { Anda}} penuh. Lain kali, sediakanlah sedikit tempat untuk belas kasih.',
   'game.config.okonkwo.noRoom.1':
-    'Tidak ada tempat? Kalau begitu, biarlah tetap di sini. Di sini pun ia tetap mendatangkan kebaikan.',
+    'Tidak ada tempat? Kalau begitu, biarlah obat-obatan ini tinggal di sini. Di sini pun semuanya tetap mendatangkan kebaikan.',
 };
 export default ID;
