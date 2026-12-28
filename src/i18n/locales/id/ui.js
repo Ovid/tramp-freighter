@@ -10,7 +10,7 @@ const ID = {
   'view.encounter': 'Insiden',
   'view.pavonisRun': 'Pelayaran Pavonis',
   'view.epilogue': 'Epilog',
-  'title.continueGame': 'Lanjutkan Permainan',
+  'title.continueGame': 'Lanjutkan',
   'title.newGame': 'Permainan Baru',
   'title.version': 'v{version}',
   'title.loadError':
