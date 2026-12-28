@@ -33,7 +33,8 @@ describe('naming the captain with the ship', () => {
     fireEvent.change(
       screen.getByRole('textbox', { name: "Your ship's name" }),
       {
-        target: { value: 'Rocinante' },
+        // Not the default, which a ship's name lost on the way would become
+        target: { value: 'Persephone' },
       }
     );
     return onSubmit;
@@ -78,7 +79,7 @@ describe('naming the captain with the ship', () => {
     fireEvent.change(field, { target: { value: 'Bart' } });
     expect(screen.queryByRole('alert')).toBeNull();
     confirm();
-    expect(onSubmit).toHaveBeenCalledWith('Rocinante', 'Bart');
+    expect(onSubmit).toHaveBeenCalledWith('Persephone', 'Bart');
   });
 
   // In a short window the message was drawn behind the Confirm bar
