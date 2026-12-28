@@ -33,9 +33,16 @@ describe('ShipNamingDialog', () => {
     );
   });
 
-  it('focuses its first field, which is in sight on a small screen', () => {
+  // Enter in the ship's name starts the game, and the mode can't be changed
+  it('takes the player to the mode before the names', () => {
     render(<ShipNamingDialog onSubmit={vi.fn()} />);
-    expect(screen.getAllByRole('textbox')[0]).toHaveFocus();
+    const normal = screen.getByRole('radio', { name: 'Normal' });
+    expect(normal).toHaveFocus();
+    for (const name of screen.getAllByRole('textbox')) {
+      expect(
+        normal.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
   });
 
   it('waits for a fresh Enter in the ship field, not one still held', () => {
@@ -138,7 +145,7 @@ describe('ShipNamingDialog', () => {
   );
 
   // A browser scrolls to the field that takes focus, past the story
-  it('opens at the top on a small screen, with the name field focused', () => {
+  it('opens at the top on a small screen, with a field focused', () => {
     const focus = vi
       .spyOn(HTMLInputElement.prototype, 'focus')
       .mockImplementation(function () {

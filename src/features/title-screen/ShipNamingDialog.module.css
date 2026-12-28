@@ -90,7 +90,7 @@
   color: var(--color-accent);
 }
 
-/* The story and the name field in sight together on a small screen.
+/* The story and the mode in sight together on a small screen.
    --breakpoint-mobile */
 @media (max-width: 600px), (max-height: 700px) {
   .ship-naming-content {

@@ -100,6 +100,27 @@ export function ShipNamingDialog({ onSubmit }) {
               }),
             })}
           </p>
+          {/* First, because Enter in the ship's name starts the game, and the
+              mode can't be changed later */}
+          <fieldset className={styles.modes}>
+            <legend>{t('gameMode.label')}</legend>
+            {GAME_MODES.map((id) => (
+              <div key={id} className={styles.mode}>
+                <label>
+                  <input
+                    type="radio"
+                    name={modeId}
+                    checked={id === mode}
+                    aria-describedby={`${modeId}-${id}`}
+                    onChange={() => setMode(id)}
+                  />
+                  {t(`gameMode.${id}`)}
+                </label>
+                <p id={`${modeId}-${id}`}>{t(`gameMode.${id}.hint`)}</p>
+              </div>
+            ))}
+          </fieldset>
+
           <CaptainNameField
             value={captainName}
             onChange={(typed) => {
@@ -126,25 +147,6 @@ export function ShipNamingDialog({ onSubmit }) {
             onEnter={handleSubmit}
             problem={shipProblem}
           />
-
-          <fieldset className={styles.modes}>
-            <legend>{t('gameMode.label')}</legend>
-            {GAME_MODES.map((id) => (
-              <div key={id} className={styles.mode}>
-                <label>
-                  <input
-                    type="radio"
-                    name={modeId}
-                    checked={id === mode}
-                    aria-describedby={`${modeId}-${id}`}
-                    onChange={() => setMode(id)}
-                  />
-                  {t(`gameMode.${id}`)}
-                </label>
-                <p id={`${modeId}-${id}`}>{t(`gameMode.${id}.hint`)}</p>
-              </div>
-            ))}
-          </fieldset>
 
           <CaptainFormSelect />
           <button
