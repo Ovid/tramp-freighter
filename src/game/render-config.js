@@ -161,6 +161,9 @@ export const LABEL_CONFIG = {
   // The same as --font-family-mono in css/variables.css, which a canvas can't read
   fontFamily:
     "ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace",
+  // Its value under :root:lang(ja): Chinese fonts draw some characters otherwise
+  fontFamilyJapanese:
+    "ui-monospace, 'SF Mono', Menlo, Consolas, 'Hiragino Sans', Meiryo, 'Noto Sans CJK JP', monospace",
   // White, because the material colour multiplies it: a cream text would shift
   // every region tint
   color: '#ffffff',

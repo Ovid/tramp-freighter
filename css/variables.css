@@ -200,3 +200,11 @@
     --font-size-title: 1.625rem;
   }
 }
+
+/* Chinese and Japanese share character codes but draw some of them
+   differently, and a named font wins over the page's language */
+:root:lang(ja) {
+  --font-family-mono:
+    ui-monospace, 'SF Mono', Menlo, Consolas, 'Hiragino Sans', Meiryo,
+    'Noto Sans CJK JP', monospace;
+}
