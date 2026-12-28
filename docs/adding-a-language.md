@@ -373,8 +373,9 @@ The interface for both is `components.captainName.*` and
 `components.captainForm.*`. `components.captainName.tooLong` and `.invalid` also
 appear under the ship's name, so they must say only "that name". The labels of
 the options must not use a word the player-gender test rejects, because the
-label is itself a default message. Give an example in each label (*sir, he*), so
-the choice is clear in a language whose grammar has no gender.
+label is itself a default message. Give an example in the masculine and feminine
+labels (*sir, he*), so the choice is clear in a language whose grammar has no
+gender. The neutral label is only the word for "neutral".
 
 **Every language offers every form, and each must change what is said.** A test
 checks that everything an NPC may say first to a stranger differs for each form,

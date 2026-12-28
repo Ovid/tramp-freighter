@@ -36,6 +36,8 @@ In language settings, offer an optional, localised choice only where the locale 
 >
 > This only affects how the game refers to you. You can change it at any time.
 
+*Later (2026-12-28):* the default is labelled "Neutral".
+
 Use natural local wording, with short examples where helpful. Never label options as identities or infer a preference from a name. Both controls work by keyboard and on mobile. No mandatory onboarding.
 
 Store the preference locally, per locale, beside the language setting and outside saves. Restore it when the player switches back. Missing, invalid, inaccessible or unsupported values resolve to neutral without erasing other locales' choices. Changes apply immediately. Do not collect or transmit either setting.
