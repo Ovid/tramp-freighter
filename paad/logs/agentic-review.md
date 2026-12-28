@@ -1866,3 +1866,15 @@ Rejected in part:
 | Language (fr), finding 1 | `fr/ship-loss.js:18` | "équipe de récupération" | "équipe de secours" was not wrong. |
 | Language (fr), finding 6 | `fr/ship-loss.js:6` | "Disparition avec le vaisseau" | It can again be read as "went missing". |
 | Language (id), finding 3 | `id/ship-loss.js:6` | "Gugur" | It is for people who fall in service. |
+
+## ovid/consequences @ d95bed30 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-18-56-59-d95bed30.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 2 | `ship-loss.js:154`, `navigation.js:310` | Trading at the arrival prices after days have passed is wrong in itself | It is the documented rule: "Fixed on arrival until the ship leaves" (`game-state.d.ts:162`, ADR 0020), and the spec says that the 21 days count as any other days do. Only the disagreement between screens, and its new size, survive as S2. |
