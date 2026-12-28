@@ -113,6 +113,8 @@ export const StarMapCanvas = forwardRef(
     const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
     const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
     const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+    // A lost ship can't jump until the player leaves the loss screen
+    const shipLoss = useInGameEvent(EVENT_NAMES.SHIP_LOSS_CHANGED);
     const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     const { regionsVisible } = preferences;
     const regionsVisibleRef = useRef(regionsVisible);
@@ -165,6 +167,7 @@ export const StarMapCanvas = forwardRef(
       shipCondition,
       quirks,
       upgrades,
+      shipLoss,
       regionsVisible,
       game,
     ]);
