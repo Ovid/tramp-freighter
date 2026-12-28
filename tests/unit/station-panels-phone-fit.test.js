@@ -120,6 +120,21 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'cost-value')).toMatch(/margin-left:\s*auto/);
   });
 
+  it('System panel: the forecast and the fuel cost move under their labels when both do not fit', () => {
+    const css = 'src/features/navigation/SystemPanel.module.css';
+    expect(rule(css, 'jump-info-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(readFileSync(css, 'utf-8')).toMatch(
+      /\.jump-info-row \.value\s*\{[^}]*margin-left:\s*auto/
+    );
+  });
+
+  // German "Titelbildschirm" is wider than the button
+  it('Endgame button: a long word breaks inside the button', () => {
+    expect(rule('src/components/Button.module.css', 'btn')).toMatch(
+      /hyphens:\s*auto/
+    );
+  });
+
   it('Repairs: an NPC status line wraps', () => {
     const css = 'src/features/repair/RepairPanel.module.css';
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);

@@ -234,13 +234,6 @@ export default function App({ devMode = false }) {
           }
           break;
         }
-        case VIEW_MODES.SHIP_LOST: {
-          const title = /** @type {HTMLElement | null} */ (
-            document.querySelector('#ship-loss h2')
-          );
-          title?.focus({ preventScroll: true });
-          break;
-        }
         case VIEW_MODES.PAVONIS_RUN:
         case VIEW_MODES.EPILOGUE: {
           const container = /** @type {HTMLElement | null} */ (

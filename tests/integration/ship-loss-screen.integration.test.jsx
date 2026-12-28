@@ -119,6 +119,22 @@ describe('the loss screen', () => {
     await waitFor(() => expect(heading('Rescued')).toHaveFocus());
   });
 
+  it('keeps Tab off the controls hidden behind it', async () => {
+    continueGame();
+    loseToCustoms();
+    const button = screen.getByRole('button', { name: 'Continue' });
+    expect(screen.getByRole('dialog', { name: 'Rescued' })).toContainElement(
+      button
+    );
+    await waitFor(() => expect(heading('Rescued')).toHaveFocus());
+
+    button.focus();
+    // The trap handled the key, so the browser won't move on to the HUD
+    const tab = createEvent.keyDown(button, { key: 'Tab' });
+    fireEvent(button, tab);
+    expect(tab.defaultPrevented).toBe(true);
+  });
+
   it('holds back a waiting story until the player continues', async () => {
     continueGame();
     await loseByJump();

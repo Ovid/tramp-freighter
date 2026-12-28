@@ -16,6 +16,11 @@
   min-width: 0;
 }
 
+/* It takes focus only so that it is read out, not to be operated */
+.title:focus {
+  outline: none;
+}
+
 .line {
   display: block;
   text-align: right;

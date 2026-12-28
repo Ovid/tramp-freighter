@@ -4,6 +4,8 @@
  * everything listed here.
  */
 
+import { useRef } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { SHIP_LOSS_CONFIG } from '@game/constants/ship.js';
@@ -12,6 +14,7 @@ import { missionText } from '@game/mission-text.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { npcName } from '@game/utils/npc-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
+import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
 import { unitList } from '@i18n/index.js';
@@ -51,17 +54,33 @@ const SYSTEM_ART = {
  */
 export function ShipLossScreen({ loss, onContinue, onReturnToTitle }) {
   const t = useT();
+  /** @type {import('react').RefObject<HTMLDivElement>} */
+  const screenRef = useRef(null);
+  // The HUD and the map are still there behind it
+  useFocusTrap(screenRef);
   const { rescue } = loss;
   const system = starName(loss.systemId);
 
   return (
-    <div id="ship-loss" className={styles.shipLoss}>
+    <div
+      id="ship-loss"
+      ref={screenRef}
+      className={styles.shipLoss}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ship-loss-title"
+    >
       <div className={styles.panel}>
         <Portrait
           src={getPortraitUrl('scene', SYSTEM_ART[loss.system])}
           className={endgameStyles.endgameHero}
         />
-        <h2 tabIndex={-1}>
+        <h2
+          id="ship-loss-title"
+          className={styles.title}
+          tabIndex={-1}
+          data-autofocus
+        >
           {t(rescue ? 'shipLoss.rescued.title' : 'shipLoss.died.title')}
         </h2>
         <p>{t('shipLoss.system', { system: loss.system })}</p>
