@@ -5,6 +5,7 @@
  */
 
 import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
@@ -61,7 +62,9 @@ export function ShipLossScreen({ loss, onContinue, onReturnToTitle }) {
   const { rescue } = loss;
   const system = starName(loss.systemId);
 
-  return (
+  // In a portal, to be drawn over a dialog the player opened during the jump:
+  // the focus trap takes the keyboard from that dialog
+  return createPortal(
     <div
       id="ship-loss"
       ref={screenRef}
@@ -91,7 +94,8 @@ export function ShipLossScreen({ loss, onContinue, onReturnToTitle }) {
           <Death system={system} onReturnToTitle={onReturnToTitle} />
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -172,7 +176,8 @@ function Rescue({ rescue, onContinue }) {
         <p key={id}>
           {t('station.jobFailed.ban', {
             station: starName(id),
-            days: MISSION_CONFIG.BOARD_BAN_DAYS,
+            // The ban ran while the ship was towed and patched up
+            days: MISSION_CONFIG.BOARD_BAN_DAYS - rescue.days,
           })}
         </p>
       ))}

@@ -232,6 +232,60 @@ describe('the loss screen', () => {
     expect(text).toContain('Wei Chen');
   });
 
+  it('gives the days left of a job-board ban, not its full length', async () => {
+    acceptJob(game, {
+      ...generateCargoRun(0, STAR_DATA, WORMHOLE_DATA),
+      id: 'run',
+      giverSystem: 1,
+    });
+    continueGame();
+    await loseByJump();
+
+    const daysLeft = game.getBoardBanDaysRemaining();
+    expect(daysLeft).toBeGreaterThan(0);
+    expect(document.getElementById('ship-loss').textContent).toContain(
+      `for ${daysLeft} days`
+    );
+  });
+
+  it('covers a dialog the player opened during the jump', async () => {
+    continueGame();
+    act(() => game.updateShipCondition(6, 100, 100));
+    let finish;
+    act(() => {
+      finish = holdJump(game);
+    });
+    const earlier = document.body.appendChild(document.createElement('div'));
+
+    await act(async () => {
+      await finish();
+    });
+
+    // Same z-index, so the later one is drawn on top
+    expect(
+      earlier.compareDocumentPosition(document.getElementById('ship-loss')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    earlier.remove();
+  });
+
+  it('stays away while another tab owns the save', async () => {
+    continueGame();
+    act(() => game.updateShipCondition(6, 100, 100));
+    let finish;
+    act(() => {
+      finish = holdJump(game);
+    });
+    act(() => game.suspendSaves());
+
+    await act(async () => {
+      await finish();
+    });
+
+    expect(document.getElementById('ship-loss')).toBeNull();
+    expect(screen.getByRole('button', { name: /reload/i })).toHaveFocus();
+  });
+
   it('docks the ship on Continue, with the usual fee', async () => {
     continueGame();
     await loseByJump();

@@ -821,7 +821,8 @@ export default function App({ devMode = false }) {
                 />
               )}
 
-              {lossOnScreen && (
+              {/* The other-tab dialog must keep the keyboard */}
+              {lossOnScreen && !savesSuspended && (
                 <DoubleClickGuard>
                   <ShipLossScreen
                     loss={lossOnScreen}
