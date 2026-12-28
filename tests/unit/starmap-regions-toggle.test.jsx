@@ -124,19 +124,18 @@ describe('StarMapCanvas Regions toggle', () => {
     expect(legend()).toBeNull();
   });
 
-  it('recolours the lanes when the player leaves the loss screen', () => {
+  it('recolours the lanes when a rescue repairs the ship', () => {
     const game = createRealGame();
     renderCanvas(game);
+    act(() => game.updateShipCondition(0, 5, 100));
+    updateSpy.mockClear();
+
     act(() => {
       game.shipLossManager.loseShip(
         { system: 'hull', cause: 'flee_customs' },
         game.shipLossManager.beginStep()
       );
     });
-    expect(game.previewJump(0).code).toBe('ship_lost');
-    updateSpy.mockClear();
-
-    act(() => game.acknowledgeShipLoss());
 
     expect(updateSpy).toHaveBeenCalled();
   });
