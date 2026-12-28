@@ -19,4 +19,12 @@ describe('Jump Warning action buttons', () => {
       /\.warning-actions\s*\{[^}]*flex-direction:\s*column;/
     );
   });
+
+  // Focusing Cancel on a fatal jump scrolls to it unless it is in view already,
+  // which hides the line that says the ship won't survive
+  it('stay in view however far the dialog scrolls', () => {
+    expect(css).toMatch(
+      /\.warning-actions\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0;/
+    );
+  });
 });

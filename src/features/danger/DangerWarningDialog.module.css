@@ -293,7 +293,12 @@
   justify-content: center;
   align-items: center;
   gap: 15px;
-  padding-top: 15px;
+  position: sticky;
+  bottom: 0;
+  padding-block: 15px;
+  background-color: var(--bg-panel);
+  /* Covers what scrolls through the panel's bottom padding, under the bar */
+  box-shadow: 0 50px 0 var(--bg-panel);
   border-top: 1px solid rgba(255, 170, 0, 0.3);
 }
 
