@@ -61,6 +61,7 @@ const JA = {
   'game.ship.cargo.noRegularSpace': '貨物室の空きが足りません',
   'game.ship.cargo.abandonMission': '代わりに依頼を放棄してください',
   'game.nav.alreadyJumping': 'すでにジャンプ中です',
+  'game.nav.shipLost': '船は失われました',
   'game.unexpectedError':
     '問題が発生しました。動作がおかしい場合は、ページを再読み込みしてください。',
   'game.nav.encounterBeforeJump': 'ジャンプの前に、遭遇を終わらせてください',
@@ -72,9 +73,6 @@ const JA = {
   'game.nav.invalidSystem': '無効な星系IDです',
   'game.nav.insufficientFuel':
     'このジャンプには燃料が足りません。ステーションで補給してください。',
-  'game.nav.criticalSystem':
-    '{system, select, hull {船体} engine {エンジン} other {生命維持}}（{value}%）',
-  'game.nav.criticalDamage': '危険な状態：{systems}。出発前に修理が必要です。',
   'game.nav.starKind':
     '{kind, select, mainSequence {主系列星} redDwarf {赤色矮星} whiteDwarf {白色矮星} brownDwarf {褐色矮星} other {恒星}}',
   'game.ship.failure.notAChoice': '「{choice}」はここでは選べません',

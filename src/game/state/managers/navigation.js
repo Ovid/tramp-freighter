@@ -12,6 +12,7 @@ import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
+import { firstFailedSystem, isCritical } from '@game/utils/taken-costs.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -67,6 +68,10 @@ import { BaseManager } from './base-manager.js';
  *   Call once DOCKED has been emitted and before markDocked; runs the dock
  *   checks
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
+ * @property {function(): boolean} isShipLost
+ *   Whether a loss is waiting for the player to continue
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['beginStep']} beginLossStep
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['loseShip']} loseShip
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
@@ -83,7 +88,7 @@ export const JUMPING_EVENTS = Object.freeze([EVENT_NAMES.JUMPING_CHANGED]);
 /**
  * Events that change what previewJump reads. A new read there needs its event
  * here, or a shown preview goes stale. Quirks and upgrades change fuel
- * consumption.
+ * consumption and wear.
  */
 export const PREVIEW_JUMP_EVENTS = Object.freeze([
   EVENT_NAMES.LOCATION_CHANGED,
@@ -92,6 +97,7 @@ export const PREVIEW_JUMP_EVENTS = Object.freeze([
   EVENT_NAMES.QUIRKS_CHANGED,
   EVENT_NAMES.UPGRADES_CHANGED,
   EVENT_NAMES.ENCOUNTER_CHANGED,
+  EVENT_NAMES.SHIP_LOSS_CHANGED,
 ]);
 
 /**
@@ -111,25 +117,41 @@ export class NavigationManager extends BaseManager {
   /**
    * Returns whether the ship can jump to `targetSystemId`, and what the jump
    * would cost. The jump itself validates through this, so a preview shows
-   * exactly what it will charge.
+   * exactly what it will charge. The forecast is null without a route.
    *
    * @param {number} targetSystemId
    * @returns {{valid: boolean, reason: string|null, code: string|null,
-   *   fuelCost: number, distance: number, jumpTime: number}}
+   *   fuelCost: number, distance: number, jumpTime: number,
+   *   forecast: import('@game/state/game-state').JumpForecast|null}}
    */
   previewJump(targetSystemId) {
     const ship = this.capabilities.getShip();
     const { currentSystem } = this.capabilities.getOwnState();
-    const preview = this.capabilities.validateJump(
+    const validation = this.capabilities.validateJump(
       currentSystem,
       targetSystemId,
       ship.fuel,
       ship.engine,
       this.capabilities.applyQuirkModifiers,
       ship.quirks || [],
-      this.capabilities.calculateShipCapabilities().fuelConsumption,
-      { hull: ship.hull, engine: ship.engine, lifeSupport: ship.lifeSupport }
+      this.capabilities.calculateShipCapabilities().fuelConsumption
     );
+    const preview = {
+      ...validation,
+      // validateJump gives a jump with no route no time
+      forecast:
+        validation.jumpTime > 0
+          ? this.#forecastWear(validation.jumpTime)
+          : null,
+    };
+    if (this.capabilities.isShipLost()) {
+      return {
+        ...preview,
+        valid: false,
+        ...refusal('game.nav.shipLost'),
+        code: 'ship_lost',
+      };
+    }
     // An encounter met on a jump opens while the map is still on screen, so the
     // Jump button there has to be refused too
     if (preview.valid && this.capabilities.hasOpenEncounter()) {
@@ -143,21 +165,62 @@ export class NavigationManager extends BaseManager {
     return preview;
   }
 
+  /** @param {number} jumpTime - Days */
+  #forecastWear(jumpTime) {
+    const ship = this.capabilities.getShip();
+    const worn = this.#wearAfter(jumpTime);
+    /** @param {import('@game/state/game-state').ShipSystem} id */
+    const forecast = (id) => {
+      const now = Math.round(ship[id]);
+      const after = Math.round(worn[id]);
+      return {
+        now,
+        after,
+        critical: isCritical(after),
+      };
+    };
+    return {
+      systems: {
+        hull: forecast('hull'),
+        engine: forecast('engine'),
+        lifeSupport: forecast('lifeSupport'),
+      },
+      fatal: firstFailedSystem(worn),
+    };
+  }
+
+  /**
+   * The ship's condition after a jump of `jumpTime` days, for the jump and its
+   * forecast alike.
+   *
+   * @param {number} jumpTime
+   */
+  #wearAfter(jumpTime) {
+    const ship = this.capabilities.getShip();
+    const { hullDegradation, lifeSupportDrain } =
+      this.capabilities.calculateShipCapabilities();
+    return NavigationSystem.applyJumpDegradation(
+      ship,
+      jumpTime,
+      this.capabilities.applyQuirkModifiers,
+      ship.quirks || [],
+      hullDegradation,
+      lifeSupportDrain
+    );
+  }
+
   /**
    * Returns whether the ship jumped. A jump's fuel, time, location, and wear
    * are committed before any animation, so progress survives an interrupted
    * one. Encounters are rolled here too; the UI buffers them until the
-   * animation nears its end. A docked ship leaves the station first.
+   * animation nears its end. A docked ship leaves the station first. Wear that
+   * loses the ship ends the jump there: nothing meets it on arrival.
    *
    * @param {number} targetSystemId
-   * @returns {{success: boolean, reason?: string|null}}
+   * @returns {{success: boolean, reason?: string|null, shipLost?: true}}
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();
-    const quirks = ship.quirks || [];
-    const shipCapabilities = this.capabilities.calculateShipCapabilities();
-    const applyQuirkModifiers = this.capabilities.applyQuirkModifiers;
-
     const validation = this.previewJump(targetSystemId);
 
     if (!validation.valid) {
@@ -165,6 +228,7 @@ export class NavigationManager extends BaseManager {
     }
 
     if (this.isDocked()) this.undock();
+    const step = this.capabilities.beginLossStep();
 
     const degraded = this.capabilities.withTimeChecksHeld(() => {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
@@ -174,14 +238,7 @@ export class NavigationManager extends BaseManager {
       this.updateLocation(targetSystemId);
       this.capabilities.getOwnState().pendingArrival = true;
 
-      const worn = NavigationSystem.applyJumpDegradation(
-        ship,
-        validation.jumpTime,
-        applyQuirkModifiers,
-        quirks,
-        shipCapabilities.hullDegradation,
-        shipCapabilities.lifeSupportDrain
-      );
+      const worn = this.#wearAfter(validation.jumpTime);
       this.capabilities.updateShipCondition(
         worn.hull,
         worn.engine,
@@ -189,6 +246,11 @@ export class NavigationManager extends BaseManager {
       );
       return worn;
     });
+    const system = firstFailedSystem(degraded);
+    if (system) {
+      this.capabilities.loseShip({ system, cause: 'jump' }, step);
+      return { success: true, shipLost: true };
+    }
     if (
       degraded.lifeSupport <
       PASSENGER_CONFIG.SATISFACTION_IMPACTS.LIFE_SUPPORT_THRESHOLD
@@ -203,7 +265,7 @@ export class NavigationManager extends BaseManager {
   /**
    * Puts the ship in a system and counts it as a completed jump. Prices are
    * fixed there until the ship leaves, so trading back and forth within one
-   * system can't pay.
+   * system can't pay. Only a rescue fixes them again.
    *
    * @param {number} newSystemId
    * @throws {Error} If the system is not in the star data
@@ -233,18 +295,7 @@ export class NavigationManager extends BaseManager {
       );
     }
 
-    const currentDay = this.capabilities.getDaysElapsed();
-    const activeEvents = this.capabilities.getActiveEvents();
-    const marketConditions = this.capabilities.getMarketConditions();
-
-    const snapshotPrices = TradingSystem.calculateSystemPrices(
-      system,
-      currentDay,
-      activeEvents,
-      marketConditions
-    );
-
-    this.capabilities.setCurrentSystemPrices(snapshotPrices);
+    this.lockPrices();
 
     this.capabilities.updateStats('jumpsCompleted', 1);
 
@@ -255,16 +306,49 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
+   * Fixes the current system's prices at today's. Never call it while the
+   * player can hold goods bought here, or trading back and forth could pay.
+   *
+   * @throws {Error} If the current system is not in the star data
+   */
+  lockPrices() {
+    const { currentSystem } = this.capabilities.getOwnState();
+    const system = this.capabilities.starData.find(
+      (s) => s.id === currentSystem
+    );
+    if (!system) {
+      throw new Error(
+        `Invalid game state: current system ID ${currentSystem} not found in star data`
+      );
+    }
+    this.capabilities.setCurrentSystemPrices(
+      TradingSystem.calculateSystemPrices(
+        system,
+        this.capabilities.getDaysElapsed(),
+        this.capabilities.getActiveEvents(),
+        this.capabilities.getMarketConditions()
+      )
+    );
+  }
+
+  /**
    * Docks at the current system's station and records its prices as current.
    * The first dock after a jump is an arrival, which runs the per-arrival
-   * charges and perks; a redock is not. Refused while an encounter is open, or
-   * where there is no station.
+   * charges and perks; a redock is not. Refused while an encounter is open or a
+   * ship loss is pending, or where there is no station.
    *
    * @returns {{success: boolean, reason?: string, arrival: Arrival|null}}
    *   arrival is null unless this dock is the first since a jump
    * @throws {Error} If the current system is not in the star data
    */
   dock() {
+    if (this.capabilities.isShipLost()) {
+      return {
+        success: false,
+        ...refusal('game.nav.shipLost'),
+        arrival: null,
+      };
+    }
     if (this.capabilities.hasOpenEncounter()) {
       return {
         success: false,

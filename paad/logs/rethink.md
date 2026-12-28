@@ -1558,3 +1558,28 @@ Guidance for future sessions:
 - A save made by hand proves that the loader accepts it, not that any player has one. Say which one a reproduction shows.
 - Check that a flaw can be reached before writing options for it. Verifying the options took the flaw itself for granted.
 - `git archive <commit>` into the scratchpad runs an old build without touching the working tree.
+
+## 2026-12-28: What destroys a ship (death in hard mode, rescue in normal)
+
+Options: any system at zero loses the ship, with three times the wear at or below 20% and a forecast on the jump screen (recommended); a displayed, rising chance of disaster on each jump below 20%; or keep the 20% jump lock and let only fights kill.
+
+Verdict: wrong reason. "Life support can't realistically reach zero" was false: pirates who can't be paid take 15-25 points from a random system, and it reached zero in 16 of 120 careless bot careers. "Dumping cargo always works" was false with an empty hold. "The longest jump is fatal from 20% life support" was true only of a lane that can't be reached from Sol. The recommendation survived, but it needs breakdowns as well as surrender to stop short of destroying the ship. Lucky: that a careful player rarely dies held for bots, but nobody had measured it. Ungrounded: the death rate of a player who heeds the forecast.
+
+Guidance for future sessions:
+- Before saying that a value can't reach a bound, grep every place that lowers it, encounters included. Wear alone gave the wrong answer.
+- Before calling a choice "always available", read its validate method and try it with an empty hold, no credits, and no fuel.
+- Compute lane distances over the systems reachable from Sol, not over every wormhole.
+- `make balance` bots can test a danger rule cheaply. Run them before recommending one, with a careful and a careless repair policy.
+- For each way of dying, list the choices left to a broke player with an empty hold. If none is safe, the death isn't the player's fault.
+
+## 2026-12-28: Whether the rescue tow raises Cole's heat
+
+Options: no heat, as the ship loss draft said (chosen, with no reason given); the ordinary loan formula, which gives 16 for ₡20,000; or a smaller fixed amount.
+
+Verdict: premise false. The rule only makes sense if the tow is a charge, like a docking fee, which adds debt without heat. Those fees are a few credits, and heat is Cole's worry about his borrower: "your account is trending in the wrong direction". Ovid's objection held. "It doesn't raise Cole's heat" was also untrue of the rescue as a whole, because a missed check-in adds 10 and a failed mandatory Cole job adds 15. Ungrounded: whether 16 more heat tips rescued careers into the known debt spiral.
+
+Guidance for future sessions:
+- Give the reason for every rule marked as Claude's proposal. A rule with no reason can't be checked, and this one fell to the first question about it.
+- Before writing that an event "doesn't raise" a value, list everything else the event sets off, failed jobs and passing days included.
+- When a rule borrows from a precedent, compare the sizes. A rule made for a small fee may not suit a ₡20,000 bill.
+- When an event both adds debt and passes days, say which comes first. It decides whether interest and a check-in apply to the new debt.

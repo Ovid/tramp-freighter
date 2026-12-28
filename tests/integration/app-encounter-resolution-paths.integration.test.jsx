@@ -158,46 +158,6 @@ describe('Combat and Negotiation Resolution Paths', () => {
     expect(screen.getByText('Continue')).toBeInTheDocument();
   });
 
-  it('should map negotiation flee to evasive via resolveCombatChoice', async () => {
-    render(
-      <GameProvider game={game}>
-        <App devMode={true} />
-      </GameProvider>
-    );
-
-    await navigateToOrbit();
-    await triggerPirateEncounter();
-
-    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
-      success: true,
-      description: 'You broke off negotiations and escaped!',
-      descriptionKey: 'game.combat.evasive.success',
-      descriptionParams: {},
-      costs: { fuel: 15 },
-      rewards: {},
-    });
-
-    navigateToNegotiation();
-
-    await waitFor(() => {
-      expect(screen.getByText('Negotiation')).toBeInTheDocument();
-    });
-
-    const closeBtn = document.querySelector('#negotiation-panel .close-btn');
-    fireEvent.click(closeBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
-    });
-
-    // Combat has no 'flee', so the close button's choice maps to 'evasive'
-    expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
-      expect.any(Object),
-      'evasive',
-      'negotiation'
-    );
-  });
-
   it('should call resolveNegotiation for counter-proposal choice', async () => {
     render(
       <GameProvider game={game}>

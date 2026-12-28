@@ -1838,3 +1838,77 @@ Rejected in part:
 | Logic A, finding 2 | `rusty-rodriguez.js:54`, `whisper.js:105` | Move `\n\n` from the messages into the code | The code and catalogs are right; only the guide is wrong. |
 | Spec A, finding 1; Contract A, finding 1 | `docs/adding-a-language.md:259-263` | That this branch caused the `loanOwed` error | It is on `main`, so it is out of scope, as `e5143d94`. |
 | Spec B, finding 2 | `ja/hud.js:10` | Alternative fix: take out the space, or use ： | The space keeps the name apart from the number, and the test records it as deliberate. |
+
+## ovid/consequences @ d9960d71 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-18-01-06-d9960d71.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Language (pt-BR), finding 3 | `pt-BR/ship-loss.js:18` `shipLoss.bill.title` | "O que custou" is an unfinished clause; use "Quanto custou" | It is a normal clause with a dropped subject. The rows include time and jobs, which "quanto" fits less well. A preference. |
+| Language (ja), finding 3 | `ja/ship-loss.js:16` `shipLoss.rescued.tow` | Plain つもりです states the speaker's own intention | It is also grammatical for a third person, and コール is the subject of the clause before it. |
+| Language (ja), finding 5 | `ja/ship-loss.js:34` `shipLoss.bill.defaulted` | 借りたお金 should be 融資 | The meaning is right, and the catalog already says 借りたお金 for these loans (`dialogue-traders.js:238`). A preference. |
+| Language (ja), finding 6 | `ja/danger.js:110` `danger.risk.destroys` | おそれ should be 恐れ, as elsewhere | Both spellings are correct. A spelling variant, not a second word for a game term. |
+| Language (zh-Hans), finding 4 | `zh-Hans/ship-loss.js:10, 12` `shipLoss.cause.fleePirates`, `fleeCustoms` | 躲避 and 逃避 mean avoid or evade; use 甩掉 | The catalog uses these verbs for fleeing: `achievements.js:37`, `danger.js:34, 220`. |
+| Language (zh-Hans), finding 5 | `zh-Hans/ship-loss.js:14` `shipLoss.rescued.tow` | 救援队 is a rescue team, not a salvage crew | The crew rescues the captain, and the title is 获救. 打捞 suggests recovering a wreck from water. |
+| Language (id), finding 2 | `id/ship-loss.js:16-17, 26`, `id/instructions.js:32` | derek/menderek is a crane or a roadside tow truck | They are the ordinary Indonesian for towing and its fee, used consistently here. The proposal also adds "ke tempat aman", which the English doesn't say. |
+| Language (fr), finding 4 | `fr/ship-loss.js:12, 14, 16` `shipLoss.cause.*` | "Le vaisseau a été perdu en fuyant…" is a dangling gerund | The gerund's subject is the ship, which was fleeing or fighting. |
+| Language (fr), finding 7 | `fr/instructions.js:33` `instructions.ship.wear` | "Dans une partie difficile" means a game going badly | It is contrasted with "Dans une partie normale", and the modes have those names. The English has the same second reading. A preference. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 1 | `paad/adrs/0022`, Consequences | The ADR should be corrected too | That section doesn't say when the rescue happens. "First dock" stands under "Why a stake", where it correctly describes the earlier measurement. |
+| Language (es), finding 2 | `es/ship-loss.js:16-17` | "les pagó" | It is plural, but refers to the singular "un equipo". |
+| Language (fr), finding 1 | `fr/ship-loss.js:18` | "équipe de récupération" | "équipe de secours" was not wrong. |
+| Language (fr), finding 6 | `fr/ship-loss.js:6` | "Disparition avec le vaisseau" | It can again be read as "went missing". |
+| Language (id), finding 3 | `id/ship-loss.js:6` | "Gugur" | It is for people who fall in service. |
+
+## ovid/consequences @ d95bed30 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-18-56-59-d95bed30.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 2 | `ship-loss.js:154`, `navigation.js:310` | Trading at the arrival prices after days have passed is wrong in itself | It is the documented rule: "Fixed on arrival until the ship leaves" (`game-state.d.ts:162`, ADR 0020), and the spec says that the 21 days count as any other days do. Only the disagreement between screens, and its new size, survive as S2. |
+
+## ovid/consequences @ 5f0e69a6 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-21-35-07-5f0e69a6.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Language (ja), finding 1 | `ja/ship-loss.js:16` `shipLoss.rescued.tow` | 返してもらうつもりです has no subject, so it can read as the speaker's own intention | The topic, 費用を払ったの ("the one who paid"), is identified as Cole and carries into the clause, and the narrator on this screen never speaks as "I". Naming コール again is a preference. It was also rejected at d9960d71. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 1 | `src/App.jsx:324-327` | Choosing a star in Find Star during a fatal flight opens the system panel, which shows the loss early | Every way to select a star returns on `isInputLocked` during a flight (`StarMapCanvas.jsx:319, 397`), and the lock is set in the same synchronous run as the loss. Confirmed by running. Only a map that crashes in mid-flight has no lock. The lane color survives as S1, with a different fix. |
+
+## ovid/consequences @ 349afb15 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-22-12-53-349afb15.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling A, finding 1 | `src/sound/jump-sound.js:21` | On a short flight that loses the ship, the jump sound is scheduled in the past, so its spool-up is cut off and the engine comes in abruptly | The delay is negative on about half of these jumps (-0.63 s at worst), but Web Audio clamps a past start time to now. Measured in headless Chrome, the engine's gain still rises smoothly, in 0.4 s instead of 1 s, and peaks on time. A negative absolute time would throw, but no normal path reaches it. |
+| Language (pt-BR), finding 1 | `pt-BR/instructions.js:31` `instructions.ship.wear` | "No jogo normal / No jogo difícil" must be "No modo Normal / No modo Difícil" | The current text is grammatical, right in meaning, and clear from the contrast. "Modo" would match the label better, but that is a preference. A similar French claim was rejected at d9960d71. |
+| Language (de), finding 1 | `de/ship-loss.js:17-18` `shipLoss.rescued.tow` | "hat dich abgeschleppt" can be read as slang for picking someone up | It is the everyday way to say that one was towed. The salvage crew and the bill in the next sentence rule out the slang. A preference about tone. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 1 | `save-structure.js:482` | Moving the package between the hold and the hidden compartment was how players lost the tag | Since 67658fbc (2026-02-20), before Cole's courier favor existed, the trade panel offered no such move for job cargo. The route was storing it with an NPC and taking it back. |

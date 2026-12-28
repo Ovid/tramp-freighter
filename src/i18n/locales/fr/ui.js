@@ -7,6 +7,7 @@ const FR = {
   'view.orbit': 'Carte stellaire',
   'view.station': 'Station',
   'view.encounter': 'Rencontre',
+  'view.shipLost': 'Vaisseau perdu',
   'view.pavonisRun': 'Saut vers Pavonis',
   'view.epilogue': 'Épilogue',
   'title.continueGame': 'Continuer la partie',
@@ -47,6 +48,13 @@ const FR = {
   'title.shipNaming.inputLabel': 'Nom de votre vaisseau',
   'title.shipNaming.hint':
     'Facultatif, {max, number} caractères au maximum. Si vous laissez ce champ vide, votre vaisseau s’appellera {name}.',
+  'gameMode.label': 'Mode',
+  'gameMode.normal': 'Normal',
+  'gameMode.normal.hint':
+    'Si vous perdez votre vaisseau, on vient à votre secours, mais au prix fort.',
+  'gameMode.hard': 'Difficile',
+  'gameMode.hard.hint':
+    'Si vous perdez votre vaisseau, vous mourez. La sauvegarde est supprimée.',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',

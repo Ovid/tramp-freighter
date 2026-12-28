@@ -25,6 +25,11 @@ export const NEW_GAME_DEFAULTS = {
   STARTING_SHIP_NAME: SHIP_CONFIG.DEFAULT_NAME,
 };
 
+/** What losing the ship does. Saves hold these ids, so they are permanent. */
+export const GAME_MODES = Object.freeze(
+  /** @type {const} */ (['normal', 'hard'])
+);
+
 // In characters as the player sees them (grapheme clusters). The second is the
 // length of the longest standard emoji; more is a stack of marks, not a letter.
 export const CAPTAIN_NAME = {

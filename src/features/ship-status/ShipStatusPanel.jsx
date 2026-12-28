@@ -140,6 +140,11 @@ export function ShipStatusPanel({ onClose }) {
         />
         {t('shipStatus.panel.title', { shipName })}
       </h2>
+      <p className={styles.gameMode}>
+        {t('shipStatus.panel.mode', {
+          mode: t(`gameMode.${game.getGameMode()}`),
+        })}
+      </p>
 
       <div className={styles.shipStatusSection}>
         <h3>{t('shipStatus.panel.condition')}</h3>

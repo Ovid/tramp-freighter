@@ -120,6 +120,21 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'cost-value')).toMatch(/margin-left:\s*auto/);
   });
 
+  it('System panel: the forecast and the fuel cost move under their labels when both do not fit', () => {
+    const css = 'src/features/navigation/SystemPanel.module.css';
+    expect(rule(css, 'jump-info-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(readFileSync(css, 'utf-8')).toMatch(
+      /\.jump-info-row \.value\s*\{[^}]*margin-left:\s*auto/
+    );
+  });
+
+  // German "Titelbildschirm" is wider than the button
+  it('Endgame button: a long word breaks inside the button', () => {
+    expect(rule('src/components/Button.module.css', 'btn')).toMatch(
+      /hyphens:\s*auto/
+    );
+  });
+
   it('Repairs: an NPC status line wraps', () => {
     const css = 'src/features/repair/RepairPanel.module.css';
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);
@@ -315,18 +330,19 @@ describe('station panels fit a 375px phone', () => {
     );
   });
 
+  const STATS = 'src/components/CareerStats.module.css';
+
   it('Epilogue: a statistic wraps and the panel can shrink to the phone', () => {
     const css = 'src/features/endgame/Epilogue.module.css';
     expect(rule(css, 'epilogue-panel')).toMatch(/min-width:\s*0/);
-    expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(STATS, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
   });
 
   // `gap` would also space the wrapped lines, leaving a blank line between a
   // long Spanish label and its value
   it('Epilogue: a wrapped value sits right under its label', () => {
-    const css = 'src/features/endgame/Epilogue.module.css';
-    expect(rule(css, 'stat-row')).toMatch(/column-gap:/);
-    expect(rule(css, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
+    expect(rule(STATS, 'stat-row')).toMatch(/column-gap:/);
+    expect(rule(STATS, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
   });
 
   // "Jefe de estación Kowalski ... Jefe de estación" needs about 620px, inside

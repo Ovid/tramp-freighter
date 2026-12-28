@@ -6,7 +6,6 @@ const ID = {
   'danger.signedPercent': '{value, number, ::+?}%',
   'danger.threatLevel':
     '{level, select, weak {Lemah} moderate {Sedang} strong {Kuat} dangerous {Berbahaya} other {{level}}}',
-  'danger.combat.fleeLabel': 'Kabur dari pertempuran',
   'danger.combat.title': 'Pertempuran',
   'danger.combat.fleeFailedTitle': 'GAGAL MENGELAK: KAMU TIDAK BISA KABUR',
   'danger.combat.fleeFailedDamage':
@@ -72,6 +71,10 @@ const ID = {
   'danger.combat.finalRateLabel': 'Peluang Akhir:',
   'danger.warning.closeLabel': 'Tutup peringatan lompatan',
   'danger.warning.title': 'Peringatan Lompatan',
+  'danger.warning.shipHeading': 'Kapalmu',
+  'danger.warning.shipCritical':
+    'Jika ada sistem yang kondisinya 0% saat tiba, kapal akan hilang.',
+  'danger.warning.shipFatal': 'Kapalmu tidak akan selamat dari lompatan ini.',
   'danger.warning.destinationHeading': 'Tujuan',
   'danger.warning.securityLabel': 'Tingkat Keamanan:',
   'danger.warning.zoneName':
@@ -118,6 +121,9 @@ const ID = {
   'danger.warning.acceptRisk': 'Terima Risiko & Lanjut',
   'danger.warning.proceed': 'Lanjut',
   'danger.warning.cancel': 'Batalkan Lompatan',
+  'danger.risk.destroys': 'Bisa menghancurkan kapalmu',
+  'danger.risk.leadsToLoss':
+    'Jika ini gagal, kamu mungkin tidak selamat dari pertempuran',
   'danger.distress.passengersLabel': 'Penumpang:',
   'danger.distress.lowerFare': 'Ongkos berkurang',
   'danger.distress.ignoreLabel': 'Abaikan panggilan darurat',
@@ -325,7 +331,6 @@ const ID = {
   'danger.negotiation.counterCargo':
     'Bayar {percent}% kargo saja, bukan {demand}%',
   'danger.negotiation.counterCredits': 'Tuntutan kredit dikurangi ({credits})',
-  'danger.negotiation.fleeLabel': 'Kabur dari perundingan',
   'danger.negotiation.title': 'Perundingan',
   'danger.negotiation.situationHeading': 'Situasi',
   'danger.negotiation.demandLabel': 'Tuntutan Perompak:',
@@ -390,7 +395,6 @@ const ID = {
   'danger.outcome.currentStandingLabel': 'Reputasi Saat Ini:',
   'danger.outcome.effectsHeading': 'Akibat Lain',
   'danger.outcome.close': 'Tutup',
-  'danger.pirate.fleeLabel': 'Kabur dari perompak',
   'danger.pirate.title': 'Hadangan Perompak',
   'danger.pirate.threatHeading': 'Penilaian Ancaman',
   'danger.pirate.hullCause': 'Mereka sudah melihat lambung kapalmu yang rusak.',

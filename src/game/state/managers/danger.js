@@ -11,6 +11,11 @@ import {
   PIRATE_PHASE_CHOICES,
 } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import {
+  boardedCosts,
+  customsBurnCosts,
+  evasiveEscapeCosts,
+} from '@game/utils/encounter-costs.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import {
   escalateEncounter,
@@ -26,6 +31,7 @@ import {
 } from '@game/utils/restricted-goods.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { assertFaction, standingChange } from '@game/utils/standing.js';
+import { systemLostTo } from '@game/utils/taken-costs.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -39,12 +45,17 @@ import { BaseManager } from './base-manager.js';
  * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
  * @property {(value: import('@game/state/game-state').OpenEncounter|null) => void} setOpenEncounter
  * @property {import('@game/state/managers/combat.js').CombatManager['resolveCombatChoice']} resolveCombatChoice
+ * @property {import('@game/state/managers/combat.js').CombatManager['validateCombatChoice']} validateCombatChoice
+ * @property {import('@game/state/managers/combat.js').CombatManager['getCombatHullDamage']} getCombatHullDamage
  * @property {import('@game/state/managers/negotiation.js').NegotiationManager['resolveNegotiation']} resolveNegotiation
  * @property {import('@game/state/managers/inspection.js').InspectionManager['resolveInspection']} resolveInspection
  * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
  * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
  * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
  * @property {<T>(work: () => T) => T} undoIfThrows
+ * @property {import('@game/state/managers/ship.js').ShipManager['getShipCondition']} getShipCondition
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['beginStep']} beginLossStep
+ * @property {import('@game/state/managers/ship-loss.js').ShipLossManager['loseShip']} loseShip
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -56,6 +67,42 @@ import { BaseManager } from './base-manager.js';
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
+
+/**
+ * Events that change what getChoiceRisks reads. A new read there needs its
+ * event here, or a shown warning goes stale.
+ */
+export const ENCOUNTER_RISK_EVENTS = Object.freeze([
+  EVENT_NAMES.ENCOUNTER_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+  EVENT_NAMES.UPGRADES_CHANGED,
+  EVENT_NAMES.CARGO_CHANGED,
+  EVENT_NAMES.KARMA_CHANGED,
+]);
+
+/**
+ * `destroys` could lose the ship at once, or for a fight, to Return Fire even
+ * when it succeeds. `leads_to_loss` could lose it on the combat screen: for a
+ * fight, to a failed Return Fire; for a failed escape, when no choice there is
+ * sure to spare it.
+ * @typedef {'destroys' | 'leads_to_loss'} ChoiceRisk
+ */
+
+/**
+ * Which risk the player took. Of the encounters that aren't pirates, only
+ * running from customs can lose the ship.
+ *
+ * @param {import('@game/state/game-state').EncounterData} data
+ * @param {string} choice
+ * @returns {import('@game/state/game-state').LossCause}
+ */
+function lossCause(data, choice) {
+  if (data.type !== 'pirate') return 'flee_customs';
+  return choice === 'flee' || choice === PIRATE_CHOICE_ALIASES.flee
+    ? 'flee_pirates'
+    : 'fight_pirates';
+}
 
 /** @extends {BaseManager<DangerCapabilities>} */
 export class DangerManager extends BaseManager {
@@ -441,6 +488,83 @@ export class DangerManager extends BaseManager {
   }
 
   /**
+   * The open encounter's choices that could lose the ship in its present
+   * condition, whether they succeed or fail. The rest are left out. The
+   * lucky_ship quirk may save the ship from one of these, unannounced.
+   *
+   * @returns {Record<string, ChoiceRisk>}
+   */
+  getChoiceRisks() {
+    const open = this.getOpenEncounter();
+    if (!open || open.phase === 'negotiation') return {};
+    const have = this.capabilities.getShipCondition();
+    if (open.encounter.type === 'inspection') {
+      return systemLostTo(customsBurnCosts(), have) ? { flee: 'destroys' } : {};
+    }
+    if (open.encounter.type !== 'pirate') return {};
+    if (open.phase === 'combat') return this._combatRisks(have);
+
+    /** @type {Record<string, ChoiceRisk>} */
+    const risks = {};
+    const { evasive, returnFire } = this.capabilities.getCombatHullDamage();
+    // Even with cargo to dump: the card shows what Return Fire would take
+    if (systemLostTo({ hull: returnFire.success }, have)) {
+      risks.fight = 'destroys';
+    } else if (this._combatRisks(have).return_fire) {
+      risks.fight = 'leads_to_loss';
+    }
+    if (this._combatRisks(have)[PIRATE_CHOICE_ALIASES.flee]) {
+      risks.flee = 'destroys';
+    } else if (
+      this._mayDieInCombat({ ...have, hull: have.hull - evasive.failure })
+    ) {
+      risks.flee = 'leads_to_loss';
+    }
+    return risks;
+  }
+
+  /**
+   * @param {import('@game/state/game-state').ShipCondition} have
+   * @returns {Record<string, ChoiceRisk>} The combat choices that could
+   *   destroy a ship in that condition
+   */
+  _combatRisks(have) {
+    const { evasive, returnFire, distressCall } =
+      this.capabilities.getCombatHullDamage();
+    /** @type {Record<string, Parameters<typeof systemLostTo>[0][]>} */
+    const costs = {
+      evasive: [evasiveEscapeCosts(), { hull: evasive.failure }],
+      return_fire: [
+        { hull: returnFire.success },
+        boardedCosts(returnFire.failure),
+      ],
+      distress_call: [{ hull: distressCall.failure }],
+    };
+    /** @type {Record<string, ChoiceRisk>} */
+    const risks = {};
+    for (const [choice, results] of Object.entries(costs)) {
+      if (results.some((cost) => systemLostTo(cost, have))) {
+        risks[choice] = 'destroys';
+      }
+    }
+    return risks;
+  }
+
+  /**
+   * Whether combat offers a ship in that condition no choice that is sure to
+   * spare it.
+   *
+   * @param {import('@game/state/game-state').ShipCondition} have
+   */
+  _mayDieInCombat(have) {
+    const risks = this._combatRisks(have);
+    return PIRATE_PHASE_CHOICES.combat.every(
+      (choice) =>
+        risks[choice] || !this.capabilities.validateCombatChoice(choice).valid
+    );
+  }
+
+  /**
    * Returns what the choice did, or a refusal, after applying its outcome and
    * moving the phase. If resolving it throws, its costs are undone and the
    * encounter is closed before the error goes on, or it would come back broken
@@ -472,15 +596,17 @@ export class DangerManager extends BaseManager {
     const caps = this.capabilities;
     switch (data.type) {
       case 'inspection':
-        return this._finish(data, caps.resolveInspection(choice));
+        return this._finish(data, choice, caps.resolveInspection(choice));
       case 'mechanical_failure':
         return this._finish(
           data,
+          choice,
           caps.resolveMechanicalFailure(data.encounter.type, choice)
         );
       case 'distress_call':
         return this._finish(
           data,
+          choice,
           caps.resolveDistressCall(data.encounter, choice)
         );
       case 'pirate':
@@ -521,6 +647,7 @@ export class DangerManager extends BaseManager {
       if (choice === 'surrender') {
         return this._finish(
           data,
+          choice,
           caps.resolveNegotiation(pirate, PIRATE_CHOICE_ALIASES.surrender)
         );
       }
@@ -531,8 +658,9 @@ export class DangerManager extends BaseManager {
         phase
       );
       if ('refused' in outcome) return outcome;
-      if (outcome.success) return this._finish(data, outcome);
-      const applied = caps.applyEncounterOutcome(outcome);
+      if (outcome.success) return this._finish(data, choice, outcome);
+      const { applied, loss } = this._applyOrLose(data, choice, outcome);
+      if (loss) return { kind: 'lost', loss };
       // Saved with the encounter, so a reload mid-combat still shows why
       // combat started and counts the flee's damage in the final outcome
       this._writeOpenEncounter({
@@ -543,15 +671,10 @@ export class DangerManager extends BaseManager {
       return { kind: 'continued', outcome, applied, encounter: data };
     }
 
-    if (choice === 'flee') {
-      return this._finish(
-        data,
-        caps.resolveCombatChoice(pirate, PIRATE_CHOICE_ALIASES.flee, phase)
-      );
-    }
     if (phase === 'combat') {
       return this._finish(
         data,
+        choice,
         caps.resolveCombatChoice(pirate, choice, phase)
       );
     }
@@ -560,21 +683,43 @@ export class DangerManager extends BaseManager {
       this.escalateOpenEncounter();
       return { kind: 'escalated', outcome, encounter: data };
     }
-    return this._finish(data, outcome);
+    return this._finish(data, choice, outcome);
   }
 
   /**
    * Applies a final outcome and closes the encounter; a refusal changes nothing.
    *
    * @param {import('@game/state/game-state').EncounterData} data
+   * @param {string} choice
    * @param {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome} outcome
    * @returns {import('@game/state/game-state').EncounterChoiceResult}
    */
-  _finish(data, outcome) {
+  _finish(data, choice, outcome) {
     if ('refused' in outcome) return outcome;
-    const applied = this.capabilities.applyEncounterOutcome(outcome);
+    const { applied, loss } = this._applyOrLose(data, choice, outcome);
     this.closeEncounter();
-    return { kind: 'resolved', outcome, applied, encounter: data };
+    return loss
+      ? { kind: 'lost', loss }
+      : { kind: 'resolved', outcome, applied, encounter: data };
+  }
+
+  /**
+   * Applies an outcome, and loses the ship if its damage destroys a system.
+   *
+   * @param {import('@game/state/game-state').EncounterData} data
+   * @param {string} choice
+   * @param {import('@game/state/game-state').ResolvedOutcome} outcome
+   * @returns {{applied: import('@game/state/game-state').AppliedOutcome, loss: import('@game/state/game-state').ShipLoss|null}}
+   */
+  _applyOrLose(data, choice, outcome) {
+    const caps = this.capabilities;
+    const step = caps.beginLossStep();
+    const system = systemLostTo(outcome.costs ?? {}, caps.getShipCondition());
+    const applied = caps.applyEncounterOutcome(outcome);
+    const loss = system
+      ? caps.loseShip({ system, cause: lossCause(data, choice) }, step)
+      : null;
+    return { applied, loss };
   }
 
   /** @param {import('@game/state/game-state').EncounterPhase} phase */

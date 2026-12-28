@@ -23,6 +23,7 @@ import {
   pluralizeDays,
   toPercent,
 } from '@game/utils/string-utils.js';
+import { isCritical } from '@game/utils/taken-costs.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { mayTakeFocus, restoreFocus } from '@hooks/useFocusTrap';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -31,7 +32,7 @@ import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 import { withElements } from '@i18n/with-elements.jsx';
 
-import { Modal } from '@components/Modal';
+import { ArrivalConditions } from '@components/ArrivalConditions.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
@@ -65,6 +66,20 @@ function SystemStars({ star, starData }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Whether the player must confirm a jump whatever their settings: the ship
+ * leaves with a system in critical condition, or won't survive.
+ *
+ * @param {import('@game/state/game-state').JumpForecast|null} forecast
+ */
+function needsConfirming(forecast) {
+  if (!forecast) return false;
+  return (
+    forecast.fatal !== null ||
+    Object.values(forecast.systems).some(({ now }) => isCritical(now))
   );
 }
 
@@ -121,42 +136,18 @@ export function SystemPanel({
 
   const [showDangerWarning, setShowDangerWarning] = useState(false);
 
-  const [showCriticalDamageModal, setShowCriticalDamageModal] = useState(false);
-  const isCriticalDamageError =
-    validation && !validation.valid && validation.code === 'critical_damage';
-
-  // The modal opens once per mount: after that the inline error is enough, and
-  // reopening it would interrupt route planning
-  const [criticalDamageShown, setCriticalDamageShown] = useState(false);
-  const modalKey = `${viewingSystemId}:${currentSystemId}:${isCriticalDamageError}`;
-  const [prevModalKey, setPrevModalKey] = useState(
-    /** @type {string|null} */ (null)
-  );
-  if (modalKey !== prevModalKey) {
-    setPrevModalKey(modalKey);
-    const isTargetSystem = viewingSystemId !== currentSystemId;
-    if (isTargetSystem && isCriticalDamageError && !criticalDamageShown) {
-      setCriticalDamageShown(true);
-      setShowCriticalDamageModal(true);
-    } else {
-      setShowCriticalDamageModal(false);
-    }
-  }
-
-  // Recorded during render: by the time effects run, the damage warning's focus
-  // trap has already moved focus to its own button
+  // Recorded during render, before the effect below moves focus
   const [opener] = useState(() => document.activeElement);
   useEffect(() => () => restoreFocus(opener), [opener]);
 
   // Moves keyboard users into the panel. Canvas focus stays put, so arrow-key
-  // rotation keeps working after a mouse pick. Runs again when the damage
-  // warning closes, because the button that picked the system may be gone.
+  // rotation keeps working after a mouse pick.
   useEffect(() => {
     const heading = headingRef.current;
     if (!heading || !mayTakeFocus(heading)) return;
     if (document.activeElement?.closest('[data-starmap]')) return;
     heading.focus();
-  }, [viewingSystemId, showCriticalDamageModal]);
+  }, [viewingSystemId]);
 
   const viewingSystem = starData.find((s) => s.id === viewingSystemId);
   const currentSystem = starData.find((s) => s.id === currentSystemId);
@@ -167,13 +158,14 @@ export function SystemPanel({
 
   const isCurrentSystem = viewingSystemId === currentSystemId;
 
+  const isDangerous = dangerZone === 'contested' || dangerZone === 'dangerous';
+  const warnsOfDanger = isDangerous && jumpWarningsEnabled;
+
   const handleJump = async () => {
     if (!validation.valid) return;
 
-    const isDangerous =
-      dangerZone === 'contested' || dangerZone === 'dangerous';
-
-    if (isDangerous && jumpWarningsEnabled) {
+    // Turning jump warnings off is about pirates and customs, not the ship
+    if (warnsOfDanger || needsConfirming(validation.forecast)) {
       setShowDangerWarning(true);
       return;
     }
@@ -222,26 +214,11 @@ export function SystemPanel({
         <DangerWarningDialog
           destinationSystemId={viewingSystemId}
           destinationSystemName={starName(viewingSystemId)}
+          forecast={validation.forecast}
+          showDanger={warnsOfDanger}
           onProceed={handleDangerWarningProceed}
           onCancel={handleDangerWarningCancel}
         />
-      )}
-      {!isCurrentSystem && (
-        <Modal
-          isOpen={showCriticalDamageModal}
-          onClose={() => setShowCriticalDamageModal(false)}
-          title={t('navigation.systemPanel.shipDamaged')}
-          showCloseButton={false}
-        >
-          <p>{validation.reason}</p>
-          <p>{t('navigation.systemPanel.dockForRepairs')}</p>
-          <button
-            className={styles.modalBtn}
-            onClick={() => setShowCriticalDamageModal(false)}
-          >
-            {t('navigation.systemPanel.understood')}
-          </button>
-        </Modal>
       )}
       {/* Escape from any control inside closes the panel, like other panels */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
@@ -450,6 +427,16 @@ function JumpSection({ validation, onJump, destinationId, dangerZone }) {
               {t('common.percent', { value: toPercent(inspectionChance) })}
             </span>
           </div>
+          {validation.forecast && (
+            <div className={styles.jumpInfoRow}>
+              <span className={styles.label}>
+                {t('navigation.systemPanel.onArrival')}
+              </span>
+              <div className={`${styles.value} ${styles.arrival}`}>
+                <ArrivalConditions forecast={validation.forecast} />
+              </div>
+            </div>
+          )}
           {restricted.map((good) => (
             <div key={good} className={styles.restrictedGood}>
               {t('danger.warning.restrictedGood', { good: goodName(good) })}

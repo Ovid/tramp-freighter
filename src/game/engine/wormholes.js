@@ -152,10 +152,10 @@ function regionLaneStyle(conn) {
 }
 
 /**
- * Colours the lanes from the current star by whether the ship could make the
- * jump, and the rest in the default or region colour. The verdict is the game's
- * own jump preview, so engine wear, quirks, upgrades, and damage count exactly
- * as they will in the jump.
+ * Colours the lanes from the current star by whether the ship has the fuel for
+ * the jump, and the rest in the default or region colour. The cost is the
+ * game's own jump preview, so engine wear, quirks, upgrades, and damage count
+ * exactly as they will in the jump.
  *
  * @param {Pick<import('@game/state/game-coordinator.js').GameCoordinator, 'previewJump'|'getCurrentSystem'|'getShip'>|null|undefined} game
  * @param {boolean} [regionsView] - Tint the lanes away from the current star by region
@@ -183,14 +183,10 @@ export function updateConnectionColors(game, regionsView = false) {
 
     const otherId =
       conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
-    const { fuelCost, valid, code } = game.previewJump(otherId);
-    // An open encounter blocks every jump only until it closes, and closing it
-    // doesn't recolour the lanes. previewJump sets this code only on a jump
-    // that is otherwise valid
-    const colorState =
-      valid || code === 'encounter_open'
-        ? determineConnectionColor(currentFuel, fuelCost)
-        : 'insufficient';
+    // By fuel alone, not `valid`: an open encounter or a lost ship refuses every
+    // jump for a while, which says nothing about the lane
+    const { fuelCost } = game.previewJump(otherId);
+    const colorState = determineConnectionColor(currentFuel, fuelCost);
     conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors[colorState]);
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });

@@ -10,6 +10,7 @@ describe('VIEW_MODES', () => {
       ORBIT: 'ORBIT',
       STATION: 'STATION',
       ENCOUNTER: 'ENCOUNTER',
+      SHIP_LOST: 'SHIP_LOST',
       PAVONIS_RUN: 'PAVONIS_RUN',
       EPILOGUE: 'EPILOGUE',
     });

@@ -19,6 +19,17 @@ it('bots meet the economy bands', async () => {
   for (const bot of [mixed, courier, trader, chaser]) {
     for (const seed of SEEDS) results.push(await runCareer({ seed, bot }));
   }
+  const { day, by } = BANDS.rescued;
+  for (const seed of SEEDS) {
+    results.push(
+      await runCareer({
+        seed,
+        bot: { ...mixed, name: 'rescued' },
+        maxDays: by,
+        rescueOnDay: day,
+      })
+    );
+  }
   const summary = summarize(results);
   const missed = checkBands(summary, BANDS);
   vi.restoreAllMocks();

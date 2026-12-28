@@ -131,14 +131,6 @@ describe('CombatPanel', () => {
     expect(onChoice).toHaveBeenCalledWith('evasive');
   });
 
-  it('should call onChoice with flee when close button is clicked', () => {
-    const onChoice = vi.fn();
-    renderWithContext({ onChoice });
-
-    fireEvent.click(screen.getByText('×'));
-    expect(onChoice).toHaveBeenCalledWith('flee');
-  });
-
   it('should display ship condition with appropriate classes', () => {
     renderWithContext();
 

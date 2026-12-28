@@ -6,6 +6,7 @@
 export default {
   'shipStatus.panel.close': 'Close ship status panel',
   'shipStatus.panel.title': 'SHIP STATUS — {shipName}',
+  'shipStatus.panel.mode': 'Mode: {mode}',
   'shipStatus.panel.condition': 'Condition',
   'shipStatus.panel.hull': 'Hull',
   'shipStatus.panel.engine': 'Engine',

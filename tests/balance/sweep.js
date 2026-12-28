@@ -63,9 +63,9 @@ function prices(systemId, day) {
 
 /**
  * Guaranteed per-unit profit of buying `good` at `from` and selling at `to`.
- * A station's prices are set only on arrival, and days pass without a jump
- * only through encounters and the emergency patch, so the real sale day is
- * arrival + jump days + any such delays. Treating the buy and sell days as
+ * A station's prices are set only on arrival and after a rescue, and days pass
+ * without a jump only through encounters, the emergency patch, and a rescue, so
+ * the real sale day is arrival + jump days + any such delays. Treating the buy and sell days as
  * independent across the cycle gives a conservative lower bound on the
  * guaranteed margin.
  *

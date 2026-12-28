@@ -31,10 +31,6 @@ const ES = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Salto fallido: {reason}',
   'navigation.systemPanel.jumpError': 'Algo salió mal durante el salto.',
-  'navigation.systemPanel.shipDamaged': 'Nave dañada',
-  'navigation.systemPanel.dockForRepairs':
-    'Atraca en una estación para reparar antes de intentar un salto.',
-  'navigation.systemPanel.understood': 'Entendido',
   'navigation.systemPanel.close': 'Cerrar el panel del sistema {name}',
   'navigation.systemPanel.spectralClass': 'Clase espectral:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
@@ -57,6 +53,11 @@ const ES = {
   'navigation.systemPanel.fuelCost': 'Costo de combustible:',
   'navigation.systemPanel.jumpTime': 'Duración del salto:',
   'navigation.systemPanel.customsChance': 'Inspección de aduana:',
+  'navigation.systemPanel.onArrival': 'Al llegar:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}\u00a0% → {after, number}\u00a0% (crítico)',
   'navigation.systemPanel.jump': 'Saltar al sistema',
   'navigation.systemPanel.connections': 'Conexiones por agujero de gusano',
   'navigation.systemPanel.noConnections':

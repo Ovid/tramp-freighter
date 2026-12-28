@@ -34,21 +34,6 @@ describe('useJumpValidation refreshes when what the preview reads changes', () =
     expect(hook.result.current.valid).toBe(false);
   });
 
-  it('shows the refusal once the hull is critically damaged', () => {
-    const { game, hook } = setup();
-    expect(hook.result.current.valid).toBe(true);
-
-    act(() =>
-      game.updateShipCondition(
-        10,
-        game.state.ship.engine,
-        game.state.ship.lifeSupport
-      )
-    );
-
-    expect(hook.result.current.valid).toBe(false);
-  });
-
   it('previews from the new system after the ship moves', () => {
     const { game, target, hook } = setup();
     expect(hook.result.current.valid).toBe(true);
@@ -80,6 +65,18 @@ describe('useJumpValidation refreshes when what the preview reads changes', () =
     });
 
     expect(hook.result.current.fuelCost).toBeLessThan(before);
+  });
+
+  it('forecasts less hull wear once a leaking quirk is gone', () => {
+    const { game, hook } = setup();
+    act(() => game.addQuirk('leaky_seals'));
+    const before = hook.result.current.forecast.systems.hull.after;
+
+    act(() => game.removeQuirk('leaky_seals'));
+
+    expect(hook.result.current.forecast.systems.hull.after).toBeGreaterThan(
+      before
+    );
   });
 
   it('refuses the jump once an encounter opens', () => {

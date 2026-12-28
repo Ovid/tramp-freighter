@@ -4,6 +4,7 @@
 const DE = {
   'shipStatus.panel.close': 'Schiffsstatus schließen',
   'shipStatus.panel.title': 'SCHIFFSSTATUS – {shipName}',
+  'shipStatus.panel.mode': 'Modus: {mode}',
   'shipStatus.panel.condition': 'Zustand',
   'shipStatus.panel.hull': 'Hülle',
   'shipStatus.panel.engine': 'Triebwerk',

@@ -4,6 +4,7 @@
 const ID = {
   'shipStatus.panel.close': 'Tutup panel status kapal',
   'shipStatus.panel.title': 'STATUS KAPAL: {shipName}',
+  'shipStatus.panel.mode': 'Mode: {mode}',
   'shipStatus.panel.condition': 'Kondisi',
   'shipStatus.panel.hull': 'Lambung',
   'shipStatus.panel.engine': 'Mesin',

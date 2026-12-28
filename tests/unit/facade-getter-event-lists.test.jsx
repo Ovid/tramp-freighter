@@ -7,6 +7,7 @@ import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/managers/state.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { ENCOUNTER_RISK_EVENTS } from '@game/state/managers/danger.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
@@ -65,6 +66,7 @@ describe('each facade getter event list re-renders on each of its events', () =>
     ACHIEVEMENT_PROGRESS_EVENTS,
     STATS_SNAPSHOT_EVENTS,
     COMBAT_DISPLAY_EVENTS,
+    ENCOUNTER_RISK_EVENTS,
     NEGOTIATION_ODDS_EVENTS,
     INSPECTION_CHOICE_EVENTS,
     INFO_BROKER_DISPLAY_EVENTS,

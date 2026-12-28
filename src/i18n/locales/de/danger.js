@@ -6,7 +6,6 @@ const DE = {
   'danger.signedPercent': '{value, number, ::+?}\u00a0%',
   'danger.threatLevel':
     '{level, select, weak {Schwach} moderate {Mittel} strong {Stark} dangerous {Gefährlich} other {{level}}}',
-  'danger.combat.fleeLabel': 'Aus dem Kampf fliehen',
   'danger.combat.title': 'Kampf',
   'danger.combat.fleeFailedTitle':
     'FLUCHT GESCHEITERT – DU BIST NICHT ENTKOMMEN',
@@ -74,6 +73,11 @@ const DE = {
   'danger.combat.finalRateLabel': 'Endgültige Chance:',
   'danger.warning.closeLabel': 'Sprungwarnung schließen',
   'danger.warning.title': 'Sprungwarnung',
+  'danger.warning.shipHeading': 'Dein Schiff',
+  'danger.warning.shipCritical':
+    'Fällt ein System bis zur Ankunft auf 0\u00a0%, ist das Schiff verloren.',
+  'danger.warning.shipFatal':
+    'Dein Schiff wird diesen Sprung nicht überstehen.',
   'danger.warning.destinationHeading': 'Ziel',
   'danger.warning.securityLabel': 'Sicherheitsstufe:',
   'danger.warning.zoneName':
@@ -118,6 +122,9 @@ const DE = {
   'danger.warning.acceptRisk': 'Risiko eingehen',
   'danger.warning.proceed': 'Springen',
   'danger.warning.cancel': 'Nicht springen',
+  'danger.risk.destroys': 'Könnte dein Schiff zerstören',
+  'danger.risk.leadsToLoss':
+    'Wenn das scheitert, überlebst du den Kampf vielleicht nicht',
   'danger.distress.passengersLabel': 'Passagiere:',
   'danger.distress.lowerFare': 'Weniger Fahrgeld',
   'danger.distress.ignoreLabel': 'Notruf ignorieren',
@@ -327,7 +334,6 @@ const DE = {
   'danger.negotiation.counterCargo':
     'Nur {percent}\u00a0% der Fracht abgeben statt {demand}\u00a0%',
   'danger.negotiation.counterCredits': 'Geringere Forderung ({credits})',
-  'danger.negotiation.fleeLabel': 'Verhandlung abbrechen und fliehen',
   'danger.negotiation.title': 'Verhandlung',
   'danger.negotiation.situationHeading': 'Lage',
   'danger.negotiation.demandLabel': 'Forderung der Piraten:',
@@ -392,7 +398,6 @@ const DE = {
   'danger.outcome.currentStandingLabel': 'Aktuelles Ansehen:',
   'danger.outcome.effectsHeading': 'Weitere Folgen',
   'danger.outcome.close': 'Schließen',
-  'danger.pirate.fleeLabel': 'Vor den Piraten fliehen',
   'danger.pirate.title': 'Piraten',
   'danger.pirate.threatHeading': 'Bedrohung',
   'danger.pirate.hullCause': 'Sie haben deine beschädigte Hülle gesehen.',

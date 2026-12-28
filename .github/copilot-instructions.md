@@ -356,9 +356,10 @@ Use these consistently instead of relative paths.
 
 `App.jsx` manages view modes (no router):
 
-`TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN` and `EPILOGUE` (`src/view-modes.js`). `DEVELOPMENT.md` has the diagram.
+`TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `SHIP_LOST`, `PAVONIS_RUN`, and `EPILOGUE` (`src/view-modes.js`). `DEVELOPMENT.md` has the diagram.
 
 - `STATION` is never set: it is `ORBIT` while the game says `player.docked`
+- `SHIP_LOST` is never set: `App.jsx` shows it while the game holds a loss (`game.getShipLoss()`), until `game.acknowledgeShipLoss()`
 - Encounters return to `ORBIT`
 - Panels (trade, refuel, …) and narrative overlays are not view modes; they render on top
 

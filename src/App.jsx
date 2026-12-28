@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { CURRENT_NARRATIVE_EVENTS } from '@game/state/managers/event-engine.js';
+import { JUMPING_EVENTS } from '@game/state/managers/navigation.js';
 
 import {
   NOTIFICATION_CONFIG,
@@ -43,6 +44,7 @@ import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
 import { CameraControls } from './features/navigation/CameraControls';
 import { StarMapCanvas } from './features/navigation/StarMapCanvas';
 import { SystemPanel } from './features/navigation/SystemPanel';
+import { ShipLossScreen } from './features/ship-loss/ShipLossScreen';
 import { describeArrival } from './features/station/arrivalUtils';
 import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
@@ -111,10 +113,18 @@ export default function App({ devMode = false }) {
   const mainRef = useRef(/** @type {HTMLElement|null} */ (null));
 
   const [baseViewMode, setViewMode] = useState(VIEW_MODES.TITLE);
+  const shipLoss = useGameEvent(EVENT_NAMES.SHIP_LOSS_CHANGED);
+  useGameEvents(JUMPING_EVENTS);
+  const inFlight =
+    baseViewMode === VIEW_MODES.ORBIT || baseViewMode === VIEW_MODES.ENCOUNTER;
+  // The loss is recorded before the jump animation plays
+  const lossOnScreen =
+    inFlight && shipLoss && !game.isJumping() ? shipLoss : null;
   // The game owns docking, so the station is orbit with the ship docked: no
   // path can show the station to a ship the game has not docked
-  const viewMode =
-    baseViewMode === VIEW_MODES.ORBIT && docked
+  const viewMode = lossOnScreen
+    ? VIEW_MODES.SHIP_LOST
+    : baseViewMode === VIEW_MODES.ORBIT && docked
       ? VIEW_MODES.STATION
       : baseViewMode;
   useGameSound(game, viewMode);
@@ -314,6 +324,7 @@ export default function App({ devMode = false }) {
   const showSystemPanel =
     viewingSystemId !== null &&
     viewMode !== VIEW_MODES.ENCOUNTER &&
+    !lossOnScreen &&
     !stationCovers;
 
   /** @param {boolean} isNewGame */
@@ -336,8 +347,10 @@ export default function App({ devMode = false }) {
   /**
    * @param {string} newName
    * @param {string} captainName
+   * @param {import('@game/state/game-state').GameMode} mode
    */
-  const handleShipNamed = (newName, captainName) => {
+  const handleShipNamed = (newName, captainName, mode) => {
+    game.chooseGameMode(mode);
     game.updateShipName(newName);
     game.updateCaptainName(captainName);
     setViewMode(VIEW_MODES.ORBIT);
@@ -362,6 +375,11 @@ export default function App({ devMode = false }) {
       // panel
       if (isMobile) handleCloseSystemPanel();
     }
+  };
+
+  const handleRescueContinue = () => {
+    // First, because the game docks no ship that is lost
+    if (game.acknowledgeShipLoss().success) handleDock();
   };
 
   const handleUndock = () => {
@@ -592,18 +610,22 @@ export default function App({ devMode = false }) {
                   />
                 )}
 
-                <nav aria-label={t('app.hudLabel')}>
-                  <HUD
-                    compact={compactHud}
-                    onDock={handleDock}
-                    onSystemInfo={handleOpenSystemInfo}
-                    panelActive={
-                      activePanel !== null ||
-                      viewMode === VIEW_MODES.ENCOUNTER ||
-                      showSystemPanel
-                    }
-                  />
-                </nav>
+                {/* From the start of the flight, or it would show the
+                    rescue's bill before the ship is lost */}
+                {!shipLoss && (
+                  <nav aria-label={t('app.hudLabel')}>
+                    <HUD
+                      compact={compactHud}
+                      onDock={handleDock}
+                      onSystemInfo={handleOpenSystemInfo}
+                      panelActive={
+                        activePanel !== null ||
+                        viewMode === VIEW_MODES.ENCOUNTER ||
+                        showSystemPanel
+                      }
+                    />
+                  </nav>
+                )}
                 <RumorAlert />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
@@ -675,7 +697,7 @@ export default function App({ devMode = false }) {
 
                   {showSystemPanel && (
                     // Not a key: the panel must stay mounted from system to
-                    // system, because it warns of a damaged ship once per mount
+                    // system, because it hands focus back to what opened it
                     <ErrorBoundary
                       resetKey={viewingSystemId}
                       onClose={handleCloseSystemPanel}
@@ -751,7 +773,7 @@ export default function App({ devMode = false }) {
 
                   {/* No Close: the event stays pending in the game and in the
                       save, so closing or reloading shows it again */}
-                  {activeNarrativeEvent && (
+                  {activeNarrativeEvent && !lossOnScreen && (
                     // A new key per event: see NarrativeEventPanel
                     <ErrorBoundary
                       key={`narrative:${narrativeCount}`}
@@ -800,6 +822,17 @@ export default function App({ devMode = false }) {
                   onComplete={handlePavonisComplete}
                   onCancel={() => setViewMode(VIEW_MODES.ORBIT)}
                 />
+              )}
+
+              {/* The other-tab dialog must keep the keyboard */}
+              {lossOnScreen && !savesSuspended && (
+                <DoubleClickGuard>
+                  <ShipLossScreen
+                    loss={lossOnScreen}
+                    onContinue={handleRescueContinue}
+                    onReturnToTitle={handleReturnToTitle}
+                  />
+                </DoubleClickGuard>
               )}
 
               {viewMode === VIEW_MODES.EPILOGUE && (

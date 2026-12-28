@@ -120,6 +120,15 @@ const CALLS = {
   executeJump: {
     call: (g) => g.executeJump(g.navigationSystem.getConnectedSystems(0)[0]),
   },
+  chooseGameMode: { call: (g) => g.chooseGameMode('hard') },
+  acknowledgeShipLoss: {
+    setup: (g) =>
+      g.shipLossManager.loseShip(
+        { system: 'hull', cause: 'jump' },
+        g.shipLossManager.beginStep()
+      ),
+    call: (g) => g.acknowledgeShipLoss(),
+  },
   setCredits: { call: (g) => g.setCredits(4321) },
   setDebt: { call: (g) => g.setDebt(4321) },
   setFuel: { call: (g) => g.setFuel(12) },

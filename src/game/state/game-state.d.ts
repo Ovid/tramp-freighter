@@ -159,11 +159,59 @@ export interface WorldState {
   activeEvents: EconomicEvent[];
   /** System id -> good -> net units the player's trades left (getLocalModifier) */
   marketConditions: Record<number, Record<string, number>>;
-  /** Fixed on arrival until the ship leaves */
+  /** Fixed on arrival until the ship leaves, and again after a rescue */
   currentSystemPrices: Record<string, number>;
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
   openEncounter: OpenEncounter | null;
+  /** Set from the loss until the player continues; for good in hard mode */
+  shipLoss: ShipLoss | null;
+}
+
+export type LossCause =
+  | 'jump'
+  | 'flee_pirates'
+  | 'fight_pirates'
+  | 'flee_customs';
+
+export interface ShipLoss {
+  mode: GameMode;
+  system: ShipSystem;
+  cause: LossCause;
+  systemId: number;
+  /** The day of the loss, before the days a rescue takes */
+  day: number;
+  /** Null in hard mode, which has no rescue */
+  rescue: RescueBill | null;
+}
+
+/** What a rescue took and changed, for the player to read */
+export interface RescueBill {
+  /** Job cargo is left out: its job is in failedJobs */
+  cargo: Array<{ good: string; qty: number }>;
+  failedJobs: MissionState['pendingFailureNotices'];
+  /** Taken by the encounter that lost the ship */
+  credits: number;
+  /** The part of that encounter's fine added to the debt */
+  fine: number;
+  days: number;
+  /** Of the rescue's days, and of the jump that lost the ship */
+  interest: number;
+  missedCheckIn: boolean;
+  /** An offered favor of Cole's went unanswered */
+  favorLapsed: boolean;
+  favorOffered: boolean;
+  /** NPC ids */
+  defaultedLoans: string[];
+  tow: number;
+  /** Credits lent with the tow */
+  stake: number;
+  /** After the tow */
+  debt: number;
+  /** When the ship was lost, before the failed jobs and days raise it */
+  heatBefore: number;
+  heatAfter: number;
+  raised: ShipSystem[];
 }
 
 export interface NPCState {
@@ -438,8 +486,14 @@ export interface GameState {
     victory?: boolean;
     /** Salts every seeded roll (withGameSeed); empty in saves from before games had one */
     seed: string;
+    /** null until the player names the ship; it can't change after that */
+    mode: GameMode | null;
   };
 }
+
+/** What losing the ship does: a rescue at a price, or the end of the career */
+export type GameMode =
+  (typeof import('@game/constants/game.js').GAME_MODES)[number];
 
 // Static data the managers read, from @game/data/star-data.js and
 // wormhole-data.js
@@ -718,6 +772,21 @@ export type PirateOddsFactor =
 /** A ship system that has a condition and can be repaired */
 export type ShipSystem = keyof ShipCondition;
 
+/** A jump's wear, in the whole percentages the player is shown */
+export interface JumpForecast {
+  systems: Record<
+    ShipSystem,
+    {
+      now: number;
+      after: number;
+      /** At or below the critical line, now or on arrival */
+      critical: boolean;
+    }
+  >;
+  /** The system whose failure would lose the ship */
+  fatal: ShipSystem | null;
+}
+
 /** Payload of the DOCKED and UNDOCKED events */
 export interface DockedEvent {
   systemId: number;
@@ -736,6 +805,8 @@ export interface OutcomeCosts {
   hull?: number;
   engine?: number;
   lifeSupport?: number;
+  /** Damage stops at 1%, so these costs can't lose the ship */
+  survivable?: true;
   credits?: number;
   /** A fine's unpaid rest goes onto the debt; other costs' is waived */
   isFine?: boolean;
@@ -896,6 +967,7 @@ export type EncounterChoiceResult =
       encounter: EncounterData;
     }
   | { kind: 'escalated'; outcome: ResolvedOutcome; encounter: EncounterData }
+  | { kind: 'lost'; loss: ShipLoss }
   | {
       kind: 'resolved';
       outcome: ResolvedOutcome;
@@ -965,10 +1037,12 @@ export interface AbandonPreview {
 /**
  * Plays a jump from one system to another and settles when it ends. Calls
  * onNearEnd once, when the ship nears its destination, so an encounter can be
- * revealed before the camera pulls back.
+ * revealed before the camera pulls back. A ship that is lost ends its flight
+ * before its destination.
  */
 export type JumpAnimator = (
   fromSystemId: number,
   toSystemId: number,
-  onNearEnd: () => void
+  onNearEnd: () => void,
+  shipLost: boolean
 ) => Promise<void>;

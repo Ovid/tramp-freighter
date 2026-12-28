@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { createWrapper, noopStarmap } from '../react-test-utils';
 import { LABEL_CONFIG, VISUAL_CONFIG } from '../../src/game/render-config.js';
@@ -116,5 +122,21 @@ describe('StarMapCanvas Regions toggle', () => {
     expect(legend()).toBeTruthy();
     clickRegions();
     expect(legend()).toBeNull();
+  });
+
+  it('recolours the lanes when a rescue repairs the ship', () => {
+    const game = createRealGame();
+    renderCanvas(game);
+    act(() => game.updateShipCondition(0, 5, 100));
+    updateSpy.mockClear();
+
+    act(() => {
+      game.shipLossManager.loseShip(
+        { system: 'hull', cause: 'flee_customs' },
+        game.shipLossManager.beginStep()
+      );
+    });
+
+    expect(updateSpy).toHaveBeenCalled();
   });
 });

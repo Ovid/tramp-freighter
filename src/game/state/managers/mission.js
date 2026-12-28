@@ -941,6 +941,33 @@ export class MissionManager extends BaseManager {
     return failed;
   }
 
+  /**
+   * Fails every active job because the ship was lost, without the contract fee.
+   * Takes the failure notices queued since `knownNoticeIds` were read out of
+   * the queue, because the loss screen lists those jobs with these.
+   *
+   * @param {readonly string[]} knownNoticeIds
+   * @returns {import('@game/state/game-state').MissionState['pendingFailureNotices']}
+   */
+  failAllForLoss(knownNoticeIds) {
+    const missions = this.capabilities.getOwnState();
+    const { pendingFailureNotices: queued } = missions;
+    const failed = queued.filter(({ id }) => !knownNoticeIds.includes(id));
+    missions.pendingFailureNotices = queued.filter(({ id }) =>
+      knownNoticeIds.includes(id)
+    );
+    for (const mission of [...missions.active]) {
+      failed.push({
+        id: mission.id,
+        ...missionTextFields(mission),
+        bannedFrom: this.failMission(mission, 'ship_lost'),
+      });
+    }
+    this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    this.capabilities.markDirty();
+    return failed;
+  }
+
   getActiveMissions() {
     return this.capabilities.getOwnState().active;
   }

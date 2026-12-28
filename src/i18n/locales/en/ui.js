@@ -8,6 +8,7 @@ export default {
   'view.orbit': 'Starmap',
   'view.station': 'Station',
   'view.encounter': 'Encounter',
+  'view.shipLost': 'Ship Lost',
   'view.pavonisRun': 'Pavonis Run',
   'view.epilogue': 'Epilogue',
   'title.continueGame': 'Continue Game',
@@ -46,6 +47,12 @@ export default {
   'title.shipNaming.inputLabel': "Your ship's name",
   'title.shipNaming.hint':
     'Optional, up to {max, number} characters. Leave blank to call it {name}.',
+  'gameMode.label': 'Mode',
+  'gameMode.normal': 'Normal',
+  'gameMode.normal.hint':
+    'If your ship is lost, you are rescued, at a heavy price.',
+  'gameMode.hard': 'Hard',
+  'gameMode.hard.hint': 'If your ship is lost, you die. The save is deleted.',
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',

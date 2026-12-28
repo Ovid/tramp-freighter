@@ -293,6 +293,7 @@ export class MechanicalFailureManager extends BaseManager {
       success: false,
       costs: {
         lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
+        survivable: /** @type {const} */ (true),
       },
       rewards: {},
       ...outcomeDescription('game.ship.failure.lifeSupport'),

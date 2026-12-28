@@ -30,9 +30,6 @@ const ZH_HANS = {
   'navigation.systemPanel.starEntry': '{name}：{type}，{kind}',
   'navigation.systemPanel.jumpFailed': '跃迁失败：{reason}',
   'navigation.systemPanel.jumpError': '跃迁过程中出了问题。',
-  'navigation.systemPanel.shipDamaged': '飞船受损',
-  'navigation.systemPanel.dockForRepairs': '请先停靠空间站维修，再尝试跃迁。',
-  'navigation.systemPanel.understood': '明白',
   'navigation.systemPanel.close': '关闭{name}面板',
   'navigation.systemPanel.spectralClass': '光谱型：',
   'navigation.systemPanel.spectralValue': '{type}（{kind}）',
@@ -54,6 +51,11 @@ const ZH_HANS = {
   'navigation.systemPanel.fuelCost': '燃料消耗：',
   'navigation.systemPanel.jumpTime': '跃迁时间：',
   'navigation.systemPanel.customsChance': '海关检查：',
+  'navigation.systemPanel.onArrival': '抵达时：',
+  'navigation.systemPanel.arrivalCondition':
+    '{system}：{now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system}：{now, number}% → {after, number}%（危急）',
   'navigation.systemPanel.jump': '跃迁至该星系',
   'navigation.systemPanel.connections': '虫洞连接',
   'navigation.systemPanel.noConnections': '没有虫洞连接',

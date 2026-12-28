@@ -28,6 +28,8 @@ const ID = {
   'instructions.ship.defaultName': 'Kapalmu',
   'instructions.ship.quirks':
     '{shipName} adalah kapal bekas, sebuah kapal barang Tanaka Mark III. Setiap kapal bekas punya tabiat: mungkin irit bahan bakar, mungkin kalau dibelokkan rasanya seperti mengemudikan batu bata. Buka {shipStatus} untuk melihat tabiat kapalmu.',
+  'instructions.ship.wear':
+    'Setiap lompatan membuat kapal aus, dan sistem yang sudah aus rusak lebih cepat. Pada 20% atau kurang, sebuah sistem dalam keadaan kritis: perbaiki sebelum melompat lagi. Jika lambung, mesin, atau penunjang kehidupan mencapai 0%, kapal hilang. Dalam permainan normal kamu diselamatkan, tetapi kehilangan kargo, pekerjaan, dan tiga minggu, dan Cole menambahkan biaya derek ke utangmu. Dalam permainan sulit kamu mati, dan simpanan dihapus.',
   'instructions.stations.heading': 'Stasiun',
   'instructions.stations.dock':
     'Saat berada di sistem yang punya stasiun, klik tombol {dock} di panel Akses Cepat untuk masuk ke sana. Di dalamnya kamu bisa berdagang, mengisi bahan bakar, dan memperbaiki kapal. Harga di setiap sistem berbeda. Beli murah, jual mahal.',

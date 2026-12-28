@@ -34,12 +34,7 @@ describe('Fuel Cost Display (#33/61/88)', () => {
         state.ship.engine,
         gsm.applyQuirkModifiers.bind(gsm),
         state.ship.quirks,
-        gsm.calculateShipCapabilities().fuelConsumption,
-        {
-          hull: state.ship.hull,
-          engine: state.ship.engine,
-          lifeSupport: state.ship.lifeSupport,
-        }
+        gsm.calculateShipCapabilities().fuelConsumption
       );
 
       expect(validation.fuelCost).toBeLessThan(baseCost);
@@ -71,12 +66,7 @@ describe('Fuel Cost Display (#33/61/88)', () => {
         state.ship.engine,
         gsm.applyQuirkModifiers.bind(gsm),
         state.ship.quirks,
-        gsm.calculateShipCapabilities().fuelConsumption,
-        {
-          hull: state.ship.hull,
-          engine: state.ship.engine,
-          lifeSupport: state.ship.lifeSupport,
-        }
+        gsm.calculateShipCapabilities().fuelConsumption
       );
 
       expect(validation.fuelCost).toBeGreaterThan(baseCost);

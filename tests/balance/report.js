@@ -17,6 +17,7 @@
  * @property {Record<SampleDay, Spread>} debt - Likewise
  * @property {string[]} stalls - Seeds that stalled
  * @property {{ total: number, median: number|null }} coleDraws
+ * @property {number} lossRate - Share of careers that lost a ship
  * @property {string[]} outliers - Seeds outside p10-p90 on payoff day or net worth at 150
  */
 /** @typedef {Record<string, BotSummary>} Summary */
@@ -100,6 +101,7 @@ export function summarize(results) {
         total: draws.reduce((a, b) => a + b, 0),
         median: percentile(draws, 0.5),
       },
+      lossRate: runs.filter((r) => r.shipLosses > 0).length / runs.length,
       outliers: [
         ...new Set([
           ...outside(runs, (r) => r.payoffDay),
@@ -122,13 +124,14 @@ const fmt = (s) => `${num(s.p10)} / ${num(s.median)} / ${num(s.p90)}`;
  */
 export function formatTable(summary) {
   const head =
-    '| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) |';
-  const rule = `|${'---|'.repeat(10)}`;
+    '| Bot | Runs | Payoff day | Paid off | Net worth 60 | Net worth 150 | Net worth 300 | Debt 150 | Stalls | Cole draws (total, median) | Lost a ship |';
+  const rule = `|${'---|'.repeat(11)}`;
   const rows = Object.entries(summary).map(
     ([bot, s]) =>
       `| ${bot} | ${s.runs} | ${fmt(s.payoff)} | ${Math.round(s.payoffRate * 100)}% | ` +
       `${fmt(s.netWorth[60])} | ${fmt(s.netWorth[150])} | ${fmt(s.netWorth[300])} | ` +
-      `${fmt(s.debt[150])} | ${s.stalls.length} | ${s.coleDraws.total}, ${num(s.coleDraws.median)} |`
+      `${fmt(s.debt[150])} | ${s.stalls.length} | ${s.coleDraws.total}, ${num(s.coleDraws.median)} | ` +
+      `${Math.round(s.lossRate * 100)}% |`
   );
   return [head, rule, ...rows].join('\n');
 }

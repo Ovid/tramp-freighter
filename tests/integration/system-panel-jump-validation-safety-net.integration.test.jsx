@@ -78,17 +78,6 @@ describe('SystemPanel jump validation safety net', () => {
     expect(jumpButton()).toBeDisabled();
   });
 
-  it('critical damage shows the damaged-systems message inline and in the Ship Damaged modal, and disables Jump', () => {
-    game.updateShipCondition(10, 100, 100);
-    renderPanel(connectedId);
-    const message =
-      'Hull (10%) critically damaged. Repairs required before departure.';
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
-    expect(screen.getByText('Ship Damaged')).toBeInTheDocument();
-    expect(screen.getAllByText(message)).toHaveLength(2);
-    expect(jumpButton()).toBeDisabled();
-  });
-
   it('fuel dropping while the panel is open updates the message and disables Jump', async () => {
     renderPanel(connectedId);
     expect(jumpButton()).toBeEnabled();

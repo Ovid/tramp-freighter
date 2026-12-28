@@ -54,22 +54,6 @@ describe('ship, trade and navigation messages in French', () => {
     expect(result.reason).toMatch(/^Aucun trou de ver/);
   });
 
-  it('critically damaged systems are listed in French', () => {
-    const result = game.navigationSystem.validateJump(
-      0,
-      game.navigationSystem.getConnectedSystems(0)[0],
-      100,
-      100,
-      null,
-      [],
-      1,
-      { hull: 5, engine: 4, lifeSupport: 100 }
-    );
-    expect(nbsp(result.reason)).toBe(
-      'Dommages critiques : Coque (5 %) et Moteur (4 %). Réparations requises avant le départ.'
-    );
-  });
-
   it('mechanical failure', () => {
     expect(
       outcomeText(game.mechanicalFailureManager.resolveHullBreach())

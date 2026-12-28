@@ -156,23 +156,6 @@ describe('chooseEncounterOption', () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it.each(['combat', 'negotiation'])(
-    'flee from %s is evasive manoeuvres and resolves',
-    (phase) => {
-      const game = gameWith();
-      game.dangerManager.setEncounterPhase(phase);
-      const resolve = vi
-        .spyOn(game.combatManager, 'resolveCombatChoice')
-        .mockReturnValue(FAIL);
-
-      expect(game.chooseEncounterOption('flee')).toMatchObject({
-        kind: 'resolved',
-      });
-      expect(resolve).toHaveBeenCalledWith(PIRATE.encounter, 'evasive', phase);
-      expect(game.getOpenEncounter()).toBeNull();
-    }
-  );
-
   it('a combat choice resolves through the combat resolver', () => {
     const game = gameWith();
     game.dangerManager.setEncounterPhase('combat');

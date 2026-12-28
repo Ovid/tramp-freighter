@@ -84,6 +84,15 @@ export function hasSavedGame() {
   }
 }
 
+/** Never throws: a failed delete is logged. */
+export function deleteSave() {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch (error) {
+    console.error('Failed to delete the save:', error);
+  }
+}
+
 /**
  * Copies the save, exactly as stored, to the rejected-save key. A failed copy
  * (storage full) is logged, not thrown, so the load error is still reported,

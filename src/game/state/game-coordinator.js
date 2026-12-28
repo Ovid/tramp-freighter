@@ -8,6 +8,7 @@ import { FACTION_CONFIG } from '@game/constants/danger.js';
 import { INTELLIGENCE_CONFIG } from '@game/constants/economy.js';
 import {
   DEFAULT_PREFERENCES,
+  GAME_MODES,
   UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS,
 } from '@game/constants/game.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
@@ -50,6 +51,7 @@ import { RefuelManager } from './managers/refuel.js';
 import { RepairManager } from './managers/repair.js';
 import { SaveLoadManager } from './managers/save-load.js';
 import { ShipManager } from './managers/ship.js';
+import { ShipLossManager } from './managers/ship-loss.js';
 import { StateManager } from './managers/state.js';
 import { TanakaManager } from './managers/tanaka.js';
 import { TimeManager } from './managers/time.js';
@@ -257,6 +259,9 @@ export class GameCoordinator {
       withTimeChecksHeld: (work) =>
         this.encounterTriggerManager.withTimeChecksHeld(work),
       completeJump: (systemId) => this.completeJump(systemId),
+      isShipLost: () => this.requireState().world.shipLoss !== null,
+      beginLossStep: () => this.shipLossManager.beginStep(),
+      loseShip: (...args) => this.shipLossManager.loseShip(...args),
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
@@ -423,6 +428,9 @@ export class GameCoordinator {
       },
       resolveCombatChoice: (encounter, choice, phase) =>
         this.combatManager.resolveCombatChoice(encounter, choice, phase),
+      validateCombatChoice: (choice) =>
+        this.combatManager.validateCombatChoice(choice),
+      getCombatHullDamage: () => this.combatManager.getCombatHullDamage(),
       resolveNegotiation: (encounter, choice) =>
         this.negotiationManager.resolveNegotiation(encounter, choice),
       resolveInspection: (choice) =>
@@ -433,6 +441,9 @@ export class GameCoordinator {
         this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       undoIfThrows: (work) => this._undoIfThrows(work),
+      getShipCondition: () => this.shipManager.getShipCondition(),
+      beginLossStep: () => this.shipLossManager.beginStep(),
+      loseShip: (...args) => this.shipLossManager.loseShip(...args),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -486,7 +497,7 @@ export class GameCoordinator {
       getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getFuel: () => this.requireState().ship.fuel,
-      getLifeSupport: () => this.requireState().ship.lifeSupport,
+      getShipCondition: () => this.shipManager.getShipCondition(),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
     });
@@ -654,6 +665,26 @@ export class GameCoordinator {
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
+    this.shipLossManager = new ShipLossManager({
+      getOwnState: () => liveFields(root, { shipLoss: 'world.shipLoss' }),
+      getGameMode: () => this.getGameMode(),
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
+      getMissions: () => requireView().missions,
+      getNpcs: () => requireView().npcs,
+      failAllForLoss: (noticeIds) =>
+        this.missionManager.failAllForLoss(noticeIds),
+      updateCargo: (cargo) => this.shipManager.updateCargo(cargo),
+      clearHiddenCargo: () => this.shipManager.clearHiddenCargo(),
+      advanceTime: (newDays) => this._updateTimeWithChecksHeld(newDays),
+      lockPrices: () => this.navigationManager.lockPrices(),
+      addTow: () => this.debtManager.addTow(),
+      updateShipCondition: (...args) =>
+        this.shipManager.updateShipCondition(...args),
+      closeEncounter: () => this.dangerManager.closeEncounter(),
+      markDirty: () => this.markDirty(),
+      emit: (...args) => this.emit(...args),
+    });
     /** @type {DebtManager} */
     this.debtManager = new DebtManager({
       getOwnState: () =>
@@ -785,6 +816,7 @@ export class GameCoordinator {
    */
   initNewGame(gameSeed = now().toString()) {
     this.saveLoadManager.clearLoadRepairs();
+    this.saveLoadManager.allowSaves();
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 
@@ -1081,7 +1113,7 @@ export class GameCoordinator {
    * alreadyJumping, so the caller doesn't finish the jump.
    *
    * @param {number} targetSystemId
-   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true}>}
+   * @returns {Promise<{success: boolean, reason?: string|null, reasonKey?: import('@i18n/index.js').MessageKey, reasonParams?: Record<string, unknown>, alreadyJumping?: true, shipLost?: true}>}
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
@@ -1104,11 +1136,15 @@ export class GameCoordinator {
       const result = this._undoIfThrows(() =>
         this.navigationManager.executeJump(targetSystemId)
       );
+      if (result.shipLost) this._commitLoss();
       if (!result.success || !animator) return result;
 
       this.emit(EVENT_NAMES.JUMPING_CHANGED, true);
-      await animator(fromSystemId, targetSystemId, () =>
-        this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END)
+      await animator(
+        fromSystemId,
+        targetSystemId,
+        () => this.emit(EVENT_NAMES.JUMP_ANIMATION_NEAR_END),
+        Boolean(result.shipLost)
       );
       return result;
     } finally {
@@ -1146,6 +1182,28 @@ export class GameCoordinator {
   /** @type {StateManager['updateCaptainName']} */
   updateCaptainName(typed) {
     return this.stateManager.updateCaptainName(typed);
+  }
+
+  /**
+   * Sets what losing the ship does. It can be chosen once per game; a loaded
+   * save has chosen already.
+   *
+   * @param {import('@game/state/game-state').GameMode} mode
+   * @returns {{success: boolean}} False for an unknown mode or a second choice
+   */
+  chooseGameMode(mode) {
+    const { meta } = this.requireState();
+    if (meta.mode !== null || !GAME_MODES.includes(mode)) {
+      return { success: false };
+    }
+    meta.mode = mode;
+    this.markDirty();
+    return { success: true };
+  }
+
+  /** @returns {import('@game/state/game-state').GameMode} Normal until chosen */
+  getGameMode() {
+    return this.requireState().meta.mode ?? 'normal';
   }
 
   /** @type {ShipManager['updateShipName']} */
@@ -2113,7 +2171,34 @@ export class GameCoordinator {
 
   /** @type {DangerManager['chooseEncounterOption']} */
   chooseEncounterOption(choice) {
-    return this.dangerManager.chooseEncounterOption(choice);
+    const result = this.dangerManager.chooseEncounterOption(choice);
+    if ('kind' in result && result.kind === 'lost') this._commitLoss();
+    return result;
+  }
+
+  /**
+   * Writes a rescue to the save, or deletes a dead captain's, at once, so a
+   * reload can't undo the loss. Call only once nothing left to do can throw: a
+   * deleted save can't be undone.
+   *
+   * @private
+   */
+  _commitLoss() {
+    if (this.getShipLoss()?.rescue) this.saveLoadManager.saveGame();
+    else this.saveLoadManager.endCareer();
+  }
+
+  /**
+   * @returns {import('@game/state/game-state').ShipLoss|null} The loss the
+   *   player has not continued from
+   */
+  getShipLoss() {
+    return readOnlyView(this.requireState().world.shipLoss);
+  }
+
+  /** @type {ShipLossManager['acknowledge']} */
+  acknowledgeShipLoss() {
+    return this.shipLossManager.acknowledge();
   }
 
   /** @type {CombatManager['getCombatOdds']} */
@@ -2123,6 +2208,11 @@ export class GameCoordinator {
 
   getCombatHullDamage() {
     return this.combatManager.getCombatHullDamage();
+  }
+
+  /** @type {DangerManager['getChoiceRisks']} */
+  getChoiceRisks() {
+    return this.dangerManager.getChoiceRisks();
   }
 
   /** @type {OutcomeManager['previewSalvageFit']} */

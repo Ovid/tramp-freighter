@@ -27,6 +27,7 @@ function makeCapabilities(mockState, overrides = {}) {
     markDocked: vi.fn(),
     completeDock: vi.fn(),
     hasOpenEncounter: () => false,
+    isShipLost: () => false,
     getPriceKnowledge: () => mockState.world.priceKnowledge || {},
     updatePriceKnowledge: vi.fn(),
     checkAchievements: vi.fn(),

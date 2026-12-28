@@ -1,0 +1,26 @@
+/** @fileoverview Look of the ship-loss screen, on top of endgame.module.css. */
+
+.ship-loss {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: black;
+  color: var(--color-text);
+  z-index: var(--z-modal);
+  overflow-y: auto;
+}
+
+.panel {
+  composes: endgame-panel from '../endgame/endgame.module.css';
+  min-width: 0;
+}
+
+/* It takes focus only so that it is read out, not to be operated */
+.title:focus {
+  outline: none;
+}
+
+.line {
+  display: block;
+}

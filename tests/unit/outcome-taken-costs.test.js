@@ -24,31 +24,6 @@ describe('what an outcome actually takes', () => {
     });
   });
 
-  it('remembers the hull a failed flee took, not the damage it dealt', () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const game = createRealGame();
-    game.updateShipCondition(10, 100, 100);
-    game.startEncounter({
-      type: 'pirate',
-      encounter: {
-        id: 'p1',
-        type: 'pirate',
-        systemId: 0,
-        threatLevel: 'moderate',
-      },
-    });
-    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValueOnce({
-      success: false,
-      description: 'Hit.',
-      costs: { hull: 20 },
-      rewards: {},
-    });
-
-    game.chooseEncounterOption('flee');
-
-    expect(game.getOpenEncounter()?.fleeFailed).toEqual({ hullDamage: 10 });
-  });
-
   it('previews what a cost would take without taking it', () => {
     const game = createRealGame();
     game.updateFuel(8);

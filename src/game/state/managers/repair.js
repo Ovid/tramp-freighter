@@ -12,6 +12,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { keyedTierName } from '@game/utils/npc-text.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
+import { isCritical } from '@game/utils/taken-costs.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -298,10 +299,7 @@ export class RepairManager extends BaseManager {
       return { valid: false, ...refusal('game.ship.repair.invalidSystem') };
     }
 
-    if (
-      this.capabilities.getShipCondition()[systemType] >
-      REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
-    ) {
+    if (!isCritical(this.capabilities.getShipCondition()[systemType])) {
       return {
         valid: false,
         ...refusal('game.ship.repair.notCritical', { system: systemType }),
@@ -363,16 +361,14 @@ export class RepairManager extends BaseManager {
     const condition = this.capabilities.getShipCondition();
     if (
       !REPAIR_CONFIG.SYSTEMS.includes(targetType) ||
-      condition[targetType] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+      !isCritical(condition[targetType])
     ) {
       return null;
     }
 
     const required = requiredDonation(condition[targetType]);
     const donors = REPAIR_CONFIG.SYSTEMS.filter(
-      (system) =>
-        system !== targetType &&
-        condition[system] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+      (system) => system !== targetType && !isCritical(condition[system])
     ).map((system) => ({ system, max: maxDonation(condition[system]) }));
     const available = donors.reduce((sum, donor) => sum + donor.max, 0);
 
@@ -395,7 +391,7 @@ export class RepairManager extends BaseManager {
     const condition = this.capabilities.getShipCondition();
     const currentTargetCondition = condition[targetType];
 
-    if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+    if (!isCritical(currentTargetCondition)) {
       return {
         valid: false,
         ...refusal('game.ship.repair.notCritical', { system: targetType }),
@@ -432,7 +428,7 @@ export class RepairManager extends BaseManager {
 
       const donorCondition = condition[donation.system];
 
-      if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+      if (isCritical(donorCondition)) {
         return {
           valid: false,
           ...refusal('game.ship.repair.donorCritical', {

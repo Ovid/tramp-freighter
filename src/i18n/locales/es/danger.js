@@ -6,7 +6,6 @@ const ES = {
   'danger.signedPercent': '{value, number, ::+?} %',
   'danger.threatLevel':
     '{level, select, weak {Débil} moderate {Moderada} strong {Fuerte} dangerous {Peligrosa} other {{level}}}',
-  'danger.combat.fleeLabel': 'Huir del combate',
   'danger.combat.title': 'Resolución del combate',
   'danger.combat.fleeFailedTitle': 'EVASIÓN FALLIDA — NO PUDISTE HUIR',
   'danger.combat.fleeFailedDamage':
@@ -73,6 +72,10 @@ const ES = {
   'danger.combat.finalRateLabel': 'Probabilidad de éxito final:',
   'danger.warning.closeLabel': 'Cerrar el aviso de salto',
   'danger.warning.title': 'Aviso de salto',
+  'danger.warning.shipHeading': 'Tu nave',
+  'danger.warning.shipCritical':
+    'Si un sistema está al 0\u00a0% al llegar, la nave se pierde.',
+  'danger.warning.shipFatal': 'Tu nave no sobrevivirá a este salto.',
   'danger.warning.destinationHeading': 'Destino',
   'danger.warning.securityLabel': 'Nivel de seguridad:',
   'danger.warning.zoneName':
@@ -119,6 +122,8 @@ const ES = {
   'danger.warning.acceptRisk': 'Aceptar el riesgo y continuar',
   'danger.warning.proceed': 'Continuar',
   'danger.warning.cancel': 'Cancelar el salto',
+  'danger.risk.destroys': 'Podría destruir tu nave',
+  'danger.risk.leadsToLoss': 'Si esto falla, quizá no sobrevivas al combate',
   'danger.distress.passengersLabel': 'Pasajeros:',
   'danger.distress.lowerFare': 'Tarifa más baja',
   'danger.distress.ignoreLabel': 'Ignorar la llamada de socorro',
@@ -332,7 +337,6 @@ const ES = {
     'Pagas solo el {percent} % de la carga en vez del {demand} %',
   'danger.negotiation.counterCredits':
     'Exigencia de créditos reducida ({credits})',
-  'danger.negotiation.fleeLabel': 'Huir de la negociación',
   'danger.negotiation.title': 'Negociación',
   'danger.negotiation.situationHeading': 'Situación',
   'danger.negotiation.demandLabel': 'Exigencia de los piratas:',
@@ -396,7 +400,6 @@ const ES = {
   'danger.outcome.currentStandingLabel': 'Reputación actual:',
   'danger.outcome.effectsHeading': 'Otros efectos',
   'danger.outcome.close': 'Cerrar',
-  'danger.pirate.fleeLabel': 'Huir del encuentro',
   'danger.pirate.title': 'Encuentro con piratas',
   'danger.pirate.threatHeading': 'Evaluación de la amenaza',
   'danger.pirate.hullCause': 'Han visto tu casco dañado.',

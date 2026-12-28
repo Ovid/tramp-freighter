@@ -185,6 +185,114 @@ describe('SystemPanel Danger Warning Integration', () => {
     });
   });
 
+  describe('Wear', () => {
+    const ALPHA_CENTAURI = 1;
+    const SIRIUS = 7; // contested
+
+    const jumpFrom = (condition, target = ALPHA_CENTAURI, warnings = false) => {
+      game.state.ship.quirks = [];
+      game.updateFuel(100);
+      game.updateShipCondition(...condition);
+      game.setPreference('jumpWarningsEnabled', warnings);
+      const onClose = vi.fn();
+      renderSystemPanel(target, { onClose });
+      return onClose;
+    };
+    const jump = () => fireEvent.click(screen.getByText('Jump to System'));
+    const arrival = () =>
+      screen.getByText('On arrival:').parentElement.textContent;
+    const dialog = () => screen.queryByRole('alertdialog');
+
+    it('shows each system now and on arrival', () => {
+      jumpFrom([58, 71, 90]);
+      const { systems } = game.previewJump(ALPHA_CENTAURI).forecast;
+
+      expect(arrival()).toContain(`Hull 58% → ${systems.hull.after}%`);
+      expect(arrival()).toContain(`Engine 71% → ${systems.engine.after}%`);
+      expect(arrival()).toContain(
+        `Life Support 90% → ${systems.lifeSupport.after}%`
+      );
+      expect(arrival()).not.toMatch(/⚠|critical/);
+    });
+
+    it('marks a critical system in words as well', () => {
+      jumpFrom([58, 71, 12]);
+
+      expect(arrival()).toMatch(/⚠\s*Life Support 12% → \d+% \(critical\)/);
+      expect(arrival().match(/critical/g)).toHaveLength(1);
+    });
+
+    it('shows no arrival for a system with no route', () => {
+      game.updateLocation(0);
+      renderSystemPanel(73);
+      expect(screen.queryByText('On arrival:')).toBeNull();
+    });
+
+    it('asks every time when leaving with a critical system', () => {
+      const onClose = jumpFrom([20, 100, 100]);
+
+      jump();
+      expect(dialog()).toHaveTextContent(/Hull 20% →/);
+      expect(dialog()).not.toHaveTextContent('Engine');
+      fireEvent.click(screen.getByText('Cancel Jump'));
+      expect(onClose).not.toHaveBeenCalled();
+
+      jump();
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('only marks a system that turns critical on the way', () => {
+      const onClose = jumpFrom([22, 100, 100]);
+      expect(game.previewJump(ALPHA_CENTAURI).forecast.systems.hull.after).toBe(
+        20
+      );
+      expect(arrival()).toMatch(/⚠\s*Hull/);
+
+      jump();
+      expect(dialog()).toBeNull();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('puts the ship and the danger zone in one dialog', () => {
+      jumpFrom([20, 100, 100], SIRIUS, true);
+      jump();
+      expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
+      expect(dialog()).toHaveTextContent(/Hull 20% →/);
+      expect(dialog()).toHaveTextContent('Pirate Encounters');
+    });
+
+    it('leaves out the danger zone when warnings are off', () => {
+      jumpFrom([20, 100, 100], SIRIUS, false);
+      jump();
+      expect(dialog()).toHaveTextContent(/Hull 20% →/);
+      expect(dialog()).not.toHaveTextContent('Pirate Encounters');
+      expect(dialog()).not.toHaveTextContent('Safety Recommendations');
+    });
+
+    it('leaves out the ship when it is sound', () => {
+      jumpFrom([100, 100, 100], SIRIUS, true);
+      jump();
+      expect(dialog()).toHaveTextContent('Pirate Encounters');
+      expect(dialog()).not.toHaveTextContent('Hull');
+    });
+
+    it('says when the ship will not survive, and still lets it go', async () => {
+      const onClose = jumpFrom([5, 100, 100]);
+      jump();
+      expect(dialog()).toHaveTextContent(
+        'Your ship will not survive this jump.'
+      );
+      expect(screen.getByText('Cancel Jump')).toHaveFocus();
+
+      await act(async () => {
+        fireEvent.click(screen.getByText('Accept Risk & Proceed'));
+      });
+
+      expect(onClose).toHaveBeenCalled();
+      expect(game.getShipLoss()).not.toBeNull();
+    });
+  });
+
   describe('Danger Warning Dialog Interactions', () => {
     it('should proceed with jump when user clicks "Accept Risk & Proceed"', async () => {
       game.updateLocation(4); // Barnard's Star

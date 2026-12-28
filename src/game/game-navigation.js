@@ -5,13 +5,21 @@
 
 import { refusal } from '@game/utils/refusal.js';
 
-import { REPAIR_CONFIG, SHIP_CONFIG } from './constants/ship.js';
+import { SHIP_CONFIG } from './constants/ship.js';
 import {
   calculateBaseFuelCost,
   calculateBaseJumpTime,
   calculateDistanceBetween,
 } from './utils/navigation-formulas.js';
+import { isCritical } from './utils/taken-costs.js';
 import { getWormholeGraph } from './utils/wormhole-graph.js';
+
+/** @param {number} condition - Percent, as the jump starts */
+function criticalWearMultiplier(condition) {
+  return isCritical(condition)
+    ? SHIP_CONFIG.DEGRADATION.CRITICAL_WEAR_MULTIPLIER
+    : 1;
+}
 
 export class NavigationSystem {
   /**
@@ -108,7 +116,8 @@ export class NavigationSystem {
    * Returns the ship's condition after a jump; the ship passed in is not
    * changed. Hull and engine wear by the jump, and life support by the day.
    * Quirks and upgrades multiply the hull and life support wear, but never the
-   * engine's.
+   * engine's. A system that starts the jump critical wears faster, on top of
+   * those.
    *
    * @param {import('@game/state/game-state').ShipCondition} ship
    * @param {number} jumpDays
@@ -147,28 +156,19 @@ export class NavigationSystem {
     hullDegradation *= hullUpgradeModifier;
     lifeSupportDegradation *= lifeSupportUpgradeModifier;
 
-    const hull = Math.max(
-      SHIP_CONFIG.CONDITION_BOUNDS.MIN,
-      Math.min(SHIP_CONFIG.CONDITION_BOUNDS.MAX, ship.hull - hullDegradation)
-    );
+    const { MIN, MAX } = SHIP_CONFIG.CONDITION_BOUNDS;
+    /** @param {number} condition @param {number} wear */
+    const worn = (condition, wear) =>
+      Math.max(
+        MIN,
+        Math.min(MAX, condition - wear * criticalWearMultiplier(condition))
+      );
 
-    const engine = Math.max(
-      SHIP_CONFIG.CONDITION_BOUNDS.MIN,
-      Math.min(
-        SHIP_CONFIG.CONDITION_BOUNDS.MAX,
-        ship.engine - engineDegradation
-      )
-    );
-
-    const lifeSupport = Math.max(
-      SHIP_CONFIG.CONDITION_BOUNDS.MIN,
-      Math.min(
-        SHIP_CONFIG.CONDITION_BOUNDS.MAX,
-        ship.lifeSupport - lifeSupportDegradation
-      )
-    );
-
-    return { hull, engine, lifeSupport };
+    return {
+      hull: worn(ship.hull, hullDegradation),
+      engine: worn(ship.engine, engineDegradation),
+      lifeSupport: worn(ship.lifeSupport, lifeSupportDegradation),
+    };
   }
 
   /**
@@ -191,8 +191,7 @@ export class NavigationSystem {
   /**
    * Returns whether the ship can make the jump, with its cost. The fuel cost,
    * distance, and time are all 0 when there is no lane or no such system. `code`
-   * is 'no_connection', 'invalid_system', 'insufficient_fuel', or
-   * 'critical_damage'.
+   * is 'no_connection', 'invalid_system', or 'insufficient_fuel'.
    *
    * @param {number} currentSystemId
    * @param {number} targetSystemId
@@ -201,7 +200,6 @@ export class NavigationSystem {
    * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Without it, `quirks` is ignored
    * @param {string[]} quirks - Quirk ids
    * @param {number} upgradeModifier - Fuel multiplier from upgrades
-   * @param {import('@game/state/game-state').ShipCondition|null} shipCondition - Without it, critical damage doesn't refuse the jump
    * @returns {{ valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }}
    */
   validateJump(
@@ -211,8 +209,7 @@ export class NavigationSystem {
     engineCondition = SHIP_CONFIG.CONDITION_BOUNDS.MAX,
     applyQuirkModifiers = null,
     quirks = [],
-    upgradeModifier = 1.0,
-    shipCondition = null
+    upgradeModifier = 1.0
   ) {
     if (!this.areSystemsConnected(currentSystemId, targetSystemId)) {
       return {
@@ -261,41 +258,6 @@ export class NavigationSystem {
         distance,
         jumpTime,
       };
-    }
-
-    if (shipCondition) {
-      /** @param {string} system @param {number} condition */
-      const critical = (system, condition) => ({
-        key: 'game.nav.criticalSystem',
-        params: { system, value: Math.round(condition) },
-      });
-      const criticalSystems = [];
-      if (shipCondition.hull <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        criticalSystems.push(critical('hull', shipCondition.hull));
-      }
-      if (shipCondition.engine <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        criticalSystems.push(critical('engine', shipCondition.engine));
-      }
-      if (
-        shipCondition.lifeSupport <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
-      ) {
-        criticalSystems.push(
-          critical('lifeSupport', shipCondition.lifeSupport)
-        );
-      }
-
-      if (criticalSystems.length > 0) {
-        return {
-          valid: false,
-          code: 'critical_damage',
-          ...refusal('game.nav.criticalDamage', {
-            systems: criticalSystems,
-          }),
-          fuelCost,
-          distance,
-          jumpTime,
-        };
-      }
     }
 
     return {

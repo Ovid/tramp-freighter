@@ -1,0 +1,6 @@
+/** @fileoverview Look of a system that is, or will arrive, in critical condition. */
+
+.critical {
+  color: var(--color-secondary);
+  font-weight: bold;
+}

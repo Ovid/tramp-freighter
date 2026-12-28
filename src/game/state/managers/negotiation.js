@@ -362,7 +362,7 @@ export class NegotiationManager extends BaseManager {
     const targetSystem = rng.pickRandom(systems);
 
     /** @type {import('@game/state/game-state').OutcomeCosts} */
-    const costs = {};
+    const costs = { survivable: true };
     costs[targetSystem] = damagePercent;
 
     return {

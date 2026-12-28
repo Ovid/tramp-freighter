@@ -61,6 +61,7 @@ export default {
   'game.ship.cargo.noRegularSpace': 'Not enough regular cargo space',
   'game.ship.cargo.abandonMission': 'Abandon the job instead',
   'game.nav.alreadyJumping': 'Already jumping',
+  'game.nav.shipLost': 'Your ship has been lost',
   'game.unexpectedError':
     'Something went wrong. If the game misbehaves, reload the page.',
   'game.nav.encounterBeforeJump': 'Finish the encounter before jumping',
@@ -72,10 +73,6 @@ export default {
   'game.nav.invalidSystem': 'Invalid system ID',
   'game.nav.insufficientFuel':
     'Insufficient fuel for this jump. Refuel at a station.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Hull} engine {Engine} other {Life Support}} ({value}%)',
-  'game.nav.criticalDamage':
-    '{systems} critically damaged. Repairs required before departure.',
   'game.nav.starKind':
     '{kind, select, mainSequence {main-sequence star} redDwarf {red dwarf} whiteDwarf {white dwarf} brownDwarf {brown dwarf} other {star}}',
   'game.ship.failure.notAChoice': '"{choice}" is not a choice here',

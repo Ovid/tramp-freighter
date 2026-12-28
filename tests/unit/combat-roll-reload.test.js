@@ -25,8 +25,8 @@ describe('combat rolls across a reload', () => {
       const reloaded = createTestGame();
       reloaded.restoreState(JSON.parse(JSON.stringify(played.getState())));
 
-      const kept = played.chooseEncounterOption('flee');
-      const afterReload = reloaded.chooseEncounterOption('flee');
+      const kept = played.chooseEncounterOption('evasive');
+      const afterReload = reloaded.chooseEncounterOption('evasive');
       expect(afterReload).toEqual(kept);
     }
     expect(failedFlees).toBeGreaterThan(0);

@@ -88,6 +88,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
               shipStatus: <strong>{t('station.menu.shipStatus')}</strong>,
             })}
           </p>
+          <p>{t('instructions.ship.wear')}</p>
         </section>
 
         <section className={styles.instructionsSection}>

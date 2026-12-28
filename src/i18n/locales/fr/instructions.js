@@ -29,6 +29,8 @@ const FR = {
   'instructions.ship.defaultName': 'Votre vaisseau',
   'instructions.ship.quirks':
     '{shipName} est un cargo Tanaka Mark III d’occasion. Chaque vaisseau d’occasion a ses particularités : peut-être consomme-t-il peu, peut-être se pilote-t-il comme une brique. Consultez l’écran {shipStatus} pour découvrir les siennes.',
+  'instructions.ship.wear':
+    'Chaque saut use le vaisseau, et un système usé s’use plus vite. À 20 % ou moins, un système est dans un état critique : réparez-le avant de sauter à nouveau. Si la coque, le moteur ou le support vital tombe à 0 %, le vaisseau est perdu. Dans une partie normale, on vient à votre secours, mais vous perdez votre cargaison, vos missions et trois semaines, et Cole ajoute le remorquage à votre dette. Dans une partie difficile, vous mourez et la sauvegarde est supprimée.',
   'instructions.stations.heading': 'Stations',
   'instructions.stations.dock':
     'Dans un système doté d’une station, cliquez sur le bouton {dock} du panneau Accès rapide pour monter à bord. Vous pourrez y commercer, faire le plein et réparer votre vaisseau. Chaque système a ses propres prix : achetez bas, vendez haut.',

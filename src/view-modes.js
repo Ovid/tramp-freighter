@@ -13,6 +13,8 @@ export const VIEW_MODES = {
   // Never set: App.jsx derives it from ORBIT and the game's docked state
   STATION: 'STATION',
   ENCOUNTER: 'ENCOUNTER',
+  // Never set: App.jsx derives it while the game holds a ship loss
+  SHIP_LOST: 'SHIP_LOST',
   PAVONIS_RUN: 'PAVONIS_RUN',
   EPILOGUE: 'EPILOGUE',
 };
@@ -23,6 +25,7 @@ const VIEW_MODE_TITLE_KEYS = /** @type {const} */ ({
   [VIEW_MODES.ORBIT]: 'view.orbit',
   [VIEW_MODES.STATION]: 'view.station',
   [VIEW_MODES.ENCOUNTER]: 'view.encounter',
+  [VIEW_MODES.SHIP_LOST]: 'view.shipLost',
   [VIEW_MODES.PAVONIS_RUN]: 'view.pavonisRun',
   [VIEW_MODES.EPILOGUE]: 'view.epilogue',
 });

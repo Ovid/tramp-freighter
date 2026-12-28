@@ -39,7 +39,7 @@ import cardStyles from './OptionCard.module.css';
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter
- * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
+ * @param {(choice: string) => void} props.onChoice
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   const t = useT();
@@ -84,13 +84,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
       aria-modal="true"
       aria-labelledby="negotiation-panel-title"
     >
-      <button
-        className={styles.closeBtn}
-        onClick={() => onChoice('flee')}
-        aria-label={t('danger.negotiation.fleeLabel')}
-      >
-        ×
-      </button>
       <h2 id="negotiation-panel-title">{t('danger.negotiation.title')}</h2>
 
       <div className={styles.negotiationContent}>

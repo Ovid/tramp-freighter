@@ -65,6 +65,7 @@ const DE = {
   'game.ship.cargo.noRegularSpace': 'Nicht genug Platz im Frachtraum',
   'game.ship.cargo.abandonMission': 'Brich stattdessen den Auftrag ab',
   'game.nav.alreadyJumping': 'Der Sprung läuft bereits',
+  'game.nav.shipLost': 'Dein Schiff ist verloren',
   'game.unexpectedError':
     'Etwas ist schiefgegangen. Wenn das Spiel spinnt, lade die Seite neu.',
   'game.nav.encounterBeforeJump':
@@ -78,10 +79,6 @@ const DE = {
   'game.nav.invalidSystem': 'Ungültige System-ID',
   'game.nav.insufficientFuel':
     'Nicht genug Treibstoff für diesen Sprung. Tank an einer Station auf.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Hülle} engine {Triebwerk} other {Lebenserhaltung}} ({value}\u00a0%)',
-  'game.nav.criticalDamage':
-    'Kritisch beschädigt: {systems}. Vor dem Abflug ist eine Reparatur nötig.',
   'game.nav.starKind':
     '{kind, select, mainSequence {Hauptreihenstern} redDwarf {Roter Zwerg} whiteDwarf {Weißer Zwerg} brownDwarf {Brauner Zwerg} other {Stern}}',
   'game.ship.failure.notAChoice': '„{choice}“ steht hier nicht zur Wahl',

@@ -32,10 +32,6 @@ const PT_BR = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'O salto falhou: {reason}',
   'navigation.systemPanel.jumpError': 'Algo deu errado durante o salto.',
-  'navigation.systemPanel.shipDamaged': 'Nave danificada',
-  'navigation.systemPanel.dockForRepairs':
-    'Atraque em uma estação para fazer reparos antes de tentar um salto.',
-  'navigation.systemPanel.understood': 'Entendi',
   'navigation.systemPanel.close': 'Fechar o painel: {name}',
   'navigation.systemPanel.spectralClass': 'Classe espectral:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
@@ -57,6 +53,11 @@ const PT_BR = {
   'navigation.systemPanel.fuelCost': 'Custo de combustível:',
   'navigation.systemPanel.jumpTime': 'Tempo do salto:',
   'navigation.systemPanel.customsChance': 'Inspeção da alfândega:',
+  'navigation.systemPanel.onArrival': 'Na chegada:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (crítico)',
   'navigation.systemPanel.jump': 'Saltar para o sistema',
   'navigation.systemPanel.connections': 'Conexões por buraco de minhoca',
   'navigation.systemPanel.noConnections':

@@ -8,6 +8,7 @@ const DE = {
   'view.orbit': 'Sternenkarte',
   'view.station': 'Station',
   'view.encounter': 'Begegnung',
+  'view.shipLost': 'Schiff verloren',
   'view.pavonisRun': 'Pavonis-Flug',
   'view.epilogue': 'Epilog',
   'title.continueGame': 'Spiel fortsetzen',
@@ -46,6 +47,13 @@ const DE = {
   'title.shipNaming.inputLabel': 'Name deines Schiffs',
   'title.shipNaming.hint':
     'Freiwillig, höchstens {max, number} Zeichen. Bleibt das Feld leer, heißt dein Schiff {name}.',
+  'gameMode.label': 'Modus',
+  'gameMode.normal': 'Normal',
+  'gameMode.normal.hint':
+    'Verlierst du dein Schiff, wirst du gerettet, aber der Preis ist hoch.',
+  'gameMode.hard': 'Schwer',
+  'gameMode.hard.hint':
+    'Verlierst du dein Schiff, stirbst du. Der Spielstand wird gelöscht.',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',

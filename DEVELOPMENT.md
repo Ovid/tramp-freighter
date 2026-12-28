@@ -61,7 +61,7 @@ npm test -- --testNamePattern "Bridge Pattern"
 
 ### View Mode State Machine
 
-The application has no router. `App.jsx` manages a single state machine over seven view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title). The game, not the view, owns docking: `player.docked` (saved, announced as `DOCKED_CHANGED`) says whether the ship is at the station. `App.jsx` never sets `STATION`; it shows `STATION` whenever its own mode is `ORBIT` and the ship is docked.
+The application has no router. `App.jsx` manages a single state machine over eight view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title). The game, not the view, owns docking: `player.docked` (saved, announced as `DOCKED_CHANGED`) says whether the ship is at the station. `App.jsx` never sets `STATION`; it shows `STATION` whenever its own mode is `ORBIT` and the ship is docked.
 
 ```
                 ┌─────────┐
@@ -100,6 +100,9 @@ The application has no router. `App.jsx` manages a single state machine over sev
        │      └────┬─────────────┘
        │           │ return to title
        └───────────┘
+
+  ORBIT or ENCOUNTER ──► SHIP_LOST ──► STATION (rescued, once acknowledged)
+                         (derived) ──► TITLE   (hard mode: the captain died)
 ```
 
 Key transitions (all live in `src/App.jsx`):
@@ -107,6 +110,7 @@ Key transitions (all live in `src/App.jsx`):
 - `TITLE → SHIP_NAMING` on new game; `TITLE → ORBIT` on load, or `TITLE → ENCOUNTER` when the save has an open encounter. `resumeGame` undocks a save made at the station, so it resumes in orbit; a finished game resumes docked at the colony.
 - `ORBIT ↔ STATION` via `game.dock()` / `game.undock()`, which set `player.docked`. Never `setViewMode(STATION)`: a station screen the game has not docked for would offer business every station action refuses. Each station action and its check refuse in orbit with `game.nav.notDocked` (`GameCoordinator`'s docked gate), so a caller other than the station screen can't trade from orbit either. A jump undocks first.
 - `ORBIT → ENCOUNTER` happens when the game opens an encounter (`game.startEncounter`, announced as `ENCOUNTER_TRIGGERED`); `useEncounterOrchestration` receives `setViewMode` from `App.jsx` and shows it, after the jump animation if one is running. DangerManager owns the open encounter and its phase in `world.openEncounter`, which is saved. At most one is open, and a jump is refused while it is. Every choice goes through `game.chooseEncounterOption`. `ENCOUNTER → ORBIT` after resolution. Encounters **never** transition directly to PAVONIS_RUN or EPILOGUE.
+- `ORBIT` or `ENCOUNTER → SHIP_LOST` is derived, never set: `App.jsx` shows it while `game.getShipLoss()` holds a loss and no jump is running. The game has already applied and saved everything by then (a rescue, or in hard mode the deleted save), so a reload returns to the rescue and can't avoid it. After a rescue, Continue calls `game.acknowledgeShipLoss()` and then docks as usual. A death leads only to `TITLE`. Until the loss is acknowledged, jumping and docking refuse with `game.nav.shipLost`.
 - `STATION → PAVONIS_RUN` is triggered by a `pavonisRunEvent` from the game engine. Cancel sets `ORBIT`; the ship is still docked, so `STATION` shows. `PAVONIS_RUN → EPILOGUE` on completion.
 - After the credits, `game.enterPostCredits()` docks the ship at the colony and the mode goes back to `ORBIT`, which shows `STATION` with `postCredits=true` state. Then `STATION → TITLE` via return-to-title.
 - The dev-admin panel can teleport straight to EPILOGUE for testing.
@@ -252,6 +256,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | EventEngineManager | Narrative event flags, cooldowns, triggers, and the saved queue of narrative events waiting to be seen | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | TutorialManager | Which first-run tutorial step is current and what completes it | `tutorial.js` |
+| ShipLossManager | What losing the ship does: the rescue and its bill, or the record of a death | `ship-loss.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
 | InitializationManager | A new game's starting state | `initialization.js` |
 | SaveLoadManager | Save / load with debounced writes | `save-load.js` |
@@ -276,6 +281,7 @@ Exception: cargo holds are announced to subscribers, who keep the array they wer
 | MissionManager | `missions.*` |
 | QuestManager | `quests.*` |
 | DebtManager | `player.debt`, `player.finance` |
+| ShipLossManager | `world.shipLoss` |
 | AchievementsManager | `achievements.*` |
 | EventsManager | `world.activeEvents` |
 | TimeManager | `player.daysElapsed` (and runs each new day's work) |
@@ -330,6 +336,8 @@ The save system is the only place game progress is kept. Treat it as load-bearin
 - Load failures are reported, never patched over. Any rejected save (unreadable JSON, incompatible version, failed validation, or a throw during restore) makes `loadGame()` return `null` and record the reason in English, for the log and bug reports, readable via `game.getLoadError()`. `game.getLoadErrorKind()` names the failure as a `LoadErrorKind` (`corrupted`, `incompatible`, `invalid` or `unreadable`), which the title screen translates; both read null once a save is written. Boot then starts a fresh in-memory game, but the save in `localStorage` is left untouched: the title screen hides Continue, shows its translated message for the kind instead of the reason, and warns that New Game will replace the save. The refused save is also copied, byte for byte, to `REJECTED_SAVE_KEY`, so New Game's first write doesn't destroy it. The title screen offers that copy as a download on every visit while it exists, not only while the load error stands, with a confirmed discard that deletes it (`game.getRejectedSave()`, `game.discardRejectedSave()`). Only the latest refused save is kept. If storage is too full to copy it, the older copy is deleted too, so it is never offered as this save. If a step after `restoreState` installs the new state throws, the coordinator puts the previous state back. State events are emitted last, so a throw before them leaves subscribers untouched; a throw while emitting re-emits the previous state's events.
 - A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences, `player.finance`, `world.activeEvents`, `world.marketConditions` or `world.narrativeEvents` section (a `pending` or `fired` list that is not a list becomes an empty one), an NPC record or job whose fields have the wrong type, and `restoreState` refuses a `currentSystem` that is not a star. Ids the game needs for a name must resolve too: a save is refused for an unknown good, for a cargo origin (hold, hidden hold or NPC storage) or pending favor destination that is not a star, for a passenger job with no passenger, and for a job or failure notice of an unknown type or whose text can't be built. `save-loader-any-input.property.test.js` puts a wrong value in each field of a game in progress, then plays on; a new saved field belongs in its `saveInProgress`. A section that is missing or null is still filled by `addStateDefaults`, except that a null `world.dangerFlags` is refused, and so is a null `npcs` or `player.factions` from version 4.0.0 on (a missing `player.finance` gets `createDefaultFinance(daysElapsed)`, so its first checkpoint is dated from the load day). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod`, `debtClearedBonusGiven`, `lastBorrowDay` and `pendingFavor`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `resetNullNumbers` (`save-repairs.js`) resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
 - Load repairs are reported, not silent. When `restoreState` accepts a save but drops or resets part of it (null credits or stats, an unknown quirk or upgrade), it adds a `LoadRepair` id (`src/game/state/game-state.d.ts`) to the `repairs` it returns. `loadGame()` keeps them for `game.getLoadRepairs()`, and the title screen lists them until the player continues or starts a new game. A Continue that finds a repair not yet on screen stays on the title screen to show it. A new kind of repair needs all four: the id in `LoadRepair`, a `title.loadRepair.*` key in every catalog, its entry in `LOAD_REPAIR_KEYS` (`src/features/title-screen/TitleScreen.jsx`), and the `repairs.add(...)` call where the data is fixed.
+
+**Deleting the save:** in a hard-mode game, losing the ship deletes it. `SaveLoadManager.endCareer()` runs in the same step that loses the ship: it cancels the pending write, removes the save, and blocks further writes, so the debounce and the flush on page close can't bring it back. A new game or a successful load allows writes again. A tab whose saves are suspended deletes nothing, because the save is another tab's.
 
 **Wiping a save during development:**
 1. DevTools → Application → Local Storage → `http://localhost:5173` → delete the `trampFreighterSave` key, and `trampFreighterSave.rejected` if present. Or:
@@ -507,6 +515,7 @@ project-root/
 │   │   ├── navigation/           # StarMapCanvas (Three.js), SystemPanel
 │   │   ├── refuel/               # Refueling panel
 │   │   ├── repair/               # Repair panel
+│   │   ├── ship-loss/            # The screen shown when the ship is lost
 │   │   ├── ship-status/          # Ship status panel
 │   │   ├── sound/                # Sound dialog
 │   │   ├── station/              # StationMenu, PanelContainer

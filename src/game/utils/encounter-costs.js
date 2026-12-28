@@ -48,13 +48,18 @@ export function respondCosts() {
 }
 
 export function hullBreachCosts() {
-  return { hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE, cargoLoss: true };
+  return {
+    hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE,
+    cargoLoss: true,
+    survivable: /** @type {const} */ (true),
+  };
 }
 
 /** An emergency restart, whether or not it works. */
 export function emergencyRestartCosts() {
   return {
     engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
+    survivable: /** @type {const} */ (true),
   };
 }
 
@@ -62,10 +67,17 @@ export function emergencyRestartCosts() {
 export function callForHelpCosts() {
   const { CREDITS_COST, DAYS_DELAY } =
     FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP;
-  return { credits: CREDITS_COST, days: DAYS_DELAY };
+  return {
+    credits: CREDITS_COST,
+    days: DAYS_DELAY,
+    survivable: /** @type {const} */ (true),
+  };
 }
 
 /** A jury rig, whether or not it works. */
 export function juryRigCosts() {
-  return { engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST };
+  return {
+    engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+    survivable: /** @type {const} */ (true),
+  };
 }

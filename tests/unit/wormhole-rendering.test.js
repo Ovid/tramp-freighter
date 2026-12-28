@@ -199,51 +199,29 @@ describe('Wormhole Rendering', () => {
       );
     });
 
-    it('draws a jump the game refuses red, even with fuel to spare', () => {
-      const wormholes = createWormholeLines(scene, connections, starObjects);
-      const game = mockGame(0, 100);
-      game.previewJump = () => ({
-        fuelCost: 5,
-        valid: false,
-        code: 'critical_damage',
-      });
+    // Red means too little fuel, which neither of these is
+    it.each(['encounter_open', 'ship_lost'])(
+      'colours by fuel while the game refuses every jump (%s)',
+      (code) => {
+        const wormholes = createWormholeLines(scene, connections, starObjects);
+        const game = mockGame(0, 100);
+        const costs = { 1: 5, 2: 101 };
+        game.previewJump = (id) => ({
+          fuelCost: costs[id],
+          valid: false,
+          code,
+        });
 
-      updateConnectionColors(game);
+        updateConnectionColors(game);
 
-      const active = wormholes.filter(
-        (c) => c.systemId1 === 0 || c.systemId2 === 0
-      );
-      expect(active.length).toBeGreaterThan(0);
-      active.forEach((conn) => {
-        expect(conn.line.material.color.getHex()).toBe(
-          VISUAL_CONFIG.connectionColors.insufficient
-        );
-      });
-    });
-
-    // Nothing recolours the lanes when the encounter closes, so a red drawn
-    // during it would outlast it
-    it('colours by fuel while an encounter blocks the jump', () => {
-      const wormholes = createWormholeLines(scene, connections, starObjects);
-      const game = mockGame(0, 100);
-      game.previewJump = () => ({
-        fuelCost: 5,
-        valid: false,
-        code: 'encounter_open',
-      });
-
-      updateConnectionColors(game);
-
-      const active = wormholes.filter(
-        (c) => c.systemId1 === 0 || c.systemId2 === 0
-      );
-      expect(active.length).toBeGreaterThan(0);
-      active.forEach((conn) => {
-        expect(conn.line.material.color.getHex()).toBe(
-          VISUAL_CONFIG.connectionColors.sufficient
-        );
-      });
-    });
+        const colorTo = (id) =>
+          wormholes
+            .find((c) => c.systemId2 === id)
+            .line.material.color.getHex();
+        expect(colorTo(1)).toBe(VISUAL_CONFIG.connectionColors.sufficient);
+        expect(colorTo(2)).toBe(VISUAL_CONFIG.connectionColors.insufficient);
+      }
+    );
 
     it('should handle missing game gracefully', () => {
       createWormholeLines(scene, connections, starObjects);

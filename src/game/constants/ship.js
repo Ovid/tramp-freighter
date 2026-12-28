@@ -14,11 +14,15 @@ export const SHIP_CONFIG = {
     HULL_PER_JUMP: 2,
     ENGINE_PER_JUMP: 1,
     LIFE_SUPPORT_PER_DAY: 0.5,
+    // For a system at or below CRITICAL_SYSTEM_THRESHOLD as the jump starts
+    CRITICAL_WEAR_MULTIPLIER: 3,
   },
   CONDITION_BOUNDS: {
     MIN: 0,
     MAX: 100,
   },
+  // Where damage that can't destroy the ship stops
+  SURVIVED_CONDITION: 1,
   // Must match FAILURE_CONFIG's, since each warning tells of that failure
   CONDITION_WARNING_THRESHOLDS: {
     HULL: 50,
@@ -147,6 +151,20 @@ export const SHIP_CONFIG = {
   },
 };
 
+// What a rescue costs in normal mode. The tow must stay dearer than repairing
+// every system from 0%, or losing the ship would be the cheap way to fix it.
+export const SHIP_LOSS_CONFIG = {
+  TOW_COST: 20000,
+  STAKE: 10000, // Credits a captain with fewer is lent up to
+  RESCUE_DAYS: 21,
+  RESCUED_CONDITION: 30, // Percentage that every worse system is raised to
+};
+
+export const SHIP_LOSS_CAUSES =
+  /** @type {readonly import('@game/state/game-state').LossCause[]} */ (
+    Object.freeze(['jump', 'flee_pirates', 'fight_pirates', 'flee_customs'])
+  );
+
 export const REPAIR_CONFIG = {
   SYSTEMS: /** @type {import('@game/state/game-state').ShipSystem[]} */ ([
     'hull',
@@ -157,10 +175,10 @@ export const REPAIR_CONFIG = {
   // Credits, for any ship system
   COST_PER_PERCENT: 50,
 
-  // A system at or below this percentage blocks jumping
+  // At or below this percentage, rounded (isCritical), a system wears faster, and can be patched
   CRITICAL_SYSTEM_THRESHOLD: 20,
 
-  // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched ship can jump
+  // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched system wears normally
   EMERGENCY_PATCH_TARGET: 21,
 
   EMERGENCY_PATCH_DAYS_PENALTY: 3,

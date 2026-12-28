@@ -177,6 +177,7 @@ export class InitializationManager {
       dangerFlags: createDefaultDangerFlags(),
       narrativeEvents: createDefaultNarrativeEvents(),
       openEncounter: null,
+      shipLoss: null,
     };
   }
 
@@ -204,6 +205,7 @@ export class InitializationManager {
       version: SAVE_FORMAT_VERSION,
       timestamp: now(),
       seed: gameSeed,
+      mode: null,
     };
   }
 }

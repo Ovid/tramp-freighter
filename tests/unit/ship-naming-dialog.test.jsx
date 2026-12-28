@@ -33,9 +33,16 @@ describe('ShipNamingDialog', () => {
     );
   });
 
-  it('focuses its first field, which is in sight on a small screen', () => {
+  // Enter in the ship's name starts the game, and the mode can't be changed
+  it('takes the player to the mode before the names', () => {
     render(<ShipNamingDialog onSubmit={vi.fn()} />);
-    expect(screen.getAllByRole('textbox')[0]).toHaveFocus();
+    const normal = screen.getByRole('radio', { name: 'Normal' });
+    expect(normal).toHaveFocus();
+    for (const name of screen.getAllByRole('textbox')) {
+      expect(
+        normal.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
   });
 
   it('waits for a fresh Enter in the ship field, not one still held', () => {
@@ -46,7 +53,7 @@ describe('ShipNamingDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.keyUp(field(SHIP), { key: 'Enter' });
     fireEvent.keyDown(field(SHIP), { key: 'Enter' });
-    expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Rocinante', '', 'normal']]);
   });
 
   // The ship can't be renamed later, so nothing may start the game past it
@@ -73,7 +80,7 @@ describe('ShipNamingDialog', () => {
       'Optional, up to 18 characters. Leave blank to call it Rocinante.'
     );
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Rocinante', '', 'normal']]);
   });
 
   it('refuses a name that is too long, and never cuts it', () => {
@@ -94,7 +101,7 @@ describe('ShipNamingDialog', () => {
     nameShip('Serendipity');
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(onSubmit.mock.calls).toEqual([['Serendipity', '']]);
+    expect(onSubmit.mock.calls).toEqual([['Serendipity', '', 'normal']]);
   });
 
   it.each(['\u200B', '\u2800', '\u3164', 'A\u202EB'])(
@@ -138,7 +145,7 @@ describe('ShipNamingDialog', () => {
   );
 
   // A browser scrolls to the field that takes focus, past the story
-  it('opens at the top on a small screen, with the name field focused', () => {
+  it('opens at the top on a small screen, with a field focused', () => {
     const focus = vi
       .spyOn(HTMLInputElement.prototype, 'focus')
       .mockImplementation(function () {

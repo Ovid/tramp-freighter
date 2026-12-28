@@ -134,6 +134,7 @@ export class JumpEffects {
     this._destination = new THREE.Vector3();
     this._direction = new THREE.Vector3();
     this._laneLength = 0;
+    this._travelled = 0;
     this._scale = 1;
     /** @type {THREE.PerspectiveCamera|null} */
     this._camera = null;
@@ -174,6 +175,7 @@ export class JumpEffects {
    * @param {number} elapsed - Seconds since the ship left
    */
   updateTravel(progress, elapsed) {
+    this._travelled = progress;
     this.ship.position.lerpVectors(this._origin, this._destination, progress);
     this.halo.position.copy(this.ship.position);
     this.ship.visible = true;
@@ -203,27 +205,49 @@ export class JumpEffects {
    * @param {number} elapsed - Seconds since the ship arrived
    */
   updateArrival(elapsed) {
+    this.ship.position.copy(this._destination);
+    this._drawBurst(
+      this.ring,
+      this._destination,
+      this._runWakeIn(elapsed),
+      JUMP_EFFECTS_CONFIG.RING_SIZE
+    );
+  }
+
+  /**
+   * Put the ship's lights out where it is, while its wake runs into that point.
+   * Leaves nothing visible once ARRIVAL_DURATION has passed.
+   *
+   * @param {number} elapsed - Seconds since the ship was lost
+   */
+  updateLoss(elapsed) {
+    this._runWakeIn(elapsed);
+  }
+
+  /**
+   * @param {number} elapsed - Seconds since the flight ended
+   * @returns {number} Fraction of ARRIVAL_DURATION gone, at most 1
+   */
+  _runWakeIn(elapsed) {
     const progress = Math.min(
       elapsed / JUMP_EFFECTS_CONFIG.ARRIVAL_DURATION,
       1
     );
-    this.ship.position.copy(this._destination);
     this.ship.visible = false;
     this.halo.visible = false;
     this.laneAhead.visible = false;
     this.flash.visible = false;
 
     const remaining = 1 - progress;
+    // A ship lost early has a wake shorter than the full length
     this._layWake(
-      remaining * JUMP_EFFECTS_CONFIG.TRAIL_LENGTH,
-      remaining * JUMP_EFFECTS_CONFIG.LANE_BEHIND_LENGTH
+      Math.min(this._travelled, remaining * JUMP_EFFECTS_CONFIG.TRAIL_LENGTH),
+      Math.min(
+        this._travelled,
+        remaining * JUMP_EFFECTS_CONFIG.LANE_BEHIND_LENGTH
+      )
     );
-    this._drawBurst(
-      this.ring,
-      this._destination,
-      progress,
-      JUMP_EFFECTS_CONFIG.RING_SIZE
-    );
+    return progress;
   }
 
   /**

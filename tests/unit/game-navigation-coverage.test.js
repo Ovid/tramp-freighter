@@ -70,6 +70,24 @@ describe('NavigationSystem coverage', () => {
       expect(worn.engine).toBeLessThan(80);
       expect(worn.lifeSupport).toBeLessThan(80);
     });
+
+    it('wears a system that starts at 20% or less three times as fast', () => {
+      const ship = { hull: 20, engine: 20, lifeSupport: 20 };
+      expect(NavigationSystem.applyJumpDegradation(ship, 2)).toEqual({
+        hull: 14,
+        engine: 17,
+        lifeSupport: 17,
+      });
+    });
+
+    it('judges each system by its condition as the jump starts', () => {
+      const ship = { hull: 21, engine: 20, lifeSupport: 100 };
+      expect(NavigationSystem.applyJumpDegradation(ship, 2)).toEqual({
+        hull: 19,
+        engine: 17,
+        lifeSupport: 99,
+      });
+    });
   });
 
   describe('getConnectedSystems', () => {

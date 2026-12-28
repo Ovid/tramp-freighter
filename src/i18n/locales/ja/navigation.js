@@ -31,10 +31,6 @@ const JA = {
   'navigation.systemPanel.starEntry': '{name}：{type}、{kind}',
   'navigation.systemPanel.jumpFailed': 'ジャンプ失敗：{reason}',
   'navigation.systemPanel.jumpError': 'ジャンプ中に問題が発生しました。',
-  'navigation.systemPanel.shipDamaged': '船の損傷',
-  'navigation.systemPanel.dockForRepairs':
-    'ジャンプの前に、ステーションにドッキングして修理してください。',
-  'navigation.systemPanel.understood': '了解',
   'navigation.systemPanel.close': '{name}の画面を閉じる',
   'navigation.systemPanel.spectralClass': 'スペクトル型：',
   'navigation.systemPanel.spectralValue': '{type}（{kind}）',
@@ -56,6 +52,11 @@ const JA = {
   'navigation.systemPanel.fuelCost': '消費燃料：',
   'navigation.systemPanel.jumpTime': '所要日数：',
   'navigation.systemPanel.customsChance': '税関検査：',
+  'navigation.systemPanel.onArrival': '到着時：',
+  'navigation.systemPanel.arrivalCondition':
+    '{system}：{now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system}：{now, number}% → {after, number}%（危険）',
   'navigation.systemPanel.jump': 'この星系へジャンプ',
   'navigation.systemPanel.connections': 'ワームホール接続',
   'navigation.systemPanel.noConnections': 'ワームホール接続なし',

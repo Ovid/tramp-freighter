@@ -14,6 +14,7 @@ export const EVENT_NAMES = Object.freeze({
   SHIP_CONDITION_CHANGED: 'shipConditionChanged',
   SHIP_NAME_CHANGED: 'shipNameChanged',
   CONDITION_WARNING: 'conditionWarning',
+  SHIP_LOSS_CHANGED: 'shipLossChanged',
 
   CARGO_CHANGED: 'cargoChanged',
   CARGO_CAPACITY_CHANGED: 'cargoCapacityChanged',

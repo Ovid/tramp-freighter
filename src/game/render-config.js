@@ -295,6 +295,11 @@ export const ANIMATION_CONFIG = {
   VECTOR_EPSILON: 0.0001,
 
   ENCOUNTER_REVEAL_PROGRESS: 0.75, // share of the travel before an encounter shows
+
+  // Where on the lane a jump that loses the ship may end: far enough from both
+  // stars to look like neither a failed departure nor an arrival
+  MIN_LOSS_REACH: 0.3,
+  MAX_LOSS_REACH: 0.85,
 };
 
 /**

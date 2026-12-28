@@ -31,10 +31,6 @@ const ID = {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Lompatan gagal: {reason}',
   'navigation.systemPanel.jumpError': 'Terjadi kesalahan saat melompat.',
-  'navigation.systemPanel.shipDamaged': 'Kapal Rusak',
-  'navigation.systemPanel.dockForRepairs':
-    'Berlabuhlah di stasiun untuk perbaikan sebelum mencoba melompat.',
-  'navigation.systemPanel.understood': 'Mengerti',
   'navigation.systemPanel.close': 'Tutup panel {name}',
   'navigation.systemPanel.spectralClass': 'Kelas Spektrum:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
@@ -56,6 +52,11 @@ const ID = {
   'navigation.systemPanel.fuelCost': 'Bahan Bakar:',
   'navigation.systemPanel.jumpTime': 'Waktu Lompatan:',
   'navigation.systemPanel.customsChance': 'Pemeriksaan Bea Cukai:',
+  'navigation.systemPanel.onArrival': 'Saat tiba:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (kritis)',
   'navigation.systemPanel.jump': 'Lompat ke Sistem Ini',
   'navigation.systemPanel.connections': 'Koneksi Lubang Cacing',
   'navigation.systemPanel.noConnections': 'Tidak ada koneksi lubang cacing',

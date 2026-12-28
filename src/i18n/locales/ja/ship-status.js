@@ -4,6 +4,7 @@
 const JA = {
   'shipStatus.panel.close': '船の状態画面を閉じる',
   'shipStatus.panel.title': '船の状態――{shipName}',
+  'shipStatus.panel.mode': 'モード：{mode}',
   'shipStatus.panel.condition': '状態',
   'shipStatus.panel.hull': '船体',
   'shipStatus.panel.engine': 'エンジン',

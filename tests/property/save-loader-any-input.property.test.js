@@ -97,6 +97,7 @@ function playsOn(game) {
       game.resolveNarrativeChoice(step, step.content.choices[0]);
     }
   };
+  game.acknowledgeShipLoss();
   game.dock();
   answerStories();
   game.makeDebtPayment(100);
@@ -192,6 +193,32 @@ function saveInProgress() {
       modifiers: { ore: 1.5 },
     },
   ];
+  // Every list filled, so each kind of entry is tried with wrong values
+  state.world.shipLoss = {
+    mode: 'normal',
+    system: 'hull',
+    cause: 'flee_pirates',
+    systemId: SOL.id,
+    day: 19,
+    rescue: {
+      cargo: [{ good: 'grain', qty: 5 }],
+      failedJobs: [{ ...cargoRun, bannedFrom: SOL.id, fee: 100 }],
+      credits: 1000,
+      fine: 200,
+      days: 21,
+      interest: 300,
+      missedCheckIn: true,
+      favorLapsed: false,
+      favorOffered: true,
+      defaultedLoans: [NPC],
+      tow: 20000,
+      stake: 500,
+      debt: 40000,
+      heatBefore: 5,
+      heatAfter: 13,
+      raised: ['hull'],
+    },
+  };
   return JSON.parse(JSON.stringify(state));
 }
 
@@ -234,7 +261,7 @@ describe('the save loader on any stored data', () => {
   // The random values below seldom land on a given field, so these are tried on
   // every one
   it('a valid save with any one field replaced by a plain wrong value loads and plays, or is refused cleanly', () => {
-    const wrong = [null, 'x', -1, -1e300, {}, []];
+    const wrong = [null, 'x', '0', -1, -1e300, {}, []];
     const unplayable = [];
     for (const path of pathsOf(validSave)) {
       for (const value of wrong) {

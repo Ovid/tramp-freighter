@@ -4,7 +4,12 @@
  */
 
 import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
-import { SHIP_CONFIG } from '@game/constants/ship.js';
+import { GAME_MODES } from '@game/constants/game.js';
+import {
+  REPAIR_CONFIG,
+  SHIP_CONFIG,
+  SHIP_LOSS_CAUSES,
+} from '@game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
@@ -194,6 +199,24 @@ export function checkSave(state, starData) {
       valid: false,
       reason: `${structureFailure}: favor destination ${favorDestination} is not in the star map`,
     };
+  }
+  // The loss screen names where the ship was lost, and who banned the player
+  const loss = state.world.shipLoss;
+  const lossSystems = loss
+    ? [
+        loss.systemId,
+        ...(loss.rescue?.failedJobs ?? []).flatMap(
+          ({ bannedFrom }) => bannedFrom ?? []
+        ),
+      ]
+    : [];
+  for (const id of lossSystems) {
+    if (!starData.some((s) => s.id === id)) {
+      return {
+        valid: false,
+        reason: `${structureFailure}: ship loss system ${id} is not in the star map`,
+      };
+    }
   }
   return { valid: true, state };
 }
@@ -410,6 +433,79 @@ const isBoolean = (value) => typeof value === 'boolean';
 /** @param {unknown} value */
 const isString = (value) => typeof value === 'string';
 
+/** @param {unknown} value */
+const isGameMode = (value) => GAME_MODES.some((mode) => mode === value);
+
+/** @param {unknown} value */
+const isShipSystem = (value) =>
+  REPAIR_CONFIG.SYSTEMS.some((system) => system === value);
+
+/** @param {unknown} value */
+const isNpcId = (value) => ALL_NPCS.some((npc) => npc.id === value);
+
+/**
+ * @param {unknown} value
+ * @param {(item: unknown) => boolean} check
+ */
+const isListOf = (value, check) => Array.isArray(value) && value.every(check);
+
+/**
+ * The loss screen is drawn on every reload until the player continues, so a
+ * record it can't draw would lock the player out.
+ *
+ * @param {unknown} value - world.shipLoss, when there is one
+ */
+function isValidShipLoss(value) {
+  return (
+    isPlainObject(value) &&
+    isGameMode(value.mode) &&
+    isShipSystem(value.system) &&
+    SHIP_LOSS_CAUSES.some((cause) => cause === value.cause) &&
+    isNumber(value.systemId) &&
+    isNumber(value.day) &&
+    (value.mode === 'hard'
+      ? value.rescue === null
+      : isValidRescue(value.rescue))
+  );
+}
+
+/** @param {unknown} rescue */
+function isValidRescue(rescue) {
+  return (
+    isPlainObject(rescue) &&
+    isListOf(
+      rescue.cargo,
+      (lost) =>
+        isPlainObject(lost) &&
+        // The hold's own rule, as the entry was a stack there
+        findStackProblem({ ...lost, buyPrice: 0 }, 'cargo') === null
+    ) &&
+    isListOf(
+      rescue.failedJobs,
+      (job) =>
+        hasMissionText(job) &&
+        isPlainObject(job) &&
+        (job.bannedFrom == null || isNumber(job.bannedFrom))
+    ) &&
+    isListOf(rescue.defaultedLoans, isNpcId) &&
+    isListOf(rescue.raised, isShipSystem) &&
+    [
+      rescue.credits,
+      rescue.fine,
+      rescue.days,
+      rescue.interest,
+      rescue.tow,
+      rescue.stake,
+      rescue.debt,
+      rescue.heatBefore,
+      rescue.heatAfter,
+    ].every(isNumber) &&
+    [rescue.missedCheckIn, rescue.favorLapsed, rescue.favorOffered].every(
+      isBoolean
+    )
+  );
+}
+
 const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
 
 /**
@@ -433,6 +529,14 @@ export const OPTIONAL_SAVE_FIELDS = [
     problem: 'is not a string',
     nullable: true,
     fill: () => '',
+  },
+  // Null when the game was saved before the player chose, which is too late now
+  {
+    path: 'meta.mode',
+    check: isGameMode,
+    problem: 'is not a game mode',
+    nullable: true,
+    fill: () => 'normal',
   },
   {
     path: 'player.karma',
@@ -508,6 +612,13 @@ export const OPTIONAL_SAVE_FIELDS = [
     path: 'world.openEncounter',
     check: isValidOpenEncounter,
     problem: 'is malformed',
+    fill: () => null,
+  },
+  {
+    path: 'world.shipLoss',
+    check: isValidShipLoss,
+    problem: 'is malformed',
+    nullable: true,
     fill: () => null,
   },
   {
@@ -727,6 +838,8 @@ function hasUsableTerms(job) {
   const { credits, faction, rep } = rewards;
   return (
     isString(job.id) &&
+    // The star lookups that name it accept '0', but the ones that go there don't
+    isAbsentOr(requirements.destination, isNumber) &&
     isAbsentOr(requirements.cargoSpace, isNumber) &&
     isAbsentOr(requirements.deadline, isNumber) &&
     isAbsentOr(job.coleRepReward, isNumber) &&

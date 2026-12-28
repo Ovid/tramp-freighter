@@ -7,6 +7,7 @@ const ID = {
   'view.orbit': 'Peta Bintang',
   'view.station': 'Stasiun',
   'view.encounter': 'Insiden',
+  'view.shipLost': 'Kapal Hilang',
   'view.pavonisRun': 'Pelayaran Pavonis',
   'view.epilogue': 'Epilog',
   'title.continueGame': 'Lanjutkan',
@@ -46,6 +47,12 @@ const ID = {
   'title.shipNaming.inputLabel': 'Nama kapalmu',
   'title.shipNaming.hint':
     'Opsional, paling banyak {max, number} karakter. Jika dikosongkan, namanya {name}.',
+  'gameMode.label': 'Mode',
+  'gameMode.normal': 'Normal',
+  'gameMode.normal.hint':
+    'Jika kapalmu hilang, kamu diselamatkan, tetapi dengan harga mahal.',
+  'gameMode.hard': 'Sulit',
+  'gameMode.hard.hint': 'Jika kapalmu hilang, kamu mati. Simpanan dihapus.',
   'title.shipNaming.confirm': 'Konfirmasi',
   'common.ok': 'Oke',
   'common.cancel': 'Batal',

@@ -29,9 +29,10 @@ A static test pins the worst-case per-unit margin of every good on every
 jump between safe-zone stations (Sol, Alpha Centauri, Barnard's Star) at
 today's value: 24 entries, each named by jump and good. The worst case is
 a conservative lower bound on what the game guarantees. A station's prices
-are set only on arrival, and days pass without a jump only through
-encounters and the emergency patch, so the real sale day is arrival plus
-jump days plus any such delays. Treating buy and sell days as independent
+are set only on arrival and after a rescue, and days pass without a jump
+only through encounters, the emergency patch, and a rescue, so the real
+sale day is arrival plus jump days plus any such delays. A rescue empties
+the hold, so its new prices can't make a round trip at one station pay. Treating buy and sell days as independent
 across the cycle means each entry is a floor on the guaranteed margin, not the exact worst case. A change to any entry means
 a price change reached a starting route (regions, station personality).
 Changing an entry is Ovid's decision.

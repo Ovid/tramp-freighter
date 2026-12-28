@@ -6,7 +6,6 @@ const JA = {
   'danger.signedPercent': '{value, number, ::+?}%',
   'danger.threatLevel':
     '{level, select, weak {弱い} moderate {中程度} strong {強い} dangerous {危険} other {{level}}}',
-  'danger.combat.fleeLabel': '戦闘から逃げる',
   'danger.combat.title': '戦闘',
   'danger.combat.fleeFailedTitle': '回避失敗――逃げ切れませんでした',
   'danger.combat.fleeFailedDamage':
@@ -68,6 +67,10 @@ const JA = {
   'danger.combat.finalRateLabel': '最終成功率：',
   'danger.warning.closeLabel': 'ジャンプ警告を閉じる',
   'danger.warning.title': 'ジャンプ警告',
+  'danger.warning.shipHeading': 'あなたの船',
+  'danger.warning.shipCritical':
+    '船体、エンジン、生命維持のどれかが到着時に0%なら、船は失われます。',
+  'danger.warning.shipFatal': 'あなたの船はこのジャンプに耐えられません。',
   'danger.warning.destinationHeading': '目的地',
   'danger.warning.securityLabel': '治安：',
   'danger.warning.zoneName':
@@ -105,6 +108,8 @@ const JA = {
   'danger.warning.acceptRisk': '危険を承知で進む',
   'danger.warning.proceed': '進む',
   'danger.warning.cancel': 'ジャンプを中止',
+  'danger.risk.destroys': '船を失うおそれがあります',
+  'danger.risk.leadsToLoss': '失敗すると、戦闘を生き延びられないかもしれません',
   'danger.distress.passengersLabel': '乗客：',
   'danger.distress.lowerFare': '運賃低下',
   'danger.distress.ignoreLabel': '救難信号を無視する',
@@ -310,7 +315,6 @@ const JA = {
     '貨物の{demand}%ではなく{percent}%だけを支払う',
   'danger.negotiation.counterCredits':
     'クレジットの要求額が下がる（{credits}）',
-  'danger.negotiation.fleeLabel': '交渉から逃げる',
   'danger.negotiation.title': '交渉',
   'danger.negotiation.situationHeading': '状況',
   'danger.negotiation.demandLabel': '海賊の要求：',
@@ -372,7 +376,6 @@ const JA = {
   'danger.outcome.currentStandingLabel': '現在の評判：',
   'danger.outcome.effectsHeading': 'その他の影響',
   'danger.outcome.close': '閉じる',
-  'danger.pirate.fleeLabel': '遭遇から逃げる',
   'danger.pirate.title': '海賊との遭遇',
   'danger.pirate.threatHeading': '脅威の評価',
   'danger.pirate.hullCause': '船体の損傷を見られています。',

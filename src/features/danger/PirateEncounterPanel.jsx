@@ -12,6 +12,7 @@ import {
 } from '@game/constants/danger.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { ENCOUNTER_RISK_EVENTS } from '@game/state/managers/danger.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { TAKEN_COSTS_EVENTS } from '@game/state/managers/outcome.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
@@ -40,7 +41,7 @@ import {
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
-import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
+import { OptionHeader, ProbabilityRow, RiskLine } from './OptionCard.jsx';
 
 import cardStyles from './OptionCard.module.css';
 import styles from './PirateEncounterPanel.module.css';
@@ -52,7 +53,7 @@ const { RETURN_FIRE } = COMBAT_CONFIG;
 /**
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter
- * @param {(choice: string) => void} props.onChoice - The close button picks 'flee'
+ * @param {(choice: string) => void} props.onChoice
  * @param {boolean} [props.escalated] - True after a failed negotiation, which rules out another
  */
 export function PirateEncounterPanel({
@@ -72,6 +73,8 @@ export function PirateEncounterPanel({
   useGameEvents(COMBAT_DISPLAY_EVENTS);
   useGameEvents(NEGOTIATION_ODDS_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
+  useGameEvents(ENCOUNTER_RISK_EVENTS);
+  const risks = game.getChoiceRisks();
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   const demandPercent = cargoDemandPercent(encounter);
@@ -109,13 +112,6 @@ export function PirateEncounterPanel({
       aria-modal="true"
       aria-labelledby="pirate-encounter-title"
     >
-      <button
-        className={styles.closeBtn}
-        onClick={() => onChoice('flee')}
-        aria-label={t('danger.pirate.fleeLabel')}
-      >
-        ×
-      </button>
       <h2 id="pirate-encounter-title">{t('danger.pirate.title')}</h2>
 
       <div className={styles.encounterContent}>
@@ -222,6 +218,7 @@ export function PirateEncounterPanel({
               <div className={cardStyles.optionDescription}>
                 {t('danger.pirate.fightDescription')}
               </div>
+              <RiskLine risk={risks.fight} />
               <div className={styles.optionProbabilities}>
                 <ProbabilityRow
                   styles={styles}
@@ -265,6 +262,7 @@ export function PirateEncounterPanel({
               <div className={cardStyles.optionDescription}>
                 {t('danger.pirate.fleeDescription')}
               </div>
+              <RiskLine risk={risks.flee} />
               <div className={styles.optionProbabilities}>
                 <ProbabilityRow
                   styles={styles}

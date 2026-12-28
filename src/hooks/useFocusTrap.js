@@ -44,7 +44,7 @@ export function mayTakeFocus(element) {
  * behind the dialog.
  *
  * On activation: remembers the focused element and focuses the dialog's
- * first focusable element. On deactivation or unmount: restores focus, or
+ * [data-autofocus] element, or else its first focusable one. On deactivation or unmount: restores focus, or
  * moves it to #main-content when the original element is gone.
  *
  * @param {{current: HTMLElement | null}} ref - The dialog
@@ -56,7 +56,8 @@ export function useFocusTrap(ref, active = true) {
 
     const previous = document.activeElement;
     /** @type {HTMLElement | null} */ (
-      ref.current.querySelector(FOCUSABLE_SELECTOR)
+      ref.current.querySelector('[data-autofocus]') ??
+        ref.current.querySelector(FOCUSABLE_SELECTOR)
     )?.focus();
 
     trapStack.push(ref);

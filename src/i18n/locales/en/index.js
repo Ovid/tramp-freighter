@@ -32,6 +32,7 @@ import npcs from './npcs.js';
 import refuel from './refuel.js';
 import regions from './regions.js';
 import repair from './repair.js';
+import shipLoss from './ship-loss.js';
 import shipStatus from './ship-status.js';
 import sound from './sound.js';
 import stars from './stars.js';
@@ -57,6 +58,7 @@ const EN = {
   ...refuel,
   ...repair,
   ...upgrades,
+  ...shipLoss,
   ...shipStatus,
   ...finance,
   ...infoBroker,

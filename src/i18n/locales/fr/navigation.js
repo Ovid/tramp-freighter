@@ -32,10 +32,6 @@ const FR = {
   'navigation.systemPanel.jumpFailed': 'Échec du saut : {reason}',
   'navigation.systemPanel.jumpError':
     'Un problème est survenu pendant le saut.',
-  'navigation.systemPanel.shipDamaged': 'Vaisseau endommagé',
-  'navigation.systemPanel.dockForRepairs':
-    'Accostez à une station pour réparer avant de tenter un saut.',
-  'navigation.systemPanel.understood': 'Compris',
   'navigation.systemPanel.close': 'Fermer le panneau {name}',
   'navigation.systemPanel.spectralClass': 'Classe spectrale :',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
@@ -57,6 +53,11 @@ const FR = {
   'navigation.systemPanel.fuelCost': 'Coût en carburant :',
   'navigation.systemPanel.jumpTime': 'Durée du saut :',
   'navigation.systemPanel.customsChance': 'Contrôle douanier :',
+  'navigation.systemPanel.onArrival': 'À l’arrivée :',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number} % → {after, number} %',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number} % → {after, number} % (critique)',
   'navigation.systemPanel.jump': 'Sauter vers le système',
   'navigation.systemPanel.connections': 'Liaisons par trou de ver',
   'navigation.systemPanel.noConnections': 'Aucune liaison par trou de ver',

@@ -84,13 +84,13 @@ describe('encounter previews when the ship has less than a cost', () => {
     [
       'engine_failure',
       [
-        'Engine restarted, -3% engine condition',
-        'Engine still failed, -3% engine condition',
-        'Engine operational, -3% engine condition',
-        'Repair failed, -3% engine condition',
+        'Engine restarted, -2% engine condition',
+        'Engine still failed, -2% engine condition',
+        'Engine operational, -2% engine condition',
+        'Repair failed, -2% engine condition',
       ],
     ],
-    ['hull_breach', ["-4% hull integrity, the hold's cargo lost to space"]],
+    ['hull_breach', ["-3% hull integrity, the hold's cargo lost to space"]],
   ])('MechanicalFailurePanel shows what a %s would take', (type, expected) => {
     const game = poorGame();
     const { container } = render(
@@ -114,7 +114,7 @@ describe('encounter previews when the ship has less than a cost', () => {
     expect(lines).toEqual(expect.arrayContaining(expected));
     if (type === 'engine_failure') {
       // The restart's and the jury-rig's wear
-      expect(screen.getAllByText('-3%')).toHaveLength(2);
+      expect(screen.getAllByText('-2%')).toHaveLength(2);
     }
   });
 

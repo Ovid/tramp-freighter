@@ -35,6 +35,46 @@
   line-height: 1.5;
 }
 
+.modes {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-medium);
+  text-align: left;
+}
+
+.modes legend {
+  padding: 0;
+}
+
+.mode label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Room for a finger */
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.mode input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+/* Under its label, past the radio button */
+.mode p {
+  margin: 0 0 4px 26px;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
 .sound-button {
   min-height: 44px;
   padding: 0 16px;
@@ -50,7 +90,7 @@
   color: var(--color-accent);
 }
 
-/* The story and the name field in sight together on a small screen.
+/* The story and the mode in sight together on a small screen.
    --breakpoint-mobile */
 @media (max-width: 600px), (max-height: 700px) {
   .ship-naming-content {

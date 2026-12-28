@@ -97,6 +97,38 @@ describe('Jump execution through the coordinator', () => {
     expect(game.state.player.daysElapsed).toBe(day0 + preview.jumpTime);
   });
 
+  describe('the forecast of condition on arrival', () => {
+    /** @param {{hull: number, engine: number, lifeSupport: number}} condition */
+    const preview = (condition) => {
+      Object.assign(game.state.ship, condition, { quirks: [] });
+      return game.previewJump(game.navigationSystem.getConnectedSystems(SOL)[0])
+        .forecast;
+    };
+
+    it.each([
+      ['wear that takes all of it', { hull: 6, engine: 100 }, 'hull'],
+      ['half a point left, shown as 1%', { hull: 6.5, engine: 100 }, null],
+      ['less than half left, shown as 0%', { hull: 6.4, engine: 100 }, 'hull'],
+      ['two failing: the first is named', { hull: 6, engine: 3 }, 'hull'],
+      ['the engine failing alone', { hull: 100, engine: 3 }, 'engine'],
+    ])('says whether the jump is fatal: %s', (_label, condition, fatal) => {
+      expect(preview({ ...condition, lifeSupport: 100 }).fatal).toBe(fatal);
+    });
+
+    it('marks a system at 20% or less, now or on arrival', () => {
+      const { systems } = preview({ hull: 22, engine: 20, lifeSupport: 90 });
+      expect(systems.hull).toEqual({ now: 22, after: 20, critical: true });
+      expect(systems.engine).toEqual({ now: 20, after: 17, critical: true });
+      expect(systems.lifeSupport.critical).toBe(false);
+    });
+
+    it('is there without the fuel to jump, and absent without a route', () => {
+      game.state.ship.fuel = 0;
+      expect(preview({ hull: 50, engine: 50, lifeSupport: 50 })).not.toBeNull();
+      expect(game.previewJump(SOL).forecast).toBeNull();
+    });
+  });
+
   it('game.getRouteIndicator gives hops and summed jump days for a route', () => {
     const dest = game.navigationSystem.getConnectedSystems(SOL)[0];
     const nav = game.navigationSystem;

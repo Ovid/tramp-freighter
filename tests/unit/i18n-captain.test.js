@@ -38,11 +38,11 @@ const TITLES = {
 };
 
 /** How each language calls a captain with no name */
-const titles = (lang) =>
+const titles = (lang, key = 'common.captain') =>
   CAPTAIN_FORMS.map((form) => {
     setLocale(lang);
     setCaptainForm(form);
-    return t('common.captain');
+    return t(key);
   });
 
 describe('the captain in messages', () => {
@@ -65,6 +65,12 @@ describe('the captain in messages', () => {
 
   it.each(Object.keys(LOCALES))('has a title in %s', (lang) => {
     expect(titles(lang)).toEqual(TITLES[lang]);
+    // The label over the name when the ship is lost
+    expect(
+      titles(lang, 'shipLoss.died.captain').map((label) =>
+        label.replace(/\s?[:：]$/u, '')
+      )
+    ).toEqual(TITLES[lang]);
   });
 
   it('gives components a new translator when the name or form changes', () => {

@@ -25,6 +25,7 @@ export const EVENT_STATE_MAP = {
     engine: state.ship.engine,
     lifeSupport: state.ship.lifeSupport,
   }),
+  [EVENT_NAMES.SHIP_LOSS_CHANGED]: (state) => state.world.shipLoss,
   [EVENT_NAMES.SHIP_NAME_CHANGED]: (state) => state.ship.name,
   [EVENT_NAMES.CARGO_CHANGED]: (state) => state.ship.cargo,
   [EVENT_NAMES.CARGO_CAPACITY_CHANGED]: (state) => state.ship.cargoCapacity,

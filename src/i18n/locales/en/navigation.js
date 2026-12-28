@@ -33,10 +33,6 @@ export default {
   'navigation.systemPanel.starEntry': '{name}: {type}, {kind}',
   'navigation.systemPanel.jumpFailed': 'Jump failed: {reason}',
   'navigation.systemPanel.jumpError': 'Something went wrong during the jump.',
-  'navigation.systemPanel.shipDamaged': 'Ship Damaged',
-  'navigation.systemPanel.dockForRepairs':
-    'Dock at a station for repairs before attempting a jump.',
-  'navigation.systemPanel.understood': 'Understood',
   'navigation.systemPanel.close': 'Close {name} panel',
   'navigation.systemPanel.spectralClass': 'Spectral Class:',
   'navigation.systemPanel.spectralValue': '{type} ({kind})',
@@ -58,6 +54,11 @@ export default {
   'navigation.systemPanel.fuelCost': 'Fuel Cost:',
   'navigation.systemPanel.jumpTime': 'Jump Time:',
   'navigation.systemPanel.customsChance': 'Customs Inspection:',
+  'navigation.systemPanel.onArrival': 'On arrival:',
+  'navigation.systemPanel.arrivalCondition':
+    '{system} {now, number}% → {after, number}%',
+  'navigation.systemPanel.arrivalCritical':
+    '{system} {now, number}% → {after, number}% (critical)',
   'navigation.systemPanel.jump': 'Jump to System',
   'navigation.systemPanel.connections': 'Wormhole Connections',
   'navigation.systemPanel.noConnections': 'No wormhole connections',

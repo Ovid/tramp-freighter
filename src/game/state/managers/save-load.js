@@ -8,6 +8,7 @@ import { SAVE_FAILED_NOTICE_COOLDOWN_MS } from '@game/constants/game.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {
+  deleteSave,
   discardRejectedSave,
   hasSavedGame as checkSavedGame,
   keepRejectedSave,
@@ -51,6 +52,32 @@ export class SaveLoadManager extends BaseManager {
     this._loadRepairs = [];
     // Set once another tab writes the save; this tab must not write over it
     this._suspended = false;
+    // Separate from _suspended, which tells the player another tab has the save
+    this._careerEnded = false;
+  }
+
+  /**
+   * Deletes the save, and stops writes until allowSaves, for a captain who
+   * died. In a suspended tab the save is another tab's game, and stays.
+   */
+  endCareer() {
+    this._dropPendingSave();
+    this._careerEnded = true;
+    if (!this._suspended) deleteSave();
+  }
+
+  /** Undoes endCareer's stop, not suspendSaves', for a game that replaces it. */
+  allowSaves() {
+    this._careerEnded = false;
+  }
+
+  /** @private */
+  _dropPendingSave() {
+    if (this._dirtyTimer) {
+      clearTimeout(this._dirtyTimer);
+      this._dirtyTimer = null;
+    }
+    this._isDirty = false;
   }
 
   /**
@@ -61,11 +88,7 @@ export class SaveLoadManager extends BaseManager {
   suspendSaves() {
     if (this._suspended) return;
     this._suspended = true;
-    if (this._dirtyTimer) {
-      clearTimeout(this._dirtyTimer);
-      this._dirtyTimer = null;
-    }
-    this._isDirty = false;
+    this._dropPendingSave();
     this._announceSuspended();
   }
 
@@ -129,6 +152,7 @@ export class SaveLoadManager extends BaseManager {
       this._announceSuspended();
       return;
     }
+    if (this._careerEnded) return;
     this._isDirty = true;
 
     if (this._dirtyTimer) {
@@ -148,12 +172,7 @@ export class SaveLoadManager extends BaseManager {
   flushSave() {
     if (!this._isDirty) return;
 
-    if (this._dirtyTimer) {
-      clearTimeout(this._dirtyTimer);
-      this._dirtyTimer = null;
-    }
-
-    this._isDirty = false;
+    this._dropPendingSave();
     this._forceSave();
   }
 
@@ -166,7 +185,7 @@ export class SaveLoadManager extends BaseManager {
    * @returns {boolean}
    */
   _forceSave() {
-    if (this._suspended) return false;
+    if (this._suspended || this._careerEnded) return false;
     const fullState = this.capabilities.getState();
     if (!fullState) {
       return false;
@@ -200,11 +219,7 @@ export class SaveLoadManager extends BaseManager {
    * @returns {boolean}
    */
   saveGame() {
-    if (this._dirtyTimer) {
-      clearTimeout(this._dirtyTimer);
-      this._dirtyTimer = null;
-    }
-    this._isDirty = false;
+    this._dropPendingSave();
     return this._forceSave();
   }
 
@@ -234,6 +249,7 @@ export class SaveLoadManager extends BaseManager {
 
       if (result.success) {
         this._loadRepairs = result.repairs;
+        this.allowSaves();
         return result.state;
       }
 

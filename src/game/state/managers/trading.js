@@ -430,7 +430,7 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Stores the price snapshot taken on arrival at the current system. Leaves
+   * Stores the price snapshot for the current system. Leaves
    * scheduling the save to the caller.
    *
    * @param {Record<string, number>} prices - Price per commodity
@@ -440,8 +440,8 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Returns the prices locked on arrival at the current system, which hold
-   * until the player leaves so that trading within a system can't move them.
+   * Returns the prices locked on arrival at the current system, or after a
+   * rescue there, which hold until the player leaves so that trading within a system can't move them.
    * Throws when there is no snapshot.
    *
    * @returns {Record<string, number>} Price per commodity

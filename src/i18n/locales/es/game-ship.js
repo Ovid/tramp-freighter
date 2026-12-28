@@ -72,6 +72,7 @@ const ES = {
   'game.ship.cargo.noRegularSpace': 'No hay suficiente espacio de carga normal',
   'game.ship.cargo.abandonMission': 'Para eso, abandona el trabajo',
   'game.nav.alreadyJumping': 'Ya hay un salto en curso',
+  'game.nav.shipLost': 'Has perdido tu nave',
   'game.unexpectedError':
     'Algo salió mal. Si el juego se comporta de forma extraña, recarga la página.',
   'game.nav.encounterBeforeJump': 'Termina el encuentro antes de saltar',
@@ -83,10 +84,6 @@ const ES = {
   'game.nav.invalidSystem': 'ID de sistema no válido',
   'game.nav.insufficientFuel':
     'Combustible insuficiente para este salto. Carga combustible en una estación.',
-  'game.nav.criticalSystem':
-    '{system, select, hull {Casco} engine {Motor} other {Soporte vital}} ({value} %)',
-  'game.nav.criticalDamage':
-    'Daños críticos: {systems}. Hay que reparar antes de partir.',
   'game.nav.starKind':
     '{kind, select, mainSequence {estrella de la secuencia principal} redDwarf {enana roja} whiteDwarf {enana blanca} brownDwarf {enana marrón} other {estrella}}',
   'game.ship.failure.notAChoice': '“{choice}” no es una opción aquí',
