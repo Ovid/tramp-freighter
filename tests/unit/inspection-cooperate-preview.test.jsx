@@ -116,7 +116,7 @@ describe('InspectionPanel cooperate option', () => {
 
     const ifFound = screen.getByText('If Hidden Cargo Found:').nextSibling;
     expect(ifFound.textContent).toContain(
-      'jobs failed: Cargo Run: Registered Freight to Sol'
+      '; jobs failed — Cargo Run: Registered Freight to Sol'
     );
     expect(ifFound.textContent).not.toContain('Traders');
   });

@@ -22,7 +22,7 @@ const PT_BR = {
   'instructions.navigation.travel':
     'O mapa estelar mostra 135 estrelas reais em 99 sistemas, ligados por rotas de buracos de minhoca. Para viajar, clique no botão {systemInfo} no painel de acesso rápido e veja os detalhes de um sistema, suas conexões e a opção de saltar para lá. Todo salto custa combustível e faz o tempo passar.',
   'instructions.navigation.buttons':
-    'O botão do troféu mostra suas {achievements}. O botão da engrenagem abre as {settings}.',
+    'O botão da medalha mostra suas {achievements}. O botão da engrenagem abre as {settings}.',
   'instructions.ship.heading': 'Sua nave',
   'instructions.ship.defaultName': 'Sua nave',
   'instructions.ship.quirks':

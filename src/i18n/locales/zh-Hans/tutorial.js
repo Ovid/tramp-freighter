@@ -31,11 +31,11 @@ const ZH_HANS = {
   'tutorial.sell':
     '在{trade}中卖出货物。各星系价格不同，你就靠这差价谋生。停靠期间，记得{refuel}，并查看{repairs}。',
   'tutorial.wrapUp':
-    '你已经上手了。奖杯按钮显示你的{achievements}。齿轮按钮打开{settings}：声音、语言、跃迁警告、{instructions}和{replay}。',
+    '你已经上手了。奖章按钮显示你的{achievements}。齿轮按钮打开{settings}：声音、语言、跃迁警告、{instructions}和{replay}。',
   'tutorial.wrapUpOnMap': '这两个按钮都在星图上。',
   'tutorial.wrapUpUndock': '按{undock}，即可在星图上看到这两个按钮。',
   'tutorial.skipped':
-    '奖杯按钮显示你的成就。齿轮按钮打开设置，你可以在那里重玩教程。',
+    '奖章按钮显示你的成就。齿轮按钮打开设置，你可以在那里重玩教程。',
   'tutorial.skippedOnMap': '成就和设置都在星图上。你可以在设置中重玩教程。',
   'tutorial.skippedAtStation':
     '按{undock}，即可在星图上看到成就和设置。你可以在设置中重玩教程。',

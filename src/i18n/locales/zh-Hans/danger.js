@@ -45,7 +45,7 @@ const ZH_HANS = {
   'danger.combat.returnFireFailure':
     '严重受损（船体-{hull}%），失去货舱中的货物和{credits}',
   'danger.combat.returnFireFailureJobs':
-    '严重受损（船体-{hull}%），失去货舱中的货物和{credits}，委托失败：{jobs}',
+    '严重受损（船体-{hull}%），失去货舱中的货物和{credits}；委托失败——{jobs}',
   'danger.combat.dumpCargoName': '抛货',
   'danger.combat.dumpCargoType': '牺牲',
   'danger.combat.dumpCargoDescription': '抛弃货物以引开敌人，趁机脱身。',
@@ -199,10 +199,10 @@ const ZH_HANS = {
   'danger.inspection.cooperateRep': '因配合检查，当局声望{rep}',
   'danger.inspection.restrictedGoodsLabel': '管制货物：',
   'danger.inspection.restrictedPenalty':
-    '罚款{fine}，当局声望{rep}，货物没收{hasDebt, select, yes {（{debt}计入债务）} other {}}',
+    '罚款{fine}{hasDebt, select, yes {（{debt}计入债务）} other {}}，当局声望{rep}，货物没收',
   'danger.inspection.hiddenFoundLabel': '若暗舱货物被发现：',
   'danger.inspection.hiddenPenalty':
-    '罚款{fine}，当局声望{authorityRep}，法外之徒声望{outlawRep}，暗舱货物没收{hasJobs, select, yes {，委托失败：{jobs}} other {}}{hasDebt, select, yes {（{debt}计入债务）} other {}}',
+    '罚款{fine}{hasDebt, select, yes {（{debt}计入债务）} other {}}，当局声望{authorityRep}，法外之徒声望{outlawRep}，暗舱货物没收{hasJobs, select, yes {；委托失败——{jobs}} other {}}',
   'danger.inspection.bribeName': '尝试贿赂',
   'danger.inspection.bribeType': '腐败',
   'danger.inspection.bribeDescription': '给检查员塞些信用点，以免被彻底检查。',

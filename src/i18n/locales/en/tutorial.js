@@ -37,12 +37,12 @@ export default {
   'tutorial.sell':
     "Sell your cargo in {trade}. Prices differ from system to system, and that difference is your living. While you're docked, {refuel} and check {repairs}.",
   'tutorial.wrapUp':
-    'You know the ropes. The trophy button shows your {achievements}. The gear button opens {settings}: sound, language, jump warnings, {instructions}, and {replay}.',
+    'You know the ropes. The medal button shows your {achievements}. The gear button opens {settings}: sound, language, jump warnings, {instructions}, and {replay}.',
   'tutorial.wrapUpOnMap': 'Both buttons are on the star map.',
   'tutorial.wrapUpUndock':
     'Press {undock} to see both buttons on the star map.',
   'tutorial.skipped':
-    'The trophy button shows your achievements. The gear button opens settings, where you can replay the tutorial.',
+    'The medal button shows your achievements. The gear button opens settings, where you can replay the tutorial.',
   'tutorial.skippedOnMap':
     'Achievements and settings are on the star map. You can replay the tutorial from settings.',
   'tutorial.skippedAtStation':

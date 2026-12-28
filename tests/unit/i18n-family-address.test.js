@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 
+import { FAMILIAR, FORMAL } from '../indonesian-address.js';
 import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -41,6 +42,11 @@ const ADDRESS = {
       /(?<!\p{L})(?:usted|(?:déje|háble|cuénte|díga|permíta|considére|instále|piénse)(?:me|l[oae])|deme|delo|cuídese|siéntese|niéguese)(?!\p{L})/iu,
     familiar:
       /(?<!\p{L})(?:tú|ti|te|tu|tus|contigo|eres|estás|tienes|puedes|quieres|has|sabes|pareces|inspiras|déjame|háblame|cuéntame|dime|dame)(?!\p{L})/iu,
+  },
+  id: {
+    quotes: ['“', '”'],
+    formal: FORMAL,
+    familiar: FAMILIAR,
   },
   'zh-Hans': {
     quotes: ['“', '”'],
@@ -110,6 +116,23 @@ const sharedLines = (catalog) =>
       !ALL_NPCS.some((npc) => spokenBy(npc.id, key))
   );
 
+describe('forms of address in Indonesian', () => {
+  it.each(['Andalah', 'Andakah', 'Andapun', 'Siapa Anda?'])(
+    'counts %s as formal',
+    (text) => expect(text).toMatch(FORMAL)
+  );
+
+  it.each(['kamulah', 'Kaukah', 'kapalmulah', 'kaulihat', 'ilmumu'])(
+    'counts %s as familiar',
+    (text) => expect(text).toMatch(FAMILIAR)
+  );
+
+  it.each(['tamunya', 'Bertemulah', 'ilmu semu', 'kaum', 'kausnya', 'kami'])(
+    'does not count %s',
+    (text) => expect(text).not.toMatch(FAMILIAR)
+  );
+});
+
 describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
   const catalog = TRANSLATIONS[lang];
 
@@ -153,6 +176,18 @@ describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
       ).toEqual([]);
     }
   );
+
+  // The Pavonis run opens only at the family tier, and its screen passes no
+  // register, so the catalog itself must hold the familiar form
+  it('Tanaka is familiar on the last screen before the run', () => {
+    const said = ['warning', 'areYouSure'].map((line) =>
+      speech(
+        format(catalog[`endgame.pavonisRun.${line}`], lang, 'tu'),
+        r.quotes
+      )
+    );
+    expect(said.filter((text) => r.formal.test(text))).toEqual([]);
+  });
 
   it.each([
     ['tu', r.formal],

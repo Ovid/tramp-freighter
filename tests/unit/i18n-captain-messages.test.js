@@ -27,6 +27,7 @@ const TITLE = {
   de: 'captain',
   es: 'comandante|capitán|capitana',
   fr: 'capitaine',
+  id: 'kapten',
   'pt-BR': 'comandante|capitão|capitã',
   'zh-Hans': '船长',
 };
@@ -57,6 +58,12 @@ const GENDERED = {
       /(?<!\p{L})(?:Mann|Herr|Junge|König|Bruder|Sohn|Chef|Kollege|Partner|Freund|Feind|Kunde|Händler|Spieler)(?!\p{L})/u,
     feminine:
       /(?<!\p{L})(?:Frau|Dame|Mädel|Schwester|Tochter|(?:König|Chef|Kolleg|Partner|Freund|Feind|Kund|Händler|Spieler)in)(?!\p{L})/u,
+  },
+  id: {
+    masculine:
+      /(?<!\p{L})(?:Pak|Bapak|Mas|pria|putraku|saudara(?:ku)?|raja)(?!\p{L})/iu,
+    feminine:
+      /(?<!\p{L})(?:Bu|Ibu|Mbak|wanita|putriku|saudari(?:ku)?|ratu)(?!\p{L})/iu,
   },
   'zh-Hans': {
     masculine: /先生|老弟|弟兄|大哥|小伙子|帅哥|赌王|男人|他/u,
@@ -108,8 +115,15 @@ const FIRST_LINES = {
 };
 
 /** The bare words for a man and a woman, which say nothing of the rank */
-const MAN_OR_WOMAN =
-  /(?<!\p{L})(?:man|woman|Mann|Frau|hombre|mujer|homme|femme|homem|mulher)(?!\p{L})|男人|女人/iu;
+const MAN_OR_WOMAN = {
+  en: /(?<!\p{L})(?:man|woman)(?!\p{L})/iu,
+  de: /(?<!\p{L})(?:Mann|Frau)(?!\p{L})/iu,
+  es: /(?<!\p{L})(?:hombre|mujer)(?!\p{L})/iu,
+  fr: /(?<!\p{L})(?:homme|femme)(?!\p{L})/iu,
+  id: /(?<!\p{L})(?:pria|wanita)(?!\p{L})/iu,
+  'pt-BR': /(?<!\p{L})(?:homem|mulher)(?!\p{L})/iu,
+  'zh-Hans': /男人|女人/u,
+};
 
 /** The words of a message, with an article apart from its preposition */
 const wordsOf = (message) =>
@@ -171,6 +185,12 @@ describe('messageFor', () => {
 describe('the captain in the catalogs', () => {
   it('has a title in the test for every language', () => {
     expect(Object.keys(TITLE).sort()).toEqual(Object.keys(LOCALES).sort());
+  });
+
+  it('has the words for a man and a woman in the test for every language', () => {
+    expect(Object.keys(MAN_OR_WOMAN).sort()).toEqual(
+      Object.keys(LOCALES).sort()
+    );
   });
 
   it('has a first line in the test for every NPC', () => {
@@ -290,7 +310,8 @@ describe('the captain in the catalogs', () => {
               title.test(other) &&
               [masculine, feminine].some(
                 (text) =>
-                  MAN_OR_WOMAN.test(text) && !/captained|船长/.test(text)
+                  MAN_OR_WOMAN[lang].test(text) &&
+                  !/captained|menjadi kapten|船长/.test(text)
               )
           )
           .map(() => key)

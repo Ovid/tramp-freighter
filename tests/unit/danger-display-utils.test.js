@@ -76,6 +76,7 @@ describe('creditDemandRangeText', () => {
     en: '₡1,500–₡2,500',
     es: 'de ₡1500 a ₡2500',
     fr: 'de 1\u202f500 à 2\u202f500\u00a0₡',
+    id: '₡1.500–₡2.500',
     'pt-BR': 'de ₡1.500 a ₡2.500',
     'zh-Hans': '₡1,500～₡2,500',
   };

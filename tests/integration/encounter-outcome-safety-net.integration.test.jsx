@@ -150,7 +150,7 @@ describe('Encounter outcome application safety net', () => {
     expect(
       result.current.encounterOutcome.consequences.additionalEffects
     ).toContain(
-      'Job failed, its cargo gone: Cargo Run: Prohibited Tech to Ross 128'
+      'Job failed, its cargo gone — Cargo Run: Prohibited Tech to Ross 128'
     );
   });
 

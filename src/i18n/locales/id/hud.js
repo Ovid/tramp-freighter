@@ -1,0 +1,60 @@
+/** @fileoverview Indonesian messages for the HUD. */
+
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const ID = {
+  'hud.activeMissions.heading': 'Pekerjaan Aktif',
+  'hud.activeMissions.destination': '→ {destination}',
+  'hud.activeMissions.quest': 'Misi',
+  'hud.activeMissions.ongoing': 'Berjalan',
+  'hud.activeMissions.rumors': 'Kabar menyebar',
+  'hud.activeMissions.cargoProgress': '{held}/{needed} {good}',
+  'hud.activeMissions.daysRemaining': 'sisa {days} hari',
+  'hud.activeMissions.dueToday': 'Tenggat hari ini',
+  'hud.activeMissions.expired': 'LEWAT TENGGAT',
+  'hud.activeMissions.abandon.title': 'Tinggalkan Pekerjaan?',
+  'hud.activeMissions.abandon.confirm': 'Tinggalkan',
+  'hud.activeMissions.abandon.keep': 'Pertahankan',
+  'hud.activeMissions.abandon.question': 'Tinggalkan “{title}”?',
+  'hud.activeMissions.abandon.message': '{question} {terms}.',
+  'hud.activeMissions.abandon.nextTerm': '{first}, {second}',
+  'hud.activeMissions.abandon.lastTerm': '{first}, dan {second}',
+  'hud.activeMissions.abandon.fee':
+    'kamu harus membayar denda pemutusan kontrak {fee}',
+  'hud.activeMissions.abandon.ban':
+    '{giver} tidak akan memberimu pekerjaan selama {days, number} hari',
+  'hud.activeMissions.abandon.faction':
+    'reputasimu di mata {faction, select, authorities {aparat} traders {pedagang} outlaws {kaum kriminal} civilians {warga sipil} other {{faction}}} {direction, select, drops {turun} other {naik}} {amount}',
+  'hud.activeMissions.abandon.npc':
+    'penilaian {name} terhadapmu {direction, select, drops {turun} other {naik}} {amount}',
+  'hud.activeMissions.abandon.karma':
+    'karmamu {direction, select, drops {turun} other {naik}} {amount}',
+  'hud.date.label': 'Tanggal:',
+  'hud.location.system': 'Sistem:',
+  'hud.location.distanceFromSol': 'Jarak dari Sol:',
+  'hud.resources.credits': 'Kredit:',
+  'hud.resources.debt': 'Utang:',
+  'hud.rumorAlert.message': 'Kabar tentang kargo gelapmu mulai menyebar…',
+  'hud.quickAccess.label': 'Akses Cepat:',
+  'hud.quickAccess.dock': 'Berlabuh',
+  'hud.quickAccess.systemInfo': 'Rute',
+  'hud.shipStatus.fuel': 'Bahan bakar:',
+  'hud.shipStatus.fuelMeter': 'Bahan bakar',
+  'hud.shipStatus.fuelValueText': 'Bahan bakar {fuel} dari {capacity}',
+  'hud.shipStatus.fuelAmount': '{fuel} / {capacity}',
+  'hud.shipStatus.hull': 'Lambung:',
+  'hud.shipStatus.hullMeter': 'Lambung',
+  'hud.shipStatus.engine': 'Mesin:',
+  'hud.shipStatus.engineMeter': 'Mesin',
+  'hud.shipStatus.lifeSupport': 'Pnj. hidup:',
+  'hud.shipStatus.lifeSupportMeter': 'Penunjang kehidupan',
+  'hud.shipStatus.cargo': 'Kargo:',
+  'hud.shipStatus.cargoAmount': '{used}/{capacity}',
+  'hud.mobile.fuel': 'Tangki {value}',
+  'hud.mobile.hull': 'Lambung {value, number}%',
+  'hud.mobile.engine': 'Mesin {value, number}%',
+  'hud.mobile.lifeSupport': 'Pnj. hidup {value, number}%',
+  'hud.mobile.collapse': 'Ciutkan HUD',
+  'hud.mobile.expand': 'Bentangkan HUD',
+  'hud.mobile.details': 'Rincian status kapal',
+};
+export default ID;

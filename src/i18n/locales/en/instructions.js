@@ -24,7 +24,7 @@ export default {
   'instructions.navigation.travel':
     "The starmap shows 135 real stars in 99 systems, connected by wormhole lanes. To travel, click the {systemInfo} button in the Quick Access panel to view a system's details, wormhole connections, and the option to jump there. Every jump costs fuel and advances time.",
   'instructions.navigation.buttons':
-    'The trophy button shows your {achievements}. The gear button opens {settings}.',
+    'The medal button shows your {achievements}. The gear button opens {settings}.',
   'instructions.ship.heading': 'Your Ship',
   'instructions.ship.defaultName': 'Your ship',
   'instructions.ship.quirks':

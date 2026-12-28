@@ -47,7 +47,7 @@ export default {
   'danger.combat.returnFireFailure':
     "Heavy damage (-{hull}% hull), lose the hold's cargo and {credits}",
   'danger.combat.returnFireFailureJobs':
-    "Heavy damage (-{hull}% hull), lose the hold's cargo and {credits}, jobs failed: {jobs}",
+    "Heavy damage (-{hull}% hull), lose the hold's cargo and {credits}; jobs failed — {jobs}",
   'danger.combat.dumpCargoName': 'Dump Cargo',
   'danger.combat.dumpCargoType': 'Sacrifice',
   'danger.combat.dumpCargoDescription':
@@ -217,10 +217,10 @@ export default {
     '{rep} authority reputation for cooperation',
   'danger.inspection.restrictedGoodsLabel': 'Restricted Goods:',
   'danger.inspection.restrictedPenalty':
-    '{fine} fine, {rep} authority reputation, goods confiscated{hasDebt, select, yes { ({debt} added to debt)} other {}}',
+    '{fine} fine{hasDebt, select, yes { ({debt} added to debt)} other {}}, {rep} authority reputation, goods confiscated',
   'danger.inspection.hiddenFoundLabel': 'If Hidden Cargo Found:',
   'danger.inspection.hiddenPenalty':
-    '{fine} fine, {authorityRep} authority reputation, {outlawRep} outlaw reputation, hidden cargo confiscated{hasJobs, select, yes {, jobs failed: {jobs}} other {}}{hasDebt, select, yes { ({debt} added to debt)} other {}}',
+    '{fine} fine{hasDebt, select, yes { ({debt} added to debt)} other {}}, {authorityRep} authority reputation, {outlawRep} outlaw reputation, hidden cargo confiscated{hasJobs, select, yes {; jobs failed — {jobs}} other {}}',
   'danger.inspection.bribeName': 'Attempt Bribery',
   'danger.inspection.bribeType': 'Corruption',
   'danger.inspection.bribeDescription':

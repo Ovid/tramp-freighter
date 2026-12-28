@@ -46,7 +46,7 @@ const ZH_HANS = {
     '海盗威胁升级为{tier, select, weak {弱} moderate {中等} strong {强} other {危险}}（战斗胜算−{percent}%）',
   'app.encounterOutcome.restrictedConfiscated': '管制货物被海关没收',
   'app.encounterOutcome.hiddenConfiscated': '暗舱货物被发现并没收',
-  'app.encounterOutcome.jobFailed': '委托失败，货物已失：{job}',
-  'app.encounterOutcome.jobKidnapped': '委托失败，乘客被掳走：{job}',
+  'app.encounterOutcome.jobFailed': '委托失败，货物已失——{job}',
+  'app.encounterOutcome.jobKidnapped': '委托失败，乘客被掳走——{job}',
 };
 export default ZH_HANS;

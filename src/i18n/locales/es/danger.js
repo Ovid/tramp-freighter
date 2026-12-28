@@ -48,7 +48,7 @@ const ES = {
   'danger.combat.returnFireFailure':
     'Daño grave (-{hull} % de casco), pierdes la carga de la bodega y {credits}',
   'danger.combat.returnFireFailureJobs':
-    'Daño grave (-{hull} % de casco), pierdes la carga de la bodega y {credits}, trabajos fallidos: {jobs}',
+    'Daño grave (-{hull} % de casco), pierdes la carga de la bodega y {credits}; trabajos fallidos — {jobs}',
   'danger.combat.dumpCargoName': 'Soltar carga',
   'danger.combat.dumpCargoType': 'Sacrificio',
   'danger.combat.dumpCargoDescription':
@@ -228,10 +228,10 @@ const ES = {
     '{rep} de reputación ante las autoridades por cooperar',
   'danger.inspection.restrictedGoodsLabel': 'Mercancía restringida:',
   'danger.inspection.restrictedPenalty':
-    'Multa de {fine}, {rep} de reputación ante las autoridades, mercancía confiscada{hasDebt, select, yes { ({debt} sumados a la deuda)} other {}}',
+    'Multa de {fine}{hasDebt, select, yes { ({debt} sumados a la deuda)} other {}}, {rep} de reputación ante las autoridades, mercancía confiscada',
   'danger.inspection.hiddenFoundLabel': 'Si encuentran la carga oculta:',
   'danger.inspection.hiddenPenalty':
-    'Multa de {fine}, {authorityRep} de reputación ante las autoridades, {outlawRep} ante los forajidos, carga oculta confiscada{hasJobs, select, yes {, trabajos fallidos: {jobs}} other {}}{hasDebt, select, yes { ({debt} sumados a la deuda)} other {}}',
+    'Multa de {fine}{hasDebt, select, yes { ({debt} sumados a la deuda)} other {}}, {authorityRep} de reputación ante las autoridades, {outlawRep} ante los forajidos, carga oculta confiscada{hasJobs, select, yes {; trabajos fallidos — {jobs}} other {}}',
   'danger.inspection.bribeName': 'Intentar un soborno',
   'danger.inspection.bribeType': 'Corrupción',
   'danger.inspection.bribeDescription':

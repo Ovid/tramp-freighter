@@ -52,9 +52,9 @@ const FR = {
   'app.encounterOutcome.hiddenConfiscated':
     'Cargaison cachée découverte et confisquée',
   'app.encounterOutcome.jobFailed':
-    'Mission échouée, sa cargaison perdue : {job}',
+    'Mission échouée, sa cargaison perdue — {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Mission échouée, enlèvement à bord : {job}',
+    'Mission échouée, enlèvement à bord — {job}',
 };
 
 export default FR;

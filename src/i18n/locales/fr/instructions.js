@@ -24,7 +24,7 @@ const FR = {
   'instructions.navigation.travel':
     'La carte stellaire montre 135 étoiles réelles réparties en 99 systèmes, reliés par des couloirs de trous de ver. Pour voyager, cliquez sur le bouton {systemInfo} du panneau Accès rapide : vous verrez les détails du système, ses trous de ver et la possibilité d’y sauter. Chaque saut consomme du carburant et fait avancer le temps.',
   'instructions.navigation.buttons':
-    'Le bouton trophée affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings}.',
+    'Le bouton médaille affiche vos {achievements}. Le bouton en forme d’engrenage ouvre les {settings}.',
   'instructions.ship.heading': 'Votre vaisseau',
   'instructions.ship.defaultName': 'Votre vaisseau',
   'instructions.ship.quirks':

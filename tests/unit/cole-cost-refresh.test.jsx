@@ -59,7 +59,7 @@ describe('Cole cost refresh', () => {
     });
     // The Return Fire failure line names the jobs a boarding fails
     const line = () =>
-      screen.getByText(/jobs failed: Sealed Package/).textContent;
+      screen.getByText(/jobs failed — Sealed Package/).textContent;
     expect(line()).toMatch(/Cole reputation/);
 
     dropColeToMinimum(game);

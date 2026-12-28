@@ -4,7 +4,7 @@
 const FR = {
   'jobs.board.close': 'Fermer le tableau des missions',
   'jobs.board.title': 'Tableau des missions',
-  'jobs.board.accepted': 'Mission acceptée : {title}',
+  'jobs.board.accepted': 'Mission acceptée — {title}',
   'jobs.board.priority': 'PRIORITAIRE',
   'jobs.board.passengerType':
     '{type, select, refugee {Personne réfugiée} business {Affaires} wealthy {Personne fortunée} scientist {Scientifique} family {Famille} other {{type}}}',

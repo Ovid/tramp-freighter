@@ -48,7 +48,7 @@ const FR = {
   'danger.combat.returnFireFailure':
     'Lourds dégâts (-{hull} % de coque), perte de la cargaison de la soute et de {credits}',
   'danger.combat.returnFireFailureJobs':
-    'Lourds dégâts (-{hull} % de coque), perte de la cargaison de la soute et de {credits}, missions échouées : {jobs}',
+    'Lourds dégâts (-{hull} % de coque), perte de la cargaison de la soute et de {credits} ; missions échouées — {jobs}',
   'danger.combat.dumpCargoName': 'Larguer la cargaison',
   'danger.combat.dumpCargoType': 'Sacrifice',
   'danger.combat.dumpCargoDescription':
@@ -229,11 +229,11 @@ const FR = {
     '{rep} de réputation auprès des autorités pour votre coopération',
   'danger.inspection.restrictedGoodsLabel': 'Marchandises réglementées :',
   'danger.inspection.restrictedPenalty':
-    'Amende de {fine}, {rep} de réputation auprès des autorités, marchandises confisquées{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
+    'Amende de {fine}{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}, {rep} de réputation auprès des autorités, marchandises confisquées',
   'danger.inspection.hiddenFoundLabel':
     'Si la cargaison cachée est découverte :',
   'danger.inspection.hiddenPenalty':
-    'Amende de {fine}, {authorityRep} de réputation auprès des autorités, {outlawRep} de réputation auprès des hors-la-loi, cargaison cachée confisquée{hasJobs, select, yes {, missions échouées : {jobs}} other {}}{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
+    'Amende de {fine}{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}, {authorityRep} de réputation auprès des autorités, {outlawRep} de réputation auprès des hors-la-loi, cargaison cachée confisquée{hasJobs, select, yes { ; missions échouées — {jobs}} other {}}',
   'danger.inspection.bribeName': 'Tenter la corruption',
   'danger.inspection.bribeType': 'Corruption',
   'danger.inspection.bribeDescription':

@@ -4,7 +4,7 @@
 const ZH_HANS = {
   'jobs.board.close': '关闭委托板',
   'jobs.board.title': '委托板',
-  'jobs.board.accepted': '已接受：{title}',
+  'jobs.board.accepted': '已接受——{title}',
   'jobs.board.priority': '优先',
   'jobs.board.passengerType':
     '{type, select, refugee {难民} business {商务人士} wealthy {富豪} scientist {科学家} family {家庭} other {{type}}}',

@@ -8,6 +8,8 @@ import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 import { LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
+import { shownTexts } from '../message-texts.js';
+import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
@@ -88,6 +90,11 @@ function addressParams(key) {
 // where the English doesn't, and the other way around
 const CAPTAIN = ['captainName', 'captainNamed', 'captainForm'];
 
+// The game shows each of these beside a job title or a name that has a colon, or
+// puts a colon after it, so a second colon reads as a mistake
+const BESIDE_COLON =
+  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|app\.encounterOutcome\.job(?:Failed|Kidnapped)|jobs\.board\.accepted|danger\.(?:combat\.returnFireFailureJobs|inspection\.hiddenPenalty)|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
+
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {
   return readdirSync(dir, { withFileTypes: true })
@@ -137,6 +144,14 @@ describe('catalogs', () => {
             .sort()
         );
       }
+    });
+
+    // An NPC's two forms are often the same, so the wrong one can look right
+    it('has the captain choose by captainRegister, never by register', () => {
+      const wrong = [...playerLineKeys(catalog)].filter((key) =>
+        argumentNames(ast(catalog[key], lang)).has('register')
+      );
+      expect(wrong).toEqual([]);
     });
 
     // The dialogue panel draws `*...*` as emphasis, and a lone one as it is.
@@ -191,6 +206,27 @@ describe('catalogs', () => {
         )
       );
       expect(missing).toEqual([]);
+    }
+  );
+
+  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
+    '%s: no colon of its own where the game already shows one',
+    (lang, catalog) => {
+      const keys = Object.keys(catalog).filter((key) => BESIDE_COLON.test(key));
+      expect(keys).toContain('station.jobFailed.late');
+      expect(keys).toContain('event.mining_strike.description');
+      expect(keys).toContain('game.combat.modifier.source');
+      expect(keys).toContain('danger.combat.returnFireFailureJobs');
+      expect(keys).toContain('danger.inspection.hiddenPenalty');
+      // One in brackets belongs to the brackets
+      const outside = (text) => text.replace(/[(（][^)）]*[)）]/gu, '');
+      expect(
+        keys.filter((key) =>
+          shownTexts(catalog[key], lang).some((text) =>
+            /[:：]/u.test(outside(text))
+          )
+        )
+      ).toEqual([]);
     }
   );
 

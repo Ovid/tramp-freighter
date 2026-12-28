@@ -23,7 +23,7 @@ const ES = {
   'instructions.navigation.travel':
     'El mapa estelar muestra 135 estrellas reales en 99 sistemas, conectados por agujeros de gusano. Para viajar, pulsa el botón {systemInfo} del panel de acceso rápido: verás los detalles del sistema, sus conexiones por agujero de gusano y la opción de saltar a él. Cada salto gasta combustible y hace avanzar el tiempo.',
   'instructions.navigation.buttons':
-    'El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}.',
+    'El botón de la medalla muestra tus {achievements}. El botón del engranaje abre los {settings}.',
   'instructions.ship.heading': 'Tu nave',
   'instructions.ship.defaultName': 'Tu nave',
   'instructions.ship.quirks':

@@ -84,12 +84,12 @@ describe('MissionBoardPanel at a banned station', () => {
     });
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Accept' })[0]);
-    expect(screen.getByText(/^Accepted:/)).toBeInTheDocument();
+    expect(screen.getByText(/^Accepted —/)).toBeInTheDocument();
 
     act(() => {
       game.abandonMission(game.state.missions.active[0].id);
     });
 
-    expect(screen.queryByText(/^Accepted:/)).toBeNull();
+    expect(screen.queryByText(/^Accepted —/)).toBeNull();
   });
 });

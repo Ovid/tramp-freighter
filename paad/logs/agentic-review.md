@@ -1643,3 +1643,53 @@ Considered and not reported:
 - **Verifier**, src/game/data/npc-data.js:348 (`formsOfAddress`), with Cole's warmer greetings and his favor offers.
   - Claim: from reputation 90 he says *tu*, and most of those lines then ignore the form in de, es, and fr, even for a captain he has never met.
   - Reason: he starts at -20, and getting to 90 without once talking to him isn't realistic. *Tu* leaves out the formal term on purpose.
+
+## ovid/indonesian @ 9a16f708 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-01-18-44-9a16f708.md`
+
+1. **Logic & Correctness (A) F9**, tests/unit/i18n-indonesian-glossary.test.js, Okonkwo rule
+   - Claim: Ignores -mu and kau.
+   - Reason: i18n-family-address.test.js already rejects kamu, kau, and -mu in every `dialogue.okonkwo_ross154.*` line in the formal form, and Anda at family.
+2. **Language (id) 7**, dialogue-cole.js:139 `dialogue.okonkwo_ross154.greeting.hostile`
+   - Claim: "luka di mata" reads as an eye injury.
+   - Reason: A common figure for inner hurt, and it leads naturally into "tempat penyembuhan" from a pastor.
+3. **Language (id) 31**, dialogue-tanaka.js:278 `dialogue.faction.karma.veryBad.lawful`
+   - Claim: "berbau masalah" is a gaze that smells.
+   - Reason: Berbau is an established figurative verb for "hinting at"; the current text is understood and idiomatic.
+4. **Language (id) 40**, repair.js:42-43 `repair.panel.donorLabel`, `repair.panel.cannibalizeButton`
+   - Claim: "Kanibal" is only a noun.
+   - Reason: It is the bare command form of the verb used at repair.js:20 ("dikanibal"), just as "Tambal Darurat" is on the button beside it.
+5. **Language (id) 42**, danger-text.js:6 `danger.text.tier.authority.trusted`
+   - Claim: One tier name in two forms.
+   - Reason: A different scale from the NPC tiers, with its own names (Teladan, Buronan); "Tepercaya" is correct and never shown as the NPC tier.
+
+## ovid/indonesian @ ee02bebe — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-09-30-21-ee02bebe.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Contract & Integration (B) 1**, game-encounters.js:11 `game.combat.modifier.source` (S3)
+   - Claim: "Tabiat: Sensor Peka: +5%" collides with the colon the panel adds.
+   - Reason: it reads as category, item, and value, and Brazilian Portuguese has the same form. Changing it is a preference.
+2. **Contract & Integration (B) 1**, app.js:45 `app.encounterOutcome.crewEscalates` (S3)
+   - Claim: "Gagal: awak perompak makin ganas: Kuat (…)" runs two colons together.
+   - Reason: the second colon introduces the new level after a full clause, so the sense is clear. German is built the same way.
+
+## ovid/indonesian @ d6c3e6c2 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-10-02-57-d6c3e6c2.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, `danger.combat.returnFireFailureJobs` and `danger.inspection.hiddenPenalty` (S1), the fix
+   - Claim: replace the colon before `{jobs}` with a dash and change nothing else.
+   - Reason: after a list with commas, the dash can seem to explain the whole list, and the debt would still follow the last job's cost. The report has a semicolon, the dash, and the debt beside the fine.
+2. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, the same keys in the six older languages
+   - Claim: one fault of this branch, across seven catalogs.
+   - Reason: those lines are older than the branch, and it doesn't change how they behave. They are out of scope, as `9b180fd9`.

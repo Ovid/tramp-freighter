@@ -50,6 +50,7 @@ export default {
     'Restricted goods confiscated by customs',
   'app.encounterOutcome.hiddenConfiscated':
     'Hidden cargo discovered and confiscated',
-  'app.encounterOutcome.jobFailed': 'Job failed, its cargo gone: {job}',
-  'app.encounterOutcome.jobKidnapped': 'Job failed, its passenger taken: {job}',
+  'app.encounterOutcome.jobFailed': 'Job failed, its cargo gone — {job}',
+  'app.encounterOutcome.jobKidnapped':
+    'Job failed, its passenger taken — {job}',
 };

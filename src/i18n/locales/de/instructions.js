@@ -22,7 +22,7 @@ const DE = {
   'instructions.navigation.travel':
     'Die Sternenkarte zeigt 135 echte Sterne in 99 Systemen, die durch Wurmlöcher verbunden sind. Klick im Schnellzugriff auf {systemInfo}, um Details und Wurmlochverbindungen eines Systems zu sehen und dorthin zu springen. Jeder Sprung kostet Treibstoff und Zeit.',
   'instructions.navigation.buttons':
-    'Der Pokal öffnet {achievements}, das Zahnrad {settings}.',
+    'Die Medaille öffnet {achievements}, das Zahnrad {settings}.',
   'instructions.ship.heading': 'Dein Schiff',
   'instructions.ship.defaultName': 'Dein Schiff',
   'instructions.ship.quirks':
