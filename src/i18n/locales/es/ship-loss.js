@@ -33,7 +33,7 @@ const ES = {
     'Cole te pidió un favor y no le diste respuesta.',
   'shipLoss.bill.favorOffered': 'Cole quiere pedirte un favor.',
   'shipLoss.bill.defaulted':
-    'No devolviste a tiempo tu préstamo. Te lo hizo: {npc}.',
+    'No devolviste a tiempo tu préstamo. Prestamista: {npc}.',
   'shipLoss.died.ship': 'Nave:',
   'shipLoss.died.captain':
     '{captainForm, select, masculine {Capitán} feminine {Capitana} other {Comandante}}:',
