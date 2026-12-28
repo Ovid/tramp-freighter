@@ -1894,3 +1894,21 @@ Rejected in part:
 | Lens | Location | Part rejected | Why |
 |---|---|---|---|
 | Spec B, finding 1 | `src/App.jsx:324-327` | Choosing a star in Find Star during a fatal flight opens the system panel, which shows the loss early | Every way to select a star returns on `isInputLocked` during a flight (`StarMapCanvas.jsx:319, 397`), and the lock is set in the same synchronous run as the loss. Confirmed by running. Only a map that crashes in mid-flight has no lock. The lane color survives as S1, with a different fix. |
+
+## ovid/consequences @ 349afb15 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-consequences-2026-12-28-22-12-53-349afb15.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling A, finding 1 | `src/sound/jump-sound.js:21` | On a short flight that loses the ship, the jump sound is scheduled in the past, so its spool-up is cut off and the engine comes in abruptly | The delay is negative on about half of these jumps (-0.63 s at worst), but Web Audio clamps a past start time to now. Measured in headless Chrome, the engine's gain still rises smoothly, in 0.4 s instead of 1 s, and peaks on time. A negative absolute time would throw, but no normal path reaches it. |
+| Language (pt-BR), finding 1 | `pt-BR/instructions.js:31` `instructions.ship.wear` | "No jogo normal / No jogo difícil" must be "No modo Normal / No modo Difícil" | The current text is grammatical, right in meaning, and clear from the contrast. "Modo" would match the label better, but that is a preference. A similar French claim was rejected at d9960d71. |
+| Language (de), finding 1 | `de/ship-loss.js:17-18` `shipLoss.rescued.tow` | "hat dich abgeschleppt" can be read as slang for picking someone up | It is the everyday way to say that one was towed. The salvage crew and the bill in the next sentence rule out the slang. A preference about tone. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 1 | `save-structure.js:482` | Moving the package between the hold and the hidden compartment was how players lost the tag | Since 67658fbc (2026-02-20), before Cole's courier favor existed, the trade panel offered no such move for job cargo. The route was storing it with an NPC and taking it back. |
