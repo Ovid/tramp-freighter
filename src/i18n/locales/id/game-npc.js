@@ -79,7 +79,7 @@ const ID = {
   'game.broker.rumor.price':
     'Kabarnya sekarang {good, select, grain {gandum} ore {bijih logam} tritium {tritium} parts {suku cadang} medicine {obat-obatan} electronics {elektronik} other {{good}}} bisa dibeli murah di {system}.',
   'game.broker.rumor.generic':
-    'Pasar selalu berubah. Buka mata lebar-lebar kalau ada peluang.',
+    'Pasar selalu berubah. Buka mata lebar-lebar, siapa tahu ada peluang.',
   'game.npc.tier.hostile': 'Bermusuhan',
   'game.npc.tier.cold': 'Dingin',
   'game.npc.tier.neutral': 'Netral',
@@ -115,7 +115,7 @@ const ID = {
   'game.npc.noCargoSpace': 'Ruang kargo tidak cukup',
   'game.npc.retrieved': '{count, number} unit diambil dari {name}',
   'game.negotiation.counterCargo':
-    'Kamu berhasil menawar pembayaran yang lebih rendah kepada perompak.',
+    'Tawar-menawar berhasil. Perompak mau menerima bayaran yang lebih rendah.',
   'game.negotiation.counterCredits':
     'Kamu berhasil menawar tuntutan perompak hingga {amount}.',
   'game.negotiation.counterFailed': 'Perompak tidak suka dengan tawaranmu.',

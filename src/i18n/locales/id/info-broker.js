@@ -18,7 +18,7 @@ const ID = {
   'infoBroker.panel.noIntelligence':
     'Tidak ada sistem yang informasinya bisa dibeli.',
   'infoBroker.panel.intelligencePurchased':
-    'Informasi dibeli untuk {systemName}',
+    'Informasi tentang {systemName} berhasil dibeli',
   'infoBroker.panel.unknownSystem': 'Sistem Tidak Dikenal',
   'infoBroker.panel.wasCost': ' (semula {cost})',
   'infoBroker.panel.current': 'Terkini',

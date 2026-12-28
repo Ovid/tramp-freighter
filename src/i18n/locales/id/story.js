@@ -76,21 +76,21 @@ const ID = {
   'quest.tanaka.stage.4': 'Permintaan Pribadi',
   'quest.tanaka.stage.5': 'Persiapan Akhir',
   'epilogue.arrival':
-    'Delta Pavonis memenuhi jendela kapalmu, matahari jingga yang lebih hangat daripada Sol, entah bagaimana terasa ramah meski jaraknya mustahil. Penambah Jangkauan terbatuk lalu mati, tugas satu-satunya sudah tuntas. Dua puluh tahun cahaya dari semua yang kamu kenal.',
+    'Delta Pavonis memenuhi jendela kapalmu, matahari jingga yang lebih hangat daripada Sol, entah bagaimana terasa ramah meski jauhnya tak terbayangkan. Penambah Jangkauan terbatuk lalu mati, tugas satu-satunya sudah tuntas. Dua puluh tahun cahaya dari semua yang kamu kenal.',
   'epilogue.tanaka.family':
     'Suara Tanaka terdengar lewat radio, tenang seperti biasa. “Kita berhasil.” Jeda. Yang terpanjang yang pernah kamu dengar darinya. “Terima kasih{captainNamed, select, yes {, {captainName}} other {}}. Untuk segalanya.” Terdengar senyum yang tidak akan pernah dia perlihatkan.',
   'epilogue.tanaka.trusted':
-    '“Lompatan berhasil, terkonfirmasi,” lapor Tanaka dari ruang mesin. Profesional seperti biasa. Tapi saat kamu menoleh, dia sedang menatap ke luar jendela dengan mata berkaca-kaca. “Kakak saya ada di bawah sana. Entah di mana.”',
+    '“Lompatan berhasil, terkonfirmasi,” lapor Tanaka dari ruang mesin. Profesional seperti biasa. Namun, saat kamu menoleh, dia sedang menatap ke luar jendela dengan mata berkaca-kaca. “Kakak saya ada di bawah sana. Entah di mana.”',
   'epilogue.reputation.remembered':
     'Kabar menyebar cepat, bahkan 20 tahun cahaya dari Sol. Di jaringan sana, orang masih mengingat {captainNamed, select, yes {nama {captainName}} other {kamu}}: pedagang yang menepati janji, yang menolong di saat genting. Kamu tidak dilupakan.',
   'epilogue.reputation.free':
-    'Kamu berhasil. Itu yang penting. Jaringan terus berjalan tanpamu. Kapal datang dan pergi. Pedagang silih berganti. Namamu memudar. Tapi kamu di sini. Kamu bebas. Itu sudah cukup.',
+    'Kamu berhasil. Itu yang penting. Jaringan terus berjalan tanpamu. Kapal datang dan pergi. Pedagang silih berganti. Namamu memudar. Namun, kamu di sini. Kamu bebas. Itu sudah cukup.',
   'epilogue.reputation.default':
-    'Jaringan terus berjalan tanpamu. Ada yang akan mengingat namamu, ada yang tidak. Tapi kamu sudah menyeberangi kehampaan. Kamu menempuh pelayaran yang mustahil. Dan itu tidak bisa dirampas siapa pun darimu.',
+    'Jaringan terus berjalan tanpamu. Ada yang akan mengingat namamu, ada yang tidak. Namun, kamu sudah menyeberangi kehampaan. Kamu menempuh pelayaran yang mustahil. Dan itu tidak bisa dirampas siapa pun darimu.',
   'epilogue.reflection.good':
     'Sering kali kamu memilih jalan yang lebih berat. Menolong ketika bisa berpaling. Memberi ketika bisa mengambil. Delta Pavonis terasa seperti sesuatu yang layak kamu dapatkan, bukan sekadar kamu capai.',
   'epilogue.reflection.bad':
-    'Kamu bertahan hidup. Di kehampaan antarbintang, bertahan hidup punya moralnya sendiri. Setiap pilihanmu membuatmu tetap terbang. Dan kini kamu sudah terbang lebih jauh daripada yang dikira mungkin oleh siapa pun.',
+    'Kamu bertahan hidup. Di kehampaan antarbintang, bertahan hidup punya moralnya sendiri. Setiap pilihanmu membuatmu tetap terbang. Dan kini kamu sudah terbang lebih jauh daripada yang pernah dibayangkan siapa pun.',
   'epilogue.reflection.neutral':
     'Bukan orang suci, bukan pula penjahat. Hanya {captainForm, select, masculine {seorang pria yang menjadi kapten kapal barang dan} feminine {seorang wanita yang menjadi kapten kapal barang dan} other {seorang kapten kapal barang yang}} melakukan apa yang harus dilakukan. Bintang-bintang tidak mengingatmu. Mungkin orang-orang di antaranya mengingatmu. Dan kini ada bintang baru di atas kepala.',
 };

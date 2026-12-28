@@ -36,7 +36,7 @@ const ID = {
   'instructions.stations.jobBoard':
     '{jobBoard} memuat kontrak kargo dan penumpang. Upahnya dibayar saat tiba dan tidak ada biaya di muka. Lumayan sebagai tambahan di samping berdagang.',
   'instructions.stations.people':
-    'Bicaralah dengan {people} di stasiun. Jalin hubungan, dan mereka akan berbagi kiat, menawarkan bantuan, dan membuka pintu yang tidak pernah kamu tahu ada.',
+    'Bicaralah dengan {people} di stasiun. Jalin hubungan, dan mereka akan berbagi kiat, menawarkan bantuan, dan membukakan peluang yang tidak pernah kamu sangka ada.',
   'instructions.stations.peopleLabel': 'Orang-orang',
   'instructions.science.heading': 'Sisi Ilmiahnya',
   'instructions.science.realStars':
@@ -44,6 +44,6 @@ const ID = {
   'instructions.science.catalogue':
     'Peta kami berawal dari katalog bintang lama, yang dibuat sebelum teleskop antariksa Gaia mengukur jarak bintang dengan jauh lebih teliti. Sejak itu kami menambahkan 18 tetangga yang menurut survei lebih baru berada dalam radius 20 tahun cahaya, kebanyakan katai cokelat yang dulu terlalu dingin dan redup untuk ditemukan. Gaia juga menggeser tiga bintang kami melewati batas 20 tahun cahaya: LP 944-20 sebenarnya berjarak sekitar 21 tahun cahaya dari Sol, Wolf 1481 sekitar 20,4, dan L 674-15 sekitar 26,5. Kami membiarkannya di tempat yang ditunjukkan peta lama. Peta bisa digambar ulang; rute dagang yang bagus lebih susah dicari.',
   'instructions.science.antimatter':
-    'Tampilan antimateri di menu pengaturan sebenarnya cuma membalik warna. Pada kenyataannya, alam semesta antimateri mungkin akan tampak hampir sama dengan alam semesta kita. Bagaimanapun, cahaya adalah antipartikel dari dirinya sendiri. Bedanya, kalau kamu benar-benar berada di sana, setiap atom tubuhmu akan musnah begitu bersentuhan. Jadi, nikmati saja pemandangannya dari sisi sini.',
+    'Tampilan antimateri di menu pengaturan sebenarnya cuma membalik warna. Pada kenyataannya, alam semesta antimateri mungkin akan tampak hampir sama dengan alam semesta kita. Soalnya, cahaya adalah antipartikel dari dirinya sendiri. Bedanya, kalau kamu benar-benar berada di sana, setiap atom tubuhmu akan musnah begitu bersentuhan. Jadi, nikmati saja pemandangannya dari sisi sini.',
 };
 export default ID;

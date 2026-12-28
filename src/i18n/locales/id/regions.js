@@ -14,6 +14,6 @@ const ID = {
     'galangan serikat pekerja; industrinya rakus bahan bakar',
   'region.outer_reach.name': 'Tepian Luar',
   'region.outer_reach.character':
-    'bahan bakar dari perbatasan; barang selalu rusak',
+    'bahan bakar dari perbatasan; ada saja yang rusak',
 };
 export default ID;

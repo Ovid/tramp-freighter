@@ -284,7 +284,7 @@ const ID = {
   'dialogue.vasquez_epsilon.retirement_story.generous':
     '{captainRegister, select, tu {Kamu} other {Anda}} murah hati sekali.',
   'dialogue.vasquez_epsilon.routes_to_avoid':
-    'Dihindari? Tergantung seberapa besar nyalimu! {safeSystems} itu yang paling aman, perompak jarang mengusiknya. Tempat lain dalam radius {distance, number} tahun cahaya dari Sol masih diperebutkan, dan perompaknya cukup banyak, jadi perhitungkan itu. Lewat dari {distance, number} tahun cahaya, itu wilayah perompak. Uangnya bagus di sana, tapi berangkatlah dengan tangki penuh dan kargo yang kamu rela kehilangan.',
+    'Dihindari? Tergantung seberapa besar nyalimu! {safeSystems} itu yang paling aman, perompak jarang mengusiknya. Tempat lain dalam radius {distance, number} tahun cahaya dari Sol masih diperebutkan, dan perompaknya cukup banyak, jadi perhitungkan itu. Lewat dari {distance, number} tahun cahaya, itu wilayah perompak. Uangnya bagus di sana, tapi berangkatlah dengan tangki penuh dan kargo yang siap kamu relakan.',
   'dialogue.vasquez_epsilon.routes_to_avoid.closeToHome':
     'Untuk sementara saya main di dekat-dekat sini saja.',
   'dialogue.vasquez_epsilon.profitable_routes':
@@ -313,7 +313,7 @@ const ID = {
   'dialogue.vasquez_epsilon.good_karma_discussion.feelsRight':
     'Rasanya memang benar menolong selagi bisa.',
   'dialogue.vasquez_epsilon.bad_karma_discussion':
-    'Aku bisa lihat beban di matamu, {captainName}. Sektor ini bisa kejam, dan kadang kita didesak ke sudut yang nggak pernah kita mau. Pernah kulihat pedagang baik mengambil keputusan buruk cuma supaya bisa bertahan. Yang penting, ingat kamu mau jadi orang seperti apa.',
+    'Aku bisa lihat beban di matamu, {captainName}. Sektor ini bisa kejam, dan kadang kita terdesak ke posisi yang nggak pernah kita mau. Pernah kulihat pedagang baik mengambil keputusan buruk cuma supaya bisa bertahan. Yang penting, ingat kamu mau jadi orang seperti apa.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.survive':
     'Saya melakukan yang harus dilakukan supaya bertahan.',
   'dialogue.vasquez_epsilon.bad_karma_discussion.doBetter':
@@ -374,6 +374,6 @@ const ID = {
   'dialogue.vasquez_epsilon.pavonis_prep_credits.gotIt':
     '“Mengerti. Terima kasih, Kapten.”',
   'dialogue.vasquez_epsilon.region_talk':
-    'Kamu ada di Federasi Eridani. Galangan serikat pekerja, kerja jujur, dan industri yang membakar bahan bakar seolah nggak ada hari esok. Bijih logam murah di sini, yang kami gali lebih banyak daripada yang bisa kami lebur. Yang mereka bayar mahal itu tritium. Bawa ke sini, kamu pasti untung.',
+    'Kamu ada di Federasi Eridani. Galangan serikat pekerja, kerja jujur, dan industri yang membakar bahan bakar seolah nggak ada hari esok. Bijih logam murah di sini, soalnya kami menggali lebih banyak daripada yang bisa kami lebur. Yang mereka bayar mahal itu tritium. Bawa ke sini, kamu pasti untung.',
 };
 export default ID;

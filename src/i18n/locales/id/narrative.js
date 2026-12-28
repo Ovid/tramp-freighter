@@ -109,7 +109,7 @@ const ID = {
   'narrative.jump_quiet_moment.choice.enjoy': 'Nikmati keheningan.',
   'narrative.jump_quiet_moment.choice.work': 'Kembali bekerja.',
   'narrative.jump_strange_signal.0':
-    'Rangkaian komunikasimu menangkap sinyal. Tua. Berulang-ulang.',
+    'Antena komunikasimu menangkap sinyal. Tua. Berulang-ulang.',
   'narrative.jump_strange_signal.1':
     'Kedengarannya seperti suar darurat, tetapi enkripsinya sudah ketinggalan zaman berabad-abad.',
   'narrative.jump_strange_signal.2':
@@ -125,7 +125,7 @@ const ID = {
   'narrative.cole_favor_offer.0': 'Ada pesan dari Marcus Cole menunggumu.',
   'narrative.cole_favor_offer.choice.take': 'Ambil pekerjaan itu.',
   'narrative.time_news_broadcast.0':
-    'Siaran berita berderak menyala, lalu memudar jadi derau.',
+    'Siaran berita terdengar di sela bunyi gemeresik, lalu tenggelam dalam derau.',
   'narrative.cond_low_fuel.0': 'Lampu peringatan bahan bakar terus berkedip.',
   'narrative.cond_low_fuel.1': 'Kamu mengetuknya. Masih berkedip.',
   'narrative.cond_low_fuel.2': 'Tangkimu hampir kering.',
@@ -193,8 +193,8 @@ const ID = {
   'narrative.tanaka_intro.choice.theTanaka':
     '“Tanaka yang ITU? Saya pernah dengar tentang Anda.”',
   'narrative.tanaka_intro.choice.whatWant': '“Anda mau apa?”',
-  'news.open': 'Siaran berita berderak menyala.',
-  'news.close': 'Sinyalnya larut menjadi derau.',
+  'news.open': 'Siaran berita terdengar di sela bunyi gemeresik.',
+  'news.close': 'Sinyalnya tenggelam dalam derau.',
   'news.listen': 'Terus dengarkan.',
   'news.off': 'Matikan.',
   'news.snippet.tradeDisputes':

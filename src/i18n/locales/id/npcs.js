@@ -51,11 +51,11 @@ const ID = {
   'npc.kim_tau_ceti.role': 'Administrator Stasiun',
   'npc.kim_tau_ceti.station': 'Stasiun Tau Ceti',
   'npc.kim_tau_ceti.tip.0':
-    'Bea cukai di sini ketat. Pastikan manifes kargo {register, select, tu {kamu} other {Anda}} akurat.',
+    'Bea cukai di sini ketat. Pastikan manifes kargo{register, select, tu {mu} other { Anda}} akurat.',
   'npc.kim_tau_ceti.tip.1':
     'Harga obat-obatan di Ross 154 stabil. Cocok untuk perencanaan.',
   'npc.kim_tau_ceti.tip.2':
-    'Efisiensi bahan bakar penting di rute panjang. Tingkatkan mesin {register, select, tu {kamu} other {Anda}}.',
+    'Efisiensi bahan bakar penting di rute panjang. Tingkatkan mesin{register, select, tu {mu} other { Anda}}.',
   'npc.rodriguez_procyon.name': '“Rusty” Rodriguez',
   'npc.rodriguez_procyon.role': 'Mekanik',
   'npc.rodriguez_procyon.station': 'Depo Procyon',
@@ -82,7 +82,7 @@ const ID = {
   'npc.kowalski_alpha_centauri.tip.1':
     'Lalu lintas di sini ramai. Harganya bersaing.',
   'npc.kowalski_alpha_centauri.tip.2':
-    'Rawat kapal {register, select, tu {kamu} other {Anda}} baik-baik. Di sini ada standar.',
+    'Rawat kapal{register, select, tu {mu} other { Anda}} baik-baik. Di sini ada standar.',
   'npc.liu_wolf359.name': '“Lucky” Liu',
   'npc.liu_wolf359.role': 'Penjudi',
   'npc.liu_wolf359.station': 'Stasiun Wolf 359',
@@ -96,7 +96,7 @@ const ID = {
   'npc.tanaka_barnards.role': 'Insinyur',
   'npc.tanaka_barnards.station': 'Stasiun Bor 7',
   'npc.tanaka_barnards.tip.0':
-    'Penggerak kapal {register, select, tu {kamu} other {Anda}} bekerja lebih efisien saat integritas lambung tinggi. Kapal yang rusak memboroskan bahan bakar untuk mengimbangi hambatan struktural.',
+    'Penggerak kapal{register, select, tu {mu} other { Anda}} bekerja lebih efisien saat integritas lambung tinggi. Kapal yang rusak memboroskan bahan bakar untuk mengimbangi hambatan struktural.',
   'npc.tanaka_barnards.tip.1':
     'Jaringan lubang cacing punya pola. Sebagian rute lebih sepi, artinya perompak lebih sedikit, tetapi pilihan penyelamatan juga lebih sedikit.',
   'npc.tanaka_barnards.tip.2':

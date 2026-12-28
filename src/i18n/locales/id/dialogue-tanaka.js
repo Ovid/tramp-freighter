@@ -110,7 +110,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_3_offer.repairFirst':
     '“Kapal saya harus dibereskan dulu.”',
   'dialogue.tanaka_barnards.mission_3_accepted':
-    '“Pemasangan selesai. Penambah Jangkauan akan tetap diam sampai diaktifkan. Ia tidak akan mengganggu operasi normal.” Dia menyeka tangannya. “Beri saya waktu sebentar untuk menjalankan diagnostik, lalu kita bicara.”',
+    '“Pemasangan selesai. Penambah Jangkauan akan tetap nonaktif sampai diaktifkan. Ia tidak akan mengganggu operasi normal.” Dia menyeka tangannya. “Beri saya waktu sebentar untuk menjalankan diagnostik, lalu kita bicara.”',
   'dialogue.tanaka_barnards.mission_3_accepted.thankYou':
     '“Terima kasih, Tanaka.”',
   'dialogue.tanaka_barnards.mission_3_complete':
@@ -200,7 +200,7 @@ const ID = {
   'dialogue.tanaka_barnards.hint.credits':
     '“Rencana saya tidak murah. {register, select, tu {Kamu} other {Anda}} perlu paling sedikit {credits, number} kredit sebelum kita lanjut.” Dia melirik kapalmu. “Teruslah berdagang.”',
   'dialogue.tanaka_barnards.hint.rep':
-    '“Saya suka {register, select, tu {padamu} other {pada Anda}}, Kapten. Tapi saya belum cukup mengenal{register, select, tu {mu} other { Anda}} untuk langkah berikutnya.” Dia kembali ke pekerjaannya. “Teruslah berkunjung{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Nanti juga sampai ke sana.” Dia melirik rak yang mulai kosong. “Elektronik saya habis sebelum permintaan berikutnya sempat saya ajukan. Obat-obatan juga. {quantity, number} unit, yang mana saja, cukup untuk {days, number} hari.”',
+    '“Saya mulai cocok {register, select, tu {denganmu} other {dengan Anda}}, Kapten. Tapi saya belum cukup mengenal{register, select, tu {mu} other { Anda}} untuk langkah berikutnya.” Dia kembali ke pekerjaannya. “Teruslah berkunjung{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}. Nanti juga sampai ke sana.” Dia melirik rak yang mulai kosong. “Elektronik saya habis sebelum permintaan berikutnya sempat saya ajukan. Obat-obatan juga. {quantity, number} unit, yang mana saja, cukup untuk {days, number} hari.”',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '“Setiap kiriman membuat saya makin dekat. Itu tidak akan saya lupakan.”',
   'dialogue.tanaka_barnards.research_supply.line.high2':
@@ -214,7 +214,7 @@ const ID = {
   'dialogue.tanaka_barnards.research_supply.line.low2':
     '“Ini bisa saya pakai. Prototipe penggeraknya menghabiskan komponen lebih cepat daripada perkiraan saya.”',
   'dialogue.tanaka_barnards.mission_5_offer':
-    '“Inilah dia. Tahap terakhir.” Dia berdiri di depan kapalmu dengan perkakas di tangan. “Untuk lompatan ke Pavonis, {register, select, tu {kamu} other {Anda}} perlu: utang nol, {credits, number} kredit untuk bahan bakar dan perbekalan, lambung delapan puluh persen, mesin sembilan puluh.” Dia menatap matamu. “Dan kepercayaan saya. Sepenuhnya.”',
+    '“Inilah saatnya. Tahap terakhir.” Dia berdiri di depan kapalmu dengan perkakas di tangan. “Untuk lompatan ke Pavonis, {register, select, tu {kamu} other {Anda}} perlu: utang nol, {credits, number} kredit untuk bahan bakar dan perbekalan, lambung delapan puluh persen, mesin sembilan puluh.” Dia menatap matamu. “Dan kepercayaan saya. Sepenuhnya.”',
   'dialogue.tanaka_barnards.region_talk':
     '“Ini Lingkar Sol. Terlalu banyak orang, terlalu banyak peraturan, dan laboratorium terbaik di sektor ini. Itu sebabnya saya di sini. Obat-obatan murah; laboratorium membuatnya lebih banyak daripada kebutuhan pusat. Gandum tidak. Di pusat tidak ada yang punya lahan untuk menanamnya.”',
   'dialogue.yumi_delta_pavonis.greeting.findYou':

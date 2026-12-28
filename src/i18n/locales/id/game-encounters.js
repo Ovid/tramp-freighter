@@ -7,7 +7,7 @@ const ID = {
   'game.combat.modifier.goodKarma': 'Karma Baik',
   'game.combat.modifier.badKarma': 'Karma Buruk',
   'game.combat.modifier.crew':
-    '{tier, select, weak {Awak Lemah} moderate {Awak Sedang} strong {Awak Kuat} other {Awak Berbahaya}}',
+    '{tier, select, weak {Awak Perompak: Lemah} moderate {Awak Perompak: Sedang} strong {Awak Perompak: Kuat} other {Awak Perompak: Berbahaya}}',
   'game.combat.modifier.source':
     '{kind, select, quirk {Tabiat} other {Peningkatan}}: {name}',
   'game.combat.evasive.success':
@@ -64,9 +64,9 @@ const ID = {
   'game.config.okonkwo.gave.1':
     'Ambillah ini. Orang sakit tidak bertanya di zona mana mereka dilahirkan.',
   'game.config.okonkwo.gave.2':
-    'Sedikit obat-obatan untuk bekal di jalan. Pergilah bersama Tuhan, dan berhati-hatilah.',
+    'Sedikit obat-obatan untuk bekal di jalan. Semoga Tuhan menyertai perjalanan ini, dan berhati-hatilah.',
   'game.config.okonkwo.gaveExtra.0':
-    'Hari ini lebih banyak daripada biasanya. Tuhan mencukupi, dan rupanya para donatur juga.',
+    'Hari ini lebih banyak daripada biasanya. Tuhan selalu mencukupkan, dan rupanya para donatur juga.',
   'game.config.okonkwo.gaveExtra.1':
     'Ambillah yang bisa kami sisihkan. Ada orang di luar sana yang lebih membutuhkannya daripada rak-rak kami.',
   'game.config.okonkwo.noRoom.0':

@@ -18,7 +18,7 @@ const ID = {
     'Setiap perdagangan dimulai di stasiun. Tekan {dock} untuk masuk.',
   'tutorial.dockFirst': 'Tekan {dock} dulu untuk masuk ke stasiun.',
   'tutorial.finance':
-    'Buka {finance} untuk melihat utangmu kepada Marcus Cole dan kapan bunga berikutnya jatuh.',
+    'Buka {finance} untuk melihat utangmu kepada Marcus Cole dan kapan bunga berikutnya ditambahkan.',
   'tutorial.buy': 'Buka {trade} dan beli sesuatu untuk dijual di sistem lain.',
   'tutorial.buyMedicine':
     'Obat-obatan murah di sini dan laku lebih mahal di tempat lain.',

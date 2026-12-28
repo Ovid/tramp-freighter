@@ -211,11 +211,11 @@ const ID = {
   'dialogue.whisper_sirius.greeting.trusted':
     'Saya sudah menunggu{register, select, tu {mu} other { Anda}}{captainNamed, select, yes {, {captainName}} other {{register, select, tu {} other {{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}}}}}. Kita perlu bicara.',
   'dialogue.whisper_sirius.greeting.friendly':
-    'Senang bertemu {register, select, tu {denganmu} other {dengan Anda}}. Saya punya sesuatu yang menarik.',
+    'Senang bertemu lagi {register, select, tu {denganmu} other {dengan Anda}}. Saya punya sesuatu yang menarik.',
   'dialogue.whisper_sirius.greeting.warm':
     'Ah, wajah yang saya kenal. Mencari informasi?',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Selamat datang{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}. Saya berurusan dengan informasi. Apa yang dibutuhkan?',
+    'Selamat datang{captainForm, select, masculine {, Pak} feminine {, Bu} other {}}. Saya memperdagangkan informasi. Apa yang dibutuhkan?',
   'dialogue.whisper_sirius.greeting.cold': 'Informasi ada harganya.',
   'dialogue.whisper_sirius.greeting.wanted':
     'Saya dengar aparat mulai menaruh minat pada{register, select, tu {mu} other { Anda}}.',

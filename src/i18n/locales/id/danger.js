@@ -422,7 +422,7 @@ const ID = {
   'danger.pirate.negotiateDescription':
     'Coba selesaikan situasi ini dengan bicara dan tawar-menawar.',
   'danger.pirate.counterChanceLabel': 'Tawar Balik:',
-  'danger.pirate.medicineChanceLabel': 'Simpati Obat-obatan:',
+  'danger.pirate.medicineChanceLabel': 'Alasan Obat-obatan:',
   'danger.pirate.counterCargo':
     'Berhasil: Pembayaran dikurangi ({percent}% kargo, bukan {demand}%)',
   'danger.pirate.counterCredits':

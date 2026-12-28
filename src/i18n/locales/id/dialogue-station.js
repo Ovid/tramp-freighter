@@ -96,7 +96,7 @@ const ID = {
   'dialogue.osman_luyten.trading_business.interesting':
     'Sudut pandang yang menarik.',
   'dialogue.osman_luyten.market_knowledge':
-    'Nah, itu baru pertanyaan yang tepat! Semuanya soal koneksi, info, sama waktu. Pantau stasiun tambang. Kalau bijih logam mereka lagi melimpah, sistem kaya jadi tambang emasmu. Peristiwa ekonomi merambat di sektor ini kayak ombak. Tangkap ombaknya pas waktunya, dan kamu meluncur sampai untung.',
+    'Nah, itu baru pertanyaan yang tepat! Semuanya soal koneksi, info, sama waktu. Pantau stasiun tambang. Kalau bijih logam mereka lagi melimpah, sistem kaya jadi tambang emasmu. Peristiwa ekonomi merambat di sektor ini kayak ombak. Tangkap ombaknya pas waktunya, dan untung besar tinggal kamu panen.',
   'dialogue.osman_luyten.market_knowledge.askIntel':
     'Dari mana kamu dapat info pasar?',
   'dialogue.osman_luyten.market_knowledge.makesSense': 'Masuk akal banget.',
