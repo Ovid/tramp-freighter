@@ -85,7 +85,7 @@ describe('Two-Step Encounter Flow', () => {
   async function navigateToOrbit() {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
-    const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+    const shipNameInput = screen.getByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(shipNameInput, { key: 'Enter' });
     await waitFor(() => {

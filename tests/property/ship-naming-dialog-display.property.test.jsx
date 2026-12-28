@@ -46,16 +46,16 @@ describe('Property: Ship naming dialog displays', () => {
 
         const title = container.querySelector('.modal-title');
         expect(title).toBeTruthy();
-        expect(title.textContent).toBe('Name Your Ship');
+        expect(title.textContent).toBe('New Game');
 
-        const label = container.querySelector('.ship-naming-input-group label');
+        const label = container.querySelector('label[for="ship-name"]');
         expect(label.textContent).toBe("Your ship's name");
 
-        const input = container.querySelector('.ship-name-input');
+        const input = container.querySelector('#ship-name');
         expect(input).toBeTruthy();
 
         expect(input.type).toBe('text');
-        expect(input.placeholder).toBe('Enter ship name...');
+        expect(input.placeholder).toBe('Rocinante');
         expect(input.maxLength).toBe(SHIP_CONFIG.MAX_NAME_LENGTH);
 
         const confirmButton = container.querySelector('.modal-confirm');
@@ -91,9 +91,7 @@ describe('Property: Ship naming dialog displays', () => {
         expect(modalContent).toBeTruthy();
 
         const title = modalContent.querySelector('.modal-title');
-        const inputGroup = modalContent.querySelector(
-          '.ship-naming-input-group'
-        );
+        const inputGroup = modalContent.querySelector('#ship-name');
         const actions = modalContent.querySelector('.modal-actions');
 
         expect(title).toBeTruthy();
@@ -122,7 +120,7 @@ describe('Property: Ship naming dialog displays', () => {
         const modalOverlay = container.querySelector('.modal-overlay');
         expect(modalOverlay).toBeTruthy();
 
-        const input = container.querySelector('.ship-name-input');
+        const input = container.querySelector('#ship-name');
         expect(input).toBeTruthy();
 
         const confirmButton = container.querySelector('.modal-confirm');

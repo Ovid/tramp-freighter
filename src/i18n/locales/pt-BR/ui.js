@@ -4,7 +4,6 @@
 const PT_BR = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Uma nave velha, uma dívida enorme e um céu a atravessar',
-  'view.shipNaming': 'Dê um nome à sua nave',
   'view.orbit': 'Mapa estelar',
   'view.station': 'Estação',
   'view.encounter': 'Encontro',
@@ -42,12 +41,11 @@ const PT_BR = {
   'title.confirmNewGame.title': 'Começar novo jogo',
   'title.confirmNewGame.message':
     'Começar um novo jogo vai substituir o jogo salvo atual. Continuar?',
-  'title.shipNaming.title': 'Dê um nome à sua nave',
   'title.shipNaming.story':
     'Você transporta carga há anos{captainForm, select, masculine { e está cansado} feminine { e está cansada} other {, e o cansaço pesa}}. Tudo o que você quer é juntar créditos suficientes para se aposentar em algum lugar tranquilo. Mas sua nave é velha, e você deve {debt} a Marcus Cole, com os juros correndo.',
-  'title.shipNaming.placeholder': 'Nome da nave…',
   'title.shipNaming.inputLabel': 'Nome da sua nave',
-  'title.shipNaming.blank': 'Sua nave precisa de um nome.',
+  'title.shipNaming.hint':
+    'Opcional, até {max, plural, one {# caractere} other {# caracteres}}. Se deixar em branco, ela vai se chamar {name}.',
   'title.shipNaming.confirm': 'Confirmar',
   'common.ok': 'OK',
   'common.cancel': 'Cancelar',

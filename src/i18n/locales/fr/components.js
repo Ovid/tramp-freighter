@@ -19,7 +19,7 @@ const FR = {
   'components.captainName.saved': 'Nom enregistré.',
   'components.captainForm.label':
     'Comment souhaitez-vous qu’on s’adresse à vous ?',
-  'components.captainForm.neutral': 'Formulation neutre',
+  'components.captainForm.neutral': 'Neutre',
   'components.captainForm.masculine': 'Au masculin (prêt)',
   'components.captainForm.feminine': 'Au féminin (prête)',
   'components.captainForm.hint':

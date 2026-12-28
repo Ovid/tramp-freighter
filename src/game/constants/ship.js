@@ -5,7 +5,7 @@
 
 export const SHIP_CONFIG = {
   DEFAULT_NAME: 'Rocinante',
-  MAX_NAME_LENGTH: 50,
+  MAX_NAME_LENGTH: 18, // What the phone HUD fits on its one line
   FUEL_CAPACITY: 100,
   // Percentage points of condition lost
   DEGRADATION: {

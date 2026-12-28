@@ -31,7 +31,7 @@ async function dockedGame() {
   fireEvent.click(screen.getByText('New Game'));
   const confirm = await screen.findByText('Confirm');
   const dialog = confirm.closest('[role="dialog"]');
-  fireEvent.change(dialog.querySelector('.ship-name-input'), {
+  fireEvent.change(dialog.querySelector('#ship-name'), {
     target: { value: 'Persephone' },
   });
   fireEvent.click(confirm);

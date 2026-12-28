@@ -51,7 +51,7 @@ describe('Save paths safety net', () => {
     fireEvent.change(input, { target: { value: 'Rusty Mule' } });
     fireEvent.click(screen.getByText('Confirm'));
     await waitFor(() =>
-      expect(screen.queryByText('Name Your Ship')).not.toBeInTheDocument()
+      expect(screen.queryByText('New Game')).not.toBeInTheDocument()
     );
 
     game.flushSave();

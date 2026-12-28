@@ -248,7 +248,7 @@ describe('Property 35: Import resolution correctness', () => {
 
         expect(typeof sanitized).toBe('string');
 
-        expect(sanitized.length).toBeLessThanOrEqual(50);
+        expect(sanitized.length).toBeLessThanOrEqual(18);
       }),
       { numRuns: 100 }
     );

@@ -5,11 +5,9 @@ import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDial
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import {
-  cleanShipName,
-  sanitizeShipName,
-} from '../../src/game/utils/ship-name.js';
+import { sanitizeShipName } from '../../src/game/utils/ship-name.js';
 import { saveGame, loadGame } from '../../src/game/state/save-load.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -35,9 +33,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should update game state with submitted ship name', () => {
     fc.assert(
       fc.property(
-        fc
-          .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => cleanShipName(s)),
+        fc.string({ minLength: 1, maxLength: 50 }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -58,7 +54,7 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: shipNameInput } });
@@ -81,9 +77,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should persist ship name to localStorage after submission', () => {
     fc.assert(
       fc.property(
-        fc
-          .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => cleanShipName(s)),
+        fc.string({ minLength: 1, maxLength: 50 }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -104,7 +98,7 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: shipNameInput } });
@@ -130,9 +124,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should persist ship name via Enter key submission', () => {
     fc.assert(
       fc.property(
-        fc
-          .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => cleanShipName(s)),
+        fc.string({ minLength: 1, maxLength: 50 }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -153,7 +145,7 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: shipNameInput } });
@@ -176,9 +168,7 @@ describe('Property: Ship name persists after submission', () => {
   it('should allow loading saved game with persisted ship name', () => {
     fc.assert(
       fc.property(
-        fc
-          .string({ minLength: 1, maxLength: 50 })
-          .filter((s) => cleanShipName(s)),
+        fc.string({ minLength: 1, maxLength: 50 }),
         (shipNameInput) => {
           cleanup();
           localStorage.clear();
@@ -199,7 +189,7 @@ describe('Property: Ship name persists after submission', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           fireEvent.change(input, { target: { value: shipNameInput } });
 
           const confirmButton = container.querySelector('.modal-confirm');
@@ -236,7 +226,10 @@ describe('Property: Ship name persists after submission', () => {
       { input: 'Name_With_Underscores', description: 'name with underscores' },
       { input: 'Name.With.Dots', description: 'name with dots' },
       { input: 'A', description: 'single character' },
-      { input: 'A'.repeat(50), description: 'maximum length name' },
+      {
+        input: 'A'.repeat(SHIP_CONFIG.MAX_NAME_LENGTH),
+        description: 'maximum length name',
+      },
     ];
 
     testCases.forEach(({ input, expected }) => {
@@ -256,7 +249,7 @@ describe('Property: Ship name persists after submission', () => {
         wrapper,
       });
 
-      const inputElement = container.querySelector('.ship-name-input');
+      const inputElement = container.querySelector('#ship-name');
       fireEvent.change(inputElement, { target: { value: input } });
 
       const confirmButton = container.querySelector('.modal-confirm');

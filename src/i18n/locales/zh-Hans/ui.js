@@ -4,7 +4,6 @@
 const ZH_HANS = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': '一艘旧船，一身重债，一片待你穿越的星空',
-  'view.shipNaming': '为飞船命名',
   'view.orbit': '星图',
   'view.station': '空间站',
   'view.encounter': '遭遇',
@@ -32,12 +31,11 @@ const ZH_HANS = {
   'title.loadRepair.upgrades': '已移除一项当前版本无法识别的升级。',
   'title.confirmNewGame.title': '开始新游戏',
   'title.confirmNewGame.message': '开始新游戏会覆盖现有存档。要继续吗？',
-  'title.shipNaming.title': '为飞船命名',
   'title.shipNaming.story':
     '你跑了多年货运，已经累了。你只想攒够信用点，找个清静的地方退休。可你的船又老又旧，你还欠着马库斯·科尔{debt}，利息越滚越多。',
-  'title.shipNaming.placeholder': '输入船名……',
   'title.shipNaming.inputLabel': '飞船的名字',
-  'title.shipNaming.blank': '飞船还没有名字。',
+  'title.shipNaming.hint':
+    '选填，最多{max, number}个字符。留空则命名为“{name}”。',
   'title.shipNaming.confirm': '确认',
   'common.ok': '确定',
   'common.cancel': '取消',

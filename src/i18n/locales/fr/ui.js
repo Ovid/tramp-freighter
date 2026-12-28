@@ -4,7 +4,6 @@
 const FR = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Un vieux cargo, une lourde dette et un ciel à traverser',
-  'view.shipNaming': 'Baptême du vaisseau',
   'view.orbit': 'Carte stellaire',
   'view.station': 'Station',
   'view.encounter': 'Rencontre',
@@ -43,12 +42,11 @@ const FR = {
   'title.confirmNewGame.title': 'Nouvelle partie',
   'title.confirmNewGame.message':
     'Une nouvelle partie écrasera votre sauvegarde existante. Continuer ?',
-  'title.shipNaming.title': 'Baptisez votre vaisseau',
   'title.shipNaming.story':
     'Voilà des années que vous transportez des marchandises, et vous êtes {captainForm, select, masculine {fatigué} feminine {fatiguée} other {à bout}}. Tout ce que vous voulez, c’est assez de crédits pour prendre votre retraite dans un coin tranquille. Mais votre vaisseau est vieux, et vous devez {debt} à Marcus Cole. Les intérêts courent.',
-  'title.shipNaming.placeholder': 'Nom du vaisseau…',
   'title.shipNaming.inputLabel': 'Nom de votre vaisseau',
-  'title.shipNaming.blank': 'Votre vaisseau a besoin d’un nom.',
+  'title.shipNaming.hint':
+    'Facultatif, {max, number} caractères au maximum. Si vous laissez vide, il s’appellera {name}.',
   'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',

@@ -4,7 +4,6 @@
 const ID = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Kapal tua, utang menumpuk, dan langit untuk diseberangi',
-  'view.shipNaming': 'Beri Nama Kapalmu',
   'view.orbit': 'Peta Bintang',
   'view.station': 'Stasiun',
   'view.encounter': 'Insiden',
@@ -42,12 +41,11 @@ const ID = {
   'title.confirmNewGame.title': 'Mulai Permainan Baru',
   'title.confirmNewGame.message':
     'Memulai permainan baru akan menimpa simpanan yang ada. Lanjutkan?',
-  'title.shipNaming.title': 'Beri Nama Kapalmu',
   'title.shipNaming.story':
     'Sudah bertahun-tahun kamu mengangkut kargo, dan kamu lelah. Yang kamu inginkan hanyalah cukup kredit untuk pensiun di tempat yang tenang. Namun, kapalmu sudah tua, dan kamu berutang {debt} kepada Marcus Cole, dengan bunga yang terus berjalan.',
-  'title.shipNaming.placeholder': 'Nama kapal…',
   'title.shipNaming.inputLabel': 'Nama kapalmu',
-  'title.shipNaming.blank': 'Kapalmu perlu nama.',
+  'title.shipNaming.hint':
+    'Opsional, paling banyak {max, number} karakter. Jika dikosongkan, namanya {name}.',
   'title.shipNaming.confirm': 'Konfirmasi',
   'common.ok': 'Oke',
   'common.cancel': 'Batal',

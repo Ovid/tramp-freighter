@@ -107,7 +107,7 @@ describe('Observability safety net', () => {
 
   async function startNewGame() {
     fireEvent.click(screen.getByText('New Game'));
-    const input = screen.getByPlaceholderText('Enter ship name...');
+    const input = screen.getByPlaceholderText('Rocinante');
     fireEvent.change(input, { target: { value: 'Test Ship' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() =>

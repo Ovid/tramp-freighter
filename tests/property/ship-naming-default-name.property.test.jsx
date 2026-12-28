@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 /**
- * Feature: react-migration, Property 58: A ship name with nothing in it is refused
+ * Feature: react-migration, Property 58: A ship name with nothing in it becomes the default
  * Validates: Requirements 48.5
  */
-describe('Property: A ship name with nothing in it is refused', () => {
-  it('should refuse an empty string', () => {
+describe('Property: A ship name with nothing in it becomes the default', () => {
+  it('should replace an empty string', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -57,7 +57,7 @@ describe('Property: A ship name with nothing in it is refused', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: emptyInput } });
@@ -67,15 +67,14 @@ describe('Property: A ship name with nothing in it is refused', () => {
 
           fireEvent.click(confirmButton);
 
-          expect(submittedName).toBeNull();
-          expect(container.querySelector('[role="alert"]')).toBeTruthy();
+          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should refuse empty input via Enter key', () => {
+  it('should replace empty input via Enter key', () => {
     fc.assert(
       fc.property(
         fc.constantFrom('', '   ', '\t\n', '  \t  '),
@@ -98,22 +97,21 @@ describe('Property: A ship name with nothing in it is refused', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: emptyInput } });
 
           fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-          expect(submittedName).toBeNull();
-          expect(container.querySelector('[role="alert"]')).toBeTruthy();
+          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should refuse input that contains only HTML tags', () => {
+  it('should replace input that contains only HTML tags', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -145,7 +143,7 @@ describe('Property: A ship name with nothing in it is refused', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: htmlOnlyInput } });
@@ -155,15 +153,14 @@ describe('Property: A ship name with nothing in it is refused', () => {
 
           fireEvent.click(confirmButton);
 
-          expect(submittedName).toBeNull();
-          expect(container.querySelector('[role="alert"]')).toBeTruthy();
+          expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should refuse specific edge cases', () => {
+  it('should replace specific edge cases', () => {
     const testCases = [
       { input: '', description: 'empty string' },
       { input: '   ', description: 'spaces only' },
@@ -192,14 +189,13 @@ describe('Property: A ship name with nothing in it is refused', () => {
         wrapper,
       });
 
-      const inputElement = container.querySelector('.ship-name-input');
+      const inputElement = container.querySelector('#ship-name');
       fireEvent.change(inputElement, { target: { value: input } });
 
       const confirmButton = container.querySelector('.modal-confirm');
       fireEvent.click(confirmButton);
 
-      expect(submittedName).toBeNull();
-      expect(container.querySelector('[role="alert"]')).toBeTruthy();
+      expect(submittedName).toBe(SHIP_CONFIG.DEFAULT_NAME);
     });
   });
 
@@ -229,7 +225,7 @@ describe('Property: A ship name with nothing in it is refused', () => {
             }
           );
 
-          const input = container.querySelector('.ship-name-input');
+          const input = container.querySelector('#ship-name');
           expect(input).toBeTruthy();
 
           fireEvent.change(input, { target: { value: validInput } });

@@ -33,7 +33,7 @@ describe('a station panel that throws while rendering', () => {
 
     fireEvent.click(screen.getByText('New Game'));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.change(dialog.querySelector('.ship-name-input'), {
+    fireEvent.change(dialog.querySelector('#ship-name'), {
       target: { value: 'Persephone' },
     });
     fireEvent.click(within(dialog).getByText('Confirm'));

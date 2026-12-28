@@ -43,8 +43,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -75,8 +74,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -104,8 +102,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -135,8 +132,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -167,8 +163,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -209,8 +204,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');
@@ -238,8 +232,7 @@ describe('Panel Animation Hide Integration', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    const shipNameInput =
-      await screen.findByPlaceholderText(/enter ship name/i);
+    const shipNameInput = await screen.findByPlaceholderText('Rocinante');
     fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
 
     const confirmButton = screen.getByText('Confirm');

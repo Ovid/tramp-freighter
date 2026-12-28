@@ -62,44 +62,27 @@ describe('ShipNamingDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('starts with a ship name, so Confirm alone is enough', () => {
+  // A name already filled in looks settled, so a player may not try to change it
+  it("leaves the ship's name blank, and says what a blank means", () => {
     const onSubmit = vi.fn();
     render(<ShipNamingDialog onSubmit={onSubmit} />);
-    expect(field(SHIP)).toHaveValue('Rocinante');
+    expect(field(SHIP)).toHaveValue('');
+    expect(field(SHIP)).toHaveAttribute('placeholder', 'Rocinante');
+    expect(field(SHIP)).toHaveAccessibleDescription(
+      'Optional, up to 18 characters. Leave blank to call it Rocinante.'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(onSubmit.mock.calls).toEqual([['Rocinante', '']]);
   });
 
-  it("selects the ship's name on Enter in the captain's, so typing replaces it", () => {
+  it('is titled for the whole new game, not only the ship', () => {
     render(<ShipNamingDialog onSubmit={vi.fn()} />);
-    fireEvent.keyDown(field("Captain's name"), { key: 'Enter' });
-    const ship = field(SHIP);
-    expect(ship.value.slice(ship.selectionStart, ship.selectionEnd)).toBe(
-      'Rocinante'
-    );
+    expect(screen.getByRole('dialog', { name: 'New Game' })).toBeVisible();
   });
 
-  it('says that the ship needs a name, until it gets one', () => {
-    const onSubmit = vi.fn();
-    render(<ShipNamingDialog onSubmit={onSubmit} />);
-    const confirm = () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(field(SHIP)).toBeValid();
-    nameShip('');
-    confirm();
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Your ship needs a name.'
-    );
-    expect(field(SHIP)).toBeInvalid();
-    expect(field(SHIP)).toHaveFocus();
-    expect(field(SHIP)).toHaveAccessibleDescription(/needs a name/);
-
-    nameShip('R');
-    expect(screen.queryByRole('alert')).toBeNull();
-
-    confirm();
-    expect(onSubmit.mock.calls).toEqual([['R', '']]);
+  it('addresses the player neutrally until they choose otherwise', () => {
+    render(<ShipNamingDialog onSubmit={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: 'Neutral' })).toBeChecked();
   });
 
   // Chinese and Japanese are typed through an input method, where Enter accepts

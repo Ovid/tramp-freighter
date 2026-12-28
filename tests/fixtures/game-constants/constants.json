@@ -1185,7 +1185,7 @@
   },
   "SHIP_CONFIG": {
     "DEFAULT_NAME": "Rocinante",
-    "MAX_NAME_LENGTH": 50,
+    "MAX_NAME_LENGTH": 18,
     "FUEL_CAPACITY": 100,
     "DEGRADATION": {
       "HULL_PER_JUMP": 2,

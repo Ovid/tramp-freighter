@@ -5,7 +5,6 @@ const DE = {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle':
     'Ein altes Schiff, hohe Schulden und ein ganzer Himmel vor dir',
-  'view.shipNaming': 'Schiffsname',
   'view.orbit': 'Sternenkarte',
   'view.station': 'Station',
   'view.encounter': 'Begegnung',
@@ -42,12 +41,11 @@ const DE = {
   'title.confirmNewGame.title': 'Neues Spiel starten',
   'title.confirmNewGame.message':
     'Ein neues Spiel überschreibt deinen Spielstand. Fortfahren?',
-  'title.shipNaming.title': 'Gib deinem Schiff einen Namen',
   'title.shipNaming.story':
     'Seit Jahren fliegst du Fracht, und du hast genug davon. Du willst nur noch genügend Credits, um dich irgendwo zur Ruhe zu setzen. Aber dein Schiff ist alt, und du schuldest Marcus Cole {debt}. Die Zinsen laufen.',
-  'title.shipNaming.placeholder': 'Schiffsname\u00a0…',
   'title.shipNaming.inputLabel': 'Name deines Schiffs',
-  'title.shipNaming.blank': 'Dein Schiff braucht einen Namen.',
+  'title.shipNaming.hint':
+    'Freiwillig, höchstens {max, number} Zeichen. Bleibt das Feld leer, heißt es {name}.',
   'title.shipNaming.confirm': 'Bestätigen',
   'common.ok': 'OK',
   'common.cancel': 'Abbrechen',

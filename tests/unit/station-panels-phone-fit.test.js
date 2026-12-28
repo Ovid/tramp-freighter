@@ -408,14 +408,11 @@ describe('station panels fit a 375px phone', () => {
     }
   );
 
-  // The field holds about 20 characters and cuts the rest off
-  it.each(Object.entries({ en: EN, ...TRANSLATIONS }))(
-    '%s: the ship name placeholder fits its field',
-    (_, catalog) => {
-      const text = catalog['title.shipNaming.placeholder'];
-      expect(text.length).toBeLessThanOrEqual(20);
-    }
-  );
+  // An older save can hold a name longer than the dialog now takes
+  it('desktop HUD: a long ship name in one word wraps', () => {
+    const css = 'src/features/hud/ShipStatus.module.css';
+    expect(rule(css, 'hud-ship-name')).toMatch(/overflow-wrap:\s*anywhere/);
+  });
 
   // Above the 600px breakpoint panels aren't full-screen, and a fixed 700px
   // put the close button past the edge of a small tablet

@@ -5,7 +5,6 @@
 export default {
   'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'An old ship, a deep debt, and a sky to cross',
-  'view.shipNaming': 'Name Your Ship',
   'view.orbit': 'Starmap',
   'view.station': 'Station',
   'view.encounter': 'Encounter',
@@ -42,12 +41,11 @@ export default {
   'title.confirmNewGame.title': 'Start New Game',
   'title.confirmNewGame.message':
     'Starting a new game will overwrite your existing save. Continue?',
-  'title.shipNaming.title': 'Name Your Ship',
   'title.shipNaming.story':
     "You've hauled cargo for years, and you're tired. All you want is enough credits to retire somewhere quiet. But your ship is old, and you owe Marcus Cole {debt}, with interest ticking.",
-  'title.shipNaming.placeholder': 'Enter ship name...',
   'title.shipNaming.inputLabel': "Your ship's name",
-  'title.shipNaming.blank': 'Your ship needs a name.',
+  'title.shipNaming.hint':
+    'Optional, up to {max, number} characters. Leave blank to call it {name}.',
   'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
