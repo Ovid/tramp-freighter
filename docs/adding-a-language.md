@@ -505,7 +505,7 @@ only what the new language changes in code.
 
 | Test | What it covers |
 |---|---|
-| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, that the folders match `LOCALES`, and that a line the game shows beside a colon has none of its own |
+| `tests/unit/i18n-catalogs.test.js` | Syntax, placeholders, completeness, the type comment, that every plural has the forms the language needs, that no two codes share a language, that the folders match `LOCALES`, that the captain's own lines never choose by `register`, and that a line the game shows beside a colon has none of its own |
 | `tests/unit/i18n-loading.test.js` | When a language is downloaded, and what happens when a download fails or the player switches again (French and Spanish stand in for any language) |
 | `tests/unit/i18n-star-names.test.js` | No English star name in prose where the map has a translated one |
 | `tests/unit/dialogue-tree-structure.test.js` | No fixed dialogue reply is over 400 characters, because a longer one pushes the choices off the screen. Shorten the translation |

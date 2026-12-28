@@ -9,6 +9,7 @@ import { LOCALES } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
 import { shownTexts } from '../message-texts.js';
+import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
 // Type 0 is a literal in @formatjs/icu-messageformat-parser; every other
@@ -143,6 +144,14 @@ describe('catalogs', () => {
             .sort()
         );
       }
+    });
+
+    // An NPC's two forms are often the same, so the wrong one can look right
+    it('has the captain choose by captainRegister, never by register', () => {
+      const wrong = [...playerLineKeys(catalog)].filter((key) =>
+        argumentNames(ast(catalog[key], lang)).has('register')
+      );
+      expect(wrong).toEqual([]);
     });
 
     // The dialogue panel draws `*...*` as emphasis, and a lone one as it is.

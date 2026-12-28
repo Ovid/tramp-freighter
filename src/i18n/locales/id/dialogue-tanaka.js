@@ -139,7 +139,7 @@ const ID = {
   'dialogue.tanaka_barnards.mission_4_complete':
     '“{register, select, tu {Kamu} other {Anda}} sudah mengantarkannya.” Suaranya pelan. “Pesan itu… berarti segalanya.” Dia menenangkan diri. “Kalau {register, select, tu {kamu} other {Anda}} sudah siap untuk persiapan akhir, kita perlu bicara.”',
   'dialogue.tanaka_barnards.mission_4_complete.wantToHear':
-    '“Dia pasti ingin mendengar kabar {register, select, tu {darimu} other {dari Anda}}.”',
+    '“Dia pasti ingin mendengar kabar {captainRegister, select, tu {darimu} other {dari Anda}}.”',
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
     '“Senang bisa membantu.”',
   'dialogue.tanaka_barnards.mission_5_offer.ready':
