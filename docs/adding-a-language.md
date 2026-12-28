@@ -465,7 +465,12 @@ look for:
   long value can squeeze its label to one character a line. Give the label
   `word-break: keep-all`, as `src/features/navigation/SystemPanel.module.css`
   does. For Japanese, `css/base.css` sets `word-break: auto-phrase`, which keeps
-  phrases whole in Chrome and Edge. Other browsers ignore it.
+  phrases whole in Chrome and Edge (other browsers ignore it), `line-break:
+  strict`, and `overflow-wrap: break-word`. They are on `:root:lang(ja)`, so a
+  component's own rule overrides them. A flex item that must shrink below its
+  longest phrase, such as an upgrade's name, needs `overflow-wrap: anywhere`
+  itself. Never set that for the whole page: buttons that wrap to a new row at
+  their `min-content` width would shrink instead, and break inside an amount.
 - **Ranges.** `common.creditRange` holds a whole range of credits, so each
   language chooses the words or the dash, and where `₡` goes. Don't join two
   amounts in code.

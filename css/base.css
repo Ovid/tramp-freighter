@@ -43,12 +43,13 @@
 }
 
 /* Japanese may break between any two characters. This keeps phrases whole
-   where the browser can find them, and small kana off the start of a line.
-   A phrase wider than its box, such as a long upgrade name on a phone, still
-   breaks. */
-:lang(ja) {
+   where the browser can find them, and small kana off the start of a line. It
+   is on the root, to be inherited: :lang(ja) alone would match every element
+   and beat a component's class. A wrap of "anywhere" here would let a flex row
+   squeeze its buttons until an amount breaks inside the number. */
+:root:lang(ja) {
   word-break: auto-phrase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-break: strict;
 }
 
