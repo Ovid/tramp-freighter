@@ -675,7 +675,7 @@ export default function App({ devMode = false }) {
 
                   {showSystemPanel && (
                     // Not a key: the panel must stay mounted from system to
-                    // system, because it warns of a damaged ship once per mount
+                    // system, because it hands focus back to what opened it
                     <ErrorBoundary
                       resetKey={viewingSystemId}
                       onClose={handleCloseSystemPanel}

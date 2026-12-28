@@ -8,11 +8,11 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Validates: docs/superpowers/specs/2026-12-28-ship-loss-design.md#before-a-jump
  */
-const condition = fc.oneof(
-  fc.double({ min: 0, max: 100, noNaN: true }),
-  // Most of the range is far from the critical line and from zero
-  fc.double({ min: 0, max: 25, noNaN: true })
-);
+// Hundredths, because fc.double picks by bit pattern, which is nearly always 0
+const percent = (max) =>
+  fc.integer({ min: 0, max: max * 100 }).map((n) => n / 100);
+// Most of the range is far from the critical line and from zero
+const condition = fc.oneof(percent(100), percent(25));
 
 describe('the jump forecast', () => {
   it('shows the condition the jump then leaves', async () => {
@@ -50,6 +50,6 @@ describe('the jump forecast', () => {
       ),
       { numRuns: 100 }
     );
-    expect(compared).toBeGreaterThan(0);
+    expect(compared).toBeGreaterThan(20);
   });
 });
