@@ -1643,3 +1643,23 @@ Considered and not reported:
 - **Verifier**, src/game/data/npc-data.js:348 (`formsOfAddress`), with Cole's warmer greetings and his favor offers.
   - Claim: from reputation 90 he says *tu*, and most of those lines then ignore the form in de, es, and fr, even for a captain he has never met.
   - Reason: he starts at -20, and getting to 90 without once talking to him isn't realistic. *Tu* leaves out the formal term on purpose.
+
+## ovid/indonesian @ 9a16f708 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-01-18-44-9a16f708.md`
+
+1. **Logic & Correctness (A) F9**, tests/unit/i18n-indonesian-glossary.test.js, Okonkwo rule
+   - Claim: Ignores -mu and kau.
+   - Reason: i18n-family-address.test.js already rejects kamu, kau, and -mu in every `dialogue.okonkwo_ross154.*` line in the formal form, and Anda at family.
+2. **Language (id) 7**, dialogue-cole.js:139 `dialogue.okonkwo_ross154.greeting.hostile`
+   - Claim: "luka di mata" reads as an eye injury.
+   - Reason: A common figure for inner hurt, and it leads naturally into "tempat penyembuhan" from a pastor.
+3. **Language (id) 31**, dialogue-tanaka.js:278 `dialogue.faction.karma.veryBad.lawful`
+   - Claim: "berbau masalah" is a gaze that smells.
+   - Reason: Berbau is an established figurative verb for "hinting at"; the current text is understood and idiomatic.
+4. **Language (id) 40**, repair.js:42-43 `repair.panel.donorLabel`, `repair.panel.cannibalizeButton`
+   - Claim: "Kanibal" is only a noun.
+   - Reason: It is the bare command form of the verb used at repair.js:20 ("dikanibal"), just as "Tambal Darurat" is on the button beside it.
+5. **Language (id) 42**, danger-text.js:6 `danger.text.tier.authority.trusted`
+   - Claim: One tier name in two forms.
+   - Reason: A different scale from the NPC tiers, with its own names (Teladan, Buronan); "Tepercaya" is correct and never shown as the NPC tier.
