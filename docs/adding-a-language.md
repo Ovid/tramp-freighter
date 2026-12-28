@@ -370,10 +370,11 @@ write a `neutral` option, and keep whole phrases together, not endings:
   and form, or a claim would stop matching when the player changes either.
 
 The interface for both is `components.captainName.*` and
-`components.captainForm.*`. The labels of the options must not use a word the
-player-gender test rejects, because the label is itself a default message.
-Give an example in each label (*sir, he*), so the choice is clear in a language
-whose grammar has no gender.
+`components.captainForm.*`. `components.captainName.tooLong` and `.invalid` also
+appear under the ship's name, so they must say only "that name". The labels of
+the options must not use a word the player-gender test rejects, because the
+label is itself a default message. Give an example in each label (*sir, he*), so
+the choice is clear in a language whose grammar has no gender.
 
 **Every language offers every form, and each must change what is said.** A test
 checks that everything an NPC may say first to a stranger differs for each form,
@@ -415,7 +416,7 @@ fails if this table and the code disagree.
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. |
 | `src/game/render-config.js` | `LABEL_CONFIG.fontFamily`, the font of the star labels, which are drawn on a canvas and don't read the CSS variable | Same; keep the two in step |
-| `src/game/utils/captain-name.js` | Counts the characters in a captain's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
+| `src/game/utils/captain-name.js` | Counts the characters in a captain's or ship's name with `Intl.Segmenter`, and refuses invisible and control characters | Nothing for most: it counts what a reader sees as one character. If the script needs an invisible character inside a word, check that it is allowed, as ZWJ and ZWNJ are |
 | `src/game/utils/string-utils.js` | `capitalizeFirst()` upper-cases a first letter | Wrong for Georgian; no effect in Japanese or Chinese |
 | `src/features/hud/ActiveMissions.jsx` | Capitalizes the costs of abandoning a job, and joins them with `hud.activeMissions.abandon.nextTerm` and `lastTerm` | Same for the capital. The costs are whole clauses, so translate the two messages to join clauses, not nouns (Chinese ， and not 、) |
 | `src/hooks/encounter-outcome-display.js` | Capitalizes a failed counter-proposal line | Same |
@@ -435,8 +436,8 @@ look for:
 - **Typing.** Languages typed through an input method (Japanese and Chinese)
   press Enter to accept a word. `isComposing()` in `src/components/ime.js` tells
   that Enter from one meant for the game. A text field that acts on a key must
-  ask it first, as `src/features/title-screen/ShipNamingDialog.jsx` and the
-  filter in `src/components/CustomSelect.jsx` do.
+  ask it first, as `src/components/NameField.jsx` and the filter in
+  `src/components/CustomSelect.jsx` do.
 - **Searching.** `foldForSearch()` in `src/components/CustomSelect.jsx` ignores
   accents and the kind of apostrophe. It does not match `ss` to `ß`, or Latin
   letters to another script.
