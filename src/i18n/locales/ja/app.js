@@ -46,7 +46,7 @@ const JA = {
     '遭遇中に問題が発生したため、遭遇を終了しました。',
   'app.encounterOutcome.noChangeInOdds': '戦闘に突入、勝率は変化なし',
   'app.encounterOutcome.crewEscalates':
-    '敵の脅威度が{tier, select, weak {弱} moderate {中} strong {強} other {危険}}に上昇（戦闘の勝率−{percent}%）',
+    '敵の脅威度が「{tier, select, weak {弱い} moderate {中程度} strong {強い} other {危険}}」に上昇（戦闘の勝率−{percent}%）',
   'app.encounterOutcome.restrictedConfiscated': '税関が規制品を没収',
   'app.encounterOutcome.hiddenConfiscated': '隠し貨物が発見され、没収',
   'app.encounterOutcome.jobFailed': '依頼失敗、貨物を喪失――{job}',
