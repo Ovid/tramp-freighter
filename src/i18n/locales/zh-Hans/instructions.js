@@ -21,7 +21,7 @@ const ZH_HANS = {
   'instructions.navigation.travel':
     '星图展示了99个星系中的135颗真实恒星，由虫洞航线相连。要出行，请点击快捷操作面板中的{systemInfo}按钮，查看星系详情和虫洞连接，并选择跃迁。每次跃迁都会消耗燃料和时间。',
   'instructions.navigation.buttons':
-    '奖杯按钮显示你的{achievements}。齿轮按钮打开{settings}。',
+    '奖章按钮显示你的{achievements}。齿轮按钮打开{settings}。',
   'instructions.ship.heading': '你的飞船',
   'instructions.ship.defaultName': '你的飞船',
   'instructions.ship.quirks':

@@ -878,16 +878,6 @@ Found during the 2026-12-21 architecture review (out of scope). `src/features/in
 
 Found during the 2026-12-21 architecture review (out of scope). The key in `src/i18n/locales/en/app.js` is used only by the dev admin button (`src/App.jsx`), which production builds strip, but the catalog entry still ships. Harmless.
 
-## The tutorial and the briefing call the medal button a trophy
-
-The tutorial's last step, its "skipped" message, and the Captain's Briefing say "the trophy button" opens Achievements. The button shows a star-shaped medal on a ribbon, so a new player looks for a cup that isn't there. Every language copies the English: *Pokal*, *trofeo*, *trophée*, *troféu*, 奖杯.
-
-The text is `tutorial.wrapUp` and `tutorial.skipped` in `src/i18n/locales/*/tutorial.js`, and `instructions.navigation.buttons` in `src/i18n/locales/*/instructions.js`.
-
-Possible fix: say "medal" in all six languages (*Medaille*, *medalla*, *médaille*, *medalha*, 奖章).
-
-Found during UAT of `ovid/german` on 2026-12-27.
-
 ## Chrome's translator can rewrite a game that is already translated
 
 With the game in German and Chrome in English, Chrome can translate the page back to English. It turned ₡ into £ ("162 £/unit"), renamed the ship, and left amounts the game updated later in German format beside translated ones: "4.384 ₡" above "100,000 ₡", so 4,384 credits read as about four. The game kept running, and the amounts themselves were right. It happened once, after a hot reload, and not on the next two loads.

@@ -39,12 +39,12 @@ const ES = {
   'tutorial.sell':
     'Vende tu carga en {trade}. Los precios cambian de un sistema a otro, y de esa diferencia vives. Mientras la nave esté atracada, usa {refuel} y revisa {repairs}.',
   'tutorial.wrapUp':
-    'Ya conoces el oficio. El botón del trofeo muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
+    'Ya conoces el oficio. El botón de la medalla muestra tus {achievements}. El botón del engranaje abre los {settings}: sonido, idioma, avisos de salto, {instructions} y {replay}.',
   'tutorial.wrapUpOnMap': 'Los dos botones están en el mapa estelar.',
   'tutorial.wrapUpUndock':
     'Pulsa {undock} para ver los dos botones en el mapa estelar.',
   'tutorial.skipped':
-    'El botón del trofeo muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',
+    'El botón de la medalla muestra tus logros. El botón del engranaje abre los ajustes, donde puedes repetir el tutorial.',
   'tutorial.skippedOnMap':
     'Los logros y los ajustes están en el mapa estelar. Puedes repetir el tutorial desde los ajustes.',
   'tutorial.skippedAtStation':

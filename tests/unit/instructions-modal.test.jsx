@@ -54,8 +54,8 @@ describe('InstructionsModal', () => {
 
   it('says where achievements and settings are', () => {
     render(<InstructionsModal isOpen={true} onClose={() => {}} />);
-    expect(screen.getByText(/The trophy button shows your/)).toHaveTextContent(
-      'The trophy button shows your Achievements. The gear button opens Settings.'
+    expect(screen.getByText(/The medal button shows your/)).toHaveTextContent(
+      'The medal button shows your Achievements. The gear button opens Settings.'
     );
   });
 

@@ -36,12 +36,12 @@ const DE = {
   'tutorial.sell':
     'Verkauf deine Fracht unter {trade}. Die Preise sind überall anders, und von diesem Unterschied lebst du. Nutz die Zeit an der Station auch für {refuel} und {repairs}.',
   'tutorial.wrapUp':
-    'Jetzt weißt du, wie es läuft. Der Pokal öffnet {achievements}. Das Zahnrad öffnet {settings}: Ton, Sprache, Sprungwarnungen, {instructions} und {replay}.',
+    'Jetzt weißt du, wie es läuft. Die Medaille öffnet {achievements}. Das Zahnrad öffnet {settings}: Ton, Sprache, Sprungwarnungen, {instructions} und {replay}.',
   'tutorial.wrapUpOnMap': 'Beides findest du auf der Sternenkarte.',
   'tutorial.wrapUpUndock':
     'Drück {undock}, um beides auf der Sternenkarte zu sehen.',
   'tutorial.skipped':
-    'Der Pokal zeigt deine Erfolge. Das Zahnrad öffnet die Einstellungen, dort kannst du das Tutorial wiederholen.',
+    'Die Medaille zeigt deine Erfolge. Das Zahnrad öffnet die Einstellungen, dort kannst du das Tutorial wiederholen.',
   'tutorial.skippedOnMap':
     'Erfolge und Einstellungen findest du auf der Sternenkarte. In den Einstellungen kannst du das Tutorial wiederholen.',
   'tutorial.skippedAtStation':
