@@ -139,7 +139,7 @@ describe('transformOutcomeForDisplay', () => {
     });
 
     expect(result.consequences.additionalEffects).toContain(
-      'Job failed, its cargo gone: Cargo Run: Prohibited Tech to Ross 128 (-2 Traders reputation)'
+      'Job failed, its cargo gone — Cargo Run: Prohibited Tech to Ross 128 (-2 Traders reputation)'
     );
   });
 
@@ -168,7 +168,7 @@ describe('transformOutcomeForDisplay', () => {
     });
 
     expect(result.consequences.additionalEffects).toContain(
-      'Job failed, its cargo gone: Sealed Package (-5 Cole reputation, +15 heat)'
+      'Job failed, its cargo gone — Sealed Package (-5 Cole reputation, +15 heat)'
     );
   });
 
@@ -198,7 +198,7 @@ describe('transformOutcomeForDisplay', () => {
 
     expect(result.consequences.additionalEffects).toEqual([
       expect.stringMatching(
-        /^Job failed, its passenger taken: .+ \(-5 Cole reputation, \+15 heat\)$/
+        /^Job failed, its passenger taken — .+ \(-5 Cole reputation, \+15 heat\)$/
       ),
     ]);
   });

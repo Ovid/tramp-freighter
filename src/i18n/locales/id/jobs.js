@@ -4,7 +4,7 @@
 const ID = {
   'jobs.board.close': 'Tutup papan pekerjaan',
   'jobs.board.title': 'Papan Pekerjaan',
-  'jobs.board.accepted': 'Diterima: {title}',
+  'jobs.board.accepted': 'Diterima—{title}',
   'jobs.board.priority': 'PRIORITAS',
   'jobs.board.passengerType':
     '{type, select, refugee {Pengungsi} business {Pebisnis} wealthy {Orang Kaya} scientist {Ilmuwan} family {Keluarga} other {{type}}}',

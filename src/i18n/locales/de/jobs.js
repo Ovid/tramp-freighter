@@ -4,7 +4,7 @@
 const DE = {
   'jobs.board.close': 'Auftragsbrett schließen',
   'jobs.board.title': 'Auftragsbrett',
-  'jobs.board.accepted': 'Angenommen: {title}',
+  'jobs.board.accepted': 'Angenommen – {title}',
   'jobs.board.priority': 'DRINGEND',
   'jobs.board.passengerType':
     '{type, select, refugee {Auf der Flucht} business {Geschäftsreise} wealthy {Wohlhabend} scientist {Forschung} family {Familie} other {{type}}}',

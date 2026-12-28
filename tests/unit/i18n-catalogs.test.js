@@ -89,10 +89,10 @@ function addressParams(key) {
 // where the English doesn't, and the other way around
 const CAPTAIN = ['captainName', 'captainNamed', 'captainForm'];
 
-// The game shows each of these after a title or name that ends in a colon or
-// holds one, or puts a colon after it, so a second colon reads as a mistake
+// The game shows each of these beside a job title or a name that has a colon, or
+// puts a colon after it, so a second colon reads as a mistake
 const BESIDE_COLON =
-  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
+  /^(?:station\.jobFailed\.(?:cargoLost|kidnapped|late)|app\.encounterOutcome\.job(?:Failed|Kidnapped)|jobs\.board\.accepted|event\.\w+\.(?:name|description)|game\.combat\.modifier\.\w+)$/;
 
 /** Every source file outside the catalogs, concatenated */
 function source(dir = 'src') {

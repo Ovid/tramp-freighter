@@ -53,8 +53,8 @@ const ES = {
   'app.encounterOutcome.hiddenConfiscated':
     'Carga oculta descubierta y confiscada',
   'app.encounterOutcome.jobFailed':
-    'Trabajo fallido, su carga se perdió: {job}',
+    'Trabajo fallido, su carga se perdió — {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Trabajo fallido, los piratas se llevaron a quien viajaba contigo: {job}',
+    'Trabajo fallido, los piratas se llevaron a quien viajaba contigo — {job}',
 };
 export default ES;

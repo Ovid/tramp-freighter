@@ -4,7 +4,7 @@
 const PT_BR = {
   'jobs.board.close': 'Fechar o mural de trabalhos',
   'jobs.board.title': 'Mural de trabalhos',
-  'jobs.board.accepted': 'Trabalho aceito: {title}',
+  'jobs.board.accepted': 'Trabalho aceito — {title}',
   'jobs.board.priority': 'PRIORIDADE',
   'jobs.board.passengerType':
     '{type, select, refugee {Pessoa refugiada} business {Negócios} wealthy {Pessoa rica} scientist {Cientista} family {Família} other {{type}}}',

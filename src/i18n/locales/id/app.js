@@ -48,8 +48,8 @@ const ID = {
     'Barang yang dibatasi disita bea cukai',
   'app.encounterOutcome.hiddenConfiscated':
     'Kargo tersembunyi ditemukan dan disita',
-  'app.encounterOutcome.jobFailed': 'Pekerjaan gagal, kargonya hilang: {job}',
+  'app.encounterOutcome.jobFailed': 'Pekerjaan gagal, kargonya hilang—{job}',
   'app.encounterOutcome.jobKidnapped':
-    'Pekerjaan gagal, penumpangnya diculik: {job}',
+    'Pekerjaan gagal, penumpangnya diculik—{job}',
 };
 export default ID;

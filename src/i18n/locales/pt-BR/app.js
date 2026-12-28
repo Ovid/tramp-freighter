@@ -47,8 +47,9 @@ const PT_BR = {
     'Mercadorias restritas confiscadas pela alfândega',
   'app.encounterOutcome.hiddenConfiscated':
     'Carga oculta descoberta e confiscada',
-  'app.encounterOutcome.jobFailed': 'Trabalho fracassado, carga perdida: {job}',
+  'app.encounterOutcome.jobFailed':
+    'Trabalho fracassado, carga perdida — {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Trabalho fracassado, piratas levaram quem viajava com você: {job}',
+    'Trabalho fracassado, piratas levaram quem viajava com você — {job}',
 };
 export default PT_BR;

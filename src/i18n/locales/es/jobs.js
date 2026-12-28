@@ -4,7 +4,7 @@
 const ES = {
   'jobs.board.close': 'Cerrar el tablón de trabajos',
   'jobs.board.title': 'Tablón de trabajos',
-  'jobs.board.accepted': 'Aceptado: {title}',
+  'jobs.board.accepted': 'Aceptado — {title}',
   'jobs.board.priority': 'PRIORITARIO',
   'jobs.board.passengerType':
     '{type, select, refugee {Persona refugiada} business {Negocios} wealthy {Persona adinerada} scientist {Ciencia} family {Familia} other {{type}}}',

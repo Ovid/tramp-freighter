@@ -6,7 +6,7 @@
 export default {
   'jobs.board.close': 'Close job board',
   'jobs.board.title': 'Job Board',
-  'jobs.board.accepted': 'Accepted: {title}',
+  'jobs.board.accepted': 'Accepted — {title}',
   'jobs.board.priority': 'PRIORITY',
   'jobs.board.passengerType':
     '{type, select, refugee {Refugee} business {Business} wealthy {Wealthy} scientist {Scientist} family {Family} other {{type}}}',

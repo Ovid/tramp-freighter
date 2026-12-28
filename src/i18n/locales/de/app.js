@@ -51,8 +51,8 @@ const DE = {
   'app.encounterOutcome.hiddenConfiscated':
     'Versteckte Fracht entdeckt und beschlagnahmt',
   'app.encounterOutcome.jobFailed':
-    'Auftrag gescheitert, Fracht verloren: {job}',
+    'Auftrag gescheitert, Fracht verloren – {job}',
   'app.encounterOutcome.jobKidnapped':
-    'Auftrag gescheitert, Passagier entführt: {job}',
+    'Auftrag gescheitert, Passagier entführt – {job}',
 };
 export default DE;
