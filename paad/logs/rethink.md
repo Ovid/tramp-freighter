@@ -1558,3 +1558,16 @@ Guidance for future sessions:
 - A save made by hand proves that the loader accepts it, not that any player has one. Say which one a reproduction shows.
 - Check that a flaw can be reached before writing options for it. Verifying the options took the flaw itself for granted.
 - `git archive <commit>` into the scratchpad runs an old build without touching the working tree.
+
+## 2026-12-28: What destroys a ship (death in hard mode, rescue in normal)
+
+Options: any system at zero loses the ship, with three times the wear at or below 20% and a forecast on the jump screen (recommended); a displayed, rising chance of disaster on each jump below 20%; or keep the 20% jump lock and let only fights kill.
+
+Verdict: wrong reason. "Life support can't realistically reach zero" was false: pirates who can't be paid take 15-25 points from a random system, and it reached zero in 16 of 120 careless bot careers. "Dumping cargo always works" was false with an empty hold. "The longest jump is fatal from 20% life support" was true only of a lane that can't be reached from Sol. The recommendation survived, but it needs breakdowns as well as surrender to stop short of destroying the ship. Lucky: that a careful player rarely dies held for bots, but nobody had measured it. Ungrounded: the death rate of a player who heeds the forecast.
+
+Guidance for future sessions:
+- Before saying that a value can't reach a bound, grep every place that lowers it, encounters included. Wear alone gave the wrong answer.
+- Before calling a choice "always available", read its validate method and try it with an empty hold, no credits, and no fuel.
+- Compute lane distances over the systems reachable from Sol, not over every wormhole.
+- `make balance` bots can test a danger rule cheaply. Run them before recommending one, with a careful and a careless repair policy.
+- For each way of dying, list the choices left to a broke player with an empty hold. If none is safe, the death isn't the player's fault.
