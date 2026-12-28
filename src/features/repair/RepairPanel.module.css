@@ -424,10 +424,3 @@
   background-color: var(--color-warning) !important;
   color: var(--color-black) !important;
 }
-
-/* --breakpoint-mobile */
-@media (max-width: 600px) {
-  .panel h2 {
-    word-break: break-word;
-  }
-}

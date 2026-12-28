@@ -29,4 +29,13 @@ describe('Japanese line breaking', () => {
     const [, body] = upgrades.match(/\.upgrade-name\s*\{([^}]*)\}/);
     expect(body).toMatch(/overflow-wrap:\s*anywhere/);
   });
+
+  // word-break here would override the root's, and split a star's name
+  it.each(['trade/TradePanel', 'repair/RepairPanel'])(
+    'reaches the heading of %s',
+    (panel) => {
+      const css = readFileSync(`src/features/${panel}.module.css`, 'utf8');
+      expect(css).not.toMatch(/word-break/);
+    }
+  );
 });
