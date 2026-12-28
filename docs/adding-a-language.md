@@ -595,8 +595,8 @@ the decision in section 2.
 
 - a file in `src/` or `css/`, or `vite.config.js`, starts using language code
   (names a translated catalog, picks a form of address, formats or sorts by
-  language, capitalizes, or sets the main font) and has no row in section 5's
-  table;
+  language, capitalizes, sets the main font, or does something for one language
+  only) and has no row in section 5's table;
 - a file in that table no longer uses any;
 - a new `tests/unit/i18n-*` test isn't named here;
 - this guide names a file that no longer exists.
