@@ -124,9 +124,9 @@ const ID = {
   'game.negotiation.medicineSympathy':
     'Perompak bersimpati pada misi medismu dan membiarkanmu lewat.',
   'game.negotiation.medicineThenDemand':
-    'Perompak percaya kamu membawa obat-obatan, tetapi tetap menuntut bayaran. {demand}',
+    'Perompak melihat obat-obatanmu, tetapi tetap menuntut bayaran. {demand}',
   'game.negotiation.medicineDemand':
-    'Perompak percaya kamu membawa obat-obatan, tetapi tetap menuntut bayaran.',
+    'Perompak melihat obat-obatanmu, tetapi tetap menuntut bayaran.',
   'game.negotiation.tributePaid':
     'Kamu membayar upeti yang dituntut perompak dan melanjutkan perjalanan dengan selamat.',
   'game.negotiation.creditDemand':
