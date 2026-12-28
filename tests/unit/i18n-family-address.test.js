@@ -183,6 +183,12 @@ describe('forms of address in Japanese', () => {
     'だよね。',
     'するの？',
     '行ったの？',
+    '大丈夫か？',
+    '飲むか？',
+    '行こうか？',
+    '昔のままだ。',
+    'あなただ。',
+    'ますます危険だ。',
   ])('counts %s as plain and not polite', (text) => {
     expect(text).toMatch(JA_PLAIN);
     expect(text).not.toMatch(JA_POLITE);
@@ -199,6 +205,10 @@ describe('forms of address in Japanese', () => {
     'またね。',
     'どうぞ。',
     'あなたの？',
+    '何か？',
+    'どなたか？',
+    '今はまだ。',
+    '子供ですら知っている。',
   ])('counts %s as neither', (text) => {
     expect(text).not.toMatch(JA_PLAIN);
     expect(text).not.toMatch(JA_POLITE);
