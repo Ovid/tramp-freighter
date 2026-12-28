@@ -21,6 +21,7 @@ function career(bot, i, overrides = {}) {
     debt: { 60: 100000, 150: 100000, 300: 100000 },
     stall: null,
     coleDraws: 0,
+    shipLosses: 0,
     lastDay: 300,
     log: [],
     ...overrides,
@@ -40,6 +41,7 @@ function passing() {
       payoffDay: BANDS.trader.payoffMedian[0] + 5 + i,
     }),
     career('chaser', i, { payoffDay: BANDS.chaser.payoffMedian[0] + 5 + i }),
+    career('rescued', i, { payoffDay: BANDS.rescued.by - i }),
   ]).flat();
 }
 
@@ -155,5 +157,29 @@ describe('balance report', () => {
     expect(checkBands(summarize(results), BANDS)).toContainEqual(
       expect.stringMatching(/^courier: stall rate/)
     );
+  });
+
+  it('fails a bot that loses too many ships', () => {
+    // One career in ten: a second loss in the same career doesn't count again
+    const results = passing().map((r) =>
+      r.bot === 'trader' && r.seed === 's1' ? { ...r, shipLosses: 2 } : r
+    );
+
+    expect(summarize(results).trader?.lossRate).toBe(0.1);
+    expect(checkBands(summarize(results), BANDS)).toEqual([
+      expect.stringMatching(/^trader: ship loss rate 0.1/),
+    ]);
+  });
+
+  it('fails when too few rescued careers pay Cole off in time', () => {
+    const late = passing().map((r) =>
+      r.bot === 'rescued' && r.seed < 's3'
+        ? { ...r, payoffDay: BANDS.rescued.by + 1 }
+        : r
+    );
+
+    expect(checkBands(summarize(late), BANDS)).toEqual([
+      expect.stringMatching(/^rescued: 0.7 paid off by 500/),
+    ]);
   });
 });

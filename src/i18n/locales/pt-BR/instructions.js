@@ -27,6 +27,8 @@ const PT_BR = {
   'instructions.ship.defaultName': 'Sua nave',
   'instructions.ship.quirks':
     '{shipName} é de segunda mão — um cargueiro Tanaka Mark III. Toda nave usada tem suas peculiaridades: talvez beba pouco combustível, talvez tenha a agilidade de um tijolo. Consulte {shipStatus} para ver com quais a sua veio.',
+  'instructions.ship.wear':
+    'Cada salto desgasta a nave, e sistemas gastos se desgastam mais rápido. Com 20% ou menos, um sistema está em estado crítico: conserte-o antes de saltar de novo. Se o casco, o motor ou o suporte de vida chegar a 0%, a nave se perde. No jogo normal há um resgate, mas você perde a carga, os trabalhos e três semanas, e Cole soma o reboque à sua dívida. No jogo difícil você morre, e o jogo salvo é apagado.',
   'instructions.stations.heading': 'Estações',
   'instructions.stations.dock':
     'Em um sistema com estação, clique no botão {dock} no painel de acesso rápido para entrar nela. Lá você pode negociar mercadorias, abastecer e reparar a nave. Cada sistema tem preços diferentes — compre barato, venda caro.',

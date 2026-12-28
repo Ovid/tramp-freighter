@@ -140,9 +140,20 @@ function neighbours(game) {
   return game.getConnectedSystems(game.getCurrentSystem().id);
 }
 
+/**
+ * Whether the game allows the jump and the ship would survive it
+ *
+ * @param {Game} game
+ * @param {number} to
+ */
+export function canJump(game, to) {
+  const { valid, forecast } = game.previewJump(to);
+  return valid && !forecast?.fatal;
+}
+
 /** @param {Game} game */
 function canLeave(game) {
-  return neighbours(game).some((to) => game.previewJump(to).valid);
+  return neighbours(game).some((to) => canJump(game, to));
 }
 
 /**
@@ -210,7 +221,7 @@ export function upkeep(game) {
 
 /** @param {Game} game */
 function mend(game) {
-  // A critical system refuses every jump, so it comes before fuel
+  // A critical system wears far faster on every jump, so it comes before fuel
   const critical = REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
   repairUpTo(game, critical + 1, critical + POLICY.CRITICAL_MARGIN);
   refuelToTarget(game);

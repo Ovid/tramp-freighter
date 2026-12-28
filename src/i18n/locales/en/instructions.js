@@ -29,6 +29,8 @@ export default {
   'instructions.ship.defaultName': 'Your ship',
   'instructions.ship.quirks':
     '{shipName} is second-hand — a Tanaka Mark III freighter. Every used ship has its quirks: maybe she sips fuel, maybe she handles like a brick. Check {shipStatus} to see what yours came with.',
+  'instructions.ship.wear':
+    'Every jump wears the ship, and worn systems wear faster. At 20% or below a system is critical: repair it before you jump again. If hull, engine, or life support reaches 0%, the ship is lost. In a normal game you are rescued, but you lose your cargo, your jobs, and three weeks, and Cole adds the tow to your debt. In a hard game you die, and the save is deleted.',
   'instructions.stations.heading': 'Stations',
   'instructions.stations.dock':
     "When you're in a system with a station, click the {dock} button in the Quick Access panel to go aboard. From there you can trade goods, refuel, and repair your ship. Each system has different prices — buy low, sell high.",

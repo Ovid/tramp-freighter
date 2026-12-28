@@ -4,7 +4,13 @@
  */
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
 import { createRealGame } from '../test-utils.js';
-import { netWorth, POLICY, resolveOpenEvents, survive } from './policy.js';
+import {
+  canJump,
+  netWorth,
+  POLICY,
+  resolveOpenEvents,
+  survive,
+} from './policy.js';
 import { createPriceMemory, steadyPrices, withSpikes } from './price-memory.js';
 
 /** @typedef {import('./policy.js').Game} Game */
@@ -32,9 +38,13 @@ import { createPriceMemory, steadyPrices, withSpikes } from './price-memory.js';
  * @property {Record<SampleDay, number|null>} debt - Sampled with netWorth
  * @property {{ day: number, reason: 'stranded'|'idle' }|null} stall
  * @property {number} coleDraws
+ * @property {number} shipLosses - Without the one rescueOnDay forces
  * @property {number} lastDay
  * @property {string[]} log
  */
+
+/** Shown as 1%, and gone after the shortest jump */
+const WRECKED_HULL = 0.6;
 
 /** @type {SampleDay[]} */
 const SAMPLE_DAYS = [60, 150, 300];
@@ -46,8 +56,8 @@ const SAMPLE_DAYS = [60, 150, 300];
 function cheapestJump(game) {
   const reachable = game
     .getConnectedSystems(game.getCurrentSystem().id)
+    .filter((to) => canJump(game, to))
     .map((to) => ({ to, preview: game.previewJump(to) }))
-    .filter(({ preview }) => preview.valid)
     .sort((a, b) => a.preview.fuelCost - b.preview.fuelCost || a.to - b.to);
   return reachable[0]?.to ?? null;
 }
@@ -56,10 +66,17 @@ function cheapestJump(game) {
  * Plays until victory, a stall, or the first arrival on or after `maxDays`.
  * Throws if the game refuses a jump its preview allowed.
  *
- * @param {{ seed: string, bot: Bot, maxDays?: number }} options
+ * @param {{ seed: string, bot: Bot, maxDays?: number, rescueOnDay?: number }} options -
+ *   `rescueOnDay` wrecks the ship on the first jump on or after that day, to
+ *   show what a rescue does to a career
  * @returns {Promise<CareerResult>}
  */
-export async function runCareer({ seed, bot, maxDays = 300 }) {
+export async function runCareer({
+  seed,
+  bot,
+  maxDays = 300,
+  rescueOnDay = Infinity,
+}) {
   const game = createRealGame({ seed });
   game.setJumpAnimator(async () => {});
   /** @type {string[]} */
@@ -82,11 +99,13 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     debt: { 60: null, 150: null, 300: null },
     stall: null,
     coleDraws: 0,
+    shipLosses: 0,
     lastDay: 0,
     log,
   };
   let earned = game.getStatsSnapshot().creditsEarned;
   let lastProgressDay = 0;
+  let rescueDue = rescueOnDay;
   /** @param {'stranded'|'idle'} reason */
   const stall = (reason) => {
     result.stall = { day: game.getDaysElapsed(), reason };
@@ -151,17 +170,28 @@ export async function runCareer({ seed, bot, maxDays = 300 }) {
     }
 
     const wanted = bot.chooseDestination(game, ctx);
-    const to = game.previewJump(wanted).valid ? wanted : cheapestJump(game);
+    const to = canJump(game, wanted) ? wanted : cheapestJump(game);
     if (to !== wanted) ctx.log(`cannot jump to ${wanted}; taking ${to}`);
     if (to === null) {
       stall('stranded');
       break;
     }
     if (game.isDocked()) game.undock();
+    const wrecked = day >= rescueDue;
+    if (wrecked) {
+      rescueDue = Infinity;
+      const { engine, lifeSupport } = game.getShip();
+      game.updateShipCondition(WRECKED_HULL, engine, lifeSupport);
+    }
     const jump = await game.executeJump(to);
     if (!jump.success) throw new Error(`Jump to ${to} refused: ${jump.reason}`);
     pricedUnder = game.getActiveEventForSystem(to);
     resolveOpenEvents(game, ctx.log);
+    if (game.getShipLoss()) {
+      if (!wrecked) result.shipLosses++;
+      game.acknowledgeShipLoss();
+      ctx.log(wrecked ? 'wrecked on purpose' : 'lost the ship');
+    }
     game.dock();
     resolveOpenEvents(game, ctx.log);
   }

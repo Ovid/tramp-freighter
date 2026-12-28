@@ -26,6 +26,8 @@ const ZH_HANS = {
   'instructions.ship.defaultName': '你的飞船',
   'instructions.ship.quirks':
     '{shipName}是二手船——一艘田中Ⅲ型货船。每艘旧船都有自己的怪癖：也许特别省燃料，也许笨重得像块砖头。打开{shipStatus}，看看你这艘有什么。',
+  'instructions.ship.wear':
+    '每次跃迁都会磨损飞船，磨损越重，坏得越快。系统降到20%或以下就进入危急状态：再次跃迁前先维修。船体、引擎或维生系统一旦降到0%，飞船就会失事。普通模式下你会获救，但会失去货物、委托和三周时间，科尔还会把拖船费加进你的债务。困难模式下你会死亡，存档会被删除。',
   'instructions.stations.heading': '空间站',
   'instructions.stations.dock':
     '身处有空间站的星系时，点击快捷操作面板中的{dock}按钮即可登站。你可以在那里交易货物、加注燃料、维修飞船。每个星系的价格各不相同——低买高卖。',

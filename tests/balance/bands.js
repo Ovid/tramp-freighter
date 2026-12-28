@@ -28,7 +28,10 @@ export const BANDS = {
     payoffMedian: /** @type {[number, number]} */ ([160, 180]),
   },
   chaser: { payoffMedian: /** @type {[number, number]} */ ([130, 150]) },
-  all: { maxStallRate: 0.1 },
+  /** The mixed bot, its ship wrecked on the first jump on or after `day` */
+  rescued: { day: 100, by: 500, minRate: 0.8 },
+  /** A rate has to stay below `maxLossRate`, not reach it */
+  all: { maxStallRate: 0.1, maxLossRate: 0.05 },
 };
 
 /**
@@ -60,7 +63,7 @@ function rateBy(days, by) {
 export function checkBands(summary, bands) {
   /** @type {string[]} */
   const missed = [];
-  const { mixed, courier, trader } = summary;
+  const { mixed, courier, trader, rescued } = summary;
 
   for (const bot of /** @type {const} */ (['mixed', 'trader', 'chaser'])) {
     const s = summary[bot];
@@ -79,6 +82,14 @@ export function checkBands(summary, bands) {
       missed.push(
         `mixed: ${rate} paid off by ${by}, want ${bands.mixed.minRate}`
       );
+    }
+  }
+
+  if (rescued) {
+    const { by, minRate } = bands.rescued;
+    const rate = rateBy(rescued.payoffDays, by);
+    if (rate < minRate) {
+      missed.push(`rescued: ${rate} paid off by ${by}, want ${minRate}`);
     }
   }
 
@@ -120,6 +131,11 @@ export function checkBands(summary, bands) {
     if (rate > bands.all.maxStallRate) {
       missed.push(
         `${bot}: stall rate ${rate}, want at most ${bands.all.maxStallRate}`
+      );
+    }
+    if (s.lossRate >= bands.all.maxLossRate) {
+      missed.push(
+        `${bot}: ship loss rate ${s.lossRate}, want below ${bands.all.maxLossRate}`
       );
     }
   }

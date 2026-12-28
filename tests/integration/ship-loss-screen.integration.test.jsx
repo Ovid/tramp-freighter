@@ -225,6 +225,7 @@ describe('the loss screen', () => {
 
   it('ignores the second click of the double-click that opened it', () => {
     continueGame();
+    const beforeItOpened = performance.now();
     loseToCustoms();
     const button = screen.getByRole('button', { name: 'Continue' });
     const clickAt = (timeStamp) => {
@@ -233,7 +234,7 @@ describe('the loss screen', () => {
       fireEvent(button, click);
     };
 
-    clickAt(performance.now());
+    clickAt(beforeItOpened);
     expect(heading('Rescued')).toBeInTheDocument();
 
     clickAt(performance.now() + DOUBLE_CLICK_MS * 2);

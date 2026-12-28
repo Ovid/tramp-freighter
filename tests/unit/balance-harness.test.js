@@ -6,6 +6,7 @@ import { createRealGame, showNarrative } from '../test-utils.js';
 import { runCareer } from '../balance/harness.js';
 import { createPriceMemory, steadyPrices } from '../balance/price-memory.js';
 import {
+  canJump,
   payCole,
   POLICY,
   resolveOpenEvents,
@@ -286,6 +287,71 @@ describe('balance harness', () => {
 
     expect(result.victoryDay).toBe(0);
     expect(result.payoffDay).toBe(0);
+  });
+
+  it('counts a lost ship, takes the rescue, and docks', async () => {
+    let doomed = false;
+    let docks = 0;
+    /** @type {typeof wanderer} */
+    const reckless = {
+      ...wanderer,
+      stationBusiness(game) {
+        docks++;
+        if (doomed) return;
+        doomed = true;
+        // One route's forecast must pass for the harness to allow the jump, so
+        // the hull goes once it is chosen
+        const jump = game.executeJump.bind(game);
+        vi.spyOn(game, 'executeJump').mockImplementationOnce((to) => {
+          game.updateShipCondition(0.6, 100, 100);
+          return jump(to);
+        });
+      },
+    };
+
+    const result = await runCareer({ seed: 'b1', bot: reckless, maxDays: 30 });
+
+    expect(result.shipLosses).toBe(1);
+    expect(result.lastDay).toBeGreaterThanOrEqual(21);
+    expect(docks).toBeGreaterThan(1);
+  });
+
+  it('rescues a career once, on the day asked, without counting it', async () => {
+    /** @type {number[]} */
+    const debts = [];
+    /** @type {typeof wanderer} */
+    const debtor = {
+      ...wanderer,
+      stationBusiness(game) {
+        debts.push(game.getDebtInfo().debt);
+      },
+    };
+
+    const result = await runCareer({
+      seed: 'b1',
+      bot: debtor,
+      maxDays: 60,
+      rescueOnDay: 10,
+    });
+
+    const jumps = debts.slice(1).map((debt, i) => debt - (debts[i] ?? 0));
+    expect(jumps.filter((rise) => rise >= 20000)).toHaveLength(1);
+    expect(result.shipLosses).toBe(0);
+  });
+
+  it('never takes a jump the ship would not survive', () => {
+    const game = createRealGame({ seed: 'b1' });
+    game.undock();
+    const ctx = { log: () => {}, coleDraws: 0, memory: createPriceMemory() };
+    expect(survive(game, ctx)).toBe('ok');
+    const [to] = game.getConnectedSystems(game.getCurrentSystem().id);
+    expect(canJump(game, to)).toBe(true);
+
+    game.updateShipCondition(0.6, 100, 100);
+
+    expect(game.previewJump(to).valid).toBe(true);
+    expect(canJump(game, to)).toBe(false);
+    expect(survive(game, ctx)).toBe('stranded');
   });
 
   it('never touches game.state', () => {

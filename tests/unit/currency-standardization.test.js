@@ -28,8 +28,8 @@ describe('Currency Standardization (#15)', () => {
     expect(source).toContain('formatCredits(debt)');
   });
 
-  it('Epilogue should display ₡ prefix for credits earned', () => {
-    const source = readFileSync('src/features/endgame/Epilogue.jsx', 'utf-8');
+  it('Career statistics should display ₡ prefix for credits earned', () => {
+    const source = readFileSync('src/components/CareerStats.jsx', 'utf-8');
     expect(source).toContain('formatCredits(stats.creditsEarned)');
   });
 
