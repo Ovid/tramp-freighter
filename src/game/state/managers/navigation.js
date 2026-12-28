@@ -7,13 +7,12 @@ import {
   INTELLIGENCE_CONFIG,
 } from '@game/constants/economy.js';
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
-import { REPAIR_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
-import { firstFailedSystem } from '@game/utils/taken-costs.js';
+import { firstFailedSystem, isCritical } from '@game/utils/taken-costs.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -177,7 +176,7 @@ export class NavigationManager extends BaseManager {
       return {
         now,
         after,
-        critical: after <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD,
+        critical: isCritical(after),
       };
     };
     return {

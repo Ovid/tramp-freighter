@@ -9,7 +9,6 @@ import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
 import { REGION_TRADE } from '@game/constants/economy.js';
-import { REPAIR_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
@@ -24,6 +23,7 @@ import {
   pluralizeDays,
   toPercent,
 } from '@game/utils/string-utils.js';
+import { isCritical } from '@game/utils/taken-costs.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { mayTakeFocus, restoreFocus } from '@hooks/useFocusTrap';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -79,9 +79,7 @@ function needsConfirming(forecast) {
   if (!forecast) return false;
   return (
     forecast.fatal !== null ||
-    Object.values(forecast.systems).some(
-      ({ now }) => now <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
-    )
+    Object.values(forecast.systems).some(({ now }) => isCritical(now))
   );
 }
 

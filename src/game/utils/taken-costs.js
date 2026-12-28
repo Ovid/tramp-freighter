@@ -1,6 +1,6 @@
 /**
  * @fileoverview Limits what an outcome takes to what the player has, and says
- * whether what is left of the ship's condition loses the ship.
+ * whether what is left of the ship's condition is critical or loses the ship.
  */
 
 import { REPAIR_CONFIG, SHIP_CONFIG } from '@game/constants/ship.js';
@@ -43,6 +43,17 @@ export function takenCosts(costs, have) {
     taken[key] = Math.min(costs[key] ?? 0, Math.max(0, have[key] - kept));
   }
   return taken;
+}
+
+/**
+ * Whether a system is critical. It judges the whole percentage the player sees,
+ * so a system shown at 20% is critical to every rule and screen.
+ *
+ * @param {number} condition - Percent, possibly fractional
+ * @returns {boolean}
+ */
+export function isCritical(condition) {
+  return Math.round(condition) <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
 }
 
 /**

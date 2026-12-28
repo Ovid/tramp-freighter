@@ -175,7 +175,7 @@ export const REPAIR_CONFIG = {
   // Credits, for any ship system
   COST_PER_PERCENT: 50,
 
-  // At or below this percentage a system wears faster, and can be patched
+  // At or below this percentage, rounded (isCritical), a system wears faster, and can be patched
   CRITICAL_SYSTEM_THRESHOLD: 20,
 
   // Just above CRITICAL_SYSTEM_THRESHOLD, so a patched system wears normally

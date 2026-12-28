@@ -68,13 +68,13 @@ Surrender is offered on the first pirate screen, so that screen always has a saf
 ### Wear
 
 - The 20% jump lock is removed. The `critical_damage` refusal and its dialog go with it.
-- A system at or below 20% **when the jump starts** wears three times as fast for that jump. The multiplier applies per system, on top of quirks and upgrades. Crossing 20% during a jump changes nothing until the next one.
+- A system at or below 20%, rounded as the player sees it, **when the jump starts** wears three times as fast for that jump. The multiplier applies per system, on top of quirks and upgrades. Crossing 20% during a jump changes nothing until the next one.
 - Three is a starting value to tune (see Balance).
 - From 20%, before quirks and upgrades: hull lasts 4 jumps (6 points each), engine 7 jumps (3 each), life support about 13 days of travel (1.5 a day).
 
 ### Repairs
 
-Unchanged. The free patch still lifts a system at or below 20% to 21% for three days' delay when the captain can't afford a repair, and systems can still be cannibalized. Being broke costs time, not the ship.
+Unchanged. The free patch still lifts a system at or below 20%, rounded the same way, to 21% for three days' delay when the captain can't afford a repair, and systems can still be cannibalized. Being broke costs time, not the ship.
 
 ## What the player sees
 

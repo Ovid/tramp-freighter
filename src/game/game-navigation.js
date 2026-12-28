@@ -5,17 +5,18 @@
 
 import { refusal } from '@game/utils/refusal.js';
 
-import { REPAIR_CONFIG, SHIP_CONFIG } from './constants/ship.js';
+import { SHIP_CONFIG } from './constants/ship.js';
 import {
   calculateBaseFuelCost,
   calculateBaseJumpTime,
   calculateDistanceBetween,
 } from './utils/navigation-formulas.js';
+import { isCritical } from './utils/taken-costs.js';
 import { getWormholeGraph } from './utils/wormhole-graph.js';
 
 /** @param {number} condition - Percent, as the jump starts */
 function criticalWearMultiplier(condition) {
-  return condition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+  return isCritical(condition)
     ? SHIP_CONFIG.DEGRADATION.CRITICAL_WEAR_MULTIPLIER
     : 1;
 }
