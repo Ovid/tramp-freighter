@@ -1815,3 +1815,26 @@ Rejected in part:
 | Logic A, finding 2; Contract A, finding 1 | `tests/unit/i18n-language-guide.test.js:25-26` | The pattern also misses `locale === 'ja'`, `useLocale() === 'ja'`, and `getLocale() !== 'ja'` | True, but no file in `src/` has any of these today. S1's fix adds the first one only to `src/i18n/index.js`, which already has a row. |
 | Spec B, finding 1 | `docs/adding-a-language.md:78` | Alternative fix: record the exception in the guide and make the other lines match it | It would change eight correct lines to suit two. |
 | Language (ja), finding 2 | `src/i18n/locales/ja/dialogue-tanaka.js:297` | The polite wording `…目をしておいでです` | It is old-fashioned beside its siblings, which use いらっしゃる. The report uses `していらっしゃいます`. |
+
+## ovid/japanese @ 898fe435 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-14-39-03-898fe435.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 1; Language (ja), finding 1 | `danger.js:45, 65, 154, 155, 197, 210, 213, 216, 224, 226, 232, 321, 391`; `trade.js:46, 48` | 当局の評判−5 must be 当局からの評判−5, and the fence button contradicts its accessible label | Decided at 25c66b08 for the same lines, and nothing here is new. That report already cited the accessible label as the right form for a sentence. These lines are labels or fragments that end in a number, not sentences such as 評判が悪い. The visible and spoken fence texts differ in the same way in English. The glossary pattern stops at が and を because only a sentence can be misread. |
+| Language (ja), finding 2 | `dialogue-tanaka.js:296-297`, `dialogue.faction.karma.veryBad.lawful` | 厄介事を抱えた目 sounds sympathetic; use 厄介事を起こしそうな目 | The current wording is also correct. The English can mean "troubled" too. Spanish, French, and Portuguese keep the image of the eyes; German, Indonesian, and Chinese choose the wary sense. 厄介事 is bad business, not sorrow, so someone who carries it is someone to be wary of. The line was reworded one commit ago on the last review's advice. |
+| Language (ja), finding 3 | `dialogue-cole.js:199`, `dialogue.okonkwo_ross154.help.whatHelp` | どんな助けをしてくれるの isn't natural | It is grammatical, has the right meaning, and suits both registers. 力になる is smoother, but that is a preference. |
+| Spec B, finding 3 | `dialogue-cole.js:73, 49`, `defiant_response.neutral`, `debt_talk.high` | Plain sentences in Cole's formal text must become です・ます | The report at 25c66b08 asked for `そちらは私に借金がある。` in both branches. Cole's data asks for "short clipped sentences" (`npc-data.js:59`), and polite sentences surround them. |
+| Spec B, finding 4 | `dialogue-tanaka.js:13`, `greeting.vasquezUnderstood` | The captain's polite line must say バスケス船長, not バスケス | Yuki Tanaka, whom the captain is answering, says plain バスケス in her own polite lines. Repeating the name as she says it is correct. The guide's さん rule is about the captain's name. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 1 | `tests/japanese-address.js:26` | Its replacement for the か pattern | Its list of exceptions lacks 確, なぜ, なに, どちら, ほか, and いくつ, and it also matches か before a space, 。, or the end of the text. The report's version needs か？. |
+| Logic A, finding 2 | `rusty-rodriguez.js:54`, `whisper.js:105` | Move `\n\n` from the messages into the code | The code and catalogs are right; only the guide is wrong. |
+| Spec A, finding 1; Contract A, finding 1 | `docs/adding-a-language.md:259-263` | That this branch caused the `loanOwed` error | It is on `main`, so it is out of scope, as `e5143d94`. |
+| Spec B, finding 2 | `ja/hud.js:10` | Alternative fix: take out the space, or use ： | The space keeps the name apart from the number, and the test records it as deliberate. |

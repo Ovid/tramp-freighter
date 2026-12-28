@@ -905,3 +905,11 @@ Check this in the running game before fixing it. On 2026-12-28 neither row overf
 Possible fix: let the row or the button group wrap, and check German at 320px, which is the widest.
 
 Found during UAT of `ovid/indonesian` on 2026-12-28.
+
+## The language guide calls a loan reminder's blank line an optional space
+
+`docs/adding-a-language.md` ("Some messages start or end with a space") says that `dialogue.rodriguez_procyon.greeting.loanOwed` starts with a space, to be kept only if the language puts a space between sentences. It starts with `\n\n` in all eight catalogs. A translator who follows the guide for a language without spaces would run the reminder into the greeting.
+
+Possible fix: step 1 of S1 in `paad/code-reviews/ovid-japanese-2026-12-28-14-39-03-898fe435.md`. Then also remove `e5143d94` from `paad/code-reviews/backlog.md`.
+
+Found during the review of `ovid/japanese` on 2026-12-28.
