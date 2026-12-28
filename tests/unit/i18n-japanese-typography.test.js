@@ -212,6 +212,19 @@ describe('Japanese typography', () => {
     expect(problems).toEqual([]);
   });
 
+  // Each message is right alone; another one puts the quote marks around it
+  it('holds in every line that is shown inside another message’s 「」', () => {
+    const quoted = Object.keys(JA).filter((key) =>
+      /^npc\..+\.tip\.|^passenger\..+\.line\.|\.passengerLine$|^game\.config\.okonkwo\./u.test(
+        key
+      )
+    );
+    expect(quoted.length).toBeGreaterThan(50);
+    expect(
+      quoted.filter((key) => typographyProblems(`「${JA[key]}」`).length > 0)
+    ).toEqual([]);
+  });
+
   // Each message is right alone; the code adds a remark after the greeting
   it.each([
     ['Wei Chen', WEI_CHEN_DIALOGUE],
