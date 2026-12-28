@@ -10,9 +10,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LOCALES, setCaptainName, setLocale, t } from '@i18n/index.js';
 
-import { LanguageSelect } from '@components/LanguageSelect.jsx';
+import { CaptainFormSelect } from '@components/CaptainFormSelect.jsx';
 import { CameraControls } from '@features/navigation/CameraControls.jsx';
 import { ShipNamingDialog } from '@features/title-screen/ShipNamingDialog.jsx';
+import { TitleScreen } from '@features/title-screen/TitleScreen.jsx';
 
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -29,9 +30,12 @@ describe('naming the captain with the ship', () => {
   const open = () => {
     const onSubmit = vi.fn();
     render(<ShipNamingDialog onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Ship name' }), {
-      target: { value: 'Rocinante' },
-    });
+    fireEvent.change(
+      screen.getByRole('textbox', { name: "Your ship's name" }),
+      {
+        target: { value: 'Rocinante' },
+      }
+    );
     return onSubmit;
   };
   const confirm = () =>
@@ -170,7 +174,7 @@ describe('choosing a form of address', () => {
   const group = () => screen.queryByRole('radiogroup');
 
   it.each(Object.keys(LOCALES))('is offered in %s', async (lang) => {
-    render(<LanguageSelect />);
+    render(<CaptainFormSelect />);
     await act(async () => setLocale(lang));
     const names = within(group())
       .getAllByRole('radio')
@@ -178,8 +182,32 @@ describe('choosing a form of address', () => {
     expect(new Set(names).size).toBe(3);
   });
 
-  it('is offered under the language, neutral first and chosen', () => {
-    render(<LanguageSelect />);
+  it('is offered with the name of a new captain, not on the title screen', () => {
+    const { unmount } = render(<TitleScreen onStartGame={vi.fn()} />, {
+      wrapper: createWrapper(createRealGame()),
+    });
+    expect(group()).toBeNull();
+    unmount();
+    render(<ShipNamingDialog onSubmit={vi.fn()} />);
+    expect(group()).toBeInTheDocument();
+  });
+
+  it.each([
+    [false, 'Toggle settings'],
+    [true, 'Settings'],
+  ])('is offered in settings (phone: %s)', (isMobile, toggle) => {
+    render(<CameraControls />, {
+      wrapper: createWrapper(createRealGame(), {
+        starmap: noopStarmap,
+        isMobile,
+      }),
+    });
+    fireEvent.click(screen.getByLabelText(toggle));
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1);
+  });
+
+  it('puts neutral first, and chosen', () => {
+    render(<CaptainFormSelect />);
     act(() => setLocale('es'));
     expect(group()).toHaveAccessibleName(t('components.captainForm.label'));
     expect(group()).toHaveAccessibleDescription(
@@ -193,7 +221,7 @@ describe('choosing a form of address', () => {
   });
 
   it('applies at once, and stays with its language', () => {
-    render(<LanguageSelect />);
+    render(<CaptainFormSelect />);
     act(() => setLocale('es'));
     fireEvent.click(within(group()).getAllByRole('radio')[2]);
     expect(within(group()).getAllByRole('radio')[2]).toBeChecked();

@@ -1,13 +1,12 @@
 /**
- * @fileoverview The language picker, and under it how that language addresses
- * the player.
+ * @fileoverview The language picker. How the language addresses the player is
+ * CaptainFormSelect's.
  */
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useLocale, useT } from '@hooks/useLocale.js';
 import { LOCALES, setLocale } from '@i18n/index.js';
 
-import { CaptainFormSelect } from '@components/CaptainFormSelect.jsx';
 import { CustomSelect } from '@components/CustomSelect.jsx';
 import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
@@ -44,28 +43,25 @@ export function LanguageSelect() {
   };
 
   return (
-    <>
-      <div className={styles.languageSelect}>
-        <svg
-          className={styles.globe}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <ellipse cx="12" cy="12" rx="4" ry="10" />
-          <path d="M2 12h20M4 7h16M4 17h16" />
-        </svg>
-        <CustomSelect
-          options={OPTIONS}
-          value={locale}
-          onChange={handleChange}
-          aria-label={t('components.languageSelect.label')}
-        />
-      </div>
-      <CaptainFormSelect />
-    </>
+    <div className={styles.languageSelect}>
+      <svg
+        className={styles.globe}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4" ry="10" />
+        <path d="M2 12h20M4 7h16M4 17h16" />
+      </svg>
+      <CustomSelect
+        options={OPTIONS}
+        value={locale}
+        onChange={handleChange}
+        aria-label={t('components.languageSelect.label')}
+      />
+    </div>
   );
 }

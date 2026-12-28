@@ -95,7 +95,6 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
@@ -133,7 +132,6 @@ describe('Property: STATION mode displays station menu', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
@@ -174,7 +172,6 @@ describe('Property: Active panel displays alongside station menu', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 
@@ -220,7 +217,6 @@ describe('Property: View mode changes update visibility', () => {
     const newGameButton = screen.getByText('New Game');
     fireEvent.click(newGameButton);
 
-    fireEvent.click(screen.getByText('Serendipity'));
     const confirmButton = screen.getByText('Confirm');
     fireEvent.click(confirmButton);
 

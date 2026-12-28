@@ -734,7 +734,7 @@
     "STARTING_DEBT": 100000,
     "STARTING_CARGO_CAPACITY": 50,
     "STARTING_GRAIN_QUANTITY": 20,
-    "STARTING_SHIP_NAME": "Serendipity"
+    "STARTING_SHIP_NAME": "Rocinante"
   },
   "NOTIFICATION_CONFIG": {
     "FADE_DURATION": 300,
@@ -1184,18 +1184,8 @@
     "LCG_MODULUS": 233280
   },
   "SHIP_CONFIG": {
-    "DEFAULT_NAME": "Serendipity",
+    "DEFAULT_NAME": "Rocinante",
     "MAX_NAME_LENGTH": 50,
-    "NAME_SUGGESTIONS": [
-      "serendipity",
-      "lucky_break",
-      "second_chance",
-      "wanderer",
-      "free_spirit",
-      "horizons_edge",
-      "stardust_runner",
-      "cosmic_drifter"
-    ],
     "FUEL_CAPACITY": 100,
     "DEGRADATION": {
       "HULL_PER_JUMP": 2,

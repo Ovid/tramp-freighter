@@ -7,6 +7,7 @@ let sound;
 let SoundModal;
 let CameraControls;
 let TitleScreen;
+let ShipNamingDialog;
 let utils;
 let createRealGame;
 
@@ -16,6 +17,7 @@ beforeEach(async () => {
     { SoundModal },
     { CameraControls },
     { TitleScreen },
+    { ShipNamingDialog },
     utils,
     { createRealGame },
   ] = await loadWithFakeAudio(() =>
@@ -24,6 +26,7 @@ beforeEach(async () => {
       import('@features/sound/SoundModal.jsx'),
       import('@features/navigation/CameraControls.jsx'),
       import('@features/title-screen/TitleScreen.jsx'),
+      import('@features/title-screen/ShipNamingDialog.jsx'),
       import('../react-test-utils.jsx'),
       import('../test-utils.js'),
     ])
@@ -141,11 +144,22 @@ describe('Sound dialog', () => {
     expect(dialog()).toBeInTheDocument();
   });
 
-  it('opens from the title screen', () => {
+  it('is not offered on the title screen', () => {
     render(<TitleScreen onStartGame={() => {}} />, {
       wrapper: utils.createWrapper(createRealGame()),
     });
+    expect(screen.queryByRole('button', { name: 'Sound...' })).toBeNull();
+  });
+
+  it('opens over the ship naming dialog, and closes back to it', () => {
+    render(<ShipNamingDialog onSubmit={() => {}} />);
+    const ship = screen.getByRole('textbox', { name: "Your ship's name" });
+    fireEvent.change(ship, { target: { value: 'Persephone' } });
     pressSound();
     expect(dialog()).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(dialog()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sound...' })).toHaveFocus();
+    expect(ship).toHaveValue('Persephone');
   });
 });

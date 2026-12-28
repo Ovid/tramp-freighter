@@ -1,7 +1,8 @@
 /**
  * @fileoverview The dialog where a new game's ship gets its name, and its
- * captain may get one. It suggests ship names, cleans the one the player types,
- * and refuses a blank one.
+ * captain may get one. The form of address and sound settings are here too, to
+ * keep them off the title screen. It cleans the ship name the player types, and
+ * refuses a blank one.
  */
 
 import { useEffect, useId, useRef, useState } from 'react';
@@ -12,13 +13,14 @@ import { readCaptainName } from '@game/utils/captain-name.js';
 import { cleanShipName } from '@game/utils/ship-name.js';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
-import { keyOf } from '@i18n/index.js';
 
+import { CaptainFormSelect } from '@components/CaptainFormSelect.jsx';
 import { CaptainNameField } from '@components/CaptainNameField.jsx';
 import { isLaterClick } from '@components/first-click.js';
 import { isComposing } from '@components/ime.js';
 import modalStyles from '@components/styles/modal.module.css';
 import validationStyles from '@components/styles/validation.module.css';
+import { SoundModal } from '@features/sound/SoundModal.jsx';
 
 import styles from './ShipNamingDialog.module.css';
 
@@ -30,12 +32,14 @@ import styles from './ShipNamingDialog.module.css';
  */
 export function ShipNamingDialog({ onSubmit }) {
   const t = useT();
-  const [shipName, setShipName] = useState('');
+  const [shipName, setShipName] = useState(SHIP_CONFIG.DEFAULT_NAME);
   const [captainName, setCaptainName] = useState('');
   const [captainProblem, setCaptainProblem] = useState(
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
   const [shipUnnamed, setShipUnnamed] = useState(false);
+  const [showSound, setShowSound] = useState(false);
+  const shipInputId = useId();
   const shipProblemId = useId();
   const shipInputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const dialogRef = useRef(null);
@@ -57,7 +61,10 @@ export function ShipNamingDialog({ onSubmit }) {
 
   // The ship can't be renamed later, so Enter here must not start the game
   const handleCaptainEnter = () => {
-    if (checkCaptain() !== null) shipInputRef.current?.focus();
+    if (checkCaptain() === null) return;
+    shipInputRef.current?.focus();
+    // As Tab does, so that typing replaces the default name
+    shipInputRef.current?.select();
   };
 
   const handleSubmit = () => {
@@ -117,12 +124,12 @@ export function ShipNamingDialog({ onSubmit }) {
             problem={captainProblem}
           />
 
-          <p className={styles.modalDescription}>
-            {t('title.shipNaming.description')}
-          </p>
-
           <div className={styles.shipNamingInputGroup}>
+            <label htmlFor={shipInputId}>
+              {t('title.shipNaming.inputLabel')}
+            </label>
             <input
+              id={shipInputId}
               ref={shipInputRef}
               type="text"
               className={styles.shipNameInput}
@@ -131,7 +138,6 @@ export function ShipNamingDialog({ onSubmit }) {
               onKeyDown={handleKeyDown}
               placeholder={t('title.shipNaming.placeholder')}
               maxLength={SHIP_CONFIG.MAX_NAME_LENGTH}
-              aria-label={t('title.shipNaming.inputLabel')}
               aria-invalid={shipUnnamed}
               aria-describedby={shipUnnamed ? shipProblemId : undefined}
             />
@@ -146,25 +152,14 @@ export function ShipNamingDialog({ onSubmit }) {
             )}
           </div>
 
-          <div className={styles.shipNameSuggestions}>
-            <p className={styles.suggestionsLabel}>
-              {t('title.shipNaming.suggestions')}
-            </p>
-            <div className={styles.suggestionsList}>
-              {SHIP_CONFIG.NAME_SUGGESTIONS.map((id) => {
-                const name = t(keyOf('title.shipNaming.suggestion', id));
-                return (
-                  <button
-                    key={id}
-                    className={styles.suggestionBtn}
-                    onClick={() => handleShipNameChange(name)}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <CaptainFormSelect />
+          <button
+            type="button"
+            className={styles.soundButton}
+            onClick={() => setShowSound(true)}
+          >
+            {t('sound.open')}
+          </button>
 
           <div
             className={`${modalStyles.modalActions} ${styles.shipNamingActions}`}
@@ -180,6 +175,7 @@ export function ShipNamingDialog({ onSubmit }) {
           </div>
         </div>
       </div>
+      <SoundModal isOpen={showSound} onClose={() => setShowSound(false)} />
     </div>
   );
 }

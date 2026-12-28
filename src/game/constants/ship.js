@@ -4,19 +4,8 @@
  */
 
 export const SHIP_CONFIG = {
-  DEFAULT_NAME: 'Serendipity',
+  DEFAULT_NAME: 'Rocinante',
   MAX_NAME_LENGTH: 50,
-  // Ids; each name is the message title.shipNaming.suggestion.<id>
-  NAME_SUGGESTIONS: [
-    'serendipity',
-    'lucky_break',
-    'second_chance',
-    'wanderer',
-    'free_spirit',
-    'horizons_edge',
-    'stardust_runner',
-    'cosmic_drifter',
-  ],
   FUEL_CAPACITY: 100,
   // Percentage points of condition lost
   DEGRADATION: {

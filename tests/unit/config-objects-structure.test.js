@@ -55,8 +55,7 @@ describe('Configuration Object Structure', () => {
   describe('New Config Objects', () => {
     it('should have SHIP_CONFIG with expected properties', () => {
       expect(SHIP_CONFIG).toBeDefined();
-      expect(SHIP_CONFIG.DEFAULT_NAME).toBe('Serendipity');
-      expect(Array.isArray(SHIP_CONFIG.NAME_SUGGESTIONS)).toBe(true);
+      expect(SHIP_CONFIG.DEFAULT_NAME).toBe('Rocinante');
       expect(SHIP_CONFIG.FUEL_CAPACITY).toBe(100);
 
       expect(SHIP_CONFIG.DEGRADATION).toBeDefined();

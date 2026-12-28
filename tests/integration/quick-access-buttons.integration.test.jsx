@@ -41,7 +41,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -86,7 +85,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -138,7 +136,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -177,7 +174,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -224,7 +220,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -265,7 +260,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -311,7 +305,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -349,7 +342,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -399,7 +391,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -435,7 +426,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -473,7 +463,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -514,7 +503,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -548,7 +536,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 
@@ -584,7 +571,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         expect(screen.getByText('Confirm')).toBeInTheDocument();
       });
-      fireEvent.click(screen.getByText('Serendipity'));
       const confirmBtn = screen.getByText('Confirm');
       fireEvent.click(confirmBtn);
 

@@ -48,9 +48,8 @@ describe('Property: Ship naming dialog displays', () => {
         expect(title).toBeTruthy();
         expect(title.textContent).toBe('Name Your Ship');
 
-        const description = container.querySelector('.modal-description');
-        expect(description).toBeTruthy();
-        expect(description.textContent).toBe('What will you call her?');
+        const label = container.querySelector('.ship-naming-input-group label');
+        expect(label.textContent).toBe("Your ship's name");
 
         const input = container.querySelector('.ship-name-input');
         expect(input).toBeTruthy();
@@ -58,21 +57,6 @@ describe('Property: Ship naming dialog displays', () => {
         expect(input.type).toBe('text');
         expect(input.placeholder).toBe('Enter ship name...');
         expect(input.maxLength).toBe(SHIP_CONFIG.MAX_NAME_LENGTH);
-
-        const suggestionsSection = container.querySelector(
-          '.ship-name-suggestions'
-        );
-        expect(suggestionsSection).toBeTruthy();
-
-        const suggestionsLabel = container.querySelector('.suggestions-label');
-        expect(suggestionsLabel).toBeTruthy();
-        expect(suggestionsLabel.textContent).toBe('Suggestions:');
-
-        const suggestionsList = container.querySelector('.suggestions-list');
-        expect(suggestionsList).toBeTruthy();
-
-        const suggestionButtons = container.querySelectorAll('.suggestion-btn');
-        expect(suggestionButtons.length).toBeGreaterThan(0);
 
         const confirmButton = container.querySelector('.modal-confirm');
         expect(confirmButton).toBeTruthy();
@@ -107,19 +91,13 @@ describe('Property: Ship naming dialog displays', () => {
         expect(modalContent).toBeTruthy();
 
         const title = modalContent.querySelector('.modal-title');
-        const description = modalContent.querySelector('.modal-description');
         const inputGroup = modalContent.querySelector(
           '.ship-naming-input-group'
-        );
-        const suggestions = modalContent.querySelector(
-          '.ship-name-suggestions'
         );
         const actions = modalContent.querySelector('.modal-actions');
 
         expect(title).toBeTruthy();
-        expect(description).toBeTruthy();
         expect(inputGroup).toBeTruthy();
-        expect(suggestions).toBeTruthy();
         expect(actions).toBeTruthy();
       }),
       { numRuns: 100 }

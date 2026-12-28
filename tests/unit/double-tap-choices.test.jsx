@@ -120,7 +120,7 @@ it.each([
 ])('%s takes no second tap', (_name, label, dialog) => {
   const onConfirm = vi.fn();
   show(dialog(onConfirm));
-  const shipName = screen.queryByRole('textbox', { name: 'Ship name' });
+  const shipName = screen.queryByRole('textbox', { name: "Your ship's name" });
   if (shipName) fireEvent.change(shipName, { target: { value: 'Rocinante' } });
   const confirm = screen.getByRole('button', { name: label });
 

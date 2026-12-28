@@ -177,11 +177,9 @@ describe('station panels fit a 375px phone', () => {
     expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 
-  // Scrolling the suggestions alone leaves them no room under the story
   it('Ship naming: the whole dialog scrolls, with Confirm in sight', () => {
     const css = 'src/features/title-screen/ShipNamingDialog.module.css';
     expect(rule(css, 'ship-naming-content')).toMatch(/overflow-y:\s*auto/);
-    expect(rule(css, 'ship-name-suggestions')).not.toMatch(/overflow/);
     const actions = rule(css, 'ship-naming-actions');
     expect(actions).toMatch(/position:\s*sticky/);
     expect(actions).toMatch(/bottom:\s*0/);

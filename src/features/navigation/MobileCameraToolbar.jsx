@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useT } from '@hooks/useLocale.js';
 
+import { CaptainFormSelect } from '@components/CaptainFormSelect.jsx';
 import { CaptainNameSetting } from '@components/CaptainNameSetting.jsx';
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
@@ -208,6 +209,7 @@ export function MobileCameraToolbar({
             <CaptainNameSetting name={captainName} onRename={onRenameCaptain} />
           )}
           <LanguageSelect />
+          <CaptainFormSelect />
         </div>
       )}
     </div>
