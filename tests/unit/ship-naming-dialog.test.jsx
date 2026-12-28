@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
+import { t } from '@i18n/index.js';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog.jsx';
 
 const field = (name) => screen.getByRole('textbox', { name });
@@ -95,6 +96,20 @@ describe('ShipNamingDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(onSubmit.mock.calls).toEqual([['Serendipity', '']]);
   });
+
+  it.each(['\u200B', '\u2800', '\u3164', 'A\u202EB'])(
+    'refuses hidden characters: %j',
+    (hidden) => {
+      const onSubmit = vi.fn();
+      render(<ShipNamingDialog onSubmit={onSubmit} />);
+      nameShip(hidden);
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        t('components.captainName.invalid')
+      );
+    }
+  );
 
   it('is titled for the whole new game, not only the ship', () => {
     render(<ShipNamingDialog onSubmit={vi.fn()} />);
