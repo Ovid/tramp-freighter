@@ -50,6 +50,17 @@ describe('Japanese line breaking', () => {
     );
   });
 
+  // Full-width brackets make （₡1,250） the widest price of any language: with
+  // 12px at the sides, two buttons ran 5px past the panel on a 320px phone
+  it('leaves room for a repair price on a phone', () => {
+    const css = readFileSync(
+      'src/features/repair/RepairPanel.module.css',
+      'utf8'
+    );
+    const [, side] = css.match(/\.repair-btn\s*\{[^}]*?padding:\s*\S+ (\d+)px/);
+    expect(Number(side)).toBeLessThanOrEqual(8);
+  });
+
   // word-break here would override the root's, and split a star's name
   it.each(['trade/TradePanel', 'repair/RepairPanel'])(
     'reaches the heading of %s',

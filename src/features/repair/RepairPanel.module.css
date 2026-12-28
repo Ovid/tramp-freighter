@@ -132,7 +132,7 @@
 }
 
 .repair-btn {
-  padding: 10px 12px;
+  padding: 10px 8px;
   background-color: var(--bg-button);
   color: var(--color-primary);
   border: 1px solid var(--border-primary);
